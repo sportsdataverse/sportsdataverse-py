@@ -11,13 +11,13 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 |---|---|---:|---|
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 9 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 45 | none |
-| [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 139 | none (Terms gate + rate rotation) |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 52 | none |
+| [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 140 | none (Terms gate + rate rotation) |
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 421 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 422 | — |
 
 ## ESPN {#espn}
 
@@ -34,13 +34,13 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 45 |
+| [sportsdataverse-data releases](reference/loaders) | 52 |
 
 ## stats.ncaa.org {#stats-ncaa-org}
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional/stats-ncaa-org) | 139 |
+| [Hand-written wrappers](reference/additional/stats-ncaa-org) | 140 |
 
 ## KenPom {#kenpom}
 
@@ -192,7 +192,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`roc_auc`](reference/additional/models-and-calculators-3#roc_auc)
 - [`save_artifact`](reference/additional/models-and-calculators-3#save_artifact)
 - [`score_to_tuple`](reference/additional/models-and-calculators-3#score_to_tuple)
-- [`simulate_game`](reference/additional/models-and-calculators-3#simulate_game)
+- [`simulate_game`](reference/additional/models-and-calculators-4#simulate_game)
 - [`slow_regression`](reference/additional/models-and-calculators-4#slow_regression)
 - [`spearman_corr`](reference/additional/models-and-calculators-4#spearman_corr)
 - [`talent_split_mse`](reference/additional/models-and-calculators-4#talent_split_mse)
@@ -488,16 +488,16 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`load_mbb_team_group_seasons`](reference/loaders/team#load_mbb_team_group_seasons) | [`load_mbb_team_group_seasons`](https://hoopR.sportsdataverse.org/reference/load_mbb_team_group_seasons.html) |
 | [`load_mbb_team_season_stats`](reference/loaders/team#load_mbb_team_season_stats) | [`load_mbb_team_stats`](https://hoopR.sportsdataverse.org/reference/load_mbb_team_stats.html) |
 | [`load_ncaa_mbb_lineups`](reference/loaders/ncaa#load_ncaa_mbb_lineups) | [`load_ncaa_mbb_lineups`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_lineups.html) |
-| [`load_ncaa_mbb_matchup_stints`](reference/loaders/ncaa#load_ncaa_mbb_matchup_stints) | [`load_ncaa_mbb_matchup_stints`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_matchup_stints.html) |
-| [`load_ncaa_mbb_metric_curves`](reference/loaders/ncaa#load_ncaa_mbb_metric_curves) | [`load_ncaa_mbb_metric_curves`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_metric_curves.html) |
+| [`load_ncaa_mbb_matchup_stints`](reference/loaders/ncaa-2#load_ncaa_mbb_matchup_stints) | [`load_ncaa_mbb_matchup_stints`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_matchup_stints.html) |
+| [`load_ncaa_mbb_metric_curves`](reference/loaders/ncaa-2#load_ncaa_mbb_metric_curves) | [`load_ncaa_mbb_metric_curves`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_metric_curves.html) |
 | [`load_ncaa_mbb_pbp`](reference/loaders/ncaa#load_ncaa_mbb_pbp) | [`load_ncaa_mbb_pbp`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_pbp.html) |
 | [`load_ncaa_mbb_player_box`](reference/loaders/ncaa#load_ncaa_mbb_player_box) | [`load_ncaa_mbb_player_box`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_player_box.html) |
 | [`load_ncaa_mbb_possessions`](reference/loaders/ncaa#load_ncaa_mbb_possessions) | [`load_ncaa_mbb_possessions`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_possessions.html) |
 | [`load_ncaa_mbb_rapm`](reference/loaders/ncaa-2#load_ncaa_mbb_rapm) | [`load_ncaa_mbb_rapm`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_rapm.html) |
-| [`load_ncaa_mbb_rapm_within_team`](reference/loaders/ncaa#load_ncaa_mbb_rapm_within_team) | [`load_ncaa_mbb_rapm_within_team`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_rapm_within_team.html) |
+| [`load_ncaa_mbb_rapm_within_team`](reference/loaders/ncaa-2#load_ncaa_mbb_rapm_within_team) | [`load_ncaa_mbb_rapm_within_team`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_rapm_within_team.html) |
 | [`load_ncaa_mbb_rosters`](reference/loaders/ncaa#load_ncaa_mbb_rosters) | [`load_ncaa_mbb_rosters`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_rosters.html) |
 | [`load_ncaa_mbb_schedule`](reference/loaders/ncaa#load_ncaa_mbb_schedule) | [`load_ncaa_mbb_schedule`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_schedule.html) |
-| [`load_ncaa_mbb_shots`](reference/loaders/ncaa#load_ncaa_mbb_shots) | [`load_ncaa_mbb_shots`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_shots.html) |
+| [`load_ncaa_mbb_shots`](reference/loaders/ncaa-2#load_ncaa_mbb_shots) | [`load_ncaa_mbb_shots`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_shots.html) |
 | [`load_ncaa_mbb_team_box`](reference/loaders/ncaa#load_ncaa_mbb_team_box) | [`load_ncaa_mbb_team_box`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_team_box.html) |
 | [`load_ncaa_mbb_team_ids`](reference/loaders/ncaa#load_ncaa_mbb_team_ids) | [`load_ncaa_mbb_team_ids`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_team_ids.html) |
 | [`load_ncaa_mbb_team_rosters`](reference/loaders/ncaa#load_ncaa_mbb_team_rosters) | [`load_ncaa_mbb_team_rosters`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_team_rosters.html) |

@@ -21,6 +21,7 @@ import numpy as np
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse.nhl._skater_positions import _with_unlisted
 from sportsdataverse.nhl.nhl_on_ice import (
     SITUATIONS,
     _attempts,
@@ -33,6 +34,7 @@ from sportsdataverse.nhl.nhl_on_ice import (
     _prepare,
     _summed,
     _TEAM_BOX,
+    _unlisted_fives,
     _with_all,
 )
 
@@ -270,6 +272,7 @@ def nhl_goalie_games(
 
     Every column of :func:`nhl_shot_value_summary` counts what the goalie faced, by danger and by what came next.
     ``goals_saved_above_expected`` is ``xg`` less ``goals``, unadjusted; :func:`nhl_goalie_gsax` rates goalies from it.
+    A goal whose shot has no ``xg`` is in ``goals`` but not in that difference.
 
     Args:
         pbp: the ``load_nhl_pbp_full``-shaped frame ``shots`` came from, line changes included.
@@ -314,8 +317,10 @@ def nhl_goalie_games(
     schema = {**ids, "home": pl.Boolean(), "situation": pl.Utf8(), "ice_time": pl.Int64()}
     by = ["game_id", "player_id", "home", "situation"]
     out = _with_all(pl.DataFrame(time, schema=schema, orient="row")).group_by(by).agg(pl.col("ice_time").sum())
-    a = _faced_attempts(p, shots, charts, back)
-    out = out.join(_summed(_with_all(a), by, ""), on=by, how="full", coalesce=True)
+    a = _with_all(_faced_attempts(p, shots, charts, back))
+    # a goal without an xG (no location in the feed, or left empty by nhl_xg) says nothing about the goalie
+    rated = a.filter(pl.col("xg").is_not_null()).group_by(by).agg(_rated=pl.col("is_goal").sum().cast(pl.Int64))
+    out = out.join(_summed(a, by, ""), on=by, how="full", coalesce=True).join(rated, on=by, how="left")
     box = _box(p)
     box = box.select("game_id", "player_id", "situation", *[c for c in _GOALIE_BOX if c in box.columns])
     out = out.join(box, on=["game_id", "player_id", "situation"], how="left")
@@ -326,8 +331,8 @@ def nhl_goalie_games(
     out = out.with_columns(
         started=pl.col("started").fill_null(False),
         saves=pl.col("shots_on_goal") - pl.col("goals"),
-        goals_saved_above_expected=pl.col("xg") - pl.col("goals"),
-    )
+        goals_saved_above_expected=pl.col("xg") - pl.col("_rated").fill_null(0),
+    ).drop("_rated")
     lead = [
         "season",
         "game_id",
@@ -581,7 +586,6 @@ def nhl_shot_shift_context(
     """
     p, changes, goalies = _prepare(pbp, shifts)
     place = _positions(positions)
-    pos = dict(place.iter_rows())
     keeper = place.filter(pl.col("pos") == "G").select("player_id")
     goalies = pl.concat([goalies, changes.select("game_id").unique().join(keeper, how="cross")]).unique()
     # by row order, not the clock: the faceoff after a goal is dropped at the same second as the goal
@@ -594,6 +598,8 @@ def nhl_shot_shift_context(
     ).iter_rows():
         taken.setdefault(g, []).append(tuple(shot))
     charts = dict(_charts(p, changes, goalies))
+    pos = dict(place.iter_rows())
+    pos = _with_unlisted(pos, _unlisted_fives(charts, pos), "nhl_shot_shift_context")
     clock = _penalty_clock(_charted_nets(p, charts), taken, league == "pwhl")
     rows = _context_rows(charts.items(), taken, clock, pos)
     names = [f"{d}_{k}{t}" for d in ("for", "against") for k, _ in _GROUPS for t in _TIMES]

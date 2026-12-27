@@ -44,9 +44,10 @@ tournament year.
 airport) and coaches' and officials' dates of birth are dropped from every body before it is
 returned (:func:`_scrub`). Players' dates of birth are public and kept.
 
-Every request, retries included, goes through
+Every GDAP request, retries included, goes through
 :data:`~sportsdataverse.basketball.basketball_runtime.SESSION`, so each attempt waits at least
-one second after the host's last. ``dl_utils.download`` honors ``Retry-After`` on 429 / 503;
+one second after the host's last; a game page waits the same way and is read with Chrome's TLS.
+All of a call's requests, the key page and the game's lookups included, use the call's ``proxy=``. ``dl_utils.download`` honors ``Retry-After`` on 429 / 503;
 HTTP 500 is NOT retried (GDAP's 500 means a parameter is missing, which retrying cannot fix).
 """
 
@@ -62,7 +63,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse.basketball.basketball_runtime import SESSION, _polite_wait
+from sportsdataverse.basketball.basketball_runtime import SESSION, _chrome_get, _one_proxy, _polite_wait
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: List[str] = []
@@ -457,14 +458,7 @@ _PAGE_TIMEOUT = 60
 
 def _page_transport(url: str, headers: Mapping[str, str], follow: bool = True) -> Any:
     """GET ``url`` with Chrome TLS (fiba.basketball answers plain ``requests`` with an HTTP 403 page)."""
-    try:
-        from curl_cffi import requests as creq
-    except ImportError as exc:  # pragma: no cover - exercised only on the live path
-        raise ImportError(
-            "Live fiba.basketball game pages require curl_cffi. Install with: pip install curl_cffi "
-            "or pip install sportsdataverse[all]"
-        ) from exc
-    return creq.get(url, headers=dict(headers), impersonate="chrome", timeout=_PAGE_TIMEOUT, allow_redirects=follow)
+    return _chrome_get(url, headers=dict(headers), timeout=_PAGE_TIMEOUT, allow_redirects=follow)
 
 
 def _retry_after(resp: Any) -> float:
@@ -586,6 +580,7 @@ def _page(url: str, params: Mapping[str, Any], **kwargs: Any) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+@_one_proxy
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     """GET a FIBA route: a GDAP method as checked JSON, or a game page as its extracted objects.

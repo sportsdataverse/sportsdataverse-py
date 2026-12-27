@@ -1,11 +1,11 @@
 ---
-title: "MBB dataset loaders — Other"
-sidebar_label: "Other"
+title: "MBB dataset loaders — Other: pbp–coaches"
+sidebar_label: "Other: pbp–coaches"
 sidebar_position: 7
-description: "MBB dataset loaders — Other — function reference in sdv-py, the SportsDataverse Python package."
+description: "MBB dataset loaders — Other: pbp–coaches — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# MBB dataset loaders — Other
+# MBB dataset loaders — Other: pbp–coaches
 
 ## load_mbb_pbp
 
@@ -183,7 +183,7 @@ Published seasons: every season from the floor except 2004 and 2005, which the r
 | `offense_team_id` | Int32 | ESPN team id of the possession's offense, Int32; null where possession_number is. |
 | `chance_number` | Int64 | 1 + the possession's offensive rebounds before this play (team rebounds included; not the dead-ball one between two free throws, one after a technical free throw or one with no time left). Null where possession_number is null. |
 | `is_second_chance_possession` | Boolean | The play's possession has an offensive rebound (true on every play of it, before the rebound too). Null where possession_number is null. |
-| `is_second_chance_play` | Boolean | The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null. |
+| `is_second_chance_play` | Boolean | The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not, nor are the free throws of a technical called after the side's own basket. Defensive plays in the window are flagged but count nothing. Null where possession_number is null. |
 | `sc_play_pts` | Int64 | Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0. A free throw's row whose text tells other baskets too counts each: at least 1, less what the other team's score rose on the row, at most what the offense's rose. |
 | `wp_pace_prior` | Boolean | True on every play of a game whose pregame_home_prob comes from ratings built at the league's usual pace, because the season's box carries no turnovers (WBB 2004-2008); False otherwise. |
 
@@ -549,4 +549,29 @@ One row per official and men's college season: how the regular-season games they
 
 ```python
 load_mbb_official_seasons(seasons=2026)
+```
+
+## load_mbb_coaches
+
+Release: [espn_mbb_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_coaches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_coaches/coaches_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's men's college basketball head coaches as captured daily: one row per (snapshot day, coach), about 380 a day. A school can have more than one row on a day, and ESPN repeats a coach now and then, so count teams on team_id. Published from the December 21, 2026 snapshot on. Snapshots are only added to; ESPN serves no history. season is the END year like the other MBB loaders, so 2027 is the 2026-27 season and the first one published.
+:::
+
+### Returns {#load_mbb_coaches-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Day of the snapshot (Date, UTC). Every coach repeats on every snapshot, so filter to one as_of_date for the current list. |
+| `league` | String | League code ("mbb" on every row). |
+| `season` | Int64 | Season of the snapshot (Int64), keyed by its END year (2027 for the 2026-27 season). |
+| `coach_id` | Int64 | ESPN coach id (Int64). |
+| `first_name` | String | Coach's first name. |
+| `last_name` | String | Coach's last name. |
+| `team_id` | Int64 | ESPN team id of the team they coach (Int64); joins to the ESPN men's college basketball teams and schedule datasets. |
+| `experience` | Int64 | Years of head-coaching experience as ESPN lists it (Int64); null on most rows. |
+
+```python
+load_mbb_coaches(seasons=2027)
 ```

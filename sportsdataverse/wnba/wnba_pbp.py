@@ -10,6 +10,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._espn_basketball_pbp import release_frame as _release_frame
+from sportsdataverse._espn_basketball_pbp import club_team_ids as _club_team_ids
 from sportsdataverse._espn_basketball_pbp import hoopr_coordinates as _hoopr_coordinates
 from sportsdataverse._espn_basketball_pbp import period_end_seconds as _period_end_seconds
 from sportsdataverse._espn_basketball_pbp import pickcenter_odds as _pickcenter_odds
@@ -65,8 +66,8 @@ def espn_wnba_pbp(
         turnover, foul, rebound, sub in / out and jump-ball winner / loser / recoverer) and
         ``shot_distance`` (feet) among them, then any column the release lacks; a pandas frame with
         ``return_as_pandas=True``.
-        Zero rows, with every column of the release, when ESPN has no play-by-play for the game
-        (``playByPlaySource == "none"``) or 10 or fewer plays (wehoop returns NULL).
+        Zero rows, with every column of the release, when ESPN has 10 or fewer plays for the game (wehoop
+        returns NULL), or marks it ``playByPlaySource == "none"`` and its plays do not reach the final score.
         With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
         ``order_repair`` and ``order_source`` (String) where the release has them (a zero-row frame always has them).
         With ``v3_placement=True``, the rows in the placed order, with those three and ``v3_game_id`` (String)
@@ -210,7 +211,9 @@ def wnba_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> d
 def helper_wnba_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
     init = helper_wnba_pickcenter(pbp_txt)
     pbp_txt, init = helper_wnba_game_data(pbp_txt, init)
-    if pbp_txt.get("plays") and pbp_txt["header"]["competitions"][0].get("playByPlaySource") != "none":
+    # ESPN writes playByPlaySource "none" on some games it still sends plays for; keep them here, and
+    # helper_wnba_play_by_play leaves the game out when they do not reach the final score
+    if pbp_txt.get("plays"):
         pbp_txt = helper_wnba_pbp_features(game_id, pbp_txt, init)
     else:
         pbp_txt["plays"] = pl.DataFrame()
@@ -303,7 +306,7 @@ def helper_wnba_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init:
         pbp_txt["plays_mod"].append(p)
     pbp_txt["plays"] = pl.from_pandas(_json_normalize(pbp_txt, "plays_mod"))
     # hoopR / wehoop shot coordinates; ESPN's values kept as coordinate.{x,y}.raw (C-M20)
-    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])
+    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])
     # WNBA played 2x20-minute halves through 2005 and switched to 10-minute
     # quarters in 2006 (OT is 5:00 in both eras). Pre-2006 ESPN's period IS
     # the half, so the half/seconds-remaining columns need era-aware math. The summary

@@ -275,9 +275,11 @@ def nhl_shot_quality(
     model_dir: str | Path | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
-    """Score every unblocked shot: the chance it scores, and the chance of each thing that happens if it does not.
+    """Score every unblocked shot with a location: the chance it scores, and the chance of each thing if it does not.
 
-    ``xg`` plus the five outcome chances add to 1 on every shot. Hand the result to
+    ``xg`` plus the five outcome chances add to 1 on every scored shot. A shot the feed gives no location stays null in
+    every column: 52 of the 75 such shots in 2009-10 were goals, so a missing location tells the models the result, not
+    the chance. None has been missing since 2020. Hand the frame to
     ``nhl_shot_value(..., xg_scored=True)`` for flurry, score and venue, and created expected goals.
 
     Args:
@@ -288,8 +290,9 @@ def nhl_shot_quality(
 
     Returns:
         polars.DataFrame: ``pbp`` in its own row order with these columns added, replacing any ``xg`` it carried. They
-        are null on rows that are not unblocked shots. A penalty shot gets the constant chance that one scores, no
-        ``x_on_goal``, and the rest in ``x_stopped``, because play stops after it. Shootout attempts stay null.
+        are null on rows that are not unblocked shots and on shots without a location. A penalty shot gets the
+        constant chance that one scores, no ``x_on_goal``, and the rest in ``x_stopped``, because play stops after it.
+        Shootout attempts stay null.
 
         |col_name      |type   |description                                                                        |
         |:-------------|:------|:----------------------------------------------------------------------------------|
@@ -320,6 +323,7 @@ def nhl_shot_quality(
 
     feats = nhl_shot_features(pbp, players)
     assert isinstance(feats, pl.DataFrame)
+    feats = feats.filter(pl.col("distance").is_not_null())  # no location, no score: see the docstring
     schema = {
         "game_id": pbp.schema["game_id"],
         "event_id": pbp.schema["event_id"],

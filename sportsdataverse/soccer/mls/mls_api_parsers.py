@@ -47,6 +47,7 @@ __all__ = [
     "parse_mls_api",
     "parse_mls_entity",
     "parse_mls_match",
+    "parse_mls_match_commentary",
     "parse_mls_match_events",
     "parse_mls_standings",
 ]
@@ -384,6 +385,23 @@ _SHOT_SCHEMA: dict[str, Any] = {
     "result": pl.String,
 }
 
+_COMMENTARY_SCHEMA: dict[str, Any] = {
+    "event_id": pl.String,
+    "event_type": pl.String,
+    "sub_type": pl.String,
+    "game_section": pl.String,
+    "minute": pl.Int64,
+    "stoppage_minute": pl.Int64,
+    "clock_seconds": pl.Int64,
+    "event_time": pl.String,
+    "team_id": pl.String,
+    "team_name": pl.String,
+    "team_abbreviation": pl.String,
+    "player_id": pl.String,
+    "other_player_id": pl.String,
+    "commentary": pl.String,
+}
+
 # event type -> prefixes of its main and its second person's id / first_name / last_name / alias fields
 _EVENT_PEOPLE = {
     "substitutions": ("player_in_", "player_out_"),
@@ -411,8 +429,8 @@ def _person(event: dict[str, Any], prefix: str) -> tuple[str | None, str | None]
 
 
 def _minutes(event: dict[str, Any]) -> tuple[int | None, int | None]:
-    """``"45+2"`` as ``(45, 2)``; stoppage time is null outside it."""
-    minute, _, stoppage = str(event.get("minute_of_play") or "").partition("+")
+    """``"45+2"`` (``"45'+2"`` in the commentary) as ``(45, 2)``; stoppage time is null outside it."""
+    minute, _, stoppage = str(event.get("minute_of_play") or "").replace("'", "").partition("+")
     return (int(minute) if minute.isdigit() else None, int(stoppage) if stoppage.isdigit() else None)
 
 
@@ -590,5 +608,83 @@ def parse_mls_match_events(
         "match_info": rows_to_frame([info] if isinstance(info, dict) and info else []),
         "shots": _typed_frame(shots, _SHOT_SCHEMA),
         "events": _typed_frame(events, _EVENT_SCHEMA),
+    }
+    return as_tables(out, return_as_pandas=return_as_pandas)
+
+
+def _commentary_row(item: dict[str, Any]) -> dict[str, Any]:
+    """One row of the commentary table."""
+    minute, stoppage = _minutes(item)
+    on_clock = [_number(item.get(part)) for part in ("minute", "second")]
+    return {
+        "event_id": _text(item.get("event_id")),
+        "event_type": _text(item.get("type")),
+        "sub_type": _text(item.get("sub_type")),
+        "game_section": _text(item.get("game_section")),
+        "minute": minute,
+        "stoppage_minute": stoppage,
+        "clock_seconds": None if None in on_clock else int((on_clock[0] or 0) * 60 + (on_clock[1] or 0)),
+        "event_time": _text(item.get("event_time")),
+        "team_id": _text(item.get("team_id")),
+        "team_name": _text(item.get("team_short_name")),
+        "team_abbreviation": _text(item.get("team_three_letter_code")),
+        "player_id": _text(item.get("player_id")),
+        "other_player_id": _text(item.get("second_player_id")),
+        "commentary": _text(item.get("commentary")),
+    }
+
+
+def _within_a_second(row: dict[str, Any]) -> tuple[bool, int]:
+    """Order of items that share a second, which :func:`_typed_frame` keeps: by event id, the end of the match last."""
+    event_id = row["event_id"] or ""
+    return row["event_type"] == "MatchEnd", int(event_id) if event_id.isdigit() else 0
+
+
+def parse_mls_match_commentary(
+    raw: dict[str, Any] | list[Any] | None,
+    *,
+    return_as_pandas: bool = False,
+) -> dict[str, pl.DataFrame] | dict[str, pd.DataFrame]:
+    """Parse a match's text commentary into the match and one row per item, first item first.
+
+    The body is ``{commentary, match_info, next_page_token}``, newest item first. ``event_id`` is the id of the same
+    event in :func:`parse_mls_match_events`, so the text joins its shots and events. The line-ups, a disallowed goal
+    and the end of the match are in the commentary only.
+
+    Args:
+        raw: a stats-api ``/matches/{matchId}/commentary`` JSON body.
+        return_as_pandas: return pandas DataFrames instead of polars.
+
+    Returns:
+        Two sub-frames, both present even when the payload is empty:
+
+        * ``"match_info"`` -- one row: competition, season, match status, kick-off times and score.
+        * ``"commentary"`` -- one row per item: its text, kind, minute, running clock, team and player ids.
+
+        Malformed payloads yield zero-row frames rather than an exception.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.soccer.mls import mls_match_commentary
+
+            tables = mls_match_commentary(match_id="MLS-MAT-0009HM")
+            print(tables["commentary"].select("minute", "stoppage_minute", "commentary"))
+
+        Pipeline next step (one line)::
+
+            tables["commentary"].filter(pl.col("event_type") == "Goal")["commentary"].to_list()
+
+    See Also:
+        * `MLS Season Pass`_ -- the public site these hosts render.
+
+    .. _MLS Season Pass: https://www.mlssoccer.com/
+    """
+    body = raw if isinstance(raw, dict) else {}
+    info = body.get("match_info")
+    items = _object_rows(body.get("commentary"), "parse_mls_match_commentary: commentary") or []
+    out = {
+        "match_info": rows_to_frame([info] if isinstance(info, dict) and info else []),
+        "commentary": _typed_frame(sorted(map(_commentary_row, items), key=_within_a_second), _COMMENTARY_SCHEMA),
     }
     return as_tables(out, return_as_pandas=return_as_pandas)

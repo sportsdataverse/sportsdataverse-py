@@ -162,8 +162,9 @@ def helper_mbb_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.D
 
     Returns:
         pl.DataFrame: One row per play. Empty (zero-column) frame when the
-        payload has ``playByPlaySource == "none"`` or 10 or fewer plays
-        (R guard) -- season builders skip empty frames.
+        payload has 10 or fewer plays (R guard), or is marked
+        ``playByPlaySource == "none"`` and is not a finished game whose plays
+        reach the final score -- season builders skip empty frames.
         ``home_score`` / ``away_score`` are rebuilt from the scoring plays
         when that reproduces the header's official final, otherwise they are
         ESPN's per-play values; the last column, ``score_source``

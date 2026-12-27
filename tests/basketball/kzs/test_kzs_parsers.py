@@ -258,6 +258,7 @@ def test_pbp_has_one_row_per_action_in_game_order_with_home_away_sides():
     assert shots.height > 0 and shots["side"].drop_nulls().is_in(["LEFT", "RIGHT"]).all()
     # the closing row carries the final score; rows in between can lag it (the feed is not strictly ordered)
     box = P.parse_kzs_team_box_score(load("full/stats__101839.json", M))
+    assert box.schema["plus_minus"] == pl.Float64  # whole here, 37.2 in match 109824: games must stack
     last = df.row(-1, named=True)
     assert (last["score1"], last["score2"]) == tuple(box.sort("team_side")["points"].to_list()[::-1])
 

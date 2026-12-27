@@ -49,6 +49,7 @@ import re
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from sportsdataverse._codegen_runtime import _id_text
+from sportsdataverse.football.drive_start import _drive_start_yard_line
 from sportsdataverse.football.yahoo_common import (
     _clock,
     _down_distance_text,
@@ -689,7 +690,7 @@ def _drive(
         "start": {
             "period": {"number": (plays[0]["period"]["number"] if plays else None), "type": "quarter"},
             "clock": {"displayValue": plays[0]["clock"]["displayValue"] if plays else "0:00"},
-            "yardLine": plays[0]["start"]["yardLine"] if plays else None,
+            "yardLine": _drive_start_yard_line(plays),
             "text": drive.get("yardLine"),
         },
         "end": {

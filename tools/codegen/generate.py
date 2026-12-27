@@ -52,6 +52,7 @@ from tools.codegen import loader_render, native_schema_modules, output_plan  # n
 from tools.codegen.endpoint_docs import (  # noqa: E402
     _GETTER_RAISES,
     _VOCAB_GETTERS,
+    FOLLOW_LINKS_DOC,
     EndpointDocs,
     _choices_note,
     _humanize_slug as _humanize_slug,
@@ -255,11 +256,18 @@ _BASKETBALL_HOMES = (
     "vtb",
     "kbl",
     "bleague",
+    "kls",
     "kzs",
     "lkl",
     "tbf",
     "cebl",
     "aba",
+    "cibacopa",
+    "plk",
+    "hunbasket",
+    "proa",
+    "lnp",
+    "laliganacional",
     "easl",
     "bnxt",
     "tpbl",
@@ -284,10 +292,16 @@ _NONLEAGUE_HOMES = (
     "boxing",
     "champion_data",
     "ncaa_gql",
+    "myfantasyleague",
+    "fleaflicker",
+    "sumo",
+    "ultimate",
+    "aquatics",
     "sihf",
     *_EURO_HOCKEY_HOMES,
     *_BASKETBALL_HOMES,
     "wpbl",
+    "ausl",
 )
 
 # Homes that live inside a sport-group container from their first release, so they have no
@@ -302,9 +316,10 @@ _NESTED_HOMES = {
     **{h: f"basketball.{h}" for h in _BASKETBALL_HOMES},
     "del": "hockey.del_",
     "wpbl": "baseball.wpbl",
+    "ausl": "baseball.ausl",
     "unrivaled": "basketball.unrivaled",  # 3-on-3, not one of the international leagues
     # cross-sport providers born under providers/ (no top-level alias)
-    **{h: f"providers.{h}" for h in ("espn_fantasy", "champion_data", "ncaa_gql")},
+    **{h: f"providers.{h}" for h in ("espn_fantasy", "champion_data", "ncaa_gql", "myfantasyleague", "fleaflicker")},
     # moved from the top level (old paths alias through sportsdataverse._MOVED)
     "euroleague": "basketball.euroleague",
     **{h: f"providers.{h}" for h in ("cbs", "fox", "yahoo", "espn_content", "thesportsdb")},
@@ -372,6 +387,7 @@ _NO_R_DICT_FAMILIES = frozenset(
         "vtb_league",
         "kbl",
         "bleague",
+        "kls",
         "kzs",
         "lkl",
         "tbf",
@@ -379,6 +395,12 @@ _NO_R_DICT_FAMILIES = frozenset(
         "aba",
         "easl",
         "sportpress",
+        "cibacopa",
+        "plk",
+        "hunbasket",
+        "proa",
+        "lnp",
+        "laliganacional",
         "tpbl",
         "pleague",
         "pleague_preciser",
@@ -408,6 +430,15 @@ _NO_R_DICT_FAMILIES = frozenset(
         "wagr",
         "let",
         "cricsheet",
+        "openf1",
+        "sumo",
+        "ufa",
+        "mfl",
+        "fleaflicker",
+        "lovb",
+        "mlv",
+        "ausl",
+        "world_aquatics",
     },
 )
 
@@ -806,10 +837,17 @@ _R_PARITY_PACKAGE = {
             "vtb",
             "kbl",
             "bleague",
+            "kls",
             "kzs",
             "lkl",
             "cebl",
             "aba",
+            "cibacopa",
+            "plk",
+            "hunbasket",
+            "proa",
+            "lnp",
+            "laliganacional",
             "easl",
             "bnxt",
             "tpbl",
@@ -968,6 +1006,15 @@ def _schema_file(path: Path) -> dict:
     """``path`` parsed once: ~40 leagues fall back to the same generic schema, so ``reference_schema``'s
     ``(name, league)`` key alone parsed it once per league (A-36). Callers only read the result."""
     return _yaml_file(path)
+
+
+def _links_only(ep: spec.Endpoint, league_key: str) -> bool:
+    """True when ESPN answers ``ep`` with a list of ``{"$ref": url}`` links and nothing else, so its wrapper takes
+    ``follow_links``: the documented table is the link column, with or without the page counts."""
+    if ep.parser not in ("parse_items", "parse_coaches"):
+        return False
+    columns = {c["name"] for c in reference_schema(ep.returns_schema, league_key).get("columns") or []}
+    return "$ref" in columns and columns <= {"$ref", "count", "page_count"}
 
 
 def _documented_table(ep: spec.Endpoint, league_key: str) -> str:
@@ -1233,6 +1280,7 @@ class _EndpointView:
             curl_example=self.curl_example,
             league_doc=league_doc,
             see_also_fns=see_also_fns,
+            links_only=not flat and _links_only(ep, schema_key),
         )
 
         # ---- docs-rendering fields (consumed by _reference_block.jinja) ----
@@ -1262,6 +1310,8 @@ class _EndpointView:
         schema_doc = reference_schema(ep.returns_schema, schema_key)
         self.return_frames = schema_doc.get("kind") == "frames"
         self.documented_table = "" if flat else _documented_table(ep, schema_key)
+        self.links_only = not flat and _links_only(ep, schema_key)
+        self.follow_links_doc = FOLLOW_LINKS_DOC
         self.returns_dict = _returns_dict(schema_doc)
         # The parsed return the signature names follows the docstring: a dict of frames when the
         # docstring says one (a ``parsed_doc`` or a dict-of-frames schema), else one frame (R858-4).
@@ -1650,7 +1700,8 @@ def _league_module_source(league: spec.League, apis: list[spec.EspnApi], hosts: 
             if p.transform:
                 transforms.add(p.transform)  # a bare ``offset:`` has no name, so imports nothing
     uses_path_seg = any("_path_seg(" in f"{v.url_literal}{v.path_build_expr}" for v in views)
-    runtime_imports = ["_check_kwargs", "_get"] + (["_path_seg"] if uses_path_seg else []) + sorted(transforms)
+    runtime_imports = ["_check_kwargs"] + (["_follow_links"] if any(v.links_only for v in views) else []) + ["_get"]
+    runtime_imports += (["_path_seg"] if uses_path_seg else []) + sorted(transforms)
     template = render.ENV.get_template("espn_league_module.py.jinja")
     return template.render(
         prefix=league.prefix,
@@ -2813,6 +2864,15 @@ FLAT_APIS = [
     ("wagr", "golf"),  # World Amateur Golf Ranking (wagr.com)
     ("let", "golf"),  # Ladies European Tour data files (ladieseuropeantour.com)
     ("cricsheet", "cricket"),  # Cricsheet ball-by-ball files and registers (cricsheet.org)
+    ("openf1", "f1"),  # OpenF1 timing, telemetry and strategy (openf1.org, CC BY-NC-SA 4.0)
+    ("sumo", "sumo"),  # Sumo-API (sumo-api.com, credit with a link)
+    ("ufa", "ultimate"),  # Ultimate Frisbee Association stats API (docs.ufastats.com)
+    ("mfl", "myfantasyleague"),  # MyFantasyLeague developer API (public leagues only)
+    ("fleaflicker", "fleaflicker"),  # Fleaflicker API (fantasy leagues of four sports)
+    ("lovb", "volleyball"),  # League One Volleyball page data (lovb.com)
+    ("mlv", "volleyball"),  # Major League Volleyball site API (mlvb.com)
+    ("ausl", "ausl"),  # Athletes Unlimited Softball League tables (theausl.com)
+    ("world_aquatics", "aquatics"),  # World Aquatics site API (worldaquatics.com)
     # wave-2 intake families (espn-content, thesportsdb, football-data.co.uk, openligadb,
     # polymarket, kalshi)
     ("espn_content", "espn_content"),
@@ -2858,10 +2918,17 @@ FLAT_APIS = [
     ("vtb_league", "vtb"),
     ("kbl", "kbl"),
     ("bleague", "bleague"),
+    ("kls", "kls"),
     ("kzs", "kzs"),
     ("lkl", "lkl"),
     ("tbf", "tbf"),
     ("cebl", "cebl"),
+    ("cibacopa", "cibacopa"),
+    ("plk", "plk"),
+    ("hunbasket", "hunbasket"),
+    ("proa", "proa"),
+    ("lnp", "lnp"),
+    ("laliganacional", "laliganacional"),
     ("aba", "aba"),
     ("easl", "easl"),
     ("sportpress", "bnxt"),
@@ -2989,8 +3056,11 @@ _CONTAINER_HANDWRITTEN: dict[str, list[str]] = {
     "soccer": [
         "soccer_events",
         "spadl",
+        "spadl_wyscout",
         "xthreat",
+        "vaep",
         "match_measures",
+        "team_xg",
         "soccer_reep_crosswalk",
         "soccer_transfermarkt",
         "soccer_game_story",
@@ -3045,7 +3115,7 @@ def _container_init_body(group: str, members: list[str], has_ext: bool) -> str:
     chunk_size = 4
     for i in range(0, len(members), chunk_size):
         chunk = members[i : i + chunk_size]
-        lines.append(f"from sportsdataverse.{group} import {', '.join(chunk)}  # noqa: F401,E402")
+        lines.append(f"from sportsdataverse.{group} import {', '.join(chunk)}")
     lines.append("")
     return "\n".join(lines)
 
@@ -3168,6 +3238,7 @@ _COVERAGE_LEAGUES = [
     *_HOCKEYTECH_MODULE_LEAGUES,  # ahl/ohl/whl/qmjhl + the promoted junior/minor leagues
     "odds",
     "wpbl",
+    "ausl",
     "unrivaled",
     "euroleague",
     "f1",
@@ -3177,6 +3248,11 @@ _COVERAGE_LEAGUES = [
     "boxing",
     "champion_data",
     "ncaa_gql",
+    "myfantasyleague",
+    "fleaflicker",
+    "sumo",
+    "ultimate",
+    "aquatics",
     "sihf",
     *_EURO_HOCKEY_HOMES,
     *_BASKETBALL_HOMES,
@@ -3642,6 +3718,15 @@ _FLAT_API_DOC = {
     "wagr": "World Amateur Golf Ranking (wagr.com; runtime only, no key)",
     "let": "Ladies European Tour data files (ladieseuropeantour.com; runtime only, no key)",
     "cricsheet": "Cricsheet ball-by-ball files and registers (cricsheet.org; open data, credit Cricsheet)",
+    "openf1": "OpenF1 API (api.openf1.org; since 2023, CC BY-NC-SA 4.0, no key for sessions that are over)",
+    "sumo": "Sumo-API (sumo-api.com; free with a visible credit and link, no key)",
+    "ufa": "Ultimate Frisbee Association stats API (docs.ufastats.com; runtime only, no key)",
+    "mfl": "MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key)",
+    "fleaflicker": "Fleaflicker API (fleaflicker.com/api; runtime only, no key)",
+    "lovb": "League One Volleyball page data (lovb.com; runtime only, no key)",
+    "mlv": "Major League Volleyball site API (mlvb.com; runtime only, no key)",
+    "ausl": "Athletes Unlimited Softball League tables (theausl.com; runtime only, no key)",
+    "world_aquatics": "World Aquatics site API (api.worldaquatics.com; runtime only, no key)",
     "espn_content": "ESPN content API (content.core.api.espn.com/v1, news)",
     "espn_fantasy": "ESPN Fantasy API (lm-api-reads.fantasy.espn.com/apis/v3; public leagues, no cookies)",
     "thesportsdb": "TheSportsDB API v1 (thesportsdb.com; free test key by default, $THESPORTSDB_API_KEY to use your own)",
@@ -3675,10 +3760,17 @@ _FLAT_API_DOC = {
     "vtb_league": "VTB United League API (api.vtb-league.com)",
     "kbl": "KBL API (api.kbl.or.kr, Korea)",
     "bleague": "B.LEAGUE game contexts (S3) and pages (www.bleague.jp, Japan)",
+    "kls": "KLS statistics site (kss-live.com, Serbia)",
     "kzs": "KZS FMS public API (Basketball Federation of Slovenia)",
     "lkl": "LKL site API (lkl.lt, Lithuania)",
     "tbf": "TBF app API (miniappapi.tbf.org.tr, Turkey: BSL, TBL, KBSL)",
     "cebl": "CEBL stats API (api.data.cebl.ca, Canada)",
+    "cibacopa": "CIBACOPA site (cibacopa.mx, Mexico)",
+    "plk": "PLK site (plk.pl, Poland)",
+    "hunbasket": "Hungarian NB I/A site (hunbasket.hu, men and women)",
+    "proa": "BARMER 2. Basketball Bundesliga ProA site (2basketballbundesliga.de, Germany)",
+    "lnp": "Serie A2 (www.legapallacanestro.com, Italy)",
+    "laliganacional": "La Liga Nacional site (laliganacional.com.ar, Argentina)",
     "aba": "ABA League sites (aba-liga.com, Adriatic: ABA League and ABA League 2)",
     "easl": "EASL sync server (easl.joshricha.com, third-party over Sportradar DataCore)",
     "sportpress": "BNXT League Sportpress API (bnxt.sportpress.info, Belgium and the Netherlands)",
@@ -5211,11 +5303,25 @@ _LEAGUE_GROUPS: dict[str, str] = {
     "racing": "Motorsport",
     "mma": "Combat sports",
     "boxing": "Combat sports",
+    "sumo": "Combat sports",
     **dict.fromkeys(("rugby", "rugby_league", "australian_football"), "Rugby & Australian football"),
     **dict.fromkeys(("volleyball", "field_hockey", "water_polo"), "Volleyball, field hockey & water polo"),
+    "ultimate": "Ultimate",
+    "aquatics": "Aquatics",
     "odds": "Betting & prediction markets",
     **dict.fromkeys(
-        ("cbs", "fox", "yahoo", "espn_content", "espn_fantasy", "thesportsdb", "champion_data", "ncaa_gql"),
+        (
+            "cbs",
+            "fox",
+            "yahoo",
+            "espn_content",
+            "espn_fantasy",
+            "thesportsdb",
+            "champion_data",
+            "ncaa_gql",
+            "myfantasyleague",
+            "fleaflicker",
+        ),
         "Cross-sport providers",
     ),
 }
@@ -5244,6 +5350,7 @@ _LEAGUE_LABELS = {
     "college_softball": "College softball",
     "cricket": "Cricket",
     "golf": "Golf",
+    "kls": "KLS (Serbia)",
     "lacrosse": "Lacrosse",
     "tennis": "Tennis",
     "racing": "Racing (F1, IndyCar, NASCAR)",
@@ -5268,6 +5375,7 @@ _LEAGUE_LABELS = {
     "nbasl_gs": "NBA Summer League (Golden State)",
     "odds": "Betting odds",
     "wpbl": "Women's Pro Baseball League",
+    "ausl": "Athletes Unlimited Softball League",
     "unrivaled": "Unrivaled (3-on-3)",
     "euroleague": "EuroLeague",
     "f1": "Formula 1",
@@ -5277,6 +5385,11 @@ _LEAGUE_LABELS = {
     "boxing": "Boxing",
     "champion_data": "Champion Data (netball, rugby league)",
     "ncaa_gql": "NCAA.com scoreboards",
+    "myfantasyleague": "MyFantasyLeague",
+    "fleaflicker": "Fleaflicker",
+    "sumo": "Sumo",
+    "ultimate": "Ultimate (UFA)",
+    "aquatics": "Aquatics (World Aquatics)",
     "sihf": "SIHF (Swiss hockey)",
     "icehl": "ICE Hockey League",
     "metal": "Metal Ligaen",
@@ -5297,6 +5410,12 @@ _LEAGUE_LABELS = {
     "plg": "P. LEAGUE+",
     "dbl": "Basketligaen",
     "aba": "ABA League",
+    "cibacopa": "CIBACOPA",
+    "plk": "Polish Basketball League",
+    "hunbasket": "Hungarian NB I/A",
+    "proa": "ProA (Germany)",
+    "lnp": "Italian Serie A2 (LNP)",
+    "laliganacional": "Liga Nacional (Argentina)",
     "feb": "Spanish FEB",
     "ibba": "Israeli Premier League",
     "seriea": "Serie A",

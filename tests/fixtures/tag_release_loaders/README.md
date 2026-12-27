@@ -42,25 +42,44 @@ futures,team_box}`, `espn_nhl_futures`, `*_stats_{gravity,leverage}`, `yahoo_*`,
 `ncaa_softball_groups`) were downloaded on 2026-12-24. `espn_nhl_futures/futures_2027.parquet` is the 2026-27 season, the
 first one published, keyed by its end year.
 
+The two `ncaa_{mbb,wbb}_blended_rating` files (season 2026) were downloaded on 2026-12-26, the day they were published.
+
+The `ncaa_mfb_player_defense` file (season 2026) was downloaded on 2026-12-26, after every season was published.
+
+The six `ncaa_{mbb,wbb}_{linescore,officials,team_stats}` files (season 2027, the only one published) were downloaded on
+2026-12-26.
+
 The four `nhl_edge_*` files (season 2026, the 2025-26 season) were downloaded on 2026-12-25, the day they were published.
+
+The files of the 55 tags added on 2026-12-26 were downloaded that day: `espn_{cfb,mbb,wbb,nba,wnba,nhl,mlb}_coaches`,
+`espn_{cfb,mbb,nba,wnba,mlb}_futures`, `espn_{cfb,mbb,wbb,nba,nfl,nhl}_event_odds`,
+`espn_{nfl,nba,wnba,nhl,mlb}_{injuries,transactions}`, ten `nhl_*` tables, `nba_stats_game_{hustle,rotations}`,
+`nba_timeout_habits`, `{nba,wnba}_game_{stints,units,on_off}`, `ncaa_baseball_crosswalk`, six `nfl_*` tables and
+`espn_nfl_play_participants`. A `*_2027` file is the 2026-27 season, keyed by its end year. The three `nba_game_*` files
+were downloaded again later that day, once their seasons after 2005-06 were published.
 
 | Tags | Producer |
 |---|---|
 | `cfb_*`, `espn_cfb_adv_*` | cfbfastR-cfb-data |
-| `nfl_*`, `espn_nfl_adv_*`, `espn_nfl_drives`, `espn_nfl_pbp`, `espn_nfl_player_box`, `espn_nfl_team_box` | nfl-data |
+| `nfl_*`, `espn_nfl_adv_*`, `espn_nfl_drives`, `espn_nfl_pbp`, `espn_nfl_play_participants`, `espn_nfl_player_box`, `espn_nfl_team_box` | nfl-data |
 | `espn_nfl_depthcharts`, `espn_mlb_depthcharts` | cfbfastR-cfb-data (`python/espn_depthcharts_daily_snapshot.py`) |
 | `espn_{nfl,nba,wnba,mbb}_team_power_index` | cfbfastR-cfb-data (`python/daily_snapshots.py espn_team_power_index`) |
-| `espn_{nfl,nhl}_futures`, `espn_nfl_coaches`, `yahoo_*` | cfbfastR-cfb-data (`python/daily_snapshots.py`) |
+| `espn_*_{coaches,event_odds,futures,injuries,transactions}`, `yahoo_*` | cfbfastR-cfb-data (`python/daily_snapshots.py`) |
 | `mbb_team_adjustment_ledger` | hoopR-mbb-data |
 | `wbb_team_adjustment_ledger` | wehoop-wbb-data |
+| `ncaa_mbb_{linescore,officials,team_stats}` | ncaa-mbb-hoops-data |
+| `ncaa_wbb_{linescore,officials,team_stats}` | ncaa-wbb-hoops-data |
+| `ncaa_{mbb,wbb}_blended_rating` | sportsdataverse-data (`.github/workflows/blended-rating.yml`) |
+| `ncaa_mfb_player_defense` | ncaa-mfb-football-data |
 | `espn_mens_college_basketball_{rolling_windows,percentiles}`, `ncaa_mbb_metric_curves` | hoopR-mbb-data |
 | `espn_womens_college_basketball_{rolling_windows,percentiles}`, `ncaa_wbb_metric_curves` | wehoop-wbb-data |
 | `espn_nba_percentiles` | hoopR-nba-data |
 | `espn_wnba_percentiles` | wehoop-wnba-data |
-| `nba_stats_*` | hoopR-nba-stats-data |
-| `wnba_stats_*` | wehoop-wnba-stats-data |
+| `nba_stats_*`, `nba_game_*`, `nba_timeout_habits` | hoopR-nba-stats-data |
+| `wnba_stats_*`, `wnba_game_*` | wehoop-wnba-stats-data |
 | `nhl_edge_*` | fastRhockey-nhl-data (`python/nhl_data_build/analytics_publish.py --only edge`) |
-| `ncaa_mhockey_groups`, `ncaa_whockey_groups`, `ncaa_softball_crosswalk`, `ncaa_softball_groups`, `ncaa_tournament_games` | sdv-reference-data |
+| `nhl_*` other than `nhl_edge_*` | fastRhockey-nhl-data (`python/nhl_data_build/analytics_publish.py`) |
+| `ncaa_mhockey_groups`, `ncaa_whockey_groups`, `ncaa_softball_crosswalk`, `ncaa_softball_groups`, `ncaa_baseball_crosswalk`, `ncaa_tournament_games` | sdv-reference-data |
 
 Refresh after a producer changes a schema: download the new asset, take `head(3)` again, and update
 `tools/codegen/schemas/loader_schemas.yaml` in the same change.

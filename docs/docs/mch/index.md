@@ -108,9 +108,9 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`espn_mch_position`](reference/core/other#espn_mch_position) | [`espn_mch_position`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_position.html) |
 | [`espn_mch_positions`](reference/core/other#espn_mch_positions) | [`espn_mch_positions`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_positions.html) |
 | [`espn_mch_rankings`](reference/site/other#espn_mch_rankings) | [`espn_mch_rankings`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_rankings.html) |
-| [`espn_mch_recruiting_players`](reference/core/other#espn_mch_recruiting_players) | [`espn_mch_recruiting_players`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_recruiting_players.html) |
-| [`espn_mch_recruiting_rankings`](reference/core/other#espn_mch_recruiting_rankings) | [`espn_mch_recruiting_rankings`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_recruiting_rankings.html) |
-| [`espn_mch_recruiting_years`](reference/core/other#espn_mch_recruiting_years) | [`espn_mch_recruiting_years`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_recruiting_years.html) |
+| [`espn_mch_recruiting_players`](reference/core/recruiting#espn_mch_recruiting_players) | [`espn_mch_recruiting_players`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_recruiting_players.html) |
+| [`espn_mch_recruiting_rankings`](reference/core/recruiting#espn_mch_recruiting_rankings) | [`espn_mch_recruiting_rankings`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_recruiting_rankings.html) |
+| [`espn_mch_recruiting_years`](reference/core/recruiting#espn_mch_recruiting_years) | [`espn_mch_recruiting_years`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_recruiting_years.html) |
 | [`espn_mch_scoreboard`](reference/site/other#espn_mch_scoreboard) | [`espn_mch_scoreboard`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_scoreboard.html) |
 | [`espn_mch_season_awards`](reference/core/season-2#espn_mch_season_awards) | [`espn_mch_season_awards`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_season_awards.html) |
 | [`espn_mch_season_coaches`](reference/core/season#espn_mch_season_coaches) | [`espn_mch_season_coaches`](https://fastRhockey.sportsdataverse.org/reference/espn_mch_season_coaches.html) |

@@ -154,6 +154,42 @@ def test_blocking_is_the_blocking_function(june_2024, parts_2024):
 # ---- pitching ----
 
 
+def test_a_reliever_in_extra_innings_gets_their_leverage(june_2024):
+    plays = value._plate_appearances(june_2024["pbp"], june_2024["runners"], value._final_games(june_2024["schedule"]))
+    assert plays["scheduled_innings"].unique().to_list() == [9]
+    late = pl.read_parquet("tests/fixtures/mlb_game_state/leverage_index_2024_inning9.parquet")
+    old = june_2024["leverage"]
+    entry = value._entry_leverage(plays, late).join(
+        value._entry_leverage(plays, old), on=["game_pk", "entered"], suffix="_old"
+    )
+    assert entry.height == plays.height
+    state = plays.select(
+        "game_pk",
+        pl.col("at_bat_index").alias("entered"),
+        "inning",
+        "half_inning",
+        "base_state",
+        "outs_start",
+        "score_diff",
+    )
+    opened = entry.join(state, on=["game_pk", "entered"]).filter(
+        (pl.col("inning") > 9) & (pl.col("half_inning") == "top") & (pl.col("base_state") == "_2_")
+        & (pl.col("outs_start") == 0) & (pl.col("score_diff") == 0)
+    )  # fmt: skip
+    assert opened.height > 0
+    expected = late.filter(
+        (pl.col("inning_capped") == 10) & (pl.col("half") == "top") & (pl.col("base_state") == "_2_")
+        & (pl.col("outs_start") == 0) & (pl.col("score_diff_bucket") == 0)
+    )["leverage_index"].item()  # fmt: skip
+    assert opened["leverage_index"].unique().to_list() == [expected]
+    # a table from before extra innings had their own cells is still read, by the 9th they were pooled with
+    pooled = old.filter(
+        (pl.col("inning_capped") == 9) & (pl.col("half") == "top") & (pl.col("base_state") == "_2_")
+        & (pl.col("outs_start") == 0) & (pl.col("score_diff_bucket") == 0)
+    )["leverage_index"].item()  # fmt: skip
+    assert opened["leverage_index_old"].unique().to_list() == [pooled]
+
+
 def _pitching(june: dict[str, pl.DataFrame], flat: bool, traded: int | None = None) -> pl.DataFrame:
     """Pitching runs by pitcher, club and game; ``flat`` gives every game no contact to tell it apart."""
     plays = value._plate_appearances(june["pbp"], june["runners"], value._final_games(june["schedule"]))

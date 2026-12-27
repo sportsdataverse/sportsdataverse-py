@@ -68,11 +68,12 @@ _CASES, _PER_STEM = _cases()
 _NO_COMMITTED_CAPTURE = {"bart_wbb", "sports247", "sports247_site_pages"}
 
 # Families whose captures ARE committed, under tests/fixtures/<stem>/, but whose parsers need request context
-# (EX-SYNC-f): tools/pr_data_diff.py runs them with it (all but pleague_preciser, which nothing runs yet).
+# (EX-SYNC-f): tools/pr_data_diff.py runs them with it (all but hunbasket, whose own tests do, and pleague_preciser,
+# which nothing runs yet).
 # A capture whose parser needs none goes in native_capture_index.yaml.
 _UNMAPPED_CAPTURES = {
-    "aba", "acb", "cba", "easl", "fiba_gdap", "kbl", "kzs", "pleague_preciser", "scb", "sportpress", "tbf",
-    "vtb_infobasket", "wjbl",
+    "aba", "acb", "cba", "cibacopa", "easl", "fiba_gdap", "hunbasket", "kbl", "kls", "kzs", "laliganacional", "lnp",
+    "pleague_preciser", "plk", "proa", "scb", "sportpress", "tbf", "vtb_infobasket", "wjbl",
 }  # fmt: skip
 
 

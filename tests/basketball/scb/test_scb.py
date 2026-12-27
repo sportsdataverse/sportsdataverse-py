@@ -520,6 +520,13 @@ def test_a_refused_secret_is_re_derived_once_then_refused(net):
     assert SECRET not in str(err.value) and KEY not in str(err.value) and "HTTP 403" in str(err.value)
 
 
+def test_a_403_that_is_not_about_the_key_is_not_asked_again(net):
+    net.reply(*[_Resp(403, text="<html>Access denied</html>", headers={"Content-Type": "text/html"}) for _ in range(2)])
+    with pytest.raises(AssetFetchError, match="403"):
+        R._get(BBL + "/seasons", {})
+    assert len(net.api) == 1 and len([c for c in net.calls if c["url"] == R.KEY_PAGE]) == 1
+
+
 def test_an_echo_of_the_key_or_secret_in_a_body_is_redacted(net):
     net.reply(_Resp(200, text=json.dumps({"status": "error", "error": f"bad key {KEY} secret {SECRET}"})))
     with pytest.raises(AssetFetchError) as err:

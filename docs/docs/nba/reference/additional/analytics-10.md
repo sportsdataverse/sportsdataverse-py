@@ -407,10 +407,13 @@ A structural sibling of `players_on_court_from_pbp` — same
 sort tail — whose only difference is *how each period is seeded*: when
 that period's range-boxscore (`_period_box_oncourt`) narrows to
 exactly 5 on-court candidates for a team, the period is seeded EXACTLY
-from it; otherwise it falls back to the same gamerotation-free
-first-appearance inference `players_on_court_from_pbp` uses
-(`_period_starters`, carrying the prior period's ending lineup as
-the silent-starter fallback). See `_period_box_oncourt` for the
+from it; otherwise it falls back to what `players_on_court_from_pbp`
+does: the listed starters of `raw_box` for the first period, and for the
+others first-appearance inference (`_period_starters`, carrying the
+prior period's ending lineup as the silent-starter fallback). It also falls
+back when the five from the box leave more of the period's plays to players
+off the floor than that inference does: a few games' range boxes list the
+wrong players (WNBA 1020700066). See `_period_box_oncourt` for the
 narrowing recipe (empirically re-derived against pbpstats'
 `StartOfPeriod._get_starters_from_boxscore_request` — see that
 function's docstring for the concrete evidence behind its zero-sentinel
@@ -444,7 +447,7 @@ late, stat-less bench appearance (see
 |---|---|---|---|
 | `enhanced_pbp` | `DataFrame` |  | Output of `~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`. Must carry `game_id`, `action_number`, `order_index`, `period`, `team_id`, `person_id`, `player_name`, `player_name_i`, `description`, `is_substitution`. |
 | `period_boxscores` | `Dict[int, dict]` |  | `{period: raw_boxscoretraditionalv3_range_payload}` — one entry per period, captured at that period's `_period_start_range` window. A missing period key falls back to pbp seeding for that period only (never raises). |
-| `raw_box` | `Optional[dict]` | `None` | Optional raw full-game `boxscoretraditionalv3` payload (the same one `players_on_court_from_pbp` and `boxscore_home_away` consume) — supplies the full-roster name map described above. `None` (default) falls back to resolving names from `period_boxscores` + pbp actors only. |
+| `raw_box` | `Optional[dict]` | `None` | Optional raw full-game `boxscoretraditionalv3` payload (the same one `players_on_court_from_pbp` and `boxscore_home_away` consume) — supplies the full-roster name map described above, and the listed starters that seed the first period when its own box doesn't. `None` (default) falls back to resolving names from `period_boxscores` + pbp actors only, and to inferring the first period's five from its plays. |
 | `home_team_id` | `int` |  | Home team id (from `boxscore_home_away`). |
 | `away_team_id` | `int` |  | Away team id (from `boxscore_home_away`). |
 

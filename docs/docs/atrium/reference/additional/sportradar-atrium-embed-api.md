@@ -17,11 +17,11 @@ The sdv season key (END year) of a site's `year`, or `None` when it cannot be ma
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `website_id` | `Any` |  | the site (see `SITES`). |
-| `year` | `Any` |  | the `year` of a `data.seasons.seasons[]` row (START year on site 12, the calendar year elsewhere). |
+| `year` | `Any` |  | the `year` of a `data.seasons.seasons[]` row (START year on sites 12 and 326, the calendar year elsewhere). |
 
 **Returns**
 
-`year + 1` for site 12 (2025 -> 2026 = 2025-26), `year` for the calendar-year sites, `None` for an unregistered site, site 236 (no season list) or a non-integer year. A value that cannot be mapped returns `None`.
+`year + 1` for sites 12 and 326 (2025 -> 2026 = 2025-26), `year` for the calendar-year sites, `None` for an unregistered site, site 236 (no season list) or a non-integer year. A value that cannot be mapped returns `None`.
 
 **Example**
 
@@ -218,7 +218,7 @@ A polars/pandas DataFrame by default; the raw JSON `Dict` when `return_parsed=Fa
 | `season_id` | String | Season UUID the page is about (the site's default season when none was asked). |
 | `competition_id` | String | Competition UUID of the season. |
 | `competition_name` | String | Competition name in the site's language, e.g. Betclic ELITE or LIGA CALIENTE.MX LNBP. |
-| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
+| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12) and Montenegro (site 326), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
 | `fixture_id` | String | Game UUID (fixture); the key of every game frame and of the fixture_detail routes. |
 | `fixture_type` | String | Kind of game as sent: REGULAR, PLAYOFF, ... (the set is open). |
 | `name` | String | Fixture name as the site prints it (e.g. Paris - Lyon-Villeurbanne); null on LNBP. |
@@ -303,8 +303,8 @@ A polars/pandas DataFrame by default; the raw JSON `Dict` when `return_parsed=Fa
 | `competition_name` | String | Competition name in the site's language; the same name can appear for several years. |
 | `season_name` | String | Season name in the site's language, e.g. Betclic ELITE 2025. |
 | `abbreviation_local` | String | Local abbreviation of the season; null in every body seen. |
-| `year` | Int64 | The site's own year of the season: the START year on LNB (site 12), the calendar year elsewhere. |
-| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
+| `year` | Int64 | The site's own year of the season: the START year on LNB (site 12) and Montenegro (site 326), the calendar year elsewhere. |
+| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12) and Montenegro (site 326), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
 | `is_default_season` | Boolean | True for the season the body is about (the site's default when none was asked). |
 
 **Raises**
@@ -421,7 +421,7 @@ A polars/pandas DataFrame by default; the raw JSON `Dict` when `return_parsed=Fa
 |---|---|---|
 | `website_id` | Int64 | Site config id the body came from (12 LNB, 14 LNBP, 3 NBL1, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro), read from the body's links.self. |
 | `season_id` | String | Season UUID of the table. |
-| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
+| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12) and Montenegro (site 326), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
 | `group` | String | Label of the table when the standings hold several groups; null for a single table. |
 | `position` | Int64 | League table position (1 = first). |
 | `entity_id` | String | Team UUID of the row. |
@@ -795,7 +795,7 @@ A polars/pandas DataFrame by default; the raw JSON `Dict` when `return_parsed=Fa
 | `season_id` | String | Season UUID the page is about (the site's default season when none was asked). |
 | `competition_id` | String | Competition UUID of the season. |
 | `competition_name` | String | Competition name in the site's language, e.g. Betclic ELITE or LIGA CALIENTE.MX LNBP. |
-| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
+| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12) and Montenegro (site 326), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
 | `fixture_id` | String | Game UUID (fixture); the key of every game frame and of the fixture_detail routes. |
 | `fixture_type` | String | Kind of game as sent: REGULAR, PLAYOFF, ... (the set is open). |
 | `name` | String | Fixture name as the site prints it (e.g. Paris - Lyon-Villeurbanne); null on LNBP. |
@@ -880,8 +880,8 @@ A polars/pandas DataFrame by default; the raw JSON `Dict` when `return_parsed=Fa
 | `competition_name` | String | Competition name in the site's language; the same name can appear for several years. |
 | `season_name` | String | Season name in the site's language, e.g. Betclic ELITE 2025. |
 | `abbreviation_local` | String | Local abbreviation of the season; null in every body seen. |
-| `year` | Int64 | The site's own year of the season: the START year on LNB (site 12), the calendar year elsewhere. |
-| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
+| `year` | Int64 | The site's own year of the season: the START year on LNB (site 12) and Montenegro (site 326), the calendar year elsewhere. |
+| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12) and Montenegro (site 326), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
 | `is_default_season` | Boolean | True for the season the body is about (the site's default when none was asked). |
 
 **Raises**

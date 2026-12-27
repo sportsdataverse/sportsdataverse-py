@@ -1,0 +1,24 @@
+schema: hockey_league_overlap
+kind: dataframe
+columns:
+- name: league_a
+  type: character
+  description: ''
+- name: league_b
+  type: character
+  description: ''
+- name: players
+  type: integer
+  description: ''
+- name: same_season
+  type: integer
+  description: ''
+- name: a_then_b
+  type: integer
+  description: ''
+- name: b_then_a
+  type: integer
+  description: ''
+- name: linked
+  type: integer
+  description: ''

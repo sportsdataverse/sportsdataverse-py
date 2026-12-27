@@ -162,7 +162,8 @@ def test_a_short_handed_goal_ends_the_minor(positions) -> None:
     The PWHL lets the player out of the box for that, so the shot at 3362 is one at even strength.
     """
     pbp, shifts = _read("late_pull_pbp"), _read("late_pull_shifts")
-    context = pwhl_shot_shift_context(pbp, shifts, positions)
+    with pytest.warns(UserWarning, match=r"12 skater\(s\) have no position"):  # the rosters are three other games
+        context = pwhl_shot_shift_context(pbp, shifts, positions)
     shots = context.filter(pl.col("event_id").is_in([827, 840]))
     assert shots.select("for_penalty_length", "for_penalty_time_left").rows() == [(120, 93), (0, 0)]
 

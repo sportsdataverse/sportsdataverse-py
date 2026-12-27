@@ -19,8 +19,11 @@ from sportsdataverse.soccer.uefa_parsers import *  # noqa: F401,F403
 # Hand-written modules homed directly at ``sportsdataverse.soccer``.
 from sportsdataverse.soccer.soccer_events import *  # noqa: F401,F403
 from sportsdataverse.soccer.spadl import *  # noqa: F401,F403
+from sportsdataverse.soccer.spadl_wyscout import *  # noqa: F401,F403
 from sportsdataverse.soccer.xthreat import *  # noqa: F401,F403
+from sportsdataverse.soccer.vaep import *  # noqa: F401,F403
 from sportsdataverse.soccer.match_measures import *  # noqa: F401,F403
+from sportsdataverse.soccer.team_xg import *  # noqa: F401,F403
 from sportsdataverse.soccer.soccer_reep_crosswalk import *  # noqa: F401,F403
 from sportsdataverse.soccer.soccer_transfermarkt import *  # noqa: F401,F403
 from sportsdataverse.soccer.soccer_game_story import *  # noqa: F401,F403
@@ -30,6 +33,6 @@ from sportsdataverse.soccer.soccer_loaders import *
 
 # Sub-league packages — imported so ``sportsdataverse.soccer.<leaf>`` is reachable
 # as an attribute on this container module (0.0.65+).
-from sportsdataverse.soccer import bundesliga, epl, laliga, ligamx  # noqa: F401,E402
-from sportsdataverse.soccer import ligue1, mls, nwsl, seriea  # noqa: F401,E402
-from sportsdataverse.soccer import ucl, uel, wc, wwc  # noqa: F401,E402
+from sportsdataverse.soccer import bundesliga, epl, laliga, ligamx
+from sportsdataverse.soccer import ligue1, mls, nwsl, seriea
+from sportsdataverse.soccer import ucl, uel, wc, wwc

@@ -1,0 +1,4345 @@
+{
+ "AgeGroup": null,
+ "Comment": null,
+ "DisciplineName": "Women's 1m Springboard",
+ "DisciplineStartDate": "2025-07-26",
+ "DisciplineStartTime": "10:02:00",
+ "DisciplineEndDate": "2025-07-26",
+ "DisciplineEndTime": "19:02:00",
+ "EventName": "World Aquatics Championships - Singapore 2025",
+ "EventOfficialName": "World Aquatics Championships - Singapore 2025",
+ "EventResultDate": "2025-07-26",
+ "EventResultTime": "19:02:00",
+ "EventResultUtcDateTime": "2025-07-26T11:02:00",
+ "Heats": [
+  {
+   "CurrentGroup": null,
+   "CurrentRound": null,
+   "BracketFormat": false,
+   "EndDate": "2025-07-26",
+   "EndTime": "19:02:00",
+   "EndUtcDateTime": "2025-07-26T11:02:00",
+   "Name": "Finals",
+   "UnitCode": "01",
+   "PhaseCode": "100",
+   "DisciplineCode": "001",
+   "SportCode": "DV",
+   "PhaseName": "Finals",
+   "Order": null,
+   "Date": "2025-07-26",
+   "Time": "19:02:00",
+   "UtcDateTime": "2025-07-26T11:02:00",
+   "Results": [
+    {
+     "TotalPoints": "308.00",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "44.85",
+       "DiveRank": "12",
+       "TotalPoints": "44.85",
+       "OverallRank": "12",
+       "PointsBehind": "17.55",
+       "JudgesScores": [
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "305C",
+       "DD": "3.0",
+       "DivePoints": "66.00",
+       "DiveRank": "1",
+       "TotalPoints": "110.85",
+       "OverallRank": "1",
+       "PointsBehind": null,
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "405C",
+       "DD": "3.1",
+       "DivePoints": "66.65",
+       "DiveRank": "1",
+       "TotalPoints": "177.50",
+       "OverallRank": "1",
+       "PointsBehind": null,
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "107C",
+       "DD": "3.0",
+       "DivePoints": "58.50",
+       "DiveRank": "=2",
+       "TotalPoints": "236.00",
+       "OverallRank": "1",
+       "PointsBehind": null,
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5152B",
+       "DD": "3.2",
+       "DivePoints": "72.00",
+       "DiveRank": "1",
+       "TotalPoints": "308.00",
+       "OverallRank": "1",
+       "PointsBehind": null,
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": null,
+     "BiographyId": "887641",
+     "Rank": 1,
+     "HeatRank": 1,
+     "NAT": "AUS",
+     "FullName": "KEENEY Maddison",
+     "MedalTag": "G",
+     "AthleteResultAge": 29,
+     "PersonId": "368575e4-e59c-4391-8f3a-11a27ecd0886"
+    },
+    {
+     "TotalPoints": "290.25",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "51.60",
+       "DiveRank": "=4",
+       "TotalPoints": "51.60",
+       "OverallRank": "=4",
+       "PointsBehind": "10.80",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "58.50",
+       "DiveRank": "=2",
+       "TotalPoints": "110.10",
+       "OverallRank": "=2",
+       "PointsBehind": "0.75",
+       "JudgesScores": [
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "51.75",
+       "DiveRank": "=4",
+       "TotalPoints": "161.85",
+       "OverallRank": "=2",
+       "PointsBehind": "15.65",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "305C",
+       "DD": "3.0",
+       "DivePoints": "66.00",
+       "DiveRank": "1",
+       "TotalPoints": "227.85",
+       "OverallRank": "2",
+       "PointsBehind": "8.15",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "62.40",
+       "DiveRank": "3",
+       "TotalPoints": "290.25",
+       "OverallRank": "2",
+       "PointsBehind": "17.75",
+       "JudgesScores": [
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "17.75",
+     "Rank": 2,
+     "HeatRank": 2,
+     "NAT": "CHN",
+     "FullName": "LI Yajie",
+     "MedalTag": "S",
+     "AthleteResultAge": 23,
+     "PersonId": "a81546e7-9536-484b-bbc4-7f61370b05f1"
+    },
+    {
+     "TotalPoints": "270.80",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "48.30",
+       "DiveRank": "11",
+       "TotalPoints": "48.30",
+       "OverallRank": "11",
+       "PointsBehind": "14.10",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "58.50",
+       "DiveRank": "=2",
+       "TotalPoints": "106.80",
+       "OverallRank": "5",
+       "PointsBehind": "4.05",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "305C",
+       "DD": "3.0",
+       "DivePoints": "54.00",
+       "DiveRank": "=2",
+       "TotalPoints": "160.80",
+       "OverallRank": "4",
+       "PointsBehind": "16.70",
+       "JudgesScores": [
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "5.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "57.20",
+       "DiveRank": "5",
+       "TotalPoints": "218.00",
+       "OverallRank": "3",
+       "PointsBehind": "18.00",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "52.80",
+       "DiveRank": "9",
+       "TotalPoints": "270.80",
+       "OverallRank": "3",
+       "PointsBehind": "37.20",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "37.20",
+     "Rank": 3,
+     "HeatRank": 3,
+     "NAT": "ITA",
+     "FullName": "PELLACANI Chiara",
+     "MedalTag": "B",
+     "AthleteResultAge": 22,
+     "PersonId": "cf176875-fdaa-4754-9fc4-16c6e151df5d"
+    },
+    {
+     "TotalPoints": "270.45",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "51.60",
+       "DiveRank": "=4",
+       "TotalPoints": "51.60",
+       "OverallRank": "=4",
+       "PointsBehind": "10.80",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "58.50",
+       "DiveRank": "=2",
+       "TotalPoints": "110.10",
+       "OverallRank": "=2",
+       "PointsBehind": "0.75",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "51.75",
+       "DiveRank": "=4",
+       "TotalPoints": "161.85",
+       "OverallRank": "=2",
+       "PointsBehind": "15.65",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "54.00",
+       "DiveRank": "=8",
+       "TotalPoints": "215.85",
+       "OverallRank": "4",
+       "PointsBehind": "20.15",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5134D",
+       "DD": "2.6",
+       "DivePoints": "54.60",
+       "DiveRank": "=6",
+       "TotalPoints": "270.45",
+       "OverallRank": "4",
+       "PointsBehind": "37.55",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "37.55",
+     "Rank": 4,
+     "HeatRank": 4,
+     "NAT": "USA",
+     "FullName": "HERNANDEZ Hailey",
+     "AthleteResultAge": 22,
+     "PersonId": "d98e27fd-6f11-4781-ace0-7364e65542c2"
+    },
+    {
+     "TotalPoints": "265.65",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "50.40",
+       "DiveRank": "=7",
+       "TotalPoints": "50.40",
+       "OverallRank": "=7",
+       "PointsBehind": "12.00",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "54.60",
+       "DiveRank": "5",
+       "TotalPoints": "105.00",
+       "OverallRank": "6",
+       "PointsBehind": "5.85",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "49.45",
+       "DiveRank": "=7",
+       "TotalPoints": "154.45",
+       "OverallRank": "5",
+       "PointsBehind": "23.05",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "54.00",
+       "DiveRank": "=8",
+       "TotalPoints": "208.45",
+       "OverallRank": "6",
+       "PointsBehind": "27.55",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "8.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "57.20",
+       "DiveRank": "5",
+       "TotalPoints": "265.65",
+       "OverallRank": "5",
+       "PointsBehind": "42.35",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "42.35",
+     "Rank": 5,
+     "HeatRank": 5,
+     "NAT": "SUI",
+     "FullName": "HEIMBERG Michelle",
+     "AthleteResultAge": 25,
+     "PersonId": "d198d7de-8a19-4c3c-b39e-d952f24ab74d"
+    },
+    {
+     "TotalPoints": "261.85",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "49.20",
+       "DiveRank": "10",
+       "TotalPoints": "49.20",
+       "OverallRank": "10",
+       "PointsBehind": "13.20",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "49.45",
+       "DiveRank": "6",
+       "TotalPoints": "98.65",
+       "OverallRank": "11",
+       "PointsBehind": "12.20",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "54.00",
+       "DiveRank": "=2",
+       "TotalPoints": "152.65",
+       "OverallRank": "6",
+       "PointsBehind": "24.85",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "58.50",
+       "DiveRank": "=2",
+       "TotalPoints": "211.15",
+       "OverallRank": "5",
+       "PointsBehind": "24.85",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5134D",
+       "DD": "2.6",
+       "DivePoints": "50.70",
+       "DiveRank": "=11",
+       "TotalPoints": "261.85",
+       "OverallRank": "6",
+       "PointsBehind": "46.15",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "46.15",
+     "BiographyId": "793455",
+     "Rank": 6,
+     "HeatRank": 6,
+     "NAT": "NAB",
+     "FullName": "ILINYKH Kristina",
+     "AthleteResultAge": 30,
+     "PersonId": "bce559ae-e3d9-44d8-b9b0-b84fc1fe8a3c"
+    },
+    {
+     "TotalPoints": "260.05",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "54.00",
+       "DiveRank": "=2",
+       "TotalPoints": "54.00",
+       "OverallRank": "=2",
+       "PointsBehind": "8.40",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "44.85",
+       "DiveRank": "=10",
+       "TotalPoints": "98.85",
+       "OverallRank": "=7",
+       "PointsBehind": "12.00",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "46.80",
+       "DiveRank": "=9",
+       "TotalPoints": "145.65",
+       "OverallRank": "9",
+       "PointsBehind": "31.85",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "55.90",
+       "DiveRank": "6",
+       "TotalPoints": "201.55",
+       "OverallRank": "8",
+       "PointsBehind": "34.45",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "58.50",
+       "DiveRank": "4",
+       "TotalPoints": "260.05",
+       "OverallRank": "7",
+       "PointsBehind": "47.95",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "47.95",
+     "Rank": 7,
+     "HeatRank": 7,
+     "NAT": "MEX",
+     "FullName": "CUEVA LOBATO Mia Zazil",
+     "AthleteResultAge": 14,
+     "PersonId": "2e69ace0-338a-49c4-8940-9a72e28051ea"
+    },
+    {
+     "TotalPoints": "258.45",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "54.00",
+       "DiveRank": "=2",
+       "TotalPoints": "54.00",
+       "OverallRank": "=2",
+       "PointsBehind": "8.40",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "44.85",
+       "DiveRank": "=10",
+       "TotalPoints": "98.85",
+       "OverallRank": "=7",
+       "PointsBehind": "12.00",
+       "JudgesScores": [
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "50.40",
+       "DiveRank": "6",
+       "TotalPoints": "149.25",
+       "OverallRank": "7",
+       "PointsBehind": "28.25",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "54.60",
+       "DiveRank": "7",
+       "TotalPoints": "203.85",
+       "OverallRank": "7",
+       "PointsBehind": "32.15",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "54.60",
+       "DiveRank": "=6",
+       "TotalPoints": "258.45",
+       "OverallRank": "8",
+       "PointsBehind": "49.55",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "49.55",
+     "Rank": 8,
+     "HeatRank": 8,
+     "NAT": "GBR",
+     "FullName": "HARPER Yasmin",
+     "AthleteResultAge": 24,
+     "PersonId": "49ea8dac-e1cf-4699-afff-a60e68b7669a"
+    },
+    {
+     "TotalPoints": "254.80",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "62.40",
+       "DiveRank": "1",
+       "TotalPoints": "62.40",
+       "OverallRank": "1",
+       "PointsBehind": null,
+       "JudgesScores": [
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "44.85",
+       "DiveRank": "=10",
+       "TotalPoints": "107.25",
+       "OverallRank": "4",
+       "PointsBehind": "3.60",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "305C",
+       "DD": "3.0",
+       "DivePoints": "25.50",
+       "DiveRank": "12",
+       "TotalPoints": "132.75",
+       "OverallRank": "12",
+       "PointsBehind": "44.75",
+       "JudgesScores": [
+        {
+         "Score": "2.0"
+        },
+        {
+         "Score": "3.0"
+        },
+        {
+         "Score": "3.0"
+        },
+        {
+         "Score": "2.0"
+        },
+        {
+         "Score": "3.0"
+        },
+        {
+         "Score": "3.0"
+        },
+        {
+         "Score": "2.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "58.50",
+       "DiveRank": "=2",
+       "TotalPoints": "191.25",
+       "OverallRank": "10",
+       "PointsBehind": "44.75",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "405C",
+       "DD": "3.1",
+       "DivePoints": "63.55",
+       "DiveRank": "2",
+       "TotalPoints": "254.80",
+       "OverallRank": "9",
+       "PointsBehind": "53.20",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "53.20",
+     "Rank": 9,
+     "HeatRank": 9,
+     "NAT": "CHN",
+     "FullName": "CHEN Jia",
+     "AthleteResultAge": 20,
+     "PersonId": "29edadbb-b4d0-450d-924a-0fd71d0aa8b0"
+    },
+    {
+     "TotalPoints": "251.45",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "51.60",
+       "DiveRank": "=4",
+       "TotalPoints": "51.60",
+       "OverallRank": "=4",
+       "PointsBehind": "10.80",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "46.80",
+       "DiveRank": "9",
+       "TotalPoints": "98.40",
+       "OverallRank": "12",
+       "PointsBehind": "12.45",
+       "JudgesScores": [
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "49.45",
+       "DiveRank": "=7",
+       "TotalPoints": "147.85",
+       "OverallRank": "8",
+       "PointsBehind": "29.65",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "51.60",
+       "DiveRank": "10",
+       "TotalPoints": "199.45",
+       "OverallRank": "9",
+       "PointsBehind": "36.55",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "52.00",
+       "DiveRank": "10",
+       "TotalPoints": "251.45",
+       "OverallRank": "10",
+       "PointsBehind": "56.55",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "56.55",
+     "Rank": 10,
+     "HeatRank": 10,
+     "NAT": "ARM",
+     "FullName": "BIBIKINA Aleksandra",
+     "AthleteResultAge": 23,
+     "PersonId": "8bcd9cc0-6a96-4c9f-b4bd-e81cf35ff3a4"
+    },
+    {
+     "TotalPoints": "234.60",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "50.40",
+       "DiveRank": "=7",
+       "TotalPoints": "50.40",
+       "OverallRank": "=7",
+       "PointsBehind": "12.00",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "48.30",
+       "DiveRank": "=7",
+       "TotalPoints": "98.70",
+       "OverallRank": "=9",
+       "PointsBehind": "12.15",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "305C",
+       "DD": "3.0",
+       "DivePoints": "34.50",
+       "DiveRank": "11",
+       "TotalPoints": "133.20",
+       "OverallRank": "11",
+       "PointsBehind": "44.30",
+       "JudgesScores": [
+        {
+         "Score": "3.5"
+        },
+        {
+         "Score": "4.0"
+        },
+        {
+         "Score": "4.0"
+        },
+        {
+         "Score": "4.0"
+        },
+        {
+         "Score": "4.0"
+        },
+        {
+         "Score": "3.5"
+        },
+        {
+         "Score": "3.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "50.70",
+       "DiveRank": "11",
+       "TotalPoints": "183.90",
+       "OverallRank": "11",
+       "PointsBehind": "52.10",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "50.70",
+       "DiveRank": "=11",
+       "TotalPoints": "234.60",
+       "OverallRank": "11",
+       "PointsBehind": "73.40",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "73.40",
+     "Rank": 11,
+     "HeatRank": 11,
+     "NAT": "SWE",
+     "FullName": "WIDERSTROM Elna",
+     "AthleteResultAge": 21,
+     "PersonId": "b956df6d-ff56-40e6-8d2e-37a38aece7b8"
+    },
+    {
+     "TotalPoints": "233.10",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "50.40",
+       "DiveRank": "=7",
+       "TotalPoints": "50.40",
+       "OverallRank": "=7",
+       "PointsBehind": "12.00",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "48.30",
+       "DiveRank": "=7",
+       "TotalPoints": "98.70",
+       "OverallRank": "=9",
+       "PointsBehind": "12.15",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "46.80",
+       "DiveRank": "=9",
+       "TotalPoints": "145.50",
+       "OverallRank": "10",
+       "PointsBehind": "32.00",
+       "JudgesScores": [
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "305C",
+       "DD": "3.0",
+       "DivePoints": "33.00",
+       "DiveRank": "12",
+       "TotalPoints": "178.50",
+       "OverallRank": "12",
+       "PointsBehind": "57.50",
+       "JudgesScores": [
+        {
+         "Score": "4.0"
+        },
+        {
+         "Score": "3.5"
+        },
+        {
+         "Score": "3.5"
+        },
+        {
+         "Score": "3.5"
+        },
+        {
+         "Score": "4.5"
+        },
+        {
+         "Score": "3.0"
+        },
+        {
+         "Score": "4.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "54.60",
+       "DiveRank": "=6",
+       "TotalPoints": "233.10",
+       "OverallRank": "12",
+       "PointsBehind": "74.90",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "74.90",
+     "Rank": 12,
+     "HeatRank": 12,
+     "NAT": "FRA",
+     "FullName": "GILLET Nais",
+     "AthleteResultAge": 22,
+     "PersonId": "e8aca9d7-d107-4f8a-92d4-0e332c7e92bc"
+    }
+   ],
+   "IsSummary": false,
+   "ExcludeFromEventSummary": false,
+   "Distance": null,
+   "ObjectState": 1,
+   "ResultStatus": "OFFICIAL"
+  },
+  {
+   "CurrentGroup": "B",
+   "CurrentRound": 5,
+   "BracketFormat": false,
+   "EndDate": "2025-07-26",
+   "EndTime": "10:02:00",
+   "EndUtcDateTime": "2025-07-26T02:02:00",
+   "Name": "Preliminaries",
+   "UnitCode": "01",
+   "PhaseCode": "900",
+   "DisciplineCode": "001",
+   "SportCode": "DV",
+   "PhaseName": "Preliminaries",
+   "Order": null,
+   "Date": "2025-07-26",
+   "Time": "10:02:00",
+   "UtcDateTime": "2025-07-26T02:02:00",
+   "Results": [
+    {
+     "TotalPoints": "301.75",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "49.45",
+       "DiveRank": "15",
+       "TotalPoints": "49.45",
+       "OverallRank": "15",
+       "PointsBehind": "10.35",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "305C",
+       "DD": "3.0",
+       "DivePoints": "63.00",
+       "DiveRank": "1",
+       "TotalPoints": "112.45",
+       "OverallRank": "2",
+       "PointsBehind": "5.05",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "405C",
+       "DD": "3.1",
+       "DivePoints": "65.10",
+       "DiveRank": "2",
+       "TotalPoints": "177.55",
+       "OverallRank": "2",
+       "PointsBehind": "0.35",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "107C",
+       "DD": "3.0",
+       "DivePoints": "57.00",
+       "DiveRank": "=2",
+       "TotalPoints": "234.55",
+       "OverallRank": "2",
+       "PointsBehind": "3.15",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5152B",
+       "DD": "3.2",
+       "DivePoints": "67.20",
+       "DiveRank": "1",
+       "TotalPoints": "301.75",
+       "OverallRank": "1",
+       "PointsBehind": null,
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": null,
+     "BiographyId": "887641",
+     "Rank": 1,
+     "HeatRank": 1,
+     "NAT": "AUS",
+     "FullName": "KEENEY Maddison",
+     "Qualified": "Q",
+     "AthleteResultAge": 29,
+     "PersonId": "368575e4-e59c-4391-8f3a-11a27ecd0886"
+    },
+    {
+     "TotalPoints": "288.85",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "59.80",
+       "DiveRank": "1",
+       "TotalPoints": "59.80",
+       "OverallRank": "1",
+       "PointsBehind": null,
+       "JudgesScores": [
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "50.60",
+       "DiveRank": "14",
+       "TotalPoints": "110.40",
+       "OverallRank": "3",
+       "PointsBehind": "7.10",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "305C",
+       "DD": "3.0",
+       "DivePoints": "67.50",
+       "DiveRank": "1",
+       "TotalPoints": "177.90",
+       "OverallRank": "1",
+       "PointsBehind": null,
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "59.80",
+       "DiveRank": "1",
+       "TotalPoints": "237.70",
+       "OverallRank": "1",
+       "PointsBehind": null,
+       "JudgesScores": [
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "405C",
+       "DD": "3.1",
+       "DivePoints": "51.15",
+       "DiveRank": "9",
+       "TotalPoints": "288.85",
+       "OverallRank": "2",
+       "PointsBehind": "12.90",
+       "JudgesScores": [
+        {
+         "Score": "5.0"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "5.0"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "5.5"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "12.90",
+     "Rank": 2,
+     "HeatRank": 2,
+     "NAT": "CHN",
+     "FullName": "CHEN Jia",
+     "Qualified": "Q",
+     "AthleteResultAge": 20,
+     "PersonId": "29edadbb-b4d0-450d-924a-0fd71d0aa8b0"
+    },
+    {
+     "TotalPoints": "283.80",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "56.40",
+       "DiveRank": "=2",
+       "TotalPoints": "56.40",
+       "OverallRank": "=2",
+       "PointsBehind": "3.40",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "61.10",
+       "DiveRank": "2",
+       "TotalPoints": "117.50",
+       "OverallRank": "1",
+       "PointsBehind": null,
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "52.90",
+       "DiveRank": "4",
+       "TotalPoints": "170.40",
+       "OverallRank": "3",
+       "PointsBehind": "7.50",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "305C",
+       "DD": "3.0",
+       "DivePoints": "51.00",
+       "DiveRank": "9",
+       "TotalPoints": "221.40",
+       "OverallRank": "3",
+       "PointsBehind": "16.30",
+       "JudgesScores": [
+        {
+         "Score": "5.0"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "62.40",
+       "DiveRank": "2",
+       "TotalPoints": "283.80",
+       "OverallRank": "3",
+       "PointsBehind": "17.95",
+       "JudgesScores": [
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "17.95",
+     "Rank": 3,
+     "HeatRank": 3,
+     "NAT": "CHN",
+     "FullName": "LI Yajie",
+     "Qualified": "Q",
+     "AthleteResultAge": 23,
+     "PersonId": "a81546e7-9536-484b-bbc4-7f61370b05f1"
+    },
+    {
+     "TotalPoints": "261.85",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "52.80",
+       "DiveRank": "=5",
+       "TotalPoints": "52.80",
+       "OverallRank": "=5",
+       "PointsBehind": "7.00",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "55.90",
+       "DiveRank": "3",
+       "TotalPoints": "108.70",
+       "OverallRank": "4",
+       "PointsBehind": "8.80",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "51.75",
+       "DiveRank": "6",
+       "TotalPoints": "160.45",
+       "OverallRank": "4",
+       "PointsBehind": "17.45",
+       "JudgesScores": [
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "46.80",
+       "DiveRank": "=16",
+       "TotalPoints": "207.25",
+       "OverallRank": "4",
+       "PointsBehind": "30.45",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "54.60",
+       "DiveRank": "=5",
+       "TotalPoints": "261.85",
+       "OverallRank": "4",
+       "PointsBehind": "39.90",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "39.90",
+     "Rank": 4,
+     "HeatRank": 4,
+     "NAT": "SUI",
+     "FullName": "HEIMBERG Michelle",
+     "Qualified": "Q",
+     "AthleteResultAge": 25,
+     "PersonId": "d198d7de-8a19-4c3c-b39e-d952f24ab74d"
+    },
+    {
+     "TotalPoints": "258.35",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "56.40",
+       "DiveRank": "=2",
+       "TotalPoints": "56.40",
+       "OverallRank": "=2",
+       "PointsBehind": "3.40",
+       "JudgesScores": [
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "44.85",
+       "DiveRank": "=25",
+       "TotalPoints": "101.25",
+       "OverallRank": "8",
+       "PointsBehind": "16.25",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "49.20",
+       "DiveRank": "9",
+       "TotalPoints": "150.45",
+       "OverallRank": "5",
+       "PointsBehind": "27.45",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "49.40",
+       "DiveRank": "14",
+       "TotalPoints": "199.85",
+       "OverallRank": "8",
+       "PointsBehind": "37.85",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "58.50",
+       "DiveRank": "3",
+       "TotalPoints": "258.35",
+       "OverallRank": "5",
+       "PointsBehind": "43.40",
+       "JudgesScores": [
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "8.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "43.40",
+     "Rank": 5,
+     "HeatRank": 5,
+     "NAT": "GBR",
+     "FullName": "HARPER Yasmin",
+     "Qualified": "Q",
+     "AthleteResultAge": 24,
+     "PersonId": "49ea8dac-e1cf-4699-afff-a60e68b7669a"
+    },
+    {
+     "TotalPoints": "253.40",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "50.40",
+       "DiveRank": "=7",
+       "TotalPoints": "50.40",
+       "OverallRank": "=7",
+       "PointsBehind": "9.40",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "48.30",
+       "DiveRank": "17",
+       "TotalPoints": "98.70",
+       "OverallRank": "11",
+       "PointsBehind": "18.80",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "46.80",
+       "DiveRank": "=15",
+       "TotalPoints": "145.50",
+       "OverallRank": "8",
+       "PointsBehind": "32.40",
+       "JudgesScores": [
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "53.30",
+       "DiveRank": "8",
+       "TotalPoints": "198.80",
+       "OverallRank": "10",
+       "PointsBehind": "38.90",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "54.60",
+       "DiveRank": "=5",
+       "TotalPoints": "253.40",
+       "OverallRank": "6",
+       "PointsBehind": "48.35",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "48.35",
+     "Rank": 6,
+     "HeatRank": 6,
+     "NAT": "SWE",
+     "FullName": "WIDERSTROM Elna",
+     "Qualified": "Q",
+     "AthleteResultAge": 21,
+     "PersonId": "b956df6d-ff56-40e6-8d2e-37a38aece7b8"
+    },
+    {
+     "TotalPoints": "251.45",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "45.60",
+       "DiveRank": "=34",
+       "TotalPoints": "45.60",
+       "OverallRank": "=34",
+       "PointsBehind": "14.20",
+       "JudgesScores": [
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "44.85",
+       "DiveRank": "=25",
+       "TotalPoints": "90.45",
+       "OverallRank": "29",
+       "PointsBehind": "27.05",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "53.30",
+       "DiveRank": "3",
+       "TotalPoints": "143.75",
+       "OverallRank": "11",
+       "PointsBehind": "34.15",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "305C",
+       "DD": "3.0",
+       "DivePoints": "57.00",
+       "DiveRank": "=2",
+       "TotalPoints": "200.75",
+       "OverallRank": "5",
+       "PointsBehind": "36.95",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "50.70",
+       "DiveRank": "=10",
+       "TotalPoints": "251.45",
+       "OverallRank": "7",
+       "PointsBehind": "50.30",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "50.30",
+     "Rank": 7,
+     "HeatRank": 7,
+     "NAT": "FRA",
+     "FullName": "GILLET Nais",
+     "Qualified": "Q",
+     "AthleteResultAge": 22,
+     "PersonId": "e8aca9d7-d107-4f8a-92d4-0e332c7e92bc"
+    },
+    {
+     "TotalPoints": "251.10",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "48.30",
+       "DiveRank": "18",
+       "TotalPoints": "48.30",
+       "OverallRank": "18",
+       "PointsBehind": "11.50",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "54.60",
+       "DiveRank": "=4",
+       "TotalPoints": "102.90",
+       "OverallRank": "6",
+       "PointsBehind": "14.60",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "43.20",
+       "DiveRank": "27",
+       "TotalPoints": "146.10",
+       "OverallRank": "7",
+       "PointsBehind": "31.80",
+       "JudgesScores": [
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "54.60",
+       "DiveRank": "=6",
+       "TotalPoints": "200.70",
+       "OverallRank": "6",
+       "PointsBehind": "37.00",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "50.40",
+       "DiveRank": "=13",
+       "TotalPoints": "251.10",
+       "OverallRank": "8",
+       "PointsBehind": "50.65",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "50.65",
+     "Rank": 8,
+     "HeatRank": 8,
+     "NAT": "ITA",
+     "FullName": "PELLACANI Chiara",
+     "Qualified": "Q",
+     "AthleteResultAge": 22,
+     "PersonId": "cf176875-fdaa-4754-9fc4-16c6e151df5d"
+    },
+    {
+     "TotalPoints": "245.45",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "50.40",
+       "DiveRank": "=7",
+       "TotalPoints": "50.40",
+       "OverallRank": "=7",
+       "PointsBehind": "9.40",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "52.00",
+       "DiveRank": "6",
+       "TotalPoints": "102.40",
+       "OverallRank": "7",
+       "PointsBehind": "15.10",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "47.15",
+       "DiveRank": "=13",
+       "TotalPoints": "149.55",
+       "OverallRank": "6",
+       "PointsBehind": "28.35",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "50.40",
+       "DiveRank": "13",
+       "TotalPoints": "199.95",
+       "OverallRank": "7",
+       "PointsBehind": "37.75",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5134D",
+       "DD": "2.6",
+       "DivePoints": "45.50",
+       "DiveRank": "=23",
+       "TotalPoints": "245.45",
+       "OverallRank": "9",
+       "PointsBehind": "56.30",
+       "JudgesScores": [
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "6.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "56.30",
+     "Rank": 9,
+     "HeatRank": 9,
+     "NAT": "USA",
+     "FullName": "HERNANDEZ Hailey",
+     "Qualified": "Q",
+     "AthleteResultAge": 22,
+     "PersonId": "d98e27fd-6f11-4781-ace0-7364e65542c2"
+    },
+    {
+     "TotalPoints": "244.70",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "49.20",
+       "DiveRank": "=16",
+       "TotalPoints": "49.20",
+       "OverallRank": "=16",
+       "PointsBehind": "10.60",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "46.00",
+       "DiveRank": "=23",
+       "TotalPoints": "95.20",
+       "OverallRank": "19",
+       "PointsBehind": "22.30",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "46.80",
+       "DiveRank": "=15",
+       "TotalPoints": "142.00",
+       "OverallRank": "15",
+       "PointsBehind": "35.90",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "55.90",
+       "DiveRank": "4",
+       "TotalPoints": "197.90",
+       "OverallRank": "11",
+       "PointsBehind": "39.80",
+       "JudgesScores": [
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5134D",
+       "DD": "2.6",
+       "DivePoints": "46.80",
+       "DiveRank": "=15",
+       "TotalPoints": "244.70",
+       "OverallRank": "10",
+       "PointsBehind": "57.05",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "6.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "57.05",
+     "BiographyId": "793455",
+     "Rank": 10,
+     "HeatRank": 10,
+     "NAT": "NAB",
+     "FullName": "ILINYKH Kristina",
+     "Qualified": "Q",
+     "AthleteResultAge": 30,
+     "PersonId": "bce559ae-e3d9-44d8-b9b0-b84fc1fe8a3c"
+    },
+    {
+     "TotalPoints": "242.40",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "50.40",
+       "DiveRank": "=7",
+       "TotalPoints": "50.40",
+       "OverallRank": "=7",
+       "PointsBehind": "9.40",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "46.00",
+       "DiveRank": "=23",
+       "TotalPoints": "96.40",
+       "OverallRank": "17",
+       "PointsBehind": "21.10",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "42.00",
+       "DiveRank": "=28",
+       "TotalPoints": "138.40",
+       "OverallRank": "21",
+       "PointsBehind": "39.50",
+       "JudgesScores": [
+        {
+         "Score": "5.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "5.0"
+        },
+        {
+         "Score": "5.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "50.70",
+       "DiveRank": "=10",
+       "TotalPoints": "189.10",
+       "OverallRank": "15",
+       "PointsBehind": "48.60",
+       "JudgesScores": [
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "53.30",
+       "DiveRank": "8",
+       "TotalPoints": "242.40",
+       "OverallRank": "11",
+       "PointsBehind": "59.35",
+       "JudgesScores": [
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "59.35",
+     "Rank": 11,
+     "HeatRank": 11,
+     "NAT": "MEX",
+     "FullName": "CUEVA LOBATO Mia Zazil",
+     "Qualified": "Q",
+     "AthleteResultAge": 14,
+     "PersonId": "2e69ace0-338a-49c4-8940-9a72e28051ea"
+    },
+    {
+     "TotalPoints": "242.15",
+     "Dives": [
+      {
+       "DiveOrder": 1,
+       "DiveNo": "403B",
+       "DD": "2.4",
+       "DivePoints": "46.80",
+       "DiveRank": "=22",
+       "TotalPoints": "46.80",
+       "OverallRank": "=22",
+       "PointsBehind": "13.00",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 2,
+       "DiveNo": "105B",
+       "DD": "2.6",
+       "DivePoints": "50.70",
+       "DiveRank": "=7",
+       "TotalPoints": "97.50",
+       "OverallRank": "=12",
+       "PointsBehind": "20.00",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 3,
+       "DiveNo": "203B",
+       "DD": "2.3",
+       "DivePoints": "47.15",
+       "DiveRank": "=13",
+       "TotalPoints": "144.65",
+       "OverallRank": "9",
+       "PointsBehind": "33.25",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "7.0"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 4,
+       "DiveNo": "303B",
+       "DD": "2.4",
+       "DivePoints": "46.80",
+       "DiveRank": "=16",
+       "TotalPoints": "191.45",
+       "OverallRank": "13",
+       "PointsBehind": "46.25",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      },
+      {
+       "DiveOrder": 5,
+       "DiveNo": "5333D",
+       "DD": "2.6",
+       "DivePoints": "50.70",
+       "DiveRank": "=10",
+       "TotalPoints": "242.15",
+       "OverallRank": "12",
+       "PointsBehind": "59.60",
+       "JudgesScores": [
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.0"
+        },
+        {
+         "Score": "6.5"
+        },
+        {
+         "Score": "6.5"
+        }
+       ]
+      }
+     ],
+     "PointsBehind": "59.60",
+     "Rank": 12,
+     "HeatRank": 12,
+     "NAT": "ARM",
+     "FullName": "BIBIKINA Aleksandra",
+     "Qualified": "Q",
+     "AthleteResultAge": 23,
+     "PersonId": "8bcd9cc0-6a96-4c9f-b4bd-e81cf35ff3a4"
+    }
+   ],
+   "IsSummary": false,
+   "ExcludeFromEventSummary": false,
+   "Distance": null,
+   "ObjectState": 1,
+   "ResultStatus": "OFFICIAL"
+  }
+ ],
+ "TimingAndScoringPartnerName": "Omega",
+ "TimingAndScoringPartnerLogo1": "5ec8f6b9-fc8c-4c67-ba60-d3b0abfab32c",
+ "TimingAndScoringPartnerLogo2": "f5b08bb2-e8b7-47c2-a7b5-9809802ee141",
+ "TimingAndScoringPartnerLogo3": "c607d205-52d5-486f-9da1-daac4062a52f",
+ "TimingAndScoringPartnerLogo4": "413228fe-62e5-4a2f-8f3a-985de920ba19",
+ "DisciplineCode": "001",
+ "SportCode": "DV",
+ "Id": "03f597d0-b323-4660-9be3-b65bae0c95b0",
+ "LastChange": "0001-01-01T00:00:00",
+ "_request": {
+  "event_id": "03f597d0-b323-4660-9be3-b65bae0c95b0"
+ }
+}

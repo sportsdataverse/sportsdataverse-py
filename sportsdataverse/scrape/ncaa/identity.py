@@ -296,6 +296,42 @@ def _schedule_aliases(
     return aliases
 
 
+@lru_cache(maxsize=1)
+def _school_names() -> tuple[tuple[str, ...], ...]:
+    """The names stats.ncaa.org has used for one school, for every school with more than one.
+
+    Read from the bundled NCAA-to-ESPN crosswalks of both leagues: names that share an ESPN team id
+    ("FDU" and "Fairleigh Dickinson", "NIU" and "Northern Ill.").
+    """
+    from sportsdataverse.mbb.mbb_ncaa_espn_crosswalk import _packaged_crosswalk
+
+    names: dict[int, set[str]] = {}
+    for league in ("mbb", "wbb"):
+        rows = _packaged_crosswalk(league).select("espn_team_id", "ncaa_team").drop_nulls().unique()
+        for espn_id, name in rows.iter_rows():
+            names.setdefault(espn_id, set()).add(name)
+    return tuple(tuple(sorted(group)) for _, group in sorted(names.items()) if len(group) > 1)
+
+
+def _school_aliases(
+    teams: dict[str, dict[str, str | None]], sides: list[tuple[str, str | None]]
+) -> dict[str, dict[str, str | None]]:
+    """``other name of a school in this game -> team-index row``, from :func:`_school_names`.
+
+    For the games :func:`_schedule_aliases` cannot settle (the team's own schedule row is missing or
+    disagrees on home and away), and for a play or shot that names a school otherwise than the page's
+    header does (contest 2153398: header "NIU", shots "Northern Ill."). A school is used only when the
+    season's index holds exactly one of its names, and never when both sides would be that school.
+    """
+    aliases: dict[str, dict[str, str | None]] = {}
+    for group in _school_names():
+        known = [name for name in group if name in teams]
+        playing = [name for _side, name in sides if name in group]
+        if len(known) == 1 and len(playing) == 1:
+            aliases.update({name: teams[known[0]] for name in group if name not in teams})
+    return aliases
+
+
 def _with_renamed_sides(
     teams: dict[str, dict[str, str | None]],
     sides: list[tuple[str, str | None]],
@@ -304,12 +340,12 @@ def _with_renamed_sides(
     season: int | None,
     contest_id: Any,
 ) -> dict[str, dict[str, str | None]]:
-    """The team index plus this game's renamed sides (see :func:`_schedule_aliases`)."""
+    """The team index plus this game's renamed sides (:func:`_school_aliases`, then :func:`_schedule_aliases`)."""
     if season is None or not teams:
         return teams
     scheduled = load_contest_sides(str(root), league, season).get(_utf8_id(contest_id) or "")
-    aliases = _schedule_aliases(teams, sides, scheduled)
-    return {**teams, **aliases} if aliases else teams
+    teams = {**teams, **_school_aliases(teams, sides)}
+    return {**teams, **_schedule_aliases(teams, sides, scheduled)}
 
 
 @lru_cache(maxsize=8)

@@ -1,0 +1,27 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "title": "2024",
+   "season_id": 1
+  },
+  {
+   "id": 41,
+   "title": "2025",
+   "season_id": 3
+  },
+  {
+   "id": 74,
+   "title": "2026",
+   "season_id": 36
+  },
+  {
+   "id": 107,
+   "title": "2027",
+   "season_id": 102
+  }
+ ],
+ "_request": {
+  "per_page": "200"
+ }
+}

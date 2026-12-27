@@ -19,15 +19,26 @@ NFL = tuple(
 )
 FOOTBALL = ("tests/football/test_box_column_reads.py",)
 ARCHIVE = ("tests/scrape/test_scrape_persist_markers.py", "tests/scrape/test_espn_archive_writes.py")
-PWHL = ("tests/pwhl/test_pwhl_player_impact_real.py",)
+PWHL = (
+    "tests/pwhl/test_pwhl_player_impact_real.py",
+    "tests/tools/test_fit_pwhl_impact_rates.py",
+    "tests/pwhl/test_pwhl_api.py",
+)
 WBB_EXPORTS = ("tests/wbb/test_exports.py",)
 FEED_REPLAY = ("tests/contracts/test_feed_parity.py",)
-NHL_SCORING = ("tests/nhl/test_nhl_impact_xg_model.py",)
+NHL_SCORING = ("tests/nhl/test_nhl_impact_xg_model.py", "tests/tools/test_fit_nhl_replacement_level.py")
+HOCKEYTECH = ("tests/common/test_canon_hockeytech.py", "tests/hockeytech/test_shot_tables.py")
+MAIN_HISTORY = (
+    "tests/tools/test_main_checks.py",
+    "tests/tools/test_weekly_checks.py",
+    "tests/tools/test_weekly_resume.py",
+)
 TOOL_TESTS = {
+    "tools/validation/nfl_rebuild.py": "tests/tools/test_nfl_rebuild.py",
+    "tools/torvik_status.py": "tests/tools/test_torvik_status.py",
     "tools/compare_exports.py": "tests/tools/test_compare_exports.py",
     "tools/changed_quality.py": "tests/tools/test_changed_quality.py",
     "tools/worktree_audit.py": "tests/tools/test_worktree_audit.py",
-    "tools/main_checks.py": "tests/tools/test_main_checks.py",
     "tools/check_installed.py": "tests/tools/test_check_installed.py",
     "tools/run_mutants.py": "tests/tools/test_run_mutants.py",
     "tools/pr_data_diff.py": "tests/tools/test_pr_data_diff.py",
@@ -47,6 +58,7 @@ BASKETBALL = (
     "tests/test_espn_basketball_box_wrappers.py",
 )
 RUNTIME = (
+    "tests/test_dl_utils.py",
     "tests/codegen/test_runtime.py",
     "tests/codegen/test_runtime_errors.py",
     "tests/codegen/test_runtime_release.py",
@@ -86,6 +98,8 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
             + WBB_EXPORTS
             + NHL_SCORING
             + FEED_REPLAY
+            + HOCKEYTECH
+            + MAIN_HISTORY
             + tuple(TOOL_TESTS.values())
         )
     tests: tuple[str, ...] = ()
@@ -147,14 +161,24 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
     if any(path in ARCHIVE or path == "sportsdataverse/scrape/espn/persist.py" for path in paths):
         tests += ARCHIVE
     if any(
-        path in PWHL or path.startswith(("sportsdataverse/pwhl/", "tests/fixtures/pwhl_player_impact/"))
+        path in PWHL
+        or path in {"tools/fit_pwhl_impact_rates.py", "tools/fit_nhl_replacement_level.py"}
+        or path.startswith(
+            (
+                "sportsdataverse/pwhl/",
+                "tests/fixtures/pwhl_player_impact/",
+                "tests/fixtures/nhl_player_impact/pre_2070/",
+            )
+        )
         for path in paths
     ):
         tests += PWHL
     if any(path in WBB_EXPORTS or path.startswith("sportsdataverse/wbb/") for path in paths):
         tests += WBB_EXPORTS
     if any(
-        path in NHL_SCORING or path.startswith(("sportsdataverse/nhl/", "tests/fixtures/nhl_player_impact/"))
+        path in NHL_SCORING
+        or path == "tools/fit_nhl_replacement_level.py"
+        or path.startswith(("sportsdataverse/nhl/", "tests/fixtures/nhl_player_impact/"))
         for path in paths
     ):
         tests += NHL_SCORING
@@ -173,6 +197,25 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
         for path in paths
     ):
         tests += FEED_REPLAY
+    if any(
+        path in HOCKEYTECH
+        or path == "tests/hockeytech/shot_panels.py"
+        or path.startswith(("sportsdataverse/hockeytech/", "tests/fixtures/hockeytech/"))
+        for path in paths
+    ):
+        tests += HOCKEYTECH
+    if any(
+        path in MAIN_HISTORY
+        or path
+        in {
+            "tools/main_checks.py",
+            "tools/weekly_checks.py",
+            "tests/tools/main_attempts.json",
+            "tests/fixtures/ci/retry-30357513488.json",
+        }
+        for path in paths
+    ):
+        tests += MAIN_HISTORY
     replay = any(
         path == "tests/fixtures/replay_sources.json"
         or (

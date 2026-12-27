@@ -2,7 +2,7 @@ schema: soccer_espn_transfermarkt_team_crosswalk
 kind: dataframe
 columns:
 - name: espn_team_id
-  type: character
+  type: integer
   description: ''
 - name: espn_league
   type: character

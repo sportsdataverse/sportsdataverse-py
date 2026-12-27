@@ -54,5 +54,11 @@ turnover, like every college game through 2007-08. Counted by eye from its 31 re
 second-chance points on 3 free throws, Tennessee 20 on 1. ESPN calls a side's team rebound of its own miss
 "Defensive" there ("Tennessee Defensive Rebound", 142); it is an offensive rebound all the same.
 
+`mbb_280040302_pbp.parquet` (UC Davis at UC Riverside, 2007-08) and `wbb_290170041_pbp.parquet` (Syracuse at
+Connecticut, 2008-09), cut 2026-12-26 from the hoopR and wehoop releases, each have technical free throws called
+after a second-chance basket: UC Davis scores at 7:42 and shoots four at 7:03 (206-209), Connecticut scores at 3:13
+and shoots two at 2:44 (120, 121). None counts (NM-0873). Every second-chance point counted by eye: UC Riverside 12,
+UC Davis 13; Connecticut 28, Syracuse 8.
+
 `reference_count.py` reads a free throw by its play type and ends a possession with its period since the
 second-chance fix of 2026-11-30 (hoopR#290's review); re-run on the nine games it writes the same `hand_counts.yaml`.

@@ -10,6 +10,7 @@ description: "sdv-py Formula 1: endpoint references, dataset loaders and parsers
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [Jolpica F1 API (Ergast-compatible)](#jolpica-f1-api-ergast-compatible) | `api.jolpi.ca` | 17 | none (CC BY-NC-SA 4.0; 4 req/s burst, 500 req/hour) |
+| [OpenF1 API](#openf1-api) | `api.openf1.org` | 18 | none for sessions that are over (CC BY-NC-SA 4.0: credit, no commercial use) |
 | [Additional functions](reference/additional) | hand-written wrappers & helpers | 2 | — |
 
 ## Jolpica F1 API (Ergast-compatible) {#jolpica-f1-api-ergast-compatible}
@@ -18,6 +19,12 @@ description: "sdv-py Formula 1: endpoint references, dataset loaders and parsers
 |---|---:|
 | [Jolpica F1 API (api.jolpi.ca, Ergast-compatible; CC BY-NC-SA 4.0, 500 requests/hour)](reference/f1) | 15 |
 | [Hand-written wrappers](reference/additional) | 2 |
+
+## OpenF1 API {#openf1-api}
+
+| Reference | Functions |
+|---|---:|
+| [OpenF1 API (api.openf1.org; since 2023, CC BY-NC-SA 4.0, no key for sessions that are over)](reference/openf1) | 18 |
 
 ## See also
 

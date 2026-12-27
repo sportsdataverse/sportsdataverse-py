@@ -281,6 +281,23 @@ dispatch. Its jobs:
 - **`nightly red -> tracking issue`**: a failed nightly coverage, mutation or WBB export check updates
   the tracking issue labeled `nightly:red`.
 
+Before landing a PR, fetch the target branch and the PR head into a trusted checkout of the default
+branch with the development dependencies. Copy the `python tools/merge_inputs.py --pr …` command from
+the quality job summary. Run it immediately before merging, including when using admin privileges.
+It checks the open PR and both live branch tips, requires the applicable checks to have finished
+successfully and checks each initial checkout against the merge commit’s ordered parents on GitHub.
+The quality log must also contain the command for that pair. Suites tied to other or multiple PRs
+cannot supply required evidence. A missing result, partial rollup or expired log blocks verification.
+
+Keep the candidate checkout first in each required job. Before renaming jobs, narrowing path filters
+or upgrading checkout, stage compatible verification on the default branch while the existing jobs
+still run. Keep old and new jobs during the transition and remove old names only after the trusted
+policy requires their replacements. Regenerate results on the new base before landing dependent PRs.
+
+Wait for pending checks and rerun the command. If the inputs
+changed, refresh the branch and review the new result. Pass the verified head to
+`gh pr merge --match-head-commit`. This read-only check does not approve or merge anything.
+
 ### The scoreboard and its baselines
 
 For a review of the package structure and a prioritized refactoring plan, see
@@ -390,7 +407,7 @@ restores the source.
 uv run --frozen python tools/run_mutants.py --list                      # print the rows, run nothing
 uv run --frozen python tools/run_mutants.py --dry-run                   # validate every snippet + test path
 uv run --frozen python tools/run_mutants.py --only <id|finding|group>   # one row, finding or group
-uv run --frozen python tools/run_mutants.py --shard 2/12                # one round-robin CI shard
+uv run --frozen python tools/run_mutants.py --shard 2/14                # one round-robin CI shard
 uv run --frozen python tools/run_mutants.py --dry-run --paths a.py b.py  # rows touching these files
 uv run --frozen python tools/run_mutants.py --changed-since origin/main # rows this branch touches
 uv run --frozen python tools/run_mutants.py                             # every row (slow: ~20 s a row)
@@ -403,7 +420,7 @@ the rows touching the staged files, pre-push dry-runs every row, and a PR runs t
 touched rows. The full registry runs nightly; `gh workflow run quality.yml --ref <branch>` runs it
 for a branch.
 
-In CI the nightly `mutants` job is a 12-shard matrix; each shard runs `--shard I/N` with I/N taken from
+In CI the nightly `mutants` job is a 14-shard matrix; each shard runs `--shard I/N` with I/N taken from
 `strategy.job-index` / `strategy.job-total`, so editing the matrix can never leave a row unrun.
 When the slowest shard nears the job's `timeout-minutes`, add a shard or raise the timeout.
 

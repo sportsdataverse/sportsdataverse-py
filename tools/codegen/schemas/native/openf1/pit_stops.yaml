@@ -1,0 +1,24 @@
+schema: openf1_pit_stops
+kind: dataframe
+columns:
+- name: session_key
+  type: integer
+  description: ''
+- name: meeting_key
+  type: integer
+  description: ''
+- name: driver_number
+  type: integer
+  description: ''
+- name: lap_number
+  type: integer
+  description: ''
+- name: date
+  type: datetime
+  description: ''
+- name: lane_duration
+  type: numeric
+  description: ''
+- name: stop_duration
+  type: numeric
+  description: ''

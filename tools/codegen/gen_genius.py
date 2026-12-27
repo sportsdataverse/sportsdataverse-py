@@ -61,7 +61,10 @@ NOTES = [
     "nothing before 2016-17; 49946 is the second tier, 2026-27.",
     "``data.json`` carries no global team or player id: ``tno`` (1 or 2) and ``pno`` are in-game numbers. Join "
     "players across games on name, team code and shirt number; global team ids come from the hosted schedule, the "
-    "widget or ``genius_competition_games``. Only finished games are read.",
+    "widget or ``genius_competition_games``.",
+    "Only finished games are read. A game whose scorer closed the last period but not yet the game is read too: its "
+    "plays and box score can still change, and an overtime may still follow. When its plays have no ``game`` / "
+    "``end`` row, read a recent game again later.",
 ]
 
 

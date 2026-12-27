@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 import polars as pl
 
 from sportsdataverse.nhl._impact_xg import score_shots, shot_model
+from sportsdataverse.nhl._skater_positions import _with_unlisted
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
 from sportsdataverse.nhl.nhl_shot_value import _positions
@@ -79,6 +80,15 @@ def _last_names(players: pl.DataFrame) -> dict[int, str]:
     return dict(known.unique("player_id", keep="last", maintain_order=True).iter_rows())
 
 
+def _even_fives(stints: pl.DataFrame) -> list[tuple[list[int], float]]:
+    """Each side's skaters in every stint and its seconds at 5v5: 0 at any other strength."""
+    even = pl.col("strength_state") == "5v5"
+    sides = [
+        stints.select(ids=c, seconds=pl.when(even).then("duration").otherwise(0)) for c in ("home_ids", "away_ids")
+    ]
+    return [(ids or [], float(seconds)) for ids, seconds in pl.concat(sides).iter_rows()]
+
+
 def nhl_unit_ratings(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
@@ -113,6 +123,7 @@ def nhl_unit_ratings(
         players: ``load_nhl_rosters``-shaped. Pass it: with the positions a unit is the three
             forwards or the two defencemen on the ice, with their names and the whole xG. Without
             it a unit is any three (or two) skaters, and each stint's xG is split over all of them.
+            A skater it leaves out is placed by who they played with at 5v5, with a warning that names them.
             The ``"v2"`` model also reads the shooters' positions and shooting sides from it.
         strength_states: the ``strength_state`` values a unit's time, xG and members' RAPM are read
             from; ``None`` uses every state (a power-play trio then outranks the best 5v5 line).
@@ -166,6 +177,8 @@ def nhl_unit_ratings(
 
     if stints.height == 0 or rapm.height == 0:
         return pl.DataFrame(schema=_UNIT_SCHEMA)
+    if place is not None:
+        place = _with_unlisted(place, _even_fives(_stints), "nhl_unit_ratings")
 
     rapm_map = dict(zip(rapm["player_id"].to_list(), rapm["xg_rapm"].to_list(), strict=True))
 
@@ -181,7 +194,7 @@ def nhl_unit_ratings(
         ):
             ids = sorted(rec[side_ids_col] or [])
             if place is not None:  # exactly three forwards, or two defencemen: four forwards are no line
-                ids = [i for i in ids if place.get(i, "F") == want]
+                ids = [i for i in ids if place[i] == want]
                 if len(ids) > size:
                     continue
             if len(ids) < size:

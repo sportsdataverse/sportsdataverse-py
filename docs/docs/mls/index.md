@@ -10,7 +10,7 @@ description: "sdv-py MLS: endpoint references, dataset loaders and parsers for M
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 114 | none |
-| [MLS official web API](#mls-official-web-api) | `dapi.mlssoccer.com`, `sportapi.mlssoccer.com`, `stats-api.mlssoccer.com` | 13 | none |
+| [MLS official web API](#mls-official-web-api) | `dapi.mlssoccer.com`, `sportapi.mlssoccer.com`, `stats-api.mlssoccer.com` | 14 | none |
 
 ## ESPN {#espn}
 
@@ -26,7 +26,7 @@ description: "sdv-py MLS: endpoint references, dataset loaders and parsers for M
 
 | Reference | Functions |
 |---|---:|
-| [MLS official web API (mlssoccer.com)](reference/mls_api) | 13 |
+| [MLS official web API (mlssoccer.com)](reference/mls_api) | 14 |
 
 ## Examples
 

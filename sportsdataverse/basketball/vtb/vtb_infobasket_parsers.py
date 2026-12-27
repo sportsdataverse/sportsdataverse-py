@@ -617,6 +617,7 @@ def parse_vtb_infobasket_box_score(
                 "team_id": t.get("TeamID"),
                 "is_home": t.get("TeamNumber") == 1,
                 **F.flat(p, birth=True),
+                "person_id": F.plain_id(p.get("PersonID")),
             }
             data.append(F.tidy(row, counts=True))
     return _fin(data, columns, return_as_pandas, "parse_vtb_infobasket_box_score")
@@ -734,7 +735,7 @@ def parse_vtb_infobasket_pbp(
                 "start_id": F.plain_id(p.get("StartID")),
                 "team_number": tn if tn else None,
                 "team_id": team_ids.get(tn) if tn else None,
-                "person_id": F.plain_id(slot.get("PersonID") or None) if kind == 1 else None,
+                "person_id": (F.plain_id(slot.get("PersonID")) or None) if kind == 1 else None,
                 "play_zone": p.get("PlayZone"),
                 "play_x": p.get("PlayX"),
                 "play_y": p.get("PlayY"),
@@ -1288,8 +1289,9 @@ def parse_vtb_infobasket_player_game_log(
     data = []
     for g in F.rows(body.get("GameStats")):
         game = F.obj(g.get("Game"))
-        by_number = {t.get("GameTeamNumber"): t for t in F.rows(game.get("GameTeams"))}
-        mine = by_number.get(g.get("TeamNumber"), {})
+        by_number = {F.int_or_none(t.get("GameTeamNumber")): t for t in F.rows(game.get("GameTeams"))}
+        by_number.pop(None, None)  # a team without a readable number is nobody's
+        mine = F.obj(by_number.get(F.int_or_none(g.get("TeamNumber"))))
         a, b = F.obj(g.get("TeamNameA")), F.obj(g.get("TeamNameB"))
         row = {
             "person_id": body.get("PersonID"),

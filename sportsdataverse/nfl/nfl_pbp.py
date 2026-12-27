@@ -7,7 +7,9 @@ import os
 import re
 import time
 import warnings
+from collections.abc import Iterator
 from functools import reduce
+from typing import Literal as _Literal
 from typing import overload as _overload
 from importlib.resources import files as _resource_files
 
@@ -68,7 +70,7 @@ from sportsdataverse.football.box import build_defensive_players_box as _build_d
 from sportsdataverse.football.box import build_specialists_box as _build_specialists_box
 from sportsdataverse.football.box import fill_numbers as _fill_numbers
 from sportsdataverse.football.box import group_totals as _group_totals
-from sportsdataverse.football.attribution import _Side, _TextRow
+from sportsdataverse.football.attribution import _FumbleTale, _Side, _TextRow
 from sportsdataverse.football.espn_box import _SummaryHeader
 from sportsdataverse.football.espn_box import summary_header as _summary_header
 from sportsdataverse.football.espn_box import espn_passes_defended as _espn_passes_defended
@@ -515,6 +517,15 @@ _NFL_MOVED_CLUBS = {"SD": "LAC", "OAK": "LV", "STL": "LAR"}
 # and the vendor feed's "V" / lower-case-L "lll" / "ll".
 _NFL_NAME_SUFFIX_RE = re.compile(r"(?:,? (?:Jr|Sr)\.?|,? (?:III|II|IV)\b| (?:V|lll|ll)\b)\.?$")
 _NFL_RECOVERY_RE = re.compile(r"(?i)recovered by\s+([A-Z]{2,3})-")
+# What follows a loose ball in the league's text, in the order told. Capitals carry the meaning: "RECOVERED by" is the
+# other side's ball, "recovered by" the fumbler's own.
+_NFL_FUMBLE_STEP_RE = re.compile(
+    r"(?P<loose>\bFUMBLES\b|\bMUFFS\b)"
+    r"|\b(?P<by>RECOVERED|recovered) by (?P<code>[A-Z]{2,3})-"
+    r"|\b(?P<self>and recovers)\b"
+    r"|\bball out of bounds(?P<out>[^.]*)"
+    r"|\b(?P<dead>declared dead)\b"
+)
 _NFL_PENALTY_ON_RE = re.compile(r"(?i)penalty on\s+([A-Z]{2,3})\b")
 # The 2002-2004 texts name the team instead ("5 yard penalty on Giants."). These are all the names they use beside the
 # ones a code already fits (NE, NO, SF, KC, "Jax", "St. Louis"); no later season writes one after "penalty on".
@@ -621,9 +632,85 @@ def _nfl_parse_recovery_abbrevs(text: str | None) -> list[str]:
 
 
 def _nfl_parse_recovery_sides(row: _TextRow) -> list[_Side | None]:
-    """The side that recovered, per ``RECOVERED by`` clause, with a moved club's old code read as that club."""
-    codes = _nfl_parse_recovery_abbrevs(row["_clean_text"])
+    """The side that recovered, per ``RECOVERED by`` clause, with a moved club's old code read as that club.
+
+    A blocked kick picked up before anyone fumbles ("BLOCKED by ..., recovered by ARZ-R.Housler ... FUMBLES") is no
+    fumble recovery, so the text counts from the first FUMBLES or MUFFS, where it has one.
+    """
+    text = row["_clean_text"] or ""
+    loose = re.search(r"\b(?:FUMBLES|MUFFS)\b", text)
+    codes = _nfl_parse_recovery_abbrevs(text[loose.start() :] if loose else text)
     return [_nfl_side_of_abbrev(code, row["homeTeamAbbrev"], row["awayTeamAbbrev"]) for code in codes]
+
+
+# 2002-04: "Denver fumble by Danny Kanell (DEN), recovered by Dwayne Carswell (DEN), advanced for no gain."
+_NFL_FUMBLE_BY_RE = re.compile(r"\bfumble by [^()]*\((?P<by>[A-Z]{3})\), recovered by [^()]*\((?P<to>[A-Z]{3})\)")
+
+
+def _nfl_loose_balls(text: str) -> Iterator[tuple[bool, re.Match[str]]]:
+    """What became of each FUMBLES or MUFFS, in order, and whether it was a muff."""
+    muffed: bool | None = None
+    for step in _NFL_FUMBLE_STEP_RE.finditer(text):
+        if step["loose"]:
+            muffed = step["loose"] == "MUFFS"
+        elif muffed is not None:
+            yield muffed, step
+            muffed = None
+
+
+def _nfl_parse_fumbles(row: _TextRow) -> _FumbleTale | None:
+    """Who fumbled first and who lost the ball, from the league's own words, whatever ESPN calls the play.
+
+    ESPN types a lost kickoff "Fumble Recovery (Opponent)" and gives it the kicker's team as the offense, so the side
+    that fumbled can't come from the possession: "RECOVERED by TB-" is a ball the other team lost. A ball fumbled out of
+    the end zone is lost as well ("ball out of bounds in End Zone, Touchback"), a kick muffed out of it isn't: that
+    touchback is the receiver's. Nor is one that goes out elsewhere, is recovered by the man who dropped it or is
+    declared dead.
+
+    The 2002-04 texts name both men with their clubs, so the ball is lost when the two differ. Where the text has no
+    fumble in either style, or stops before it says who has the ball, ESPN's "Fumble Recovery (Opponent)" still says the
+    offense lost it; any other type gives None.
+    """
+    text = row["_clean_text"] or ""
+    if named := _NFL_FUMBLE_BY_RE.search(text):
+        return _FumbleTale(fumbler=None, lost="none" if named["by"] == named["to"] else "first")
+    fumbler: _Side | None = None
+    holder: _Side | None = None
+    lost: set[_Side | _Literal["first"]] = set()
+    told = False
+    for muffed, end in _nfl_loose_balls(text):
+        if end["by"]:
+            side = _nfl_side_of_abbrev(end["code"], row["homeTeamAbbrev"], row["awayTeamAbbrev"])
+            if side is None:
+                return None
+            other: _Side = "away" if side == "home" else "home"
+            if end["by"] == "RECOVERED":
+                lost.add(other)
+            if not told:
+                fumbler = other if end["by"] == "RECOVERED" else side
+            holder = side
+        elif "Touchback" in (end["out"] or "") and not muffed:
+            lost.add(holder or "first")
+        told = True
+    if told:
+        both = {"home", "away"} <= lost
+        return _FumbleTale(fumbler=fumbler, lost="both" if both else min(lost, default="none"))
+    # a blank, a stub like "Rush", or a text cut off after "REVERSED"
+    if row["_play_type"] == "Fumble Recovery (Opponent)" and "INTERCEPTED" not in text:
+        return _FumbleTale(fumbler=None, lost="first")
+    return None
+
+
+def _nfl_void_fumble() -> pl.Expr:
+    """A fumble the box score charges to nobody.
+
+    One on a play a penalty wiped out, one the text says the penalty took back, an onside kick the kicking team got
+    back, or a ball fumbled out of the end zone for a safety.
+    """
+    return pl.col("penalty_no_play").fill_null(False) | pl.col("text").str.contains(
+        r"(?i)nullified the fumble|penalty nullified [^.]*fumble|fumble recovery nullified"
+        r"|kicks onside|onside kick formation|fumbled? out of bounds in end ?zone for (?:a )?safety"
+    ).fill_null(False)
 
 
 def _appended_score_order(rows: list[dict]) -> dict[int, int]:
@@ -6848,6 +6935,9 @@ class NFLPlayProcess:
             parse_penalty_spot=_nfl_parse_penalty_spot,
             trust_text_side=True,
             max_penalty_yards=99,
+            ruled_text=_standing_ruling(pl.col("text")),
+            parse_fumbles=_nfl_parse_fumbles,
+            void_fumble=_nfl_void_fumble(),
         )
 
     def __add_penalty_first_down(self, play_df: pl.DataFrame) -> pl.DataFrame:

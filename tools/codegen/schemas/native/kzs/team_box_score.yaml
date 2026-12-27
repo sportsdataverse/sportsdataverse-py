@@ -85,7 +85,7 @@ columns:
   type: integer
 - description: ''
   name: plus_minus
-  type: integer
+  type: numeric
 - description: ''
   name: assists_turnover_ratio
   type: numeric

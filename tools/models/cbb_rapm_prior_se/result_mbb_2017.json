@@ -1,0 +1,97 @@
+{
+  "league": "mbb",
+  "season": 2017,
+  "usable_fraction": 0.7678950383112981,
+  "band": [
+    0.92,
+    0.98
+  ],
+  "spm": {
+    "prior_fixed": {
+      "n_players": 4374,
+      "coverage": {
+        "orapm": 0.8203017832647462,
+        "drapm": 0.9122085048010974,
+        "rapm_net": 0.8422496570644719
+      },
+      "z_sd": {
+        "orapm": 1.6771208265594735,
+        "drapm": 1.163195845285018,
+        "rapm_net": 1.54101435416435
+      },
+      "posterior_coverage_net": 1.0,
+      "pass": false,
+      "poss_se_spearman": -0.9242507248607361,
+      "prior_se_mean": null
+    },
+    "prior_variance": {
+      "n_players": 4374,
+      "coverage": {
+        "orapm": 0.9236396890717878,
+        "drapm": 0.9410150891632373,
+        "rapm_net": 0.9318701417466849
+      },
+      "z_sd": {
+        "orapm": 1.118000231056356,
+        "drapm": 1.0392726925301563,
+        "rapm_net": 1.0941199207515548
+      },
+      "posterior_coverage_net": 1.0,
+      "pass": true,
+      "poss_se_spearman": -0.9169630201283792,
+      "prior_se_mean": 0.5043403484327933
+    },
+    "median_widening": {
+      "orapm_se": 1.011075347445761,
+      "orapm_se_sampling": 1.0489656115940666,
+      "drapm_se": 1.0022684010923357,
+      "drapm_se_sampling": 1.0107732289973292,
+      "rapm_net_se": 1.0087248142527774,
+      "rapm_net_se_sampling": 1.0391864415029808
+    }
+  },
+  "pooled_spm": {
+    "prior_fixed": {
+      "n_players": 4374,
+      "coverage": {
+        "orapm": 0.8561957018747142,
+        "drapm": 0.9382716049382716,
+        "rapm_net": 0.876771833561957
+      },
+      "z_sd": {
+        "orapm": 1.5088658911152655,
+        "drapm": 1.061368189273684,
+        "rapm_net": 1.3885000669935426
+      },
+      "posterior_coverage_net": 0.9997713763145862,
+      "pass": false,
+      "poss_se_spearman": -0.9008928752443823,
+      "prior_se_mean": null
+    },
+    "prior_variance": {
+      "n_players": 4374,
+      "coverage": {
+        "orapm": 0.9410150891632373,
+        "drapm": 0.959304983996342,
+        "rapm_net": 0.9455875628715135
+      },
+      "z_sd": {
+        "orapm": 1.0435766798452901,
+        "drapm": 0.9657738934566128,
+        "rapm_net": 1.021186348324503
+      },
+      "posterior_coverage_net": 0.9997713763145862,
+      "pass": true,
+      "poss_se_spearman": -0.8999671463870028,
+      "prior_se_mean": 0.27077384803115856
+    },
+    "median_widening": {
+      "orapm_se": 1.009964963197276,
+      "orapm_se_sampling": 1.035451133187128,
+      "drapm_se": 1.002075381087292,
+      "drapm_se_sampling": 1.0075632841681113,
+      "rapm_net_se": 1.007868458830735,
+      "rapm_net_se_sampling": 1.028606688378784
+    }
+  }
+}

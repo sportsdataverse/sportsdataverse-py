@@ -91,6 +91,18 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nba_game_team_splits` | [espn_nba_game_team_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_game_team_splits) | — |
 | `load_nba_game_player_splits` | [espn_nba_game_player_splits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_game_player_splits) | — |
 | `load_nba_shot_lineups` | [nba_shot_lineups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_lineups) | — |
+| `load_nba_coaches` | [espn_nba_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_coaches) | — |
+| `load_nba_futures` | [espn_nba_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_futures) | — |
+| `load_nba_event_odds` | [espn_nba_event_odds](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_event_odds) | — |
+| `load_nba_injuries` | [espn_nba_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_injuries) | — |
+| `load_nba_transactions` | [espn_nba_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_transactions) | — |
+| `load_nba_stats_game_rotations` | [nba_stats_game_rotations](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_rotations) | — |
+| `load_nba_stats_game_hustle` | [nba_stats_game_hustle](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_hustle) | — |
+| `load_nba_timeout_habits_team` | [nba_timeout_habits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_timeout_habits) | — |
+| `load_nba_timeout_habits_coach` | [nba_timeout_habits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_timeout_habits) | — |
+| `load_nba_game_stints` | [nba_game_stints](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_stints) | — |
+| `load_nba_game_units` | [nba_game_units](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_units) | — |
+| `load_nba_game_on_off` | [nba_game_on_off](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_on_off) | — |
 
 ## Game
 
@@ -99,6 +111,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_game_rosters](loaders/game.md#load_nba_game_rosters) | Release: espn_nba_game_rosters · asset … |
 | [load_nba_game_team_splits](loaders/game.md#load_nba_game_team_splits) | Release: espn_nba_game_team_splits · asset … |
 | [load_nba_game_player_splits](loaders/game.md#load_nba_game_player_splits) | Release: espn_nba_game_player_splits · asset … |
+| [load_nba_game_stints](loaders/game.md#load_nba_game_stints) | Release: nba_game_stints · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_stints/nba_game_stints_{season}.parquet` |
+| [load_nba_game_units](loaders/game.md#load_nba_game_units) | Release: nba_game_units · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_units/nba_game_units_{season}.parquet` |
+| [load_nba_game_on_off](loaders/game.md#load_nba_game_on_off) | Release: nba_game_on_off · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_on_off/nba_game_on_off_{season}.parquet` |
 
 ## Play
 
@@ -176,6 +191,8 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_stats_zone_defense](loaders/stats-4.md#load_nba_stats_zone_defense) | Release: nba_stats_zone_defense · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_zone_defense/zone_defense_{season …` |
 | [load_nba_stats_gravity](loaders/stats-4.md#load_nba_stats_gravity) | Release: nba_stats_gravity · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_gravity/gravity_{season + 1}.parquet` |
 | [load_nba_stats_leverage](loaders/stats-4.md#load_nba_stats_leverage) | Release: nba_stats_leverage · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_leverage/leverage_{season + 1}.parquet` |
+| [load_nba_stats_game_rotations](loaders/stats-4.md#load_nba_stats_game_rotations) | Release: nba_stats_game_rotations · asset … |
+| [load_nba_stats_game_hustle](loaders/stats-4.md#load_nba_stats_game_hustle) | Release: nba_stats_game_hustle · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_game_hustle/game_hustle_{season + …` |
 
 ## Team
 
@@ -209,3 +226,10 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_group_aliases](loaders/other-2.md#load_nba_group_aliases) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_group_aliases.parquet` |
 | [load_nba_odds](loaders/other-2.md#load_nba_odds) | Release: yahoo_nba_odds · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/yahoo_nba_odds/odds_{season + 1}.parquet` |
 | [load_nba_official_seasons](loaders/other-2.md#load_nba_official_seasons) | Release: espn_nba_official_seasons · asset … |
+| [load_nba_coaches](loaders/other-2.md#load_nba_coaches) | Release: espn_nba_coaches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_coaches/coaches_{season}.parquet` |
+| [load_nba_futures](loaders/other-2.md#load_nba_futures) | Release: espn_nba_futures · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_futures/futures_{season}.parquet` |
+| [load_nba_event_odds](loaders/other-2.md#load_nba_event_odds) | Release: espn_nba_event_odds · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_event_odds/event_odds_{season}.parquet` |
+| [load_nba_injuries](loaders/other-2.md#load_nba_injuries) | Release: espn_nba_injuries · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_injuries/injuries_{season}.parquet` |
+| [load_nba_transactions](loaders/other-2.md#load_nba_transactions) | Release: espn_nba_transactions · asset … |
+| [load_nba_timeout_habits_team](loaders/other-2.md#load_nba_timeout_habits_team) | Release: nba_timeout_habits · asset … |
+| [load_nba_timeout_habits_coach](loaders/other-2.md#load_nba_timeout_habits_coach) | Release: nba_timeout_habits · asset … |

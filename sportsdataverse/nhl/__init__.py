@@ -116,9 +116,11 @@ from sportsdataverse.nhl.nhl_edge_value import nhl_edge_skating_value
 from sportsdataverse.nhl.nhl_expected_assists import nhl_expected_assists
 from sportsdataverse.nhl.nhl_faceoff_value import nhl_faceoff_value
 from sportsdataverse.nhl.nhl_penalty_value import nhl_penalty_value
+from sportsdataverse.nhl.nhl_player_projection import nhl_player_projection
 from sportsdataverse.nhl.nhl_starting_goalies import nhl_starting_goalies
 from sportsdataverse.nhl.nhl_zone_transitions import nhl_zone_transitions
 from sportsdataverse.nhl.nhl_microstat_pbp import nhl_microstat_pbp, nhl_web_pbp_to_microstat
+from sportsdataverse.nhl.nhl_live_pbp import nhl_game_pbp, nhl_web_pbp_to_full
 from sportsdataverse.nhl.nhl_game_story import nhl_game_story
 from sportsdataverse.nhl.pwhl_microstat import (
     pwhl_edge_skating_value,

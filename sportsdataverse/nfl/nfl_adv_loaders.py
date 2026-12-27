@@ -305,10 +305,11 @@ def load_nfl_adv_passing(
     """Load the ESPN NFL per-game advanced passing box (``espn_nfl_adv_passing`` release).
 
     Each row represents a passer for one offense in one game. Sacks count as plays. A passer with only
-    sacks has zero attempts. Air yards are available on completions from 2025.
+    sacks has zero attempts. Air yards cover incompletions too, from 2006, in games with the NFL's own
+    charting; preseason games and older files have ESPN's completions only, from 2025.
 
     Check each season file for ``CPOE_att`` before combining seasons. Ignore CPOE in files without
-    that count. ESPN supplies air yards only on completions, so those estimates omit misses.
+    that count: they rest on ESPN's air yards, which omit misses.
 
     In files with ``CPOE_att``, nfl-data matches attempts to native ``nfl_model_pbp`` probabilities
     when building the release. The count includes attempts with a usable probability. With at least
@@ -555,9 +556,10 @@ def load_nfl_adv_receiving(
 
     One row per (game, offense, receiver name): the receiver section of sdv-py's NFLPlayProcess.create_box_score
     over scrimmage pass plays, plus, when the team had such plays, one row per team with a null receiver_player_name
-    that collects its pass plays naming no receiver (sacks, throwaways, unattributed targets). The air-yards columns
-    are null before 2025. Published 2002-2026 (2005 included: the producer fills ESPN's text-less 2005-2008 plays
-    from the NFL's GSIS feed (266 games in 2005); Fum and Fum_Lost are 0 in 2002-2004); a season with no asset
+    that collects its pass plays naming no receiver (sacks, throwaways, unattributed targets). Air yards cover
+    incompletions too, from 2006, in games with the NFL's own charting; preseason games and older files have ESPN's
+    completions only, from 2025. Published 2002-2026 (2005 included: the producer fills ESPN's text-less 2005-2008
+    plays from the NFL's GSIS feed (266 games in 2005); Fum and Fum_Lost are 0 in 2002-2004); a season with no asset
     raises NoDataError.
 
     Args:

@@ -1,0 +1,18 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "games": [
+     {
+      "gameId": "nfl.g.20261224021",
+      "startDate": "2026-12-24-06:00",
+      "startTime": "2026-12-24T19:15:00-06:00",
+      "status": "FINAL",
+      "seasonPhase": "REGULAR_SEASON"
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

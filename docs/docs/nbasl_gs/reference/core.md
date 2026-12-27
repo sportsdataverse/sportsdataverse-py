@@ -88,7 +88,7 @@ toc_max_heading_level: 2
 | [espn_nbasl_gs_season_draft_rounds](core/season.md#espn_nbasl_gs_season_draft_rounds) | Every pick of one season's draft, round by round: one row per pick. |
 | [espn_nbasl_gs_season_draft_round_picks](core/season.md#espn_nbasl_gs_season_draft_round_picks) | Deprecated, removed in 0.4.0; use `espn_nbasl_gs_season_draft_rounds` instead. ESPN answers this draft route with HTTP 404. |
 | [espn_nbasl_gs_season_futures](core/season.md#espn_nbasl_gs_season_futures) | Season futures. |
-| [espn_nbasl_gs_season_freeagents](core/season.md#espn_nbasl_gs_season_freeagents) | Deprecated, removed in 0.4.0; use `espn_nbasl_gs_transactions` instead. ESPN answers this season route with no free agents. |
+| [espn_nbasl_gs_season_freeagents](core/season-2.md#espn_nbasl_gs_season_freeagents) | Deprecated, removed in 0.4.0; use `espn_nbasl_gs_transactions` instead. ESPN answers this season route with no free agents. |
 | [espn_nbasl_gs_season_powerindex](core/season-2.md#espn_nbasl_gs_season_powerindex) | Season power index. |
 | [espn_nbasl_gs_season_powerindex_leaders](core/season-2.md#espn_nbasl_gs_season_powerindex_leaders) | Season power index leaders. |
 | [espn_nbasl_gs_season_awards](core/season-2.md#espn_nbasl_gs_season_awards) | Season awards. |

@@ -57,12 +57,12 @@ __all__ = [
 ]
 
 # Period-row labels: "1st Quarter", and every OT spelling stats.ncaa.org emits
-# ("OT", "OT2", "1OT", "2OT", any case). _QUARTER_RE classifies period rows
-# (team stats / linescore); _OT_PERIOD_RE numbers them -- they MUST accept the
+# ("OT", "OT2", "1OT", "2OT" and, on the team stats tab, "1stOT", "2ndOT", any
+# case). _QUARTER_RE classifies period rows (team stats / linescore); _OT_PERIOD_RE numbers them -- they MUST accept the
 # same OT forms or a "1OT" row gets classified as a team/stat name.
-_OT_LABEL = r"(?:\d*\s*OT\s*\d*)"
+_OT_LABEL = r"(?:(?:\d+(?:st|nd|rd|th)?)?\s*OT\s*\d*)"
 _QUARTER_RE = re.compile(rf"^(?:(\d+)(?:st|nd|rd|th)\s+Quarter|{_OT_LABEL})$", re.I)
-_OT_PERIOD_RE = re.compile(r"^(?:(\d+)\s*OT|OT\s*(\d*))$", re.I)
+_OT_PERIOD_RE = re.compile(r"^(?:(\d+)(?:st|nd|rd|th)?\s*OT|OT\s*(\d*))$", re.I)
 
 
 def _linescore_table(soup: "BeautifulSoup") -> "Any":

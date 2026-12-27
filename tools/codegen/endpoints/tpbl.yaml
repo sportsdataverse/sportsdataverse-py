@@ -9,12 +9,12 @@ docstring:
     at least 1 s apart. SportsDataverse has not ruled on the site''s terms, so payloads
     are not redistributed as release assets.'
   - 'Coverage: three seasons so far (2024-25 = season 2025, to 2026-27 = season 2027,
-    whose regular season starts 2026-10-17). There is NO play-by-play route (none
-    of the site''s 131 JavaScript chunks calls one); the two shot lists carry court
-    coordinates only, with no shooter, game, quarter or time. Game wrappers serve
-    FINISHED games only (an unfinished game raises AssetFetchError). Names (teams
-    with their sponsor, venues, players, referees) are Traditional Chinese; the description
-    of each code column translates it.'
+    whose regular season starts 2026-10-17). The play-by-play (tpbl_pbp) has every
+    shot with its shooter and time, and the place of every field goal; the two shot
+    lists carry court coordinates only, with no shooter, game, quarter or time. Game
+    wrappers serve FINISHED games only (an unfinished game raises AssetFetchError).
+    Names (teams with their sponsor, venues, players, referees) are Traditional Chinese;
+    the description of each code column translates it.'
   - 'Ids: every route takes TPBL''s own ids (season, division, team, game, player);
     the gohoops_* ids belong to GoHoops, the stats platform behind the league, and
     are echoed beside them. The box score keys its players by gohoops_roster_id (a
@@ -24,12 +24,14 @@ docstring:
     contact fields are never returned.'
   - 'Scope checks: the box-score wrappers fetch the game detail first (one extra request)
     and refuse a stats body whose teams, final scores, quarter count or player points
-    disagree with it; the season game list, roster and player game log are checked
-    against the object asked for. The two shot lists name no team, player or division
-    in the body, so they cannot be scoped. tpbl_games(verify=True) additionally checks
-    every division''s completed games against its standings (falling back to the team-filtered
-    lists for a division whose standings answer empty, as the 2024-25 playoffs do).
-    tpbl_standings raises NoDataError for such a division.'
+    disagree with it; tpbl_pbp does the same with plays of another day, other teams
+    or other quarters, that do not cover a quarter, or whose points do not add up
+    to the running and the final score; the season game list, roster and player game
+    log are checked against the object asked for. The two shot lists name no team,
+    player or division in the body, so they cannot be scoped. tpbl_games(verify=True)
+    additionally checks every division''s completed games against its standings (falling
+    back to the team-filtered lists for a division whose standings answer empty, as
+    the 2024-25 playoffs do). tpbl_standings raises NoDataError for such a division.'
   raises:
   - 'sportsdataverse.errors.NoDataError: the API has nothing for the request (an unknown
     id, a season it does not list, an empty list such as the standings of a playoff
@@ -243,6 +245,21 @@ endpoints:
   short: box_team_periods
   summary: 'Per-quarter team lines of both teams: points scored and conceded in the
     quarter, running totals and stats.'
+- example_args:
+    game_id: 6
+  parser: parse_tpbl_pbp
+  path: /games/{game_id}/broadcasts
+  path_params:
+  - description: Required. TPBL game id (integer), e.g. 6; ``game_id`` in tpbl_games.
+      Not sequential by date (2024-25 = 1-1367, 2025-26 = 1371-8641, 2026-27 = 27535-27667).
+      Only a finished game is served.
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/tpbl/pbp
+  short: pbp
+  summary: 'Play-by-play of one finished game: shots with their place, fouls, rebounds,
+    turnovers and substitutions.'
 - example_args:
     division_id: 2
     team_id: 4

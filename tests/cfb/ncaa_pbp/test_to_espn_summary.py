@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import socket
 from pathlib import Path
 
@@ -214,6 +215,37 @@ def test_a_trailing_kick_takes_the_end_spot_the_page_states():
     assert (twin["end"]["yardsToEndzone"], twin["end"]["team"]["id"]) == (95, away)
 
 
+def kickoff_cuts(name: str) -> list[tuple[str, dict, dict]]:
+    """``(text, live, final)`` per kickoff: the page cut right after it, and the same row on the whole page."""
+    whole, cuts = bundle(name), []
+    page = whole["play_by_play"]
+    final = {" ".join(p["text"].split()): p for p in plays(summary(name))}
+    # the opening kickoff alone names no club's side of the field, so that page is refused rather than served
+    for match in list(re.finditer(r"\([0-9:]+\)[^<]*?kickoff[^<]*", page))[1:]:
+        text = " ".join(match.group(0).split())
+        live = _ncaa_to_espn_summary(dict(whole, play_by_play=page[: match.end()] + "</span></div>"), idmap_row(name))
+        cuts.append((text, live[0], final[text]))
+    return cuts
+
+
+@pytest.mark.parametrize("name", list(GAMES))
+def test_a_live_games_newest_kickoff_reads_as_it_does_on_the_final_page(name):
+    """MUTATION TARGET. With no next snap the kickoff stayed on the receiving club and its end on the
+    kicking one: a touchback read as the kicking club's ball, 75 yards from the wrong end zone."""
+    cuts = kickoff_cuts(name)
+    assert len(cuts) == {"final_fcs_6386315": 13, "final_fbs_6386337": 13}[name]
+    for text, live, final in cuts:
+        newest = plays(live)[-1]
+        assert " ".join(newest["text"].split()) == text
+        for state in ("start", "end"):
+            keys = ("yardLine", "yardsToEndzone")
+            assert newest[state]["team"]["id"] == final[state]["team"]["id"], (state, text)
+            assert [newest[state][k] for k in keys] == [final[state][k] for k in keys], (state, text)
+        # the cut keeps the drive's own heading, so from the second half on it already states an outcome
+        newest_drive = live["drives"].get("current") or live["drives"]["previous"][-1]
+        assert newest_drive["start"]["yardLine"] == final["end"]["yardLine"], text
+
+
 def test_the_no_next_snap_end_state_is_derived_not_copied():
     """The same rule, exercised directly: a scrimmage snap with no successor moves the ball by
     its own yardage; a kick or a turnover, where the yardage says nothing about the next spot,
@@ -290,7 +322,9 @@ def test_the_ensuing_kickoff_is_kicked_by_the_team_that_just_scored(name):
         snap = next((p for p in ordered[index + 1 :] if (p["start"]["down"] or 0) >= 1), None)
         if snap is None or play["type"]["text"].endswith("Touchdown"):
             continue
-        assert play["start"]["team"]["id"] != snap["start"]["team"]["id"], play["text"][:70]
+        # the one kick the kicking club got back; ESPN's row of it starts on North Dakota State's 35 too
+        kept = "recovered by NDSU Huber,Kegan" in play["text"]
+        assert (play["start"]["team"]["id"] == snap["start"]["team"]["id"]) is kept, play["text"][:70]
 
 
 # --- G2: a truncated page is an in-progress game ----------------------------------------------

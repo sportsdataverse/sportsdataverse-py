@@ -1,7 +1,7 @@
 ---
 title: "NFL dataset loaders — Team: tendencies"
 sidebar_label: "Team: tendencies"
-sidebar_position: 10
+sidebar_position: 11
 description: "NFL dataset loaders — Team: tendencies — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

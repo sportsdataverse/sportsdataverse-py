@@ -8,7 +8,7 @@ description: "PWHL — additional Python functions — HockeyTech / LeagueStat: 
 
 ### pwhl_schedule {#pwhl_schedule}
 
-`pwhl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL schedule — one row per game of one season (matches fastRhockey `pwhl_schedule`).
 
@@ -695,7 +695,7 @@ st = pwhl_special_teams_value(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
 
 ### pwhl_standings {#pwhl_standings}
 
-`pwhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL standings — one row per team.
 

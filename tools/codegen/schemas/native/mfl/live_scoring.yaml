@@ -1,0 +1,33 @@
+schema: mfl_live_scoring
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: league_id
+  type: character
+  description: ''
+- name: week
+  type: integer
+  description: ''
+- name: franchise_id
+  type: character
+  description: ''
+- name: opponent_id
+  type: character
+  description: ''
+- name: is_home
+  type: logical
+  description: ''
+- name: score
+  type: numeric
+  description: ''
+- name: seconds_remaining
+  type: integer
+  description: ''
+- name: players_yet_to_play
+  type: integer
+  description: ''
+- name: players_playing
+  type: integer
+  description: ''

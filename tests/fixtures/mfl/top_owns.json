@@ -1,0 +1,38 @@
+{
+ "topOwns": {
+  "player": [
+   {
+    "percent": "100.00",
+    "id": "16162"
+   },
+   {
+    "percent": "99.90",
+    "id": "16185"
+   },
+   {
+    "id": "15281",
+    "percent": "99.64"
+   },
+   {
+    "percent": "99.02",
+    "id": "15715"
+   },
+   {
+    "id": "14836",
+    "percent": "99.01"
+   },
+   {
+    "percent": "98.94",
+    "id": "16641"
+   }
+  ]
+ },
+ "encoding": "utf-8",
+ "version": "1.0",
+ "_request": {
+  "season": "2026",
+  "COUNT": "5",
+  "TYPE": "topOwns",
+  "JSON": "1"
+ }
+}

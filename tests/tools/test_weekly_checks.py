@@ -66,8 +66,17 @@ def test_queue_distinguishes_cancellation_from_retried_jobs():
 def test_shard_gaps_are_independent_of_completed_job_status():
     from tools.weekly_checks import coverage
 
-    run = dict(id=51094958459, head_sha="main", event="schedule", run_attempt=1, conclusion="failure")
-    jobs = [{"name": f"mutation registry ({i}/12)"} for i in range(1, 13)]
+    run = dict(
+        id=51094958459,
+        head_sha="9bad248a661cdb8f38467586870fdb3e36732fa5",
+        event="schedule",
+        run_attempt=1,
+        conclusion="failure",
+    )
+    jobs = [
+        dict(name=f"mutation registry ({i}/12)", run_id=51094958459, run_attempt=1, head_sha=run["head_sha"])
+        for i in range(1, 13)
+    ]
     report = dict(run, artifact="mutation-nightly-0-1")
     rows = [{"status": status} for status in ("timeout", "survived", "invalid", "untested", "killed", "skipped")]
     (row,) = coverage({run["id"]: run}, [(report, rows)], lambda _: jobs)

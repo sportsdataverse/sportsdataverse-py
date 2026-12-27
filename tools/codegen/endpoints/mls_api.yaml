@@ -86,6 +86,47 @@ endpoints:
       allow personal, noncommercial use and forbid scraping or harvesting to build
       a database. Call this for the matches you look at; do not loop it over seasons,
       republish its rows as a dataset or use it in a commercial product.'
+    - '``event_id`` is the id of the same event in ``mls_match_events``: join on it
+      for shot locations, xG and player names. The line-ups, a disallowed goal and
+      the end of the match have no row there.'
+    raises:
+    - 'sportsdataverse.errors.NoESPNDataError: the MLS host returned 404 (unknown
+      match id).'
+    see_also:
+    - name: MLS
+      note: the public site these hosts render
+      url: https://www.mlssoccer.com/
+    - name: American Soccer Analysis
+      note: advanced MLS xG / g+ metrics (``asa_*`` wrappers)
+      url: https://www.americansocceranalysis.com/
+  example_args:
+    match_id: MLS-MAT-0009HM
+  extra_params:
+  - default: 1000
+    description: Items per page; 1000 returns a whole match
+    name: per_page
+    query_key: per_page
+    type: int
+  - description: '`next_page_token` of the previous page'
+    name: page_token
+    query_key: page_token
+    type: str
+  parser: parse_mls_match_commentary
+  path: /matches/{match_id}/commentary
+  path_params:
+  - name: match_id
+    required: true
+    type: str
+  returns_schema: native/mls_api/match_commentary
+  short: match_commentary
+  summary: Text commentary of one match, one item per event (stats-api).
+- docstring:
+    example_import: true
+    notes:
+    - 'Terms: the MLS terms of service (https://www.mlssoccer.com/legal/terms-of-service)
+      allow personal, noncommercial use and forbid scraping or harvesting to build
+      a database. Call this for the matches you look at; do not loop it over seasons,
+      republish its rows as a dataset or use it in a commercial product.'
     - 'Direction: ``x`` / ``y`` of ``shots`` turn every shot to one goal, ``x`` 0
       to 105 meters toward it and ``y`` 0 to 68 with the attacking team''s left at
       the high end. ``position_x`` / ``position_y`` are the feed''s own values, where

@@ -36,6 +36,7 @@ GAMES = [
     ("mbb", "mbb_401812161.json.gz"),
     ("mbb", "mbb_401856600.json.gz"),
     ("mbb", "mbb_401830342.json.gz"),
+    ("mbb", "mbb_401573407.json.gz"),  # a "Three Point Jumper" that put two on the score; the box has the two
     ("wbb", "summary_wbb.json"),
     ("wbb", "wbb_401364640.json.gz"),
     ("wbb", "wbb_400509734.json.gz"),
@@ -180,6 +181,20 @@ def test_a_college_steal_row_typed_as_a_turnover_makes_the_turnover_live(monkeyp
     f = _frames(monkeypatch, "wbb", "wbb_310630130.json.gz")
     live = f["team_game_splits"]["live_tov"].sum()
     assert steals >= 5 and 0.9 * steals <= live <= steals, (live, steals)
+
+
+def test_a_three_after_a_row_with_a_point_too_many_is_a_three(monkeypatch: pytest.MonkeyPatch) -> None:
+    """WNBA 320922009: a first-quarter substitution row reads New York 5, the next one 4, then Mitchell's three makes 7.
+
+    Her three takes the side's level up by two only, and the box score has all seven of the team's threes.
+    """
+    f = _frames(monkeypatch, "wnba", "wnba_320922009.json.gz")
+    boxed = f["player_box"].select(
+        pl.col("athlete_id").cast(pl.Int64), pl.col("three_point_field_goals_made").cast(pl.Int64).alias("box")
+    )
+    rows = f["player_game_splits"].with_columns(pl.col("athlete_id").cast(pl.Int64)).join(boxed, on="athlete_id")
+    assert rows["fg3m"].sum() == boxed["box"].sum() > 0
+    assert rows.filter(pl.col("fg3m") != pl.col("box")).height == 0
 
 
 @pytest.mark.parametrize(("lg", "name"), GAMES)

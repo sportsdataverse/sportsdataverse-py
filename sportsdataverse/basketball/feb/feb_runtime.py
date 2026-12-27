@@ -25,9 +25,9 @@ Two hosts, one provider (the Spanish Basketball Federation). Measured against th
     the game id).
 
 * **Error vocabulary.** ``NoDataError``: HTTP 404 (an unknown game, or one outside the API's
-  2020-21 onward coverage: ``application/problem+json``), an unknown group, a schedule page with no
-  games, an empty ``/overview`` window. ``ValueError``: HTTP 400 / 422, a game id, group or season
-  that is not an integer. ``AssetFetchError``: any other non-200 (429 / 5xx after three attempts,
+  2020-21 onward coverage: ``application/problem+json``), an unknown group, phase or round, a schedule page with no
+  games, an empty ``/overview`` window. ``ValueError``: HTTP 400 / 422, a game id, group,
+  season, phase or round that is not an integer. ``AssetFetchError``: any other non-200 (429 / 5xx after three attempts,
   spaced by ``dl_utils.download`` and honoring ``Retry-After``), a dead connection, a bearer token
   the API still rejects after one renewal, a non-JSON or non-HTML body, an error envelope, a
   changed envelope, and a page for another scope or with a missing table or header drift.
@@ -43,12 +43,12 @@ import json
 import re
 import threading
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball.basketball_runtime import SESSION
-from sportsdataverse.basketball.feb.feb_parsers import _NotParsed, _page_record, _same
+from sportsdataverse.basketball.feb.feb_parsers import _choice, _NotParsed, _page_record, _same, _shown_games
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -95,6 +95,8 @@ _API_ROUTES: Dict[str, Tuple[str, Tuple[str, ...], str]] = {
     "overview": ("overview", ("OVERVIEW",), "OVERVIEW"),
 }
 _PAGES = {"/calendario.aspx": ("calendar", "calendario"), "/resultados.aspx": ("results", "resultados")}
+#: The menus of a schedule page: our argument, and the page's name for the menu. A round's menu is its phase's.
+_MENUS = (("phase_id", "gruposDropDownList"), ("round_id", "jornadasDropDownList"))
 _ERROR_KEYS = frozenset({"type", "title", "status", "traceId", "detail", "errors", "error", "message"})
 
 _tok: Dict[str, Any] = {"value": None, "exp": 0.0}
@@ -111,8 +113,13 @@ def _fail(msg: str) -> AssetFetchError:
 
 
 # ----------------------------------------------------------------------------- transport
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None) -> Any:
-    """GET through the throttled session; every attempt waits its turn. Returns the final response.
+def _fetch(
+    url: str,
+    params: Optional[Dict[str, Any]] = None,
+    headers: Optional[Dict[str, str]] = None,
+    data: Optional[Dict[str, str]] = None,
+) -> Any:
+    """GET (POST when there is ``data``) through the throttled session; every attempt waits its turn. Returns the final response.
 
     ``dl_utils.download`` retries 429 / 5xx up to :data:`ATTEMPTS` times with a ``Retry-After``-aware
     delay and raises ``NoDataError`` on a 404. A connection failure that outlives the retries becomes
@@ -123,6 +130,7 @@ def _fetch(url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[
             url,
             params=params,
             headers=headers,
+            data=data,
             session=SESSION,
             timeout=TIMEOUT,
             num_retries=ATTEMPTS - 1,
@@ -146,9 +154,9 @@ def _check_status(url: str, resp: Any) -> None:
     raise _fail(f"{where} answered HTTP {status}, not 200")
 
 
-def _text(url: str, params: Optional[Dict[str, Any]] = None) -> Any:
+def _text(url: str, data: Optional[Dict[str, str]] = None) -> Any:
     """The HTML response of ``url``: HTTP 200, an HTML content type and a non-empty body."""
-    resp = _fetch(url, params)
+    resp = _fetch(url, data=data)
     _check_status(url, resp)
     ctype = (getattr(resp, "headers", None) or {}).get("content-type", "") or ""
     if "html" not in ctype.lower():
@@ -291,27 +299,48 @@ def _api(path: str, name: str, game_id: Optional[int]) -> Dict[str, Any]:
 
 
 # -------------------------------------------------------------------------- schedule pages
+def _choose(url: str, resp: Any, kind: str, picks: List[Tuple[str, int]], g: int, t: int) -> Any:
+    """The page with each menu at the choice asked for."""
+    for menu, value in picks:  # as the page does it: its form goes back with the other choice
+        form = _choice(resp.text, menu, value)
+        if form is not None:
+            before, resp = _shown_games(kind, resp.text, g, t), _text(url, form)
+            # a menu may only echo the choice, above the old table; no two phases or rounds share a game
+            if before & _shown_games(kind, resp.text, g, t):
+                raise _NotParsed(f"out of scope: {menu} {value} shows the games of the choice before it")
+    for menu, value in picks:  # the last answer has every choice, not only the last one
+        if _choice(resp.text, menu, value) is not None:
+            raise _NotParsed(f"out of scope: {menu} is not at {value}")
+    return resp
+
+
 def _schedule(path: str, params: Dict[str, Any]) -> Dict[str, Any]:
     kind, segment = _PAGES[path]
     if params.get("group") is None or params.get("season") is None:
         raise ValueError("the FEB schedule pages need group (the site's menu group) and season (END year)")
     g, season = _int_arg(params["group"], "group"), _int_arg(params["season"], "season")
+    picks = [(menu, _int_arg(params[arg], arg)) for arg, menu in _MENUS if params.get(arg) is not None]
     t = season - 1  # the site keys a season by its START year
-    url = SITE + path
-    resp = _text(url, {"g": g, "t": t})
-    final = urlsplit(str(getattr(resp, "url", "") or ""))
     want = f"/{segment}/{g}/{t}"
+    url = SITE + want  # {path}?g=&t= redirects here, twice
+    resp = _text(url)
+    final = urlsplit(str(getattr(resp, "url", "") or ""))
     if final.path.rstrip("/") == "/error":
         raise NoDataError(f"{_rt._where(url)}: the site has no group {g} (redirected to /error)")
     if final.netloc != urlsplit(SITE).netloc or final.path.rstrip("/") != want:
         raise _fail(f"{_rt._where(url)}: final URL {_rt._where(str(final.geturl()))} is not {want}")
     try:
+        resp = _choose(url, resp, kind, picks, g, t)
         rec = _page_record(kind, resp.text, g, t)
+        label = next((r["label"] for r in rec.get("rounds", ()) if r["selected"]), None)
+        if picks and kind == "results" and rec["results_title"] != f"Resultados {label}":
+            raise _NotParsed(f"out of scope: the table is {rec['results_title']!r}, and the menu is at {label!r}")
     except _NotParsed as exc:
         if exc.empty:
             raise NoDataError(f"{_rt._where(url)}: {exc}") from None
         raise _fail(f"{_rt._where(url)}: not the page asked for: {exc}") from None
     rec[REQUEST_KEY] = {"group": g, "season": season, "season_start": t}
+    rec[REQUEST_KEY].update({arg: int(params[arg]) for arg, _menu in _MENUS if params.get(arg) is not None})
     return rec
 
 
@@ -323,17 +352,18 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     Args:
         url: the URL a generated wrapper built (``intrafeb.feb.es/LiveStats.API/api/v1/{route}[/{gameId}]``
             or ``baloncestoenvivo.feb.es/{calendario|resultados}.aspx``).
-        params: query parameters; only the schedule pages use them: ``group`` (the site's menu group) and
-            ``season`` (END year, mapped to the site's START-year ``t``). ``None`` values are dropped.
+        params: query parameters; only the schedule pages use them: ``group`` (the site's menu group),
+            ``season`` (END year, mapped to the site's START-year ``t``), and ``phase_id`` and ``round_id`` (one
+            of the page's menus). ``None`` values are dropped.
         **kwargs: accepted from the generated wrappers; none is supported, so any raises.
 
     Returns:
         The parsed JSON envelope (all ten blocks) or the schedule page record (the capture record shape), with
-        ``_request`` = ``{"game_id"}`` or ``{"group", "season", "season_start"}``.
+        ``_request`` = ``{"game_id"}`` or ``{"group", "season", "season_start"}``, with the phase and round asked for.
 
     Raises:
-        NoDataError: see the module docstring (HTTP 404, an unknown group, an empty page or window).
-        ValueError: a game id, group or season that is not an integer, or HTTP 400 / 422.
+        NoDataError: see the module docstring (HTTP 404, an unknown group, phase or round, an empty page or window).
+        ValueError: a game id, group, season, phase or round that is not an integer, or HTTP 400 / 422.
         AssetFetchError: any other failed or wrong answer (see the module docstring).
         TypeError: an unsupported keyword argument.
     """

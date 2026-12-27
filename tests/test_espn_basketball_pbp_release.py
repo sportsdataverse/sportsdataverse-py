@@ -166,7 +166,7 @@ def test_return_as_pandas(monkeypatch: pytest.MonkeyPatch, lg: str) -> None:
 
 
 @pytest.mark.parametrize("lg", list(MODULES))
-@pytest.mark.parametrize("empty", ["ten_plays", "no_pbp_source"])
+@pytest.mark.parametrize("empty", ["ten_plays", "no_pbp_source", "no_pbp_source_live"])
 def test_a_game_without_play_by_play_is_the_release_schema(
     monkeypatch: pytest.MonkeyPatch, lg: str, empty: str
 ) -> None:
@@ -175,7 +175,12 @@ def test_a_game_without_play_by_play_is_the_release_schema(
     if empty == "ten_plays":
         raw["plays"] = raw["plays"][:10]
     else:
-        raw["header"]["competitions"][0]["playByPlaySource"] = "none"
+        comp = raw["header"]["competitions"][0]
+        comp["playByPlaySource"] = "none"
+        if empty == "no_pbp_source":  # the feed breaks off before the last points
+            raw["plays"] = raw["plays"][: len(raw["plays"]) // 2]
+        else:  # every play is there, but the game is not over
+            comp["status"]["type"]["completed"] = False
     df = _call(monkeypatch, lg, raw)
     release = SCHEMAS[f"loader_schemas:load_{lg}_pbp"]
     assert df.height == 0

@@ -87,8 +87,8 @@ _TABLES: dict[str, dict[str, pl.DataType]] = {
 
 #: ESPN team id -> Transfermarkt club_id for ESPN teams whose reep row has no Transfermarkt id, each reviewed
 #: (2026-11-26) against the Transfermarkt clubs table: the same club name, league and stadium.
-_TM_REVIEWED: dict[str, int] = {
-    "83": 131,  # Barcelona -> FC Barcelona (ES1, Spotify Camp Nou); reep's FC Barcelona row has no provider ids
+_TM_REVIEWED: dict[int, int] = {
+    83: 131,  # Barcelona -> FC Barcelona (ES1, Spotify Camp Nou); reep's FC Barcelona row has no provider ids
 }
 
 
@@ -393,7 +393,7 @@ def soccer_espn_transfermarkt_team_crosswalk(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        polars.DataFrame | pandas.DataFrame: one row per ``espn_team_id`` (Utf8, unique; joins the ESPN
+        polars.DataFrame | pandas.DataFrame: one row per ``espn_team_id`` (Int64, unique; joins the ESPN
         soccer frames' team ids). ``club_id`` is Int64, null when no Transfermarkt id is known, and never on
         two ESPN teams.
 
@@ -421,7 +421,7 @@ def soccer_espn_transfermarkt_team_crosswalk(
     assert isinstance(xw, pl.DataFrame)
     reviewed = pl.DataFrame(
         {"espn_team_id": list(_TM_REVIEWED), "_reviewed": list(_TM_REVIEWED.values())},
-        schema={"espn_team_id": pl.Utf8, "_reviewed": pl.Int64},
+        schema={"espn_team_id": pl.Int64, "_reviewed": pl.Int64},
     )
     assert xw.schema["espn_team_id"] == reviewed.schema["espn_team_id"]
     out = (
@@ -443,11 +443,11 @@ def soccer_espn_transfermarkt_team_crosswalk(
 
 
 _PLAYER_FILE = "espn_transfermarkt_player_crosswalk.csv"
-#: ``espn_athlete_id`` / ``espn_team_id`` are Utf8, the dtype of the ESPN soccer roster and team frames' ids;
+#: ``espn_athlete_id`` / ``espn_team_id`` are Int64, the dtype of the ESPN soccer roster and team frames' ids;
 #: ``player_id`` is Int64, the dtype of ``load_soccer_transfermarkt_players().player_id``.
 _PLAYER_SCHEMA: dict[str, pl.DataType] = {
-    "espn_athlete_id": pl.Utf8,
-    "espn_team_id": pl.Utf8,
+    "espn_athlete_id": pl.Int64,
+    "espn_team_id": pl.Int64,
     "espn_league": pl.Utf8,
     "espn_date_of_birth": pl.Date,
     "player_id": pl.Int64,
@@ -489,7 +489,7 @@ def soccer_espn_transfermarkt_player_crosswalk(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        polars.DataFrame | pandas.DataFrame: one row per ``espn_athlete_id`` (Utf8, unique). ``player_id`` (Int64)
+        polars.DataFrame | pandas.DataFrame: one row per ``espn_athlete_id`` (Int64, unique). ``player_id`` (Int64)
         joins ``load_soccer_transfermarkt_players().player_id`` and ``load_soccer_transfermarkt_player_valuations()``;
         it is null, with ``match_method == "unmatched"``, when no rule resolved the athlete.
 

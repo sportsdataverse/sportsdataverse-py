@@ -56,6 +56,7 @@ from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
+from sportsdataverse._common import SeasonListLoader as _SeasonListLoader
 from sportsdataverse._codegen_runtime import _get
 from sportsdataverse._common.coach_seasons import (
     COACH_GAMES_SCHEMA,
@@ -443,7 +444,7 @@ def _crosswalk(seasons: list[int], league_id: str) -> pl.DataFrame:
     return xw.select("season", "espn_team_id", pl.col(col).alias("team_id")).cast(_CROSSWALK_SCHEMA)
 
 
-def _staff_loader(league_id: str):  # type: ignore[no-untyped-def]
+def _staff_loader(league_id: str) -> _SeasonListLoader:
     if league_id == "10":
         from sportsdataverse.wnba.wnba_loaders import load_wnba_stats_coaches
 

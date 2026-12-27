@@ -111,6 +111,22 @@ _POSS_COLS: Final[list[str]] = [
     *_LINEUP_COLS,
 ]
 _PBP_COLS: Final[list[str]] = ["game_id", "order_index", "event_type", "seconds_remaining", "score_home", "score_away"]
+#: The columns that say what a scoring play was worth and to whom (:func:`_with_running_score`). Both pbp releases and
+#: the enhanced frame carry them; a frame without them keeps the feed's posted score.
+_PLAY_POINT_COLS: Final[tuple[str, ...]] = ("location", "shot_value", "sub_type")
+#: The G League's single free throw worth the whole trip ("Free Throw 2PT").
+_SINGLE_FT_POINTS: Final[str] = r"(?i)Free Throw (\d+)\s*PT\b"
+
+
+def _played_periods(pbp: pl.DataFrame) -> pl.DataFrame:
+    """The rows of the periods that were played.
+
+    A period with nothing but its own start or end was opened by mistake or called off (an overtime in 0021500916,
+    a fourth quarter in 0012100014), and blank rows are filed under a period 0 (0011000018, 1020300120). Either adds
+    a period to the game. These four are all there are, NBA 1996-97 to 2026-27 and WNBA 1997 to 2026.
+    """
+    happened = pl.col("event_type").ne_missing("period").any().over("game_id", "period")
+    return pbp.filter((pl.col("period") >= 1) & happened)
 
 
 def add_possession_flags(
@@ -156,8 +172,8 @@ def add_possession_flags(
             ``end_order_index``, ``start_seconds_remaining``, ``end_seconds_remaining``,
             ``possession_start_type`` and ``off_player_1..5`` / ``def_player_1..5``.
         pbp: The play-by-play of those games. Needs ``game_id``, ``order_index``,
-            ``event_type``, ``seconds_remaining``, ``score_home`` and ``score_away`` (Utf8 or
-            integer; the margin is the running score after each event).
+            ``event_type``, ``seconds_remaining``, ``score_home`` and ``score_away`` (Utf8 or integer).
+            ``location``, ``shot_value`` and ``sub_type`` keep wrong posted scores out of the margin.
         transition_seconds: The transition window in seconds. Default 8.0 (:data:`TRANSITION_SECONDS`).
 
     Returns:
@@ -192,7 +208,7 @@ def add_possession_flags(
         return possessions.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in POSSESSION_FLAGS_SCHEMA.items())
 
     p = possessions.select(_POSS_COLS).with_row_index("_row")
-    ev = pbp.select(_PBP_COLS).sort("game_id", "order_index")
+    ev = _flag_events(pbp)
     flags = (
         p.join(_first_shot(p, ev), on="_row", how="left")
         .join(_garbage_possessions(p, ev), on="_row", how="left")
@@ -271,7 +287,7 @@ def _first_shot(p: pl.DataFrame, ev: pl.DataFrame) -> pl.DataFrame:
 
 
 def _running_score(col: str) -> pl.Expr:
-    """A team's score after each event, per game.
+    """A team's posted score after each event, per game.
 
     The v3 feed fills the score on scoring rows only: blank between them since about 2019-20,
     and ``"0"`` on every non-scoring row before that. A game's score never falls, so the
@@ -282,6 +298,48 @@ def _running_score(col: str) -> pl.Expr:
     return (
         pl.col(col).cast(pl.Int64, strict=False).cum_max().over("game_id").forward_fill().over("game_id").fill_null(0)
     )
+
+
+def _with_running_score(ev: pl.DataFrame) -> pl.DataFrame:
+    """``ev`` (sorted by ``game_id``, ``order_index``) with ``_home`` / ``_away``: each side's score after each event.
+
+    The score is summed from the plays (a made field goal's ``shot_value``, a made free throw's 1), because the feed
+    posts a wrong score on some of them. In the WNBA's 1021800021 a first-quarter three is posted 78-72 at 16-15, so
+    the posted score gave that possession 57 points, the next one 64, and every later one 0. Read from the posted
+    score, 1,273 possessions of 102 NBA games and 206 of 22 WNBA games had the wrong points (1996-97 to
+    December 2026).
+
+    A game whose plays do not add up to the highest score it posts, for both sides, keeps the posted score
+    (:func:`_running_score`). Of those seasons' 46,836 games that is one: 0020900216 has a made free throw filed as
+    an untyped row, so its plays are a point short. So does a frame without :data:`_PLAY_POINT_COLS`.
+    """
+    posted = {"home": _running_score("score_home"), "away": _running_score("score_away")}
+    if any(c not in ev.columns for c in _PLAY_POINT_COLS):
+        return ev.with_columns(score.alias(f"_{side}") for side, score in posted.items())
+    # a made free throw is one that posts a score at all (nba_possession_rules.is_made_ft_row)
+    made_ft = pl.any_horizontal(
+        pl.col(c).cast(pl.Utf8).fill_null("").str.strip_chars().is_in(["", "0"]).not_()
+        for c in ("score_home", "score_away")
+    )
+    points = (
+        pl.when(pl.col("event_type") == "made_shot")
+        .then(pl.col("shot_value").cast(pl.Int64).fill_null(0))
+        .when((pl.col("event_type") == "free_throw") & made_ft)
+        .then(pl.col("sub_type").cast(pl.Utf8).str.extract(_SINGLE_FT_POINTS, 1).cast(pl.Int64).fill_null(1))
+        .otherwise(0)
+    )
+    played = {
+        side: pl.when(pl.col("location") == loc).then(points).otherwise(0).cum_sum().over("game_id")
+        for side, loc in (("home", "h"), ("away", "v"))
+    }
+    agree = pl.all_horizontal(played[s].last().over("game_id") == posted[s].last().over("game_id") for s in posted)
+    return ev.with_columns(pl.when(agree).then(played[s]).otherwise(posted[s]).alias(f"_{s}") for s in posted)
+
+
+def _flag_events(pbp: pl.DataFrame) -> pl.DataFrame:
+    """The pbp columns the flags read, in game order, with the running score (:func:`_with_running_score`)."""
+    extra = [c for c in _PLAY_POINT_COLS if c in pbp.columns]
+    return _with_running_score(pbp.select(*_PBP_COLS, *extra).sort("game_id", "order_index"))
 
 
 def _starters_on_floor(p: pl.DataFrame) -> pl.DataFrame:
@@ -342,7 +400,7 @@ def _garbage_possessions(p: pl.DataFrame, ev: pl.DataFrame) -> pl.DataFrame:
             "game_id",
             "order_index",
             pl.col("seconds_remaining").alias("_secs"),
-            (_running_score("score_home") - _running_score("score_away")).abs().alias("_margin"),
+            (pl.col("_home") - pl.col("_away")).abs().alias("_margin"),
         )
         .join_asof(
             poss.sort("game_id", "start_order_index"),
@@ -486,8 +544,8 @@ def add_two_for_one_flags(
             ``period``, ``possession_number``, ``number_in_period``, ``start_order_index``,
             ``end_order_index``, ``start_seconds_remaining``, ``end_seconds_remaining``,
             ``offense_team_id``, ``defense_team_id`` and ``points``.
-        pbp: The play-by-play of those games. Needs ``game_id``, ``order_index``,
-            ``event_type``, ``seconds_remaining``, ``score_home`` and ``score_away``.
+        pbp: The play-by-play of those games, with the columns :func:`add_possession_flags` reads
+            (``location``, ``shot_value`` and ``sub_type`` optional there too).
         window: ``(lo, hi]`` on the change clock for ``rules="sdv"``. Default
             :data:`TWO_FOR_ONE_WINDOW`.
         go_floor: The first-shot clock at or above which a possession went 2-for-1, for
@@ -530,7 +588,7 @@ def add_two_for_one_flags(
         return possessions.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in TWO_FOR_ONE_SCHEMA.items())
 
     p = possessions.select(_TFO_POSS_COLS).with_row_index("_row")
-    ev = pbp.select(_PBP_COLS).sort("game_id", "order_index")
+    ev = _flag_events(pbp)
     _check_coverage(p, ev)
     g = _per_possession(p, ev, rules, window, go_floor)
     return possessions.with_columns(_sequence_outcomes(g).drop("_row").get_columns())
@@ -692,9 +750,7 @@ def _margin_at_change(p: pl.DataFrame, ev: pl.DataFrame) -> pl.DataFrame:
     A game where that does not give its two offenses opposite sides (a team that never scored,
     or points credited to the other team's possessions) gets a null margin rather than a guess.
     """
-    score = ev.select(
-        "game_id", "order_index", (_running_score("score_home") - _running_score("score_away")).alias("_hma")
-    )
+    score = ev.select("game_id", "order_index", (pl.col("_home") - pl.col("_away")).alias("_hma"))
 
     def at(on: str, exact: bool) -> pl.DataFrame:
         return (

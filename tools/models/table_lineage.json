@@ -23,6 +23,10 @@
     "sha256": "c7dc913e7188bfaefb4be7e6fbc7d5004034ad5d09dceeb706e0f0a4050f6561",
     "trainer": "tools/models/league_ports/fit_cricket_resource_surface.py"
   },
+  "hockeytech/models/hockey_league_translation.json": {
+    "sha256": "8bae7fdefde6d3958c816b71e740470fc500669d0ba20a0bb688c1f30ba9d77c",
+    "trainer": "tools/fit_hockey_league_translation.py"
+  },
   "mbb/models/mbb_archetypes.json": {
     "sha256": "34f4707e785a6a98e6d92557d77b1bcc8699442a5d94db99af2eef40caf7deef",
     "trainer": "tools/models/mbb_player_value/fit_archetypes.py"
@@ -146,6 +150,10 @@
   "nhl/models/nhl_in_game_wp.json": {
     "sha256": "637a864d50659f21bad715d5c926d545b908bb7656c88f9986fd9ebb99f46884",
     "trainer": "tools/models/nhl_prediction/train_in_game_wp.py"
+  },
+  "nhl/models/pwhl_in_game_wp.json": {
+    "sha256": "9f15b124af89e2aad75cd28f309974f7e58e5bdfd64b2cdcee6adc4ad358de62",
+    "trainer": "tools/models/pwhl_prediction/train_pwhl_in_game_wp.py"
   },
   "soccer/models/xthreat_statsbomb_open.json": {
     "sha256": "3e48f396021c5a7d65471736b538296b768ca404eecfad9f31a5b636fa6173c6",

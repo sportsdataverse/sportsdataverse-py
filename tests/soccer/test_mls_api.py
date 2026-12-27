@@ -22,6 +22,7 @@ from sportsdataverse.soccer.mls.mls_api_parsers import (
     parse_mls_api,
     parse_mls_entity,
     parse_mls_match,
+    parse_mls_match_commentary,
     parse_mls_match_events,
     parse_mls_standings,
 )
@@ -311,6 +312,64 @@ def test_match_events_asks_for_the_whole_match(recorder: _Recorder) -> None:
 
 
 # ---------------------------------------------------------------------------
+# parse_mls_match_commentary -- the same match in MLS's own words
+# ---------------------------------------------------------------------------
+
+
+def test_parse_mls_match_commentary_reads_first_item_first() -> None:
+    tables = parse_mls_match_commentary(_load("match_commentary"))
+    info, text = tables["match_info"], tables["commentary"]
+    assert (info.height, text.height) == (1, 87)
+    assert info.select("match_title", "result").row(0) == ("Inter Miami CF:Chicago Fire FC", "3:2")
+    assert text["event_time"].is_sorted()
+    assert text["event_type"].to_list()[:2] == ["Lineups", "KickOff"]
+    # the last whistle and the end of the match share a second, and the feed lists them either way round
+    assert text["commentary"].to_list()[-1] == "End of match."
+    assert text["commentary"].to_list()[-2] == "Second half ends, Inter Miami CF 3, Chicago Fire FC 2."
+    goals = text.filter(pl.col("event_type") == "Goal")["commentary"].str.extract(r"oal! (\d:\d)\.")
+    assert goals.to_list() == ["0:1", "1:1", "2:1", "2:2", "3:2"]
+
+
+def test_parse_mls_match_commentary_joins_the_key_events() -> None:
+    """Every key event has its sentence, at the same minute, for the same team and player."""
+    text = parse_mls_match_commentary(_load("match_commentary"))["commentary"]
+    events = parse_mls_match_events(_load("match_events"))["events"]
+    both = events.join(text, on="event_id", suffix="_text")
+    assert both.height == events.height == 84
+    assert set(text["event_id"]) - set(events["event_id"]) == {"000000000001", "1229800001360", "999999999999"}
+    for column in ("minute", "stoppage_minute", "game_section"):
+        assert both.select(pl.col(column).eq_missing(pl.col(f"{column}_text")).all()).item(), column
+    both = both.filter(pl.col("event_type") != "kick_off")  # its sentence names neither the team nor the player
+    for column in ("team_id", "player_id"):
+        assert both.select(pl.col(column).eq_missing(pl.col(f"{column}_text")).all()).item(), column
+    named = both.filter(pl.col("player_name").is_not_null())
+    assert named.height == 80
+    assert named.select(pl.col("commentary").str.contains(pl.col("player_name"), literal=True).all()).item()
+
+
+def test_parse_mls_match_commentary_clock_runs_through_stoppage_time() -> None:
+    text = parse_mls_match_commentary(_load("match_commentary"))["commentary"]
+    last = text.filter(pl.col("event_type") == "MatchEnd").row(0, named=True)
+    assert (last["minute"], last["stoppage_minute"], last["clock_seconds"]) == (90, 9, 98 * 60 + 12)
+    starts = text.filter(pl.col("event_type") == "KickOff")["clock_seconds"].to_list()
+    assert starts == [0, 45 * 60]
+
+
+@pytest.mark.parametrize("raw", [None, {}, [], {"commentary": []}, {"commentary": None, "match_info": None}])
+def test_parse_mls_match_commentary_empty(raw: Any) -> None:
+    tables = parse_mls_match_commentary(raw)
+    assert set(tables) == {"match_info", "commentary"} and all(t.height == 0 for t in tables.values())
+
+
+def test_mls_match_commentary_asks_for_the_whole_match(recorder: _Recorder) -> None:
+    recorder.payload = _load("match_commentary")
+    tables = mls_api.mls_match_commentary(match_id="MLS-MAT-0009HM", return_as_pandas=True)
+    assert recorder.url == "https://stats-api.mlssoccer.com/matches/MLS-MAT-0009HM/commentary"
+    assert recorder.params["per_page"] == 1000
+    assert len(tables["commentary"]) == 87
+
+
+# ---------------------------------------------------------------------------
 # generated wrappers -- three hosts
 # ---------------------------------------------------------------------------
 
@@ -364,7 +423,7 @@ def test_wrapper_returns_raw_when_not_parsed(recorder: _Recorder) -> None:
 
 
 def test_wrapper_count() -> None:
-    assert len(mls_api.__all__) == 13
+    assert len(mls_api.__all__) == 14
 
 
 # ---------------------------------------------------------------------------

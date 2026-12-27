@@ -334,7 +334,12 @@ wnba_officials = result["officials"]
 
 Map the stats.nba.com play-by-play onto the game-flow score rows.
 
-Keeps the completed games of `schedule` whose `season_type` matches.
+Keeps the completed games of `schedule` whose `season_type` matches. A period the feed only starts or
+ends, and a row filed under period 0, is left out: nobody played it.
+
+A game that stopped before its last regulation period (a preseason game called off after three quarters, an
+All-Star mini-game) is as long as it was played, so `game_seconds` is its last event's `elapsed`.
+`sec_left` still counts to the end of regulation, which is what the teams played for.
 
 **Parameters**
 
@@ -601,7 +606,7 @@ Map the stats.nba.com releases onto the situational-splits possession frame.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | `load_nba_stats_possessions` / `load_wnba_stats_possessions` rows, every possession of each game (BB-D7 reads the previous possession and the starters). |
-| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows of the same games (`game_id`, `order_index`, `event_type`, `seconds_remaining`, `score_home`, `score_away`). |
+| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows of the same games (`game_id`, `order_index`, `event_type`, `seconds_remaining`, `score_home`, `score_away`; `location`, `shot_value` and `sub_type` keep wrong posted scores out of the margin). |
 | `schedule` | `DataFrame` |  | `load_nba_stats_schedules` / `load_wnba_stats_schedules` rows. |
 | `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
 | `season_type` | `str` | `'regular-season'` | The schedule `season_type` to keep (as `~sportsdataverse.nba.nba_team_season_rates.nba_possession_rate_rows`). |
@@ -935,7 +940,7 @@ it. Games not in `schedule` are dropped, and so are possessions whose offense is
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows (`game_id`, `order_index`, `action_number`, `period`, `seconds_remaining`, `score_home`, `score_away`, `is_free_throw`, `is_foul`, `event_type`, `season`). |
+| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows (`game_id`, `order_index`, `action_number`, `period`, `seconds_remaining`, `score_home`, `score_away`, `is_free_throw`, `is_foul`, `event_type`, `season`; `location`, `shot_value` and `sub_type` keep wrong posted scores out of the garbage-time margin). |
 | `game_lineups` | `DataFrame` |  | `load_nba_stats_game_lineups` / `load_wnba_stats_game_lineups` rows. |
 | `possessions` | `DataFrame` |  | `load_nba_stats_possessions` / `load_wnba_stats_possessions` rows, every possession of each game (the columns BB-D7's `~sportsdataverse.nba.nba_possession_flags.add_possession_flags` reads). |
 | `schedule` | `DataFrame` |  | `load_nba_stats_schedules` / `load_wnba_stats_schedules` rows (`game_id`, `home_team_id`, `away_team_id`). |

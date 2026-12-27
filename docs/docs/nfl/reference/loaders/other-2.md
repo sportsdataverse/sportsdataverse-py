@@ -1,7 +1,7 @@
 ---
 title: "NFL dataset loaders — Other: ngs–rolling_windows"
 sidebar_label: "Other: ngs–rolling_windows"
-sidebar_position: 14
+sidebar_position: 16
 description: "NFL dataset loaders — Other: ngs–rolling_windows — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

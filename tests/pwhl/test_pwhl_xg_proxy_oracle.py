@@ -222,6 +222,18 @@ def test_team_game_xg_rates_coords_wiring_and_null_coord_fallback() -> None:
     assert scored[0] > scored[1]
 
 
+def test_games_nobody_has_played_have_no_rates() -> None:
+    """The schedule lists games to come. Real plays of 2024-25; game 109 is on the schedule, its plays are not there yet."""
+    folder = Path(__file__).resolve().parents[1] / "fixtures" / "pwhl_player_impact"
+    pbp = pl.read_parquet(folder / "play_by_play_2025_slice.parquet")
+    schedule = pl.read_parquet(folder / "pwhl_schedule_2025_slice.parquet")
+    model = _distance_only_model()
+    everything = pwhl_team_game_xg_rates(pbp, schedule, xg_model=model)
+    assert everything.height == 2 * schedule.height == 10
+    so_far = pwhl_team_game_xg_rates(pbp.filter(pl.col("game_id") != 109), schedule, xg_model=model)
+    assert so_far.sort("game_id", "team").equals(everything.filter(pl.col("game_id") != "109").sort("game_id", "team"))
+
+
 def test_team_game_xg_rates_quality_path_unchanged_when_requested() -> None:
     # xg_method="quality" must keep the T5.3 categorical-proxy behavior
     # working (API stability): tier weights fit internally, all 5 shots

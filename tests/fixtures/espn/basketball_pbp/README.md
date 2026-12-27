@@ -31,6 +31,11 @@ the Site v2 summary of a mid-season game (January to February, July in the WNBA)
 the cut. The first listed game of the day with more than 150 plays was taken. In `nba_401267363` (2021) one play
 names two different assisters.
 
+`none_source/` holds five of the NBA and WNBA games ESPN marks `playByPlaySource: "none"` and still sends plays for,
+for `tests/test_basketball_score_repair.py`. Copied from hoopR-nba-raw and wehoop-wnba-raw on 2026-12-26 and cut to
+the same six keys. `nba_401161490`, `nba_400578427` and `wnba_290630017` reach the final score; `nba_401810469`
+(129-107 with 14.4 seconds left, final 138-110) and `wnba_401105109` (stops with 2:08 left) do not.
+
 | File | Source | Why |
 |---|---|---|
 | `mbb_401856600.json.gz` | hoopR-mbb-raw, 2026 national championship CONN @ MICH | one pickcenter provider (DraftKings MICH -6.5); a RegularTimeOut |
@@ -129,6 +134,8 @@ names two different assisters.
 | `v3/nba_play_by_play_2026.parquet`, `v3/nba_schedule_crosswalk_2026.parquet` | releases `nba_stats_pbp` (asset uploaded 2026-11-15 23:12 UTC) and `nba_crosswalk` (2026-10-26), the 499 v3 rows of game 0022500567 and its crosswalk row as published, read 2026-12-04 from the same manifest-checked copies | the NBA 2025-26 game above |
 | `v3/wnba_play_by_play_2025.parquet`, `v3/wnba_schedule_crosswalk_2025.parquet` | releases `wnba_stats_pbp` (asset uploaded 2026-08-12) and `wnba_crosswalk` (2026-10-26), the 1,171 v3 rows of games 1022500041 (348, read 2026-12-03), 1022500207 (395, read 2026-12-04) and 1022500071 (428, read 2026-12-04 from the same manifest-checked copy; the earlier games' rows re-read identical) and their three crosswalk rows | the three WNBA 2025 games above |
 | `v3/wnba_play_by_play_2012.parquet`, `v3/wnba_schedule_crosswalk_2012.parquet` | releases `wnba_stats_pbp` (2026-08-12) and `wnba_crosswalk` (2026-10-11), the 352 v3 rows of game 1041200203 and its crosswalk row, read 2026-12-03 | the WNBA 2012 game above |
+| `mbb_401573407.json.gz` | `espn_mbb_pbp(401573407, raw=True)` captured 2026-12-26, 2024-01-20 Eastern Washington 79, Idaho State 67 | Ethan Price's "Three Point Jumper" keeps a `score_value` of 3 while the score rises by two; the box score has the two |
+| `wnba_320922009.json.gz` | `espn_wnba_pbp(320922009, raw=True)` captured 2026-12-26, 2012-09-22 New York 91, Tulsa 74 | a first-quarter substitution row reads New York 5, the next one 4; Leilani Mitchell's three then makes it 7, and the box score has it as a three |
 | `wnba_401781604.json.gz` | `espn_wnba_pbp(401781604, raw=True)` captured 2026-11-12, 2025-07-19 WNBA All-Star Game, TEAM CLARK vs TEAM COLLIER | an exhibition: the season's excitement ranks leave it out (BB-G29) |
 | `wnba_401736255.json.gz`, `wnba_401736256.json.gz` | `espn_wnba_pbp(<id>, raw=True)` captured 2026-11-12, 2025-07-16 IND @ NY and LV @ DAL | the regular 2025 games the All-Star game is ranked against |
 | `pro_exhibitions_schedule.parquet` | `load_nba_schedule(2002..2026)` / `load_wnba_schedule(2006..2025)` on 2026-11-12: `league`, `game_id`, `season`, `neutral_site`, `type_abbreviation`, `notes_headline`, `home_display_name`, `away_display_name`; every All-Star / Rising Stars row (NBA 33, WNBA 16) plus the finals, Cup finals, play-ins, the Mexico City game and the three captures above | ESPN types the NBA 2013-17 and 2019 All-Star games and the 2018-20 Rising Stars `STD`; their headline still names them |

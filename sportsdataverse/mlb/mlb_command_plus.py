@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING, List, Literal, Optional, Union, overload
 
 import polars as pl
 
+from sportsdataverse._common import BoosterPredictor as _BoosterPredictor
 from sportsdataverse.mlb.mlb_pitching_constants import (
     COMMAND_LEAGUE_MEAN_RV,
     COMMAND_LEAGUE_SD_RV,
@@ -138,7 +139,7 @@ def _model_feature_names() -> List[str]:
     return COMMAND_FEATURES + [f"{c}_code" for c in _CATEGORICAL_RAW]
 
 
-def _load_command_booster(models_dir: Optional[str] = None):  # type: ignore[no-untyped-def]
+def _load_command_booster(models_dir: Optional[str] = None) -> _BoosterPredictor:
     from xgboost import Booster
 
     if models_dir is not None:

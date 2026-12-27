@@ -1,0 +1,306 @@
+{
+ "files": {
+  "espn_cfb_pbp/play_by_play_2013.parquet": "bfffd38ca52622ac3eef0f0bbc7ce71e93b79168a26dee7aabc539435b2bbc2d",
+  "espn_cfb_pbp/play_by_play_2014.parquet": "a57c3d3e95a92707a3e1e656aa339bc5c0ccd6f02f500c2d7a0bf855996426fb",
+  "espn_cfb_pbp/play_by_play_2015.parquet": "6c520bb0436bd55b616f7746f947b08b59ddd33499e251d22089210bc836e6c5",
+  "espn_cfb_pbp/play_by_play_2016.parquet": "30774b149c8a69b7c6d3ee3d396cec5223f0b8b7eb5608de5977f9404837bdcf",
+  "espn_cfb_pbp/play_by_play_2017.parquet": "278cc9b4070bb37ac53df42a050a4a2fcd00ac5fb86ed2e2972b50132581b89b",
+  "espn_cfb_pbp/play_by_play_2018.parquet": "99f3514a4b927a2efe9a98f140ef4292fe0accdfe0b0260cfe85209d79d619e5",
+  "espn_cfb_pbp/play_by_play_2019.parquet": "c3e786c07bd557eb5f393c9cb1545efde9d7a0fdfc12864665cf45f4434d7a8b",
+  "espn_cfb_pbp/play_by_play_2020.parquet": "73190ffd9d58a3fa7c496413eae4964c748b8030118bc52259b9d3dcf9fb1b8f",
+  "espn_cfb_pbp/play_by_play_2021.parquet": "b1d2696dfead69a6e2c0c9b9141e6d8836cf2c9ab33cbe4cbdc8a01726473f2a",
+  "espn_cfb_pbp/play_by_play_2022.parquet": "1a2ec88fe4c2917293bb91bffdaad47c87ce71bc69614acbf66e099f7481cc07",
+  "espn_cfb_pbp/play_by_play_2023.parquet": "6acbbff468955b9d718c32b767a8e2b272935a0c3dda1f0d1a3283bf6d8710be",
+  "espn_cfb_pbp/play_by_play_2024.parquet": "c39fdfda1ceffaed42ffbb95542bf551a1f06ffbc802ee6942cf753a3e34b08f",
+  "espn_cfb_pbp/play_by_play_2025.parquet": "f0ea7e5b2257ca0bd219a2d5c86292421cfa1f44ed62819e14f5cd276e700405",
+  "espn_cfb_pbp/play_by_play_2026.parquet": "ae30ac96eab7bdc48105d352f5ae103e845d968a9cc343f5708d3acd31860c4b"
+ },
+ "models": {
+  "without the spread": {
+   "verdict": {
+    "chosen": "carried 0.9",
+    "smaller_by": {
+     "value": 0.09160101287473507,
+     "range": [
+      0.08450372772584906,
+      0.09224846243418373
+     ]
+    },
+    "log_loss_change": {
+     "value": -0.0001177611922494326,
+     "range": [
+      -0.0001324653935581413,
+      -0.00010349221819868082
+     ]
+    },
+    "checks": {
+     "misses_less_in_runs": true,
+     "scores_no_worse": true
+    },
+    "pass": true
+   },
+   "choice_seasons": {
+    "today": {
+     "log_loss": 0.4070686557964351,
+     "lag1": -0.06396925427533309
+    },
+    "averaged": {
+     "log_loss": 0.4075690667706494,
+     "lag1": -0.04679308072701278
+    },
+    "stiff": {
+     "log_loss": 0.4072844066271423,
+     "lag1": -0.05639377465779038
+    },
+    "averaged and stiff": {
+     "log_loss": 0.40795867621740195,
+     "lag1": -0.04680903083575383
+    },
+    "carried 0.9": {
+     "log_loss": 0.4069969305527328,
+     "lag1": 0.02781720098471329
+    },
+    "carried 0.8": {
+     "log_loss": 0.40700853332253545,
+     "lag1": 0.12126690075125696
+    },
+    "carried 0.7": {
+     "log_loss": 0.4071155668989727,
+     "lag1": 0.21691183405197564
+    },
+    "carried 0.6": {
+     "log_loss": 0.4073456306326281,
+     "lag1": 0.3152021532941936
+    }
+   },
+   "test_seasons": {
+    "today": {
+     "log_loss": 0.3973244694265003,
+     "lag1": -0.0932751890819762
+    },
+    "averaged": {
+     "log_loss": 0.39704179048058796,
+     "lag1": -0.07982045811000124
+    },
+    "stiff": {
+     "log_loss": 0.3972023482962954,
+     "lag1": -0.0883348239577963
+    },
+    "averaged and stiff": {
+     "log_loss": 0.3973760229356501,
+     "lag1": -0.0817197183347271
+    },
+    "carried 0.9": {
+     "log_loss": 0.39720670823425086,
+     "lag1": -0.0016741762072411228
+    },
+    "carried 0.8": {
+     "log_loss": 0.39717296923923084,
+     "lag1": 0.09069918834682286
+    },
+    "carried 0.7": {
+     "log_loss": 0.3972319093631162,
+     "lag1": 0.18471101488770453
+    },
+    "carried 0.6": {
+     "log_loss": 0.3974077926199425,
+     "lag1": 0.28148366204533876
+    }
+   },
+   "test_by_season": {
+    "2013": {
+     "today": {
+      "log_loss": 0.3812189047370844,
+      "lag1": -0.1662239842354421
+     },
+     "carried 0.9": {
+      "log_loss": 0.38091374700394,
+      "lag1": -0.0779953764885749
+     }
+    },
+    "2014": {
+     "today": {
+      "log_loss": 0.41862259205087804,
+      "lag1": -0.062142244285805
+     },
+     "carried 0.9": {
+      "log_loss": 0.4185484096100114,
+      "lag1": 0.030211726719419872
+     }
+    },
+    "2015": {
+     "today": {
+      "log_loss": 0.38654306793460375,
+      "lag1": -0.06007904268218154
+     },
+     "carried 0.9": {
+      "log_loss": 0.38649938509293574,
+      "lag1": 0.033554204252517775
+     }
+    },
+    "2026": {
+     "today": {
+      "log_loss": 0.4031407156241491,
+      "lag1": -0.05087720690370762
+     },
+     "carried 0.9": {
+      "log_loss": 0.403093307329137,
+      "lag1": 0.0411402745810733
+     }
+    }
+   },
+   "games": {
+    "fit": 5771,
+    "choose": 2805,
+    "test": 3520
+   },
+   "today_against_published_2026": {
+    "correlation": 0.9977462064435364,
+    "mean_gap": 0.014197813783261452
+   }
+  },
+  "with the spread": {
+   "verdict": {
+    "chosen": "averaged",
+    "smaller_by": {
+     "value": 0.005055602436627435,
+     "range": [
+      0.003735986521029918,
+      0.0064324076818469
+     ]
+    },
+    "log_loss_change": {
+     "value": -0.00018185551029226144,
+     "range": [
+      -0.00044752649602950166,
+      7.300851868829165e-05
+     ]
+    },
+    "checks": {
+     "misses_less_in_runs": true,
+     "scores_no_worse": true
+    },
+    "pass": true
+   },
+   "choice_seasons": {
+    "today": {
+     "log_loss": 0.34090328592407804,
+     "lag1": -0.04747165829834696
+    },
+    "averaged": {
+     "log_loss": 0.3413185774293274,
+     "lag1": -0.03987612214087398
+    },
+    "stiff": {
+     "log_loss": 0.3411734593778093,
+     "lag1": -0.050391871432789
+    },
+    "averaged and stiff": {
+     "log_loss": 0.3419442945808373,
+     "lag1": -0.042365800813734984
+    },
+    "carried 0.9": {
+     "log_loss": 0.3408477608417631,
+     "lag1": 0.044403687407152996
+    },
+    "carried 0.8": {
+     "log_loss": 0.3408467365650489,
+     "lag1": 0.13753683487917312
+    },
+    "carried 0.7": {
+     "log_loss": 0.3409073329761181,
+     "lag1": 0.23259078132921224
+    },
+    "carried 0.6": {
+     "log_loss": 0.34104638346959576,
+     "lag1": 0.3300978390272977
+    }
+   },
+   "test_seasons": {
+    "today": {
+     "log_loss": 0.32783808072683246,
+     "lag1": -0.07529252672413976
+    },
+    "averaged": {
+     "log_loss": 0.3276562252165402,
+     "lag1": -0.07023692428751233
+    },
+    "stiff": {
+     "log_loss": 0.32814977023444597,
+     "lag1": -0.07659149473292817
+    },
+    "averaged and stiff": {
+     "log_loss": 0.3282640659921575,
+     "lag1": -0.0717335412170622
+    },
+    "carried 0.9": {
+     "log_loss": 0.3277560900901821,
+     "lag1": 0.016750346702185438
+    },
+    "carried 0.8": {
+     "log_loss": 0.3277261851666047,
+     "lag1": 0.1091230337003397
+    },
+    "carried 0.7": {
+     "log_loss": 0.3277528790806139,
+     "lag1": 0.20285157331883866
+    },
+    "carried 0.6": {
+     "log_loss": 0.32785019423101636,
+     "lag1": 0.29912173576427276
+    }
+   },
+   "test_by_season": {
+    "2013": {
+     "today": {
+      "log_loss": 0.30628068797912184,
+      "lag1": -0.1538877292948815
+     },
+     "averaged": {
+      "log_loss": 0.3060268252156352,
+      "lag1": -0.15331853226640887
+     }
+    },
+    "2014": {
+     "today": {
+      "log_loss": 0.3489736462696095,
+      "lag1": -0.04201281932721069
+     },
+     "averaged": {
+      "log_loss": 0.3492625975666585,
+      "lag1": -0.03408256699464223
+     }
+    },
+    "2015": {
+     "today": {
+      "log_loss": 0.3123811414976741,
+      "lag1": -0.03917228379540171
+     },
+     "averaged": {
+      "log_loss": 0.31160707480578925,
+      "lag1": -0.033270540803107825
+     }
+    },
+    "2026": {
+     "today": {
+      "log_loss": 0.34385490520005935,
+      "lag1": -0.028259056527006044
+     },
+     "averaged": {
+      "log_loss": 0.3438692150623255,
+      "lag1": -0.01844091850277736
+     }
+    }
+   },
+   "games": {
+    "fit": 5771,
+    "choose": 2805,
+    "test": 3520
+   },
+   "today_against_published_2026": {
+    "correlation": 0.9979258385893905,
+    "mean_gap": 0.01442960096747371
+   }
+  }
+ }
+}

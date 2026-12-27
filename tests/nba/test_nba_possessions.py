@@ -1013,47 +1013,36 @@ def test_start_type_ft_sandwich_technical_asymmetry():
     assert _possession_start_type(made, [made], cur_rows_to) == "OffTimeout"
 
 
-def test_forward_fill_ignores_legacy_zero_score_rows():
+def test_running_score_ignores_legacy_zero_score_rows():
     """Pre-2018 payloads report ``score_home``/``score_away`` as the literal
     string ``"0"`` on NON-scoring rows (rebounds, misses, substitutions); modern
-    ones carry the running total everywhere.
+    ones leave them blank.
 
-    ``"0"`` is truthy, so accepting any non-empty value reset the running score
-    to zero on those rows. Possession points are a score DIFFERENCE, so the
-    collapse produced possessions worth up to +/-140 points -- about 40% of
-    pre-2018 possessions -- and wrecked the RAPM fit built on them.
+    Reading ``"0"`` as a score reset the running score to zero on those rows.
+    Possession points are a score DIFFERENCE, so the collapse produced
+    possessions worth up to +/-140 points -- about 40% of pre-2018 possessions
+    -- and wrecked the RAPM fit built on them.
     """
-    from sportsdataverse.nba.nba_possessions import _forward_fill_scores
+    from sportsdataverse.nba.nba_possession_flags import _with_running_score
 
-    rows = [
-        {"score_home": "2", "score_away": "0"},  # made shot
-        {"score_home": "0", "score_away": "0"},  # legacy zero-fill on a rebound
-        {"score_home": "0", "score_away": "0"},  # legacy zero-fill on a miss
-        {"score_home": "4", "score_away": "0"},  # made shot
-        {"score_home": "0", "score_away": "0"},  # legacy zero-fill
-    ]
-    _forward_fill_scores(rows)
-    filled = [(r["_home"], r["_away"]) for r in rows]
-
-    # The score must never walk backwards -- that is the whole failure mode.
-    assert filled == [(2, 0), (2, 0), (2, 0), (4, 0), (4, 0)], filled
-    homes = [h for h, _ in filled]
-    assert homes == sorted(homes), f"running score decreased: {homes}"
+    rows = _with_running_score(
+        pl.DataFrame({"score_home": ["2", "0", "0", "4", "0"], "score_away": ["0"] * 5}).with_columns(
+            game_id=pl.lit("g")
+        )
+    )
+    assert rows.select("_home", "_away").rows() == [(2, 0), (2, 0), (2, 0), (4, 0), (4, 0)]
 
 
-def test_forward_fill_still_tracks_modern_running_scores():
-    """The modern dialect must be untouched: every row carries the running total
-    and each genuine increase is picked up."""
-    from sportsdataverse.nba.nba_possessions import _forward_fill_scores
+def test_running_score_tracks_modern_scores():
+    """Each genuine increase is picked up, blank rows carry the last score."""
+    from sportsdataverse.nba.nba_possession_flags import _with_running_score
 
-    rows = [
-        {"score_home": "0", "score_away": "0"},
-        {"score_home": "3", "score_away": "0"},
-        {"score_home": "3", "score_away": "2"},
-        {"score_home": "5", "score_away": "2"},
-    ]
-    _forward_fill_scores(rows)
-    assert [(r["_home"], r["_away"]) for r in rows] == [(0, 0), (3, 0), (3, 2), (5, 2)]
+    rows = _with_running_score(
+        pl.DataFrame({"score_home": ["0", "3", "", "3", "5"], "score_away": ["0", "0", "", "2", "2"]}).with_columns(
+            game_id=pl.lit("g")
+        )
+    )
+    assert rows.select("_home", "_away").rows() == [(0, 0), (3, 0), (3, 0), (3, 2), (5, 2)]
 
 
 LEGACY = FXROOT / "legacy_dialect"

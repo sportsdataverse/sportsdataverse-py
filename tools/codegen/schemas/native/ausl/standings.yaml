@@ -1,0 +1,33 @@
+schema: ausl_standings
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: made_playoffs
+  type: logical
+  description: ''
+- name: wins
+  type: integer
+  description: ''
+- name: losses
+  type: integer
+  description: ''
+- name: win_percentage
+  type: numeric
+  description: ''
+- name: streak
+  type: character
+  description: ''
+- name: runs_scored
+  type: integer
+  description: ''
+- name: runs_allowed
+  type: integer
+  description: ''
+- name: run_differential
+  type: integer
+  description: ''

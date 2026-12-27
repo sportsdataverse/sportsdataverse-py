@@ -577,198 +577,119 @@ Release: [ncaa_wbb_possessions](https://github.com/sportsdataverse/sportsdataver
 load_ncaa_wbb_possessions(seasons=2024)
 ```
 
-## load_ncaa_wbb_lineups
+## load_ncaa_wbb_blended_rating
 
-Release: [ncaa_wbb_lineups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_lineups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_lineups/ncaa_wbb_lineups_{season}.parquet`
-### Returns {#load_ncaa_wbb_lineups-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `lineup_key` | String | Sorted player-code key identifying the five-player unit on the floor (hoop-explorer convention). |
-| `date` | String | Date in YYYY-MM-DD format. |
-| `location_type` | String | Whether the lineup's team was the Home or Away side in the game. |
-| `team` | String | Team-side label or team identifier. |
-| `team_year` | Int64 | Season year of the team-season the lineup row belongs to. |
-| `opponent` | String | Opponent. |
-| `lineup_id` | String | Sorted-name identifier of the five-player lineup, joined from the on-floor player names. |
-| `start_min` | Float64 | Game minute at which the stint began. |
-| `end_min` | Float64 | Game minute at which the stint ended. |
-| `duration_mins` | Float64 | Length of the stint in minutes. |
-| `player_1` | String | Name of the first player (in sorted order) of the five-player lineup. |
-| `player_2` | String | Name of the second player (in sorted order) of the five-player lineup. |
-| `player_3` | String | Name of the third player (in sorted order) of the five-player lineup. |
-| `player_4` | String | Name of the fourth player (in sorted order) of the five-player lineup. |
-| `player_5` | String | Name of the fifth player (in sorted order) of the five-player lineup. |
-| `players_in` | String | Delimited names of the players substituted in at the start of the stint. |
-| `players_out` | String | Delimited names of the players substituted out at the end of the stint. |
-| `start_scored` | Int64 | Team points scored at the moment the stint began. |
-| `start_allowed` | Int64 | Points allowed at the moment the stint began. |
-| `end_scored` | Int64 | Team points scored at the moment the stint ended. |
-| `end_allowed` | Int64 | Points allowed at the moment the stint ended. |
-| `start_diff` | Int64 | Score margin (scored minus allowed) when the stint began. |
-| `end_diff` | Int64 | Score margin (scored minus allowed) when the stint ended. |
-| `player_count_error` | Null | Flag marking stints where the reconciled on-floor count was not exactly five players (all-null when clean). |
-| `poss` | Int64 | Poss. |
-| `pts` | Int64 | Points scored. |
-| `plus_minus` | Int64 | Plus/minus point differential while on court. |
-| `fga` | Int64 | Field goal attempts. |
-| `fgm` | Int64 | Field goals made. |
-| `rima` | Int64 | Rim shots (dunks, layups, hooks, tip-ins) attempted by the lineup during the stint. |
-| `rimm` | Int64 | Rim shots made by the lineup during the stint. |
-| `rim_ast` | Int64 | Assisted rim makes by the lineup during the stint. |
-| `mida` | Int64 | Mid-range shots attempted by the lineup during the stint. |
-| `midm` | Int64 | Mid-range shots made by the lineup during the stint. |
-| `mid_ast` | Int64 | Assisted mid-range makes by the lineup during the stint. |
-| `fg2a` | Int64 | Two-point field goals attempted by the lineup during the stint. |
-| `fg2m` | Int64 | Two-point field goals made by the lineup during the stint. |
-| `tpa` | Int64 | Three-pointers attempted by the lineup during the stint. |
-| `tpm` | Int64 | Three-pointers made by the lineup during the stint. |
-| `tp_ast` | Int64 | Assisted three-point makes by the lineup during the stint. |
-| `fta` | Int64 | Free throw attempts. |
-| `ftm` | Int64 | Free throws made. |
-| `orb` | Int64 | Offensive rebounds by the lineup during the stint. |
-| `drb` | Int64 | Defensive rebounds by the lineup during the stint. |
-| `to` | Int64 | To. |
-| `stl` | Int64 | Steals. |
-| `blk` | Int64 | Blocks. |
-| `ast` | Int64 | Assists. |
-| `foul` | Int64 | Fouls committed by the lineup during the stint. |
-| `opp_poss` | Int64 | Opponent possessions while the lineup was on the floor during the stint. |
-| `opp_pts` | Int64 | Opponent points. |
-| `opp_plus_minus` | Int64 | Opponent scoring margin while the lineup was on the floor during the stint. |
-| `opp_fga` | Int64 | Opponent field-goal attempts while the lineup was on the floor during the stint. |
-| `opp_fgm` | Int64 | Opponent field goals made while the lineup was on the floor during the stint. |
-| `opp_rima` | Int64 | Opponent rim shots attempted while the lineup was on the floor during the stint. |
-| `opp_rimm` | Int64 | Opponent rim shots made while the lineup was on the floor during the stint. |
-| `opp_rim_ast` | Int64 | Opponent assisted rim makes while the lineup was on the floor during the stint. |
-| `opp_mida` | Int64 | Opponent mid-range shots attempted while the lineup was on the floor during the stint. |
-| `opp_midm` | Int64 | Opponent mid-range shots made while the lineup was on the floor during the stint. |
-| `opp_mid_ast` | Int64 | Opponent assisted mid-range makes while the lineup was on the floor during the stint. |
-| `opp_fg2a` | Int64 | Opponent two-point attempts while the lineup was on the floor during the stint. |
-| `opp_fg2m` | Int64 | Opponent two-point makes while the lineup was on the floor during the stint. |
-| `opp_tpa` | Int64 | Opponent three-point attempts while the lineup was on the floor during the stint. |
-| `opp_tpm` | Int64 | Opponent three-point makes while the lineup was on the floor during the stint. |
-| `opp_tp_ast` | Int64 | Opponent assisted three-point makes while the lineup was on the floor during the stint. |
-| `opp_fta` | Int64 | Opponent free-throw attempts while the lineup was on the floor during the stint. |
-| `opp_ftm` | Int64 | Opponent free throws made while the lineup was on the floor during the stint. |
-| `opp_orb` | Int64 | Opponent offensive rebounds while the lineup was on the floor during the stint. |
-| `opp_drb` | Int64 | Opponent defensive rebounds while the lineup was on the floor during the stint. |
-| `opp_to` | Int64 | Opponent turnovers while the lineup was on the floor during the stint. |
-| `opp_stl` | Int64 | Opponent steals while the lineup was on the floor during the stint. |
-| `opp_blk` | Int64 | Opponent blocks while the lineup was on the floor during the stint. |
-| `opp_ast` | Int64 | Opponent assists while the lineup was on the floor during the stint. |
-| `opp_foul` | Int64 | Opponent fouls committed while the lineup was on the floor during the stint. |
-| `stint_num` | Int64 | Sequential on-floor stint number for the lineup within the game. |
-| `contest_id` | String | Identifier of the game (contest) the lineup stint belongs to, stored as a numeric string (e.g., "3728200"). |
-| `season` | Int64 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
-
-```python
-load_ncaa_wbb_lineups(seasons=2024)
-```
-
-## load_ncaa_wbb_matchup_stints
-
-Release: [ncaa_wbb_matchup_stints](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_matchup_stints) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_matchup_stints/ncaa_wbb_matchup_stints_{season}.parquet`
-### Returns {#load_ncaa_wbb_matchup_stints-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `contest_id` | String | NCAA contest identifier for the game the stint belongs to, stored as a numeric string (e.g., "3728200"). |
-| `season` | Int64 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
-| `game_date` | String | Game date (YYYY-MM-DD). |
-| `home` | String | Home. |
-| `away` | String | Away record. |
-| `game_stint_num` | Int64 | Sequential stint number within the game, incremented at every substitution by either team. |
-| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `start_seconds` | Int64 | Elapsed game seconds at which the stint began. |
-| `end_seconds` | Int64 | Elapsed game seconds at which the stint ended. |
-| `duration_seconds` | Int64 | Duration of the lineup stint in seconds. |
-| `matchup_key` | String | Combined home-plus-away lineup key identifying the ten-player matchup on the floor. |
-| `home_lineup_key` | String | Sorted player-code key for the home five on the floor. |
-| `away_lineup_key` | String | Sorted player-code key for the away five on the floor. |
-| `home_lineup` | String | Delimited names of the home five on the floor during the stint. |
-| `away_lineup` | String | Delimited names of the away five on the floor during the stint. |
-| `end_home_score` | Int64 | Home team score when the stint ended. |
-| `end_away_score` | Int64 | Away team score when the stint ended. |
-| `n_events` | Int64 | Number of play-by-play events falling within the stint. |
-| `n_possessions` | Int64 | Number of possessions falling within the stint. |
-| `start_home_score` | Int64 | Home team score when the stint began. |
-| `start_away_score` | Int64 | Away team score when the stint began. |
-| `home_pts` | Int64 | Points scored by the home team during the stint. |
-| `away_pts` | Int64 | Points scored by the away team during the stint. |
-| `home_1` | String | Name of the home team's on-floor player in lineup slot 1 for the stint. |
-| `home_2` | String | Name of the home team's on-floor player in lineup slot 2 for the stint. |
-| `home_3` | String | Name of the home team's on-floor player in lineup slot 3 for the stint. |
-| `home_4` | String | Name of the home team's on-floor player in lineup slot 4 for the stint. |
-| `home_5` | String | Name of the home team's on-floor player in lineup slot 5 for the stint. |
-| `away_1` | String | Name of the away team's on-floor player in lineup slot 1 for the stint. |
-| `away_2` | String | Name of the away team's on-floor player in lineup slot 2 for the stint. |
-| `away_3` | String | Name of the away team's on-floor player in lineup slot 3 for the stint. |
-| `away_4` | String | Name of the away team's on-floor player in lineup slot 4 for the stint. |
-| `away_5` | String | Name of the away team's on-floor player in lineup slot 5 for the stint. |
-
-```python
-load_ncaa_wbb_matchup_stints(seasons=2024)
-```
-
-## load_ncaa_wbb_metric_curves
-
-Release: [ncaa_wbb_metric_curves](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_metric_curves) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_metric_curves/metric_curves_{season}.parquet`
+Release: [ncaa_wbb_blended_rating](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_blended_rating) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_blended_rating/ncaa_wbb_blended_rating_{season}.parquet`
 
 :::caution[Coverage]
-Field-goal percentage by shot distance in women's college basketball: one row per (league, team or player; distance bucket), built by sportsdataverse.analytics.metric_curves.metric_curves from the stats.ncaa.org shot charts (load_ncaa_wbb_shots). A team row's entity_id and a player row's team_id are ESPN team ids. A player row's entity_id is the stats.ncaa.org player id, which is new every season: ncaa_player_id in load_wbb_player_crosswalk maps it to ESPN. All ids are cast to Int64. Season is the ending year, so 2026 is 2025-26.
+One blended rating for every women's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season, with about 2 in 100 links missed; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_wbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily.
 :::
 
-### Returns {#load_ncaa_wbb_metric_curves-returns}
+### Returns {#load_ncaa_wbb_blended_rating-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season of the shot charts, as the year it ends in (2026 = 2025-26). |
-| `entity_type` | String | Which aggregate the row is: "league", "team" or "player". |
-| `entity_id` | Int64 | ESPN team id on a team row, the stats.ncaa.org player id on a player row (a new one every season), both Int64; null on the league row. |
-| `entity_name` | String | NCAA team name on a team row, the shooter's name on a player row, null on the league row. |
-| `team_id` | Int64 | ESPN team id (Int64) of the player's team; null on league and team rows (a team row's id is entity_id). |
-| `id_source` | String | Whose player ids entity_id holds: always "ncaa" (stats.ncaa.org). |
-| `metric` | String | Always "fg_pct_by_shot_distance". |
-| `down` | Int64 | Null on every row; only the football curves of the shared contract use it. |
-| `x_lo` | Float64 | Lower edge of the shot-distance bucket in feet, inclusive. |
-| `x_hi` | Float64 | Upper edge of the shot-distance bucket in feet, exclusive. |
-| `attempts` | Int64 | Field-goal attempts in the bucket. An empty bucket has no row. |
-| `successes` | Int64 | Made field goals in the bucket. |
-| `rate` | Float64 | Field-goal percentage in the bucket as a fraction, successes / attempts, with no smoothing. |
-| `epa_per_att` | Float64 | Null on every row; only the football curves of the shared contract use it. |
+| `season` | Int32 | Season as its 4-digit ending year (2026 = 2025-26). |
+| `person_id` | String | Id that follows a player from season to season and team to team, linked by name, height and class on the rosters of consecutive seasons. A few links are missed (a skipped season, a namesake, a changed name), so about 2 in 100 returning players have a new id. A player no roster lists has an id made from the season, team and name instead ('name:2013:Brown:...'), good for that season only. |
+| `player_id` | String | stats.ncaa.org player id. The site gives a player a new one every season; null when there is no roster entry for the player. |
+| `player` | String | Player name, from the season's roster where it lists the player. |
+| `team_id` | String | stats.ncaa.org team id, which is new every season. It is not an ESPN team id. |
+| `team` | String | Team name on stats.ncaa.org. |
+| `class` | String | Class that season as the roster lists it, for example 'Fr.' or 'Sr.'; '---' where the roster leaves it out, null when there is no roster entry. |
+| `position` | String | Position that season as the roster lists it, for example 'G' or 'F'; empty text where the roster leaves it out, null when there is no roster entry. |
+| `minutes` | Float64 | Minutes played in the season. |
+| `off_poss` | Int64 | Offensive possessions the player was on the court for. |
+| `def_poss` | Int64 | Defensive possessions the player was on the court for. |
+| `has_rating` | Boolean | True when the player has a rating: at least 1,000 possessions, offense and defense together. |
+| `offense` | Float64 | Points per 100 possessions the player adds on offense, against an average Division I player; higher is better. Null when has_rating is false. |
+| `defense` | Float64 | Points per 100 possessions the player prevents on defense, against an average Division I player; higher is better here too. Null when has_rating is false. |
+| `rating` | Float64 | offense plus defense: points per 100 possessions against an average Division I player, from the box score and on-court results together. A different rating from rapm_net in load_ncaa_wbb_rapm, which reads on-court results only. Null when has_rating is false. |
+| `low_80` | Float64 | Low end of the 80 percent range for where the rating will stand at the end of the season in progress. Filled only in files built from February 1 to the end of March of that season; null in every file published in December 2026. |
+| `high_80` | Float64 | High end of the same 80 percent range as low_80, null whenever low_80 is. |
+| `team_rating` | Float64 | The team's own rating that season, in points per 100 possessions on the same scale; the same for every player on the team. |
 
 ```python
-load_ncaa_wbb_metric_curves(seasons=2026)
+load_ncaa_wbb_blended_rating(seasons=2026)
 ```
 
-## load_ncaa_wbb_shots
+## load_ncaa_wbb_linescore
 
-Release: [ncaa_wbb_shots](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_shots) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_shots/ncaa_wbb_shots_{season}.parquet`
-### Returns {#load_ncaa_wbb_shots-returns}
+Release: [ncaa_wbb_linescore](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_linescore) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_linescore/ncaa_wbb_linescore_{season}.parquet`
+
+:::caution[Coverage]
+Points by period from the stats.ncaa.org box score of each women's college basketball game: one row per game, team and period. final, game_date, venue and attendance repeat on every row of the game, so take one row per team before adding them up. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box.
+:::
+
+### Returns {#load_ncaa_wbb_linescore-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
-| `team_id` | String | Unique team identifier. |
-| `shooter_id` | String | Unique identifier for shooter. |
-| `shot_x` | Float64 | Court x-coordinate of the attempt in feet, decoded from the stats.ncaa.org shot-chart map. |
-| `shot_y` | Float64 | Court y-coordinate of the attempt in feet, decoded from the stats.ncaa.org shot-chart map. |
-| `dist_ft` | Float64 | Shot distance from the basket in feet. |
-| `shot_zone` | String | Labeled zone of the attempt (rim, mid-range, or three-point). |
-| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
-| `made` | Boolean | Whether the shot was made. |
-| `point_value` | Int64 | Point value of the attempt (2 or 3). |
-| `period` | Null | Period of the game (1-4 quarters; 5+ for OT). |
-| `sec_left` | Null | Seconds remaining in the period when the shot was taken (all-null in current captures). |
-| `source` | String | Provider tag naming where the shot record came from (e.g., "ncaa" for stats.ncaa.org shot charts). |
-| `contest_id` | String | stats.ncaa.org contest (game) identifier the shot belongs to, stored as a numeric string (e.g., "3728200"). |
-| `ncaa_team_id` | String | stats.ncaa.org team identifier of the shooting team. |
-| `espn_team_id` | Int32 | ESPN team id (canonical key). |
-| `shooter_player_id` | String | stats.ncaa.org player identifier of the shooter. |
-| `shooter_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the shooter. |
-| `espn_game_id` | Int32 | ESPN game id (NA for bart-only rows). |
+| `contest_id` | String | stats.ncaa.org contest (game) id, stored as text (e.g., "6607169"). |
+| `team` | String | Team name, as stats.ncaa.org writes it. |
+| `home_away` | String | "home" or "away"; at a neutral site, the side the stats.ncaa.org page lists. |
+| `period` | String | Period of play, as text: 1 to 4 are the quarters, then `1OT`, `2OT` and so on. |
+| `points` | Int64 | Points the team scored in the period; null when the page leaves it blank. |
+| `final` | Int64 | Team's final score, repeated on each of its rows. |
+| `game_date` | String | Date and start time as the page prints them, as text ("MM/DD/YYYY HH:MM AM"). |
+| `venue` | String | Arena and city, as the page prints them. Null when the page gives none. |
+| `attendance` | Int64 | Attendance as the page prints it; 0 where the page prints 0. |
+| `team_ncaa_team_id` | String | stats.ncaa.org team id, new every season; null for a team outside Division I. |
+| `team_espn_team_id` | Int32 | ESPN team id, cast to Int32; null when the team has no match. |
+| `espn_game_id` | Int32 | ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched. |
+| `season` | Int64 | Season, as the year it ends in (2027 is 2026-27). |
 
 ```python
-load_ncaa_wbb_shots(seasons=2024)
+load_ncaa_wbb_linescore(seasons=2027)
+```
+
+## load_ncaa_wbb_officials
+
+Release: [ncaa_wbb_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_officials) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_officials/ncaa_wbb_officials_{season}.parquet`
+
+:::caution[Coverage]
+The officials who worked each women's college basketball game, from the stats.ncaa.org officials page: one row per game and official. load_wbb_officials reads ESPN's list, which goes back further and has ESPN's own official ids. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box.
+:::
+
+### Returns {#load_ncaa_wbb_officials-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `contest_id` | String | stats.ncaa.org contest (game) id, stored as text (e.g., "6607169"). |
+| `role` | String | The official's role in the crew; null on every row of the first season, because the page gives none. |
+| `official` | String | Official's name, as the page prints it. |
+| `espn_game_id` | Int32 | ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched. |
+| `season` | Int64 | Season, as the year it ends in (2027 is 2026-27). |
+
+```python
+load_ncaa_wbb_officials(seasons=2027)
+```
+
+## load_ncaa_wbb_team_stats
+
+Release: [ncaa_wbb_team_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_team_stats) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_team_stats/ncaa_wbb_team_stats_{season}.parquet`
+
+:::caution[Coverage]
+Team statistics from the stats.ncaa.org team stats page of each women's college basketball game: one row per game, statistic and period, with both teams' values as text. The period "total" is the whole game, so filter period before adding up. Games parsed before December 26, 2026 carry their overtime rows with the overtime label ("1stOT") in stat and "total" in period, so the stat name is missing there: drop rows whose stat ends in OT until the file is rebuilt. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box.
+:::
+
+### Returns {#load_ncaa_wbb_team_stats-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `contest_id` | String | stats.ncaa.org contest (game) id, stored as text (e.g., "6607169"). |
+| `stat` | String | Name of the statistic as the page prints it; two pages can name the same one differently ("Fouls" and "PF", "FB pts" and "Fastbreak Pts"). |
+| `period` | String | Period the values cover: "total" for the whole game, "1st Period" to "4th Period" for the quarters, then "1stOT", "2ndOT" and so on. |
+| `away_team` | String | Away team's name. |
+| `away_value` | String | Away team's value as printed, as text: a count, a percentage ("52.83") or minutes ("200:00"). |
+| `home_team` | String | Home team's name. |
+| `home_value` | String | Home team's value as printed, as text; see away_value. |
+| `away_team_ncaa_team_id` | String | stats.ncaa.org team id of the away team, new every season; null for a team outside Division I. |
+| `away_team_espn_team_id` | Int32 | ESPN team id of the away team, cast to Int32; null when the team has no match. |
+| `home_team_ncaa_team_id` | String | stats.ncaa.org team id of the home team, new every season; null for a team outside Division I. |
+| `home_team_espn_team_id` | Int32 | ESPN team id of the home team, cast to Int32; null when the team has no match. |
+| `espn_game_id` | Int32 | ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched. |
+| `season` | Int64 | Season, as the year it ends in (2027 is 2026-27). |
+
+```python
+load_ncaa_wbb_team_stats(seasons=2027)
 ```

@@ -213,6 +213,8 @@ _ROUTES: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...], bool, Tuple[Tuple[str
     ),
     "/seasondata/Search/search": (("searchTerm",), ("players", "teams", "coaches"), False, ()),
 }
+#: Competition id of the Liga Endesa.
+_LIGA = 1
 #: Every query key a route accepts (the required ones plus these optional ones).
 _OPTIONAL = {
     "/matchdata/Menu/matchlist": ("roundId", "weekId"),
@@ -420,9 +422,11 @@ def _validate(path: str, body: Any, q: Dict[str, Any], where: str) -> None:
             if isinstance(r, dict) and term not in names:
                 raise AssetFetchError(f"{where}: out of scope: a player row does not match the search term")
     elif path == "/matchdata/Menu/competition-data" and q.get("competitionIds") is not None:
-        ids: set = {
-            int(c["id"]) for c in body.get("competitions") or [] if isinstance(c, dict) and isinstance(c.get("id"), int)
-        }
+        ids: set = set()
+        for c in body.get("competitions") or []:
+            sent = c.get("id") if isinstance(c, dict) else None
+            if not isinstance(sent, bool) and re.fullmatch(r"\s*[0-9]+\s*", str(sent)):
+                ids.add(int(str(sent)))
         wanted = set(q["competitionIds"])
         if not wanted <= ids:
             raise AssetFetchError(f"{where}: out of scope: competitions {sorted(ids)} lack the asked {sorted(wanted)}")
@@ -459,6 +463,8 @@ def _normalise(path: str, params: Optional[dict]) -> Dict[str, Any]:
     missing = [k for k in required if k not in given]
     if missing:
         raise ValueError(f"{path} needs {missing}")
+    if path == "/matchdata/Menu/competition-data":  # without an id the API sends an empty list
+        given.setdefault("competitionIds", [_LIGA])
     q: Dict[str, Any] = {}
     for k, v in given.items():
         if k == "season":

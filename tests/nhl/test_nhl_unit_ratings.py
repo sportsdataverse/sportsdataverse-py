@@ -218,13 +218,13 @@ def test_with_positions_a_unit_is_a_real_line_with_all_of_its_xg():
 
 def test_a_unit_is_named_when_the_players_are():
     stints, rapm = _synthetic_stints(), _synthetic_rapm()
-    names = pl.DataFrame({"player_id": range(1, 13), "position_code": ["C", "L", "R"] * 4})
+    names = pl.DataFrame({"player_id": [*range(1, 13), 50, 51, 52], "position_code": ["C", "L", "R"] * 5})
     names = names.with_columns(full_name=pl.lit("Ann Van ") + pl.col("player_id").cast(pl.Utf8))
     for players in (names, names.with_columns(last_name=pl.lit("Van ") + pl.col("player_id").cast(pl.Utf8))):
         units = nhl_unit_ratings(pl.DataFrame(), pl.DataFrame(), players=players, _stints=stints, _rapm=rapm)
         assert units.filter(pl.col("unit_ids") == "1-2-3")["unit_players"].to_list() == ["Van 1-Van 2-Van 3"]
     # two of the three are defencemen, so there is no forward line
-    pair = names.with_columns(position_code=pl.Series(["C", "LD", "RD"] * 4))
+    pair = names.with_columns(position_code=pl.Series(["C", "LD", "RD"] * 5))
     lines = nhl_unit_ratings(pl.DataFrame(), pl.DataFrame(), players=pair, _stints=stints, _rapm=rapm)
     assert "1-2-3" not in lines["unit_ids"].to_list()
 
@@ -234,7 +234,7 @@ def test_four_forwards_together_are_no_line():
     first = pl.col("home_ids").list.contains(1)
     four = pl.when(first).then(pl.col("home_ids").list.concat(pl.lit([13]))).otherwise("home_ids")
     stints, rapm = _synthetic_stints().with_columns(home_ids=four), _synthetic_rapm()
-    forwards = pl.DataFrame({"player_id": range(1, 14), "position_code": ["C"] * 13})
+    forwards = pl.DataFrame({"player_id": [*range(1, 14), 50, 51, 52], "position_code": ["C"] * 16})
     lines = nhl_unit_ratings(pl.DataFrame(), pl.DataFrame(), players=forwards, _stints=stints, _rapm=rapm)
     assert "4-5-6" in lines["unit_ids"].to_list()
     assert not any("1" in ids.split("-") for ids in lines["unit_ids"])

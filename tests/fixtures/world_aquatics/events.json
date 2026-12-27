@@ -1,0 +1,1593 @@
+{
+ "Id": "9ab9375d-41d9-401b-a3c4-4f2e66daf3f3",
+ "Name": "World Aquatics Championships - Singapore 2025",
+ "EventLogoId": "3715438b-b93a-4ff3-ab7d-0650baf33654",
+ "EventImageId": null,
+ "From": "2025-07-11T00:00:00",
+ "To": "2025-08-03T23:59:59",
+ "DateTBC": false,
+ "WorldCalendar": false,
+ "CountryId": "2686eece-6b2f-499d-844c-16727f3b6779",
+ "EventTypeName": "World Championships",
+ "CountryName": "Singapore",
+ "CountryCode": "SGP",
+ "City": "Singapore",
+ "IsLive": true,
+ "Sports": [
+  {
+   "Name": "Diving",
+   "Code": "DV",
+   "Description": null,
+   "DisciplineList": [
+    {
+     "Id": "03f597d0-b323-4660-9be3-b65bae0c95b0",
+     "Name": "1m",
+     "Code": "001",
+     "HeatList": [
+      {
+       "Id": "030b963b-06c0-40da-9cb9-b39853f6dca4",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "7abb94cc-01e8-42c1-aad1-fc5ef5d762d7",
+       "Phase": "Preliminaries",
+       "Name": "Preliminaries",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 1m Springboard"
+    },
+    {
+     "Id": "7021d281-9399-465c-9a7f-43f6bfd89e60",
+     "Name": "3m",
+     "Code": "002",
+     "HeatList": [
+      {
+       "Id": "a8a0f0c8-4f00-4d30-8b10-d3eaaef142ff",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "1b3812de-4088-4339-b82f-b92e0240c2ff",
+       "Phase": "Semifinals",
+       "Name": "Semifinals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "bbf84c21-60fa-425a-b0b9-905a11d3d28f",
+       "Phase": "Preliminaries",
+       "Name": "Preliminaries",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 3m Springboard"
+    },
+    {
+     "Id": "9f34fc8c-b8fa-484f-a8d0-33034f596eda",
+     "Name": "10m",
+     "Code": "003",
+     "HeatList": [
+      {
+       "Id": "791a6e20-1cdc-4fa6-b5ed-13147f4aa211",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "5a686f7a-8215-4bc8-8791-2aa05514b9f8",
+       "Phase": "Semifinals",
+       "Name": "Semifinals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "36f3b3df-5ee6-40ae-bb60-ec97d6e51781",
+       "Phase": "Preliminaries",
+       "Name": "Preliminaries",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 10m Platform"
+    },
+    {
+     "Id": "de013090-681e-4f1e-95a8-735340b0f124",
+     "Name": "3m",
+     "Code": "202",
+     "HeatList": [
+      {
+       "Id": "07785617-a24b-411e-81d6-acccdfa0a311",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "d0005503-f27b-45d1-a63e-d4232028c7b2",
+       "Phase": "Preliminaries",
+       "Name": "Preliminaries",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 3m Synchronised"
+    },
+    {
+     "Id": "ef17b877-6c4f-4bf6-8a7f-f8a65e5e861a",
+     "Name": "10m",
+     "Code": "203",
+     "HeatList": [
+      {
+       "Id": "bc0df5f3-472d-4b60-be42-79df39e3595d",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "813aedb8-81f2-404b-b3b3-a5cb66283e87",
+       "Phase": "Preliminaries",
+       "Name": "Preliminaries",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 10m Synchronised"
+    },
+    {
+     "Id": "90c5b18e-86c0-4e9b-83c9-9d82d1a9e016",
+     "Name": "1m",
+     "Code": "001",
+     "HeatList": [
+      {
+       "Id": "074a0d6f-f70a-4ddb-947c-b1dd31cf9b93",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "b76f448b-ba67-4b4d-9aee-ae9a5b25465e",
+       "Phase": "Preliminaries",
+       "Name": "Preliminaries",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's 1m Springboard"
+    },
+    {
+     "Id": "c177b593-e4a5-4684-a4bc-1b8faaf7d331",
+     "Name": "3m",
+     "Code": "002",
+     "HeatList": [
+      {
+       "Id": "1f86b882-5035-4d3f-b91d-f49313a2c6f2",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "d33f01de-8ff8-4726-97c5-941b1ab98637",
+       "Phase": "Semifinals",
+       "Name": "Semifinals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "6e06968c-5029-4d8e-8b3f-765fb35ad83c",
+       "Phase": "Preliminaries",
+       "Name": "Preliminaries",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's 3m Springboard"
+    },
+    {
+     "Id": "d85a3f46-80cd-4f63-9ddb-500d027d6c27",
+     "Name": "10m",
+     "Code": "003",
+     "HeatList": [
+      {
+       "Id": "952e715d-56f4-4fd8-87b3-0bac412aa34f",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "4c35e9f3-9182-4b45-b064-de26cc78cd09",
+       "Phase": "Semifinals",
+       "Name": "Semifinals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "a11dc04e-8bbe-4772-ac13-d489788e2e0c",
+       "Phase": "Preliminaries",
+       "Name": "Preliminaries",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's 10m Platform"
+    },
+    {
+     "Id": "445d2e81-02ba-4efc-a785-86cfa094b854",
+     "Name": "3m",
+     "Code": "202",
+     "HeatList": [
+      {
+       "Id": "0b283b42-3c49-49c3-9a73-aa9a9adb3622",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "d7f8cf6b-30a5-41aa-8e4b-fb3053101812",
+       "Phase": "Preliminaries",
+       "Name": "Preliminaries",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's 3m Synchronised"
+    },
+    {
+     "Id": "b1c2df93-994e-4e6a-827d-ab298f02ecb3",
+     "Name": "10m",
+     "Code": "203",
+     "HeatList": [
+      {
+       "Id": "1e67f3e5-4fc1-457e-afeb-5bfa17c0cdfe",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "e3112e5b-ceec-4a86-b413-95e2f2d6cf96",
+       "Phase": "Preliminaries",
+       "Name": "Preliminaries",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's 10m Synchronised"
+    },
+    {
+     "Id": "32c46805-93c2-4853-8c2e-908adde52f8d",
+     "Name": "3m",
+     "Code": "202",
+     "HeatList": [
+      {
+       "Id": "2e9b654e-59d0-4b40-8351-9db77a0a79ab",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Mixed",
+     "DisciplineName": "Mixed 3m Synchronised"
+    },
+    {
+     "Id": "c8ccb461-e38c-4eac-ac92-168f123d8709",
+     "Name": "10m",
+     "Code": "203",
+     "HeatList": [
+      {
+       "Id": "f97d3719-3313-49c2-89f6-ec8873986b3c",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Mixed",
+     "DisciplineName": "Mixed 10m Synchronised"
+    }
+   ]
+  },
+  {
+   "Name": "Swimming",
+   "Code": "SW",
+   "Description": null,
+   "DisciplineList": [
+    {
+     "Id": "6301246c-86e4-498e-b99d-b2b193d87bd1",
+     "Name": "50",
+     "Code": "010",
+     "HeatList": [
+      {
+       "Id": "7d503db6-7080-4bc2-bebf-5848674ba251",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "b501c729-9dd7-4602-839b-d9c4f985609f",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "196fdc33-be96-45e2-a7e7-335cf1663829",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "c41b82e8-4303-47d6-8419-f6fede5f9edf",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "cf0da7a0-69af-449c-8a88-845a2087e34d",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "2ab0b038-8008-4e1f-a0ea-f5a843f9e8ff",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "1efb9e4a-6826-4beb-b192-e5c0d846be80",
+       "Phase": "Heats",
+       "Name": "Heat 4",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "0b1c07fb-3e8d-4e4d-8f3a-cfbb82293ae3",
+       "Phase": "Heats",
+       "Name": "Heat 5",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "7f6edfcc-fb3e-48bd-beea-f6ab9e8dee0c",
+       "Phase": "Heats",
+       "Name": "Heat 6",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "204631e0-8f05-480f-a276-b48d1a68e73b",
+       "Phase": "Heats",
+       "Name": "Heat 7",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "9170e818-7709-4978-8995-9a532f9a132a",
+       "Phase": "Heats",
+       "Name": "Heat 8",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "ae733d3c-d83c-4b5d-be40-aacefcbc5c41",
+       "Phase": "Heats",
+       "Name": "Heat 9",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 50m Freestyle"
+    },
+    {
+     "Id": "8ffdb6b8-9fed-432d-ad89-f3f2a9add412",
+     "Name": "100",
+     "Code": "011",
+     "HeatList": [
+      {
+       "Id": "e1ea6654-eabe-4e82-b243-19a9605bc198",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "13e12467-f214-4f6e-928b-97bd3f73cb05",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "b3f86e45-1929-4e73-a0c7-8c3c0baf9a76",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "3840ad4e-b9aa-42aa-87c9-9adcbd3419de",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "a5597f14-13e5-44e3-8188-0049c18d030f",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "bfe6b67c-dea7-42a9-8266-49f5ef5cb433",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "ffb89ace-1dc7-43fc-a5c4-cc571adeaedd",
+       "Phase": "Heats",
+       "Name": "Heat 4",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "5a5ff018-646d-4b1b-a779-c6a4080c6743",
+       "Phase": "Heats",
+       "Name": "Heat 5",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "633653ba-fb0b-4976-ad9f-e0fa19a1702c",
+       "Phase": "Heats",
+       "Name": "Heat 6",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "cfc87522-71ef-4d00-a583-64bc2534a69e",
+       "Phase": "Heats",
+       "Name": "Heat 7",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "26d35508-6ac8-413d-8fb7-2918ffde57cd",
+       "Phase": "Heats",
+       "Name": "Heat 8",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "61746ed0-214f-448b-8abb-bbd779fd89fa",
+       "Phase": "Heats",
+       "Name": "Heat 9",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 100m Freestyle"
+    },
+    {
+     "Id": "1eb26f3e-bd74-4989-891a-aad701e825a7",
+     "Name": "200",
+     "Code": "012",
+     "HeatList": [
+      {
+       "Id": "194959df-d54b-4152-bcbe-d1b9f476bd92",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "dd74f9ef-4a75-4c85-9628-4e16d1750a1a",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "07705c18-e555-42fc-9371-ec046f377727",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "728dc33e-dc5a-421a-9fd0-71332ad76214",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "92db8ad4-085b-4e26-978d-e1df376d6f7d",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "ff17a6e0-5da0-4be4-8b58-75327d7b96ea",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "069b66db-560f-42cb-ac6c-7e384cbe818f",
+       "Phase": "Heats",
+       "Name": "Heat 4",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "c8601342-7f52-47fc-90a6-0f85ed8b90c3",
+       "Phase": "Heats",
+       "Name": "Heat 5",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 200m Freestyle"
+    },
+    {
+     "Id": "62ce14eb-ebfc-4666-9cb6-799765ce62c1",
+     "Name": "400",
+     "Code": "014",
+     "HeatList": [
+      {
+       "Id": "173e860c-1e72-4068-805e-9c7c6ebe7107",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "2c16ffb3-2c9f-4d45-aecc-860ba49b6ccd",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "0661e2cf-47ab-471e-b5ba-74559c9bb42e",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "2e9e9213-bc9c-4ac8-a23f-da313825e321",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "1a5b2c36-95da-4d78-83a0-7f37dc586615",
+       "Phase": "Heats",
+       "Name": "Heat 4",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 400m Freestyle"
+    },
+    {
+     "Id": "29055c22-4199-44b3-802e-a00a40064647",
+     "Name": "800",
+     "Code": "018",
+     "HeatList": [
+      {
+       "Id": "71bcb3f1-7f5e-4deb-b172-9f0bc69a8b68",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "0fc697f8-542d-4141-bd31-3b6a86544f33",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "f01b5544-b8e0-4fbc-b82e-2ef4aab248be",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "15345d2a-9686-4ee2-a709-03fd2d638274",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 800m Freestyle"
+    },
+    {
+     "Id": "1b5d1a82-2361-4584-a5eb-9e48c6d4efd8",
+     "Name": "1500",
+     "Code": "015",
+     "HeatList": [
+      {
+       "Id": "229747fc-8533-4611-b8b2-f91249486632",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "67f30864-f1ba-4183-9ec5-e3f3c1154c45",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "779ef5b9-d384-4011-a08e-d5583c221881",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "83190953-83e0-4069-842b-e9784aa7684f",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 1500m Freestyle"
+    },
+    {
+     "Id": "827ab08e-8172-4dcb-9ef6-446c9c8b6a5b",
+     "Name": "50",
+     "Code": "040",
+     "HeatList": [
+      {
+       "Id": "0b09ab4b-4a08-4fa4-9ce8-e7fec7440df0",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "2f9e8281-bac9-4bb2-9a72-3ba1939f5570",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "2ac50d7f-43a3-400e-9178-fe0205e50120",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "ec2f8461-9b51-4ec6-ba98-2f58dabfd66e",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "fd799b05-3506-42ef-a954-b23ee8049d72",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "637cd76e-b6dc-4151-a263-767336281d8f",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "3b7dc836-4d0c-40ed-aaf6-dba4fb172b17",
+       "Phase": "Heats",
+       "Name": "Heat 4",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "2e9ba9c6-ce9a-49da-99e7-354e7793690f",
+       "Phase": "Heats",
+       "Name": "Heat 5",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "bcd6259b-16b8-4207-893e-851170d9a381",
+       "Phase": "Heats",
+       "Name": "Heat 6",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "81855229-324a-489b-aba2-770f28b421c8",
+       "Phase": "Heats",
+       "Name": "Heat 7",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "db676ac4-adc7-4d07-930b-3b1589e4581e",
+       "Phase": "Swim Off Heats",
+       "Name": "Swim Off Heat",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 50m Backstroke"
+    },
+    {
+     "Id": "c1a3274c-915f-4c8d-a38f-3832a1ad52f8",
+     "Name": "100",
+     "Code": "041",
+     "HeatList": [
+      {
+       "Id": "428bda11-ca05-4d6c-97d0-f0d87fcad3ab",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "7a43ec72-4be5-4781-b2ef-e84ffb3dd5dc",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "058609a2-ba91-4db8-8c93-206be707f744",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "fc7d89c9-e8d7-43c2-9a78-07f80b9271ec",
+       "Phase": "Swim Off Semifinals",
+       "Name": "Swim Off Semifinal",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "77a9a02c-55cc-413e-852a-4dee9ca8e38f",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "01d709ad-f1ac-4a53-aa7f-3380d23bdea7",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "b0467e70-9bbc-46d2-9ef4-c7ca34c84f79",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "23a64c69-5bf5-49f5-8e57-cd9a2718b3d8",
+       "Phase": "Heats",
+       "Name": "Heat 4",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "fc347753-d1c3-4ede-b929-40b8f6155bd5",
+       "Phase": "Heats",
+       "Name": "Heat 5",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "e6a20883-822c-4d69-9637-d54b16c95c61",
+       "Phase": "Heats",
+       "Name": "Heat 6",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 100m Backstroke"
+    },
+    {
+     "Id": "f79a4bad-8a48-4877-93d9-686e4997e51a",
+     "Name": "200",
+     "Code": "042",
+     "HeatList": [
+      {
+       "Id": "bd199b13-71c1-4cdc-ad15-f7d8cbeb4c52",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "70e43adf-00de-4c0a-900e-98c27df94a11",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "3b17b2fe-235d-4904-a594-bd872e426dc0",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "260fe551-38a2-4fcf-b45d-936bfe885a5b",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "9fc7acfd-35b5-4af4-899f-801d2efce677",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "09843f8d-2570-4761-a225-0295e116c21d",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "c3e2edc6-1b1b-4f89-9efd-7f465cd91282",
+       "Phase": "Heats",
+       "Name": "Heat 4",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "1c56bca5-1f5a-4581-af96-b374cb6667d7",
+       "Phase": "Heats",
+       "Name": "Heat 5",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 200m Backstroke"
+    },
+    {
+     "Id": "a67ad7b8-92b8-4337-a9e3-75ce89ef4a16",
+     "Name": "50",
+     "Code": "030",
+     "HeatList": [
+      {
+       "Id": "26d3cf76-2641-453f-a14b-8fc95d8f7123",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "aec59fa5-6673-4903-977d-a608c68afd1f",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "8bf8a638-bca8-40fc-9585-ef6c391801e5",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "0e37f276-1566-4ce0-9068-a40f70c9d260",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "0190d320-b416-4cb1-8949-5a41376891fa",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "9f56a1ae-da0e-4f52-bf04-41d8308ad895",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "4b37abfb-359f-4611-b924-0d1648fab3f9",
+       "Phase": "Heats",
+       "Name": "Heat 4",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "f9c660a4-2d18-4c10-ad6b-a57e132a62ca",
+       "Phase": "Heats",
+       "Name": "Heat 5",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "d475d731-81c4-4be7-b81b-fda3ba689949",
+       "Phase": "Heats",
+       "Name": "Heat 6",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "07e7518c-f575-4484-aa3f-e9ae5b14b11f",
+       "Phase": "Swim Off Heats",
+       "Name": "Swim Off Heat",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 50m Breaststroke"
+    },
+    {
+     "Id": "44e0554f-a964-4191-862e-b13832ebe212",
+     "Name": "100",
+     "Code": "031",
+     "HeatList": [
+      {
+       "Id": "dd268189-d027-4b7e-8322-0aa3a4bb6d0a",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "facf9aec-b47d-4af8-9a23-8177d36ebe3c",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "bc69d66e-a4fd-4690-b418-5edb3b2c55c1",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "b9cce99d-9c4d-4be4-8ae6-39cc98e71c24",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "da2657a8-3c42-433f-989a-aeedb8150f43",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "997a8681-535f-4ab3-a41d-9e654c53e9f5",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "4f29c6ec-26ef-43f0-81a8-f0f1bd5ba95f",
+       "Phase": "Heats",
+       "Name": "Heat 4",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "10b739ec-9e77-473d-8e17-0eb866bdd35b",
+       "Phase": "Heats",
+       "Name": "Heat 5",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "02200460-d30b-4cdb-b249-405863b65bed",
+       "Phase": "Heats",
+       "Name": "Heat 6",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 100m Breaststroke"
+    },
+    {
+     "Id": "649af7c8-0f33-4bf6-96ae-1d0b09be30a4",
+     "Name": "200",
+     "Code": "032",
+     "HeatList": [
+      {
+       "Id": "1e8f40ed-4d14-43c3-9e9a-81c594b8633d",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "d27e24e6-df48-4552-a678-dbef7a86c873",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "ff640b7d-97fd-4f61-88c9-c5cb78c338da",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "f7d83762-a2b4-4cfb-9e88-9be0b1678565",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "a0678bd6-1007-487b-b8b3-613d7e106e0a",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "33bdfe56-a2e5-4a0d-9013-1f188f258a1d",
+       "Phase": "Heats",
+       "Name": "Heat 3",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "cfc98568-4442-4ebb-bff9-0baea3a69aa1",
+       "Phase": "Heats",
+       "Name": "Heat 4",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 200m Breaststroke"
+    }
+   ]
+  },
+  {
+   "Name": "Open Water Swimming",
+   "Code": "OW",
+   "Description": null,
+   "DisciplineList": [
+    {
+     "Id": "2f917d64-8dcb-40a9-b00e-a3b29b645f0d",
+     "Name": "5km",
+     "Code": "010",
+     "HeatList": [
+      {
+       "Id": "b3a28194-7d2c-4d7b-8938-95512223ffdb",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 5km"
+    },
+    {
+     "Id": "89d2fa50-1f0e-418b-9a80-3c8128b2726a",
+     "Name": "10km",
+     "Code": "011",
+     "HeatList": [
+      {
+       "Id": "617e1d47-b5df-4677-8cdd-4a4e60bbcac4",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 10km"
+    },
+    {
+     "Id": "5b7b07d2-5c5f-4001-9d40-5a9e81b38bc4",
+     "Name": "5km",
+     "Code": "010",
+     "HeatList": [
+      {
+       "Id": "80529aeb-dc10-467b-b278-34ae6ec9cabc",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's 5km"
+    },
+    {
+     "Id": "9419ef00-58f6-4885-a0e7-15197e6658c1",
+     "Name": "10km",
+     "Code": "011",
+     "HeatList": [
+      {
+       "Id": "327c8202-bc8c-4bb2-9ae2-11603c871e9c",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's 10km"
+    },
+    {
+     "Id": "76b3dca4-8a2e-4e15-bc43-1026d4e77e4d",
+     "Name": "4x1500m",
+     "Code": "450",
+     "HeatList": [
+      {
+       "Id": "47862ad2-b1e4-43a2-a4bc-c3c1e980bb77",
+       "Phase": "Finals",
+       "Name": "Finals",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Mixed",
+     "DisciplineName": "Mixed 4x1500m"
+    },
+    {
+     "Id": "59aba323-f223-44dd-bc31-149026497417",
+     "Name": "3km Knockout Sprint",
+     "Code": "016",
+     "HeatList": [
+      {
+       "Id": "917ccdae-e163-4265-8ed2-093dc6fd11ed",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "2ff90f18-0108-473b-8f5b-9dd7502d0c7a",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "358d4f77-bcac-4875-b165-73db737ca816",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "63124729-84a2-4db5-bda6-aa409dfde006",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's 3km Knockout Sprint"
+    },
+    {
+     "Id": "4f7613e4-d4e9-4768-a3e8-520bec655845",
+     "Name": "3km Knockout Sprint",
+     "Code": "016",
+     "HeatList": [
+      {
+       "Id": "5f58eba0-cb0a-488f-afb7-612eeae10025",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "20bb6e8c-84d6-4673-8a1b-319d3568767a",
+       "Phase": "Semifinals",
+       "Name": "Semifinal 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "6ad8bc85-221d-441e-b230-4e07d285a1eb",
+       "Phase": "Heats",
+       "Name": "Heat 1",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "da445307-9651-4101-875c-95560f43ff73",
+       "Phase": "Heats",
+       "Name": "Heat 2",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 3km Knockout Sprint"
+    }
+   ]
+  },
+  {
+   "Name": "Artistic Swimming",
+   "Code": "SY",
+   "Description": null,
+   "DisciplineList": [
+    {
+     "Id": "d6bcdbc5-f33a-4812-8bfc-2676ccff2204",
+     "Name": "Technical",
+     "Code": "102",
+     "HeatList": [
+      {
+       "Id": "c9af0aaf-4376-47d3-a9b6-33044b69936f",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "7a23e67f-1879-405f-84b2-a6ea0f03ae0c",
+       "Phase": "Preliminaries",
+       "Name": "Preliminary",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's Solo Technical"
+    },
+    {
+     "Id": "dabd04e2-e95f-4c00-abcb-d3c939def598",
+     "Name": "Free",
+     "Code": "103",
+     "HeatList": [
+      {
+       "Id": "52f68698-a470-4755-a08b-80fd1a641d91",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "5c3f23a1-ec42-447f-ac7c-d3029be65e2c",
+       "Phase": "Preliminaries",
+       "Name": "Preliminary",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's Solo Free"
+    },
+    {
+     "Id": "7dd68dbd-613d-4764-9967-56989e3a4df1",
+     "Name": "Technical",
+     "Code": "202",
+     "HeatList": [
+      {
+       "Id": "2f92177e-dd1c-4b50-81c6-ddca448a2814",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "2f4bd63b-cdf9-49c4-9043-a71a5ef56ab2",
+       "Phase": "Preliminaries",
+       "Name": "Preliminary",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's Duet Technical"
+    },
+    {
+     "Id": "2d87e1a0-403e-4a15-94cb-c42ca2764a71",
+     "Name": "Free",
+     "Code": "203",
+     "HeatList": [
+      {
+       "Id": "9df58a23-177e-4d74-b50b-07ae42c5115d",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "148aa037-8747-4a44-b4ef-7efc4c800f4e",
+       "Phase": "Preliminaries",
+       "Name": "Preliminary",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's Duet Free"
+    },
+    {
+     "Id": "b182b02e-751d-42ab-bfad-a17542f12cba",
+     "Name": "Technical",
+     "Code": "102",
+     "HeatList": [
+      {
+       "Id": "7c07cc27-3949-44c2-b398-e16ba5629dc8",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's Solo Technical"
+    },
+    {
+     "Id": "e38ef47f-68a7-462a-ac77-048fce357cdb",
+     "Name": "Free",
+     "Code": "103",
+     "HeatList": [
+      {
+       "Id": "5885691b-95a7-4120-b1c2-2d3a8e7d7dde",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's Solo Free"
+    },
+    {
+     "Id": "74cecb14-59d6-4079-a3ce-8c457ecd2ba6",
+     "Name": "Technical",
+     "Code": "202",
+     "HeatList": [
+      {
+       "Id": "610ba1f1-9f57-469d-980e-6a713a20a8fa",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Mixed",
+     "DisciplineName": "Mixed Duet Technical"
+    },
+    {
+     "Id": "df2e2287-1299-4211-9db9-536f39573bff",
+     "Name": "Free",
+     "Code": "203",
+     "HeatList": [
+      {
+       "Id": "d9152f30-8d50-428f-ae44-bd16088984c5",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Mixed",
+     "DisciplineName": "Mixed Duet Free"
+    },
+    {
+     "Id": "5670de33-0258-4996-b2e6-8568c92b91e5",
+     "Name": "Team Acrobatic",
+     "Code": "601",
+     "HeatList": [
+      {
+       "Id": "5da71176-f8bf-4352-adca-841b580be3ef",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "1b6400d9-a76d-491f-826f-99ada0908520",
+       "Phase": "Preliminaries",
+       "Name": "Preliminary",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Mixed",
+     "DisciplineName": "Team Acrobatic"
+    },
+    {
+     "Id": "f07aefbb-3ef0-4a00-8062-abc63a40557a",
+     "Name": "Team Technical",
+     "Code": "402",
+     "HeatList": [
+      {
+       "Id": "108581df-8c2f-4604-9093-077a4d54d9d1",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "0ebe76d9-016f-4403-acfa-30f5321af10e",
+       "Phase": "Preliminaries",
+       "Name": "Preliminary",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Mixed",
+     "DisciplineName": "Team Technical"
+    },
+    {
+     "Id": "bd49880d-9fbe-42bd-93d1-ee9c6e0c24b9",
+     "Name": "Team Free",
+     "Code": "403",
+     "HeatList": [
+      {
+       "Id": "e58ce923-14f7-4a5f-bc29-b409b8131663",
+       "Phase": "Finals",
+       "Name": "Final",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "ba8c8aaa-6606-45c0-9835-e2fd4f9b43e9",
+       "Phase": "Preliminaries",
+       "Name": "Preliminary",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Mixed",
+     "DisciplineName": "Team Free"
+    }
+   ]
+  },
+  {
+   "Name": "High Diving",
+   "Code": "HD",
+   "Description": null,
+   "DisciplineList": [
+    {
+     "Id": "c9e5a18b-584e-413f-a27b-ab4b20eece50",
+     "Name": "20m",
+     "Code": "520",
+     "HeatList": [
+      {
+       "Id": "0565503f-66c0-4528-a561-91b001d08ff9",
+       "Phase": "Finals",
+       "Name": "Round 6",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "0f61420c-5424-4f9e-8d6f-44b8464bcd19",
+       "Phase": "Semifinals",
+       "Name": "Round 5",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "d73512b7-9803-4c6d-86f5-4ec8525b42ab",
+       "Phase": "Preliminaries",
+       "Name": "Rounds 1 - 4",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's 20m"
+    },
+    {
+     "Id": "e6d758e3-506b-4a80-9c8c-1597742b2314",
+     "Name": "27m",
+     "Code": "527",
+     "HeatList": [
+      {
+       "Id": "fc30c0d4-b539-46ef-8bcb-54f0925a0ebd",
+       "Phase": "Finals",
+       "Name": "Round 6",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "8e11d46a-4d41-42da-bc62-781467b8b367",
+       "Phase": "Semifinals",
+       "Name": "Round 5",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "58cf8fa6-b934-4a80-97d3-59ccd59dbbc3",
+       "Phase": "Preliminaries",
+       "Name": "Rounds 1 - 4",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's 27m"
+    }
+   ]
+  },
+  {
+   "Name": "Water Polo",
+   "Code": "WP",
+   "Description": null,
+   "DisciplineList": [
+    {
+     "Id": "f88f60dc-0e85-4afe-8ab0-dc72f6c16441",
+     "Name": "Women",
+     "Code": "400",
+     "HeatList": [
+      {
+       "Id": "8bfa67b2-d25e-4b1c-810d-782bb0f2a7a6",
+       "Phase": "Crossover",
+       "Name": "Crossover",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "a49417f2-fc30-4de2-8239-166eec4c7bcc",
+       "Phase": "Final Standings",
+       "Name": "Gold Medal Match",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "d1744dc6-49ed-4fae-aebd-14f1531cf8f1",
+       "Phase": "Finals",
+       "Name": "Gold Medal Match",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "cd9b73a3-4fed-4078-a959-72e43707f5ca",
+       "Phase": "Semifinals",
+       "Name": "Semifinal",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "77f339f2-9c0e-48d7-82c6-b91aa55c3d98",
+       "Phase": "Quarterfinals",
+       "Name": "Quarterfinal",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "568c084d-9494-4506-87dd-03abacc6bc3b",
+       "Phase": "Classification",
+       "Name": "Classification",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "b0c9ede3-6b20-4cea-823b-04e775e1ada7",
+       "Phase": "Group A",
+       "Name": "Group A",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "dd682463-7842-4379-93a7-159a2d0eb29c",
+       "Phase": "Group B",
+       "Name": "Group B",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "38be12d0-5562-4bb2-90e2-8520f3c9ffb0",
+       "Phase": "Group C",
+       "Name": "Group C",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "d528563b-ce4f-45f9-a603-352864b1d803",
+       "Phase": "Group D",
+       "Name": "Group D",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Women",
+     "DisciplineName": "Women's"
+    },
+    {
+     "Id": "45275953-875a-45c6-8eee-cae1874ff5e4",
+     "Name": "Men",
+     "Code": "400",
+     "HeatList": [
+      {
+       "Id": "5d460dd7-1fe6-4478-a3d6-5cf83b6f09e6",
+       "Phase": "Crossover",
+       "Name": "Crossover",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "48b1421e-0a3f-4769-babb-de0adf99cbe0",
+       "Phase": "Final Standings",
+       "Name": "Gold Medal Match",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "80bf8bb3-cbe4-4a33-93e5-737e1759b20b",
+       "Phase": "Finals",
+       "Name": "Gold Medal Match",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "d751b91b-552a-42bd-a26f-907f8e0961a2",
+       "Phase": "Semifinals",
+       "Name": "Semifinal",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "0c43e708-8b45-4720-b7d3-376f3fca1d64",
+       "Phase": "Quarterfinals",
+       "Name": "Quarterfinal",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "31c0af3d-8936-4313-be4d-2372fcb316e4",
+       "Phase": "Classification",
+       "Name": "Classification",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "074c8bdc-ba73-4554-92ec-c9bf259f2d17",
+       "Phase": "Group A",
+       "Name": "Group A",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "5add8b38-79ee-405c-933f-be5ab02484f5",
+       "Phase": "Group B",
+       "Name": "Group B",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "5c607946-d1b9-4da3-9b2d-9dc82789af14",
+       "Phase": "Group C",
+       "Name": "Group C",
+       "ResultStatus": "OFFICIAL"
+      },
+      {
+       "Id": "f51edf24-d710-4435-8721-5c06b4bd18b3",
+       "Phase": "Group D",
+       "Name": "Group D",
+       "ResultStatus": "OFFICIAL"
+      }
+     ],
+     "Gender": "Men",
+     "DisciplineName": "Men's"
+    }
+   ]
+  }
+ ],
+ "UpdatedDate": "2026-09-14T09:13:23.8346884",
+ "PoolConfiguration": "50m",
+ "TimeZone": "08:00:00",
+ "TimeZoneDisplayName": "Singapore Standard Time",
+ "LiveStreamLink": null,
+ "Units": 0,
+ "TimingAndScoringPartnerLogo1": "5ec8f6b9-fc8c-4c67-ba60-d3b0abfab32c",
+ "TimingAndScoringPartnerLogo2": "f5b08bb2-e8b7-47c2-a7b5-9809802ee141",
+ "TimingAndScoringPartnerLogo3": "c607d205-52d5-486f-9da1-daac4062a52f",
+ "TimingAndScoringPartnerLogo4": "413228fe-62e5-4a2f-8f3a-985de920ba19",
+ "TimingAndScoringPartnerName": "Omega",
+ "IsSlim": false,
+ "OdfCompetitionCode": "WCHP25",
+ "OdfImportType": null,
+ "RegionName": "Asia",
+ "ResultsReceived": true,
+ "IsCancelled": false,
+ "HasOWSprints": false,
+ "_request": {
+  "competition_id": "4725"
+ }
+}

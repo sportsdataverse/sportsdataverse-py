@@ -145,6 +145,20 @@ def test_a_cell_that_shows_an_empty_table_is_a_problem():
     ]
 
 
+def test_charts_are_drawn_at_the_same_size_on_every_machine(tmp_path, monkeypatch):
+    # The weekly runner drew at matplotlib's default 100 dots an inch and halved charts published at 200.
+    pytest.importorskip("nbclient")  # notebook tooling is 3.11+ only
+    pytest.importorskip("ipykernel")
+    host = tmp_path / "matplotlibrc"
+    host.write_text("figure.dpi: 50\n", encoding="utf-8")
+    monkeypatch.setenv("MATPLOTLIBRC", str(host))
+    source = "import matplotlib.pyplot as plt\nplt.figure().dpi"
+    nb = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell(source)])
+    rn._execute(nb)
+    shown = [o["data"]["text/plain"] for o in nb.cells[0].outputs if o.output_type == "execute_result"]
+    assert float(shown[0]) == 200
+
+
 def test_every_failing_cell_is_named_not_only_the_first():
     first = nbformat.v4.new_output("error", ename="KeyError", evalue="'a'", traceback=[])
     second = nbformat.v4.new_output("error", ename="AssetFetchError", evalue="x: HTTP 503", traceback=[])

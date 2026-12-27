@@ -28,8 +28,9 @@ resampled, so ``--since`` scores it on the pooled gain alone (the rule is in
 ``tests/fixtures/nba_stat_memory/README.md``).
 
 ``--league wnba`` builds and compares the same two versions of ``wnba_current_impact`` (its published models are
-wehoop-wnba-stats-data's ``models/box_prior_v2.json``). Its 2014-2026 has not been read for this version: it can be
-scored once, on the same rules, so ``gate`` refuses those seasons without ``--holdout``.
+wehoop-wnba-stats-data's ``models/box_prior_v2.json``). Its 2014-2026 was scored once on the same rules, on
+2026-12-26, and **did not pass**: the gain's range reaches below zero. Those seasons are used up there too,
+and ``gate`` refuses later ones until a rule for them is written.
 
 Usage::
 
@@ -84,7 +85,8 @@ _d38 = _ci._d38
 
 FIRST, START, LAST = 1997, 2006, 2027  # first box season; first filtered season; last season with a model
 TUNE = (2007, 2013)
-SPENT = range(2014, 2027)  # scored once on 2026-12-22, never again
+SPENT = range(2014, 2027)  # scored once, never again
+SCORED = {"nba": "2026-12-22", "wnba": "2026-12-26"}
 FORWARD = dt.date(2026, 12, 22)  # the forward check of 2026-27 reads dates from the day the version was frozen
 EARLY_DAYS, BOOT = 28, 10_000
 MEMORY = {"nba": NBA_STAT_MEMORY, "wnba": WNBA_STAT_MEMORY}
@@ -326,14 +328,13 @@ def verdict(res: dict[str, dict]) -> dict[str, bool]:
     return out
 
 
-def gate(out: Path, raw: str, seasons: range, since: dt.date | None, holdout: bool = False) -> dict:
+def gate(out: Path, raw: str, seasons: range, since: dt.date | None) -> dict:
     league = _d38.LG.name
-    if league == "wnba":
-        if max(seasons) > TUNE[1] and not holdout:
-            raise SystemExit("WNBA seasons after 2013 can be scored once: pass --holdout when that is decided")
-    elif set(seasons) & set(SPENT):
-        raise SystemExit("2014-2026 was scored once on 2026-12-22 and cannot be used again: score new games")
-    elif 2027 in seasons and (since is None or since < FORWARD):
+    if set(seasons) & set(SPENT):
+        raise SystemExit(f"2014-2026 was scored once on {SCORED[league]} and cannot be used again: score new games")
+    if league == "wnba" and max(seasons) > max(SPENT):
+        raise SystemExit("WNBA seasons from 2027 on have no scoring rule yet: write one before scoring them")
+    if 2027 in seasons and (since is None or since < FORWARD):
         raise SystemExit(f"2026-27 is scored from {FORWARD} on: pass --since {FORWARD}")
     with ProcessPoolExecutor(2, mp_context=mp.get_context("spawn")) as ex:
         scores = pl.concat(ex.map(_score, [(league, v, out, seasons, since, raw) for v in PARAMS[league]]))
@@ -358,7 +359,6 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--league", choices=sorted(MEMORY), default="nba")
     ap.add_argument("--raw", default=None, help="a -raw store checkout or http(s) base; default the league's on GitHub")
     ap.add_argument("--last", type=int, default=LAST, help="last season to build (models, priors)")
-    ap.add_argument("--holdout", action="store_true", help="score WNBA seasons after 2013 (gate, once)")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--seasons", type=int, nargs=2, default=TUNE, metavar=("FIRST", "LAST"))
     ap.add_argument("--since", type=dt.date.fromisoformat, help="score only dates from this one on (gate)")
@@ -379,7 +379,7 @@ def main(argv: list[str] | None = None) -> None:
             ap.error("priors needs --published")
         priors(a.out, a.published, a.poss_dir, a.raw, a.last, a.workers)
     else:
-        gate(a.out, a.raw, range(a.seasons[0], a.seasons[1] + 1), a.since, a.holdout)
+        gate(a.out, a.raw, range(a.seasons[0], a.seasons[1] + 1), a.since)
 
 
 if __name__ == "__main__":

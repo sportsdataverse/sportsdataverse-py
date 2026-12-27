@@ -1,0 +1,286 @@
+proa_box_players:
+  assists: Assists credited.
+  blocks: Opponents' shots blocked.
+  fg2_att: Two-pointers attempted.
+  fg2_made: Two-pointers made.
+  fg2_pct: Two-point percentage, 0-100, as the site rounds it; null without an attempt.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg3_pct: Three-point percentage, 0-100, as the site rounds it; null without an attempt.
+  fg_att: Field goals attempted (twos and threes).
+  fg_made: Field goals made (twos and threes).
+  fouls: Fouls committed.
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  ft_pct: Free-throw percentage, 0-100, as the site rounds it; null without an attempt.
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  jersey: Jersey number, as the site lists it.
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  minutes: Playing time, mm:ss.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  player_name: Player's full name.
+  points: Points scored in the game.
+  reb_def: Defensive rebounds; null in 2014-15 and 2015-16.
+  reb_off: Offensive rebounds; null in 2014-15 and 2015-16.
+  reb_tot: Total rebounds.
+  season: Season END year (2027 = 2026-27).
+  seconds: Playing time in seconds; 0 for a player who did not play.
+  side: 'Team''s side in the game: home or away.'
+  starter: Whether the player was in the first five; null where the site lists no
+    full five for the team.
+  steals: Steals credited.
+  team_id: The site's team id, the same in every season.
+  turnovers: Turnovers, offensive fouls included.
+proa_box_teams:
+  assists: Assists, summed over the team's players (the site sends no team figure).
+  blocks: Opponents' shots blocked.
+  fg2_att: Two-pointers attempted.
+  fg2_made: Two-pointers made.
+  fg2_pct: Two-point percentage, 0-100, as the site rounds it; null without an attempt.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg3_pct: Three-point percentage, 0-100, as the site rounds it; null without an attempt.
+  fg_att: Field goals attempted (twos and threes).
+  fg_made: Field goals made (twos and threes).
+  fouls: Fouls committed, technical fouls of the coach and bench included.
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  ft_pct: Free-throw percentage, 0-100, as the site rounds it; null without an attempt.
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  points: Points scored in the game.
+  reb_def: Defensive rebounds, team rebounds included.
+  reb_off: Offensive rebounds, team rebounds included.
+  reb_tot: Total rebounds, team rebounds included.
+  season: Season END year (2027 = 2026-27).
+  side: 'Team''s side in the game: home or away.'
+  steals: Steals credited.
+  team: Team name as the site writes it for that season.
+  team_id: The site's team id, the same in every season.
+  turnovers: Turnovers, offensive fouls and team turnovers included.
+proa_game:
+  away_abbr: Three-letter code of the away team.
+  away_coach: Away head coach's name.
+  away_coach_id: The site's person id of the away head coach.
+  away_score: Points of the away team, overtime included.
+  away_team: Name of the away team.
+  away_team_id: The site's id of the away team.
+  capacity: Seats and standing places of the arena; null before 2025-26.
+  city: City of the arena; null before 2025-26.
+  date: Date of the game in Germany.
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  home_abbr: Three-letter code of the home team.
+  home_coach: Home head coach's name.
+  home_coach_id: The site's person id of the home head coach.
+  home_score: Points of the home team, overtime included.
+  home_team: Name of the home team.
+  home_team_id: The site's id of the home team.
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  officials: Names of the game's officials, separated by semicolons; null before 2025-26.
+  periods: 'Periods played: 4, plus one for each overtime.'
+  round: Competition round as the site labels it, in German (Hauptrunde = regular
+    season).
+  round_no: Matchday within the round.
+  season: Season END year (2027 = 2026-27).
+  time: Tip-off, German local time, HH:MM.
+  venue: Arena name; null before 2025-26.
+  venue_id: The site's id of the arena; null before 2025-26.
+proa_pbp:
+  away_score: Away team's running score after the play, as the site gives it.
+  clock: Time left in the period, mm:ss.
+  event: Typed event, e.g. two_made, free_throw_missed, rebound_defensive, turnover,
+    substitution, period_end.
+  free_throws_awarded: Free throws the foul gave the other team; null on other events.
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  home_score: Home team's running score after the play, as the site gives it.
+  info1: The site's first detail code of the play, raw (named in qualifier where the
+    meaning is known).
+  info2: The site's second detail code of the play, raw.
+  info3: The site's third detail code of the play, raw; the running team-foul count
+    on a foul.
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  period: 'Period number: 1-4 are quarters, 5 and up overtimes.'
+  play_id: The site's number of the play within the game; numbers of plays it took
+    back are missing.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  player_name: Player's full name.
+  points: 'Points the play scored: 1, 2 or 3 for a made shot, else 0.'
+  qualifier: 'Detail of the event: shot type, free-throw number, turnover or foul
+    kind, or team.'
+  related_player_id: 'Second player: the passer on a made field goal or free throw,
+    the player coming in on a substitution, at times a teammate on a jump ball won.'
+  related_player_name: Name of the second player.
+  season: Season END year (2027 = 2026-27).
+  seconds_left: Seconds left in the period, counting down from 600 (300 in overtime).
+  seq: Order of the row within the game, from 1, as the site sends the plays.
+  side: home or away; null on a period mark.
+  team_id: The site's team id, the same in every season.
+proa_periods:
+  away_points: Points of the away team in the period (not cumulative).
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  home_points: Points of the home team in the period (not cumulative).
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  period: 'Period number: 1-4 are quarters, 5 and up overtimes.'
+  season: Season END year (2027 = 2026-27).
+proa_player:
+  at_club_since: First day at the current club.
+  birth_date: Birth date of the person.
+  career: Clubs of the career with their dates and country codes, newest first, separated
+    by semicolons.
+  first_name: Given name or names.
+  height_cm: Height in centimeters.
+  jersey: Jersey number, as the site lists it.
+  last_name: Family name, without the site's asterisk.
+  nationality: Nationality as a German country name.
+  nationality_code: Two-letter country code of the nationality's flag.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  position: Position as the site writes it (PG, SG, SF, PF, C); a coach's role for
+    staff.
+  season: Season END year (2027 = 2026-27).
+  team: Team name as the site writes it for that season.
+proa_player_games:
+  assists: Assists credited.
+  away_score: Points of the away team, overtime included.
+  blocks: Opponents' shots blocked.
+  date: Date of the game in Germany.
+  efficiency: The site's efficiency rating (its EFF column).
+  fg2_att: Two-pointers attempted.
+  fg2_made: Two-pointers made.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg_att: Field goals attempted (twos and threes).
+  fg_made: Field goals made (twos and threes).
+  fouls: Fouls committed.
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  home_score: Points of the home team, overtime included.
+  minutes: Playing time, mm:ss.
+  opponent_abbr: Three-letter code of the opponent.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  plus_minus: Point difference while on court (the site's +/- column).
+  points: Points scored in the game.
+  reb_def: Defensive rebounds.
+  reb_off: Offensive rebounds.
+  reb_tot: Total rebounds.
+  round_code: HR regular season, PO playoffs, null for a BBL-Pokal game.
+  round_no: Matchday within the round.
+  season: Season END year (2027 = 2026-27).
+  side: home or away, the player's team.
+  steals: Steals credited.
+  turnovers: Turnovers, offensive fouls included.
+proa_roster:
+  birth_date: Birth date of the person.
+  first_name: Given name or names.
+  height_cm: Height in centimeters.
+  jersey: Jersey number, as the site lists it.
+  last_club: The person's previous club as the site gives it.
+  last_name: Family name, without the site's asterisk.
+  marked: Whether the site puts an asterisk after the name.
+  nationality: Nationality as a German country name.
+  nationality_code: Two-letter country code of the nationality's flag.
+  player_id: The site's person id; coaches have ids of the same kind.
+  position: Position as the site writes it (PG, SG, SF, PF, C); a coach's role for
+    staff.
+  role: player or staff (a coach).
+  season: Season END year (2027 = 2026-27).
+  team_id: The site's team id, the same in every season.
+proa_schedule:
+  away_score: Points of the away team; null without a result.
+  away_team: Name of the away team.
+  away_team_id: The site's id of the away team.
+  date: Date of the game in Germany; null when none is set.
+  game_id: The site's game id for the game wrappers; null for a game without a result.
+  group: Group of the game where the site has groups (the 2020-21 season), else null.
+  home_score: Points of the home team; null without a result.
+  home_team: Name of the home team.
+  home_team_id: The site's id of the home team.
+  round: Round or matchday heading as the site writes it, in German.
+  season: Season END year (2027 = 2026-27).
+  stage: regular, playoffs or cup (a BBL-Pokal game listed with the ProA season).
+  time: Tip-off, German local time, HH:MM.
+proa_shots:
+  assist_player_id: The site's id of the passer on a made shot; null when unassisted.
+  assist_player_name: Name of the passer on a made shot.
+  blocked: Whether the missed shot was blocked.
+  canvas_width: Width of that drawing, 280 or 470, worked out per game from where
+    the threes lie; 15 m of floor.
+  clock: Time left in the period, mm:ss.
+  game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
+  league: 'Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB
+    Süd for a ProB game id.'
+  made: Whether the shot went in.
+  period: 'Period number: 1-4 are quarters, 5 and up overtimes.'
+  play_id: The site's number of the play within the game; numbers of plays it took
+    back are missing.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  player_name: Player's full name.
+  season: Season END year (2027 = 2026-27).
+  seconds_left: Seconds left in the period, counting down from 600 (300 in overtime).
+  shot_type: jump_shot, layup, dunk, alley_oop or tip_in; null when the site names
+    none.
+  shot_value: 'Points the shot is worth: 2 or 3.'
+  side: 'Team''s side in the game: home or away.'
+  team_id: The site's team id, the same in every season.
+  x: Position along the baseline, in the units of the drawing the shot was entered
+    on.
+  y: Distance from the baseline, in the units of the drawing the shot was entered
+    on.
+proa_standings:
+  away_record: Away record, wins-losses.
+  games: Games played, the site's own figure; it can differ from wins plus losses
+    (30 for every team in 2020-21).
+  home_record: Home record, wins-losses.
+  last_10: Record in the last ten games, wins-losses.
+  losses: Number of games lost.
+  marked: Whether the site puts an asterisk after the team's name (a note on its table
+    points).
+  point_diff: Points scored minus points allowed.
+  points_against: Points allowed in all games.
+  points_for: Points scored in all games.
+  rank: Place in the table.
+  season: Season END year (2027 = 2026-27).
+  streak: 'Current streak: positive for wins, negative for losses.'
+  table: Heading of the table, in German (Hauptrunde = regular season).
+  table_points: Table points; null where the table has no such column.
+  team: Team name as the site writes it for that season.
+  team_id: The site's team id, the same in every season.
+  wins: Number of games won.
+proa_team_players:
+  assists: Assists credited.
+  blocks: Opponents' shots blocked.
+  efficiency: The site's efficiency rating (its EFF column).
+  fg2_att: Two-pointers attempted.
+  fg2_made: Two-pointers made.
+  fg3_att: Three-pointers attempted.
+  fg3_made: Three-pointers made.
+  fg_att: Field goals attempted (twos and threes).
+  fg_made: Field goals made (twos and threes).
+  fouls: Fouls committed.
+  ft_att: Free throws attempted.
+  ft_made: Free throws made.
+  games: Number of games played.
+  jersey: Jersey number, as the site lists it.
+  minutes: Playing time over the season, mm:ss.
+  player_id: The site's player id, the same in every season and on every page. Null
+    when the site credits no player.
+  player_name: Player's full name.
+  plus_minus: Point difference while on court (the site's +/- column).
+  points: Points scored over the season.
+  reb_def: Defensive rebounds; null where the site has no split (2014-15).
+  reb_off: Offensive rebounds; null where the site has no split (2014-15).
+  reb_tot: Total rebounds.
+  round: Round the totals cover, in German (Hauptrunde = regular season).
+  season: Season END year (2027 = 2026-27).
+  steals: Steals credited.
+  team_id: The site's team id, the same in every season.
+  turnovers: Turnovers, offensive fouls included.

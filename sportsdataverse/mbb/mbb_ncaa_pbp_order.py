@@ -9,6 +9,7 @@ score with its flag, both summed along the published order. All run on the parse
 from __future__ import annotations
 
 import re
+from collections import Counter
 from typing import Any, Callable
 
 import polars as pl
@@ -278,13 +279,48 @@ def _rebuilt_score(rows: list[dict[str, Any]], home: str, away: str) -> list[tup
     return rebuilt
 
 
+def _orient_scores(rows: list[dict[str, Any]], home: str, away: str, shot_values: dict[str, int]) -> None:
+    """Put each posted ``home_score``/``away_score`` on its own team, in place, before the rows are sorted.
+
+    The parser reads a Score cell away-first, as bigballR does. Of 199,209 released games (2009-10 to December 2026),
+    1,196 are written otherwise, nearly all of them at neutral sites: 1,106 since 2018-19 are home-first on every
+    row (1613299, 6639989), 74 are home-first on the made shots alone (1717225) and 16 on the other rows alone
+    (859305). So the made shots and the other rows are judged apart: a group is swapped when that brings it closer
+    to the score the made shots add up to (``_rebuilt_score``, by clock). A page with no parsed shot rebuilds to
+    0-0, where neither order is closer.
+
+    The order of the rows within one second isn't known yet, so a row votes only where that can't matter: a made
+    shot alone in its second, or another row in a second without one. Letting every row vote gives the same answer
+    on all of those games; this keeps a page with a handful of plays right too.
+
+    It runs before ``_arrange``, which breaks ties within a second on the posted pair: on a page that mixes the two
+    orders, fouls and free throws of the same second were sorted wrong too.
+    """
+    clock = sorted(rows, key=lambda r: (r["period"], r["game_seconds"]))
+    valued = [{**r, "shot_value": shot_values.get(r["event_type"])} for r in clock]
+    pairs = list(zip(clock, _rebuilt_score(valued, home, away), strict=True))
+    shots = Counter((r["period"], r["game_seconds"]) for r in clock if r["event_result"] == "made")
+    for made in (True, False):
+        group = [
+            (r, score)
+            for r, score in pairs
+            if (r["event_result"] == "made") == made and r["home_score"] is not None and r["away_score"] is not None
+        ]
+        votes = [(r, score) for r, score in group if shots[(r["period"], r["game_seconds"])] == made]
+        as_read = sum(abs(r["home_score"] - h) + abs(r["away_score"] - a) for r, (h, a) in votes)
+        swapped = sum(abs(r["away_score"] - h) + abs(r["home_score"] - a) for r, (h, a) in votes)
+        if swapped < as_read:
+            for r, _ in group:
+                r["home_score"], r["away_score"] = r["away_score"], r["home_score"]
+
+
 def _posted_score(rows: list[dict[str, Any]], home: str, away: str) -> list[tuple[int, int]]:
     """The page's own posted ``(home, away)`` score per row, the last one posted carried onto a row
     without one, 0-0 before the first, and oriented by the made shots.
 
-    Some pages write the score home-first while the parser reads it away-first (as bigballR does; in
-    the fixtures, neutral-site games such as 1613299 and 6639989), so when more made shots raise the
-    other team's posted number than their own the pair is swapped; a tie (no evidence) keeps it.
+    ``_orient_scores`` has already put home-first pages (1613299, 6639989) right; with
+    ``fix_score_order=False`` they arrive swapped, so when more made shots raise the other team's posted
+    number than their own the pair is swapped here; a tie (no evidence) keeps it.
     """
     hs = aw = agree = swapped = 0
     posted = []
@@ -310,7 +346,7 @@ def _running_score(
     The rebuilt score (``_rebuilt_score``) is kept (``"rebuilt"``) only when its last row reproduces
     ``final``, the line score's totals; otherwise each row carries the posted score
     (``_posted_score``, ``"ncaa"``). A line score that cannot be read (``final`` None) always gives
-    ``"ncaa"``. Either way the posted ``home_score``/``away_score`` stay as the page has them.
+    ``"ncaa"``. Either way the posted ``home_score``/``away_score`` keep the page's numbers.
     """
     rebuilt = _rebuilt_score(rows, home, away)
     if _p6_source(rows, rebuilt, final) == "rebuilt":

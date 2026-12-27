@@ -1,0 +1,851 @@
+{
+ "items": [
+  {
+   "timeEpochMilli": "1608742612000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 12999,
+      "nameFull": "Jeremy McNichols",
+      "proTeamAbbreviation": "WAS",
+      "position": "RB",
+      "nflByeWeek": 7,
+      "injury": {
+       "typeAbbreviaition": "IR",
+       "description": "Foot",
+       "severity": "OUT",
+       "typeFull": "Injured Reserve"
+      },
+      "positionEligibility": [
+       "RB"
+      ],
+      "percentOwnedRatio": 0.04
+     },
+     "requestedGames": [
+      {}
+     ]
+    },
+    "team": {
+     "id": 1373393,
+     "name": "Team 1373393"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608721200000",
+   "transaction": {
+    "type": "TRANSACTION_CLAIM",
+    "player": {
+     "proPlayer": {
+      "id": 14676,
+      "nameFull": "Darnell Savage",
+      "proTeamAbbreviation": "FA",
+      "position": "S",
+      "positionEligibility": [
+       "S"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1374271,
+      "name": "Team 1374271"
+     }
+    },
+    "team": {
+     "id": 1374271,
+     "name": "Team 1374271"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608721200000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 13960,
+      "nameFull": "DeShon Elliott",
+      "proTeamAbbreviation": "PIT",
+      "position": "S",
+      "nflByeWeek": 9,
+      "injury": {
+       "typeAbbreviaition": "IR",
+       "description": "Knee",
+       "severity": "OUT",
+       "typeFull": "Injured Reserve"
+      },
+      "positionEligibility": [
+       "S"
+      ],
+      "percentOwnedRatio": 0.2
+     },
+     "requestedGames": [
+      {}
+     ],
+     "viewingProjectedPoints": {
+      "formatted": "0"
+     }
+    },
+    "team": {
+     "id": 1374271,
+     "name": "Team 1374271"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608721200000",
+   "transaction": {
+    "type": "TRANSACTION_CLAIM",
+    "player": {
+     "proPlayer": {
+      "id": 14946,
+      "nameFull": "Terez Hall",
+      "proTeamAbbreviation": "FA",
+      "position": "EDR",
+      "positionEligibility": [
+       "EDR",
+       "LB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1373475,
+      "name": "Team 1373475"
+     }
+    },
+    "team": {
+     "id": 1373475,
+     "name": "Team 1373475"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608721200000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 15646,
+      "nameFull": "Jordan Fuller",
+      "proTeamAbbreviation": "FA",
+      "position": "S",
+      "positionEligibility": [
+       "S"
+      ],
+      "percentOwnedRatio": 0.01
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    "team": {
+     "id": 1373475,
+     "name": "Team 1373475"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608485226000",
+   "transaction": {
+    "player": {
+     "proPlayer": {
+      "id": 14792,
+      "nameFull": "Bless Austin",
+      "proTeamAbbreviation": "FA",
+      "position": "CB",
+      "positionEligibility": [
+       "CB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1373475,
+      "name": "Team 1373475"
+     }
+    },
+    "team": {
+     "id": 1373475,
+     "name": "Team 1373475"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608325200000",
+   "transaction": {
+    "type": "TRANSACTION_CLAIM",
+    "player": {
+     "proPlayer": {
+      "id": 3356,
+      "nameFull": "Alex Smith",
+      "proTeamAbbreviation": "FA",
+      "position": "QB",
+      "positionEligibility": [
+       "QB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1371776,
+      "name": "Team 1371776"
+     }
+    },
+    "team": {
+     "id": 1371776,
+     "name": "Team 1371776"
+    },
+    "bidAmount": 51
+   }
+  },
+  {
+   "timeEpochMilli": "1608325200000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 9390,
+      "nameFull": "Mike Glennon",
+      "proTeamAbbreviation": "FA",
+      "position": "QB",
+      "positionEligibility": [
+       "QB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    "team": {
+     "id": 1371776,
+     "name": "Team 1371776"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608250850000",
+   "transaction": {
+    "player": {
+     "proPlayer": {
+      "id": 9416,
+      "nameFull": "Dustin Hopkins",
+      "proTeamAbbreviation": "FA",
+      "position": "K",
+      "positionEligibility": [
+       "K"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1373883,
+      "name": "Team 1373883"
+     }
+    },
+    "team": {
+     "id": 1373883,
+     "name": "Team 1373883"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608250850000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 8478,
+      "nameFull": "Randy Bullock",
+      "proTeamAbbreviation": "FA",
+      "position": "K",
+      "positionEligibility": [
+       "K"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    "team": {
+     "id": 1373883,
+     "name": "Team 1373883"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608250041000",
+   "transaction": {
+    "player": {
+     "proPlayer": {
+      "id": 15366,
+      "nameFull": "Joey Slye",
+      "proTeamAbbreviation": "TEN",
+      "position": "K",
+      "nflByeWeek": 9,
+      "positionEligibility": [
+       "K"
+      ],
+      "percentOwnedRatio": 0.22
+     },
+     "requestedGames": [
+      {}
+     ],
+     "viewingProjectedPoints": {
+      "formatted": "0"
+     },
+     "owner": {
+      "id": 1373993,
+      "name": "Team 1373993"
+     }
+    },
+    "team": {
+     "id": 1373993,
+     "name": "Team 1373993"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608250021000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 11220,
+      "nameFull": "Jordan Phillips",
+      "proTeamAbbreviation": "FA",
+      "position": "IL",
+      "injury": {
+       "typeAbbreviaition": "OUT",
+       "description": "Biceps",
+       "severity": "OUT",
+       "typeFull": "Out"
+      },
+      "positionEligibility": [
+       "IL",
+       "DT"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    "team": {
+     "id": 1373993,
+     "name": "Team 1373993"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608249941000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 8246,
+      "nameFull": "Chris Hogan",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "positionEligibility": [
+       "WR"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    "team": {
+     "id": 1373993,
+     "name": "Team 1373993"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608245753000",
+   "transaction": {
+    "player": {
+     "proPlayer": {
+      "id": 15529,
+      "nameFull": "A.J. Terrell",
+      "proTeamAbbreviation": "ATL",
+      "position": "CB",
+      "nflByeWeek": 11,
+      "positionEligibility": [
+       "CB"
+      ],
+      "percentOwnedRatio": 0.14
+     },
+     "requestedGames": [
+      {}
+     ],
+     "viewingProjectedPoints": {
+      "formatted": "0"
+     },
+     "owner": {
+      "id": 1373475,
+      "name": "Team 1373475"
+     }
+    },
+    "team": {
+     "id": 1373475,
+     "name": "Team 1373475"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608245753000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 11234,
+      "nameFull": "Eric Rowe",
+      "proTeamAbbreviation": "FA",
+      "position": "S",
+      "positionEligibility": [
+       "S"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    "team": {
+     "id": 1373475,
+     "name": "Team 1373475"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608242440000",
+   "transaction": {
+    "player": {
+     "proPlayer": {
+      "id": 15618,
+      "nameFull": "Josh Uche",
+      "proTeamAbbreviation": "MIA",
+      "position": "EDR",
+      "nflByeWeek": 6,
+      "hasLockedPremiumContent": true,
+      "positionEligibility": [
+       "EDR",
+       "DE"
+      ],
+      "percentOwnedRatio": 0.36
+     },
+     "requestedGames": [
+      {}
+     ],
+     "viewingProjectedPoints": {
+      "formatted": "0"
+     },
+     "owner": {
+      "id": 1373988,
+      "name": "Team 1373988"
+     },
+     "isKeeper": true
+    },
+    "team": {
+     "id": 1373988,
+     "name": "Team 1373988"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608242440000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 12441,
+      "nameFull": "Kalif Raymond",
+      "proTeamAbbreviation": "CHI",
+      "position": "WR",
+      "nflByeWeek": 10,
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.25
+     },
+     "requestedGames": [
+      {
+       "pointsActual": {
+        "formatted": "—"
+       }
+      }
+     ],
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "viewingProjectedPoints": {
+      "formatted": "0"
+     }
+    },
+    "team": {
+     "id": 1373988,
+     "name": "Team 1373988"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608242321000",
+   "transaction": {
+    "player": {
+     "proPlayer": {
+      "id": 8530,
+      "nameFull": "Dont'a Hightower",
+      "proTeamAbbreviation": "FA",
+      "position": "LB",
+      "positionEligibility": [
+       "LB",
+       "LB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1373988,
+      "name": "Team 1373988"
+     },
+     "isKeeper": true
+    },
+    "team": {
+     "id": 1373988,
+     "name": "Team 1373988"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608224992000",
+   "transaction": {
+    "player": {
+     "proPlayer": {
+      "id": 8382,
+      "nameFull": "Andrew Luck",
+      "proTeamAbbreviation": "FA",
+      "position": "QB",
+      "positionEligibility": [
+       "QB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1373475,
+      "name": "Team 1373475"
+     }
+    },
+    "team": {
+     "id": 1373475,
+     "name": "Team 1373475"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608224992000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 3356,
+      "nameFull": "Alex Smith",
+      "proTeamAbbreviation": "FA",
+      "position": "QB",
+      "positionEligibility": [
+       "QB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1371776,
+      "name": "Team 1371776"
+     }
+    },
+    "team": {
+     "id": 1373475,
+     "name": "Team 1373475"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608116400000",
+   "transaction": {
+    "type": "TRANSACTION_CLAIM",
+    "player": {
+     "proPlayer": {
+      "id": 6353,
+      "nameFull": "Chase Daniel",
+      "proTeamAbbreviation": "FA",
+      "position": "QB",
+      "positionEligibility": [
+       "QB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1374271,
+      "name": "Team 1374271"
+     }
+    },
+    "team": {
+     "id": 1374271,
+     "name": "Team 1374271"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608116400000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 13869,
+      "nameFull": "Antonio Callaway",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "positionEligibility": [
+       "WR"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    "team": {
+     "id": 1374271,
+     "name": "Team 1374271"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608116400000",
+   "transaction": {
+    "type": "TRANSACTION_CLAIM",
+    "player": {
+     "proPlayer": {
+      "id": 15053,
+      "nameFull": "Tyron Billy-Johnson",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "positionEligibility": [
+       "WR"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1373475,
+      "name": "Team 1373475"
+     }
+    },
+    "team": {
+     "id": 1373475,
+     "name": "Team 1373475"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608116400000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 13176,
+      "nameFull": "Harvey Langi",
+      "proTeamAbbreviation": "FA",
+      "position": "LB",
+      "positionEligibility": [
+       "LB",
+       "LB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    "team": {
+     "id": 1373475,
+     "name": "Team 1373475"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608116400000",
+   "transaction": {
+    "type": "TRANSACTION_CLAIM",
+    "player": {
+     "proPlayer": {
+      "id": 15654,
+      "nameFull": "Cam Brown",
+      "proTeamAbbreviation": "FA",
+      "position": "LB",
+      "positionEligibility": [
+       "LB",
+       "LB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1373988,
+      "name": "Team 1373988"
+     },
+     "isKeeper": true
+    },
+    "team": {
+     "id": 1373988,
+     "name": "Team 1373988"
+    },
+    "bidAmount": 7
+   }
+  },
+  {
+   "timeEpochMilli": "1608116400000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 7365,
+      "nameFull": "Adrian Clayborn",
+      "proTeamAbbreviation": "FA",
+      "position": "EDR",
+      "positionEligibility": [
+       "EDR",
+       "DE"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    "team": {
+     "id": 1373988,
+     "name": "Team 1373988"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608072433000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 15742,
+      "nameFull": "Tae Crowder",
+      "proTeamAbbreviation": "FA",
+      "position": "LB",
+      "positionEligibility": [
+       "LB",
+       "LB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    "team": {
+     "id": 1373475,
+     "name": "Team 1373475"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1608060248000",
+   "transaction": {
+    "type": "TRANSACTION_DROP",
+    "player": {
+     "proPlayer": {
+      "id": 12788,
+      "nameFull": "Marvin Hall",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "positionEligibility": [
+       "WR"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    "team": {
+     "id": 1373970,
+     "name": "Team 1373970"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1607882246000",
+   "transaction": {
+    "player": {
+     "proPlayer": {
+      "id": 12022,
+      "nameFull": "William Jackson",
+      "proTeamAbbreviation": "FA",
+      "position": "CB",
+      "positionEligibility": [
+       "CB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1371776,
+      "name": "Team 1371776"
+     }
+    },
+    "team": {
+     "id": 1371776,
+     "name": "Team 1371776"
+    }
+   }
+  },
+  {
+   "timeEpochMilli": "1607882144000",
+   "transaction": {
+    "player": {
+     "proPlayer": {
+      "id": 6304,
+      "nameFull": "Graham Gano",
+      "proTeamAbbreviation": "FA",
+      "position": "K",
+      "positionEligibility": [
+       "K"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "owner": {
+      "id": 1371776,
+      "name": "Team 1371776"
+     }
+    },
+    "team": {
+     "id": 1371776,
+     "name": "Team 1371776"
+    }
+   }
+  }
+ ],
+ "resultOffsetNext": 30,
+ "_request": {
+  "league_id": "206154",
+  "sport": "NFL"
+ }
+}

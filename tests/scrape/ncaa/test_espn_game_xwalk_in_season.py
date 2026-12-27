@@ -63,7 +63,8 @@ def _tree(tmp_path, contests):
 def test_parsed_side_keys_the_season_from_parsed_contests(tmp_path):
     root = _tree(tmp_path, [("6615603", "11/08/2026", "2885", "2612")])
     side = xwalk.parsed_schedule_side(root, "mbb", 2027)
-    assert side.rows() == [("6615603", pl.Series(["2026-11-08"]).str.to_date()[0], "2885", "2612")]
+    # The synthetic line score carries no final, so both scores are null.
+    assert side.rows() == [("6615603", pl.Series(["2026-11-08"]).str.to_date()[0], "2885", "2612", None, None)]
     assert xwalk.parsed_schedule_side(root, "mbb", 2025).height == 0
 
 
@@ -238,3 +239,154 @@ def test_old_stamp_cannot_restore_a_superseded_match(tmp_path, monkeypatch):
     (packed,) = converted
     assert all(row.get("espn_game_id") is None for row in json.loads(read_parsed_text(packed))["teams"])
     assert xwalk.stamp_parsed(root, "mbb", 2027) == 0
+
+
+# --- Real games the teams and dates alone got wrong -------------------------
+# ``wbb_contested_games.json``, per season: the schedule-page rows
+# (``wbb/schedules/parquet/``), the parsed games (``teams`` and one line-score
+# row per side of ``wbb/json/``), both from ncaa-wbb-hoops-raw 3c68cd5, and every
+# game of the teams involved in ESPN's published schedule release that season.
+# The 2018 and 2024 ids are the ones corrected by hand in the raw repository on
+# 2026-12-25; all but the null one have the NCAA final, or a named ESPN typo.
+_CONTESTED = {
+    2025: {
+        "6366743": ("401745958", "exact"),  # both pages cut a name short: Ohio (St.), Montana (St.)
+        "5736343": ("401717074", "single_team"),  # 84-51 at the NCAA, 84-52 at ESPN: still the game
+        "5785489": (None, None),  # an exhibition ESPN does not list
+    },
+    2018: {
+        # Morehead St.'s page links each game to the next one's contest.
+        "29698": ("400998613", "exact"),
+        "30152": ("400993362", "exact"),
+        "32414": ("400994177", "exact"),
+        "38517": ("400996837", "exact"),  # 77-63 at the NCAA, 77-65 at ESPN
+    },
+    2024: {
+        # ESPN also lists an unplayed copy, on the NCAA's date.
+        "3970329": ("401612943", "score"),
+        "3972571": ("401627781", "score"),
+    },
+    2017: {"320608": ("400913236", "single_team")},  # only the schedule page knows Bowling Green's id
+    2013: {"628363": ("323642341", "score")},  # LIU Brooklyn is 112358 to the NCAA side, 2341 to ESPN
+    2011: {"880037": ("303280001", "score")},  # one team without an ESPN id on the NCAA side
+}
+
+
+def _contested_tree(tmp_path, monkeypatch, season):
+    """The raw tree and the ESPN release of one ``wbb_contested_games.json`` season."""
+    from sportsdataverse import wbb
+
+    case = json.loads((_FIXTURES / "wbb_contested_games.json").read_text(encoding="utf-8"))[str(season)]
+    lg = tmp_path / "wbb"
+    (lg / "json").mkdir(parents=True)
+    (lg / "schedules" / "parquet").mkdir(parents=True)
+    pl.DataFrame(case["schedule_pages"], infer_schema_length=None).write_parquet(
+        lg / "schedules" / "parquet" / f"{season}.parquet"
+    )
+    pl.DataFrame({"contest_id": list(case["parsed"]), "season": [str(season)] * len(case["parsed"])}).write_parquet(
+        lg / "schedule_master.parquet"
+    )
+    for cid, parsed in case["parsed"].items():
+        (lg / "json" / f"{cid}.json").write_text(json.dumps(parsed), encoding="utf-8")
+    espn = case["espn_schedule"]
+    release = pl.DataFrame(espn["rows"], schema=espn["columns"], orient="row", infer_schema_length=None).with_columns(
+        pl.col("game_date").str.to_date()
+    )
+    monkeypatch.setattr(wbb, "load_wbb_schedule", lambda seasons: release)
+    return tmp_path
+
+
+@pytest.mark.parametrize("season", sorted(_CONTESTED))
+def test_real_contested_games_get_the_game_that_was_played(tmp_path, monkeypatch, season):
+    root = _contested_tree(tmp_path, monkeypatch, season)
+    frame = xwalk.build_season_xwalk(root, "wbb", season)
+    got = {r["contest_id"]: (r["espn_game_id"], r["match_method"]) for r in frame.iter_rows(named=True)}
+    assert got == _CONTESTED[season]
+
+
+def test_schedule_pages_still_serve_a_contest_not_parsed(tmp_path, monkeypatch):
+    root = _contested_tree(tmp_path, monkeypatch, 2018)
+    (root / "wbb" / "json" / "38517.json").unlink()
+    frame = xwalk.build_season_xwalk(root, "wbb", 2018)
+    got = dict(zip(frame["contest_id"], frame["espn_game_id"]))
+    assert got == {cid: espn_game_id for cid, (espn_game_id, _) in _CONTESTED[2018].items()}
+
+
+def test_espn_final_of_an_unplayed_game_is_null(tmp_path, monkeypatch):
+    # The release has 0-0 for a game not played; a 0 there is no final.
+    _contested_tree(tmp_path, monkeypatch, 2024)
+    side = xwalk.espn_schedule_side("wbb", 2024)
+    unplayed = side.filter(pl.col("home_score").is_null() | pl.col("away_score").is_null())
+    assert unplayed.height > 0
+    assert unplayed["home_score"].null_count() == unplayed["away_score"].null_count() == unplayed.height
+
+
+def test_same_final_against_another_team_far_away_is_not_a_match():
+    # Real 2010-11 contest 880037 (Kent St. 53-47, no ESPN id for the opponent): the
+    # game counts on the NCAA's date, a day off, and not two days off.
+    from datetime import date
+
+    ncaa = pl.DataFrame([("880037", date(2010, 11, 24), None, "2309", 47, 53)], schema=xwalk._SIDE_SCHEMA, orient="row")
+    null = pl.DataFrame({"contest_id": ["880037"]}).with_columns(
+        espn_game_id=pl.lit(None, dtype=pl.Utf8), match_method=pl.lit(None, dtype=pl.Utf8)
+    )
+
+    def matched(day):
+        espn = pl.DataFrame(
+            [("303280001", date(2010, 11, day), "1", "2309", 47, 53)],
+            schema={"espn_game_id": pl.Utf8, **{k: v for k, v in xwalk._SIDE_SCHEMA.items() if k != "contest_id"}},
+            orient="row",
+        )
+        return xwalk._match_finals(ncaa, espn, null)["espn_game_id"][0]
+
+    assert [matched(day) for day in (22, 23, 24, 25, 26)] == [None, *["303280001"] * 3, None]
+
+
+# Built cases: the saved seasons have none of these today. Contest and ESPN game: day, home, away, both scores.
+_C1, _E1 = ("c1", 24, "10", "20", 70, 60), ("E1", 24, "10", "20", 70, 60)
+_TYPO, _NEXT_DAY = ("E1", 24, "10", "20", 70, 61), ("E2", 25, "10", "30", 70, 60)
+
+
+@pytest.mark.parametrize(
+    "contests, games, tiers, want",
+    [
+        # ESPN's typo must not send a contest matched on both teams to the next day's opponent
+        ([_C1], [_TYPO, _NEXT_DAY], {"c1": "E1"}, {"c1": "E1"}),
+        # the teams met twice with one final, and the contest already has a game with it
+        ([_C1], [_E1, ("E3", 28, "10", "20", 70, 60)], {"c1": "E1"}, {"c1": "E1"}),
+        # the only game that fits belongs to another contest
+        (
+            [("c1", 24, "10", None, 70, 60), ("c2", 25, "10", "30", 70, 60)],
+            [_NEXT_DAY],
+            {"c1": None, "c2": "E2"},
+            {"c1": None, "c2": "E2"},
+        ),
+        # two games fit
+        ([("c1", 24, "10", None, 70, 60)], [_E1, _NEXT_DAY], {"c1": None}, {"c1": None}),
+    ],
+    ids=["typo", "rematch", "taken", "two-fit"],
+)
+def test_a_final_does_not_take_or_guess_another_game(contests, games, tiers, want):
+    assert _after_finals(contests, games, tiers) == want
+
+
+@pytest.mark.parametrize("method", [m for m in xwalk.MATCH_METHODS if m != "score"])
+def test_only_a_match_on_one_team_moves_to_another_opponent(method):
+    want = "E2" if method == "single_team" else "E1"
+    assert _after_finals([_C1], [_TYPO, _NEXT_DAY], {"c1": "E1"}, method) == {"c1": want}
+
+
+def _after_finals(contests, games, tiers, method="exact"):
+    from datetime import date
+
+    def side(rows, key):
+        schema = {key: pl.Utf8, **{k: v for k, v in xwalk._SIDE_SCHEMA.items() if k != "contest_id"}}
+        return pl.DataFrame([(i, date(2026, 11, day), *rest) for i, day, *rest in rows], schema=schema, orient="row")
+
+    result = pl.DataFrame(
+        [(c, e, method if e else None) for c, e in tiers.items()],
+        schema={"contest_id": pl.Utf8, "espn_game_id": pl.Utf8, "match_method": pl.Utf8},
+        orient="row",
+    )
+    out = xwalk._match_finals(side(contests, "contest_id"), side(games, "espn_game_id"), result)
+    return dict(out.select("contest_id", "espn_game_id").iter_rows())

@@ -467,9 +467,12 @@ from sportsdataverse.cfb import load_cfb_betting as load_cfb_betting  # noqa: F4
 from sportsdataverse.cfb import load_cfb_betting_lines as load_cfb_betting_lines  # noqa: F401
 from sportsdataverse.cfb import load_cfb_coach_careers as load_cfb_coach_careers  # noqa: F401
 from sportsdataverse.cfb import load_cfb_coach_tendencies as load_cfb_coach_tendencies  # noqa: F401
+from sportsdataverse.cfb import load_cfb_coaches as load_cfb_coaches  # noqa: F401
 from sportsdataverse.cfb import load_cfb_defense_vs_position as load_cfb_defense_vs_position  # noqa: F401
 from sportsdataverse.cfb import load_cfb_drives as load_cfb_drives  # noqa: F401
+from sportsdataverse.cfb import load_cfb_event_odds as load_cfb_event_odds  # noqa: F401
 from sportsdataverse.cfb import load_cfb_fpi_weekly as load_cfb_fpi_weekly  # noqa: F401
+from sportsdataverse.cfb import load_cfb_futures as load_cfb_futures  # noqa: F401
 from sportsdataverse.cfb import load_cfb_game_rosters as load_cfb_game_rosters  # noqa: F401
 from sportsdataverse.cfb import load_cfb_group_aliases as load_cfb_group_aliases  # noqa: F401
 from sportsdataverse.cfb import load_cfb_group_seasons as load_cfb_group_seasons  # noqa: F401
@@ -539,6 +542,7 @@ from sportsdataverse.cfb import load_ncaa_mfb_linescore as load_ncaa_mfb_linesco
 from sportsdataverse.cfb import load_ncaa_mfb_officials as load_ncaa_mfb_officials  # noqa: F401
 from sportsdataverse.cfb import load_ncaa_mfb_pbp as load_ncaa_mfb_pbp  # noqa: F401
 from sportsdataverse.cfb import load_ncaa_mfb_pbp_cfbfastr as load_ncaa_mfb_pbp_cfbfastr  # noqa: F401
+from sportsdataverse.cfb import load_ncaa_mfb_player_defense as load_ncaa_mfb_player_defense  # noqa: F401
 from sportsdataverse.cfb import load_ncaa_mfb_player_stats as load_ncaa_mfb_player_stats  # noqa: F401
 from sportsdataverse.cfb import load_ncaa_mfb_rosters as load_ncaa_mfb_rosters  # noqa: F401
 from sportsdataverse.cfb import load_ncaa_mfb_schedule as load_ncaa_mfb_schedule  # noqa: F401
@@ -842,9 +846,12 @@ __all__ = [
     "load_cfb_betting_lines",
     "load_cfb_coach_careers",
     "load_cfb_coach_tendencies",
+    "load_cfb_coaches",
     "load_cfb_defense_vs_position",
     "load_cfb_drives",
+    "load_cfb_event_odds",
     "load_cfb_fpi_weekly",
+    "load_cfb_futures",
     "load_cfb_game_rosters",
     "load_cfb_group_aliases",
     "load_cfb_group_seasons",
@@ -914,6 +921,7 @@ __all__ = [
     "load_ncaa_mfb_officials",
     "load_ncaa_mfb_pbp",
     "load_ncaa_mfb_pbp_cfbfastr",
+    "load_ncaa_mfb_player_defense",
     "load_ncaa_mfb_player_stats",
     "load_ncaa_mfb_rosters",
     "load_ncaa_mfb_schedule",

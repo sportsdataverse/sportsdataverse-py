@@ -1,5 +1,5 @@
 {
-  "total": 111,
+  "total": 128,
   "sports": [
     {
       "label": "Football",
@@ -157,6 +157,11 @@
           "href": "https://www.bleague.jp"
         },
         {
+          "key": "kls",
+          "label": "Ko\u0161arka\u0161ka liga Srbije (Serbia)",
+          "href": "https://kss-live.com"
+        },
+        {
           "key": "kzs",
           "label": "KZS (Basketball Federation of Slovenia)",
           "href": "https://api.kzs.si"
@@ -177,9 +182,39 @@
           "href": "https://www.cebl.ca"
         },
         {
+          "key": "plk",
+          "label": "PLK (Polish Basketball League)",
+          "href": "https://plk.pl"
+        },
+        {
+          "key": "cibacopa",
+          "label": "CIBACOPA (Mexico, Pacific coast)",
+          "href": "https://cibacopa.mx"
+        },
+        {
+          "key": "proa",
+          "label": "BARMER 2. Basketball Bundesliga ProA (Germany)",
+          "href": "https://www.2basketballbundesliga.de"
+        },
+        {
+          "key": "lnp",
+          "label": "LNP (Italy, Serie A2)",
+          "href": "https://www.legapallacanestro.com"
+        },
+        {
+          "key": "laliganacional",
+          "label": "Liga Nacional and Liga Femenina (Argentina)",
+          "href": "https://www.laliganacional.com.ar"
+        },
+        {
           "key": "aba_liga",
           "label": "ABA League",
           "href": "https://www.aba-liga.com"
+        },
+        {
+          "key": "hunbasket",
+          "label": "Hunbasket",
+          "href": "https://hunbasket.hu"
         },
         {
           "key": "easl",
@@ -455,6 +490,11 @@
           "href": "https://www.womensprobaseballleague.com"
         },
         {
+          "key": "ausl",
+          "label": "AUSL site",
+          "href": "https://theausl.com"
+        },
+        {
           "key": "fox",
           "label": "Fox Sports API",
           "href": "https://api.foxsports.com"
@@ -510,6 +550,11 @@
           "key": "kloppy",
           "label": "kloppy open event data",
           "href": "https://kloppy.pysport.org"
+        },
+        {
+          "key": "wyscout_open",
+          "label": "Wyscout open event data",
+          "href": "https://doi.org/10.6084/m9.figshare.c.4415000"
         },
         {
           "key": "reep",
@@ -659,6 +704,46 @@
           "key": "afl",
           "label": "AFL API v2",
           "href": "https://www.afl.com.au"
+        },
+        {
+          "key": "openf1",
+          "label": "OpenF1 API",
+          "href": "https://openf1.org"
+        },
+        {
+          "key": "sumo_api",
+          "label": "Sumo-API",
+          "href": "https://www.sumo-api.com"
+        },
+        {
+          "key": "ufa",
+          "label": "UFA stats API",
+          "href": "https://docs.ufastats.com/"
+        },
+        {
+          "key": "myfantasyleague",
+          "label": "MyFantasyLeague API",
+          "href": "https://www.myfantasyleague.com"
+        },
+        {
+          "key": "fleaflicker",
+          "label": "Fleaflicker API",
+          "href": "https://www.fleaflicker.com"
+        },
+        {
+          "key": "lovb",
+          "label": "League One Volleyball site",
+          "href": "https://www.lovb.com"
+        },
+        {
+          "key": "mlv",
+          "label": "Major League Volleyball site API",
+          "href": "https://mlvb.com"
+        },
+        {
+          "key": "world_aquatics",
+          "label": "World Aquatics site API",
+          "href": "https://www.worldaquatics.com"
         },
         {
           "key": "squiggle",

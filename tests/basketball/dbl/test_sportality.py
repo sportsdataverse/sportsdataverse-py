@@ -176,7 +176,7 @@ def test_player_stats_rows_carry_jersey_numbers_and_no_team_id():
 
 def test_stats_info_full_bodies_are_typed_and_the_genius_id_is_joined():
     players = P.parse_sportality_stats_info(_load(FULL / "statistics-v2__stats-info__players_summary__qzw34da6jg.json"))
-    assert players.height == 208
+    assert players.height == 206  # 208 listed: one player comes three times, cell for cell
     assert players.schema["ppg"] == pl.Float64 and players.schema["eff"] == pl.Float64
     assert players.schema["gp"] == pl.Int64
     assert players.schema["player_id"] == pl.Int64 and players["player_id"].null_count() == 0

@@ -16,6 +16,7 @@ from sportsdataverse.soccer.mls.mls_api_parsers import (
     parse_mls_api,
     parse_mls_entity,
     parse_mls_match,
+    parse_mls_match_commentary,
     parse_mls_match_events,
     parse_mls_standings,
 )
@@ -27,6 +28,7 @@ __all__ = [
     "mls_content_season",
     "mls_content_seasons",
     "mls_match",
+    "mls_match_commentary",
     "mls_match_events",
     "mls_season_matches",
     "mls_sportapi_club_players",
@@ -354,6 +356,69 @@ def mls_match(
     )
     if return_parsed:
         return parse_mls_match(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def mls_match_commentary(
+    match_id: str,
+    per_page: Optional[int] = 1000,
+    page_token: Optional[str] = None,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
+    """Text commentary of one match, one item per event (stats-api).
+
+    Endpoint: ``GET https://stats-api.mlssoccer.com/matches/{match_id}/commentary``
+    Example URL: https://stats-api.mlssoccer.com/matches/MLS-MAT-0009HM/commentary?per_page=1000
+
+    Args:
+        match_id: match_id path parameter.
+        per_page: Items per page; 1000 returns a whole match
+        page_token: `next_page_token` of the previous page
+        return_parsed: parse the payload through parse_mls_match_commentary -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A dict of polars/pandas DataFrames by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        sportsdataverse.errors.NoESPNDataError: The host answered 404 -- the requested resource does not exist. The MLS host returned 404 (unknown match id).
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.soccer.mls import mls_match_commentary
+            mls_match_commentary(match_id='MLS-MAT-0009HM')
+
+        See Also:
+            * `MLS`_ - the public site these hosts render
+            * `American Soccer Analysis`_ - advanced MLS xG / g+ metrics (``asa_*`` wrappers)
+
+        .. _MLS: https://www.mlssoccer.com/
+        .. _American Soccer Analysis: https://www.americansocceranalysis.com/
+
+    Notes:
+        * Terms: the MLS terms of service (https://www.mlssoccer.com/legal/terms-of-service) allow personal, noncommercial use and forbid scraping or harvesting to build a database. Call this for the matches you look at; do not loop it over seasons, republish its rows as a dataset or use it in a commercial product.
+        * ``event_id`` is the id of the same event in ``mls_match_events``: join on it for shot locations, xG and player names. The line-ups, a disallowed goal and the end of the match have no row there.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "per_page": per_page,
+        "page_token": page_token,
+        **{_k: _v for _k, _v in kwargs.items() if _v is not None},
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://stats-api.mlssoccer.com/matches/{match_id}/commentary",
+        params=_params,
+    )
+    if return_parsed:
+        return parse_mls_match_commentary(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

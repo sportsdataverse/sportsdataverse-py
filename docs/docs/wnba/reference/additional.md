@@ -32,9 +32,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 |---|---|
 | [load_wnba_stats_leaguedash](additional/sportsdataverse-data-releases.md#load_wnba_stats_leaguedash) | Load one asset family of the `wnba_stats_leaguedash` release. |
 | [load_wnba_stats_lineups](additional/sportsdataverse-data-releases.md#load_wnba_stats_lineups) | Load season-level WNBA 5-man lineup statistics (deprecated). |
+| [load_wnba_stats_matchups](additional/sportsdataverse-data-releases.md#load_wnba_stats_matchups) | Load offensive-vs-defensive player matchups (the `wnba_stats_matchups` release). |
 | [load_wnba_stats_player_season_stats](additional/sportsdataverse-data-releases.md#load_wnba_stats_player_season_stats) | Load season-level WNBA player statistics (deprecated). |
-| [load_wnba_stats_standings](additional/sportsdataverse-data-releases.md#load_wnba_stats_standings) | Load season-level WNBA standings (deprecated). |
-| [load_wnba_stats_team_season_stats](additional/sportsdataverse-data-releases.md#load_wnba_stats_team_season_stats) | Load season-level WNBA team statistics (deprecated). |
+| [load_wnba_stats_standings](additional/sportsdataverse-data-releases-2.md#load_wnba_stats_standings) | Load season-level WNBA standings (deprecated). |
+| [load_wnba_stats_team_season_stats](additional/sportsdataverse-data-releases-2.md#load_wnba_stats_team_season_stats) | Load season-level WNBA team statistics (deprecated). |
 
 ## WNBA Stats API
 

@@ -84,6 +84,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_ncaa_mfb_teams` | [ncaa_mfb_teams](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_teams) | — |
 | `load_ncaa_mfb_team_stats` | [ncaa_mfb_team_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_team_stats) | — |
 | `load_ncaa_mfb_player_stats` | [ncaa_mfb_player_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_player_stats) | — |
+| `load_ncaa_mfb_player_defense` | [ncaa_mfb_player_defense](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_player_defense) | — |
 | `load_ncaa_mfb_officials` | [ncaa_mfb_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_officials) | — |
 | `load_ncaa_mfb_linescore` | [ncaa_mfb_linescore](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_linescore) | — |
 | `load_cfb_groups` | [cfb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups) | — |
@@ -113,6 +114,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_cfb_paper_index_games` | [cfb_paper_index_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_paper_index_games) | — |
 | `load_cfb_matchup_features` | [cfb_matchup_features](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_matchup_features) | — |
 | `load_cfb_matchup_line` | [cfb_matchup_line](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_matchup_line) | — |
+| `load_cfb_coaches` | [espn_cfb_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_coaches) | — |
+| `load_cfb_futures` | [espn_cfb_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_futures) | — |
+| `load_cfb_event_odds` | [espn_cfb_event_odds](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_event_odds) | — |
 
 ## Advanced stats
 
@@ -167,6 +171,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_mfb_teams](loaders/ncaa.md#load_ncaa_mfb_teams) | Release: ncaa_mfb_teams · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mfb_teams/ncaa_mfb_teams_{season}.parquet` |
 | [load_ncaa_mfb_team_stats](loaders/ncaa.md#load_ncaa_mfb_team_stats) | Release: ncaa_mfb_team_stats · asset … |
 | [load_ncaa_mfb_player_stats](loaders/ncaa.md#load_ncaa_mfb_player_stats) | Release: ncaa_mfb_player_stats · asset … |
+| [load_ncaa_mfb_player_defense](loaders/ncaa.md#load_ncaa_mfb_player_defense) | Release: ncaa_mfb_player_defense · asset … |
 | [load_ncaa_mfb_officials](loaders/ncaa.md#load_ncaa_mfb_officials) | Release: ncaa_mfb_officials · asset … |
 | [load_ncaa_mfb_linescore](loaders/ncaa.md#load_ncaa_mfb_linescore) | Release: ncaa_mfb_linescore · asset … |
 
@@ -268,3 +273,6 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_cfb_poll_week_summary](loaders/other-3.md#load_cfb_poll_week_summary) | Release: cfb_poll_week_summary · asset … |
 | [load_cfb_rolling_windows](loaders/other-3.md#load_cfb_rolling_windows) | Release: cfb_rolling_windows · asset … |
 | [load_cfb_paper_index_games](loaders/other-3.md#load_cfb_paper_index_games) | Release: cfb_paper_index_games · asset … |
+| [load_cfb_coaches](loaders/other-3.md#load_cfb_coaches) | Release: espn_cfb_coaches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_coaches/coaches_{season}.parquet` |
+| [load_cfb_futures](loaders/other-4.md#load_cfb_futures) | Release: espn_cfb_futures · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_futures/futures_{season}.parquet` |
+| [load_cfb_event_odds](loaders/other-4.md#load_cfb_event_odds) | Release: espn_cfb_event_odds · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_event_odds/event_odds_{season}.parquet` |
