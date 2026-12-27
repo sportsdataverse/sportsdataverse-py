@@ -17,7 +17,7 @@ toc_max_heading_level: 2
 
 > **Note:** lnp_schedule asks for one file or page a round: about 47 requests (8 minutes) for 2025-26, up to about 80 for a season before 2016-17. Cups, all-star games and the third level are left out.
 
-> **Note:** A game takes two requests. One box score page feeds lnp_game, lnp_periods, lnp_box_players and lnp_box_teams: fetch it once with `return_parsed=False` and hand it to the four parsers.
+> **Note:** A game takes two requests. One box score page feeds lnp_game, lnp_periods, lnp_box_players and lnp_box_teams: fetch it once with `return_parsed=False` and hand it to the four parsers. For a few games lnp_pbp asks for that page too: overtimes that the period line merges or leaves out, or plays without the row that ends the game. The latter also need the schedule, one request a round up to the game's own.
 
 **See also** (this API family):
 
@@ -163,7 +163,7 @@ One game's header: date, teams, final score and overtimes (2001-02 on).
 | `home_score` | Int64 | Final points of the home team; null until the game is finished. |
 | `away_score` | Int64 | Final points of the away team; null until the game is finished. |
 | `overtimes` | Int64 | Number of overtimes played. |
-| `periods_match_final` | Boolean | Whether the points by period add up to the final score; null without a period line. |
+| `periods_match_final` | Boolean | Whether the points by period add up to the final score; null without a whole period line. |
 
 **`return_parsed=False`** — the raw record (`dict`): `{'rows': <the games, table rows, players or page record>, '_request': {...}}`.
 
@@ -205,7 +205,7 @@ One game's points by period.
 | `season` | Int64 | Season END year (2026 = 2025-26). |
 | `competition` | String | The site's competition code within the season, e.g. ita2, ita2_a, ita2_ply; part of a game's key. |
 | `game_id` | String | The site's game id. Ids are numbered anew every season, so a game's key is season, competition and game_id. |
-| `period` | Int64 | Period number: 1 to 4 for quarters, 5 on for overtimes. |
+| `period` | Int64 | Period number: 1 to 4 for quarters, 5 on for overtimes. In a few games the site prints all overtimes as one row 5, or none of them. |
 | `home_score` | Int64 | Points the home team scored in the period. |
 | `away_score` | Int64 | Points the away team scored in the period. |
 

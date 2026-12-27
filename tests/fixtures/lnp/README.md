@@ -9,8 +9,8 @@
 # LNP (Serie A2) fixtures: provenance
 
 Real pages of `https://www.legapallacanestro.com` and files of the feed its calendar loads
-(`https://lnpstat.domino.it/getstatisticsfiles`), all fetched live on **2026-12-26**, without a key and ten seconds
-apart. Gzipped. Pages are cut to the `main-container` block: head, site header and footer (menus, sponsors) and
+(`https://lnpstat.domino.it/getstatisticsfiles`), all fetched live on **2026-12-26** (the four games marked with a date
+and their schedule file: **2026-12-27**), without a key and ten seconds apart. Gzipped. Pages are cut to the `main-container` block: head, site header and footer (menus, sponsors) and
 scripts are gone, except the few `Drupal.settings` keys the reader uses. JSON files are untouched.
 
 | File | Source | What |
@@ -22,6 +22,10 @@ scripts are gone, except the few `Drupal.settings` keys the reader uses. JSON fi
 | … `x2021_ita2_a_4` | `ita2_a` | Overtime, filed by the site under period 1 |
 | … `x1819_ita2_b_7` | `ita2_b` | The plays link one player (Tinsley) to a placeholder id |
 | … `x1718_ita2_a_5` | `ita2_a` | Oldest season with player plays; one row out of order |
+| … `x1819_ita2_ply_42` | `ita2_ply` | 2026-12-27. The plays stop at 39:41, without the row that ends the game |
+| … `x1718_ita2_a_207` | `ita2_a` | 2026-12-27. Two overtimes, one row for both in the period line |
+| … `x1718_ita2_b_5` | `ita2_b` | 2026-12-27. One overtime, not in the period line |
+| … `x1718_ita2_a_132` | `ita2_a` | 2026-12-27. The period line lost the first quarter and has a blank fourth row |
 | … `x1213_ita2_3564` | `italega2` | Plays without players or clock |
 | `box_x0102_italega2_1.html` | `/wp/match/italega2_1/italega2/x0102` | Oldest season with a box score |
 | `box_not_played.html` | `/wp/match/ita2_570/ita2/x2627` | A game still to be played |

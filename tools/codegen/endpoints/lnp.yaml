@@ -20,7 +20,9 @@ docstring:
     and the third level are left out.'
   - 'A game takes two requests. One box score page feeds lnp_game, lnp_periods, lnp_box_players
     and lnp_box_teams: fetch it once with ``return_parsed=False`` and hand it to the
-    four parsers.'
+    four parsers. For a few games lnp_pbp asks for that page too: overtimes that the
+    period line merges or leaves out, or plays without the row that ends the game.
+    The latter also need the schedule, one request a round up to the game''s own.'
   raises:
   - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP
     404, a season it does not list, no such game, a game without the box score or

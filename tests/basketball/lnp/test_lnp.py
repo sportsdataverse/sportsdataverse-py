@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 from urllib.parse import parse_qs, parse_qsl, urlsplit
@@ -107,7 +109,7 @@ def _play(period, elapsed, text, side=None):
 def _ordered(rows, line=()):
     """(period, text) of the rows in game order, the game's last end-of-period row added."""
     end = _play(4, 2400, "")
-    return [(p["period"], p["text"]) for p in P._put_in_order([dict(r) for r in [*rows, end]], list(line))][:-1]
+    return [(p["period"], p["text"]) for p in P._put_in_order([dict(r) for r in [*rows, end]], list(line), 4)][:-1]
 
 
 def test_a_buzzer_play_belongs_to_the_period_that_ended():
@@ -142,7 +144,7 @@ def test_page_labels_are_mapped_to_real_periods():
     inside.append(_play(1, 2500, "Assist"))
     ends = [_play(3, 600, "Cambio"), _play(3, 1200, "Cambio"), _play(1, 2400, "Cambio"), _play(1, 600, "Timeout")]
     line = [[0, 0]] * 5
-    played = P._put_in_order([*inside, *ends, _play(2, 2700, "")], line)
+    played = P._put_in_order([*inside, *ends, _play(2, 2700, "")], line, 5)
     found = {(p["elapsed"], p["text"]): p["period"] for p in played if p["text"] != "Assist"}
     assert found == {(600, "Cambio"): 2, (600, "Timeout"): 1, (1200, "Cambio"): 2, (2400, "Cambio"): 5, (2700, ""): 5}
 
@@ -165,13 +167,19 @@ def test_buzzer_plays_of_a_real_game():
     assert last["event_type"].to_list() == ["shot", "defensive_rebound", "period_end"]
 
 
+def _head(periods: int) -> Dict[str, Any]:
+    line = [[0, 0]] * periods
+    return {"periods": line, "score": [1, 0], "game_date": "2019-05-12", "line_is_incomplete": False}
+
+
 @pytest.mark.parametrize(
     "elapsed,periods,match",
     [(2399, 4, "stop before the end"), (2400, 5, "stop before the end"), (2700, 4, "a period the game did not have")],
 )
 def test_the_last_play_is_at_the_end_of_the_last_period(elapsed, periods, match):
+    """Without another page as proof."""
     with pytest.raises(P._NotParsed, match=match):
-        P._put_in_order([_play(1, elapsed, "")], [[0, 0]] * periods)
+        P._last_period(_head(periods), elapsed, P._no_proof, P._no_proof)
 
 
 @pytest.mark.parametrize("game", [g[:3] for g in GAMES])
@@ -524,9 +532,180 @@ def _without(rows_out: Callable[[List[Any]], List[Any]]) -> Answer:
     ],
 )
 def test_incomplete_plays_are_refused(site, answer, match):
-    site(answer)
+    other = {"/wp/match/ita2_565/ita2/x2627": page(BOX)}
+    site(lambda path, fields: answer if path.endswith("/play-by-play") else other.get(path) or feed("no_file"))
     with pytest.raises(AssetFetchError, match=match):
         pkg.lnp_pbp(season=2027, competition="ita2", game_id="ita2_565")
+
+
+MERGED, OMITTED = (2018, "ita2_a", "ita2_a_207"), (2018, "ita2_b", "ita2_b_5")
+BROKEN_LINE, NO_END = (2018, "ita2_a", "ita2_a_132"), (2019, "ita2_ply", "ita2_ply_42")
+
+
+def _saved(
+    game: Tuple[int, str, str],
+    box: Callable[[str], str] = str,
+    plays: Callable[[str], str] = str,
+    entry: Dict[str, Any] = {},
+) -> Callable[..., Answer]:
+    """The saved pages of a game and its schedule file, changed by the functions and with ``entry`` in the schedule."""
+
+    def answer(path: str, fields: Dict[str, str]) -> Answer:
+        if fields.get("task") == "schedule":
+            rows = json.loads(gen.text("feed_x1819_ita2_ply.json"))
+            return 200, json.dumps([{**r, **entry} if r["gameid"] == game[2] else r for r in rows])
+        kind, change = ("plays", plays) if path.endswith("/play-by-play") else ("box", box)
+        html = gen.text(f"{kind}_{P.season_code(game[0])}_{game[2]}.html")
+        changed = change(html)
+        assert change is str or changed != html
+        return 200, changed
+
+    return answer
+
+
+def _swap(old: str, new: str, count: int = -1) -> Callable[[str], str]:
+    return lambda html: html.replace(old, new, count)
+
+
+def _args(game: Tuple[int, str, str]) -> Dict[str, Any]:
+    return dict(zip(("season", "competition", "game_id"), game))
+
+
+@pytest.mark.parametrize(
+    "game,score,periods,line,match_final,requests_made",
+    [
+        (MERGED, [94, 87], 6, 5, True, 2),
+        (OMITTED, [80, 72], 5, 4, False, 2),
+        (BROKEN_LINE, [79, 64], 4, 0, None, 2),
+        (NO_END, [77, 85], 4, 4, True, 3),
+    ],
+)
+def test_games_whose_line_or_end_mark_is_wrong(site, game, score, periods, line, match_final, requests_made):
+    adapter = site(_saved(game))
+    plays = pkg.lnp_pbp(**_args(game))
+    assert len(adapter.calls) == requests_made
+    assert _side_points(plays) == score and plays["period"].unique().sort().to_list() == list(range(1, periods + 1))
+    head = pkg.lnp_game(**_args(game)).row(0, named=True)
+    assert (head["overtimes"], head["periods_match_final"]) == (periods - 4, match_final)
+    assert pkg.lnp_periods(**_args(game)).height == line
+
+
+def test_plays_by_period_where_the_line_lost_a_quarter(site):
+    """The page's line reads 8-9, 32-20, 14-17 and a blank row: the second to the fourth quarter, the first cut off."""
+    site(_saved(BROKEN_LINE))
+    plays = pkg.lnp_pbp(**_args(BROKEN_LINE))
+    found = [_side_points(plays.filter(pl.col("period") == n)) for n in (1, 2, 3, 4)]
+    assert found == [[15, 18], [18, 9], [32, 20], [14, 17]]
+
+
+@pytest.mark.parametrize("game,minutes", [(MERGED, "250"), (OMITTED, "225")])
+@pytest.mark.parametrize("wrong", ["200", "249", "275", ""])
+def test_overtimes_off_the_line_need_the_exact_minutes_of_both_teams(site, game, minutes, wrong):
+    for count in (1, -1):  # one team's total, then every one
+        site(_saved(game, box=_swap(f">{minutes}<", f">{wrong}<", count)))
+        with pytest.raises(AssetFetchError, match="a period the game did not have|minutes"):
+            pkg.lnp_pbp(**_args(game))
+
+
+def test_overtimes_off_the_line_need_a_level_score_after_four_quarters():
+    side = {"totals": {"minutes": "225"}}
+    head = {"periods": [[20, 20], [20, 20], [20, 20], [20, 20]], "score": [90, 88]}
+    assert P._periods_played(head, [side, side]) == 5
+    head["periods"][3] = [30, 28]
+    assert P._periods_played(head, [side, side]) == 4
+    merged = {"periods": [[20, 20]] * 4 + [[20, 15]], "score": [100, 95]}
+    two = {"totals": {"minutes": "250"}}
+    assert P._periods_played(merged, [two, two]) == 6
+    assert P._periods_played({**merged, "score": [100, 96]}, [two, two]) == 5
+    assert P._periods_played(merged, [two, side]) == 5
+
+
+def _on(monkeypatch: pytest.MonkeyPatch, day: str) -> None:
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat(day).replace(tzinfo=tz)
+
+    monkeypatch.setattr(P, "datetime", Clock)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"entry": {"game_status": "live"}},
+        {"entry": {"score_home": "76"}},
+        {"entry": {"score_home": "", "score_away": ""}},
+        {"entry": {"gameid": "ita2_ply_9999"}},
+        {"box": _swap(">200<", ">199<")},
+        {"box": _swap(">200<", ">199<", 1)},
+    ],
+)
+def test_a_game_under_way_is_refused_near_its_end(site, changes):
+    """The plays stop at 39:41 and add up to the score of the moment, as they would in a game under way."""
+    site(_saved(NO_END, **changes))
+    with pytest.raises(AssetFetchError, match="not finished"):
+        pkg.lnp_pbp(**_args(NO_END))
+
+
+def test_a_game_of_today_without_its_end_mark_is_refused(site, monkeypatch):
+    """Whatever the schedule and the box score say: some schedule files have no status, only the score."""
+    adapter = site(_saved(NO_END))
+    _on(monkeypatch, "2019-05-12T23:59")
+    with pytest.raises(AssetFetchError, match="not finished"):
+        pkg.lnp_pbp(**_args(NO_END))
+    assert len(adapter.calls) == 2
+    _on(monkeypatch, "2019-05-13T00:00")
+    assert pkg.lnp_pbp(**_args(NO_END)).height
+
+
+def test_plays_that_stop_before_the_last_minute_ask_for_no_proof(site):
+    def cut(html):
+        rows = [r for r in re.finditer(r"<tr data-period.*?</tr>", html, re.S) if re.search(r">39:\d\d<", r[0])]
+        for row in rows:
+            html = html.replace(row[0], "", 1)
+        return html
+
+    path = "/wp/match/ita2_ply_42/ita2_ply/x1819/play-by-play"
+    html = cut(gen.text("plays_x1819_ita2_ply_42.html"))
+    plays = [int(m) for m in re.findall(r"<tr data-period.*?>\s*(\d+):\d\d\s*<", html, re.S)]
+    assert max(plays) == 38
+    asked = []
+    with pytest.raises(P._NotParsed):
+        P._plays_page(html, path, lambda: asked.append("box"), lambda: asked.append("schedule"))
+    with pytest.raises(P._NotParsed, match="stop before the end"):
+        P._last_period(_head(4), 2339, lambda: asked.append("box"), lambda: asked.append("schedule"))
+    assert not asked
+
+
+@pytest.mark.parametrize("minutes", ["199", "225", ""])
+def test_a_blank_fourth_quarter_needs_a_finished_game(site, monkeypatch, minutes):
+    site(_saved(BROKEN_LINE, box=_swap(">200<", f">{minutes}<")))
+    for func in (pkg.lnp_game, pkg.lnp_pbp):
+        with pytest.raises(AssetFetchError, match="not finished|no minutes total"):
+            func(**_args(BROKEN_LINE))
+    site(_saved(BROKEN_LINE))
+    day = pkg.lnp_game(**_args(BROKEN_LINE))["game_date"][0]
+    _on(monkeypatch, f"{day}T23:00")
+    for func in (pkg.lnp_game, pkg.lnp_pbp):
+        with pytest.raises(AssetFetchError, match="not finished"):
+            func(**_args(BROKEN_LINE))
+
+
+def test_plays_whose_box_score_is_missing_are_refused_not_empty(site):
+    empty = page("plays_no_game")
+    saved = _saved(MERGED)
+    site(lambda path, fields: saved(path, fields) if path.endswith("/play-by-play") else empty)
+    with pytest.raises(AssetFetchError, match="needs the box score"):
+        pkg.lnp_pbp(**_args(MERGED))
+
+
+def test_the_schedule_is_gone_through_up_to_the_games_round(monkeypatch):
+    asked = []
+    files = {"1": [{"game_id": "ita2_b_1"}], "2": [{"game_id": "ita2_b_9"}]}
+    monkeypatch.setattr(R, "_feed", lambda season, competition, round_: asked.append(round_) or files.get(round_))
+    assert R._listed_game(2019, "ita2_b", "ita2_b_9") == {"game_id": "ita2_b_9"}
+    assert R._listed_game(2019, "ita2_b", "ita2_b_10") is None
+    assert asked == ["1", "2", "1", "2", "3"]
 
 
 def test_an_overtime_game_needs_its_overtime_minutes(site):

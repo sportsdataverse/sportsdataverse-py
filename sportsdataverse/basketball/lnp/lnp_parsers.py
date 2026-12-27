@@ -21,6 +21,15 @@ file the overtime under period 1, some 2017-18 rows sit in a later period, some 
 row), they are put in game order, ``is_reordered`` is true and the running score is counted again from the plays. Plays
 that do not add up to the final score are refused. A ``UserWarning`` says when a printed running score is not what the
 plays add up to, and when the plays do not give the page's own period line.
+
+**Period line.** A few games a season print all overtimes as one row, or none of them. ``overtimes`` then comes from
+the minutes both teams played, the periods of the plays come from the clock as always, and ``lnp_periods`` keeps the
+line as printed. A line with a blank fourth quarter is left out.
+
+**A finished game.** Plays must reach the end of the last period. Two exceptions need the box score page as proof, with
+the exact minutes for both teams: overtimes that the period line merges or leaves out, and plays that stop in the last
+minute without the row that ends the game. The second kind also needs the game's entry in the schedule, finished at the
+same score, and its day to be over, so a game under way is refused.
 """
 
 from __future__ import annotations
@@ -29,7 +38,7 @@ import json
 import re
 import warnings
 from collections import Counter
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Any, TypeAlias
 from collections.abc import Callable
 
@@ -363,6 +372,12 @@ def _match_head(root: _Node, form_id: str, path: str) -> Row:
     _need(all(len(p) == 2 and None not in p for p in cells), "unreadable period scores")
     if cells == [score]:  # some 2014-15 pages print the final score there and no periods
         cells = []
+    # Three rows and a blank fourth: a game under way, or a line that lost a quarter (ita2_a_132 of 2017-18 prints the
+    # second to the fourth quarter as the first to the third). Such a line is not used, and both match pages then ask
+    # for proof that the game is over.
+    incomplete = len(texts) == 4 and len(cells) == 3 and not any(texts[3])
+    if incomplete:
+        cells = []
     _need(not cells or len(cells) >= 4, f"{len(cells)} periods played: the game is not finished")
     when = main.find("div", "match-date-value")
     day, tipoff = _day(when.text() if when else None)
@@ -371,8 +386,44 @@ def _match_head(root: _Node, form_id: str, path: str) -> Row:
         "tipoff_local": tipoff,
         "score": score,
         "periods": cells,
+        "line_is_incomplete": incomplete,
         "team_ids": [_logo_id(main.find("div", f"match-team--{side}")) for side in ("home", "away")],
     }
+
+
+def _no_proof() -> Row | None:
+    """No other page to look at: a game that needs one is refused."""
+    return None
+
+
+#: Asks for another page about the same game.
+_Proof: TypeAlias = Callable[[], "Row | None"]
+
+
+def _day_is_over(head: Row) -> bool:
+    """True once the game's day has ended in UTC, and so in Italy: no game of that day is still under way."""
+    return bool(head["game_date"]) and head["game_date"] < datetime.now(timezone.utc).date().isoformat()
+
+
+def _periods_by_minutes(sides: list[Row]) -> int | None:
+    """The periods both teams' minutes give to the minute: 200 for four quarters, 25 more an overtime. Else None."""
+    minutes = {_int(side["totals"]["minutes"]) for side in sides}
+    played = minutes.pop() if len(minutes) == 1 else None
+    return 4 + (played - 200) // 25 if played and played >= 200 and played % 25 == 0 else None
+
+
+def _periods_played(head: Row, sides: list[Row]) -> int:
+    """The periods a finished game had.
+
+    A few lines a season print all overtimes as one row, or none of them. The minutes then give the number, if the
+    line is level after four quarters and its fifth row, where there is one, leads to the final score.
+    """
+    line, score = head["periods"], head["score"]
+    proven = _periods_by_minutes(sides) or 0
+    level = len(line) in (4, 5) and sum(home - away for home, away in line[:4]) == 0
+    if level and proven > len(line) and (len(line) == 4 or [sum(p[i] for p in line) for i in (0, 1)] == score):
+        return proven
+    return max(4, len(line))
 
 
 def _box_side(left: _Node, right: _Node) -> Row:
@@ -422,6 +473,9 @@ def _match_page(html: str, path: str) -> Row:
             _need(_end_year(path) < 2017, f"{side['team']}: the box score has no minutes total")
             continue
         _need(played >= minutes - 1, f"{played} of {minutes} minutes played: the game is not finished")
+    if head["line_is_incomplete"]:  # the players' points already add up to the final score
+        over = _periods_by_minutes(sides) == 4 and _day_is_over(head)
+        _need(over, "the period line has a blank fourth quarter: the game is not finished")
     return {"game": head, "sides": sides}
 
 
@@ -480,15 +534,37 @@ def _files_later(label: int, period: int, inside: Counter[tuple[int, int]]) -> b
     return 4 * after > here or (not after and not here and label > period)
 
 
-def _put_in_order(plays: list[Row], line: list[list[int]]) -> list[Row]:
+def _last_period(head: Row, end: int, box: _Proof, listed: _Proof) -> int:
+    """The number of the game's last period, for plays that stop ``end`` seconds into the game.
+
+    Plays that stop where the page's own, whole period line ends need no more proof. Otherwise the box score page (``box``)
+    must show the same game with exactly the minutes of the period the plays stop in, which is how overtimes that the
+    line merges or leaves out are told from plays that do not belong there. Plays that stop within the last minute,
+    without the row that ends the game, also need its entry in the schedule (``listed``) to be finished at the same
+    score, and its day to be over: a game under way is refused.
+    """
+    line, period = head["periods"], _period_at(end)
+    last = max(4, len(line) or period)
+    if end == _period_end(last) and not head["line_is_incomplete"]:
+        return last
+    early = "the plays stop before the end: the game is not finished"
+    why = early if period <= last else "plays in a period the game did not have"
+    _need(period >= last and end >= _period_end(period) - 60, why)
+    page = box()
+    _need(page is not None and page["game"] == head, why)
+    assert page is not None
+    _need(_periods_by_minutes(page["sides"]) == _periods_played(head, page["sides"]) == period, why)
+    if end < _period_end(period):
+        game = (listed() if _day_is_over(head) else None) or {"is_finished": False}
+        _need(game["is_finished"] and [game["home_score"], game["away_score"]] == head["score"], early)
+    return period
+
+
+def _put_in_order(plays: list[Row], line: list[list[int]], last: int) -> list[Row]:
     """The timed plays in game order, with the period read from the clock. ``line`` is the page's points by period.
 
     At the very moment a period ends, a play belongs to that period, unless :func:`_opens_next` says otherwise.
     """
-    end = max(p["elapsed"] for p in plays)
-    last = len(line) or max(4, _period_at(end))
-    _need(end >= _period_end(last), "the plays stop before the end: the game is not finished")
-    _need(end == _period_end(last), "plays in a period the game did not have")
     # The page's period labels are not always the real periods: count which periods the rows of a label lie in.
     inside: Counter[tuple[int, int]] = Counter()
     rows: list[Row] = []
@@ -525,7 +601,7 @@ def _opens_next(rows: list[Row], later: list[Row], period: int, line: list[list[
     others = [p for p in later if p["text"] != "Cambio"]
     target = [sum(points[side] for points in line[:period]) for side in (0, 1)]
     score = [sum(_points(p) for p in rows if p["side"] == side and p["period"] <= period) for side in (0, 1)]
-    if not line or score == target:
+    if period > len(line) or score == target:
         return subs
     for at in range(len(others) - 1, -1, -1):
         if not _points(others[at]):
@@ -540,8 +616,8 @@ def _opens_next(rows: list[Row], later: list[Row], period: int, line: list[list[
     return subs
 
 
-def _plays_page(html: str, path: str) -> Row:
-    """The play-by-play page of a finished game: ``{game, teams, plays}``."""
+def _plays_page(html: str, path: str, box: _Proof = _no_proof, listed: _Proof = _no_proof) -> Row:
+    """The play-by-play page of a finished game: ``{game, teams, plays}``. :func:`_last_period` calls the proofs."""
     root = _dom(html)
     head = _match_head(root, "lnp-play-by-play-form", path)
     form = root.find("form", id="lnp-play-by-play-form")
@@ -584,9 +660,10 @@ def _plays_page(html: str, path: str) -> Row:
     _need(counted == score, f"the plays add up to {counted}, not to the final score {score}")
     differ = sum(a != p["score"] for a, p in zip(_running(plays), plays, strict=True))
     timed = any(p["elapsed"] for p in plays)
-    page = plays
-    if timed:
-        plays = _put_in_order(page, line)
+    page, last = plays, len(line)
+    if timed or head["line_is_incomplete"]:
+        last = _last_period(head, max(p["elapsed"] for p in plays), box, listed)
+        plays = _put_in_order(page, line if last == len(line) else line[:4], last)
     kept = {id(p) for p in plays}
     reordered = [id(p) for p in plays] != [id(p) for p in page if id(p) in kept]
     if reordered:
@@ -594,9 +671,11 @@ def _plays_page(html: str, path: str) -> Row:
             play["score"] = running
     _need(plays[-1]["score"] == score, f"the running score ends at {plays[-1]['score']}, not at {score}")
     if line:
-        _need(all(1 <= p["period"] <= len(line) for p in plays), "plays in a period the game did not have")
-        by_period = _by_period(plays, len(line))
-        if by_period != line:
+        _need(all(1 <= p["period"] <= last for p in plays), "plays in a period the game did not have")
+        by_period = _by_period(plays, last)
+        if len(line) == 5:  # the one row for all overtimes
+            by_period[4:] = [[sum(p[i] for p in by_period[4:]) for i in (0, 1)]]
+        if by_period[: len(line)] != line:
             warnings.warn(f"{path}: the plays give {by_period} by period, the page's own line {line}", stacklevel=2)
     if differ:
         warnings.warn(f"{path}: {differ} printed running scores are not what the plays add up to", stacklevel=2)
@@ -1042,7 +1121,7 @@ def parse_lnp_game(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         "away_team": away["team"],
         "home_score": g.head["score"][0],
         "away_score": g.head["score"][1],
-        "overtimes": len(periods) - 4 if periods else round((minutes - 200) / 25),
+        "overtimes": _periods_played(g.head, g.sides) - 4 if periods else round((minutes - 200) / 25),
         "periods_match_final": [sum(p[i] for p in periods) for i in (0, 1)] == g.head["score"] if periods else None,
     }
     return _frame("game", [row], return_as_pandas)

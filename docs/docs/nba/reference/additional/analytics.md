@@ -773,7 +773,7 @@ play-level view — one row per field-goal attempt.
 
 **Returns**
 
-Polars DataFrame with schema `PLAY_CONTEXT_SHOTS_SCHEMA` — one row per field-goal attempt. Empty input returns the zero-row schema.
+Polars DataFrame with schema `PLAY_CONTEXT_SHOTS_SCHEMA` — one row per matched field-goal attempt. Empty input returns the zero-row schema.
 
 | col_name | type | description |
 |---|---|---|
@@ -790,6 +790,12 @@ Polars DataFrame with schema `PLAY_CONTEXT_SHOTS_SCHEMA` — one row per field-g
 | `is_putback` | Boolean | True for an unassisted 2-point attempt whose previous substantive event is the same player's rebound within the putback window (2 seconds by default); a three is never a putback. |
 | `is_second_chance_shot` | Boolean | True when the shooting team has a rebound earlier in the same possession, so the attempt follows an offensive rebound. |
 | `shot_context` | String | Play context of the attempt: "transition", "putback" or "halfcourt". Transition takes precedence, so a putback inside a transition possession is labeled "transition". |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | Duplicate possession numbers or ambiguous shot and rebound joins. |
 
 **Example**
 
