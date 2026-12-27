@@ -1,0 +1,36 @@
+schema: sumo_banzuke
+kind: dataframe
+columns:
+- name: basho_id
+  type: integer
+  description: ''
+- name: division
+  type: character
+  description: ''
+- name: side
+  type: character
+  description: ''
+- name: rank
+  type: character
+  description: ''
+- name: rank_value
+  type: integer
+  description: ''
+- name: rikishi_id
+  type: integer
+  description: ''
+- name: shikona
+  type: character
+  description: ''
+- name: shikona_jp
+  type: character
+  description: ''
+- name: wins
+  type: integer
+  description: ''
+- name: losses
+  type: integer
+  description: ''
+- name: absences
+  type: integer
+  description: ''

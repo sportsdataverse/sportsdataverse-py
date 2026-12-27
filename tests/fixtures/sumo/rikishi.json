@@ -1,0 +1,17 @@
+{
+ "id": 19,
+ "sumodbId": 12451,
+ "nskId": 3842,
+ "shikonaEn": "Hoshoryu",
+ "shikonaJp": "豊昇龍　智勝",
+ "currentRank": "Yokozuna 1 West",
+ "heya": "Tatsunami",
+ "birthDate": "1999-05-22T00:00:00Z",
+ "shusshin": "Mongolia, Ulaanbaatar",
+ "height": 188,
+ "weight": 150,
+ "debut": "201711",
+ "_request": {
+  "rikishi_id": "19"
+ }
+}

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 # Keep the same-named generated module inside this package. Only the public
 # functions below are re-exported by the sportsdataverse root.
-from sportsdataverse.f1 import f1, f1_extra, f1_parsers
+from sportsdataverse.f1 import f1, f1_extra, f1_parsers, openf1, openf1_parsers
 from sportsdataverse.f1.f1 import (
     f1_circuits as f1_circuits,
     f1_constructor_standings as f1_constructor_standings,
@@ -24,6 +24,8 @@ from sportsdataverse.f1.f1 import (
 )
 from sportsdataverse.f1.f1_extra import f1_laps as f1_laps, f1_season_results as f1_season_results
 from sportsdataverse.f1.f1_parsers import parse_f1_mrdata as parse_f1_mrdata
+from sportsdataverse.f1.openf1 import *
+from sportsdataverse.f1.openf1_parsers import *
 
 # Preserve provider order, including the pager after the generated wrappers.
-__all__ = [*f1.__all__, *f1_extra.__all__, *f1_parsers.__all__]
+__all__ = [*f1.__all__, *f1_extra.__all__, *f1_parsers.__all__, *openf1.__all__, *openf1_parsers.__all__]

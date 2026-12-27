@@ -1,0 +1,24 @@
+schema: openf1_location
+kind: dataframe
+columns:
+- name: session_key
+  type: integer
+  description: ''
+- name: meeting_key
+  type: integer
+  description: ''
+- name: date
+  type: datetime
+  description: ''
+- name: driver_number
+  type: integer
+  description: ''
+- name: x
+  type: integer
+  description: ''
+- name: y
+  type: integer
+  description: ''
+- name: z
+  type: integer
+  description: ''

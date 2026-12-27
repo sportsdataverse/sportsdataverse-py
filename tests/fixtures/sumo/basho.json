@@ -1,0 +1,78 @@
+{
+ "date": "202511",
+ "startDate": "2025-11-09T00:00:00Z",
+ "endDate": "2025-11-23T00:00:00Z",
+ "yusho": [
+  {
+   "type": "Makuuchi",
+   "rikishiId": 8854,
+   "shikonaEn": "Aonishiki",
+   "shikonaJp": "安青錦　新大"
+  },
+  {
+   "type": "Juryo",
+   "rikishiId": 9051,
+   "shikonaEn": "Fujiryoga",
+   "shikonaJp": "藤凌駕　雅治"
+  },
+  {
+   "type": "Makushita",
+   "rikishiId": 8865,
+   "shikonaEn": "Kazuma",
+   "shikonaJp": "一意(かずま)"
+  },
+  {
+   "type": "Sandanme",
+   "rikishiId": 9088,
+   "shikonaEn": "Kaki",
+   "shikonaJp": "可貴(かき)"
+  },
+  {
+   "type": "Jonidan",
+   "rikishiId": 9099,
+   "shikonaEn": "Ryuho",
+   "shikonaJp": "竜鳳(りゅうほう)"
+  },
+  {
+   "type": "Jonokuchi",
+   "rikishiId": 228,
+   "shikonaEn": "Goseiryu",
+   "shikonaJp": "豪正龍(ごうせいりゅう)"
+  }
+ ],
+ "specialPrizes": [
+  {
+   "type": "Shukun-sho",
+   "rikishiId": 8854,
+   "shikonaEn": "Aonishiki",
+   "shikonaJp": "安青錦　新大"
+  },
+  {
+   "type": "Kanto-sho",
+   "rikishiId": 7,
+   "shikonaEn": "Kirishima",
+   "shikonaJp": "霧島　鐵力"
+  },
+  {
+   "type": "Kanto-sho",
+   "rikishiId": 11,
+   "shikonaEn": "Ichiyamamoto",
+   "shikonaJp": "一山本　大生"
+  },
+  {
+   "type": "Gino-sho",
+   "rikishiId": 8854,
+   "shikonaEn": "Aonishiki",
+   "shikonaJp": "安青錦　新大"
+  },
+  {
+   "type": "Gino-sho",
+   "rikishiId": 8857,
+   "shikonaEn": "Yoshinofuji",
+   "shikonaJp": "義ノ富士　直哉"
+  }
+ ],
+ "_request": {
+  "basho_id": "202511"
+ }
+}

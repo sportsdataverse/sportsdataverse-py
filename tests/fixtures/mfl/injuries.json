@@ -1,0 +1,76 @@
+{
+ "version": "1.0",
+ "encoding": "utf-8",
+ "injuries": {
+  "injury": [
+   {
+    "status": "Out",
+    "exp_return": "Nov 29, 2026",
+    "details": "Coach's Decision",
+    "id": "10313"
+   },
+   {
+    "status": "RETIRED",
+    "details": "Personal",
+    "exp_return": "Feb 15, 2027",
+    "id": "10514"
+   },
+   {
+    "id": "11317",
+    "exp_return": "Nov 15, 2026",
+    "details": "Hamstring",
+    "status": "Questionable"
+   },
+   {
+    "exp_return": "Feb 15, 2027",
+    "details": "Undisclosed",
+    "status": "RETIRED",
+    "id": "11348"
+   },
+   {
+    "status": "RETIRED",
+    "details": "Personal",
+    "exp_return": "Feb 15, 2027",
+    "id": "11640"
+   },
+   {
+    "exp_return": "Feb 15, 2027",
+    "details": "Personal",
+    "status": "RETIRED",
+    "id": "11644"
+   },
+   {
+    "status": "Out",
+    "exp_return": "Nov 22, 2026",
+    "details": "Achilles",
+    "id": "11671"
+   },
+   {
+    "id": "11674",
+    "status": "Out",
+    "details": "Coach's Decision",
+    "exp_return": "Nov 22, 2026"
+   },
+   {
+    "exp_return": "Nov 25, 2026",
+    "details": "Hamstring",
+    "status": "IR",
+    "id": "11675"
+   },
+   {
+    "status": "Questionable",
+    "exp_return": "Nov 22, 2026",
+    "details": "Foot",
+    "id": "11768"
+   }
+  ],
+  "timestamp": "1794877155",
+  "week": "10"
+ },
+ "_request": {
+  "season": "2026",
+  "W": "10",
+  "TYPE": "injuries",
+  "JSON": "1"
+ }
+}

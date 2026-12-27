@@ -1,0 +1,27 @@
+schema: sumo_basho
+kind: dataframe
+columns:
+- name: basho_id
+  type: integer
+  description: ''
+- name: start_date
+  type: date
+  description: ''
+- name: end_date
+  type: date
+  description: ''
+- name: award_type
+  type: character
+  description: ''
+- name: award
+  type: character
+  description: ''
+- name: rikishi_id
+  type: integer
+  description: ''
+- name: shikona
+  type: character
+  description: ''
+- name: shikona_jp
+  type: character
+  description: ''

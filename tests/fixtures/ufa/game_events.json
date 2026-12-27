@@ -1,0 +1,1187 @@
+{
+ "object": "object",
+ "data": {
+  "homeEvents": [
+   {
+    "timestamp": 1787962609,
+    "type": 2,
+    "line": [
+     "wfrankenb",
+     "dritthale",
+     "dwhited",
+     "dclyburn",
+     "cboydflie",
+     "radkins",
+     "lgordon"
+    ],
+    "time": 0
+   },
+   {
+    "timestamp": 1787962624,
+    "type": 18,
+    "thrower": "dclyburn",
+    "throwerX": 2.11,
+    "throwerY": 9.27,
+    "receiver": "dritthale",
+    "receiverX": 2.04,
+    "receiverY": 22.84
+   },
+   {
+    "timestamp": 1787962627,
+    "type": 18,
+    "thrower": "dritthale",
+    "throwerX": 2.04,
+    "throwerY": 22.84,
+    "receiver": "lgordon",
+    "receiverX": -15.49,
+    "receiverY": 38.93
+   },
+   {
+    "timestamp": 1787962632,
+    "type": 18,
+    "thrower": "lgordon",
+    "throwerX": -15.49,
+    "throwerY": 38.93,
+    "receiver": "cboydflie",
+    "receiverX": -17.74,
+    "receiverY": 56.04
+   },
+   {
+    "timestamp": 1787962633,
+    "type": 18,
+    "thrower": "cboydflie",
+    "throwerX": -17.74,
+    "throwerY": 56.04,
+    "receiver": "lgordon",
+    "receiverX": -0.82,
+    "receiverY": 48.81
+   },
+   {
+    "timestamp": 1787962639,
+    "type": 18,
+    "thrower": "lgordon",
+    "throwerX": -0.82,
+    "throwerY": 48.81,
+    "receiver": "dwhited",
+    "receiverX": 19.43,
+    "receiverY": 60.68
+   },
+   {
+    "timestamp": 1787962643,
+    "type": 18,
+    "thrower": "dwhited",
+    "throwerX": 19.43,
+    "throwerY": 60.68,
+    "receiver": "wfrankenb",
+    "receiverX": 22.71,
+    "receiverY": 77.38
+   },
+   {
+    "timestamp": 1787962644,
+    "type": 18,
+    "thrower": "wfrankenb",
+    "throwerX": 22.71,
+    "throwerY": 77.38,
+    "receiver": "radkins",
+    "receiverX": 25.23,
+    "receiverY": 89.18
+   },
+   {
+    "timestamp": 1787962654,
+    "type": 22,
+    "thrower": "radkins",
+    "throwerX": 25.23,
+    "throwerY": 89.18,
+    "turnoverX": 13.16,
+    "turnoverY": 96.68
+   },
+   {
+    "timestamp": 1787962668,
+    "type": 15
+   },
+   {
+    "timestamp": 1787962725,
+    "type": 2,
+    "line": [
+     "aorme",
+     "klew",
+     "jwhealan",
+     "smccall1",
+     "jvallee",
+     "arees",
+     "emagsig"
+    ],
+    "time": 45
+   },
+   {
+    "timestamp": 1787962733,
+    "type": 18,
+    "thrower": "klew",
+    "throwerX": -2.53,
+    "throwerY": 2.93,
+    "receiver": "emagsig",
+    "receiverX": -1.85,
+    "receiverY": 19.02
+   },
+   {
+    "timestamp": 1787962737,
+    "type": 18,
+    "thrower": "emagsig",
+    "throwerX": -1.85,
+    "throwerY": 19.02,
+    "receiver": "jvallee",
+    "receiverX": -0.41,
+    "receiverY": 39.61
+   },
+   {
+    "timestamp": 1787962743,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": -0.41,
+    "throwerY": 39.61,
+    "receiver": "emagsig",
+    "receiverX": -9.42,
+    "receiverY": 29.72
+   },
+   {
+    "timestamp": 1787962746,
+    "type": 18,
+    "thrower": "emagsig",
+    "throwerX": -9.42,
+    "throwerY": 29.72,
+    "receiver": "jvallee",
+    "receiverX": 8.18,
+    "receiverY": 36.4
+   },
+   {
+    "timestamp": 1787962750,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": 8.18,
+    "throwerY": 36.4,
+    "receiver": "arees",
+    "receiverX": 19.77,
+    "receiverY": 46.63
+   },
+   {
+    "timestamp": 1787962756,
+    "type": 18,
+    "thrower": "arees",
+    "throwerX": 19.77,
+    "throwerY": 46.63,
+    "receiver": "jvallee",
+    "receiverX": 13.43,
+    "receiverY": 37.9
+   },
+   {
+    "timestamp": 1787962759,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": 13.43,
+    "throwerY": 37.9,
+    "receiver": "smccall1",
+    "receiverX": 21.68,
+    "receiverY": 48.88
+   },
+   {
+    "timestamp": 1787962762,
+    "type": 18,
+    "thrower": "smccall1",
+    "throwerX": 21.68,
+    "throwerY": 48.88,
+    "receiver": "jvallee",
+    "receiverX": 17.73,
+    "receiverY": 41.11
+   },
+   {
+    "timestamp": 1787962766,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": 17.73,
+    "throwerY": 41.11,
+    "receiver": "aorme",
+    "receiverX": 0.54,
+    "receiverY": 48.13
+   },
+   {
+    "timestamp": 1787962769,
+    "type": 18,
+    "thrower": "aorme",
+    "throwerX": 0.54,
+    "throwerY": 48.13,
+    "receiver": "klew",
+    "receiverX": -18.83,
+    "receiverY": 54.74
+   },
+   {
+    "timestamp": 1787962772,
+    "type": 18,
+    "thrower": "klew",
+    "throwerX": -18.83,
+    "throwerY": 54.74,
+    "receiver": "jwhealan",
+    "receiverX": -24.08,
+    "receiverY": 75.68
+   },
+   {
+    "timestamp": 1787962775,
+    "type": 18,
+    "thrower": "jwhealan",
+    "throwerX": -24.08,
+    "throwerY": 75.68,
+    "receiver": "jvallee",
+    "receiverX": -5.05,
+    "receiverY": 75.81
+   },
+   {
+    "timestamp": 1787962783,
+    "type": 19,
+    "thrower": "jvallee",
+    "throwerX": -5.05,
+    "throwerY": 75.81,
+    "receiver": "smccall1",
+    "receiverX": -5.8,
+    "receiverY": 114.54
+   },
+   {
+    "timestamp": 1787962828,
+    "type": 1,
+    "line": [
+     "ichang",
+     "mzwerin",
+     "sliston",
+     "tgoss",
+     "klew",
+     "aorme",
+     "clankford"
+    ],
+    "time": 100
+   },
+   {
+    "timestamp": 1787962840,
+    "type": 7,
+    "puller": "klew",
+    "pullX": -1.23,
+    "pullY": 115.9,
+    "pullMs": 6145
+   },
+   {
+    "timestamp": 1787962873,
+    "type": 15
+   },
+   {
+    "timestamp": 1787962906,
+    "type": 2,
+    "line": [
+     "wfrankenb",
+     "dritthale",
+     "dwhited",
+     "dclyburn",
+     "cboydflie",
+     "radkins",
+     "lgordon"
+    ],
+    "time": 137
+   },
+   {
+    "timestamp": 1787962957,
+    "type": 18,
+    "thrower": "dritthale",
+    "throwerX": 0,
+    "throwerY": 40,
+    "receiver": "radkins",
+    "receiverX": 12.48,
+    "receiverY": 53.65
+   },
+   {
+    "timestamp": 1787962963,
+    "type": 18,
+    "thrower": "radkins",
+    "throwerX": 12.48,
+    "throwerY": 53.65,
+    "receiver": "dritthale",
+    "receiverX": -3.35,
+    "receiverY": 49.36
+   },
+   {
+    "timestamp": 1787962965,
+    "type": 18,
+    "thrower": "dritthale",
+    "throwerX": -3.35,
+    "throwerY": 49.36,
+    "receiver": "dclyburn",
+    "receiverX": -23.88,
+    "receiverY": 64.36
+   },
+   {
+    "timestamp": 1787962968,
+    "type": 18,
+    "thrower": "dclyburn",
+    "throwerX": -23.88,
+    "throwerY": 64.36,
+    "receiver": "dritthale",
+    "receiverX": -7.64,
+    "receiverY": 53.93
+   },
+   {
+    "timestamp": 1787962971,
+    "type": 18,
+    "thrower": "dritthale",
+    "throwerX": -7.64,
+    "throwerY": 53.93,
+    "receiver": "dwhited",
+    "receiverX": 9.41,
+    "receiverY": 59.45
+   },
+   {
+    "timestamp": 1787962978,
+    "type": 22,
+    "thrower": "dwhited",
+    "throwerX": 9.41,
+    "throwerY": 59.45,
+    "turnoverX": 8.38,
+    "turnoverY": 89.86
+   },
+   {
+    "timestamp": 1787963049,
+    "type": 5,
+    "line": [
+     "rvickersb",
+     "jwhealan",
+     "clankford",
+     "emagsig",
+     "arees",
+     "jvallee",
+     "sliston"
+    ],
+    "time": 211
+   },
+   {
+    "timestamp": 1787963079,
+    "type": 11,
+    "defender": "clankford"
+   },
+   {
+    "timestamp": 1787963087,
+    "type": 18,
+    "thrower": "emagsig",
+    "throwerX": -0.55,
+    "throwerY": 28.63,
+    "receiver": "rvickersb",
+    "receiverX": -23.94,
+    "receiverY": 36.88
+   },
+   {
+    "timestamp": 1787963091,
+    "type": 18,
+    "thrower": "rvickersb",
+    "throwerX": -23.94,
+    "throwerY": 36.88,
+    "receiver": "jvallee",
+    "receiverX": -22.03,
+    "receiverY": 52.49
+   },
+   {
+    "timestamp": 1787963094,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": -22.03,
+    "throwerY": 52.49,
+    "receiver": "rvickersb",
+    "receiverX": -8.73,
+    "receiverY": 49.56
+   },
+   {
+    "timestamp": 1787963097,
+    "type": 18,
+    "thrower": "rvickersb",
+    "throwerX": -8.73,
+    "throwerY": 49.56,
+    "receiver": "emagsig",
+    "receiverX": -9.83,
+    "receiverY": 45.4
+   },
+   {
+    "timestamp": 1787963102,
+    "type": 18,
+    "thrower": "emagsig",
+    "throwerX": -9.83,
+    "throwerY": 45.4,
+    "receiver": "jvallee",
+    "receiverX": -11.12,
+    "receiverY": 39.4
+   },
+   {
+    "timestamp": 1787963106,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": -11.12,
+    "throwerY": 39.4,
+    "receiver": "jwhealan",
+    "receiverX": 2.18,
+    "receiverY": 49.36
+   },
+   {
+    "timestamp": 1787963110,
+    "type": 18,
+    "thrower": "jwhealan",
+    "throwerX": 2.18,
+    "throwerY": 49.36,
+    "receiver": "arees",
+    "receiverX": 23.25,
+    "receiverY": 60.54
+   },
+   {
+    "timestamp": 1787963113,
+    "type": 18,
+    "thrower": "arees",
+    "throwerX": 23.25,
+    "throwerY": 60.54,
+    "receiver": "rvickersb",
+    "receiverX": 22.36,
+    "receiverY": 76.09
+   },
+   {
+    "timestamp": 1787963117,
+    "type": 18,
+    "thrower": "rvickersb",
+    "throwerX": 22.36,
+    "throwerY": 76.09,
+    "receiver": "jvallee",
+    "receiverX": 1.43,
+    "receiverY": 62.72
+   },
+   {
+    "timestamp": 1787963123,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": 1.43,
+    "throwerY": 62.72,
+    "receiver": "rvickersb",
+    "receiverX": -4.78,
+    "receiverY": 73.56
+   },
+   {
+    "timestamp": 1787963125,
+    "type": 18,
+    "thrower": "rvickersb",
+    "throwerX": -4.78,
+    "throwerY": 73.56,
+    "receiver": "jvallee",
+    "receiverX": -13.17,
+    "receiverY": 69.27
+   },
+   {
+    "timestamp": 1787963128,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": -13.17,
+    "throwerY": 69.27,
+    "receiver": "sliston",
+    "receiverX": -25.65,
+    "receiverY": 84.68
+   },
+   {
+    "timestamp": 1787963130,
+    "type": 18,
+    "thrower": "sliston",
+    "throwerX": -25.65,
+    "throwerY": 84.68,
+    "receiver": "jvallee",
+    "receiverX": -20.74,
+    "receiverY": 78.13
+   },
+   {
+    "timestamp": 1787963140,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": -20.74,
+    "throwerY": 78.13,
+    "receiver": "emagsig",
+    "receiverX": -23.6,
+    "receiverY": 87.75
+   },
+   {
+    "timestamp": 1787963141,
+    "type": 18,
+    "thrower": "emagsig",
+    "throwerX": -23.6,
+    "throwerY": 87.75,
+    "receiver": "jvallee",
+    "receiverX": -21.76,
+    "receiverY": 80.72
+   },
+   {
+    "timestamp": 1787963145,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": -21.76,
+    "throwerY": 80.72,
+    "receiver": "jwhealan",
+    "receiverX": -19.1,
+    "receiverY": 91.63
+   },
+   {
+    "timestamp": 1787963147,
+    "type": 18,
+    "thrower": "jwhealan",
+    "throwerX": -19.1,
+    "throwerY": 91.63,
+    "receiver": "jvallee",
+    "receiverX": -17.4,
+    "receiverY": 86.52
+   },
+   {
+    "timestamp": 1787963149,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": -17.4,
+    "throwerY": 86.52,
+    "receiver": "jwhealan",
+    "receiverX": -7.17,
+    "receiverY": 86.25
+   },
+   {
+    "timestamp": 1787963152,
+    "type": 18,
+    "thrower": "jwhealan",
+    "throwerX": -7.17,
+    "throwerY": 86.25,
+    "receiver": "jvallee",
+    "receiverX": -1.16,
+    "receiverY": 94.15
+   },
+   {
+    "timestamp": 1787963157,
+    "type": 18,
+    "thrower": "jvallee",
+    "throwerX": -1.16,
+    "throwerY": 94.15,
+    "receiver": "emagsig",
+    "receiverX": 16.02,
+    "receiverY": 97.77
+   },
+   {
+    "timestamp": 1787963166,
+    "type": 19,
+    "thrower": "emagsig",
+    "throwerX": 16.02,
+    "throwerY": 97.77,
+    "receiver": "clankford",
+    "receiverX": 17.25,
+    "receiverY": 116.24
+   },
+   {
+    "timestamp": 1787963230,
+    "type": 1,
+    "line": [
+     "ichang",
+     "mzwerin",
+     "tgoss",
+     "klew",
+     "aorme",
+     "arees",
+     "rvickersb"
+    ],
+    "time": 298
+   },
+   {
+    "timestamp": 1787963257,
+    "type": 7,
+    "puller": "klew",
+    "pullX": 9.88,
+    "pullY": 105.75,
+    "pullMs": 7478
+   },
+   {
+    "timestamp": 1787963300,
+    "type": 13
+   }
+  ],
+  "awayEvents": [
+   {
+    "timestamp": 1787962596,
+    "type": 1,
+    "line": [
+     "clacy",
+     "tshope",
+     "ksuelflow",
+     "nhanson",
+     "jburnett",
+     "lambrose",
+     "osuelflow"
+    ],
+    "time": 0
+   },
+   {
+    "timestamp": 1787962620,
+    "type": 7,
+    "puller": "clacy",
+    "pullX": -7.52,
+    "pullY": 114.9,
+    "pullMs": 4578
+   },
+   {
+    "timestamp": 1787962650,
+    "type": 11,
+    "defender": "clacy"
+   },
+   {
+    "timestamp": 1787962654,
+    "type": 18,
+    "thrower": "clacy",
+    "throwerX": -9.9,
+    "throwerY": 43.8,
+    "receiver": "nhanson",
+    "receiverX": -15.71,
+    "receiverY": 41.03
+   },
+   {
+    "timestamp": 1787962655,
+    "type": 18,
+    "thrower": "nhanson",
+    "throwerX": -15.71,
+    "throwerY": 41.03,
+    "receiver": "clacy",
+    "receiverX": -16.93,
+    "receiverY": 48.25
+   },
+   {
+    "timestamp": 1787962695,
+    "type": 19,
+    "thrower": "clacy",
+    "throwerX": -16.93,
+    "throwerY": 48.25,
+    "receiver": "tshope",
+    "receiverX": -11.84,
+    "receiverY": 115.48
+   },
+   {
+    "timestamp": 1787962716,
+    "type": 1,
+    "line": [
+     "gjagt",
+     "ncoolman",
+     "nhanson",
+     "clacy",
+     "bkrapfl",
+     "ddeclerck",
+     "osuelflow"
+    ],
+    "time": 45
+   },
+   {
+    "timestamp": 1787962731,
+    "type": 7,
+    "puller": "clacy",
+    "pullX": 6.99,
+    "pullY": 117.74,
+    "pullMs": 6244
+   },
+   {
+    "timestamp": 1787962783,
+    "type": 15
+   },
+   {
+    "timestamp": 1787962819,
+    "type": 2,
+    "line": [
+     "lsovellfe",
+     "gcousins",
+     "pkrenik",
+     "bvohnoutk",
+     "zmorton",
+     "glarson",
+     "mdavis"
+    ],
+    "time": 100
+   },
+   {
+    "timestamp": 1787962843,
+    "type": 18,
+    "thrower": "mdavis",
+    "throwerX": -11.58,
+    "throwerY": 2.45,
+    "receiver": "glarson",
+    "receiverX": 0.67,
+    "receiverY": 11.16
+   },
+   {
+    "timestamp": 1787962846,
+    "type": 18,
+    "thrower": "glarson",
+    "throwerX": 0.67,
+    "throwerY": 11.16,
+    "receiver": "lsovellfe",
+    "receiverX": 11.96,
+    "receiverY": 17.22
+   },
+   {
+    "timestamp": 1787962850,
+    "type": 18,
+    "thrower": "lsovellfe",
+    "throwerX": 11.96,
+    "throwerY": 17.22,
+    "receiver": "pkrenik",
+    "receiverX": 17.7,
+    "receiverY": 35.03
+   },
+   {
+    "timestamp": 1787962854,
+    "type": 18,
+    "thrower": "pkrenik",
+    "throwerX": 17.7,
+    "throwerY": 35.03,
+    "receiver": "zmorton",
+    "receiverX": 12.28,
+    "receiverY": 56.51
+   },
+   {
+    "timestamp": 1787962856,
+    "type": 18,
+    "thrower": "zmorton",
+    "throwerX": 12.28,
+    "throwerY": 56.51,
+    "receiver": "glarson",
+    "receiverX": 9.38,
+    "receiverY": 63.35
+   },
+   {
+    "timestamp": 1787962859,
+    "type": 18,
+    "thrower": "glarson",
+    "throwerX": 9.38,
+    "throwerY": 63.35,
+    "receiver": "bvohnoutk",
+    "receiverX": 1.12,
+    "receiverY": 70.06
+   },
+   {
+    "timestamp": 1787962861,
+    "type": 18,
+    "thrower": "bvohnoutk",
+    "throwerX": 1.12,
+    "throwerY": 70.06,
+    "receiver": "pkrenik",
+    "receiverX": -1.46,
+    "receiverY": 64.45
+   },
+   {
+    "timestamp": 1787962866,
+    "type": 18,
+    "thrower": "pkrenik",
+    "throwerX": -1.46,
+    "throwerY": 64.45,
+    "receiver": "gcousins",
+    "receiverX": -21.19,
+    "receiverY": 84.12
+   },
+   {
+    "timestamp": 1787962868,
+    "type": 18,
+    "thrower": "gcousins",
+    "throwerX": -21.19,
+    "throwerY": 84.12,
+    "receiver": "mdavis",
+    "receiverX": -18.67,
+    "receiverY": 88.7
+   },
+   {
+    "timestamp": 1787962877,
+    "type": 19,
+    "thrower": "mdavis",
+    "throwerX": -18.67,
+    "throwerY": 88.7,
+    "receiver": "lsovellfe",
+    "receiverX": -22.03,
+    "receiverY": 115.8
+   },
+   {
+    "timestamp": 1787962909,
+    "type": 1,
+    "line": [
+     "lambrose",
+     "tshope",
+     "ksuelflow",
+     "kjohnson1",
+     "jburnett",
+     "nhanson",
+     "ddeclerck"
+    ],
+    "time": 137
+   },
+   {
+    "timestamp": 1787962932,
+    "type": 8,
+    "puller": "kjohnson1"
+   },
+   {
+    "timestamp": 1787962973,
+    "type": 11,
+    "defender": "nhanson"
+   },
+   {
+    "timestamp": 1787962979,
+    "type": 18,
+    "thrower": "lambrose",
+    "throwerX": -1.78,
+    "throwerY": 35.16,
+    "receiver": "ddeclerck",
+    "receiverX": -16.29,
+    "receiverY": 43.74
+   },
+   {
+    "timestamp": 1787962981,
+    "type": 18,
+    "thrower": "ddeclerck",
+    "throwerX": -16.29,
+    "throwerY": 43.74,
+    "receiver": "lambrose",
+    "receiverX": 0.54,
+    "receiverY": 38.32
+   },
+   {
+    "timestamp": 1787962986,
+    "type": 18,
+    "thrower": "lambrose",
+    "throwerX": 0.54,
+    "throwerY": 38.32,
+    "receiver": "nhanson",
+    "receiverX": 6.15,
+    "receiverY": 40.9
+   },
+   {
+    "timestamp": 1787962991,
+    "type": 18,
+    "thrower": "nhanson",
+    "throwerX": 6.15,
+    "throwerY": 40.9,
+    "receiver": "ddeclerck",
+    "receiverX": -6.62,
+    "receiverY": 34.96
+   },
+   {
+    "timestamp": 1787962994,
+    "type": 18,
+    "thrower": "ddeclerck",
+    "throwerX": -6.62,
+    "throwerY": 34.96,
+    "receiver": "nhanson",
+    "receiverX": 1.9,
+    "receiverY": 27.8
+   },
+   {
+    "timestamp": 1787963054,
+    "type": 3,
+    "line": [
+     "ncoolman",
+     "jklane",
+     "bvohnoutk",
+     "mdavis",
+     "pkrenik",
+     "glarson",
+     "gcousins"
+    ],
+    "time": 211
+   },
+   {
+    "timestamp": 1787963081,
+    "type": 22,
+    "thrower": "glarson",
+    "throwerX": 1.9,
+    "throwerY": 27.8,
+    "turnoverX": 1.58,
+    "turnoverY": 90.7
+   },
+   {
+    "timestamp": 1787963164,
+    "type": 15
+   },
+   {
+    "timestamp": 1787963195,
+    "type": 2,
+    "line": [
+     "lsovellfe",
+     "kjohnson1",
+     "clacy",
+     "tshope",
+     "zmorton",
+     "lambrose",
+     "nhanson"
+    ],
+    "time": 299
+   },
+   {
+    "timestamp": 1787963260,
+    "type": 18,
+    "thrower": "nhanson",
+    "throwerX": -8.36,
+    "throwerY": 14.06,
+    "receiver": "lsovellfe",
+    "receiverX": 1.77,
+    "receiverY": 15.87
+   },
+   {
+    "timestamp": 1787963265,
+    "type": 18,
+    "thrower": "lsovellfe",
+    "throwerX": 1.77,
+    "throwerY": 15.87,
+    "receiver": "nhanson",
+    "receiverX": 14.86,
+    "receiverY": 17.16
+   },
+   {
+    "timestamp": 1787963269,
+    "type": 18,
+    "thrower": "nhanson",
+    "throwerX": 14.86,
+    "throwerY": 17.16,
+    "receiver": "lsovellfe",
+    "receiverX": 1.77,
+    "receiverY": 14.77
+   },
+   {
+    "timestamp": 1787963274,
+    "type": 18,
+    "thrower": "lsovellfe",
+    "throwerX": 1.77,
+    "throwerY": 14.77,
+    "receiver": "lambrose",
+    "receiverX": -0.68,
+    "receiverY": 31.48
+   },
+   {
+    "timestamp": 1787963277,
+    "type": 18,
+    "thrower": "lambrose",
+    "throwerX": -0.68,
+    "throwerY": 31.48,
+    "receiver": "clacy",
+    "receiverX": 16.21,
+    "receiverY": 46.51
+   },
+   {
+    "timestamp": 1787963283,
+    "type": 18,
+    "thrower": "clacy",
+    "throwerX": 16.21,
+    "throwerY": 46.51,
+    "receiver": "nhanson",
+    "receiverX": 3.9,
+    "receiverY": 37.93
+   },
+   {
+    "timestamp": 1787963288,
+    "type": 18,
+    "thrower": "nhanson",
+    "throwerX": 3.9,
+    "throwerY": 37.93,
+    "receiver": "clacy",
+    "receiverX": -8.36,
+    "receiverY": 41.16
+   },
+   {
+    "timestamp": 1787963290,
+    "type": 18,
+    "thrower": "clacy",
+    "throwerX": -8.36,
+    "throwerY": 41.16,
+    "receiver": "kjohnson1",
+    "receiverX": -17.19,
+    "receiverY": 40.58
+   },
+   {
+    "timestamp": 1787963293,
+    "type": 18,
+    "thrower": "kjohnson1",
+    "throwerX": -17.19,
+    "throwerY": 40.58,
+    "receiver": "clacy",
+    "receiverX": -6.94,
+    "receiverY": 36.77
+   },
+   {
+    "timestamp": 1787963295,
+    "type": 18,
+    "thrower": "clacy",
+    "throwerX": -6.94,
+    "throwerY": 36.77,
+    "receiver": "lsovellfe",
+    "receiverX": 10.54,
+    "receiverY": 37.67
+   },
+   {
+    "timestamp": 1787963298,
+    "type": 18,
+    "thrower": "lsovellfe",
+    "throwerX": 10.54,
+    "throwerY": 37.67,
+    "receiver": "nhanson",
+    "receiverX": 18.21,
+    "receiverY": 52
+   },
+   {
+    "timestamp": 1787963303,
+    "type": 22,
+    "thrower": "nhanson",
+    "throwerX": 18.21,
+    "throwerY": 52,
+    "turnoverX": 13.44,
+    "turnoverY": 99.8
+   },
+   {
+    "timestamp": 1787963400,
+    "type": 15
+   },
+   {
+    "timestamp": 1787963420,
+    "type": 2,
+    "line": [
+     "glarson",
+     "jklane",
+     "mdavis",
+     "pkrenik",
+     "gcousins",
+     "bvohnoutk",
+     "ncoolman"
+    ],
+    "time": 446
+   },
+   {
+    "timestamp": 1787963462,
+    "type": 18,
+    "thrower": "jklane",
+    "throwerX": 10.09,
+    "throwerY": 24.19,
+    "receiver": "glarson",
+    "receiverX": -2.75,
+    "receiverY": 26.51
+   },
+   {
+    "timestamp": 1787963465,
+    "type": 18,
+    "thrower": "glarson",
+    "throwerX": -2.75,
+    "throwerY": 26.51,
+    "receiver": "mdavis",
+    "receiverX": 8.54,
+    "receiverY": 41.74
+   },
+   {
+    "timestamp": 1787963468,
+    "type": 18,
+    "thrower": "mdavis",
+    "throwerX": 8.54,
+    "throwerY": 41.74,
+    "receiver": "jklane",
+    "receiverX": -2.04,
+    "receiverY": 32.96
+   },
+   {
+    "timestamp": 1787963472,
+    "type": 18,
+    "thrower": "jklane",
+    "throwerX": -2.04,
+    "throwerY": 32.96,
+    "receiver": "ncoolman",
+    "receiverX": 3.12,
+    "receiverY": 49.93
+   },
+   {
+    "timestamp": 1787963475,
+    "type": 18,
+    "thrower": "ncoolman",
+    "throwerX": 3.12,
+    "throwerY": 49.93,
+    "receiver": "glarson",
+    "receiverX": 11.18,
+    "receiverY": 42.83
+   },
+   {
+    "timestamp": 1787963477,
+    "type": 18,
+    "thrower": "glarson",
+    "throwerX": 11.18,
+    "throwerY": 42.83,
+    "receiver": "ncoolman",
+    "receiverX": 11.06,
+    "receiverY": 79.41
+   },
+   {
+    "timestamp": 1787963484,
+    "type": 22,
+    "thrower": "ncoolman",
+    "throwerX": 11.06,
+    "throwerY": 79.41,
+    "turnoverX": 7.64,
+    "turnoverY": 118
+   },
+   {
+    "timestamp": 1787963500,
+    "type": 16
+   },
+   {
+    "timestamp": 1787963556,
+    "type": 15
+   },
+   {
+    "timestamp": 1787963573,
+    "type": 2,
+    "line": [
+     "lambrose",
+     "kjohnson1",
+     "zmorton",
+     "tshope",
+     "clacy",
+     "lsovellfe",
+     "nhanson"
+    ],
+    "time": 544
+   },
+   {
+    "timestamp": 1787963615,
+    "type": 18,
+    "thrower": "kjohnson1",
+    "throwerX": -4.49,
+    "throwerY": 5.67,
+    "receiver": "clacy",
+    "receiverX": -1.26,
+    "receiverY": 19.16
+   },
+   {
+    "timestamp": 1787963620,
+    "type": 18,
+    "thrower": "clacy",
+    "throwerX": -1.26,
+    "throwerY": 19.16,
+    "receiver": "kjohnson1",
+    "receiverX": -9.71,
+    "receiverY": 16.83
+   },
+   {
+    "timestamp": 1787963622,
+    "type": 18,
+    "thrower": "kjohnson1",
+    "throwerX": -9.71,
+    "throwerY": 16.83,
+    "receiver": "tshope",
+    "receiverX": -14.48,
+    "receiverY": 31.67
+   },
+   {
+    "timestamp": 1787963625,
+    "type": 18,
+    "thrower": "tshope",
+    "throwerX": -14.48,
+    "throwerY": 31.67,
+    "receiver": "kjohnson1",
+    "receiverX": -10.68,
+    "receiverY": 20.25
+   }
+  ]
+ },
+ "_request": {
+  "gameID": "2026-08-28-MIN-OAK"
+ }
+}
