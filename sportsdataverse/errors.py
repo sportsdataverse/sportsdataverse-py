@@ -8,7 +8,8 @@ import functools as _functools
 import inspect as _inspect
 import re as _re
 import warnings as _warnings
-from typing import TYPE_CHECKING, Any, Callable
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 from typing import TypeVar as _TypeVar
 from typing import cast as _cast
 from typing import overload as _overload
@@ -799,7 +800,7 @@ class V3PlacementWarning(UserWarning):
     """
 
 
-def no_espn_data(response: "requests.Response") -> "requests.Response":
+def no_espn_data(response: requests.Response) -> requests.Response:
     """Validate an ESPN response, raising :class:`NoDataError` if empty.
 
     Used by :func:`sportsdataverse.dl_utils.download` to normalize ESPN's

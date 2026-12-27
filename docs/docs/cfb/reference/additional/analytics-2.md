@@ -8,7 +8,7 @@ description: "College football — additional Python functions — Analytics: ca
 
 ### calculate_cfb_team_stats {#calculate_cfb_team_stats}
 
-`calculate_cfb_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`calculate_cfb_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Add up each college football team's offense, and what its defense allowed, from play-by-play.
 

@@ -9,7 +9,7 @@ the mean) -- methodology only, no ported code.
 
 from __future__ import annotations
 
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -36,7 +36,7 @@ def mbb_shooter_talent(
     scored: pl.DataFrame,
     *,
     league: str = "mens",
-    k: "float | None" = None,
+    k: float | None = None,
     return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 
@@ -46,7 +46,7 @@ def mbb_shooter_talent(
     scored: pl.DataFrame,
     *,
     league: str = "mens",
-    k: "float | None" = None,
+    k: float | None = None,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
@@ -55,9 +55,9 @@ def mbb_shooter_talent(
     scored: pl.DataFrame,
     *,
     league: str = "mens",
-    k: "float | None" = None,
+    k: float | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-shooter EB-regressed make% over expected + points over expected.
 
     Args:

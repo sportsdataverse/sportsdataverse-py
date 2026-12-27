@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import unicodedata
 import warnings
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -25,7 +25,7 @@ from sportsdataverse.errors import _SHAPE_ERRORS, _warn_schema_drift
 _SECTION_ERRORS = (*_SHAPE_ERRORS, pl.exceptions.PolarsError, OverflowError)
 
 
-def _out(df: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def _out(df: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """``df`` with every ``id`` / ``*_id`` column as ``Int64``, as polars or pandas (nullable ``Int64``)."""
     df = _ids_int64(df)
     return _pandas_ids(df) if return_as_pandas else df
@@ -87,7 +87,7 @@ def parse_soccer_standings(payload: Any, *, return_as_pandas: bool = False) -> p
     return _out(pl.DataFrame(rows, infer_schema_length=None), return_as_pandas)
 
 
-def _tournament(season_label: Optional[str]) -> Optional[str]:
+def _tournament(season_label: str | None) -> str | None:
     """``"apertura"`` / ``"clausura"`` from an ESPN season-type slug or name, else None.
 
     Liga MX (and other split-season leagues) crown two champions per ESPN season id;
@@ -281,7 +281,7 @@ def _float_coords(df: pl.DataFrame) -> pl.DataFrame:
     return out.with_columns(
         [
             pl.when(mask).then(None).otherwise(pl.col(c)).alias(c)
-            for mask, (x, y) in zip(unlocated, _COORD_PAIRS)
+            for mask, (x, y) in zip(unlocated, _COORD_PAIRS, strict=False)
             for c in (x, y)
         ]
     )
@@ -466,7 +466,7 @@ def _shares_name(a: Any, b: Any) -> bool:
     return bool(common) and (min(len(one), len(two)) == 1 or common != {one[0]} or common != {two[0]})
 
 
-def _stat_count(value: Any) -> Optional[int]:
+def _stat_count(value: Any) -> int | None:
     """A box score count as an int; None for "-" and other text."""
     try:
         return int(float(value))
@@ -606,7 +606,7 @@ def _other_halves(items: list[dict], n: int) -> list[int]:
     return halves
 
 
-def _paired_row(items: list[dict], n: int) -> Optional[str]:
+def _paired_row(items: list[dict], n: int) -> str | None:
     """Who the other half of a foul names, when the two rows can only belong to each other."""
     halves = _other_halves(items, n)
     if _read_form(items[n].get("text"))[1] == "handball":  # nobody was fouled
@@ -617,7 +617,7 @@ def _paired_row(items: list[dict], n: int) -> Optional[str]:
 
 
 def _read_people(
-    said: dict, form: str, listed: list, places: tuple, teams: list, lineups: _Lineups, paired: Optional[str]
+    said: dict, form: str, listed: list, places: tuple, teams: list, lineups: _Lineups, paired: str | None
 ) -> tuple[dict, dict, dict]:
     """Team, first and second player of a row whose wording we know.
 
@@ -642,7 +642,7 @@ def _read_people(
     return (other if form == "own-goal" else team), first, second
 
 
-def _read_commentary(text: Any, play: dict, teams: list, lineups: _Lineups, paired: Optional[str] = None) -> dict:
+def _read_commentary(text: Any, play: dict, teams: list, lineups: _Lineups, paired: str | None = None) -> dict:
     """Event, team and players of one commentary row, as its text states them.
 
     ESPN's ``play`` block is not enough: a foul and the free kick it gives share one play, whose
@@ -1087,7 +1087,7 @@ def parse_soccer_team_roster(payload: Any, *, return_as_pandas: bool = False) ->
         return _out(pl.DataFrame(), return_as_pandas)
 
 
-_SOCCER_SUMMARY_BUILDERS: Dict[str, Any] = {
+_SOCCER_SUMMARY_BUILDERS: dict[str, Any] = {
     "header": _build_header,
     "lineups": _build_lineups,
     "key_events": _build_key_events,
@@ -1104,10 +1104,10 @@ _SOCCER_SUMMARY_BUILDERS: Dict[str, Any] = {
 
 def parse_soccer_summary(
     payload: Any,
-    section: Optional[str] = None,
+    section: str | None = None,
     *,
     return_as_pandas: bool = False,
-) -> Union[Dict[str, pl.DataFrame], Dict[str, "pd.DataFrame"], pl.DataFrame, "pd.DataFrame"]:
+) -> dict[str, pl.DataFrame] | dict[str, pd.DataFrame] | pl.DataFrame | pd.DataFrame:
     """Parse an ESPN soccer summary payload into tidy frames (polars, or pandas with ``return_as_pandas``).
 
     With ``section=None`` (default), returns a dict of all four section
@@ -1166,7 +1166,7 @@ def parse_soccer_summary(
 _SOCCER_SUMMARY_DETAIL_SECTIONS = ("key_events", "commentary", "lineups")
 
 
-def _warn_if_detail_empty(payload: dict, frames: Dict[str, pl.DataFrame]) -> None:
+def _warn_if_detail_empty(payload: dict, frames: dict[str, pl.DataFrame]) -> None:
     if frames["header"].height == 0:
         return  # not a match payload at all (empty / malformed input) -- the zero-row contract covers it
     empty = [s for s in _SOCCER_SUMMARY_DETAIL_SECTIONS if frames[s].height == 0]

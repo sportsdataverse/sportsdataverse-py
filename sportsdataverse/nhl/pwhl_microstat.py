@@ -35,7 +35,8 @@ See Also:
 from __future__ import annotations
 
 import functools
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from sportsdataverse.nhl.nhl_edge_value import nhl_edge_skating_value
 from sportsdataverse.nhl.nhl_expected_assists import nhl_expected_assists
@@ -44,7 +45,7 @@ from sportsdataverse.nhl.nhl_penalty_value import nhl_penalty_value
 from sportsdataverse.nhl.nhl_zone_transitions import nhl_zone_transitions
 
 
-def _bind_pwhl(core: Callable[..., Any], name: str) -> "functools.partial[Any]":
+def _bind_pwhl(core: Callable[..., Any], name: str) -> functools.partial[Any]:
     shim = functools.partial(core, league="pwhl")
     shim.__name__ = name  # type: ignore[attr-defined]
     shim.__qualname__ = name  # type: ignore[attr-defined]

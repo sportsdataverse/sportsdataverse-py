@@ -19,8 +19,6 @@ Two families:
 
 from __future__ import annotations
 
-from typing import Optional
-
 import polars as pl
 
 from sportsdataverse.wexp.backtest import normalize_walk_weeks
@@ -187,8 +185,8 @@ def _norm_cdf(expr: pl.Expr) -> pl.Expr:
 def carry_forward_weights(
     returning: pl.DataFrame,
     *,
-    qb_continuity: Optional[pl.DataFrame] = None,
-    hc_continuity: Optional[pl.DataFrame] = None,
+    qb_continuity: pl.DataFrame | None = None,
+    hc_continuity: pl.DataFrame | None = None,
     base: float = 0.35,
     w_returning: float = 0.35,
     w_qb: float = 0.20,

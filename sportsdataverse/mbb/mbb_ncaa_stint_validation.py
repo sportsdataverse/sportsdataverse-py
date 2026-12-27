@@ -145,16 +145,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from enum import Enum
-from typing import Optional
 
 from sportsdataverse.mbb.mbb_ncaa_events import parse_any_play
 from sportsdataverse.mbb.mbb_ncaa_models import LineupEvent, PlayerCodeId
-from sportsdataverse.mbb.mbb_ncaa_names import build_tidy_player_context, tidy_player
+from sportsdataverse.mbb.mbb_ncaa_names import build_tidy_player_context, code_from_box, tidy_player
 from sportsdataverse.mbb.mbb_ncaa_stints import (
     build_lineup_id,
     build_new_player_list,
 )
-from sportsdataverse.mbb.mbb_ncaa_names import code_from_box
 
 __all__ = [
     "ValidationError",
@@ -291,11 +289,11 @@ class BadLineupClump:
     """
 
     evs: list[LineupEvent]
-    next_good: Optional[LineupEvent] = None
+    next_good: LineupEvent | None = None
 
 
 def clump_bad_lineups(
-    lineup_events: list[tuple[LineupEvent, Optional[LineupEvent]]],
+    lineup_events: list[tuple[LineupEvent, LineupEvent | None]],
 ) -> list[BadLineupClump]:
     """Groups consecutive bad lineup events into :class:`BadLineupClump`\\ s
     (``LineupErrorAnalysisUtils.clump_bad_lineups``).
@@ -588,7 +586,7 @@ def find_missing_subs(
     head = clump.evs[0]
 
     curr_candidates = candidates
-    matching_index: Optional[int] = None
+    matching_index: int | None = None
     for index, ev in enumerate(clump.evs):
         if matching_index is not None:
             # Phase 2: candidate already matched -- freeze and skip.
@@ -618,7 +616,7 @@ def find_missing_subs(
         return ([], clump)
 
     tidied_evs: list[LineupEvent] = []
-    last_ev: Optional[LineupEvent] = None
+    last_ev: LineupEvent | None = None
     for index, ev in enumerate(clump.evs):
         if matching_index is not None and index > matching_index:
             prev_ev = last_ev if last_ev is not None else ev

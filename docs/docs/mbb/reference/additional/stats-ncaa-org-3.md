@@ -177,7 +177,7 @@ joined.filter(pl.col("x").is_not_null()).head()
 
 ### ncaa_mbb_player_stats {#ncaa_mbb_player_stats}
 
-`ncaa_mbb_player_stats(pbp: 'pl.DataFrame', *, multi_games: 'bool' = False, simple: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`ncaa_mbb_player_stats(pbp: 'pl.DataFrame', *, multi_games: 'bool' = False, simple: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Aggregate bigballR-contract play-by-play into per-player box stats.
 
@@ -341,7 +341,7 @@ season.filter(pl.col("mins") > 50).sort("pts", descending=True).head()
 
 ### ncaa_mbb_possessions {#ncaa_mbb_possessions}
 
-`ncaa_mbb_possessions(pbp: 'pl.DataFrame', *, simple: 'bool' = False, fix_cross_game_leak: 'bool' = True, drop_unknown_players: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`ncaa_mbb_possessions(pbp: 'pl.DataFrame', *, simple: 'bool' = False, fix_cross_game_leak: 'bool' = True, drop_unknown_players: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Aggregate bigballR-contract play-by-play into one row per possession.
 
@@ -469,7 +469,7 @@ df.group_by("team").agg(pl.col("shot_dist").mean()).head()
 
 ### ncaa_mbb_team_stats {#ncaa_mbb_team_stats}
 
-`ncaa_mbb_team_stats(pbp: 'pl.DataFrame', *, include_transition: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`ncaa_mbb_team_stats(pbp: 'pl.DataFrame', *, include_transition: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Aggregate bigballR-contract play-by-play into per-team game stats.
 

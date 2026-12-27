@@ -398,7 +398,7 @@ print(oc.shape)
 
 ### players_on_court_from_quarter_boxscores {#players_on_court_from_quarter_boxscores}
 
-`players_on_court_from_quarter_boxscores(enhanced_pbp: 'pl.DataFrame', period_boxscores: 'Dict[int, dict]', raw_box: 'Optional[dict]' = None, *, home_team_id: 'int', away_team_id: 'int') -> 'pl.DataFrame'`
+`players_on_court_from_quarter_boxscores(enhanced_pbp: 'pl.DataFrame', period_boxscores: 'dict[int, dict]', raw_box: 'dict | None' = None, *, home_team_id: 'int', away_team_id: 'int') -> 'pl.DataFrame'`
 
 Reconstruct the 5-on-5 on-court lineup, seeding each period exactly where possible.
 
@@ -446,8 +446,8 @@ late, stat-less bench appearance (see
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `enhanced_pbp` | `DataFrame` |  | Output of `~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`. Must carry `game_id`, `action_number`, `order_index`, `period`, `team_id`, `person_id`, `player_name`, `player_name_i`, `description`, `is_substitution`. |
-| `period_boxscores` | `Dict[int, dict]` |  | `{period: raw_boxscoretraditionalv3_range_payload}` — one entry per period, captured at that period's `_period_start_range` window. A missing period key falls back to pbp seeding for that period only (never raises). |
-| `raw_box` | `Optional[dict]` | `None` | Optional raw full-game `boxscoretraditionalv3` payload (the same one `players_on_court_from_pbp` and `boxscore_home_away` consume) — supplies the full-roster name map described above, and the listed starters that seed the first period when its own box doesn't. `None` (default) falls back to resolving names from `period_boxscores` + pbp actors only, and to inferring the first period's five from its plays. |
+| `period_boxscores` | `dict[int, dict]` |  | `{period: raw_boxscoretraditionalv3_range_payload}` — one entry per period, captured at that period's `_period_start_range` window. A missing period key falls back to pbp seeding for that period only (never raises). |
+| `raw_box` | `dict \| None` | `None` | Optional raw full-game `boxscoretraditionalv3` payload (the same one `players_on_court_from_pbp` and `boxscore_home_away` consume) — supplies the full-roster name map described above, and the listed starters that seed the first period when its own box doesn't. `None` (default) falls back to resolving names from `period_boxscores` + pbp actors only, and to inferring the first period's five from its plays. |
 | `home_team_id` | `int` |  | Home team id (from `boxscore_home_away`). |
 | `away_team_id` | `int` |  | Away team id (from `boxscore_home_away`). |
 
@@ -493,7 +493,7 @@ print(oc.shape)
 
 ### players_on_court_from_rotation {#players_on_court_from_rotation}
 
-`players_on_court_from_rotation(enhanced_pbp: 'pl.DataFrame', rotation: 'dict[str, list[dict]]', *, home_team_id: 'int', away_team_id: 'int', league_id: 'Optional[str]' = None) -> 'pl.DataFrame'`
+`players_on_court_from_rotation(enhanced_pbp: 'pl.DataFrame', rotation: 'dict[str, list[dict]]', *, home_team_id: 'int', away_team_id: 'int', league_id: 'str | None' = None) -> 'pl.DataFrame'`
 
 Reconstruct the 5-on-5 on-court lineup via the rotation (gamerotation) algorithm.
 
@@ -511,7 +511,7 @@ The rotation dict may use either `"HomeTeam"`/`"AwayTeam"` or
 | `rotation` | `dict[str, list[dict]]` |  | Parsed rotation dict, typically from `parse_rotation_resultsets`. Each team's list contains stint dicts with numeric `PERSON_ID`, `IN_TIME_REAL`, `OUT_TIME_REAL`. |
 | `home_team_id` | `int` |  | Integer team ID of the home team. |
 | `away_team_id` | `int` |  | Integer team ID of the away team. |
-| `league_id` | `Optional[str]` | `None` | `"00"` NBA, `"10"` WNBA, `"15"` Summer League, `"20"` G League. Sets the period lengths the rotation clock runs on; when `None` the league is read off the game id. |
+| `league_id` | `str \| None` | `None` | `"00"` NBA, `"10"` WNBA, `"15"` Summer League, `"20"` G League. Sets the period lengths the rotation clock runs on; when `None` the league is read off the game id. |
 
 **Returns**
 

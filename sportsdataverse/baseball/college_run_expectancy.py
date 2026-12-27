@@ -33,7 +33,7 @@ See Also:
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -77,7 +77,7 @@ _EVENT_ID_RE = re.compile(r"events/(\d+)")
 _TEAM_ID_RE = re.compile(r"teams/(\d+)")
 
 
-def _extract_game_id(raw: Dict[str, Any]) -> Optional[str]:
+def _extract_game_id(raw: dict[str, Any]) -> str | None:
     m = _EVENT_ID_RE.search((raw or {}).get("$ref") or "")
     return m.group(1) if m else None
 
@@ -124,7 +124,7 @@ def run_value(
     return _mlb_run_value(before_state, before_outs, after_state, after_outs, runs_on_play, matrix)
 
 
-def _state_is_before_play(result_rows: List[Dict[str, Any]]) -> bool:
+def _state_is_before_play(result_rows: list[dict[str, Any]]) -> bool:
     """Whether a game's "Play Result" rows give the outs and bases before the play, not after it.
 
     ESPN uses both layouts. Its NCAA tournament games carry the state after the play, so the play that ends
@@ -140,7 +140,7 @@ def _state_is_before_play(result_rows: List[Dict[str, Any]]) -> bool:
     return len(halves) > 1
 
 
-def college_baseball_state(plays: Dict[str, Any], *, league: str) -> pl.DataFrame:
+def college_baseball_state(plays: dict[str, Any], *, league: str) -> pl.DataFrame:
     """Reconstruct pre-play base-out state from an ESPN college game_plays payload.
 
     Within each ``(game_id, inning, half)`` half-inning, in the payload's own order
@@ -191,7 +191,7 @@ def college_baseball_state(plays: Dict[str, Any], *, league: str) -> pl.DataFram
             state = college_baseball_state(raw, league="college_baseball")
     """
     get_college_baseball_constants(league)  # validates league; raises ValueError on unknown
-    items: List[Dict[str, Any]] = (plays or {}).get("items") or []
+    items: list[dict[str, Any]] = (plays or {}).get("items") or []
     result_rows = [it for it in items if (it.get("type") or {}).get("text") == "Play Result"]
     if not result_rows:
         return pl.DataFrame(schema=_STATE_SCHEMA)
@@ -202,10 +202,10 @@ def college_baseball_state(plays: Dict[str, Any], *, league: str) -> pl.DataFram
         started = {it.get("atBatId") for it in items if (it.get("type") or {}).get("text") == "Start Batter/Pitcher"}
         result_rows = [row for row in result_rows if not started or row.get("atBatId") in started]
 
-    first: Dict[str, Dict[str, Any]] = {}
-    first_key: Dict[str, tuple] = {}
-    terminal: Dict[str, Dict[str, Any]] = {}
-    terminal_key: Dict[str, tuple] = {}
+    first: dict[str, dict[str, Any]] = {}
+    first_key: dict[str, tuple] = {}
+    terminal: dict[str, dict[str, Any]] = {}
+    terminal_key: dict[str, tuple] = {}
     for row in result_rows:
         ab = row.get("atBatId")
         if ab is None:
@@ -283,12 +283,12 @@ def college_baseball_state(plays: Dict[str, Any], *, league: str) -> pl.DataFram
 
 
 def college_baseball_re24(
-    seasons: Union[int, List[int], None] = None,
+    seasons: int | list[int] | None = None,
     *,
     league: str,
-    state: Optional[pl.DataFrame] = None,
+    state: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Empirical RE24 run-expectancy matrix by base-out state, for one college league.
 
     ``run_expectancy[base_state, outs] = mean(runs from this state through the
@@ -365,13 +365,13 @@ def college_baseball_re24(
 
 
 def college_baseball_wpa(
-    seasons: Union[int, List[int], None] = None,
+    seasons: int | list[int] | None = None,
     *,
     league: str,
-    state: Optional[pl.DataFrame] = None,
-    results: Optional[pl.DataFrame] = None,
+    state: pl.DataFrame | None = None,
+    results: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-PA run value + win-probability-added for one college league.
 
     Reuses the T6.4 machinery by reference: :func:`college_baseball_re24` for

@@ -8,7 +8,7 @@ description: "Package — additional Python functions — Play-by-play processin
 
 ### nbagl_enhanced_pbp {#nbagl_enhanced_pbp}
 
-`nbagl_enhanced_pbp(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nbagl_enhanced_pbp(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Return a normalized enhanced play-by-play frame for a G-League game.
 
@@ -52,7 +52,7 @@ print(subs.select(["period", "seconds_remaining", "person_id"]))
 
 ### nbagl_on_court {#nbagl_on_court}
 
-`nbagl_on_court(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nbagl_on_court(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Return the rotation-keyed on-court player frame for a G-League game.
 
@@ -102,7 +102,7 @@ joined = enh.join(oc, on=["game_id", "order_index"], how="left")  # action_numbe
 
 ### nbagl_possessions {#nbagl_possessions}
 
-`nbagl_possessions(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nbagl_possessions(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Return the possession-level lineup stint matrix for a G-League game.
 
@@ -149,7 +149,7 @@ print(f"Total points scored: {total}")
 
 ### nbagl_rapm_from_games {#nbagl_rapm_from_games}
 
-`nbagl_rapm_from_games(game_ids: 'Sequence[str]', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nbagl_rapm_from_games(game_ids: 'Sequence[str]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Compute per-player RAPM estimates over a sequence of G-League games.
 

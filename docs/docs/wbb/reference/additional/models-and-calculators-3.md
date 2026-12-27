@@ -8,7 +8,7 @@ description: "Women's college basketball — additional Python functions — Mod
 
 ### wbb_adjustment_ledger {#wbb_adjustment_ledger}
 
-`wbb_adjustment_ledger(seasons: 'Union[int, list[int]]', *, loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wbb_adjustment_ledger(seasons: 'int | list[int]', *, loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM.
 
@@ -19,7 +19,7 @@ with `league="womens"`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
 | `loo` | `bool` | `True` | Fill `loo_influence`. |
 | `main_group` | `bool` | `False` | Rate only each season's main schedule group (2020 raises without it). |
 | `team_names` | `bool` | `False` | Append the display names `team` and `opponent`. |
@@ -99,7 +99,7 @@ odds = wbb_bracket_sim(field_64, ratings, n_sims=20000, seed=42)
 
 ### wbb_in_game_win_prob {#wbb_in_game_win_prob}
 
-`wbb_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wbb_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Women's per-play in-game win probability (bundled `wbb_in_game_wp.ubj`).
 
@@ -138,7 +138,7 @@ wp = wbb_in_game_win_prob(pbp, 0.62)
 
 ### wbb_predict_games {#wbb_predict_games}
 
-`wbb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wbb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Women's vectorized pregame predictions over a schedule.
 
@@ -333,7 +333,7 @@ odds = wbb_season_sim(ratings, remaining, n_sims=5000, seed=42)
 
 ### wbb_team_ratings {#wbb_team_ratings}
 
-`wbb_team_ratings(seasons: 'Union[int, list[int]]', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wbb_team_ratings(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Women's opponent-adjusted team ratings (AdjO/AdjD/AdjEM/AdjTempo).
 
@@ -344,7 +344,7 @@ with `league="womens"` (WBB loaders + women's fitted constants).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2024`) or list of seasons. |
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2024`) or list of seasons. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**

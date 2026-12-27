@@ -23,7 +23,7 @@ import json
 import math
 from functools import lru_cache
 from importlib.resources import files
-from typing import Any, Literal, Union, overload
+from typing import Any, Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -196,7 +196,7 @@ def nba_predict_games(
     *,
     league_id: str = "00",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Vectorized pregame predictions for a schedule of games.
 
     Joins the ratings frame twice (home/away) and applies the closed-form
@@ -393,7 +393,7 @@ def nba_in_game_win_prob(
     *,
     league_id: str = "00",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-play home win probability from the bundled in-game model.
 
     Scores :func:`in_game_features` through the committed artifact

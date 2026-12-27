@@ -24,7 +24,7 @@ no era and is left alone.
 from __future__ import annotations
 
 import warnings
-from typing import Iterable, Optional
+from collections.abc import Iterable
 
 import polars as pl
 
@@ -39,7 +39,7 @@ STATCAST_RELEASE_SEASON = 2017
 _ABS_ENTRIES = "rules/mlb.yaml#mlb-2026-savant-plate-location-middle-of-plate, #mlb-2026-abs-challenge-system"
 
 
-def season_expr(columns: Iterable[str]) -> Optional[pl.Expr]:
+def season_expr(columns: Iterable[str]) -> pl.Expr | None:
     """The season of each pitch as ``Int64``: ``game_year``, else the year of ``game_date``.
 
     Args:

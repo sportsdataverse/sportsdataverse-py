@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Callable, Optional
+from collections.abc import Callable
 
 import polars as pl
 
@@ -10,7 +10,7 @@ from sportsdataverse.nba.nba_stats import nba_stats_leaguedashplayerbiostats
 
 
 def nba_player_ages(
-    season: str, *, league_id: str = "00", fetch: Optional[Callable[..., pl.DataFrame]] = None
+    season: str, *, league_id: str = "00", fetch: Callable[..., pl.DataFrame] | None = None
 ) -> pl.DataFrame:
     """Per-player age for a season (bulk), for the DARKO aging curve.
 

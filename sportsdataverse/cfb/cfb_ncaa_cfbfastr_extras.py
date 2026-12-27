@@ -8,7 +8,7 @@ flags come through cfbfastR-typed (``_native_extras``).
 from __future__ import annotations
 
 import re
-from typing import Any, Optional
+from typing import Any
 
 from sportsdataverse.cfb.cfb_ncaa_pbp import _REVIEW_RE
 from sportsdataverse.cfb.cfb_ncaa_text_flags import _kick_downed, _kick_went_out
@@ -17,7 +17,7 @@ from sportsdataverse.cfb.model_vars import CFB_KICKOFF_FAIR_CATCH_TOUCHBACK_FROM
 __all__: list[str] = []
 
 
-def _norm_team(name: "str | None") -> str:
+def _norm_team(name: str | None) -> str:
     """Normalize a team label for cross-surface matching: the linescore and the
     drive titles can disagree on variant spellings ('Saint Anselm' vs
     'St. Anselm')."""
@@ -53,7 +53,7 @@ def _title_token(token: str) -> str:
     return re.sub(r"[^\W\d_]+", lambda m: m.group(0).capitalize(), token)
 
 
-def _first_last(name: "str | None", *, teams: "Optional[list[str]]" = None) -> "str | None":
+def _first_last(name: str | None, *, teams: list[str] | None = None) -> str | None:
     """NCAA 'Last[ Suffix],First' -> cfbfastR 'First Last Suffix'.
 
     A 2019-era 'First Last' is already in that form (bar the shouted surname, see

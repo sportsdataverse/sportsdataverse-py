@@ -330,7 +330,7 @@ fixed.filter(pl.col("order_repair").is_not_null()).select("game_id", "game_play_
 
 ### wnba_enhanced_pbp {#wnba_enhanced_pbp}
 
-`wnba_enhanced_pbp(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wnba_enhanced_pbp(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Return a normalized enhanced play-by-play frame for a WNBA game.
 
@@ -374,7 +374,7 @@ print(subs.select(["period", "seconds_remaining", "person_id"]))
 
 ### wnba_on_court {#wnba_on_court}
 
-`wnba_on_court(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wnba_on_court(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Return the rotation-keyed on-court player frame for a WNBA game.
 
@@ -452,7 +452,7 @@ The payload exactly as saved (the raw ESPN summary JSON), ready for `helper_wnba
 
 ### wnba_play_context {#wnba_play_context}
 
-`wnba_play_context(game_id: 'str', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wnba_play_context(game_id: 'str', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Return a WNBA game's possessions with the full CTG play-context surface.
 
@@ -517,7 +517,7 @@ print(clean["is_transition_ctg"].mean())
 
 ### wnba_possessions {#wnba_possessions}
 
-`wnba_possessions(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wnba_possessions(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Return the possession-level lineup stint matrix for a WNBA game.
 
@@ -565,7 +565,7 @@ print(f"Total points scored: {total}")
 
 ### wnba_rapm_from_games {#wnba_rapm_from_games}
 
-`wnba_rapm_from_games(game_ids: 'Sequence[str]', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wnba_rapm_from_games(game_ids: 'Sequence[str]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Compute per-player RAPM estimates over a sequence of WNBA games.
 

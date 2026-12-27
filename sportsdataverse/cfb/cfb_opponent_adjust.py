@@ -10,13 +10,11 @@ Thresholds live in :mod:`sportsdataverse.cfb.cfb_advanced_constants`.
 from __future__ import annotations
 
 import datetime
-from typing import Optional
 
 import numpy as np
 import polars as pl
 
 from sportsdataverse._temporal import as_date
-
 from sportsdataverse.cfb.cfb_advanced_constants import (
     EXPLOSIVE_EPA,
     GARBAGE_TIME_MARGIN,
@@ -194,9 +192,9 @@ def add_explosive(
 def build_play_long(
     pbp: pl.DataFrame,
     *,
-    cols: Optional[dict[str, str]] = None,
+    cols: dict[str, str] | None = None,
     exclude_garbage: bool = True,
-    as_of_date: Optional[datetime.date] = None,
+    as_of_date: datetime.date | None = None,
 ) -> pl.DataFrame:
     """Build the garbage-filtered per-play long frame the models consume.
 
@@ -292,7 +290,7 @@ def opponent_adjust(
     value_col: str,
     team_col: str = "team_id",
     opp_col: str = "opp_team_id",
-    config: Optional[AdjustConfig] = None,
+    config: AdjustConfig | None = None,
 ) -> pl.DataFrame:
     """Iterative opponent adjustment on a generic ``(team, opp, value)`` frame.
 

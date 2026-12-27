@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Dict, Literal as _Literal, Tuple, overload as _overload
+from typing import Literal as _Literal
+from typing import overload as _overload
 
 import pandas as _pd
 import polars as pl
@@ -13,7 +14,7 @@ from sportsdataverse.nba.nba_model_validation import RatingsFit
 
 # Published BPM 2.0 coefficients.
 # position-varying cols are (pos1_PG, pos5_C); *_role cols are (role1_Creator, role5_Receiver).
-BPM2_COEFFICIENTS: Dict[str, Dict[str, Tuple[float, float]]] = {
+BPM2_COEFFICIENTS: dict[str, dict[str, tuple[float, float]]] = {
     "base": {
         "pts": (0.860, 0.860),
         "fg3m": (0.389, 0.389),
@@ -42,7 +43,7 @@ BPM2_COEFFICIENTS: Dict[str, Dict[str, Tuple[float, float]]] = {
     },
 }
 # position regression on % of team stats (min-weighted); blended with 50 min listed position
-BPM2_POSITION_REG: Dict[str, float] = {
+BPM2_POSITION_REG: dict[str, float] = {
     "intercept": 2.130,
     "pct_trb": 8.668,
     "pct_stl": -2.486,
@@ -51,7 +52,7 @@ BPM2_POSITION_REG: Dict[str, float] = {
     "pct_blk": 1.667,
 }
 # offensive-role regression on % of team AST + % of team threshold-points
-BPM2_ROLE_REG: Dict[str, float] = {"intercept": 6.00, "pct_ast": -6.642, "pct_threshold_pts": -8.544}
+BPM2_ROLE_REG: dict[str, float] = {"intercept": 6.00, "pct_ast": -6.642, "pct_threshold_pts": -8.544}
 
 # baseline pts per adjusted (true) shot attempt used by the shooting-context step
 # (calibrated to reproduce the B-Ref 2016-17 LeBron worked example 34.9 -> 30.4)
@@ -62,7 +63,7 @@ _LISTED_BLEND_MIN: float = 50.0  # 50 minutes of listed position blended into th
 
 #: Canonical per-player output schema shared by both granularity modes of :func:`nba_bpm`
 #: (``"game"`` mode additionally prefixes a ``game_id`` column).
-_BPM_SEASON_SCHEMA: Dict[str, type] = {
+_BPM_SEASON_SCHEMA: dict[str, type] = {
     "player_id": pl.Int64,
     "obpm": pl.Float64,
     "dbpm": pl.Float64,
@@ -71,7 +72,7 @@ _BPM_SEASON_SCHEMA: Dict[str, type] = {
     "gp": pl.Int64,
 }
 
-_VALID_BPM_GRANULARITY: Tuple[str, str] = ("season", "game")
+_VALID_BPM_GRANULARITY: tuple[str, str] = ("season", "game")
 
 
 def _clamp(expr: pl.Expr, lo: float = 1.0, hi: float = 5.0) -> pl.Expr:
@@ -165,7 +166,7 @@ def _estimate_role(shares: pl.DataFrame) -> pl.DataFrame:
 _POS_STATS = ["pts", "fg3m", "ast", "tov", "orb", "drb", "stl", "blk", "pf"]
 
 
-def _interp(pair: Tuple[float, float], scale: float) -> float:
+def _interp(pair: tuple[float, float], scale: float) -> float:
     """Interpolate a (value_at_1, value_at_5) coefficient pair at ``scale`` in [1,5].
 
     Args:
@@ -181,7 +182,7 @@ def _interp(pair: Tuple[float, float], scale: float) -> float:
 
 def _bpm_from_table(
     feats: pl.DataFrame,
-    table: Dict[str, Tuple[float, float]],
+    table: dict[str, tuple[float, float]],
     positions: pl.DataFrame,
     roles: pl.DataFrame,
     out: str,
@@ -211,7 +212,7 @@ def _bpm_from_table(
         )
     )
 
-    def _contrib(row_pos: float, row_role: float, r: Dict[str, object]) -> float:
+    def _contrib(row_pos: float, row_role: float, r: dict[str, object]) -> float:
         total = 0.0
         for s in _POS_STATS:
             total += _interp(table[s], row_pos) * float(r[s])  # type: ignore[arg-type]

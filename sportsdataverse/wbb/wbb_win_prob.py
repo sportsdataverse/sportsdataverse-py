@@ -16,7 +16,7 @@ See Also:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
@@ -37,12 +37,12 @@ def build_wbb_season_wp(
 @overload
 def build_wbb_season_wp(
     season: int, *, pregame: Literal["weekly", "projection"] = "projection", return_as_pandas: Literal[True]
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 
 
 def build_wbb_season_wp(
     season: int, *, pregame: Literal["weekly", "projection"] = "projection", return_as_pandas: bool = False
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """A WBB season's play-by-play with win-probability columns joined in.
 
     Delegates to :func:`sportsdataverse.mbb.mbb_win_prob.build_mbb_season_wp`

@@ -52,7 +52,7 @@ board.sort("draft_prob", descending=True).head(30)
 
 ### mbb_in_game_win_prob {#mbb_in_game_win_prob}
 
-`mbb_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mbb_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-play home win probability from the bundled in-game model.
 
@@ -112,7 +112,7 @@ wp = mbb_in_game_win_prob(pbp, 0.62)
 
 ### mbb_predict_games {#mbb_predict_games}
 
-`mbb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mbb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Vectorized pregame predictions for a schedule of games.
 
@@ -460,7 +460,7 @@ odds = mbb_season_sim(ratings, remaining, n_sims=5000, seed=42)
 
 ### mbb_shooter_talent {#mbb_shooter_talent}
 
-`mbb_shooter_talent(scored: 'pl.DataFrame', *, league: 'str' = 'mens', k: "'float | None'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_shooter_talent(scored: 'pl.DataFrame', *, league: 'str' = 'mens', k: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-shooter EB-regressed make% over expected + points over expected.
 

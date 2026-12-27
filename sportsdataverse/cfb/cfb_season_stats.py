@@ -26,7 +26,7 @@ totals, and these for EPA and for any subset of plays.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
@@ -307,7 +307,7 @@ def calculate_cfb_player_stats(
     summary_level: str = ...,
     season_type: str = ...,
     return_as_pandas: Literal[True],
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 
 
 def calculate_cfb_player_stats(
@@ -316,7 +316,7 @@ def calculate_cfb_player_stats(
     summary_level: str = "season",
     season_type: str = "both",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Add up passing, rushing and receiving stats for each college football player from play-by-play.
 
     A sack is not a carry here, unlike in a college box score: the official rushing line is ``carries + sacks``
@@ -427,7 +427,7 @@ def calculate_cfb_team_stats(
     summary_level: str = ...,
     season_type: str = ...,
     return_as_pandas: Literal[True],
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 
 
 def calculate_cfb_team_stats(
@@ -436,7 +436,7 @@ def calculate_cfb_team_stats(
     summary_level: str = "season",
     season_type: str = "both",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Add up each college football team's offense, and what its defense allowed, from play-by-play.
 
     Only runs and dropbacks count; kicks, punts and returns are left out. ``total_yards`` is passing plus rushing

@@ -8,7 +8,7 @@ description: "Win expectancy (wexp) — Models and calculators: EloConfig–rati
 
 ### EloConfig {#EloConfig}
 
-`EloConfig(k: 'float' = 20.0, z: 'float' = 400.0, hfa: 'float' = 65.0, init: 'float' = 1500.0, carryover: 'float' = 0.67, mov_mult: 'bool' = True, season_start_group: 'Optional[str]' = None, min_group_size: 'int' = 7, fallback_group: 'Optional[str]' = None) -> None`
+`EloConfig(k: 'float' = 20.0, z: 'float' = 400.0, hfa: 'float' = 65.0, init: 'float' = 1500.0, carryover: 'float' = 0.67, mov_mult: 'bool' = True, season_start_group: 'str | None' = None, min_group_size: 'int' = 7, fallback_group: 'str | None' = None) -> None`
 
 Tunable Elo parameters (all seeds, none sacred).
 
@@ -22,9 +22,9 @@ Tunable Elo parameters (all seeds, none sacred).
 | `init` | `float` | `1500.0` | Rating for a team's first-ever appearance. |
 | `carryover` | `float` | `0.67` | Fraction of (rating - init) kept across seasons (0 = full reset, 1 = no reversion; seed ~0.53). |
 | `mov_mult` | `bool` | `True` | Apply the margin-of-victory multiplier. |
-| `season_start_group` | `Optional[str]` | `None` | Column stem naming each team's group, such as `"conference"` (read from `home_<stem>` / `away_<stem>`). When set, a returning team regresses toward its group's mean instead of `init`: `target + carryover * (rating - target)`, where `target` is the mean end-of-season rating of last season's teams in its group. A team's group is the last label it carried, so the target uses last season's alignment; a group with fewer than `min_group_size` of last season's teams, or a team that never carried a label, falls back to `init`: the league mean, since Elo is zero-sum from a common start. A team keeps its last non-empty label, and a team first seen in a later season starts at `init`. `None` (the default) keeps the league-mean target. The 2026-12-03 season-start study chose the conference mean for college (MBB, WBB, CFB) and the league mean for the pros. |
+| `season_start_group` | `str \| None` | `None` | Column stem naming each team's group, such as `"conference"` (read from `home_<stem>` / `away_<stem>`). When set, a returning team regresses toward its group's mean instead of `init`: `target + carryover * (rating - target)`, where `target` is the mean end-of-season rating of last season's teams in its group. A team's group is the last label it carried, so the target uses last season's alignment; a group with fewer than `min_group_size` of last season's teams, or a team that never carried a label, falls back to `init`: the league mean, since Elo is zero-sum from a common start. A team keeps its last non-empty label, and a team first seen in a later season starts at `init`. `None` (the default) keeps the league-mean target. The 2026-12-03 season-start study chose the conference mean for college (MBB, WBB, CFB) and the league mean for the pros. |
 | `min_group_size` | `int` | `7` | Smallest group whose mean is used (`MIN_GROUP_SIZE`). |
-| `fallback_group` | `Optional[str]` | `None` | Column stem of a coarser group, such as `"division"` (`home_<stem>` / `away_<stem>`), used when a team's `season_start_group` is too small or unlabeled: its mean comes from the same pool of last season's teams under the same `min_group_size`, and only when that also fails does the target fall back to `init`. Needs `season_start_group`. |
+| `fallback_group` | `str \| None` | `None` | Column stem of a coarser group, such as `"division"` (`home_<stem>` / `away_<stem>`), used when a team's `season_start_group` is too small or unlabeled: its mean comes from the same pool of last season's teams under the same `min_group_size`, and only when that also fails does the target fall back to `init`. Needs `season_start_group`. |
 
 **Raises**
 
@@ -484,7 +484,7 @@ calibration_table(np.array([1, 0, 1, 0]), np.array([0.9, 0.1, 0.8, 0.2]))
 
 ### carry_forward_weights {#carry_forward_weights}
 
-`carry_forward_weights(returning: 'pl.DataFrame', *, qb_continuity: 'Optional[pl.DataFrame]' = None, hc_continuity: 'Optional[pl.DataFrame]' = None, base: 'float' = 0.35, w_returning: 'float' = 0.35, w_qb: 'float' = 0.2, w_hc: 'float' = 0.1, last_week: 'int' = 4) -> 'pl.DataFrame'`
+`carry_forward_weights(returning: 'pl.DataFrame', *, qb_continuity: 'pl.DataFrame | None' = None, hc_continuity: 'pl.DataFrame | None' = None, base: 'float' = 0.35, w_returning: 'float' = 0.35, w_qb: 'float' = 0.2, w_hc: 'float' = 0.1, last_week: 'int' = 4) -> 'pl.DataFrame'`
 
 How much of last season's metrics to still believe, by team and week.
 
@@ -504,8 +504,8 @@ multipliers are 1.00 / 0.75 / 0.50 / 0.25 / 0.00 for weeks 1-5.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `returning` | `DataFrame` |  | `season`, `team_id`, `overall_returning` (0-1). |
-| `qb_continuity` | `Optional[DataFrame]` | `None` | Optional `season`, `team_id`, `qb_continuity` (0/1). Missing teams contribute the neutral 0.5. |
-| `hc_continuity` | `Optional[DataFrame]` | `None` | Optional `season`, `team_id`, `hc_continuity` (0/1). Missing teams contribute the neutral 0.5 (no free source exists yet; the term is wired for later). |
+| `qb_continuity` | `DataFrame \| None` | `None` | Optional `season`, `team_id`, `qb_continuity` (0/1). Missing teams contribute the neutral 0.5. |
+| `hc_continuity` | `DataFrame \| None` | `None` | Optional `season`, `team_id`, `hc_continuity` (0/1). Missing teams contribute the neutral 0.5 (no free source exists yet; the term is wired for later). |
 | `base` | `float` | `0.35` | Weight floor for a team with zero continuity evidence. |
 | `w_returning` | `float` | `0.35` | Weight contribution of returning production. |
 | `w_qb` | `float` | `0.2` | Weight contribution of QB continuity. |
@@ -926,7 +926,7 @@ probs, rows = run_backtest(oracle, elo_predictor(), model_id="elo")
 
 ### elo_ratings {#elo_ratings}
 
-`elo_ratings(games: 'pl.DataFrame', config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None), season_priors: 'Optional[pl.DataFrame]' = None, hfa_by_season: 'Optional[dict[int, float]]' = None) -> 'pl.DataFrame'`
+`elo_ratings(games: 'pl.DataFrame', config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None), season_priors: 'pl.DataFrame | None' = None, hfa_by_season: 'dict[int, float] | None' = None) -> 'pl.DataFrame'`
 
 Walk games chronologically and emit pre-game Elo ratings + P(home).
 
@@ -947,8 +947,8 @@ ratings ahead of the regular season: pass
 |---|---|---|---|
 | `games` | `DataFrame` |  | Frame with `game_id`, `season`, `week`, `home_team`, `away_team`, `neutral_site`, `home_margin`, plus `home_<stem>` / `away_<stem>` for each of `config.season_start_group` and `config.fallback_group` that is set. A group's mean counts the teams that completed a game in the previous season of the walk (the last one played when seasons are missing). |
 | `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None)` | Tunable parameters. |
-| `season_priors` | `Optional[DataFrame]` | `None` | Optional continuity-prior table with `season`, `team`, `prior_shift` (rating points). The shift is added ONCE per team at its season entry (first appearance or season boundary, after the carryover reversion) — the Axis D3/D4 hook. Teams absent from the table shift by 0. Priors are preseason knowledge for their `season`; never derive them from that season's games. |
-| `hfa_by_season` | `Optional[dict[int, float]]` | `None` | Optional season -> HFA override in rating points (Axis F `per_era`; e.g. `{2020: 0.0}` for the no-fans COVID season). Seasons absent from the map use `config.hfa`. Values are a-priori/tuned parameters — never fit them from the season they apply to inside a walk-forward run. |
+| `season_priors` | `DataFrame \| None` | `None` | Optional continuity-prior table with `season`, `team`, `prior_shift` (rating points). The shift is added ONCE per team at its season entry (first appearance or season boundary, after the carryover reversion) — the Axis D3/D4 hook. Teams absent from the table shift by 0. Priors are preseason knowledge for their `season`; never derive them from that season's games. |
+| `hfa_by_season` | `dict[int, float] \| None` | `None` | Optional season -> HFA override in rating points (Axis F `per_era`; e.g. `{2020: 0.0}` for the no-fans COVID season). Seasons absent from the map use `config.hfa`. Values are a-priori/tuned parameters — never fit them from the season they apply to inside a walk-forward run. |
 
 **Returns**
 
@@ -1323,7 +1323,7 @@ oracle = nfl_market_oracle_from_schedule(load_nfl_schedule([2023]))
 
 ### postgame_we {#postgame_we}
 
-`postgame_we(drives: 'pl.DataFrame', games: 'pl.DataFrame', *, method: 'str' = 'analytic', n_boot: 'int' = 2000, seed: 'Optional[int]' = 0) -> 'pl.DataFrame'`
+`postgame_we(drives: 'pl.DataFrame', games: 'pl.DataFrame', *, method: 'str' = 'analytic', n_boot: 'int' = 2000, seed: 'int | None' = 0) -> 'pl.DataFrame'`
 
 Deserved-win probability per game from per-drive EP deltas.
 
@@ -1335,7 +1335,7 @@ Deserved-win probability per game from per-drive EP deltas.
 | `games` | `DataFrame` |  | Frame with `game_id` (Utf8) and `home_team_id` (Utf8) — the oracle frame works directly. |
 | `method` | `str` | `'analytic'` | `"analytic"` (G3 normal) or `"resample"` (G2 drive bootstrap). |
 | `n_boot` | `int` | `2000` | Bootstrap draws per game (resample method). |
-| `seed` | `Optional[int]` | `0` | RNG seed for the bootstrap (fixed default: reproducible). |
+| `seed` | `int \| None` | `0` | RNG seed for the bootstrap (fixed default: reproducible). |
 
 **Returns**
 

@@ -30,8 +30,8 @@ reshape later, while a payload never captured means re-sweeping a decade.
 from __future__ import annotations
 
 import inspect
-from collections.abc import Iterator
-from typing import Any, Callable
+from collections.abc import Callable, Iterator
+from typing import Any
 
 LEAGUE_NBA = "00"
 LEAGUE_WNBA = "10"

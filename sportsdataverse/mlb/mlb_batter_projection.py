@@ -9,7 +9,7 @@ projection for season *Y* only ever sees rows with ``season < Y``.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal, Optional, Tuple, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
@@ -31,7 +31,7 @@ _AGING_CURVE_SCHEMA = {"age": pl.Int64, "delta": pl.Float64, "curve": pl.Float64
 #: the fitted number and observed MAE vs the naive last-season baseline
 #: before treating this default as final.
 DEFAULT_REGRESSION_PA = 1200.0
-DEFAULT_WEIGHTS: Tuple[float, float, float] = (5.0, 4.0, 3.0)
+DEFAULT_WEIGHTS: tuple[float, float, float] = (5.0, 4.0, 3.0)
 
 
 def aging_curve(player_seasons: pl.DataFrame, *, metric: str = "xwoba", min_pa: int = 200) -> pl.DataFrame:
@@ -104,9 +104,9 @@ def marcel_projection(
     target_season: int,
     aging: pl.DataFrame,
     *,
-    weights: Tuple[float, float, float] = DEFAULT_WEIGHTS,
+    weights: tuple[float, float, float] = DEFAULT_WEIGHTS,
     regression_pa: float = DEFAULT_REGRESSION_PA,
-    league_xwoba: Optional[float] = None,
+    league_xwoba: float | None = None,
 ) -> pl.DataFrame:
     """Marcel-the-Monkey xwOBA projection for ``target_season``, age-adjusted.
 
@@ -185,18 +185,18 @@ def marcel_projection(
 
 @overload
 def mlb_batter_projection(
-    target_season: int, *, history: Optional[pl.DataFrame] = ..., return_as_pandas: Literal[False] = ...
+    target_season: int, *, history: pl.DataFrame | None = ..., return_as_pandas: Literal[False] = ...
 ) -> pl.DataFrame: ...
 @overload
 def mlb_batter_projection(
-    target_season: int, *, history: Optional[pl.DataFrame] = ..., return_as_pandas: Literal[True]
-) -> "pd.DataFrame": ...
+    target_season: int, *, history: pl.DataFrame | None = ..., return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
 def mlb_batter_projection(
     target_season: int,
     *,
-    history: Optional[pl.DataFrame] = None,
+    history: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Next-season xwOBA projection (Marcel + delta-method aging) for every batter.
 
     If ``history`` is ``None``, builds player-season xwOBA history via

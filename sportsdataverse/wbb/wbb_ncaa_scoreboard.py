@@ -13,7 +13,7 @@ was built is resolved with one live lookup; only a season the site does not list
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -31,13 +31,13 @@ __all__ = [
 
 
 def ncaa_wbb_date_games(
-    date: Optional[str] = None,
+    date: str | None = None,
     *,
     conference: str = "All",
-    conference_id: Optional[int] = None,
-    fetcher: Optional["NcaaFetcher"] = None,
+    conference_id: int | None = None,
+    fetcher: NcaaFetcher | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Discover every NCAA WBB game played on a date (wbigballR ``get_date_games``).
 
     Same engine as

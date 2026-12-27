@@ -354,7 +354,7 @@ sel.sort("selection_quality", descending=True).head(15)
 
 ### wnba_availability {#wnba_availability}
 
-`wnba_availability(seasons: "'int | list[int]'", *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`wnba_availability(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA availability -- the NBA core bound to `league="wnba"`.
 

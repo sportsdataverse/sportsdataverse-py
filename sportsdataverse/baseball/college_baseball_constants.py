@@ -16,7 +16,6 @@ See Also:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict
 
 
 @dataclass(frozen=True)
@@ -36,7 +35,7 @@ class CollegeBaseballConstants:
     league_slug: str
 
 
-COLLEGE_BASEBALL_CONSTANTS: Dict[str, CollegeBaseballConstants] = {
+COLLEGE_BASEBALL_CONSTANTS: dict[str, CollegeBaseballConstants] = {
     "college_baseball": CollegeBaseballConstants(innings=9, sport_slug="baseball", league_slug="college-baseball"),
     "college_softball": CollegeBaseballConstants(innings=7, sport_slug="softball", league_slug="college-softball"),
 }

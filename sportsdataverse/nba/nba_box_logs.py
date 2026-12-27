@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Callable, Dict, List, Optional
+from collections.abc import Callable
 
 import polars as pl
 
@@ -22,7 +22,7 @@ def box_features(
     player_logs: pl.DataFrame,
     team_logs: pl.DataFrame,
     *,
-    game_ids: Optional[List[str]] = None,
+    game_ids: list[str] | None = None,
 ) -> pl.DataFrame:
     """Aggregate per-player per-100-possession box features over a set of games.
 
@@ -107,8 +107,8 @@ def nba_box_logs(
     *,
     league_id: str = "00",
     season_type: str = "Regular Season",
-    fetch: Optional[Callable[..., pl.DataFrame]] = None,
-) -> Dict[str, pl.DataFrame]:
+    fetch: Callable[..., pl.DataFrame] | None = None,
+) -> dict[str, pl.DataFrame]:
     """Fetch per-player and per-team game logs for a season (bulk, one call each).
 
     Args:
@@ -145,7 +145,7 @@ def nba_box_logs(
 
 
 #: Identity columns :func:`nba_player_identity` emits, in output order.
-PLAYER_IDENTITY_SCHEMA: Dict[str, pl.DataType] = {
+PLAYER_IDENTITY_SCHEMA: dict[str, pl.DataType] = {
     "player_id": pl.Int64,
     "player_name": pl.Utf8,
     "team_id": pl.Int64,

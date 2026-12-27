@@ -22,11 +22,18 @@ against this module.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Union
+from typing import Any
 from urllib.parse import urlsplit
 
-from sportsdataverse._codegen_runtime import _as_season_list, _csv, bool_str  # noqa: F401  (re-export for generated imports)
-from sportsdataverse._codegen_runtime import _check_response, _json_body, _text_body, _transport_errors
+from sportsdataverse._codegen_runtime import (  # noqa: F401  (re-export for generated imports)
+    _as_season_list,
+    _check_response,
+    _csv,
+    _json_body,
+    _text_body,
+    _transport_errors,
+    bool_str,
+)
 from sportsdataverse.dl_utils import download
 
 #: The two leaderboards Savant serves as an HTML page even with ``csv=true`` (their rows sit in a
@@ -73,10 +80,10 @@ def _savant_params(path: str, params: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, str]:
-    """GET ``url`` and return JSON (``dict``) or raw text (``str``).
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list | str:
+    """GET ``url`` and return JSON (``dict`` or ``list``) or raw text (``str``).
 
-    Content-type drives the shape: ``application/json`` is parsed to a ``dict``;
+    Content-type drives the shape: ``application/json`` is parsed to a ``dict`` or ``list``;
     anything else (``text/csv``, ``application/download`` for the search export,
     ``text/html`` for embedded-JSON leaderboards) is returned as the raw response
     text. ``None`` params are stripped, and ``year`` / ``type`` are sent under the names the
@@ -88,7 +95,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, 
         **kwargs: forwarded to :func:`sportsdataverse.dl_utils.download`.
 
     Returns:
-        ``dict`` for JSON responses, ``str`` for CSV/HTML responses.
+        ``dict`` or ``list`` for JSON responses, ``str`` for CSV/HTML responses.
 
     Raises:
         NoDataError: Savant answered 404.

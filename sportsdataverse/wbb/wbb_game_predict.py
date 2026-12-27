@@ -18,8 +18,6 @@ See Also:
 
 from __future__ import annotations
 
-from typing import Union
-
 import pandas as pd
 import polars as pl
 
@@ -126,7 +124,7 @@ def wbb_predict_games(
     ratings: pl.DataFrame,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Women's vectorized pregame predictions over a schedule.
 
     Delegates to :func:`sportsdataverse.mbb.mbb_game_predict.mbb_predict_games` with ``league="womens"``.
@@ -158,7 +156,7 @@ def wbb_in_game_win_prob(
     pregame_home_prob: float,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Women's per-play in-game win probability (bundled ``wbb_in_game_wp.ubj``).
 
     Delegates to :func:`sportsdataverse.mbb.mbb_game_predict.mbb_in_game_win_prob` with ``league="womens"``.

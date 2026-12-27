@@ -50,7 +50,6 @@ from __future__ import annotations
 import re
 import unicodedata
 from datetime import date, datetime, timezone
-from typing import List, Optional, Union
 
 import polars as pl
 
@@ -97,7 +96,7 @@ def _ascii_fold(text: str) -> str:
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
 
 
-def normalize_name(value: Optional[str]) -> str:
+def normalize_name(value: str | None) -> str:
     """Normalize a person name for cross-source matching.
 
     Port of wehoop/hoopR ``.bb_normalize_name``: ASCII-fold, lowercase, strip
@@ -127,7 +126,7 @@ def normalize_name(value: Optional[str]) -> str:
     return re.sub(r"\s+", " ", x).strip()
 
 
-def normalize_team(value: Optional[str]) -> str:
+def normalize_team(value: str | None) -> str:
     """Normalize a pro/full team name for cross-source matching.
 
     Port of ``.bb_normalize_team``: ASCII-fold, lowercase, map every non
@@ -153,7 +152,7 @@ def normalize_team(value: Optional[str]) -> str:
     return re.sub(r"^the ", "", x)
 
 
-def normalize_college_team(value: Optional[str]) -> str:
+def normalize_college_team(value: str | None) -> str:
     """Normalize a college school/location name (contracting form).
 
     Port of ``.bb_normalize_college_team``: ASCII-fold, lowercase, ``&`` to
@@ -183,7 +182,7 @@ def normalize_college_team(value: Optional[str]) -> str:
     return re.sub(r"\s+", " ", x).strip()
 
 
-def to_eastern(value: Union[str, date, datetime, None]) -> Optional[date]:
+def to_eastern(value: str | date | datetime | None) -> date | None:
     """Reduce a UTC timestamp (ISO string, datetime, or date) to the ET date.
 
     Port of ``.bb_to_eastern``: a ``date`` passes through; a naive datetime is
@@ -284,7 +283,7 @@ def jaro_winkler(left: str, right: str, p: float = 0.1) -> float:
     half_t = transpositions / 2.0
     jaro = (matches / n1 + matches / n2 + (matches - half_t) / matches) / 3.0
     prefix = 0
-    for a, b in zip(left, right):
+    for a, b in zip(left, right, strict=False):
         if a != b or prefix == 4:
             break
         prefix += 1
@@ -300,7 +299,7 @@ _MATCH_SCHEMA = {
 }
 
 
-def _column(df: pl.DataFrame, name: str) -> List[Optional[str]]:
+def _column(df: pl.DataFrame, name: str) -> list[str | None]:
     return [None if v is None else str(v) for v in df[name].to_list()]
 
 
@@ -371,17 +370,17 @@ def fuzzy_match(
     r_jersey = _column(right, "jersey") if has_jersey else []
     r_dob = _column(right, "dob") if has_dob else []
 
-    rows: List[dict] = []
+    rows: list[dict] = []
 
     # unique() in R preserves first-appearance order.
     seen: set = set()
-    blocks: List[Optional[str]] = []
+    blocks: list[str | None] = []
     for b in l_block:
         if b not in seen:
             seen.add(b)
             blocks.append(b)
 
-    def unmatched_row(index: int, conf: Optional[float] = None) -> dict:
+    def unmatched_row(index: int, conf: float | None = None) -> dict:
         return {
             "block": l_block[index],
             "left_id": l_id[index],
@@ -394,8 +393,8 @@ def fuzzy_match(
         l_idx = [i for i, v in enumerate(l_block) if v == b]
         r_idx = [j for j, v in enumerate(r_block) if v == b]
         r_used = [False] * len(r_idx)
-        block_rows: List[Optional[dict]] = [None] * len(l_idx)
-        pending: List[int] = []
+        block_rows: list[dict | None] = [None] * len(l_idx)
+        pending: list[int] = []
 
         for pos, i in enumerate(l_idx):
             key = l_key[i] or ""
@@ -508,12 +507,12 @@ def str_id(df: pl.DataFrame, name: str) -> pl.Expr:
     return as_str_id(pl.col(name), df.schema[name]).alias(name)
 
 
-def _name_keys(df: pl.DataFrame, column: str) -> List[str]:
+def _name_keys(df: pl.DataFrame, column: str) -> list[str]:
     """Normalized person-name keys for ``column`` (``""`` for nulls, as in R)."""
     return [normalize_name(v) for v in df[column].to_list()]
 
 
-def _match_frame(espn: pl.DataFrame, name_key: List[str], *, dob: bool) -> pl.DataFrame:
+def _match_frame(espn: pl.DataFrame, name_key: list[str], *, dob: bool) -> pl.DataFrame:
     cols = {
         "block": [None if v is None else str(v) for v in espn["espn_team_id"].to_list()],
         "id": espn.select(str_id(espn, "espn_athlete_id")).to_series().to_list(),
@@ -525,9 +524,7 @@ def _match_frame(espn: pl.DataFrame, name_key: List[str], *, dob: bool) -> pl.Da
     return pl.DataFrame(cols)
 
 
-def _right_frame(
-    src: pl.DataFrame, id_col: str, name_col: str, jersey_col: str, dob_col: Optional[str]
-) -> pl.DataFrame:
+def _right_frame(src: pl.DataFrame, id_col: str, name_col: str, jersey_col: str, dob_col: str | None) -> pl.DataFrame:
     cols = {
         "block": [None if v is None else str(v) for v in src["espn_team_id"].to_list()],
         "id": src.select(str_id(src, id_col)).to_series().to_list(),
@@ -539,7 +536,7 @@ def _right_frame(
     return pl.DataFrame(cols)
 
 
-def _unmatched_like(ids: List[Optional[str]]) -> pl.DataFrame:
+def _unmatched_like(ids: list[str | None]) -> pl.DataFrame:
     return pl.DataFrame(
         {
             "block": [None] * len(ids),
@@ -797,7 +794,7 @@ def assemble_player_espn_stats_fox(
     )
 
 
-def pair_key(home: Optional[int], away: Optional[int]) -> Optional[str]:
+def pair_key(home: int | None, away: int | None) -> str | None:
     """Sorted ``"{lo}_{hi}"`` team-pair key; ``None`` when either id is missing.
 
     Port of the ``.pair_key`` closure the WBB/MBB schedule assemblers use so

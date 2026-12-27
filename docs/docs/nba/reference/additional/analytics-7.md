@@ -128,7 +128,7 @@ nba_rated_priors(2025, league_id="10")
 
 ### nba_ratings_panel {#nba_ratings_panel}
 
-`nba_ratings_panel(model: 'AnyModel', possessions: 'pl.DataFrame', dates: 'Optional[Sequence[datetime.date]]' = None, *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_ratings_panel(model: 'AnyModel', possessions: 'pl.DataFrame', dates: 'Sequence[datetime.date] | None' = None, *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Player-ratings-through-date long panel: one row per (player_id, date).
 
@@ -147,7 +147,7 @@ live in-game updating (out of scope; see spec non-goals).
 |---|---|---|---|
 | `model` | `AnyModel` |  | A harness model conforming to `nba_model_validation.AnyModel`. |
 | `possessions` | `DataFrame` |  | A possession+lineup frame with a `game_date` (`pl.Date`) column (as emitted by `compile_nba_season`). |
-| `dates` | `Optional[Sequence[date]]` | `None` | Checkpoint dates to compute. `None` (default) uses every distinct `game_date` present in `possessions`, sorted ascending — a rating for every game day, matching what EPM/LEBRON publish nightly. Duplicates are deduped; input order does not matter (the output is always sorted by date). |
+| `dates` | `Sequence[date] \| None` | `None` | Checkpoint dates to compute. `None` (default) uses every distinct `game_date` present in `possessions`, sorted ascending — a rating for every game day, matching what EPM/LEBRON publish nightly. Duplicates are deduped; input order does not matter (the output is always sorted by date). |
 | `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
 
 **Returns**
@@ -994,7 +994,7 @@ rows = nba_stint_rows(L.load_nba_stats_pbp(2025), L.load_nba_stats_game_lineups(
 
 ### nba_team_clutch {#nba_team_clutch}
 
-`nba_team_clutch(season: 'int', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_team_clutch(season: 'int', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Opponent-agnostic clutch skill (shrunk clutch net-rating delta) per team.
 

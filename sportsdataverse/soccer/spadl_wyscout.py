@@ -26,7 +26,7 @@ and turns every ground duel into a tackle (246 in the 2018 World Cup final, wher
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from typing import TYPE_CHECKING, Any, Union
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -34,13 +34,13 @@ from sportsdataverse.soccer.spadl import (
     _BODYPART,
     _RESULT,
     _TYPE,
+    ACTIONTYPES,
     BODYPARTS,
     FIELD_LENGTH,
     FIELD_WIDTH,
     MIN_DRIBBLE_LENGTH,
     RESULTS,
     SPADL_COLUMNS,
-    ACTIONTYPES,
     _add_dribbles,
     _empty,
     _fix_clearances,
@@ -313,7 +313,7 @@ def _fix_actions(df: pl.DataFrame) -> pl.DataFrame:
 
 def soccer_wyscout_spadl(
     events: Iterable[Mapping[str, Any]], *, return_as_pandas: bool = False
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Convert the open Wyscout events of one or more matches to SPADL actions.
 
     The data is every match of the 2017-18 season of five European leagues, the 2018 World Cup and Euro 2016
@@ -389,7 +389,7 @@ def _expand(minute: int, periods: list[int]) -> int:
 
 def soccer_wyscout_minutes(
     matches: Iterable[Mapping[str, Any]], actions: pl.DataFrame, *, return_as_pandas: bool = False
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Minutes each player played in the open Wyscout matches, stoppage time included.
 
     Args:

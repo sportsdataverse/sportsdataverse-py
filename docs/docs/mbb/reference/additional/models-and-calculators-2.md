@@ -1217,7 +1217,7 @@ mbb_adjusted_breakdowns(2025, metrics=["efg"])
 
 ### mbb_adjustment_ledger {#mbb_adjustment_ledger}
 
-`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Load a season's schedule and team box and build its `adjustment_ledger`.
 

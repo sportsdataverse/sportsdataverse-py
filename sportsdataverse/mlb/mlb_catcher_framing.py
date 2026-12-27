@@ -30,7 +30,7 @@ See Also:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -200,7 +200,7 @@ def mlb_catcher_framing(
     shadow_hi: float = 0.9,
     season_type: str = "regular",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-catcher framing runs from a smooth called-strike logistic (Savant method).
 
     A logistic P(called strike | zone location) is fit on all takes (the T6.4

@@ -1789,3 +1789,23 @@ files = [
     "tools/preview_worktrees.py",
     "tools/quality_scoreboard.py",
 ]
+
+# Keep provider and parser boundary returns checked as new paths are added.
+[[tool.mypy.overrides]]
+module = [
+    "sportsdataverse._common_crosswalk_basketball",
+    "sportsdataverse._common_espn_parsers",
+    "sportsdataverse._crosswalk_alt",
+    "sportsdataverse._crosswalk_basketball_archive",
+    "sportsdataverse._crosswalk_basketball_fox_yahoo",
+    "sportsdataverse._crosswalk_history",
+    "sportsdataverse._parser_common",
+    "sportsdataverse.baseball.college_baseball.college_baseball_ncaa_box",
+    "sportsdataverse.hockey.euro_hockey_runtime",
+    "sportsdataverse.hockey.ha.ha_runtime",
+    "sportsdataverse.hockey.khl.khl_runtime",
+    "sportsdataverse.mbb.mbb_ncaa_box_tabs",
+    "sportsdataverse.mbb.mbb_ncaa_game_pbp",
+    "sportsdataverse.scrape.ncaa._box_html",
+]
+warn_return_any = true

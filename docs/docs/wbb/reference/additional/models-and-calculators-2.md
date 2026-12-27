@@ -36,7 +36,7 @@ Oliver's PUE ("Player Usage Efficiency") formulation, SoS-adjusted via
 
 ### build_wbb_season_wp {#build_wbb_season_wp}
 
-`build_wbb_season_wp(season: 'int', *, pregame: "Literal['weekly', 'projection']" = 'projection', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`build_wbb_season_wp(season: 'int', *, pregame: "Literal['weekly', 'projection']" = 'projection', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 A WBB season's play-by-play with win-probability columns joined in.
 

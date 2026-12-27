@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -12,7 +12,7 @@ __all__ = ["espn_mlb_pbp"]
 
 def espn_mlb_pbp(
     game_id: int, raw: bool = False, return_as_pandas: bool = False, **kwargs: Any
-) -> Union[pl.DataFrame, pd.DataFrame, Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """espn_mlb_pbp - pull one MLB game's play-by-play from ESPN's ``summary`` endpoint.
 
     The baseballr table of the same name (``baseballr::espn_mlb_pbp``): one row per pitch and play

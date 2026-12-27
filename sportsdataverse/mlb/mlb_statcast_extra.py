@@ -3,9 +3,10 @@
 page returns HTML with embedded JSON rather than CSV/JSON."""
 
 from __future__ import annotations
+
 import warnings
 from datetime import date, timedelta
-from typing import TYPE_CHECKING, Any, List, Optional, Set, Tuple, Union
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -44,9 +45,9 @@ _ROUTE_FLAGS = {
 }
 
 
-def _date_chunks(start: str, end: str, days: int = 7) -> List[Tuple[str, str]]:
+def _date_chunks(start: str, end: str, days: int = 7) -> list[tuple[str, str]]:
     s, e = date.fromisoformat(start), date.fromisoformat(end)
-    out: List[Tuple[str, str]] = []
+    out: list[tuple[str, str]] = []
     cur = s
     while cur <= e:
         chunk_end = min(cur + timedelta(days=days - 1), e)
@@ -129,7 +130,7 @@ def _fetch_chunk(
     player_type: str,
     filters: dict,
     base_url: str = _SEARCH_URL,
-    uncast_ids: Optional[Set[str]] = None,
+    uncast_ids: set[str] | None = None,
 ) -> pl.DataFrame:
     params = {"all": "true", "type": "details", "player_type": player_type, "game_date_gt": gt, "game_date_lt": lt}
     params.update(_translate_filters(filters))
@@ -178,9 +179,9 @@ def _search_core(
     player_type: str = "batter",
     chunk_days: int = 7,
     return_as_pandas: bool = False,
-    _uncast_ids: Optional[Set[str]] = None,
+    _uncast_ids: set[str] | None = None,
     **filters: Any,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Shared date-chunked, truncation-aware Savant search (MLB / MiLB / WBC).
 
     Splits ``[start_dt, end_dt]`` into ``chunk_days`` windows, fetches each from
@@ -189,7 +190,7 @@ def _search_core(
     Id columns left uncast in any chunk are collected across chunks (and the
     truncation recursion, via ``_uncast_ids``) and warned about once per call.
     """
-    uncast_ids: Set[str] = set() if _uncast_ids is None else _uncast_ids
+    uncast_ids: set[str] = set() if _uncast_ids is None else _uncast_ids
     frames: list[pl.DataFrame] = []
     for gt, lt in _date_chunks(start_dt, end_dt, days=chunk_days):
         df = _fetch_chunk(gt, lt, player_type, filters, base_url=base_url, uncast_ids=uncast_ids)
@@ -244,7 +245,7 @@ def mlb_statcast_search(
     chunk_days: int = 7,
     return_as_pandas: bool = False,
     **filters: Any,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Pitch-by-pitch MLB Statcast search (``/statcast_search/csv``), date-chunked.
 
     A window starting before :data:`STATCAST_SEARCH_FLOOR` (2008-03-25, the first
@@ -314,7 +315,7 @@ def mlb_statcast_search_minors(
     chunk_days: int = 7,
     return_as_pandas: bool = False,
     **filters: Any,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Minor-league Statcast search (``/statcast-search-minors/csv``), date-chunked.
 
     Same shape, columns, and 25,000-row chunking as :func:`mlb_statcast_search`,
@@ -369,7 +370,7 @@ def mlb_statcast_search_wbc(
     chunk_days: int = 7,
     return_as_pandas: bool = False,
     **filters: Any,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """World Baseball Classic Statcast search (``/statcast-search-world-baseball-classic/csv``).
 
     Same shape, columns, and 25,000-row chunking as :func:`mlb_statcast_search`,
@@ -417,7 +418,7 @@ def mlb_statcast_search_wbc(
     )
 
 
-def _player_page_html(player_id: int, stats: Optional[str] = None, **kwargs: Any) -> str:
+def _player_page_html(player_id: int, stats: str | None = None, **kwargs: Any) -> str:
     """Fetch the raw ``/savant-player/{id}`` HTML; a failed fetch raises (see ``_text_body``)."""
     url = f"{_SAVANT_BASE}/savant-player/{player_id}"
     params = {"stats": stats} if stats else None
@@ -428,13 +429,13 @@ def _player_page_html(player_id: int, stats: Optional[str] = None, **kwargs: Any
 
 def mlb_statcast_player(
     player_id: int,
-    stats: Optional[str] = None,
+    stats: str | None = None,
     *,
     section: str = "statcast",
     raw: bool = False,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> "Union[pl.DataFrame, pd.DataFrame, str]":
+) -> pl.DataFrame | pd.DataFrame | str:
     """GET /savant-player/{player_id} and parse one embedded table into a tidy frame.
 
     Returns a tidy frame **by default** (the parsed Statcast page); pass

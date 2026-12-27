@@ -17,19 +17,25 @@ Methodology references (cited, not copied):
 from __future__ import annotations
 
 import warnings
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Optional
 
 import numpy as np
 import polars as pl
 
-from sportsdataverse.mlb.mlb_statcast_extra import mlb_statcast_search
 from sportsdataverse._common.metrics import (
     brier_score as brier_score,
+)
+from sportsdataverse._common.metrics import (
     calibration_table as calibration_table,
+)
+from sportsdataverse._common.metrics import (
     mae as mae,
+)
+from sportsdataverse._common.metrics import (
     spearman_corr as spearman_corr,
 )
+from sportsdataverse.mlb.mlb_statcast_extra import mlb_statcast_search
 
 
 @dataclass(frozen=True)
@@ -179,7 +185,7 @@ def as_of_seasons_split(player_seasons: pl.DataFrame, target_season: int) -> pl.
 def pull_statcast_season(
     season: int,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = None,
+    puller: Callable[..., pl.DataFrame] | None = None,
     player_type: str = "batter",
 ) -> pl.DataFrame:
     """Whole-season Statcast pull via the shipped date-chunked search (shared with T6.1).

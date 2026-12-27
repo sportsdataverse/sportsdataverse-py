@@ -14,7 +14,7 @@ The grid is all zeros: call `fit` or load a model first.
 
 ### XThreat {#XThreat}
 
-`XThreat(grid: 'Optional[np.ndarray]' = None, *, l: 'int' = 16, w: 'int' = 12, eps: 'float' = 1e-05, max_iter: 'int' = 1000, meta: 'Optional[dict[str, Any]]' = None) -> 'None'`
+`XThreat(grid: 'np.ndarray | None' = None, *, l: 'int' = 16, w: 'int' = 12, eps: 'float' = 1e-05, max_iter: 'int' = 1000, meta: 'dict[str, Any] | None' = None) -> 'None'`
 
 A fitted Expected Threat grid.
 
@@ -22,12 +22,12 @@ A fitted Expected Threat grid.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `grid` | `Optional[ndarray]` | `None` | An existing `(w, l)` array (row 0 = the top of the pitch); `None` for an unfitted model. |
+| `grid` | `ndarray \| None` | `None` | An existing `(w, l)` array (row 0 = the top of the pitch); `None` for an unfitted model. |
 | `l` | `int` | `16` | Cells along the pitch length. |
 | `w` | `int` | `12` | Cells across the pitch width. |
 | `eps` | `float` | `1e-05` | Convergence tolerance on the absolute change of every cell. |
 | `max_iter` | `int` | `1000` | Iteration cap; exceeding it raises `RuntimeError`. |
-| `meta` | `Optional[dict[str, Any]]` | `None` | Free-form provenance stored in the JSON. |
+| `meta` | `dict[str, Any] \| None` | `None` | Free-form provenance stored in the JSON. |
 
 **Example**
 
@@ -72,7 +72,7 @@ print(model.iterations)
 
 #### XThreat.from_json
 
-`XThreat.from_json(path: 'Union[str, Path]') -> 'XThreat'`
+`XThreat.from_json(path: 'str | Path') -> 'XThreat'`
 
 Read this module's format or socceraction's bare nested list.
 
@@ -80,7 +80,7 @@ Read this module's format or socceraction's bare nested list.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | `Union[str, Path]` |  | A JSON file written by `to_json` or socceraction's `save_model`. |
+| `path` | `str \| Path` |  | A JSON file written by `to_json` or socceraction's `save_model`. |
 
 **Returns**
 
@@ -124,7 +124,7 @@ actions = actions.with_columns(load_xthreat_model().rate(actions))
 
 #### XThreat.to_json
 
-`XThreat.to_json(path: 'Union[str, Path]') -> 'None'`
+`XThreat.to_json(path: 'str | Path') -> 'None'`
 
 Write `{"xT": grid, "w": .., "l": .., "meta": {..}}` (readable by `from_json`).
 
@@ -132,7 +132,7 @@ Write `{"xT": grid, "w": .., "l": .., "meta": {..}}` (readable by `from_json`).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | `Union[str, Path]` |  | Destination file. |
+| `path` | `str \| Path` |  | Destination file. |
 
 **Example**
 
@@ -509,7 +509,7 @@ print(moves.group_by("player_id").agg(pl.col("is_progressive").sum()).sort("is_p
 
 ### soccer_spadl {#soccer_spadl}
 
-`soccer_spadl(dataset: 'Any', *, game_id: 'Optional[Union[int, str]]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`soccer_spadl(dataset: 'Any', *, game_id: 'int | str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Convert a kloppy event dataset to SPADL actions on the 105 x 68 pitch.
 
@@ -521,7 +521,7 @@ frame from any provider kloppy reads is comparable. StatsBomb is the tested path
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `dataset` | `Any` |  | A kloppy `EventDataset` (e.g. from `soccer_open_dataset`). |
-| `game_id` | `Optional[Union[int, str]]` | `None` | Game identifier when the dataset's metadata carries none. |
+| `game_id` | `int \| str \| None` | `None` | Game identifier when the dataset's metadata carries none. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -569,7 +569,7 @@ actions.filter(pl.col("type_name") == "shot").group_by("team_id").len()
 
 ### soccer_xthreat_rate {#soccer_xthreat_rate}
 
-`soccer_xthreat_rate(actions: 'pl.DataFrame', model: 'Optional[XThreat]' = None, *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`soccer_xthreat_rate(actions: 'pl.DataFrame', model: 'XThreat | None' = None, *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Append `xt_value` (Expected Threat added by each successful pass, dribble or cross) to a SPADL frame.
 
@@ -578,7 +578,7 @@ Append `xt_value` (Expected Threat added by each successful pass, dribble or cro
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `actions` | `DataFrame` |  | SPADL actions from `soccer_spadl` (needs `type_name`, `result_name`, start/end coordinates). |
-| `model` | `Optional[XThreat]` | `None` | A fitted `XThreat`; `None` uses the bundled grid. |
+| `model` | `XThreat \| None` | `None` | A fitted `XThreat`; `None` uses the bundled grid. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

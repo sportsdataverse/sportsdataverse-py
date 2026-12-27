@@ -21,14 +21,12 @@ constants (HFA, pace/efficiency baselines) come from
 from __future__ import annotations
 
 import datetime as dt
-from typing import TYPE_CHECKING, Literal, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import numpy as np
 import polars as pl
 
 from sportsdataverse._common import SeasonListLoader as _SeasonListLoader
-from sportsdataverse._temporal import as_date
-
 from sportsdataverse._common.league_context import MIN_COHORT_TEAMS, attach_ranks, attach_sample_sizes
 from sportsdataverse._common.possessions import PRO_FT_POSSESSION_WEIGHT
 from sportsdataverse._common.ratings import (
@@ -38,6 +36,7 @@ from sportsdataverse._common.ratings import (
     overtime_periods,
     regulation_possessions,
 )
+from sportsdataverse._temporal import as_date
 from sportsdataverse.nba.nba_game_page import _repair_shifted_rebounds
 from sportsdataverse.nba.nba_loaders import load_nba_schedule, load_nba_team_boxscore
 from sportsdataverse.nba.nba_prediction_constants import as_of_ratings_split, get_constants
@@ -421,31 +420,31 @@ def _normalize_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
 
 @overload
 def nba_team_ratings(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league_id: str = "00",
-    as_of_date: Union[dt.date, None] = None,
+    as_of_date: dt.date | None = None,
     return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 
 
 @overload
 def nba_team_ratings(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league_id: str = "00",
-    as_of_date: Union[dt.date, None] = None,
+    as_of_date: dt.date | None = None,
     return_as_pandas: Literal[True],
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 
 
 def nba_team_ratings(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league_id: str = "00",
-    as_of_date: Union[dt.date, None] = None,
+    as_of_date: dt.date | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Opponent-adjusted team ratings (AdjOffRtg/AdjDefRtg/AdjNet/AdjPace), as-of-date aware.
 
     Loads schedule + team box score for ``seasons``, optionally filters to

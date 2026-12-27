@@ -7,8 +7,8 @@ from __future__ import annotations
 import json
 import re
 import warnings
+from collections.abc import Iterable
 from io import StringIO
-from typing import Dict, Iterable, List, Optional, Set, Union
 
 import pandas as pd
 import polars as pl
@@ -46,7 +46,7 @@ def _to_output(df: pd.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.Da
 _MLBAM_ID_COLUMNS = ("batter", "pitcher", "on_1b", "on_2b", "on_3b", *(f"fielder_{i}" for i in range(2, 10)), "game_pk")
 
 
-def _pin_id_columns(df: pd.DataFrame) -> List[str]:
+def _pin_id_columns(df: pd.DataFrame) -> list[str]:
     """Cast the MLBAM id columns present in ``df`` to nullable ``Int64``, in place.
 
     Integer-read, integral float-read, and digit-string columns (the ``/gf`` JSON
@@ -54,7 +54,7 @@ def _pin_id_columns(df: pd.DataFrame) -> List[str]:
     or non-numeric value is left as read (never truncated or nulled) and its name is
     returned.
     """
-    uncast: List[str] = []
+    uncast: list[str] = []
     for col in _MLBAM_ID_COLUMNS:
         if col not in df.columns:
             continue
@@ -99,7 +99,7 @@ def _warn_uncast_ids(cols: Iterable[str], stacklevel: int) -> None:
 
 
 def _csv_to_frame(
-    text: str, return_as_pandas: bool = False, uncast_ids: Optional[Set[str]] = None
+    text: str, return_as_pandas: bool = False, uncast_ids: set[str] | None = None
 ) -> pl.DataFrame | pd.DataFrame:
     """Read a Savant CSV into a snake-cased frame with its MLBAM id columns pinned to ``Int64``.
 
@@ -156,7 +156,7 @@ def _numeric_text(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def _html_decode_var(html: str, var_name: str) -> Union[Dict, List, None]:
+def _html_decode_var(html: str, var_name: str) -> dict | list | None:
     """Extract the JSON value assigned to ``var_name`` in an embedded ``<script>``.
 
     Savant pages embed data as ``var serverVals = {...}`` (player pages) or
@@ -181,7 +181,7 @@ def _html_decode_var(html: str, var_name: str) -> Union[Dict, List, None]:
     return None
 
 
-def _html_script_json(html: str, var_name: str) -> Dict:
+def _html_script_json(html: str, var_name: str) -> dict:
     """Object-only convenience over :func:`_html_decode_var` (``{}`` if not a dict)."""
     obj = _html_decode_var(html, var_name)
     return obj if isinstance(obj, dict) else {}
@@ -227,7 +227,7 @@ def parse_mlb_statcast_leaderboard(payload: object, return_as_pandas: bool = Fal
     return _csv_to_frame(payload if isinstance(payload, str) else "", return_as_pandas)
 
 
-def parse_mlb_statcast_gamefeed(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_statcast_gamefeed(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Statcast gamefeed (``/gf``) JSON payload into a tidy per-pitch frame.
 
     The Savant ``/gf`` feed carries the game's pitch-by-pitch tracking under the
@@ -261,7 +261,7 @@ def parse_mlb_statcast_gamefeed(payload: Dict, return_as_pandas: bool = False) -
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
-    rows: List[dict] = []
+    rows: list[dict] = []
     for side in ("team_home", "team_away"):
         v = payload.get(side)
         if isinstance(v, list):
@@ -278,7 +278,7 @@ def parse_mlb_statcast_gamefeed(payload: Dict, return_as_pandas: bool = False) -
     return _to_output(df, return_as_pandas)
 
 
-def parse_mlb_statcast_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_mlb_statcast_schedule(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse the Savant ``/schedule`` JSON into a tidy frame of one row per game.
 
     The feed wraps the standard MLB Stats API schedule under
@@ -302,7 +302,7 @@ def parse_mlb_statcast_schedule(payload: Dict, return_as_pandas: bool = False) -
     dates = sched.get("dates") if isinstance(sched, dict) else None
     if not isinstance(dates, list):
         return _empty_frame(return_as_pandas)
-    games: List[dict] = []
+    games: list[dict] = []
     for d in dates:
         if isinstance(d, dict) and isinstance(d.get("games"), list):
             games.extend(d["games"])
