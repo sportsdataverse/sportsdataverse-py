@@ -24,7 +24,7 @@ values are kept: a test on a missing value gives a missing flag, not 0, and a pl
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
@@ -580,12 +580,12 @@ def clean_cfb_pbp(
     df: pl.DataFrame, *, season: int | None = ..., return_as_pandas: Literal[False] = ...
 ) -> pl.DataFrame: ...
 @overload
-def clean_cfb_pbp(df: pl.DataFrame, *, season: int | None = ..., return_as_pandas: Literal[True]) -> "pd.DataFrame": ...
+def clean_cfb_pbp(df: pl.DataFrame, *, season: int | None = ..., return_as_pandas: Literal[True]) -> pd.DataFrame: ...
 
 
 def clean_cfb_pbp(
     df: pl.DataFrame, *, season: int | None = None, return_as_pandas: bool = False
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Clean cfbfastR-shaped college football plays: settle each play type and add the play flags.
 
     A port of the cleaning step in cfbfastR's play-by-play engine. Use it on plays in cfbfastR's column names:

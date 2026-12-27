@@ -27,23 +27,25 @@ See Also:
 
 from __future__ import annotations
 
-from typing import Any, List, Union
+from typing import Any
 
 import numpy as np
 import polars as pl
 
-from sportsdataverse.mlb.mlb_statcast_extra import mlb_statcast_search
 from sportsdataverse._common.metrics import (
     mae as mae,
+)
+from sportsdataverse._common.metrics import (
     spearman_corr as spearman_corr,
 )
+from sportsdataverse.mlb.mlb_statcast_extra import mlb_statcast_search
 
 #: Documented linear-weight fallback (used only when ``delta_run_exp`` is
 #: absent from the feed -- pre-2015 seasons / MiLB). Values follow Tango,
 #: Lichtman & Dolphin, *The Book* (2007) and the published Statcast
 #: run-value tables: stolen base, caught stealing, wild pitch/passed ball,
 #: and a generic extra-base-taken credit.
-RUN_VALUES: "dict[str, float]" = {
+RUN_VALUES: dict[str, float] = {
     "sb": 0.175,
     "cs": -0.467,
     "wp_pb": 0.27,
@@ -51,7 +53,7 @@ RUN_VALUES: "dict[str, float]" = {
 }
 
 
-def pearson_corr(a: "np.ndarray", b: "np.ndarray") -> float:
+def pearson_corr(a: np.ndarray, b: np.ndarray) -> float:
     """Pearson correlation coefficient between two 1-D arrays.
 
     Args:
@@ -75,7 +77,7 @@ def pearson_corr(a: "np.ndarray", b: "np.ndarray") -> float:
 _COUNT_RV_SCHEMA = {"balls": pl.Int64, "strikes": pl.Int64, "strike_run_value": pl.Float64}
 
 
-def count_strike_run_value(pitches: "pl.DataFrame") -> "pl.DataFrame":
+def count_strike_run_value(pitches: pl.DataFrame) -> pl.DataFrame:
     """Ball-to-strike run-expectancy delta per count, from ``delta_run_exp``.
 
     ``strike_run_value`` is positive = runs **saved by the defense** per
@@ -123,7 +125,7 @@ def count_strike_run_value(pitches: "pl.DataFrame") -> "pl.DataFrame":
     )
 
 
-def event_run_value(pitches: "pl.DataFrame", events: "List[str]") -> float:
+def event_run_value(pitches: pl.DataFrame, events: list[str]) -> float:
     """Empirical run value of an event set, from mean ``delta_run_exp``.
 
     Args:
@@ -152,7 +154,7 @@ def event_run_value(pitches: "pl.DataFrame", events: "List[str]") -> float:
     return float(val) if val is not None else 0.0
 
 
-def as_of_split(events: "pl.DataFrame", cutoff_date: Any, *, date_col: str = "game_date") -> "pl.DataFrame":
+def as_of_split(events: pl.DataFrame, cutoff_date: Any, *, date_col: str = "game_date") -> pl.DataFrame:
     """Leakage boundary: rows strictly before ``cutoff_date`` only.
 
     The predictive path of the stolen-base (and, where predictive,
@@ -181,9 +183,7 @@ def as_of_split(events: "pl.DataFrame", cutoff_date: Any, *, date_col: str = "ga
     return events.filter(pl.col(date_col) < cutoff_date)
 
 
-def _load_season_pitches(
-    seasons: "Union[int, List[int]]", *, return_as_pandas: bool = False, **filters: Any
-) -> "pl.DataFrame":
+def _load_season_pitches(seasons: int | list[int], *, return_as_pandas: bool = False, **filters: Any) -> pl.DataFrame:
     """Thin per-season :func:`mlb_statcast_search` wrapper -- the only
     wire-touching function in the T6.3 fielding/catching/baserunning spine.
 

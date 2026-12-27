@@ -21,8 +21,6 @@ regression) lives in the dev harness and its numbers in the plan ledger.
 
 from __future__ import annotations
 
-from typing import Optional
-
 import numpy as np
 import polars as pl
 
@@ -35,7 +33,7 @@ def postgame_we(
     *,
     method: str = "analytic",
     n_boot: int = 2000,
-    seed: Optional[int] = 0,
+    seed: int | None = 0,
 ) -> pl.DataFrame:
     """Deserved-win probability per game from per-drive EP deltas.
 

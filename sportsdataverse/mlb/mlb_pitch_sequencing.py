@@ -15,7 +15,7 @@ Two compute-on-demand functions, no fitted model:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -43,7 +43,7 @@ _SEQUENCE_RV_SCHEMA: dict = {
 
 def mlb_pitch_tunneling(
     pitches: pl.DataFrame, *, eps: float = 0.01, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-pitch release/plate distance from the previous pitch + tunnel ratio.
 
     Args:
@@ -109,9 +109,7 @@ def mlb_pitch_tunneling(
     return out.to_pandas() if return_as_pandas else out
 
 
-def mlb_sequence_run_value(
-    pitches: pl.DataFrame, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+def mlb_sequence_run_value(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Mean run value grouped by the ordered ``(prev_pitch_type, pitch_type)`` sequence.
 
     Args:

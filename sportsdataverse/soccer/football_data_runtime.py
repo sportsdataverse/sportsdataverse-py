@@ -4,7 +4,7 @@ football-data.co.uk is a static **CSV** archive, not a JSON API. The shared
 no-auth runtime (:mod:`sportsdataverse._codegen_runtime`) decodes JSON only and
 raises ``AssetFetchError`` on a non-JSON 2xx body, so no CSV would ever reach the
 parser. This is the ``torvik_runtime`` pattern: return the parsed
-JSON ``dict`` for a JSON body and the **raw text** for everything else, so
+JSON ``dict`` or ``list`` for a JSON body and the **raw text** for everything else, so
 ``parse_football_data`` receives the CSV it expects.
 
 Courtesy: the site is a static archive on shared hosting -- stay at roughly one
@@ -13,7 +13,7 @@ request per second.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 from sportsdataverse._codegen_runtime import (
     _check_response,
@@ -29,8 +29,8 @@ from sportsdataverse.errors import AssetFetchError
 _UA = "Mozilla/5.0 (sportsdataverse-py; +https://py.sportsdataverse.org)"
 
 
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, str]:
-    """GET ``url`` and return JSON (``dict``) or raw CSV/text (``str``).
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list | str:
+    """GET ``url`` and return JSON (``dict`` or ``list``) or raw CSV/text (``str``).
 
     Args:
         url: Fully-qualified file URL.
@@ -38,7 +38,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, 
         **kwargs: Forwarded to :func:`sportsdataverse.dl_utils.download`.
 
     Returns:
-        ``dict`` for a JSON response, ``str`` for a CSV/text response.
+        ``dict`` or ``list`` for a JSON response, ``str`` for a CSV/text response.
 
     Raises:
         NoDataError: football-data.co.uk answered 404 (no such season/division file).

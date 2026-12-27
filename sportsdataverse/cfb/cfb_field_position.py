@@ -13,7 +13,7 @@ Data availability: hosted ``load_cfb_pbp`` covers 2002-2021 only (2022+
 from __future__ import annotations
 
 from importlib.resources import files
-from typing import TYPE_CHECKING, Literal, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import numpy as np
 import polars as pl
@@ -206,7 +206,7 @@ def load_fp_curve() -> pl.DataFrame:
 
 @overload
 def cfb_field_position(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     exclude_garbage: bool = ...,
     return_as_pandas: Literal[False] = ...,
@@ -215,7 +215,7 @@ def cfb_field_position(
 
 @overload
 def cfb_field_position(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     exclude_garbage: bool = ...,
     return_as_pandas: Literal[True],
@@ -223,11 +223,11 @@ def cfb_field_position(
 
 
 def cfb_field_position(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     exclude_garbage: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Team-season field-position value: avg start, drive EP, margin, pts/drive.
 
     Derives one row per drive from ``load_cfb_pbp``, values each starting

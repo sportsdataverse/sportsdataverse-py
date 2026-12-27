@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Final, Literal, Union, overload
+from typing import TYPE_CHECKING, Final, Literal, overload
 
 import polars as pl
 
@@ -358,7 +358,7 @@ def nba_tracking_aggregate(
     *,
     league_id: str = ...,
     return_as_pandas: bool = ...,
-) -> Union[pl.DataFrame, pd.DataFrame]: ...
+) -> pl.DataFrame | pd.DataFrame: ...
 
 
 def nba_tracking_aggregate(
@@ -369,7 +369,7 @@ def nba_tracking_aggregate(
     *,
     league_id: str = "00",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate ``leaguedashptstats`` tracking data across seasons and season types.
 
     For each ``(season, season_type)`` combination, fetches raw Totals data

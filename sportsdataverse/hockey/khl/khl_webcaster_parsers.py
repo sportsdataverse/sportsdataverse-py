@@ -27,7 +27,7 @@ exception; snake_case columns.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import polars as pl
 
@@ -124,7 +124,7 @@ _STAGES_SCHEMA = {
 }
 
 
-def _end_year(label: Any) -> Optional[int]:
+def _end_year(label: Any) -> int | None:
     """``"2025/2026"`` -> 2026 (the season key is the END year)."""
     return _int(str(label or "").rsplit("/", 1)[-1])
 
@@ -170,7 +170,7 @@ def parse_khl_webcaster_stages(raw: Any, *, return_as_pandas: bool = False, colu
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
     stages = _list(_obj(raw).get("stages_v2"))
-    rows: List[Dict[str, Any]] = [
+    rows: list[dict[str, Any]] = [
         {
             "season": _end_year(_obj(s).get("season")),
             "type": _obj(s).get("type"),

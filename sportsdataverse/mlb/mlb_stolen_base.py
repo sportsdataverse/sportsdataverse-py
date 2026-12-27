@@ -50,7 +50,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Iterable, Mapping
-from typing import TYPE_CHECKING, Any, Union
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -420,7 +420,7 @@ def mlb_stolen_base_value(
     pop_col: str = "pop_2b_sba",
     alpha: float = 2.0,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-runner stolen-base run value, from what each attempt came to.
 
     A stolen base is worth ``RUN_VALUES["sb"]`` and a caught stealing ``RUN_VALUES["cs"]`` (the
@@ -513,7 +513,7 @@ def predict_sb_success(
     pop_col: str = "pop_2b_sba",
     alpha: float = 2.0,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """As-of-date predictive P(success): the surface is fit on history strictly before ``cutoff_date``.
 
     The leakage boundary: :func:`sportsdataverse.mlb.mlb_run_values.as_of_split`

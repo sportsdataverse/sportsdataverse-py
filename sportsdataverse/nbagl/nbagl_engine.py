@@ -18,7 +18,7 @@ Public surface
 
 from __future__ import annotations
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 import pandas as pd
 import polars as pl
@@ -81,7 +81,7 @@ def nbagl_enhanced_pbp(
     game_id: str,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Return a normalized enhanced play-by-play frame for a G-League game.
 
     Fetches the raw ``playbyplayv3`` payload from ``stats.nba.com`` via
@@ -138,7 +138,7 @@ def nbagl_on_court(
     game_id: str,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Return the rotation-keyed on-court player frame for a G-League game.
 
     Makes three network calls (play-by-play v3, game rotation,
@@ -210,7 +210,7 @@ def nbagl_possessions(
     game_id: str,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Return the possession-level lineup stint matrix for a G-League game.
 
     Builds possessions from the enhanced PBP via
@@ -286,7 +286,7 @@ def nbagl_rapm_from_games(
     game_ids: Sequence[str],
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Compute per-player RAPM estimates over a sequence of G-League games.
 
     Iterates *game_ids*, builds the possession-level stint matrix for each

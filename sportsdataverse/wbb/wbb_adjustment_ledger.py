@@ -14,8 +14,6 @@ Example:
 
 from __future__ import annotations
 
-from typing import Union
-
 import pandas as pd
 import polars as pl
 
@@ -27,13 +25,13 @@ __all__ = ["wbb_adjustment_ledger"]
 
 
 def wbb_adjustment_ledger(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     loo: bool = True,
     main_group: bool = False,
     team_names: bool = False,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM.
 
     Delegates to :func:`sportsdataverse.mbb.mbb_adjustment_ledger.mbb_adjustment_ledger`

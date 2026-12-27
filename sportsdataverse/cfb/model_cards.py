@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 #: Cards ship beside the boosters in the packaged model directory.
 _MODEL_DIR = Path(__file__).resolve().parent / "models"
@@ -79,7 +79,7 @@ def card_features(model: str) -> list[str]:
     return list(feats)
 
 
-def card_era_contract(model: str) -> Optional[dict[str, Any]]:
+def card_era_contract(model: str) -> dict[str, Any] | None:
     """The model's rule-era encoding, or ``None`` when it has no era feature.
 
     ``None`` is correct for ``ep_model``, ``wp_naive``, ``wp_spread`` and

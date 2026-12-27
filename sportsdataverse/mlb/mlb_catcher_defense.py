@@ -51,7 +51,7 @@ See Also:
 from __future__ import annotations
 
 import warnings
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -209,12 +209,12 @@ def _blocks_above_expected(opps: pl.DataFrame) -> pl.DataFrame:
 
 
 def mlb_catcher_blocking(
-    pitches: "pl.DataFrame",
-    runners: "Optional[pl.DataFrame]" = None,
+    pitches: pl.DataFrame,
+    runners: pl.DataFrame | None = None,
     *,
     dirt_bin_width: float = 0.2,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-catcher blocking runs: wild pitches and passed balls against the number expected.
 
     Pass ``runners``, MLB's play-by-play runner movements, for a real answer: they hold every wild pitch and passed
@@ -299,11 +299,11 @@ def mlb_catcher_blocking(
 
 
 def mlb_catcher_throwing(
-    sb_attempts: "pl.DataFrame",
-    poptime: "Optional[pl.DataFrame]" = None,
+    sb_attempts: pl.DataFrame,
+    poptime: pl.DataFrame | None = None,
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-catcher caught-stealing (throwing) value = caught-stealing above average.
 
     Mirrors Savant's ``catcher_stealing_runs`` leaderboard: ``throwing_runs =

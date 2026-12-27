@@ -104,14 +104,14 @@ def _score(feats: pl.DataFrame, art: dict) -> pl.DataFrame:
 
 
 @overload
-def wnba_draft_model(draft_year: "int | list[int]", *, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+def wnba_draft_model(draft_year: int | list[int], *, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
 
 
 @overload
-def wnba_draft_model(draft_year: "int | list[int]", *, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+def wnba_draft_model(draft_year: int | list[int], *, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
 
 
-def wnba_draft_model(draft_year: "int | list[int]", *, return_as_pandas: bool = False) -> "pl.DataFrame | pd.DataFrame":
+def wnba_draft_model(draft_year: int | list[int], *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Project WNBA prospect career value + draft probability from draft slot.
 
     Args:

@@ -52,11 +52,12 @@ import os
 import re
 import sys
 import time
+from collections.abc import Callable, Iterable
 from datetime import date, datetime, timedelta
 from functools import partial
 from pathlib import Path
 from statistics import median
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -67,7 +68,7 @@ _ET = ZoneInfo("America/New_York")
 
 #: Earliest season worth harvesting, per provider and league (probed 2026-10-11). Fox NBA
 #: goes back to 1947, but the ESPN hub it is matched to starts in 1994.
-FLOORS: Dict[str, Dict[str, int]] = {
+FLOORS: dict[str, dict[str, int]] = {
     "fox": {"nfl": 2018, "cfb": 2017, "mbb": 2018, "wbb": 2019, "nba": 1994, "wnba": 2019},
     "yahoo": {"nfl": 2013, "cfb": 2013, "nba": 2014, "mbb": 2014, "wbb": 2015, "wnba": 2015},
     "cbs": {"nfl": 2016, "cfb": 2015},
@@ -80,7 +81,7 @@ _FOX_BOX_FLOOR = {"wbb": 2023}
 
 _DEFAULT_RPS = {"fox": 1.0, "yahoo": 1.0, "cbs": 0.5}
 #: Retry only server errors; a 403/429 must surface at once and stop the run.
-_FETCH_KW: Dict[str, Any] = {"num_retries": 2, "retry_statuses": (500, 502, 503, 504), "timeout": 45}
+_FETCH_KW: dict[str, Any] = {"num_retries": 2, "retry_statuses": (500, 502, 503, 504), "timeout": 45}
 _MAX_CONSECUTIVE_FAILURES = 10
 #: A per-game key that failed on this many separate runs is recorded missing even when no later game
 #: in the run answers (a finished season's re-run requests only its broken games).
@@ -113,7 +114,7 @@ class HarvestBlocked(RuntimeError):
 # --------------------------------------------------------------------------- seasons
 
 
-def season_window(league: str, season: int) -> Tuple[date, date]:
+def season_window(league: str, season: int) -> tuple[date, date]:
     """The ET dates a season's games fall in (listing sweep and season check).
 
     Args:
@@ -143,7 +144,7 @@ def season_window(league: str, season: int) -> Tuple[date, date]:
     raise ValueError(f"unknown league {league!r}")
 
 
-def _et_date(value: Optional[str]) -> Optional[date]:
+def _et_date(value: str | None) -> date | None:
     """An ISO timestamp (``Z`` or offset) or ``YYYYMMDD`` -> its US-Eastern calendar date."""
     if not value:
         return None
@@ -159,7 +160,7 @@ def _et_date(value: Optional[str]) -> Optional[date]:
     return parsed.astimezone(_ET).date()
 
 
-def _in_window(day: Optional[date], window: Tuple[date, date], slack: int = 3) -> bool:
+def _in_window(day: date | None, window: tuple[date, date], slack: int = 3) -> bool:
     return day is not None and window[0] - timedelta(days=slack) <= day <= window[1] + timedelta(days=slack)
 
 
@@ -171,7 +172,7 @@ class Store:
 
     def __init__(self, root: Path, provider: str, league: str) -> None:
         self.base = Path(root) / provider / league
-        self._missing: Dict[Tuple[str, int], Dict[str, str]] = {}
+        self._missing: dict[tuple[str, int], dict[str, str]] = {}
         self._failed: dict[tuple[str, int], dict[str, int]] = {}
 
     def _dir(self, endpoint: str, season: int) -> Path:
@@ -180,11 +181,11 @@ class Store:
     def path(self, endpoint: str, season: int, key: str, gz: bool) -> Path:
         return self._dir(endpoint, season) / f"{key}.json{'.gz' if gz else ''}"
 
-    def missing(self, endpoint: str, season: int) -> Dict[str, str]:
+    def missing(self, endpoint: str, season: int) -> dict[str, str]:
         """``key -> reason`` for every key recorded as answering nothing."""
         cache_key = (endpoint, int(season))
         if cache_key not in self._missing:
-            out: Dict[str, str] = {}
+            out: dict[str, str] = {}
             f = self._dir(endpoint, season) / "_missing.tsv"
             if f.exists():
                 for line in f.read_text().splitlines():
@@ -222,7 +223,7 @@ class Store:
             or key in self.missing(endpoint, season)
         )
 
-    def load(self, endpoint: str, season: int, key: str) -> Optional[Any]:
+    def load(self, endpoint: str, season: int, key: str) -> Any | None:
         for gz in (False, True):
             p = self.path(endpoint, season, key, gz)
             if p.exists():
@@ -268,9 +269,9 @@ class Pacer:
         self.failures = 0
         self._consecutive = 0
         self._last = 0.0
-        self._t0: Optional[float] = None
+        self._t0: float | None = None
 
-    def call(self, label: str, fn: Callable[[], Any], counts: bool = True) -> Tuple[str, Any]:
+    def call(self, label: str, fn: Callable[[], Any], counts: bool = True) -> tuple[str, Any]:
         """Run one request at pace.
 
         Args:
@@ -308,7 +309,7 @@ class Pacer:
         self._consecutive = 0
         return "ok", payload
 
-    def _fail(self, label: str, exc: Exception, counts: bool = True) -> Tuple[str, Any]:
+    def _fail(self, label: str, exc: Exception, counts: bool = True) -> tuple[str, Any]:
         self.failures += 1
         logger.warning("%s failed: %s: %s", label, type(exc).__name__, str(exc)[:200])
         if not counts:
@@ -324,7 +325,7 @@ class Pacer:
         return self._consecutive >= _MAX_CONSECUTIVE_FAILURES
 
     @property
-    def seconds_per_request(self) -> Optional[float]:
+    def seconds_per_request(self) -> float | None:
         if not self.n or self._t0 is None:
             return None
         return round((time.monotonic() - self._t0) / self.n, 3)
@@ -337,12 +338,12 @@ def _today() -> date:
     return datetime.now(_ET).date()
 
 
-def _sweep_dates(window: Tuple[date, date]) -> List[date]:
+def _sweep_dates(window: tuple[date, date]) -> list[date]:
     last = min(window[1], _today() - timedelta(days=1))
     return [window[0] + timedelta(days=i) for i in range((last - window[0]).days + 1)]
 
 
-def _fox_events(raw: Any, window: Tuple[date, date]) -> Tuple[List[Dict[str, Any]], int]:
+def _fox_events(raw: Any, window: tuple[date, date]) -> tuple[list[dict[str, Any]], int]:
     """Fox segment -> ``([{id, date, final, settled}], dropped)``, keeping only in-window games.
 
     ``settled``: Fox will not change the game any more (``eventStatus`` 3), which a postponed or
@@ -367,7 +368,7 @@ def _fox_events(raw: Any, window: Tuple[date, date]) -> Tuple[List[Dict[str, Any
     return games, dropped
 
 
-def _fox_segments(league: str, season: int) -> List[str]:
+def _fox_segments(league: str, season: int) -> list[str]:
     """Football segment ids (regular weeks, then postseason); basketball sweeps dates."""
     if league == "nfl":
         return [f"{season}-{w}-1" for w in range(1, 19)] + [f"{season}-{w}-2" for w in range(1, 5)]
@@ -376,12 +377,12 @@ def _fox_segments(league: str, season: int) -> List[str]:
     return [d.strftime("%Y%m%d") for d in _sweep_dates(season_window(league, season))]
 
 
-def fox_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: bool) -> List[Dict[str, Any]]:
+def fox_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: bool) -> list[dict[str, Any]]:
     """Every Fox game of a season from ``league/scores-segment`` (weeks or ET dates)."""
     from sportsdataverse.providers.fox.fox_api import fox_api_league_scores_segment
 
     sport, group, window = _FOX_SPORT[league], _FOX_GROUP.get(league), season_window(league, season)
-    games: Dict[str, Dict[str, Any]] = {}
+    games: dict[str, dict[str, Any]] = {}
     for seg in _fox_segments(league, season):
         raw = None if refresh else store.load("scores_segment", season, seg)
         pending = raw is not None and not all(g["settled"] for g in _fox_events(raw, window)[0])
@@ -410,7 +411,7 @@ def _yahoo_season(league: str, season: int) -> int:
     return season - 1 if league in ("nba", "mbb", "wbb") else season
 
 
-def _yahoo_games(raw: Any) -> List[Dict[str, Any]]:
+def _yahoo_games(raw: Any) -> list[dict[str, Any]]:
     return [g for lg in ((raw or {}).get("data") or {}).get("leagues") or [] for g in lg.get("games") or []]
 
 
@@ -427,20 +428,31 @@ def _yahoo_answers_date(raw: Any, day: date) -> bool:
     return all(abs((d - day).days) <= 1 for d in days)
 
 
-def yahoo_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: bool) -> List[Dict[str, Any]]:
+def _collect_yahoo_games(games: dict[str, dict[str, Any]], raw: Any, window: tuple[date, date]) -> None:
+    """Keep the first eligible listing for each game across overlapping pages."""
+    for g in _yahoo_games(raw):
+        day = _et_date(g.get("startTime"))
+        if not g.get("gameId") or day is None or not _in_window(day, window, slack=0):
+            continue
+        if (g.get("seasonPhase") or "").upper() == "PRESEASON":
+            continue
+        games.setdefault(g["gameId"], {"id": g["gameId"], "date": day.isoformat(), "final": g.get("status") == "FINAL"})
+
+
+def yahoo_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: bool) -> list[dict[str, Any]]:
     """Every Yahoo game id of a season from ``leagueGameIdsByDate`` (``season=`` set), by week."""
     from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_league_game_ids_by_date
 
     slug, window = _YAHOO_LEAGUE[league], season_window(league, season)
     by_date = league in _YAHOO_BY_DATE
     dates = _sweep_dates(window)
-    chunks: List[Tuple[date, date]] = []
+    chunks: list[tuple[date, date]] = []
     start = dates[0] if dates else None
     while start is not None and start <= dates[-1]:
         end = start if by_date else min(start + timedelta(days=_YAHOO_CHUNK_DAYS - 1), dates[-1])
         chunks.append((start, end))
         start = end + timedelta(days=1)
-    games: Dict[str, Dict[str, Any]] = {}
+    games: dict[str, dict[str, Any]] = {}
     while chunks:
         lo, hi = chunks.pop(0)
         # by-date keys differ from range keys, so a stored range listing is never trusted for them
@@ -478,22 +490,14 @@ def yahoo_listing(store: Store, pacer: Pacer, league: str, season: int, refresh:
                     store.miss("game_ids_by_date", season, key, "no-games")
                 continue
             store.put("game_ids_by_date", season, key, raw, gz=False)
-        for g in _yahoo_games(raw):
-            day = _et_date(g.get("startTime"))
-            if not g.get("gameId") or day is None or not _in_window(day, window, slack=0):
-                continue
-            if (g.get("seasonPhase") or "").upper() == "PRESEASON":
-                continue
-            games.setdefault(
-                g["gameId"], {"id": g["gameId"], "date": day.isoformat(), "final": g.get("status") == "FINAL"}
-            )
+        _collect_yahoo_games(games, raw, window)
     return list(games.values())
 
 
 _NAV_RE = re.compile(r"college-football/scoreboard/(FBS|FCS)/(\d{4})/(regular|postseason)/(\d+)")
 
 
-def _cbs_page(pacer: Pacer, url: str) -> Tuple[str, str]:
+def _cbs_page(pacer: Pacer, url: str) -> tuple[str, str]:
     from sportsdataverse._codegen_runtime import _text_body
     from sportsdataverse.dl_utils import download
 
@@ -504,7 +508,17 @@ def _cbs_page(pacer: Pacer, url: str) -> Tuple[str, str]:
     return status, html or ""
 
 
-def cbs_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: bool) -> List[Dict[str, Any]]:
+def _queue_cfb_weeks(html: str, key: str, season: int, seen: set[str], queue: list[tuple[str, str]]) -> None:
+    """Follow the week links for this division once, regular season first."""
+    links = {(d, p, int(w)) for d, s, p, w in _NAV_RE.findall(html) if int(s) == season and d == key[:3]}
+    for d, p, w in sorted(links, key=lambda t: (t[1] != "regular", t[2])):
+        k = f"{d}_{p}_{w}"
+        if k not in seen:
+            seen.add(k)
+            queue.append((k, f"https://www.cbssports.com/college-football/scoreboard/{d}/{season}/{p}/{w}/"))
+
+
+def cbs_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: bool) -> list[dict[str, Any]]:
     """Every CBS game card of a season from the week scoreboard pages (cards stored as JSON).
 
     NFL reads the regular weeks and CBS's postseason weeks (numbered on from the regular
@@ -528,11 +542,11 @@ def cbs_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: b
     else:
         from sportsdataverse.cfb.cbs_pbp.game_id import _CARD_RE
 
-        pages = []
-        for div in ("FBS", "FCS"):
-            first = f"https://www.cbssports.com/college-football/scoreboard/{div}/{season}/regular/1/"
-            pages.append((f"{div}_regular_1", first))
-    games: Dict[str, Dict[str, Any]] = {}
+        pages = [
+            (f"{div}_regular_1", f"https://www.cbssports.com/college-football/scoreboard/{div}/{season}/regular/1/")
+            for div in ("FBS", "FCS")
+        ]
+    games: dict[str, dict[str, Any]] = {}
     queue = list(pages)
     seen = {k for k, _ in queue}
     while queue:
@@ -552,12 +566,7 @@ def cbs_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: b
             elif not store.has("scoreboard", season, key):
                 store.miss("scoreboard", season, key, "season-mismatch" if parsed else "no-cards")
         if nav:
-            links = {(d, p, int(w)) for d, s, p, w in _NAV_RE.findall(html) if int(s) == season and d == key[:3]}
-            for d, p, w in sorted(links, key=lambda t: (t[1] != "regular", t[2])):
-                k = f"{d}_{p}_{w}"
-                if k not in seen:
-                    seen.add(k)
-                    queue.append((k, f"https://www.cbssports.com/college-football/scoreboard/{d}/{season}/{p}/{w}/"))
+            _queue_cfb_weeks(html, key, season, seen, queue)
         for c in (stored or {}).get("cards") or []:
             games.setdefault(
                 c["cbs_game_id"],
@@ -605,9 +614,9 @@ def _fetch_one(
     pacer: Pacer,
     label: str,
     fn: Callable[[], Any],
-    where: Tuple[str, int, str],
-    run: Dict[str, Any],
-) -> Tuple[str, Any]:
+    where: tuple[str, int, str],
+    run: dict[str, Any],
+) -> tuple[str, Any]:
     """One per-game fetch, with its failure strikes; ``run`` is this run's state, updated in place.
 
     Every failed run is a strike in ``_failed.tsv``. A failure of a key struck on an earlier
@@ -641,19 +650,11 @@ def _fetch_one(
     return status, payload
 
 
-def _fetch_games(
-    store: Store,
-    pacer: Pacer,
-    provider: str,
-    league: str,
-    season: int,
-    games: List[Dict[str, Any]],
-    limit: Optional[int],
-) -> Dict[str, Any]:
-    """Fetch and store every completed game's payload(s); returns the season tally."""
-    window = season_window(league, season)
-    tally: Dict[str, Any] = {"written": 0, "skipped": 0, "missing": 0, "failed": 0, "players": []}
-    jobs: List[Tuple[str, Dict[str, Any]]] = []
+def _game_jobs(
+    provider: str, league: str, season: int, games: list[dict[str, Any]]
+) -> list[tuple[str, dict[str, Any]]]:
+    """Choose available endpoints before the fetch limit or cache is applied."""
+    jobs: list[tuple[str, dict[str, Any]]] = []
     if provider == "fox":
         jobs = [("event_data", g) for g in games] if season >= _FOX_BOX_FLOOR.get(league, 0) else []
     elif provider == "yahoo":
@@ -663,8 +664,24 @@ def _fetch_games(
             jobs += [("game_boxscore", g) for g in games]
         if season >= _CBS_PLAYS_FLOOR:
             jobs += [("game_scoring_plays", g) for g in games if g.get("enhanced")]
+    return jobs
+
+
+def _fetch_games(
+    store: Store,
+    pacer: Pacer,
+    provider: str,
+    league: str,
+    season: int,
+    games: list[dict[str, Any]],
+    limit: int | None,
+) -> dict[str, Any]:
+    """Fetch and store every completed game's payload(s); returns the season tally."""
+    window = season_window(league, season)
+    tally: dict[str, Any] = {"written": 0, "skipped": 0, "missing": 0, "failed": 0, "players": []}
+    jobs = _game_jobs(provider, league, season, games)
     fetched = 0
-    run: Dict[str, Any] = {"repeat": [], "missing": 0}
+    run: dict[str, Any] = {"repeat": [], "missing": 0}
     for endpoint, g in jobs:
         if not g.get("final"):
             continue
@@ -731,8 +748,8 @@ def _getter(provider: str, league: str, endpoint: str, gid: str) -> Callable[[],
 
 
 def _payload_problem(
-    provider: str, league: str, endpoint: str, payload: Any, gid: str, season: int, window: Tuple[date, date]
-) -> Optional[str]:
+    provider: str, league: str, endpoint: str, payload: Any, gid: str, season: int, window: tuple[date, date]
+) -> str | None:
     """Why a fetched payload must not be stored, or None when it is good."""
     if not payload:
         return "empty"
@@ -759,8 +776,8 @@ _LISTERS = {"fox": fox_listing, "yahoo": yahoo_listing, "cbs": cbs_listing}
 
 
 def harvest_season(
-    root: Path, provider: str, league: str, season: int, *, limit: Optional[int] = None, listing_only: bool = False
-) -> Dict[str, Any]:
+    root: Path, provider: str, league: str, season: int, *, limit: int | None = None, listing_only: bool = False
+) -> dict[str, Any]:
     """List, then fetch, one provider/league/season into ``root``; returns a summary dict.
 
     Raises:
@@ -783,10 +800,10 @@ def harvest_season(
         sum(1 for g in games if g.get("final")),
         listing_requests,
     )
-    tally: Dict[str, Any] = {"written": 0, "skipped": 0, "missing": 0, "failed": 0, "players": []}
+    tally: dict[str, Any] = {"written": 0, "skipped": 0, "missing": 0, "failed": 0, "players": []}
     if not listing_only:
         tally = _fetch_games(store, pacer, provider, league, season, games, limit)
-    players: List[int] = tally.pop("players")
+    players: list[int] = tally.pop("players")
     return {
         "provider": provider,
         "league": league,
@@ -806,7 +823,7 @@ def harvest_season(
     }
 
 
-def main(argv: Optional[Iterable[str]] = None) -> int:
+def main(argv: Iterable[str] | None = None) -> int:
     """CLI entry point; exit 0 done, 3 blocked by the host, 2 bad arguments."""
     p = argparse.ArgumentParser(prog="python -m sportsdataverse._crosswalk_history", description=__doc__.split("\n")[0])
     p.add_argument("--provider", required=True, choices=sorted(FLOORS))

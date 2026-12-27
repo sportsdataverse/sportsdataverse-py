@@ -11,7 +11,7 @@ is the shared leakage boundary this module honors).
 from __future__ import annotations
 
 import datetime as dt
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
 import numpy as np
 import polars as pl
@@ -100,7 +100,7 @@ def _per_pitcher_trends(group: pl.DataFrame, window: int) -> pl.DataFrame:
 
 def pitcher_appearance_trends(
     pitches: pl.DataFrame, *, window: int = 5, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Leakage-safe per-appearance trailing velocity/workload trends.
 
     Args:
@@ -176,10 +176,10 @@ def _standardize(col: pl.Expr) -> pl.Expr:
 def mlb_injury_risk(
     pitches: pl.DataFrame,
     *,
-    as_of_date: Optional[dt.date] = None,
+    as_of_date: dt.date | None = None,
     window: int = 5,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Composite pitcher injury-risk index from leakage-safe trailing trends.
 
     Args:

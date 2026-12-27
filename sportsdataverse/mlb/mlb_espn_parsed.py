@@ -9,7 +9,8 @@ twins in :mod:`sportsdataverse.baseball.college_baseball.college_baseball_espn_p
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import pandas as pd
 import polars as pl

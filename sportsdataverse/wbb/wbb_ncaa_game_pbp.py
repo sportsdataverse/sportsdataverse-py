@@ -25,7 +25,8 @@ pre-2016 game parsed to zero rows); the catalog entry above records both.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal, Optional, Sequence, Union
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Literal
 
 import polars as pl
 
@@ -51,7 +52,7 @@ __all__ = [
 ]
 
 
-def infer_wbb_period_model(html: str) -> "tuple[int, int, int]":
+def infer_wbb_period_model(html: str) -> tuple[int, int, int]:
     """Tell a halves-era WBB page from a quarters-era one by its first-period clock.
 
     stats.ncaa.org serves one table per period after the line score; the first
@@ -84,7 +85,7 @@ def infer_wbb_period_model(html: str) -> "tuple[int, int, int]":
     return WBB_QUARTERS_MODEL
 
 
-def _period_model_for(season: Optional[object]) -> PeriodModel:
+def _period_model_for(season: object | None) -> PeriodModel:
     # _utf8_id, never str(): season=2015.0 must read "2015" (halves), not "2015.0" (quarters);
     # a NaN / "" season is no season, so it infers the era like None (R853-7)
     sid = _utf8_id(season)
@@ -94,10 +95,10 @@ def _period_model_for(season: Optional[object]) -> PeriodModel:
 def ncaa_wbb_game_pbp(
     game_id: object,
     *,
-    season: Optional[object] = None,
-    fetcher: Optional[_SupportsFetchGamePbp] = None,
+    season: object | None = None,
+    fetcher: _SupportsFetchGamePbp | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Scrape one WBB game's play-by-play (wbigballR ``scrape_game``, era-aware).
 
     Same engine as :func:`sportsdataverse.mbb.mbb_ncaa_game_pbp.ncaa_mbb_game_pbp`
@@ -143,11 +144,11 @@ def ncaa_wbb_game_pbp(
 def ncaa_wbb_play_by_play(
     game_ids: Sequence[object],
     *,
-    season: Optional[object] = None,
-    fetcher: Optional[_SupportsFetchGamePbp] = None,
+    season: object | None = None,
+    fetcher: _SupportsFetchGamePbp | None = None,
     return_as_pandas: bool = False,
     errors: Literal["raise", "skip"] = "raise",
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Scrape many WBB games' play-by-play (wbigballR ``get_play_by_play``, era-aware).
 
     Same driver as :func:`sportsdataverse.mbb.mbb_ncaa_game_pbp.ncaa_mbb_play_by_play`

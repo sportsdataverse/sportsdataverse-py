@@ -49,7 +49,6 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable as _Callable
-from typing import Dict, List
 
 import pandas as pd
 import polars as pl
@@ -119,7 +118,7 @@ def _single_row(payload_dict: object, return_as_pandas: bool) -> pl.DataFrame | 
 # ---------------------------------------------------------------------------
 
 
-def parse_nhl_web_pbp(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_pbp(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_web_pbp()`` into one row per play.
 
     Walks ``payload["plays"]`` (~330 plays per game) and flattens each
@@ -139,7 +138,7 @@ def _space_initial(name: object) -> object:
     return _UNSPACED_INITIAL.sub(r"\1 \2", name) if isinstance(name, str) else name
 
 
-def parse_nhl_web_boxscore(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_boxscore(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_boxscore()`` into one row per (team × player).
 
     Boxscore ships ``playerByGameStats: {awayTeam: {forwards, defense,
@@ -158,7 +157,7 @@ def parse_nhl_web_boxscore(payload: Dict, return_as_pandas: bool = False) -> pl.
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
     by_team = payload.get("playerByGameStats") or {}
-    rows: List[dict] = []
+    rows: list[dict] = []
     for side in ("awayTeam", "homeTeam"):
         team_block = by_team.get(side) or {}
         ha = "away" if side == "awayTeam" else "home"
@@ -173,7 +172,7 @@ def parse_nhl_web_boxscore(payload: Dict, return_as_pandas: bool = False) -> pl.
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_boxscore: rows")
 
 
-def parse_nhl_web_landing(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_landing(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_landing()`` into a single-row game profile.
 
     The landing endpoint ships the game header (id, date, venue, teams,
@@ -185,7 +184,7 @@ def parse_nhl_web_landing(payload: Dict, return_as_pandas: bool = False) -> pl.D
 
 
 def parse_nhl_web_right_rail(
-    payload: Dict,
+    payload: dict,
     section: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame | dict[str, pl.DataFrame | pd.DataFrame]:
@@ -242,7 +241,7 @@ def parse_nhl_web_right_rail(
 # ---------------------------------------------------------------------------
 
 
-def parse_nhl_web_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_schedule(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_web_schedule()`` into one row per scheduled game.
 
     Input: ``{gameWeek: [{date, dayAbbrev, numberOfGames, games: [...]},
@@ -263,7 +262,7 @@ def parse_nhl_web_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_schedule: rows")
 
 
-def parse_nhl_web_score(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_score(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_score()`` into one row per game for the date.
 
     Shape: ``{currentDate, games: [...], gameWeek: [...]}``.
@@ -272,7 +271,7 @@ def parse_nhl_web_score(payload: Dict, return_as_pandas: bool = False) -> pl.Dat
     return _flatten_rows(_as_dict(payload).get("games"), return_as_pandas, where="parse_nhl_web_score: games")
 
 
-def parse_nhl_web_scoreboard(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_scoreboard(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_scoreboard()`` into one row per game across days.
 
     Shape: ``{focusedDate, gamesByDate: [{date, games: [...]}, ...]}``.
@@ -293,7 +292,7 @@ def parse_nhl_web_scoreboard(payload: Dict, return_as_pandas: bool = False) -> p
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_scoreboard: rows")
 
 
-def parse_nhl_web_club_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_club_schedule(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_club_schedule_season()`` / ``_month`` / ``_week``
     into one row per game.
 
@@ -325,14 +324,14 @@ def parse_nhl_web_club_schedule(payload: Dict, return_as_pandas: bool = False) -
 # ---------------------------------------------------------------------------
 
 
-def parse_nhl_web_standings(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_standings(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_standings()`` into one row per team."""
     return _flatten_rows(
         _as_dict(payload).get("standings"), return_as_pandas, where="parse_nhl_web_standings: standings"
     )
 
 
-def parse_nhl_web_standings_season(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_standings_season(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_standings_season()`` into one row per season."""
     return _flatten_rows(
         _as_dict(payload).get("seasons"), return_as_pandas, where="parse_nhl_web_standings_season: seasons"
@@ -345,7 +344,7 @@ def parse_nhl_web_standings_season(payload: Dict, return_as_pandas: bool = False
 
 
 def parse_nhl_web_club_stats(
-    payload: Dict,
+    payload: dict,
     section: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame | dict[str, pl.DataFrame | pd.DataFrame]:
@@ -375,7 +374,7 @@ def parse_nhl_web_club_stats(
     return {name: fn() for name, fn in sub_parsers.items()}
 
 
-def parse_nhl_web_roster(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_roster(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_roster()`` into one row per player.
 
     Shape: ``{forwards: [...], defensemen: [...], goalies: [...]}``.
@@ -394,7 +393,7 @@ def parse_nhl_web_roster(payload: Dict, return_as_pandas: bool = False) -> pl.Da
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_roster: rows")
 
 
-def parse_nhl_web_player_landing(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_player_landing(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_player_landing()`` into a single-row player
     profile. Nested ``featuredStats`` / ``careerTotals`` / ``last5Games``
     sub-frames are stringified — call them out separately if needed.
@@ -402,7 +401,7 @@ def parse_nhl_web_player_landing(payload: Dict, return_as_pandas: bool = False) 
     return _single_row(payload, return_as_pandas)
 
 
-def parse_nhl_web_player_game_log(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_player_game_log(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_player_game_log()`` into one row per game.
 
     Walks ``payload["gameLog"]`` (~76 games per season for a regular
@@ -418,7 +417,7 @@ def parse_nhl_web_player_game_log(payload: Dict, return_as_pandas: bool = False)
 # ---------------------------------------------------------------------------
 
 
-def parse_nhl_web_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_leaders(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_skater_leaders()`` / ``nhl_goalie_leaders()``
     into one row per (category × player).
 
@@ -444,7 +443,7 @@ def parse_nhl_web_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.D
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_leaders: rows")
 
 
-def parse_nhl_web_draft_picks(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_draft_picks(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_draft_picks()`` into one row per pick."""
     return _flatten_rows(_as_dict(payload).get("picks"), return_as_pandas, where="parse_nhl_web_draft_picks: picks")
 
@@ -460,7 +459,7 @@ def parse_nhl_web_player_spotlight(payload: object, return_as_pandas: bool = Fal
     return _flatten_rows(payload, return_as_pandas, where="parse_nhl_web_player_spotlight: payload")
 
 
-def parse_nhl_web_draft_rankings(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_draft_rankings(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_draft_rankings()`` / ``_now()`` into one row per prospect.
 
     Input: ``{draftYear, categoryId, categoryKey, rankings: [...]}``. Each
@@ -483,7 +482,7 @@ def parse_nhl_web_draft_rankings(payload: Dict, return_as_pandas: bool = False) 
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_draft_rankings: rows")
 
 
-def parse_nhl_web_playoff_series(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_playoff_series(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_playoff_series()`` into one row per series game.
 
     Input: ``{round, seriesLetter, topSeedTeam, bottomSeedTeam, games: [...]}``.
@@ -511,7 +510,7 @@ def parse_nhl_web_playoff_series(payload: Dict, return_as_pandas: bool = False) 
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_playoff_series: rows")
 
 
-def parse_nhl_web_playoff_bracket(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_playoff_bracket(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_playoff_bracket()`` into one row per playoff series.
 
     Input: ``{bracketLogo, bracketLogoFr, series: [...]}`` (15 series for a
@@ -524,7 +523,7 @@ def parse_nhl_web_playoff_bracket(payload: Dict, return_as_pandas: bool = False)
     )
 
 
-def parse_nhl_web_playoff_carousel(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_playoff_carousel(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_playoff_carousel()`` into one row per playoff series.
 
     Input: ``{seasonId, currentRound, rounds: [{roundNumber, roundLabel,
@@ -553,7 +552,7 @@ def parse_nhl_web_playoff_carousel(payload: Dict, return_as_pandas: bool = False
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_playoff_carousel: rows")
 
 
-def parse_nhl_web_partner_game_odds(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_partner_game_odds(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_partner_game_odds()`` into one row per (game, team, odds line).
 
     Input: ``{currentOddsDate, lastUpdatedUTC, bettingPartner: {...}, games:
@@ -602,7 +601,7 @@ def parse_nhl_web_partner_game_odds(payload: Dict, return_as_pandas: bool = Fals
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_partner_game_odds: rows")
 
 
-def parse_nhl_web_ppt_replay(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_ppt_replay(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_ppt_replay()`` / ``nhl_ppt_replay_goal()`` into a single row.
 
     Input: the game header (``id``, ``gameDate``, ``awayTeam``, ``homeTeam``,
@@ -620,7 +619,7 @@ def parse_nhl_web_ppt_replay(payload: Dict, return_as_pandas: bool = False) -> p
     return _single_row(row, return_as_pandas)
 
 
-def parse_nhl_web_team_prospects(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_team_prospects(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_team_prospects()`` into one row per prospect.
 
     Shape: ``{forwards: [...], defensemen: [...], goalies: [...]}``. Merges
@@ -638,7 +637,7 @@ def parse_nhl_web_team_prospects(payload: Dict, return_as_pandas: bool = False) 
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_team_prospects: rows")
 
 
-def parse_nhl_web_tv_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_web_tv_schedule(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_tv_schedule()`` into one row per NHL Network broadcast.
 
     Input: ``{date, startDate, endDate, broadcasts: [...]}``. Each

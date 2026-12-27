@@ -10,12 +10,12 @@ never as a model input.
 from __future__ import annotations
 
 import warnings
-from typing import TYPE_CHECKING, Callable, Literal, Optional, Union, overload
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
 from sportsdataverse._temporal import as_date
-
 from sportsdataverse.mlb.mlb_hitting_constants import (
     GRID,
     HIT_EVENTS,
@@ -215,7 +215,7 @@ def mlb_expected_stats(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = ...,
+    puller: Callable[..., pl.DataFrame] | None = ...,
     season_type: str = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
@@ -224,18 +224,18 @@ def mlb_expected_stats(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = ...,
+    puller: Callable[..., pl.DataFrame] | None = ...,
     season_type: str = ...,
     return_as_pandas: Literal[True],
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 def mlb_expected_stats(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = None,
+    puller: Callable[..., pl.DataFrame] | None = None,
     season_type: str = "regular",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per player-season xwOBA/xBA/xSLG from an on-the-fly EV x LA empirical grid.
 
     Pulls pitches via ``puller(start_dt, end_dt, player_type="batter")``, builds

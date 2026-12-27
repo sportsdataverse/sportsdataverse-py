@@ -38,7 +38,7 @@ See Also:
 from __future__ import annotations
 
 import warnings
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -340,12 +340,12 @@ def _advancement_runs() -> pl.Expr:
 
 
 def mlb_baserunning_value(
-    events: Union[pl.DataFrame, pd.DataFrame],
-    sprint_speed: Optional[Union[pl.DataFrame, pd.DataFrame]] = None,
+    events: pl.DataFrame | pd.DataFrame,
+    sprint_speed: pl.DataFrame | pd.DataFrame | None = None,
     *,
     speed_bin: float = 1.0,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-runner baserunning runs from extra bases taken above expected.
 
     Each opportunity is worth ``RUN_VALUES["extra_base"]`` if the runner took the base,

@@ -10,13 +10,13 @@ the WNBA-fitted SD law, dispersion and pace. :func:`player_rates` and
 from __future__ import annotations
 
 import functools
-from typing import Any, Callable
-
-from sportsdataverse.wnba._bind import wnba_doc, wnba_signature
+from collections.abc import Callable
+from typing import Any
 
 from sportsdataverse.nba import nba_player_props as _nba
 from sportsdataverse.nba.nba_player_props import player_rates as player_rates
 from sportsdataverse.nba.nba_player_props import project_player_line as project_player_line
+from sportsdataverse.wnba._bind import wnba_doc, wnba_signature
 
 
 def _bind(core: Callable[..., Any], summary: str) -> functools.partial[Any]:

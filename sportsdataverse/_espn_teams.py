@@ -19,7 +19,8 @@ columns in every league); the teams family tests assert the two agree.
 from __future__ import annotations
 
 import warnings
-from typing import Any, Callable, TypeVar
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 import pandas as pd
 import polars as pl

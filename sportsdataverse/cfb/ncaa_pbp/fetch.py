@@ -36,8 +36,9 @@ import json
 import os
 import threading
 import time
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Dict, Mapping, Optional, Tuple
+from typing import Any
 
 import polars as pl
 from bs4 import BeautifulSoup
@@ -91,15 +92,15 @@ def _pace() -> None:
         _LAST_REQUEST = time.monotonic()
 
 
-def _archive_root(root: "str | Path | None" = None) -> Optional[Path]:
+def _archive_root(root: str | Path | None = None) -> Path | None:
     """The ``ncaa-mfb-football-raw`` checkout to read, or None when none is configured."""
     root = root or os.environ.get(ARCHIVE_DIR_ENV)
     return Path(root) if root else None
 
 
 def _archive_bundle(
-    contest_id: Any, *, season: Optional[int] = None, root: "str | Path | None" = None
-) -> Optional[Dict[str, Any]]:
+    contest_id: Any, *, season: int | None = None, root: str | Path | None = None
+) -> dict[str, Any] | None:
     """The archive bundle for one contest id, or None when the archive does not hold it.
 
     Args:
@@ -138,10 +139,10 @@ def _archive_bundle(
 def _api_bundle(
     contest_id: Any,
     *,
-    season: Optional[int] = None,
-    base_url: "str | None" = None,
+    season: int | None = None,
+    base_url: str | None = None,
     transport: Any = None,
-) -> Optional[Dict[str, Any]]:
+) -> dict[str, Any] | None:
     """The archived bundle from the Data API, or None when it cannot answer.
 
     The same payload :func:`_archive_bundle` returns, read over HTTP from the deployment that
@@ -185,7 +186,7 @@ def _api_bundle(
     return bundle if isinstance(bundle, dict) and bundle else None
 
 
-def _fetch_bundle(contest_id: Any, *, fetcher: Any = None) -> Dict[str, Any]:
+def _fetch_bundle(contest_id: Any, *, fetcher: Any = None) -> dict[str, Any]:
     """Fetch one contest's three pages live from stats.ncaa.org, paced and cache-first.
 
     ``fetcher`` is any object with ``fetch_html(path)`` (the dependency-injection seam
@@ -209,14 +210,14 @@ def _fetch_bundle(contest_id: Any, *, fetcher: Any = None) -> Dict[str, Any]:
 
         with NcaaFetcher.with_browser() as owned:
             return _fetch_bundle(contest_id, fetcher=owned)
-    bundle: Dict[str, Any] = {"contest_id": str(contest_id)}
+    bundle: dict[str, Any] = {"contest_id": str(contest_id)}
     for page in BUNDLE_PAGES:
         _pace()
         bundle[page] = fetcher.fetch_html(f"contests/{contest_id}/{page}")
     return bundle
 
 
-def _resolve_contest_id(idmap_row: Optional[Mapping[str, Any]]) -> Tuple[Optional[str], str]:
+def _resolve_contest_id(idmap_row: Mapping[str, Any] | None) -> tuple[str | None, str]:
     """``(contest id, provenance)`` from the id map; ``(None, "unresolved")`` means hand over.
 
     The id map's ``ncaa_game_id`` is the **stats.ncaa.org contest id**, not an ncaa.com GraphQL
@@ -231,10 +232,10 @@ def _resolve_contest_id(idmap_row: Optional[Mapping[str, Any]]) -> Tuple[Optiona
 
 _TEAM_HREF = "/teams/"
 _CROSSWALK_PATH = Path(__file__).with_name("data") / "ncaa_espn_team_ids_mfb.csv"
-_CROSSWALK: Optional[Dict[str, str]] = None
+_CROSSWALK: dict[str, str] | None = None
 
 
-def _crosswalk() -> Dict[str, str]:
+def _crosswalk() -> dict[str, str]:
     """The vendored ``ncaa_team_id -> espn_team_id`` map (3,191 season-scoped team ids).
 
     Vendored from ``ncaa-mfb-football-raw/mfb/xwalk/espn_team_id.json``. It is the *only* way
@@ -251,13 +252,13 @@ def _crosswalk() -> Dict[str, str]:
     return _CROSSWALK
 
 
-def _ncaa_team_ids(html: str) -> Dict[str, str]:
+def _ncaa_team_ids(html: str) -> dict[str, str]:
     """``{team label: ncaa_team_id}`` from a contest page's ``/teams/{id}`` links.
 
     Every tab of a contest links both clubs; the labeled anchor carries the full team name
     ("FIU Panthers"), which is what matches the linescore's shorter name ("FIU") by prefix.
     """
-    out: Dict[str, str] = {}
+    out: dict[str, str] = {}
     for anchor in BeautifulSoup(html or "", "html.parser").find_all("a"):
         href = anchor.get("href") or ""
         label = anchor.get_text(" ", strip=True)
@@ -266,7 +267,7 @@ def _ncaa_team_ids(html: str) -> Dict[str, str]:
     return out
 
 
-def _espn_team_ids_from_bundle(html: str, linescore_teams: Mapping[str, str]) -> Dict[str, str]:
+def _espn_team_ids_from_bundle(html: str, linescore_teams: Mapping[str, str]) -> dict[str, str]:
     """``{"home"/"away": espn_team_id}`` for the two clubs, from the page + the vendored map.
 
     Args:
@@ -279,7 +280,7 @@ def _espn_team_ids_from_bundle(html: str, linescore_teams: Mapping[str, str]) ->
         absent, so the caller can fall back rather than emit an invented id.
     """
     crosswalk = _crosswalk()
-    out: Dict[str, str] = {}
+    out: dict[str, str] = {}
     for label, ncaa_id in _ncaa_team_ids(html).items():
         espn_id = crosswalk.get(str(ncaa_id))
         if not espn_id:
@@ -296,7 +297,7 @@ def _espn_team_ids_from_bundle(html: str, linescore_teams: Mapping[str, str]) ->
     return out
 
 
-def _espn_team_ids_from_schedule(espn_id: Any, game_date: Optional[str]) -> Dict[str, str]:
+def _espn_team_ids_from_schedule(espn_id: Any, game_date: str | None) -> dict[str, str]:
     """``{"home"/"away": espn_team_id}`` read off ESPN's own schedule for one date, or ``{}``.
 
     The last leg, and the only one that fills a club the vendored crosswalk is missing (303 of

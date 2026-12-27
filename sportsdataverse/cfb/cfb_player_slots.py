@@ -28,7 +28,6 @@ files wrong before ``fumble_recovered_player_*`` reads the recoverer.
 from __future__ import annotations
 
 import re
-from typing import Optional
 
 import polars as pl
 
@@ -36,7 +35,6 @@ from sportsdataverse.cfb._yardage import ball_yards
 from sportsdataverse.football.play_participants import _LATERAL_RE
 from sportsdataverse.football.player_slots import _player_slots, _role_count, _role_id, _role_lists
 from sportsdataverse.football.usage_box import xp_kick_team
-
 
 #: The slots CFB gets ``{slot}_player_id`` and ``{slot}_player_name`` for (``xp_kicker`` gets the id only).
 CFB_SLOTS = (
@@ -251,7 +249,7 @@ def _other_teams_xp_kickers(plays: pl.DataFrame, parts: pl.DataFrame, names: dic
     return {pid: m[0] if len(m) == 1 else None for pid, m in matches.items()}
 
 
-def _add_cfb_player_slots(play_df: pl.DataFrame, parts: Optional[pl.DataFrame] = None) -> pl.DataFrame:
+def _add_cfb_player_slots(play_df: pl.DataFrame, parts: pl.DataFrame | None = None) -> pl.DataFrame:
     """Add the CFB player slots (``{slot}_player_id`` Int64, ``{slot}_player_name``) to a processed plays frame.
 
     Args:
@@ -339,7 +337,7 @@ def _surname(name: pl.Expr) -> pl.Expr:
     )
 
 
-def _trusted_fumble_parts(parts: pl.DataFrame, play_df: Optional[pl.DataFrame] = None) -> pl.DataFrame:
+def _trusted_fumble_parts(parts: pl.DataFrame, play_df: pl.DataFrame | None = None) -> pl.DataFrame:
     """``parts`` with the 2025-26 fumbler and recoverer participants ESPN files wrong nulled (the scalars only).
 
     ESPN sends ``fumbler`` from 2025 (``forcedBy`` and ``recoverer`` from 2014). Measured on the cfb-raw finals
@@ -400,9 +398,7 @@ def _trusted_fumble_parts(parts: pl.DataFrame, play_df: Optional[pl.DataFrame] =
     ).select(parts.columns)
 
 
-def _add_cfb_fumbler(
-    play_df: pl.DataFrame, parts: pl.DataFrame, raw_parts: Optional[pl.DataFrame] = None
-) -> pl.DataFrame:
+def _add_cfb_fumbler(play_df: pl.DataFrame, parts: pl.DataFrame, raw_parts: pl.DataFrame | None = None) -> pl.DataFrame:
     """``fumble_player_id`` (and a missing ``fumble_player_name``) from ESPN's ``fumbler``, where the text agrees.
 
     ESPN sends ``fumbler`` from 2025, and when its ``fumbler`` equals its ``recoverer`` either one can be the copy

@@ -10,8 +10,6 @@ machinery is shared, not re-implemented. See the design spec
 
 from __future__ import annotations
 
-from typing import Optional, Union
-
 import numpy as np
 import pandas as pd
 import polars as pl
@@ -103,10 +101,10 @@ def nba_matchup_drapm(
     season: str,
     *,
     league_id: str = "00",
-    matchups: Optional[pl.DataFrame] = None,
-    config: Optional[PlaytypeConfig] = None,
+    matchups: pl.DataFrame | None = None,
+    config: PlaytypeConfig | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Matchup-based defensive RAPM (offense-quality-controlled).
 
     Fits ``points_allowed_per_100 ~ defender_FE + offense_FE`` via

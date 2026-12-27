@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -37,7 +37,7 @@ def _snake_columns(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def _empty_frame(return_as_pandas: bool = False) -> Union[pl.DataFrame, pd.DataFrame]:
+def _empty_frame(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Return an appropriately-typed empty frame."""
     df = pd.DataFrame()
     return df if return_as_pandas else pl.DataFrame()
@@ -82,7 +82,7 @@ def _whole_numbers(df: pd.DataFrame, records: list[Any], sep: str = ".", prefix:
     tops = {str(k) for r in records if isinstance(r, dict) for k in r}
     tops = {t for t in tops if any(n == t or n.startswith(f"{t}{sep}") for n in names)}
     rows = [_leaves(r, sep, tops) if isinstance(r, dict) else {} for r in records]
-    for column, name in zip(gapped, names):
+    for column, name in zip(gapped, names, strict=False):
         cells = [r.get(name) for r in rows]
         cells = [None if isinstance(v, float) and v != v else v for v in cells]
         present = [v for v in cells if v is not None]

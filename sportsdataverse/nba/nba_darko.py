@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Generator
 from dataclasses import dataclass, field
-from typing import Dict, Generator, List, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -18,7 +18,7 @@ _LOG = logging.getLogger(__name__)
 class AgingCurve:
     """Empirical aging deltas: ``delta_by_age[a]`` = expected rating change aging a -> a+1."""
 
-    delta_by_age: Dict[int, float] = field(default_factory=dict)
+    delta_by_age: dict[int, float] = field(default_factory=dict)
 
     def delta(self, age: float) -> float:
         """Aging drift for a player of (rounded) ``age``; 0.0 outside the fitted range."""
@@ -75,7 +75,7 @@ def _kalman_filter(
     obs_base: float,
     *,
     p0: float = 100.0,
-) -> Tuple[float, float, np.ndarray, np.ndarray]:
+) -> tuple[float, float, np.ndarray, np.ndarray]:
     """Run the per-player Kalman filter over an ordered season rating series.
 
     State: latent skill; drift = ``aging_curve.delta(age[t-1])``, process var ``q``;
@@ -119,7 +119,7 @@ def _forecast(
     age_last: float,
     aging_curve: AgingCurve,
     q: float,
-) -> Tuple[float, float]:
+) -> tuple[float, float]:
     """Forecast next season: skill + aging drift, SD = sqrt(P_final + q).
 
     Args:
@@ -141,7 +141,7 @@ def _forecast(
 def _player_series(
     panel: pl.DataFrame,
     ages: pl.DataFrame,
-) -> Generator[Tuple[int, np.ndarray, np.ndarray, np.ndarray, np.ndarray], None, None]:
+) -> Generator[tuple[int, np.ndarray, np.ndarray, np.ndarray, np.ndarray], None, None]:
     """Yield ``(player_id, seasons, ratings, ages, weights)`` per player, season-ordered."""
     w = "weight" if "weight" in panel.columns else None
     df = panel.join(ages, on=["player_id", "season"], how="inner").sort(["player_id", "season"])
@@ -157,7 +157,7 @@ def _player_series(
 
 def _neg_loglik(
     log_params: np.ndarray,
-    series: List[Tuple[int, np.ndarray, np.ndarray, np.ndarray, np.ndarray]],
+    series: list[tuple[int, np.ndarray, np.ndarray, np.ndarray, np.ndarray]],
     aging_curve: AgingCurve,
 ) -> float:
     """Negative one-step-ahead Gaussian log-likelihood over all players (for MLE)."""
@@ -176,7 +176,7 @@ def _neg_loglik(
 
 
 def _lag1_autocorr(
-    series: "List[Tuple[int, np.ndarray, np.ndarray, np.ndarray, np.ndarray]]",
+    series: list[tuple[int, np.ndarray, np.ndarray, np.ndarray, np.ndarray]],
 ) -> float:
     """Pooled raw lag-1 autocorrelation of ratings across all players.
 
@@ -184,8 +184,8 @@ def _lag1_autocorr(
     (between-player skill variance) is included in the correlation.  High autocorr
     indicates strong persistent skill; near-zero indicates pure noise.
     """
-    xs: List[float] = []
-    ys: List[float] = []
+    xs: list[float] = []
+    ys: list[float] = []
     for _pid, _seasons, ratings, _ages, _weights in series:
         for t in range(len(ratings) - 1):
             xs.append(float(ratings[t]))
@@ -204,9 +204,9 @@ def _fit_noise_params(
     ages: pl.DataFrame,
     aging_curve: AgingCurve,
     *,
-    defaults: Tuple[float, float] = (0.25, 1.0),
+    defaults: tuple[float, float] = (0.25, 1.0),
     _rho_min: float = 0.05,
-) -> Tuple[float, float]:
+) -> tuple[float, float]:
     """MLE-fit ``(q, obs_base)`` by maximizing one-step-ahead forecast log-likelihood.
 
     A moment-based lower bound on ``q`` is applied after MLE to prevent the degenerate
@@ -279,9 +279,9 @@ def darko_forecast_accuracy(
     panel: pl.DataFrame,
     ages: pl.DataFrame,
     *,
-    aging_curve: "AgingCurve | None" = None,
-    process_var: "float | None" = None,
-    obs_base: "float | None" = None,
+    aging_curve: AgingCurve | None = None,
+    process_var: float | None = None,
+    obs_base: float | None = None,
     min_history: int = 1,
 ) -> ForecastResult:
     """Holdout forecast accuracy: for each transition, forecast N+1 from history <= N vs actual.
@@ -334,9 +334,9 @@ def darko_forecast_accuracy(
     else:
         q, ob = process_var, obs_base
 
-    preds: List[float] = []
-    actuals: List[float] = []
-    base: List[float] = []
+    preds: list[float] = []
+    actuals: list[float] = []
+    base: list[float] = []
     for _pid, _seasons, ratings, ages_seq, weights in _player_series(panel, ages):
         for t in range(min_history, len(ratings) - 1):
             s_f, P_f, _sp, _iv = _kalman_filter(ratings[: t + 1], ages_seq[: t + 1], weights[: t + 1], curve, q, ob)
@@ -359,11 +359,11 @@ def nba_darko(
     panel: pl.DataFrame,
     ages: pl.DataFrame,
     *,
-    aging_curve: "AgingCurve | None" = None,
-    process_var: "float | None" = None,
-    obs_base: "float | None" = None,
+    aging_curve: AgingCurve | None = None,
+    process_var: float | None = None,
+    obs_base: float | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Project each player's next-season rating via a per-player Kalman filter + aging curve.
 
     Args:
@@ -392,7 +392,7 @@ def nba_darko(
     else:
         q = process_var
         ob = obs_base
-    rows: List[Dict[str, object]] = []
+    rows: list[dict[str, object]] = []
     for pid, seasons, ratings, ages_seq, weights in _player_series(panel, ages):
         s_final, P_final, _sp, _iv = _kalman_filter(ratings, ages_seq, weights, curve, q, ob)
         proj, sd = _forecast(s_final, P_final, float(ages_seq[-1]), curve, q)

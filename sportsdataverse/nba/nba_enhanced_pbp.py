@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import re
-from itertools import pairwise
 from collections import Counter, defaultdict
-from typing import Any, Union
+from itertools import pairwise
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -15,7 +15,6 @@ from sportsdataverse.dl_utils import underscore
 from sportsdataverse.nba import nba_pbp_constants as C
 from sportsdataverse.nba.nba_lineups import _fold_name, _parse_sub_in_name
 from sportsdataverse.nba.nba_v3_descriptors import add_v3_descriptors
-
 
 # ---------------------------------------------------------------------------
 # Network fetchers (injectable for offline tests)
@@ -670,7 +669,7 @@ def nba_enhanced_pbp(
     league_id: str = "00",
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch and parse enhanced v3 play-by-play for a single game.
 
     Combines a live network call to ``nba_stats_playbyplayv3`` with

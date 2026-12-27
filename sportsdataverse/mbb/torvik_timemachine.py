@@ -27,7 +27,6 @@ import datetime
 import io
 import zipfile
 import zlib
-from typing import Union
 from urllib.parse import urlsplit
 
 import pandas as pd
@@ -70,7 +69,7 @@ def _read_bundle(raw: bytes, url: str) -> pl.DataFrame:
 
 def torvik_ratings_daily(
     year: int, *, as_of: datetime.date | None = None, return_as_pandas: bool = False
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Bart Torvik's men's T-Rank ratings for each day the host archived, or as they stood on one date.
 
     Endpoint: ``GET https://barttorvik.com/timemachine/bundles/{year}_team_results_daily.zip``

@@ -8,8 +8,6 @@ play-type mix predicts is *positive* ball-security skill. See the design spec
 
 from __future__ import annotations
 
-from typing import Optional, Union
-
 import pandas as pd
 import polars as pl
 
@@ -30,10 +28,10 @@ def nba_expected_turnovers(
     season: str,
     *,
     league_id: str = "00",
-    base: Optional[pl.DataFrame] = None,
-    player_mix: Optional[pl.DataFrame] = None,
+    base: pl.DataFrame | None = None,
+    player_mix: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Expected TOV + residual ball-security skill from Synergy play-type mix.
 
     ``lg_to_rate_t`` = poss-weighted league mean of ``turnover_freq`` for play
