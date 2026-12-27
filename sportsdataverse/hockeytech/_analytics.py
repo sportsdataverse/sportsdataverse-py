@@ -7,8 +7,10 @@ attempts = shot + blocked_shot + goal. Both metrics are proxies; outputs carry
 
 from __future__ import annotations
 
+from collections import defaultdict
+from collections.abc import Iterator
 import math
-from typing import Any, Optional
+from typing import Any
 
 import polars as pl
 
@@ -438,7 +440,7 @@ def build_on_ice(pbp: pl.DataFrame, shifts: pl.DataFrame, goal_epsilon_s: int = 
     return out.drop("_eidx")
 
 
-def add_strength_state(pbp: pl.DataFrame, goalie_ids: "list | set | None" = None) -> pl.DataFrame:
+def add_strength_state(pbp: pl.DataFrame, goalie_ids: list | set | None = None) -> pl.DataFrame:
     """Derive ``strength_state`` + skater counts from on-ice ids.
 
     Requires ``on_ice_home`` / ``on_ice_away`` (comma-joined player ids, from
@@ -601,6 +603,38 @@ _CORSI_FENWICK_ON_ICE_SCHEMA = {
 }
 
 
+def _shot_sides(pbp: pl.DataFrame) -> Iterator[tuple[list[str], list[str], bool]]:
+    """Yield attacking and defending skaters and whether each known-side attempt counts for Fenwick."""
+    shot_events = {"shot", "blocked_shot", "goal"}
+    fenwick_events = {"shot", "goal"}
+
+    for row in pbp.iter_rows(named=True):
+        event = row.get("event")
+        if event not in shot_events:
+            continue
+
+        team_id = row.get("team_id")
+        home_team_id = row.get("home_team_id")
+        on_ice_home_raw = row.get("on_ice_home")
+        on_ice_away_raw = row.get("on_ice_away")
+
+        # no game summary (MJHL: gc/gamesummary is denied) leaves home_team_id null, or "" in a String frame: the
+        # side of the event is unknown, so the row is skipped rather than every shot credited to the away skaters
+        if team_id is None or home_team_id is None or str(home_team_id).strip() == "":
+            continue
+        if on_ice_home_raw is None or on_ice_away_raw is None:
+            continue
+
+        is_home_event = str(team_id) == str(home_team_id)
+        for_players_raw = on_ice_home_raw if is_home_event else on_ice_away_raw
+        against_players_raw = on_ice_away_raw if is_home_event else on_ice_home_raw
+
+        for_players = [p.strip() for p in str(for_players_raw).split(",") if p.strip()]
+        against_players = [p.strip() for p in str(against_players_raw).split(",") if p.strip()]
+
+        yield for_players, against_players, event in fenwick_events
+
+
 def corsi_fenwick_on_ice(pbp: pl.DataFrame) -> pl.DataFrame:
     """Player-level on-ice shot-attempt metrics (Corsi and Fenwick proxies).
 
@@ -646,49 +680,15 @@ def corsi_fenwick_on_ice(pbp: pl.DataFrame) -> pl.DataFrame:
         return empty
 
     # Accumulate CF/CA/FF/FA per player_id (string key)
-    stats: dict[str, dict[str, int]] = {}
+    stats: dict[str, dict[str, int]] = defaultdict(lambda: {"cf": 0, "ca": 0, "ff": 0, "fa": 0})
 
-    def _ensure(pid: str) -> None:
-        if pid not in stats:
-            stats[pid] = {"cf": 0, "ca": 0, "ff": 0, "fa": 0}
-
-    shot_events = {"shot", "blocked_shot", "goal"}
-    fenwick_events = {"shot", "goal"}
-
-    for row in pbp.iter_rows(named=True):
-        event = row.get("event")
-        if event not in shot_events:
-            continue
-
-        team_id = row.get("team_id")
-        home_team_id = row.get("home_team_id")
-        on_ice_home_raw = row.get("on_ice_home")
-        on_ice_away_raw = row.get("on_ice_away")
-
-        # no game summary (MJHL: gc/gamesummary is denied) leaves home_team_id null, or "" in a String frame: the
-        # side of the event is unknown, so the row is skipped rather than every shot credited to the away skaters
-        if team_id is None or home_team_id is None or str(home_team_id).strip() == "":
-            continue
-        if on_ice_home_raw is None or on_ice_away_raw is None:
-            continue
-
-        is_home_event = str(team_id) == str(home_team_id)
-        for_players_raw = on_ice_home_raw if is_home_event else on_ice_away_raw
-        against_players_raw = on_ice_away_raw if is_home_event else on_ice_home_raw
-
-        for_players = [p.strip() for p in str(for_players_raw).split(",") if p.strip()]
-        against_players = [p.strip() for p in str(against_players_raw).split(",") if p.strip()]
-
-        is_fenwick = event in fenwick_events
-
+    for for_players, against_players, is_fenwick in _shot_sides(pbp):
         for pid in for_players:
-            _ensure(pid)
             stats[pid]["cf"] += 1
             if is_fenwick:
                 stats[pid]["ff"] += 1
 
         for pid in against_players:
-            _ensure(pid)
             stats[pid]["ca"] += 1
             if is_fenwick:
                 stats[pid]["fa"] += 1
@@ -714,6 +714,51 @@ def corsi_fenwick_on_ice(pbp: pl.DataFrame) -> pl.DataFrame:
     # the on-ice strings carry the ids as text; the frame carries them Int64 like every HockeyTech id (task 5.2)
     out = pl.DataFrame(rows, schema={**_CORSI_FENWICK_ON_ICE_SCHEMA, "player_id": pl.Utf8})
     return _cast_ids_int64(out, ["player_id"])
+
+
+def _penalty_windows(df: pl.DataFrame, pens_df: pl.DataFrame) -> list[tuple[float, float, str]]:
+    """Build valid penalty windows in feed order. Only a valid prior window can claim a goal."""
+    # Derive advantage_team: the team NOT penalized (penalized = team_id on penalty row).
+    # advantage_team = away_team_id if penalized==home_team_id, else home_team_id.
+    pens_df = pens_df.with_columns(
+        advantage_team=pl.when(pl.col("team_id") == pl.col("home_team_id"))
+        .then(pl.col("away_team_id"))
+        .otherwise(pl.col("home_team_id"))
+    )
+
+    # Build penalty interval list: (start_sec, end_sec, advantage_team_id).
+    # penalty_length is a string (e.g. "2") representing minutes.
+    penalty_length_s = pens_df["penalty_length"].cast(pl.Float64, strict=False) * 60.0
+    starts = pens_df["sec_from_start"].cast(pl.Float64, strict=False)
+    ends = starts + penalty_length_s
+    adv_teams = pens_df["advantage_team"].to_list()
+    starts_list = starts.to_list()
+    ends_list = ends.to_list()
+
+    # Extract goal times for PP-end truncation.
+    goal_times = (
+        df.filter(pl.col("event") == "goal")
+        .filter(pl.col("sec_from_start").is_not_null())["sec_from_start"]
+        .cast(pl.Float64, strict=False)
+        .to_list()
+    )
+    goal_times_sorted = sorted(t for t in goal_times if t is not None)
+
+    # Truncate each penalty window at first goal within it.
+    # Mirrors the R loop: for each penalty find the first goal in the PP window;
+    # if found, set end_power_play = goal.sec_from_start.
+    pen_intervals: list[tuple[float, float, str]] = []
+    for s, e, adv in zip(starts_list, ends_list, adv_teams, strict=True):
+        if s is None or e is None:
+            continue
+        # Find goals in [s, e] that are after previous penalty's end (if any).
+        prev_end = pen_intervals[-1][1] if pen_intervals else None
+        for g in goal_times_sorted:
+            if s <= g <= e and (prev_end is None or g > prev_end):
+                e = g
+                break
+        pen_intervals.append((float(s), float(e), str(adv) if adv is not None else ""))
+    return pen_intervals
 
 
 def backfill_power_play(df: pl.DataFrame) -> pl.DataFrame:
@@ -777,50 +822,8 @@ def backfill_power_play(df: pl.DataFrame) -> pl.DataFrame:
         # No PP penalties -- nothing to back-fill.
         return df
 
-    # Derive advantage_team: the team NOT penalized (penalized = team_id on penalty row).
-    # advantage_team = away_team_id if penalized==home_team_id, else home_team_id.
-    pens_df = pens_df.with_columns(
-        advantage_team=pl.when(pl.col("team_id") == pl.col("home_team_id"))
-        .then(pl.col("away_team_id"))
-        .otherwise(pl.col("home_team_id"))
-    )
-
-    # Build penalty interval list: (start_sec, end_sec, advantage_team_id).
-    # penalty_length is a string (e.g. "2") representing minutes.
-    penalty_length_s = pens_df["penalty_length"].cast(pl.Float64, strict=False) * 60.0
-    starts = pens_df["sec_from_start"].cast(pl.Float64, strict=False)
-    ends = starts + penalty_length_s
-    adv_teams = pens_df["advantage_team"].to_list()
-    starts_list = starts.to_list()
-    ends_list = ends.to_list()
-
-    # Extract goal times for PP-end truncation.
-    goal_times = (
-        df.filter(pl.col("event") == "goal")
-        .filter(pl.col("sec_from_start").is_not_null())["sec_from_start"]
-        .cast(pl.Float64, strict=False)
-        .to_list()
-    )
-    goal_times_sorted = sorted(t for t in goal_times if t is not None)
-
-    # Truncate each penalty window at first goal within it.
-    # Mirrors the R loop: for each penalty find the first goal in the PP window;
-    # if found, set end_power_play = goal.sec_from_start.
-    pen_intervals: list[tuple[float, float, str]] = []
-    for i, (s, e, adv) in enumerate(zip(starts_list, ends_list, adv_teams)):
-        if s is None or e is None:
-            continue
-        # Find goals in [s, e] that are after previous penalty's end (if any).
-        prev_end = pen_intervals[i - 1][1] if i > 0 and pen_intervals else None
-        for g in goal_times_sorted:
-            if g >= s and g <= e:
-                if prev_end is None or g > prev_end:
-                    e = g
-                    break
-        pen_intervals.append((float(s), float(e), str(adv) if adv is not None else ""))
-
+    pen_intervals = _penalty_windows(df, pens_df)
     # Back-fill shot/faceoff rows using the computed intervals.
-    # We do this row-by-row via map_elements for correctness (intervals can overlap).
     event_col = df["event"].to_list()
     sec_col = df["sec_from_start"].cast(pl.Float64, strict=False).to_list()
     team_col = df["team_id"].to_list()
@@ -830,10 +833,8 @@ def backfill_power_play(df: pl.DataFrame) -> pl.DataFrame:
     new_pp = list(pp_col)
     new_sh = list(sh_col)
 
-    for idx, (ev, sec, team) in enumerate(zip(event_col, sec_col, team_col)):
-        if ev not in ("shot", "faceoff"):
-            continue
-        if sec is None:
+    for idx, (ev, sec, team) in enumerate(zip(event_col, sec_col, team_col, strict=True)):
+        if ev not in ("shot", "faceoff") or sec is None:
             continue
         for ps, pe, adv in pen_intervals:
             if ps <= sec <= pe:
@@ -852,7 +853,7 @@ def backfill_power_play(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _meta_id(value: Any) -> Optional[int]:
+def _meta_id(value: Any) -> int | None:
     """A game-summary id as an ``int`` (task 5.2); ``None`` when absent or not an integer (was ``""``)."""
     text = str(value).strip() if value is not None else ""
     return int(text) if text.lstrip("-").isdigit() else None
@@ -863,8 +864,8 @@ def enrich_pbp(
     league: str,
     game_id: int,
     *,
-    meta_payload: Optional[Any] = None,
-    shifts_payload: Optional[Any] = None,
+    meta_payload: Any | None = None,
+    shifts_payload: Any | None = None,
     return_as_pandas: bool = False,
 ) -> Any:
     """Enrich a parsed HockeyTech PBP frame — league-generic.
@@ -959,7 +960,7 @@ def enrich_pbp(
 
     game_date: str = str(gs_meta.get("date_played") or gs.get("game_date_iso_8601") or gs.get("game_date") or "")
     game_season_raw = game_date[:4] if game_date else None
-    game_season: Optional[int] = int(game_season_raw) if game_season_raw and game_season_raw.isdigit() else None
+    game_season: int | None = int(game_season_raw) if game_season_raw and game_season_raw.isdigit() else None
     game_season_id = _meta_id(gs_meta.get("season_id"))
 
     # ------------------------------------------------------------------

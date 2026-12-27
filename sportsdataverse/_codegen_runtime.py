@@ -17,7 +17,8 @@ import time
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any, Callable, Dict, Iterator, List, Literal, Optional, TypeVar, cast, overload
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast, overload
+from collections.abc import Callable, Iterator
 from urllib.parse import quote, urlsplit
 
 import polars as pl
@@ -77,7 +78,7 @@ def _page_of(rows: Any) -> str:
     return ""
 
 
-def _from_rows(rows: List[Any]) -> pl.DataFrame:
+def _from_rows(rows: list[Any]) -> pl.DataFrame:
     """Rows of a feed -> a frame with every row kept, for a table whose columns are all plain values.
 
     polars refuses a list among plain values (and an object among numbers nulls the numbers), so one odd value would
@@ -103,7 +104,7 @@ def _from_rows(rows: List[Any]) -> pl.DataFrame:
     return df
 
 
-def _cast_ids_int64(df: pl.DataFrame, cols: List[str], dtype: Any = pl.Int64) -> pl.DataFrame:
+def _cast_ids_int64(df: pl.DataFrame, cols: list[str], dtype: Any = pl.Int64) -> pl.DataFrame:
     """Canonicalize id columns to ``Int64`` (or ``dtype``) at the loader boundary.
 
     Producers have shipped the same ESPN id as ``String``, ``Int32`` and ``Int64``
@@ -154,7 +155,7 @@ def _cast_ids_int64(df: pl.DataFrame, cols: List[str], dtype: Any = pl.Int64) ->
     return df
 
 
-def _cast_ids_int32(df: pl.DataFrame, cols: List[str]) -> pl.DataFrame:
+def _cast_ids_int32(df: pl.DataFrame, cols: list[str]) -> pl.DataFrame:
     """:func:`_cast_ids_int64` to ``Int32``: a String id whose release family ships it as ``Int32`` elsewhere.
 
     ESPN basketball ``game_rosters.game_id`` and ``rosters.athlete_id`` are String while the pbp, box, schedule
@@ -171,7 +172,7 @@ def _cast_ids_int32(df: pl.DataFrame, cols: List[str]) -> pl.DataFrame:
     return _cast_ids_int64(df, cols, pl.Int32)
 
 
-def _alias_columns(df: pl.DataFrame, aliases: Dict[str, str]) -> pl.DataFrame:
+def _alias_columns(df: pl.DataFrame, aliases: dict[str, str]) -> pl.DataFrame:
     """Emit both names of a renamed column so a release can rename it without breaking callers.
 
     ``aliases`` maps each new (canonical) name to its deprecated old name. Whichever of the pair the
@@ -354,7 +355,7 @@ def _documented_empty(name: str, arrow: bool = False) -> Callable[[_Fn], _Fn]:
 
     def wrap(parse: _Fn) -> _Fn:
         @functools.wraps(parse)
-        def wrapper(*args: Any, documented_table: Optional[str] = None, **kwargs: Any) -> Any:
+        def wrapper(*args: Any, documented_table: str | None = None, **kwargs: Any) -> Any:
             out = parse(*args, **kwargs)
             table = documented_table or (None if _league_tables(name) else name)
             if table is None or not hasattr(out, "columns") or len(out.columns):
@@ -415,7 +416,7 @@ def _espn_not_supported(url: str, text: str) -> bool:
     )
 
 
-def _check_status(url: str, status: Any, text: str = "", *, label: Optional[str] = None) -> None:
+def _check_status(url: str, status: Any, text: str = "", *, label: str | None = None) -> None:
     """Raise unless ``status`` is 2xx, so a failed fetch never reaches a parser as data.
 
     * 404 -> :class:`~sportsdataverse.errors.NoDataError`: the host answered "nothing here".
@@ -583,7 +584,7 @@ def _no_content_is_unknown(fn: _Fn) -> _Fn:
     return cast(_Fn, wrapper)
 
 
-def _no_content_transport(transport: Optional[Callable[..., Any]] = None) -> Callable[..., Any]:
+def _no_content_transport(transport: Callable[..., Any] | None = None) -> Callable[..., Any]:
     """A ``transport`` for :func:`_download_json` that raises :class:`_NoContent` on a 204 / 205.
 
     For a runtime whose ``_get`` carries :func:`_no_content_is_empty`. ``transport`` defaults to this
@@ -643,9 +644,7 @@ def _json_body(resp: Any, url: str) -> Any:
     return _json_text(url, status, getattr(resp, "text", "") or "")
 
 
-def _referer_get(
-    fetch: Callable[..., Any], referer: str, url: str, params: Optional[dict], kwargs: dict[str, Any]
-) -> Any:
+def _referer_get(fetch: Callable[..., Any], referer: str, url: str, params: dict | None, kwargs: dict[str, Any]) -> Any:
     """The shared body of the ``mls_api`` / ``nwsl_api`` getters (A-L8): GET ``url`` as JSON with a site
     ``Referer`` and :data:`_CHROME_UA`, a caller's ``headers`` mapping winning key-by-key.
 
@@ -710,11 +709,11 @@ def _download_json(transport: Callable[..., Any], url: str, **kwargs: Any) -> An
 
 def _get(
     url: str,
-    params: Optional[dict] = None,
+    params: dict | None = None,
     data: Any = None,
     json: Any = None,
     *,
-    transport: Optional[Callable[..., Any]] = None,
+    transport: Callable[..., Any] | None = None,
     **kwargs: Any,
 ) -> Any:
     """GET ``url`` as JSON, or POST it when a ``data`` (form) or ``json`` body is given.
@@ -869,7 +868,7 @@ def _id_text(value: Any) -> str:
     return _wire_text(value)
 
 
-def _csv(values: Any) -> Optional[str]:
+def _csv(values: Any) -> str | None:
     """Join an iterable into a comma-separated string; pass scalar / None through.
 
     Any iterable joins (a numpy array, a polars Series and a range included); a set
@@ -920,7 +919,7 @@ _TRUE_TEXT = frozenset({"true", "1"})
 _FALSE_TEXT = frozenset({"false", "0"})
 
 
-def bool_str(value: Any, name: str = "value") -> Optional[str]:
+def bool_str(value: Any, name: str = "value") -> str | None:
     """Coerce a truthy/falsey value to the lowercase ``"true"``/``"false"`` ESPN expects.
 
     Passes ``None`` through unchanged so ``_get`` still strips it. A string is parsed,
@@ -971,7 +970,7 @@ def _season(value: Any) -> int:
     raise ValueError(f"seasons must be a year or an iterable of years; got {value!r}")
 
 
-def _as_season_list(seasons: Any) -> List[int]:
+def _as_season_list(seasons: Any) -> list[int]:
     """Normalize an int / iterable of seasons to a list of ints (A-M6).
 
     A numpy integer, ``2024.0``, a numpy array and a polars Series all work; a
@@ -1110,7 +1109,7 @@ def _classify_release_failure(url: str, original: BaseException) -> None:
         raise AssetFetchError(f"release asset fetch failed with HTTP {status}: {url}") from original
 
 
-def _read_release_parquet(url: str) -> Optional[pl.DataFrame]:
+def _read_release_parquet(url: str) -> pl.DataFrame | None:
     """404-safe read: ``None`` when the asset is absent (season-gap-tolerant loaders).
 
     Thin wrapper over :func:`_fetch_release_parquet` -- identical read path and
@@ -1182,7 +1181,7 @@ def _csv_bytes(url: str) -> io.BytesIO:
     return io.BytesIO(resp.content)
 
 
-def format_nhl_season(season: Any) -> Optional[str]:
+def format_nhl_season(season: Any) -> str | None:
     """Normalize an NHL season to the 8-digit ``"20242025"`` form the api-web host wants.
 
     Accepts a 4-digit end year (``2025`` -> ``"20242025"``) or an already-8-digit
