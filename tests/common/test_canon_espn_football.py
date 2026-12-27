@@ -211,7 +211,7 @@ def test_a_touchdown_and_its_try_are_two_events() -> None:
         scored = events.filter(pl.col("event_key").is_in(tries["parent_event_key"].implode()))
         assert scored["points"].to_list() == [6] * tries.height
         # points are the change in ESPN's running score, so a try can only be worth more where that score jumps about,
-        # and the record says so (Georgia at Alabama, 2024: 0, 14, 7, 0, 14, 0 before the touchdown that makes it 21)
+        # and the record says so (Georgia at Alabama, 2024: 7, 14, 7, 14, 0, 14, 0, then 21 at a touchdown)
         assert (tries["points"] <= 2).all() or record["provenance"]["conflict"].any()
         rows = [p for d in data["drives"].get("previous") or [] for p in d.get("plays") or []]
         assert events["source_row_key"].n_unique() == len({p["id"] for p in rows} | set(events["source_row_key"]))
