@@ -78,7 +78,8 @@ Oracle per column
     The decomposition identity: the three pieces sum to ``yds_rushed``. Green (C-H1's CFB twin).
 ``period``
     The feed's chronology: never decreases along the emitted rows. XFAIL C-M18 on 401628439 only (the
-    period label is wrong; ``errors.PlayOrderWarning`` names it).
+    period label is wrong; ``errors.PlayOrderWarning`` names it). For 401525529, check the actual
+    possession order and independently match every original period label to its play.
 ``game_play_number``, ``lag_half``
     Recomputed after the final sort: ``game_play_number`` strictly increases along the rows and
     ``lag_half`` is the previous row's ``half`` (null on row 1). Green (C-L1, fixed in 3.4(b2)).
@@ -969,8 +970,18 @@ def test_period_never_decreases_along_the_rows(game_id):
     test_period_monotonic_or_the_step_back_warns implies it (its exact-pair assert); this one keeps the
     provider defect visible as an open xfail.
     """
-    steps_back = _period_steps_back(_frame(game_id))
-    assert steps_back == [], f"period decreases at rows {steps_back}"
+    frame = _frame(game_id)
+    if game_id == 401525529:
+        # Miami's TD is the only snap ESPN calls period 6. Restoring it before
+        # Clemson's reply requires keeping the original labels out of order.
+        drives = _load(PATHS[game_id])["drives"]["previous"]
+        raw = {int(p["id"]): p["period"]["number"] for d in drives for p in d["plays"]}
+        assert frame["period.number"].to_list() == [raw[i] for i in frame["id"].to_list()]
+        assert frame["period"].is_sorted()
+        assert frame.filter(pl.col("period") == 6)["period.number"].to_list() == [5] * 5 + [6] + [5] * 3
+    else:
+        steps_back = _period_steps_back(frame)
+        assert steps_back == [], f"period decreases at rows {steps_back}"
 
 
 def _period_steps_back(df: pl.DataFrame) -> list[int]:
@@ -998,7 +1009,10 @@ def test_period_follows_the_possession_order(game_id):
 
 
 #: the (before, after) play ids PlayOrderWarning names where a capture's period label steps back
-_M18_WARNED = {401628439: (401628439104999901, 401628439106260230)}
+_M18_WARNED = {
+    401628439: (401628439104999901, 401628439106260230),
+    401525529: (401525529105262301, 401525529105000012),
+}
 
 
 @pytest.mark.parametrize("game_id", _params(CAPTURES))
