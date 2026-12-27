@@ -77,3 +77,73 @@ it fails there, the models are for Wyscout data only, and the function has to sa
 **What follows.** If a part fails, its model does not ship, and this page says so. If it holds, the model still ships
 only with the owner's approval. The code to fit and apply a model on one's own data ships either way, after it matches
 socceraction's own output on real matches.
+
+## The result
+
+Fitted and tested on December 26, 2026, with the rule above unchanged.
+
+**The possession value holds on Wyscout data. The player rating fails. Neither model works on another provider's data.**
+No fitted model is in the package. `SoccerVAEP` fits one on your own matches in a few minutes, and
+`soccer_player_rating()` adds it up.
+
+### Possession value
+
+Germany chose depth 5, with 240 trees for scoring and 105 for conceding. Then, on 495 matches and 1,113,922 atomic
+actions:
+
+| | Scoring | Conceding | Needed |
+|---|---|---|---|
+| Log loss: model | 0.03972 | 0.01032 | |
+| Log loss: constant rate | 0.05498 | 0.01340 | |
+| Log loss: location alone | 0.04327 | 0.01201 | |
+| Model minus constant rate | -0.01526 ± 0.00043 | -0.00308 ± 0.00017 | below 0 by two standard errors |
+| Model minus location alone | -0.00354 ± 0.00012 | -0.00169 ± 0.00011 | below 0 by two standard errors |
+| Calibration slope | 1.012 | 0.995 | 0.9 to 1.1 |
+| Estimated over what happened | 1.058 | 1.027 | 0.9 to 1.1 |
+
+After ± is one standard error. The location is where the ball is after the action, which the rule did not spell out; it is
+the harder of the two readings to beat. The SPADL model, which the rating uses, passes the same test (slopes 1.006 and
+1.023, totals 1.053 and 1.039).
+
+### Player rating
+
+| Condition | Rating | Compared with | Needed | Holds |
+|---|---|---|---|---|
+| It repeats, odd against even matches (1,217 players) | 0.307 | Goals and assists: 0.408 | At least 0.50, and higher by two standard errors (0.027) | No |
+| Squared error on second-half goals and assists (988 players) | 0.0305 | Goals and assists: 0.0284. Position alone: 0.0355 | Below both by two standard errors (0.0009 and 0.0013) | No: worse than goals and assists |
+| Squared error on goal difference (910 matches) | 2.840 | Home advantage: 3.333 | Below by two standard errors (0.081) | Yes |
+
+The reported comparison: the clubs' own first-half goal difference does better than the ratings of the elevens (2.682,
+a gap of 0.158 ± 0.054).
+
+The list looks right at the top: Messi, Neymar, Salah, Coutinho and Bale lead among players with 1,500 minutes. That is
+not enough. A few actions decide a player's sum: a shot moves it by 0.29 goals on average (one standard deviation), a
+pass by 0.015. So most of the rating is who scored, with more noise added than goals and assists have. Looked at
+afterwards, and so not a test, the attacking part alone repeats at 0.41, no better than goals and assists.
+
+### Another provider
+
+On StatsBomb's 380 matches both models fail. Their estimates of scoring add up to 45% (atomic) and 44% (SPADL) more than
+what happened, and those of conceding to 3.9 and 6.6 times as much. For scoring, the log loss still beats the location
+alone, so the order of the actions is partly right and the level is wrong. StatsBomb records 57% more SPADL actions per
+match than Wyscout's England, most of them dribbles, so ten actions are a shorter stretch of play.
+
+## What to know before using it
+
+- Fit the model on the provider you will use it on, and keep some matches out to see whether it is calibrated there.
+- Don't rank players by one season of ratings. Goals and assists repeat better and say more about the next months.
+- The values of single actions are the sounder use: where on the pitch, and by what kind of action, a team gains and
+  loses chances over many matches.
+- One season of men's football was tested. Nothing here says how it does in women's football or over several seasons.
+
+## Sources
+
+Wyscout events: Pappalardo, L., Cintia, P., Rossi, A. and others, "A public data set of spatio-temporal match events in
+soccer competitions", Scientific Data 6, 236 (2019), CC BY 4.0. Method: Decroos and others, "Actions Speak Louder than
+Goals", KDD 2019, and socceraction (MIT). The ported code gives socceraction's own actions on all 144 matches compared
+(183,676 actions), and its inputs, targets and values wherever the port does not differ on purpose; the module lists
+where it does. `tools/fit_soccer_vaep.py` repeats everything on this page.
+
+One test uses data from StatsBomb:
+
+[![StatsBomb](https://raw.githubusercontent.com/statsbomb/open-data/master/img/SB%20-%20Icon%20Lockup%20-%20Colour%20positive.png)](https://github.com/statsbomb/open-data)

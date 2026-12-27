@@ -380,8 +380,9 @@ def _values(actions: pl.DataFrame, p_scores: pl.Series, p_concedes: pl.Series, a
 class SoccerVAEP:
     """Value every action by how much it changes the chance to score and to concede in the next ten actions.
 
-    With ``atomic=False`` the input is SPADL (VAEP), with ``atomic=True`` atomic SPADL (Atomic-VAEP). Fit it on matches
-    of the provider you will use it on: providers record different actions.
+    With ``atomic=False`` the input is SPADL (VAEP), with ``atomic=True`` atomic SPADL (Atomic-VAEP). No fitted
+    model comes with the package. Fit one on matches of the provider you will use it on: a model fitted on Wyscout data
+    estimated 45% too many goals on StatsBomb data.
 
     Args:
         atomic: Whether the actions are atomic (:func:`soccer_atomic_spadl`).
@@ -615,6 +616,9 @@ def soccer_player_rating(
     values: pl.DataFrame, minutes: pl.DataFrame, *, min_minutes: float = 0, return_as_pandas: bool = False
 ) -> Union[pl.DataFrame, "pd.DataFrame"]:
     """Add up what each player's actions were worth, per 90 minutes.
+
+    Read it with care. On the 2017-18 season of five leagues this rating repeated less well than goals and assists, and
+    said less about the second half of the season (``docs/docs/architecture/soccer-player-rating.md``).
 
     Args:
         values: Valued actions from :meth:`SoccerVAEP.rate`, of any number of matches.
