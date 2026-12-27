@@ -60,6 +60,6 @@ if __name__ == "__main__":
     records = audit(args.directory, args.mapping)
     if not records:
         parser.error("Expected a nonempty contest mapping")
-    output = csv.DictWriter(sys.stdout, fieldnames=list(records[0]))
+    output = csv.DictWriter(sys.stdout, fieldnames=list(records[0]), lineterminator="\n")
     output.writeheader()
     output.writerows(records)
