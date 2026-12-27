@@ -24,6 +24,7 @@ import polars as pl
 from sportsdataverse import raw_source
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.errors import RawStoreMissError
+from sportsdataverse.nba.nba_possession_flags import _with_running_score
 from sportsdataverse.nba.nba_possession_rules import (
     SHOT_KEYS,
     _pick_home_away,
@@ -493,41 +494,6 @@ def _possession_start_type(
     return "OffDeadball"
 
 
-def _forward_fill_scores(rows: list) -> None:
-    """Stamp a running ``_home`` / ``_away`` score onto every pbp row, in place.
-
-    Two payload dialects exist and they disagree about what a NON-scoring row
-    reports. Modern games (2018+) carry the running total on every row; older
-    ones leave it as the literal string ``"0"`` on rebounds, misses and
-    substitutions, populating it only on scoring rows.
-
-    ``"0"`` is a truthy string, so accepting any non-empty value let those rows
-    reset the running score to zero. Possession points are a score DIFFERENCE,
-    so differencing against a collapsed score produced possessions worth up to
-    +/-140 points -- around 40% of pre-2018 possessions -- and wrecked the RAPM
-    fit built on them (response std 38.7 vs 1.2 on modern seasons) while leaving
-    modern seasons untouched.
-
-    A basketball score never decreases, so a backward step is ignored. That
-    resolves both dialects without having to detect which one a game is in.
-    """
-    last_home = 0
-    last_away = 0
-    for row in rows:
-        sh = (row.get("score_home") or "").strip()
-        sa = (row.get("score_away") or "").strip()
-        if sh:
-            value = int(sh)
-            if value >= last_home:
-                last_home = value
-        if sa:
-            value = int(sa)
-            if value >= last_away:
-                last_away = value
-        row["_home"] = last_home
-        row["_away"] = last_away
-
-
 def _count_as_possession(
     prev_poss_end_seconds: float,
     end_seconds: float,
@@ -721,10 +687,11 @@ def _assemble(enhanced_pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     except Exception:
         return empty_poss, empty_shooting
 
-    # Sort by order_index and convert to row-dicts for imperative traversal
-    rows = enhanced_pbp.sort("order_index").to_dicts()
-
-    _forward_fill_scores(rows)
+    # Sort by order_index and convert to row-dicts for imperative traversal, each with the score after it
+    # (a malformed frame without a score column reads as one that never scored)
+    blank = [c for c in ("event_type", "score_home", "score_away") if c not in enhanced_pbp.columns]
+    pbp = enhanced_pbp.with_columns(pl.lit(None, dtype=pl.Utf8).alias(c) for c in blank).sort("order_index")
+    rows = _with_running_score(pbp).to_dicts()
 
     groups = _build_possession_groups(rows, home_id, away_id)
 
@@ -868,9 +835,11 @@ def build_possessions(enhanced_pbp: pl.DataFrame) -> pl.DataFrame:
     period.  An offensive rebound extends the current possession and sets
     ``is_second_chance = True``.
 
-    Points are the offense team's score delta over the possession, derived
-    by forward-filling ``score_home`` / ``score_away`` and differencing at
-    possession boundaries.  The sum of ``points`` per offense team is
+    Points are the offense team's score delta over the possession.  The
+    score is summed from the plays, not read from ``score_home`` /
+    ``score_away``, because the feed posts a wrong score on some plays; a
+    game whose plays do not add up to the score it posts keeps the posted
+    one.  The sum of ``points`` per offense team is
     reconciled against the boxscore oracle for the three canonical fixture
     games.  A score by the defense inside a possession (a technical or
     flagrant free throw, or a basket a misplaced boundary puts there) is
