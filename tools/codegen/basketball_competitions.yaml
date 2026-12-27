@@ -35,6 +35,7 @@
 #   the same 500 four times over two minutes. No URL, header, cookie or comp-id change was needed.
 #   live_org_older (optional) = the LiveStats ORG of older games where it changed: Sweden's shells sit under SBBF up to
 #   2020-21 and under SBF from 2021-22 (first and last game of each men's season checked on 2026-12-27).
+#   example_season (optional) = the season of the docstring example where the league has no 2026.
 #   comp_exclude (optional) = comp ids that pass the label rule and are not the league's season: 29908 and 27502 are
 #   empty duplicates of Sweden's 2021-22, 49088 is a two-game exhibition of June 2026.
 #   MPBL, IBL, SBF and KKI were read on 2026-12-27: each rule leaves one competition a season (MPBL has no 2021
@@ -107,7 +108,7 @@ genius:
   - {key: esake, prefix: esake, label: "Greek Basket League (ESAKE)", org: ESAKE, live_org: ESAKE, gender: men,
      label_include: "basket league|gbl", label_exclude: "super cup|woman",
      season_rule: "END year; Genius year + 1 (2022-23 = 2023)"}
-  - {key: lfb, prefix: lfb, label: "Ligue Feminine de Basket (France, FFBB)", org: FFBB, live_org: FFBB, gender: women,
+  - {key: lfb, prefix: lfb, label: "Ligue Feminine de Basket (France, FFBB)", org: FFBB, live_org: FFBB, gender: women, example_season: 2019,
      label_include: "^ligue feminine( de basket)?$", label_exclude: "^$",
      season_rule: "END year; Genius year + 1 (2018-19 = 2019); Genius hosts only 2018 and 2019"}
   - {key: lnbm, prefix: lnbm, label: "Liga Nationala de Baschet Masculin (Romania)", org: FRB, live_org: FRB, gender: men,
@@ -128,7 +129,7 @@ genius:
   - {key: sbl_dam, prefix: sbl_dam, label: "Basketligan / SBL Dam (Sweden)", org: SBF, live_org: SBF, live_org_older: SBBF, gender: women,
      label_include: "(basketligan?|sbl) dam", label_exclude: "^$", comp_exclude: [27502],
      season_rule: "END year; Genius year + 1 (2025-26 = 2026)"}
-  - {key: urvalsdeild, prefix: urvalsdeild, label: "Urvalsdeild karla (Iceland)", org: KKI, live_org: KKI, gender: men,
+  - {key: urvalsdeild, prefix: urvalsdeild, label: "Urvalsdeild karla (Iceland)", org: KKI, live_org: KKI, gender: men, example_season: 2027,
      label_include: "^(úrvalsdeild|bónus deild) karla$", label_exclude: "^$",
      season_rule: "END year; Genius year + 1 (2026-27 = 2027); Genius hosts 2025 and 2027 only"}
 atrium:

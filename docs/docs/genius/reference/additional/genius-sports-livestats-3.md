@@ -159,7 +159,7 @@ A polars/pandas DataFrame by default; the schedule page record (`dict`) when `re
 
 ```python
 from sportsdataverse.basketball.genius import lfb_schedule
-lfb_schedule(season=2026)
+lfb_schedule(season=2019)
 ```
 
 ### lfb_shots {#lfb_shots}

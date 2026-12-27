@@ -508,7 +508,7 @@ def mint_genius(entry: Entry, module: str) -> Dict[str, Callable[..., Any]]:
             "season: END-year season (see the season rule above). Omitted = the newest season the org lists.\n"
             "comp_id: Genius competition id; skips the season lookup (needed when the label rule matches several competitions).\n"
             "round_number: Round to list; -1 (default) lists every round.\n" + _FLAGS + _PANDAS + _KW,
-            f"from sportsdataverse.basketball.genius import {p}_schedule\n{p}_schedule(season=2026)\n",
+            f"from sportsdataverse.basketball.genius import {p}_schedule\n{p}_schedule(season={entry.get('example_season', 2026)})\n",
             "ValueError: The season matches several competitions (pass ``comp_id``).\nNoDataError: The org lists no matching competition.\n",
             f"The competition is picked from {org}'s chooser by the label rule include={entry['label_include']!r} "
             f"exclude={entry['label_exclude']!r}; cups and play-offs have their own comp_id.\n",

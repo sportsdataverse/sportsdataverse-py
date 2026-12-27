@@ -181,6 +181,7 @@ REGISTRY: Dict[str, List[Dict[str, Any]]] = {   'fiba': [   {   'key': 'world_cu
                       'org': 'FFBB',
                       'live_org': 'FFBB',
                       'gender': 'women',
+                      'example_season': 2019,
                       'label_include': '^ligue feminine( de basket)?$',
                       'label_exclude': '^$',
                       'season_rule': 'END year; Genius year + 1 (2018-19 = 2019); Genius hosts only 2018 and '
@@ -252,6 +253,7 @@ REGISTRY: Dict[str, List[Dict[str, Any]]] = {   'fiba': [   {   'key': 'world_cu
                       'org': 'KKI',
                       'live_org': 'KKI',
                       'gender': 'men',
+                      'example_season': 2027,
                       'label_include': '^(úrvalsdeild|bónus deild) karla$',
                       'label_exclude': '^$',
                       'season_rule': 'END year; Genius year + 1 (2026-27 = 2027); Genius hosts 2025 and 2027 '

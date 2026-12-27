@@ -387,7 +387,7 @@ A polars/pandas DataFrame by default; the schedule page record (`dict`) when `re
 
 ```python
 from sportsdataverse.basketball.genius import urvalsdeild_schedule
-urvalsdeild_schedule(season=2026)
+urvalsdeild_schedule(season=2027)
 ```
 
 ### urvalsdeild_shots {#urvalsdeild_shots}

@@ -122,7 +122,7 @@ def test_every_entry_has_the_documented_fields():
         ("atrium", {"website_id"}),
     ):
         for e in REGISTRY[platform]:
-            optional = {"live_org_older", "comp_exclude"} if platform == "genius" else set()
+            optional = {"live_org_older", "comp_exclude", "example_season"} if platform == "genius" else set()
             assert common | extra <= set(e) <= common | extra | optional, e["key"]
             assert e["gender"] in {"men", "women", "both"}
 
@@ -520,6 +520,12 @@ def test_genius_full_chooser_gives_one_competition_a_season(monkeypatch, key):
     listed = frame.filter(C._label_rule(entry))["season"].to_list()
     for season in set(listed) - set(want):  # Sweden before 2015-16: listed, one competition each
         assert season < min(want) and C._genius_comp(entry, season, None) > 0
+
+
+def test_schedule_examples_ask_for_a_season_the_league_has():
+    for key, seasons in GENIUS_SEASONS.items():
+        asked = int(re.search(r"_schedule\(season=(\d{4})\)", genius_rt.FAMILIES[key][f"{key}_schedule"].__doc__)[1])
+        assert asked in seasons, key
 
 
 def test_mpbl_has_no_2021_season(monkeypatch):
