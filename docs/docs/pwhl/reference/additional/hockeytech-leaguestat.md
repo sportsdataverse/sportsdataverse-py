@@ -58,7 +58,7 @@ shots.with_columns(moved=pl.col("arena_adjusted_distance") - pl.col("distance"))
 
 ### pwhl_game_corsi {#pwhl_game_corsi}
 
-`pwhl_game_corsi(game_id: 'int', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`pwhl_game_corsi(game_id: 'int', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Player-level on-ice Corsi and Fenwick for a single PWHL game.
 
@@ -96,7 +96,7 @@ One row per on-ice player with columns: - `player_id` (Int64) - `corsi_for`, `co
 
 ### pwhl_game_info {#pwhl_game_info}
 
-`pwhl_game_info(game_id: 'int', return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_game_info(game_id: 'int', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL single-game metadata from the `statviewfeed` `gameSummary` view.
 
@@ -159,7 +159,7 @@ pdf = pwhl_game_info(game_id=164, return_as_pandas=True)
 
 ### pwhl_game_shifts {#pwhl_game_shifts}
 
-`pwhl_game_shifts(game_id: 'int', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`pwhl_game_shifts(game_id: 'int', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Parsed shift stints for a single PWHL game.
 
@@ -371,7 +371,7 @@ gsax = pwhl_goalie_gsax(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
 
 ### pwhl_leaders {#pwhl_leaders}
 
-`pwhl_leaders(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_leaders(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL statistical leaders for a given season.
 
@@ -383,8 +383,8 @@ by season, not `season` (name string). The resolved integer is passed as the
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -570,7 +570,7 @@ lines.group_by("unit_ids").agg(pl.col("ice_time").sum()).sort("ice_time").tail()
 
 ### pwhl_pbp {#pwhl_pbp}
 
-`pwhl_pbp(game_id: 'int', return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_pbp(game_id: 'int', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL play-by-play — one row per event, fully enriched.
 
@@ -913,7 +913,7 @@ print(df.shape)
 
 ### pwhl_player_info {#pwhl_player_info}
 
-`pwhl_player_info(player_id: 'int', return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_player_info(player_id: 'int', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL player biographical info from the `statviewfeed` `player` view.
 
@@ -971,7 +971,7 @@ pdf = pwhl_player_info(player_id=12, return_as_pandas=True)
 
 ### pwhl_player_search {#pwhl_player_search}
 
-`pwhl_player_search(name: 'str', return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_player_search(name: 'str', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Search for PWHL players by name.
 
@@ -1125,7 +1125,7 @@ df.select("season_name", "games_played", "points")
 
 ### pwhl_player_toi {#pwhl_player_toi}
 
-`pwhl_player_toi(game_id: 'int', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`pwhl_player_toi(game_id: 'int', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-player time-on-ice totals for a single PWHL game.
 
@@ -1154,7 +1154,7 @@ One row per player with `player_id`, `first_name`, `last_name`, `toi_seconds`, `
 
 ### pwhl_playoff_bracket {#pwhl_playoff_bracket}
 
-`pwhl_playoff_bracket(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_playoff_bracket(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL playoff bracket for a given season.
 
@@ -1165,8 +1165,8 @@ the newest season overall is usually still before its playoffs, with no bracket.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech playoff season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). |
+| `season_id` | `int \| None` | `None` | The HockeyTech playoff season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

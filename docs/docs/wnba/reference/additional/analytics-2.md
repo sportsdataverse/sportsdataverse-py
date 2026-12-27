@@ -385,7 +385,7 @@ One row per `(season, team_id, n_players, lineup_id)`: `n_players` (2, 3 or 5), 
 
 ### wnba_matchup_drapm {#wnba_matchup_drapm}
 
-`wnba_matchup_drapm(season: 'str', *, matchups: "'Optional[pl.DataFrame]'" = None, config: "'Optional[PlaytypeConfig]'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_matchup_drapm(season: 'str', *, matchups: 'pl.DataFrame | None' = None, config: 'PlaytypeConfig | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA matchup defensive RAPM (`league_id="10"`).
 
@@ -398,8 +398,8 @@ women's league.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `season` | `str` |  | Season string, e.g. `"2024"`. |
-| `matchups` | `Optional[DataFrame]` | `None` | Injected `nba_stats_leagueseasonmatchups`-shaped frame. |
-| `config` | `Optional[PlaytypeConfig]` | `None` | `~sportsdataverse.nba.nba_playtype_constants.PlaytypeConfig` override. |
+| `matchups` | `DataFrame \| None` | `None` | Injected `nba_stats_leagueseasonmatchups`-shaped frame. |
+| `config` | `PlaytypeConfig \| None` | `None` | `~sportsdataverse.nba.nba_playtype_constants.PlaytypeConfig` override. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

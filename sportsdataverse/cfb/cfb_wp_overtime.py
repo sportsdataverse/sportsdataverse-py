@@ -380,7 +380,7 @@ def _g(margin: np.ndarray, tie: Any) -> np.ndarray:
     return np.asarray(np.where(np.isnan(margin), np.nan, v), dtype=float)
 
 
-def _forced(forced: npt.ArrayLike | None) -> Any:
+def _forced(forced: npt.ArrayLike | None) -> bool | npt.NDArray[np.bool_]:
     """The per-row forced-two-point flag, ``False`` (the kick is allowed) when not given."""
     return False if forced is None else np.asarray(forced, dtype=bool)
 

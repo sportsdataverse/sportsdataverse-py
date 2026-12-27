@@ -8,7 +8,7 @@ description: "Men's college basketball — additional Python functions — Fox S
 
 ### fox_mbb_boxscore {#fox_mbb_boxscore}
 
-`fox_mbb_boxscore(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mbb_boxscore(game_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MBB boxscore (long: one row per player-stat).
 
@@ -16,7 +16,7 @@ MBB boxscore (long: one row per player-stat).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `Union[int, str]` |  | Fox Bifrost event id. |
+| `game_id` | `int \| str` |  | Fox Bifrost event id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the per-team stat tables to long form; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -163,7 +163,7 @@ df = fox_mbb_league_header()
 
 ### fox_mbb_league_leaders {#fox_mbb_league_leaders}
 
-`fox_mbb_league_leaders(category: 'str' = 'scoring', who: 'str' = 'player', page: 'int' = 0, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mbb_league_leaders(category: 'str' = 'scoring', who: 'str' = 'player', page: 'int' = 0, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MBB statistical leaders (`stats-con`); who=player|team.
 
@@ -388,7 +388,7 @@ df = fox_mbb_league_stat_leaders()
 
 ### fox_mbb_odds {#fox_mbb_odds}
 
-`fox_mbb_odds(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mbb_odds(game_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MBB game odds six-pack (spread / to-win / total per team).
 
@@ -396,7 +396,7 @@ MBB game odds six-pack (spread / to-win / total per team).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `Union[int, str]` |  | Fox Bifrost event id. |
+| `game_id` | `int \| str` |  | Fox Bifrost event id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the six-pack market to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -421,7 +421,7 @@ df = fox_mbb_odds("...")
 
 ### fox_mbb_pbp {#fox_mbb_pbp}
 
-`fox_mbb_pbp(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mbb_pbp(game_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MBB play-by-play (one row per play; period-based).
 
@@ -432,7 +432,7 @@ rebounds are missing in any season.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `Union[int, str]` |  | Fox Bifrost event id. |
+| `game_id` | `int \| str` |  | Fox Bifrost event id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the pbp layout to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -532,7 +532,7 @@ df = fox_mbb_scores_segment("...")
 
 ### fox_mbb_standings {#fox_mbb_standings}
 
-`fox_mbb_standings(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mbb_standings(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MBB standings for a team's conference/division.
 
@@ -540,7 +540,7 @@ MBB standings for a team's conference/division.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the standings tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -573,7 +573,7 @@ df = fox_mbb_standings("...")
 
 ### fox_mbb_team_gamelog {#fox_mbb_team_gamelog}
 
-`fox_mbb_team_gamelog(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mbb_team_gamelog(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MBB team game log (long: one row per game-stat).
 
@@ -581,7 +581,7 @@ MBB team game log (long: one row per game-stat).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten to long form; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -628,7 +628,7 @@ df = fox_mbb_team_header("...")
 
 ### fox_mbb_team_roster {#fox_mbb_team_roster}
 
-`fox_mbb_team_roster(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mbb_team_roster(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MBB team roster (one row per player).
 
@@ -636,7 +636,7 @@ MBB team roster (one row per player).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the position-group tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -664,7 +664,7 @@ df = fox_mbb_team_roster("...")
 
 ### fox_mbb_team_stats {#fox_mbb_team_stats}
 
-`fox_mbb_team_stats(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mbb_team_stats(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MBB team stat leaders by category.
 
@@ -672,7 +672,7 @@ MBB team stat leaders by category.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the leader sections to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -729,7 +729,7 @@ df = fox_mbb_teamnav()
 
 ### fox_mbb_teams {#fox_mbb_teams}
 
-`fox_mbb_teams(team_id: 'Union[int, str]' = '150', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mbb_teams(team_id: 'int | str' = '150', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MBB team directory for one seed team's conference.
 
@@ -741,7 +741,7 @@ directory the hoopR MBB team crosswalk consumes.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` | `'150'` | Seed Fox Bifrost team id whose standings page is read. Defaults to `"150"`. |
+| `team_id` | `int \| str` | `'150'` | Seed Fox Bifrost team id whose standings page is read. Defaults to `"150"`. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the standings to the team directory; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -771,7 +771,7 @@ df = fox_mbb_teams("150")
 
 ### fox_mbb_teams_all {#fox_mbb_teams_all}
 
-`fox_mbb_teams_all(max_id: 'int' = 500, max_calls: 'int' = 60, *, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`fox_mbb_teams_all(max_id: 'int' = 500, max_calls: 'int' = 60, *, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Full MBB team directory by walking seed ids across conferences.
 

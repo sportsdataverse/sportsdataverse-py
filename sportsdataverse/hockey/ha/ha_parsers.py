@@ -69,8 +69,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Union
 from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, Union
 
 import pandas as pd
 import polars as pl
@@ -252,7 +252,7 @@ def _stamp(row: dict[str, Any], req: Mapping[str, Any]) -> dict[str, Any]:
     return {**{k: v for k, v in req.items() if k not in row}, **row}
 
 
-def _dtype_for(col: str) -> Any:
+def _dtype_for(col: str) -> type[pl.DataType]:
     """The dtype of a column: its returns-schema type, else by name alone."""
     if col in DTYPES:
         return _SCHEMA_TYPES[DTYPES[col]]

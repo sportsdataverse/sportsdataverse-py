@@ -8,7 +8,7 @@ description: "Package — additional Python functions — Cache and configuratio
 
 ### cache_stats {#cache_stats}
 
-`cache_stats() -> 'Dict[str, Any]'`
+`cache_stats() -> 'dict[str, Any]'`
 
 Return a snapshot of the cache for debugging / inspection.
 
@@ -20,7 +20,7 @@ Cheap — doesn't read the cached bodies, just counts + sizes.
 
 ### clear_team_cache {#clear_team_cache}
 
-`clear_team_cache(league: 'Optional[str]' = None) -> 'None'`
+`clear_team_cache(league: 'str | None' = None) -> 'None'`
 
 Reset the in-process team-list cache.
 
@@ -28,7 +28,7 @@ Reset the in-process team-list cache.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `league` | `Optional[str]` | `None` | If given, only clear that league's cache. With no arg, clear every league. |
+| `league` | `str \| None` | `None` | If given, only clear that league's cache. With no arg, clear every league. |
 
 **Returns**
 

@@ -46,8 +46,8 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
-from typing import Any, Optional, Union
 from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, Optional, Union
 
 import pandas as pd
 import polars as pl
@@ -145,7 +145,7 @@ def _str(value: Any) -> str | None:
 _IDS = pl.List(pl.Int64)
 
 
-def _coerce(value: Any, dtype: Any) -> Any:
+def _coerce(value: Any, dtype: Any) -> str | int | float | bool | list[int] | None:
     if dtype == pl.Int64:
         return _int(value)
     if dtype == pl.Float64:

@@ -16,6 +16,7 @@ import dataclasses
 import importlib
 import json
 import os
+from types import ModuleType as _ModuleType
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
@@ -32,7 +33,7 @@ __all__ = ["soccer_events_to_frame", "soccer_open_dataset", "soccer_open_events"
 _INSTALL_HINT = 'pip install "sportsdataverse[soccer]"'
 
 
-def _kloppy() -> Any:
+def _kloppy() -> _ModuleType:
     """Import kloppy lazily so the package imports without the ``soccer`` extra."""
     try:
         import kloppy
@@ -41,7 +42,7 @@ def _kloppy() -> Any:
     return kloppy
 
 
-def _provider_module(key: str) -> Any:
+def _provider_module(key: str) -> _ModuleType:
     """Import ``kloppy.<provider>`` explicitly: a bare ``import kloppy`` does not attach it."""
     _kloppy()
     return importlib.import_module(f"kloppy.{_OPEN_DATA_PROVIDERS[key]}")

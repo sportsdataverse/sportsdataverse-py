@@ -8,7 +8,7 @@ description: "Win expectancy (wexp) — Models and calculators: response_ridge�
 
 ### response_ridge_vintages {#response_ridge_vintages}
 
-`response_ridge_vintages(responses: 'pl.DataFrame', oracle: 'pl.DataFrame', *, lam: 'float', close_filter: 'Optional[float]' = None, resp_col: 'str' = 'resp') -> 'pl.DataFrame'`
+`response_ridge_vintages(responses: 'pl.DataFrame', oracle: 'pl.DataFrame', *, lam: 'float', close_filter: 'float | None' = None, resp_col: 'str' = 'resp') -> 'pl.DataFrame'`
 
 Weekly opponent-adjusted ridge on per-team-game responses (off + def).
 
@@ -29,7 +29,7 @@ team strength (register the output and serve it through
 | `responses` | `DataFrame` |  | Frame from `cfb_drive_ep_responses` (`game_id`, `off_team_id`, `def_team_id`, `resp`). |
 | `oracle` | `DataFrame` |  | Market-oracle frame (contract columns incl. team ids). |
 | `lam` | `float` |  | Ridge penalty on the team coefficients. |
-| `close_filter` | `Optional[float]` | `None` | Axis B4 — drop games with final `\|home_margin\| > close_filter` from the fit (both sides go together). |
+| `close_filter` | `float \| None` | `None` | Axis B4 — drop games with final `\|home_margin\| > close_filter` from the fit (both sides go together). |
 | `resp_col` | `str` | `'resp'` | Which response to fit (`"resp"` = raw per-drive delta; `"resp_pct"` = share of available drive EP). |
 
 **Returns**
@@ -107,7 +107,7 @@ result_rows(league="nfl", model_id="elo", variant_hash="a1",
 
 ### ridge_margin_vintages {#ridge_margin_vintages}
 
-`ridge_margin_vintages(oracle: 'pl.DataFrame', *, lam: 'float', resp_col: 'str' = 'home_margin', cap: 'Optional[float]' = None, close_filter: 'Optional[float]' = None, history_seasons: 'int' = 0, season_decay: 'float' = 0.5) -> 'pl.DataFrame'`
+`ridge_margin_vintages(oracle: 'pl.DataFrame', *, lam: 'float', resp_col: 'str' = 'home_margin', cap: 'float | None' = None, close_filter: 'float | None' = None, history_seasons: 'int' = 0, season_decay: 'float' = 0.5) -> 'pl.DataFrame'`
 
 Build per-week opponent-adjusted ridge rating vintages from an oracle frame.
 
@@ -124,8 +124,8 @@ convention by construction. Weeks with no prior completed games (week
 | `oracle` | `DataFrame` |  | Market-oracle frame (module contract columns). |
 | `lam` | `float` |  | Ridge penalty on the team coefficients. |
 | `resp_col` | `str` | `'home_margin'` | Response column (default `"home_margin"`; a team-game EPA margin column slots in unchanged). |
-| `cap` | `Optional[float]` | `None` | Axis B2 capped response — clip the response to `[-cap, cap]` before the fit (blowout damping). `None` = raw (B1). |
-| `close_filter` | `Optional[float]` | `None` | Axis B4 garbage filter at game granularity — DROP games with `\|response\| > close_filter` from the fit entirely (both mirrored rows, so offense and defense sides go together), rating teams on competitive games only. Distinct from `cap`: a filtered blowout contributes nothing; a capped one still contributes at the cap. `None` = keep all. |
+| `cap` | `float \| None` | `None` | Axis B2 capped response — clip the response to `[-cap, cap]` before the fit (blowout damping). `None` = raw (B1). |
+| `close_filter` | `float \| None` | `None` | Axis B4 garbage filter at game granularity — DROP games with `\|response\| > close_filter` from the fit entirely (both mirrored rows, so offense and defense sides go together), rating teams on competitive games only. Distinct from `cap`: a filtered blowout contributes nothing; a capped one still contributes at the cap. `None` = keep all. |
 | `history_seasons` | `int` | `0` | Prior seasons folded into each fit (default 0 = the within-season-only convention, which rates week 2 off a single week of games). Prior-season games enter down-weighted by `season_decay ** seasons_back`, applied as integer row replication of the CURRENT season (weight 1 -> the current season repeats `1/season_decay ** history_seasons` times), so the shared unweighted solver is reused unchanged. |
 | `season_decay` | `float` | `0.5` | Per-season-back weight for `history_seasons` (0.5 = last season counts half). |
 

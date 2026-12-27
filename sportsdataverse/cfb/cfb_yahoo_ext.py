@@ -801,7 +801,7 @@ _TEAMS_SCHEMA: dict[str, Any] = {
 }
 
 
-def _str_or_none(value: Any) -> Any:
+def _str_or_none(value: Any) -> str | None:
     """Shangrila sends conference/division ids as ints; the columns stay Utf8."""
     return None if value is None else str(value)
 

@@ -60,12 +60,13 @@ report's shootout period is ``РБ`` and its date line is Russian; the broadcast
 from __future__ import annotations
 
 import re
+from collections.abc import Callable, Iterator, Sequence
 from html.parser import HTMLParser
 from typing import Any, Optional, Union
-from collections.abc import Callable, Iterator, Sequence
 
 import pandas as pd
 import polars as pl
+
 from sportsdataverse._codegen_runtime import _as_pandas
 
 __all__ = [
@@ -1245,7 +1246,7 @@ _INT_COL = _spec_ints(
 _INT_SUFFIX = re.compile(r"_(jersey|season_total)$")
 
 
-def _dtype_for(col: str) -> Any:
+def _dtype_for(col: str) -> type[pl.DataType] | pl.DataType:
     """The dtype a column has by name alone (see the module docstring)."""
     if col in _LIST_INT_COL:
         return pl.List(pl.Int64)

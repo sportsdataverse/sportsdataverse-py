@@ -32,8 +32,8 @@ is asked.
 from __future__ import annotations
 
 import re
-from typing import Any, Union
 from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, Union
 
 import pandas as pd
 import polars as pl
@@ -248,7 +248,7 @@ _INT_COLS = frozenset(_col(a) for a in _INT_ALIASES)
 _FLOAT_COLS = frozenset(_col(a) for a in _FLOAT_ALIASES)
 
 
-def _table_dtype(col: str) -> Any:
+def _table_dtype(col: str) -> type[pl.DataType] | pl.DataType:
     """The documented dtype of a season-table column (String for one the parser does not type)."""
     if col in _TABLE_DTYPES:
         return _TABLE_DTYPES[col]
@@ -257,7 +257,7 @@ def _table_dtype(col: str) -> Any:
     return pl.Float64 if col in _FLOAT_COLS else pl.String
 
 
-def _raw_cell_dtype(col: str) -> Any:
+def _raw_cell_dtype(col: str) -> type[pl.DataType] | pl.DataType:
     """The dtype a table column holds BEFORE ``_typed``: the parser's own ids, scores, period lists
     and flags keep their dtype; every header cell is still a string (``_typed`` casts it after)."""
     dtype = _table_dtype(col)

@@ -8,7 +8,7 @@ description: "Men's college basketball — additional Python functions — stats
 
 ### ncaa_mbb_join_pbp_shots {#ncaa_mbb_join_pbp_shots}
 
-`ncaa_mbb_join_pbp_shots(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, Any]'"`
+`ncaa_mbb_join_pbp_shots(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`
 
 Attach shot-chart coordinates to play-by-play rows (bigballR
 
@@ -415,7 +415,7 @@ poss.group_by("poss_team").agg(pl.col("pts").mean())
 
 ### ncaa_mbb_shot_locations {#ncaa_mbb_shot_locations}
 
-`ncaa_mbb_shot_locations(game_ids: "'Sequence[object]'", *, fetcher: 'Optional[_SupportsFetchGameBox]' = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, Any]'"`
+`ncaa_mbb_shot_locations(game_ids: 'Sequence[object]', *, fetcher: '_SupportsFetchGameBox | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`
 
 Scrape MBB shot locations for one or more games (bigballR
 
@@ -431,7 +431,7 @@ go to the module logger (R `message`, `:69-70`).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_ids` | `Sequence[object]` |  | NCAA contest ids; `None`/NaN entries are dropped. |
-| `fetcher` | `Optional[_SupportsFetchGameBox]` | `None` | Optional injected fetcher exposing `fetch_game_box` (for tests/offline use). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
+| `fetcher` | `_SupportsFetchGameBox \| None` | `None` | Optional injected fetcher exposing `fetch_game_box` (for tests/offline use). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

@@ -56,8 +56,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Union
 from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, Union
 
 import pandas as pd
 import polars as pl
@@ -188,7 +188,7 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _key(value: Any) -> Any:
+def _key(value: Any) -> int | str | None:
     """``value`` when it can key a dict (a period number), else None (a list or object never raises)."""
     return value if isinstance(value, (int, str)) and not isinstance(value, bool) else None
 
@@ -197,7 +197,7 @@ def _list(value: Any) -> list[Any]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
-def _dtype_for(col: str, schema: Mapping[str, str] | None = None) -> Any:
+def _dtype_for(col: str, schema: Mapping[str, str] | None = None) -> type[pl.DataType] | pl.DataType:
     """A column's dtype without a value to go by: the parser's returns-schema, else the name rules."""
     code = (schema or {}).get(col)
     if code:

@@ -43,9 +43,9 @@ _apply_thread_env()
 
 import importlib as _importlib
 import logging as _logging
-from typing import TYPE_CHECKING as _TYPE_CHECKING
-from importlib.machinery import ModuleSpec as _ModuleSpec
 from collections.abc import Sequence as _Sequence
+from importlib.machinery import ModuleSpec as _ModuleSpec
+from typing import TYPE_CHECKING as _TYPE_CHECKING
 from typing import Any as _Any
 
 import polars as _pl
@@ -101,10 +101,20 @@ if _TYPE_CHECKING:
 
     # The dynamic PWHL export list hides these readers from mypy's root lookup.
     from sportsdataverse.pwhl import (
+        pwhl_game_info as pwhl_game_info,
+        pwhl_leaders as pwhl_leaders,
+        pwhl_pbp as pwhl_pbp,
         pwhl_player_game_log as pwhl_player_game_log,
+        pwhl_player_info as pwhl_player_info,
+        pwhl_player_search as pwhl_player_search,
         pwhl_player_stats as pwhl_player_stats,
+        pwhl_playoff_bracket as pwhl_playoff_bracket,
         pwhl_schedule as pwhl_schedule,
+        pwhl_scorebar as pwhl_scorebar,
+        pwhl_season_id as pwhl_season_id,
         pwhl_standings as pwhl_standings,
+        pwhl_stats as pwhl_stats,
+        pwhl_streaks as pwhl_streaks,
         pwhl_team_roster as pwhl_team_roster,
         pwhl_teams as pwhl_teams,
         pwhl_transactions as pwhl_transactions,

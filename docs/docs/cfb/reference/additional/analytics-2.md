@@ -139,7 +139,7 @@ pbp.with_columns(canonical_play_type_expr())
 
 ### cfb_adjusted_tempo {#cfb_adjusted_tempo}
 
-`cfb_adjusted_tempo(seasons: 'Union[int, list[int]]', *, exclude_garbage: 'bool' = True, config: 'Optional[AdjustConfig]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`cfb_adjusted_tempo(seasons: 'int | list[int]', *, exclude_garbage: 'bool' = True, config: 'AdjustConfig | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Team-season situation-neutral, opponent-adjusted tempo / pace.
 
@@ -152,9 +152,9 @@ defenses gets `adj_plays_game > raw_plays_game`).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | season or list of seasons (hosted pbp covers 2002-2021). |
+| `seasons` | `int \| list[int]` |  | season or list of seasons (hosted pbp covers 2002-2021). |
 | `exclude_garbage` | `bool` | `True` | drop Connelly garbage-time plays. |
-| `config` | `Optional[AdjustConfig]` | `None` | `AdjustConfig` for the solver. |
+| `config` | `AdjustConfig \| None` | `None` | `AdjustConfig` for the solver. |
 | `return_as_pandas` | `bool` | `False` | return a pandas `DataFrame` instead of polars. |
 
 **Returns**

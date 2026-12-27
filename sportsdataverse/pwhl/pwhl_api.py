@@ -16,8 +16,8 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse.errors import NoDataError
-from sportsdataverse.hockeytech import hockeytech_api, resolve_season_id
 from sportsdataverse.hockeytech import _parsers as P
+from sportsdataverse.hockeytech import hockeytech_api, resolve_season_id
 from sportsdataverse.hockeytech._analytics import enrich_pbp
 from sportsdataverse.hockeytech._leagues import LEAGUES, _season_id_from_payload, most_recent_season_yr
 
@@ -48,7 +48,19 @@ _LG = "pwhl"
 _LEAGUE_ID = LEAGUES[_LG].league_id  # the registry's, as the shared family sends
 
 
-def pwhl_season_id(return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_season_id(return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_season_id(return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_season_id(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_season_id(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """All PWHL seasons with end-year + game-type labels (HockeyTech ``seasons``).
 
     Args:
@@ -195,7 +207,19 @@ def pwhl_schedule(
     return P.parse_schedule(payload, return_as_pandas, season_id=sid)
 
 
-def pwhl_pbp(game_id: int, return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_pbp(game_id: int, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_pbp(game_id: int, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_pbp(game_id: int, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_pbp(game_id: int, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """PWHL play-by-play — one row per event, fully enriched.
 
     Matches fastRhockey ``pwhl_pbp`` column parity, adding:
@@ -554,11 +578,33 @@ def pwhl_player_stats(player_id: int, return_as_pandas: bool = False) -> pl.Data
     )
 
 
+@overload
+def pwhl_leaders(
+    season: int | None = None, season_id: int | None = None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_leaders(season: int | None, season_id: int | None, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_leaders(
+    season: int | None = None, season_id: int | None = None, *, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_leaders(
+    season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def pwhl_leaders(
     season: int | None = None,
     season_id: int | None = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL statistical leaders for a given season.
 
     NOTE: the ``leadersExtended`` endpoint uses ``season_id`` (integer) to filter
@@ -650,7 +696,19 @@ def pwhl_game_summary(game_id: int) -> dict:
     return P.parse_game_summary(hockeytech_api(_LG, "gc", "gamesummary", {"game_id": game_id}), game_id=game_id)
 
 
-def pwhl_scorebar(return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_scorebar(return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_scorebar(return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_scorebar(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_scorebar(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """PWHL live scorebar (today ± 3 days).
 
     Args:
@@ -695,7 +753,19 @@ def pwhl_scorebar(return_as_pandas: bool = False) -> Any:
     )
 
 
-def pwhl_game_info(game_id: int, return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_game_info(game_id: int, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_game_info(game_id: int, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_game_info(game_id: int, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_game_info(game_id: int, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """PWHL single-game metadata from the ``statviewfeed`` ``gameSummary`` view.
 
     Args:
@@ -791,7 +861,19 @@ def pwhl_player_box(game_id: int, return_as_pandas: bool = False) -> dict[str, A
     )
 
 
-def pwhl_player_info(player_id: int, return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_player_info(player_id: int, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_player_info(player_id: int, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_player_info(player_id: int, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_player_info(player_id: int, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """PWHL player biographical info from the ``statviewfeed`` ``player`` view.
 
     Args:
@@ -889,7 +971,19 @@ def pwhl_player_game_log(player_id: int, return_as_pandas: bool = False) -> pl.D
     )
 
 
-def pwhl_player_search(name: str, return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_player_search(name: str, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_player_search(name: str, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_player_search(name: str, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_player_search(name: str, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Search for PWHL players by name.
 
     Args:
@@ -929,12 +1023,43 @@ def pwhl_player_search(name: str, return_as_pandas: bool = False) -> Any:
     )
 
 
+@overload
+def pwhl_stats(
+    season: int | None = None,
+    season_id: int | None = None,
+    position: str = "skaters",
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_stats(
+    season: int | None, season_id: int | None, position: str, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_stats(
+    season: int | None = None,
+    season_id: int | None = None,
+    position: str = "skaters",
+    *,
+    return_as_pandas: Literal[True],
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_stats(
+    season: int | None = None, season_id: int | None = None, position: str = "skaters", return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def pwhl_stats(
     season: int | None = None,
     season_id: int | None = None,
     position: str = "skaters",
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL aggregate stats by season and position.
 
     Args:
@@ -979,7 +1104,19 @@ def pwhl_stats(
     )
 
 
-def pwhl_streaks(return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_streaks(return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_streaks(return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_streaks(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_streaks(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Current PWHL player/team streaks — **non-functional: no such upstream view**.
 
     .. deprecated::
@@ -1084,11 +1221,35 @@ def pwhl_transactions(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataF
     )
 
 
+@overload
+def pwhl_playoff_bracket(
+    season: int | None = None, season_id: int | None = None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_playoff_bracket(
+    season: int | None, season_id: int | None, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_playoff_bracket(
+    season: int | None = None, season_id: int | None = None, *, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_playoff_bracket(
+    season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def pwhl_playoff_bracket(
     season: int | None = None,
     season_id: int | None = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL playoff bracket for a given season.
 
     With neither ``season`` nor ``season_id``, the newest season that has playoffs:
