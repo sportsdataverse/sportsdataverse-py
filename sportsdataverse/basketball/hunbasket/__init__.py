@@ -20,9 +20,59 @@ Unofficial use of a public source: payloads are not redistributed as release ass
 from __future__ import annotations
 
 # Nested from its first release (generate._NESTED_HOMES): the generated wrappers plus the parsers.
-from sportsdataverse.basketball.hunbasket import hunbasket as _api
-from sportsdataverse.basketball.hunbasket import hunbasket_parsers as _parsers
-from sportsdataverse.basketball.hunbasket.hunbasket import *
-from sportsdataverse.basketball.hunbasket.hunbasket_parsers import *
+from sportsdataverse.basketball.hunbasket.hunbasket import (
+    hunbasket_box_players,
+    hunbasket_box_teams,
+    hunbasket_game,
+    hunbasket_pbp,
+    hunbasket_periods,
+    hunbasket_player,
+    hunbasket_player_career,
+    hunbasket_roster,
+    hunbasket_schedule,
+    hunbasket_shots,
+    hunbasket_stages,
+    hunbasket_standings,
+)
+from sportsdataverse.basketball.hunbasket.hunbasket_parsers import (
+    parse_hunbasket_box_players,
+    parse_hunbasket_box_teams,
+    parse_hunbasket_game,
+    parse_hunbasket_pbp,
+    parse_hunbasket_periods,
+    parse_hunbasket_player,
+    parse_hunbasket_player_career,
+    parse_hunbasket_roster,
+    parse_hunbasket_schedule,
+    parse_hunbasket_shots,
+    parse_hunbasket_stages,
+    parse_hunbasket_standings,
+)
 
-__all__ = [*_api.__all__, *_parsers.__all__]
+# Keep the declared order. Installed wheel checks compare both source lists.
+__all__ = [
+    "hunbasket_stages",
+    "hunbasket_schedule",
+    "hunbasket_standings",
+    "hunbasket_game",
+    "hunbasket_periods",
+    "hunbasket_box_players",
+    "hunbasket_box_teams",
+    "hunbasket_pbp",
+    "hunbasket_shots",
+    "hunbasket_roster",
+    "hunbasket_player",
+    "hunbasket_player_career",
+    "parse_hunbasket_box_players",
+    "parse_hunbasket_box_teams",
+    "parse_hunbasket_game",
+    "parse_hunbasket_pbp",
+    "parse_hunbasket_periods",
+    "parse_hunbasket_player",
+    "parse_hunbasket_player_career",
+    "parse_hunbasket_roster",
+    "parse_hunbasket_schedule",
+    "parse_hunbasket_shots",
+    "parse_hunbasket_stages",
+    "parse_hunbasket_standings",
+]

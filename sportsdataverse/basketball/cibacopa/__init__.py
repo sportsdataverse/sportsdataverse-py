@@ -15,9 +15,27 @@ Unofficial use of a public source: payloads are not redistributed as release ass
 from __future__ import annotations
 
 # Nested from its first release (generate._NESTED_HOMES): the generated wrappers plus the parsers.
-from sportsdataverse.basketball.cibacopa import cibacopa as _api
-from sportsdataverse.basketball.cibacopa import cibacopa_parsers as _parsers
-from sportsdataverse.basketball.cibacopa.cibacopa import *
-from sportsdataverse.basketball.cibacopa.cibacopa_parsers import *
+from sportsdataverse.basketball.cibacopa.cibacopa import (
+    cibacopa_games,
+    cibacopa_players,
+    cibacopa_standings,
+    cibacopa_teams,
+)
+from sportsdataverse.basketball.cibacopa.cibacopa_parsers import (
+    parse_cibacopa_games,
+    parse_cibacopa_players,
+    parse_cibacopa_standings,
+    parse_cibacopa_teams,
+)
 
-__all__ = [*_api.__all__, *_parsers.__all__]
+# Keep the declared order. Installed wheel checks compare both source lists.
+__all__ = [
+    "cibacopa_games",
+    "cibacopa_teams",
+    "cibacopa_standings",
+    "cibacopa_players",
+    "parse_cibacopa_games",
+    "parse_cibacopa_players",
+    "parse_cibacopa_standings",
+    "parse_cibacopa_teams",
+]

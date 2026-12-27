@@ -164,6 +164,15 @@ if TYPE_CHECKING:
         assert_type(sdv.pwhl_player_game_log(27, True), pd.DataFrame)
         assert_type(sdv.pwhl.pwhl_player_game_log(27, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
 
+    def check_basketball_exports(payload: object) -> None:
+        assert_type(sdv.parse_cibacopa_games(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_plk_games(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_hunbasket_stages(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_proa_game(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_lnp_schedule(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_laliganacional_schedule(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_kls_schedule(payload), pl.DataFrame | pd.DataFrame)
+
     def check_league_imports(flag: bool) -> None:
         assert_type(nba.load_nba_stats_leaguedash("player", 2025), pl.DataFrame)
         assert_type(sdv.load_nba_stats_leaguedash("player", [2025], True), pd.DataFrame)

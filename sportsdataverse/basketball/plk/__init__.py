@@ -14,9 +14,43 @@ Unofficial use of a public source: payloads are not redistributed as release ass
 from __future__ import annotations
 
 # Nested from its first release (generate._NESTED_HOMES): the generated wrappers plus the parsers.
-from sportsdataverse.basketball.plk import plk as _api
-from sportsdataverse.basketball.plk import plk_parsers as _parsers
-from sportsdataverse.basketball.plk.plk import *
-from sportsdataverse.basketball.plk.plk_parsers import *
+from sportsdataverse.basketball.plk.plk import (
+    plk_box_players,
+    plk_box_teams,
+    plk_game,
+    plk_games,
+    plk_pbp,
+    plk_players,
+    plk_shots,
+    plk_standings,
+)
+from sportsdataverse.basketball.plk.plk_parsers import (
+    parse_plk_box_players,
+    parse_plk_box_teams,
+    parse_plk_game,
+    parse_plk_games,
+    parse_plk_pbp,
+    parse_plk_players,
+    parse_plk_shots,
+    parse_plk_standings,
+)
 
-__all__ = [*_api.__all__, *_parsers.__all__]
+# Keep the declared order. Installed wheel checks compare both source lists.
+__all__ = [
+    "plk_games",
+    "plk_standings",
+    "plk_players",
+    "plk_game",
+    "plk_box_players",
+    "plk_box_teams",
+    "plk_pbp",
+    "plk_shots",
+    "parse_plk_box_players",
+    "parse_plk_box_teams",
+    "parse_plk_game",
+    "parse_plk_games",
+    "parse_plk_pbp",
+    "parse_plk_players",
+    "parse_plk_shots",
+    "parse_plk_standings",
+]
