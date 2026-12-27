@@ -212,6 +212,7 @@ def own_court(records: pl.DataFrame, season: int, shrink: float) -> pl.DataFrame
         .agg(pl.col("n_home", "n_away", "sum_home", "sum_away").sum())
         .filter((pl.col("n_home") > 0) & (pl.col("n_away") > 0))
         .select("team_id", (raw * n / (n + shrink)).alias("own"))
+        .sort("team_id")
     )
 
 
