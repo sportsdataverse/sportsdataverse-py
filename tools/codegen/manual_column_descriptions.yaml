@@ -1691,6 +1691,7 @@ ahl_player_stats:
   sopt_track_faceoffs: Flag indicating whether faceoffs are tracked for this player's season entry in the AHL shot-on-post
     statistics.
 ahl_standings:
+  points: Standings points earned by the team.
   past_10: Win-loss-overtime record across the team's most recent 10 games, typically formatted as W-L-OTL.
   percentage: Points percentage earned by the team (points divided by maximum possible points), expressed as a decimal between
     0 and 1.
@@ -1704,6 +1705,7 @@ ajhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 ajhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   gpct: Share of all goals in the team's games scored by the team, goals_for / (goals_for + goals_against), as a three-decimal
@@ -1980,6 +1982,7 @@ athlete_stats:
 away_team_record:
   goals_per_game: Average number of goals the team scored per road game over the recorded period.
 bchl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -2816,6 +2819,7 @@ cchl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 cchl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -3354,6 +3358,7 @@ chl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 chl_standings:
+  points: Standings points earned by the team.
   div_percentage: Division percentage as a three-decimal string (feed header label 'PCT'); '0.000' in every sampled row while
     in_div was '0-0-0', so its formula could not be verified.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
@@ -4695,6 +4700,7 @@ drafts_by_stars:
 drafts_by_stars_summary:
 drafts_players:
 echl_standings:
+  points: Standings points earned by the team.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -8630,6 +8636,7 @@ gojhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 gojhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
@@ -61459,6 +61466,7 @@ mhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 mhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
@@ -61475,6 +61483,7 @@ mjhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 mjhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -64002,6 +64011,7 @@ nojhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 nojhl_standings:
+  points: Standings points earned by the team.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -64075,6 +64085,7 @@ ohl_player_toi:
   num_shifts: Total number of shifts the player took during the game or tracked period.
   toi_seconds: Total time on ice for the player during the game or tracked period, expressed in seconds.
 ohl_standings:
+  points: Standings points earned by the team.
   goals_diff: Net goal differential for the team (goals for minus goals against) displayed as a signed string.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'
@@ -64089,6 +64100,7 @@ ojhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 ojhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -73963,6 +73975,7 @@ pwhl_scorebar:
   game_clock: Game clock as reported by the HockeyTech scorebar feed, a text string showing the time in the current or final
     period.
 pwhl_standings:
+  points: Standings points earned by the team.
   percentage: Points percentage earned by the PWHL team (points divided by maximum possible points), expressed as a decimal
     between 0 and 1.
   streak_wl: Present but unpopulated in the sampled PWHL standings (empty string in every row); the name suggests a win/loss
@@ -74007,6 +74020,7 @@ qmjhl_player_stats:
   sopt_track_faceoffs: Flag or value indicating whether faceoff tracking is enabled for this player's statistical record in
     the QMJHL HockeyTech system.
 qmjhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goals-for minus goals-against differential for the team through the current point in the QMJHL season.
   past_10: Win-loss-overtime record string for the team over its most recent ten games (e.g., "7-2-1").
   percentage: Points percentage representing the fraction of available points earned by the team in the QMJHL standings.
@@ -75882,6 +75896,7 @@ sjhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 sjhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
@@ -76660,6 +76675,7 @@ special_teams_summary:
   team: Team abbreviation the player is credited to for the range.
   team_name: Team abbreviation the player is credited to for the range.
 sphl_standings:
+  points: Standings points earned by the team.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -80412,6 +80428,7 @@ ushl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 ushl_standings:
+  points: Standings points earned by the team.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -80433,6 +80450,7 @@ vijhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 vijhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -80446,6 +80464,7 @@ whl_player_stats:
   sopt_track_faceoffs: Flag or value indicating whether faceoff tracking is enabled for this player's statistical record in
     the WHL HockeyTech system.
 whl_standings:
+  points: Standings points earned by the team.
   goals_diff: Net goal differential for the team (goals for minus goals against) displayed as a signed string.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'

@@ -586,7 +586,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `shootout_wins` | String | Shootout wins. |
 | `shootout_losses` | String | Shootout losses. |
 | `row` | String |  |
-| `points` | Int64 | Total points (goals + assists). |
+| `points` | Int64 | Standings points earned by the team. |
 | `penalty_minutes` | String | Penalty minutes. |
 | `streak` | String | Current streak value. |
 | `goals_for` | String | Goals for. |
