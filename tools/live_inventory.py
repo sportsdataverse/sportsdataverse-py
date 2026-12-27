@@ -81,10 +81,13 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
     for field in ("run", "revision", "attempt"):
         if not mlb.get(field) or mlb[field] != other.get(field):
             raise ValueError(f"Missing or mismatched {field}")
-    summary: dict[str, object] = {}
+    summary: dict[str, object] = {field: mlb[field] for field in ("run", "revision", "attempt")}
+    finished = True
     seen: set[str] = set()
     for label, report in (("mlb", mlb), ("other", other)):
-        tests = report["tests"]
+        tests = report.get("tests")
+        if type(report.get("exit_code")) is not int:
+            raise ValueError(f"Invalid {label} exit code")
         if report.get("lane") != label or not tests or not isinstance(tests, dict):
             raise ValueError(f"Invalid {label} inventory")
         if seen.intersection(tests):
@@ -95,6 +98,8 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
         ):
             raise ValueError("Unknown ID or outcome")
         seen.update(tests)
+        if report["exit_code"] != 0 or "not_run" in tests.values() or "failed" in tests.values():
+            finished = False
         summary[label] = {
             "exit_code": report["exit_code"],
             "selected": len(tests),
@@ -102,11 +107,20 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
         }
     summary["reference_checked"] = reference is not None
     if reference is not None:
-        if reference["lane"] != "reference" or reference["revision"] != mlb["revision"] or reference["exit_code"] != 0:
+        if (
+            reference.get("lane") != "reference"
+            or reference.get("revision") != mlb["revision"]
+            or type(reference.get("exit_code")) is not int
+            or reference["exit_code"] != 0
+            or not isinstance(reference.get("tests"), dict)
+            or any(value != "not_run" for value in reference["tests"].values())
+        ):
             raise ValueError("Invalid reference collection")
         expected = set(reference["tests"])
         if seen != expected:
             raise ValueError(f"Live partition mismatch: {len(expected - seen)} missing, {len(seen - expected)} extra")
+    # This describes execution only. Scheduled recovery needs the job and step evidence too.
+    summary["both_partitions_finished"] = finished
     return summary
 
 

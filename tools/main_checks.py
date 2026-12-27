@@ -114,13 +114,37 @@ def timestamp(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def _integrations(commits, runs, fetch_jobs):
-    """Inspect oldest first. Keep failures visible even if a later push passed."""
+def _main_pushes(runs):
+    """Index only the newest attempt per revision and workflow on main."""
     latest = {}
     for run in reversed(latest_attempts(runs)):
         if run["event"] == "push" and run["head_branch"] == "main":
             latest[run["head_sha"], run["path"]] = run
 
+    return latest
+
+
+def observed_test_runs(commits, runs):
+    """Keep superseded and pending attempts visible even if no complete pair is available."""
+    latest = _main_pushes(runs)
+    attempts = []
+    for sha in commits:
+        run = latest.get((sha, ".github/workflows/tests.yml"))
+        if run:
+            attempts.append(
+                {
+                    "revision": sha,
+                    "run": run["id"],
+                    "attempt": run["run_attempt"],
+                    "workflow_status": run["conclusion"] or run["status"],
+                }
+            )
+    return attempts
+
+
+def _integrations(commits, runs, fetch_jobs):
+    """Inspect oldest first. Keep failures visible even if a later push passed."""
+    latest = _main_pushes(runs)
     for sha in commits:
         run = latest.get((sha, ".github/workflows/tests.yml"))
         if not run or run["conclusion"] not in {"success", "failure"} or run["status"] != "completed":
@@ -245,7 +269,17 @@ def report_containing(revision):
         explain_docs(result, commits, runs)
     if passing is not None and passing is not result:
         explain_docs(passing, commits, runs)
-    print(json.dumps({"merge": start, "integration": result, "first_passing_pair": passing}, indent=2))
+    print(
+        json.dumps(
+            {
+                "merge": start,
+                "integration": result,
+                "first_passing_pair": passing,
+                "observed_test_runs": observed_test_runs(candidates, runs),
+            },
+            indent=2,
+        )
+    )
     if not result:
         raise SystemExit("No completed pair observed in the available main push history.")
     if any(c["status"] not in {"success", "path-filtered"} for c in result["checks"].values()):

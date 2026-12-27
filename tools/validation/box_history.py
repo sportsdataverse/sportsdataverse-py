@@ -170,6 +170,7 @@ def collect(runs, audit, directory: Path):
         "unavailable": audit.errors,
         "sources": result,
         "verified_reports": len(paths),
+        "missing_detail_runs": [entry["run"] for entry in entries if "details_unverified" in entry],
         "unverified_runs": [entry["run"] for entry in entries if "unverified" in entry],
         "all_artifacts_verified": full_details,
         "verified_details": sum("details" in entry for entry in entries),
