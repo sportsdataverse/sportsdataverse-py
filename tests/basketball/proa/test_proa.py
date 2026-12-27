@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import warnings
 from datetime import date, timedelta
 from pathlib import Path
@@ -262,6 +263,48 @@ def test_team_page(site):
     assert totals["round"].unique().to_list() == ["Hauptrunde"]
     old = proa.proa_team_players(team_id=421, season=2015)
     assert old["reb_def"].null_count() == old.height and old["reb_tot"].null_count() == 0
+
+
+def test_team_page_with_rows_of_nobody(site):
+    """As on 25 of the site's 219 pages: an empty roster line, and season totals that do not link the player."""
+    text = _text("team_421_2027.html")
+    roster, totals = proa.proa_roster(421, 2027), proa.proa_team_players(421, 2027)
+    body = text.index(">", text.index("<tbody", text.index('id="kader"'))) + 1
+    names = re.findall(r'<a href="/teams/kader/spieler/\d+">(#\d+ [^<]+)</a>', text[text.index('id="stats"') :])
+
+    def page(first="", last="", link="/teams/kader/spieler/"):
+        """The page with one more roster line. The site's empty ones have a height, a weight and a position too."""
+        cells = ["1", first, last, "", "", "", "2,05 m", "95 kg", "PF", "", f'<a href="{link}"></a>']
+        return text[:body] + "<tr>" + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>" + text[body:]
+
+    def unlinked(source, *new):
+        for old, name in zip(names, new, strict=False):
+            source = re.sub(rf'/spieler/\d+">{re.escape(old)}<', f'/spieler/">{name}<', source)
+        return source
+
+    path = "/teams/kader/421/"
+    site.pages[path] = unlinked(page(), "#", "# Test Person")
+    assert proa.proa_roster(421, 2027).equals(roster)
+    odd, keys = proa.proa_team_players(421, 2027), ["player_id", "player_name", "jersey"]
+    assert odd.head(2).select(keys).rows() == [(None, None, None), (None, "Test Person", None)]
+    assert odd.drop(keys).equals(totals.drop(keys)) and odd.slice(2).equals(totals.slice(2))
+
+    site.pages[path] = page(link="/teams/kader/spieler/7")  # an id without a name is somebody
+    assert proa.proa_roster(421, 2027).filter(player_id=7).select("last_name", "height_cm").rows() == [(None, 205)]
+    for row in ({"first": "Test"}, {"last": "Person"}, {"link": "/teams/"}):
+        site.pages[path] = page(**row)
+        with pytest.raises(AssetFetchError, match="roster row without its player link"):
+            proa.proa_roster(421, 2027)
+    changed = (
+        unlinked(text, names[0]),  # with its number
+        re.sub(rf"<a [^>]+>{re.escape(names[0])}", f"<a># {names[0][4:]}", text),  # without any link
+        text.replace(f">{names[0]}<", "><"),  # without a name
+    )
+    for source in changed:
+        assert source != text
+        site.pages[path] = source
+        with pytest.raises(AssetFetchError, match="stats row without its player"):
+            proa.proa_team_players(421, 2027)
 
 
 def test_the_saved_rosters_hold_no_full_birth_date_of_a_minor(site):

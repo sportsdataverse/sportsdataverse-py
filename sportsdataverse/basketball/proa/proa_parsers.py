@@ -1011,6 +1011,11 @@ def _birth(td: Any) -> str | None:
     return _real_date(raw, "%Y%m%d").isoformat() if given else None
 
 
+def _unlinked(tr: Any) -> bool:
+    """The site's own link to nobody: it leads to the players, without an id."""
+    return tr.find("a", href="/teams/kader/spieler/") is not None
+
+
 def _team(page: Any, season: int, team_id: int) -> Row:
     """Roster, staff and season stats. The page also prints the club's contacts: nothing here reads them."""
     folder = f"pics2/{season - 1}_{season}/"
@@ -1042,6 +1047,8 @@ def _team(page: Any, season: int, team_id: int) -> Row:
                 "nationality_code": code.group(1).upper() if code else None,
                 "last_club": _text(td["Letzter Verein"]),
             }
+            if _unlinked(tr) and not (person["first_name"] or person["last_name"]):
+                continue  # an empty line of the site's
             _need(person["player_id"], "a roster row without its player link")
             people.append(person)
     _need(people, "the team has no roster in this season", empty=True)
@@ -1052,12 +1059,19 @@ def _team(page: Any, season: int, team_id: int) -> Row:
         name = tr.find("td", class_="td-player")
         if name is None or "tr-summary" in (tr.get("class") or []):
             continue
-        who = re.fullmatch(r"(?:#(\d*) )?(.+)", _text(name) or "")
+        who = re.fullmatch(r"(?:#(\d*)(?: |$))?(.*)", _text(name) or "")
         player_id = _link_id(tr, r"/teams/kader/spieler/(\d+)")
-        _need(who and player_id, "a stats row without its player")
+        # the site writes such a row as "#" or "# First Last", never with a number
+        nobody = who and who.group(1) == "" and _unlinked(tr)
+        _need(nobody or (who and who.group(2) and player_id), "a stats row without its player")
         assert who is not None
         games = _num(_text(tr.find("td", class_="td-games")))
-        lead = {"player_id": player_id, "player_name": who.group(2), "jersey": _num(who.group(1)), "games": games}
+        lead = {
+            "player_id": player_id,
+            "player_name": who.group(2) or None,
+            "jersey": _num(who.group(1)),
+            "games": games,
+        }
         stats.append({**lead, **_stat_cells(tr)})
     select = table.find_previous("select", attrs={"name": "round"}) if table is not None else None
     chosen = select.find("option", selected=True) if select is not None else None
@@ -1332,7 +1346,8 @@ def parse_proa_team_players(raw: Any, *, return_as_pandas: bool = False, columns
 
     Returns:
         One row per player with totals, not averages, over the games named in ``round`` (``Hauptrunde``, the regular
-        season). Zero rows for an empty or missing record.
+        season). Where the site does not link the player, ``player_id`` is null, and in some of these rows the name too.
+        Zero rows for an empty or missing record.
 
     Raises:
         An empty or missing record does not raise: it gives a zero-row frame typed from the returns schema.
