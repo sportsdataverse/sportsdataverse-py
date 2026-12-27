@@ -122,9 +122,9 @@ def test_game_state_columns_match_nflverse(joined):
 
 
 def test_post_play_score_matches_where_the_possession_team_does(joined):
-    same_ball = joined.filter(pl.col("posteam").eq_missing(pl.col("nv_posteam")))
-    assert joined.height - same_ball.height == 1  # END QUARTER 2: nflfastR clears its posteam
-    assert _mismatches(same_ball, POSSESSION) == {}
+    # every row, END QUARTER 2 included: nobody has the ball there
+    assert joined.filter(pl.col("posteam").ne_missing(pl.col("nv_posteam"))).is_empty()
+    assert _mismatches(joined, POSSESSION) == {}
 
 
 def test_description_flags_match_nflverse(joined):

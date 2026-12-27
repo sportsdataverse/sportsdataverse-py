@@ -900,9 +900,36 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
     # Native orders by play_seq; nflfastR's arrange() puts NA-clock rows first
     # within quarter -- no ported rule depends on that ordering (verified in
     # the final whole-branch review).
-    df = df.sort("play_seq")
+    df = _quarter_end_possession(df.sort("play_seq"))
     df = _add_special_teams_derivations(df)
     return _add_feed_columns(df)
+
+
+def _quarter_end_possession(df: pl.DataFrame) -> pl.DataFrame:
+    """The team on an ``END QUARTER`` row, by nflfastR's rule: the next row's team, within the half.
+
+    A drive's range of play sequences usually runs past the whistle, so the row would keep the team whose drive just
+    ended. nflfastR reads the team of the row after it in the same half instead, which leaves ``END QUARTER 2`` and
+    ``END QUARTER 4`` with none: a half is over and nobody has the ball (nflverse, every such row 1999 to 2026).
+
+    A quarter that has only just ended in a game still being played has no row after it yet. The first and third
+    quarters keep the feed's team there, because the ball does not change hands.
+    """
+    # (the feed gives these rows no yard line, so yardline_100 is null whoever has the ball)
+    newest = (pl.int_range(pl.len()) == pl.len() - 1) & ~pl.col("qtr").is_in([2, 4])
+    df = df.with_columns(
+        _ends_quarter=pl.col("desc").fill_null("").str.contains("END QUARTER") & ~newest,
+        _next_team=pl.col("posteam").shift(-1).over("game_half", order_by="play_seq"),
+    )
+    is_home = pl.col("_next_team") == pl.col("home_team")  # null when nobody has the ball
+    replacement = {
+        "posteam": pl.col("_next_team"),
+        "defteam": pl.when(is_home).then("away_team").when(~is_home).then("home_team"),
+        "home": is_home.fill_null(False).cast(pl.Int64),
+    }
+    return df.with_columns(
+        pl.when("_ends_quarter").then(new).otherwise(pl.col(col)).alias(col) for col, new in replacement.items()
+    ).drop("_ends_quarter", "_next_team")
 
 
 # The feed play types nflverse's ``special_teams_play`` flags (2007 / 2014 / 2024: every KICK_OFF, PUNT and XP_KICK
