@@ -169,10 +169,10 @@ Nothing here raises. Compare or store these numbers only with others from the sa
 Each of these answers with an error, or with no rows, at its source, so the function warns `DeprecationWarning` instead of
 failing silently:
 
-- **ESPN:** `calendar` (use `league_calendar`), `athlete_info` (use `athlete_core`), `season_draft_round_picks` (use
-  `season_draft_rounds`), `event_scoringplays` (use the summary's plays), `athlete_notes`, `athlete_records`,
-  `league_notes` and `season_freeagents`. These are the endpoints' names; a wrapper is `espn_<league>_<name>`, with
-  `athlete` written `player` and `event` written `game`.
+- **ESPN**, in every league: `espn_<league>_calendar_site` (use `_league_calendar`), `_player_info` (use `_player_core`),
+  `_season_draft_round_picks` (use `_season_draft_rounds`), `_game_scoringplays` (use `_summary`), `_season_freeagents`
+  (use `_transactions`), and `_player_notes`, `_player_records` and `_league_notes`, which have no replacement. Where a
+  league has no hand-written `espn_<league>_calendar()`, the first one keeps that shorter name.
 - **NHL and MLB:** `nhl_where_to_watch`, `nhl_records_skater_career_leaders` and ten Stats API routes.
 - **Yahoo:** `yahoo_common_pills` and `yahoo_consensus_rankings_php`.
 - **Swiss hockey and Turkish basketball:** every `sihf_*` and `tbf_*` function. Both sites now refuse outside readers.
