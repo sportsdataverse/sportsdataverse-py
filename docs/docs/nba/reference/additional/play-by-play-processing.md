@@ -71,7 +71,7 @@ print(list(pbp.keys()))
 
 ### nba_v3_to_v2_pbp {#nba_v3_to_v2_pbp}
 
-`nba_v3_to_v2_pbp(pbp_v3: 'dict', box_v3: 'dict', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_v3_to_v2_pbp(pbp_v3: 'dict', box_v3: 'dict', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Convert a v3 `playbyplayv3` payload into the full v2-schema pbp frame.
 

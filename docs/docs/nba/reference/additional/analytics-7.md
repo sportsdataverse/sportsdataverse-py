@@ -180,7 +180,7 @@ panel = nba_ratings_panel(RidgeRapmModel(), season_poss)
 
 ### nba_raw_store_season_frame {#nba_raw_store_season_frame}
 
-`nba_raw_store_season_frame(endpoint: 'str', season: 'int', variant: 'Optional[str]' = None, *, result_set: 'Optional[str]' = None, raw_store_dir: 'RawStoreDir' = None) -> "Optional['pl.DataFrame']"`
+`nba_raw_store_season_frame(endpoint: 'str', season: 'int', variant: 'str | None' = None, *, result_set: 'str | None' = None, raw_store_dir: 'RawStoreDir' = None) -> 'pl.DataFrame | None'`
 
 Read a committed SEASON-LEVEL capture from the raw store, parsed to a frame.
 
@@ -205,8 +205,8 @@ same committed tree the per-game compile reads.
 |---|---|---|---|
 | `endpoint` | `str` |  | stats.nba.com endpoint slug (the store subdirectory). |
 | `season` | `int` |  | Season **END** year (2024 = 2023-24) -- the key both halves of the store are filed under. |
-| `variant` | `Optional[str]` | `None` | Capture variant slug, or `None` for an unparameterized capture. |
-| `result_set` | `Optional[str]` | `None` | Named result set to return when the payload carries several; defaults to the first frame that parses. |
+| `variant` | `str \| None` | `None` | Capture variant slug, or `None` for an unparameterized capture. |
+| `result_set` | `str \| None` | `None` | Named result set to return when the payload carries several; defaults to the first frame that parses. |
 | `raw_store_dir` | `RawStoreDir` | `None` | Store root spec (dir or URL base) or per-endpoint mapping; `None` falls back to the env vars, `""` disables. |
 
 **Returns**
@@ -534,7 +534,7 @@ nba_season_standings(load_nba_stats_schedules(2025)).filter(pl.col("seed") <= 10
 
 ### nba_shot_value {#nba_shot_value}
 
-`nba_shot_value(player_ids: "'list[int]'", season: 'str', *, league_id: 'str' = '00', include_context: 'bool' = False, return_as_pandas: 'bool' = False) -> "'dict[str, Union[pl.DataFrame, pd.DataFrame]]'"`
+`nba_shot_value(player_ids: 'list[int]', season: 'str', *, league_id: 'str' = '00', include_context: 'bool' = False, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | pd.DataFrame]'`
 
 One-call shot-value spine: fetch, score, and run all five models.
 
@@ -568,7 +568,7 @@ out["talent"].head()
 
 ### nba_shot_value_lineups {#nba_shot_value_lineups}
 
-`nba_shot_value_lineups(group_id: 'str', season: 'str', *, team_id: 'int', league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`nba_shot_value_lineups(group_id: 'str', season: 'str', *, team_id: 'int', league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scored per-shot frame for one 5-man lineup (`shotchartlineupdetail`).
 

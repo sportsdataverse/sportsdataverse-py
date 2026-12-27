@@ -480,7 +480,7 @@ print(df.sort("pts_per_touch_oe", descending=True).head())
 
 ### zone_value_map {#zone_value_map}
 
-`zone_value_map(scored_shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`zone_value_map(scored_shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-player per-zone value map: points and expected points per shot.
 

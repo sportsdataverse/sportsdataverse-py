@@ -543,7 +543,7 @@ How one stat is remembered.
 
 ### ValidationReport {#ValidationReport}
 
-`ValidationReport(model_name: 'str', n_seasons: 'int', retrodiction: 'Optional[RetrodictionResult]' = None, reliability: 'Optional[ReliabilityResult]' = None, cross_season: 'Optional[CrossSeasonResult]' = None, calibration: 'Optional[CalibrationResult]' = None, external: 'Optional[ExternalValidityResult]' = None, walk_forward: 'Optional[WalkForwardResult]' = None) -> None`
+`ValidationReport(model_name: 'str', n_seasons: 'int', retrodiction: 'RetrodictionResult | None' = None, reliability: 'ReliabilityResult | None' = None, cross_season: 'CrossSeasonResult | None' = None, calibration: 'CalibrationResult | None' = None, external: 'ExternalValidityResult | None' = None, walk_forward: 'WalkForwardResult | None' = None) -> None`
 
 Holds all oracle results for a single model evaluation run.
 
@@ -553,12 +553,12 @@ Holds all oracle results for a single model evaluation run.
 |---|---|---|---|
 | `model_name` | `str` |  | Human-readable label for the model being evaluated. |
 | `n_seasons` | `int` |  | Number of season frames supplied to `validate_model`. |
-| `retrodiction` | `Optional[RetrodictionResult]` | `None` | Result from Oracle 1, or `None` if not selected. |
-| `reliability` | `Optional[ReliabilityResult]` | `None` | Result from Oracle 2, or `None` if not selected. |
-| `cross_season` | `Optional[CrossSeasonResult]` | `None` | Result from Oracle 3, or `None` if not selected. |
-| `calibration` | `Optional[CalibrationResult]` | `None` | Result from Oracle 4, or `None` if not selected or the model is a point estimator. |
-| `external` | `Optional[ExternalValidityResult]` | `None` | Result from Oracle 5 (`external_validity`), or `None` if not selected. |
-| `walk_forward` | `Optional[WalkForwardResult]` | `None` | Result from Oracle 6 (`walk_forward`), or `None` if not selected. |
+| `retrodiction` | `RetrodictionResult \| None` | `None` | Result from Oracle 1, or `None` if not selected. |
+| `reliability` | `ReliabilityResult \| None` | `None` | Result from Oracle 2, or `None` if not selected. |
+| `cross_season` | `CrossSeasonResult \| None` | `None` | Result from Oracle 3, or `None` if not selected. |
+| `calibration` | `CalibrationResult \| None` | `None` | Result from Oracle 4, or `None` if not selected or the model is a point estimator. |
+| `external` | `ExternalValidityResult \| None` | `None` | Result from Oracle 5 (`external_validity`), or `None` if not selected. |
+| `walk_forward` | `WalkForwardResult \| None` | `None` | Result from Oracle 6 (`walk_forward`), or `None` if not selected. |
 
 **Example**
 
