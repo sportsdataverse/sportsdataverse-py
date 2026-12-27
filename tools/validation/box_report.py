@@ -18,8 +18,10 @@ reports without per-stat miss counts. No threshold is inferred automatically::
 from __future__ import annotations
 
 import argparse
+import csv
 from collections import Counter
 import json
+import logging
 import math
 import re
 import subprocess
@@ -87,9 +89,83 @@ def _pwhl(plays: pl.DataFrame, team: pl.DataFrame, player: pl.DataFrame) -> dict
     }
 
 
+def _baseball_school_names() -> frozenset[str]:
+    """Use the hoopR spellings only where the baseball crosswalk independently agrees.
+
+    NCAA baseball school 474, ESPN baseball 184. Basketball IDs are never
+    baseball join keys. Fail closed if the dictionary becomes ambiguous.
+    """
+    path = Path(__file__).resolve().parents[2] / "sportsdataverse/mbb/data/mbb_team_names.csv"
+    verified = frozenset({"LSU New Orleans", "New Orleans"})
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f, strict=True)
+            fields = reader.fieldnames or []
+            if len(fields) != len(set(fields)):
+                raise csv.Error("duplicate dictionary fields")
+            rows = []
+            for row in reader:
+                if None in row or None in row.values():
+                    raise csv.Error("malformed school record")
+                if any(value.strip() in verified for value in row.values()):
+                    rows.append(frozenset((row["kp_team"], row["ncaa_team"])))
+        if rows == [verified]:
+            return verified
+    except (OSError, KeyError, UnicodeError, csv.Error):
+        pass
+    logging.getLogger(__name__).warning("Missing or ambiguous hoopR dictionary entry, using exact baseball keys")
+    return frozenset()
+
+
+def _align_baseball(ours: pl.DataFrame, players: pl.DataFrame, box: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Align a confirmed alias only across complete two-team games with the same opponent."""
+    aliases = _baseball_school_names()
+    if not aliases:
+        return ours, players
+
+    def sides(frame: pl.DataFrame) -> dict:
+        games: dict = {}
+        for game, team in frame.select(_TEAM).iter_rows():
+            games.setdefault(game, []).append(team)
+        return games
+
+    official = sides(box)
+    changes = []
+    for game, teams in sides(ours).items():
+        other = official.get(game, [])
+        if (
+            not game
+            or not str(game).strip()
+            or len(teams) != 2
+            or len(other) != 2
+            or not all(t and t.strip() for t in teams + other)
+        ):
+            continue
+        old, new = set(teams), set(other)
+        if len(old) == len(new) == 2 and (old ^ new) == aliases:
+            changes.append((game, next(iter(old - new)), next(iter(new - old))))
+    if not changes:
+        return ours, players
+    mapping = pl.DataFrame(
+        changes,
+        schema={"game_id": ours.schema["game_id"], "team_id": pl.String, "_official_team": pl.String},
+        orient="row",
+    )
+
+    def align(frame: pl.DataFrame) -> pl.DataFrame:
+        return (
+            frame.join(mapping, on=_TEAM, how="left", validate="m:1", maintain_order="left")
+            .with_columns(team_id=pl.coalesce("_official_team", "team_id"))
+            .drop("_official_team")
+        )
+
+    return align(ours), align(players)
+
+
 def _college_baseball(plays: pl.DataFrame, stats: pl.DataFrame) -> dict[str, Pair]:
     ours_team, ours_player = src.ncaa_baseball_box(plays)
     team, player = src.ncaa_baseball_official_box(stats)
+    ours_team, ours_player = _align_baseball(ours_team, ours_player, team)
     names = list(src.NCAA_BATTING)
     return {"team": (ours_team, team, names), "player": (ours_player, player, names)}
 
@@ -395,7 +471,11 @@ def trend(paths: list[Path]) -> dict[str, Any]:
                     for v in levels.values()
                 )
             )
-            current = (source.get("season"), {k: sorted(v.get("stats", {})) for k, v in levels.items()})
+            current = (
+                source.get("season"),
+                source.get("school_labels"),
+                {k: sorted(v.get("stats", {})) for k, v in levels.items()},
+            )
             if not valid or current != signature or last is None or (day - last).days != 7:
                 weeks = 0
                 misses.clear()
@@ -443,6 +523,8 @@ def main(argv: list[str] | None = None) -> int:
             report["sources"][name] = {
                 "error": f"{type(e).__name__}: {said[0] if said else ''}"[:200].replace("|", "/")
             }
+        if build is _college_baseball and "levels" in report["sources"][name]:
+            report["sources"][name]["school_labels"] = sorted(_baseball_school_names())
         report["complete"] = name == list(SOURCES)[-1]
         _write(report, args.out)
     print(markdown(report))
