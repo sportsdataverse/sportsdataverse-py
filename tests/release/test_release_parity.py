@@ -41,7 +41,7 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
-from sportsdataverse import release
+from sportsdataverse import _rds, release
 from sportsdataverse._rds import write_rds
 
 FIXTURE_DIR = Path(__file__).parent.parent / "fixtures" / "release"
@@ -755,6 +755,30 @@ def test_rds_branch_byte_golden(tmp_path):
     write_rds(df, out, compress=False)
     expected = (FIXTURE_DIR / "rds_golden_branches.rds").read_bytes()
     assert out.read_bytes()[14:] == expected[14:]
+
+
+def test_rds_text_is_the_same_bytes_in_slices(tmp_path, monkeypatch):
+    """A text column is encoded a slice of rows at a time; where the slices fall must not show in the file."""
+    df = pl.DataFrame({"s": ["a", None, "é", "a", "", "bc", None], "big": [3_000_000_000 + i for i in range(7)]})
+    write_rds(df, tmp_path / "whole.rds", compress=False)
+    monkeypatch.setattr(_rds._RdsWriter, "_TEXT_SLICE_ROWS", 2)
+    write_rds(df, tmp_path / "sliced.rds", compress=False)
+    assert (tmp_path / "sliced.rds").read_bytes() == (tmp_path / "whole.rds").read_bytes()
+
+
+def test_rds_converts_one_column_at_a_time(tmp_path, monkeypatch):
+    """Every column converted up front took a 2.9M x 150 play-by-play past 16 GB."""
+    steps = []
+    real = _rds._column_writer
+
+    def watched(writer, series):
+        steps.append(f"convert {series.name}")
+        write = real(writer, series)
+        return lambda: (steps.append(f"write {series.name}"), write())
+
+    monkeypatch.setattr(_rds, "_column_writer", watched)
+    write_rds(pl.DataFrame({"a": ["x"], "b": [1]}), tmp_path / "x.rds")
+    assert steps == ["convert a", "write a", "convert b", "write b"]
 
 
 def _gh_answers(monkeypatch, answers):

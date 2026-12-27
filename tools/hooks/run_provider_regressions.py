@@ -34,6 +34,7 @@ MAIN_HISTORY = (
     "tests/tools/test_weekly_resume.py",
 )
 TOOL_TESTS = {
+    "tools/validation/nfl_rebuild.py": "tests/tools/test_nfl_rebuild.py",
     "tools/torvik_status.py": "tests/tools/test_torvik_status.py",
     "tools/compare_exports.py": "tests/tools/test_compare_exports.py",
     "tools/changed_quality.py": "tests/tools/test_changed_quality.py",
