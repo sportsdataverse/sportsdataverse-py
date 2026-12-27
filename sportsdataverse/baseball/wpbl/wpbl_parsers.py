@@ -46,12 +46,12 @@ def _final(row: Row) -> bool:
     return str(row.get("status") or "").startswith("Final")
 
 
-def _score(side: str) -> Callable[[Row], Any]:
+def _score(side: str) -> Callable[[Row], int | None]:
     """A side's runs; the feed sends 0-0 for a game that was not played."""
     return lambda row: None if row.get("status") == "Not Started" else at(row, f"state.{side}_score")
 
 
-def _innings(row: Row) -> Any:
+def _innings(row: Row) -> int | None:
     """Innings of a final game that did not go the scheduled seven, from ``"Final - 8 innings"``."""
     m = re.search(r"(\d+) innings", str(row.get("status") or ""))
     return int(m[1]) if m else (7 if _final(row) else None)
@@ -160,7 +160,7 @@ ROSTER = {
 def parse_wpbl_seasons(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """One row per season, the playoffs being a season of their own."""
 
-    def year(row: Row) -> Any:
+    def year(row: Row) -> int | None:
         m = re.search(r"\b(20\d\d)\b", str(row.get("name") or ""))
         return int(m[1]) if m else None
 
@@ -204,10 +204,10 @@ def parse_wpbl_player(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFra
 # -- season statistics ----------------------------------------------------------------------------------------------
 
 
-def _sum(prefix: str, *weighted: tuple[str, int]) -> Callable[[Row], Any]:
+def _sum(prefix: str, *weighted: tuple[str, int]) -> Callable[[Row], int | None]:
     """The weighted sum of a line's counts, or None without the line."""
 
-    def total(row: Row) -> Any:
+    def total(row: Row) -> int | None:
         line = at(row, prefix) if prefix else row
         return sum(w * (line.get(k) or 0) for k, w in weighted) if isinstance(line, dict) and line else None
 
@@ -220,17 +220,17 @@ _season_pa = _sum(
 _season_tb = _sum("batting", ("hits", 1), ("doubles", 1), ("triples", 2), ("home_runs", 3))
 
 
-def _slugging(row: Row) -> Any:
+def _slugging(row: Row) -> float | None:
     at_bats, bases = at(row, "batting.at_bats"), _season_tb(row)
     return round(bases / at_bats, 3) if at_bats and bases is not None else None
 
 
-def _ops(row: Row) -> Any:
+def _ops(row: Row) -> float | None:
     on_base, slugging = at(row, "batting.on_base_percentage"), _slugging(row)
     return round(on_base + slugging, 3) if on_base is not None and slugging is not None else None
 
 
-def _rate(path: str, per: str) -> Callable[[Row], Any]:
+def _rate(path: str, per: str) -> Callable[[Row], float | None]:
     """A rate, null where nothing was attempted (the feed sends 0)."""
     return lambda row: at(row, path) if at(row, per) else None
 
@@ -350,24 +350,24 @@ def _players(raw: Any, line: str) -> Iterator[Row]:
                 yield {**player, **team["_shared"], "_starter": player.get("name") in starters}
 
 
-def _count(path: str) -> tuple[Callable[[Row], Any], Any]:
+def _count(path: str) -> tuple[Callable[[Row], int], type[pl.Int64]]:
     """A count of a player's line; the feed leaves out the ones that are zero."""
     return (lambda row: at(row, path) or 0, INT)
 
 
-def _order(row: Row) -> Any:
+def _order(row: Row) -> int | None:
     """The place in the batting order; the feed's 10 is a pitcher who does not bat, its 0 a player who did not play."""
     spot = str(row.get("spot") or "")
     return int(spot) if spot.isdigit() and 1 <= int(spot) <= 9 else None
 
 
-def _outs(row: Row) -> Any:
+def _outs(row: Row) -> int | None:
     """``"4.2"`` innings are 14 outs."""
     m = re.fullmatch(r"(\d+)(?:\.([012]))?", str(at(row, "pitching.ip") or ""))
     return int(m[1]) * 3 + int(m[2] or 0) if m else None
 
 
-def _decision(row: Row) -> Any:
+def _decision(row: Row) -> str | None:
     return next(
         (code for key, code in (("win", "W"), ("loss", "L"), ("save", "S")) if at(row, f"pitching.{key}")), None
     )
@@ -526,22 +526,23 @@ _UNLABELLED = (
 )
 
 
-def _event(play: Row) -> Any:
-    label = play.get("event_type")
+def _event(play: Row) -> str | None:
+    label: str | None = play.get("event_type")
     if label != "unknown":
         return label
     text = str(play.get("narrative") or "").strip()
     return next((name for name, pattern in _UNLABELLED if re.search(pattern, text)), None)
 
 
-def _runs(play: Row) -> Any:
+def _runs(play: Row) -> int | None:
     runs = play.get("runs_scored")
     return runs + (play.get("event_type") == "home_run") if isinstance(runs, int) else None
 
 
-def _scored(play: Row) -> Any:
+def _scored(play: Row) -> bool | None:
     runs = _runs(play)
-    return play.get("is_scoring_play") if runs is None else runs > 0
+    scored: bool | None = play.get("is_scoring_play")
+    return scored if runs is None else runs > 0
 
 
 PLAY_BY_PLAY = {
