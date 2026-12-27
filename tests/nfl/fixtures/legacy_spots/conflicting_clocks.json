@@ -1,0 +1,177 @@
+[
+  {
+    "game_id": 400554323,
+    "nfl_game": "2014_13_SD_BAL",
+    "play_id": 4376,
+    "snap": "00:41",
+    "qtr": 4,
+    "plays": [
+      {
+        "id": 4005543234343,
+        "season": 2014,
+        "game_play_number": 180,
+        "period.number": 4,
+        "scoringPlay": false,
+        "text": "(:46) (No Huddle, Shotgun) P.Rivers pass incomplete deep left to E.Royal (A.Levine). PENALTY on BLT-A.Levine, Defensive Pass Interference, 23 yards, enforced at BLT 24 - No Play.",
+        "clock.displayValue": "0:46",
+        "clock.minutes": 0,
+        "clock.seconds": 46,
+        "start.TimeSecsRem": 46,
+        "start.adj_TimeSecsRem": 46
+      },
+      {
+        "id": 4005543234376,
+        "season": 2014,
+        "game_play_number": 181,
+        "period.number": 4,
+        "scoringPlay": true,
+        "text": "(:46) P.Rivers pass short left to E.Royal for 1 yard, TOUCHDOWN. N.Novak extra point is GOOD, Center-M.Windt, Holder-M.Scifres.",
+        "clock.displayValue": "0:38",
+        "clock.minutes": 0,
+        "clock.seconds": 38,
+        "start.TimeSecsRem": 38,
+        "start.adj_TimeSecsRem": 38
+      }
+    ]
+  },
+  {
+    "game_id": 400554399,
+    "nfl_game": "2014_13_MIA_NYJ",
+    "play_id": 459,
+    "snap": "07:53",
+    "qtr": 1,
+    "plays": [
+      {
+        "id": 400554399436,
+        "season": 2014,
+        "game_play_number": 17,
+        "period.number": 1,
+        "scoringPlay": false,
+        "text": "(8:28) (Shotgun) P.Harvin right guard to NYJ 33 for 6 yards (J.Jenkins).",
+        "clock.displayValue": "8:59",
+        "clock.minutes": 8,
+        "clock.seconds": 59,
+        "start.TimeSecsRem": 1439,
+        "start.adj_TimeSecsRem": 3239
+      },
+      {
+        "id": 400554399459,
+        "season": 2014,
+        "game_play_number": 18,
+        "period.number": 1,
+        "scoringPlay": true,
+        "text": "(8:28) G.Salas left end for 20 yards, TOUCHDOWN. N.Folk extra point is GOOD, Center-T.Purdum, Holder-R.Quigley.",
+        "clock.displayValue": "7:45",
+        "clock.minutes": 7,
+        "clock.seconds": 45,
+        "start.TimeSecsRem": 1365,
+        "start.adj_TimeSecsRem": 3165
+      }
+    ]
+  },
+  {
+    "game_id": 400791628,
+    "nfl_game": "2015_02_HOU_CAR",
+    "play_id": 811,
+    "snap": "08:00",
+    "qtr": 1,
+    "plays": [
+      {
+        "id": 400791628789,
+        "season": 2015,
+        "game_play_number": 30,
+        "period.number": 1,
+        "scoringPlay": false,
+        "text": "(8:05) (Shotgun) R.Mallett pass incomplete short left to K.Mumphery.",
+        "clock.displayValue": "8:05",
+        "clock.minutes": 8,
+        "clock.seconds": 5,
+        "start.TimeSecsRem": 1385,
+        "start.adj_TimeSecsRem": 3185
+      },
+      {
+        "id": 400791628811,
+        "season": 2015,
+        "game_play_number": 31,
+        "period.number": 1,
+        "scoringPlay": true,
+        "text": "(8:05) R.Bullock 43 yard field goal is GOOD",
+        "clock.displayValue": "7:57",
+        "clock.minutes": 7,
+        "clock.seconds": 57,
+        "start.TimeSecsRem": 1377,
+        "start.adj_TimeSecsRem": 3177
+      }
+    ]
+  },
+  {
+    "game_id": 401030840,
+    "nfl_game": "2018_04_NYJ_JAX",
+    "play_id": 615,
+    "snap": "03:45",
+    "qtr": 1,
+    "plays": [
+      {
+        "id": 401030840596,
+        "season": 2018,
+        "game_play_number": 22,
+        "period.number": 1,
+        "scoringPlay": false,
+        "text": "(4:25) (Shotgun) B.Bortles sacked at NYJ 14 for -1 yards (H.Anderson).",
+        "clock.displayValue": "4:25",
+        "clock.minutes": 4,
+        "clock.seconds": 25,
+        "start.TimeSecsRem": 1165,
+        "start.adj_TimeSecsRem": 2965
+      },
+      {
+        "id": 401030840615,
+        "season": 2018,
+        "game_play_number": 23,
+        "period.number": 1,
+        "scoringPlay": true,
+        "text": "(4:25) J.Lambo 32 yard field goal is GOOD, Center-C.Tinker, Holder-L.Cooke.",
+        "clock.displayValue": "3:41",
+        "clock.minutes": 3,
+        "clock.seconds": 41,
+        "start.TimeSecsRem": 1121,
+        "start.adj_TimeSecsRem": 2921
+      }
+    ]
+  },
+  {
+    "game_id": 401128070,
+    "nfl_game": "2019_13_PHI_MIA",
+    "play_id": 472,
+    "snap": "10:15",
+    "qtr": 1,
+    "plays": [
+      {
+        "id": 401128070450,
+        "season": 2019,
+        "game_play_number": 16,
+        "period.number": 1,
+        "scoringPlay": false,
+        "text": "(10:23) (No Huddle, Shotgun) C.Wentz pass incomplete short left to G.Ward [R.McMillan].",
+        "clock.displayValue": "10:23",
+        "clock.minutes": 10,
+        "clock.seconds": 23,
+        "start.TimeSecsRem": 1523,
+        "start.adj_TimeSecsRem": 3323
+      },
+      {
+        "id": 401128070472,
+        "season": 2019,
+        "game_play_number": 17,
+        "period.number": 1,
+        "scoringPlay": true,
+        "text": "(10:23) (Field Goal formation) A.Dillard reported in as eligible.  J.Elliott 48 yard field goal is GOOD, Center-R.Lovato, Holder-C.Johnston.",
+        "clock.displayValue": "10:10",
+        "clock.minutes": 10,
+        "clock.seconds": 10,
+        "start.TimeSecsRem": 1510,
+        "start.adj_TimeSecsRem": 3310
+      }
+    ]
+  }
+]

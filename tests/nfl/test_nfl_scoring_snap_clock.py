@@ -15,6 +15,7 @@ import pytest
 
 import sportsdataverse.nfl.nfl_fourth_down as nfl_fourth_down
 from sportsdataverse.nfl import NFLPlayProcess
+from sportsdataverse.nfl.nfl_pbp import _scoring_snap_clock
 from tests.nfl._whole_game import FIX
 
 TEXT_2014 = ("summary_400554340_trimmed.json.gz", 400554340)
@@ -109,3 +110,16 @@ def test_seasons_whose_clock_is_already_the_snap_do_not_move():
     scoring = before.filter(pl.col("scoringPlay") == True, pl.col("period.number") == 1)
     pid = int(str(scoring["id"][0]).removeprefix(str(game_id)))
     assert _plays(path, game_id, ((pid, (1, "14:59")),)).equals(before)
+
+
+def test_game_and_play_matched_snap_precedes_a_stale_text_clock():
+    cases = json.loads((FIX / "legacy_spots/conflicting_clocks.json").read_text(encoding="utf-8"))
+    assert len(cases) == 5
+    for case in cases:
+        plays = pl.DataFrame(case["plays"])
+        feed = {case["play_id"]: (case["qtr"], case["snap"])}
+        out = _scoring_snap_clock(plays, case["game_id"], feed)
+        mm, ss = map(int, case["snap"].split(":"))
+        assert (out["clock.minutes"][1], out["clock.seconds"][1]) == (mm, ss), case["nfl_game"]
+        assert out["clock.displayValue"].equals(plays["clock.displayValue"])
+        assert out["start.TimeSecsRem"][0] == plays["start.TimeSecsRem"][0]

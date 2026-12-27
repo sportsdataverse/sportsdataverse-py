@@ -2873,9 +2873,9 @@ def _scoring_snap_clock(
     """Start each scoring play at its snap, where the snap clock is known.
 
     From 2014 on ESPN stamps a scoring play with the clock at its END (touchdowns 5-12 s late, made
-    field goals 4, against nflverse) and most other plays with the clock at the snap. The snap clock is the one
-    the play's own text leads with, "(1:50) M.Bryant 34 yard field goal", else the NFL feed's for the
-    same play id (``snap_clocks``). With neither, or where it would start the play before the row
+    field goals 4, against nflverse) and most other plays with the clock at the snap. Prefer the NFL feed's
+    snap for the same play id and quarter. ESPN text can repeat the preceding play's time, so use its
+    leading timestamp only without a valid feed clock. With neither, or where it would start the play before the row
     above it, ESPN's clock stays. ``clock.displayValue`` always keeps ESPN's.
     """
     if (plays["season"].cast(pl.Int64)[0] or 0) < 2014:  # right before then, and 2002-04 ids are not the NFL's
@@ -2892,14 +2892,14 @@ def _scoring_snap_clock(
     own = 60 * pl.col("clock.minutes") + pl.col("clock.seconds")
     same_period = pl.col("period.number") == pl.col("period.number").shift(1)
     above = pl.when(same_period).then(own.shift(1)).fill_null(900)
+    nfl = secs(pl.col("_feed"))
     in_text = secs(pl.col("text").str.extract(r"^\((\d{0,2}:\d\d)\)"))
     return (
         plays.join(feed_df, on="id", how="left", maintain_order="left")
         .with_columns(
-            _snap=pl.when((in_text > own) & (in_text <= above))
-            .then(in_text)
-            .when(pl.col("_feed_qtr") == pl.col("period.number"))
-            .then(secs(pl.col("_feed"))),
+            _snap=pl.when(pl.col("_feed_qtr") == pl.col("period.number"), nfl >= own, nfl <= above)
+            .then(nfl)
+            .otherwise(in_text),
             _above=above,
         )
         .with_columns(

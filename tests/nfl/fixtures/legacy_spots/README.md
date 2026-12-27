@@ -24,3 +24,8 @@ The assertions in `test_nfl_legacy_spots.py` use nflverse yardline_100, yards_ga
 complete_pass and receiving_yards from those plays in the published nfl-data model_pbp
 files. The 2012 ESPN sequence numbers differ from NFL play IDs. The first Tolbert catch
 at CAR 34 is stamped 12:15 by ESPN and 12:49 by the NFL feed.
+
+The conflicting_clocks.json fixture projects each scoring play and its preceding row from
+the published nfl-data ESPN play-by-play files for 2014, 2015, 2018 and 2019. The snap
+and quarter come from the corresponding model_pbp files, matched uniquely on NFL game and
+play ID and checked against the NFL description. Read December 27, 2026.
