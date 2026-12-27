@@ -1,0 +1,70 @@
+"""The gate 5(b) reading and its decision rule in ``tools/models/cbb_rapm_prior_se/compare.py``, on hand-counted stints."""
+
+import polars as pl
+import pytest
+
+from sportsdataverse.mbb.mbb_ncaa_rapm_league import STINT_SCHEMA, stack_seasons, stint_exposure
+from tools.models.cbb_rapm_prior_se.compare import decide_gate, fit_exposure, gate_5b
+
+
+def _stints(*rows):
+    """Rows of (offense ids, defense ids, possessions)."""
+    return pl.DataFrame(
+        [{"off_ids": list(o), "def_ids": list(d), "is_home_offense": True, "n_poss": n, "pts": n} for o, d, n in rows],
+        schema=STINT_SCHEMA,
+    )
+
+
+def _by_player(frame, col):
+    return dict(zip(frame["player_id"].to_list(), frame[col].to_list(), strict=True))
+
+
+def test_a_one_season_fit_reads_the_seasons_own_possessions():
+    st = _stints(("abcde", "vwxyz", 10), ("vwxyz", "abcde", 7), ("abcdf", "vwxyz", 4))
+    season = stint_exposure(st).with_columns((pl.col("off_poss") + pl.col("def_poss")).alias("poss"))
+    assert _by_player(fit_exposure(st), "fit_poss") == _by_player(season, "poss")
+    assert _by_player(fit_exposure(st), "fit_poss")["a"] == 21
+
+
+def test_an_earlier_season_counts_at_its_weight():
+    one = _stints(("abcde", "vwxyz", 10))
+    design = stack_seasons({2011: one, 2012: _stints(("abcdf", "vwxyz", 8)), 2013: one}, 2013, 0.5)
+    got = _by_player(fit_exposure(design), "fit_poss")
+    assert got["a"] == pytest.approx(10 * 0.25 + 8 * 0.5 + 10)
+    assert got["f"] == pytest.approx(4.0)
+    assert got["e"] == pytest.approx(12.5)
+
+
+def test_the_gate_reads_both_possession_counts():
+    # The error follows the fit's possessions exactly and the season's not at all.
+    players = pl.DataFrame(
+        {"player_id": ["a", "b", "c"], "off_poss": [1, 3, 2], "def_poss": [1, 3, 2], "rapm_net_se": [1.0, 2.0, 3.0]}
+    )
+    exposure = pl.DataFrame({"player_id": ["a", "b", "c", "gone"], "fit_poss": [30.0, 20.0, 10.0, 99.0]})
+    got = gate_5b(players, exposure)
+    assert got["fit"] == pytest.approx(-1.0)
+    assert got["season"] == pytest.approx(0.5)
+    with pytest.raises(RuntimeError, match="no possessions"):
+        gate_5b(players, exposure.filter(pl.col("player_id") != "b"))
+
+
+def _case(correct_fit, **faults):
+    return {
+        "season_year": 2013,
+        "correct": {"season": -0.9, "fit": correct_fit},
+        "faults": {k: {"season": s, "fit": f} for k, (s, f) in faults.items()},
+    }
+
+
+@pytest.mark.parametrize(
+    ("case", "read"),
+    [
+        (_case(-0.95, one_season=(-0.9, -0.7), shuffled=(-0.6, -0.6)), "fit"),  # catches one more, misses none
+        (_case(-0.95, one_season=(-0.9, -0.85), shuffled=(-0.6, -0.6)), "season"),  # catches the same
+        (_case(-0.95, one_season=(-0.9, -0.7), short=(-0.9, -0.7), shuffled=(-0.6, -0.85)), "season"),  # misses one
+        (_case(-0.79, one_season=(-0.9, -0.7)), "season"),  # rejects a correct fit
+        (_case(-0.95, one_season=(-0.9, float("nan"))), "fit"),  # a missing number is flagged, not passed
+    ],
+)
+def test_the_reading_changes_only_when_it_catches_more_and_misses_nothing(case, read):
+    assert decide_gate([case], -0.80)["read"] == read
