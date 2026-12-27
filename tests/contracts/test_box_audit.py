@@ -151,3 +151,16 @@ def test_weekly_nfl_partial_passing_line(tmp_path, monkeypatch):
     assert set(missing["stat"]) == {"completions", "pass_attempts", "pass_yards", "pass_tds", "interceptions"}
     rush = rows.filter((pl.col("stat") == "rush_yards") & (pl.col("player_id") == 4696044))
     assert rush.select("official", "rebuilt").rows() == [("65", "66")]
+
+
+def test_whole_key_missing_and_no_games_on_either_side():
+    box = pl.read_parquet(FIX / "mbb_team_box.parquet")
+    finals = box.select("game_id").unique()
+    for key in ["game_id", "team_id"]:
+        broken = box.with_columns(pl.lit(None).alias(key))
+        report = qa.audit(broken, box, ["team_score"], expected=finals)
+        assert report.filter(pl.col("kind") == "invalid_rebuilt_key").height == box.height
+        assert "invalid_official_key" in qa.audit(box, broken, ["team_score"])["kind"]
+    rows = qa.audit(box.clear(), box.clear(), ["team_score"], expected=finals)
+    assert rows.height == 2 * finals.height
+    assert set(rows["kind"]) == {"missing_rebuilt_game", "missing_official_game"}

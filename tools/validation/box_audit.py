@@ -91,6 +91,19 @@ def audit(
         record(valid.filter(dup).unique(keys), f"duplicate_{side}_key")
         return valid.filter(~dup)
 
+    # An entirely absent key can come from a JSON column inferred as Null.
+    # Align that type only. Never coerce real IDs to make a join succeed.
+    for key in keys:
+        a = rebuilt.get_column(key).dtype
+        b = official.get_column(key).dtype
+        if a == pl.Null and b != pl.Null:
+            rebuilt = rebuilt.with_columns(c(key).cast(b))
+        elif b == pl.Null and a != pl.Null:
+            official = official.with_columns(c(key).cast(a))
+        elif a == b == pl.Null and key == "game_id" and expected is not None:
+            game_type = expected.get_column(key).dtype
+            rebuilt = rebuilt.with_columns(c(key).cast(game_type))
+            official = official.with_columns(c(key).cast(game_type))
     left, right = clean(rebuilt, "rebuilt"), clean(official, "official")
     if expected is not None:
         if (
@@ -104,7 +117,7 @@ def audit(
             finals = expected.select("game_id")
             record(finals.join(games, on="game_id", how="anti"), f"missing_{side}_game")
             record(games.join(finals, on="game_id", how="anti"), f"unexpected_{side}_game")
-    if rebuilt.is_empty() and official.is_empty():
+    if expected is None and rebuilt.is_empty() and official.is_empty():
         raise ValueError("No usable rows on either side")
     # Exclude all occurrences of ambiguous identities before joining. Never
     # compare a duplicate to an arbitrary first/last row or fan out the join.
