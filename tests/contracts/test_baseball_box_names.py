@@ -66,7 +66,10 @@ def test_ambiguous_hoopr_row_preserves_every_mismatch(feeds, monkeypatch, case):
         lines.append(next(line for line in lines if "LSU New Orleans" in line))
     elif case == "collision":
         row = next(b.csv.DictReader(lines))
-        lines[1] = lines[1].replace('"' + row["espn_pbp_name"] + '"', '"LSU New Orleans"')
+        row["espn_pbp_name"] = "LSU New Orleans"
+        buffer = io.StringIO()
+        b.csv.writer(buffer).writerow(row.values())
+        lines[1] = buffer.getvalue().rstrip()
     else:
         lines[1] += ",extra"
     monkeypatch.setattr(Path, "open", lambda *a, **kw: io.StringIO("\n".join(lines)))
