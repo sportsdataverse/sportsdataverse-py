@@ -7,6 +7,7 @@ season files are not committed, so the result itself is not checked here.
 from __future__ import annotations
 
 import datetime
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -88,6 +89,17 @@ def test_every_name_gets_its_team(teams: pl.DataFrame) -> None:
 def test_a_name_without_a_team_stops_the_run(teams: pl.DataFrame) -> None:
     with pytest.raises(ValueError, match="Houston"):
         tc.daily_ratings(SLICE, teams.filter(pl.col("espn_team_id") != int(HOUSTON)))
+
+
+def test_a_team_that_never_played_is_left_out(teams: pl.DataFrame, tmp_path: Path) -> None:
+    """The preseason rows of the slice alone (all 0-0): an unknown name there is a team of another season, not a gap."""
+    raw = _read_bundle(SLICE.read_bytes(), "slice").filter(pl.col("date") == datetime.date(2024, 11, 1))
+    path = tmp_path / "2025_team_results_daily.zip"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("2025_team_results_daily.csv", raw.with_columns(pl.col("date").dt.strftime("%Y%m%d")).write_csv())
+    assert set(tc.daily_ratings(path, teams)["team_id"]) == {AUBURN, DUKE, HOUSTON}
+    fewer = teams.filter(pl.col("espn_team_id") != int(HOUSTON))
+    assert set(tc.daily_ratings(path, fewer)["team_id"]) == {AUBURN, DUKE}
 
 
 def test_the_game_day_row_is_never_read(daily: pl.DataFrame) -> None:

@@ -64,17 +64,21 @@ def team_ids(names: list[str], teams: pl.DataFrame) -> dict[str, str]:
 
 def daily_ratings(bundle: Path, teams: pl.DataFrame) -> pl.DataFrame:
     """One season file as ``team_id, rated_on, em, counted``: the net rating and the games in the record, per team and day."""
-    raw = _read_bundle(bundle.read_bytes(), str(bundle))
+    record = pl.col("record").cast(pl.Utf8).str.extract_groups(r"^\s*(\d+)\s*-\s*(\d+)")
+    raw = _read_bundle(bundle.read_bytes(), str(bundle)).with_columns(
+        (record.struct[0].cast(pl.Int64) + record.struct[1].cast(pl.Int64)).alias("counted")
+    )
     ids = team_ids(raw["team"].unique().sort().to_list(), teams)
+    # the last days of a file can list next season's new Division I teams, 0-0 (three of them from 2022-04-05)
+    raw = raw.filter(pl.col("team").is_in(list(ids)) | (pl.col("counted").max().over("team") > 0))
     unknown = sorted(set(raw["team"].to_list()) - set(ids))
     if unknown:
         raise ValueError(f"{bundle.name}: no ESPN team for {unknown}; add them to NAMES")
-    record = pl.col("record").cast(pl.Utf8).str.extract_groups(r"^\s*(\d+)\s*-\s*(\d+)")
     out = raw.select(
         pl.col("team").replace_strict(ids, return_dtype=pl.Utf8).alias("team_id"),
         pl.col("date").alias("rated_on"),
         (pl.col("adjoe").cast(pl.Float64) - pl.col("adjde").cast(pl.Float64)).alias("em"),
-        (record.struct[0].cast(pl.Int64) + record.struct[1].cast(pl.Int64)).alias("counted"),
+        "counted",
     )
     twice = out.filter(pl.struct("team_id", "rated_on").is_duplicated())
     if twice.height:
