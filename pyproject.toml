@@ -1288,6 +1288,7 @@ files = [
     "tools/validation/oracles.py",
     "tools/validation/registry.py",
     "tools/validation/cli.py",
+    "tools/validation/nfl_rebuild.py",
     "tools/validation/checks/schema_contract.py",
     "tools/validation/checks/extraction.py",
     "tools/validation/checks/numeric_parity.py",

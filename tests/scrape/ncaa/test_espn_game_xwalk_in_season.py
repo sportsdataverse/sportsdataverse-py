@@ -340,3 +340,53 @@ def test_same_final_against_another_team_far_away_is_not_a_match():
         return xwalk._match_finals(ncaa, espn, null)["espn_game_id"][0]
 
     assert [matched(day) for day in (22, 23, 24, 25, 26)] == [None, *["303280001"] * 3, None]
+
+
+# Built cases: the saved seasons have none of these today. Contest and ESPN game: day, home, away, both scores.
+_C1, _E1 = ("c1", 24, "10", "20", 70, 60), ("E1", 24, "10", "20", 70, 60)
+_TYPO, _NEXT_DAY = ("E1", 24, "10", "20", 70, 61), ("E2", 25, "10", "30", 70, 60)
+
+
+@pytest.mark.parametrize(
+    "contests, games, tiers, want",
+    [
+        # ESPN's typo must not send a contest matched on both teams to the next day's opponent
+        ([_C1], [_TYPO, _NEXT_DAY], {"c1": "E1"}, {"c1": "E1"}),
+        # the teams met twice with one final, and the contest already has a game with it
+        ([_C1], [_E1, ("E3", 28, "10", "20", 70, 60)], {"c1": "E1"}, {"c1": "E1"}),
+        # the only game that fits belongs to another contest
+        (
+            [("c1", 24, "10", None, 70, 60), ("c2", 25, "10", "30", 70, 60)],
+            [_NEXT_DAY],
+            {"c1": None, "c2": "E2"},
+            {"c1": None, "c2": "E2"},
+        ),
+        # two games fit
+        ([("c1", 24, "10", None, 70, 60)], [_E1, _NEXT_DAY], {"c1": None}, {"c1": None}),
+    ],
+    ids=["typo", "rematch", "taken", "two-fit"],
+)
+def test_a_final_does_not_take_or_guess_another_game(contests, games, tiers, want):
+    assert _after_finals(contests, games, tiers) == want
+
+
+@pytest.mark.parametrize("method", [m for m in xwalk.MATCH_METHODS if m != "score"])
+def test_only_a_match_on_one_team_moves_to_another_opponent(method):
+    want = "E2" if method == "single_team" else "E1"
+    assert _after_finals([_C1], [_TYPO, _NEXT_DAY], {"c1": "E1"}, method) == {"c1": want}
+
+
+def _after_finals(contests, games, tiers, method="exact"):
+    from datetime import date
+
+    def side(rows, key):
+        schema = {key: pl.Utf8, **{k: v for k, v in xwalk._SIDE_SCHEMA.items() if k != "contest_id"}}
+        return pl.DataFrame([(i, date(2026, 11, day), *rest) for i, day, *rest in rows], schema=schema, orient="row")
+
+    result = pl.DataFrame(
+        [(c, e, method if e else None) for c, e in tiers.items()],
+        schema={"contest_id": pl.Utf8, "espn_game_id": pl.Utf8, "match_method": pl.Utf8},
+        orient="row",
+    )
+    out = xwalk._match_finals(side(contests, "contest_id"), side(games, "espn_game_id"), result)
+    return dict(out.select("contest_id", "espn_game_id").iter_rows())

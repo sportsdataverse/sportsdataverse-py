@@ -79,7 +79,7 @@ def ncaa_mbb_team_ids(*, return_as_pandas: bool = False) -> Union[pl.DataFrame, 
     """Men's-basketball ``(team, season) -> stats.ncaa.org id`` crosswalk.
 
     Port of bigballR's bundled ``teamids`` data asset (one row per team per
-    season, 2009-10 through 2025-26).
+    season, 2009-10 through 2026-27).
 
     Args:
         return_as_pandas: Return a pandas DataFrame instead of polars.
