@@ -33103,7 +33103,7 @@ feb_standings:
   comp_id: Competition id (CompID) read from the page; ties the site group to the API (group 1 -> 115, 2 -> 118, 4 -> 210).
   competition: Competition name on the page header ('PRIMERA FEB').
   group: The site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa); not a competition id.
-  league_points: Classification points (PT), on the past seasons whose table prints them (2019-20, for one); null elsewhere. A sanctioned club's points already include the deduction, so they can be lower than its wins and losses give; the table's mark for such a club is not returned.
+  league_points: Classification points (PT), which finished seasons (seen since 2019-20) print instead of a win percentage; null in the season in progress and in the final classification. A sanctioned club's points already include the deduction, so they can be lower than its wins and losses give; the table's mark for such a club is not returned.
   lost: Games lost (PP); null in the final classification.
   played: Games played (PJ); null in the final classification.
   point_diff: Point difference (DIF), signed; points_for minus points_against on a table that prints PT instead; null in the final classification.
