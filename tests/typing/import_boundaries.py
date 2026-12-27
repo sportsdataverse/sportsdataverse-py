@@ -215,3 +215,15 @@ if TYPE_CHECKING:
         assert_type(parse_items({}, flag, documented_table="items"), pl.DataFrame | pd.DataFrame)
         # Strict unused-ignore checking fails if the parser acquires an arbitrary keyword escape hatch.
         parse_items({}, unsupported=True)  # type: ignore[call-overload]
+
+    def check_hockeytech_leagues(flag: bool) -> None:
+        from sportsdataverse.hockey import ahl, echl, ohl, qmjhl
+
+        assert_type(ahl.ahl_season_id(), pl.DataFrame)
+        assert_type(echl.echl_season_id(True), pd.DataFrame)
+        assert_type(ohl.ohl_season_id(return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(qmjhl.qmjhl_standings(season_id=211, return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.ahl_standings(2026, None, True), pd.DataFrame)
+        assert_type(sdv.echl_standings(2026), pl.DataFrame)
+        assert_type(sdv.ohl_standings(season=2026, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.qmjhl_season_id(return_as_pandas=False), pl.DataFrame)

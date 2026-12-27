@@ -260,7 +260,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### sjhl_standings {#sjhl_standings}
 
-`sjhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`sjhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 SJHL standings — one row per team.
 
@@ -388,7 +388,7 @@ The newest regular season's END year (2026 = the 2025-26 season).
 
 ### sjhl_season_id {#sjhl_season_id}
 
-`sjhl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`sjhl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All SJHL seasons with end-year + game-type labels.
 

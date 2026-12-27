@@ -5,9 +5,17 @@ from pathlib import Path
 
 import pandas as pd
 import polars as pl
+import pytest
 from polars.testing import assert_frame_equal
 
-from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_batting
+from sportsdataverse.baseball.wpbl.wpbl_parsers import (
+    parse_wpbl_batting,
+    parse_wpbl_pitching,
+    parse_wpbl_play_by_play,
+    parse_wpbl_schedule,
+    parse_wpbl_seasons,
+    parse_wpbl_team_stats,
+)
 from sportsdataverse.soccer.mls.mls_api_parsers import parse_mls_match_events
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -26,6 +34,27 @@ def test_batting_player_keys_match_the_original_team_and_game():
     frame = parse_wpbl_batting(raw)
     assert frame.select("game_id", "team_id", "player_id", "player").rows() == expected
     pd.testing.assert_frame_equal(parse_wpbl_batting(raw, return_as_pandas=True), frame.to_pandas())
+
+
+@pytest.mark.parametrize(
+    "parse, columns",
+    [
+        (parse_wpbl_seasons, ["season_id", "season", "is_default"]),
+        (parse_wpbl_schedule, ["game_id", "start_time", "innings", "home_score", "away_score"]),
+        (parse_wpbl_pitching, ["game_id", "team_id", "player_id", "outs_pitched", "decision"]),
+        (parse_wpbl_play_by_play, ["game_id", "play", "runs_scored", "is_scoring_play"]),
+        (parse_wpbl_team_stats, ["team_id", "total_bases", "slugging_percentage", "ops"]),
+    ],
+)
+def test_wpbl_scalar_columns_keep_keys_values_and_nulls_in_both_engines(parse, columns):
+    name = parse.__name__.removeprefix("parse_wpbl_")
+    raw = json.loads((FIXTURES / "wpbl" / f"{name}.json").read_bytes())
+    frame = parse(raw).select(columns)
+    pdf = parse(raw, return_as_pandas=True)[columns]
+    for column, dtype in frame.schema.items():
+        if dtype == pl.Int64 and frame[column].null_count():
+            assert pdf[column].dtype == pd.Int64Dtype()
+    assert_frame_equal(pl.from_pandas(pdf), frame, check_exact=True)
 
 
 def _number(value):

@@ -260,7 +260,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### cchl_standings {#cchl_standings}
 
-`cchl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`cchl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 CCHL standings — one row per team.
 
@@ -367,7 +367,7 @@ One row per team: `team_id`, `team_name`, `team_code`, `team_nickname`, `team_la
 
 ### cchl_season_id {#cchl_season_id}
 
-`cchl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`cchl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All CCHL seasons with end-year + game-type labels.
 

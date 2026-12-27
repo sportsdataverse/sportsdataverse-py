@@ -162,6 +162,43 @@ def test_league_pandas_roundtrip(patched_api, lg):
     assert isinstance(df, pd.DataFrame)
 
 
+@pytest.mark.parametrize(
+    "league, season_id, teams", [("ahl", 90, 32), ("echl", 73, 30), ("ohl", 83, 20), ("qmjhl", 211, 18)]
+)
+def test_season_and_standings_readers_keep_league_and_backend(monkeypatch, league, season_id, teams):
+    package = importlib.import_module("sportsdataverse")
+    module = importlib.import_module(f"sportsdataverse.hockey.{league}")
+    seasons = load_fixture("hockeytech", f"{league}_seasons")
+    standings = load_fixture("hockeytech", f"{league}_standings_{season_id}")
+
+    def replay(lg, feed, view, params):
+        assert lg == league
+        if (feed, view) == ("modulekit", "seasons"):
+            return seasons
+        assert (feed, view) == ("statviewfeed", "teams")
+        assert params["season"] == season_id
+        assert params["league_id"] == CONFIGS[league].league_id
+        return standings
+
+    monkeypatch.setattr(_family, "hockeytech_api", replay)
+    for suffix, args, payload, parser in (
+        ("season_id", (), seasons, _family.P.parse_seasons),
+        ("standings", (None, season_id), standings, _family.P.parse_standings),
+    ):
+        name = f"{league}_{suffix}"
+        reader = getattr(module, name)
+        assert reader is getattr(package, name)
+        assert reader.__name__ == reader.__qualname__ == name
+        assert name in module.__all__
+        frame = reader(*args)
+        assert_frame_equal(frame, parser(payload), check_exact=True)
+        if suffix == "standings":
+            assert frame.height == teams
+        else:
+            assert season_id in frame["season_id"]
+        pd.testing.assert_frame_equal(reader(*args, True), parser(payload, True), check_exact=True)
+
+
 def test_all_four_leagues_share_one_surface():
     """The four families expose the same ``<lg>_*`` function set (one codebase), the shot tables apart."""
     surfaces = {}

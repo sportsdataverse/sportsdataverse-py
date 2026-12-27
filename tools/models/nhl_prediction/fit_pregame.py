@@ -11,12 +11,14 @@ Run once (downloads the 2022-23 .. 2025-26 pbp + schedules; no live-API gate nee
 
     uv run python tools/models/nhl_prediction/fit_pregame.py
 
-Prints the fitted values -- paste them into
-``sportsdataverse/nhl/nhl_prediction_constants.py``'s ``LEAGUE_CONSTANTS["nhl"]``.
+This is a single pass initialized from the installed constants. To diagnose
+the historical two-pass fit without downloading or rewriting any fixtures,
+use ``python -m tools.models.nhl_prediction.replay_pregame --output DIR``.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +29,7 @@ from scipy.stats import norm
 from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_schedules
 from sportsdataverse.nhl.nhl_market import expected_goals
 from sportsdataverse.nhl.nhl_prediction_constants import (
+    LeagueConstants,
     _settled_scores,
     as_of_ratings_split,
     brier_score,
@@ -75,10 +78,8 @@ def build_game_rates(season: int = SEASON) -> tuple[pl.DataFrame, pl.DataFrame]:
     return rates, sched
 
 
-def main() -> None:
-    const = get_constants("nhl")
-    rates, sched = build_game_rates()
-
+def walk(rates: pl.DataFrame, sched: pl.DataFrame, const: LeagueConstants) -> pl.DataFrame:
+    """One row per evaluated game, including the four pregame opponent-adjusted rates."""
     dates = sorted(rates["date"].unique().to_list())
     # Skip the first ~20 calendar dates so every team has a handful of games
     # before we ask for an as-of rating (early-season ratings are pure prior).
@@ -101,9 +102,21 @@ def main() -> None:
             a = home_map.get(row["away_abbr"])
             if h is None or a is None:
                 continue
-            eg_home, eg_away = expected_goals(h[0], h[1], a[0], a[1], False, league="nhl")
+            # The market helper otherwise applies the installed HFA, which may
+            # differ from this pass's seed. Apply exactly the same split here.
+            eg_home, eg_away = expected_goals(h[0], h[1], a[0], a[1], True, league="nhl")
+            eg_home += const.hfa / 2
+            eg_away -= const.hfa / 2
             records.append(
                 {
+                    "game_id": row["game_id"],
+                    "date": d,
+                    "home_abbr": row["home_abbr"],
+                    "away_abbr": row["away_abbr"],
+                    "home_adj_for": h[0],
+                    "home_adj_against": h[1],
+                    "away_adj_for": a[0],
+                    "away_adj_against": a[1],
                     "exp_margin": eg_home - eg_away,
                     "exp_total": eg_home + eg_away,
                     "actual_margin": row["home_goals"] - row["away_goals"],
@@ -112,30 +125,56 @@ def main() -> None:
                 }
             )
 
-    df = pl.DataFrame(records)
-    print(f"Evaluated {df.height} games (seed hfa={const.hfa}, avg_xgf={const.avg_xgf})")
+    return pl.DataFrame(records)
 
+
+@dataclass(frozen=True)
+class Fit:
+    hfa: float
+    margin_sd: float
+    total_scale: float
+    brier: float
+
+
+def fit(df: pl.DataFrame, const: LeagueConstants) -> Fit:
+    """Fit a single walk without rounding the objective or fitted values."""
     # hfa and margin_sd are fitted JOINTLY by Brier of Phi((exp_margin_without_hfa + hfa) / margin_sd).
     # Both live on exp_margin's own compressed, shrunk-rating scale. Until 2026-11-13 hfa was the
     # mean real-goal margin residual (~0.16 goals) while margin_sd was fitted on the compressed
     # scale, so their ratio overstated home ice: mean home win prob 0.571 against 0.519 actual.
     y_win = df["home_win"].to_numpy()
-    margin_no_hfa = df["exp_margin"].to_numpy() - const.hfa  # expected_goals() bakes the seed hfa in
+    margin_no_hfa = df["exp_margin"].to_numpy() - const.hfa  # walk() bakes the seed hfa in
 
     def brier_for(params: np.ndarray) -> float:
         return brier_score(y_win, norm.cdf((margin_no_hfa + params[0]) / params[1]))
 
     result = minimize(brier_for, x0=[const.hfa, const.margin_sd], bounds=[(-1.0, 1.0), (0.05, 6.0)])
-    fitted_hfa, margin_sd = float(result.x[0]), float(result.x[1])
+    if not result.success:
+        raise RuntimeError(f"Pregame fit failed: {result.message}")
+
+    # OLS slope of realized total on exp_total, through a free intercept.
+    x = df["exp_total"].to_numpy()
+    y = df["actual_total"].to_numpy()
+    slope = float(np.cov(x, y, bias=True)[0, 1] / np.var(x))
+    return Fit(float(result.x[0]), float(result.x[1]), slope, float(result.fun))
+
+
+def main() -> None:
+    const = get_constants("nhl")
+    rates, sched = build_game_rates()
+    df = walk(rates, sched, const)
+    print(f"Evaluated {df.height} games (seed hfa={const.hfa}, avg_xgf={const.avg_xgf})")
+    result = fit(df, const)
+    fitted_hfa, margin_sd = result.hfa, result.margin_sd
+    y_win = df["home_win"].to_numpy()
+    margin_no_hfa = df["exp_margin"].to_numpy() - const.hfa
 
     # Diagnostic only: the real-goal-scale home margin residual and SD the old fit used.
     hfa_residual = float((df["actual_margin"] - df["exp_margin"]).mean())
     resid_sd = float((df["actual_margin"] - (df["exp_margin"] + hfa_residual)).std())
 
-    # total_scale: OLS slope of realized total on exp_total (through a free intercept, slope only reported).
     x = df["exp_total"].to_numpy()
     y = df["actual_total"].to_numpy()
-    slope = float(np.cov(x, y, bias=True)[0, 1] / np.var(x))
 
     print(f"hfa (joint Brier fit)           = {fitted_hfa:.4f}  <- write this into LEAGUE_CONSTANTS")
     print(f"margin_sd (joint Brier fit)     = {margin_sd:.4f}  <- write this into LEAGUE_CONSTANTS")
@@ -149,7 +188,7 @@ def main() -> None:
     # avg_xgf ships at 2 dp, so that is the value to copy; the 4 dp mean is a diagnostic.
     print(f"avg_xgf (mean EV xG-for per team-game) = {np.mean(xgf):.2f}  <- write this into LEAGUE_CONSTANTS")
     print(f"  mean {np.mean(xgf):.4f}; per season {AVG_XGF_SEASONS}: " + " / ".join(f"{v:.3f}" for v in xgf))
-    print(f"total_scale (OLS slope)         = {slope:.4f}  <- write this into LEAGUE_CONSTANTS")
+    print(f"total_scale (OLS slope)         = {result.total_scale:.4f}  <- write this into LEAGUE_CONSTANTS")
     # predict_total stretches the raw total around 2 * avg_xgf (its own mean) and adds back
     # avg_total_goals, so that pair is the OLS intercept. The mean raw total should sit on 2 * avg_xgf.
     print(f"mean settled total, walked {SEASON} games = {float(y.mean()):.4f}  (reference)")
@@ -159,7 +198,7 @@ def main() -> None:
         f"mean raw total                  = {float(x.mean()):.4f}  (should be ~2 * avg_xgf = {2 * const.avg_xgf:.2f})"
     )
     print(f"naive baseline Brier (p=0.5)    = {brier_score(df['home_win'].to_numpy(), np.full(df.height, 0.5)):.4f}")
-    print(f"fitted-model Brier              = {brier_for(result.x):.4f}")
+    print(f"fitted-model Brier              = {result.brier:.4f}")
 
 
 def _seed_total(built: dict[int, tuple[pl.DataFrame, pl.DataFrame]]) -> float:
@@ -177,6 +216,11 @@ def _seed_total(built: dict[int, tuple[pl.DataFrame, pl.DataFrame]]) -> float:
             f"  {season}: {g.height} games, mean settled total {total.mean():.3f}; matches the schedule score {agree:.4f}"
         )
     games.sort("game_id").write_parquet(SEED_FIXTURE)
+    return seed_mean(games)
+
+
+def seed_mean(games: pl.DataFrame) -> float:
+    """Weight each full season equally, independent of its game count."""
     by_season = games.group_by("season").agg((pl.col("home_goals") + pl.col("away_goals")).mean().alias("t"))
     return float(by_season["t"].mean())
 
