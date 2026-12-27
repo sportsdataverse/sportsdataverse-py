@@ -129,3 +129,22 @@ def test_reordered_events_cannot_preserve_a_possession_boundary(tmp_path):
     events.with_columns(pl.col("order_index").reverse()).write_parquet(path)
     with pytest.raises(ValueError, match="possession boundary"):
         inspect_game(tmp_path, 2004, GAMES[2004][0])
+
+
+@pytest.mark.parametrize(
+    ("name", "key", "event", "error"),
+    [
+        ("nba_v2_events.parquet", "event_num", "317", "NBA v2 event number"),
+        ("nba_play_by_play_1997.parquet", "order_index", 321, "processed order index"),
+    ],
+)
+def test_scoring_trace_rejects_duplicate_source_baskets(tmp_path, name, key, event, error):
+    """Repeating a captured scoring row leaves the running score unchanged."""
+    gid = GAMES[1997][0]
+    rows = pl.read_parquet(CAPTURE / name).filter(game_id=gid)
+    shot = rows.filter(pl.col(key) == event)
+    assert shot.height == 1
+    pl.concat([rows, shot]).write_parquet(tmp_path / name)
+    directory, archive = (CAPTURE, tmp_path) if key == "event_num" else (tmp_path, CAPTURE)
+    with pytest.raises(ValueError, match=error):
+        scoring_trace(directory, archive, 1997, gid)

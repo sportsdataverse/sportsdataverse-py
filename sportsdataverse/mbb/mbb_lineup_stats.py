@@ -1039,6 +1039,83 @@ def _combine_replacement_on_off(
     complete_weighted_avg(mutable_replacement_obj, True, regress_diffs)
 
 
+_LineupMembers = tuple[LineupStatSet, dict[str, str]]
+
+
+def _replacement_report(player_id: str, groups: list[_LineupMembers]) -> LineupStatSet:
+    return {
+        "key": f"'r:On-Off' {player_id}",
+        "lineupUsage": {},
+        "myLineups": [
+            {"offLineups": _empty_lineup(), "offLineupKeys": [], "onLineup": _empty_lineup(), **lineup}
+            for lineup, members in groups
+            if player_id in members
+        ],
+    }
+
+
+def _track_overlap(replacement: LineupStatSet, on: LineupStatSet, off: LineupStatSet) -> None:
+    keys = on.get("offLineupKeys")
+    key = off["key"]
+    if keys is not None:
+        keys.append(key)
+    usage = replacement["lineupUsage"]
+    if key in usage:
+        usage[key]["overlap"] += 1
+    else:
+        usage[key] = {"poss": _num(off, "off_poss", 0.0), "keyArray": key.split("_"), "overlap": 1}
+
+
+def _add_complements(player_id: str, replacement: LineupStatSet, off: LineupStatSet, diag_mode: int) -> None:
+    for on in replacement["myLineups"]:
+        if not _is_complement_lineup(player_id, on, off):
+            continue
+        if diag_mode > 0:
+            _track_overlap(replacement, on, off)
+        if on.get("offLineups"):
+            weighted_avg(on["offLineups"], off)
+
+
+def _player_splits(
+    player_id: str, roster: dict[str, str], groups: list[_LineupMembers], inc_replacement: bool, diag_mode: int
+) -> LineupStatSet:
+    """Accumulate one player's weighted buckets without finalizing denominators or changing the source groups."""
+    teammates: dict[str, LineupStatSet] = {
+        player: {"on": {"off_poss": 0.0, "def_poss": 0.0}, "off": {"off_poss": 0.0, "def_poss": 0.0}}
+        for player in roster
+    }
+    replacement = _replacement_report(player_id, groups) if inc_replacement else None
+    result: LineupStatSet = {
+        "playerId": player_id,
+        "playerCode": roster[player_id],
+        "teammates": teammates,
+        "on": {"key": f"'On' {player_id}"},
+        "off": {"key": f"'Off' {player_id}"},
+        "replacement": replacement,
+    }
+    for lineup, members in groups:
+        side = "on" if player_id in members else "off"
+        weighted_avg(result[side], lineup)
+        for member in members:
+            _update_lineup_composition(teammates[member][side], member, lineup)
+        if side == "off" and replacement is not None:
+            _add_complements(player_id, replacement, lineup, diag_mode)
+    return result
+
+
+def _finish_splits(player: LineupStatSet, regress_diffs: float, diag_mode: int) -> None:
+    """Finalize denominators once, retaining zero-valued OFF fields for an ever-present player."""
+    on, off = player["on"], player["off"]
+    if "off_poss" in on:
+        complete_weighted_avg(on)
+        if "off_poss" not in off:
+            _copy_and_zero(off, on)
+    if "off_poss" in off:
+        complete_weighted_avg(off)
+    if player["replacement"] is not None:
+        _combine_replacement_on_off(player["replacement"], list(on), regress_diffs, diag_mode)
+
+
 def lineup_to_team_report(
     lineup_report: LineupStatSet,
     inc_replacement: bool = False,
@@ -1121,115 +1198,21 @@ def lineup_to_team_report(
     """
     lineups = lineup_report.get("lineups") or []
 
-    all_players_set: dict[str, str] = {}
+    roster: dict[str, str] = {}
+    groups: list[_LineupMembers] = []
     for lineup in lineups:
-        lineup.pop("rapmRemove", None)  # (ugly hack/coupling with RAPM utils, ported verbatim)
-        all_players_set.update(_get_player_set(lineup))
+        lineup.pop("rapmRemove", None)
+        members = _get_player_set(lineup)
+        roster.update(members)
+        # Empty keys contribute roster names only (upstream #53).
+        if lineup.get("key") != "":
+            groups.append((lineup, members))
 
-    player_map = {code: pid for pid, code in all_players_set.items()}
-
-    players: list[LineupStatSet] = []
-    for player_id, player_code in all_players_set.items():
-        teammates: dict[str, LineupStatSet] = {
-            player: {
-                "on": {"off_poss": 0.0, "def_poss": 0.0},
-                "off": {"off_poss": 0.0, "def_poss": 0.0},
-            }
-            for player in all_players_set
-        }
-
-        replacement: LineupStatSet | None = None
-        if inc_replacement:
-            my_lineups: list[LineupStatSet] = []
-            for lineup in lineups:
-                players_set = _get_player_set(lineup)
-                if player_id in players_set and lineup.get("key") != "":
-                    my_lineups.append(
-                        {
-                            "offLineups": _empty_lineup(),
-                            "offLineupKeys": [],
-                            "onLineup": _empty_lineup(),
-                            **lineup,
-                        }
-                    )
-            replacement = {
-                "key": f"'r:On-Off' {player_id}",
-                "lineupUsage": {},
-                "myLineups": my_lineups,
-            }
-
-        players.append(
-            {
-                "playerId": player_id,
-                "playerCode": player_code,
-                "teammates": teammates,
-                "on": {"key": f"'On' {player_id}"},
-                "off": {"key": f"'Off' {player_id}"},
-                "replacement": replacement,
-            }
-        )
-
-    mutable_state: LineupStatSet = {
-        "playerMap": player_map,
+    players = [_player_splits(player_id, roster, groups, inc_replacement, rep_on_off_diag_mode) for player_id in roster]
+    for player in players:
+        _finish_splits(player, regress_diffs, rep_on_off_diag_mode)
+    return {
+        "playerMap": {code: pid for pid, code in roster.items()},
         "players": players,
         "error_code": lineup_report.get("error_code"),
     }
-
-    for lineup in lineups:
-        if lineup.get("key") == "":
-            # (workaround for upstream #53 pending fix)
-            continue
-        players_set = _get_player_set(lineup)
-
-        for player_obj in mutable_state["players"]:
-            if player_obj["playerId"] in players_set:
-                # ON!
-                weighted_avg(player_obj["on"], lineup)
-                for player in players_set:
-                    _update_lineup_composition(player_obj["teammates"].get(player, {}).get("on"), player, lineup)
-            else:
-                # OFF!
-                weighted_avg(player_obj["off"], lineup)
-                for player in players_set:
-                    _update_lineup_composition(player_obj["teammates"].get(player, {}).get("off"), player, lineup)
-
-                if inc_replacement:
-                    replacement_obj = player_obj.get("replacement") or {}
-                    for on_lineup in replacement_obj.get("myLineups") or []:
-                        if not _is_complement_lineup(player_obj["playerId"], on_lineup, lineup):
-                            continue
-                        if rep_on_off_diag_mode > 0:
-                            off_lineup_keys = on_lineup.get("offLineupKeys")
-                            if off_lineup_keys is not None:
-                                off_lineup_keys.append(lineup["key"])
-                            lineup_usage = replacement_obj.setdefault("lineupUsage", {})
-                            if lineup["key"] not in lineup_usage:
-                                lineup_usage[lineup["key"]] = {
-                                    "poss": _num(lineup, "off_poss", 0.0),
-                                    "keyArray": lineup["key"].split("_"),
-                                    "overlap": 1,
-                                }
-                            else:
-                                tmp = lineup_usage.get(lineup["key"])
-                                if tmp and tmp.get("overlap"):
-                                    tmp["overlap"] += 1
-                        if on_lineup.get("offLineups"):
-                            weighted_avg(on_lineup["offLineups"], lineup)
-
-    # Finish off the weighted averages:
-    for player_obj in mutable_state["players"]:
-        if "off_poss" in player_obj["on"]:
-            complete_weighted_avg(player_obj["on"])
-            if "off_poss" not in player_obj["off"]:
-                _copy_and_zero(player_obj["off"], player_obj["on"])
-        if "off_poss" in player_obj["off"]:
-            complete_weighted_avg(player_obj["off"])
-        if inc_replacement and player_obj.get("replacement"):
-            _combine_replacement_on_off(
-                player_obj["replacement"],
-                list(player_obj["on"].keys()),
-                regress_diffs,
-                rep_on_off_diag_mode,
-            )
-
-    return mutable_state
