@@ -94,3 +94,15 @@ def test_bracket_sim_reproducible_with_seed():
     one = mbb_bracket_sim(_bracket_field(), _bracket_ratings(), n_sims=300, seed=11)
     two = mbb_bracket_sim(_bracket_field(), _bracket_ratings(), n_sims=300, seed=11)
     assert one.equals(two)
+
+
+def test_season_sim_playoff_field_follows_the_season():
+    """playoff_prob counts the season's field: 68 teams in 2026, 76 in 2027."""
+    teams = [f"t{i:03d}" for i in range(90)]
+    sched = pl.DataFrame({"home_team_id": teams[:2], "away_team_id": teams[2:4], "neutral_site": [True, True]})
+    for season, size in ((2026, 68), (2027, 76)):
+        ratings = pl.DataFrame(
+            {"season": [season] * 90, "team_id": teams, "adj_em": [30.0 - 0.5 * i for i in range(90)]}
+        )
+        out = mbb_season_sim(ratings, sched, n_sims=50, seed=1)
+        assert abs(out["playoff_prob"].sum() - size) < 1e-9

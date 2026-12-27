@@ -1250,7 +1250,7 @@ The daily `bracketology` table: the projected field, seeds and bubble as of a da
 Builds the season résumé (`~sportsdataverse.mbb.mbb_college_season.season_resume`)
 from the games strictly before `as_of_date`, gives each conference's auto-bid to its
 tournament champion (or, before the final, the conference leader still alive), and
-selects and seeds the 68-team field with `project_bracket`.
+selects and seeds the season's field (68 teams, 76 from 2027) with `project_bracket`.
 
 **Parameters**
 
@@ -1285,10 +1285,10 @@ One row per Division I team, best `resume_score` first: record, NET-estimate and
 | `auto_bid` | Boolean | Holds the conference's auto-bid: the conference-tournament champion, or before the final the conference leader still alive. |
 | `conf_champion` | Boolean | True when the conference-tournament final has been played and this team holds the auto-bid (the runner-up when the champion is ineligible). |
 | `at_large_rank` | Int64 | Order among eligible teams without an auto-bid, by resume_score (1 = best). Null for auto-bids and ineligible teams. |
-| `bid` | Boolean | In the projected 68-team field. |
-| `projected_seed` | Int64 | Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four in pairs, so every line has four slots. Null outside the field. |
+| `bid` | Boolean | In the projected field (68 teams; 76 from 2027). |
+| `projected_seed` | Int64 | Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field. |
 | `at_large_prob` | Float64 | At-large probability: a logistic in resume_score centered midway between the last at-large team in and the first out. |
-| `bubble` | String | last_four_byes (at-large ranks 29-32 with 36 at-large slots), last_four_in (33-36), first_four_out (37-40), next_four_out (41-44); null otherwise. |
+| `bubble` | String | last_four_byes (the last four at-large teams that skip the opening games), last_four_in, first_four_out, next_four_out; null otherwise. With 36 at-large slots of 68 those are at-large ranks 29-32, 33-36, 37-40 and 41-44; with 44 of 76, 29-32, 41-44, 45-48 and 49-52 (33-40 also play an opening game). |
 
 **Example**
 
