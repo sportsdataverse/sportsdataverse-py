@@ -1,6 +1,6 @@
 {
   "revision": "08ef28ab054836f1f9567d8628c03bed967a4dd1",
-  "scope": "Committed scoring inputs and direct provider responses. Rebuild from the Git object at revision:path. JSON uses LF, gzip is verbatim. A null season means a mixed or non-seasonal endpoint. Event keys are the original route or game filenames.",
+  "scope": "Committed scoring inputs and direct provider responses. Rebuild from the Git object at revision:path. JSON and HTML use LF, gzip is verbatim. A null season means a mixed or non-seasonal endpoint. Event keys are the original route or game filenames.",
   "expected": "tests/tools/test_pr_data_diff.py",
   "exclusions": [],
   "groups": [
@@ -464,6 +464,97 @@
         }
       ],
       "date_kind": "captured"
+    },
+    {
+      "provider": "baseball.ncaa_pbp",
+      "source": "tests/fixtures/college_baseball_ncaa/README.md",
+      "date": "2026-11-26",
+      "transformation": "Committed game HTML. Parse the contest ID from the filename.",
+      "season": null,
+      "captures": [
+        {
+          "event": "mba_pbp_755683.html",
+          "file": "tests/fixtures/college_baseball_ncaa/mba_pbp_755683.html",
+          "sha256": "c8beba79e64c6a1aaff84d0f1d2e18812665e339a143b639ed76e72a55693169"
+        },
+        {
+          "event": "mba_pbp_1829869.html",
+          "file": "tests/fixtures/college_baseball_ncaa/mba_pbp_1829869.html",
+          "sha256": "7dd0330684701b5b6321430d252a01847fe8c14539f9583ea05d40190a1536fb"
+        }
+      ],
+      "date_kind": "first_commit"
+    },
+    {
+      "provider": "baseball.ncaa_pbp",
+      "source": "tests/fixtures/college_baseball_ncaa/README.md",
+      "date": "2026-07-17",
+      "transformation": "Committed game HTML. Parse the contest ID from the filename.",
+      "season": null,
+      "captures": [
+        {
+          "event": "mba_pbp_6356679.html",
+          "file": "tests/fixtures/college_baseball_ncaa/mba_pbp_6356679.html",
+          "sha256": "cadd0e82342f1c90cb045e0c14a16900a5a2a558cbbe0f976da2ceeb40c3d42f"
+        },
+        {
+          "event": "mba_pbp_6356680.html",
+          "file": "tests/fixtures/college_baseball_ncaa/mba_pbp_6356680.html",
+          "sha256": "6eb244077364e0bba3546af1c1683452dc35a99cdfec0eea682e8f6d42579786"
+        },
+        {
+          "event": "mba_pbp_6357953.html",
+          "file": "tests/fixtures/college_baseball_ncaa/mba_pbp_6357953.html",
+          "sha256": "8784acca1bdef557deb5d4a6abdb06f7ae57d0b578df0e423abdf4cb9df65145"
+        }
+      ],
+      "date_kind": "first_commit"
+    },
+    {
+      "provider": "cfb.ncaa_pbp",
+      "source": "tests/fixtures/cfb_ncaa/README.md",
+      "date": "2026-07-17",
+      "transformation": "Committed game HTML. Parse the contest ID from the filename.",
+      "season": null,
+      "captures": [
+        {
+          "event": "cfb_ncaa_pbp_5336803.html",
+          "file": "tests/fixtures/cfb_ncaa/cfb_ncaa_pbp_5336803.html",
+          "sha256": "d190f04e84a0a3048fc8066cc93515943c7683a55443073f5a5583a2a14138ab"
+        },
+        {
+          "event": "cfb_ncaa_pbp_5361446.html",
+          "file": "tests/fixtures/cfb_ncaa/cfb_ncaa_pbp_5361446.html",
+          "sha256": "29fcb27e11c7c7830d3a66a5e5836f826de8680cc21573f6a5c3404bdf13d498"
+        },
+        {
+          "event": "cfb_ncaa_pbp_5362535.html",
+          "file": "tests/fixtures/cfb_ncaa/cfb_ncaa_pbp_5362535.html",
+          "sha256": "2633cfbef8e4dce94aed617004054bd3cca7145d4f2f1e857027956047cde117"
+        }
+      ],
+      "date_kind": "first_commit"
+    },
+    {
+      "provider": "cfb.ncaa_pbp",
+      "source": "tests/fixtures/cfb_ncaa/README.md",
+      "date": "2026-08-23",
+      "transformation": "Committed game HTML. Parse the contest ID from the filename.",
+      "season": null,
+      "captures": [
+        {
+          "event": "mfb_pbp_5336803.html",
+          "file": "tests/fixtures/cfb_ncaa/mfb_pbp_5336803.html",
+          "sha256": "d190f04e84a0a3048fc8066cc93515943c7683a55443073f5a5583a2a14138ab",
+          "same_payload_as": "tests/fixtures/cfb_ncaa/cfb_ncaa_pbp_5336803.html"
+        },
+        {
+          "event": "mfb_pbp_5362431.html",
+          "file": "tests/fixtures/cfb_ncaa/mfb_pbp_5362431.html",
+          "sha256": "630804591a7baead0154d7e32bc6af0c673313a60087e6421cc62801b1a7d8b5"
+        }
+      ],
+      "date_kind": "first_commit"
     }
   ]
 }

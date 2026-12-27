@@ -898,13 +898,18 @@ def test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths(tmp_pa
     original = espn_game_xwalk.espn_schedule_side
     plan = dd.build_plan(ROOT)
     cases = [c for c in plan["replay_cases"] if "invoke" in c]
-    assert len(cases) == 6
+    assert len(cases) == 16
     results = dd.run_cases(cases, ROOT, ROOT)
     assert espn_game_xwalk.espn_schedule_side is original
     by_game = {}
     for result in results.values():
         assert result["error"] is None
         by_game.setdefault(Path(result["case"]["fixture"]).name, {}).update(result["frames"])
+    for prefix, total in (("baseball.ncaa_pbp", 532), ("cfb.ncaa_pbp", 1085)):
+        panel = [r["frames"]["events"] for r in results.values() if r["case"].get("invoke") == prefix]
+        assert len(panel) == 5
+        assert all(frame.height > 0 for frame in panel)
+        assert sum(frame.height for frame in panel) == total
     plays = by_game["summary_401856682.json"]["plays"]
     assert plays.height == 185 and plays["game_id"].unique().to_list() == [401856682]
     assert by_game["summary_401112081.json"]["plays"].height == 205
@@ -933,7 +938,7 @@ def test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths(tmp_pa
     dd.write_profile(base, results, meta)
     dd.write_profile(head, results, meta)
     clean = dd.diff_profiles(base, head)
-    assert clean.n_compared == 26 and not clean.not_compared and not clean.changed
+    assert clean.n_compared == 36 and not clean.not_compared and not clean.changed
     expected = {}
     reordered = None
     for cid, result in results.items():
@@ -943,6 +948,7 @@ def test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths(tmp_pa
             reordered = dd._frame_key(cid, "stored_pbp")
         for section, column in (
             ("plays", "text"),
+            ("events", "play_type"),
             ("linescore", "points"),
             ("crosswalk", "match_method"),
             ("stamped", "espn_game_id"),

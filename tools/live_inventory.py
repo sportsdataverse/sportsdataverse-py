@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 
 import pytest
 
@@ -44,6 +45,21 @@ class Inventory:
             self.outcomes.setdefault(node, "skipped")
         elif report.when == "call":
             self.outcomes.setdefault(node, "passed")
+
+    def pytest_runtest_logfinish(self, nodeid: str) -> None:
+        """Flush hashed progress to the scheduled log even if sessionfinish never runs."""
+        node = self.identity(nodeid)
+        count = len(self.outcomes)
+        if self.lane == "reference" or node not in self.outcomes:
+            return
+        if count in (1, len(self.selected)) or count % 100 == 0 or self.outcomes[node] == "failed":
+            print(
+                f"\nlive-progress lane={self.lane} run={os.getenv('GITHUB_RUN_ID')} "
+                f"attempt={os.getenv('GITHUB_RUN_ATTEMPT')} reported={count}/{len(self.selected)} "
+                f"last={node} outcome={self.outcomes[node]}",
+                file=sys.stderr,
+                flush=True,
+            )
 
     def pytest_sessionfinish(self, session: pytest.Session, exitstatus: int) -> None:
         if session.config.option.collectonly != (self.lane == "reference"):

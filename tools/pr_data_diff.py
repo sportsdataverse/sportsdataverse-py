@@ -32,6 +32,8 @@ the tool runs head's list, and the report says so. The case list covers these so
 - offline CFB cleaning and scoring, WBB bundle persistence and stamped NCAA-to-ESPN game IDs;
 - both output modes on the four provider capture directories below, including nested captures.
 
+NCAA football and baseball HTML producers also receive the contest ID from the capture name.
+
 Each profile records its fixture checkout revision, SHA-256 digest per input and the case IDs and
 transforms that consume it, including the crosswalk schedule. For the scoring, storage and direct
 provider inputs, tests/fixtures/replay_sources.json pins reviewed sources. Rebuild a file from its
@@ -146,7 +148,40 @@ class _Producer:
 
 _XWALK_SCHEDULE = "tests/fixtures/ncaa_espn_game_xwalk/mbb_2027_espn_schedule.json"
 _CFB_SUMMARIES = ("tests/cfb/fixtures/summary_401856682.json", "tests/cfb/fixtures/summary_401112081.json")
+_NCAA_HTML = {
+    "baseball.ncaa_pbp": _Producer(
+        "sportsdataverse.baseball.college_baseball.college_baseball_ncaa_pbp",
+        "parse_college_baseball_ncaa_pbp",
+        tuple(
+            f"tests/fixtures/college_baseball_ncaa/mba_pbp_{contest}.html"
+            for contest in (
+                "755683",
+                "1829869",
+                "6356679",
+                "6356680",
+                "6357953",
+            )
+        ),
+        (),
+    ),
+    "cfb.ncaa_pbp": _Producer(
+        "sportsdataverse.cfb.cfb_ncaa_pbp",
+        "parse_cfb_ncaa_pbp",
+        tuple(
+            f"tests/fixtures/cfb_ncaa/{name}.html"
+            for name in (
+                "cfb_ncaa_pbp_5336803",
+                "cfb_ncaa_pbp_5361446",
+                "cfb_ncaa_pbp_5362535",
+                "mfb_pbp_5336803",
+                "mfb_pbp_5362431",
+            )
+        ),
+        (),
+    ),
+}
 _PRODUCERS = {
+    **_NCAA_HTML,
     "cfb.clean_plays": _Producer(
         "sportsdataverse.cfb.cfb_pbp",
         "CFBPlayProcess",
@@ -606,7 +641,10 @@ def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dic
             else:
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore")
-                    if "invoke" in case:
+                    if case.get("invoke") in _NCAA_HTML:
+                        contest = Path(case["fixture"]).stem.rsplit("_", 1)[1]
+                        output = {"events": parser(payload, contest_id=contest)}
+                    elif "invoke" in case:
                         output = _invoke_producer(case["invoke"], parser, payload, fixtures)
                     else:
                         output = parser(payload)
@@ -692,7 +730,7 @@ def _git_sha(src: Path) -> Optional[str]:
 def _capture_digest(path: Path) -> str:
     """Fingerprint text as committed (LF) and compressed bundles byte for byte."""
     content = path.read_bytes()
-    if path.suffix == ".json":
+    if path.suffix in (".json", ".html"):
         content = content.replace(b"\r\n", b"\n")
     return hashlib.sha256(content).hexdigest()
 

@@ -41,3 +41,20 @@ def test_inventory_ids_are_disjoint_and_attempt_scoped(
     for malformed in (dict(reference, exit_code=False), dict(reference, tests=list(reference["tests"]))):
         with pytest.raises(ValueError, match="reference"):
             compare(mlb, other, malformed)
+
+
+def test_checkpoint_is_private_and_cannot_certify_completion(
+    request: pytest.FixtureRequest, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    inventory = Inventory("other")
+    node = request.node.nodeid
+    digest = inventory.identity(node)
+    inventory.selected = [digest]
+    inventory.pytest_runtest_logfinish(node)
+    assert not capsys.readouterr().err
+    inventory.outcomes[digest] = "passed"
+    inventory.pytest_runtest_logfinish(node)
+    log = capsys.readouterr().err
+    assert "reported=1/1" in log and digest in log and node not in log
+    assert not (tmp_path / "inventory-other.json").exists()

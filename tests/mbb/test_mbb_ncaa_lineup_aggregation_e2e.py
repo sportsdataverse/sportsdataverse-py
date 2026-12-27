@@ -166,3 +166,28 @@ def test_offensive_credit_on_the_short_stints() -> None:
             assert rating == expected
             assert (diag["rawFga"], diag["rawFtm"], diag["ptsProd"]) == (attempts, ftm, ftm)
             assert (diag["fgPart"], diag["astPart"], diag["ppFg"], diag["ppAssist"]) == (0, 0, 0, 0)
+
+
+def test_ordered_event_trace(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pin all event kinds, fields and order from the pre-extraction NCAA game replay."""
+    from dataclasses import asdict
+    import hashlib
+    import json
+
+    from sportsdataverse.mbb import mbb_ncaa_stints as stints
+
+    original = stints.reorder_and_reverse
+    traces = []
+
+    def capture(events):
+        ordered = original(events)
+        traces.append([[type(event).__name__, asdict(event)] for event in ordered])
+        return ordered
+
+    monkeypatch.setattr(stints, "reorder_and_reverse", capture)
+    events = _load_and_enrich_one_game()
+    assert len(events) == 23
+    assert len(agg.lineup_stats_buckets(events)) == 19
+    assert sum(map(len, traces)) == 498
+    payload = json.dumps(traces, sort_keys=True, default=str).encode()
+    assert hashlib.sha256(payload).hexdigest() == "753961438bd5e27ca196ec1a841a0f20ec8e1755f1a52a1b174278ac0149c309"
