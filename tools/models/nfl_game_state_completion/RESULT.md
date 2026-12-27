@@ -1,3 +1,17 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Expected completions for the NFL box: the situation alone fails, the play text passes](#expected-completions-for-the-nfl-box-the-situation-alone-fails-the-play-text-passes)
+  - [The game situation alone: fails](#the-game-situation-alone-fails)
+  - [With the words of the play text: passes](#with-the-words-of-the-play-text-passes)
+  - [Read it with care](#read-it-with-care)
+  - [Before it could ship](#before-it-could-ship)
+  - [On our own ESPN plays: fails, and the box no longer needs it](#on-our-own-espn-plays-fails-and-the-box-no-longer-needs-it)
+  - [For games in progress](#for-games-in-progress)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # Expected completions for the NFL box: the situation alone fails, the play text passes
 
 December 26, 2026. Rules: `PLAN.md` and `PLAN_PLAY_TEXT.md`, each committed before its scores. Read: nflverse's published
