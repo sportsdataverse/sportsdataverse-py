@@ -82,7 +82,7 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
         if not mlb.get(field) or mlb[field] != other.get(field):
             raise ValueError(f"Missing or mismatched {field}")
     summary: dict[str, object] = {field: mlb[field] for field in ("run", "revision", "attempt")}
-    finished = True
+    succeeded = True
     seen: set[str] = set()
     for label, report in (("mlb", mlb), ("other", other)):
         tests = report.get("tests")
@@ -99,7 +99,7 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
             raise ValueError("Unknown ID or outcome")
         seen.update(tests)
         if report["exit_code"] != 0 or "not_run" in tests.values() or "failed" in tests.values():
-            finished = False
+            succeeded = False
         summary[label] = {
             "exit_code": report["exit_code"],
             "selected": len(tests),
@@ -120,7 +120,7 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
         if seen != expected:
             raise ValueError(f"Live partition mismatch: {len(expected - seen)} missing, {len(seen - expected)} extra")
     # This describes execution only. Scheduled recovery needs the job and step evidence too.
-    summary["both_partitions_finished"] = finished
+    summary["both_partitions_succeeded"] = succeeded
     return summary
 
 

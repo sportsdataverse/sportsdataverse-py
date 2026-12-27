@@ -32,19 +32,19 @@ if _TYPE_CHECKING:
     whl_game_corsi: _GameReader
 
     __all__ = [
-        "whl_season_id",
         "most_recent_whl_season",
-        "whl_schedule",
-        "whl_pbp",
-        "whl_standings",
-        "whl_teams",
-        "whl_team_roster",
-        "whl_player_stats",
-        "whl_leaders",
-        "whl_game_summary",
-        "whl_game_shifts",
-        "whl_player_toi",
         "whl_game_corsi",
+        "whl_game_shifts",
+        "whl_game_summary",
+        "whl_leaders",
+        "whl_pbp",
+        "whl_player_stats",
+        "whl_player_toi",
+        "whl_schedule",
+        "whl_season_id",
+        "whl_standings",
+        "whl_team_roster",
+        "whl_teams",
     ]
 else:
     _family = build_family("whl")

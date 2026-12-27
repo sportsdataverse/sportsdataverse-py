@@ -32,19 +32,19 @@ if _TYPE_CHECKING:
     chl_game_corsi: _GameReader
 
     __all__ = [
-        "chl_season_id",
-        "most_recent_chl_season",
-        "chl_schedule",
-        "chl_pbp",
-        "chl_standings",
-        "chl_teams",
-        "chl_team_roster",
-        "chl_player_stats",
-        "chl_leaders",
-        "chl_game_summary",
-        "chl_game_shifts",
-        "chl_player_toi",
         "chl_game_corsi",
+        "chl_game_shifts",
+        "chl_game_summary",
+        "chl_leaders",
+        "chl_pbp",
+        "chl_player_stats",
+        "chl_player_toi",
+        "chl_schedule",
+        "chl_season_id",
+        "chl_standings",
+        "chl_team_roster",
+        "chl_teams",
+        "most_recent_chl_season",
     ]
 else:
     _family = build_family("chl")

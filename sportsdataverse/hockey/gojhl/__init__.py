@@ -32,19 +32,19 @@ if _TYPE_CHECKING:
     gojhl_game_corsi: _GameReader
 
     __all__ = [
-        "gojhl_season_id",
-        "most_recent_gojhl_season",
-        "gojhl_schedule",
-        "gojhl_pbp",
-        "gojhl_standings",
-        "gojhl_teams",
-        "gojhl_team_roster",
-        "gojhl_player_stats",
-        "gojhl_leaders",
-        "gojhl_game_summary",
-        "gojhl_game_shifts",
-        "gojhl_player_toi",
         "gojhl_game_corsi",
+        "gojhl_game_shifts",
+        "gojhl_game_summary",
+        "gojhl_leaders",
+        "gojhl_pbp",
+        "gojhl_player_stats",
+        "gojhl_player_toi",
+        "gojhl_schedule",
+        "gojhl_season_id",
+        "gojhl_standings",
+        "gojhl_team_roster",
+        "gojhl_teams",
+        "most_recent_gojhl_season",
     ]
 else:
     _family = build_family("gojhl")

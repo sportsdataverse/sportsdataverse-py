@@ -32,19 +32,19 @@ if _TYPE_CHECKING:
     sjhl_game_corsi: _GameReader
 
     __all__ = [
-        "sjhl_season_id",
         "most_recent_sjhl_season",
-        "sjhl_schedule",
-        "sjhl_pbp",
-        "sjhl_standings",
-        "sjhl_teams",
-        "sjhl_team_roster",
-        "sjhl_player_stats",
-        "sjhl_leaders",
-        "sjhl_game_summary",
-        "sjhl_game_shifts",
-        "sjhl_player_toi",
         "sjhl_game_corsi",
+        "sjhl_game_shifts",
+        "sjhl_game_summary",
+        "sjhl_leaders",
+        "sjhl_pbp",
+        "sjhl_player_stats",
+        "sjhl_player_toi",
+        "sjhl_schedule",
+        "sjhl_season_id",
+        "sjhl_standings",
+        "sjhl_team_roster",
+        "sjhl_teams",
     ]
 else:
     _family = build_family("sjhl")

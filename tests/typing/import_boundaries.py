@@ -265,3 +265,4 @@ if TYPE_CHECKING:
         assert_type(sdv.qmjhl_game_corsi(31944, return_as_pandas=False), pl.DataFrame)
         assert_type(sdv.most_recent_ohl_season(), int)
         assert_type(ohl.ohl_shot_value(ohl.ohl_pbp(28455), return_as_pandas=True), pd.DataFrame)
+        assert_type(ohl.ohl_shot_value(ohl.ohl_pbp(28455, True)), pl.DataFrame)

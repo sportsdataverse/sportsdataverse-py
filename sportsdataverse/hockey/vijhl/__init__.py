@@ -32,19 +32,19 @@ if _TYPE_CHECKING:
     vijhl_game_corsi: _GameReader
 
     __all__ = [
-        "vijhl_season_id",
         "most_recent_vijhl_season",
-        "vijhl_schedule",
-        "vijhl_pbp",
-        "vijhl_standings",
-        "vijhl_teams",
-        "vijhl_team_roster",
-        "vijhl_player_stats",
-        "vijhl_leaders",
-        "vijhl_game_summary",
-        "vijhl_game_shifts",
-        "vijhl_player_toi",
         "vijhl_game_corsi",
+        "vijhl_game_shifts",
+        "vijhl_game_summary",
+        "vijhl_leaders",
+        "vijhl_pbp",
+        "vijhl_player_stats",
+        "vijhl_player_toi",
+        "vijhl_schedule",
+        "vijhl_season_id",
+        "vijhl_standings",
+        "vijhl_team_roster",
+        "vijhl_teams",
     ]
 else:
     _family = build_family("vijhl")

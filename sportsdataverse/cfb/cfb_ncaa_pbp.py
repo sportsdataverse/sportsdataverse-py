@@ -703,8 +703,7 @@ def _play_body(text: str, out: dict) -> str:
     # ("... PLAY OVERTURNED. (Original Play: ... TOUCHDOWN ...)"); only the ruling before
     # the note is the play (play_text keeps the whole string)
     text = _FAKE_PUNT_RE.sub("", _NICKNAME_RE.sub("", _REVIEW_RE.split(text, 1)[0]))
-    text = _BRACKET_NICKNAME_RE.sub(r"\1", text)
-    return text
+    return _BRACKET_NICKNAME_RE.sub(r"\1", text)
 
 
 def _recognize_play(text: str) -> tuple[str, str | None]:

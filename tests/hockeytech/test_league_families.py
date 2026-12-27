@@ -216,7 +216,8 @@ def test_static_reader_exports_match_registration(league):
         for stmt in declarations
         if isinstance(stmt, ast.Assign) and stmt.targets[0].id == "__all__"
     )
-    assert typed == exported == module.__all__
+    assert typed == module.__all__
+    assert sorted(exported) == sorted(typed)
 
 
 @pytest.mark.parametrize("league", LEAGUES)

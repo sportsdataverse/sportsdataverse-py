@@ -24,6 +24,13 @@ passed the whole-game and offline suites on attempt 1 at cbec801db959.
 This verifies the integration pair independently of the failed codegen run.
 Use the pre-push regeneration and coverage check in CONTRIBUTING.md.
 
+For #2184 and #2185, run the same command with `--contains ddf2ed08f501`.
+The [#2184 run](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52137496096)
+was cancelled. On the [combined revision](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52138257157),
+the whole-game job passed and offline tests were running at review time.
+Codegen and docs deployment passed independently. Use the test pair on
+one attempt before counting either change as verified on main.
+
 The [December 27 schedule](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52132879469)
 is the first split examined. MLB job 161203623044 and remaining job 161203622945
 each have a 240-minute limit. MLB passed on attempt 1. The remaining job was still running. The WBB check,

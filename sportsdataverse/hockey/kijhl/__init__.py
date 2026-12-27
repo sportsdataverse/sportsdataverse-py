@@ -32,19 +32,19 @@ if _TYPE_CHECKING:
     kijhl_game_corsi: _GameReader
 
     __all__ = [
-        "kijhl_season_id",
-        "most_recent_kijhl_season",
-        "kijhl_schedule",
-        "kijhl_pbp",
-        "kijhl_standings",
-        "kijhl_teams",
-        "kijhl_team_roster",
-        "kijhl_player_stats",
-        "kijhl_leaders",
-        "kijhl_game_summary",
-        "kijhl_game_shifts",
-        "kijhl_player_toi",
         "kijhl_game_corsi",
+        "kijhl_game_shifts",
+        "kijhl_game_summary",
+        "kijhl_leaders",
+        "kijhl_pbp",
+        "kijhl_player_stats",
+        "kijhl_player_toi",
+        "kijhl_schedule",
+        "kijhl_season_id",
+        "kijhl_standings",
+        "kijhl_team_roster",
+        "kijhl_teams",
+        "most_recent_kijhl_season",
     ]
 else:
     _family = build_family("kijhl")

@@ -523,7 +523,7 @@ def _stamp_shots(shots: list[dict], teams: _TeamIndex, codes: _PlayerIndex, stat
     """Shots store a name under team_id and use a code without name fallback."""
     for row in shots:
         team = row.get("team_id")
-        team_hit = teams.get(team)
+        team_hit = teams.get(team) if team is not None else None
         for key in _TEAM_ID_KEYS:
             row[key] = team_hit[key] if team_hit else None
         if team:
