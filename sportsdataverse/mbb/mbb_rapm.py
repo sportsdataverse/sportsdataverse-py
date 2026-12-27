@@ -297,7 +297,7 @@ this module was already importing it (the ``calc_player_weights``/
 from __future__ import annotations
 
 import math
-from typing import Any, Callable, Literal, TypedDict, cast
+from typing import Any, Callable, Literal, NamedTuple, TypedDict, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -1545,6 +1545,67 @@ def apply_weak_priors(
     return apply
 
 
+class _RidgeCandidate(NamedTuple):
+    ridge_lambda: float
+    solver: NDArray[np.float64]
+    results_pre_prior: list[float]
+    results: list[float]
+    adj_eff_err_pre_prior: float
+    adj_eff_err: float
+    sd_rapm: NDArray[np.float64]
+
+
+def _score_ridge_candidate(
+    *,
+    off_or_def: str,
+    ridge_lambda: float,
+    ctx: RapmPlayerContext,
+    weights: NDArray[np.float64],
+    adj_poss: NDArray[np.float64],
+    adaptive_correl_weights: list[float] | None,
+    pct_by_player: list[float],
+    add_low_volume_adj_rtg: float,
+    actual_eff: float,
+    use_weak_priors_to_fix_errors: Callable[[float, list[float]], list[float]],
+) -> _RidgeCandidate:
+    """Evaluate one penalty independently of stopping, rollback and diagnostic policy."""
+    solver = slow_regression(weights, ridge_lambda, ctx)
+    results_pre_pre_prior = calculate_rapm(solver, list(adj_poss))
+
+    results_pre_prior = [
+        _get_strong_weight(
+            ctx["prior_info"],
+            adaptive_correl_weights[index] if adaptive_correl_weights is not None else None,
+        )
+        * (stat.get(f"{off_or_def}_adj_ppp") or 0.0)
+        + float(results_pre_pre_prior[index])
+        for index, stat in enumerate(ctx["prior_info"]["players_strong"])
+    ]
+
+    # NOTE (landmine 10): plain multiplication, no JS `zip[.]||0`
+    # NaN-as-falsy coalesce -- see module docstring, landmine 10.
+    combined_adj_eff_pre_prior = (
+        sum(p * r for p, r in zip(pct_by_player, results_pre_prior, strict=True)) + add_low_volume_adj_rtg
+    )
+    adj_eff_err_pre_prior = combined_adj_eff_pre_prior - actual_eff
+
+    results = use_weak_priors_to_fix_errors(adj_eff_err_pre_prior, results_pre_prior)
+
+    combined_adj_eff = sum(p * r for p, r in zip(pct_by_player, results, strict=True)) + add_low_volume_adj_rtg
+    adj_non_abs_eff_err = combined_adj_eff - actual_eff
+    adj_eff_err = abs(adj_non_abs_eff_err)
+
+    residuals = calculate_predicted_out(weights, results, ctx)
+    num_lineups = ctx["num_off_lineups"] if off_or_def == "off" else ctx["num_def_lineups"]
+    err_sq = calculate_residual_error(list(adj_poss), list(residuals), ctx)
+    param_errs = calc_slow_pseudo_inverse(weights, ridge_lambda, ctx)
+    sd_rapm = calculate_sd_rapm(param_errs, err_sq, num_lineups, ctx["num_players"])
+
+    return _RidgeCandidate(
+        ridge_lambda, solver, results_pre_prior, results, adj_eff_err_pre_prior, adj_eff_err, sd_rapm
+    )
+
+
 def pick_ridge_regression(
     off_weights: NDArray[np.float64],
     def_weights: NDArray[np.float64],
@@ -1773,117 +1834,93 @@ def pick_ridge_regression(
             "prev_attempts": [],
             "sd_rapm": [],
         }
-        last_attempt: dict[str, Any] = {}
+        previous: _RidgeCandidate | None = None
         found_lambda = False
 
         for lambda_ in used_lambda_range:
-            not_first_step = lambda_ > used_lambda_range[0]
-            if not found_lambda or diag_mode:
-                ridge_lambda = lambda_ * avg_eigen_val
+            if found_lambda and not diag_mode:
+                break
+            ridge_lambda = lambda_ * avg_eigen_val
 
-                solver = slow_regression(weights[off_or_def], ridge_lambda, ctx)
-                results_pre_pre_prior = calculate_rapm(solver, list(adj_poss[off_or_def]))
+            candidate = _score_ridge_candidate(
+                off_or_def=off_or_def,
+                ridge_lambda=ridge_lambda,
+                ctx=ctx,
+                weights=weights[off_or_def],
+                adj_poss=adj_poss[off_or_def],
+                adaptive_correl_weights=adaptive_correl_weights,
+                pct_by_player=pct_by_player[off_or_def],
+                add_low_volume_adj_rtg=low_volume_player_rapm_adj[off_or_def][0],
+                actual_eff=actual_eff[off_or_def],
+                use_weak_priors_to_fix_errors=use_weak_priors_to_fix_errors[off_or_def],
+            )
 
-                results_pre_prior = [
-                    _get_strong_weight(
-                        ctx["prior_info"],
-                        adaptive_correl_weights[index] if adaptive_correl_weights is not None else None,
+            if not found_lambda:
+                if previous is not None:
+                    diffs = [abs(a - b) for a, b in zip(candidate.results, previous.results, strict=True)]
+                    mean_diff = sum(diffs) / len(diffs)
+                    # (TS's `tempMaxDiff` companion is computed upstream only to
+                    # feed a debug console.log -- deliberately not tracked here.)
+                else:
+                    mean_diff = -1.0
+
+                output["ridge_lambda"] = ridge_lambda
+
+                if ctx["prior_info"]["use_recursive_weak_prior"]:
+                    recursive_prior_info = cast(
+                        RapmPriorInfo,
+                        {
+                            **ctx["prior_info"],
+                            "players_weak": build_weak_prior_from_rapm(candidate.results_pre_prior, off_or_def),
+                        },
                     )
-                    * (stat.get(f"{off_or_def}_adj_ppp") or 0.0)
-                    + float(results_pre_pre_prior[index])
-                    for index, stat in enumerate(ctx["prior_info"]["players_strong"])
+                    maybe_recursive_weak_prior = apply_weak_priors(
+                        f"{off_or_def}_adj_ppp", pct_by_player[off_or_def], recursive_prior_info
+                    )(candidate.adj_eff_err_pre_prior, candidate.results_pre_prior)
+                else:
+                    maybe_recursive_weak_prior = candidate.results_pre_prior
+
+                base_for_adj_ppp = (
+                    maybe_recursive_weak_prior if ctx["prior_info"]["no_weak_prior"] else candidate.results
+                )
+                output["rapm_adj_ppp"] = [n - ctx["prior_info"]["basis"][off_or_def] for n in base_for_adj_ppp]
+                output["rapm_raw_adj_ppp"] = [
+                    n - ctx["prior_info"]["basis"][off_or_def] for n in candidate.results_pre_prior
                 ]
+                output["soln_matrix"] = candidate.solver.tolist()
+                output["sd_rapm"] = candidate.sd_rapm.tolist()
 
-                add_low_volume_adj_rtg, _ = low_volume_player_rapm_adj[off_or_def]
-                # NOTE (landmine 10): plain multiplication, no JS `zip[.]||0`
-                # NaN-as-falsy coalesce -- see module docstring, landmine 10.
-                combined_adj_eff_pre_prior = (
-                    sum(p * r for p, r in zip(pct_by_player[off_or_def], results_pre_prior, strict=True))
-                    + add_low_volume_adj_rtg
-                )
-                adj_eff_err_pre_prior = combined_adj_eff_pre_prior - actual_eff[off_or_def]
+                last_error = (previous.adj_eff_err if previous is not None else 0.0) or candidate.adj_eff_err
+                error_exit_thresh = 1.35 if is_low_poss_count_off else 1.05
 
-                results = use_weak_priors_to_fix_errors[off_or_def](adj_eff_err_pre_prior, results_pre_prior)
+                can_pick_prev = (not diag_mode) or (lambda_ > lambda_range_to_use[first_non_diag_lambda_index])
+                can_pick = (not diag_mode) or (lambda_ >= lambda_range_to_use[first_non_diag_lambda_index])
 
-                combined_adj_eff = (
-                    sum(p * r for p, r in zip(pct_by_player[off_or_def], results, strict=True)) + add_low_volume_adj_rtg
-                )
-                adj_non_abs_eff_err = combined_adj_eff - actual_eff[off_or_def]
-                adj_eff_err = abs(adj_non_abs_eff_err)
+                if (
+                    can_pick_prev
+                    and candidate.adj_eff_err >= error_exit_thresh
+                    and previous is not None
+                    and abs(candidate.adj_eff_err) >= last_error
+                ):
+                    found_lambda = True
+                    # Roll back to the previous step -- NOTE: only `soln_matrix`/
+                    # `ridge_lambda` roll back; `rapm_adj_ppp`/`rapm_raw_adj_ppp`/
+                    # `sd_rapm` (set just above) deliberately keep this
+                    # over-threshold step's values -- see this function's
+                    # docstring, "Stopping rule".
+                    output["soln_matrix"] = previous.solver.tolist()
+                    output["ridge_lambda"] = previous.ridge_lambda
+                elif can_pick and mean_diff >= 0 and mean_diff < pick_ridge_thresh[off_or_def]:
+                    found_lambda = True
+                else:
+                    previous = candidate
 
-                residuals = calculate_predicted_out(weights[off_or_def], results, ctx)
-                num_lineups = ctx["num_off_lineups"] if off_or_def == "off" else ctx["num_def_lineups"]
-                err_sq = calculate_residual_error(list(adj_poss[off_or_def]), list(residuals), ctx)
-                param_errs = calc_slow_pseudo_inverse(weights[off_or_def], ridge_lambda, ctx)
-                sd_rapm = calculate_sd_rapm(param_errs, err_sq, num_lineups, ctx["num_players"])
-
-                if not found_lambda:
-                    if not_first_step:
-                        diffs = [abs(a - b) for a, b in zip(results, last_attempt["results"], strict=True)]
-                        mean_diff = sum(diffs) / len(diffs)
-                        # (TS's `tempMaxDiff` companion is computed upstream only to
-                        # feed a debug console.log -- deliberately not tracked here.)
-                    else:
-                        mean_diff = -1.0
-
-                    output["ridge_lambda"] = ridge_lambda
-
-                    if ctx["prior_info"]["use_recursive_weak_prior"]:
-                        recursive_prior_info = cast(
-                            RapmPriorInfo,
-                            {
-                                **ctx["prior_info"],
-                                "players_weak": build_weak_prior_from_rapm(results_pre_prior, off_or_def),
-                            },
-                        )
-                        maybe_recursive_weak_prior = apply_weak_priors(
-                            f"{off_or_def}_adj_ppp", pct_by_player[off_or_def], recursive_prior_info
-                        )(adj_eff_err_pre_prior, results_pre_prior)
-                    else:
-                        maybe_recursive_weak_prior = results_pre_prior
-
-                    base_for_adj_ppp = maybe_recursive_weak_prior if ctx["prior_info"]["no_weak_prior"] else results
-                    output["rapm_adj_ppp"] = [n - ctx["prior_info"]["basis"][off_or_def] for n in base_for_adj_ppp]
-                    output["rapm_raw_adj_ppp"] = [n - ctx["prior_info"]["basis"][off_or_def] for n in results_pre_prior]
-                    output["soln_matrix"] = solver.tolist()
-                    output["sd_rapm"] = sd_rapm.tolist()
-
-                    last_error = abs(last_attempt.get("adj_eff_err") or adj_eff_err)
-                    error_exit_thresh = 1.35 if is_low_poss_count_off else 1.05
-
-                    can_pick_prev = (not diag_mode) or (lambda_ > lambda_range_to_use[first_non_diag_lambda_index])
-                    can_pick = (not diag_mode) or (lambda_ >= lambda_range_to_use[first_non_diag_lambda_index])
-
-                    if (
-                        can_pick_prev
-                        and adj_eff_err >= error_exit_thresh
-                        and not_first_step
-                        and abs(adj_eff_err) >= last_error
-                    ):
-                        found_lambda = True
-                        # Roll back to the previous step -- NOTE: only `soln_matrix`/
-                        # `ridge_lambda` roll back; `rapm_adj_ppp`/`rapm_raw_adj_ppp`/
-                        # `sd_rapm` (set just above) deliberately keep this
-                        # over-threshold step's values -- see this function's
-                        # docstring, "Stopping rule".
-                        output["soln_matrix"] = last_attempt["soln_matrix"]
-                        output["ridge_lambda"] = last_attempt["ridge_lambda"]
-                    elif can_pick and mean_diff >= 0 and mean_diff < pick_ridge_thresh[off_or_def]:
-                        found_lambda = True
-                    else:
-                        last_attempt = {
-                            "results": results,
-                            "ridge_lambda": ridge_lambda,
-                            "soln_matrix": solver.tolist(),
-                            "adj_eff_err": adj_eff_err,
-                        }
-
-                output["prev_attempts"].append(
-                    {
-                        "ridge_lambda": ridge_lambda,
-                        "results": [n - ctx["prior_info"]["basis"][off_or_def] for n in results],
-                    }
-                )
+            output["prev_attempts"].append(
+                {
+                    "ridge_lambda": ridge_lambda,
+                    "results": [n - ctx["prior_info"]["basis"][off_or_def] for n in candidate.results],
+                }
+            )
         return output
 
     return process_side("off"), process_side("def")

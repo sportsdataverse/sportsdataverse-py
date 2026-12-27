@@ -624,6 +624,29 @@ def _event_action_type(action_type: str, sub_type: str) -> str:
     return _ACTION_TYPE_MAPS[family].get(sub_type, "0")
 
 
+def _classify_events(df: pl.DataFrame, kept: List[dict]) -> pl.DataFrame:
+    """Attach hoopR's event codes in retained action order, independent of player attribution."""
+    # event_num / event_type (R 671-676, 713-714)
+    df = df.with_columns(
+        pl.col("action_number").cast(pl.Utf8).alias("event_num"),
+        pl.col("action_type").replace_strict(_EVENT_TYPE_MAP, default="0").alias("event_type"),
+    )
+    df = df.with_columns(
+        pl.when((pl.col("action_type") == "period") & (pl.col("sub_type") == "end"))
+        .then(pl.lit("13"))
+        .otherwise(pl.col("event_type"))
+        .alias("event_type")
+    )
+
+    # event_action_type (R 678-702) -- per-row family+subType lookup, mirroring
+    # hoopR's own per-row `vapply` (not a vectorizable dplyr expression).
+    event_action_types: List[str] = [
+        _event_action_type((action.get("actionType") or "").strip(), (action.get("subType") or "").strip())
+        for action in kept
+    ]
+    return df.with_columns(pl.Series("event_action_type", event_action_types, dtype=pl.Utf8))
+
+
 def _is_dropped_block_steal(action: dict) -> bool:
     """True for a standalone block/steal row consolidated into its parent (R 361-419).
 
@@ -823,25 +846,7 @@ def nba_v3_to_v2_pbp(
         pl.col("score_away").cast(pl.Utf8),
     )
 
-    # event_num / event_type (R 671-676, 713-714)
-    df = df.with_columns(
-        pl.col("action_number").cast(pl.Utf8).alias("event_num"),
-        pl.col("action_type").replace_strict(_EVENT_TYPE_MAP, default="0").alias("event_type"),
-    )
-    df = df.with_columns(
-        pl.when((pl.col("action_type") == "period") & (pl.col("sub_type") == "end"))
-        .then(pl.lit("13"))
-        .otherwise(pl.col("event_type"))
-        .alias("event_type")
-    )
-
-    # event_action_type (R 678-702) -- per-row family+subType lookup, mirroring
-    # hoopR's own per-row `vapply` (not a vectorizable dplyr expression).
-    event_action_types: List[str] = [
-        _event_action_type((action.get("actionType") or "").strip(), (action.get("subType") or "").strip())
-        for action in kept
-    ]
-    df = df.with_columns(pl.Series("event_action_type", event_action_types, dtype=pl.Utf8))
+    df = _classify_events(df, kept)
 
     # Descriptions split by location (R 664-669). NOTE: `location` was already
     # cast + `.fill_null("")` above (see the with_columns block that builds
