@@ -1709,6 +1709,7 @@ files = [
     "sportsdataverse/nfl/yahoo_pbp/to_espn_summary.py",
     "sportsdataverse/nhl/nhl_fox_ext.py",
     "sportsdataverse/nhl/nhl_microstat_pbp.py",
+    "sportsdataverse/nhl/nhl_live_pbp.py",
     "sportsdataverse/nhl/nhl_player_stats.py",
     "sportsdataverse/odds/the_odds_api_parsers.py",
     "sportsdataverse/pff.py",
