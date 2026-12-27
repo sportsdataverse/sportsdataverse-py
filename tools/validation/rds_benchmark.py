@@ -9,11 +9,9 @@ threshold applies. Always check byte parity and native R readback first.
 from __future__ import annotations
 
 import argparse
-import gzip
 import hashlib
 import importlib.util
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -31,7 +29,7 @@ BEFORE = "2649d93fbb8^:sportsdataverse/_rds.py"
 
 
 def peak_bytes() -> int:
-    if os.name == "nt":
+    if sys.platform == "win32":
         import psutil
 
         return psutil.Process().memory_info().peak_wset
@@ -50,7 +48,7 @@ def measure(module: Path, source: Path, output: Path) -> None:
     spec.loader.exec_module(writer)
     frame = pl.read_parquet(source)
     started = time.perf_counter()
-    with patch.object(gzip.time, "time", return_value=1700000000):
+    with patch("gzip.time.time", return_value=1700000000):
         writer.write_rds(frame, output)
     result = dict(
         seconds=round(time.perf_counter() - started, 4),
@@ -64,13 +62,13 @@ def measure(module: Path, source: Path, output: Path) -> None:
 
 def benchmark(root: Path, temp: Path, name: str) -> dict:
     source = root / "tests/fixtures" / SOURCES[name]
-    info = {"source": str(source.relative_to(root)), "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
+    info: dict = {"source": str(source.relative_to(root)), "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
     outputs = []
     for variant in ("before", "after"):
         destination = temp / variant / (name + ".rds")
         destination.parent.mkdir(exist_ok=True)
         module = temp / "before.py" if variant == "before" else root / "sportsdataverse/_rds.py"
-        command = [sys.executable, __file__, "--measure", module, source, destination]
+        command = [sys.executable, __file__, "--measure", str(module), str(source), str(destination)]
         info[variant] = json.loads(subprocess.check_output(command))
         outputs.append(destination)
     digests = {hashlib.sha256(path.read_bytes()).hexdigest() for path in outputs}

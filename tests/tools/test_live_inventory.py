@@ -1,13 +1,16 @@
 """Exercise both partition reports and reject mixed evidence."""
 
 import json
+from pathlib import Path
 
 import pytest
 
 from tools.live_inventory import Inventory, compare
 
 
-def test_inventory_ids_are_disjoint_and_attempt_scoped(tmp_path, monkeypatch, request):
+def test_inventory_ids_are_disjoint_and_attempt_scoped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+) -> None:
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("GITHUB_RUN_ID", "52132879469")
     monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")

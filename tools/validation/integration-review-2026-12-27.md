@@ -26,7 +26,7 @@ Use the pre-push regeneration and coverage check in CONTRIBUTING.md.
 
 The [December 27 schedule](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52132879469)
 is the first split examined. MLB job 161203623044 and remaining job 161203622945
-each have a 240-minute limit. Both were running at review time. The WBB check,
+each have a 240-minute limit. MLB passed on attempt 1. The remaining job was still running. The WBB check,
 Torvik step and notebook job passed. Keep the earlier failed suite and any
 timeouts visible. Run `python -m tools.live_status` for job and step outcomes.
 
@@ -36,6 +36,8 @@ Download both inventory artifacts from the same schedule and attempt, keeping
 the original filenames. On the same revision in the runner environment,
 collect an independent reference for the combined selection. The Torvik
 test has its own step and is excluded from both sides of the comparison.
+Upload failures produce warnings and appear in `inventory_steps` independently
+of provider status. A successful upload alone cannot prove the suite passed.
 
 ```sh
 GITHUB_SHA=$(git rev-parse HEAD) SDV_TEST_PARTITION=reference SDV_PY_LIVE_TESTS=1 \

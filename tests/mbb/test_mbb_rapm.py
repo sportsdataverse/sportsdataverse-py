@@ -706,7 +706,7 @@ def rapm_inputs() -> dict:
     return load_rapm_inputs()
 
 
-def test_low_possession_offense_uses_its_own_ridge_grid(inputs, rating_inputs):
+def test_low_possession_offense_uses_its_own_ridge_grid(inputs: dict, rating_inputs: dict) -> None:
     """The last captured lineup has 197 offensive possessions and five players."""
     lineups = copy.deepcopy(first_lineup_list(inputs)[-1:])
     report = lineup_to_team_report({"lineups": lineups, "avgOff": 100.0})
@@ -717,10 +717,14 @@ def test_low_possession_offense_uses_its_own_ridge_grid(inputs, rating_inputs):
     assert ctx["off_lineup_poss"] == 197
     assert ctx["col_to_player"] == ["Wiggins, Aaron", "Cowan, Anthony", "Scott, Donta", "Ayala, Eric", "Smith, Jalen"]
     off, defense = calc_player_weights(ctx)
-    # One lineup has no residual degrees of freedom. Only test penalty selection and coefficients.
-    with np.errstate(invalid="ignore"):
+    # A single lineup gives negative residual degrees of freedom in calculate_sd_rapm.
+    # Assert the exact warning here so unrelated numerical failures still surface.
+    with pytest.warns(RuntimeWarning, match="^invalid value encountered in sqrt$") as caught:
         pair = pick_ridge_regression(off, defense, ctx, None, False)
         diagnostics = pick_ridge_regression(off, defense, ctx, None, True)
+    assert all(
+        str(w.message) == "invalid value encountered in sqrt" and w.filename.endswith("mbb_rapm.py") for w in caught
+    )
     for side, sweep, grid, coefficient, count in zip(
         pair, diagnostics, ((1.9, 2.3), (1.25, 1.5)), (4.0722721154005, -3.58211332774564), (16, 15), strict=True
     ):

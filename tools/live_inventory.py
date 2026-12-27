@@ -15,7 +15,7 @@ import pytest
 
 
 class Inventory:
-    def __init__(self, lane: str):
+    def __init__(self, lane: str) -> None:
         self.lane = lane
         self.selected: list[str] = []
         self.outcomes: dict[str, str] = {}
@@ -24,7 +24,7 @@ class Inventory:
     def identity(nodeid: str) -> str:
         return hashlib.sha256(nodeid.encode()).hexdigest()
 
-    def pytest_collection_finish(self, session):
+    def pytest_collection_finish(self, session: pytest.Session) -> None:
         misplaced = [
             item
             for item in session.items
@@ -36,7 +36,7 @@ class Inventory:
         if len(self.selected) != len(set(self.selected)):
             raise pytest.UsageError("Duplicate live test IDs")
 
-    def pytest_runtest_logreport(self, report):
+    def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
         node = self.identity(report.nodeid)
         if report.failed:
             self.outcomes[node] = "failed"
@@ -45,7 +45,7 @@ class Inventory:
         elif report.when == "call":
             self.outcomes.setdefault(node, "passed")
 
-    def pytest_sessionfinish(self, session, exitstatus):
+    def pytest_sessionfinish(self, session: pytest.Session, exitstatus: int) -> None:
         if session.config.option.collectonly != (self.lane == "reference"):
             return
         records = {key: self.outcomes.get(key, "not_run") for key in self.selected}
@@ -64,7 +64,7 @@ class Inventory:
             )
 
 
-def pytest_configure(config):
+def pytest_configure(config: pytest.Config) -> None:
     lane = os.environ["SDV_TEST_PARTITION"]
     if lane == "reference" and not config.option.collectonly:
         raise pytest.UsageError("Use --collect-only for the reference selection")
@@ -81,8 +81,8 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
     for field in ("run", "revision", "attempt"):
         if not mlb.get(field) or mlb[field] != other.get(field):
             raise ValueError(f"Missing or mismatched {field}")
-    summary = {}
-    seen = set()
+    summary: dict[str, object] = {}
+    seen: set[str] = set()
     for label, report in (("mlb", mlb), ("other", other)):
         tests = report["tests"]
         if report.get("lane") != label or not tests or not isinstance(tests, dict):
@@ -115,4 +115,9 @@ if __name__ == "__main__":
 
     reports = [json.loads(Path(f"inventory-{lane}.json").read_bytes()) for lane in ("mlb", "other")]
     reference = Path("inventory-reference.json")
-    print(json.dumps(compare(*reports, json.loads(reference.read_bytes()) if reference.exists() else None), indent=2))
+    print(
+        json.dumps(
+            compare(reports[0], reports[1], json.loads(reference.read_bytes()) if reference.exists() else None),
+            indent=2,
+        )
+    )

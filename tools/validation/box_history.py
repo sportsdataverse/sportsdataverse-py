@@ -103,7 +103,7 @@ def _report(run, audit, directory):
         )
         _retain(directory / f"details-{rid}.json", (json.dumps(verified, indent=2, sort_keys=True) + "\n").encode())
         provenance["details"] = verified
-    except (ValueError, KeyError, TypeError, zipfile.BadZipFile, pl.exceptions.PolarsError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, pl.exceptions.PolarsError) as exc:
         provenance["details_unverified"] = str(exc)
     return day, content, provenance
 

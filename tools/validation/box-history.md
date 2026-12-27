@@ -37,3 +37,9 @@ python -m tools.validation.box_audit --rebuilt computed.parquet --official team_
 ```
 
 Supply `game_id` and `team_id` on both sides, plus `player_id` with `--player`. Use matching key types and integer counting stats. Filter to the same finals, participants and season before comparing. Run once per partition with a fresh output path. Exit 0 means no findings on the supplied data, 1 indicates findings, and 2 indicates unusable input or output. Keep the original files for diagnosis. Never publish an inferred replacement from this comparison alone.
+
+The offline `box_report --history` command measures aggregate comparability only.
+Its `aggregate_window_complete` field identifies comparable weeks. It leaves
+`review_eligible` false because local aggregate files cannot verify scheduled runs
+or matching discrepancy archives. Use `python -m tools.validation.box_history DIRECTORY`
+to verify both artifacts and determine eligibility for manual review.
