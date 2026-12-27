@@ -270,7 +270,9 @@ def _over(raw: Any) -> bool:
     home, away = _final(raw)
     day = _de_date(raw["info"].get("date"))
     past = day is not None and day < date.today() - timedelta(days=1)  # it can still come, and be yesterday elsewhere
-    last = max([4, *(r[2] for r in _kind(raw, 1))])  # an end of the fourth quarter does not end an overtime
+    last = max(
+        [4, *(r[2] for r in _kind(raw, 1) + _kind(raw, 0))]
+    )  # an end of the fourth quarter does not end an overtime
     return past and home != away and bool(marks) and marks[-1][2] >= last and marks[-1][3:5] == [0, 1]
 
 

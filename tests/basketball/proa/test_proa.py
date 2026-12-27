@@ -323,10 +323,11 @@ def test_an_old_game_without_a_whistle_is_over_at_the_end_of_its_last_period():
         tonight["info"]["date"] = f"{date.today() - timedelta(days=days):%d.%m.%Y}"
         with pytest.raises(P._NotParsed, match="not finished"):
             P.check_game(tonight)
-    overtime = copy.deepcopy(raw)  # its end is missing, the last mark is the fourth quarter's
-    [x for x in overtime["history"] if x[0] == 1][-1][2] = 5
-    with pytest.raises(P._NotParsed, match="not finished"):
-        P.check_game(overtime)
+    for kind in (0, 1):  # a score or a play of an overtime whose end is missing: the last mark is the fourth quarter's
+        overtime = copy.deepcopy(raw)
+        [x for x in overtime["history"] if x[0] == kind][-1][2] = 5
+        with pytest.raises(P._NotParsed, match="not finished"):
+            P.check_game(overtime)
     tied = copy.deepcopy(raw)
     home, away = (next(x for x in tied["history"] if x[0] == 2 and x[2] == n) for n in (1, 2))
     away[3:12] = home[3:12]
