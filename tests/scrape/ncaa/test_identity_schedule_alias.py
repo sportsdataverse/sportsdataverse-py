@@ -69,15 +69,46 @@ def test_a_renamed_side_gets_its_ids_from_the_schedule(tmp_path: Path) -> None:
     assert (away["team"], away["ncaa_team_id"], away["espn_team_id"]) == ("Fairleigh Dickinson", "590625", "161")
 
 
-def test_no_alias_without_a_schedule_row(tmp_path: Path) -> None:
+def test_an_unknown_name_stays_null_without_a_schedule_row(tmp_path: Path) -> None:
+    root = _repo(tmp_path, [])
+    out = identity.enrich_parsed(_parsed("Boston College", "Le Moyne"), root=root, league="mbb", season=2025)
+    assert out["shots"][0]["espn_team_id"] is None
+
+
+def test_a_schools_other_name_needs_no_schedule_row(tmp_path: Path) -> None:
     root = _repo(tmp_path, [])
     out = identity.enrich_parsed(_parsed("Boston College", "FDU"), root=root, league="mbb", season=2025)
-    assert out["shots"][0]["espn_team_id"] is None
+    assert (out["shots"][0]["ncaa_team_id"], out["shots"][0]["espn_team_id"]) == ("590625", "161")
+
+
+def test_a_shot_that_names_the_school_otherwise_than_the_header(tmp_path: Path) -> None:
+    # Real case, contest 2153398 (2022): header "Ball St." vs "NIU", 47 shots filed under "Northern Ill.".
+    (tmp_path / "mbb" / "teams" / "json").mkdir(parents=True)
+    rows = [
+        {"team": "Ball St.", "ncaa_team_id": "527471", "espn_team_id": "2050"},
+        {"team": "NIU", "ncaa_team_id": "527686", "espn_team_id": "2459"},
+    ]
+    (tmp_path / "mbb" / "teams" / "json" / "2022.json").write_text(json.dumps(rows))
+    parsed = {
+        "contest_id": "2153398",
+        "pbp": [{"home": "Ball St.", "away": "NIU"}],
+        "shots": [{"team_id": "Northern Ill."}, {"team_id": "Ball St."}],
+    }
+    out = identity.enrich_parsed(parsed, root=tmp_path, league="mbb", season=2022)
+    assert [s["espn_team_id"] for s in out["shots"]] == ["2459", "2050"]
+
+
+def test_school_names_are_not_used_when_unsure() -> None:
+    row = {"team": "Fairleigh Dickinson", "ncaa_team_id": "590625", "espn_team_id": "161"}
+    both = [("home", "FDU"), ("away", "Fairleigh Dickinson")]
+    assert identity._school_aliases({"Fairleigh Dickinson": row}, both) == {}
+    listed_twice = {"Fairleigh Dickinson": row, "FDU": {**row, "ncaa_team_id": "1"}}
+    assert identity._school_aliases(listed_twice, [("home", "FDU"), ("away", "Duke")]) == {}
 
 
 def test_a_schedule_that_contradicts_the_other_side_is_not_used(tmp_path: Path) -> None:
     # The schedule puts Fairleigh Dickinson at HOME, but the page's home side is Boston College:
-    # aliasing "FDU" to the schedule's away team (Boston College) would give it the wrong ids.
+    # aliasing the away name to the schedule's away team (Boston College) would give it the wrong ids.
     root = _repo(
         tmp_path,
         [
@@ -90,7 +121,7 @@ def test_a_schedule_that_contradicts_the_other_side_is_not_used(tmp_path: Path) 
             },
         ],
     )
-    out = identity.enrich_parsed(_parsed("Boston College", "FDU"), root=root, league="mbb", season=2025)
+    out = identity.enrich_parsed(_parsed("Boston College", "F. Dickinson"), root=root, league="mbb", season=2025)
     assert out["shots"][0]["espn_team_id"] is None
     assert out["shots"][1]["espn_team_id"] == "103"
 
