@@ -6,6 +6,8 @@ entry type (controlled vs dump) -> the per-entry xG value. Exit value is the
 mean post-exit xG within the same window (a controlled exit springs a rush).
 
 Run: uv run python tools/models/nhl_microstat/fit_zone_entry_value.py
+
+The values are per transition, so refit them when the inference in ``nhl_zone_transitions`` changes.
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ from sportsdataverse.nhl.nhl_zone_transitions import infer_zone_transitions
 
 ENTRY_WINDOW_S = 8.0
 SHOT_TYPES = ("goal", "shot-on-goal", "missed-shot", "blocked-shot")
-FIXTURES_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "tests", "fixtures", "nhl_microstat")
+FIXTURES_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "tests", "fixtures", "nhl_microstat")
 
 
 def _seconds_expr() -> pl.Expr:
@@ -27,10 +29,9 @@ def _seconds_expr() -> pl.Expr:
     return parts.list.get(0).cast(pl.Int64) * 60 + parts.list.get(1).cast(pl.Int64)
 
 
-def main() -> None:
-    pbp = pl.read_parquet(os.path.join(FIXTURES_DIR, "pbp_2024_slice.parquet")).with_columns(
-        _seconds_expr().alias("_secs")
-    )
+def fit(pbp: pl.DataFrame) -> dict[str, float]:
+    """The three values, rounded as the constants are."""
+    pbp = pbp.with_columns(_seconds_expr().alias("_secs"))
     xg_model = fit_shot_xg(pbp)
     shots = pbp.filter(pl.col("type_desc_key").is_in(SHOT_TYPES))
     shots = shots.with_columns(xg_model.predict(shots).alias("xg"))
@@ -62,9 +63,14 @@ def main() -> None:
     ctrl = entries.filter(pl.col("controlled") == True)["post_xg"].mean()  # noqa: E712
     dump = entries.filter(pl.col("controlled") == False)["post_xg"].mean()  # noqa: E712
     exits = per_tr.filter(pl.col("transition_type") == "exit")["post_xg"].mean()
-    print(f"zone_entry_value_controlled = {ctrl:.4f}")
-    print(f"zone_entry_value_dump       = {dump:.4f}")
-    print(f"zone_exit_value             = {exits:.4f}")
+    values = {"zone_entry_value_controlled": ctrl, "zone_entry_value_dump": dump, "zone_exit_value": exits}
+    return {name: round(value, 4) for name, value in values.items()}
+
+
+def main() -> None:
+    pbp = pl.read_parquet(os.path.join(FIXTURES_DIR, "pbp_2024_slice.parquet"))
+    for name, value in fit(pbp).items():
+        print(f"{name:27} = {value:.4f}")
 
 
 if __name__ == "__main__":

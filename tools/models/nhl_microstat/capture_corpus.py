@@ -30,7 +30,7 @@ from sportsdataverse.nhl.nhl_edge import (  # noqa: E402
     nhl_edge_skater_zone_time,
 )
 
-FIXTURES_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "tests", "fixtures", "nhl_microstat")
+FIXTURES_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "tests", "fixtures", "nhl_microstat")
 
 # 120 completed 2023-24 regular-season games (game_id = 2023020001..2023020120).
 # Bumped from an initial 40-game slice: penalty/assist events are sparse

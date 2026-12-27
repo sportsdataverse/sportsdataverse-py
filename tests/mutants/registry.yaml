@@ -19364,6 +19364,36 @@
   expected: kill
   note: Goalies would count as forwards who never score and pull every league's numbers down.
 
+- id: nhl-ratings-full-step
+  group: nhl-early-ratings
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_team_ratings.py
+  snippet: '        adj_o, adj_d = (adj_o + new_o) / 2.0, (adj_d + new_d) / 2.0'
+  mutant: '        adj_o, adj_d = new_o, new_d'
+  test: tests/nhl/test_nhl_team_ratings.py::test_two_teams_that_have_only_met_each_other
+  expected: kill
+  note: Two teams that have only met each other would swap between two answers and end on the league average.
+
+- id: nhl-ratings-one-level-for-all-groups
+  group: nhl-early-ratings
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_team_ratings.py
+  snippet: '    group = _linked_groups(ti, oi, n)[ti]'
+  mutant: '    group = np.zeros_like(ti)'
+  test: tests/nhl/test_nhl_team_ratings.py::test_each_group_of_teams_is_centered_on_the_league_average
+  expected: kill
+  note: Every rating of 2012-13 and 2020-21, when groups of teams never met, would move.
+
+- id: nhl-zone-carries-over-the-break
+  group: nhl-early-ratings
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_zone_transitions.py
+  snippet: '        pl.col("zone_code").shift(1).over(["_game", "period", "_team"]).alias("_prev_zone"),'
+  mutant: '        pl.col("zone_code").shift(1).over(["_game", "_team"]).alias("_prev_zone"),'
+  test: tests/nhl/test_nhl_zone_transitions.py::test_the_break_ends_the_sequence
+  expected: kill
+  note: A period's opening faceoff at center ice would count as a zone exit.
+
 - id: espn-wrong-team-not-corrected
   group: espn-basketball-wrong-teams
   finding: NM-0873

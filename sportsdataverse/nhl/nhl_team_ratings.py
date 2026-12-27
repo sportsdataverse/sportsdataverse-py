@@ -212,6 +212,21 @@ def team_game_xg_rates(pbp: pl.DataFrame, schedule: pl.DataFrame, *, even_streng
     )
 
 
+def _linked_groups(team: np.ndarray, opponent: np.ndarray, n_teams: int) -> np.ndarray:
+    """A group number per team, the same for all teams a chain of games ties together.
+
+    A season is one group after its first days, except 2012-13 (conferences never met) and 2020-21 (nor did divisions).
+    """
+    group = np.arange(n_teams)
+    while True:
+        smallest = group.copy()
+        np.minimum.at(smallest, team, group[opponent])
+        np.minimum.at(smallest, opponent, group[team])
+        if np.array_equal(smallest, group):
+            return group
+        group = smallest
+
+
 def adjust_rate_opponent(
     game_rates: pl.DataFrame,
     *,
@@ -220,7 +235,7 @@ def adjust_rate_opponent(
     hfa: float,
     avg: float,
     shrink_k: float,
-    max_iter: int = 100,
+    max_iter: int = 5000,
     tol: float = 1e-4,
 ) -> pl.DataFrame:
     """Opponent-adjust a per-game for/against rate by iterative fixed-point, then shrink.
@@ -229,7 +244,8 @@ def adjust_rate_opponent(
     in -- no NHL/PWHL number is hard-coded here. This is the flagged T7.2
     "rate-iterative + shrinkage" shared-solver candidate (the hockey
     counterpart of the NFL/CFB per-play ridge); ``for_col``/``against_col``
-    are symmetric (offense sees opponent defense).
+    are symmetric (offense sees opponent defense). Each pass moves half way to
+    the new estimate, so the ratings settle from a season's first game on.
 
     Args:
         game_rates: one row per (team, opponent, game) with columns
@@ -238,10 +254,11 @@ def adjust_rate_opponent(
         for_col: name of the team's own-side rate column (e.g. ``"xgf"``).
         against_col: name of the team's against-side rate column (e.g. ``"xga"``).
         hfa: home-ice edge added to the home side / subtracted from the away side.
-        avg: league mean rate to adjust and shrink toward.
+        avg: league mean rate to adjust and shrink toward. The ratings are centered on it, not on the mean of
+            ``game_rates``, within each group of teams that games tie together.
         shrink_k: games-played prior strength for the post-convergence shrink.
-        max_iter: maximum fixed-point iterations.
-        tol: convergence tolerance on the max absolute update.
+        max_iter: maximum fixed-point passes. A full season takes about 15, the first week up to about 1,300.
+        tol: stop once a full pass would move no rating by more than this.
 
     Returns:
         A polars DataFrame, one row per (season, team).
@@ -282,20 +299,18 @@ def adjust_rate_opponent(
     side = np.where(neutral, 0.0, np.where(is_home, hfa / 2.0, -hfa / 2.0))
     games: np.ndarray = np.bincount(ti, minlength=n).astype(float)
 
+    # Teams that games tie together are centered on ``avg``, whatever their own mean rate is.
+    group = _linked_groups(ti, oi, n)[ti]
+    level = np.bincount(group, (vf + va) / 2.0, n)[group] / np.bincount(group, minlength=n)[group] - avg
     adj_o = np.full(n, avg)
     adj_d = np.full(n, avg)
     for _ in range(max_iter):
-        contrib_o = vf - (adj_d[oi] - avg) - side
-        contrib_d = va - (adj_o[oi] - avg) + side
-        new_o = np.zeros(n)
-        new_d = np.zeros(n)
-        np.add.at(new_o, ti, contrib_o)
-        np.add.at(new_d, ti, contrib_d)
-        with np.errstate(invalid="ignore"):
-            new_o = np.where(games > 0, new_o / np.maximum(games, 1), avg)
-            new_d = np.where(games > 0, new_d / np.maximum(games, 1), avg)
+        new_o = np.bincount(ti, vf - level - (adj_d[oi] - avg) - side, minlength=n) / np.maximum(games, 1)
+        new_d = np.bincount(ti, va - level - (adj_o[oi] - avg) + side, minlength=n) / np.maximum(games, 1)
         delta = max(np.max(np.abs(new_o - adj_o)), np.max(np.abs(new_d - adj_d)))
-        adj_o, adj_d = new_o, new_d
+        # Half a step: with a full one, teams whose games close no odd ring (two teams that have only met each
+        # other, most of a season's first week) swap between two answers and never settle.
+        adj_o, adj_d = (adj_o + new_o) / 2.0, (adj_d + new_d) / 2.0
         if delta < tol:
             break
 
