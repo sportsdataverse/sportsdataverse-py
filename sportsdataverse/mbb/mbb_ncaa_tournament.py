@@ -71,6 +71,20 @@ def tournament_field_size(season: int, league: str = "mens") -> int:
     return next((size for first, size in _FIELD_SIZES[league] if season >= first), 64)
 
 
+def _select_field(
+    score: np.ndarray, auto: np.ndarray, eligible: np.ndarray, field_size: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """At-large bids and the field, per sim: the best eligible résumés after the auto-bids."""
+    b, n = score.shape
+    al_score = np.where(auto | ~eligible[None, :], -np.inf, score)
+    order_al = np.argsort(-al_score, axis=1, kind="stable")
+    al_rank = np.empty_like(order_al)
+    al_rank[np.arange(b)[:, None], order_al] = np.arange(n)[None, :]
+    n_auto = auto.sum(axis=1)
+    at_large = (~auto) & eligible[None, :] & (al_rank < (field_size - n_auto)[:, None])
+    return at_large, auto | at_large
+
+
 def _seed_units(score: np.ndarray, bid: np.ndarray, auto: np.ndarray) -> list[list[int]] | None:
     """The field's 64 bracket slots in seed-list order (best first), an opening-game pair as one slot.
 
@@ -117,6 +131,17 @@ def _seed_field(
         for pos, members in enumerate(units):
             seeds[members] = pos // 4 + 1
     return seeds
+
+
+def _tally_seeds(
+    score: np.ndarray, bid: np.ndarray, auto: np.ndarray, seed_counts: np.ndarray
+) -> list[list[list[int]] | None]:
+    """Seed each sim's field, add its seed lines to ``seed_counts`` (teams x lines), return its units."""
+    units = [_seed_units(score[s], bid[s], auto[s]) for s in range(len(score))]
+    teams = np.arange(score.shape[1])
+    for s, unit in enumerate(units):
+        seed_counts[teams, _seed_field(score[s], bid[s], auto[s], unit)] += 1
+    return units
 
 
 def _bracket_order(size: int) -> np.ndarray:
