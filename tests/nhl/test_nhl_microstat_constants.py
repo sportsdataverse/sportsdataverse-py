@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import polars as pl
 import pytest
@@ -69,6 +71,20 @@ def test_fit_shot_xg_ranks_and_calibrates() -> None:
     close = pbp["x_coord"].to_numpy() > 80
     assert xg[close].mean() > xg[~close].mean()
     assert abs(xg.sum() - goal.sum()) / goal.sum() < 0.05
+
+
+def test_fit_shot_xg_reaches_the_optimum() -> None:
+    """120 real 2023-24 games. At the optimum the predicted goals add up to the goals scored, because the intercept has
+    no penalty. On six processor types the solver stopped 0.15 to 0.74 goals away before 2026-12-27, and 0.003 now."""
+    pbp = pl.read_parquet(Path(__file__).parents[1] / "fixtures" / "nhl_microstat" / "pbp_2024_slice.parquet")
+    shots = pbp.filter(
+        pl.col("type_desc_key").is_in(["goal", "shot-on-goal", "missed-shot", "blocked-shot"]),
+        pl.col("x_coord").is_not_null(),
+        pl.col("y_coord").is_not_null(),
+    )
+    goals = shots.filter(type_desc_key="goal").height
+    assert goals == 754
+    assert abs(fit_shot_xg(pbp).predict(shots).sum() - goals) < 0.05
 
 
 def test_fit_shot_xg_empty_and_small_fallback() -> None:
