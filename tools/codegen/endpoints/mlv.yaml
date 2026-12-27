@@ -1,0 +1,184 @@
+api: mlv
+docstring:
+  example_import: true
+  notes:
+  - 'Data from the API behind Major League Volleyball''s own site (https://mlvb.com); the league was the
+    Pro Volleyball Federation until 2025. No key. Its terms bar robots, so ask for what you need. sdv-py
+    publishes no data from it: each call reads the site when you run it, one request at a time.'
+  - 'Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else
+    ``season_id``. ``mlv_seasons()`` gives both.'
+  - The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on
+    the own serve and ``side_out_points`` those on the other club's.
+  see_also:
+  - name: lovb_schedule
+    note: the other US indoor league, League One Volleyball
+    url: https://py.sportsdataverse.org/docs/volleyball/
+  - name: Major League Volleyball
+    note: the league
+    url: https://mlvb.com
+endpoints:
+- parser: parse_mlv_seasons
+  path: /api/schedules
+  returns_schema: native/mlv/seasons
+  short: seasons
+  summary: Major League Volleyball seasons, with the ids the other functions take.
+- parser: parse_mlv_teams
+  path: /api/teams
+  returns_schema: native/mlv/teams
+  short: teams
+  summary: Major League Volleyball clubs, past ones included.
+- example_args:
+    season_id: 36
+  extra_params:
+  - description: Season id, from ``mlv_seasons()``.
+    name: season_id
+    query_key: filter[season_id]
+    required: true
+    type: int
+  fixed_params:
+    sort: start_datetime
+  parser: parse_mlv_schedule
+  path: /api/schedule-events
+  returns_schema: native/mlv/schedule
+  short: schedule
+  summary: Major League Volleyball matches with clubs, sets won, start, arena and status.
+- example_args:
+    schedule_id: 74
+  extra_params:
+  - description: Schedule id, from ``mlv_seasons()``; not the season id.
+    name: schedule_id
+    query_key: filter[schedule_id]
+    required: true
+    type: int
+  fixed_params:
+    include: team
+  parser: parse_mlv_standings
+  path: /api/standings
+  returns_schema: native/mlv/standings
+  short: standings
+  summary: 'Major League Volleyball standings: record, points, sets and rallies.'
+- example_args:
+    season_id: 36
+  extra_params:
+  - description: Season id, from ``mlv_seasons()``.
+    name: season_id
+    query_key: filter[season_id]
+    required: true
+    type: int
+  fixed_params:
+    include: team
+  parser: parse_mlv_rosters
+  path: /api/rosters
+  returns_schema: native/mlv/rosters
+  short: rosters
+  summary: The clubs' rosters of a Major League Volleyball season, with the id ``mlv_roster()`` takes.
+- example_args:
+    roster_id: 278
+  fixed_params:
+    include: player,positions
+  parser: parse_mlv_roster
+  path: /api/rosters/{roster_id}/player-rosters
+  path_params:
+  - description: Roster id, from ``mlv_rosters()``.
+    name: roster_id
+    type: int
+  returns_schema: native/mlv/roster
+  short: roster
+  summary: 'The players of a Major League Volleyball roster: number, position, height, college and years
+    in the league.'
+- example_args:
+    season_id: 36
+    team_id: 5
+  extra_params:
+  - description: Season id, from ``mlv_seasons()``.
+    name: season_id
+    query_key: filter[season_id]
+    required: true
+    type: int
+  - description: Only this club, by its id in ``mlv_teams()``.
+    name: team_id
+    query_key: filter[team_id]
+    type: int
+  - description: Only this player.
+    name: player_id
+    query_key: filter[player_id]
+    type: int
+  fixed_params:
+    include: playerRoster.player,playerRoster.roster.team
+  parser: parse_mlv_player_stats
+  path: /api/volley-station/player-stats
+  returns_schema: native/mlv/player_stats
+  short: player_stats
+  summary: Player totals of a Major League Volleyball regular season.
+- example_args:
+    season_id: 36
+  extra_params:
+  - description: Season id, from ``mlv_seasons()``.
+    name: season_id
+    query_key: filter[season_id]
+    required: true
+    type: int
+  fixed_params:
+    include: roster.team
+  parser: parse_mlv_team_stats
+  path: /api/volley-station/team-stats
+  returns_schema: native/mlv/team_stats
+  short: team_stats
+  summary: Club totals of a Major League Volleyball season, with the opponents' attack.
+- example_args:
+    season_id: 36
+    team_id: 5
+  extra_params:
+  - description: Season id, from ``mlv_seasons()``.
+    name: season_id
+    query_key: filter[season_id]
+    required: true
+    type: int
+  - description: Only this club, by its id in ``mlv_teams()``.
+    name: team_id
+    query_key: filter[team_id]
+    type: int
+  fixed_params:
+    include: team,opponentTeam,scheduleEvent
+  parser: parse_mlv_team_match_stats
+  path: /api/volley-station/team-stats/by/match
+  returns_schema: native/mlv/team_match_stats
+  short: team_match_stats
+  summary: Club statistics of a Major League Volleyball season, match by match.
+- example_args:
+    match_id: 514
+  extra_params:
+  - description: Match id, from ``mlv_schedule()``.
+    name: match_id
+    query_key: filter[schedule_event_id]
+    type: int
+  - description: Season id, from ``mlv_seasons()``.
+    name: season_id
+    query_key: filter[season_id]
+    type: int
+  - description: Only this club.
+    name: team_id
+    query_key: filter[team_id]
+    type: int
+  - description: Only this player.
+    name: player_id
+    query_key: filter[player_id]
+    type: int
+  fixed_params:
+    include: player,team,scheduleEvent
+  parser: parse_mlv_player_match_stats
+  path: /api/volley-station/match-stats-sheet
+  returns_schema: native/mlv/player_match_stats
+  short: player_match_stats
+  summary: 'The box scores of Major League Volleyball, player by player: every skill with its grades.
+    Give a match, or a season with a player or a club.'
+getter_module: sportsdataverse.volleyball.mlv_runtime
+host: https://mlvb.com
+module: mlv
+name_pattern: mlv_{short}
+parser_module: volleyball.mlv_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: mlv_

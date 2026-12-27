@@ -926,6 +926,42 @@ providers:
       - sportsdataverse.providers.fleaflicker.fleaflicker_runtime
       - sportsdataverse.providers.fleaflicker.fleaflicker_parsers
 
+  lovb:
+    label: League One Volleyball site
+    home: https://www.lovb.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [lovb]
+    modules:
+      - sportsdataverse.volleyball.lovb_runtime
+      - sportsdataverse.volleyball.lovb_parsers
+
+  mlv:
+    label: Major League Volleyball site API
+    home: https://mlvb.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [mlv]
+    modules:
+      - sportsdataverse.volleyball.mlv_runtime
+      - sportsdataverse.volleyball.mlv_parsers
+
+  ausl:
+    label: AUSL site
+    home: https://theausl.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [ausl]
+    modules:
+      - sportsdataverse.baseball.ausl.ausl_runtime
+      - sportsdataverse.baseball.ausl.ausl_parsers
+
+  world_aquatics:
+    label: World Aquatics site API
+    home: https://www.worldaquatics.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [world_aquatics]
+    modules:
+      - sportsdataverse.aquatics.world_aquatics_runtime
+      - sportsdataverse.aquatics.world_aquatics_parsers
+
   squiggle:
     label: Squiggle API
     home: https://api.squiggle.com.au/

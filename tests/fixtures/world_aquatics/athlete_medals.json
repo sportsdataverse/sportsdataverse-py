@@ -1,0 +1,43 @@
+{
+ "MedalsByEventType": [
+  {
+   "Name": "Olympic Games",
+   "GoldCount": 9,
+   "SilverCount": 4,
+   "BronzeCount": 1,
+   "TotalCount": 14
+  },
+  {
+   "Name": "World Championships",
+   "GoldCount": 23,
+   "SilverCount": 6,
+   "BronzeCount": 1,
+   "TotalCount": 30
+  },
+  {
+   "Name": "Swimming World Cup",
+   "GoldCount": 3,
+   "SilverCount": 3,
+   "BronzeCount": 0,
+   "TotalCount": 6
+  },
+  {
+   "Name": "Pan Pacific Championships",
+   "GoldCount": 8,
+   "SilverCount": 1,
+   "BronzeCount": 1,
+   "TotalCount": 10
+  }
+ ],
+ "MedalsByEventTypeTotalGold": 43,
+ "MedalsByEventTypeTotalSilver": 14,
+ "MedalsByEventTypeTotalBronze": 3,
+ "MedalsByEventTypeTotalTotal": 60,
+ "MedalsByDisciplineTotalGold": 43,
+ "MedalsByDisciplineTotalSilver": 14,
+ "MedalsByDisciplineTotalBronze": 3,
+ "MedalsByDisciplineTotalTotal": 60,
+ "_request": {
+  "athlete_id": "1002483"
+ }
+}

@@ -1,0 +1,2132 @@
+{
+ "AgeGroup": null,
+ "Comment": null,
+ "DisciplineName": "Women's 4x100m Freestyle Relay",
+ "DisciplineStartDate": "2021-07-24",
+ "DisciplineStartTime": "21:00:41",
+ "DisciplineEndDate": "2021-07-25",
+ "DisciplineEndTime": "11:49:32",
+ "EventName": "Olympic Games Tokyo 2020",
+ "EventOfficialName": "Olympic Games Tokyo 2020",
+ "EventResultDate": "2021-07-25",
+ "EventResultTime": "11:49:32",
+ "EventResultUtcDateTime": "2021-07-25T02:49:32",
+ "Heats": [
+  {
+   "EndDate": "2021-07-25",
+   "EndTime": "11:49:32",
+   "EndUtcDateTime": "2021-07-25T02:49:32",
+   "Name": "Final",
+   "UnitCode": "01",
+   "PhaseId": "6f4ed5ab-502c-4cfb-9400-9bd906b4d80a",
+   "PhaseCode": "100",
+   "DisciplineCode": "411",
+   "SportCode": "SW",
+   "PhaseName": "Finals",
+   "Order": null,
+   "Date": "2021-07-25",
+   "Time": "11:49:32",
+   "UtcDateTime": "2021-07-25T02:49:32",
+   "Results": [
+    {
+     "Lane": 4,
+     "RecordType": "WR",
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.82",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.82"
+        },
+        {
+         "Time": "53.01",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.19"
+        }
+       ],
+       "Time": "53.01",
+       "NAT": "AUS",
+       "FullName": "CAMPBELL Bronte",
+       "PersonId": "f7077bba-72fe-4c24-9da2-822d38e5f7f0"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:18.26",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.25"
+        },
+        {
+         "Time": "01:46.10",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "27.84"
+        }
+       ],
+       "Time": "1:46.10",
+       "NAT": "AUS",
+       "FullName": "HARRIS Meg",
+       "PersonId": "b75959a8-af60-4533-af59-51ff40d4e34a"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:10.76",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "24.66"
+        },
+        {
+         "Time": "02:37.45",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "26.69"
+        }
+       ],
+       "Time": "2:37.45",
+       "NAT": "AUS",
+       "FullName": "MCKEON Emma",
+       "PersonId": "bd33efae-82f9-49e9-a913-23da12c00bc9"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:01.76",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "24.31"
+        },
+        {
+         "Time": "03:29.69",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.93"
+        }
+       ],
+       "Time": "3:29.69",
+       "NAT": "AUS",
+       "FullName": "CAMPBELL Cate",
+       "PersonId": "ebbbee4c-80fd-4bf2-918d-34ae71ffe1c5"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:29.69",
+     "Rank": 1,
+     "NAT": "AUS",
+     "MedalTag": "G"
+    },
+    {
+     "Lane": 3,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.90",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.90"
+        },
+        {
+         "Time": "53.42",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.52"
+        }
+       ],
+       "Time": "53.42",
+       "NAT": "CAN",
+       "FullName": "SANCHEZ Kayla",
+       "PersonId": "f0b826ba-7321-4975-8477-79446f768c06"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:18.32",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "24.90"
+        },
+        {
+         "Time": "01:46.89",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "28.57"
+        }
+       ],
+       "Time": "1:46.89",
+       "NAT": "CAN",
+       "FullName": "MAC NEIL Margaret",
+       "PersonId": "b627d446-62b7-4eef-897c-a59dddd22582"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:12.45",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.56"
+        },
+        {
+         "Time": "02:40.52",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.07"
+        }
+       ],
+       "Time": "2:40.52",
+       "NAT": "CAN",
+       "FullName": "SMITH Rebecca",
+       "PersonId": "6e3f7a6e-6b70-4ee9-b013-a491daba0307"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:05.21",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "24.69"
+        },
+        {
+         "Time": "03:32.78",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.57"
+        }
+       ],
+       "Time": "3:32.78",
+       "NAT": "CAN",
+       "FullName": "OLEKSIAK Penny",
+       "PersonId": "4678553a-3d04-4eb6-9fb1-e8fda141717f"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:32.78",
+     "Rank": 2,
+     "NAT": "CAN",
+     "MedalTag": "S"
+    },
+    {
+     "Lane": 2,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.83",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.83"
+        },
+        {
+         "Time": "54.02",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.19"
+        }
+       ],
+       "Time": "54.02",
+       "NAT": "USA",
+       "FullName": "CONNOLLY Erika",
+       "PersonId": "b8fe3d93-8c80-4147-a790-cdb7bae9d1ee"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:18.74",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "24.72"
+        },
+        {
+         "Time": "01:46.70",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "27.96"
+        }
+       ],
+       "Time": "1:46.70",
+       "NAT": "USA",
+       "FullName": "WEITZEIL Abbey",
+       "PersonId": "4a5ba701-7f5a-43b6-966d-b9abe7a96746"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:11.95",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.25"
+        },
+        {
+         "Time": "02:39.85",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "27.90"
+        }
+       ],
+       "Time": "2:39.85",
+       "NAT": "USA",
+       "FullName": "HINDS Natalie",
+       "PersonId": "7ce576d7-6a0b-4f25-9926-ebfe9b7588b2"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:05.17",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.32"
+        },
+        {
+         "Time": "03:32.81",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.64"
+        }
+       ],
+       "Time": "3:32.81",
+       "NAT": "USA",
+       "FullName": "MANUEL Simone",
+       "PersonId": "d433d2e8-a4f8-4d72-a4c1-7250cd03a61d"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:32.81",
+     "Rank": 3,
+     "NAT": "USA",
+     "MedalTag": "B"
+    },
+    {
+     "Lane": 5,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "26.07",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "26.07"
+        },
+        {
+         "Time": "54.64",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.57"
+        }
+       ],
+       "Time": "54.64",
+       "NAT": "NED",
+       "FullName": "BUSCH Kim",
+       "PersonId": "12aae2f5-4ebd-4fa3-a53f-e489f5e1bb96"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:19.71",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.07"
+        },
+        {
+         "Time": "01:47.51",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "27.80"
+        }
+       ],
+       "Time": "1:47.51",
+       "NAT": "NED",
+       "FullName": "KROMOWIDJOJO Ranomi",
+       "PersonId": "b5d3e9de-d6db-469a-91ba-e4f8cda665fb"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:12.84",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.33"
+        },
+        {
+         "Time": "02:41.65",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.81"
+        }
+       ],
+       "Time": "2:41.65",
+       "NAT": "NED",
+       "FullName": "TOUSSAINT Kira",
+       "PersonId": "e0c7532d-2512-4f62-a6ff-a9a6e0763617"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:06.11",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "24.46"
+        },
+        {
+         "Time": "03:33.70",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.59"
+        }
+       ],
+       "Time": "3:33.70",
+       "NAT": "NED",
+       "FullName": "HEEMSKERK Femke",
+       "PersonId": "093b1fef-021a-454c-9e28-f8882cef8d2c"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:33.70",
+     "Rank": 4,
+     "NAT": "NED"
+    },
+    {
+     "Lane": 6,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.29",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.29"
+        },
+        {
+         "Time": "53.16",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.87"
+        }
+       ],
+       "Time": "53.16",
+       "NAT": "GBR",
+       "FullName": "HOPKIN Anna",
+       "PersonId": "fe9c5963-9b9a-4c3d-9ca0-620cd961c726"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:18.42",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.26"
+        },
+        {
+         "Time": "01:46.39",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "27.97"
+        }
+       ],
+       "Time": "1:46.39",
+       "NAT": "GBR",
+       "FullName": "WOOD Abbie",
+       "PersonId": "badcee0b-ca9b-488a-863a-90431482561e"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:12.33",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.94"
+        },
+        {
+         "Time": "02:41.12",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.79"
+        }
+       ],
+       "Time": "2:41.12",
+       "NAT": "GBR",
+       "FullName": "HOPE Lucy",
+       "PersonId": "1282dd80-cda7-4527-80f5-7823ca4173d4"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:06.32",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.20"
+        },
+        {
+         "Time": "03:33.96",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.64"
+        }
+       ],
+       "Time": "3:33.96",
+       "NAT": "GBR",
+       "FullName": "ANDERSON Freya",
+       "PersonId": "cefaf3a6-1f83-40ef-b1ec-a963a4dd3325"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:33.96",
+     "Rank": 5,
+     "NAT": "GBR"
+    },
+    {
+     "Lane": 8,
+     "SubResults": [
+      {
+       "RecordType": "OR",
+       "Splits": [
+        {
+         "Time": "25.61",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.61"
+        },
+        {
+         "Time": "52.62",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.01",
+         "RecordType": "OR"
+        }
+       ],
+       "Time": "52.62",
+       "NAT": "SWE",
+       "FullName": "SJOESTROEM Sarah",
+       "PersonId": "9287c8a1-f70b-44b9-9047-65ca5f6c0e90"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:18.03",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.41"
+        },
+        {
+         "Time": "01:46.24",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "28.21"
+        }
+       ],
+       "Time": "1:46.24",
+       "NAT": "SWE",
+       "FullName": "COLEMAN Michelle",
+       "PersonId": "ee3cf210-26e5-44fd-9ddb-17c5419ef379"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:11.50",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.26"
+        },
+        {
+         "Time": "02:39.75",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.25"
+        }
+       ],
+       "Time": "2:39.75",
+       "NAT": "SWE",
+       "FullName": "HANSSON Louise",
+       "PersonId": "b26ed3c8-6b56-4db8-b1cb-0e492ae449e5"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:06.31",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "26.56"
+        },
+        {
+         "Time": "03:34.69",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "28.38"
+        }
+       ],
+       "Time": "3:34.69",
+       "NAT": "SWE",
+       "FullName": "HANSSON Sophie",
+       "PersonId": "5c7917bb-050d-49dc-89cf-23353cf987f2"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:34.69",
+     "Rank": 6,
+     "NAT": "SWE"
+    },
+    {
+     "Lane": 7,
+     "RecordType": "AS",
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.90",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.90"
+        },
+        {
+         "Time": "54.10",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.20"
+        }
+       ],
+       "Time": "54.10",
+       "NAT": "CHN",
+       "FullName": "CHENG Yujie",
+       "PersonId": "8036b73c-9ce6-4bb0-a512-5aa6fbbf9c9e"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:19.28",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.18"
+        },
+        {
+         "Time": "01:47.64",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "28.36"
+        }
+       ],
+       "Time": "1:47.64",
+       "NAT": "CHN",
+       "FullName": "ZHU Menghui",
+       "PersonId": "5abd3441-64d6-45e8-acae-44a809668f6b"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:13.51",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.87"
+        },
+        {
+         "Time": "02:41.86",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.35"
+        }
+       ],
+       "Time": "2:41.86",
+       "NAT": "CHN",
+       "FullName": "AI Yanhan",
+       "PersonId": "420b32d4-39ac-4b54-b1b4-e3431cfe3809"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:06.85",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "24.99"
+        },
+        {
+         "Time": "03:34.76",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.91"
+        }
+       ],
+       "Time": "3:34.76",
+       "NAT": "CHN",
+       "FullName": "WU Qingfeng",
+       "PersonId": "05453b97-e1e5-43e0-9461-f928d02ba7e8"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:34.76",
+     "Rank": 7,
+     "NAT": "CHN"
+    },
+    {
+     "Lane": 1,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.38",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.38"
+        },
+        {
+         "Time": "53.07",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.69"
+        }
+       ],
+       "Time": "53.07",
+       "NAT": "DEN",
+       "FullName": "BLUME Pernille",
+       "PersonId": "7fb1677e-8cf5-4692-b411-66b220f250b4"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:18.96",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.89"
+        },
+        {
+         "Time": "01:46.85",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "27.89"
+        }
+       ],
+       "Time": "1:46.85",
+       "NAT": "DEN",
+       "FullName": "BRO Signe",
+       "PersonId": "d60a5c6b-0243-4ce9-a91f-342485d8aef5"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:12.79",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.94"
+        },
+        {
+         "Time": "02:41.31",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.52"
+        }
+       ],
+       "Time": "2:41.31",
+       "NAT": "DEN",
+       "FullName": "JENSEN Julie Kepp",
+       "PersonId": "15be8fa5-888b-43c5-8b24-8684fe11935b"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:07.10",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.79"
+        },
+        {
+         "Time": "03:35.70",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "28.60"
+        }
+       ],
+       "Time": "3:35.70",
+       "NAT": "DEN",
+       "FullName": "OTTESEN Jeanette",
+       "PersonId": "db7f67c4-d7b3-4b5a-83bd-f68c9941d6de"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:35.70",
+     "Rank": 8,
+     "NAT": "DEN"
+    }
+   ],
+   "IsSummary": false,
+   "ExcludeFromEventSummary": false,
+   "Distance": null,
+   "ObjectState": 1,
+   "ResultStatus": "OFFICIAL"
+  },
+  {
+   "EndDate": "2021-07-24",
+   "EndTime": "21:06:30",
+   "EndUtcDateTime": "2021-07-24T12:06:30",
+   "Name": "Heats Summary",
+   "UnitCode": "00",
+   "PhaseCode": "900",
+   "DisciplineCode": "411",
+   "SportCode": "SW",
+   "PhaseName": "Summary",
+   "Order": null,
+   "Date": "2021-07-24",
+   "Time": "21:00:41",
+   "UtcDateTime": "2021-07-24T12:00:41",
+   "Results": [
+    {
+     "Lane": 4,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.94",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.94"
+        },
+        {
+         "Time": "53.08",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.14"
+        }
+       ],
+       "Time": "53.08",
+       "NAT": "AUS",
+       "FullName": "O'CALLAGHAN Mollie",
+       "PersonId": "6a2eb4b2-576e-468c-a24e-e6d9941415a6"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:18.38",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.30"
+        },
+        {
+         "Time": "01:45.81",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "27.43"
+        }
+       ],
+       "Time": "1:45.81",
+       "NAT": "AUS",
+       "FullName": "HARRIS Meg",
+       "PersonId": "b75959a8-af60-4533-af59-51ff40d4e34a"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:11.54",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.73"
+        },
+        {
+         "Time": "02:38.91",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "27.37"
+        }
+       ],
+       "Time": "2:38.91",
+       "NAT": "AUS",
+       "FullName": "WILSON Madison",
+       "PersonId": "0868e68e-b09e-40a1-bea8-7ee0cf9d6b23"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:04.20",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.29"
+        },
+        {
+         "Time": "03:31.73",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.53"
+        }
+       ],
+       "Time": "3:31.73",
+       "NAT": "AUS",
+       "FullName": "CAMPBELL Bronte",
+       "PersonId": "f7077bba-72fe-4c24-9da2-822d38e5f7f0"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:31.73",
+     "Rank": 1,
+     "NAT": "AUS",
+     "Qualified": "Q"
+    },
+    {
+     "Lane": 3,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.84",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.84"
+        },
+        {
+         "Time": "54.79",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.95"
+        }
+       ],
+       "Time": "54.79",
+       "NAT": "NED",
+       "FullName": "BUSCH Kim",
+       "PersonId": "12aae2f5-4ebd-4fa3-a53f-e489f5e1bb96"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:19.72",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "24.93"
+        },
+        {
+         "Time": "01:47.29",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "27.57"
+        }
+       ],
+       "Time": "1:47.29",
+       "NAT": "NED",
+       "FullName": "KROMOWIDJOJO Ranomi",
+       "PersonId": "b5d3e9de-d6db-469a-91ba-e4f8cda665fb"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:13.08",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.79"
+        },
+        {
+         "Time": "02:41.61",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.53"
+        }
+       ],
+       "Time": "2:41.61",
+       "NAT": "NED",
+       "FullName": "STEENBERGEN Marrit",
+       "PersonId": "627b5aeb-3121-45bf-82f3-0b03296db615"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:06.16",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "24.55"
+        },
+        {
+         "Time": "03:33.51",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.35"
+        }
+       ],
+       "Time": "3:33.51",
+       "NAT": "NED",
+       "FullName": "HEEMSKERK Femke",
+       "PersonId": "093b1fef-021a-454c-9e28-f8882cef8d2c"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:33.51",
+     "Rank": 2,
+     "NAT": "NED",
+     "Qualified": "Q"
+    },
+    {
+     "Lane": 5,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.91",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.91"
+        },
+        {
+         "Time": "53.45",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.54"
+        }
+       ],
+       "Time": "53.45",
+       "NAT": "CAN",
+       "FullName": "SANCHEZ Kayla",
+       "PersonId": "f0b826ba-7321-4975-8477-79446f768c06"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:18.89",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.44"
+        },
+        {
+         "Time": "01:47.61",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "28.72"
+        }
+       ],
+       "Time": "1:47.61",
+       "NAT": "CAN",
+       "FullName": "RUCK Taylor",
+       "PersonId": "9735b9ab-d13f-41d9-b568-41f3b6aba5e1"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:13.11",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.50"
+        },
+        {
+         "Time": "02:41.34",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.23"
+        }
+       ],
+       "Time": "2:41.34",
+       "NAT": "CAN",
+       "FullName": "SMITH Rebecca",
+       "PersonId": "6e3f7a6e-6b70-4ee9-b013-a491daba0307"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:06.26",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "24.92"
+        },
+        {
+         "Time": "03:33.72",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.46"
+        }
+       ],
+       "Time": "3:33.72",
+       "NAT": "CAN",
+       "FullName": "OLEKSIAK Penny",
+       "PersonId": "4678553a-3d04-4eb6-9fb1-e8fda141717f"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:33.72",
+     "Rank": 3,
+     "NAT": "CAN",
+     "Qualified": "Q"
+    },
+    {
+     "Lane": 5,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "26.28",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "26.28"
+        },
+        {
+         "Time": "54.37",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.09"
+        }
+       ],
+       "Time": "54.37",
+       "NAT": "GBR",
+       "FullName": "HOPE Lucy",
+       "PersonId": "1282dd80-cda7-4527-80f5-7823ca4173d4"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:19.24",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "24.87"
+        },
+        {
+         "Time": "01:47.02",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "27.78"
+        }
+       ],
+       "Time": "1:47.02",
+       "NAT": "GBR",
+       "FullName": "HOPKIN Anna",
+       "PersonId": "fe9c5963-9b9a-4c3d-9ca0-620cd961c726"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:12.55",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.53"
+        },
+        {
+         "Time": "02:40.57",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.02"
+        }
+       ],
+       "Time": "2:40.57",
+       "NAT": "GBR",
+       "FullName": "WOOD Abbie",
+       "PersonId": "badcee0b-ca9b-488a-863a-90431482561e"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:06.33",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.76"
+        },
+        {
+         "Time": "03:34.03",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.70"
+        }
+       ],
+       "Time": "3:34.03",
+       "NAT": "GBR",
+       "FullName": "ANDERSON Freya",
+       "PersonId": "cefaf3a6-1f83-40ef-b1ec-a963a4dd3325"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:34.03",
+     "Rank": 4,
+     "NAT": "GBR"
+    },
+    {
+     "Lane": 4,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.96",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.96"
+        },
+        {
+         "Time": "54.06",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.10"
+        }
+       ],
+       "Time": "54.06",
+       "NAT": "USA",
+       "FullName": "SMOLIGA Olivia",
+       "PersonId": "62269899-5ab2-414f-86ea-4e54937d82e2"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:19.08",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.02"
+        },
+        {
+         "Time": "01:47.48",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "28.40"
+        }
+       ],
+       "Time": "1:47.48",
+       "NAT": "USA",
+       "FullName": "DE LOOF Catie",
+       "PersonId": "dcb97130-9e8b-497b-9c12-1fad59f4d4a4"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:13.33",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.85"
+        },
+        {
+         "Time": "02:41.52",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.19"
+        }
+       ],
+       "Time": "2:41.52",
+       "NAT": "USA",
+       "FullName": "SCHMITT Allison",
+       "PersonId": "8ce218a4-96aa-477b-ab21-c29778b3a7f0"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:06.82",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.30"
+        },
+        {
+         "Time": "03:34.80",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.98"
+        }
+       ],
+       "Time": "3:34.80",
+       "NAT": "USA",
+       "FullName": "HINDS Natalie",
+       "PersonId": "7ce576d7-6a0b-4f25-9926-ebfe9b7588b2"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:34.80",
+     "Rank": 5,
+     "NAT": "USA"
+    },
+    {
+     "Lane": 6,
+     "RecordType": "AS",
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "26.05",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "26.05"
+        },
+        {
+         "Time": "54.03",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.98"
+        }
+       ],
+       "Time": "54.03",
+       "NAT": "CHN",
+       "FullName": "CHENG Yujie",
+       "PersonId": "8036b73c-9ce6-4bb0-a512-5aa6fbbf9c9e"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:19.40",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.37"
+        },
+        {
+         "Time": "01:47.51",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "28.11"
+        }
+       ],
+       "Time": "1:47.51",
+       "NAT": "CHN",
+       "FullName": "ZHU Menghui",
+       "PersonId": "5abd3441-64d6-45e8-acae-44a809668f6b"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:13.43",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.92"
+        },
+        {
+         "Time": "02:41.84",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.41"
+        }
+       ],
+       "Time": "2:41.84",
+       "NAT": "CHN",
+       "FullName": "AI Yanhan",
+       "PersonId": "420b32d4-39ac-4b54-b1b4-e3431cfe3809"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:07.19",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.35"
+        },
+        {
+         "Time": "03:35.07",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.88"
+        }
+       ],
+       "Time": "3:35.07",
+       "NAT": "CHN",
+       "FullName": "WU Qingfeng",
+       "PersonId": "05453b97-e1e5-43e0-9461-f928d02ba7e8"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:35.07",
+     "Rank": 6,
+     "NAT": "CHN",
+     "Qualified": "Q"
+    },
+    {
+     "Lane": 2,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.33",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.33"
+        },
+        {
+         "Time": "53.15",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.82"
+        }
+       ],
+       "Time": "53.15",
+       "NAT": "DEN",
+       "FullName": "BLUME Pernille",
+       "PersonId": "7fb1677e-8cf5-4692-b411-66b220f250b4"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:18.65",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.50"
+        },
+        {
+         "Time": "01:46.34",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "27.69"
+        }
+       ],
+       "Time": "1:46.34",
+       "NAT": "DEN",
+       "FullName": "BRO Signe",
+       "PersonId": "d60a5c6b-0243-4ce9-a91f-342485d8aef5"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:11.90",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.56"
+        },
+        {
+         "Time": "02:41.06",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "29.16"
+        }
+       ],
+       "Time": "2:41.06",
+       "NAT": "DEN",
+       "FullName": "JENSEN Julie Kepp",
+       "PersonId": "15be8fa5-888b-43c5-8b24-8684fe11935b"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:06.52",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.46"
+        },
+        {
+         "Time": "03:35.56",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "29.04"
+        }
+       ],
+       "Time": "3:35.56",
+       "NAT": "DEN",
+       "FullName": "OTTESEN Jeanette",
+       "PersonId": "db7f67c4-d7b3-4b5a-83bd-f68c9941d6de"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:35.56",
+     "Rank": 7,
+     "NAT": "DEN"
+    },
+    {
+     "Lane": 6,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.47",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.47"
+        },
+        {
+         "Time": "52.95",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.48"
+        }
+       ],
+       "Time": "52.95",
+       "NAT": "SWE",
+       "FullName": "SJOESTROEM Sarah",
+       "PersonId": "9287c8a1-f70b-44b9-9047-65ca5f6c0e90"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:17.86",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "24.91"
+        },
+        {
+         "Time": "01:46.39",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "28.53"
+        }
+       ],
+       "Time": "1:46.39",
+       "NAT": "SWE",
+       "FullName": "COLEMAN Michelle",
+       "PersonId": "ee3cf210-26e5-44fd-9ddb-17c5419ef379"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:11.68",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.29"
+        },
+        {
+         "Time": "02:40.07",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.39"
+        }
+       ],
+       "Time": "2:40.07",
+       "NAT": "SWE",
+       "FullName": "HANSSON Louise",
+       "PersonId": "b26ed3c8-6b56-4db8-b1cb-0e492ae449e5"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:05.94",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.87"
+        },
+        {
+         "Time": "03:35.93",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "29.99"
+        }
+       ],
+       "Time": "3:35.93",
+       "NAT": "SWE",
+       "FullName": "JUNEVIK Sara",
+       "PersonId": "9353b659-f7b9-42f6-b1b3-06eba2e9a184"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:35.93",
+     "Rank": 8,
+     "NAT": "SWE"
+    },
+    {
+     "Lane": 2,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.97",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.97"
+        },
+        {
+         "Time": "54.10",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.13"
+        }
+       ],
+       "Time": "54.10",
+       "NAT": "JPN",
+       "FullName": "IGARASHI Chihiro",
+       "PersonId": "78c5f8e7-4810-42cf-a7df-d83eef3b6443"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:20.05",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.95"
+        },
+        {
+         "Time": "01:47.73",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "27.68"
+        }
+       ],
+       "Time": "1:47.73",
+       "NAT": "JPN",
+       "FullName": "IKEE Rikako",
+       "PersonId": "327d3630-303e-4c8c-91d2-2282bf1cbbde"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:13.93",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "26.20"
+        },
+        {
+         "Time": "02:42.43",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.50"
+        }
+       ],
+       "Time": "2:42.43",
+       "NAT": "JPN",
+       "FullName": "SAKAI Natsumi",
+       "PersonId": "b4d913cf-4b64-4f5f-917c-461f17ac5bba"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:08.28",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.85"
+        },
+        {
+         "Time": "03:36.20",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "27.92"
+        }
+       ],
+       "Time": "3:36.20",
+       "NAT": "JPN",
+       "FullName": "OMOTO Rika",
+       "PersonId": "ac2d0305-696b-48f1-ae59-651fd033a7e7"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:36.20",
+     "Rank": 9,
+     "NAT": "JPN"
+    },
+    {
+     "Lane": 3,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.97",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.97"
+        },
+        {
+         "Time": "54.28",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.31"
+        }
+       ],
+       "Time": "54.28",
+       "NAT": "FRA",
+       "FullName": "GASTALDELLO Beryl",
+       "PersonId": "e9126d61-1a70-4765-9d72-b8dee143bf41"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:19.63",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.35"
+        },
+        {
+         "Time": "01:47.33",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "27.70"
+        }
+       ],
+       "Time": "1:47.33",
+       "NAT": "FRA",
+       "FullName": "BONNET Charlotte",
+       "PersonId": "939d797a-2967-4667-bc38-de20917a0db5"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:13.42",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "26.09"
+        },
+        {
+         "Time": "02:42.16",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.74"
+        }
+       ],
+       "Time": "2:42.16",
+       "NAT": "FRA",
+       "FullName": "FABRE Margaux",
+       "PersonId": "4661989d-eaa0-4cba-bd79-505bfeba75f8"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:07.91",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.75"
+        },
+        {
+         "Time": "03:36.61",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "28.70"
+        }
+       ],
+       "Time": "3:36.61",
+       "NAT": "FRA",
+       "FullName": "MARTIN Anouchka",
+       "PersonId": "6df0c5ea-a0f5-4db1-8d0e-55c01d2486c4"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:36.61",
+     "Rank": 10,
+     "NAT": "FRA"
+    },
+    {
+     "Lane": 1,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "26.13",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "26.13"
+        },
+        {
+         "Time": "54.75",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.62"
+        }
+       ],
+       "Time": "54.75",
+       "NAT": "ROC",
+       "FullName": "USTINOVA Daria S",
+       "PersonId": "417bfd62-9dd6-4d0b-93ac-552a2776ca58"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:20.40",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "25.65"
+        },
+        {
+         "Time": "01:49.29",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "28.89"
+        }
+       ],
+       "Time": "1:49.29",
+       "NAT": "ROC",
+       "FullName": "SURKOVA Arina",
+       "PersonId": "0c4919a5-059e-431b-905b-c6075b76799f"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:15.22",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.93"
+        },
+        {
+         "Time": "02:43.86",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "28.64"
+        }
+       ],
+       "Time": "2:43.86",
+       "NAT": "RUS",
+       "FullName": "KLEVANOVICH Elizaveta",
+       "PersonId": "b3ec89db-9e84-4dab-8755-8c460aef0c41"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:10.14",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "26.28"
+        },
+        {
+         "Time": "03:38.25",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "28.11"
+        }
+       ],
+       "Time": "3:38.25",
+       "NAT": "ROC",
+       "FullName": "ANDRUSENKO Veronika",
+       "PersonId": "255333b5-faa3-41f0-9aee-c46f1dcfe009"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:38.25",
+     "Rank": 11,
+     "NAT": "ROC"
+    },
+    {
+     "Lane": 7,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "26.23",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "26.23"
+        },
+        {
+         "Time": "54.79",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.56"
+        }
+       ],
+       "Time": "54.79",
+       "NAT": "BRA",
+       "FullName": "OLIVEIRA Larissa",
+       "PersonId": "112cbdef-3393-469d-845b-db8a7c9a2571"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:20.86",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "26.07"
+        },
+        {
+         "Time": "01:49.71",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "28.85"
+        }
+       ],
+       "Time": "1:49.71",
+       "NAT": "BRA",
+       "FullName": "VIEIRA Ana Carolina",
+       "PersonId": "33cff434-1f42-4559-b8b4-844e0ea4c089"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:15.66",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "25.95"
+        },
+        {
+         "Time": "02:45.13",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "29.47"
+        }
+       ],
+       "Time": "2:45.13",
+       "NAT": "BRA",
+       "FullName": "MEDEIROS Etiene",
+       "PersonId": "f9391480-876d-482e-bf3e-10b0c41b98b5"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:10.74",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.61"
+        },
+        {
+         "Time": "03:39.19",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "28.45"
+        }
+       ],
+       "Time": "3:39.19",
+       "NAT": "BRA",
+       "FullName": "BALDUCCINI Stephanie",
+       "PersonId": "508c0c51-fa33-4a3f-9620-d4e108b20983"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:39.19",
+     "Rank": 12,
+     "NAT": "BRA"
+    },
+    {
+     "Lane": 7,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "26.16",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "26.16"
+        },
+        {
+         "Time": "54.83",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.67"
+        }
+       ],
+       "Time": "54.83",
+       "NAT": "GER",
+       "FullName": "HOPINK Lisa",
+       "PersonId": "d0a8a6a9-0ebc-4705-8002-b544d22dfc5b"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:21.02",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "26.19"
+        },
+        {
+         "Time": "01:49.16",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "28.14"
+        }
+       ],
+       "Time": "1:49.16",
+       "NAT": "GER",
+       "FullName": "BRUHN Annika",
+       "PersonId": "b4b7374d-62f8-4762-909c-b3ca7e0c256f"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:15.35",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "26.19"
+        },
+        {
+         "Time": "02:44.47",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "29.12"
+        }
+       ],
+       "Time": "2:44.47",
+       "NAT": "GER",
+       "FullName": "PIETRUSCHKA Marie",
+       "PersonId": "0cc7f2e7-4ffa-4eee-aff9-91498ef4e84e"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:10.41",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "25.94"
+        },
+        {
+         "Time": "03:39.33",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "28.92"
+        }
+       ],
+       "Time": "3:39.33",
+       "NAT": "GER",
+       "FullName": "KUCHLER Hannah",
+       "PersonId": "81e0f4d7-58fe-45a0-b92b-dd1a1cb124bd"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:39.33",
+     "Rank": 13,
+     "NAT": "GER"
+    },
+    {
+     "Lane": 8,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "25.79",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.79"
+        },
+        {
+         "Time": "53.86",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "28.07"
+        }
+       ],
+       "Time": "53.86",
+       "NAT": "CZE",
+       "FullName": "CHOUPENITCH Barbora",
+       "PersonId": "22808291-2ff4-48b5-a691-31485022bbd2"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:20.50",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "26.64"
+        },
+        {
+         "Time": "01:50.58",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "30.08"
+        }
+       ],
+       "Time": "1:50.58",
+       "NAT": "CZE",
+       "FullName": "HORSKA Kristyna",
+       "PersonId": "78b2449e-4f7c-4580-b5a9-ab9ffbb6c321"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:16.85",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "26.27"
+        },
+        {
+         "Time": "02:46.47",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "29.62"
+        }
+       ],
+       "Time": "2:46.47",
+       "NAT": "CZE",
+       "FullName": "JANICKOVA Barbora",
+       "PersonId": "0f2dc7cc-dfba-4bbd-b63c-73375811dbb3"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:12.77",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "26.30"
+        },
+        {
+         "Time": "03:42.40",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "29.63"
+        }
+       ],
+       "Time": "3:42.40",
+       "NAT": "CZE",
+       "FullName": "APOSTALON Anika",
+       "PersonId": "912ca060-ecb7-42bd-8864-5c61270fbf91"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:42.40",
+     "Rank": 14,
+     "NAT": "CZE"
+    },
+    {
+     "Lane": 1,
+     "SubResults": [
+      {
+       "Splits": [
+        {
+         "Time": "26.50",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "26.50"
+        },
+        {
+         "Time": "55.58",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "29.08"
+        }
+       ],
+       "Time": "55.58",
+       "NAT": "HKG",
+       "FullName": "TAM Hoi Lam",
+       "PersonId": "98561a47-0c80-4c04-a856-f9ae6ef36d7b"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "01:21.63",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "26.05"
+        },
+        {
+         "Time": "01:50.19",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "28.56"
+        }
+       ],
+       "Time": "1:50.19",
+       "NAT": "HKG",
+       "FullName": "CHENG Camille Lily Mei",
+       "PersonId": "f392c606-3af0-4d0a-bcf5-fca08f70890d"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "02:17.15",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "26.96"
+        },
+        {
+         "Time": "02:47.15",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "30.00"
+        }
+       ],
+       "Time": "2:47.15",
+       "NAT": "HKG",
+       "FullName": "AU Hoi Shun Stephanie",
+       "PersonId": "f347a36c-d9bc-4771-8065-1f650f3e7e18"
+      },
+      {
+       "Splits": [
+        {
+         "Time": "03:14.58",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "27.43"
+        },
+        {
+         "Time": "03:43.52",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "28.94"
+        }
+       ],
+       "Time": "3:43.52",
+       "NAT": "HKG",
+       "FullName": "HO Nam Wai Tinky",
+       "PersonId": "64569e68-e6f2-41fa-b5cb-2102f6843960"
+      }
+     ],
+     "Splits": [],
+     "Time": "3:43.52",
+     "Rank": 15,
+     "NAT": "HKG"
+    }
+   ],
+   "IsSummary": true,
+   "ExcludeFromEventSummary": false,
+   "Distance": null,
+   "ObjectState": 1,
+   "ResultStatus": "OFFICIAL"
+  }
+ ],
+ "TimingAndScoringPartnerName": "Omega",
+ "TimingAndScoringPartnerLogo1": "5ec8f6b9-fc8c-4c67-ba60-d3b0abfab32c",
+ "TimingAndScoringPartnerLogo2": "f5b08bb2-e8b7-47c2-a7b5-9809802ee141",
+ "TimingAndScoringPartnerLogo3": "c607d205-52d5-486f-9da1-daac4062a52f",
+ "TimingAndScoringPartnerLogo4": "413228fe-62e5-4a2f-8f3a-985de920ba19",
+ "DisciplineCode": "411",
+ "SportCode": "SW",
+ "Id": "e2210026-833f-4022-80d7-81045556ac4e",
+ "LastChange": "0001-01-01T00:00:00",
+ "_request": {
+  "event_id": "e2210026-833f-4022-80d7-81045556ac4e"
+ }
+}

@@ -1,0 +1,106 @@
+api: ausl
+docstring:
+  example_import: true
+  notes:
+  - 'Data from the tables of the Athletes Unlimited Softball League''s own site (https://theausl.com).
+    No key. Its terms allow personal use and bar robots. sdv-py publishes no data from it: each call reads
+    the site when you run it, one request at a time.'
+  - 'The site gives no ids: a player is a last name and an initial, a club a short code in the player
+    tables and a nickname elsewhere. A dash for the club is a player who had more than one. The player
+    tables do not add up to the club tables exactly.'
+  see_also:
+  - name: AUSL
+    note: the league
+    url: https://theausl.com
+endpoints:
+- example_args: &id001
+    season: 2026
+  parser: parse_ausl_schedule
+  path: /{season}/schedule
+  path_params:
+  - description: Season (YYYY), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/ausl/schedule
+  short: schedule
+  summary: Athletes Unlimited Softball League games with date, clubs and score, playoffs included.
+- example_args: *id001
+  parser: parse_ausl_standings
+  path: /{season}/standings
+  path_params:
+  - description: Season (YYYY), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/ausl/standings
+  short: standings
+  summary: 'Athletes Unlimited Softball League standings: record, streak and runs.'
+- example_args: *id001
+  parser: parse_ausl_player_batting
+  path: /{season}/stats
+  path_params:
+  - description: Season (YYYY), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/ausl/player_batting
+  short: player_batting
+  summary: Batting of every Athletes Unlimited Softball League player in a season.
+- example_args: *id001
+  parser: parse_ausl_player_pitching
+  path: /{season}/stats/pitching
+  path_params:
+  - description: Season (YYYY), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/ausl/player_pitching
+  short: player_pitching
+  summary: Pitching of every Athletes Unlimited Softball League player in a season.
+- example_args: *id001
+  parser: parse_ausl_player_fielding
+  path: /{season}/stats/fielding
+  path_params:
+  - description: Season (YYYY), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/ausl/player_fielding
+  short: player_fielding
+  summary: Fielding of every Athletes Unlimited Softball League player in a season.
+- example_args: *id001
+  parser: parse_ausl_team_batting
+  path: /{season}/stats/team/batting
+  path_params:
+  - description: Season (YYYY), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/ausl/team_batting
+  short: team_batting
+  summary: Batting of every Athletes Unlimited Softball League club in a season.
+- example_args: *id001
+  parser: parse_ausl_team_pitching
+  path: /{season}/stats/team/pitching
+  path_params:
+  - description: Season (YYYY), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/ausl/team_pitching
+  short: team_pitching
+  summary: Pitching of every Athletes Unlimited Softball League club in a season.
+- example_args: *id001
+  parser: parse_ausl_team_fielding
+  path: /{season}/stats/team/fielding
+  path_params:
+  - description: Season (YYYY), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/ausl/team_fielding
+  short: team_fielding
+  summary: Fielding of every Athletes Unlimited Softball League club in a season.
+getter_module: sportsdataverse.baseball.ausl.ausl_runtime
+host: https://theausl.com
+module: ausl
+name_pattern: ausl_{short}
+parser_module: baseball.ausl.ausl_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: ausl_

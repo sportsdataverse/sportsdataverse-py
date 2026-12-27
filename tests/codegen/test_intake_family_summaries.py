@@ -54,6 +54,10 @@ FAMILIES = (
     "ufa",
     "mfl",
     "fleaflicker",
+    "lovb",
+    "mlv",
+    "ausl",
+    "world_aquatics",
     "fivb",
     "ncaa_gql",
     # SIHF (data.sihf.ch)

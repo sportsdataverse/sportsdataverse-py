@@ -1,0 +1,564 @@
+{
+ "data": [
+  {
+   "id": 532,
+   "player_id": 401,
+   "player": {
+    "id": 401,
+    "full_name": "Toyosi Onabanjo",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Kansas / Iowa",
+    "college_graduate_year": null,
+    "hometown": "Houston, Texas",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 1,
+    "jersey_number": 21,
+    "hero_image_id": 429,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 21,
+   "college": "Kansas / Iowa",
+   "years_in_the_league": 2,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 3,
+     "name": "Middle Blocker",
+     "abbreviation": "MB"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 1,
+   "league_category": "current"
+  },
+  {
+   "id": 754,
+   "player_id": 45,
+   "player": {
+    "id": 45,
+    "full_name": "Brooke Nuneviller",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Oregon",
+    "college_graduate_year": null,
+    "hometown": "Chandler, Arizona",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 5,
+    "height_inches": 10,
+    "jersey_number": 5,
+    "hero_image_id": 429,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 5,
+   "college": "Oregon",
+   "years_in_the_league": 3,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 2,
+     "name": "Outside Hitter",
+     "abbreviation": "OH"
+    }
+   ],
+   "height_feet": 5,
+   "height_inches": 11,
+   "league_category": "current"
+  },
+  {
+   "id": 755,
+   "player_id": 203,
+   "player": {
+    "id": 203,
+    "full_name": "Reagan Cooper",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Texas Tech, Kansas",
+    "college_graduate_year": null,
+    "hometown": "Rowlett, Texas",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 2,
+    "jersey_number": 8,
+    "hero_image_id": 429,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 8,
+   "college": "Kansas / Texas Tech",
+   "years_in_the_league": 2,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 2,
+     "name": "Outside Hitter",
+     "abbreviation": "OH"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 2,
+   "league_category": "current"
+  },
+  {
+   "id": 757,
+   "player_id": 397,
+   "player": {
+    "id": 397,
+    "full_name": "Emily Londot",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Ohio State",
+    "college_graduate_year": null,
+    "hometown": "Utica, Ohio",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 3,
+    "jersey_number": 27,
+    "hero_image_id": 429,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 27,
+   "college": "Ohio State",
+   "years_in_the_league": 1,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 4,
+     "name": "Opposite Hitter",
+     "abbreviation": "OPP"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 3,
+   "league_category": "current"
+  },
+  {
+   "id": 759,
+   "player_id": 16,
+   "player": {
+    "id": 16,
+    "full_name": "Allison Holder",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Morehead, Creighton",
+    "college_graduate_year": null,
+    "hometown": "Simpsonville, SC",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 5,
+    "height_inches": 7,
+    "jersey_number": 10,
+    "hero_image_id": 429,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 20,
+   "college": "Creighton / Morehead State",
+   "years_in_the_league": 1,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 1,
+     "name": "Libero",
+     "abbreviation": "L"
+    }
+   ],
+   "height_feet": 5,
+   "height_inches": 7,
+   "league_category": "current"
+  },
+  {
+   "id": 762,
+   "player_id": 407,
+   "player": {
+    "id": 407,
+    "full_name": "Merritt Beason",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Nebraska/Florida",
+    "college_graduate_year": 2024,
+    "hometown": "Gardendale, Alabama",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 4,
+    "jersey_number": 5,
+    "hero_image_id": null,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 13,
+   "college": "Nebraska",
+   "years_in_the_league": 1,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 4,
+     "name": "Opposite Hitter",
+     "abbreviation": "OPP"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 4,
+   "league_category": "current"
+  },
+  {
+   "id": 764,
+   "player_id": 44,
+   "player": {
+    "id": 44,
+    "full_name": "Sydney Hilley",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Wisconsin",
+    "college_graduate_year": null,
+    "hometown": "Brooklyn Park, Minnesota",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 0,
+    "jersey_number": 2,
+    "hero_image_id": 429,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 2,
+   "college": "Wisconsin",
+   "years_in_the_league": 3,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 5,
+     "name": "Setter",
+     "abbreviation": "S"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 0,
+   "league_category": "current"
+  },
+  {
+   "id": 765,
+   "player_id": 280,
+   "player": {
+    "id": 280,
+    "full_name": "Janice Leao",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Miami",
+    "college_graduate_year": null,
+    "hometown": "New Bedford, Mass.",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 3,
+    "jersey_number": null,
+    "hero_image_id": null,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 17,
+   "college": "Miami",
+   "years_in_the_league": 3,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 3,
+     "name": "Middle Blocker",
+     "abbreviation": "MB"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 3,
+   "league_category": "current"
+  },
+  {
+   "id": 766,
+   "player_id": 420,
+   "player": {
+    "id": 420,
+    "full_name": "Norah (Sis) TeBrake",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Creighton",
+    "college_graduate_year": null,
+    "hometown": "Papillion, Nebraska",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 1,
+    "jersey_number": 22,
+    "hero_image_id": null,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 7,
+   "college": "Creighton",
+   "years_in_the_league": 1,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 2,
+     "name": "Outside Hitter",
+     "abbreviation": "OH"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 1,
+   "league_category": "current"
+  },
+  {
+   "id": 768,
+   "player_id": 416,
+   "player": {
+    "id": 416,
+    "full_name": "Leyla Blackwell",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Nebraska",
+    "college_graduate_year": null,
+    "hometown": "La Jolla, CA",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 4,
+    "jersey_number": 26,
+    "hero_image_id": null,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 26,
+   "college": "Nebraska",
+   "years_in_the_league": 1,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 3,
+     "name": "Middle Blocker",
+     "abbreviation": "MB"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 4,
+   "league_category": "current"
+  },
+  {
+   "id": 770,
+   "player_id": 522,
+   "player": {
+    "id": 522,
+    "full_name": "Sarah Parsons",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Minnesota",
+    "college_graduate_year": null,
+    "hometown": "Eden Prairie, Minnesota",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 2,
+    "jersey_number": 11,
+    "hero_image_id": null,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 11,
+   "college": "Minnesota",
+   "years_in_the_league": 7,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 2,
+     "name": "Outside Hitter",
+     "abbreviation": "OH"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 2,
+   "league_category": "current"
+  },
+  {
+   "id": 829,
+   "player_id": 521,
+   "player": {
+    "id": 521,
+    "full_name": "Elise Goetzinger",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Creighton / Kentucky",
+    "college_graduate_year": null,
+    "hometown": "Blue Mounds, Wisconsin",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 4,
+    "jersey_number": 23,
+    "hero_image_id": null,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 23,
+   "college": "Creighton / Kentucky",
+   "years_in_the_league": null,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 3,
+     "name": "Middle Blocker",
+     "abbreviation": "MB"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 4,
+   "league_category": "current"
+  },
+  {
+   "id": 1022,
+   "player_id": 554,
+   "player": {
+    "id": 554,
+    "full_name": "Kiara Russell",
+    "high_school": "Cedarburg",
+    "high_school_graduate_year": null,
+    "college": "Creighton",
+    "college_graduate_year": null,
+    "hometown": "Cedarburg, Wisconsin",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 3,
+    "jersey_number": 10,
+    "hero_image_id": 429,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 10,
+   "college": "Creighton",
+   "years_in_the_league": 1,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 3,
+     "name": "Middle Blocker",
+     "abbreviation": "MB"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 3,
+   "league_category": "current"
+  },
+  {
+   "id": 1030,
+   "player_id": 562,
+   "player": {
+    "id": 562,
+    "full_name": "Brooke Mosher",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Pittsburgh / Illinois",
+    "college_graduate_year": null,
+    "hometown": "Waterloo, Wisconsin",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 6,
+    "height_inches": 0,
+    "jersey_number": 6,
+    "hero_image_id": 429,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 6,
+   "college": "Pittsburgh/Illinois",
+   "years_in_the_league": 1,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 5,
+     "name": "Setter",
+     "abbreviation": "S"
+    }
+   ],
+   "height_feet": 6,
+   "height_inches": 0,
+   "league_category": "current"
+  },
+  {
+   "id": 1077,
+   "player_id": 415,
+   "player": {
+    "id": 415,
+    "full_name": "Elena Oglivie",
+    "high_school": null,
+    "high_school_graduate_year": null,
+    "college": "Stanford",
+    "college_graduate_year": null,
+    "hometown": "Honolulu, Hawaii",
+    "birth_date": null,
+    "age": null,
+    "weight": null,
+    "height_feet": 5,
+    "height_inches": 10,
+    "jersey_number": 2,
+    "hero_image_id": null,
+    "beauty_image_id": null,
+    "action_headshot_image_id": null
+   },
+   "roster_id": 278,
+   "jersey_number": 22,
+   "college": "Stanford",
+   "years_in_the_league": 2,
+   "pro_experience": null,
+   "player_positions": [
+    {
+     "id": 1,
+     "name": "Libero",
+     "abbreviation": "L"
+    }
+   ],
+   "height_feet": 5,
+   "height_inches": 10,
+   "league_category": "current"
+  }
+ ],
+ "_request": {
+  "roster_id": "278",
+  "per_page": "200",
+  "include": "player,positions"
+ }
+}

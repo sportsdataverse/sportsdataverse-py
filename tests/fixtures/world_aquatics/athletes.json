@@ -1,0 +1,21 @@
+{
+ "content": [
+  {
+   "id": 1002483,
+   "providerId": "69eeb36b-4c3d-4746-a01c-497f5195205c",
+   "firstName": "Katie",
+   "lastName": "LEDECKY",
+   "fullName": "Katie LEDECKY",
+   "nationality": "USA",
+   "gender": "F",
+   "disciplines": [
+    "SW"
+   ],
+   "metadata": {}
+  }
+ ],
+ "_request": {
+  "name": "ledecky",
+  "pageSize": "100"
+ }
+}
