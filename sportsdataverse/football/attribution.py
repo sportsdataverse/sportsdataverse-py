@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import Literal
+from typing import Literal, TypedDict
 
 import polars as pl
 
@@ -285,6 +285,17 @@ _TextRow = Mapping[str, str | None]
 _Side = Literal["home", "away"]
 
 
+class _FumbleTale(TypedDict):
+    """What a play's text says of its fumbles: the side that fumbled first, and the one(s) that lost the ball.
+
+    ``lost`` is "home", "away", "both", "none", or "first" for the side that fumbled first where no name gives it.
+    None is a text that doesn't say.
+    """
+
+    fumbler: _Side | None
+    lost: Literal["home", "away", "both", "none", "first"] | None
+
+
 _TEAM_NAME_COLUMNS = (
     "homeTeamName",
     "awayTeamName",
@@ -293,6 +304,7 @@ _TEAM_NAME_COLUMNS = (
     "homeTeamMascot",
     "awayTeamMascot",
 )
+_FUMBLE_TALE = pl.Struct({"fumbler": pl.Utf8, "lost": pl.Utf8})
 _TEAM_TOKENS = ("homeTeamAbbrev", "awayTeamAbbrev", *_TEAM_NAME_COLUMNS)
 
 
@@ -308,6 +320,9 @@ def add_attribution_cols(
     penalty_team_text: pl.Expr | None = None,
     penalty_side: pl.Expr | None = None,
     sign_penalty_yards: bool = False,
+    ruled_text: pl.Expr | None = None,
+    parse_fumbles: Callable[[_TextRow], _FumbleTale | None] | None = None,
+    void_fumble: pl.Expr | None = None,
 ) -> pl.DataFrame:
     """Resolve the credited team per play (spec section 5).
 
@@ -328,14 +343,19 @@ def add_attribution_cols(
     ``sign_penalty_yards`` (college) signs ``yds_penalty`` by the fouling side in the offense's frame: the
     enforced yards are positive when ``penalized_team`` is ``def_pos_team`` (the offense gains) and negative
     when it is ``pos_team``. ``penalty_yards_signed`` follows ``yds_penalty``. The NFL processor leaves it off.
+
+    Three arguments read fumbles from the NFL's fuller text; college passes none of them. ``ruled_text`` is the text
+    of the ruling that stands, read for recoveries and muffs in place of ``text``. ``parse_fumbles`` tells who fumbled
+    first and who lost the ball, and wins over the recovery chain where it answers. ``void_fumble`` marks a play that
+    didn't count: no fumble is lost on it.
     """
-    play_df, temporary_flags = _prepare_attribution(play_df)
-    play_df = _attribute_recoveries(play_df, parse_recovery_abbrevs, parse_recovery_sides)
+    play_df, temporary_flags = _prepare_attribution(play_df, ruled_text)
+    play_df = _attribute_recoveries(play_df, parse_recovery_abbrevs, parse_recovery_sides, parse_fumbles)
     play_df = _parse_penalty_credit(
         play_df, parse_penalty_team_side, parse_penalty_spot, penalty_team_text, penalty_side
     )
     play_df = _identify_fumbling_team(play_df)
-    play_df = _charge_fumbles(play_df)
+    play_df = _charge_fumbles(play_df, void_fumble)
     play_df = _attribute_turnovers(play_df)
     play_df = _credit_event_teams(play_df)
 
@@ -351,7 +371,7 @@ def add_attribution_cols(
     return _finish_attribution(play_df, temporary_flags)
 
 
-def _prepare_attribution(play_df: pl.DataFrame) -> tuple[pl.DataFrame, set[str]]:
+def _prepare_attribution(play_df: pl.DataFrame, ruled_text: pl.Expr | None = None) -> tuple[pl.DataFrame, set[str]]:
     """Fill optional inputs, infer kick roles and keep track of temporary flags."""
     # Reduced frames can omit the scrimmage flags. Trust the play type
     # over a kickoff appended to a run's description (401869966307).
@@ -381,6 +401,7 @@ def _prepare_attribution(play_df: pl.DataFrame) -> tuple[pl.DataFrame, set[str]]
     ):
         if _col not in play_df.columns:
             play_df = play_df.with_columns(pl.lit(None, dtype=_dtype).alias(_col))
+    play_df = play_df.with_columns(_ruled_text=pl.col("text") if ruled_text is None else ruled_text)
     play_df = play_df.with_columns(
         # --- Special-teams team flip (verified): kickoff pos_team=receiving;
         #     punt/FG pos_team=kicking. ---
@@ -396,7 +417,7 @@ def _prepare_attribution(play_df: pl.DataFrame) -> tuple[pl.DataFrame, set[str]]
         .otherwise(None),
         # --- Widen fumble detection to include muffs (finding #14) ---
         fumble_or_muff=pl.when(
-            (pl.col("fumble_vec") == True) | (pl.col("text").str.contains(r"(?i)muff")),
+            (pl.col("fumble_vec") == True) | (pl.col("_ruled_text").str.contains(r"(?i)muff")),
         )
         .then(True)
         .otherwise(False),
@@ -437,12 +458,13 @@ def _attribute_recoveries(
     play_df: pl.DataFrame,
     parse_recovery_abbrevs: Callable[[str], Sequence[str]],
     parse_recovery_sides: Callable[[_TextRow], Sequence[_Side | None]] | None,
+    parse_fumbles: Callable[[_TextRow], _FumbleTale | None] | None = None,
 ) -> pl.DataFrame:
     """Keep up to two recoveries in play order. A side parser takes precedence over abbreviations."""
     # Ignore recoveries in the overturned clause before walking the chain.
     play_df = (
         play_df.with_columns(
-            _clean_text=pl.col("text").map_elements(_strip_overturned_text, return_dtype=pl.Utf8),
+            _clean_text=pl.col("_ruled_text").map_elements(_strip_overturned_text, return_dtype=pl.Utf8),
         )
         .with_columns(
             _rec_abbrevs=pl.col("_clean_text").map_elements(
@@ -455,6 +477,12 @@ def _attribute_recoveries(
             _recovery_abbrev_2=pl.col("_rec_abbrevs").list.get(1, null_on_oob=True),
         )
     )
+    tale = pl.lit(None, dtype=_FUMBLE_TALE)
+    if parse_fumbles is not None:
+        tale = pl.struct(["_clean_text", *_TEAM_TOKENS, pl.col("type.text").alias("_play_type")]).map_elements(
+            parse_fumbles, return_dtype=_FUMBLE_TALE
+        )
+    play_df = play_df.with_columns(_fumble_tale=tale)
 
     if parse_recovery_sides is None:
         return play_df.with_columns(
@@ -581,9 +609,13 @@ def _identify_fumbling_team(play_df: pl.DataFrame) -> pl.DataFrame:
     # The kick/punt cases use the text-or-flag detection above, so a reclassified
     # return fumble (punt/kickoff flags dropped, pos_team flipped to the recovering
     # team) still resolves the fumbling team to the side that was returning the kick.
+    # A text that names the fumbling side itself (NFL) needs none of this.
+    told = _team_id_for_side(pl.col("_fumble_tale").struct.field("fumbler"))
     return play_df.with_columns(
         fumbling_team=pl.when(pl.col("fumble_or_muff") == False)
         .then(pl.lit(None, dtype=pl.Int64))
+        .when(told.is_not_null())
+        .then(told)
         .when(pl.col("int") == True)
         .then(pl.col("def_pos_team"))
         .when(pl.col("_is_kick_return") == True)
@@ -602,7 +634,7 @@ def _identify_fumbling_team(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _charge_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
+def _charge_fumbles(play_df: pl.DataFrame, void_fumble: pl.Expr | None = None) -> pl.DataFrame:
     """Record a loss for each change of holder, allowing both teams to lose a fumble."""
     # Possession-chain turnover model (per side). A single play can change hands more
     # than once -- offense fumbles (defense recovers), defense fumbles on the return
@@ -611,7 +643,10 @@ def _charge_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
     # are the next holders. A fumble-lost is charged each time the holder changes. Flags
     # are framed PER SIDE (offense=pos_team, defense=def_pos_team) so BOTH teams can
     # register a turnover on one play, matching the official box's per-event accounting.
-    return play_df.with_columns(
+    lost = pl.col("_fumble_tale").struct.field("lost")
+    void = pl.lit(False) if void_fumble is None else void_fumble.fill_null(False)
+    nobody = pl.lit(None, dtype=pl.Int64)
+    play_df = play_df.with_columns(
         # loser of the 1st fumble: the first holder, when the next holder differs
         _loser_1=pl.when(
             (pl.col("fumble_or_muff") == True)
@@ -656,6 +691,23 @@ def _charge_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
         .then(pl.col("recovery_team"))
         .otherwise(pl.lit(None, dtype=pl.Int64)),
         int_turnover=pl.col("int") == True,
+    )
+    return play_df.with_columns(
+        # the text's own account, where it gives one, over the chain above
+        _loser_1=pl.when(void | (lost == "none"))
+        .then(nobody)
+        .when(lost == "first")
+        .then(pl.coalesce("fumbling_team", "pos_team"))
+        .when(lost.is_not_null())
+        .then(_team_id_for_side(pl.when(lost == "both").then(pl.lit("home")).otherwise(lost)))
+        .otherwise(pl.col("_loser_1")),
+        _loser_2=pl.when(void)
+        .then(nobody)
+        .when(lost == "both")
+        .then(_team_id_for_side(pl.lit("away")))
+        .when(lost.is_not_null())
+        .then(nobody)
+        .otherwise(pl.col("_loser_2")),
     ).with_columns(
         pos_fumble_lost=((pl.col("_loser_1") == pl.col("pos_team")).fill_null(False))
         | ((pl.col("_loser_2") == pl.col("pos_team")).fill_null(False)),
@@ -902,6 +954,8 @@ def _finish_attribution(play_df: pl.DataFrame, temporary_flags: set[str]) -> pl.
     # drop temp columns that must not leak into the output frame
     play_df = play_df.drop(
         [
+            "_ruled_text",
+            "_fumble_tale",
             "_clean_text",
             "_rec_abbrevs",
             "_recovery_abbrev",
