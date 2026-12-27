@@ -186,7 +186,12 @@ _INT_COLS = frozenset(
 _OBJECT_KEYS = frozenset({"headshots", "logo", "logos", "team", "player", "Assist1", "Assist2"})
 _BOOL_COLS = frozenset({"is_penalty_shot", "is_played", "is_entering", "is_completed", "is_rookie"})
 _SIDES = (("home", "home_team"), ("away", "away_team"))
-_SCHEMA_TYPES = {"integer": pl.Int64, "numeric": pl.Float64, "logical": pl.Boolean, "character": pl.String}
+_SCHEMA_TYPES: dict[str, type[pl.DataType]] = {
+    "integer": pl.Int64,
+    "numeric": pl.Float64,
+    "logical": pl.Boolean,
+    "character": pl.String,
+}
 #: Separators a head count may carry (``1 386``, ``1,386``, ``1.386``); blanks become null.
 _COUNT_NOISE = r"[\s,.'\u00a0\u202f]"
 
@@ -257,14 +262,14 @@ def _dtype_for(col: str) -> type[pl.DataType]:
     if col in DTYPES:
         return _SCHEMA_TYPES[DTYPES[col]]
     if _STR_ID.search(col) and not col.endswith("player_statnet_id"):
-        return pl.String
+        return _SCHEMA_TYPES["character"]
     if _INT_ID.search(col) or col in _INT_COLS:
-        return pl.Int64
+        return _SCHEMA_TYPES["integer"]
     if _FLOAT_COL.search(col):
-        return pl.Float64
+        return _SCHEMA_TYPES["numeric"]
     if col in _BOOL_COLS:
-        return pl.Boolean
-    return pl.String
+        return _SCHEMA_TYPES["logical"]
+    return _SCHEMA_TYPES["character"]
 
 
 def _number(expr: pl.Expr, dtype: Any) -> pl.Expr:

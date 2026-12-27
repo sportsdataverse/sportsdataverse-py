@@ -16,7 +16,7 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Callable, Dict, Mapping, Optional, Union
+from typing import Callable, Mapping, Optional, Union
 
 import pandas as pd
 import polars as pl
@@ -250,32 +250,24 @@ def _event_detail(
     for ev in events:
         et = ev.get("event_type") or ""
         team = resolve_event_team(ev, home_id, away_id)
+        # Defensive rebounds belong here too. All other counts require a known offense.
+        if et == "rebound":
+            if team and ev.get("_is_real_rebound", True):
+                d["oreb" if team == offense else "dreb"] += 1
+            continue
+        if offense == 0 or team != offense:
+            continue
         if et in ("made_shot", "missed_shot"):
-            if offense == 0 or team != offense:
-                continue
             three = int(ev.get("shot_value") or 0) == 3
             d["fg3a" if three else "fg2a"] += 1
             if et == "made_shot":
                 d["fg3m" if three else "fg2m"] += 1
         elif et == "free_throw":
-            if offense == 0 or team != offense:
-                continue
             d["fta"] += 1
             if _ft_made(ev):
                 d["ftm"] += 1
         elif et == "turnover":
-            if offense == 0 or team != offense:
-                continue
             d["tov"] += 1
-        elif et == "rebound":
-            if not ev.get("_is_real_rebound", True):
-                continue
-            if team == 0:
-                continue
-            if offense != 0 and team == offense:
-                d["oreb"] += 1
-            elif team != offense:
-                d["dreb"] += 1
     return d
 
 
@@ -362,9 +354,73 @@ def _resolve_teams(df: pl.DataFrame) -> tuple[int, int]:
     return _pick_home_away(by_side)
 
 
+def _clock(row: dict) -> float:
+    return float(row.get("seconds_remaining") or 0.0)
+
+
+def _is_ft_sandwich(nxt: dict | None, timeout_clock: float, *, exclude_technical: bool) -> bool:
+    """pbpstats: skip a timeout that sits before/between the FTs of one trip.
+
+    pbpstats applies this exclusion ASYMMETRICALLY (``possession.py``):
+
+    * ``possession_has_timeout`` (154-159) checks
+      ``and not next_event.is_technical_ft`` -- a timeout before a same-clock
+      *technical* FT is NOT a sandwich, so it still counts as a real timeout.
+    * ``previous_possession_has_timeout`` (185-189) omits that clause -- a
+      same-clock FT of ANY kind (technical included) IS a sandwich and
+      suppresses the timeout.
+
+    ``exclude_technical`` selects between the two: ``True`` for the
+    current-possession call (technical FT is not a sandwich), ``False`` for
+    the previous-possession call (any same-clock FT is a sandwich).
+    """
+    if nxt is None or (nxt.get("event_type") or "") != "free_throw":
+        return False
+    if exclude_technical and is_technical_ft_row(nxt):
+        return False
+    return _clock(nxt) == timeout_clock
+
+
+def _previous_possession_has_timeout(rows: list[dict] | None, start_time: float, first_event: dict) -> bool:
+    rows = rows or []
+    for i, r in enumerate(rows):
+        if (r.get("event_type") or "") != "timeout" or _clock(r) != start_time:
+            continue
+        # the event after a boundary timeout is the first row of THIS possession
+        nxt = rows[i + 1] if i + 1 < len(rows) else first_event
+        # previous-possession sandwich test: any same-clock FT suppresses (no
+        # technical carve-out -- pbpstats possession.py:185-189).
+        if not _is_ft_sandwich(nxt, _clock(r), exclude_technical=False):
+            return True
+    return False
+
+
+def _possession_has_timeout(rows: list[dict], end_time: float) -> bool:
+    for i, r in enumerate(rows):
+        if (r.get("event_type") or "") != "timeout":
+            continue
+        clock = _clock(r)
+        if clock != end_time:
+            nxt = rows[i + 1] if i + 1 < len(rows) else None
+            # current-possession sandwich test keeps pbpstats' technical carve-out.
+            if not _is_ft_sandwich(nxt, clock, exclude_technical=True):
+                return True
+        else:
+            # timeout at the end of the possession: only a same-clock turnover
+            # after it means the timeout actually started the next possession.
+            # pbpstats also requires ``not is_no_turnover`` here (possession.py:169-173),
+            # but that guards a stats_nba "No Turnover" placeholder event; the v3/cdn
+            # feed types turnovers by actionType and emits no such row, so the plain
+            # event_type test is exact for this feed.
+            for later in rows[i + 1 :]:
+                if (later.get("event_type") or "") == "turnover" and _clock(later) == clock:
+                    return True
+    return False
+
+
 def _possession_start_type(
-    prev_end_row: Optional[dict],
-    prev_rows: Optional[list[dict]],
+    prev_end_row: dict | None,
+    prev_rows: list[dict] | None,
     cur_rows: list[dict],
 ) -> str:
     """Coarse pbpstats ``possession_start_type`` (``possession.py:206-242``; no shot-type buckets).
@@ -406,72 +462,14 @@ def _possession_start_type(
     ``prev_end_row``'s own description.
     """
 
-    def _clock(row: dict) -> float:
-        return float(row.get("seconds_remaining") or 0.0)
-
-    def _is_ft_sandwich(nxt: Optional[dict], timeout_clock: float, *, exclude_technical: bool) -> bool:
-        """pbpstats: skip a timeout that sits before/between the FTs of one trip.
-
-        pbpstats applies this exclusion ASYMMETRICALLY (``possession.py``):
-
-        * ``possession_has_timeout`` (154-159) checks
-          ``and not next_event.is_technical_ft`` -- a timeout before a same-clock
-          *technical* FT is NOT a sandwich, so it still counts as a real timeout.
-        * ``previous_possession_has_timeout`` (185-189) omits that clause -- a
-          same-clock FT of ANY kind (technical included) IS a sandwich and
-          suppresses the timeout.
-
-        ``exclude_technical`` selects between the two: ``True`` for the
-        current-possession call (technical FT is not a sandwich), ``False`` for
-        the previous-possession call (any same-clock FT is a sandwich).
-        """
-        if nxt is None or (nxt.get("event_type") or "") != "free_throw":
-            return False
-        if exclude_technical and is_technical_ft_row(nxt):
-            return False
-        return _clock(nxt) == timeout_clock
-
-    def _previous_possession_has_timeout(rows: Optional[list[dict]], start_time: float) -> bool:
-        rows = rows or []
-        for i, r in enumerate(rows):
-            if (r.get("event_type") or "") != "timeout" or _clock(r) != start_time:
-                continue
-            # the event after a boundary timeout is the first row of THIS possession
-            nxt = rows[i + 1] if i + 1 < len(rows) else (cur_rows[0] if cur_rows else None)
-            # previous-possession sandwich test: any same-clock FT suppresses (no
-            # technical carve-out -- pbpstats possession.py:185-189).
-            if not _is_ft_sandwich(nxt, _clock(r), exclude_technical=False):
-                return True
-        return False
-
-    def _possession_has_timeout(rows: list[dict], end_time: float) -> bool:
-        for i, r in enumerate(rows):
-            if (r.get("event_type") or "") != "timeout":
-                continue
-            clock = _clock(r)
-            if clock != end_time:
-                nxt = rows[i + 1] if i + 1 < len(rows) else None
-                # current-possession sandwich test keeps pbpstats' technical carve-out.
-                if not _is_ft_sandwich(nxt, clock, exclude_technical=True):
-                    return True
-            else:
-                # timeout at the end of the possession: only a same-clock turnover
-                # after it means the timeout actually started the next possession.
-                # pbpstats also requires ``not is_no_turnover`` here (possession.py:169-173),
-                # but that guards a stats_nba "No Turnover" placeholder event; the v3/cdn
-                # feed types turnovers by actionType and emits no such row, so the plain
-                # event_type test is exact for this feed.
-                for later in rows[i + 1 :]:
-                    if (later.get("event_type") or "") == "turnover" and _clock(later) == clock:
-                        return True
-        return False
-
     if prev_end_row is None:
         return "OffDeadball"
     if cur_rows:
         start_time = _clock(cur_rows[0])
         end_time = _clock(cur_rows[-1])
-        if _possession_has_timeout(cur_rows, end_time) or _previous_possession_has_timeout(prev_rows, start_time):
+        if _possession_has_timeout(cur_rows, end_time) or _previous_possession_has_timeout(
+            prev_rows, start_time, cur_rows[0]
+        ):
             return "OffTimeout"
     et = prev_end_row.get("event_type") or ""
     if et in ("made_shot", "free_throw"):
@@ -571,7 +569,7 @@ def _build_possession_groups(
     current: list[dict] = []
     is_sc = False
     current_offense = 0
-    prev_period: Optional[int] = None
+    prev_period: int | None = None
     deferred = False  # the boundary waits one row (a rebound logged after its putback)
 
     def _flush() -> None:
@@ -713,12 +711,12 @@ def _assemble(enhanced_pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     # dropped for lacking an attributable offense) so a timeout/turnover inside
     # a dropped group still informs the next emitted possession's start type —
     # this reflects true event chronology, not output chronology.
-    prev_end_row: Optional[dict] = None
-    prev_group_rows: Optional[list[dict]] = None
-    prev_group_period: Optional[int] = None
+    prev_end_row: dict | None = None
+    prev_group_rows: list[dict] | None = None
+    prev_group_period: int | None = None
     # number_in_period resets on the period of the last EMITTED record (dropped
     # groups don't consume a slot in the per-period possession count).
-    prev_record_period: Optional[int] = None
+    prev_record_period: int | None = None
     number_in_period = 0
     # (record index, defense team, defense score delta, defense shot counts): see credit_defense_scoring
     carries: list[tuple[int, int, int, dict[str, int]]] = []
@@ -1131,10 +1129,10 @@ def attach_possession_lineups(
     # Step 3: for each possession, resolve the lineup and flip to
     #         offense/defense orientation using the explicit home_team_id.
     # ----------------------------------------------------------------------
-    off_cols_data: dict[str, list[Optional[int]]] = {f"off_player_{i}": [] for i in range(1, 6)}
-    def_cols_data: dict[str, list[Optional[int]]] = {f"def_player_{i}": [] for i in range(1, 6)}
+    off_cols_data: dict[str, list[int | None]] = {f"off_player_{i}": [] for i in range(1, 6)}
+    def_cols_data: dict[str, list[int | None]] = {f"def_player_{i}": [] for i in range(1, 6)}
 
-    for offense_team, action_num in zip(possessions["offense_team_id"].to_list(), lineup_actions):
+    for offense_team, action_num in zip(possessions["offense_team_id"].to_list(), lineup_actions, strict=True):
         offense_id = int(offense_team)
         lineup = action_to_lineup.get(action_num) if action_num is not None else None
 
@@ -1176,7 +1174,7 @@ def attach_possession_lineups(
 RawStoreDir = Optional[Union[str, Path, Mapping[str, Union[str, Path]]]]
 
 
-def _resolve_store_root(endpoint: str, root: RawStoreDir) -> Optional[str]:
+def _resolve_store_root(endpoint: str, root: RawStoreDir) -> str | None:
     """Resolve one endpoint's store root: mapping entry > scalar arg > per-endpoint env > generic env.
 
     The per-endpoint env var is ``SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}`` (slug
@@ -1185,7 +1183,7 @@ def _resolve_store_root(endpoint: str, root: RawStoreDir) -> Optional[str]:
     independent trees. An empty-string value at any level disables the store
     for that endpoint.
     """
-    resolved: Optional[Union[str, Path]]
+    resolved: str | Path | None
     if isinstance(root, Mapping):
         resolved = root.get(endpoint, root.get("*"))
         if resolved is None:
@@ -1199,7 +1197,7 @@ def _resolve_store_root(endpoint: str, root: RawStoreDir) -> Optional[str]:
     return str(resolved)
 
 
-def _env_store_root(endpoint: str) -> Optional[str]:
+def _env_store_root(endpoint: str) -> str | None:
     """Per-endpoint env root (``SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}``), else the generic one."""
     per_endpoint = os.environ.get(f"SDV_PY_NBA_RAW_JSON_DIR_{endpoint.upper()}")
     if per_endpoint is not None:
@@ -1247,7 +1245,7 @@ def _raw_store_relpath(endpoint: str, game_id: str, suffix: str = "") -> str:
     return f"{endpoint}/{_season_dir_for_game(game_id)}/{game_id}{suffix}.json"
 
 
-def _http_get_json(url: str, *, timeout: Optional[float] = None) -> Optional[dict]:
+def _http_get_json(url: str, *, timeout: float | None = None) -> dict | None:
     """GET a committed raw JSON over HTTP; ``None`` on 404 / error / non-JSON.
 
     For URL store roots only. These are GitHub/CDN URLs (NOT stats.nba.com), so a
@@ -1279,7 +1277,7 @@ def _http_get_json(url: str, *, timeout: Optional[float] = None) -> Optional[dic
         return None
 
 
-def _store_get_json(root: str, relpath: str) -> Optional[dict]:
+def _store_get_json(root: str, relpath: str) -> dict | None:
     """One capture from a store, committed as ``relpath`` or ``relpath.gz``; ``None`` when neither can be read.
 
     A file that is there but unreadable is logged, and the other name is still tried.
@@ -1308,7 +1306,7 @@ def _raw_store_path(
     suffix: str = "",
     *,
     root: RawStoreDir = None,
-) -> Optional[Path]:
+) -> Path | None:
     """Resolve the raw-store path for one payload, or ``None`` when disabled.
 
     The store root comes from *root* when given, else the
@@ -1348,11 +1346,11 @@ def _raw_store_path(
 def nba_raw_store_season_frame(
     endpoint: str,
     season: int,
-    variant: Optional[str] = None,
+    variant: str | None = None,
     *,
-    result_set: Optional[str] = None,
+    result_set: str | None = None,
     raw_store_dir: RawStoreDir = None,
-) -> Optional["pl.DataFrame"]:
+) -> pl.DataFrame | None:
     """Read a committed SEASON-LEVEL capture from the raw store, parsed to a frame.
 
     The per-game half of the store is served by the read-through per-game path;
@@ -1434,7 +1432,7 @@ def _through_raw_store(
     *,
     suffix: str = "",
     store_dir: RawStoreDir = None,
-    readonly: Optional[bool] = None,
+    readonly: bool | None = None,
 ) -> dict:
     """Read-through raw store: a local JSON wins, the network fills misses.
 
@@ -1552,9 +1550,9 @@ def _fetch_pbp(
     game_id: str,
     league_id: str = "00",
     *,
-    proxy_url: Optional[str] = None,
+    proxy_url: str | None = None,
     raw_store_dir: RawStoreDir = None,
-    raw_store_readonly: Optional[bool] = None,
+    raw_store_readonly: bool | None = None,
 ) -> dict:
     """Fetch raw play-by-play v3 payload from stats.nba.com.
 
@@ -1586,9 +1584,9 @@ def _fetch_rotation(
     game_id: str,
     league_id: str = "00",
     *,
-    proxy_url: Optional[str] = None,
+    proxy_url: str | None = None,
     raw_store_dir: RawStoreDir = None,
-    raw_store_readonly: Optional[bool] = None,
+    raw_store_readonly: bool | None = None,
 ) -> dict:
     """Fetch raw gamerotation payload from stats.nba.com.
 
@@ -1619,9 +1617,9 @@ def _fetch_box(
     game_id: str,
     league_id: str = "00",
     *,
-    proxy_url: Optional[str] = None,
+    proxy_url: str | None = None,
     raw_store_dir: RawStoreDir = None,
-    raw_store_readonly: Optional[bool] = None,
+    raw_store_readonly: bool | None = None,
 ) -> dict:
     """Fetch raw boxscore traditional v3 payload from stats.nba.com.
 
@@ -1654,10 +1652,10 @@ def _fetch_box_periods(
     n_periods: int,
     *,
     league_id: str = "00",
-    proxy_url: Optional[str] = None,
+    proxy_url: str | None = None,
     raw_store_dir: RawStoreDir = None,
-    raw_store_readonly: Optional[bool] = None,
-) -> Dict[int, dict]:
+    raw_store_readonly: bool | None = None,
+) -> dict[int, dict]:
     """Fetch per-period range-boxscores (one ``boxscoretraditionalv3`` call per period).
 
     Each period's payload is captured at that period's opening-tick window
@@ -1705,7 +1703,7 @@ def _fetch_box_periods(
         returning it would write a dataless file that every later run reads as
         a hit; a partial game would be persisted as complete the same way.
         """
-        built: Dict[str, dict] = {}
+        built: dict[str, dict] = {}
         for period in range(1, n_periods + 1):
             if league_id == "10":
                 sr, er = period_start_range(period, season_of(game_id, league_id), league_id)
@@ -1735,7 +1733,7 @@ def _fetch_box_periods(
     # ``combined`` maps period -> range payload; JSON keys are strings on disk /
     # over URL, but a live in-process build could hand back ints. Normalize to
     # ``{int period: payload}`` up to n_periods, dropping empty periods.
-    out: Dict[int, dict] = {}
+    out: dict[int, dict] = {}
     for period in range(1, n_periods + 1):
         payload = combined.get(str(period)) or combined.get(period)
         if payload:
@@ -1758,12 +1756,12 @@ def nba_possessions(
     league_id: str = "00",
     *,
     lineup_source: str = "auto",
-    period_boxscores: Optional[Dict[int, dict]] = None,
-    proxy_url: Optional[str] = None,
+    period_boxscores: dict[int, dict] | None = None,
+    proxy_url: str | None = None,
     raw_store_dir: RawStoreDir = None,
-    raw_store_readonly: Optional[bool] = None,
+    raw_store_readonly: bool | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch and build the possession-level lineup stint matrix for a single game.
 
     Makes two to four live network calls (play-by-play v3, optionally game
@@ -1916,10 +1914,10 @@ def nba_possessions(
     enh = enhanced_pbp_from_payload(raw_pbp, league_id=league_id)
     home, away = boxscore_home_away(raw_box)
 
-    def _from_pbp() -> "tuple[pl.DataFrame, str]":
+    def _from_pbp() -> tuple[pl.DataFrame, str]:
         return players_on_court_from_pbp(enh, raw_box, home_team_id=home, away_team_id=away), "pbp"
 
-    def _from_rotation() -> "tuple[pl.DataFrame, str]":
+    def _from_rotation() -> tuple[pl.DataFrame, str]:
         raw_rot = _fetch_rotation(
             game_id, league_id, proxy_url=proxy_url, raw_store_dir=raw_store_dir, raw_store_readonly=raw_store_readonly
         )
@@ -1939,7 +1937,7 @@ def nba_possessions(
             raise ValueError(f"rotation on-court frame has {_null_row_frac:.1%} rows with null slots")
         return oc, "rotation"
 
-    def _from_quarter_box() -> "tuple[pl.DataFrame, str]":
+    def _from_quarter_box() -> tuple[pl.DataFrame, str]:
         pb = period_boxscores
         if pb is None:
             n_periods = int(enh["period"].max() or 0) if not enh.is_empty() else 0

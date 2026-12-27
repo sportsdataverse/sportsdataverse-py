@@ -186,7 +186,7 @@ stats.sort("offensive_rebound_pct", descending=True).head()
 
 ### make_prob_by_context {#make_prob_by_context}
 
-`make_prob_by_context(ptshots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'dict[str, Union[pl.DataFrame, pd.DataFrame]]'"`
+`make_prob_by_context(ptshots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | pd.DataFrame]'`
 
 Marginal FG% tables by defender distance and by shot clock.
 
@@ -215,7 +215,7 @@ tables["defender"].sort("fg_pct")
 
 ### make_prob_joint {#make_prob_joint}
 
-`make_prob_joint(defender: 'pl.DataFrame', shot_clock: 'pl.DataFrame', overall_fg_pct: 'float', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`make_prob_joint(defender: 'pl.DataFrame', shot_clock: 'pl.DataFrame', overall_fg_pct: 'float', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Independence-combined defender x shot-clock make probability.
 
@@ -318,7 +318,7 @@ talent = shooter_talent(score_shot_xpoints(shots, league_avgs))
 
 ### shot_selection_quality {#shot_selection_quality}
 
-`shot_selection_quality(scored_shots: 'pl.DataFrame', *, min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`shot_selection_quality(scored_shots: 'pl.DataFrame', *, min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Player shot-selection quality: mean expected value vs the league mean.
 

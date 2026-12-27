@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Analytics: nba_tracking–
 
 ### nba_tracking_rim_protect_value {#nba_tracking_rim_protect_value}
 
-`nba_tracking_rim_protect_value(seasons: "'int | str | list'", *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, source: 'str' = 'leaguedash', max_players: 'int' = 0, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None, _defend_get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`nba_tracking_rim_protect_value(seasons: 'int | str | list', *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, source: 'str' = 'leaguedash', max_players: 'int' = 0, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None, _defend_get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Rim-protection / shot-defend points-saved over expected, per player-season.
 
@@ -36,12 +36,12 @@ by attempt volume (capped, optional -- never a hard dependency);
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `source` | `str` | `'leaguedash'` | `"leaguedash"` (default) or `"shotdefend"`. |
 | `max_players` | `int` | `0` | Cap on per-player `shotdefend` enrichment fetches; ignored unless `source="shotdefend"`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
-| `_defend_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_playerdashptshotdefend`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_defend_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_playerdashptshotdefend`. |
 
 **Returns**
 
@@ -59,7 +59,7 @@ print(df.sort("rim_protect_pts_saved", descending=True).head())
 
 ### nba_tracking_shot_diet_value {#nba_tracking_shot_diet_value}
 
-`nba_tracking_shot_diet_value(seasons: "'int | str | list'", *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`nba_tracking_shot_diet_value(seasons: 'int | str | list', *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Catch-&-shoot vs pull-up points-over-expected, per player-season.
 
@@ -80,9 +80,9 @@ comes from catch-&-shoot, negative from off-the-dribble.
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to each fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute each measure's baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`, dispatched by the `pt_measure_type` kwarg for each of the two calls. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`, dispatched by the `pt_measure_type` kwarg for each of the two calls. |
 
 **Returns**
 
@@ -100,7 +100,7 @@ print(df.sort("cs_pts_oe", descending=True).head())
 
 ### nba_tracking_touch_value {#nba_tracking_touch_value}
 
-`nba_tracking_touch_value(seasons: "'int | str | list'", *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`nba_tracking_touch_value(seasons: 'int | str | list', *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Touch / possession-time value over expected, per player-season.
 
@@ -118,9 +118,9 @@ independent of touch volume.
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
 
 **Returns**
 
@@ -845,7 +845,7 @@ injuries.filter(pl.col("status") == "Out").select("player", "team", "injury")
 
 ### score_shot_xpoints {#score_shot_xpoints}
 
-`score_shot_xpoints(shots: 'pl.DataFrame', league_avgs: 'pl.DataFrame', *, league_id: 'str' = '00', model: "Literal['zone', 'location'] | None" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`score_shot_xpoints(shots: 'pl.DataFrame', league_avgs: 'pl.DataFrame', *, league_id: 'str' = '00', model: "Literal['zone', 'location'] | None" = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Score each shot with its make chance and expected points.
 
@@ -897,7 +897,7 @@ scored.group_by("player_id").agg(pl.col("xpoints").sum())
 
 ### shooter_talent {#shooter_talent}
 
-`shooter_talent(scored_shots: 'pl.DataFrame', *, league_id: 'str' = '00', min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`shooter_talent(scored_shots: 'pl.DataFrame', *, league_id: 'str' = '00', min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Regressed shooter true-talent: make%-above-expected, shrunk to the mean.
 
@@ -936,7 +936,7 @@ talent.sort("talent_pct", descending=True).head(15)
 
 ### shot_selection_quality {#shot_selection_quality}
 
-`shot_selection_quality(scored_shots: 'pl.DataFrame', *, min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`shot_selection_quality(scored_shots: 'pl.DataFrame', *, min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Player shot-selection quality: mean expected value vs the league mean.
 

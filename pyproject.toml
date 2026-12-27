@@ -1804,10 +1804,18 @@ module = [
     "sportsdataverse._parser_common",
     "sportsdataverse.baseball.college_baseball.college_baseball_ncaa_box",
     "sportsdataverse.hockey.euro_hockey_runtime",
+    "sportsdataverse.hockey.ha.ha_parsers",
     "sportsdataverse.hockey.ha.ha_runtime",
     "sportsdataverse.hockey.khl.khl_runtime",
     "sportsdataverse.mbb.mbb_ncaa_box_tabs",
     "sportsdataverse.mbb.mbb_ncaa_game_pbp",
+    "sportsdataverse.nba.nba_model_validation",
+    "sportsdataverse.nba.nba_season_compile",
+    "sportsdataverse.nba.nba_shot_value",
+    "sportsdataverse.nba.nba_tracking_value",
+    "sportsdataverse.nba.nba_v3_v2_adapter",
+    "sportsdataverse.pwhl.pwhl_xg_proxy",
     "sportsdataverse.scrape.ncaa._box_html",
+    "sportsdataverse.wbb.wbb_player_box",
 ]
 warn_return_any = true
