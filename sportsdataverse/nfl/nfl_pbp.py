@@ -3159,12 +3159,12 @@ def _repair_legacy_drive_starts(plays: pl.DataFrame) -> pl.DataFrame:
     text = pl.col("text")
     blank = (spot == 0) & pl.col("start.possessionText").cast(pl.String).str.ends_with(" 0")
     timeout = (kind == "Timeout") & blank
-    following = (
-        pl.when(~timeout).then(pl.struct("drive.id", "start.team.id", "start.yardsToEndzone")).backward_fill().shift(-1)
-    )
-    plays = plays.with_columns(_following=following)
-    nxt = pl.col("_following").struct
-    end = nxt.field("start.yardsToEndzone")
+    # Skip only the corroborated timeout. Backfilling a struct and reusing
+    # its spot in with_columns panics on Polars 2.0 (Python 3.10 floor).
+    drive = pl.col("drive.id")
+    same = (drive == drive.shift(-1)) & (team == team.shift(-1))
+    skip = timeout.shift(-1).fill_null(False)
+    end = pl.when(skip).then(spot.shift(-2)).otherwise(spot.shift(-1))
     written = text.str.extract(r"\bcomplete to .+ for (\d+) yards\b", 1).cast(pl.Int32, strict=False)
     after_fg = (kind.shift(1) == "Field Goal Good") & (written == 80 - end)
     after_tb = (
@@ -3183,8 +3183,8 @@ def _repair_legacy_drive_starts(plays: pl.DataFrame) -> pl.DataFrame:
         & (pl.col("start.down") == 1)
         & (pl.col("start.distance") == 10)
         & (pl.col("drive.id") != pl.col("drive.id").shift(1))
-        & (pl.col("drive.id") == nxt.field("drive.id"))
-        & (team == nxt.field("start.team.id"))
+        & same
+        & (~skip | same.shift(-1))
         & end.is_between(51, 80)
         & (after_fg | after_tb)
     )
@@ -3206,7 +3206,7 @@ def _repair_legacy_drive_starts(plays: pl.DataFrame) -> pl.DataFrame:
         .alias("end.yardLine"),
         pl.when(snap).then(team).otherwise(pl.col("end.team.id")).alias("end.team.id"),
         pl.when(snap).then(80 - end).otherwise(pl.col("statYardage")).alias("statYardage"),
-    ).drop("_repair", "_following")
+    ).drop("_repair")
 
 
 def _fill_midfield_spot(plays: pl.DataFrame) -> pl.DataFrame:
