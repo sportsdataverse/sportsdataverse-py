@@ -1,0 +1,4 @@
+schema: pwhl_streaks
+kind: dataframe
+columns: []
+unverified: the deprecated reader emits a warning and returns a frame without columns because the provider has no streaks view.

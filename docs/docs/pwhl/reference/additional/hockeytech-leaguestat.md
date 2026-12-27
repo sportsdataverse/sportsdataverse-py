@@ -1173,6 +1173,29 @@ the newest season overall is usually still before its playoffs, with no bracket.
 
 One row per playoff series: `round` / `round_name` / `round_type_name`, `series_letter` / `series_name`, `team1` / `team2` (team ids), `team1_wins` / `team2_wins` (Int64), `winner` (the winning team id, but the feed often leaves it empty even after a series ends, so read the result from the win counts), `feeder_series1` / `feeder_series2`, and `games` (a list of structs, one per game: ids, both teams, goal counts, status, date). A pandas DataFrame when `return_as_pandas` is True.
 
+| col_name | type | description |
+|---|---|---|
+| `round` | String | Round in the playoff bracket |
+| `round_name` | String | Round label |
+| `season_id` | Int64 | HockeyTech season identifier |
+| `round_type_id` | Int64 | Round type identifier |
+| `round_type_name` | String | Round type label |
+| `series_letter` | String | Letter identifying this series |
+| `series_name` | String | Series label |
+| `series_logo` | String | Series logo from the feed |
+| `active` | String | Active flag supplied by the feed |
+| `feeder_series1` | String | First series feeding this matchup |
+| `feeder_series2` | String | Second series feeding this matchup |
+| `team1` | String | First team identifier |
+| `team2` | String | Second team identifier |
+| `content_en` | String | English series text |
+| `content_fr` | String | French series text |
+| `winner` | String | Winning team identifier, sometimes blank after a completed series |
+| `games` | List | Nested game records with teams, scores, dates and status |
+| `team1_wins` | Int64 | Games won by the first team |
+| `team2_wins` | Int64 | Games won by the second team |
+| `ties` | Int64 | Tied games in this series |
+
 **Raises**
 
 | Exception | Description |
