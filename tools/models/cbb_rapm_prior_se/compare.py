@@ -55,7 +55,8 @@ predicted once. The box prior reads the fitted games only. ``pooled_spm`` passes
 **3. Standard errors.** ``pooled_spm`` with ``prior_variance=True``: sampling-SE coverage of offense, defense and net
 all inside [0.92, 0.98] in every season listed and posterior coverage of net at least 0.95, the producers' gate 5(d)
 unchanged; and gate 5(b) as decided in part 1. Both halves share one box model, so its own error is not seen here.
-A build would still run every gate on every season it publishes, 2023 to 2026 included.
+A build would still run every gate on every season it publishes, 2023 to 2026 included; ``--part rest`` reads gates
+5(a) to 5(c), which use no game as a test, on the seasons coverage leaves out. It is reported and decides nothing.
 
 **Verdict, per league.** The box prior is *ready to propose* only if 2 and 3 both pass. Whatever the result, no default,
 producer gate or published file changes here: that is a republish and the owner's decision. ``sigma2`` is reported so a
@@ -298,35 +299,46 @@ def accuracy(p: Panel, season: int) -> dict[str, Any]:
     return res
 
 
+def box_fit(
+    p: Panel, season: int, spm: dict, part: pl.DataFrame, half: int | None = None
+) -> tuple[pl.DataFrame, pl.DataFrame, dict]:
+    """``pooled_spm`` with the prior's error, cut to the season's players, with its design and solver info."""
+    st = aggregate_stints(part)
+    x = p.design(season, st, half)
+    players, info = solve_rapm_league(x, prior_mean=p.prior(season, spm, part, st, se=True), prior_variance=True)
+    return season_slice(players, st), x, info
+
+
+def box_gate(p: Panel, season: int) -> dict[str, Any]:
+    """The statistics of gates 5(a), 5(b) and 5(c) for ``pooled_spm`` on the full season."""
+    players, x, info = box_fit(p, season, p.spm(season), p.need(season))
+    dec = possession_deciles(players)["median_rapm_net_se"]
+    return {
+        "season": season,
+        "gate_5b": gate_5b(players, fit_exposure(x)),
+        "sigma2": info["sigma2"],
+        "top_decile_se_lower": bool(dec[-1] < dec[0]),
+    }
+
+
 def coverage(p: Panel, season: int) -> dict[str, Any]:
     """Part 3: split-half coverage and gate statistics of ``pooled_spm`` with the prior's error added."""
     now, spm = p.need(season), p.spm(season)
 
-    def solve(part: pl.DataFrame, half: int | None) -> tuple[pl.DataFrame, pl.DataFrame, dict]:
-        st = aggregate_stints(part)
-        x = p.design(season, st, half)
-        players, info = solve_rapm_league(x, prior_mean=p.prior(season, spm, part, st, se=True), prior_variance=True)
-        return season_slice(players, st), x, info
-
     def refit(part: pl.DataFrame, half: int) -> tuple[pl.DataFrame, dict]:
-        players, _, info = solve(part, half)
+        players, _, info = box_fit(p, season, spm, part, half)
         return players, info
 
     _, s = split_half_se_check(now, refit=refit)
-    players, x, info = solve(now, None)
     lo, hi = p.brl.SE_SAMPLING_COVERAGE_BAND
     cov = {c: s[f"coverage_sampling_{c}"] for c in COLS}
-    dec = possession_deciles(players)["median_rapm_net_se"]
     return {
-        "season": season,
         "n_players": s["n_players"],
         "coverage": cov,
         "coverage_pass": all(lo <= v <= hi for v in cov.values()),
         "z_sd": {c: s[f"z_sd_sampling_{c}"] for c in COLS},
         "posterior_coverage_net": s["coverage_rapm_net"],
-        "gate_5b": gate_5b(players, fit_exposure(x)),
-        "sigma2": info["sigma2"],
-        "top_decile_se_lower": bool(dec[-1] < dec[0]),
+        **box_gate(p, season),
     }
 
 
@@ -354,7 +366,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Gate 5(b) and the box prior on the three-season college RAPM")
     ap.add_argument("--league", choices=tuple(COVERAGE_SEASONS), required=True)
     ap.add_argument("--producer", type=Path, required=True, help="checkout of ncaa-{mbb,wbb}-hoops-data")
-    ap.add_argument("--part", choices=("gate", "accuracy", "coverage", "verdict"), required=True)
+    ap.add_argument("--part", choices=("gate", "accuracy", "coverage", "rest", "verdict"), required=True)
     a = ap.parse_args()
     p = Panel(a.league, a.producer.resolve())
     if a.part == "verdict":
@@ -364,7 +376,7 @@ def main() -> int:
         ]
         if tuple(r["season"] for r in saved[2]) != COVERAGE_SEASONS[a.league]:
             raise SystemExit("the coverage file does not hold the rule's seasons")
-        res = verdict(*saved, p.brl.SE_SPEARMAN_CEILING, p.brl.SE_POSTERIOR_COVERAGE_FLOOR)
+        res = verdict(saved[0], saved[1], saved[2], p.brl.SE_SPEARMAN_CEILING, p.brl.SE_POSTERIOR_COVERAGE_FLOOR)
         _save(a.league, a.part, res)
         print(json.dumps(res, indent=1))
         return 0
@@ -380,12 +392,14 @@ def main() -> int:
         print(json.dumps(res, indent=1))
         return 0
     rows = []
-    for season in POOLED_GATE_SEASONS if a.part == "gate" else COVERAGE_SEASONS[a.league]:
+    done = COVERAGE_SEASONS[a.league]
+    rest = tuple(s for s in POOLED_GATE_SEASONS if s not in done)
+    for season in {"gate": POOLED_GATE_SEASONS, "coverage": done, "rest": rest}[a.part]:
         if a.part == "gate":
             players, x, info = pooled_fit(p, season)
             rows.append({"season": season, "gate_5b": gate_5b(players, fit_exposure(x)), "sigma2": info["sigma2"]})
         else:
-            rows.append(coverage(p, season))
+            rows.append((coverage if a.part == "coverage" else box_gate)(p, season))
         _save(a.league, a.part, rows)
         print(json.dumps(rows[-1]), flush=True)
     return 0
