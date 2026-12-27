@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 > **Note:** Data from the tables of the Athletes Unlimited Softball League's own site (https://theausl.com). No key. Its terms allow personal use and bar robots. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
 
-> **Note:** The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. A dash for the club is a player who had more than one. The player tables do not add up to the club tables exactly.
+> **Note:** The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. `team` is null for a player who had more than one. The player tables do not add up to the club tables exactly.
 
 **See also** (this API family):
 
@@ -83,7 +83,7 @@ Athletes Unlimited Softball League standings: record, streak and runs.
 |---|---|---|
 | `season` | Int64 | Season, the calendar year it is played in. |
 | `team` | String | Club: a nickname, or a short code in the player tables. |
-| `made_playoffs` | Boolean | Whether the site marks the club as in the playoffs. |
+| `made_playoffs` | Boolean | Whether the site marks the club as in the playoffs; false for every club until they are decided. |
 | `wins` | Int64 | Games won in the season. |
 | `losses` | Int64 | Games lost in the season. |
 | `win_percentage` | Float64 | Share of its games the club won. |
@@ -127,7 +127,7 @@ Batting of every Athletes Unlimited Softball League player in a season.
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season, the calendar year it is played in. |
-| `team` | String | Short code of the club; a dash is a player who had more than one. |
+| `team` | String | Short code of the club; null for a player who had more than one. |
 | `player` | String | Player as the site prints it: last name, then initial. |
 | `games` | Int64 | Games played in the season. |
 | `at_bats` | Int64 | Times at bat, walks left out. |
@@ -180,7 +180,7 @@ Pitching of every Athletes Unlimited Softball League player in a season.
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season, the calendar year it is played in. |
-| `team` | String | Short code of the club; a dash is a player who had more than one. |
+| `team` | String | Short code of the club; null for a player who had more than one. |
 | `player` | String | Player as the site prints it: last name, then initial. |
 | `games` | Int64 | Games played in the season. |
 | `games_started` | Int64 | Games the pitcher started. |
@@ -236,7 +236,7 @@ Fielding of every Athletes Unlimited Softball League player in a season.
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season, the calendar year it is played in. |
-| `team` | String | Short code of the club; a dash is a player who had more than one. |
+| `team` | String | Short code of the club; null for a player who had more than one. |
 | `player` | String | Player as the site prints it: last name, then initial. |
 | `positions` | String | Positions played, with commas between them. |
 | `putouts` | Int64 | Putouts in the field. |

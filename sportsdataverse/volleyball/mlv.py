@@ -79,6 +79,7 @@ def mlv_seasons(
     Notes:
         * Data from the API behind Major League Volleyball's own site (https://mlvb.com); the league was the Pro Volleyball Federation until 2025. No key. Its terms bar robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else ``season_id``. ``mlv_seasons()`` gives both.
+        * Birth dates and ages are taken out of every answer, the raw one included.
         * The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on the own serve and ``side_out_points`` those on the other club's.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -100,7 +101,7 @@ def mlv_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Major League Volleyball clubs, past ones included.
+    """Major League Volleyball clubs, past and coming ones, all-star teams and placeholders included.
 
     Endpoint: ``GET https://mlvb.com/api/teams``
     Example URL: https://mlvb.com/api/teams
@@ -134,6 +135,7 @@ def mlv_teams(
     Notes:
         * Data from the API behind Major League Volleyball's own site (https://mlvb.com); the league was the Pro Volleyball Federation until 2025. No key. Its terms bar robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else ``season_id``. ``mlv_seasons()`` gives both.
+        * Birth dates and ages are taken out of every answer, the raw one included.
         * The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on the own serve and ``side_out_points`` those on the other club's.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -191,6 +193,7 @@ def mlv_schedule(
     Notes:
         * Data from the API behind Major League Volleyball's own site (https://mlvb.com); the league was the Pro Volleyball Federation until 2025. No key. Its terms bar robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else ``season_id``. ``mlv_seasons()`` gives both.
+        * Birth dates and ages are taken out of every answer, the raw one included.
         * The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on the own serve and ``side_out_points`` those on the other club's.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -251,6 +254,7 @@ def mlv_standings(
     Notes:
         * Data from the API behind Major League Volleyball's own site (https://mlvb.com); the league was the Pro Volleyball Federation until 2025. No key. Its terms bar robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else ``season_id``. ``mlv_seasons()`` gives both.
+        * Birth dates and ages are taken out of every answer, the raw one included.
         * The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on the own serve and ``side_out_points`` those on the other club's.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -311,6 +315,7 @@ def mlv_rosters(
     Notes:
         * Data from the API behind Major League Volleyball's own site (https://mlvb.com); the league was the Pro Volleyball Federation until 2025. No key. Its terms bar robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else ``season_id``. ``mlv_seasons()`` gives both.
+        * Birth dates and ages are taken out of every answer, the raw one included.
         * The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on the own serve and ``side_out_points`` those on the other club's.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -371,6 +376,7 @@ def mlv_roster(
     Notes:
         * Data from the API behind Major League Volleyball's own site (https://mlvb.com); the league was the Pro Volleyball Federation until 2025. No key. Its terms bar robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else ``season_id``. ``mlv_seasons()`` gives both.
+        * Birth dates and ages are taken out of every answer, the raw one included.
         * The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on the own serve and ``side_out_points`` those on the other club's.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -434,6 +440,7 @@ def mlv_player_stats(
     Notes:
         * Data from the API behind Major League Volleyball's own site (https://mlvb.com); the league was the Pro Volleyball Federation until 2025. No key. Its terms bar robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else ``season_id``. ``mlv_seasons()`` gives both.
+        * Birth dates and ages are taken out of every answer, the raw one included.
         * The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on the own serve and ``side_out_points`` those on the other club's.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -496,6 +503,7 @@ def mlv_team_stats(
     Notes:
         * Data from the API behind Major League Volleyball's own site (https://mlvb.com); the league was the Pro Volleyball Federation until 2025. No key. Its terms bar robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else ``season_id``. ``mlv_seasons()`` gives both.
+        * Birth dates and ages are taken out of every answer, the raw one included.
         * The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on the own serve and ``side_out_points`` those on the other club's.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -522,7 +530,7 @@ def mlv_team_match_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Club statistics of a Major League Volleyball season, match by match.
+    """Club statistics of a Major League Volleyball regular season, match by match.
 
     Endpoint: ``GET https://mlvb.com/api/volley-station/team-stats/by/match``
     Example URL: https://mlvb.com/api/volley-station/team-stats/by/match?include=team%2CopponentTeam%2CscheduleEvent&filter%5Bseason_id%5D=36&filter%5Bteam_id%5D=5
@@ -558,6 +566,7 @@ def mlv_team_match_stats(
     Notes:
         * Data from the API behind Major League Volleyball's own site (https://mlvb.com); the league was the Pro Volleyball Federation until 2025. No key. Its terms bar robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else ``season_id``. ``mlv_seasons()`` gives both.
+        * Birth dates and ages are taken out of every answer, the raw one included.
         * The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on the own serve and ``side_out_points`` those on the other club's.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -625,6 +634,7 @@ def mlv_player_match_stats(
     Notes:
         * Data from the API behind Major League Volleyball's own site (https://mlvb.com); the league was the Pro Volleyball Federation until 2025. No key. Its terms bar robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else ``season_id``. ``mlv_seasons()`` gives both.
+        * Birth dates and ages are taken out of every answer, the raw one included.
         * The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on the own serve and ``side_out_points`` those on the other club's.
     """
     _caller_params = kwargs.pop("params", None) or {}

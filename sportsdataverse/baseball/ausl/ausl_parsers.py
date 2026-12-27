@@ -11,7 +11,7 @@ import re
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from sportsdataverse._league_feeds import BOOL, DATE, FLOAT, INT, STR, nodes, request_of, table
+from sportsdataverse._league_feeds import BOOL, DATE, FLOAT, INT, STR, nodes, request_of, table, without
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -132,7 +132,8 @@ _FIELDING = {
     "stolen_bases_allowed": ("SB", INT),
     "runners_caught_stealing": ("CS", INT),
 }
-_PLAYER = {"season": INT, "team": ("TEAM", STR), "player": ("ATHLETE", STR)}
+# a player who had more than one club has a dash for it
+_PLAYER = {"season": INT, "team": (without("TEAM", "–", "-"), STR), "player": ("ATHLETE", STR)}
 _TEAM = {"season": INT, "team": ("TEAM", STR)}
 PLAYER_BATTING = {**_PLAYER, **_BATTING}
 PLAYER_PITCHING = {**_PLAYER, "games": ("G", INT), "games_started": ("GS", INT), **_PITCHING}

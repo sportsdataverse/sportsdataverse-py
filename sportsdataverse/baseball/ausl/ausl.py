@@ -74,7 +74,7 @@ def ausl_schedule(
 
     Notes:
         * Data from the tables of the Athletes Unlimited Softball League's own site (https://theausl.com). No key. Its terms allow personal use and bar robots. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
-        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. A dash for the club is a player who had more than one. The player tables do not add up to the club tables exactly.
+        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. ``team`` is null for a player who had more than one. The player tables do not add up to the club tables exactly.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -128,7 +128,7 @@ def ausl_standings(
 
     Notes:
         * Data from the tables of the Athletes Unlimited Softball League's own site (https://theausl.com). No key. Its terms allow personal use and bar robots. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
-        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. A dash for the club is a player who had more than one. The player tables do not add up to the club tables exactly.
+        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. ``team`` is null for a player who had more than one. The player tables do not add up to the club tables exactly.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -182,7 +182,7 @@ def ausl_player_batting(
 
     Notes:
         * Data from the tables of the Athletes Unlimited Softball League's own site (https://theausl.com). No key. Its terms allow personal use and bar robots. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
-        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. A dash for the club is a player who had more than one. The player tables do not add up to the club tables exactly.
+        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. ``team`` is null for a player who had more than one. The player tables do not add up to the club tables exactly.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -236,7 +236,7 @@ def ausl_player_pitching(
 
     Notes:
         * Data from the tables of the Athletes Unlimited Softball League's own site (https://theausl.com). No key. Its terms allow personal use and bar robots. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
-        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. A dash for the club is a player who had more than one. The player tables do not add up to the club tables exactly.
+        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. ``team`` is null for a player who had more than one. The player tables do not add up to the club tables exactly.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -290,7 +290,7 @@ def ausl_player_fielding(
 
     Notes:
         * Data from the tables of the Athletes Unlimited Softball League's own site (https://theausl.com). No key. Its terms allow personal use and bar robots. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
-        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. A dash for the club is a player who had more than one. The player tables do not add up to the club tables exactly.
+        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. ``team`` is null for a player who had more than one. The player tables do not add up to the club tables exactly.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -344,7 +344,7 @@ def ausl_team_batting(
 
     Notes:
         * Data from the tables of the Athletes Unlimited Softball League's own site (https://theausl.com). No key. Its terms allow personal use and bar robots. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
-        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. A dash for the club is a player who had more than one. The player tables do not add up to the club tables exactly.
+        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. ``team`` is null for a player who had more than one. The player tables do not add up to the club tables exactly.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -398,7 +398,7 @@ def ausl_team_pitching(
 
     Notes:
         * Data from the tables of the Athletes Unlimited Softball League's own site (https://theausl.com). No key. Its terms allow personal use and bar robots. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
-        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. A dash for the club is a player who had more than one. The player tables do not add up to the club tables exactly.
+        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. ``team`` is null for a player who had more than one. The player tables do not add up to the club tables exactly.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -452,7 +452,7 @@ def ausl_team_fielding(
 
     Notes:
         * Data from the tables of the Athletes Unlimited Softball League's own site (https://theausl.com). No key. Its terms allow personal use and bar robots. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
-        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. A dash for the club is a player who had more than one. The player tables do not add up to the club tables exactly.
+        * The site gives no ids: a player is a last name and an initial, a club a short code in the player tables and a nickname elsewhere. ``team`` is null for a player who had more than one. The player tables do not add up to the club tables exactly.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}

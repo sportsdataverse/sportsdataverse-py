@@ -15,6 +15,8 @@ toc_max_heading_level: 2
 
 > **Note:** `person_id` is the same person in results, rankings and records; `athlete_id` is the number the athlete functions take. `world_aquatics_athletes()` gives both.
 
+> **Note:** An artistic swimming event of more than one routine is decided by their total. `world_aquatics_results()` has it, with the medals, in the rows where `is_summary` is true.
+
 **See also** (this API family):
 
 - [espn_water_polo_scoreboard](https://py.sportsdataverse.org/docs/water_polo/) — ESPN's college water polo
@@ -31,8 +33,8 @@ Swimming, diving, water polo, open water and artistic swimming competitions, wit
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `disciplines` | `discipline` |  |  | `Y` | Only this discipline: ``SW`` swimming, ``OW`` open water, ``DV`` diving, ``HD`` high diving, ``SY`` artistic swimming or ``WP`` water polo. |
-| `venueDateFrom` | `start` |  |  | `Y` | Only competitions from this day on (YYYY-MM-DD). |
-| `venueDateTo` | `end` |  |  | `Y` | Only competitions up to this day (YYYY-MM-DD). |
+| `venueDateFrom` | `start` |  |  | `Y` | Only competitions that end on this day or later (YYYY-MM-DD). |
+| `venueDateTo` | `end` |  |  | `Y` | Only competitions that start on this day or earlier (YYYY-MM-DD). |
 | `page` | `page` |  |  | `Y` | One page of 100, from 0; omitted, every page. |
 
 ### Returns {#world_aquatics_competitions-returns}
@@ -92,7 +94,7 @@ The events of an aquatics competition by sport, with the id each result function
 | `event_id` | String | Event id, as in world_aquatics_events(). |
 | `event` | String | Name of the event. |
 | `gender` | String | Gender of the event: Women, Men or Mixed. |
-| `heats` | Int64 | Number of heats, sessions or matches of the event. |
+| `heats` | Int64 | Number of heats, sessions or matches of the event, its summaries counted too. |
 | `phases` | List | Phases of the event, such as Heats and Finals. |
 | `is_official` | Boolean | Whether every heat's result is official. |
 
@@ -234,7 +236,7 @@ Who won each medal of an aquatics competition, in which event.
 | `medal` | String | Medal won: G gold, S silver or B bronze; null for none. |
 | `country_code` | String | Three-letter code of the country the athlete or team competes for. |
 | `name` | String | Name of the athlete, or of the country for a relay or team; null for a routine of several. |
-| `members` | List | Members of a relay, a team or a routine of several; null for a single athlete. |
+| `members` | List | Members of a relay, a team or a routine of several; null for a single athlete and where the site lists none. |
 | `person_id` | String | Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming. |
 | `age` | Int64 | Age of the athlete at the result. |
 | `time` | String | Time as World Aquatics writes it. |
@@ -279,15 +281,16 @@ Results of an aquatics event, heat by heat: rank, time or points, medal and reco
 | `event` | String | Name of the event. |
 | `phase` | String | Phase of the event, such as Finals. |
 | `heat` | String | Name of the heat, session or match group. |
+| `is_summary` | Boolean | Whether the row is the total of several routines in artistic swimming, not a result of its own. |
 | `sport_code` | String | Code of the sport, such as SW for swimming. |
 | `start_time` | Datetime | Start of the session, heat or match, UTC. |
 | `result_status` | String | State of the results, such as OFFICIAL. |
-| `rank` | Int64 | Rank in the phase; a tie gives both the same rank. |
+| `rank` | Int64 | Rank in the phase; a tie gives both the same rank, and a swim-off has none. |
 | `heat_rank` | Int64 | Rank in the heat. |
-| `medal` | String | Medal won: G gold, S silver or B bronze; null for none. |
+| `medal` | String | Medal won: G gold, S silver or B bronze; null for none. In artistic swimming of more than one routine it is on the summary. |
 | `country_code` | String | Three-letter code of the country the athlete or team competes for. |
 | `name` | String | Name of the athlete, or of the country for a relay or team; null for a routine of several. |
-| `members` | List | Members of a relay, a team or a routine of several; null for a single athlete. |
+| `members` | List | Members of a relay, a team or a routine of several; null for a single athlete and where the site lists none. |
 | `person_id` | String | Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming. |
 | `age` | Int64 | Age of the athlete at the result. |
 | `lane` | Int64 | Lane of the swimmer or relay. |
@@ -296,7 +299,7 @@ Results of an aquatics event, heat by heat: rank, time or points, medal and reco
 | `seconds` | Float64 | The time in seconds. |
 | `time_behind` | String | Time behind the winner, as World Aquatics writes it. |
 | `reaction_time` | Float64 | Reaction time at the start, in seconds. |
-| `points` | Float64 | World Aquatics points of the swim, or the points scored in a judged sport. |
+| `points` | Float64 | World Aquatics points of the swim, or the points scored in a judged sport; on a summary, the total of the routines. |
 | `points_behind` | Float64 | Points behind the leader. |
 | `record` | String | Record set, such as WR for a world record; null for none. |
 | `qualified` | String | Mark of a place in the next phase; null for none. |
@@ -341,7 +344,7 @@ Split times of a swimming or open water event, relay legs included.
 | `event` | String | Name of the event. |
 | `phase` | String | Phase of the event, such as Finals. |
 | `heat` | String | Name of the heat, session or match group. |
-| `country_code` | String | Three-letter code of the country the athlete or team competes for. |
+| `country_code` | String | Three-letter code of the country the athlete competes for; on a relay, the code of the relay. |
 | `name` | String | Name of the athlete, or of the country for a relay or team; null for a routine of several. |
 | `person_id` | String | Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming. |
 | `leg` | Int64 | Leg of the relay the swimmer swam; null outside relays. |
@@ -773,7 +776,7 @@ world_aquatics_water_polo_rankings(gender='F')
 
 ## world_aquatics_swimming_records
 
-The swimming records that stand: holder, time, date and place.
+The swimming records that stand: holder, time, date and place. A new record can be listed beside the one it beats.
 
 **Endpoint URL:** `GET https://api.worldaquatics.com/fina/records/SW`
 
@@ -792,6 +795,7 @@ The swimming records that stand: holder, time, date and place.
 | col_name | type | description |
 |---|---|---|
 | `record` | String | Code of the record, such as WR for the world record. |
+| `record_status` | Int64 | State of the record as World Aquatics codes it: 1 for a new one listed beside the record it beats, 2 for the others. |
 | `event` | String | Name of the event. |
 | `pool` | String | Pool: LCM is 50 meters, SCM 25 meters. |
 | `time` | String | Time as World Aquatics writes it. |

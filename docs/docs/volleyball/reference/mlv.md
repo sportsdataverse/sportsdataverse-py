@@ -13,6 +13,8 @@ toc_max_heading_level: 2
 
 > **Note:** Seasons 2024 on. A season has two ids: `mlv_standings()` takes `schedule_id`, everything else `season_id`. `mlv_seasons()` gives both.
 
+> **Note:** Birth dates and ages are taken out of every answer, the raw one included.
+
 > **Note:** The statistics are Volley Station's. `points` counts every point; `break_points` are those on the own serve and `side_out_points` those on the other club's.
 
 **See also** (this API family):
@@ -59,7 +61,7 @@ mlv_seasons()
 
 ## mlv_teams
 
-Major League Volleyball clubs, past ones included.
+Major League Volleyball clubs, past and coming ones, all-star teams and placeholders included.
 
 **Endpoint URL:** `GET https://mlvb.com/api/teams`
 
@@ -75,13 +77,13 @@ Major League Volleyball clubs, past ones included.
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | Club id, as in mlv_teams(). |
-| `team` | String | Name of the club. |
+| `team` | String | Name of the club; the site also lists all-star teams, such as Team Collier, and placeholders, such as No. 1 seed. |
 | `abbreviation` | String | Short code of the club. |
 | `slug` | String | Text id of the club in the site's links. |
 | `color` | String | Color of the club, as a hex code. |
 | `text_color` | String | Text color that goes with the club's color, as a hex code. |
-| `current_roster_id` | Int64 | Roster id of the club's newest season; null for a past club. |
-| `current_season_id` | Int64 | Season id of the club's newest season; null for a past club. |
+| `current_roster_id` | Int64 | Roster id of the newest season the site has a roster for; null for a club yet to play and for a placeholder. |
+| `current_season_id` | Int64 | Season id of the newest season the site has the club in; an older one for a past club, null for a placeholder and most all-star teams. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -123,10 +125,10 @@ Major League Volleyball matches with clubs, sets won, start, arena and status.
 | `is_time_tba` | Boolean | Whether the start time is still to be announced. |
 | `status` | String | State of the match, such as scheduled or completed. |
 | `home_team_id` | Int64 | Club id of the home club. |
-| `home_team` | String | Name of the home club. |
+| `home_team` | String | Name of the home club, without the playoff seed the site puts before it. At a neutral site it is the club the schedule lists as host, which the statistics do not always count as at home. |
 | `home_sets` | Int64 | Sets the home club won. |
 | `away_team_id` | Int64 | Club id of the visiting club. |
-| `away_team` | String | Name of the visiting club. |
+| `away_team` | String | Name of the visiting club, without the playoff seed the site puts before it. |
 | `away_sets` | Int64 | Sets the visiting club won. |
 | `is_neutral` | Boolean | Whether the match is at a neutral site. |
 | `arena` | String | Arena of the match. |
@@ -417,7 +419,7 @@ mlv_team_stats(season_id=36)
 
 ## mlv_team_match_stats
 
-Club statistics of a Major League Volleyball season, match by match.
+Club statistics of a Major League Volleyball regular season, match by match.
 
 **Endpoint URL:** `GET https://mlvb.com/api/volley-station/team-stats/by/match`
 

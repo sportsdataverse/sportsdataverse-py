@@ -68,8 +68,8 @@ def world_aquatics_competitions(
 
     Args:
         discipline: Only this discipline: ``SW`` swimming, ``OW`` open water, ``DV`` diving, ``HD`` high diving, ``SY`` artistic swimming or ``WP`` water polo.
-        start: Only competitions from this day on (YYYY-MM-DD).
-        end: Only competitions up to this day (YYYY-MM-DD).
+        start: Only competitions that end on this day or later (YYYY-MM-DD).
+        end: Only competitions that start on this day or earlier (YYYY-MM-DD).
         page: One page of 100, from 0; omitted, every page.
         return_parsed: parse the payload through parse_world_aquatics_competitions -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -100,6 +100,7 @@ def world_aquatics_competitions(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -163,6 +164,7 @@ def world_aquatics_events(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -220,6 +222,7 @@ def world_aquatics_schedule(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -277,6 +280,7 @@ def world_aquatics_medals(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -334,6 +338,7 @@ def world_aquatics_medalists(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -391,6 +396,7 @@ def world_aquatics_results(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -448,6 +454,7 @@ def world_aquatics_splits(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -505,6 +512,7 @@ def world_aquatics_dives(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -562,6 +570,7 @@ def world_aquatics_water_polo_matches(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -627,6 +636,7 @@ def world_aquatics_athletes(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -691,6 +701,7 @@ def world_aquatics_athlete_results(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -748,6 +759,7 @@ def world_aquatics_athlete_medals(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -815,6 +827,7 @@ def world_aquatics_swimming_rankings(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -880,6 +893,7 @@ def world_aquatics_open_water_rankings(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -939,6 +953,7 @@ def world_aquatics_water_polo_rankings(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -964,7 +979,7 @@ def world_aquatics_swimming_records(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The swimming records that stand: holder, time, date and place.
+    """The swimming records that stand: holder, time, date and place. A new record can be listed beside the one it beats.
 
     Endpoint: ``GET https://api.worldaquatics.com/fina/records/SW``
     Example URL: https://api.worldaquatics.com/fina/records/SW?pageSize=200&gender=F&pool=LCM&recordCode=WR
@@ -1002,6 +1017,7 @@ def world_aquatics_swimming_records(
         * Data from the API behind World Aquatics' own site (https://www.worldaquatics.com). No key. Its terms bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call reads the site when you run it, one request at a time.
         * Birth dates are taken out of every answer, the raw one included: many of the athletes are minors. Ages at the result are kept.
         * ``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the athlete functions take. ``world_aquatics_athletes()`` gives both.
+        * An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()`` has it, with the medals, in the rows where ``is_summary`` is true.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {

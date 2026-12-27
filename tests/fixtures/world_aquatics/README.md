@@ -24,3 +24,12 @@ lists are cut to their first members, and keys no parser reads (pictures, links,
 | `open_water_rankings.json` | `/fina/rankings/openWaterSwimming` | `gender=F` |
 | `water_polo_rankings.json` | `/fina/rankings/waterPolo` | `gender=F` |
 | `swimming_records.json` | `/fina/records/SW` | `gender=F` |
+
+`cases/` holds events and records that the samples above do not show, cut to a few countries:
+
+| File | Route | Arguments | Rows |
+|---|---|---|---|
+| `cases/results_duet.json` | `/fina/events/{event_id}` | `event_id=06aab40b-a579-48bf-a05b-42f15cc188ee` | artistic swimming duet: three routines and their totals |
+| `cases/results_team.json` | `/fina/events/{event_id}` | see `_request` | artistic swimming team: two routines and their total |
+| `cases/splits_neutral_relay.json` | `/fina/events/{event_id}` | `event_id=452ad4ce-feca-44ec-8a13-f8a468269795` | a relay filed under ROC whose swimmers are filed under RUS |
+| `cases/swimming_records_new.json` | `/fina/records/SW` | `gender=F, pool=SCM` | new records beside the ones they beat |

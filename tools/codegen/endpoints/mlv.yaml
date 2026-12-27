@@ -7,6 +7,7 @@ docstring:
     publishes no data from it: each call reads the site when you run it, one request at a time.'
   - 'Seasons 2024 on. A season has two ids: ``mlv_standings()`` takes ``schedule_id``, everything else
     ``season_id``. ``mlv_seasons()`` gives both.'
+  - Birth dates and ages are taken out of every answer, the raw one included.
   - The statistics are Volley Station's. ``points`` counts every point; ``break_points`` are those on
     the own serve and ``side_out_points`` those on the other club's.
   see_also:
@@ -26,7 +27,7 @@ endpoints:
   path: /api/teams
   returns_schema: native/mlv/teams
   short: teams
-  summary: Major League Volleyball clubs, past ones included.
+  summary: Major League Volleyball clubs, past and coming ones, all-star teams and placeholders included.
 - example_args:
     season_id: 36
   extra_params:
@@ -144,7 +145,7 @@ endpoints:
   path: /api/volley-station/team-stats/by/match
   returns_schema: native/mlv/team_match_stats
   short: team_match_stats
-  summary: Club statistics of a Major League Volleyball season, match by match.
+  summary: Club statistics of a Major League Volleyball regular season, match by match.
 - example_args:
     match_id: 514
   extra_params:

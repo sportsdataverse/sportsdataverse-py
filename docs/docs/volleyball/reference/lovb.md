@@ -86,7 +86,7 @@ lovb_schedule(season=2027)
 
 ## lovb_standings
 
-League One Volleyball standings: record, sets and points. Since 2027 the Eastern and the Western Conference have a table each.
+League One Volleyball standings: record, sets and points. Since 2027 the Eastern and the Western Conference have a table each. The matches of the LOVB Classic are not in it.
 
 **Endpoint URL:** `GET https://www.lovb.com/{season}/standings`
 

@@ -38,7 +38,7 @@ endpoints:
   returns_schema: native/lovb/standings
   short: standings
   summary: 'League One Volleyball standings: record, sets and points. Since 2027 the Eastern and the Western
-    Conference have a table each.'
+    Conference have a table each. The matches of the LOVB Classic are not in it.'
 - example_args: *id001
   parser: parse_lovb_team_stats
   path: /{season}/league-statistics

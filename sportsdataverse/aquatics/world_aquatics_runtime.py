@@ -10,7 +10,7 @@ import re
 from typing import Any
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse._league_feeds import LeagueFeed
+from sportsdataverse._league_feeds import LeagueFeed, without_birth_dates
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: list = []
@@ -23,17 +23,7 @@ FEED = LeagueFeed(
         r"/fina/athletes/(?P<athlete_id>\d+)/(?:results|medals)",
     )
 )
-_PRIVATE = frozenset({"dateOfBirth", "yearOfBirth", "DOB"})
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
-
-
-def _public(value: Any) -> Any:
-    """``value`` without birth dates, at every depth."""
-    if isinstance(value, list):
-        return [_public(v) for v in value]
-    if isinstance(value, dict):
-        return {k: _public(v) for k, v in value.items() if k not in _PRIVATE}
-    return value
 
 
 @_rt._no_content_is_empty
@@ -66,4 +56,4 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         if "/rankings/" not in url:
             raise
         raise AssetFetchError(f"{url} did not answer (an empty HTTP 404). Try again in a few minutes") from exc
-    return _public(body)
+    return without_birth_dates(body)

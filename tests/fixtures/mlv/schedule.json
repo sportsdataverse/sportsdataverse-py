@@ -28,7 +28,9 @@
    "presented_by": null,
    "presented_by_logo_id": 9107,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256597
+   "volley_station_match_id": 2256597,
+   "venue_type": "home",
+   "tba": "non_tba"
   },
   {
    "id": 589,
@@ -58,7 +60,9 @@
    "presented_by": null,
    "presented_by_logo_id": 9108,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256598
+   "volley_station_match_id": 2256598,
+   "venue_type": "home",
+   "tba": "non_tba"
   },
   {
    "id": 548,
@@ -88,7 +92,9 @@
    "presented_by": null,
    "presented_by_logo_id": 13325,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256599
+   "volley_station_match_id": 2256599,
+   "venue_type": "home",
+   "tba": "non_tba"
   },
   {
    "id": 562,
@@ -118,7 +124,9 @@
    "presented_by": null,
    "presented_by_logo_id": 9103,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256601
+   "volley_station_match_id": 2256601,
+   "venue_type": "home",
+   "tba": "non_tba"
   },
   {
    "id": 509,
@@ -148,7 +156,9 @@
    "presented_by": null,
    "presented_by_logo_id": 9108,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256600
+   "volley_station_match_id": 2256600,
+   "venue_type": "home",
+   "tba": "non_tba"
   },
   {
    "id": 519,
@@ -178,7 +188,9 @@
    "presented_by": null,
    "presented_by_logo_id": 13326,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256602
+   "volley_station_match_id": 2256602,
+   "venue_type": "home",
+   "tba": "non_tba"
   },
   {
    "id": 526,
@@ -208,7 +220,9 @@
    "presented_by": null,
    "presented_by_logo_id": 9107,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256603
+   "volley_station_match_id": 2256603,
+   "venue_type": "home",
+   "tba": "non_tba"
   },
   {
    "id": 494,
@@ -238,7 +252,9 @@
    "presented_by": null,
    "presented_by_logo_id": 9108,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256604
+   "volley_station_match_id": 2256604,
+   "venue_type": "home",
+   "tba": "non_tba"
   },
   {
    "id": 563,
@@ -268,7 +284,9 @@
    "presented_by": null,
    "presented_by_logo_id": 14001,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256605
+   "volley_station_match_id": 2256605,
+   "venue_type": "home",
+   "tba": "non_tba"
   },
   {
    "id": 590,
@@ -298,7 +316,9 @@
    "presented_by": null,
    "presented_by_logo_id": 9108,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256606
+   "volley_station_match_id": 2256606,
+   "venue_type": "home",
+   "tba": "non_tba"
   },
   {
    "id": 576,
@@ -328,7 +348,9 @@
    "presented_by": null,
    "presented_by_logo_id": 9107,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256607
+   "volley_station_match_id": 2256607,
+   "venue_type": "home",
+   "tba": "non_tba"
   },
   {
    "id": 591,
@@ -358,7 +380,9 @@
    "presented_by": null,
    "presented_by_logo_id": 13326,
    "mobile_presented_by_logo_id": null,
-   "volley_station_match_id": 2256609
+   "volley_station_match_id": 2256609,
+   "venue_type": "home",
+   "tba": "non_tba"
   }
  ],
  "_request": {

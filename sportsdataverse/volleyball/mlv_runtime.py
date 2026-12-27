@@ -1,6 +1,7 @@
 """HTTP getter for the API behind Major League Volleyball's site, mlvb.com.
 
-sdv-py calls it only when you call a function, one request at a time, and publishes no data from it.
+sdv-py calls it only when you call a function, one request at a time, and publishes no data from it. The
+players' birth dates and ages are taken out of every answer, the raw one too.
 """
 
 from __future__ import annotations
@@ -8,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse._league_feeds import LeagueFeed, at, later_page
+from sportsdataverse._league_feeds import LeagueFeed, at, later_page, without_birth_dates
 from sportsdataverse.errors import AssetFetchError
 
 __all__: list = []
@@ -38,6 +39,8 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         AssetFetchError: any other failed request, or a later page without its rows.
     """
     query = {"per_page": PAGE_ROWS, **(params or {})}
+    # the response cache would keep the birth dates
+    kwargs["cache_ttl"] = 0
     body = FEED.get(url, query, **kwargs)
     for page in range(2, int(at(body, "meta.last_page") or 1) + 1):
         with later_page(url, page):
@@ -45,4 +48,4 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         if not isinstance(rows, list):
             raise AssetFetchError(f"{url} answered page {page} without its rows")
         body["data"].extend(rows)
-    return body
+    return without_birth_dates(body, "age")

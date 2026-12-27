@@ -192,6 +192,19 @@ def without(path: str, *placeholders: Any) -> Callable[[dict[str, Any]], Any]:
     return value
 
 
+def without_birth_dates(value: Any, *also: str) -> Any:
+    """``value`` without birth dates, at every depth: keys that speak of birth in any spelling, ``DOB``, and ``also``."""
+    if isinstance(value, list):
+        return [without_birth_dates(item, *also) for item in value]
+    if isinstance(value, dict):
+        return {
+            key: without_birth_dates(item, *also)
+            for key, item in value.items()
+            if "birth" not in key.lower() and key.lower() not in {"dob", *also}
+        }
+    return value
+
+
 def request_of(raw: Any) -> dict[str, Any]:
     """The request stamp of a getter's answer (``{}`` when there is none)."""
     stamp = raw.get(REQUEST_KEY) if isinstance(raw, dict) else None

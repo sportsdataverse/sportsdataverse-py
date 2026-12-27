@@ -21,12 +21,25 @@ from sportsdataverse.baseball.ausl import ausl_parsers as ausl
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.volleyball import lovb_parsers as lovb
 from sportsdataverse.volleyball import mlv_parsers as mlv
+from sportsdataverse.volleyball import mlv_runtime
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def _load(stem: str, name: str) -> dict[str, Any]:
     return json.loads((FIXTURES / stem / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def _birth_keys(value: Any) -> set[str]:
+    if isinstance(value, list):
+        return set().union(*map(_birth_keys, value)) if value else set()
+    if isinstance(value, dict):
+        return {k for k in value if "birth" in k.lower() or k.lower() == "dob"} | _birth_keys(list(value.values()))
+    return set()
+
+
+def _saved(stem: str) -> list[Any]:
+    return [json.loads(p.read_text(encoding="utf-8")) for p in (FIXTURES / stem).rglob("*.json")]
 
 
 # -- League One Volleyball ------------------------------------------------------------------------------------------
@@ -116,12 +129,59 @@ def test_mlv_the_grades_of_a_box_score_add_up():
     assert df["team_id"].n_unique() == 2 and df["is_home"].n_unique() == 2
 
 
+MLV_SCHEDULES = ["schedule", "cases/schedule_2025", "cases/schedule_2026_playoffs", "cases/schedule_2027"]
+#: A title of 2025 with a slip: "Sand Diego Mojo at Vegas Thrill".
+MLV_MISSPELLED = 372
+
+
 def test_mlv_the_visitor_is_named_first_only_when_the_venue_is_away():
-    raw = _load("mlv", "schedule")
-    games = mlv.parse_mlv_schedule(raw)
-    titles = games.filter(pl.col("title").str.contains(" at "))
-    assert titles.height > 5
+    raws = [_load("mlv", name) for name in MLV_SCHEDULES]
+    assert {row["venue_type"] for raw in raws for row in raw["data"]} == {"home", "away", "neutral"}
+    games = pl.concat([mlv.parse_mlv_schedule(raw) for raw in raws])
+    titles = games.filter(pl.col("title").str.contains(" at ") & (pl.col("match_id") != MLV_MISSPELLED))
+    assert titles.height > 20
     assert (titles["away_team"] + " at " + titles["home_team"] == titles["title"]).all()
+    assert games.filter("is_neutral")["match_id"].to_list() == [636] and games["is_time_tba"].sum() >= 2
+
+
+@pytest.mark.parametrize("name", MLV_SCHEDULES)
+def test_mlv_every_club_of_the_schedule_has_its_plain_name(name):
+    raw = _load("mlv", name)
+    games = mlv.parse_mlv_schedule(raw)
+    names = set(games["home_team"]) | set(games["away_team"])
+    assert None not in names and not [n for n in names if any(c in n for c in "#.0123456789")]
+    ids = pl.concat([games.select(id=f"{side}_team_id", name=f"{side}_team") for side in ("home", "away")]).unique()
+    assert ids.height == ids["id"].n_unique() == ids["name"].n_unique()
+
+
+def test_mlv_the_saved_schedules_have_the_gaps_the_parser_fills():
+    named = [row["first_team_name"] for name in MLV_SCHEDULES for row in _load("mlv", name)["data"]]
+    assert None in named and "#1 Omaha Supernovas" in named and "No. 1 Indy Ignite" in named
+
+
+def test_mlv_a_club_the_answer_never_names_stays_null():
+    raw = {"data": [{"id": 1, "first_team_id": 6, "first_team_name": None, "second_team_id": 4}]}
+    assert mlv.parse_mlv_schedule(raw).select("home_team_id", "home_team").row(0) == (6, None)
+
+
+def test_mlv_no_birth_date_is_kept_or_returned(monkeypatch):
+    saved = _saved("mlv")
+    assert len(saved) == 13 and not _birth_keys(saved) and '"age"' not in json.dumps(saved)
+    asked = []
+
+    def fake(url: str, params: Any = None, **kwargs: Any) -> Any:
+        asked.append(kwargs)
+        player = {"full_name": "A", "birth_date": "x", "age": 1}
+        rows = [{"player": player, "player_roster": {"player": player, "weight": 1}}]
+        return {"data": rows, "meta": {"last_page": 2}}
+
+    monkeypatch.setattr(lf._rt, "_get", fake)
+    got = mlv_runtime._get("https://mlvb.com/api/rosters/278/player-rosters")
+    assert (
+        got["data"]
+        == [{"player": {"full_name": "A"}, "player_roster": {"player": {"full_name": "A"}, "weight": 1}}] * 2
+    )
+    assert [kwargs["cache_ttl"] for kwargs in asked] == [0, 0], "the response cache would keep the birth dates"
 
 
 # -- AUSL -----------------------------------------------------------------------------------------------------------
@@ -168,7 +228,53 @@ def test_ausl_the_second_2b_heading_is_stolen_bases():
     assert ausl.parse_ausl_player_batting(raw).select("doubles", "stolen_bases").row(0) == (4, 9)
 
 
+@pytest.mark.parametrize("name", ["player_pitching", "player_fielding"])
+def test_ausl_a_player_of_more_than_one_club_has_none(name):
+    raw = _load("ausl", name)
+    dashes = sum("–" in row["cells"][:1] for grid in raw["tables"] for row in grid["rows"])
+    teams = getattr(ausl, f"parse_ausl_{name}")(raw)["team"]
+    assert teams.null_count() == dashes > 0 and all(team.isalpha() for team in teams.drop_nulls())
+
+
 # -- World Aquatics -------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "name, final", [("results_duet", "Free Routine - Final"), ("results_team", "Free Routine")], ids=["duet", "team"]
+)
+def test_world_aquatics_the_total_of_the_routines_is_in_the_summary(name, final):
+    df = aquatics.parse_world_aquatics_results(_load("world_aquatics", f"cases/{name}"))
+    routine = {row["country_code"]: row for row in df.iter_rows(named=True) if row["heat"] == final}
+    technical = {row["country_code"]: row for row in df.iter_rows(named=True) if row["heat"] == "Technical Routine"}
+    total = df.filter(pl.col("heat") == "Finals Summary")
+    assert total["is_summary"].all() and total["medal"].to_list()[:2] == ["G", "S"]
+    for row in total.iter_rows(named=True):
+        country = row["country_code"]
+        assert row["points"] == pytest.approx(routine[country]["points"] + technical[country]["points"], abs=1e-4)
+        assert row["members"] == routine[country]["members"] and len(row["members"]) in (2, 8)
+    assert df.filter(~pl.col("is_summary"))["medal"].null_count() == df.filter(~pl.col("is_summary")).height
+
+
+def test_world_aquatics_a_swimming_summary_is_left_out():
+    raw = _load("world_aquatics", "cases/splits_neutral_relay")
+    assert [heat["Name"] for heat in raw["Heats"] if heat["IsSummary"]] == ["Heats Summary"]
+    for parse in (aquatics.parse_world_aquatics_results, aquatics.parse_world_aquatics_splits):
+        assert "Heats Summary" not in parse(raw)["heat"].to_list()
+
+
+def test_world_aquatics_a_relay_leg_keeps_the_relays_country():
+    raw = _load("world_aquatics", "cases/splits_neutral_relay")
+    # the swimmers of "ROC" are filed under "RUS"
+    assert "RUS" in json.dumps(raw)
+    splits, results = aquatics.parse_world_aquatics_splits(raw), aquatics.parse_world_aquatics_results(raw)
+    assert set(splits["country_code"]) == set(results["country_code"]) == {"ROC", "USA"}
+
+
+def test_world_aquatics_a_new_record_stands_beside_the_one_it_beats():
+    df = aquatics.parse_world_aquatics_swimming_records(_load("world_aquatics", "cases/swimming_records_new"))
+    new, old = (df.filter(pl.col("record_status") == status).sort("event") for status in (1, 2))
+    assert new.height == old.height == 3 and new["event"].to_list() == old["event"].to_list()
+    assert (new["seconds"] < old["seconds"]).all() and (new["record_date"] > old["record_date"]).all()
 
 
 def test_world_aquatics_relay_splits_end_at_the_final_time():
@@ -223,18 +329,17 @@ def test_world_aquatics_races_and_matches_add_up_to_the_ranking_points():
     assert teams.height == 4 and (teams["match_points"] - teams["total_points"]).abs().max() < 1e-6
 
 
-def _birth_keys(value: Any) -> set[str]:
-    if isinstance(value, list):
-        return set().union(*map(_birth_keys, value)) if value else set()
-    if isinstance(value, dict):
-        return {k for k in value if "birth" in k.lower() or k == "DOB"} | _birth_keys(list(value.values()))
-    return set()
-
-
 def test_world_aquatics_no_birth_date_is_kept_or_returned(monkeypatch):
-    saved = [json.loads(p.read_text(encoding="utf-8")) for p in (FIXTURES / "world_aquatics").glob("*.json")]
-    assert len(saved) == 16 and not _birth_keys(saved)
-    answer = {"Results": [{"FullName": "A", "DOB": "x", "SubResults": [{"dateOfBirth": "x", "yearOfBirth": 1}]}]}
+    saved = _saved("world_aquatics")
+    assert len(saved) == 20 and not _birth_keys(saved)
+    # every spelling the site uses: a swimmer's, a relay's and, in water polo, a player's
+    result = {
+        "FullName": "A",
+        "DOB": "x",
+        "SubResults": [{"dateOfBirth": "x", "yearOfBirth": 1}],
+        "TeamMembers": [{"FullName": "B", "DateOfBirth": "x"}],
+    }
+    answer = {"Results": [result]}
     asked = {}
 
     def fake(url: str, params: Any = None, **kwargs: Any) -> Any:
@@ -243,7 +348,7 @@ def test_world_aquatics_no_birth_date_is_kept_or_returned(monkeypatch):
 
     monkeypatch.setattr(lf._rt, "_get", fake)
     got = world_aquatics_runtime._get("https://api.worldaquatics.com/fina/events/e-1")
-    assert got["Results"] == [{"FullName": "A", "SubResults": [{}]}]
+    assert got["Results"] == [{"FullName": "A", "SubResults": [{}], "TeamMembers": [{"FullName": "B"}]}]
     assert asked["cache_ttl"] == 0, "the response cache would keep the birth dates"
 
 

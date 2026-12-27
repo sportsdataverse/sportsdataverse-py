@@ -89,7 +89,7 @@ def _place(key: str) -> Callable[[dict[str, Any]], str | None]:
 
 def _members(row: dict[str, Any]) -> list[str] | None:
     """The swimmers of a relay, the athletes of a routine or the players of a team."""
-    for key in ("SubResults", "Competitors", "TeamMembers"):
+    for key in ("SubResults", "Competitors", "Team.Competitors", "TeamMembers"):
         names = [str(node["FullName"]) for node in nodes(row, key) if node.get("FullName")]
         if len(names) > 1:
             return names
@@ -187,6 +187,7 @@ _HEAT = {
 }
 RESULTS = {
     **_HEAT,
+    "is_summary": BOOL,
     "sport_code": STR,
     "start_time": UTC,
     "result_status": STR,
@@ -351,6 +352,7 @@ WATER_POLO_RANKINGS = {
 }
 SWIMMING_RECORDS = {
     "record": ("recordName", STR),
+    "record_status": ("recordStatus", INT),
     "event": ("eventDisciplineName", STR),
     "pool": STR,
     "time": ("timeFormatted", STR),
@@ -379,7 +381,11 @@ def _asked(raw: Any, name: str) -> dict[str, Any]:
 
 
 def _heats(raw: Any) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
-    """Each result of an event with its heat. The summaries, which repeat the heats' results, are left out."""
+    """Each result of an event with its heat.
+
+    The summaries are left out, for they repeat the heats' results. Artistic swimming's stay: they alone hold the total of
+    the technical and the free routine, and the medal.
+    """
     event = {
         "event_id": at(raw, "Id"),
         "competition": at(raw, "EventName"),
@@ -387,12 +393,14 @@ def _heats(raw: Any) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
         "sport_code": at(raw, "SportCode"),
     }
     for heat in nodes(raw, "Heats"):
-        if heat.get("IsSummary"):
+        is_summary = bool(heat.get("IsSummary"))
+        if is_summary and event["sport_code"] != "SY":
             continue
         shared = {
             **event,
             "phase": heat.get("PhaseName"),
             "heat": heat.get("Name"),
+            "is_summary": is_summary,
             "start_time": heat.get("UtcDateTime"),
             "result_status": heat.get("ResultStatus"),
         }
@@ -512,6 +520,8 @@ def parse_world_aquatics_medalists(raw: Any, return_as_pandas: bool = False) -> 
 def parse_world_aquatics_results(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """One row per result in each heat; a relay or a routine is one row, with its members. Water polo has its own reader.
 
+    In artistic swimming the rows with ``is_summary`` hold the total of the routines, and the medal.
+
     Args:
         raw: The ``events`` answer of one event.
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -538,7 +548,7 @@ def parse_world_aquatics_splits(raw: Any, return_as_pandas: bool = False) -> pl.
         A frame with :data:`SPLITS` columns.
     """
     rows = [
-        {**split, **heat, **_who({"NAT": result.get("NAT"), **swimmer}), "leg": leg if len(swimmers) > 1 else None}
+        {**split, **heat, **_who({**swimmer, "NAT": result.get("NAT")}), "leg": leg if len(swimmers) > 1 else None}
         for heat, result in _heats(raw)
         for swimmers in [_swimmers(result)]
         for leg, swimmer in enumerate(swimmers, start=1)
@@ -681,7 +691,7 @@ def parse_world_aquatics_water_polo_rankings(raw: Any, return_as_pandas: bool = 
 
 
 def parse_world_aquatics_swimming_records(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per record that stands.
+    """One row per record that stands; a new one has a row of its own beside the record it beats.
 
     Args:
         raw: The ``records/SW`` answer.

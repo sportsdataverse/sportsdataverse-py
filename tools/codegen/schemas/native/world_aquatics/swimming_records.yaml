@@ -4,6 +4,9 @@ columns:
 - name: record
   type: character
   description: ''
+- name: record_status
+  type: integer
+  description: ''
 - name: event
   type: character
   description: ''

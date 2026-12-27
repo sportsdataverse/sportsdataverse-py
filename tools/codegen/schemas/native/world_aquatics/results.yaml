@@ -16,6 +16,9 @@ columns:
 - name: heat
   type: character
   description: ''
+- name: is_summary
+  type: logical
+  description: ''
 - name: sport_code
   type: character
   description: ''

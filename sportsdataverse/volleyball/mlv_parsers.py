@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
@@ -222,15 +223,33 @@ def _sum(row: dict[str, Any], *keys: str) -> int | None:
     return None if None in values else sum(int(v) for v in values if v is not None)
 
 
-def _sides(row: dict[str, Any]) -> dict[str, Any]:
+#: A playoff match names its clubs with their seed: ``"#1 Omaha Supernovas"``, ``"No. 2 Dallas Pulse"``.
+_SEED = re.compile(r"^(?:#|No\.\s*)\d+\s+")
+
+
+def _clubs(rows: list[dict[str, Any]]) -> dict[Any, str]:
+    """The clubs' names by id. The site leaves a club's name out of some matches and has it in others."""
+    return {
+        row.get(f"{prefix}_team_id"): _SEED.sub("", str(row[f"{prefix}_team_name"]))
+        for row in rows
+        for prefix in ("first", "second")
+        if row.get(f"{prefix}_team_name")
+    }
+
+
+def _sides(row: dict[str, Any], clubs: dict[Any, str]) -> dict[str, Any]:
     """A match with its clubs by venue: the first one is the visitor when the venue is ``away``."""
     home, away = ("second", "first") if row.get("venue_type") == "away" else ("first", "second")
     return {
         **row,
         **{
-            f"{side}_{name}": row.get(f"{prefix}_team_{key}")
+            f"{side}_{name}": value
             for side, prefix in (("home", home), ("away", away))
-            for name, key in (("team_id", "id"), ("team", "name"), ("sets", "score"))
+            for name, value in (
+                ("team_id", row.get(f"{prefix}_team_id")),
+                ("team", clubs.get(row.get(f"{prefix}_team_id"))),
+                ("sets", row.get(f"{prefix}_team_score")),
+            )
         },
     }
 
@@ -253,7 +272,7 @@ def parse_mlv_seasons(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
 
 def parse_mlv_teams(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per club, past ones included.
+    """One row per club, with past and coming ones, all-star teams and placeholders of the schedule.
 
     Args:
         raw: The ``teams`` answer.
@@ -275,7 +294,9 @@ def parse_mlv_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
     Returns:
         A frame with :data:`SCHEDULE` columns.
     """
-    return table([_sides(row) for row in nodes(raw, "data")], SCHEDULE, return_as_pandas)
+    rows = nodes(raw, "data")
+    clubs = _clubs(rows)
+    return table([_sides(row, clubs) for row in rows], SCHEDULE, return_as_pandas)
 
 
 def parse_mlv_standings(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:

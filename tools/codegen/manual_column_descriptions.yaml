@@ -132543,13 +132543,15 @@ mlv_seasons:
   schedule_id: Schedule id, as in mlv_seasons(); the one mlv_standings() takes.
 mlv_teams:
   team_id: Club id, as in mlv_teams().
-  team: Name of the club.
+  team: Name of the club; the site also lists all-star teams, such as Team Collier, and placeholders, such as No. 1
+    seed.
   abbreviation: Short code of the club.
   slug: Text id of the club in the site's links.
   color: Color of the club, as a hex code.
   text_color: Text color that goes with the club's color, as a hex code.
-  current_roster_id: Roster id of the club's newest season; null for a past club.
-  current_season_id: Season id of the club's newest season; null for a past club.
+  current_roster_id: Roster id of the newest season the site has a roster for; null for a club yet to play and for a placeholder.
+  current_season_id: Season id of the newest season the site has the club in; an older one for a past club, null for a
+    placeholder and most all-star teams.
 mlv_schedule:
   match_id: Match id, as in mlv_schedule().
   season_id: Season id, as in mlv_seasons().
@@ -132557,10 +132559,11 @@ mlv_schedule:
   is_time_tba: Whether the start time is still to be announced.
   status: State of the match, such as scheduled or completed.
   home_team_id: Club id of the home club.
-  home_team: Name of the home club.
+  home_team: Name of the home club, without the playoff seed the site puts before it. At a neutral site it is the club the
+    schedule lists as host, which the statistics do not always count as at home.
   home_sets: Sets the home club won.
   away_team_id: Club id of the visiting club.
-  away_team: Name of the visiting club.
+  away_team: Name of the visiting club, without the playoff seed the site puts before it.
   away_sets: Sets the visiting club won.
   is_neutral: Whether the match is at a neutral site.
   arena: Arena of the match.
@@ -132756,7 +132759,7 @@ ausl_schedule:
 ausl_standings:
   season: Season, the calendar year it is played in.
   team: 'Club: a nickname, or a short code in the player tables.'
-  made_playoffs: Whether the site marks the club as in the playoffs.
+  made_playoffs: Whether the site marks the club as in the playoffs; false for every club until they are decided.
   wins: Games won in the season.
   losses: Games lost in the season.
   win_percentage: Share of its games the club won.
@@ -132766,7 +132769,7 @@ ausl_standings:
   run_differential: Runs scored less runs allowed.
 ausl_player_batting:
   season: Season, the calendar year it is played in.
-  team: Short code of the club; a dash is a player who had more than one.
+  team: Short code of the club; null for a player who had more than one.
   player: 'Player as the site prints it: last name, then initial.'
   games: Games played in the season.
   at_bats: Times at bat, walks left out.
@@ -132785,7 +132788,7 @@ ausl_player_batting:
   ops: On-base percentage plus slugging percentage.
 ausl_player_pitching:
   season: Season, the calendar year it is played in.
-  team: Short code of the club; a dash is a player who had more than one.
+  team: Short code of the club; null for a player who had more than one.
   player: 'Player as the site prints it: last name, then initial.'
   games: Games played in the season.
   games_started: Games the pitcher started.
@@ -132807,7 +132810,7 @@ ausl_player_pitching:
   shutouts: Shutouts pitched.
 ausl_player_fielding:
   season: Season, the calendar year it is played in.
-  team: Short code of the club; a dash is a player who had more than one.
+  team: Short code of the club; null for a player who had more than one.
   player: 'Player as the site prints it: last name, then initial.'
   positions: Positions played, with commas between them.
   putouts: Putouts in the field.
@@ -132884,7 +132887,7 @@ world_aquatics_events:
   event_id: Event id, as in world_aquatics_events().
   event: Name of the event.
   gender: 'Gender of the event: Women, Men or Mixed.'
-  heats: Number of heats, sessions or matches of the event.
+  heats: Number of heats, sessions or matches of the event, its summaries counted too.
   phases: Phases of the event, such as Heats and Finals.
   is_official: Whether every heat's result is official.
 world_aquatics_schedule:
@@ -132924,7 +132927,7 @@ world_aquatics_medalists:
   medal: 'Medal won: G gold, S silver or B bronze; null for none.'
   country_code: Three-letter code of the country the athlete or team competes for.
   name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
-  members: Members of a relay, a team or a routine of several; null for a single athlete.
+  members: Members of a relay, a team or a routine of several; null for a single athlete and where the site lists none.
   person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
   age: Age of the athlete at the result.
   time: Time as World Aquatics writes it.
@@ -132935,15 +132938,17 @@ world_aquatics_results:
   event: Name of the event.
   phase: Phase of the event, such as Finals.
   heat: Name of the heat, session or match group.
+  is_summary: Whether the row is the total of several routines in artistic swimming, not a result of its own.
   sport_code: Code of the sport, such as SW for swimming.
   start_time: Start of the session, heat or match, UTC.
   result_status: State of the results, such as OFFICIAL.
-  rank: Rank in the phase; a tie gives both the same rank.
+  rank: Rank in the phase; a tie gives both the same rank, and a swim-off has none.
   heat_rank: Rank in the heat.
-  medal: 'Medal won: G gold, S silver or B bronze; null for none.'
+  medal: 'Medal won: G gold, S silver or B bronze; null for none. In artistic swimming of more than one routine it is on
+    the summary.'
   country_code: Three-letter code of the country the athlete or team competes for.
   name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
-  members: Members of a relay, a team or a routine of several; null for a single athlete.
+  members: Members of a relay, a team or a routine of several; null for a single athlete and where the site lists none.
   person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
   age: Age of the athlete at the result.
   lane: Lane of the swimmer or relay.
@@ -132952,7 +132957,7 @@ world_aquatics_results:
   seconds: The time in seconds.
   time_behind: Time behind the winner, as World Aquatics writes it.
   reaction_time: Reaction time at the start, in seconds.
-  points: World Aquatics points of the swim, or the points scored in a judged sport.
+  points: World Aquatics points of the swim, or the points scored in a judged sport; on a summary, the total of the routines.
   points_behind: Points behind the leader.
   record: Record set, such as WR for a world record; null for none.
   qualified: Mark of a place in the next phase; null for none.
@@ -132963,7 +132968,7 @@ world_aquatics_splits:
   event: Name of the event.
   phase: Phase of the event, such as Finals.
   heat: Name of the heat, session or match group.
-  country_code: Three-letter code of the country the athlete or team competes for.
+  country_code: Three-letter code of the country the athlete competes for; on a relay, the code of the relay.
   name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
   person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
   leg: Leg of the relay the swimmer swam; null outside relays.
@@ -133097,6 +133102,8 @@ world_aquatics_water_polo_rankings:
   match_points: Ranking points from the match.
 world_aquatics_swimming_records:
   record: Code of the record, such as WR for the world record.
+  record_status: 'State of the record as World Aquatics codes it: 1 for a new one listed beside the record it beats, 2 for the
+    others.'
   event: Name of the event.
   pool: 'Pool: LCM is 50 meters, SCM 25 meters.'
   time: Time as World Aquatics writes it.

@@ -9,6 +9,8 @@ docstring:
     Ages at the result are kept.'
   - '``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the
     athlete functions take. ``world_aquatics_athletes()`` gives both.'
+  - An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()``
+    has it, with the medals, in the rows where ``is_summary`` is true.
   raises:
   - 'sportsdataverse.errors.NoDataError: World Aquatics has no such competition, event or athlete.'
   - 'ValueError: an argument World Aquatics rejected (HTTP 400 or 422), or a list of over 50 pages.'
@@ -32,11 +34,11 @@ endpoints:
     name: discipline
     query_key: disciplines
     type: str
-  - description: Only competitions from this day on (YYYY-MM-DD).
+  - description: Only competitions that end on this day or later (YYYY-MM-DD).
     name: start
     query_key: venueDateFrom
     type: str
-  - description: Only competitions up to this day (YYYY-MM-DD).
+  - description: Only competitions that start on this day or earlier (YYYY-MM-DD).
     name: end
     query_key: venueDateTo
     type: str
@@ -284,7 +286,8 @@ endpoints:
   path: /fina/records/SW
   returns_schema: native/world_aquatics/swimming_records
   short: swimming_records
-  summary: 'The swimming records that stand: holder, time, date and place.'
+  summary: 'The swimming records that stand: holder, time, date and place. A new record can be listed
+    beside the one it beats.'
 getter_module: sportsdataverse.aquatics.world_aquatics_runtime
 host: https://api.worldaquatics.com
 module: world_aquatics
