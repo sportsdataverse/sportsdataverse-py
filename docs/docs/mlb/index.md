@@ -98,7 +98,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 - [`mlb_win_probability_added`](reference/additional/models-and-calculators#mlb_win_probability_added)
 - [`pbp_base_out_states`](reference/additional/models-and-calculators#pbp_base_out_states)
 - [`pearson_corr`](reference/additional/models-and-calculators#pearson_corr)
-- [`prop_over_prob`](reference/additional/models-and-calculators#prop_over_prob)
+- [`prop_over_prob`](reference/additional/models-and-calculators-2#prop_over_prob)
 - [`run_value`](reference/additional/models-and-calculators-2#run_value)
 - [`spearman_corr`](reference/additional/models-and-calculators-2#spearman_corr)
 

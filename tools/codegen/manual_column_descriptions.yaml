@@ -2698,9 +2698,10 @@ build_we_table:
   base_state: 3-char base occupancy code.
   half: Half-inning ("top" or "bottom").
   home_win_exp: Laplace-smoothed empirical P(home team wins | state bucket).
-  inning_capped: Inning number, capped at 9 (extra innings pooled with the 9th).
+  inning_capped: Inning number; 10 is every inning past the scheduled ones.
   n: Plate appearances observed in this state bucket.
   outs_start: Outs before the play (0-2).
+  scheduled_innings: 'Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9.'
   score_diff_bucket: home minus away score, clipped to [-6, 6].
 cat_goalie_detail:
   player_games_played: Number of games in which the goalie appeared during the relevant tracking period.
@@ -50791,24 +50792,26 @@ load_mlb_leverage_index:
   base_state: Three-character pre-play base occupancy where each slot carries its base number when occupied and an underscore
     when empty, so ___ is bases empty and _2_ is a runner on second only.
   half: Half-inning, top (away team batting) or bottom (home team batting).
-  inning_capped: Inning number with the ninth and every extra inning collapsed into 9, the same buckets as load_mlb_we_table.
+  inning_capped: Inning number, with every inning past the scheduled ones as 10, the same buckets as load_mlb_we_table.
   leverage_index: Expected absolute change in home win expectancy that a plate appearance starting in this state causes
     (WE read from one table pooled over the 2015-2026 regular seasons; the game's result after its last PA), divided by
     the season's plate-appearance-weighted average of that quantity, so 1.0 is an average situation and 2.0 twice as
     pivotal.
   n: Plate appearances observed in this state bucket that season, the sample behind leverage_index.
   outs_start: Outs already recorded when the plate appearance began (0-2).
+  scheduled_innings: 'Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9.'
   score_diff_bucket: Home score minus away score before the play, clipped to the range -6 through +6.
   season: MLB season (calendar year).
   thin: True when n is below 50, a small-sample flag; larger buckets also vary noticeably from one season to the next.
 load_mlb_we_table:
   base_state: Three-character pre-play base occupancy where each slot carries its base number when occupied and an underscore
     when empty, so ___ is bases empty and 123 is bases loaded.
-  inning_capped: Inning number with the ninth and every extra inning collapsed into 9, so extras share the ninth-inning win-expectancy
-    cells.
+  inning_capped: Inning number, with every inning past the scheduled ones as 10. Until December 2026 it stopped at 9 and mixed
+    the ninth with extra innings.
   n: Plate appearances observed in this state bucket, the sample size behind the Laplace-smoothed home_win_exp.
   outs_start: Outs already recorded when the plate appearance began, normally 0 through 2, though a handful of published rows
     carry a stale 3 that the RE24 matrix filters out but this table does not.
+  scheduled_innings: 'Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9.'
   score_diff_bucket: Home score minus away score before the play, clipped to the range -6 through +6 so blowouts collapse
     into the end buckets.
   thin: Whether the win-expectancy cell was estimated from a thin sample of historical games.
@@ -88079,11 +88082,12 @@ x_era:
   x_woba: Expected wOBA allowed, the mean of Statcast estimated_woba_using_speedangle over the pitcher's pitches that carry one (batted balls).
   x_era: Parametric xERA, league ERA + (x_woba - league wOBA) / wOBA scale * PA per 9, from the season's league baselines.
 leverage_index:
-  inning_capped: Inning of the state bucket, capped at 9 (extra innings share the ninth's bucket).
+  inning_capped: Inning of the state bucket; 10 is every inning past the scheduled ones.
   half: Half inning of the state bucket, top or bottom.
   base_state: Base occupancy of the state as three characters (first, second, third), e.g. 1_3 for runners on first and third.
   outs_start: Outs before the play, 0-2.
   score_diff_bucket: Home minus away score at the state, clipped to [-6, 6].
+  scheduled_innings: 'Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9.'
 load_rosters:
   status: Roster status code nflverse assigns the player for that season, e.g. ACT (active), RES (reserve) or INA (inactive).
 elh_game_ids:
