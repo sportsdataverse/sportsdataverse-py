@@ -25,7 +25,7 @@ from __future__ import annotations
 from typing import Any
 from collections.abc import Callable
 
-from sportsdataverse._codegen_runtime import _CHROME_UA, _json_text, _transport_errors
+from sportsdataverse._codegen_runtime import _CHROME_UA, _JsonData, _json_text, _transport_errors
 from sportsdataverse.dl_utils import _ENV_TIMEOUT, _env_int
 
 __all__ = ["_get", "site_headers"]
@@ -88,7 +88,7 @@ def _get(
     transport: Transport | None = None,
     proxy_url: str | None = None,
     **kwargs: Any,
-) -> dict | list:
+) -> _JsonData:
     """GET a 247sports.com site-page ``*.json`` route and return its JSON body.
 
     Auth-free and slash-preserving (see the module docstring for why): a single

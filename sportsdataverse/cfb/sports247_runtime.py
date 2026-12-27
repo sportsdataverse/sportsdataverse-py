@@ -45,7 +45,7 @@ import threading
 from typing import Any
 from collections.abc import Callable
 
-from sportsdataverse._codegen_runtime import _CHROME_UA, _json_text, _transport_errors
+from sportsdataverse._codegen_runtime import _CHROME_UA, _JsonData, _json_text, _transport_errors
 from sportsdataverse.dl_utils import _ENV_TIMEOUT, _env_int
 
 __all__ = ["_get", "rdb_headers"]
@@ -150,7 +150,7 @@ def _get(
     proxy_url: str | None = None,
     auth: bool = True,
     **kwargs: Any,
-) -> dict | list:
+) -> _JsonData:
     """GET an ipa.247sports.com RDB route and return its JSON body.
 
     Attaches the cached guest bearer JWT (minting it on first use) so the gated

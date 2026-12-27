@@ -15,7 +15,7 @@ from typing import Any
 from collections.abc import Callable
 from urllib.parse import urlparse
 
-from sportsdataverse._codegen_runtime import _json_text, _transport_errors, _wire_text
+from sportsdataverse._codegen_runtime import _JsonData, _json_text, _transport_errors, _wire_text
 from sportsdataverse.errors import AssetFetchError, EmptyResponseWarning
 
 __all__ = ["_get", "season_latest_with_data", "stats_headers"]
@@ -228,7 +228,7 @@ def _get(
     transport: Transport | None = None,
     proxy_url: str | None = None,
     **kwargs: Any,
-) -> dict:
+) -> _JsonData:
     """Fetch a stats.nba.com (or stats.wnba.com) endpoint and return parsed JSON.
 
     Handles the JA3/TLS browser-fingerprint requirement by routing live calls
