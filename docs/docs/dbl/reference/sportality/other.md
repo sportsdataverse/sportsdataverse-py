@@ -775,6 +775,7 @@ Stats table of one module for a season (players, teams, games, standings).
 | `stl` | Int64 | Steals (total). |
 | `plus` | Int64 | Team points scored while the player was on court (total; unverified). |
 | `minus` | Int64 | Opponent points scored while the player was on court (total; unverified). |
+| `info_birth_date` | Date | Player's date of birth (Date); null when the site has none or sends no valid date, and on team and game rows. |
 | `fgm` | Int64 | Field goals made (total). |
 | `fga` | Int64 | Field goals attempted (total). |
 | `fg_perc` | Float64 | Field-goal percentage, 0-100. |

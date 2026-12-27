@@ -53,6 +53,7 @@ Player career totals, one row per ssgt.
 | `info_full_name` | String | Full display name of the player. |
 | `info_first_name` | String | Given (first) name(s) of the player. |
 | `info_last_name` | String | Family name (surname) of the player. |
+| `info_birth_date` | Date | Player's date of birth (Date); null when the site has none or sends no valid date. |
 | `info_nationality` | String | ISO 3166-1 alpha-2 country code. |
 | `info_gender` | String | Gender of the person as recorded by the site (male in every row seen). |
 | `info_age_value` | Int64 | Age in whole years. |
@@ -117,6 +118,7 @@ Player bio plus playerExtIds (the Genius person id).
 | `created_by` | String | Creating site instance. |
 | `creator_site` | String | Unobserved: null in every sample and every full body. When filled: Creating site (null). |
 | `height` | Int64 | Height of the player in centimeters. |
+| `birth_date` | Date | Player's date of birth (Date); null when the site has none or sends no valid date. |
 | `deleted` | Boolean | Soft-delete flag. |
 | `first_name` | String | Given (first) name(s) of the player. |
 | `gender` | String | Gender of the person as recorded by the site (male in every row seen). |
@@ -166,6 +168,7 @@ Player profile: age, height, position, season and career totals.
 | `full_name` | String | Full display name of the player. |
 | `first_name` | String | Given (first) name(s) of the player. |
 | `last_name` | String | Family name (surname) of the player. |
+| `birth_date` | Date | Player's date of birth (Date); null when the site has none or sends no valid date. |
 | `nationality` | String | ISO 3166-1 alpha-2 country code. |
 | `gender` | String | Gender of the team or player: male or female (every record on this host is male). |
 | `age_value` | Int64 | Age in whole years. |
