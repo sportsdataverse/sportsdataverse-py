@@ -1197,11 +1197,11 @@ def test_espn_golf_team_format_teams_and_standings(league, min_teams):
     if standings.height >= min_teams:
         return
     # ESPN adds a team to a season's table once it has played, so an opening week holds fewer (TGL, 2026-12-27: 2 teams
-    # after the first match, 4 after the second). Then the season's own matches say who must be in the table, with a
-    # day for ESPN to add them, and last season's table must be whole.
+    # after the first match, 4 after the second). Then the season's own matches say who must be in the table
+    # (36 hours after the match starts, so ESPN has a day to add them), and last season's table must be whole.
     season = espn_golf_scoreboard(league=league, return_parsed=False)["leagues"][0]["season"]["year"]
     now = datetime.datetime.now(datetime.timezone.utc)
-    settled = (now - datetime.timedelta(days=1)).strftime("%Y-%m-%dT%H:%MZ")  # ESPN's own format compares as text
+    settled = (now - datetime.timedelta(hours=36)).strftime("%Y-%m-%dT%H:%MZ")  # ESPN's own format compares as text
     begun, due = set(), set()
     for year in (season - 1, season):  # a season's matches run from December to March
         for event in espn_golf_scoreboard(league=league, dates=year, return_parsed=False)["events"]:

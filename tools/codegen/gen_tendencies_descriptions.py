@@ -20,6 +20,7 @@ _tendencies_descs.yaml``, right after that re-capture.
 
 from __future__ import annotations
 
+import re
 import pathlib
 import sys
 
@@ -132,6 +133,8 @@ def describe(col: str, subject: str = "team") -> str | None:
             "null when the denominator is 0."
         )
     context = any(base.endswith(f"_{c}") for c in CONTEXT_GAMES)
+    if base.startswith("ties_"):  # the loss formula of the defense takes the defense's own counts
+        text = re.sub(r"\b(games|wins|ties)_", r"def_\1_", text)
     side = ", with the game context read from the defending team's side (def_ctx_*)" if context else ""
     return (
         f"Defense-allowed twin of {base} -- the same measure over the opposing offenses' plays while this "
