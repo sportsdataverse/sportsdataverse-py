@@ -459,6 +459,8 @@ def fit_shot_xg(pbp: pl.DataFrame) -> ShotXGModel:
     if len(np.unique(y)) < 2:
         return ShotXGModel(model=None, features=features, fallback_rate=float(y.mean()))
 
-    clf = LogisticRegression(max_iter=1000)
+    # sklearn's default tol (1e-4) stops short of the optimum on these unscaled features, at a point that depends on
+    # the processor: the zone entry value fitted on it was 0.1101 on some machines and 0.1103 on others.
+    clf = LogisticRegression(max_iter=1000, tol=1e-8)
     clf.fit(x, y)
     return ShotXGModel(model=clf, features=features, fallback_rate=float(y.mean()))
