@@ -317,7 +317,10 @@ def prepare_cup(
     played = _overtime_rule(group_games.filter(done), ot_points)
 
     def ix(frame: pl.DataFrame, col: str) -> np.ndarray:
-        return np.array([index[t] for t in frame.get_column(col).to_list()], dtype=np.int64)
+        indices: np.ndarray[tuple[int, ...], np.dtype[np.int64]] = np.array(
+            [index[t] for t in frame.get_column(col).to_list()], dtype=np.int64
+        )
+        return indices
 
     future = group_games.filter(~done)
     knockout: dict[frozenset[int], tuple[int, int, float]] = {}
@@ -405,11 +408,13 @@ def _order_cup(
     def values(c: str, block: list[int]) -> np.ndarray | None:
         b = np.array(block)
         if c != "head_to_head":
-            return stat[c][b]
+            ranking: np.ndarray = stat[c][b]
+            return ranking
         met = tab.met[np.ix_(b, b)]
         if np.any(met + np.eye(b.size) == 0):  # head-to-head counts once every tied team has met
             return None
-        return tab.h2h[np.ix_(b, b)].sum(1) / met.sum(1)
+        win_rate: np.ndarray[tuple[int, ...], np.dtype[np.float64]] = tab.h2h[np.ix_(b, b)].sum(1) / met.sum(1)
+        return win_rate
 
     tiebreak: list[str | None] = [None] * n
     for g in np.unique(cup.group):
@@ -554,7 +559,7 @@ def simulate_cup_draws(
 
     def play(h: np.ndarray, a: np.ndarray, neutral: bool, knockout: bool = True) -> np.ndarray:
         """Home margins of one game per season; a knockout game already played keeps its result."""
-        m = (net[rows, h] - net[rows, a] + (0.0 if neutral else 2.0 * model.hfa)) * model.poss / 100.0
+        m: np.ndarray = (net[rows, h] - net[rows, a] + (0.0 if neutral else 2.0 * model.hfa)) * model.poss / 100.0
         m = m + noise[h, a] * rng.standard_normal(n_sims)
         for pair, (kh, _, km) in cup.knockout.items() if knockout else ():
             x, y = tuple(pair)
@@ -563,7 +568,9 @@ def simulate_cup_draws(
         return m
 
     def by_seed(c: str, k: int) -> np.ndarray:
-        return np.argmax((seed == k) & (cup.conf == c)[None, :], axis=1)
+        matches = (seed == k) & (cup.conf == c)[None, :]
+        teams: np.ndarray[tuple[int, ...], np.dtype[np.intp]] = np.argmax(matches, axis=1)
+        return teams
 
     semi, fin, champ = np.zeros(shape, dtype=bool), np.zeros(shape, dtype=bool), np.zeros(shape, dtype=bool)
     games: list[tuple[np.ndarray, np.ndarray, np.ndarray, str]] = []

@@ -417,3 +417,14 @@ def test_generated_wrapper_builds_the_url(monkeypatch: pytest.MonkeyPatch) -> No
     assert seen["url"] == f"{HOST}/games/20261105000325"
     mod.nl_player_stats(season=2026, phase=4940)
     assert (seen["url"], seen["params"]) == (f"{HOST}/player", {"season": 2026, "phase": 4940})
+
+
+def test_missing_identity_in_a_real_national_league_answer():
+    page = _load(f"full/{GAME}")
+    game = page["overview"].pop("gameId")
+    url = f"{HOST}/games/{game}"
+    with pytest.raises(AssetFetchError, match="page carries no digit-string id") as caught:
+        rt._check(url, None, page)
+    assert url in str(caught.value)
+    page["overview"]["gameId"] = game
+    rt._check(url, None, page)

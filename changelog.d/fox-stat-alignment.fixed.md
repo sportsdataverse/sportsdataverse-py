@@ -1,0 +1,1 @@
+- **College football:** Keep Fox stats in their indexed columns when a cell is missing. (#2196)

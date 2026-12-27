@@ -898,7 +898,7 @@ def test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths(tmp_pa
 
     original = espn_game_xwalk.espn_schedule_side
     plan = dd.build_plan(ROOT)
-    cases = [c for c in plan["replay_cases"] if "invoke" in c]
+    cases = [c for c in plan["replay_cases"] if c.get("invoke") in dd._PRODUCERS]
     assert len(cases) == 16
     results = dd.run_cases(cases, ROOT, ROOT)
     assert espn_game_xwalk.espn_schedule_side is original
@@ -994,13 +994,15 @@ def test_a_crosswalk_needs_both_captures(tmp_path):
 def test_replay_provenance_includes_both_crosswalk_inputs_and_provider_modes():
     sources = json.loads((ROOT / "tests/fixtures/replay_sources.json").read_text(encoding="utf-8"))
     dd.verify_replay_sources(ROOT, sources)
-    cases = [*dd._provider_cases(ROOT), *dd._producer_cases(ROOT)]
+    cases = [*dd._provider_cases(ROOT), *dd._producer_cases(ROOT), *dd.feeds.extra_cases(ROOT)]
     plan = dd._complete_plan(cases, {}, set())
     index = dd._fixture_index(ROOT, plan["replay_cases"])
     assert index[dd._XWALK_SCHEDULE]["uses"][0]["transform"] == "ncaa.build_season_xwalk"
     assert len(index["tests/fixtures/kalshi/events.json"]["uses"]) == 2
     expected = {row["file"]: row["sha256"] for group in sources["groups"] for row in group["captures"]}
-    assert {path: entry["sha256"] for path, entry in index.items()} == expected
+    measured = {path: entry["sha256"] for path, entry in index.items()}
+    measured.update({path: dd._capture_digest(ROOT / path) for path in dd.http.captures()})
+    assert measured == expected
 
 
 @pytest.mark.parametrize(

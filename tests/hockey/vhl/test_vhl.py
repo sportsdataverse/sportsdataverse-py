@@ -650,3 +650,17 @@ def test_transport_pins_only_the_www_host(monkeypatch):
     (www, www_kw), (online, online_kw) = seen
     assert www_kw["curl_options"] == {curl_cffi.CurlOpt.RESOLVE: ["www.vhlru.ru:443:188.128.49.29"]}
     assert online_kw["curl_options"] is None and www_kw["impersonate"] == "chrome"
+
+
+@pytest.mark.parametrize(
+    ("kind", "fixture", "marker", "reason"),
+    [
+        ("calendar", "calendar_1374.html", "calendar-page__match-team ", "game without two teams"),
+        ("report", "report_899223.html", 'match-card__team"', "match-card without two teams"),
+    ],
+)
+def test_side_assignment_requires_two_teams(kind, fixture, marker, reason):
+    page = _html(fixture)
+    assert marker in page
+    with pytest.raises(P._NotParsed, match=reason):
+        P._page_record(kind, page.replace(marker, "missing-" + marker, 1))

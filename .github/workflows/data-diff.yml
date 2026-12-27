@@ -15,6 +15,9 @@ on:
       - "tests/fixtures/**"
       - "tests/*/fixtures/**"
       - "tools/pr_data_diff.py"
+      - "tools/_feed_replay.py"
+      - "tools/_download_replay.py"
+      - "tests/test_download_replay.py"
       # the case list: tools/codegen/{generate,spec,gen_nba_stats,native_captures}.py and its two YAML maps
       - "tools/codegen/*.py"
       - "tools/codegen/native_capture_index.yaml"

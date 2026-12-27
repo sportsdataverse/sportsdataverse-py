@@ -880,6 +880,106 @@ def calc_player_weights(ctx: RapmPlayerContext) -> list[NDArray[np.float64]]:
     return [off_weights, def_weights]
 
 
+def _lineup_prior_offset(
+    ctx: RapmPlayerContext,
+    lineup: LineupStatSet,
+    prefix: str,
+    field: str,
+    offset: float,
+    adaptive_correl_weights: list[float] | None,
+    get_val: Callable[[Any], float],
+) -> float:
+    """Accumulate prior contributions in lineup order, with fixed baselines for removed players."""
+    prior_offset = offset
+    for player_id in _lineup_get_player_set(lineup):
+        player_index = ctx["player_to_col"].get(player_id)
+        if player_index is not None and player_index >= 0:
+            # (case 1: a kept/rotation player -- blend in their strong prior)
+            strong_weight = _get_strong_weight(
+                ctx["prior_info"],
+                adaptive_correl_weights[player_index] if adaptive_correl_weights is not None else None,
+            )
+            strong_val = ctx["prior_info"]["players_strong"][player_index].get(f"{prefix}_{field}") or 0.0
+            prior_offset += strong_weight * strong_val
+        else:
+            # (case 2: a removed player -- use their fixed baseline
+            # contribution on the RHS instead)
+            removed_player_info = ctx["removed_players"].get(player_id)
+            if removed_player_info is not None:
+                # NOTE (Task 3.4 cleanup, matches landmine 1's `is None`
+                # style): TS reads `removedPlayerInfo[2] || {}`, but that
+                # slot is always a real (non-empty) dict by construction
+                # (`build_player_context` always populates it with at
+                # least `off_poss`/`def_poss`), so the JS `||` is a
+                # defensive null-guard only, never an anti-emptiness one
+                # -- `or {}` here would incorrectly swap in a fresh `{}`
+                # for a legitimately-falsy-but-absent Python value.
+                removed_player_stat = removed_player_info[2]
+                if removed_player_stat is None:
+                    removed_player_stat = {}
+                # (temp overrides so shot-rate fields sum to 1 for removed
+                # players -- restored via the `del`s below, matching the
+                # upstream "avoid mutating the removedPlayerStat" comment)
+                removed_player_stat["def_3pr"] = {"value": 0.33}
+                removed_player_stat["def_2primr"] = {"value": 0.33}
+                removed_player_stat["def_2pmidr"] = {"value": 0.33}
+                if field == "adj_ppp":
+                    removed_above_mean = (
+                        get_val(removed_player_stat.get(f"{prefix}_adj_rtg")) + ctx["prior_info"]["basis"][prefix]
+                    )
+                else:
+                    removed_above_mean = get_val(removed_player_stat.get(f"{prefix}_{field}")) - offset
+                del removed_player_stat["def_3pr"]
+                del removed_player_stat["def_2primr"]
+                del removed_player_stat["def_2pmidr"]
+                prior_offset += removed_above_mean
+            # (else exception case -- no-op, matches TS `return acc`)
+    return prior_offset
+
+
+def _global_luck_adjustment(ctx: RapmPlayerContext, field: str, off_or_def: str, use_old_val: bool) -> float:
+    """Port of the ``doGlobalLuckAdj`` closure (``RapmUtils.ts:625-646``)."""
+    if field != "adj_ppp":
+        return 0.0
+    if not use_old_val or ctx["prior_info"]["key_used"] != "value":
+        return 0.0
+    all_lineups = ctx["team_info"].get("all_lineups") or {}
+    field_stat = all_lineups.get(f"{off_or_def}_{field}") or {}
+    if not isinstance(field_stat, dict) or field_stat.get("old_value") is None:
+        return 0.0
+    return (field_stat.get("value") or 0.0) - (field_stat.get("old_value") or 0.0)
+
+
+def _lineup_response(
+    field: str,
+    prefix: str,
+    offset: float,
+    ctx: RapmPlayerContext,
+    adaptive_correl_weights: list[float] | None,
+    use_old_val: bool,
+) -> NDArray[np.float64]:
+    def get_val(o: Any) -> float:
+        return _get_val_for_key(o, "old_value" if use_old_val else "value")
+
+    luck_offset = _global_luck_adjustment(ctx, field, prefix, use_old_val)
+    lineup_poss_count = (ctx["off_lineup_poss"] if prefix == "off" else ctx["def_lineup_poss"]) or 1.0
+    out: list[float] = []
+    for lineup in ctx["filtered_lineups"](prefix):
+        poss_count = _num(lineup, f"{prefix}_poss", 0.0)
+        poss_count_weight = math.sqrt(poss_count / lineup_poss_count)
+        val = get_val(lineup.get(f"{prefix}_{field}"))
+        prior_offset = _lineup_prior_offset(ctx, lineup, prefix, field, offset, adaptive_correl_weights, get_val)
+        out.append((val + luck_offset - prior_offset) * poss_count_weight)
+
+    if ctx["unbias_weight"] > 0:
+        if ctx["prior_info"]["include_strong"].get(f"{prefix}_{field}"):
+            out.append(0.0)
+        else:
+            team_val = get_val(ctx["team_info"].get(f"{prefix}_{field}"))
+            out.append(ctx["unbias_weight"] * (team_val - offset))
+    return np.array(out, dtype=np.float64)
+
+
 def calc_lineup_outputs(
     field: str,
     off_offset: float,
@@ -970,104 +1070,10 @@ def calc_lineup_outputs(
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-
-    def get_off_val(o: Any) -> float:
-        return _get_val_for_key(o, "old_value" if use_old_val_if_possible[0] else "value")
-
-    def get_def_val(o: Any) -> float:
-        return _get_val_for_key(o, "old_value" if use_old_val_if_possible[1] else "value")
-
-    get_val: dict[str, Callable[[Any], float]] = {"off": get_off_val, "def": get_def_val}
-    offsets = {"off": off_offset, "def": def_offset}
-
-    def do_global_luck_adj(off_or_def: str) -> float:
-        """Port of the ``doGlobalLuckAdj`` closure (``RapmUtils.ts:625-646``)."""
-        if field != "adj_ppp":
-            return 0.0
-        use_old_val = use_old_val_if_possible[0] if off_or_def == "off" else use_old_val_if_possible[1]
-        if not use_old_val or ctx["prior_info"]["key_used"] != "value":
-            return 0.0
-        all_lineups = ctx["team_info"].get("all_lineups") or {}
-        field_stat = all_lineups.get(f"{off_or_def}_{field}") or {}
-        if not isinstance(field_stat, dict) or field_stat.get("old_value") is None:
-            return 0.0
-        return (field_stat.get("value") or 0.0) - (field_stat.get("old_value") or 0.0)
-
-    global_luck_adj_offsets = {"off": do_global_luck_adj("off"), "def": do_global_luck_adj("def")}
-
-    def calculate_vector(prefix: str) -> list[float]:
-        """Port of the ``calculateVector`` closure (``RapmUtils.ts:651-726``)."""
-        lineup_poss_count = (ctx["off_lineup_poss"] if prefix == "off" else ctx["def_lineup_poss"]) or 1.0
-        out: list[float] = []
-        for lineup in ctx["filtered_lineups"](prefix):
-            poss_count = _num(lineup, f"{prefix}_poss", 0.0)
-            poss_count_weight = math.sqrt(poss_count / lineup_poss_count)
-            val = get_val[prefix](lineup.get(f"{prefix}_{field}"))
-
-            prior_offset = offsets[prefix]
-            for player_id in _lineup_get_player_set(lineup):
-                player_index = ctx["player_to_col"].get(player_id)
-                if player_index is not None and player_index >= 0:
-                    # (case 1: a kept/rotation player -- blend in their strong prior)
-                    strong_weight = _get_strong_weight(
-                        ctx["prior_info"],
-                        adaptive_correl_weights[player_index] if adaptive_correl_weights is not None else None,
-                    )
-                    strong_val = ctx["prior_info"]["players_strong"][player_index].get(f"{prefix}_{field}") or 0.0
-                    prior_offset += strong_weight * strong_val
-                else:
-                    # (case 2: a removed player -- use their fixed baseline
-                    # contribution on the RHS instead)
-                    removed_player_info = ctx["removed_players"].get(player_id)
-                    if removed_player_info is not None:
-                        # NOTE (Task 3.4 cleanup, matches landmine 1's `is None`
-                        # style): TS reads `removedPlayerInfo[2] || {}`, but that
-                        # slot is always a real (non-empty) dict by construction
-                        # (`build_player_context` always populates it with at
-                        # least `off_poss`/`def_poss`), so the JS `||` is a
-                        # defensive null-guard only, never an anti-emptiness one
-                        # -- `or {}` here would incorrectly swap in a fresh `{}`
-                        # for a legitimately-falsy-but-absent Python value.
-                        removed_player_stat = removed_player_info[2]
-                        if removed_player_stat is None:
-                            removed_player_stat = {}
-                        # (temp overrides so shot-rate fields sum to 1 for removed
-                        # players -- restored via the `del`s below, matching the
-                        # upstream "avoid mutating the removedPlayerStat" comment)
-                        removed_player_stat["def_3pr"] = {"value": 0.33}
-                        removed_player_stat["def_2primr"] = {"value": 0.33}
-                        removed_player_stat["def_2pmidr"] = {"value": 0.33}
-                        if field == "adj_ppp":
-                            removed_above_mean = (
-                                get_val[prefix](removed_player_stat.get(f"{prefix}_adj_rtg"))
-                                + ctx["prior_info"]["basis"][prefix]
-                            )
-                        else:
-                            removed_above_mean = (
-                                get_val[prefix](removed_player_stat.get(f"{prefix}_{field}")) - offsets[prefix]
-                            )
-                        del removed_player_stat["def_3pr"]
-                        del removed_player_stat["def_2primr"]
-                        del removed_player_stat["def_2pmidr"]
-                        prior_offset += removed_above_mean
-                    # (else exception case -- no-op, matches TS `return acc`)
-
-            out.append((val + global_luck_adj_offsets[prefix] - prior_offset) * poss_count_weight)
-        return out
-
-    extra = ctx["unbias_weight"] > 0
-
-    def build_side(prefix: str) -> NDArray[np.float64]:
-        vector = calculate_vector(prefix)
-        if extra:
-            if ctx["prior_info"]["include_strong"].get(f"{prefix}_{field}"):
-                vector = vector + [0.0]
-            else:
-                team_val = get_val[prefix](ctx["team_info"].get(f"{prefix}_{field}"))
-                vector = vector + [ctx["unbias_weight"] * (team_val - offsets[prefix])]
-        return np.array(vector, dtype=np.float64)
-
-    return [build_side("off"), build_side("def")]
+    return [
+        _lineup_response(field, "off", off_offset, ctx, adaptive_correl_weights, use_old_val_if_possible[0]),
+        _lineup_response(field, "def", def_offset, ctx, adaptive_correl_weights, use_old_val_if_possible[1]),
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -1606,6 +1612,235 @@ def _score_ridge_candidate(
     )
 
 
+class _RidgeSide(NamedTuple):
+    weights: NDArray[np.float64]
+    adj_poss: NDArray[np.float64]
+    pct_by_player: list[float]
+    add_low_volume_adj_rtg: float
+    actual_eff: float
+    weak_prior: Callable[[float, list[float]], list[float]]
+
+
+def _ridge_sides(
+    off_weights: NDArray[np.float64],
+    def_weights: NDArray[np.float64],
+    ctx: RapmPlayerContext,
+    adaptive_correl_weights: list[float] | None,
+    agg_value_key: ValueKey,
+    lineup_value_keys: tuple[ValueKey, ValueKey],
+) -> tuple[float, _RidgeSide, _RidgeSide]:
+    """Build both design responses once. The upstream search fits every eligible lineup, without folds."""
+    use_agg_old_val_if_possible = agg_value_key == "old_value"
+
+    def get_agg_val(o: Any) -> float:
+        return _get_val_for_key(o, agg_value_key if use_agg_old_val_if_possible else "value")
+
+    use_lineup_old_val_if_possible = (lineup_value_keys[0] == "old_value", lineup_value_keys[1] == "old_value")
+
+    weights: dict[str, NDArray[np.float64]] = {"off": off_weights, "def": def_weights}
+
+    avg_eigen_val = 0.5 * float(np.mean(np.linalg.svd(off_weights, compute_uv=False))) + 0.5 * float(
+        np.mean(np.linalg.svd(def_weights, compute_uv=False))
+    )
+
+    off_efficiency_basis = ctx["avg_efficiency"] - ctx["prior_info"]["basis"]["off"] * 5
+    def_efficiency_basis = ctx["avg_efficiency"] - ctx["prior_info"]["basis"]["def"] * 5
+
+    # NOTE (landmine-adjacent, not itself a landmine): `ctx["team_info"].get("all_lineups")
+    # or ctx["team_info"]` matches JS `_.isEmpty(...) ? ctx.teamInfo : ctx.teamInfo.all_lineups`
+    # for this field's two real shapes (missing/`None`/`{}` are all Python-falsy too).
+    all_lineups = ctx["team_info"].get("all_lineups") or ctx["team_info"]
+    actual_eff = {
+        "off": get_agg_val(all_lineups.get("off_adj_ppp")) - off_efficiency_basis,
+        "def": get_agg_val(all_lineups.get("def_adj_ppp")) - def_efficiency_basis,
+    }
+
+    def build_usage_vector(on_or_off: str) -> list[float]:
+        """Port of the ``buildUsageVector`` closure (``RapmUtils.ts:1111-1123``)."""
+        if ctx["unbias_weight"] > 0:
+            row_idx = ctx["num_off_lineups"] if on_or_off == "off" else ctx["num_def_lineups"]
+            return [float(v) / ctx["unbias_weight"] for v in weights[on_or_off][row_idx]]
+        weight_t = weights[on_or_off].T
+        return [float(np.sum(row**2)) for row in weight_t]
+
+    pct_by_player = {"off": build_usage_vector("off"), "def": build_usage_vector("def")}
+
+    def build_low_volume_player_rapm_adj(on_or_off: str) -> tuple[float, float]:
+        """Port of the ``buildLowVolumePlayerRapmAdj`` closure (``RapmUtils.ts:1145-1177``)."""
+        lineup_poss_count = _num(all_lineups, f"{on_or_off}_poss", 1.0) or 1.0
+        acc = 0.0
+        for v in ctx["removed_players"].values():
+            v_stat = v[2] if v[2] is not None else {}
+            acc += (
+                (get_agg_val(v_stat.get(f"{on_or_off}_adj_rtg")) + ctx["prior_info"]["basis"][on_or_off])
+                * get_agg_val(v_stat.get(f"{on_or_off}_poss"))
+            ) / lineup_poss_count
+        side_lineup_poss = ctx["off_lineup_poss"] if on_or_off == "off" else ctx["def_lineup_poss"]
+        return (acc, side_lineup_poss / lineup_poss_count)
+
+    low_volume_player_rapm_adj = {
+        "off": build_low_volume_player_rapm_adj("off"),
+        "def": build_low_volume_player_rapm_adj("def"),
+    }
+
+    use_weak_priors_to_fix_errors = {
+        "off": apply_weak_priors("off_adj_ppp", pct_by_player["off"], ctx["prior_info"]),
+        "def": apply_weak_priors("def_adj_ppp", pct_by_player["def"], ctx["prior_info"]),
+    }
+
+    off_adj_poss, def_adj_poss = calc_lineup_outputs(
+        "adj_ppp",
+        off_efficiency_basis,
+        def_efficiency_basis,
+        ctx,
+        adaptive_correl_weights,
+        use_lineup_old_val_if_possible,
+    )
+    adj_poss = {"off": off_adj_poss, "def": def_adj_poss}
+
+    def side(key: str) -> _RidgeSide:
+        return _RidgeSide(
+            weights[key],
+            adj_poss[key],
+            pct_by_player[key],
+            low_volume_player_rapm_adj[key][0],
+            actual_eff[key],
+            use_weak_priors_to_fix_errors[key],
+        )
+
+    return avg_eigen_val, side("off"), side("def")
+
+
+def _ridge_grid(low_volume: bool, fixed_regression: float, diag_mode: bool) -> tuple[list[float], float]:
+    lambda_range = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4.0]
+    low_poss_count_lambda_range = [0.7, 1.1, 1.5, 1.9, 2.3, 2.7, 3.1, 3.5, 3.9, 4.3, 4.7, 5.1, 5.5, 5.9, 6.3, 6.7]
+    first_non_diag_lambda_index = 3
+
+    grid = low_poss_count_lambda_range if low_volume else lambda_range
+    lower_bound = grid[first_non_diag_lambda_index]
+    if fixed_regression < 0:
+        return grid[0 if diag_mode else first_non_diag_lambda_index :], lower_bound
+    return [lower_bound + fixed_regression * (grid[-1] - lower_bound)], lower_bound
+
+
+def _record_ridge_fit(
+    output: RapmProcessingInputs, candidate: _RidgeCandidate, prior: RapmPriorInfo, off_or_def: str
+) -> None:
+    """Apply recursive priors before checking for the upstream partial rollback."""
+    output["ridge_lambda"] = candidate.ridge_lambda
+    if prior["use_recursive_weak_prior"]:
+        recursive_prior_info = cast(
+            RapmPriorInfo,
+            {
+                **prior,
+                "players_weak": build_weak_prior_from_rapm(candidate.results_pre_prior, off_or_def),
+            },
+        )
+        maybe_recursive_weak_prior = apply_weak_priors(
+            f"{off_or_def}_adj_ppp", output["player_poss_pcts"], recursive_prior_info
+        )(candidate.adj_eff_err_pre_prior, candidate.results_pre_prior)
+    else:
+        maybe_recursive_weak_prior = candidate.results_pre_prior
+
+    base_for_adj_ppp = maybe_recursive_weak_prior if prior["no_weak_prior"] else candidate.results
+    output["rapm_adj_ppp"] = [n - prior["basis"][off_or_def] for n in base_for_adj_ppp]
+    output["rapm_raw_adj_ppp"] = [n - prior["basis"][off_or_def] for n in candidate.results_pre_prior]
+    output["soln_matrix"] = candidate.solver.tolist()
+    output["sd_rapm"] = candidate.sd_rapm.tolist()
+
+
+def _ridge_choice(
+    candidate: _RidgeCandidate,
+    previous: _RidgeCandidate | None,
+    *,
+    allow_previous: bool,
+    allow_current: bool,
+    low_volume: bool,
+    threshold: float,
+) -> _RidgeCandidate | None:
+    """Prefer an error rollback over a stable adjacent fit. A first fit cannot converge."""
+    if previous is None:
+        return None
+    last_error = previous.adj_eff_err or candidate.adj_eff_err
+    error_exit_thresh = 1.35 if low_volume else 1.05
+    if allow_previous and candidate.adj_eff_err >= error_exit_thresh and abs(candidate.adj_eff_err) >= last_error:
+        return previous
+    diffs = [abs(a - b) for a, b in zip(candidate.results, previous.results, strict=True)]
+    mean_diff = sum(diffs) / len(diffs)
+    if allow_current and 0 <= mean_diff < threshold:
+        return candidate
+    return None
+
+
+def _pick_ridge_side(
+    off_or_def: str,
+    side: _RidgeSide,
+    ctx: RapmPlayerContext,
+    adaptive_correl_weights: list[float] | None,
+    avg_eigen_val: float,
+    diag_mode: bool,
+) -> RapmProcessingInputs:
+    pick_ridge_thresh = {"off": 0.061, "def": 0.091}
+    is_low_poss_count_off = ctx["off_lineup_poss"] < 200 and off_or_def == "off"
+
+    used_lambda_range, lower_bound = _ridge_grid(is_low_poss_count_off, ctx["config"]["fixed_regression"], diag_mode)
+    output: RapmProcessingInputs = {
+        "ridge_lambda": -1.0,
+        "rapm_adj_ppp": [],
+        "rapm_raw_adj_ppp": [],
+        "soln_matrix": None,
+        "player_poss_pcts": side.pct_by_player,
+        "prev_attempts": [],
+        "sd_rapm": [],
+    }
+    previous: _RidgeCandidate | None = None
+    found_lambda = False
+
+    for lambda_ in used_lambda_range:
+        if found_lambda and not diag_mode:
+            break
+        ridge_lambda = lambda_ * avg_eigen_val
+
+        candidate = _score_ridge_candidate(
+            off_or_def=off_or_def,
+            ridge_lambda=ridge_lambda,
+            ctx=ctx,
+            weights=side.weights,
+            adj_poss=side.adj_poss,
+            adaptive_correl_weights=adaptive_correl_weights,
+            pct_by_player=side.pct_by_player,
+            add_low_volume_adj_rtg=side.add_low_volume_adj_rtg,
+            actual_eff=side.actual_eff,
+            use_weak_priors_to_fix_errors=side.weak_prior,
+        )
+
+        if not found_lambda:
+            _record_ridge_fit(output, candidate, ctx["prior_info"], off_or_def)
+            selected = _ridge_choice(
+                candidate,
+                previous,
+                allow_previous=not diag_mode or lambda_ > lower_bound,
+                allow_current=not diag_mode or lambda_ >= lower_bound,
+                low_volume=is_low_poss_count_off,
+                threshold=pick_ridge_thresh[off_or_def],
+            )
+            if selected is None:
+                previous = candidate
+            else:
+                found_lambda = True
+                # Only solver and lambda roll back, even when the next fit is worse.
+                if selected is previous:
+                    output["soln_matrix"] = selected.solver.tolist()
+                    output["ridge_lambda"] = selected.ridge_lambda
+        output["prev_attempts"].append(
+            {
+                "ridge_lambda": ridge_lambda,
+                "results": [n - ctx["prior_info"]["basis"][off_or_def] for n in candidate.results],
+            }
+        )
+    return output
+
+
 def pick_ridge_regression(
     off_weights: NDArray[np.float64],
     def_weights: NDArray[np.float64],
@@ -1740,190 +1975,13 @@ def pick_ridge_regression(
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    use_agg_old_val_if_possible = agg_value_key == "old_value"
-
-    def get_agg_val(o: Any) -> float:
-        return _get_val_for_key(o, agg_value_key if use_agg_old_val_if_possible else "value")
-
-    use_lineup_old_val_if_possible = (lineup_value_keys[0] == "old_value", lineup_value_keys[1] == "old_value")
-
-    weights: dict[str, NDArray[np.float64]] = {"off": off_weights, "def": def_weights}
-
-    avg_eigen_val = 0.5 * float(np.mean(np.linalg.svd(off_weights, compute_uv=False))) + 0.5 * float(
-        np.mean(np.linalg.svd(def_weights, compute_uv=False))
+    avg_eigen_val, off, defense = _ridge_sides(
+        off_weights, def_weights, ctx, adaptive_correl_weights, agg_value_key, lineup_value_keys
     )
-
-    off_efficiency_basis = ctx["avg_efficiency"] - ctx["prior_info"]["basis"]["off"] * 5
-    def_efficiency_basis = ctx["avg_efficiency"] - ctx["prior_info"]["basis"]["def"] * 5
-
-    # NOTE (landmine-adjacent, not itself a landmine): `ctx["team_info"].get("all_lineups")
-    # or ctx["team_info"]` matches JS `_.isEmpty(...) ? ctx.teamInfo : ctx.teamInfo.all_lineups`
-    # for this field's two real shapes (missing/`None`/`{}` are all Python-falsy too).
-    all_lineups = ctx["team_info"].get("all_lineups") or ctx["team_info"]
-    actual_eff = {
-        "off": get_agg_val(all_lineups.get("off_adj_ppp")) - off_efficiency_basis,
-        "def": get_agg_val(all_lineups.get("def_adj_ppp")) - def_efficiency_basis,
-    }
-
-    def build_usage_vector(on_or_off: str) -> list[float]:
-        """Port of the ``buildUsageVector`` closure (``RapmUtils.ts:1111-1123``)."""
-        if ctx["unbias_weight"] > 0:
-            row_idx = ctx["num_off_lineups"] if on_or_off == "off" else ctx["num_def_lineups"]
-            return [float(v) / ctx["unbias_weight"] for v in weights[on_or_off][row_idx]]
-        weight_t = weights[on_or_off].T
-        return [float(np.sum(row**2)) for row in weight_t]
-
-    pct_by_player = {"off": build_usage_vector("off"), "def": build_usage_vector("def")}
-
-    def build_low_volume_player_rapm_adj(on_or_off: str) -> tuple[float, float]:
-        """Port of the ``buildLowVolumePlayerRapmAdj`` closure (``RapmUtils.ts:1145-1177``)."""
-        lineup_poss_count = _num(all_lineups, f"{on_or_off}_poss", 1.0) or 1.0
-        acc = 0.0
-        for v in ctx["removed_players"].values():
-            v_stat = v[2] if v[2] is not None else {}
-            acc += (
-                (get_agg_val(v_stat.get(f"{on_or_off}_adj_rtg")) + ctx["prior_info"]["basis"][on_or_off])
-                * get_agg_val(v_stat.get(f"{on_or_off}_poss"))
-            ) / lineup_poss_count
-        side_lineup_poss = ctx["off_lineup_poss"] if on_or_off == "off" else ctx["def_lineup_poss"]
-        return (acc, side_lineup_poss / lineup_poss_count)
-
-    low_volume_player_rapm_adj = {
-        "off": build_low_volume_player_rapm_adj("off"),
-        "def": build_low_volume_player_rapm_adj("def"),
-    }
-
-    use_weak_priors_to_fix_errors = {
-        "off": apply_weak_priors("off_adj_ppp", pct_by_player["off"], ctx["prior_info"]),
-        "def": apply_weak_priors("def_adj_ppp", pct_by_player["def"], ctx["prior_info"]),
-    }
-
-    off_adj_poss, def_adj_poss = calc_lineup_outputs(
-        "adj_ppp",
-        off_efficiency_basis,
-        def_efficiency_basis,
-        ctx,
-        adaptive_correl_weights,
-        use_lineup_old_val_if_possible,
+    return (
+        _pick_ridge_side("off", off, ctx, adaptive_correl_weights, avg_eigen_val, diag_mode),
+        _pick_ridge_side("def", defense, ctx, adaptive_correl_weights, avg_eigen_val, diag_mode),
     )
-    adj_poss = {"off": off_adj_poss, "def": def_adj_poss}
-
-    pick_ridge_thresh = {"off": 0.061, "def": 0.091}
-    lambda_range = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4.0]
-    low_poss_count_lambda_range = [0.7, 1.1, 1.5, 1.9, 2.3, 2.7, 3.1, 3.5, 3.9, 4.3, 4.7, 5.1, 5.5, 5.9, 6.3, 6.7]
-    first_non_diag_lambda_index = 3
-
-    def process_side(off_or_def: str) -> RapmProcessingInputs:
-        is_low_poss_count_off = ctx["off_lineup_poss"] < 200 and off_or_def == "off"
-        lambda_range_to_use = low_poss_count_lambda_range if is_low_poss_count_off else lambda_range
-
-        fixed_regression = ctx["config"]["fixed_regression"]
-        if fixed_regression < 0:
-            used_lambda_range = lambda_range_to_use[0 if diag_mode else first_non_diag_lambda_index :]
-        else:
-            lower_bound = lambda_range_to_use[first_non_diag_lambda_index]
-            upper_bound = lambda_range_to_use[-1]
-            used_lambda_range = [lower_bound + fixed_regression * (upper_bound - lower_bound)]
-
-        output: RapmProcessingInputs = {
-            "ridge_lambda": -1.0,
-            "rapm_adj_ppp": [],
-            "rapm_raw_adj_ppp": [],
-            "soln_matrix": None,
-            "player_poss_pcts": pct_by_player[off_or_def],
-            "prev_attempts": [],
-            "sd_rapm": [],
-        }
-        previous: _RidgeCandidate | None = None
-        found_lambda = False
-
-        for lambda_ in used_lambda_range:
-            if found_lambda and not diag_mode:
-                break
-            ridge_lambda = lambda_ * avg_eigen_val
-
-            candidate = _score_ridge_candidate(
-                off_or_def=off_or_def,
-                ridge_lambda=ridge_lambda,
-                ctx=ctx,
-                weights=weights[off_or_def],
-                adj_poss=adj_poss[off_or_def],
-                adaptive_correl_weights=adaptive_correl_weights,
-                pct_by_player=pct_by_player[off_or_def],
-                add_low_volume_adj_rtg=low_volume_player_rapm_adj[off_or_def][0],
-                actual_eff=actual_eff[off_or_def],
-                use_weak_priors_to_fix_errors=use_weak_priors_to_fix_errors[off_or_def],
-            )
-
-            if not found_lambda:
-                if previous is not None:
-                    diffs = [abs(a - b) for a, b in zip(candidate.results, previous.results, strict=True)]
-                    mean_diff = sum(diffs) / len(diffs)
-                    # (TS's `tempMaxDiff` companion is computed upstream only to
-                    # feed a debug console.log -- deliberately not tracked here.)
-                else:
-                    mean_diff = -1.0
-
-                output["ridge_lambda"] = ridge_lambda
-
-                if ctx["prior_info"]["use_recursive_weak_prior"]:
-                    recursive_prior_info = cast(
-                        RapmPriorInfo,
-                        {
-                            **ctx["prior_info"],
-                            "players_weak": build_weak_prior_from_rapm(candidate.results_pre_prior, off_or_def),
-                        },
-                    )
-                    maybe_recursive_weak_prior = apply_weak_priors(
-                        f"{off_or_def}_adj_ppp", pct_by_player[off_or_def], recursive_prior_info
-                    )(candidate.adj_eff_err_pre_prior, candidate.results_pre_prior)
-                else:
-                    maybe_recursive_weak_prior = candidate.results_pre_prior
-
-                base_for_adj_ppp = (
-                    maybe_recursive_weak_prior if ctx["prior_info"]["no_weak_prior"] else candidate.results
-                )
-                output["rapm_adj_ppp"] = [n - ctx["prior_info"]["basis"][off_or_def] for n in base_for_adj_ppp]
-                output["rapm_raw_adj_ppp"] = [
-                    n - ctx["prior_info"]["basis"][off_or_def] for n in candidate.results_pre_prior
-                ]
-                output["soln_matrix"] = candidate.solver.tolist()
-                output["sd_rapm"] = candidate.sd_rapm.tolist()
-
-                last_error = (previous.adj_eff_err if previous is not None else 0.0) or candidate.adj_eff_err
-                error_exit_thresh = 1.35 if is_low_poss_count_off else 1.05
-
-                can_pick_prev = (not diag_mode) or (lambda_ > lambda_range_to_use[first_non_diag_lambda_index])
-                can_pick = (not diag_mode) or (lambda_ >= lambda_range_to_use[first_non_diag_lambda_index])
-
-                if (
-                    can_pick_prev
-                    and candidate.adj_eff_err >= error_exit_thresh
-                    and previous is not None
-                    and abs(candidate.adj_eff_err) >= last_error
-                ):
-                    found_lambda = True
-                    # Roll back to the previous step -- NOTE: only `soln_matrix`/
-                    # `ridge_lambda` roll back; `rapm_adj_ppp`/`rapm_raw_adj_ppp`/
-                    # `sd_rapm` (set just above) deliberately keep this
-                    # over-threshold step's values -- see this function's
-                    # docstring, "Stopping rule".
-                    output["soln_matrix"] = previous.solver.tolist()
-                    output["ridge_lambda"] = previous.ridge_lambda
-                elif can_pick and mean_diff >= 0 and mean_diff < pick_ridge_thresh[off_or_def]:
-                    found_lambda = True
-                else:
-                    previous = candidate
-
-            output["prev_attempts"].append(
-                {
-                    "ridge_lambda": ridge_lambda,
-                    "results": [n - ctx["prior_info"]["basis"][off_or_def] for n in candidate.results],
-                }
-            )
-        return output
-
-    return process_side("off"), process_side("def")
 
 
 # ---------------------------------------------------------------------------
@@ -2019,6 +2077,95 @@ def _lodash_merge(dest: dict[str, Any] | None, src: dict[str, Any]) -> dict[str,
     return dest
 
 
+def _rating_offset(
+    ctx: RapmPlayerContext, stats_averages: PureStatSet, prefix: str, partial_field: str, read_key: ValueKey
+) -> float:
+    if partial_field in ("ppp", "adj_ppp"):
+        return ctx["avg_efficiency"]
+    key = f"{prefix}_{partial_field}"
+    avg = stats_averages.get(key)
+    value = avg.get("value") if isinstance(avg, dict) else None
+    return value if value else _get_val_for_key(ctx["team_info"].get(key), read_key)
+
+
+def _rapm_field_values(
+    rapm_input: dict[str, RapmProcessingInputs],
+    stats_averages: PureStatSet,
+    ctx: RapmPlayerContext,
+    adaptive_correl_weights: list[float] | None,
+    read_value_keys: tuple[ValueKey, ValueKey],
+    write_other_vals: bool,
+) -> dict[str, list[float]]:
+    read_other_vals_off = read_value_keys[0] == "old_value"
+    read_other_vals_def = read_value_keys[1] == "old_value"
+    if write_other_vals:
+        partial_fields = [p for p in AFFECTED_PARTIAL_FIELDNAMES if p != "ppp"]
+    else:
+        partial_fields = [k for k in ON_OFF_REPORT_REPLACEMENT_KEYS if k not in _ON_OFF_REPORT_OMIT_KEYS]
+
+    field_to_player_rapm_array: dict[str, list[float]] = {}
+    for partial_field in partial_fields:
+        off_offset = _rating_offset(ctx, stats_averages, "off", partial_field, read_value_keys[0])
+        def_offset = _rating_offset(ctx, stats_averages, "def", partial_field, read_value_keys[1])
+        off_vals, def_vals = calc_lineup_outputs(
+            partial_field,
+            off_offset,
+            def_offset,
+            ctx,
+            adaptive_correl_weights,
+            (read_other_vals_off, read_other_vals_def),
+        )
+        vals = {"off": off_vals, "def": def_vals}
+
+        for off_or_def in ("off", "def"):
+            field = f"{off_or_def}_{partial_field}"
+            solver: NDArray[np.float64] = np.asarray(rapm_input[off_or_def]["soln_matrix"], dtype=np.float64)
+            results_pre_prior = calculate_rapm(solver, list(vals[off_or_def]))
+            if partial_field == "adj_ppp":
+                results = list(rapm_input[off_or_def]["rapm_adj_ppp"])
+            else:
+                results = [
+                    _get_strong_weight(
+                        ctx["prior_info"],
+                        adaptive_correl_weights[index] if adaptive_correl_weights is not None else None,
+                    )
+                    * (stat.get(f"{off_or_def}_{partial_field}") or 0.0)
+                    + float(results_pre_prior[index])
+                    for index, stat in enumerate(ctx["prior_info"]["players_strong"])
+                ]
+            field_to_player_rapm_array[field] = results
+    return field_to_player_rapm_array
+
+
+def _write_rapm_fields(
+    players: list[PlayerOnOffStats],
+    field_to_player_rapm_array: dict[str, list[float]],
+    ctx: RapmPlayerContext,
+    write_value_key: ValueKey,
+) -> None:
+    write_other_vals = write_value_key == "old_value"
+    for p in players:
+        player_id = p.get("playerId") or ""
+        if player_id in ctx["removed_players"]:
+            continue
+        index = ctx["player_to_col"].get(player_id)
+        player_rapm: dict[str, Any] = {}
+        for field, arr in field_to_player_rapm_array.items():
+            override = None
+            if write_other_vals:
+                team_field = ctx["team_info"].get(field)
+                override = team_field.get("override") if isinstance(team_field, dict) else None
+            player_rapm[field] = {write_value_key: arr[index], "override": override}  # type: ignore[index]
+        player_rapm["key"] = f"RAPM {player_id}"
+        player_rapm["off_poss"] = ctx["team_info"].get("off_poss")
+        player_rapm["def_poss"] = ctx["team_info"].get("def_poss")
+
+        if write_other_vals:
+            p["rapm"] = _lodash_merge(p.get("rapm"), player_rapm)
+        else:
+            p["rapm"] = player_rapm
+
+
 def inject_rapm_into_players(
     players: list[PlayerOnOffStats],
     off_rapm_input: RapmProcessingInputs,
@@ -2103,88 +2250,14 @@ def inject_rapm_into_players(
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
     write_other_vals = write_value_key == "old_value"
-    read_other_vals_off = read_value_keys[0] == "old_value"
-    read_other_vals_def = read_value_keys[1] == "old_value"
-
     if off_rapm_input["soln_matrix"] is None or def_rapm_input["soln_matrix"] is None:
         return  # (else do nothing -- matches upstream's `if (...) {...}` with no `else`)
 
     rapm_input: dict[str, RapmProcessingInputs] = {"off": off_rapm_input, "def": def_rapm_input}
-
-    if write_other_vals:
-        partial_fields = [p for p in AFFECTED_PARTIAL_FIELDNAMES if p != "ppp"]
-    else:
-        partial_fields = [k for k in ON_OFF_REPORT_REPLACEMENT_KEYS if k not in _ON_OFF_REPORT_OMIT_KEYS]
-
-    field_to_player_rapm_array: dict[str, list[float]] = {}
-    for partial_field in partial_fields:
-        if partial_field in ("ppp", "adj_ppp"):
-            off_offset = ctx["avg_efficiency"]
-            def_offset = ctx["avg_efficiency"]
-        else:
-            off_avg = stats_averages.get(f"off_{partial_field}")
-            off_avg_val = off_avg.get("value") if isinstance(off_avg, dict) else None
-            off_offset = (
-                off_avg_val
-                if off_avg_val
-                else _get_val_for_key(ctx["team_info"].get(f"off_{partial_field}"), read_value_keys[0])
-            )
-            def_avg = stats_averages.get(f"def_{partial_field}")
-            def_avg_val = def_avg.get("value") if isinstance(def_avg, dict) else None
-            def_offset = (
-                def_avg_val
-                if def_avg_val
-                else _get_val_for_key(ctx["team_info"].get(f"def_{partial_field}"), read_value_keys[1])
-            )
-
-        off_vals, def_vals = calc_lineup_outputs(
-            partial_field,
-            off_offset,
-            def_offset,
-            ctx,
-            adaptive_correl_weights,
-            (read_other_vals_off, read_other_vals_def),
-        )
-        vals = {"off": off_vals, "def": def_vals}
-
-        for off_or_def in ("off", "def"):
-            field = f"{off_or_def}_{partial_field}"
-            solver: NDArray[np.float64] = np.asarray(rapm_input[off_or_def]["soln_matrix"], dtype=np.float64)
-            results_pre_prior = calculate_rapm(solver, list(vals[off_or_def]))
-            if partial_field == "adj_ppp":
-                results = list(rapm_input[off_or_def]["rapm_adj_ppp"])
-            else:
-                results = [
-                    _get_strong_weight(
-                        ctx["prior_info"],
-                        adaptive_correl_weights[index] if adaptive_correl_weights is not None else None,
-                    )
-                    * (stat.get(f"{off_or_def}_{partial_field}") or 0.0)
-                    + float(results_pre_prior[index])
-                    for index, stat in enumerate(ctx["prior_info"]["players_strong"])
-                ]
-            field_to_player_rapm_array[field] = results
-
-    for p in players:
-        player_id = p.get("playerId") or ""
-        if player_id in ctx["removed_players"]:
-            continue
-        index = ctx["player_to_col"].get(player_id)
-        player_rapm: dict[str, Any] = {}
-        for field, arr in field_to_player_rapm_array.items():
-            override = None
-            if write_other_vals:
-                team_field = ctx["team_info"].get(field)
-                override = team_field.get("override") if isinstance(team_field, dict) else None
-            player_rapm[field] = {write_value_key: arr[index], "override": override}  # type: ignore[index]
-        player_rapm["key"] = f"RAPM {player_id}"
-        player_rapm["off_poss"] = ctx["team_info"].get("off_poss")
-        player_rapm["def_poss"] = ctx["team_info"].get("def_poss")
-
-        if write_other_vals:
-            p["rapm"] = _lodash_merge(p.get("rapm"), player_rapm)
-        else:
-            p["rapm"] = player_rapm
+    field_values = _rapm_field_values(
+        rapm_input, stats_averages, ctx, adaptive_correl_weights, read_value_keys, write_other_vals
+    )
+    _write_rapm_fields(players, field_values, ctx, write_value_key)
 
 
 class RapmPreProcDiagnostics(TypedDict):

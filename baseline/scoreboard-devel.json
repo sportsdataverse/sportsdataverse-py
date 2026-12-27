@@ -13,12 +13,12 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 288,
+      "value": 266,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
     "functions_over_200_lines": {
-      "value": 33,
+      "value": 24,
       "better": "lower",
       "label": "Functions over 200 lines"
     },
@@ -33,12 +33,12 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1389,
+      "value": 1392,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
     "lint_outdated_syntax": {
-      "value": 4456,
+      "value": 4452,
       "better": "lower",
       "label": "Outdated syntax a newer Python spells shorter (ruff UP)"
     },
@@ -53,12 +53,12 @@
       "label": "Code with a simpler equivalent (ruff SIM)"
     },
     "lint_likely_bugs": {
-      "value": 94,
+      "value": 86,
       "better": "lower",
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
     "lint_return_style": {
-      "value": 95,
+      "value": 94,
       "better": "lower",
       "label": "Redundant or inconsistent returns (ruff RET)"
     },
@@ -68,12 +68,12 @@
       "label": "Unnecessary statements and calls (ruff PIE)"
     },
     "lint_performance_patterns": {
-      "value": 140,
+      "value": 139,
       "better": "lower",
       "label": "Slow loop patterns (ruff PERF)"
     },
     "lint_ruff_specific": {
-      "value": 617,
+      "value": 615,
       "better": "lower",
       "label": "Ruff-specific correctness and style rules (ruff RUF, without RUF100)"
     },
@@ -98,22 +98,22 @@
       "label": "Local variables assigned but never used (ruff F841)"
     },
     "lint_too_complex_functions": {
-      "value": 167,
+      "value": 145,
       "better": "lower",
       "label": "Functions over complexity 10 (ruff C901)"
     },
     "lint_too_many_branches": {
-      "value": 75,
+      "value": 63,
       "better": "lower",
       "label": "Functions with over 12 branches (ruff PLR0912)"
     },
     "lint_too_many_statements": {
-      "value": 46,
+      "value": 29,
       "better": "lower",
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1319,
+      "value": 1320,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -951,6 +951,7 @@
       "sportsdataverse/mbb/_exports.py",
       "sportsdataverse/mbb/_ncaa_browser_profiles.py",
       "sportsdataverse/mbb/_ncaa_transport.py",
+      "sportsdataverse/mbb/_offensive_production.py",
       "sportsdataverse/mbb/_offensive_shooting.py",
       "sportsdataverse/mbb/kenpom_runtime.py",
       "sportsdataverse/mbb/mbb_adjusted_breakdowns.py",
@@ -1733,6 +1734,8 @@
       "sportsdataverse/wnba/wnba_win_prob.py",
       "sportsdataverse/wnba/wnba_yahoo_ext.py",
       "sportsdataverse/yahoo_snapshots.py",
+      "tools/_download_replay.py",
+      "tools/_feed_replay.py",
       "tools/benchmark_import.py",
       "tools/build_lahman.py",
       "tools/build_retrosheet.py",
@@ -1794,7 +1797,7 @@
       "tools/validation/registry.py",
       "tools/validation/release_check.py"
     ],
-    "mypy_provenance": "Protect all 1,389 explicit mypy targets, including 1,319 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,392 explicit mypy targets, including 1,320 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

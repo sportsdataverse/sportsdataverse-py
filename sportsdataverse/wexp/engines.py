@@ -499,6 +499,25 @@ def net_vintages_view(
     return out
 
 
+def _check_vintage_parameters(
+    tbl: pl.DataFrame, table: str, lam: float | None, cap: float | None, close_filter: float | None
+) -> None:
+    # the variant hash claims these build params; refuse a mismatched
+    # table rather than writing wrong-but-plausible leaderboard rows
+    if lam is not None and ("lam" not in tbl.columns or tbl["lam"].unique().to_list() != [lam]):
+        served = tbl["lam"].unique().to_list() if "lam" in tbl.columns else []
+        raise ValueError(f"variant claims lam={lam} but table {table!r} was built with lam={served}")
+    if "cap" in tbl.columns and tbl["cap"].unique().to_list() != [cap]:
+        raise ValueError(
+            f"variant claims cap={cap} but table {table!r} was built with cap={tbl['cap'].unique().to_list()}"
+        )
+    if "close_filter" in tbl.columns and tbl["close_filter"].unique().to_list() != [close_filter]:
+        raise ValueError(
+            f"variant claims close_filter={close_filter} but table {table!r} was built with "
+            f"close_filter={tbl['close_filter'].unique().to_list()}"
+        )
+
+
 def ratings_predictor(
     table: str,
     *,
@@ -577,20 +596,7 @@ def ratings_predictor(
         if store is None:
             raise ValueError("ratings_predictor requires a VintageStore")
         tbl = store.table(table)
-        # the variant hash claims these build params; refuse a mismatched
-        # table rather than writing wrong-but-plausible leaderboard rows
-        if lam is not None and ("lam" not in tbl.columns or tbl["lam"].unique().to_list() != [lam]):
-            served = tbl["lam"].unique().to_list() if "lam" in tbl.columns else []
-            raise ValueError(f"variant claims lam={lam} but table {table!r} was built with lam={served}")
-        if "cap" in tbl.columns and tbl["cap"].unique().to_list() != [cap]:
-            raise ValueError(
-                f"variant claims cap={cap} but table {table!r} was built with cap={tbl['cap'].unique().to_list()}"
-            )
-        if "close_filter" in tbl.columns and tbl["close_filter"].unique().to_list() != [close_filter]:
-            raise ValueError(
-                f"variant claims close_filter={close_filter} but table {table!r} was built with "
-                f"close_filter={tbl['close_filter'].unique().to_list()}"
-            )
+        _check_vintage_parameters(tbl, table, lam, cap, close_filter)
         margins = _expected_margin(slate, store)["__exp_margin"].to_numpy()
         if wp_map == "margin_normal":
             from scipy.stats import norm
@@ -642,6 +648,103 @@ class GSConfig:
     init_sd: float = 5.0
 
 
+def _gs_design(games: pl.DataFrame, idx: dict[str, int], config: GSConfig) -> tuple[np.ndarray, np.ndarray]:
+    m = games.height
+    h_mat = np.zeros((m, len(idx)))
+    rows = games.select("home_team", "away_team", "neutral_site").iter_rows()
+    hfa_vec = np.zeros(m)
+    for i, (home, away, neutral) in enumerate(rows):
+        h_mat[i, idx[home]] = 1.0
+        h_mat[i, idx[away]] = -1.0
+        hfa_vec[i] = 0.0 if neutral else config.hfa
+    return h_mat, hfa_vec
+
+
+def _gs_advance(
+    x: np.ndarray,
+    p_cov: np.ndarray,
+    cur: tuple[int, int] | None,
+    season: int,
+    week: int,
+    idx: dict[str, int],
+    config: GSConfig,
+    priors: dict[tuple[int, str], float],
+    var_events: dict[tuple[int, int, str], float],
+) -> tuple[np.ndarray, np.ndarray]:
+    """Propagate the state to kickoff without reading a margin from the new week."""
+    n = len(idx)
+
+    def shift_vec(season: int) -> np.ndarray:
+        v = np.zeros(n)
+        for (s, team), val in priors.items():
+            if s == season and team in idx:
+                v[idx[team]] = val
+        return v
+
+    if cur is None:
+        x = x + shift_vec(season)  # start-season continuity priors
+    else:
+        s0, w0 = cur
+        if season > s0:
+            for s_new in range(s0 + 1, season + 1):
+                x = config.season_shrink * x + shift_vec(s_new)
+                p_cov = config.season_shrink**2 * p_cov + config.sigma_s**2 * np.eye(n)
+            drift = max(week - 1, 0)
+        else:
+            drift = week - w0
+        p_cov = p_cov + config.sigma_w**2 * drift * np.eye(n)
+    if var_events:
+        # state-uncertainty events for the arrival week (e.g. QB
+        # change): inflate the team's variance, not its mean
+        for (s, w, team), extra in var_events.items():
+            if s == season and w == week and team in idx:
+                p_cov[idx[team], idx[team]] += extra
+    return x, p_cov
+
+
+def _gs_update(
+    x: np.ndarray,
+    p_cov: np.ndarray,
+    group: pl.DataFrame,
+    idx: dict[str, int],
+    config: GSConfig,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Apply one simultaneous Kalman update for a completed week."""
+    h_mat, hfa_vec = _gs_design(group, idx, config)
+    y = group["home_margin"].to_numpy() - hfa_vec
+    s_mat = h_mat @ p_cov @ h_mat.T + config.sigma_y**2 * np.eye(group.height)
+    k_gain = np.linalg.solve(s_mat, h_mat @ p_cov).T
+    x = x + k_gain @ (y - h_mat @ x)
+    p_cov = p_cov - k_gain @ h_mat @ p_cov
+    p_cov = (p_cov + p_cov.T) / 2.0  # enforce symmetry
+    return x, p_cov
+
+
+def _gs_inputs(
+    season_priors: pl.DataFrame | None, variance_events: pl.DataFrame | None
+) -> tuple[dict[tuple[int, str], float], dict[tuple[int, int, str], float]]:
+    """Index only pregame adjustments. The mutable filter state belongs to each prediction."""
+    priors: dict[tuple[int, str], float] = {}
+    if season_priors is not None:
+        n_dup = season_priors.height - season_priors.unique(subset=["season", "team"]).height
+        if n_dup:
+            raise ValueError(f"season_priors has {n_dup} duplicate (season, team) row(s)")
+        priors = {
+            (int(r["season"]), str(r["team"])): float(r["prior_shift"]) for r in season_priors.iter_rows(named=True)
+        }
+    var_events: dict[tuple[int, int, str], float] = {}
+    if variance_events is not None:
+        n_dup = variance_events.height - variance_events.unique(subset=["season", "week", "team"]).height
+        if n_dup:
+            raise ValueError(f"variance_events has {n_dup} duplicate (season, week, team) row(s)")
+        var_events = {
+            (int(r["season"]), int(r["week"]), str(r["team"])): float(r["extra_var"])
+            for r in variance_events.iter_rows(named=True)
+        }
+
+    return priors, var_events
+
+
 def glickman_stern_predictor(
     config: GSConfig = GSConfig(),
     season_priors: pl.DataFrame | None = None,
@@ -689,23 +792,7 @@ def glickman_stern_predictor(
             oracle = build_nfl_market_oracle([2022, 2023])
             probs, rows = run_backtest(oracle, glickman_stern_predictor(GSConfig()), model_id="gs")
     """
-    priors: dict[tuple[int, str], float] = {}
-    if season_priors is not None:
-        n_dup = season_priors.height - season_priors.unique(subset=["season", "team"]).height
-        if n_dup:
-            raise ValueError(f"season_priors has {n_dup} duplicate (season, team) row(s)")
-        priors = {
-            (int(r["season"]), str(r["team"])): float(r["prior_shift"]) for r in season_priors.iter_rows(named=True)
-        }
-    var_events: dict[tuple[int, int, str], float] = {}
-    if variance_events is not None:
-        n_dup = variance_events.height - variance_events.unique(subset=["season", "week", "team"]).height
-        if n_dup:
-            raise ValueError(f"variance_events has {n_dup} duplicate (season, week, team) row(s)")
-        var_events = {
-            (int(r["season"]), int(r["week"]), str(r["team"])): float(r["extra_var"])
-            for r in variance_events.iter_rows(named=True)
-        }
+    priors, var_events = _gs_inputs(season_priors, variance_events)
 
     def predict(history: pl.DataFrame, slate: pl.DataFrame, store: VintageStore | None) -> pl.Series:
         from scipy.stats import norm
@@ -729,60 +816,16 @@ def glickman_stern_predictor(
         x = np.zeros(n)
         p_cov = np.eye(n) * config.init_sd**2
         cur: tuple[int, int] | None = None
-
-        def shift_vec(season: int) -> np.ndarray:
-            v = np.zeros(n)
-            for (s, team), val in priors.items():
-                if s == season and team in idx:
-                    v[idx[team]] = val
-            return v
-
-        def advance(season: int, week: int) -> None:
-            nonlocal x, p_cov, cur
-            if cur is None:
-                x = x + shift_vec(season)  # start-season continuity priors
-            else:
-                s0, w0 = cur
-                if season > s0:
-                    for s_new in range(s0 + 1, season + 1):
-                        x = config.season_shrink * x + shift_vec(s_new)
-                        p_cov = config.season_shrink**2 * p_cov + config.sigma_s**2 * np.eye(n)
-                    drift = max(week - 1, 0)
-                else:
-                    drift = week - w0
-                p_cov = p_cov + config.sigma_w**2 * drift * np.eye(n)
-            if var_events:
-                # state-uncertainty events for the arrival week (e.g. QB
-                # change): inflate the team's variance, not its mean
-                for (s, w, team), extra in var_events.items():
-                    if s == season and w == week and team in idx:
-                        p_cov[idx[team], idx[team]] += extra
-            cur = (season, week)
-
-        def design(games: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-            m = games.height
-            h_mat = np.zeros((m, n))
-            rows = games.select("home_team", "away_team", "neutral_site").iter_rows()
-            hfa_vec = np.zeros(m)
-            for i, (home, away, neutral) in enumerate(rows):
-                h_mat[i, idx[home]] = 1.0
-                h_mat[i, idx[away]] = -1.0
-                hfa_vec[i] = 0.0 if neutral else config.hfa
-            return h_mat, hfa_vec
-
         for season, week in history.select("season", "week").unique().sort("season", "week").iter_rows():
             group = history.filter((pl.col("season") == season) & (pl.col("week") == week))
-            advance(season, week)
-            h_mat, hfa_vec = design(group)
-            y = group["home_margin"].to_numpy() - hfa_vec
-            s_mat = h_mat @ p_cov @ h_mat.T + config.sigma_y**2 * np.eye(group.height)
-            k_gain = np.linalg.solve(s_mat, h_mat @ p_cov).T
-            x = x + k_gain @ (y - h_mat @ x)
-            p_cov = p_cov - k_gain @ h_mat @ p_cov
-            p_cov = (p_cov + p_cov.T) / 2.0  # enforce symmetry
+            x, p_cov = _gs_advance(x, p_cov, cur, season, week, idx, config, priors, var_events)
+            x, p_cov = _gs_update(x, p_cov, group, idx, config)
+            cur = (season, week)
 
-        advance(int(slate["season"][0]), int(slate["week"][0]))
-        h_mat, hfa_vec = design(slate)
+        x, p_cov = _gs_advance(
+            x, p_cov, cur, int(slate["season"][0]), int(slate["week"][0]), idx, config, priors, var_events
+        )
+        h_mat, hfa_vec = _gs_design(slate, idx, config)
         mu = h_mat @ x + hfa_vec
         var = np.einsum("ij,jk,ik->i", h_mat, p_cov, h_mat) + config.sigma_y**2
         return pl.Series(norm.cdf(mu / np.sqrt(var)))
@@ -1007,6 +1050,33 @@ def nfl_qb_change_events(schedule: pl.DataFrame, *, extra_var: float) -> pl.Data
     )
 
 
+def _elo_variant(config: VariantConfig, params: dict[str, float], season_priors: pl.DataFrame | None) -> WeekPredictor:
+    if config.prior == "carryover_continuity" and season_priors is None:
+        raise ValueError("prior='carryover_continuity' requires a season_priors table (cfb_continuity_shifts)")
+    hfa_map: dict[int, float] | None = None
+    if config.hfa == "per_era":
+        # minimal era split: the no-fans COVID season gets its own HFA
+        if "hfa_covid" not in params:
+            raise ValueError("hfa='per_era' requires an 'hfa_covid' entry in params")
+        hfa_map = {2020: params["hfa_covid"]}
+    carryover = 0.0 if config.prior == "flat" else params.get("carryover", 0.67)
+    return elo_predictor(
+        EloConfig(
+            k=params.get("k", 20.0),
+            z=params.get("z", 400.0),
+            hfa=params.get("hfa", 65.0),
+            carryover=carryover,
+            # option A (2026-12-03): regress toward the conference mean, a small or unlabeled conference
+            # toward the division mean; the oracle must carry the group columns
+            # (cfb_market_oracle_from_lines(group_columns=True))
+            season_start_group="conference" if config.prior == "carryover_conference" else None,
+            fallback_group="division" if config.prior == "carryover_conference" else None,
+        ),
+        season_priors=season_priors if config.prior == "carryover_continuity" else None,
+        hfa_by_season=hfa_map,
+    )
+
+
 def build_predictor(
     config: VariantConfig,
     *,
@@ -1079,30 +1149,7 @@ def build_predictor(
         and config.prior in ("flat", "carryover", "carryover_continuity", "carryover_conference")
         # market_open_informed: no engine yet
     ):
-        if config.prior == "carryover_continuity" and season_priors is None:
-            raise ValueError("prior='carryover_continuity' requires a season_priors table (cfb_continuity_shifts)")
-        hfa_map: dict[int, float] | None = None
-        if config.hfa == "per_era":
-            # minimal era split: the no-fans COVID season gets its own HFA
-            if "hfa_covid" not in params:
-                raise ValueError("hfa='per_era' requires an 'hfa_covid' entry in params")
-            hfa_map = {2020: params["hfa_covid"]}
-        carryover = 0.0 if config.prior == "flat" else params.get("carryover", 0.67)
-        return elo_predictor(
-            EloConfig(
-                k=params.get("k", 20.0),
-                z=params.get("z", 400.0),
-                hfa=params.get("hfa", 65.0),
-                carryover=carryover,
-                # option A (2026-12-03): regress toward the conference mean, a small or unlabeled conference
-                # toward the division mean; the oracle must carry the group columns
-                # (cfb_market_oracle_from_lines(group_columns=True))
-                season_start_group="conference" if config.prior == "carryover_conference" else None,
-                fallback_group="division" if config.prior == "carryover_conference" else None,
-            ),
-            season_priors=season_priors if config.prior == "carryover_continuity" else None,
-            hfa_by_season=hfa_map,
-        )
+        return _elo_variant(config, params, season_priors)
     if (
         config.core == "ridge_epa"
         and config.response in ("raw", "capped", "garbage_filtered")

@@ -141,6 +141,148 @@ class _GameEvents:
         return float(sum(x for _, x in shots))
 
 
+def _stint_events(shifts: pl.DataFrame, scored: pl.DataFrame, as_of: int | None) -> pl.DataFrame:
+    if "event_type" in scored.columns and "team_abbr" not in shifts.columns:
+        # The NHL play-by-play's line-change rows are not events: their goalie and strength describe a
+        # moment mid-change, and they outnumber every other event together. Read as events they labelled
+        # about 490 extra-attacker minutes of 2025-26 as 5v5 (8 to 9 xG per 60, against 2.5), and the 5v5
+        # RAPM of the skaters over 200 minutes correlated only 0.41 with the fit without them (lambda 1000).
+        # The PWHL adapter's own CHANGE rows (its chart names `team_abbr`) carry the last valid strength
+        # on purpose, so they stay.
+        scored = scored.filter(pl.col("event_type").ne_missing("CHANGE"))
+
+    if as_of is not None:
+        # Truncate the xG source *before* any per-interval aggregation. Filtering only
+        # on the emitted `start_s < as_of` at the end is NOT sufficient: a stint that
+        # straddles the cutoff (start_s < as_of <= end_s, which happens whenever as_of
+        # doesn't land exactly on an existing shift-chart boundary) would otherwise keep
+        # its full xgf_home/xgf_away sum, silently leaking post-cutoff xG into a
+        # retained pre-cutoff interval. Dropping post-cutoff events here first means
+        # every interval's xG sum reflects only games_seconds < as_of, regardless of
+        # where its end_s falls.
+        scored = scored.filter(pl.col("game_seconds") < as_of) if scored.height > 0 else scored
+    return scored
+
+
+def _shift_boundaries(sub: pl.DataFrame, events: _GameEvents) -> list[int]:
+    boundaries: list[int] = sub["game_seconds"].unique().sort().to_list()
+    if events.last_second is not None:
+        end_boundary = events.last_second + 1
+        if not boundaries or end_boundary > boundaries[-1]:
+            boundaries.append(end_boundary)
+    return boundaries
+
+
+def _shift_snapshots(
+    sub: pl.DataFrame, home_abbr: str | None, away_abbr: str | None
+) -> tuple[dict[int, int], dict[int, tuple[set[int], set[int]]]]:
+    running: dict[str, set[int]] = {"home": set(), "away": set()}
+    period_at: dict[int, int] = {}
+    snapshot_at: dict[int, tuple[set[int], set[int]]] = {}
+    changes = sub.select("game_seconds", "team_abbr", "ids_off", "ids_on", "period").iter_rows()
+    for t, at_t in groupby(changes, key=lambda r: r[0]):  # sorted by game_seconds above
+        for _, team, ids_off, ids_on, period in at_t:
+            side = "home" if team == home_abbr else ("away" if team == away_abbr else None)
+            if side is None:
+                continue
+            running[side] -= set(_parse_ids(ids_off))
+            running[side] |= set(_parse_ids(ids_on))
+            period_at[t] = period
+        # Snapshot the on-ice personnel *after* applying every delta at this
+        # boundary -- this is the state that holds for the interval starting at t.
+        snapshot_at[t] = (set(running["home"]), set(running["away"]))
+    return period_at, snapshot_at
+
+
+def _stint_windows(
+    events: _GameEvents, start_s: int, end_s: int, *, first: bool
+) -> tuple[tuple[int, int], tuple[int, int]]:
+    window = events.span(start_s, end_s)
+    # A shot at a change second belongs to the players on the ice BEFORE the change:
+    # the shift chart changes lines at the goal second, so the half-open window
+    # above handed most goals' xG to the line that came on after them (WB-hockey-1).
+    # xG therefore uses (start_s, end_s] -- fastRhockey's within-second order
+    # (R/nhl_game_feed.R:984-1006): shots, goals, stops, penalties before CHANGE,
+    # faceoffs after -- and the first interval also keeps its own start second.
+    # Goalie / strength stay on `window`: the faceoff row at start_s describes the
+    # new interval.
+    xg_lo = start_s - 1 if first else start_s
+    xg_window = events.span(xg_lo, end_s, after=True)
+    # An interval whose only event is a shot at end_s has an empty `window`; read goalie /
+    # strength off the xG window then, or its xG would carry a null strength_state (dropped
+    # by every strength filter) and the goalie would be fitted as a skater (R960-1).
+    if window[0] == window[1]:
+        window = xg_window
+    return window, xg_window
+
+
+def _stint_rows(
+    shifts_work: pl.DataFrame, scored: pl.DataFrame, game_teams_map: dict[Any, tuple[str | None, str | None]]
+) -> list[dict]:
+    rows: list[dict] = []
+    for game_id, sub in shifts_work.group_by("game_id", maintain_order=True):
+        gid = game_id[0] if isinstance(game_id, tuple) else game_id
+        home_abbr, away_abbr = game_teams_map.get(gid, (None, None))
+        game_scored = scored.filter(pl.col("game_id") == gid) if scored.height > 0 else scored
+
+        events = _GameEvents(game_scored)
+        boundaries = _shift_boundaries(sub, events)
+        period_at, snapshot_at = _shift_snapshots(sub, home_abbr, away_abbr)
+        game_goalies = events.goalies()
+        last_state = events.first_state()
+        last_goalies_on: set[int] | None = None
+        last_counts: tuple[int, int] | None = None
+        for i in range(len(boundaries) - 1):
+            start_s, end_s = boundaries[i], boundaries[i + 1]
+            period = period_at.get(start_s, period_at.get(boundaries[0], 1))
+            home_at_start, away_at_start = snapshot_at.get(start_s, (set(), set()))
+            window, xg_window = _stint_windows(events, start_s, end_s, first=i == 0)
+            xgf_home = events.xg(xg_window, home_abbr)
+            xgf_away = events.xg(xg_window, away_abbr)
+            # An interval with no event (most are seconds-long line-change transients) keeps the latest
+            # event's goalies and strength; left null it fell out of every strength filter (~23% of NHL
+            # game time) and its goalies stayed in the id lists as skaters. A goalie coming on or off at the
+            # boundary (a pull, a substitution) makes the carry stale until the next event: drop it.
+            goalies_on = (home_at_start | away_at_start) & game_goalies
+            if last_goalies_on is not None and goalies_on != last_goalies_on:
+                last_state = (None, None, None)
+            last_goalies_on = goalies_on
+            home_goalie, away_goalie, strength_state = last_state
+            counts = (len(home_at_start - game_goalies), len(away_at_start - game_goalies))
+            if window[0] < window[1]:
+                home_goalie, away_goalie, strength_state = events.modal_state(window)
+                last_state, last_counts = events.latest_state(window, last_state), counts
+            elif counts != last_counts and strength_state not in (
+                f"{counts[0]}v{counts[1]}",
+                f"{counts[1]}v{counts[0]}",
+            ):
+                strength_state = None  # skaters changed without an event (an expired penalty): label unknown
+            # A goalie the interval's events do not name (a pull or substitution before the next event) is
+            # the one goalie the chart has on that side, and is never one of its skaters.
+            home_on, away_on = home_at_start & game_goalies, away_at_start & game_goalies
+            if home_goalie is None and len(home_on) == 1:
+                (home_goalie,) = home_on
+            if away_goalie is None and len(away_on) == 1:
+                (away_goalie,) = away_on
+            rows.append(
+                {
+                    "game_id": gid,
+                    "period": period,
+                    "start_s": start_s,
+                    "end_s": end_s,
+                    "duration": end_s - start_s,
+                    "home_ids": sorted(home_at_start - game_goalies),
+                    "away_ids": sorted(away_at_start - game_goalies),
+                    "home_goalie": home_goalie,
+                    "away_goalie": away_goalie,
+                    "strength_state": strength_state,
+                    "xgf_home": xgf_home,
+                    "xgf_away": xgf_away,
+                }
+            )
+    return rows
+
+
 def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | None = None) -> pl.DataFrame:
     """Fold ``load_nhl_shifts`` CHANGE events into contiguous constant-personnel intervals.
 
@@ -204,27 +346,7 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
         .agg(home_abbr=pl.col("home_abbr").first(), away_abbr=pl.col("away_abbr").first())
     )
     game_teams_map = {row["game_id"]: (row["home_abbr"], row["away_abbr"]) for row in game_teams.to_dicts()}
-
-    if "event_type" in scored.columns and "team_abbr" not in shifts.columns:
-        # The NHL play-by-play's line-change rows are not events: their goalie and strength describe a
-        # moment mid-change, and they outnumber every other event together. Read as events they labelled
-        # about 490 extra-attacker minutes of 2025-26 as 5v5 (8 to 9 xG per 60, against 2.5), and the 5v5
-        # RAPM of the skaters over 200 minutes correlated only 0.41 with the fit without them (lambda 1000).
-        # The PWHL adapter's own CHANGE rows (its chart names `team_abbr`) carry the last valid strength
-        # on purpose, so they stay.
-        scored = scored.filter(pl.col("event_type").ne_missing("CHANGE"))
-
-    if as_of is not None:
-        # Truncate the xG source *before* any per-interval aggregation. Filtering only
-        # on the emitted `start_s < as_of` at the end is NOT sufficient: a stint that
-        # straddles the cutoff (start_s < as_of <= end_s, which happens whenever as_of
-        # doesn't land exactly on an existing shift-chart boundary) would otherwise keep
-        # its full xgf_home/xgf_away sum, silently leaking post-cutoff xG into a
-        # retained pre-cutoff interval. Dropping post-cutoff events here first means
-        # every interval's xG sum reflects only games_seconds < as_of, regardless of
-        # where its end_s falls.
-        scored = scored.filter(pl.col("game_seconds") < as_of) if scored.height > 0 else scored
-
+    scored = _stint_events(shifts, scored, as_of)
     # Vectorized dict lookup over the static crosswalk -- avoids a per-row Python UDF
     # call for what is otherwise a pure static-dict remap. (replace_strict, not replace:
     # the `default=` kwarg moved off .replace at polars 1.0.)
@@ -244,104 +366,7 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
                 stacklevel=2,
             )
     shifts_work = shifts.with_columns(team_abbr=team_abbr).sort("game_id", "game_seconds", maintain_order=True)
-
-    rows: list[dict] = []
-    for game_id, sub in shifts_work.group_by("game_id", maintain_order=True):
-        gid = game_id[0] if isinstance(game_id, tuple) else game_id
-        home_abbr, away_abbr = game_teams_map.get(gid, (None, None))
-        game_scored = scored.filter(pl.col("game_id") == gid) if scored.height > 0 else scored
-
-        events = _GameEvents(game_scored)
-        boundaries = sub["game_seconds"].unique().sort().to_list()
-        if events.last_second is not None:
-            end_boundary = events.last_second + 1
-            if not boundaries or end_boundary > boundaries[-1]:
-                boundaries.append(end_boundary)
-
-        game_goalies = events.goalies()
-        last_state = events.first_state()
-        last_goalies_on: set[int] | None = None
-        last_counts: tuple[int, int] | None = None
-        running: dict[str, set[int]] = {"home": set(), "away": set()}
-        period_at: dict[int, int] = {}
-        snapshot_at: dict[int, tuple[set[int], set[int]]] = {}
-        changes = sub.select("game_seconds", "team_abbr", "ids_off", "ids_on", "period").iter_rows()
-        for t, at_t in groupby(changes, key=lambda r: r[0]):  # sorted by game_seconds above
-            for _, team, ids_off, ids_on, period in at_t:
-                side = "home" if team == home_abbr else ("away" if team == away_abbr else None)
-                if side is None:
-                    continue
-                running[side] -= set(_parse_ids(ids_off))
-                running[side] |= set(_parse_ids(ids_on))
-                period_at[t] = period
-            # Snapshot the on-ice personnel *after* applying every delta at this
-            # boundary -- this is the state that holds for the interval starting at t.
-            snapshot_at[t] = (set(running["home"]), set(running["away"]))
-
-        for i in range(len(boundaries) - 1):
-            start_s, end_s = boundaries[i], boundaries[i + 1]
-            period = period_at.get(start_s, period_at.get(boundaries[0], 1))
-            home_at_start, away_at_start = snapshot_at.get(start_s, (set(), set()))
-            window = events.span(start_s, end_s)
-            # A shot at a change second belongs to the players on the ice BEFORE the change:
-            # the shift chart changes lines at the goal second, so the half-open window
-            # above handed most goals' xG to the line that came on after them (WB-hockey-1).
-            # xG therefore uses (start_s, end_s] -- fastRhockey's within-second order
-            # (R/nhl_game_feed.R:984-1006): shots, goals, stops, penalties before CHANGE,
-            # faceoffs after -- and the first interval also keeps its own start second.
-            # Goalie / strength stay on `window`: the faceoff row at start_s describes the
-            # new interval.
-            xg_lo = start_s - 1 if i == 0 else start_s
-            xg_window = events.span(xg_lo, end_s, after=True)
-            # An interval whose only event is a shot at end_s has an empty `window`; read goalie /
-            # strength off the xG window then, or its xG would carry a null strength_state (dropped
-            # by every strength filter) and the goalie would be fitted as a skater (R960-1).
-            if window[0] == window[1]:
-                window = xg_window
-            xgf_home = events.xg(xg_window, home_abbr)
-            xgf_away = events.xg(xg_window, away_abbr)
-            # An interval with no event (most are seconds-long line-change transients) keeps the latest
-            # event's goalies and strength; left null it fell out of every strength filter (~23% of NHL
-            # game time) and its goalies stayed in the id lists as skaters. A goalie coming on or off at the
-            # boundary (a pull, a substitution) makes the carry stale until the next event: drop it.
-            goalies_on = (home_at_start | away_at_start) & game_goalies
-            if last_goalies_on is not None and goalies_on != last_goalies_on:
-                last_state = (None, None, None)
-            last_goalies_on = goalies_on
-            home_goalie, away_goalie, strength_state = last_state
-            counts = (len(home_at_start - game_goalies), len(away_at_start - game_goalies))
-            if window[0] < window[1]:
-                home_goalie, away_goalie, strength_state = events.modal_state(window)
-                last_state, last_counts = events.latest_state(window, last_state), counts
-            elif counts != last_counts and strength_state not in (
-                f"{counts[0]}v{counts[1]}",
-                f"{counts[1]}v{counts[0]}",
-            ):
-                strength_state = None  # skaters changed without an event (an expired penalty): label unknown
-            # A goalie the interval's events do not name (a pull or substitution before the next event) is
-            # the one goalie the chart has on that side, and is never one of its skaters.
-            home_on, away_on = home_at_start & game_goalies, away_at_start & game_goalies
-            if home_goalie is None and len(home_on) == 1:
-                (home_goalie,) = home_on
-            if away_goalie is None and len(away_on) == 1:
-                (away_goalie,) = away_on
-            rows.append(
-                {
-                    "game_id": gid,
-                    "period": period,
-                    "start_s": start_s,
-                    "end_s": end_s,
-                    "duration": end_s - start_s,
-                    "home_ids": sorted(home_at_start - game_goalies),
-                    "away_ids": sorted(away_at_start - game_goalies),
-                    "home_goalie": home_goalie,
-                    "away_goalie": away_goalie,
-                    "strength_state": strength_state,
-                    "xgf_home": xgf_home,
-                    "xgf_away": xgf_away,
-                }
-            )
-
+    rows = _stint_rows(shifts_work, scored, game_teams_map)
     if not rows:
         return pl.DataFrame(schema=_STINTS_SCHEMA)
 

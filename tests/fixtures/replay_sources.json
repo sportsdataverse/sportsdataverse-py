@@ -1,5 +1,5 @@
 {
-  "revision": "08ef28ab054836f1f9567d8628c03bed967a4dd1",
+  "revision": "e27fc39f41992ee2e9878096f9be17456273f231",
   "scope": "Committed scoring inputs and direct provider responses. Rebuild from the Git object at revision:path. JSON and HTML use LF, gzip is verbatim. A null season means a mixed or non-seasonal endpoint. Event keys are the original route or game filenames.",
   "expected": "tests/tools/test_pr_data_diff.py",
   "exclusions": [],
@@ -555,6 +555,371 @@
         }
       ],
       "date_kind": "first_commit"
+    },
+    {
+      "provider": "Fox",
+      "source": "tests/cfb/fixtures/fox/README.md",
+      "date": "2026-09-18",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "fox_cfb_401856679.json",
+          "file": "tests/cfb/fixtures/fox/fox_cfb_401856679.json",
+          "sha256": "8597e26be78536354f8d28d5a863456afc6fcd3cf4e4f3cda56876c06375df98"
+        }
+      ]
+    },
+    {
+      "provider": "Fox",
+      "source": "tests/cfb/fixtures/fox/README.md",
+      "date": "2026-06-11",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "fox_cfb_event_41616_data.json",
+          "file": "tests/cfb/fixtures/fox_cfb_event_41616_data.json",
+          "sha256": "5e5699f24fd8d9c5f777891cca6f5c83b24c34a6eef6bec28350202856dc3d06"
+        }
+      ]
+    },
+    {
+      "provider": "NCAA",
+      "source": "tests/cfb/ncaa_pbp/fixtures/README.md",
+      "date": "2026-09-18",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "final_fbs_6386337.json.gz",
+          "file": "tests/cfb/ncaa_pbp/fixtures/final_fbs_6386337.json.gz",
+          "sha256": "f630607151c4c0923aaae56d05ed80fb61aadefef39eafbeb4aacb43ad3e5ddd"
+        },
+        {
+          "event": "final_fcs_6386315.json.gz",
+          "file": "tests/cfb/ncaa_pbp/fixtures/final_fcs_6386315.json.gz",
+          "sha256": "dd1514cbe53cf9742534ba5895a4fb019c2f86ee45dacd160c98d603f874b8fb"
+        },
+        {
+          "event": "truncated_6386315.json.gz",
+          "file": "tests/cfb/ncaa_pbp/fixtures/truncated_6386315.json.gz",
+          "sha256": "bb700ea15c8bf12b4eef3c67359f3c66a48bbdfcc862f21708af237f055270eb"
+        },
+        {
+          "event": "truncated_6386337.json.gz",
+          "file": "tests/cfb/ncaa_pbp/fixtures/truncated_6386337.json.gz",
+          "sha256": "cfeea062ce6364792e29ecb8b755e431183c5848bc1f73c2c7ac2dd9f090682e"
+        },
+        {
+          "event": "truncated_early_6386337.json.gz",
+          "file": "tests/cfb/ncaa_pbp/fixtures/truncated_early_6386337.json.gz",
+          "sha256": "f697fb8441509967f4658d82a21dcad38d62c035738717105528d0a5a98ba793"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/espn/README.md",
+      "date": "2026-12-23",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "event_plays_by_era.json",
+          "file": "tests/fixtures/espn/australian_football/event_plays_by_era.json",
+          "sha256": "b1e25c48dc08bde2c535e95d95defd7c5c829bd151db0b290319277be3d67970"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/espn/README.md",
+      "date": "2026-10-08",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "event_plays_nba.json",
+          "file": "tests/fixtures/espn/event_plays_nba.json",
+          "sha256": "39d00cb72d81c570132556c161f73ba59569638c4b63c1d412ae21a867e65940"
+        },
+        {
+          "event": "season_coaches_nba.json",
+          "file": "tests/fixtures/espn/season_coaches_nba.json",
+          "sha256": "4db35d55013c28dcf556e3815461a5470f6262bc3ae24956c00eb0a46bc06ec2"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/espn/README.md",
+      "date": "2026-05-23",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "news_nba.json",
+          "file": "tests/fixtures/espn/news_nba.json",
+          "sha256": "2e51b6f7d8dc0a674ca906c96b676f6a0966e3984cbc279db41e393a01f7af74"
+        },
+        {
+          "event": "summary_nba.json",
+          "file": "tests/fixtures/espn/summary_nba.json",
+          "sha256": "11ec623ac0bffb3142354157c31d03d34bd05072d6a728fbaba6d062dd5c7808"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/espn/README.md",
+      "date": "2026-05-25",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "summary_cfb.json",
+          "file": "tests/fixtures/espn/summary_cfb.json",
+          "sha256": "d22c6b0d04ed308773d306f52321da0d4ac9478516ca99e90ef43af8a5aeaf23"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/espn/tennis/README.md",
+      "date": "2026-12-22",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "tourschedule.json",
+          "file": "tests/fixtures/espn/tennis/atp/site-v2/tourschedule.json",
+          "sha256": "c39460ca09fe34bab6e05a0c7c2eced950248f3bb8aa48ddf837901e597c6937"
+        },
+        {
+          "event": "tourschedule.json",
+          "file": "tests/fixtures/espn/tennis/wta/site-v2/tourschedule.json",
+          "sha256": "d5c4a19a4623150e1f2ae846c52331e70e7f5a72a6c1dc31362459e3b001af6b"
+        }
+      ]
+    },
+    {
+      "provider": "HockeyTech",
+      "source": "tests/fixtures/hockeytech/README.md",
+      "date": "2026-10-08",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "ahl_schedule_94.json",
+          "file": "tests/fixtures/hockeytech/ahl_schedule_94.json",
+          "sha256": "b8dbbf7939ce5fd2aeb345d8274ff41813a97eaac73628db091c6e87929ba11c"
+        }
+      ]
+    },
+    {
+      "provider": "HockeyTech",
+      "source": "tests/fixtures/hockeytech/README.md",
+      "date": "2026-10-05",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "ahl_seasons.json",
+          "file": "tests/fixtures/hockeytech/ahl_seasons.json",
+          "sha256": "a21fc52dd7968404cfeb2070f2e9b9a50fd2aeea02804b7ff75d7644d7deb790"
+        },
+        {
+          "event": "ajhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/ajhl_seasons.json",
+          "sha256": "f6ea79be9358af89452bc037250351170720d8337c770ac811a23e002259f3b5"
+        },
+        {
+          "event": "bchl_seasons.json",
+          "file": "tests/fixtures/hockeytech/bchl_seasons.json",
+          "sha256": "4f9216acd9363b9fb1c93f59114e62a14af5d4ae0fc21f3d7613309f035ac6b1"
+        },
+        {
+          "event": "cchl_seasons.json",
+          "file": "tests/fixtures/hockeytech/cchl_seasons.json",
+          "sha256": "c305b2a5405594b16bafe59552355d387a25a1fe511b1c2b552ba75e65dfbb19"
+        },
+        {
+          "event": "chl_seasons.json",
+          "file": "tests/fixtures/hockeytech/chl_seasons.json",
+          "sha256": "a50ff82cdb6b0e41a57172f9057315185415b1ffc14abaefc3b841f989170b67"
+        },
+        {
+          "event": "echl_seasons.json",
+          "file": "tests/fixtures/hockeytech/echl_seasons.json",
+          "sha256": "0ca3c1d2f0970fe345f29f6212ec32b300128ef29d126c1d089c41e925a717e4"
+        },
+        {
+          "event": "gojhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/gojhl_seasons.json",
+          "sha256": "f8edfeb54a8100bd27342d55f3d24631e3d3ae5e78ece43901943f0cd88ce9c6"
+        },
+        {
+          "event": "kijhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/kijhl_seasons.json",
+          "sha256": "47e880826ea7accd3375d0f4d7f9cc21d0eefd9dad10dc0b2e34a757bf1633d6"
+        },
+        {
+          "event": "mhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/mhl_seasons.json",
+          "sha256": "f080a5962acc054221604cd80f64b531dfadbdc4f95390702a09e4d328063d3a"
+        },
+        {
+          "event": "mjhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/mjhl_seasons.json",
+          "sha256": "709714c0968dcfa8552d828b0ff96ba8d541e87799f77f43b230871b5881cf4a"
+        },
+        {
+          "event": "nojhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/nojhl_seasons.json",
+          "sha256": "c12a9fa10ed1c2eec9677f8a8661b808ef47e345632bcd1177389fed2b787e27"
+        },
+        {
+          "event": "ohl_seasons.json",
+          "file": "tests/fixtures/hockeytech/ohl_seasons.json",
+          "sha256": "b37386b56cb4f9804ee36ce68c1204199f1ba172c6038d0f4635eac3e07229e8"
+        }
+      ]
+    },
+    {
+      "provider": "HockeyTech",
+      "source": "tests/fixtures/hockeytech/README.md",
+      "date": "2026-12-27",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "ahl_standings_90.json",
+          "file": "tests/fixtures/hockeytech/ahl_standings_90.json",
+          "sha256": "467adabe11908182adf1efd4213c5658b6e73fdf4057849370e626a3fac38e34"
+        },
+        {
+          "event": "ajhl_goals_18337.json",
+          "file": "tests/fixtures/hockeytech/ajhl_goals_18337.json",
+          "sha256": "9070c4d2310dc35db1c32f6b86b5c60ced79eb1ba58d827ed5350f9c6d5eebd3"
+        },
+        {
+          "event": "echl_standings_73.json",
+          "file": "tests/fixtures/hockeytech/echl_standings_73.json",
+          "sha256": "5a8df29da9eda5f6be9c3d1f824e77b23499b1625a472cb77d754caded953177"
+        }
+      ]
+    },
+    {
+      "provider": "HockeyTech",
+      "source": "tests/fixtures/hockeytech/README.md",
+      "date": "2026-06-09",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "ohl_pbp_27225.json",
+          "file": "tests/fixtures/hockeytech/ohl_pbp_27225.json",
+          "sha256": "c32f2ab2f2a3a3f88107de592c863b362398928e91985651a746104c50367587"
+        },
+        {
+          "event": "pwhl_game_summary_42.json",
+          "file": "tests/fixtures/hockeytech/pwhl_game_summary_42.json",
+          "sha256": "0c5324fc4052e985eab75c3373c7fc483f62ca4d4f88c00ae60a5c5b5d86cdbb"
+        },
+        {
+          "event": "pwhl_gameshifts_42.json",
+          "file": "tests/fixtures/hockeytech/pwhl_gameshifts_42.json",
+          "sha256": "24e11dc7a6c7e0ede14037eeab71188322a75b4397c5c2828b955f6183a5cbab"
+        },
+        {
+          "event": "pwhl_pbp_42.json",
+          "file": "tests/fixtures/hockeytech/pwhl_pbp_42.json",
+          "sha256": "bac667ea8d5b2a43291be9dd2a6515a5e6e0f054538265b88899cb8e06c6da9a"
+        }
+      ]
+    },
+    {
+      "provider": "HockeyTech",
+      "source": "tests/fixtures/hockeytech/README.md",
+      "date": "2026-11-01",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "pwhl_pbp_42_live.json",
+          "file": "tests/fixtures/hockeytech/pwhl_pbp_42_live.json",
+          "sha256": "4f9494eec8d108867be39849a51f57c384b5d36403184ef9efa5d1107159cf4f"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/league_ports/README.md",
+      "date": "2026-07-12",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "college_baseball_game_plays.json",
+          "file": "tests/fixtures/league_ports/college_baseball_game_plays.json",
+          "sha256": "98c1a4bca6bee4b8e014be4c12d5ba6ec62eba05a1a5e5752a03bdcc0bca5a46"
+        },
+        {
+          "event": "college_softball_game_plays.json",
+          "file": "tests/fixtures/league_ports/college_softball_game_plays.json",
+          "sha256": "73fd82ed5f44bbb89cc5d5495bd59b8d490d9027f1aa79a78e39e9932bc97178"
+        },
+        {
+          "event": "mch_game_plays.json",
+          "file": "tests/fixtures/league_ports/mch_game_plays.json",
+          "sha256": "6bad9cf236d3c522161d2f53ed2d61a86f44378fa8dd91d1bfbb3608fdf27c12"
+        },
+        {
+          "event": "mch_game_plays_empty_sample.json",
+          "file": "tests/fixtures/league_ports/mch_game_plays_empty_sample.json",
+          "sha256": "6dc47b5bfd7fbe5888c54c113317e25823e09a0c3556c0e22afa24ac7eb1aa74"
+        },
+        {
+          "event": "wch_game_plays.json",
+          "file": "tests/fixtures/league_ports/wch_game_plays.json",
+          "sha256": "bc78875a3ead120095b95580b432259d4b1f70fec2449703847ec19ec345628e"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/league_ports/README.md",
+      "date": "2026-12-27",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "college_baseball_game_plays_regular_season.json",
+          "file": "tests/fixtures/league_ports/college_baseball_game_plays_regular_season.json",
+          "sha256": "b5a7dc8e81d8701704abdf6d70adcb12cb15a81d8c38ec87a122e5262ffa4fc2"
+        },
+        {
+          "event": "college_softball_game_plays_regular_season.json",
+          "file": "tests/fixtures/league_ports/college_softball_game_plays_regular_season.json",
+          "sha256": "0596e52f05915ed010d05eae0b5eb3b4b25a6fb340ea27d99519fb857d618cf8"
+        }
+      ]
     }
   ]
 }
