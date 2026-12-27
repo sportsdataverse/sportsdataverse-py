@@ -872,14 +872,16 @@ def _parse_schedule(page: str) -> Dict[str, Any]:
     """The games of a page, refused when its HTML comments (or what looks like one) hold any part of a game."""
     matches = _schedule_blocks(page)
     if _schedule_blocks(re.sub(r"<!--.*?(?:-->|\Z)", "", page, flags=re.S)) != matches:
-        raise _NotParsed("a game on the page is commented out, wholly or in part")
+        raise _NotParsed("a comment on the page holds a game or a part of one")
+    if set(re.findall(r"extfix_(\d+)", page)) != {str(m["match_id"]) for m in matches}:
+        raise _NotParsed("the page names games that cannot be read as game blocks")
     return {"matches": matches}
 
 
 def _schedule_blocks(page: str) -> List[Dict[str, Any]]:
     matches = []
     for b in re.split(r'(?=<div class="match-wrap )', page)[1:]:
-        head = re.match(r'<div class="match-wrap STATUS_(\w+)"\s+id\s*=\s*"extfix_(\d+)"', b)
+        head = re.match(r'<div class="match-wrap STATUS_(\w+)"\s+id\s*=\s*"extfix_(\d{1,18})"', b)
         if not head:
             raise _NotParsed("a game block without a status and a match id")
         link = re.search(r"/([A-Za-z0-9]+)/en/competition/(\d+)/match/(\d+)/", b)
