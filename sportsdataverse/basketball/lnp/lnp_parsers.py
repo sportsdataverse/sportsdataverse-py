@@ -383,7 +383,7 @@ def _match_head(root: _Node, form_id: str, path: str) -> Row:
     when = main.find("div", "match-date-value")
     day, tipoff = _day(when.text() if when else None)
     # Four level quarters and another final score: a finished game with its overtimes left out, or one in overtime.
-    if day and cells and [sum(p[side] for p in cells) for side in (0, 1)] != score:
+    if day and cells and [sum(p[side] or 0 for p in cells) for side in (0, 1)] != score:
         _need(
             _day_is_over({"game_date": day}), "the period line is not the final score today: the game is not finished"
         )
