@@ -165,6 +165,14 @@ class LeagueConstants:
 
 
 LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
+    # Refitted 2026-12-26 on shot model v2, which nhl_pbp_full carries in every season from that date on:
+    #   hfa 0.0298 -> 0.0296, margin_sd 0.5109 -> 0.5077, avg_xgf 2.00 -> 2.04 (2.063 / 2.042 / 2.012 / 2.045),
+    #   total_scale 2.5392 -> 2.6943, from two passes of fit_pregame.py. avg_total_goals does not read xG.
+    #   As-of walks of 2022-23 / 2023-24 / 2024-25 / 2025-26: Brier 0.2321 / 0.2362 / 0.2399 / 0.2417 before,
+    #   0.2322 / 0.2344 / 0.2403 / 0.2417 after; total bias -0.174 / -0.035 / +0.140 / -0.063 before,
+    #   -0.174 / -0.035 / +0.141 / -0.062 after. A change of scale to match the new xG, not a gain. The paragraphs
+    #   below are the history of the values it replaced.
+    #   reg_draw_inflation keeps 0.508: fit_score_saves.py gives 0.513 on the new xG.
     # Refitted 2026-11-13 on the retrained xG (nhl_xg_models 2026-11-13: 5v5 model fitted on 5v5
     # shots, rink coordinates fixed; published goals/sum-xG per season now 0.98-1.03, was ~0.77).
     # avg_xgf = 2.00: mean even-strength xG-for per team-game over 2022-23 .. 2025-26
@@ -228,11 +236,11 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
     # carries: shots F kappa=2.10/D kappa=3.40 -> 2.75; points F kappa=3.91/D
     # kappa=5.86 -> 4.88. pos_priors are the raw per-position mean rates.
     "nhl": LeagueConstants(
-        hfa=0.0298,
-        margin_sd=0.5109,
-        avg_xgf=2.00,
+        hfa=0.0296,
+        margin_sd=0.5077,
+        avg_xgf=2.04,
         avg_total_goals=6.19,
-        total_scale=2.5392,
+        total_scale=2.6943,
         shrink_k=15.0,
         prop_kappa={"shots": 2.7498, "points": 4.8837},
         pos_priors={"shots": {"F": 1.5746, "D": 1.1910}, "points": {"F": 0.4125, "D": 0.2858}},
@@ -248,7 +256,7 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
         #   Poissons and 1.0598 / 1.0548 / 1.0834 for the other seasons' flat rates; pooled predicted ties
         #   0.2285 against 0.2207. 2022-23 alone would give 0.661.
         #   The regulation means are solved to match exp_total, so they inherit its level: fitted against
-        #   the settled-total avg_total_goals = 6.19 / total_scale = 2.5392.
+        #   the settled-total avg_total_goals = 6.19 / total_scale = 2.5392 (2026-11-25).
         # Saves (load_nhl_goalie_boxscores starts in 2023-24, so the fit season is 2023-24). Two shrinkage
         #   weights are NOT fitted: team shot rates reuse shrink_k = 15 (the xG ratings' games prior), and
         #   league_shots_k = 64 is a seed. A follow-up should fit both in fit_score_saves.py (NB likelihood of
