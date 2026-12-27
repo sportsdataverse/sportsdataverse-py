@@ -419,8 +419,10 @@ def test_a_player_page_without_a_club_or_a_career(site):
     assert (bio["team_id"], bio["team"], bio["birth_year"], bio["height_cm"]) == (None, None, None, 195)
     assert hb.hunbasket_player_career(**args).equals(career)
     tabs, table = page.index('<div class="player-tabs">'), page.index("<table")
-    # an empty tab box below the season's tables, or no table at all
-    for body in (page[:tabs] + '<div class="player-tabs"></div></body></html>', page[:table] + "</body></html>"):
+    # an empty tab box below the season's tables, or no table at all, also with the career's first heading in a headline
+    news = "<h3>Szezon előtti interjú</h3></body></html>"
+    empty = page[:tabs] + '<div class="player-tabs"></div>'
+    for body in (empty + "</body></html>", page[:table] + "</body></html>", empty + news, page[:table] + news):
         site.pages[path] = body
         assert hb.hunbasket_player(**args).height == 1
         assert hb.hunbasket_player_career(**args).is_empty()

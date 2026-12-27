@@ -860,7 +860,9 @@ def _career(root: Any, ctx: Row, whole: bool) -> list[Row]:
     tabs = set(root.xpath("//*[starts-with(@id, 'tab-')]/@id"))
     box = _by_class(root, "player-tabs")
     gone = not len(box[0]) if box else not root.xpath("//table")
-    if whole and not tabs and gone and _CAREER_HEAD[0] not in root.text_content():  # else the career has another form
+    # a heading cell of the career table on such a page: the table has another form (a headline may hold the word too)
+    heading = root.xpath(f"//*[normalize-space()='{_CAREER_HEAD[0]}']")
+    if whole and not tabs and gone and not heading:
         return rows
     _need(
         "tab-summary" in tabs and len(tabs) > 1 and tabs <= {*_CAREER_TABS, "tab-summary"},
