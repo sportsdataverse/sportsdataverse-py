@@ -47,6 +47,66 @@ MoneyPuck data (`moneypuck_teams_2023.parquet`): Data: MoneyPuck.com. Its terms 
 | `starting_goalies_box_2024_2027.parquet` | `load_nhl_goalie_boxscores([2024, 2025, 2026, 2027])` (2026-12-25), 12 of its columns, playoffs included | 19166 | Every dressed goalie of every game to 2026-12-22, unchanged. `test_nhl_starting_goalies.py` scores 2026-27, which the shipped booster was not fitted on |
 | `starting_goalies_schedule_2027.parquet` | `load_nhl_schedule([2027])` (2026-12-25), `game_id`, `game_date` and the two teams | 1344 | The whole regular season, so games still to play have a row |
 
+**Replaying the 2026-12-26 pregame fit (#2125)**
+
+Run `python -m tools.models.nhl_prediction.replay_pregame --output DIR` in
+a checkout with the locked dependencies. Use a fresh output directory for
+each run. The replay is offline. It writes both walks as Parquet (ratings
+for each side, expectations and settled outcomes) and the unrounded fits,
+Brier objectives, seeds and software versions to `fit.json`. It does not
+change the installed constants or regenerate any inputs.
+
+`pregame_inputs.json` records the eight release URLs and SHA-256 digests
+captured on 2026-12-27. For each season, `fit_pregame.build_game_rates(year)`
+reads the full play feed and schedule. The replay uses these reductions:
+
+- The 2,624 team rows for 2023 matched `team_xg_2023.parquet` exactly.
+  `settled_scores_2023.parquet` contains the 1,312 scheduled regular games,
+  projected to `game_id`, `home_goals` and `away_goals`. These are the settled
+  play-by-play labels, including a single deciding goal in shootouts.
+- The manifest's `season_xgf` entries are the unrounded column means of
+  `rates["xgf"]` for 2023 through 2026. The 3,936 settled games in 2024
+  through 2026 matched `settled_totals_2024_2026.parquet` exactly. The
+  season-weighted means were 2.0403994752875145 and 6.1867378048780495.
+
+The first #2125 commit, `ecdedd6440a634425f67c915c45d64823068de9a`, used
+the opponent adjustment **before** #2137. The dependency lock was unchanged
+through `19cd0973882`. To replay the historical implementation, use a separate
+empty directory outside the repository and the same Python environment.
+The following shell example isolates the original package while using the
+current replay driver. The Python path separator on Windows is `;`.
+
+```sh
+repo=$PWD
+scratch=$(mktemp -d)
+git archive ecdedd6440a634425f67c915c45d64823068de9a sportsdataverse | tar -x -C "$scratch"
+(cd "$scratch" && PYTHONPATH="$scratch:$repo" python -m tools.models.nhl_prediction.replay_pregame --output original)
+```
+
+On Python 3.13.2, Polars 2.2.0, NumPy 2.5.0 and SciPy 1.18.0, each pass
+evaluated the same 1,174 games. The original author's machine and the
+historical asset bytes were not independently recorded. The replay uses
+the checked-in code and the verified December 27 capture.
+
+| Rating implementation | Pass | HFA | Margin SD | Total scale | Brier |
+|---|---:|---:|---:|---:|---:|
+| #2125 initial | 1 | 0.029544456 | 0.507674955 | 2.694262910 | 0.23220294226919716 |
+| #2125 initial | 2 | 0.029553021 | 0.507696059 | 2.694297494 | 0.232203094832827 |
+| After #2137 | 1 | 0.029542595 | 0.507640073 | 2.694659592 | 0.2322024957301152 |
+| After #2137 | 2 | 0.029548006 | 0.507603264 | 2.694659592 | 0.2322026661163279 |
+
+Start with HFA 0.0298, margin SD 0.5109, average xGF 2.00 and shrinkage 15.
+Round the first two outputs to four places and average xGF to two places
+before the second pass. The historical second pass reproduces **all five**
+published settings. Starting from the published HFA instead changes which
+side of the rounding boundary the optimizer lands on.
+
+The first difference in pass one is already in the adjusted rates for game
+`2022020139`, NJD vs CBJ on 2022-10-30. NJD's adjusted offense moves from
+2.21762563674923 to 2.2176172866825254 before the optimizer sees the data.
+The current two-pass result rounds to 0.0295, 0.5076 and 2.6947. Any
+replacement of the published settings requires separate model review.
+
 ## Deliberately not committed
 
 - **`pbp_2023.parquet` (full season, ~1.1M rows / 93 cols)** -- re-downloaded
