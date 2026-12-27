@@ -242,12 +242,14 @@ def test_an_end_of_period_row_moves_only_to_the_end_of_a_period_whose_score_move
         (120, 4, "Rush", False, 890),
         (130, 4, "Field Goal Good", True, 800),
         (140, 4, "Kickoff", False, 800),  # ... stays above, or the newest play of a live game would end at 0:00
+        (150, 5, "End Period", False, 0),  # so does one right above the first play, a score
+        (160, 5, "Field Goal Good", True, 500),
     ]
-    clocks = {30: (2, "15:00"), 60: (2, "00:08"), 130: (4, "13:24")}
+    clocks = {30: (2, "15:00"), 60: (2, "00:08"), 130: (4, "13:24"), 160: (5, "08:24")}
     got = _scoring_snap_clock(_rows(game_id, rows), game_id, clocks)
-    order = [10, 20, 30, 40, 45, 60, 70, 50, 80, 90, 100, 110, 120, 130, 140]
+    order = [10, 20, 30, 40, 45, 60, 70, 50, 80, 90, 100, 110, 120, 130, 140, 150, 160]
     assert list(_clocks(got, game_id)) == order
-    assert got["start.TimeSecsRem"].to_list() == [30, 0, 900, 20, 15, 8, 4, 0, 20, 0, 4, 0, 890, 804, 800]
+    assert got["start.TimeSecsRem"].to_list() == [30, 0, 900, 20, 15, 8, 4, 0, 20, 0, 4, 0, 890, 804, 800, 0, 504]
 
 
 def test_another_feeds_clock_is_left_alone(monkeypatch):

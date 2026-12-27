@@ -2901,16 +2901,17 @@ def _scoring_snap_clock(
     field goals 4, against nflverse) and most other plays with the clock at the snap. Prefer the NFL feed's
     snap for the same play id and quarter. ESPN text can repeat the preceding play's time, so use its
     leading timestamp only without a valid feed clock. With neither, or where it would start the play before the row
-    above it, ESPN's clock stays. ``clock.displayValue`` always keeps ESPN's. An end-of-period row right
-    above a score that moved goes to the end of its period: the play above it ends at that snap and not at 0:00 (so
-    its end spot and EPA can change), and the score ends where the row after it starts. No other row changes place.
+    above it, ESPN's clock stays. ``clock.displayValue`` always keeps ESPN's. An end-of-period row between
+    a play and a score that moved goes to the end of its period: the play ends at that snap and not at 0:00 (so its
+    end spot and EPA can change), and the score ends where the row after it starts. No other row changes place.
     """
     if (plays["season"].cast(pl.Int64)[0] or 0) < 2014:  # right before then, and 2002-04 ids are not the NFL's
         return plays
     own = 60 * pl.col("clock.minutes") + pl.col("clock.seconds")
     # the end-of-period row can sort above the play that ended the period; a timeout above one is in place
     ends = pl.col("type.text").is_in(["End Period", "End of Half", "End of Regulation", "End of Game"])
-    above = pl.when(~ends.fill_null(False)).then(own).forward_fill().shift(1).over("period.number").fill_null(900)
+    real = pl.when(~ends.fill_null(False)).then(own).forward_fill()
+    above = real.shift(1).over("period.number").fill_null(900)
     nfl = _clock_secs(pl.col("_feed"))
     in_text = _clock_secs(pl.col("text").str.extract(r"^\((\d{0,2}:\d\d)\)"))
     # the next real row's snap if that row is a moved score, else -1: 401873004 has a second "END QUARTER 1" before the
@@ -2932,7 +2933,12 @@ def _scoring_snap_clock(
             .otherwise(0),
             _row=pl.int_range(pl.len()),
         )
-        .sort(pl.when(ends, own < snap).then(last + 0.5).otherwise(pl.col("_row")), maintain_order=True)
+        .sort(
+            pl.when(ends, own < snap, real.over("period.number").is_not_null())
+            .then(last + 0.5)
+            .otherwise(pl.col("_row")),
+            maintain_order=True,
+        )
         .with_columns(
             ((own + pl.col("_late")) // 60).cast(pl.Int32).alias("clock.minutes"),
             ((own + pl.col("_late")) % 60).cast(pl.Int32).alias("clock.seconds"),
