@@ -1,0 +1,200 @@
+[
+  {
+    "season": 2013,
+    "n_players": 4174,
+    "coverage": {
+      "orapm": 0.9336367992333493,
+      "drapm": 0.9602299952084331,
+      "rapm_net": 0.9396262577862962
+    },
+    "coverage_pass": true,
+    "z_sd": {
+      "orapm": 1.0825406047692092,
+      "drapm": 0.9795706953419734,
+      "rapm_net": 1.0495464743717744
+    },
+    "posterior_coverage_net": 0.9976042165788213,
+    "gate_5b": {
+      "season": -0.8413257741077708,
+      "fit": -0.9449213059382591
+    },
+    "sigma2": 11695.029066221601,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2014,
+    "n_players": 4154,
+    "coverage": {
+      "orapm": 0.9381319210399615,
+      "drapm": 0.9585941261434762,
+      "rapm_net": 0.9451131439576312
+    },
+    "coverage_pass": true,
+    "z_sd": {
+      "orapm": 1.078560134722055,
+      "drapm": 0.9723727291813866,
+      "rapm_net": 1.041893554733102
+    },
+    "posterior_coverage_net": 0.996870486278286,
+    "gate_5b": {
+      "season": -0.8378201828281397,
+      "fit": -0.9490386137473817
+    },
+    "sigma2": 11794.524085348,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2015,
+    "n_players": 4269,
+    "coverage": {
+      "orapm": 0.9351136097446708,
+      "drapm": 0.9561958304052471,
+      "rapm_net": 0.9402670414617006
+    },
+    "coverage_pass": true,
+    "z_sd": {
+      "orapm": 1.0826452278316074,
+      "drapm": 0.9858505246539276,
+      "rapm_net": 1.0430723990054795
+    },
+    "posterior_coverage_net": 0.9983602717263996,
+    "gate_5b": {
+      "season": -0.8523001405011124,
+      "fit": -0.951674761817663
+    },
+    "sigma2": 11858.686756807982,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2016,
+    "n_players": 4226,
+    "coverage": {
+      "orapm": 0.9358731661145291,
+      "drapm": 0.9566966398485566,
+      "rapm_net": 0.943208707998107
+    },
+    "coverage_pass": true,
+    "z_sd": {
+      "orapm": 1.075138016869837,
+      "drapm": 0.9730842349131219,
+      "rapm_net": 1.0503680378748157
+    },
+    "posterior_coverage_net": 0.9971604353999054,
+    "gate_5b": {
+      "season": -0.8427900692557,
+      "fit": -0.9506289746101146
+    },
+    "sigma2": 11925.948126932411,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2017,
+    "n_players": 4255,
+    "coverage": {
+      "orapm": 0.9381903642773208,
+      "drapm": 0.9574618096357227,
+      "rapm_net": 0.9480611045828438
+    },
+    "coverage_pass": true,
+    "z_sd": {
+      "orapm": 1.0711279980404451,
+      "drapm": 0.970995705340326,
+      "rapm_net": 1.0275236641186727
+    },
+    "posterior_coverage_net": 0.9983548766157462,
+    "gate_5b": {
+      "season": -0.8494406101031223,
+      "fit": -0.9522498957580297
+    },
+    "sigma2": 11990.417368505707,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2018,
+    "n_players": 4195,
+    "coverage": {
+      "orapm": 0.9356376638855781,
+      "drapm": 0.9613825983313469,
+      "rapm_net": 0.9406436233611443
+    },
+    "coverage_pass": true,
+    "z_sd": {
+      "orapm": 1.0799344284719758,
+      "drapm": 0.9797750479126254,
+      "rapm_net": 1.0500692296338132
+    },
+    "posterior_coverage_net": 0.9976162097735399,
+    "gate_5b": {
+      "season": -0.8468273720365062,
+      "fit": -0.947150528360903
+    },
+    "sigma2": 12077.760572178302,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2019,
+    "n_players": 4273,
+    "coverage": {
+      "orapm": 0.9393868476480225,
+      "drapm": 0.9555347531008659,
+      "rapm_net": 0.9438333723379358
+    },
+    "coverage_pass": true,
+    "z_sd": {
+      "orapm": 1.0789366582913757,
+      "drapm": 0.9800950412977093,
+      "rapm_net": 1.0390116161052645
+    },
+    "posterior_coverage_net": 0.9974256962321554,
+    "gate_5b": {
+      "season": -0.8416039813376873,
+      "fit": -0.9473335595848364
+    },
+    "sigma2": 12158.83464277222,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2020,
+    "n_players": 4245,
+    "coverage": {
+      "orapm": 0.9319199057714959,
+      "drapm": 0.9571260306242638,
+      "rapm_net": 0.9411071849234394
+    },
+    "coverage_pass": true,
+    "z_sd": {
+      "orapm": 1.0867050853317097,
+      "drapm": 0.9871258311614461,
+      "rapm_net": 1.060117663470177
+    },
+    "posterior_coverage_net": 0.9959952885747939,
+    "gate_5b": {
+      "season": -0.8238915560894688,
+      "fit": -0.9475943951259437
+    },
+    "sigma2": 12209.071484567634,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2021,
+    "n_players": 4151,
+    "coverage": {
+      "orapm": 0.9433871356299687,
+      "drapm": 0.9619368826788726,
+      "rapm_net": 0.945314382076608
+    },
+    "coverage_pass": true,
+    "z_sd": {
+      "orapm": 1.0629540579308798,
+      "drapm": 0.973756470683602,
+      "rapm_net": 1.0322625297457075
+    },
+    "posterior_coverage_net": 0.997109130330041,
+    "gate_5b": {
+      "season": -0.8441080319828471,
+      "fit": -0.9524822722829471
+    },
+    "sigma2": 12294.492517129112,
+    "top_decile_se_lower": true
+  }
+]

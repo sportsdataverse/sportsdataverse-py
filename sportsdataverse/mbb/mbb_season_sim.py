@@ -19,7 +19,7 @@ from scipy.stats import norm
 
 from sportsdataverse._common.ratings import align_team_ids
 from sportsdataverse.mbb.mbb_game_predict import predict_margin
-from sportsdataverse.mbb.mbb_ncaa_tournament import _knockout
+from sportsdataverse.mbb.mbb_ncaa_tournament import _knockout, tournament_field_size
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 
 __all__ = [
@@ -127,8 +127,9 @@ def mbb_season_sim(
 
     Returns:
         One row per team: ``season, team_id, exp_wins`` (mean simulated total
-        wins), ``playoff_prob`` (share of sims finishing in the top 68 win
-        totals -- a field-size proxy, ties broken by ``adj_em``) and
+        wins), ``playoff_prob`` (share of sims finishing in the top win
+        totals, as many as the season's NCAA field takes: 68, 76 from 2027 -- a proxy,
+        ties broken by ``adj_em``) and
         ``conf_title_prob`` (share of sims with the most wins among conference
         members; ties count for every tied team; null without a
         ``conference`` column).
@@ -169,12 +170,13 @@ def mbb_season_sim(
     if "current_wins" in ratings.columns:
         wins = wins + ratings.get_column("current_wins").cast(pl.Int64).to_numpy()[None, :]
 
-    # playoff proxy: top-68 win totals per sim, adj_em as the tiebreaker
+    # playoff proxy: the top win totals, as many as the field takes, per sim; adj_em breaks ties
     order_key = wins.astype(np.float64) + (em - em.min())[None, :] / (np.ptp(em) + 1.0) * 0.5
-    if len(teams) <= 68:
+    size = tournament_field_size(int(ratings.get_column("season")[0]), league) if teams else 0
+    if len(teams) <= size:
         playoff = np.ones(len(teams))
     else:
-        cut = np.partition(order_key, -68, axis=1)[:, -68]
+        cut = np.partition(order_key, -size, axis=1)[:, -size]
         playoff = (order_key >= cut[:, None]).mean(axis=0)
 
     out = pl.DataFrame(
@@ -335,7 +337,7 @@ def mbb_season_projections(
     before ``as_of_date``, and runs
     :func:`~sportsdataverse.mbb.mbb_college_season.simulate_season`: the remaining regular
     season, the regular-season conference titles, every unfinished conference tournament
-    (the auto-bid), and the 68-team field and its seeds, ``n_sims`` times from
+    (the auto-bid), and the season's field and its seeds, ``n_sims`` times from
     ``numpy.random.default_rng(seed)``. The same arguments give the same table.
 
     Args:
@@ -358,7 +360,7 @@ def mbb_season_projections(
         ``at_large_prob``, ``bid_prob``, ``seed_mean`` (over sims with a
         bid), ``seed_1_prob`` .. ``seed_16_prob``, and the chance to reach each NCAA tournament
         round, ``reach_s16_prob`` .. ``reach_final_prob`` and ``champion_prob`` (each sim's field
-        plays the First Four and the 64-team bracket, seeded on the S-curve).
+        plays its opening games and the 64-team bracket, seeded on the S-curve).
 
     Example:
         Quick start::
@@ -369,7 +371,7 @@ def mbb_season_projections(
 
         Pipeline next step (one line)::
 
-            odds.sort("bid_prob", descending=True).head(68)
+            odds.sort("bid_prob", descending=True).head(76)
 
     See Also:
         * `hoopR <https://hoopR.sportsdataverse.org>`_ -- men's basketball (R)

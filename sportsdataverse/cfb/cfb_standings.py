@@ -117,7 +117,7 @@ import numpy as np
 import polars as pl
 
 from sportsdataverse.cfb.cfb_tiebreaker_rules import CONFERENCE_TIEBREAKERS, _conf_rules, _Rung
-from sportsdataverse.cfb.model_vars import CFB_CFP_AUTOBID_2026_FROM
+from sportsdataverse.cfb.model_vars import CFB_CFP_AUTOBID_2026_FROM, CFB_CFP_CHAMPION_BYES_THROUGH
 
 __all__ = ["cfb_standings", "cfb_playoff_seeds", "cfb_games_from_schedule", "CONFERENCE_TIEBREAKERS"]
 
@@ -1039,7 +1039,12 @@ def cfb_standings(
             if season is not None
             else (pl.col("sim") >= CFB_CFP_AUTOBID_2026_FROM if season_keyed else pl.lit(True))
         )
-        st = _seed_field(st, rankings, playoff_seeds, rule_2026)
+        champion_byes = (
+            pl.lit(season <= CFB_CFP_CHAMPION_BYES_THROUGH)
+            if season is not None
+            else (pl.col("sim") <= CFB_CFP_CHAMPION_BYES_THROUGH if season_keyed else pl.lit(False))
+        )
+        st = _seed_field(st, rankings, playoff_seeds, rule_2026, champion_byes)
     st = st.sort(["sim", "conference", "conf_rank", "team"], nulls_last=True)
     if return_as_pandas:
         pdf = st.to_pandas(use_pyarrow_extension_array=True)
@@ -1087,8 +1092,13 @@ def _seed_field(
     rankings: FrameLike | None,
     playoff_seeds: int,
     rule_2026: pl.Expr,
+    champion_byes: pl.Expr,
 ) -> pl.DataFrame:
-    """Select and straight-seed the field per sim; ``rule_2026`` (bool expr) picks the rule per row."""
+    """Select and seed the field per sim.
+
+    Two bool expressions pick the rules per row: ``rule_2026`` the automatic bids, and ``champion_byes``
+    (2024) seeds 1 to 4 for the four highest-ranked conference champions instead of straight seeding.
+    """
     st = standings.drop("seed") if "seed" in standings.columns else standings
     # cfbseedR #32: a division other than "fbs" (any case, ends trimmed) is never seeded; null stays eligible.
     not_seedable = None
@@ -1151,15 +1161,27 @@ def _seed_field(
         )
         .with_columns((pl.col("_auto") | (pl.col("_al_cum") <= n - pl.col("_n_auto"))).alias("_in_field"))
         # straight seeding in ranking order: an automatic qualifier ranked outside
-        # the top `playoff_seeds` sits behind every at-large, so it takes the lowest seeds
+        # the top `playoff_seeds` sits behind every at-large, so it takes the lowest seeds.
+        # 2024 only: the four highest-ranked champions take the top four seeds first
         .with_columns(
-            pl.when(pl.col("_in_field"))
-            .then(pl.col("_in_field").cast(pl.Int64).cum_sum().over("sim"))
+            (champion_byes & pl.col("_in_field") & is_champ & (pl.col("_champ_cum") <= 4))
+            .fill_null(False)
+            .cast(pl.Int64)
+            .alias("_bye")
+        )
+        .with_columns(
+            pl.when(pl.col("_bye") == 1)
+            .then(pl.col("_bye").cum_sum().over("sim"))
+            .when(pl.col("_in_field"))
+            .then(
+                pl.col("_bye").sum().over("sim")
+                + (pl.col("_in_field").cast(pl.Int64) - pl.col("_bye")).cum_sum().over("sim")
+            )
             .otherwise(None)
             .cast(pl.Int64)
             .alias("seed")
         )
-        .drop("rank", "_pos", "_champ_cum", "_g6_cum", "_auto", "_al_cum", "_n_auto", "_in_field")
+        .drop("rank", "_pos", "_champ_cum", "_g6_cum", "_auto", "_al_cum", "_n_auto", "_in_field", "_bye")
     )
     if not_seedable is not None:
         ordered = pl.concat([ordered, not_seedable])
@@ -1174,10 +1196,10 @@ def cfb_playoff_seeds(
     season: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | Any:
-    """Assign College Football Playoff seeds (12-team straight seeding, by season).
+    """Assign College Football Playoff seeds (12 teams, by season).
 
-    Two selection rules, picked by ``season``; both seed the field straight by ranking order (no champion bump
-    to the top four):
+    Two selection rules, picked by ``season``. The field is seeded straight by ranking order, except in 2024, when the
+    four highest-ranked conference champions took seeds 1 to 4 (and the first-round byes):
 
     * **2026+** (``season=None`` or ``>= 2026``, the current rule): the ACC,
       Big Ten, Big 12 and SEC champions are in regardless of ranking; so is
@@ -1189,7 +1211,8 @@ def cfb_playoff_seeds(
       champions are guaranteed inclusion, the rest is at-large.
 
     An automatic qualifier ranked outside the top ``playoff_seeds`` displaces the lowest-ranked at-large team
-    and takes the lowest seed. Conference names match both cfbd and short spellings (e.g. ``"American
+    and takes the lowest seed (in 2024, unless it is one of the four champions on top).
+    Conference names match both cfbd and short spellings (e.g. ``"American
     Athletic"`` / ``"American"``).
 
     When ``rankings`` is None the ordering falls back to the standings tiebreaker metrics — ``win_pct`` desc,
@@ -1197,7 +1220,7 @@ def cfb_playoff_seeds(
     is the intended input). Notre Dame's "ranked inside the field" test reads its committee ``rank`` when
     ``rankings`` is given, else its position in that ordering.
 
-    Differs from cfbseedR's selection rule (``autobid``) in one place: without ``rankings`` cfbseedR gives
+    Differs from cfbseedR (0.3.0) in two places: it seeds 2024 straight too, and without ``rankings`` cfbseedR gives
     Notre Dame no bid. Both match Notre Dame as ``"Notre Dame"`` or
     ``"87"``, and cfbseedR's ``cfb_standings()`` keys the rule by a ``season``-keyed input as
     :func:`cfb_standings` does here; its ``cfb_simulations()`` takes an explicit ``autobid`` (default
@@ -1246,7 +1269,8 @@ def cfb_playoff_seeds(
         * `nflseedR <https://nflseedr.com>`_ -- NFL seeding equivalent.
     """
     rule_2026 = pl.lit(season is None or season >= CFB_CFP_AUTOBID_2026_FROM)
-    ordered = _seed_field(_to_polars(standings), rankings, playoff_seeds, rule_2026)
+    champion_byes = pl.lit(season is not None and season <= CFB_CFP_CHAMPION_BYES_THROUGH)
+    ordered = _seed_field(_to_polars(standings), rankings, playoff_seeds, rule_2026, champion_byes)
     return ordered.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else ordered
 
 

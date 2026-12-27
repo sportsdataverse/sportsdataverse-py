@@ -16,6 +16,7 @@ ECHL shot tables are in `shot_games/`, with a README of their own. Provenance:
 |------|--------|----------|-------------|
 | pwhl_schedule_2025 | pwhl | modulekit/scorebar | sent season_id 5; holds 200 rows across 6 seasons (90 in season 5), because scorebar ignores season_id |
 | ahl_schedule_94 | ahl | modulekit/schedule | season_id 94 (2026-27 regular season), live 2026-10-08 via `hockeytech_api`, trimmed to its first 2 final and first 3 unplayed games (rows unmodified), key redacted |
+| ajhl_goals_18337 | ajhl | statviewfeed/gameCenterPlayByPlay | game_id 18337, live 2026-12-27 via `hockeytech_api`: its three goals, cut to event, team id, period, time and location (no player: this is a junior league). One goal is at (600, 300), the feed's placeholder |
 | pwhl_schedule_8 | pwhl | modulekit/schedule | season_id 8 (2025-26 regular season), all 120 games; live 2026-10-08 via `hockeytech_api`, key redacted |
 | pwhl_pbp_42 | pwhl | statviewfeed/gameCenterPlayByPlay | game_id 42 |
 | pwhl_gameshifts_42 | pwhl | modulekit/gameshifts | game_id 42 |

@@ -48,6 +48,7 @@ See Also:
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING, Any, Union
 
@@ -57,6 +58,10 @@ from sportsdataverse.mlb.mlb_run_values import RUN_VALUES, as_of_split
 
 if TYPE_CHECKING:
     import pandas as pd
+
+#: Opening Day 2023: larger bases and a limit on pickoff attempts (rule-catalog ids ``mlb-2023-larger-bases`` and
+#: ``mlb-2023-pitch-clock``).
+_STEAL_RULES_FROM = "2023-03-30"
 
 _ATTEMPTS_SCHEMA = {
     "game_date": pl.Date,
@@ -516,6 +521,10 @@ def predict_sb_success(
     success-rate grid is built, so ``upcoming`` attempts are scored only
     against what was knowable at that date.
 
+    The bases grew and pickoff attempts were limited on Opening Day 2023, and the success rate jumped: a
+    surface fit on 2022 gave the 4,068 attempts of 2023 a 74.1% chance and 83.4% succeeded. Scoring a date
+    from then on with older history warns; drop the rows before 2023-03-30 once 2023 has enough of its own.
+
     Args:
         upcoming: Attempts to score, each carrying ``runner_id``,
             ``base``, ``sprint_speed``, and the ``pop_col`` pop-time column.
@@ -549,6 +558,14 @@ def predict_sb_success(
         out = pl.DataFrame(schema=_PREDICT_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
+    dates = hist["game_date"].cast(pl.Utf8).str.slice(0, 10)
+    if str(cutoff_date)[:10] > _STEAL_RULES_FROM and (n_old := int((dates < _STEAL_RULES_FROM).sum())):
+        warnings.warn(
+            f"predict_sb_success: {n_old} of {hist.height} history attempts are from before the 2023 stolen-base "
+            f"rules ({_STEAL_RULES_FROM}), so p_success runs low: drop them",
+            UserWarning,
+            stacklevel=2,
+        )
     hist2 = hist.with_columns(
         (pl.col("outcome") == "success").cast(pl.Int64).alias("is_success"),
         (pl.col("sprint_speed") / speed_bin).floor().cast(pl.Int64, strict=False).alias("speed_b"),

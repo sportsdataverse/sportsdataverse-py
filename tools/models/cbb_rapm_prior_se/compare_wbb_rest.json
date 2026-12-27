@@ -1,0 +1,47 @@
+[
+  {
+    "season": 2022,
+    "gate_5b": {
+      "season": -0.8474906218440392,
+      "fit": -0.9510835720833587
+    },
+    "sigma2": 12276.539344793655,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2023,
+    "gate_5b": {
+      "season": -0.8434509837287083,
+      "fit": -0.9521435396142007
+    },
+    "sigma2": 12282.678652521361,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2024,
+    "gate_5b": {
+      "season": -0.8223480550361598,
+      "fit": -0.9520936751482402
+    },
+    "sigma2": 12269.918781929748,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2025,
+    "gate_5b": {
+      "season": -0.8360844664975541,
+      "fit": -0.95651743573607
+    },
+    "sigma2": 12343.963289124868,
+    "top_decile_se_lower": true
+  },
+  {
+    "season": 2026,
+    "gate_5b": {
+      "season": -0.8345140889711298,
+      "fit": -0.9605971299620268
+    },
+    "sigma2": 12379.76898018981,
+    "top_decile_se_lower": true
+  }
+]

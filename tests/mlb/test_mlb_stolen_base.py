@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import polars as pl
+import pytest
 
 from sportsdataverse.mlb.mlb_stolen_base import (
     _STATSAPI_ATTEMPTS,
@@ -246,3 +247,25 @@ def test_statsapi_attempts_follow_the_pitches_given():
     assert sb_attempts_from_statsapi(bare.items(), pitches).equals(full)
     for empty in (sb_attempts_from_statsapi([], pitches), sb_attempts_from_statsapi(feeds.items(), pitches.clear())):
         assert empty.height == 0 and empty.schema == full.schema
+
+
+def test_predict_sb_success_warns_when_the_history_crosses_the_2023_steal_rules(recwarn):
+    def history(*days: dt.date) -> pl.DataFrame:
+        n = len(days)
+        return pl.DataFrame(
+            {
+                "game_date": list(days),
+                "outcome": ["success"] * n,
+                "sprint_speed": [29.0] * n,
+                "pop_2b_sba": [2.0] * n,
+                "base": ["2B"] * n,
+            }
+        )
+
+    upcoming = pl.DataFrame({"runner_id": ["1"], "sprint_speed": [29.0], "pop_2b_sba": [2.0], "base": ["2B"]})
+    with pytest.warns(UserWarning, match="1 of 2 history attempts are from before the 2023 stolen-base rules"):
+        predict_sb_success(upcoming, history(dt.date(2022, 9, 1), dt.date(2023, 4, 1)), cutoff_date=dt.date(2023, 5, 1))
+    recwarn.clear()
+    predict_sb_success(upcoming, history(dt.date(2023, 3, 30), dt.date(2023, 4, 1)), cutoff_date=dt.date(2023, 5, 1))
+    predict_sb_success(upcoming, history(dt.date(2022, 8, 1), dt.date(2022, 9, 1)), cutoff_date=dt.date(2022, 9, 5))
+    assert not recwarn.list
