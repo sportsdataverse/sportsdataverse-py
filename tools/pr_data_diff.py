@@ -346,7 +346,10 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     for case in feeds.extra_cases(ROOT):
         attr = case["attr"]
         if case.get("registry") == "SUMMARY_SECTION_PARSERS":
-            attr = SUMMARY_SECTION_PARSERS[attr].__name__
+            parser_name = getattr(SUMMARY_SECTION_PARSERS[attr], "__name__", None)
+            if not isinstance(parser_name, str) or not parser_name:
+                raise ValueError(f"Summary parser {attr!r} has no function name")
+            attr = parser_name
         mapped.setdefault(case["parser"], f"{case['module']}:{attr}")
         if all((fixtures / f).is_file() for f in [case["fixture"], *feeds.secondary(case)]):
             covered.add(case["parser"])
