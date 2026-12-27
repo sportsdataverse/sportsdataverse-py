@@ -129388,7 +129388,7 @@ load_nhl_skater_war:
   pens: 'Goals above replacement from penalties drawn less penalties taken.'
   faceoffs: 'Goals above replacement from faceoffs.'
   gar: 'Goals above replacement: ev_off + ev_def + pp + pk + pens + faceoffs.'
-  war: 'Wins above replacement: gar divided by the season''s goals per win.'
+  war: 'Wins above replacement: gar divided by goals per win, one value for every season (6.596 in the tables published before December 27, 2026).'
 load_nhl_skater_rapm:
   season: 'Season (Int64), keyed by its END year (2026 for 2025-26).'
   player_id: 'NHL player id (Int64), as in the NHL play-by-play and roster datasets.'
@@ -131178,6 +131178,21 @@ hockey_league_overlap:
   a_then_b: 'Players in league_a one season and in league_b the next.'
   b_then_a: 'Players in league_b one season and in league_a the next.'
   linked: 'Players counted in same_season, a_then_b or b_then_a, once each: those a league translation can use.'
+hockey_league_translation:
+  hockey_id: 'The person: the NHL player id if there is one (nhl:8478402), else the id in the first league he was found in.'
+  player_name: 'Name in the feed of the league he played in the season before.'
+  position_group: 'F for forwards, D for defensemen.'
+  season: 'Season translated to, as the year it ends in.'
+  to_league: 'League code translated to.'
+  from_league: 'League code he played in the season before.'
+  games: 'Regular-season games he played in from_league the season before.'
+  goals_per_game: 'His goals a game in from_league.'
+  assists_per_game: 'His assists a game in from_league.'
+  points_per_game: 'His points a game in from_league.'
+  translated_goals_per_game: 'Goals a game expected of him in to_league.'
+  translated_assists_per_game: 'Assists a game expected of him in to_league.'
+  translated_points_per_game: 'Points a game expected of him in to_league: translated goals plus translated assists.'
+  past_moves: 'Moves from from_league to to_league the fit saw; a small number means the comparison runs through other leagues.'
 sumo_rikishis:
   rikishi_id: Sumo-API id of the wrestler.
   shikona: Ring name of the wrestler in English.

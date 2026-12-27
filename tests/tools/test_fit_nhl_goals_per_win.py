@@ -1,4 +1,4 @@
-"""``tools/fit_nhl_goals_per_win.py`` on the real 2024-25 results: the shipped value, and what 32 clubs give."""
+"""``tools/fit_nhl_goals_per_win.py`` on the real results of 2021-22 to 2025-26: the shipped value and the one it replaced."""
 
 from __future__ import annotations
 
@@ -11,27 +11,37 @@ import pytest
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from tools import fit_nhl_goals_per_win as fit
 
-RESULTS = Path(__file__).resolve().parents[1] / "fixtures" / "nhl_player_impact" / "results_2025.parquet"
+RESULTS = Path(__file__).resolve().parents[1] / "fixtures" / "nhl_player_impact" / "results_2022_2026.parquet"
 
 
 @pytest.fixture(scope="module")
-def results() -> pl.DataFrame:
+def all_results() -> pl.DataFrame:
     return pl.read_parquet(RESULTS)
 
 
-def test_the_shipped_value_is_the_fit_with_the_two_new_york_clubs_merged(results):
-    clubs = fit.club_seasons(results, merge_new_york=True)
-    assert clubs.height == 31 and clubs["games"].max() == 164
-    assert round(fit.goals_per_win(clubs).value, 3) == get_constants("nhl").goals_per_win == 6.596
+@pytest.fixture(scope="module")
+def results(all_results) -> pl.DataFrame:
+    """2024-25 alone, the season the previous value was fitted on."""
+    return all_results.filter(pl.col("season") == 2025)
 
 
-def test_with_32_clubs_the_same_season_gives_a_lower_value(results):
-    clubs = fit.club_seasons(results)
-    assert clubs.height == 32 and clubs["games"].unique().to_list() == [82]
-    assert clubs["wins"].sum() == results.height == 1312
+def test_the_shipped_value_is_the_pooled_fit_of_32_clubs(all_results):
+    clubs = fit.club_seasons(all_results)
+    assert clubs.height == 5 * 32 and clubs["games"].unique().to_list() == [82]
+    assert tuple(clubs["season"].unique().sort().to_list()) == fit.FIT_SEASONS
+    assert clubs["wins"].sum() == all_results.height == 5 * 1312
     assert clubs["goal_diff"].sum() == 0
     got = fit.goals_per_win(clubs)
-    assert (round(got.value, 3), round(got.se, 3)) == (5.772, 0.336)
+    assert round(got.value, 3) == get_constants("nhl").goals_per_win == 6.081
+    assert round(got.se, 3) == 0.145
+
+
+def test_the_previous_value_counted_the_two_new_york_clubs_as_one(results):
+    merged = fit.club_seasons(results, merge_new_york=True)
+    assert merged.height == 31 and merged["games"].max() == 164
+    assert round(fit.goals_per_win(merged).value, 3) == fit.PREVIOUS_VALUE
+    apart = fit.goals_per_win(fit.club_seasons(results))
+    assert (round(apart.value, 3), round(apart.se, 3)) == (5.772, 0.336)
 
 
 def test_each_season_has_its_own_intercept(results):
@@ -66,10 +76,15 @@ def test_too_few_clubs_raise(results):
         fit.goals_per_win(fit.club_seasons(results).head(2))
 
 
-def test_the_commands(capsys):
-    assert fit.main(["reproduce", "--results", str(RESULTS)]) == 0
-    assert "6.596" in capsys.readouterr().out
-    assert fit.main(["fit", "--seasons", "2025", "--results", str(RESULTS)]) == 0
-    assert "2025: 5.772 (SE 0.336, 32 club seasons), -0.824 from the shipped 6.596" in capsys.readouterr().out
-    assert fit.main(["fit", "--seasons", "2024", "2025", "--results", str(RESULTS)]) == 1
-    assert "[2024]" in capsys.readouterr().err
+def test_the_commands(capsys, monkeypatch):
+    source = ["--results", str(RESULTS)]
+    assert fit.main(["reproduce", *source]) == 0
+    assert "pooled 2022-2026: 6.081 (SE 0.145, 160 club seasons), +0.000 from the shipped" in capsys.readouterr().out
+    assert fit.main(["previous", *source]) == 0
+    assert "2025, New York merged: 6.596" in capsys.readouterr().out
+    assert fit.main(["fit", "--seasons", "2025", *source]) == 0
+    assert "2025: 5.772 (SE 0.336, 32 club seasons), -0.309 from the shipped 6.081" in capsys.readouterr().out
+    assert fit.main(["fit", "--seasons", "2021", "2025", *source]) == 1
+    assert "[2021]" in capsys.readouterr().err
+    monkeypatch.setattr(fit, "FIT_SEASONS", (2024, 2025))  # a fit that no longer gives the shipped value fails
+    assert fit.main(["reproduce", *source]) == 1
