@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import copy
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 from urllib.parse import parse_qs, urlsplit
@@ -593,18 +594,21 @@ def test_a_shot_that_was_entered_late_keeps_its_place(site):
     assert W.tpbl_pbp(game_id=6).equals(want)
 
 
-def test_the_plays_keep_no_personal_data_and_a_game_without_plays_is_no_data(site):
+def test_the_plays_keep_only_ids_name_and_birth_date_and_a_game_without_plays_is_no_data(site):
     def add(body, plays):
         for shot in (_made(plays), body["score_events"][0]):
-            shot["player"] |= {"meta": {"birthday": "1994-10-24", "national_identity": "X", "note": "n"}, "images": [1]}
+            shot["player"] |= {"meta": {"birthday": "2000-01-01", "national_identity": "X", "note": "n"}, "images": [1]}
 
     adapter = site(_api(_routes(**{"/api/games/6/broadcasts": _plays_with(add)})))
     raw = W.tpbl_pbp(game_id=6, return_parsed=False)
     assert raw["_request"] == {"game_id": 6, "home_team_id": 4, "away_team_id": 8, "periods": 4}
     assert adapter.paths() == ["/api/games/6", "/api/games/6/broadcasts"]
-    assert set(_made(raw["rounds"][0]["events"])["player"]) == set(R._PLAYER_KEYS)
-    assert not {"birthday", "national_identity", "images"} & set(json.dumps(raw).split('"'))
+    player = _made(raw["rounds"][0]["events"])["player"]
+    assert set(player) == {*R._PLAYER_KEYS, "meta"} and player["meta"] == {"birthday": "2000-01-01"}
+    assert not {"note", "national_identity", "images"} & set(json.dumps(raw).split('"'))
     assert R._slim_players({"player": {"id": 1, "name": {"national_identity": "X"}}}) == {"player": {"id": 1}}
+    for meta in (None, [], {}, {"birthday": None}, {"birthday": {"phone": "1"}}):
+        assert R._slim_players({"player": {"id": 1, "meta": meta}}) == {"player": {"id": 1}}
     empty = {"rounds": [{"round": n, "events": []} for n in (1, 2, 3, 4)], "score_events": []}
     for body in (empty, {"rounds": [], "score_events": []}):
         site(_api(_routes(**{"/api/games/6/broadcasts": body})))
@@ -840,22 +844,69 @@ def test_verify_arguments_are_validated_before_any_request(site):
 # --- personal data -------------------------------------------------------------------------------------
 
 
-def test_personal_fields_are_redacted_by_key_name_in_raw_bodies(site):
+def test_personal_fields_are_redacted_by_key_name_but_a_players_birth_date_stays(site):
     roster = _full("roster_2_4")
-    roster[0]["meta"]["birthday"] = "1994-10-24"
+    roster[0]["meta"]["birthday"] = "2000-01-01"
     roster[0]["contact"] = {"email": "a@b.c", "phone": "0912"}
     game = _full("game_6")
     game["referees"][0]["birthday"] = "1980-01-01"
     game["referees"][0]["mobile_phone"] = "0900"
     site(_api(_routes(**{"/api/divisions/2/teams/4/players": roster, "/api/games/6": game})))
     raw = W.tpbl_roster(division_id=2, team_id=4, return_parsed=False)["data"][0]
-    assert raw["meta"]["birthday"] == "<redacted>" and raw["contact"] == "<redacted>"
+    assert raw["meta"]["birthday"] == "2000-01-01" and raw["contact"] == "<redacted>"
     out = W.tpbl_game(game_id=6, return_parsed=False)["referees"][0]
     assert out["birthday"] == "<redacted>" and out["mobile_phone"] == "<redacted>"
     frame = W.tpbl_referees(game_id=6)
     assert "birthday" not in frame.columns and frame.height == 3
-    assert isinstance(R._redact_personal({"a": [{"Birth_Date": 1, "x": 2}]}), dict)
+    dates = W.tpbl_roster(division_id=2, team_id=4)["birth_date"]
+    assert dates[0] == date(2000, 1, 1) and dates.null_count() == len(dates) - 1  # "<redacted>" is no date
+    games = _full("player_games_75_div2")
+    games[0]["player"]["meta"]["birthday"] = "2000-01-01"
+    site(_api(_routes(**{"/api/players/75/games/stats": games})))
+    log = W.tpbl_player_games(player_id=75, division_id=2, return_parsed=False)["data"]
+    assert log[0]["player"]["meta"]["birthday"] == "2000-01-01"
     assert R._redact_personal({"a": [{"Birth_Date": 1, "x": 2}]}) == {"a": [{"Birth_Date": "<redacted>", "x": 2}]}
+    own = {"plays": [{"player": {"meta": {"birthday": "2000-01-01", "phone": 1, "e-mail": "a@b.c"}}}]}
+    meta = {"birthday": "2000-01-01", "phone": "<redacted>", "e-mail": "<redacted>"}
+    assert R._redact_personal(own) == {"plays": [{"player": {"meta": meta}}]}
+    personal = {"dob": "1", "mobile": "1", "address": "1", "email": "1", "contact": {"name": "1"}}
+    assert R._redact_personal(personal) == dict.fromkeys(personal, "<redacted>")
+    nothing = [{"gohoops_roster_id": 5, "meta": {"birthday": None}}]
+    assert R._redact_personal(nothing) == nothing  # a null doesn't look like a date that was taken out
+
+
+SOMEBODY = {"meta": {"birthday": "1960-01-01"}}
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"coach": SOMEBODY},
+        {"coach": {"gohoops_roster_id": 5, **SOMEBODY}},
+        {"coaches": [{"gohoops_roster_id": 5, **SOMEBODY}]},
+        [SOMEBODY],
+        [{"id": 5, **SOMEBODY}],
+        [{"gohoops_roster_id": None, **SOMEBODY}],
+        [{"gohoops_roster_id": "5", **SOMEBODY}],
+        [{"gohoops_roster_id": True, **SOMEBODY}],
+        {"former_player": SOMEBODY},
+        {"Player": SOMEBODY},
+        {"players": [SOMEBODY]},
+        {"player": {"meta": {"birthday": 1960}}},
+        [{"gohoops_roster_id": 5, "coach": SOMEBODY}],
+        {"player": {"coach": {"gohoops_roster_id": 5, **SOMEBODY}}},
+        {"player": {"meta": {"father": SOMEBODY["meta"]}}},
+        {"player": {"meta": {"meta": SOMEBODY["meta"]}}},
+        {"player": {"meta": [SOMEBODY["meta"]]}},
+        {"player": [SOMEBODY]},
+        {"player": {"birthday": "1960-01-01"}},
+        {"player": {"meta": {"birthday": {"father": "1960-01-01"}}}},
+        {"player": {"meta": {"birth_date": "1960-01-01"}}},
+    ],
+)
+def test_nobody_elses_birth_date_and_no_other_place_gets_through(body):
+    out = json.dumps(R._redact_personal(body))
+    assert "1960" not in out and out.count("<redacted>") == 1
 
 
 def test_the_stamped_body_round_trips_through_the_parsers(site):

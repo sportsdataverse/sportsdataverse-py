@@ -301,14 +301,15 @@ def test_standings_and_head_to_head():
     assert pl.concat([table.head(0), table]).height == 7
 
 
-def test_roster_drops_personal_data_and_keeps_bio():
+def test_roster_drops_contact_data_and_keeps_bio():
     roster = _frame("roster")
     assert (
         roster.height == 13
         and roster["team_id"].unique().to_list() == [4]
         and roster["division_id"].unique().to_list() == [2]
     )
-    assert not [c for c in roster.columns if "birth" in c or "contact" in c or "mail" in c or "phone" in c]
+    assert roster.schema["birth_date"] == pl.Date  # null here: the fixture's dates were taken out on copy
+    assert not [c for c in roster.columns if "contact" in c or "mail" in c or "phone" in c]
     assert roster["height_cm"].null_count() == 0 and roster["registered"].all()
 
 
@@ -518,7 +519,7 @@ def test_the_rendered_module_exposes_one_wrapper_per_endpoint():
 
 
 def test_no_fixture_holds_personal_contact_or_birth_fields():
-    pattern = re.compile(r'"([^"]*(?:birth|e_?mail|phone|mobile|address|contact)[^"]*)"\s*:\s*(.*)', re.I)
+    pattern = re.compile(r'"([^"]*(?:birth|dob|e[_-]?mail|phone|mobile|address|contact)[^"]*)"\s*:\s*(.*)', re.I)
     for path in FIXTURES.rglob("*.json"):
         for m in pattern.finditer(path.read_text(encoding="utf-8")):
             assert m.group(2).startswith('"<redacted>"'), (path.name, m.group(1))
