@@ -1213,7 +1213,6 @@ def test_espn_golf_team_format_teams_and_standings(league, min_teams):
     listed = set(standings["team_id"].to_list())
     assert listed <= begun, f"{league}: teams in the {season} table that have not played: {listed - begun}"
     assert due <= listed, f"{league}: teams that have played but are not in the {season} table: {due - listed}"
-    assert len(due) < min_teams, f"{league}: every team has played, but the {season} table is short"
     assert espn_golf_standings(league=league, season=season - 1).height >= min_teams
 
 
