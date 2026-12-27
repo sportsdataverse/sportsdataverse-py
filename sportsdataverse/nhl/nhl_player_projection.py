@@ -240,7 +240,9 @@ def ages(births: pl.DataFrame, season: int) -> pl.DataFrame:
     """``player_id`` and ``age``: whole years on October 1 of the season that ends in ``season``."""
     birth = pl.col("birth_date")
     not_yet = (birth.dt.month() > 10) | ((birth.dt.month() == 10) & (birth.dt.day() > 1))
-    return births.select(pl.col("player_id").cast(pl.Int64), age=season - 1 - birth.dt.year() - not_yet.cast(pl.Int64))
+    return births.unique("player_id", maintain_order=True).select(
+        pl.col("player_id").cast(pl.Int64), age=season - 1 - birth.dt.year() - not_yet.cast(pl.Int64)
+    )
 
 
 def project_skaters(
@@ -350,6 +352,7 @@ def nhl_player_projection(
 
     Raises:
         ValueError: ``season`` is before 2013, or ``boxscores`` has no game of the season before it.
+        AssetFetchError: the boxscores or the bios report could not be read.
 
     Example:
         Quick start::

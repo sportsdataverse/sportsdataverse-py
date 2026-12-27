@@ -19334,6 +19334,26 @@
   expected: kill
   note: A skater's place in the lineup would be three seasons old.
 
+- id: hockey-translation-level-upside-down
+  group: hockey-league-translation
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_translation.py
+  snippet: '        moved = pl.col(f"{stat}_per_game") * pl.col("level_to") / pl.col("level_from")'
+  mutant: '        moved = pl.col(f"{stat}_per_game") * pl.col("level_from") / pl.col("level_to")'
+  test: tests/hockeytech/test_translation.py::test_one_skater_by_hand
+  expected: kill
+  note: A skater called up would be expected to score more than he did below.
+
+- id: hockey-translation-goalies-in
+  group: hockey-league-translation
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_translation.py
+  snippet: '        crosswalk.filter(position.is_not_null() & ~position.str.starts_with("G"))'
+  mutant: '        crosswalk.filter(position.is_not_null())'
+  test: tests/hockeytech/test_translation.py::test_who_is_translated
+  expected: kill
+  note: Goalies would count as forwards who never score and pull every league's numbers down.
+
 - id: espn-wrong-team-not-corrected
   group: espn-basketball-wrong-teams
   finding: NM-0873

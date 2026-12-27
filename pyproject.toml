@@ -432,6 +432,7 @@ files = [
     "sportsdataverse/hockeytech/_parsers.py",
     "sportsdataverse/hockeytech/_shot_model.py",
     "sportsdataverse/hockeytech/_strength.py",
+    "sportsdataverse/hockeytech/_translation.py",
     "sportsdataverse/lacrosse/pll_parsers.py",
     "sportsdataverse/mbb/mbb_adjusted_breakdowns.py",
     "sportsdataverse/mbb/mbb_adjustment_ledger.py",
