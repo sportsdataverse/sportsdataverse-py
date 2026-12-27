@@ -31,11 +31,21 @@ The NCAA drives have no corresponding play rows in the archive. The
 source revisions and the command to reproduce the ledger. The opening
 snap IDs remain unknown. Keep the calibration sample unchanged.
 
+The original NCAA pages at `ncaa-mfb-football-raw` revision `4c6d30fee721`
+show an empty drives block under `2nd OT` before parsing in all 16 games.
+Two were in 2022, six in 2023, three in 2024 and five in 2025. Add
+`--check-empty-pages "$NCAA_RAW/mfb/raw"` to the ledger command to verify
+the original pages. The check distinguishes new content requiring review
+from a missing or ambiguous section.
+
 ## Play attribution
 
 The 23 annual ESPN model files still matched the recorded GitHub release
 asset IDs and digests. Rechecking `football_snapshot --college-only
---college-error-keys` reproduced all 81 findings. The earlier local replay
+--college-error-keys` reproduced all 81 findings byte for byte, including
+missing values. These findings concern individual plays. The separate
+`check_box_invariants` audit checks aggregate drive and situational counts
+on the processed game box. The earlier local replay
 left 29 open. Compare those four disputed keys with
 `ncaa-mfb-football-data` at `e95e035c0e9eea6805ec6d25010d276bfe10a3ed`.
 Match `mfb/pbp/parquet` to `mfb/drives/parquet` by contest and drive,
@@ -48,7 +58,9 @@ then check offense, period, down, distance, starting spot and result.
 - For 401249031102868503, 401249031102895002 and 401249031103849924,
   contest 1977250 records no San Diego State pass from the Colorado State
   15 on third and seven or the 19 on second and twelve. Its completion
-  to Givan gained 14 yards from the 29 to the 15. This cannot support
+  to Givan on drive 4, play 11 gained 14 yards from the 29 to the 15.
+  The original sheet mentions Givan only once elsewhere, on the punt
+  on drive 2, play 9. This cannot support
   credit for the reported 12-yard loss.
 
 NCAA coverage in this archive starts in 2013, too late for the three

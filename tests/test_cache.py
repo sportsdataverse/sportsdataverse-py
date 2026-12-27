@@ -760,3 +760,46 @@ def test_incomplete_json_does_not_poison_the_next_read(mode, monkeypatch, tmp_ca
     hit = download(url, **options)
     assert hit.from_cache and hit.json() == responses[1].json()
     assert get.call_count == 2
+
+
+@pytest.mark.parametrize("interruption", ["mid_write", "before_replace"])
+def test_interrupted_download_preserves_previous_file(interruption, monkeypatch, tmp_cache_dir, reset_cache):
+    """A failed refresh must neither truncate a good entry nor expose a temporary response."""
+    import json
+    from pathlib import Path
+
+    from sportsdataverse import cache
+
+    url = "https://lscluster.hockeytech.com/feed/index.php"
+    capture = Path(__file__).parent / "fixtures/hockeytech/pwhl_teams_5.json"
+    payload = json.loads(capture.read_bytes())
+    cache.set_cache_mode("filesystem")
+    cache.cache_set(url, {}, payload)
+    (entry,) = tmp_cache_dir.glob("*.json")
+    original = entry.read_bytes()
+    create = cache._NamedTemporaryFile
+
+    def interrupt(*args, **kwargs):
+        staging = create(*args, **kwargs)
+        write = staging.write
+
+        def partial(text):
+            write(text[: len(text) // 2])
+            staging.flush()
+            assert entry.read_bytes() == original
+            raise OSError("interrupted cache write")
+
+        staging.write = partial
+        return staging
+
+    if interruption == "mid_write":
+        failure = Mock(side_effect=interrupt)
+        monkeypatch.setattr(cache, "_NamedTemporaryFile", failure)
+    else:
+        failure = Mock(side_effect=PermissionError("locked destination"))
+        monkeypatch.setattr(cache.os, "replace", failure)
+    cache.cache_set(url, {}, payload)
+    failure.assert_called_once()
+    assert list(tmp_cache_dir.iterdir()) == [entry]
+    assert entry.read_bytes() == original
+    assert cache.cache_get(url, {}) == payload

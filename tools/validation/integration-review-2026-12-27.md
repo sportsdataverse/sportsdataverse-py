@@ -31,11 +31,19 @@ the whole-game job passed and offline tests were running at review time.
 Codegen and docs deployment passed independently. Use the test pair on
 one attempt before counting either change as verified on main.
 
-The [December 27 schedule](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52132879469)
-is the first split examined. MLB job 161203623044 and remaining job 161203622945
-each have a 240-minute limit. MLB passed on attempt 1. The remaining job was still running. The WBB check,
-Torvik step and notebook job passed. Keep the earlier failed suite and any
-timeouts visible. Run `python -m tools.live_status` for job and step outcomes.
+- Run `python -m tools.main_checks --contains 3325e2c8e176`. The tests on
+  #2186, #2187 and #2188 were cancelled. The quality job on #2187 failed
+  because the guide listed 1,387 targets. #2188 restored 1,389 and passed
+  quality and codegen. Its docs deployment was cancelled. Check both the
+  offline and whole-game jobs on one descendant revision and attempt.
+- Run `python -m tools.live_status`. The runner disconnected on
+  [job 161203622945](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52132879469/job/161203622945).
+  The remaining partition has no step result or retrievable last test.
+  MLB, Torvik, WBB and all 32 notebooks passed separately.
+  The plugin now flushes the first, each hundredth, failed and final
+  reported test hashes to the job log. Progress cannot certify completion.
+  Compare the two final inventories against a reference collection on the
+  same revision and check both job results before calling the suite recovered.
 
 Future split jobs upload hashed pytest node IDs with each outcome, including
 selected tests never reached. A missing file cannot certify a timed-out job.
@@ -64,7 +72,18 @@ had 1,761 kills, one survivor and 135 missing results. The CFB interference
 test now catches the wrong side of the marker. The old edit had no effect
 on the 44 enforced cases across 23 seasons. Run `python -m tools.nightly_status`
 to check all 14 artifacts against the scheduled registry. A local kill does
-not fill the cancelled shard.
+not fill the cancelled shard. Shards 8 and 9 still need verification.
+The revised `cfb-team-codes-interference-team` and
+`nhl-box-agreement-espn-stat-keys` were killed locally. Require all 14
+shards, one result per definition and no survivors on the new attempt.
+
+The direct comparison covers five baseball captures (532 events) and
+five football captures (1,085 events). Two football captures contain the
+same bytes under different names. The replay manifest records the alias.
+Separate tests compare the order and fields of 498 substitution and game
+events, and 432 download traces across three cache modes. These checks run
+in the quality workflow. See the [basketball](basket-review-40.md) and
+[college football](cfb-review-40.md) reviews for release evidence.
 
 ## Box comparison window
 

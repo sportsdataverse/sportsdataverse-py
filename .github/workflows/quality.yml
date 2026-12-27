@@ -262,6 +262,16 @@ jobs:
             if [ "$status" != 1 ]; then exit "$status"; fi
             echo "SDV_CHECK_ROOT_TYPES=1" >> "$GITHUB_ENV"
           fi
+      - name: replay captured parser, substitution and download behavior
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
+        run: >-
+          uv run --frozen pytest -q
+          tests/tools/test_pr_data_diff.py::test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths
+          tests/tools/test_pr_data_diff.py::test_replay_provenance_includes_both_crosswalk_inputs_and_provider_modes
+          tests/mbb/test_mbb_ncaa_lineup_aggregation_e2e.py::test_ordered_event_trace
+          tests/test_download_replay.py
+          tests/tools/test_live_inventory.py
+
       - name: validation harness contract tests
         if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen pytest tests/contracts/ tests/test_py39_annotations.py -q

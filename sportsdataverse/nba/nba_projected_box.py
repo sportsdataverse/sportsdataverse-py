@@ -51,6 +51,7 @@ from typing import TYPE_CHECKING, Any, Literal, overload
 from zoneinfo import ZoneInfo
 
 import numpy as np
+import numpy.typing as _npt
 import polars as pl
 
 from sportsdataverse.nba.nba_loaders import (
@@ -415,8 +416,17 @@ def _totals(logs: pl.DataFrame) -> dict[int, tuple[float, ...]]:
 # --- the method ------------------------------------------------------------------------------------
 
 
-def _col(d: pl.DataFrame, name: str) -> _Array:
-    return d.get_column(name).to_numpy().astype(float)
+_FloatArray = np.ndarray[Any, np.dtype[np.float64]]
+
+
+def _floats(values: _npt.ArrayLike) -> _FloatArray:
+    """Keep missing numeric inputs as NaN, distinct from an explicit zero."""
+    result: _FloatArray = np.asarray(values, dtype=np.float64)
+    return result
+
+
+def _col(d: pl.DataFrame, name: str) -> _FloatArray:
+    return _floats(d.get_column(name).to_numpy())
 
 
 def _rotation(rows: pl.DataFrame) -> pl.DataFrame:
@@ -439,12 +449,12 @@ def _rotation(rows: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _play_inputs(d: pl.DataFrame) -> _Array:
+def _play_inputs(d: pl.DataFrame) -> _FloatArray:
     nav = np.minimum(_col(d, "nav"), 10)
 
-    def log_odds(name: str) -> _Array:
+    def log_odds(name: str) -> _FloatArray:
         q = (np.nan_to_num(_col(d, name), nan=0.5) * nav + 0.4) / (nav + 0.8)
-        return np.log(q / (1 - q))
+        return _floats(np.log(q / (1 - q)))
 
     status = d.get_column("injury_status").fill_null("None").to_numpy()
     dnp = np.minimum(_col(d, "dnp"), 10)
@@ -458,7 +468,7 @@ def _play_inputs(d: pl.DataFrame) -> _Array:
     x += [out > 0, (out > 0) & (out < 4), out >= 10, m5 / 30, np.minimum(_col(d, "days_off"), 30) / 30]
     x += [status == s for s in _STATUSES]
     x += [load, load * (m5 < 15), load * (dnp > 0), np.minimum(rank, 16) / 8, rank <= 9]
-    return np.column_stack(x).astype(float)
+    return _floats(np.column_stack(x))
 
 
 @lru_cache(maxsize=1)
@@ -468,7 +478,7 @@ def _play_model() -> dict[str, _Array]:
         return {k: z[k] for k in z.files}
 
 
-def _play_prob(x: _Array) -> _Array:
+def _play_prob(x: _FloatArray) -> _FloatArray:
     """Score the trees: left when the input is at or under the threshold, then a sigmoid of the summed leaves."""
     m = _play_model()
     feature, threshold, value = m["feature"], m["threshold"], m["value"]
@@ -481,10 +491,10 @@ def _play_prob(x: _Array) -> _Array:
             left = x[rows, feature[node]] <= threshold[node]
             node = np.where(done, node, start + np.where(left, m["left"][node], m["right"][node]))
         score += value[node]
-    return np.asarray(1 / (1 + np.exp(-score)))
+    return _floats(1 / (1 + np.exp(-score)))
 
 
-def _minutes(d: pl.DataFrame, p: _Array, g: _Array) -> _Array:
+def _minutes(d: pl.DataFrame, p: _FloatArray, g: _npt.NDArray[np.intp]) -> _FloatArray:
     """Minutes if the player plays, each team's logits shifted until its expected minutes are 240."""
     base = np.clip(0.6 * _col(d, "m1.5") + 0.4 * _col(d, "m12"), 0.5, _CAP - 0.5)
     z = np.log(base / (_CAP - base))
@@ -495,10 +505,10 @@ def _minutes(d: pl.DataFrame, p: _Array, g: _Array) -> _Array:
         mid = (lo + hi) / 2
         under = np.bincount(g, p * _CAP / (1 + np.exp(-(z + mid[g]))), n) < _TEAM_MINUTES
         lo, hi = np.where(under, mid, lo), np.where(under, hi, mid)
-    return np.asarray(_CAP / (1 + np.exp(-(z + ((lo + hi) / 2)[g]))))
+    return _floats(_CAP / (1 + np.exp(-(z + ((lo + hi) / 2)[g]))))
 
 
-def _team_points(d: pl.DataFrame, first: _Array) -> _Array:
+def _team_points(d: pl.DataFrame, first: _npt.NDArray[np.intp]) -> _FloatArray:
     """Each team game's projected points: 80% of both sides' distance from the league average, and home court."""
     day = d.get_column("game_date").cast(pl.Int32).to_numpy()[first]
     scored = _col(d, "team_scored")[first]
@@ -507,7 +517,7 @@ def _team_points(d: pl.DataFrame, first: _Array) -> _Array:
     end = np.r_[start[1:], len(order)] - 1
     league = (np.cumsum(scored[order])[end] / (end + 1))[np.searchsorted(days, day)]  # as of the day
     allowed, home = _col(d, "opp_allowed")[first], _col(d, "is_home")[first]
-    return np.asarray(league + 0.8 * (scored - league + allowed - league) + (2 * home - 1))
+    return _floats(league + 0.8 * (scored - league + allowed - league) + (2 * home - 1))
 
 
 def project_box(
@@ -574,7 +584,7 @@ def project_box(
         return empty
     _, first, g = np.unique(d.get_column("team_game").to_numpy(), return_index=True, return_inverse=True)
     unfiled = _col(d, "unfiled_prob")
-    p = np.where(np.isnan(unfiled), _play_prob(_play_inputs(d)), unfiled)
+    p = _floats(np.where(np.isnan(unfiled), _play_prob(_play_inputs(d)), unfiled))
     minutes = _minutes(d, p, g)
     line: dict[str, _Array] = {}
     for s, (h, k_prior, k_league) in _RATES.items():

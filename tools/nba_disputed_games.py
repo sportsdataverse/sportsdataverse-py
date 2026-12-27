@@ -160,6 +160,15 @@ def inspect_game(directory: Path, year: int, game_id: str) -> dict:
     }
 
 
+def _v2_events(archive: Path, gid: str) -> pl.DataFrame:
+    """Reject ambiguous source IDs even if deduplicating by score would hide them."""
+    events = pl.read_parquet(archive / "nba_v2_events.parquet").filter(game_id=gid)
+    numbers = events["event_num"].cast(pl.Int64)
+    if numbers.null_count() or numbers.n_unique() != events.height:
+        raise ValueError(f"{gid}: missing or duplicate NBA v2 event number")
+    return events.sort(pl.col("event_num").cast(pl.Int64))
+
+
 def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[_ScoringEvent]:
     """Align score changes rather than event IDs, which differ between the feeds."""
     events = (
@@ -168,9 +177,9 @@ def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[_
         .sort("order_index")
         .collect()
     )
-    original = (
-        pl.read_parquet(archive / "nba_v2_events.parquet").filter(game_id=gid).sort(pl.col("event_num").cast(pl.Int64))
-    )
+    original = _v2_events(archive, gid)
+    if events["order_index"].null_count() or events["order_index"].n_unique() != events.height:
+        raise ValueError(f"{gid}: missing or duplicate processed order index")
     changes = []
     last = 0
     for event in events.iter_rows(named=True):
@@ -240,16 +249,12 @@ def disputed_credits(game: dict, trace: list[_ScoringEvent]) -> list[_DisputedCr
 def quarter_trace(directory: Path, game: dict) -> list[dict]:
     """Locate score divergence between NBA v2 events and official regulation lines."""
     gid = game["game_id"]
-    events = (
-        pl.read_parquet(directory / "nba_v2_events.parquet")
-        .filter(game_id=gid)
-        .sort(pl.col("event_num").cast(pl.Int64))
-    )
+    events = _v2_events(directory, gid)
     lines = [row for row in json.loads((directory / "nba_v2_lines.json").read_bytes()) if row["GAME_ID"] == gid]
     teams = [game[side]["team_id"] for side in ("home", "away")]
     if len(lines) != 2 or {line["TEAM_ID"] for line in lines} != set(teams):
         raise ValueError(f"{gid}: expected a line for each team")
-    if events["event_num"].n_unique() != events.height or set(events["period"].cast(pl.Int64)) != {1, 2, 3, 4}:
+    if set(events["period"].cast(pl.Int64)) != {1, 2, 3, 4}:
         raise ValueError(f"{gid}: expected unique events from four periods")
     totals = {line["TEAM_ID"]: 0 for line in lines}
     trace = []

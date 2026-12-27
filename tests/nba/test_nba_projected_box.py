@@ -95,6 +95,10 @@ def test_out_players_have_no_line(out: pl.DataFrame) -> None:
     assert out.schema == PROJECTED_BOX_SCHEMA
     assert listed_out.height == out.height - 3312 > 0
     assert listed_out["play_prob"].unique().to_list() == [0.0]
+    unknown = out.filter(pl.col("injury_status").is_null())
+    assert unknown.height == 3118
+    assert unknown["play_prob"].null_count() == 0
+    assert unknown["play_prob"].min() > 0
     assert listed_out.select(pl.col("proj_min", *(f"proj_{s}" for s in STATS)).is_null().all()).row(0) == (True,) * 7
     assert out.filter(pl.col("injury_status").ne_missing("Out")).select(LINE).null_count().sum_horizontal().item() == 0
 

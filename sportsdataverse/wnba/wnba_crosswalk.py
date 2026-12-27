@@ -186,10 +186,12 @@ def _assemble_schedule_crosswalk(
     Returns:
         ``pl.DataFrame`` with :data:`SCHEDULE_COLUMNS`.
     """
+    # Both columns come from the same rows. Keep the first alias, never a partial mapping.
     resolve: dict[str, int] = {}
     for stats_id, espn_id in zip(
         team_xwalk.select(str_id(team_xwalk, "wnba_team_id")).to_series().to_list(),
         team_xwalk["espn_team_id"].to_list(),
+        strict=True,
     ):
         if stats_id is not None:
             resolve.setdefault(stats_id, espn_id)

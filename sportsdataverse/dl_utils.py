@@ -583,6 +583,36 @@ class _DownloadOptionsWithParams(_DownloadOptionsWithHeaders, total=False):
     params: _Mapping[str, object] | None
 
 
+def _read_download_response(response: requests.Response) -> tuple[requests.Response, int | None]:
+    """Surface ESPN missing-data envelopes before classifying a status for retry or caching."""
+    checked = no_espn_data(response)
+    return checked, getattr(checked, "status_code", None)
+
+
+def _log_transport_retry(
+    response: requests.Response | None, e: OSError, url: str, logger: logging.Logger, attempt: int, num_retries: int
+) -> None:
+    """Include response details only when the current request got far enough to bind a response."""
+    if response is not None:
+        logger.warning(
+            "%s: %s - %s for url (%s) [retry %d/%d]",
+            e,
+            getattr(response, "status_code", "?"),
+            getattr(response, "reason", "?"),
+            _redact_secrets(str(getattr(response, "url", url))),
+            attempt + 1,
+            num_retries,
+        )
+    else:
+        logger.warning(
+            "%s for url (%s) [retry %d/%d]",
+            e,
+            _redact_secrets(url),
+            attempt + 1,
+            num_retries,
+        )
+
+
 # A caller explicitly disabling the cache can use the full requests API.
 @_overload
 def download(
@@ -826,13 +856,7 @@ def download(
         try:
             send = session.post if body else session.get
             response = send(fetch_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
-            response = no_espn_data(response)
-            # Transient status codes (rate-limit / server errors) come back as a
-            # normal Response — `requests` does not raise on them. Retry with the
-            # same Retry-After-aware backoff the connection-exception path uses,
-            # capped at `status_budget` (see `_MAX_STATUS_RETRIES`); once spent,
-            # return the response unchanged so callers can key on `.status_code`.
-            status = getattr(response, "status_code", None)
+            response, status = _read_download_response(response)
             if sticky is not None and proxy is sticky and status != 403 and not _is_espn_answer(fetch_url, response):
                 # A remembered leg that stops giving data answers (a 5xx/429, a proxy's own page) is
                 # dropped, and the call goes direct at once: a different route, not a retry of this one.
@@ -929,29 +953,7 @@ def download(
                 logger.error(_redact_secrets(f"Retry Limit Exceeded: {url} \nparams: {params}\n {e}"))
                 break
 
-            # Status / reason / final URL are only available when the
-            # exception fired AFTER a response started landing (e.g.
-            # `no_espn_data` raised on a 404). Otherwise — a connect /
-            # read timeout fired before any response was bound — log
-            # what we have.
-            if response is not None:
-                logger.warning(
-                    "%s: %s - %s for url (%s) [retry %d/%d]",
-                    e,
-                    getattr(response, "status_code", "?"),
-                    getattr(response, "reason", "?"),
-                    _redact_secrets(str(getattr(response, "url", url))),
-                    attempt + 1,
-                    num_retries,
-                )
-            else:
-                logger.warning(
-                    "%s for url (%s) [retry %d/%d]",
-                    e,
-                    _redact_secrets(url),
-                    attempt + 1,
-                    num_retries,
-                )
+            _log_transport_retry(response, e, url, logger, attempt, num_retries)
             waited += _wait(delay, url, logger)
 
     # Retry budget exhausted. Re-raise the last captured exception so

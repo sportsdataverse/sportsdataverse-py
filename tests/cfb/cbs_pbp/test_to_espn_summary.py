@@ -785,3 +785,22 @@ def test_a_float_id_map_row_looks_the_cbs_game_up_by_integer_team_ids(monkeypatc
     with pytest.raises(SourceUnavailable, match="no CBS game id"):
         _adapter_for("cfb", "cbs")("cfb", OSU_TEX_ESPN_ID, SourceContext(idmap_row=floats))
     assert seen == [("251", "194")]
+
+
+def test_real_box_findings_keep_team_statistic_and_order(osu_tex_pair):
+    from sportsdataverse.cfb.cfb_box_invariants import _violations, check_box_invariants
+
+    _, game = osu_tex_pair
+    stats = game.processor.create_situational_stats(game.plays_frame)
+    assert check_box_invariants(situational=stats) == []
+    # Drop one observed unit and distance bucket from the Texas totals.
+    texas = stats["teams"]["251"]
+    del texas["penalties_situational"]["by_unit"]["offense"]
+    del texas["downs"]["down_3"]["by_distance"]["short"]
+    del texas["rushing_quality"]["attempts"]  # Unknown, not a zero count.
+    findings = list(_violations(None, stats))
+    assert [(v.path, v.detail) for v in findings] == [
+        ("situational[251].penalties.by_unit", "offense+defense+special_teams n = 1 != 2"),
+        ("situational[251].downs.down_3", "by_distance att does not sum to conversions att"),
+    ]
+    assert check_box_invariants(situational=stats) == [f"{v.path}: {v.detail}" for v in findings]

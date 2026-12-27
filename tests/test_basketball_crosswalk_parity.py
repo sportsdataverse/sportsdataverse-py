@@ -709,3 +709,53 @@ def test_mbb_schedule_requires_one_normalized_key_per_team(monkeypatch: pytest.M
     monkeypatch.setattr(mbb_crosswalk, "_bart_keys", lambda values: normalize(values)[:-1])
     with pytest.raises(ValueError, match="zip"):
         mbb_crosswalk._assemble_schedule_crosswalk(games, torvik, teams, SEASON)
+
+
+@pytest.mark.parametrize(
+    ("league", "missing"),
+    [("nba", "espn_team_id"), ("wnba", "espn_team_id"), ("nba", "short_name"), ("nba", "team_abbreviation")],
+)
+def test_pro_team_lookup_rejects_one_dropped_key(monkeypatch: pytest.MonkeyPatch, league: str, missing: str) -> None:
+    """Truncating a single source column must not yield a partial team map."""
+    teams = golden(league + "_team")
+    espn = espn_from(teams)
+    original = pl.Series.to_list
+
+    def truncated(series: pl.Series) -> list:
+        values = original(series)
+        return values[:-1] if series.name == missing else values
+
+    if missing == "espn_team_id":
+        if league == "nba":
+            from sportsdataverse._crosswalk_basketball_sources import stats_schedule_games
+
+            payload = (FIXTURES.parent / "nba_stats" / "scheduleleaguev2_2025_26.json").read_text(encoding="utf8")
+            stats = stats_schedule_games("nba", SEASON, transport=lambda *a: (200, payload))
+            games = pl.read_parquet(FIXTURES / "espn_nba_schedule_20260302.parquet").rename(
+                {"game_id": "espn_game_id", "home_id": "home_espn_team_id", "away_id": "away_espn_team_id"}
+            )
+            assemble = nba_crosswalk._assemble_schedule_crosswalk
+        else:
+            games = golden("wnba_schedule")
+            stats = games.drop_nulls("wnba_game_id")
+            games = games.drop_nulls("espn_game_id")
+            assemble = wnba_crosswalk._assemble_schedule_crosswalk
+        original_schedule = assemble(games, stats, teams, SEASON)
+        duplicate = pl.concat([teams, teams.head(1)])
+        assert_frame_equal(assemble(games, stats, duplicate, SEASON), original_schedule)
+
+    monkeypatch.setattr(pl.Series, "to_list", truncated)
+    with pytest.raises(ValueError, match="zip"):
+        if missing == "espn_team_id":
+            assemble(games, stats, teams, SEASON)
+        else:
+
+            def transport(url: str, *args: object) -> tuple[int, str]:
+                filename = (
+                    "leaguestandingsv3_2023_24.json"
+                    if "leaguestandingsv3" in url
+                    else "leaguegamelog_team_2023_24.json"
+                )
+                return 200, (FIXTURES.parent / "nba_stats" / filename).read_text(encoding="utf8")
+
+            nba_crosswalk._stats_team_directory(2024, espn, transport=transport)

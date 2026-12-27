@@ -232,10 +232,12 @@ def _assemble_schedule_crosswalk(
     Returns:
         ``pl.DataFrame`` with :data:`SCHEDULE_COLUMNS`.
     """
+    # Both columns come from the same rows. Keep the first alias, never a partial mapping.
     resolve: dict[str, int] = {}
     for stats_id, espn_id in zip(
         team_xwalk.select(str_id(team_xwalk, "nba_team_id")).to_series().to_list(),
         team_xwalk["espn_team_id"].to_list(),
+        strict=True,
     ):
         if stats_id is not None:
             resolve.setdefault(stats_id, espn_id)
@@ -320,7 +322,7 @@ def _stats_team_tricodes(season: int, **kwargs: Any) -> dict[str, str]:
         if log.height == 0 or "team_abbreviation" not in log.columns:
             continue
         ids = log.select(str_id(log, "team_id")).to_series().to_list()
-        for team_id, abbr in zip(ids, log["team_abbreviation"].cast(pl.Utf8).to_list()):
+        for team_id, abbr in zip(ids, log["team_abbreviation"].cast(pl.Utf8).to_list(), strict=True):
             if team_id is not None and abbr is not None:
                 out.setdefault(team_id, abbr)
         break
@@ -360,7 +362,7 @@ def _stats_team_directory(season: int, espn: pl.DataFrame, **kwargs: Any) -> pl.
     tricode = _stats_team_tricodes(season, **kwargs)
     espn_by_short = {
         normalize_team(name): tid
-        for name, tid in zip(espn["short_name"].to_list(), espn["team_id"].cast(pl.Int32).to_list())
+        for name, tid in zip(espn["short_name"].to_list(), espn["team_id"].cast(pl.Int32).to_list(), strict=True)
         if name is not None
     }
     names = standings.select(pl.col("team_name")).to_series().to_list()
