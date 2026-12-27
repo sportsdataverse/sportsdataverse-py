@@ -297,6 +297,7 @@ def test_team_page_with_rows_of_nobody(site):
             proa.proa_roster(421, 2027)
     changed = (
         unlinked(text, names[0]),  # with its number
+        unlinked(text, names[0][4:]),  # without the "#"
         re.sub(rf"<a [^>]+>{re.escape(names[0])}", f"<a># {names[0][4:]}", text),  # without any link
         text.replace(f">{names[0]}<", "><"),  # without a name
     )
@@ -305,6 +306,15 @@ def test_team_page_with_rows_of_nobody(site):
         site.pages[path] = source
         with pytest.raises(AssetFetchError, match="stats row without its player"):
             proa.proa_team_players(421, 2027)
+
+    # the whole page like that: its layout has changed
+    site.pages[path] = unlinked(text, *(f"# {name}" for name in names))
+    with pytest.raises(AssetFetchError, match="without a link to any player"):
+        proa.proa_team_players(421, 2027)
+    end = text.index("</tbody>", body)
+    site.pages[path] = page()[: body + len(page()) - len(text)] + text[end:]
+    with pytest.raises(AssetFetchError, match="a roster of empty lines only"):
+        proa.proa_roster(421, 2027)
 
 
 def test_the_saved_rosters_hold_no_full_birth_date_of_a_minor(site):

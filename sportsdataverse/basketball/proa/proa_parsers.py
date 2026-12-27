@@ -1027,7 +1027,8 @@ def _team(page: Any, season: int, team_id: int) -> Row:
             continue
         head = _head(table)
         _need({"Vorname", "Nachname", "Geb", "Pos", "Nat", "Letzter Verein"} <= set(head), f"unknown roster {head}")
-        for tr in table.select("tbody tr"):
+        rows, before = table.select("tbody tr"), len(people)
+        for tr in rows:
             td = dict(zip(head, tr.find_all("td", recursive=False), strict=False))
             flag = td["Nat"].find("span")
             code = re.search(r"flag-icon-(\w\w)\b", " ".join(flag.get("class") or [])) if flag else None
@@ -1051,6 +1052,7 @@ def _team(page: Any, season: int, team_id: int) -> Row:
                 continue  # an empty line of the site's
             _need(person["player_id"], "a roster row without its player link")
             people.append(person)
+        _need(len(people) > before or not rows, "a roster of empty lines only")
     _need(people, "the team has no roster in this season", empty=True)
     _need(page.find("img", src=re.compile(rf"{folder}\w+/{team_id}$")), f"not the page of team {team_id}")
     stats: list[Row] = []
@@ -1063,7 +1065,7 @@ def _team(page: Any, season: int, team_id: int) -> Row:
         player_id = _link_id(tr, r"/teams/kader/spieler/(\d+)")
         # the site writes such a row as "#" or "# First Last", never with a number
         nobody = who and who.group(1) == "" and _unlinked(tr)
-        _need(nobody or (who and who.group(2) and player_id), "a stats row without its player")
+        _need(nobody or (who and who.group() and player_id), "a stats row without its player")
         assert who is not None
         games = _num(_text(tr.find("td", class_="td-games")))
         lead = {
@@ -1073,6 +1075,7 @@ def _team(page: Any, season: int, team_id: int) -> Row:
             "games": games,
         }
         stats.append({**lead, **_stat_cells(tr)})
+    _need(not stats or any(row["player_id"] for row in stats), "season totals without a link to any player")
     select = table.find_previous("select", attrs={"name": "round"}) if table is not None else None
     chosen = select.find("option", selected=True) if select is not None else None
     return {"people": people, "stats": stats, "stats_round": chosen.get("value") if chosen else None}
@@ -1345,9 +1348,9 @@ def parse_proa_team_players(raw: Any, *, return_as_pandas: bool = False, columns
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per player with totals, not averages, over the games named in ``round`` (``Hauptrunde``, the regular
-        season). Where the site does not link the player, ``player_id`` is null, and in some of these rows the name too.
-        Zero rows for an empty or missing record.
+        One row per line of the site, usually one per player, with totals, not averages, over the games named in
+        ``round`` (``Hauptrunde``, the regular season). Where the site does not link the player, ``player_id`` and
+        ``jersey`` are null, and in some of these rows the name too. Zero rows for an empty or missing record.
 
     Raises:
         An empty or missing record does not raise: it gives a zero-row frame typed from the returns schema.
