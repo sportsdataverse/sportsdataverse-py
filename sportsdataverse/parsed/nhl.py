@@ -409,6 +409,7 @@ from sportsdataverse.nhl import nhl_edge_team_skating_distance_detail as nhl_edg
 from sportsdataverse.nhl import nhl_edge_team_skating_speed_detail as nhl_edge_team_skating_speed_detail  # noqa: F401
 from sportsdataverse.nhl import nhl_expected_assists as nhl_expected_assists  # noqa: F401
 from sportsdataverse.nhl import nhl_faceoff_value as nhl_faceoff_value  # noqa: F401
+from sportsdataverse.nhl import nhl_game_pbp as nhl_game_pbp  # noqa: F401
 from sportsdataverse.nhl import nhl_game_story as nhl_game_story  # noqa: F401
 from sportsdataverse.nhl import nhl_game_total as nhl_game_total  # noqa: F401
 from sportsdataverse.nhl import nhl_goalie_games as nhl_goalie_games  # noqa: F401
@@ -451,6 +452,7 @@ from sportsdataverse.nhl import nhl_team_ratings_history as nhl_team_ratings_his
 from sportsdataverse.nhl import nhl_teams as nhl_teams  # noqa: F401
 from sportsdataverse.nhl import nhl_total_goals_distribution as nhl_total_goals_distribution  # noqa: F401
 from sportsdataverse.nhl import nhl_unit_ratings as nhl_unit_ratings  # noqa: F401
+from sportsdataverse.nhl import nhl_web_pbp_to_full as nhl_web_pbp_to_full  # noqa: F401
 from sportsdataverse.nhl import nhl_web_pbp_to_microstat as nhl_web_pbp_to_microstat  # noqa: F401
 from sportsdataverse.nhl import nhl_xg as nhl_xg  # noqa: F401
 from sportsdataverse.nhl import nhl_zone_transitions as nhl_zone_transitions  # noqa: F401
@@ -791,6 +793,7 @@ __all__ = [
     "nhl_edge_team_zone_time_top_10",
     "nhl_expected_assists",
     "nhl_faceoff_value",
+    "nhl_game_pbp",
     "nhl_game_story",
     "nhl_game_total",
     "nhl_goalie_games",
@@ -920,6 +923,7 @@ __all__ = [
     "nhl_tv_schedule",
     "nhl_unit_ratings",
     "nhl_web_pbp",
+    "nhl_web_pbp_to_full",
     "nhl_web_pbp_to_microstat",
     "nhl_web_schedule",
     "nhl_where_to_watch",
