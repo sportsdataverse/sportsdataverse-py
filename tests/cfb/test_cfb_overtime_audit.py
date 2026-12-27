@@ -44,3 +44,21 @@ def test_independent_ncaa_drives_account_for_every_missing_side_without_creating
     assert mismatched.select("game", "team", "team_id", "mapped_team_id", "end_how").rows() == [
         (401677182, "Arizona St.", 9, 251, "INT")
     ]
+
+
+def test_raw_second_overtime_requires_a_real_section():
+    import pytest
+
+    from tools.validation.cfb_overtime_ncaa import _check_empty_section
+
+    # Verbatim OT2 block from mfb/raw/2023/2279901.json.gz at 4c6d30fee721.
+    _check_empty_section(
+        """<div style="border-bottom: 1px dotted #dcdddf;"><h1>2nd OT</h1></div>
+<div class="drives">
+</div>""",
+        2279901,
+    )
+    # This game has only one overtime. A missing section is not evidence of an empty one.
+    first_ot = FIX.parents[2] / "fixtures/cfb_ncaa/mfb_play_by_play_6386512.html"
+    with pytest.raises(ValueError, match="Unrecognized"):
+        _check_empty_section(first_ot.read_text(encoding="utf-8"), 6386512)

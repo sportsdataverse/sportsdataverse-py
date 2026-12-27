@@ -37,6 +37,32 @@ def trace_drive(game: dict, team: str, team_id: int) -> dict:
     }
 
 
+def _check_empty_section(html: str, contest: int) -> None:
+    """Require a real, empty second-overtime block. An absent heading proves nothing."""
+    from bs4 import BeautifulSoup
+
+    page = BeautifulSoup(html, "html.parser")
+    headings = [h for h in page.select("h1") if h.get_text(strip=True) == "2nd OT"]
+    if len(headings) == 1 and headings[0].parent:
+        block = headings[0].parent.find_next_sibling()
+        if block and block.name == "div" and "drives" in block.get("class", []):
+            if block.find(True) or block.get_text(strip=True):
+                raise ValueError(f"Review newly available second-overtime content for contest {contest}")
+            return
+    raise ValueError(f"Unrecognized second-overtime section for contest {contest}")
+
+
+def check_raw_pages(directory: Path, records: list[dict]) -> None:
+    """Verify drive-only evidence before attributing missing snaps to the source."""
+    for contest in sorted({int(row["contest_id"]) for row in records}):
+        (path,) = directory.glob(f"*/{contest}.json.gz")
+        with gzip.open(path, "rt", encoding="utf-8") as raw:
+            game = json.load(raw)
+        if int(game["contest_id"]) != contest:
+            raise ValueError(f"Raw page crosswalk changed for contest {contest}")
+        _check_empty_section(game["play_by_play"], contest)
+
+
 def audit(directory: Path, mapping: Path) -> list[dict]:
     """Project the archived team drive for each independently mapped missing side."""
     rows = []
@@ -55,11 +81,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("mapping", type=Path)
+    parser.add_argument("--check-empty-pages", type=Path, help="Check the original mfb/raw pages for new OT2 content")
     args = parser.parse_args()
 
     records = audit(args.directory, args.mapping)
     if not records:
         parser.error("Expected a nonempty contest mapping")
+    if args.check_empty_pages:
+        check_raw_pages(args.check_empty_pages, records)
     output = csv.DictWriter(sys.stdout, fieldnames=list(records[0]), lineterminator="\n")
     output.writeheader()
     output.writerows(records)
