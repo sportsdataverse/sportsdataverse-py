@@ -231,7 +231,7 @@ def test_ausl_the_second_2b_heading_is_stolen_bases():
 @pytest.mark.parametrize("name", ["player_pitching", "player_fielding"])
 def test_ausl_a_player_of_more_than_one_club_has_none(name):
     raw = _load("ausl", name)
-    dashes = sum("–" in row["cells"][:1] for grid in raw["tables"] for row in grid["rows"])
+    dashes = sum("\u2013" in row["cells"][:1] for grid in raw["tables"] for row in grid["rows"])
     teams = getattr(ausl, f"parse_ausl_{name}")(raw)["team"]
     assert teams.null_count() == dashes > 0 and all(team.isalpha() for team in teams.drop_nulls())
 

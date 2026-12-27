@@ -133,7 +133,7 @@ _FIELDING = {
     "runners_caught_stealing": ("CS", INT),
 }
 # a player who had more than one club has a dash for it
-_PLAYER = {"season": INT, "team": (without("TEAM", "–", "-"), STR), "player": ("ATHLETE", STR)}
+_PLAYER = {"season": INT, "team": (without("TEAM", "\u2013", "-"), STR), "player": ("ATHLETE", STR)}
 _TEAM = {"season": INT, "team": ("TEAM", STR)}
 PLAYER_BATTING = {**_PLAYER, **_BATTING}
 PLAYER_PITCHING = {**_PLAYER, "games": ("G", INT), "games_started": ("GS", INT), **_PITCHING}
