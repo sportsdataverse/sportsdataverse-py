@@ -231,7 +231,7 @@ def test_seasons_follow_the_games_where_label_and_year_do_not():
         for org in ("MPBL", "IBL", "SBF")
         for r in P.parse_genius_competitions({**orgs[org], "_request": {"org": org}}).to_dicts()
     }
-    assert rows[40730] == (2025, "game dates") and rows[48602] == (2026, "game dates")
+    assert rows[40730] == (2025, "genius year (calendar)") and rows[48602] == (2026, "genius year (calendar)")
     assert rows[21236] == (2019, "label span") and rows[35610] == (2023, "genius year (calendar)")
     assert rows[25806] == (2020, "label year (calendar)")
     assert rows[41539] == (2026, "genius year + 1 (split)")

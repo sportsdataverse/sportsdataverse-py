@@ -211,7 +211,8 @@ REGISTRY: Dict[str, List[Dict[str, Any]]] = {   'fiba': [   {   'key': 'world_cu
                       'live_org': 'MPBL',
                       'gender': 'men',
                       'label_include': '.',
-                      'label_exclude': 'pre[- ]?season|inaugural|all-?star|invitational',
+                      'label_exclude': 'pre[- ]?season|inaugural|all[- '
+                                       ']?star|invitational|wom[ae]n|wmpbl|junior|play-?offs?',
                       'season_rule': 'calendar year the season is played in (2025 = 2025), except 2018-19 = '
                                      '2019 and 2019-20 = 2020; no 2021 season'},
                   {   'key': 'ibl',
@@ -222,7 +223,7 @@ REGISTRY: Dict[str, List[Dict[str, Any]]] = {   'fiba': [   {   'key': 'world_cu
                       'gender': 'men',
                       'label_include': '^ibl\\b',
                       'label_exclude': 'all[- ]?indonesian|all[- ]?star|cup|pre[- '
-                                       ']?season|play-?offs?|tournament',
+                                       ']?season|play-?offs?|tournament|wom[ae]n|putri|3x3|\\bu-?\\d+',
                       'season_rule': 'END year (2018-19 = 2019; one-year seasons from 2020: 2026 = 2026); up '
                                      'to 2019 the play-offs have their own comp_id'},
                   {   'key': 'sbl_herr',
@@ -233,7 +234,7 @@ REGISTRY: Dict[str, List[Dict[str, Any]]] = {   'fiba': [   {   'key': 'world_cu
                       'live_org_older': 'SBBF',
                       'gender': 'men',
                       'label_include': '(basketligan?|sbl) herr',
-                      'label_exclude': '^$',
+                      'label_exclude': 'slutspel|kval',
                       'comp_exclude': [29908, 49088],
                       'season_rule': 'END year; Genius year + 1 (2025-26 = 2026)'},
                   {   'key': 'sbl_dam',
@@ -244,7 +245,7 @@ REGISTRY: Dict[str, List[Dict[str, Any]]] = {   'fiba': [   {   'key': 'world_cu
                       'live_org_older': 'SBBF',
                       'gender': 'women',
                       'label_include': '(basketligan?|sbl) dam',
-                      'label_exclude': '^$',
+                      'label_exclude': 'slutspel|kval',
                       'comp_exclude': [27502],
                       'season_rule': 'END year; Genius year + 1 (2025-26 = 2026)'},
                   {   'key': 'urvalsdeild',
@@ -254,7 +255,7 @@ REGISTRY: Dict[str, List[Dict[str, Any]]] = {   'fiba': [   {   'key': 'world_cu
                       'live_org': 'KKI',
                       'gender': 'men',
                       'example_season': 2027,
-                      'label_include': '^(úrvalsdeild|bónus deild) karla$',
+                      'label_include': '^\\s*(úrvalsdeild|bónus[- ]deild) karla\\s*$',
                       'label_exclude': '^$',
                       'season_rule': 'END year; Genius year + 1 (2026-27 = 2027); Genius hosts 2025 and 2027 '
                                      'only'}],

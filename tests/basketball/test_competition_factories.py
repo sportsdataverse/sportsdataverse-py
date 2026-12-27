@@ -554,14 +554,15 @@ def test_an_older_swedish_game_is_checked_under_the_older_livestats_org(monkeypa
     rec = json.loads((GFX / "captures" / "u_SBBF_1711704.json").read_text("utf-8"))
     asked = _swedish_game(monkeypatch, {"SBBF": rec})
     assert genius_rt.sbl_herr_pbp(1711704) == "pbp"
-    assert asked == ["SBF", "SBBF"]
+    assert genius_rt.sbl_herr_pbp(1711704) == "pbp"
+    assert asked == ["SBF", "SBBF"]  # both answers are remembered
     with pytest.raises(AssetFetchError, match=r"'Svenska Basketliga Herr' \(comp_id 27485\)"):
         genius_rt.sbl_dam_pbp(1711704)
 
 
 def test_a_swedish_game_without_any_shell_is_refused(monkeypatch):
     asked = _swedish_game(monkeypatch, {})
-    with pytest.raises(AssetFetchError, match="no /u/SBBF/243682/ shell"):
+    with pytest.raises(AssetFetchError, match="no /u/SBF/243682/ or /u/SBBF/243682/ shell"):
         genius_rt.sbl_herr_pbp(243682)
     assert asked == ["SBF", "SBBF"]
 
@@ -573,6 +574,48 @@ def test_an_excluded_competition_is_refused_though_its_name_matches(monkeypatch)
     )
     with pytest.raises(AssetFetchError, match="comp_id 49088"):
         genius_rt.sbl_herr_pbp(2855804)
+
+
+def test_a_shell_without_a_comp_id_cannot_clear_an_entry_with_exclusions(monkeypatch):
+    _swedish_game(monkeypatch, {"SBBF": {"match_id": 2855804, "comp_id": None, "competition_name": "Basketligan Herr"}})
+    with pytest.raises(AssetFetchError, match="names no competition id"):
+        genius_rt.sbl_herr_pbp(2855804)
+
+
+def test_a_failed_shell_request_never_falls_through_to_the_older_org(monkeypatch):
+    asked = []
+
+    def refused(**kw):
+        asked.append(kw["org"])
+        raise AssetFetchError("HTTP 403")
+
+    monkeypatch.setattr(genius_api, "genius_pbp", lambda **kw: "pbp")
+    monkeypatch.setattr(genius_api, "genius_match_competition", refused)
+    with pytest.raises(AssetFetchError, match="could not run"):
+        genius_rt.sbl_herr_pbp(1711704)
+    assert asked == ["SBF"]
+
+
+@pytest.mark.parametrize("key", ["esake", "sbl_herr"])
+def test_a_newest_season_without_an_id_is_an_error_not_an_older_season(monkeypatch, key):
+    label = {"esake": "STOIXIMAN BASKET LEAGUE", "sbl_herr": "SBL Herr"}[key]
+    frame = pl.DataFrame({"comp_id": [1, None], "label": [label] * 2, "season": [2024, 2025]})
+    monkeypatch.setattr(genius_api, "genius_competitions", lambda **kw: frame)
+    with pytest.raises(NoDataError, match="competition id"):
+        C._genius_comp(_by_key("genius")[key], None, None)
+
+
+@pytest.mark.parametrize(
+    ("key", "label", "is_league"),
+    [
+        ("mpbl", "2027 MPBL All Star Game", False), ("mpbl", "WMPBL 2027", False), ("mpbl", "2018-19 MPBL Datu Cup", True),
+        ("ibl", "IBL Women 2028", False), ("ibl", "IBL U-18 2027", False), ("ibl", "IBL Gopay 2028", True),
+        ("sbl_herr", "SBL Herr Slutspel", False), ("sbl_herr", "Basketligan herr-2015-2016", True),
+        ("urvalsdeild", "Bónus-deild karla ", True), ("urvalsdeild", "1. deild karla", False),
+    ],
+)  # fmt: skip
+def test_label_rules_on_likely_labels(key, label, is_league):
+    assert pl.DataFrame({"label": [label]}).filter(C._label_rule(_by_key("genius")[key])).height == is_league
 
 
 @pytest.fixture

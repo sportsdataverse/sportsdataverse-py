@@ -112,7 +112,7 @@ Maharlika Pilipinas Basketball League (Philippines) (men's); season rule: calend
 Convenience wrapper: a thin binding of `genius_schedule` to this competition, minted from the
 competition registry (`tools/codegen/basketball_competitions.yaml`).
 
-Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. The competition is picked from MPBL's chooser by the label rule include='.' exclude='pre[- ]?season|inaugural|all-?star|invitational'; cups and play-offs have their own comp_id.
+Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. The competition is picked from MPBL's chooser by the label rule include='.' exclude='pre[- ]?season|inaugural|all[- ]?star|invitational|wom[ae]n|wmpbl|junior|play-?offs?'; cups and play-offs have their own comp_id.
 
 **Parameters**
 

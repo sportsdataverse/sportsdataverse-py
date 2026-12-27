@@ -397,7 +397,7 @@ Indonesian Basketball League (men's); season rule: END year (2018-19 = 2019; one
 Convenience wrapper: a thin binding of `genius_schedule` to this competition, minted from the
 competition registry (`tools/codegen/basketball_competitions.yaml`).
 
-Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. The competition is picked from IBL's chooser by the label rule include='^ibl\\b' exclude='all[- ]?indonesian|all[- ]?star|cup|pre[- ]?season|play-?offs?|tournament'; cups and play-offs have their own comp_id.
+Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. The competition is picked from IBL's chooser by the label rule include='^ibl\\b' exclude='all[- ]?indonesian|all[- ]?star|cup|pre[- ]?season|play-?offs?|tournament|wom[ae]n|putri|3x3|\\bu-?\\d+'; cups and play-offs have their own comp_id.
 
 **Parameters**
 

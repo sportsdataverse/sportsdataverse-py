@@ -34,7 +34,8 @@
 #   33096, NZNBL 8192, all ?roundNumber=-1) and the WBBL 2121 embednf URL answered 200, while one ESAKE URL answered
 #   the same 500 four times over two minutes. No URL, header, cookie or comp-id change was needed.
 #   live_org_older (optional) = the LiveStats ORG of older games where it changed: Sweden's shells sit under SBBF up to
-#   2020-21 and under SBF from 2021-22 (first and last game of each men's season checked on 2026-12-27).
+#   2020-21 and under SBF from 2021-22 (first and last game of each men's season checked on 2026-12-27). A few games of
+#   autumn 2015 (243682) have no shell under either, so only the unchecked genius_* functions read them.
 #   example_season (optional) = the season of the docstring example where the league has no 2026.
 #   comp_exclude (optional) = comp ids that pass the label rule and are not the league's season: 29908 and 27502 are
 #   empty duplicates of Sweden's 2021-22, 49088 is a two-game exhibition of June 2026.
@@ -118,19 +119,19 @@ genius:
      label_include: "liga uruguaya|^lub", label_exclude: "amistosos|femenina",
      season_rule: "END year; Genius year + 1 (2025-26 = 2026)"}
   - {key: mpbl, prefix: mpbl, label: "Maharlika Pilipinas Basketball League (Philippines)", org: MPBL, live_org: MPBL, gender: men,
-     label_include: ".", label_exclude: "pre[- ]?season|inaugural|all-?star|invitational",
+     label_include: ".", label_exclude: "pre[- ]?season|inaugural|all[- ]?star|invitational|wom[ae]n|wmpbl|junior|play-?offs?",
      season_rule: "calendar year the season is played in (2025 = 2025), except 2018-19 = 2019 and 2019-20 = 2020; no 2021 season"}
   - {key: ibl, prefix: ibl, label: "Indonesian Basketball League", org: IBL, live_org: IBL, gender: men,
-     label_include: "^ibl\\b", label_exclude: "all[- ]?indonesian|all[- ]?star|cup|pre[- ]?season|play-?offs?|tournament",
+     label_include: "^ibl\\b", label_exclude: "all[- ]?indonesian|all[- ]?star|cup|pre[- ]?season|play-?offs?|tournament|wom[ae]n|putri|3x3|\\bu-?\\d+",
      season_rule: "END year (2018-19 = 2019; one-year seasons from 2020: 2026 = 2026); up to 2019 the play-offs have their own comp_id"}
   - {key: sbl_herr, prefix: sbl_herr, label: "Basketligan / SBL Herr (Sweden)", org: SBF, live_org: SBF, live_org_older: SBBF, gender: men,
-     label_include: "(basketligan?|sbl) herr", label_exclude: "^$", comp_exclude: [29908, 49088],
+     label_include: "(basketligan?|sbl) herr", label_exclude: "slutspel|kval", comp_exclude: [29908, 49088],
      season_rule: "END year; Genius year + 1 (2025-26 = 2026)"}
   - {key: sbl_dam, prefix: sbl_dam, label: "Basketligan / SBL Dam (Sweden)", org: SBF, live_org: SBF, live_org_older: SBBF, gender: women,
-     label_include: "(basketligan?|sbl) dam", label_exclude: "^$", comp_exclude: [27502],
+     label_include: "(basketligan?|sbl) dam", label_exclude: "slutspel|kval", comp_exclude: [27502],
      season_rule: "END year; Genius year + 1 (2025-26 = 2026)"}
   - {key: urvalsdeild, prefix: urvalsdeild, label: "Urvalsdeild karla (Iceland)", org: KKI, live_org: KKI, gender: men, example_season: 2027,
-     label_include: "^(úrvalsdeild|bónus deild) karla$", label_exclude: "^$",
+     label_include: "^\\s*(úrvalsdeild|bónus[- ]deild) karla\\s*$", label_exclude: "^$",
      season_rule: "END year; Genius year + 1 (2026-27 = 2027); Genius hosts 2025 and 2027 only"}
 atrium:
   - {key: lnb, prefix: lnb, label: "LNB (France)", website_id: 12, gender: men,

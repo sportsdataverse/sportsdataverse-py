@@ -100,9 +100,10 @@ ORG_SPAN: Dict[str, str] = {
     "KKI": "split",
 }
 
-#: Seasons of competitions whose label spells a two-year span the games contradict: MPBL played "2025-2026" from
-#: March to December 2025 and "2026-27 Tournament" from April to December 2026 (schedules read 2026-12-27).
-SEASON_BY_COMP: Dict[int, int] = {40730: 2025, 48602: 2026}
+#: Calendar orgs whose labels spell two years although one season is played in one, from this Genius year on: the
+#: Genius year wins over the label. MPBL's "2025-2026" ran from March to December 2025 and its "2026-27 Tournament"
+#: from April to December 2026 (schedules read 2026-12-27), while "2018-19" and "2019-20" did span two years.
+GENIUS_YEAR_WINS_FROM: Dict[str, int] = {"MPBL": 2021}
 
 # ------------------------------------------------------------------------------ schemas
 INT, FLT, STR = pl.Int64, pl.Float64, pl.String
@@ -1064,8 +1065,7 @@ def parse_genius_competitions(
     Returns:
         One row per competition-season. ``comp_id`` is the key of the other hosted routes. ``year`` is the
         Genius year (START year for a two-year org, the year itself for a calendar org) and ``season`` the sdv
-        END year (see :func:`season_end`; ``season_rule`` says which rule produced it, null season when none; "game
-        dates" marks a competition whose label spells a span its games contradict).
+        END year (see :func:`season_end`; ``season_rule`` says which rule produced it, null season when none).
         ``selected`` marks the competition the chooser pre-selects (the org default, not always the newest).
         The maintainers' org registry also reads game dates to fix a season the label leaves ambiguous; this
         frame uses the label and the year only.
@@ -1083,10 +1083,9 @@ def parse_genius_competitions(
     for c in comps or []:
         if not isinstance(c, dict):
             continue
-        span = ORG_SPAN.get(str(c.get("org") or org or "").upper())
-        season, rule = season_end(c.get("label"), c.get("year"), span)
-        if c.get("comp_id") in SEASON_BY_COMP:
-            season, rule = SEASON_BY_COMP[c["comp_id"]], "game dates"
+        code, year = str(c.get("org") or org or "").upper(), c.get("year")
+        label = None if year and year >= GENIUS_YEAR_WINS_FROM.get(code, 9999) else c.get("label")
+        season, rule = season_end(label, year, ORG_SPAN.get(code))
         rows.append(
             {
                 "org": c.get("org") or org,
