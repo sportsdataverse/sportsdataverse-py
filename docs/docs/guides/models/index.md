@@ -34,7 +34,8 @@ or says so where the script is lost.
   confident, above 1 too cautious.
 - **95% range.** Where the difference would likely land if the games had fallen differently. The plays of one game rise and
   fall together, so it is worked out from whole games or whole seasons, never from single plays. Most pages draw those
-  again at random. The possession value page uses the spread of the per-game differences. A range that includes zero is a
-  tie. The MLB page uses 80% ranges.
+  again at random. The possession value page uses the spread of the per-game differences. When the range includes zero,
+  these games can't say which model is better. The pages call that a tie, which doesn't prove the two are equal. The MLB
+  page uses 80% ranges.
 
 Seasons are named by the year they end, so 2026 is 2025-26. A WNBA or MLB season is its calendar year.

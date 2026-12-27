@@ -27,11 +27,14 @@ print(wp.select("sec_left", "score_diff", "home_win_prob").tail(3))
 ```
 
 `wnba_in_game_win_prob`, `mbb_in_game_win_prob` and `wbb_in_game_win_prob` work the same way. Without
-`ot_adjusted_seconds`, every overtime play counts as no time left. Men's college games have two halves, so call it with
-`regulation_periods=2` for those. They all need XGBoost (`pip install "sportsdataverse[models]"`).
+`ot_adjusted_seconds`, every overtime play counts as no time left. Some games have two halves, not four quarters: all men's
+college games, women's college games before 2015-16 and WNBA games before 2006. Call it with `regulation_periods=2` for
+those, or let `game_regulation_periods("wbb", season=2015)` say which it is. The models need XGBoost
+(`pip install "sportsdataverse[models]"`).
 
 `score_win_prob(game, league="nba")` does it in one step, for any of the four leagues. It takes the pregame chance from
-the game's betting line where there is one, handles overtime and sets the last play to the result.
+the game's betting line where there is one and handles overtime. It sets the last play to the result when the plays carry
+their end-of-game row ("End Game" or "End Period" in `type_text`). Without that row the last play keeps the model's number.
 
 `build_wnba_season_wp`, `build_mbb_season_wp` and `build_wbb_season_wp` score a whole season and work out the pregame
 number themselves. The WNBA one counts every overtime play as no time left. For a college season, pass
@@ -118,7 +121,7 @@ the WNBA (home court only). A later scoring gave the slightly different numbers 
   team under 10% (2.6% on average), the home team won 4.4% of the time. The 95% range of that gap only just leaves out
   zero.
 - **The `_in_game_win_prob` functions don't look up a pregame number.** Bring the best one you have.
-  `nba_rated_priors(2026)` gives the NBA ratings used here, and `nba_rated_priors(2026, league_id="10")` the WNBA's.
+  `nba_rated_priors(2026)` gives the NBA ratings used here, and `nba_rated_priors(2025, league_id="10")` the WNBA's.
 - **They never read the result either.** After the last play the number is close to 0 or 1, not exactly there.
 - **The men's college model learned 2022 from a faulty clock** that ran 10 to 20 minutes high. The refit our rule picked
   on the repaired clock did worse on 2026 with home court only and tied with a team rating, so the first fit stays.

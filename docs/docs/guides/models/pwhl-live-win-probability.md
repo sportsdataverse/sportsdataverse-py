@@ -35,9 +35,10 @@ model's, fitted on 15,956 NHL games from 2011 to 2024.
 ## How it was chosen
 
 The rule was written on December 26, 2026, before any model was scored: compare the candidates on the 187 games of
-2023-24 and 2024-25, each game scored by a fit that had not seen it (10-fold cross-validation, 10 times), and take the
-simplest one within one standard error of the best. The log losses of the two plain guesses are there for scale. They
-were not candidates.
+2023-24 and 2024-25, each game scored by a fit made without its plays (10-fold cross-validation, 10 times), and take the
+simplest one within one standard error of the best. A game can still reach that fit indirectly, through the pregame
+chances of later games, which are worked out once from the games before them. The test below is on later seasons and has no
+such overlap. The log losses of the two plain guesses are there for scale. They were not candidates.
 
 | Model | Log loss | Behind the best (standard error) |
 |---|---|---|
@@ -73,7 +74,7 @@ The refit held close to the NHL's, the best in the first table, scored 0.517 her
 - **162 games is few.** The range on the calibration slope runs from 0.74 to 1.34, so the probabilities could be somewhat
   too bold or too cautious.
 - **Home teams did better than it says.** Averaged over plays it gave the home team 58.5%, and 60.6% of plays came in
-  games the home team won. That is inside what chance allows.
+  games the home team won. The 95% range of that 2.1-point gap, from whole games, is -4.1 to 7.9, so it may be chance.
 - **Overtime and shootouts are the weak spot.** There it said 51%, and 59% of the plays came in games the home team won.
   That is 663 plays from a few games, too few to correct for.
 - **A shootout scores as tied overtime.** The last row of a shootout game is not 0 or 1.

@@ -6,13 +6,18 @@ line no longer matches, and the page has to be brought up to date in the same pu
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+import polars as pl
 import pytest
+
+from sportsdataverse.pwhl import pwhl_in_game_win_prob
 
 pytestmark = pytest.mark.guard
 
@@ -206,6 +211,20 @@ def _mlb_player_value() -> Iterator[str]:
     yield f"the miss is {seven['rmse_wins']:.2f} wins"
 
 
+@functools.cache
+def _pwhl_home_gap() -> tuple[float, float, float]:
+    """Actual minus predicted home win rate over the held-out plays, with its 95% range from redrawing whole games."""
+    plays = pl.read_parquet(ROOT / "tests/fixtures/pwhl_prediction/in_game_wp_holdout_plays.parquet")
+    games = plays.partition_by("game_id", maintain_order=True)
+    size = np.array([g.height for g in games])
+    gap = np.array(
+        [(g["home_win"] - pwhl_in_game_win_prob(g, g["pregame"][0])["home_win_prob"]).sum() for g in games]  # per game
+    )
+    draws = np.random.default_rng(0).integers(0, len(games), (10_000, len(games)))
+    low, high = np.percentile(gap[draws].sum(axis=1) / size[draws].sum(axis=1), [2.5, 97.5])
+    return gap.sum() / size.sum(), low, high
+
+
 def _pwhl_live_win_probability() -> Iterator[str]:
     report = _read("tools/models/pwhl_prediction/in_game_wp_pwhl_holdout.json")
     tried = {m["model"]: m for m in report["development"]["cross_validation"]}
@@ -247,8 +266,10 @@ def _pwhl_live_win_probability() -> Iterator[str]:
     low, high = test["minus"]["calibration"]["slope_ci95"]
     yield f"The range on the calibration slope runs from {low:.2f} to {high:.2f}"
     yield f"gave the home team {nhl['mean_pred']:.1%}, and {nhl['mean_actual']:.1%} of plays"
-    low, high = test["minus"]["calibration"]["intercept_ci95"]
-    assert low < 0 < high, "the page says that gap is inside what chance allows"
+    gap, low, high = _pwhl_home_gap()
+    assert gap == pytest.approx(nhl["mean_actual"] - nhl["mean_pred"], abs=1e-4)
+    assert low < 0 < high, "the page says that gap may be chance"
+    yield f"that {100 * gap:.1f}-point gap, from whole games, is {100 * low:.1f} to {100 * high:.1f}"
     extra = nhl["by_phase"]["OT/SO"]["nhl"]
     yield f"it said {extra['mean_pred']:.0%}, and {extra['mean_actual']:.0%} of the plays"
     yield f"That is {extra['n']} plays"
