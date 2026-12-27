@@ -24,15 +24,16 @@ _TAGS = {
 }
 # These two exact inputs failed the producer's coverage gate, so the prior impact is still
 # published WITHOUT a stamp. The WAR correction (hoopR-nba-stats-data#106)
-# changed the impact bytes but did not refit either season. See the replay below.
+# changed the impact bytes but did not refit either season. See the replay below. The possessions are
+# the 2026-12-27 rebuild; the refit after it refused both again, for the same incomplete games.
 _REFUSED = {
     1997: {
-        "possessions": "66e7fd4c4b31ba39eed69e0615352976ffb3906ae3a0e1db6571e39baf12c03e",
+        "possessions": "e60de5f01de65d96cd2895182d659d673f872a1a178e0c9a03957f5f253cc1d2",
         "schedule": "35bf861191e926a158357088f75972148b1ba2af9aa1aa04b4464bf9082ed6e9",
         "player_impact": "2a6c56ebe4e63b0ee32f23d66579a39d85299dd1815473bce788cb35c8c7263d",
     },
     2004: {
-        "possessions": "594f1feb7d0f32458086c34e87dfa20bf8e6af9600f515670349a12bf52af0e0",
+        "possessions": "9b5e9931f50077a06e3213a1ed6d95aefa2bb9ac72f36e07ee26b1bd2402772a",
         "schedule": "ec53b3996075f12d69c3b34cc80af027b6fdb6fe8ddc74ddf993c8b92cf567bf",
         "player_impact": "32d4fbaf569cad76e1621b4d4a2a9d460d8f1fd71282cb5b75e8d644a839c534",
     },
