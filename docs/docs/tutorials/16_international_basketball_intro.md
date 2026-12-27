@@ -29,7 +29,7 @@ The two extras are only for the shot chart: [sdvplot](https://sdvplot.sportsdata
 | EuroLeague and EuroCup games | [`euroleague_games`](../euroleague/reference/euroleague/other.md#euroleague_games) |
 | The EuroLeague table after any round | [`euroleague_standings`](../euroleague/reference/euroleague/other.md#euroleague_standings) |
 | Every shot of a EuroLeague game | [`euroleague_game_points`](../euroleague/reference/euroleague/game.md#euroleague_game_points) |
-| British games, box scores and shots | [`slb_schedule`](../genius/reference/additional/genius-sports-livestats-5.md#slb_schedule), [`slb_player_box`](../genius/reference/additional/genius-sports-livestats-5.md#slb_player_box), [`slb_shots`](../genius/reference/additional/genius-sports-livestats-5.md#slb_shots) |
+| British games, box scores and shots | [`slb_schedule`](../genius/reference/additional/genius-sports-livestats-7.md#slb_schedule), [`slb_player_box`](../genius/reference/additional/genius-sports-livestats-7.md#slb_player_box), [`slb_shots`](../genius/reference/additional/genius-sports-livestats-7.md#slb_shots) |
 | The Australian table and games | [`nbl_rosetta_standings`](../nbl_au/reference/nbl_rosetta/other.md#nbl_rosetta_standings), [`nbl_rosetta_matches`](../nbl_au/reference/nbl_rosetta/other.md#nbl_rosetta_matches) |
 | The Spanish table and games | [`acb_standings`](../acb/reference/acb/other.md#acb_standings), [`acb_calendar`](../acb/reference/acb/other-2.md#acb_calendar) |
 

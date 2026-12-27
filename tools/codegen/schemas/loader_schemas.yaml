@@ -14959,6 +14959,39 @@ load_mlb_park_dimensions:
   type: Float64
 - name: notes
   type: String
+load_mlb_park_outlines:
+- name: league
+  type: String
+- name: venue_id
+  type: Int64
+- name: valid_from
+  type: Int32
+- name: valid_to
+  type: Int32
+- name: bearing_deg
+  type: Float64
+- name: distance_ft
+  type: Float64
+- name: x_ft
+  type: Float64
+- name: y_ft
+  type: Float64
+- name: returns
+  type: Int32
+- name: survey
+  type: String
+- name: surveyed_on
+  type: Date
+- name: left_pole_ft
+  type: Float64
+- name: right_pole_ft
+  type: Float64
+- name: home_latitude
+  type: Float64
+- name: home_longitude
+  type: Float64
+- name: azimuth_deg
+  type: Float64
 load_mlb_pbp:
 - name: game_pk
   type: Int64

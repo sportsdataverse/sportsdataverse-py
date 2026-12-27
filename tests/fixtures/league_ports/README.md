@@ -89,8 +89,15 @@ leagues) live in [`FEASIBILITY.md`](FEASIBILITY.md).
 | `xfl_summary_3.json` | xfl | 401517746 | 2023-03-12 | 152 |
 | `ufl_summary.json` | ufl | 401638335 | 2024-06-01 | 0 (real no-pbp capture) |
 | `nfl_parity_2023_game.parquet` | nfl | `2023_01_ARI_WAS` | 2023-09-10 | 168 (gate-(a) input frame) |
+| `xfl_overtime_401517782.json` | xfl | 401517782 | 2023-04-08 | 160, 5 in overtime |
+| `xfl_overtime_401517784.json` | xfl | 401517784 | 2023-04-09 | 164, 3 in overtime |
+| `xfl_overtime_401517788.json` | xfl | 401517788 | 2023-04-16 | 165, 6 in overtime |
+| `xfl_end_of_half_401517751.json` | xfl | 401517751 | 2023-04-29 | 155, one an "End of Half" row |
 
-All five are regenerated together by ONE run of
+The last four files were captured **2026-12-26** and keep only `header` and
+`drives` (see Finding 4 in [`FEASIBILITY.md`](FEASIBILITY.md)).
+
+All nine are regenerated together by ONE run of
 `tools/models/league_ports/capture_spring_football_fixtures.py` (`SDV_PY_LIVE_TESTS=1`;
 the NFL slice additionally needs the local nfl-data checkout at
 `$SDV_VALIDATION_NFL_DATA_ROOT`). The gate floors in
@@ -111,6 +118,8 @@ Real single-game ESPN Core v2 `.../plays` captures, one per league. Captured
 |---|---|---|---|---|
 | `college_baseball_game_plays.json` | 401874444 | 71 | away 3, home 4 | 9-inning game; used by the real-fixture correctness + oracle-gate tests. |
 | `college_softball_game_plays.json` | 401873598 | 59 | away 4, home 5 | 7-inning game (regulation confirmed: max `period.number` observed == 7). |
+| `college_baseball_game_plays_regular_season.json` | 401748961 | 112 | see the test | A regular-season game (2025), whose rows give the state BEFORE each play; the two captures above are tournament games, whose rows give it after. Captured 2026-12-27 from the Core v2 `.../plays?limit=1000` route, trimmed to the `Play Result` and `Start Batter/Pitcher` rows and the fields the reconstruction reads (athlete links dropped). |
+| `college_softball_game_plays_regular_season.json` | 401747287 | 85 | see the test | Same, softball (2025). |
 | `college_baseball_summary.json` | 401874444 | — | — | Site v2 summary capture for the same game; not currently consumed by the RE24/WPA port (state reconstruction only needs `game_plays`). |
 | `college_softball_summary.json` | 401873598 | — | — | Same, softball. |
 

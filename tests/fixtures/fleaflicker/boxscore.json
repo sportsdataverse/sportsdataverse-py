@@ -1,0 +1,3515 @@
+{
+ "game": {
+  "id": "47213790",
+  "away": {
+   "id": 1371776,
+   "name": "Team 1371776",
+   "recordOverall": {
+    "wins": 5,
+    "losses": 8,
+    "winPercentage": {
+     "value": 0.3846154,
+     "formatted": ".385"
+    },
+    "rank": 11,
+    "formatted": "5-8"
+   },
+   "recordDivision": {
+    "wins": 4,
+    "losses": 2,
+    "winPercentage": {
+     "value": 0.6666667,
+     "formatted": ".667"
+    },
+    "rank": 2,
+    "formatted": "4-2"
+   },
+   "recordPostseason": {
+    "losses": 1,
+    "winPercentage": {
+     "formatted": ".000"
+    },
+    "rank": 11,
+    "formatted": "0-1"
+   },
+   "pointsFor": {
+    "value": 1379.9,
+    "formatted": "1,379.9"
+   },
+   "pointsAgainst": {
+    "value": 1503.94,
+    "formatted": "1,503.94"
+   },
+   "streak": {
+    "value": -1.0,
+    "formatted": "L1"
+   },
+   "waiverAcquisitionBudget": {
+    "value": 100.0,
+    "formatted": "$100"
+   }
+  },
+  "home": {
+   "id": 1373393,
+   "name": "Team 1373393",
+   "recordOverall": {
+    "wins": 11,
+    "losses": 2,
+    "winPercentage": {
+     "value": 0.84615386,
+     "formatted": ".846"
+    },
+    "rank": 1,
+    "formatted": "11-2"
+   },
+   "recordDivision": {
+    "wins": 6,
+    "winPercentage": {
+     "value": 1.0,
+     "formatted": "1.000"
+    },
+    "rank": 1,
+    "formatted": "6-0"
+   },
+   "recordPostseason": {
+    "wins": 2,
+    "winPercentage": {
+     "value": 1.0,
+     "formatted": "1.000"
+    },
+    "rank": 2,
+    "formatted": "2-0"
+   },
+   "pointsFor": {
+    "value": 2063.12,
+    "formatted": "2,063.12"
+   },
+   "pointsAgainst": {
+    "value": 1513.62,
+    "formatted": "1,513.62"
+   },
+   "streak": {
+    "value": 7.0,
+    "formatted": "W7"
+   },
+   "waiverAcquisitionBudget": {
+    "value": 100.0,
+    "formatted": "$100"
+   }
+  },
+  "awayScore": {
+   "score": {
+    "value": 77.8,
+    "formatted": "77.8"
+   }
+  },
+  "homeScore": {
+   "score": {
+    "value": 130.18,
+    "formatted": "130.18"
+   }
+  },
+  "homeResult": "WIN",
+  "awayResult": "LOSE",
+  "isFinalScore": true
+ },
+ "lineups": [
+  {
+   "group": "START",
+   "slots": [
+    {
+     "position": {
+      "label": "QB",
+      "group": "START",
+      "eligibility": [
+       "QB"
+      ],
+      "min": 1,
+      "max": 3,
+      "start": 1
+     },
+     "home": {
+      "proPlayer": {
+       "id": 8598,
+       "nameFull": "Russell Wilson",
+       "proTeamAbbreviation": "FA",
+       "position": "QB",
+       "nflByeWeek": 11,
+       "injury": {
+        "typeAbbreviaition": "OUT",
+        "description": "Finger",
+        "severity": "OUT",
+        "typeFull": "Out"
+       },
+       "positionEligibility": [
+        "QB"
+       ],
+       "percentOwnedRatio": 0.02
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 9.58,
+         "formatted": "9.58"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 9.58,
+       "formatted": "9.58"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "RB",
+      "group": "START",
+      "eligibility": [
+       "RB"
+      ],
+      "min": 2,
+      "max": 15,
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 8512,
+       "nameFull": "Lamar Miller",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 11373,
+       "nameFull": "Mike Davis",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "nflByeWeek": 11,
+       "positionEligibility": [
+        "RB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 13.6,
+         "formatted": "13.6"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 13.6,
+       "formatted": "13.6"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "RB",
+      "group": "START",
+      "eligibility": [
+       "RB"
+      ],
+      "min": 2,
+      "max": 15,
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 14759,
+       "nameFull": "Tony Pollard",
+       "proTeamAbbreviation": "TEN",
+       "position": "RB",
+       "nflByeWeek": 14,
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.97
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 13.3,
+         "formatted": "13.3"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 13.3,
+       "formatted": "13.3"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      },
+      "rankDraft": {
+       "ordinal": 8,
+       "positions": [
+        {
+         "position": {
+          "label": "RB",
+          "group": "START",
+          "eligibility": [
+           "RB"
+          ]
+         },
+         "ordinal": 8,
+         "formatted": "RB8",
+         "rating": "RATING_VERY_GOOD"
+        }
+       ],
+       "season": 2026
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 12929,
+       "nameFull": "Dalvin Cook",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "WR",
+      "group": "START",
+      "eligibility": [
+       "WR"
+      ],
+      "min": 2,
+      "max": 15,
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 11177,
+       "nameFull": "Amari Cooper",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "nflByeWeek": 14,
+       "positionEligibility": [
+        "WR"
+       ],
+       "percentOwnedRatio": 0.02
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 15.0,
+       "formatted": "15"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 11242,
+       "nameFull": "Tyler Lockett",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "nflByeWeek": 11,
+       "positionEligibility": [
+        "WR"
+       ],
+       "percentOwnedRatio": 0.03
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 11.2,
+         "formatted": "11.2"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 11.2,
+       "formatted": "11.2"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "WR",
+      "group": "START",
+      "eligibility": [
+       "WR"
+      ],
+      "min": 2,
+      "max": 15,
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 15528,
+       "nameFull": "Jalen Reagor",
+       "proTeamAbbreviation": "MIA",
+       "position": "WR",
+       "nflByeWeek": 10,
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 7.8,
+         "formatted": "7.8"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 7.8,
+       "formatted": "7.8"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 12197,
+       "nameFull": "Tyreek Hill",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "nflByeWeek": 5,
+       "injury": {
+        "typeAbbreviaition": "Q",
+        "description": "Knee",
+        "severity": "QUESTIONABLE",
+        "typeFull": "Questionable"
+       },
+       "positionEligibility": [
+        "WR"
+       ],
+       "percentOwnedRatio": 0.22
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 13.3,
+         "formatted": "13.3"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 13.3,
+       "formatted": "13.3"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "RB/WR/TE",
+      "group": "START",
+      "eligibility": [
+       "RB",
+       "WR",
+       "TE"
+      ],
+      "start": 1
+     },
+     "away": {
+      "proPlayer": {
+       "id": 11507,
+       "nameFull": "Damiere Byrd",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 12920,
+       "nameFull": "Leonard Fournette",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "nflByeWeek": 10,
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 22.0,
+         "formatted": "22"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 22.0,
+       "formatted": "22"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "TE",
+      "group": "START",
+      "eligibility": [
+       "TE"
+      ],
+      "min": 1,
+      "max": 15,
+      "start": 1
+     },
+     "away": {
+      "proPlayer": {
+       "id": 14677,
+       "nameFull": "T.J. Hockenson",
+       "proTeamAbbreviation": "MIN",
+       "position": "TE",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "TE"
+       ],
+       "percentOwnedRatio": 0.88
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 4.7,
+         "formatted": "4.7"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 4.7,
+       "formatted": "4.7"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      },
+      "rankDraft": {
+       "ordinal": 122,
+       "positions": [
+        {
+         "position": {
+          "label": "TE",
+          "group": "START",
+          "eligibility": [
+           "TE"
+          ]
+         },
+         "ordinal": 10,
+         "formatted": "TE10"
+        }
+       ],
+       "season": 2026
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 6611,
+       "nameFull": "Rob Gronkowski",
+       "proTeamAbbreviation": "FA",
+       "position": "TE",
+       "positionEligibility": [
+        "TE"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "K",
+      "group": "START",
+      "eligibility": [
+       "K"
+      ],
+      "min": 1,
+      "max": 2,
+      "start": 1
+     },
+     "away": {
+      "proPlayer": {
+       "id": 6304,
+       "nameFull": "Graham Gano",
+       "proTeamAbbreviation": "FA",
+       "position": "K",
+       "nflByeWeek": 8,
+       "positionEligibility": [
+        "K"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 12.0,
+       "formatted": "12"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 16124,
+       "nameFull": "Rodrigo Blankenship",
+       "proTeamAbbreviation": "FA",
+       "position": "K",
+       "nflByeWeek": 13,
+       "injury": {
+        "typeAbbreviaition": "Q",
+        "description": "Hip",
+        "severity": "QUESTIONABLE",
+        "typeFull": "Questionable"
+       },
+       "positionEligibility": [
+        "K"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 5.0,
+       "formatted": "5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "DB/EDR/IL/LB",
+      "group": "START",
+      "eligibility": [
+       "CB",
+       "S",
+       "EDR",
+       "IL",
+       "LB"
+      ],
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12022,
+       "nameFull": "William Jackson",
+       "proTeamAbbreviation": "FA",
+       "position": "CB",
+       "nflByeWeek": 7,
+       "positionEligibility": [
+        "CB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 4.5,
+         "formatted": "4.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 4.5,
+       "formatted": "4.5"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 11557,
+       "nameFull": "Neville Hewitt",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "nflByeWeek": 8,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 0.5,
+         "formatted": "0.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 0.5,
+       "formatted": "0.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "DB/EDR/IL/LB",
+      "group": "START",
+      "eligibility": [
+       "CB",
+       "S",
+       "EDR",
+       "IL",
+       "LB"
+      ],
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12903,
+       "nameFull": "Jabrill Peppers",
+       "proTeamAbbreviation": "FA",
+       "position": "S",
+       "positionEligibility": [
+        "S"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 14679,
+       "nameFull": "Devin White",
+       "proTeamAbbreviation": "DET",
+       "position": "LB",
+       "nflByeWeek": 10,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.44
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 9.0,
+       "formatted": "9"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "DB",
+      "group": "START",
+      "eligibility": [
+       "CB",
+       "S"
+      ],
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12100,
+       "nameFull": "Xavien Howard",
+       "proTeamAbbreviation": "FA",
+       "position": "CB",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "CB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 8.0,
+         "formatted": "8"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 8.0,
+       "formatted": "8"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 12968,
+       "nameFull": "Marcus Maye",
+       "proTeamAbbreviation": "FA",
+       "position": "S",
+       "positionEligibility": [
+        "S"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "DB",
+      "group": "START",
+      "eligibility": [
+       "CB",
+       "S"
+      ],
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 13787,
+       "nameFull": "Carlton Davis",
+       "proTeamAbbreviation": "NE",
+       "position": "CB",
+       "nflByeWeek": 11,
+       "injury": {
+        "typeAbbreviaition": "IR",
+        "description": "Quadriceps",
+        "severity": "OUT",
+        "typeFull": "Injured Reserve"
+       },
+       "positionEligibility": [
+        "CB"
+       ],
+       "percentOwnedRatio": 0.12
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "formatted": "—"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 13794,
+       "nameFull": "Jessie Bates",
+       "proTeamAbbreviation": "JAC",
+       "position": "S",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "S"
+       ],
+       "percentOwnedRatio": 0.86
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 12.5,
+         "formatted": "12.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 12.5,
+       "formatted": "12.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "LB",
+      "group": "START",
+      "eligibility": [
+       "LB"
+      ],
+      "min": 2,
+      "max": 15,
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 10405,
+       "nameFull": "Avery Williamson",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 10288,
+       "nameFull": "Christian Kirksey",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "nflByeWeek": 8,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 13.0,
+       "formatted": "13"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "LB",
+      "group": "START",
+      "eligibility": [
+       "LB"
+      ],
+      "min": 2,
+      "max": 15,
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12050,
+       "nameFull": "Myles Jack",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "nflByeWeek": 7,
+       "injury": {
+        "typeAbbreviaition": "Q",
+        "description": "Oblique",
+        "severity": "QUESTIONABLE",
+        "typeFull": "Questionable"
+       },
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 4.0,
+       "formatted": "4"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 13846,
+       "nameFull": "Jerome Baker",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.02
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 19.5,
+         "formatted": "19.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 19.5,
+       "formatted": "19.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "EDR/IL",
+      "group": "START",
+      "eligibility": [
+       "EDR",
+       "IL"
+      ],
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12901,
+       "nameFull": "T.J. Watt",
+       "proTeamAbbreviation": "PIT",
+       "position": "EDR",
+       "nflByeWeek": 9,
+       "positionEligibility": [
+        "EDR",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.93
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 8.5,
+         "formatted": "8.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 8.5,
+       "formatted": "8.5"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 13793,
+       "nameFull": "Sam Hubbard",
+       "proTeamAbbreviation": "FA",
+       "position": "EDR",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "EDR",
+        "DE"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 0.5,
+         "formatted": "0.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 0.5,
+       "formatted": "0.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "EDR/IL",
+      "group": "START",
+      "eligibility": [
+       "EDR",
+       "IL"
+      ],
+      "start": 2
+     },
+     "away": {
+      "proPlayer": {
+       "id": 11259,
+       "nameFull": "Za'Darius Smith",
+       "proTeamAbbreviation": "ATL",
+       "position": "LB",
+       "nflByeWeek": 11,
+       "injury": {
+        "typeAbbreviaition": "IR",
+        "description": "Back",
+        "severity": "OUT",
+        "typeFull": "Injured Reserve"
+       },
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.1
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "formatted": "0"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "formatted": "0"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 12958,
+       "nameFull": "Dalvin Tomlinson",
+       "proTeamAbbreviation": "LAC",
+       "position": "IL",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "IL",
+        "DT"
+       ],
+       "percentOwnedRatio": 0.02
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 0.5,
+         "formatted": "0.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 0.5,
+       "formatted": "0.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "slots": [
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 3356,
+       "nameFull": "Alex Smith",
+       "proTeamAbbreviation": "FA",
+       "position": "QB",
+       "positionEligibility": [
+        "QB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 325,
+       "nameFull": "Drew Brees",
+       "proTeamAbbreviation": "FA",
+       "position": "QB",
+       "positionEligibility": [
+        "QB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12032,
+       "nameFull": "Carson Wentz",
+       "proTeamAbbreviation": "MIN",
+       "position": "QB",
+       "nflByeWeek": 13,
+       "positionEligibility": [
+        "QB"
+       ],
+       "percentOwnedRatio": 0.08
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 29.43,
+         "formatted": "29.43"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 29.43,
+       "formatted": "29.43"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 11182,
+       "nameFull": "Todd Gurley",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 14770,
+       "nameFull": "Jarrett Stidham",
+       "proTeamAbbreviation": "DEN",
+       "position": "QB",
+       "nflByeWeek": 10,
+       "injury": {
+        "typeAbbreviaition": "PUP",
+        "description": "Back",
+        "severity": "OUT",
+        "typeFull": "Physically Unable to Perform"
+       },
+       "positionEligibility": [
+        "QB"
+       ],
+       "percentOwnedRatio": 0.02
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "formatted": "—"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 12892,
+       "nameFull": "Christian McCaffrey",
+       "proTeamAbbreviation": "SF",
+       "position": "RB",
+       "nflByeWeek": 8,
+       "injury": {
+        "typeAbbreviaition": "OUT",
+        "description": "Hamstring",
+        "severity": "OUT",
+        "typeFull": "Out"
+       },
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.99
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "formatted": "—"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      },
+      "rankDraft": {
+       "ordinal": 3,
+       "positions": [
+        {
+         "position": {
+          "label": "RB",
+          "group": "START",
+          "eligibility": [
+           "RB"
+          ]
+         },
+         "ordinal": 3,
+         "formatted": "RB3",
+         "rating": "RATING_VERY_GOOD"
+        }
+       ],
+       "season": 2026
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 6090,
+       "nameFull": "LeSean McCoy",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 14700,
+       "nameFull": "Alexander Mattison",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.02
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 25.8,
+         "formatted": "25.8"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 25.8,
+       "formatted": "25.8"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 14830,
+       "nameFull": "Darwin Thompson",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 15550,
+       "nameFull": "Darrynton Evans",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "nflByeWeek": 9,
+       "injury": {
+        "typeAbbreviaition": "IRD",
+        "description": "Knee",
+        "severity": "OUT",
+        "typeFull": "IR Designated for Return"
+       },
+       "positionEligibility": [
+        "RB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "formatted": "0"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "formatted": "0"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 7369,
+       "nameFull": "A.J. Green",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "nflByeWeek": 14,
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 2.3,
+         "formatted": "2.3"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 2.3,
+       "formatted": "2.3"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 16105,
+       "nameFull": "James Robinson",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "nflByeWeek": 7,
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 24.7,
+         "formatted": "24.7"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 24.7,
+       "formatted": "24.7"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 8422,
+       "nameFull": "Alshon Jeffery",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 12058,
+       "nameFull": "Sterling Shepard",
+       "proTeamAbbreviation": "NYJ",
+       "position": "WR",
+       "nflByeWeek": 13,
+       "injury": {
+        "typeAbbreviaition": "OUT",
+        "description": "Hamstring",
+        "severity": "OUT",
+        "typeFull": "Out"
+       },
+       "positionEligibility": [
+        "WR"
+       ],
+       "percentOwnedRatio": 0.02
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "formatted": "—"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12332,
+       "nameFull": "Marcus Johnson",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "nflByeWeek": 9,
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 8.2,
+         "formatted": "8.2"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 8.2,
+       "formatted": "8.2"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 13333,
+       "nameFull": "Zach Pascal",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "nflByeWeek": 13,
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 7.3,
+         "formatted": "7.3"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 7.3,
+       "formatted": "7.3"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 13364,
+       "nameFull": "Kendrick Bourne",
+       "proTeamAbbreviation": "ARI",
+       "position": "WR",
+       "nflByeWeek": 11,
+       "positionEligibility": [
+        "WR"
+       ],
+       "percentOwnedRatio": 0.16
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 6.8,
+         "formatted": "6.8"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 6.8,
+       "formatted": "6.8"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 14411,
+       "nameFull": "Cam Sims",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 13967,
+       "nameFull": "Russell Gage",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 15077,
+       "nameFull": "Jeff Smith",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 4353,
+       "nameFull": "Delanie Walker",
+       "proTeamAbbreviation": "FA",
+       "position": "TE",
+       "positionEligibility": [
+        "TE"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 15662,
+       "nameFull": "John Hightower",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 11321,
+       "nameFull": "James O'Shaughnessy",
+       "proTeamAbbreviation": "FA",
+       "position": "TE",
+       "positionEligibility": [
+        "TE"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 10296,
+       "nameFull": "Richard Rodgers",
+       "proTeamAbbreviation": "FA",
+       "position": "TE",
+       "positionEligibility": [
+        "TE"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12906,
+       "nameFull": "Evan Engram",
+       "proTeamAbbreviation": "DEN",
+       "position": "TE",
+       "nflByeWeek": 8,
+       "positionEligibility": [
+        "TE"
+       ],
+       "percentOwnedRatio": 0.25
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 13.0,
+       "formatted": "13"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      },
+      "rankDraft": {
+       "ordinal": 235,
+       "positions": [
+        {
+         "position": {
+          "label": "TE",
+          "group": "START",
+          "eligibility": [
+           "TE"
+          ]
+         },
+         "ordinal": 37,
+         "formatted": "TE37",
+         "rating": "RATING_VERY_BAD"
+        }
+       ],
+       "season": 2026
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 10991,
+       "nameFull": "Cameron Brate",
+       "proTeamAbbreviation": "FA",
+       "position": "TE",
+       "nflByeWeek": 10,
+       "positionEligibility": [
+        "TE"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 2.7,
+         "formatted": "2.7"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 2.7,
+       "formatted": "2.7"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 10888,
+       "nameFull": "Cairo Santos",
+       "proTeamAbbreviation": "CHI",
+       "position": "K",
+       "nflByeWeek": 10,
+       "positionEligibility": [
+        "K"
+       ],
+       "percentOwnedRatio": 0.7
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 10.0,
+         "formatted": "10"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 10.0,
+       "formatted": "10"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      },
+      "rankDraft": {
+       "ordinal": 199,
+       "positions": [
+        {
+         "position": {
+          "label": "K",
+          "group": "START",
+          "eligibility": [
+           "K"
+          ]
+         },
+         "ordinal": 7,
+         "formatted": "K7"
+        }
+       ],
+       "season": 2026
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 14475,
+       "nameFull": "Will Dissly",
+       "proTeamAbbreviation": "FA",
+       "position": "TE",
+       "nflByeWeek": 11,
+       "positionEligibility": [
+        "TE"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 5.4,
+         "formatted": "5.4"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 5.4,
+       "formatted": "5.4"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 8472,
+       "nameFull": "Casey Hayward",
+       "proTeamAbbreviation": "FA",
+       "position": "CB",
+       "nflByeWeek": 13,
+       "positionEligibility": [
+        "CB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 8.5,
+         "formatted": "8.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 8.5,
+       "formatted": "8.5"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 15614,
+       "nameFull": "Devin Asiasi",
+       "proTeamAbbreviation": "FA",
+       "position": "TE",
+       "positionEligibility": [
+        "TE"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 13876,
+       "nameFull": "Avonte Maddox",
+       "proTeamAbbreviation": "DET",
+       "position": "S",
+       "nflByeWeek": 10,
+       "positionEligibility": [
+        "S"
+       ],
+       "percentOwnedRatio": 0.05
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 5.5,
+         "formatted": "5.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 5.5,
+       "formatted": "5.5"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 12347,
+       "nameFull": "Ka'imi Fairbairn",
+       "proTeamAbbreviation": "HOU",
+       "position": "K",
+       "nflByeWeek": 8,
+       "positionEligibility": [
+        "K"
+       ],
+       "percentOwnedRatio": 0.89
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 2.0,
+       "formatted": "2"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      },
+      "rankDraft": {
+       "ordinal": 176,
+       "positions": [
+        {
+         "position": {
+          "label": "K",
+          "group": "START",
+          "eligibility": [
+           "K"
+          ]
+         },
+         "ordinal": 2,
+         "formatted": "K2",
+         "rating": "RATING_VERY_GOOD"
+        }
+       ],
+       "season": 2026
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 7753,
+       "nameFull": "Mario Addison",
+       "proTeamAbbreviation": "FA",
+       "position": "EDR/IL",
+       "nflByeWeek": 7,
+       "positionEligibility": [
+        "EDR",
+        "IL"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 3.0,
+       "formatted": "3"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 13763,
+       "nameFull": "Terrell Edmunds",
+       "proTeamAbbreviation": "FA",
+       "position": "S",
+       "nflByeWeek": 9,
+       "positionEligibility": [
+        "S"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 5.5,
+         "formatted": "5.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 5.5,
+       "formatted": "5.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 10763,
+       "nameFull": "Joe Thomas",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "nflByeWeek": 8,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 2.0,
+       "formatted": "2"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 14757,
+       "nameFull": "Khari Willis",
+       "proTeamAbbreviation": "FA",
+       "position": "S",
+       "nflByeWeek": 13,
+       "positionEligibility": [
+        "S"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 3.0,
+       "formatted": "3"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 11222,
+       "nameFull": "Eric Kendricks",
+       "proTeamAbbreviation": "LAR",
+       "position": "LB",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.02
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 21.2,
+         "formatted": "21.2"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 21.2,
+       "formatted": "21.2"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 9413,
+       "nameFull": "John Simon",
+       "proTeamAbbreviation": "FA",
+       "position": "EDR",
+       "nflByeWeek": 9,
+       "positionEligibility": [
+        "EDR",
+        "LB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 3.5,
+         "formatted": "3.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 3.5,
+       "formatted": "3.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12113,
+       "nameFull": "Nick Kwiatkoski",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "nflByeWeek": 13,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 8.5,
+         "formatted": "8.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 8.5,
+       "formatted": "8.5"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 14671,
+       "nameFull": "Brian Burns",
+       "proTeamAbbreviation": "NYG",
+       "position": "EDR",
+       "nflByeWeek": 5,
+       "positionEligibility": [
+        "EDR",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.58
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 6.0,
+         "formatted": "6"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 6.0,
+       "formatted": "6"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12909,
+       "nameFull": "Jarrad Davis",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 7994,
+       "nameFull": "Josh Bynes",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "away": {
+      "proPlayer": {
+       "id": 14747,
+       "nameFull": "Quincy Williams",
+       "proTeamAbbreviation": "CLE",
+       "position": "LB",
+       "nflByeWeek": 13,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.72
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 15.0,
+       "formatted": "15"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 9340,
+       "nameFull": "Jon Bostic",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "home": {
+      "proPlayer": {
+       "id": 11288,
+       "nameFull": "Damien Wilson",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "nflByeWeek": 7,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 10.5,
+         "formatted": "10.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 10.5,
+       "formatted": "10.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "home": {
+      "proPlayer": {
+       "id": 15241,
+       "nameFull": "T.J. Edwards",
+       "proTeamAbbreviation": "CHI",
+       "position": "LB",
+       "nflByeWeek": 10,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.41
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 4.5,
+         "formatted": "4.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 4.5,
+       "formatted": "4.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "INJURED",
+   "slots": [
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 25
+     },
+     "away": {
+      "proPlayer": {
+       "id": 9552,
+       "nameFull": "Chris Thompson",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 9031,
+       "nameFull": "Rodney McLeod",
+       "proTeamAbbreviation": "FA",
+       "position": "S",
+       "nflByeWeek": 10,
+       "positionEligibility": [
+        "S"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 2.5,
+         "formatted": "2.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 2.5,
+       "formatted": "2.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 25
+     },
+     "away": {
+      "proPlayer": {
+       "id": 13003,
+       "nameFull": "Tarik Cohen",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 13771,
+       "nameFull": "Derwin James",
+       "proTeamAbbreviation": "LAC",
+       "position": "S",
+       "nflByeWeek": 7,
+       "positionEligibility": [
+        "S"
+       ],
+       "percentOwnedRatio": 0.64
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 30.5,
+         "formatted": "30.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 30.5,
+       "formatted": "30.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 25
+     },
+     "away": {
+      "proPlayer": {
+       "id": 13778,
+       "nameFull": "Saquon Barkley",
+       "proTeamAbbreviation": "PHI",
+       "position": "RB",
+       "nflByeWeek": 8,
+       "injury": {
+        "typeAbbreviaition": "D",
+        "description": "Ankle",
+        "severity": "OUT",
+        "typeFull": "Doubtful"
+       },
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.92
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 0.9,
+         "formatted": "0.9"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 0.9,
+       "formatted": "0.9"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 15560,
+       "nameFull": "Grant Delpit",
+       "proTeamAbbreviation": "CLE",
+       "position": "S",
+       "nflByeWeek": 11,
+       "positionEligibility": [
+        "S"
+       ],
+       "percentOwnedRatio": 0.39
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "formatted": "—"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 25
+     },
+     "away": {
+      "proPlayer": {
+       "id": 14788,
+       "nameFull": "Bryce Love",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 8531,
+       "nameFull": "Chandler Jones",
+       "proTeamAbbreviation": "FA",
+       "position": "EDR",
+       "nflByeWeek": 14,
+       "positionEligibility": [
+        "EDR",
+        "DE"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "formatted": "0"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "formatted": "0"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 25
+     },
+     "away": {
+      "proPlayer": {
+       "id": 10263,
+       "nameFull": "John Brown",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 8577,
+       "nameFull": "Melvin Ingram",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "nflByeWeek": 9,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 0.5,
+         "formatted": "0.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 0.5,
+       "formatted": "0.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 25
+     },
+     "away": {
+      "proPlayer": {
+       "id": 13985,
+       "nameFull": "Auden Tate",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 1.5,
+         "formatted": "1.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 1.5,
+       "formatted": "1.5"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 10233,
+       "nameFull": "C.J. Mosley",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "nflByeWeek": 13,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 9.0,
+       "formatted": "9"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 25
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12573,
+       "nameFull": "Brian Poole",
+       "proTeamAbbreviation": "FA",
+       "position": "CB",
+       "positionEligibility": [
+        "CB"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 14535,
+       "nameFull": "Robert Spillane",
+       "proTeamAbbreviation": "NE",
+       "position": "LB",
+       "nflByeWeek": 9,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.56
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 3.5,
+         "formatted": "3.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 3.5,
+       "formatted": "3.5"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 25
+     },
+     "away": {
+      "proPlayer": {
+       "id": 11221,
+       "nameFull": "Danielle Hunter",
+       "proTeamAbbreviation": "HOU",
+       "position": "EDR",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "EDR",
+        "DE"
+       ],
+       "percentOwnedRatio": 0.69
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 14.0,
+       "formatted": "14"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 25
+     },
+     "away": {
+      "proPlayer": {
+       "id": 12916,
+       "nameFull": "Takk McKinley",
+       "proTeamAbbreviation": "FA",
+       "position": "EDR",
+       "nflByeWeek": 11,
+       "positionEligibility": [
+        "EDR",
+        "DE"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 1.5,
+         "formatted": "1.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 1.5,
+       "formatted": "1.5"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "TAXI",
+   "slots": [
+    {
+     "position": {
+      "label": "TAXI",
+      "group": "TAXI",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 3
+     },
+     "away": {
+      "proPlayer": {
+       "id": 14713,
+       "nameFull": "Chase Winovich",
+       "proTeamAbbreviation": "FA",
+       "position": "EDR",
+       "nflByeWeek": 11,
+       "positionEligibility": [
+        "EDR",
+        "DE"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 2.0,
+       "formatted": "2"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 15636,
+       "nameFull": "Collin Johnson",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "nflByeWeek": 8,
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "formatted": "0"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "formatted": "0"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "TAXI",
+      "group": "TAXI",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 3
+     },
+     "away": {
+      "proPlayer": {
+       "id": 15602,
+       "nameFull": "Julian Okwara",
+       "proTeamAbbreviation": "FA",
+       "position": "EDR",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "EDR",
+        "DE"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 0.5,
+         "formatted": "0.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 0.5,
+       "formatted": "0.5"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 15812,
+       "nameFull": "Isaiah Wright",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "TAXI",
+      "group": "TAXI",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL",
+       "DT",
+       "LB",
+       "LB"
+      ],
+      "start": 3
+     },
+     "away": {
+      "proPlayer": {
+       "id": 14715,
+       "nameFull": "Germaine Pratt",
+       "proTeamAbbreviation": "CLE",
+       "position": "LB",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.04
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 10.5,
+         "formatted": "10.5"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 10.5,
+       "formatted": "10.5"
+      },
+      "owner": {
+       "id": 1371776,
+       "name": "Team 1371776"
+      }
+     },
+     "home": {
+      "proPlayer": {
+       "id": 14845,
+       "nameFull": "Mack Wilson",
+       "proTeamAbbreviation": "ARI",
+       "position": "LB",
+       "nflByeWeek": 11,
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.46
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 1.0,
+         "formatted": "1"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 1.0,
+       "formatted": "1"
+      },
+      "owner": {
+       "id": 1373393,
+       "name": "Team 1373393"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "pointsAway": {
+  "total": {
+   "value": {
+    "value": 77.8,
+    "formatted": "77.8"
+   },
+   "optimum": {
+    "value": 188.33,
+    "formatted": "188.33"
+   }
+  },
+  "scoringPeriod": {
+   "value": {
+    "value": 77.8,
+    "formatted": "77.8"
+   },
+   "optimum": {
+    "value": 188.33,
+    "formatted": "188.33"
+   }
+  }
+ },
+ "pointsHome": {
+  "total": {
+   "value": {
+    "value": 130.18,
+    "formatted": "130.18"
+   },
+   "optimum": {
+    "value": 217.98,
+    "formatted": "217.98"
+   }
+  },
+  "scoringPeriod": {
+   "value": {
+    "value": 130.18,
+    "formatted": "130.18"
+   },
+   "optimum": {
+    "value": 217.98,
+    "formatted": "217.98"
+   }
+  }
+ },
+ "scoringPeriod": {
+  "ordinal": 5,
+  "season": 2021,
+  "startEpochMilli": "1633428000000"
+ },
+ "_request": {
+  "league_id": "206154",
+  "fantasy_game_id": "47213790",
+  "sport": "NFL"
+ }
+}

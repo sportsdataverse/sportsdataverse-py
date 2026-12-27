@@ -1,0 +1,72 @@
+{
+ "limit": 1000,
+ "skip": 0,
+ "sortField": "count",
+ "sortOrder": "desc",
+ "records": [
+  {
+   "count": 177523,
+   "lastUsage": "202611-15",
+   "kimarite": "yorikiri"
+  },
+  {
+   "count": 130774,
+   "lastUsage": "202611-15",
+   "kimarite": "oshidashi"
+  },
+  {
+   "count": 44253,
+   "lastUsage": "202611-15",
+   "kimarite": "hatakikomi"
+  },
+  {
+   "count": 40377,
+   "lastUsage": "202611-15",
+   "kimarite": "uwatenage"
+  },
+  {
+   "count": 39950,
+   "lastUsage": "202611-15",
+   "kimarite": "yoritaoshi"
+  },
+  {
+   "count": 28830,
+   "lastUsage": "202611-16",
+   "kimarite": "tsukiotoshi"
+  },
+  {
+   "count": 24941,
+   "lastUsage": "202611-15",
+   "kimarite": "hikiotoshi"
+  },
+  {
+   "count": 19834,
+   "lastUsage": "202611-15",
+   "kimarite": "oshitaoshi"
+  },
+  {
+   "count": 19441,
+   "lastUsage": "202611-14",
+   "kimarite": "shitatenage"
+  },
+  {
+   "count": 17896,
+   "lastUsage": "202611-15",
+   "kimarite": "okuridashi"
+  },
+  {
+   "count": 15847,
+   "lastUsage": "202611-14",
+   "kimarite": "sukuinage"
+  },
+  {
+   "count": 12946,
+   "lastUsage": "202611-15",
+   "kimarite": "tsukidashi"
+  }
+ ],
+ "_request": {
+  "sortField": "count",
+  "sortOrder": "desc"
+ }
+}

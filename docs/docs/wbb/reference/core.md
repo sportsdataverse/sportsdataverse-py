@@ -61,6 +61,14 @@ toc_max_heading_level: 2
 | [espn_wbb_player_notes](core/player.md#espn_wbb_player_notes) | Deprecated, removed in 0.4.0. ESPN answers this athlete route with HTTP 404. |
 | [espn_wbb_player_vs_player](core/player.md#espn_wbb_player_vs_player) | Athlete vs athlete. |
 
+## Recruiting
+
+| Function | Summary |
+|---|---|
+| [espn_wbb_recruiting_years](core/recruiting.md#espn_wbb_recruiting_years) | Recruiting years. |
+| [espn_wbb_recruiting_players](core/recruiting.md#espn_wbb_recruiting_players) | Recruiting athletes. |
+| [espn_wbb_recruiting_rankings](core/recruiting.md#espn_wbb_recruiting_rankings) | Recruiting rankings. |
+
 ## Season
 
 | Function | Summary |
@@ -87,7 +95,7 @@ toc_max_heading_level: 2
 | [espn_wbb_season_draft_rounds](core/season.md#espn_wbb_season_draft_rounds) | Every pick of one season's draft, round by round: one row per pick. |
 | [espn_wbb_season_draft_round_picks](core/season.md#espn_wbb_season_draft_round_picks) | Deprecated, removed in 0.4.0; use `espn_wbb_season_draft_rounds` instead. ESPN answers this draft route with HTTP 404. |
 | [espn_wbb_season_futures](core/season.md#espn_wbb_season_futures) | Season futures. |
-| [espn_wbb_season_freeagents](core/season.md#espn_wbb_season_freeagents) | Deprecated, removed in 0.4.0; use `espn_wbb_transactions` instead. ESPN answers this season route with no free agents. |
+| [espn_wbb_season_freeagents](core/season-2.md#espn_wbb_season_freeagents) | Deprecated, removed in 0.4.0; use `espn_wbb_transactions` instead. ESPN answers this season route with no free agents. |
 | [espn_wbb_season_powerindex](core/season-2.md#espn_wbb_season_powerindex) | Season power index. |
 | [espn_wbb_season_powerindex_leaders](core/season-2.md#espn_wbb_season_powerindex_leaders) | Season power index leaders. |
 | [espn_wbb_season_awards](core/season-2.md#espn_wbb_season_awards) | Season awards. |
@@ -118,6 +126,3 @@ toc_max_heading_level: 2
 | [espn_wbb_standings_core](core/other.md#espn_wbb_standings_core) | Standings core. |
 | [espn_wbb_leaders_core](core/other.md#espn_wbb_leaders_core) | All-time league leaders. ESPN ignores `season` here (nba with and without `season=2015` returned the same career totals, 2026-11-17). |
 | [espn_wbb_talentpicks](core/other.md#espn_wbb_talentpicks) | Talentpicks. |
-| [espn_wbb_recruiting_years](core/other.md#espn_wbb_recruiting_years) | Recruiting years. |
-| [espn_wbb_recruiting_players](core/other.md#espn_wbb_recruiting_players) | Recruiting athletes. |
-| [espn_wbb_recruiting_rankings](core/other.md#espn_wbb_recruiting_rankings) | Recruiting rankings. |

@@ -1,0 +1,15 @@
+schema: sumo_ranks
+kind: dataframe
+columns:
+- name: basho_id
+  type: integer
+  description: ''
+- name: rikishi_id
+  type: integer
+  description: ''
+- name: rank
+  type: character
+  description: ''
+- name: rank_value
+  type: integer
+  description: ''

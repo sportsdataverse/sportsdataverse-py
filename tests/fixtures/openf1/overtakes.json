@@ -1,0 +1,87 @@
+{
+ "items": [
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "overtaking_driver_number": 16,
+   "overtaken_driver_number": 63,
+   "date": "2025-12-07T13:03:35.856000+00:00",
+   "position": 4
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "overtaking_driver_number": 14,
+   "overtaken_driver_number": 63,
+   "date": "2025-12-07T13:03:36.172000+00:00",
+   "position": 5
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "overtaking_driver_number": 22,
+   "overtaken_driver_number": 6,
+   "date": "2025-12-07T13:03:36.623000+00:00",
+   "position": 9
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "overtaking_driver_number": 22,
+   "overtaken_driver_number": 31,
+   "date": "2025-12-07T13:03:36.623000+00:00",
+   "position": 8
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "overtaking_driver_number": 22,
+   "overtaken_driver_number": 5,
+   "date": "2025-12-07T13:03:36.623000+00:00",
+   "position": 7
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "overtaking_driver_number": 31,
+   "overtaken_driver_number": 5,
+   "date": "2025-12-07T13:03:36.846000+00:00",
+   "position": 8
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "overtaking_driver_number": 31,
+   "overtaken_driver_number": 22,
+   "date": "2025-12-07T13:03:36.846000+00:00",
+   "position": 7
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "overtaking_driver_number": 6,
+   "overtaken_driver_number": 5,
+   "date": "2025-12-07T13:03:36.910000+00:00",
+   "position": 9
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "overtaking_driver_number": 6,
+   "overtaken_driver_number": 22,
+   "date": "2025-12-07T13:03:36.910000+00:00",
+   "position": 8
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "overtaking_driver_number": 6,
+   "overtaken_driver_number": 31,
+   "date": "2025-12-07T13:03:36.910000+00:00",
+   "position": 7
+  }
+ ],
+ "_request": {
+  "session_key": "9839"
+ }
+}

@@ -156,6 +156,10 @@ _LEAGUES: Dict[str, str] = {
     "boxing": "boxing",
     "champion_data": "providers.champion_data",
     "ncaa_gql": "providers.ncaa_gql",
+    "myfantasyleague": "providers.myfantasyleague",
+    "fleaflicker": "providers.fleaflicker",
+    "sumo": "sumo",
+    "ultimate": "ultimate",
 }
 # END generated: league homes
 

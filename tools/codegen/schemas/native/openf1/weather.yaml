@@ -1,0 +1,33 @@
+schema: openf1_weather
+kind: dataframe
+columns:
+- name: session_key
+  type: integer
+  description: ''
+- name: meeting_key
+  type: integer
+  description: ''
+- name: date
+  type: datetime
+  description: ''
+- name: air_temperature
+  type: numeric
+  description: ''
+- name: track_temperature
+  type: numeric
+  description: ''
+- name: humidity
+  type: numeric
+  description: ''
+- name: pressure
+  type: numeric
+  description: ''
+- name: rainfall
+  type: numeric
+  description: ''
+- name: wind_direction
+  type: integer
+  description: ''
+- name: wind_speed
+  type: numeric
+  description: ''

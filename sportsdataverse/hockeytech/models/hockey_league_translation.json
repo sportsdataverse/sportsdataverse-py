@@ -1,0 +1,498 @@
+{
+ "fitted_on": [
+  2011,
+  2023
+ ],
+ "games_of_usual": {
+  "goals": 56.4,
+  "assists": 44.0
+ },
+ "leagues": {
+  "ahl": {
+   "goals": {
+    "level": 2.2298,
+    "source": 1.2093,
+    "F": 0.1958,
+    "D": 0.0735
+   },
+   "assists": {
+    "level": 2.3596,
+    "source": 1.294,
+    "F": 0.2663,
+    "D": 0.2464
+   }
+  },
+  "ajhl": {
+   "goals": {
+    "level": 30.7866,
+    "source": 1.1613,
+    "F": 0.2942,
+    "D": 0.0971
+   },
+   "assists": {
+    "level": 26.3192,
+    "source": 1.1502,
+    "F": 0.405,
+    "D": 0.3154
+   }
+  },
+  "bchl": {
+   "goals": {
+    "level": 25.8477,
+    "source": 1.3156,
+    "F": 0.2582,
+    "D": 0.0869
+   },
+   "assists": {
+    "level": 21.9392,
+    "source": 1.3631,
+    "F": 0.3466,
+    "D": 0.3166
+   }
+  },
+  "cchl": {
+   "goals": {
+    "level": 32.7655,
+    "source": 1.0926,
+    "F": 0.277,
+    "D": 0.0791
+   },
+   "assists": {
+    "level": 30.9537,
+    "source": 1.1595,
+    "F": 0.3959,
+    "D": 0.2766
+   }
+  },
+  "echl": {
+   "goals": {
+    "level": 5.1895,
+    "source": 0.8071,
+    "F": 0.2797,
+    "D": 0.0854
+   },
+   "assists": {
+    "level": 5.0656,
+    "source": 0.7598,
+    "F": 0.3829,
+    "D": 0.2715
+   }
+  },
+  "gojhl": {
+   "goals": {
+    "level": 46.6037,
+    "source": 0.8399,
+    "F": 0.3804,
+    "D": 0.1279
+   },
+   "assists": {
+    "level": 46.1685,
+    "source": 1.0356,
+    "F": 0.5672,
+    "D": 0.4245
+   }
+  },
+  "kijhl": {
+   "goals": {
+    "level": 71.7532,
+    "source": 0.5504,
+    "F": 0.7596,
+    "D": 0.309
+   },
+   "assists": {
+    "level": 79.4138,
+    "source": 0.7209,
+    "F": 0.9487,
+    "D": 0.9311
+   }
+  },
+  "mhl": {
+   "goals": {
+    "level": 43.8232,
+    "source": 1.0589,
+    "F": 0.4098,
+    "D": 0.0968
+   },
+   "assists": {
+    "level": 30.7702,
+    "source": 0.9438,
+    "F": 0.5148,
+    "D": 0.3856
+   }
+  },
+  "mjhl": {
+   "goals": {
+    "level": 45.911,
+    "source": 1.0331,
+    "F": 0.2861,
+    "D": 0.1066
+   },
+   "assists": {
+    "level": 37.7022,
+    "source": 1.0875,
+    "F": 0.4072,
+    "D": 0.3239
+   }
+  },
+  "nhl": {
+   "goals": {
+    "level": 1.0,
+    "source": 1.503,
+    "F": 0.1392,
+    "D": 0.0531
+   },
+   "assists": {
+    "level": 1.0,
+    "source": 1.4513,
+    "F": 0.1792,
+    "D": 0.1822
+   }
+  },
+  "nojhl": {
+   "goals": {
+    "level": 74.3607,
+    "source": 0.901,
+    "F": 0.3842,
+    "D": 0.1038
+   },
+   "assists": {
+    "level": 56.9051,
+    "source": 0.8944,
+    "F": 0.5203,
+    "D": 0.3171
+   }
+  },
+  "ohl": {
+   "goals": {
+    "level": 15.1439,
+    "source": 1.625,
+    "F": 0.1465,
+    "D": 0.046
+   },
+   "assists": {
+    "level": 12.7931,
+    "source": 1.6362,
+    "F": 0.201,
+    "D": 0.1811
+   }
+  },
+  "ojhl": {
+   "goals": {
+    "level": 37.0473,
+    "source": 1.1126,
+    "F": 0.2886,
+    "D": 0.0933
+   },
+   "assists": {
+    "level": 29.5868,
+    "source": 1.0302,
+    "F": 0.3946,
+    "D": 0.3158
+   }
+  },
+  "qmjhl": {
+   "goals": {
+    "level": 14.3393,
+    "source": 1.4371,
+    "F": 0.184,
+    "D": 0.0609
+   },
+   "assists": {
+    "level": 11.9246,
+    "source": 1.5079,
+    "F": 0.2283,
+    "D": 0.1915
+   }
+  },
+  "sjhl": {
+   "goals": {
+    "level": 39.4055,
+    "source": 1.2502,
+    "F": 0.2801,
+    "D": 0.0915
+   },
+   "assists": {
+    "level": 34.4293,
+    "source": 1.1965,
+    "F": 0.388,
+    "D": 0.2639
+   }
+  },
+  "sphl": {
+   "goals": {
+    "level": 11.7839,
+    "source": 0.7319,
+    "F": 0.2993,
+    "D": 0.1001
+   },
+   "assists": {
+    "level": 12.6142,
+    "source": 0.7747,
+    "F": 0.4092,
+    "D": 0.3014
+   }
+  },
+  "ushl": {
+   "goals": {
+    "level": 11.6561,
+    "source": 1.6165,
+    "F": 0.2219,
+    "D": 0.07
+   },
+   "assists": {
+    "level": 11.387,
+    "source": 1.7048,
+    "F": 0.3161,
+    "D": 0.2452
+   }
+  },
+  "vijhl": {
+   "goals": {
+    "level": 123.5721,
+    "source": 0.9578,
+    "F": 0.7353,
+    "D": 0.2398
+   },
+   "assists": {
+    "level": 98.8411,
+    "source": 0.8573,
+    "F": 0.9156,
+    "D": 0.7845
+   }
+  },
+  "whl": {
+   "goals": {
+    "level": 16.6832,
+    "source": 1.4278,
+    "F": 0.1488,
+    "D": 0.0546
+   },
+   "assists": {
+    "level": 15.1165,
+    "source": 1.4958,
+    "F": 0.2012,
+    "D": 0.1882
+   }
+  }
+ },
+ "moves": {
+  "ahl>echl": 831,
+  "ahl>nhl": 1853,
+  "ahl>ohl": 4,
+  "ajhl>bchl": 113,
+  "ajhl>cchl": 10,
+  "ajhl>echl": 4,
+  "ajhl>gojhl": 4,
+  "ajhl>kijhl": 23,
+  "ajhl>mhl": 8,
+  "ajhl>mjhl": 53,
+  "ajhl>nojhl": 4,
+  "ajhl>ojhl": 8,
+  "ajhl>qmjhl": 2,
+  "ajhl>sjhl": 194,
+  "ajhl>sphl": 5,
+  "ajhl>ushl": 34,
+  "ajhl>vijhl": 8,
+  "ajhl>whl": 101,
+  "bchl>ahl": 2,
+  "bchl>ajhl": 152,
+  "bchl>cchl": 20,
+  "bchl>echl": 5,
+  "bchl>gojhl": 6,
+  "bchl>kijhl": 44,
+  "bchl>mhl": 5,
+  "bchl>mjhl": 35,
+  "bchl>nojhl": 3,
+  "bchl>ohl": 2,
+  "bchl>ojhl": 26,
+  "bchl>qmjhl": 3,
+  "bchl>sjhl": 71,
+  "bchl>sphl": 6,
+  "bchl>ushl": 94,
+  "bchl>vijhl": 25,
+  "bchl>whl": 58,
+  "cchl>ajhl": 13,
+  "cchl>bchl": 27,
+  "cchl>gojhl": 37,
+  "cchl>mhl": 22,
+  "cchl>mjhl": 9,
+  "cchl>nojhl": 18,
+  "cchl>ohl": 54,
+  "cchl>ojhl": 82,
+  "cchl>qmjhl": 37,
+  "cchl>sjhl": 10,
+  "cchl>ushl": 24,
+  "echl>ahl": 882,
+  "echl>nhl": 3,
+  "echl>sphl": 139,
+  "gojhl>ajhl": 28,
+  "gojhl>bchl": 52,
+  "gojhl>cchl": 56,
+  "gojhl>mhl": 9,
+  "gojhl>mjhl": 13,
+  "gojhl>nojhl": 67,
+  "gojhl>ohl": 233,
+  "gojhl>ojhl": 289,
+  "gojhl>qmjhl": 35,
+  "gojhl>sjhl": 5,
+  "gojhl>ushl": 9,
+  "gojhl>vijhl": 1,
+  "kijhl>ajhl": 33,
+  "kijhl>bchl": 93,
+  "kijhl>gojhl": 1,
+  "kijhl>mhl": 5,
+  "kijhl>mjhl": 20,
+  "kijhl>nojhl": 9,
+  "kijhl>ojhl": 4,
+  "kijhl>sjhl": 49,
+  "kijhl>vijhl": 24,
+  "kijhl>whl": 9,
+  "mhl>ajhl": 2,
+  "mhl>bchl": 2,
+  "mhl>cchl": 3,
+  "mhl>echl": 4,
+  "mhl>gojhl": 3,
+  "mhl>kijhl": 2,
+  "mhl>mjhl": 1,
+  "mhl>nojhl": 1,
+  "mhl>ohl": 1,
+  "mhl>ojhl": 7,
+  "mhl>qmjhl": 22,
+  "mhl>sphl": 4,
+  "mjhl>ajhl": 17,
+  "mjhl>bchl": 20,
+  "mjhl>cchl": 4,
+  "mjhl>gojhl": 3,
+  "mjhl>kijhl": 7,
+  "mjhl>mhl": 6,
+  "mjhl>nojhl": 15,
+  "mjhl>ojhl": 3,
+  "mjhl>qmjhl": 1,
+  "mjhl>sjhl": 47,
+  "mjhl>sphl": 2,
+  "mjhl>ushl": 22,
+  "mjhl>vijhl": 4,
+  "mjhl>whl": 45,
+  "nhl>ahl": 972,
+  "nhl>echl": 8,
+  "nhl>qmjhl": 1,
+  "nojhl>ajhl": 5,
+  "nojhl>bchl": 3,
+  "nojhl>cchl": 26,
+  "nojhl>gojhl": 69,
+  "nojhl>kijhl": 4,
+  "nojhl>mhl": 7,
+  "nojhl>mjhl": 10,
+  "nojhl>ohl": 39,
+  "nojhl>ojhl": 83,
+  "nojhl>qmjhl": 20,
+  "nojhl>sjhl": 10,
+  "nojhl>ushl": 1,
+  "nojhl>vijhl": 3,
+  "nojhl>whl": 1,
+  "ohl>ahl": 450,
+  "ohl>ajhl": 2,
+  "ohl>bchl": 12,
+  "ohl>cchl": 36,
+  "ohl>echl": 181,
+  "ohl>gojhl": 132,
+  "ohl>mhl": 3,
+  "ohl>mjhl": 1,
+  "ohl>nhl": 90,
+  "ohl>nojhl": 9,
+  "ohl>ojhl": 106,
+  "ohl>qmjhl": 68,
+  "ohl>sjhl": 1,
+  "ohl>sphl": 4,
+  "ohl>ushl": 23,
+  "ohl>whl": 2,
+  "ojhl>ajhl": 21,
+  "ojhl>bchl": 65,
+  "ojhl>cchl": 76,
+  "ojhl>echl": 1,
+  "ojhl>gojhl": 259,
+  "ojhl>mhl": 19,
+  "ojhl>mjhl": 7,
+  "ojhl>nojhl": 48,
+  "ojhl>ohl": 156,
+  "ojhl>qmjhl": 50,
+  "ojhl>sjhl": 5,
+  "ojhl>sphl": 2,
+  "ojhl>ushl": 62,
+  "ojhl>whl": 1,
+  "qmjhl>ahl": 270,
+  "qmjhl>ajhl": 23,
+  "qmjhl>bchl": 17,
+  "qmjhl>cchl": 22,
+  "qmjhl>echl": 167,
+  "qmjhl>gojhl": 19,
+  "qmjhl>mhl": 92,
+  "qmjhl>mjhl": 4,
+  "qmjhl>nhl": 37,
+  "qmjhl>nojhl": 11,
+  "qmjhl>ohl": 14,
+  "qmjhl>ojhl": 25,
+  "qmjhl>sjhl": 13,
+  "qmjhl>sphl": 2,
+  "qmjhl>ushl": 15,
+  "qmjhl>whl": 5,
+  "sjhl>ahl": 1,
+  "sjhl>ajhl": 76,
+  "sjhl>bchl": 23,
+  "sjhl>cchl": 4,
+  "sjhl>echl": 3,
+  "sjhl>gojhl": 4,
+  "sjhl>kijhl": 18,
+  "sjhl>mhl": 8,
+  "sjhl>mjhl": 109,
+  "sjhl>nojhl": 18,
+  "sjhl>ojhl": 2,
+  "sjhl>qmjhl": 4,
+  "sjhl>sphl": 11,
+  "sjhl>ushl": 8,
+  "sjhl>vijhl": 11,
+  "sjhl>whl": 44,
+  "sphl>ahl": 1,
+  "sphl>echl": 219,
+  "ushl>ahl": 10,
+  "ushl>ajhl": 5,
+  "ushl>bchl": 135,
+  "ushl>cchl": 5,
+  "ushl>echl": 6,
+  "ushl>gojhl": 2,
+  "ushl>mjhl": 5,
+  "ushl>nhl": 2,
+  "ushl>ohl": 63,
+  "ushl>ojhl": 9,
+  "ushl>qmjhl": 15,
+  "ushl>sjhl": 2,
+  "ushl>sphl": 2,
+  "ushl>whl": 27,
+  "vijhl>ajhl": 3,
+  "vijhl>bchl": 29,
+  "vijhl>cchl": 1,
+  "vijhl>kijhl": 8,
+  "vijhl>mhl": 1,
+  "vijhl>mjhl": 4,
+  "vijhl>nojhl": 4,
+  "vijhl>ojhl": 3,
+  "vijhl>sjhl": 11,
+  "vijhl>whl": 5,
+  "whl>ahl": 392,
+  "whl>ajhl": 160,
+  "whl>bchl": 161,
+  "whl>echl": 234,
+  "whl>kijhl": 3,
+  "whl>mhl": 3,
+  "whl>mjhl": 67,
+  "whl>nhl": 76,
+  "whl>nojhl": 1,
+  "whl>ohl": 5,
+  "whl>ojhl": 2,
+  "whl>qmjhl": 13,
+  "whl>sjhl": 109,
+  "whl>sphl": 3,
+  "whl>ushl": 26,
+  "whl>vijhl": 4
+ }
+}

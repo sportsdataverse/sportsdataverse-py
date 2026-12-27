@@ -1,0 +1,30 @@
+schema: mfl_draft_results
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: league_id
+  type: character
+  description: ''
+- name: unit
+  type: character
+  description: ''
+- name: round
+  type: integer
+  description: ''
+- name: pick
+  type: integer
+  description: ''
+- name: overall
+  type: integer
+  description: ''
+- name: franchise_id
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: picked_at
+  type: datetime
+  description: ''

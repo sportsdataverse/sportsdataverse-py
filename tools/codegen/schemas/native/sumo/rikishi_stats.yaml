@@ -1,0 +1,27 @@
+schema: sumo_rikishi_stats
+kind: dataframe
+columns:
+- name: rikishi_id
+  type: integer
+  description: ''
+- name: division
+  type: character
+  description: ''
+- name: basho
+  type: integer
+  description: ''
+- name: matches
+  type: integer
+  description: ''
+- name: wins
+  type: integer
+  description: ''
+- name: losses
+  type: integer
+  description: ''
+- name: absences
+  type: integer
+  description: ''
+- name: yusho
+  type: integer
+  description: ''

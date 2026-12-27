@@ -100,6 +100,18 @@ pitch types push the sample outside the ±0.5 band. Both sample checks
 still fail. Do not use these shifts to recenter the models on the
 sample or replace independent forward evaluation.
 
+## `era_siera/pitcher_seasons.parquet` and `era_siera/league_seasons.parquet`
+
+- Source: `python -m tools.models.mlb_pitching.fit_era_siera collect`, 2026-12-27, regular seasons 2015-2026.
+- `pitcher_seasons` (9,836 rows): batters faced, strikeouts, walks, batted balls and ground balls from the
+  `load_mlb_statcast` releases, and outs, earned runs and batters faced (`retro_bf`) from
+  `load_mlb_retrosheet_pitching`, joined on the MLB id through the Chadwick register. No pitcher is missing on
+  either side, and the 2024 ERAs equal Savant's (`savant_expected_stats_2024.parquet`, 366 pitchers, two decimals)
+  to within 0.006.
+- `league_seasons` (12 rows): league wOBA and expected wOBA, and the runs a plate appearance gains per 1.000 of wOBA.
+- The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
+  may contact Retrosheet at "www.retrosheet.org".
+
 ## Deferred (not captured): `stuff_plus_leaderboard_sample_2024.parquet`
 
 The plan called for a small hand-entered sample from a **public published Stuff+ leaderboard**

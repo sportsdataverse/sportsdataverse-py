@@ -11,7 +11,7 @@ from typing import Dict, Optional, Union  # noqa: F401
 import pandas as pd  # noqa: F401
 import polars as pl  # noqa: F401
 
-from sportsdataverse._codegen_runtime import _check_kwargs, _get, _path_seg
+from sportsdataverse._codegen_runtime import _check_kwargs, _follow_links, _get, _path_seg
 from sportsdataverse._common_espn_parsers import (
     parse_event_competitor_linescores,
     parse_event_competitor_roster,
@@ -548,6 +548,7 @@ def espn_rugby_seasons(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Seasons.
@@ -562,6 +563,7 @@ def espn_rugby_seasons(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -588,6 +590,8 @@ def espn_rugby_seasons(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="seasons")
     return raw
@@ -648,6 +652,7 @@ def espn_rugby_season_types(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season types.
@@ -662,6 +667,7 @@ def espn_rugby_season_types(
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -686,6 +692,8 @@ def espn_rugby_season_types(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_types")
     return raw
@@ -802,6 +810,7 @@ def espn_rugby_season_groups(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season groups.
@@ -817,6 +826,7 @@ def espn_rugby_season_groups(
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -841,6 +851,8 @@ def espn_rugby_season_groups(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_groups")
     return raw
@@ -855,6 +867,7 @@ def espn_rugby_season_group_children(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season group children.
@@ -872,6 +885,7 @@ def espn_rugby_season_group_children(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -898,6 +912,8 @@ def espn_rugby_season_group_children(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_group_children")
     return raw
@@ -911,6 +927,7 @@ def espn_rugby_season_teams(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season teams.
@@ -927,6 +944,7 @@ def espn_rugby_season_teams(
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -954,6 +972,8 @@ def espn_rugby_season_teams(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_teams")
     return raw
@@ -1017,6 +1037,7 @@ def espn_rugby_games(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Events.
@@ -1032,6 +1053,7 @@ def espn_rugby_games(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1059,6 +1081,8 @@ def espn_rugby_games(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="events")
     return raw
@@ -1671,6 +1695,7 @@ def espn_rugby_teams_core(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Teams core.
@@ -1686,6 +1711,7 @@ def espn_rugby_teams_core(
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1716,6 +1742,8 @@ def espn_rugby_teams_core(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="teams_core")
     return raw
@@ -1779,6 +1807,7 @@ def espn_rugby_venues(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Venues.
@@ -1793,6 +1822,7 @@ def espn_rugby_venues(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1819,6 +1849,8 @@ def espn_rugby_venues(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="venues")
     return raw
@@ -1879,6 +1911,7 @@ def espn_rugby_franchises(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Franchises.
@@ -1893,6 +1926,7 @@ def espn_rugby_franchises(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1919,6 +1953,8 @@ def espn_rugby_franchises(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="franchises")
     return raw
@@ -1979,6 +2015,7 @@ def espn_rugby_positions(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Positions.
@@ -1993,6 +2030,7 @@ def espn_rugby_positions(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -2019,6 +2057,8 @@ def espn_rugby_positions(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="positions")
     return raw

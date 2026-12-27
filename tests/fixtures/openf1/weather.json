@@ -1,0 +1,127 @@
+{
+ "items": [
+  {
+   "date": "2025-12-07T12:06:07.170000+00:00",
+   "session_key": 9839,
+   "pressure": 1016.4,
+   "air_temperature": 27.4,
+   "rainfall": 0,
+   "wind_speed": 3.0,
+   "meeting_key": 1276,
+   "humidity": 55.0,
+   "track_temperature": 34.6,
+   "wind_direction": 67
+  },
+  {
+   "date": "2025-12-07T12:07:07.186000+00:00",
+   "session_key": 9839,
+   "pressure": 1016.4,
+   "air_temperature": 27.4,
+   "rainfall": 0,
+   "wind_speed": 2.4,
+   "meeting_key": 1276,
+   "humidity": 54.0,
+   "track_temperature": 34.4,
+   "wind_direction": 290
+  },
+  {
+   "date": "2025-12-07T12:08:07.193000+00:00",
+   "session_key": 9839,
+   "pressure": 1016.3,
+   "air_temperature": 27.5,
+   "rainfall": 0,
+   "wind_speed": 1.4,
+   "meeting_key": 1276,
+   "humidity": 54.0,
+   "track_temperature": 34.4,
+   "wind_direction": 286
+  },
+  {
+   "date": "2025-12-07T12:09:07.206000+00:00",
+   "session_key": 9839,
+   "pressure": 1016.5,
+   "air_temperature": 27.5,
+   "rainfall": 0,
+   "wind_speed": 2.6,
+   "meeting_key": 1276,
+   "humidity": 54.0,
+   "track_temperature": 34.2,
+   "wind_direction": 350
+  },
+  {
+   "date": "2025-12-07T12:10:07.226000+00:00",
+   "session_key": 9839,
+   "pressure": 1016.4,
+   "air_temperature": 27.5,
+   "rainfall": 0,
+   "wind_speed": 3.2,
+   "meeting_key": 1276,
+   "humidity": 55.0,
+   "track_temperature": 34.0,
+   "wind_direction": 327
+  },
+  {
+   "date": "2025-12-07T12:11:07.229000+00:00",
+   "session_key": 9839,
+   "pressure": 1016.4,
+   "air_temperature": 27.5,
+   "rainfall": 0,
+   "wind_speed": 2.2,
+   "meeting_key": 1276,
+   "humidity": 54.0,
+   "track_temperature": 34.2,
+   "wind_direction": 299
+  },
+  {
+   "date": "2025-12-07T12:12:07.244000+00:00",
+   "session_key": 9839,
+   "pressure": 1016.3,
+   "air_temperature": 27.4,
+   "rainfall": 0,
+   "wind_speed": 1.6,
+   "meeting_key": 1276,
+   "humidity": 55.0,
+   "track_temperature": 34.4,
+   "wind_direction": 166
+  },
+  {
+   "date": "2025-12-07T12:13:07.264000+00:00",
+   "session_key": 9839,
+   "pressure": 1016.5,
+   "air_temperature": 27.4,
+   "rainfall": 0,
+   "wind_speed": 0.7,
+   "meeting_key": 1276,
+   "humidity": 54.0,
+   "track_temperature": 34.5,
+   "wind_direction": 340
+  },
+  {
+   "date": "2025-12-07T12:14:07.269000+00:00",
+   "session_key": 9839,
+   "pressure": 1016.5,
+   "air_temperature": 27.4,
+   "rainfall": 0,
+   "wind_speed": 1.1,
+   "meeting_key": 1276,
+   "humidity": 54.0,
+   "track_temperature": 34.5,
+   "wind_direction": 320
+  },
+  {
+   "date": "2025-12-07T12:15:07.284000+00:00",
+   "session_key": 9839,
+   "pressure": 1016.5,
+   "air_temperature": 27.5,
+   "rainfall": 0,
+   "wind_speed": 2.0,
+   "meeting_key": 1276,
+   "humidity": 54.0,
+   "track_temperature": 34.3,
+   "wind_direction": 308
+  }
+ ],
+ "_request": {
+  "session_key": "9839"
+ }
+}
