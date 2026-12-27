@@ -1,5 +1,6 @@
 """Full-resolution comparisons of two recorded versions of 2024 NFL plays."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -81,20 +82,84 @@ def test_local_git_build_record_reconstructs_stamp_and_pins_punt_exception() -> 
         _stamp({key: value for key, value in pins.items() if key != "punt_sha256"})
 
 
-def test_replaced_candidate_does_not_get_credit_for_previous_rows(tmp_path, monkeypatch):
-    candidate = tmp_path / RELEASE.name
-    candidate.write_bytes(RELEASE.read_bytes())
-    read_parquet = pl.read_parquet
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (None, 1),
+        (2, None),
+        (None, 0.0),
+        (0.0, None),
+        (float("nan"), None),
+        (-0.0, 0.0),
+        (0.1, 0.10000000000000002),
+        ([0] * 30, [0] * 15 + [1] + [0] * 14),
+    ],
+)
+def test_no_changed_value_is_called_the_same(before, after) -> None:
+    kind = type(after if before is None else before)
+    dtype = {list: pl.List(pl.Int64), int: pl.Int64, float: pl.Float64}[kind]
+    left, right = (
+        pl.DataFrame({"game_id": ["g"], "play_id": [1], "x": pl.Series([v], dtype=dtype)}) for v in (before, after)
+    )
+    assert play_differences(left, left) == []
+    (row,) = play_differences(left, right)
+    assert row["changes"] == {"x": [repr(before), repr(after)]}
 
-    def replace_after_read(path):
-        rows = read_parquet(path)
-        if path == candidate:
-            candidate.write_bytes((FIXTURES / "nfl_model_pbp_2024.parquet").read_bytes())
+
+@pytest.mark.parametrize("change", ["order", "dtype"])
+def test_reordered_or_retyped_columns_are_not_compared(change) -> None:
+    plays = pl.read_parquet(RELEASE)
+    other = plays.select(reversed(plays.columns)) if change == "order" else plays.cast({"epa": pl.Float32})
+    with pytest.raises(ValueError, match="Column order, names or types differ"):
+        play_differences(plays, other)
+
+
+@pytest.mark.parametrize(
+    ("metadata", "season", "message"),
+    [
+        ({"season": "2023"}, 2024, "same season"),
+        ({"processing_version": ""}, 2024, "same season"),
+        ({}, 2023, "inconsistent with the metadata"),
+    ],
+)
+def test_predecessor_must_be_a_stamped_file_of_the_season(tmp_path, metadata, season, message) -> None:
+    before = tmp_path / "before.parquet"
+    plays = pl.read_parquet(RELEASE).with_columns(
+        pl.lit(season).cast(pl.read_parquet_schema(RELEASE)["season"]).alias("season")
+    )
+    plays.write_parquet(before, metadata={**pl.read_parquet_metadata(RELEASE), **metadata})
+    with pytest.raises(ValueError, match=message):
+        compare(before, RELEASE, STAMP)
+
+
+def test_boolean_schema_revision_is_refused(monkeypatch) -> None:
+    monkeypatch.setattr(nfl_rebuild.metadata, "distribution", lambda _: _Installed(_REPO))
+    with pytest.raises(ValueError, match="positive schema revision"):
+        nfl_rebuild.capture("a" * 40, "b" * 40, True)
+
+
+def test_report_describes_one_read_of_a_candidate_replaced_meanwhile(tmp_path, monkeypatch) -> None:
+    original = RELEASE.read_bytes()
+    other = (FIXTURES / "nfl_model_pbp_2024.parquet").read_bytes()
+    candidate = tmp_path / RELEASE.name
+    candidate.write_bytes(original)
+    want = compare(RELEASE, candidate, STAMP)
+    read_metadata, read_parquet = pl.read_parquet_metadata, pl.read_parquet
+
+    def replace_after_metadata(source):
+        found = read_metadata(source)
+        candidate.write_bytes(other)
+        return found
+
+    def restore_after_rows(source):
+        rows = read_parquet(source)
+        candidate.write_bytes(original)
         return rows
 
-    monkeypatch.setattr(pl, "read_parquet", replace_after_read)
-    with pytest.raises(ValueError, match="changed during comparison"):
-        compare(RELEASE, candidate, STAMP)
+    monkeypatch.setattr(pl, "read_parquet_metadata", replace_after_metadata)
+    monkeypatch.setattr(pl, "read_parquet", restore_after_rows)
+    assert compare(RELEASE, candidate, STAMP) == want
+    assert want["after_sha256"] == hashlib.sha256(original).hexdigest()
 
 
 class _Installed:
@@ -143,7 +208,7 @@ def test_compare_exits_by_result(monkeypatch, capsys, tmp_path) -> None:
         monkeypatch.setattr("sys.argv", ["nfl_rebuild", "compare", str(pins), str(before), str(RELEASE)])
         return nfl_rebuild.main()
 
-    pins.write_text(json.dumps(record), encoding="utf-8")
+    pins.write_text(json.dumps(record), encoding="utf-8-sig")  # as a shell redirection on Windows can write it
     assert run(RELEASE) == 0
     assert json.loads(capsys.readouterr().out)["plays"] == []
     shorter = tmp_path / "shorter.parquet"
@@ -153,3 +218,46 @@ def test_compare_exits_by_result(monkeypatch, capsys, tmp_path) -> None:
     with pytest.raises(SystemExit) as stopped:
         run(RELEASE)
     assert stopped.value.code == 2
+
+
+@pytest.mark.parametrize(
+    ("pins", "season"),
+    [
+        (None, "good"),
+        ("[]", "good"),
+        ("null", "good"),
+        ("{", "good"),
+        ("good", None),
+        ("good", b""),
+        ("good", b"PAR1 cut off"),
+    ],
+)
+def test_input_that_cannot_be_read_exits_two_without_a_report(monkeypatch, capsys, tmp_path, pins, season) -> None:
+    monkeypatch.setattr(nfl_rebuild.metadata, "distribution", lambda _: _Installed(_REPO))
+    record, before = tmp_path / "pins.json", tmp_path / "before.parquet"
+    if pins is not None:
+        good = json.dumps(nfl_rebuild.capture("a" * 40, "b" * 40, 16))
+        record.write_text(good if pins == "good" else pins, encoding="utf-8")
+    if season is not None:
+        before.write_bytes(RELEASE.read_bytes() if season == "good" else season)
+    monkeypatch.setattr("sys.argv", ["nfl_rebuild", "compare", str(record), str(before), str(RELEASE)])
+    with pytest.raises(SystemExit) as stopped:
+        nfl_rebuild.main()
+    assert stopped.value.code == 2
+    assert capsys.readouterr().out == ""
+
+
+def test_a_file_that_makes_polars_panic_exits_two(monkeypatch, capsys, tmp_path) -> None:
+    monkeypatch.setattr(nfl_rebuild.metadata, "distribution", lambda _: _Installed(_REPO))
+    record = tmp_path / "pins.json"
+    record.write_text(json.dumps(nfl_rebuild.capture("a" * 40, "b" * 40, 16)), encoding="utf-8")
+
+    def panic(_):
+        raise pl.exceptions.PanicException("damaged file")
+
+    monkeypatch.setattr(pl, "read_parquet", panic)
+    monkeypatch.setattr("sys.argv", ["nfl_rebuild", "compare", str(record), str(RELEASE), str(RELEASE)])
+    with pytest.raises(SystemExit) as stopped:
+        nfl_rebuild.main()
+    assert stopped.value.code == 2
+    assert capsys.readouterr().out == ""

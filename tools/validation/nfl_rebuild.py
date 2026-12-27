@@ -13,6 +13,7 @@ import hashlib
 import json
 import re
 from importlib import metadata
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -23,16 +24,19 @@ _PUNT = "sportsdataverse/nfl/models/punt_data.parquet"
 # These are the only punt-table bytes with the 606-play sample exceptions.
 _APPROVED_PUNT = "1325157d400287936768171243565cbf4d00aa084511e5ad17f1c3248d75bb3c"
 
+# polars panics on some damaged files, and a panic is not an Exception
+_BAD_INPUT = (
+    ValueError,
+    OSError,
+    metadata.PackageNotFoundError,
+    pl.exceptions.PolarsError,
+    pl.exceptions.PanicException,
+)
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
-
-def _stamp(pins: dict[str, Any]) -> str:
+def _stamp(pins: Any) -> str:
+    if not isinstance(pins, dict):
+        raise ValueError("Expected a pin record")
     for key in ("sdv_py", "producer", "raw"):
         if not isinstance(pins.get(key), str) or not re.fullmatch(r"[0-9a-f]{40}", pins[key]):
             raise ValueError(f"Expected a full Git revision for {key}")
@@ -61,7 +65,7 @@ def capture(producer: str, raw: str, schema_rev: int) -> dict[str, Any]:
         "schema_rev": schema_rev,
         "producer": producer,
         "raw": raw,
-        "punt_sha256": _sha256(Path(str(dist.locate_file(_PUNT)))),
+        "punt_sha256": hashlib.sha256(Path(str(dist.locate_file(_PUNT))).read_bytes()).hexdigest(),
     }
     pins["processing_version"] = _stamp(pins)
     return pins
@@ -88,8 +92,14 @@ def play_differences(before: pl.DataFrame, after: pl.DataFrame) -> list[dict[str
     for col in before.columns:
         left = before[col].gather(old_rows)
         right = after[col].gather(new_rows)
-        for i in left.ne_missing(right).arg_true():
-            changed.setdefault(i, {})[col] = [repr(left[i]), repr(right[i])]
+        differs = left.ne_missing(right)
+        if left.dtype.is_float():
+            differs |= (1 / left).ne_missing(1 / right)  # -0.0 equals 0.0, their reciprocals don't
+        for i in differs.arg_true():
+            # A list cell comes back as a Series, whose repr leaves out the middle.
+            changed.setdefault(i, {})[col] = [
+                repr(v.to_list() if isinstance(v, pl.Series) else v) for v in (left[i], right[i])
+            ]
     rows = []
     for i, key in enumerate(shared):
         if i in changed or old[key] != new[key]:
@@ -105,24 +115,23 @@ def compare(before: Path, after: Path, stamp: str) -> dict[str, Any]:
     """Compare one rebuilt season against its predecessor and reject stale or mixed inputs."""
     if not stamp:
         raise ValueError("A processing stamp is required")
-    digests = (_sha256(before), _sha256(after))
-    left_meta, right_meta = (pl.read_parquet_metadata(p) for p in (before, after))
+    # One read per file: the digest, metadata and rows describe the same bytes even if the file is replaced meanwhile.
+    old, new = before.read_bytes(), after.read_bytes()
+    left_meta, right_meta = (pl.read_parquet_metadata(BytesIO(data)) for data in (old, new))
     if right_meta.get("processing_version") != stamp:
         raise ValueError(f"Candidate is not stamped {stamp}")
     season = right_meta.get("season")
     if not season or season != left_meta.get("season") or not left_meta.get("processing_version"):
         raise ValueError("Expected two stamped releases of the same season")
-    left, right = pl.read_parquet(before), pl.read_parquet(after)
+    left, right = pl.read_parquet(BytesIO(old)), pl.read_parquet(BytesIO(new))
     if any(frame["season"].unique().to_list() != [int(season)] for frame in (left, right)):
         raise ValueError("Missing rows or season values inconsistent with the metadata")
-    if (_sha256(before), _sha256(after)) != digests:
-        raise ValueError("Season file changed during comparison")
     return {
         "after_stamp": stamp,
         "season": int(season),
         "before_stamp": left_meta["processing_version"],
-        "before_sha256": digests[0],
-        "after_sha256": digests[1],
+        "before_sha256": hashlib.sha256(old).hexdigest(),
+        "after_sha256": hashlib.sha256(new).hexdigest(),
         "row_counts": [left.height, right.height],
         "plays": play_differences(left, right),
     }
@@ -149,7 +158,7 @@ def main() -> int:
         if pins.get("processing_version") != stamp:
             raise ValueError("Inconsistent pin record")
         report = {"pins": pins, **compare(args.before, args.after, stamp)}
-    except ValueError as exc:
+    except _BAD_INPUT as exc:
         parser.error(str(exc))  # exit 2: 1 means that plays differ
     print(json.dumps(report, indent=2))
     return int(bool(report["plays"]))
