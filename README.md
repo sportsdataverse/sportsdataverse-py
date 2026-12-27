@@ -97,9 +97,11 @@ provider. The [Getting Started table](https://py.sportsdataverse.org/docs/intro)
 | | Boxing | `sportsdataverse.boxing` | Boxerbook (`boxerbook_*`: schedule, results, rankings, search; show its credit line), Open Boxing (`open_boxing_*`: champions, title reigns, bouts) |
 | | Rugby union, rugby league, Australian football | `sportsdataverse.rugby`, `.rugby_league`, `.australian_football` | ESPN (scores, player and team box scores, play-by-play, standings), **World Rugby** (`world_rugby_*`), **NRL** (`nrl_*`), **AFL** (`afl_*`), Squiggle (`squiggle_*`: AFL model tips and ladders); own feeds are runtime only |
 | | College volleyball, water polo, field hockey | `sportsdataverse.volleyball`, `.water_polo`, `.field_hockey` | ESPN (scores by set or period, play-by-play where ESPN has it, volleyball standings), **FIVB** (`fivb_*`: international volleyball and beach volleyball; runtime only) |
-| | Formula 1 | `sportsdataverse.f1` | Jolpica |
+| | Formula 1 | `sportsdataverse.f1` | Jolpica, **OpenF1** (`openf1_*`: laps, stints, pit stops, positions, telemetry, weather since 2023; non-commercial licence) |
+| | Sumo | `sportsdataverse.sumo` | Sumo-API (`sumo_*`: tournaments, banzuke, bouts, wrestlers, rank history; show its credit line) |
+| | Ultimate | `sportsdataverse.ultimate` | **Ultimate Frisbee Association** (`ufa_*`: games, every throw, player and game statistics since 2012; runtime only) |
 | | Odds & prediction markets | `sportsdataverse.odds` | The Odds API, Kalshi, Polymarket |
-| | Cross-sport providers | `sportsdataverse.providers.<name>` (`cbs`, `fox`, `yahoo`, `espn_content`, `espn_fantasy`, `thesportsdb`, `champion_data`, `ncaa_gql`) | CBS Sports, Fox Sports, Yahoo Sports, ESPN content, ESPN Fantasy (public leagues), TheSportsDB, Champion Data (netball and rugby league match centre), NCAA.com (scoreboards, box scores and play-by-play for 15 or more sports; runtime only) |
+| | Cross-sport providers | `sportsdataverse.providers.<name>` (`cbs`, `fox`, `yahoo`, `espn_content`, `espn_fantasy`, `thesportsdb`, `champion_data`, `ncaa_gql`, `myfantasyleague`, `fleaflicker`) | CBS Sports, Fox Sports, Yahoo Sports, ESPN content, ESPN Fantasy (public leagues), MyFantasyLeague and Fleaflicker (public leagues; runtime only), TheSportsDB, Champion Data (netball and rugby league match centre), NCAA.com (scoreboards, box scores and play-by-play for 15 or more sports; runtime only) |
 
 The big league modules export roughly 270–740 public names each (ESPN wrappers, that league's
 native-API wrappers, dataset loaders and parsers), and the flat `sportsdataverse` namespace holds

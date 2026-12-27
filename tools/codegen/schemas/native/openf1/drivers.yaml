@@ -1,0 +1,36 @@
+schema: openf1_drivers
+kind: dataframe
+columns:
+- name: session_key
+  type: integer
+  description: ''
+- name: meeting_key
+  type: integer
+  description: ''
+- name: driver_number
+  type: integer
+  description: ''
+- name: full_name
+  type: character
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: broadcast_name
+  type: character
+  description: ''
+- name: acronym
+  type: character
+  description: ''
+- name: team_name
+  type: character
+  description: ''
+- name: team_color
+  type: character
+  description: ''
+- name: headshot_url
+  type: character
+  description: ''

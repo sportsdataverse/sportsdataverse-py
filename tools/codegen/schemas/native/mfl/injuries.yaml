@@ -1,0 +1,24 @@
+schema: mfl_injuries
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: week
+  type: integer
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: status
+  type: character
+  description: ''
+- name: details
+  type: character
+  description: ''
+- name: expected_return
+  type: date
+  description: ''
+- name: updated_at
+  type: datetime
+  description: ''

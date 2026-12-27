@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "id": "202701-19",
+   "bashoId": "202701",
+   "rikishiId": 19,
+   "height": 188,
+   "weight": 150
+  },
+  {
+   "id": "202103-19",
+   "bashoId": "202103",
+   "rikishiId": 19,
+   "height": 186,
+   "weight": 131
+  },
+  {
+   "id": "201711-19",
+   "bashoId": "201711",
+   "rikishiId": 19,
+   "height": 185,
+   "weight": 107
+  }
+ ],
+ "_request": {
+  "rikishiId": "19"
+ }
+}

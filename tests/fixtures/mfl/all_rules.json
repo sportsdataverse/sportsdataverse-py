@@ -1,0 +1,153 @@
+{
+ "encoding": "utf-8",
+ "allRules": {
+  "rule": [
+   {
+    "detailedDescription": {
+     "$t": "This is the total number of Passing TDs in a game by a player or team."
+    },
+    "isTeam": "1",
+    "shortDescription": {
+     "$t": "Number of Passing TDs"
+    },
+    "abbreviation": {
+     "$t": "#P"
+    },
+    "isPlayer": "1",
+    "isCoach": "0"
+   },
+   {
+    "isTeam": "1",
+    "shortDescription": {
+     "$t": "Length of Passing TD"
+    },
+    "detailedDescription": {
+     "$t": "This is the length in yards of a passing TD in a game.  This rule is evaluated for EACH passing TD in a game."
+    },
+    "isPlayer": "1",
+    "isCoach": "0",
+    "abbreviation": {
+     "$t": "PS"
+    }
+   },
+   {
+    "detailedDescription": {
+     "$t": "This is the total passing yardage in a game.  For individual player positions like QBs, it is the GROSS passing yardage.  For team positions like the Team Offense, this is the NET passing yardage.  The NET passing yardage is the total passing yardage minus the total sack yardage against the team."
+    },
+    "isTeam": "1",
+    "shortDescription": {
+     "$t": "Passing Yards"
+    },
+    "abbreviation": {
+     "$t": "PY"
+    },
+    "isPlayer": "1",
+    "isCoach": "0"
+   },
+   {
+    "shortDescription": {
+     "$t": "Average Yards per Pass Completion"
+    },
+    "isTeam": "0",
+    "detailedDescription": {
+     "$t": "This is the total passing yardage divided by the number of pass completions in a game."
+    },
+    "isCoach": "0",
+    "isPlayer": "1",
+    "abbreviation": {
+     "$t": "APY"
+    }
+   },
+   {
+    "isPlayer": "1",
+    "isCoach": "0",
+    "abbreviation": {
+     "$t": "PA"
+    },
+    "shortDescription": {
+     "$t": "Pass Attempts"
+    },
+    "isTeam": "1",
+    "detailedDescription": {
+     "$t": "This is the number of pass attempts in a game.  It usually applies to the QB position, but other offensive players can have a pass attempt.  For example, if a team fakes a field goal, the holder or the kicker may attempt a pass.  All pass completions, incompletions, and interceptions are considered to be pass attempts."
+    }
+   },
+   {
+    "shortDescription": {
+     "$t": "Pass Completions"
+    },
+    "isTeam": "1",
+    "detailedDescription": {
+     "$t": "The is the number of pass completions in a game.  It usually applies to the QB position, but other offensive positions can also have a completion.  For example, a RB might complete a pass after a handoff from the QB."
+    },
+    "isCoach": "0",
+    "isPlayer": "1",
+    "abbreviation": {
+     "$t": "PC"
+    }
+   },
+   {
+    "isTeam": "0",
+    "shortDescription": {
+     "$t": "Pass Completion Percentage"
+    },
+    "detailedDescription": {
+     "$t": "This is the number of pass completions in a game divided by the total number of pass attempts in a game, and then multiplied by 100.  For example, if a QB completes 7 passes with 10 attempts, his completion percentage = 70.0%"
+    },
+    "isCoach": "0",
+    "isPlayer": "1",
+    "abbreviation": {
+     "$t": "PCP"
+    }
+   },
+   {
+    "shortDescription": {
+     "$t": "Pass Incompletions"
+    },
+    "isTeam": "1",
+    "detailedDescription": {
+     "$t": "This is the number of incomplete passes in a game.  This includes Interceptions."
+    },
+    "isCoach": "0",
+    "isPlayer": "1",
+    "abbreviation": {
+     "$t": "INC"
+    }
+   },
+   {
+    "isCoach": "0",
+    "isPlayer": "1",
+    "abbreviation": {
+     "$t": "IN"
+    },
+    "shortDescription": {
+     "$t": "Pass Interceptions Thrown"
+    },
+    "isTeam": "1",
+    "detailedDescription": {
+     "$t": "This is the number of pass interceptions thrown by a player in a game.  Do not use this rule for individual defensive players or the team defense position.  If you want to score an interception by a defensive player or the team defense, then use the rule called \"Interceptions Caught\" instead."
+    }
+   },
+   {
+    "isTeam": "0",
+    "shortDescription": {
+     "$t": "Number of Interceptions Thrown Returned for a TD"
+    },
+    "detailedDescription": {
+     "$t": "This is the number of pass interceptions that a player throws in a game that end up being Returned all the way back for a TD.  This category is only valid for offensive positions."
+    },
+    "isPlayer": "1",
+    "isCoach": "0",
+    "abbreviation": {
+     "$t": "#IT"
+    }
+   }
+  ]
+ },
+ "version": "1.0",
+ "_request": {
+  "season": "2026",
+  "TYPE": "allRules",
+  "JSON": "1"
+ }
+}

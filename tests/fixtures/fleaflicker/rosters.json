@@ -1,0 +1,1097 @@
+{
+ "rosters": [
+  {
+   "team": {
+    "id": 1371776,
+    "name": "Team 1371776",
+    "recordOverall": {
+     "wins": 5,
+     "losses": 8,
+     "winPercentage": {
+      "value": 0.3846154,
+      "formatted": ".385"
+     },
+     "rank": 11,
+     "formatted": "5-8"
+    },
+    "recordDivision": {
+     "wins": 4,
+     "losses": 2,
+     "winPercentage": {
+      "value": 0.6666667,
+      "formatted": ".667"
+     },
+     "rank": 2,
+     "formatted": "4-2"
+    },
+    "recordPostseason": {
+     "losses": 1,
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 11,
+     "formatted": "0-1"
+    },
+    "pointsFor": {
+     "value": 1379.9,
+     "formatted": "1,379.9"
+    },
+    "pointsAgainst": {
+     "value": 1503.94,
+     "formatted": "1,503.94"
+    },
+    "streak": {
+     "value": -1.0,
+     "formatted": "L1"
+    },
+    "waiverAcquisitionBudget": {
+     "value": 100.0,
+     "formatted": "$100"
+    }
+   },
+   "players": [
+    {
+     "proPlayer": {
+      "id": 8512,
+      "nameFull": "Lamar Miller",
+      "proTeamAbbreviation": "FA",
+      "position": "RB",
+      "externalIds": [
+       {
+        "id": "a212c5d8-67f8-48b9-99be-2c121ee56366"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 14759,
+      "nameFull": "Tony Pollard",
+      "proTeamAbbreviation": "TEN",
+      "position": "RB",
+      "nflByeWeek": 9,
+      "externalIds": [
+       {
+        "id": "33b0227d-4c21-4e71-b4cd-be35f7db9123"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ],
+      "percentOwnedRatio": 0.97
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    {
+     "proPlayer": {
+      "id": 11177,
+      "nameFull": "Amari Cooper",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "externalIds": [
+       {
+        "id": "00f88be8-45f9-4237-b2b8-3271ec790d07"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.02
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 15528,
+      "nameFull": "Jalen Reagor",
+      "proTeamAbbreviation": "MIA",
+      "position": "WR",
+      "nflByeWeek": 6,
+      "injury": {
+       "typeAbbreviaition": "OUT",
+       "description": "Groin",
+       "severity": "OUT",
+       "typeFull": "Out"
+      },
+      "externalIds": [
+       {
+        "id": "06ff7f42-5fe7-4899-84a5-9ba5349d17e8"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    {
+     "proPlayer": {
+      "id": 11507,
+      "nameFull": "Damiere Byrd",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "externalIds": [
+       {
+        "id": "48d7bc31-808f-423c-afc8-45c2c5dfa45f"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    {
+     "proPlayer": {
+      "id": 14677,
+      "nameFull": "T.J. Hockenson",
+      "proTeamAbbreviation": "MIN",
+      "position": "TE",
+      "nflByeWeek": 6,
+      "externalIds": [
+       {
+        "id": "bd1120b6-38b3-4225-a4b0-20660a149d0d"
+       }
+      ],
+      "positionEligibility": [
+       "TE"
+      ],
+      "percentOwnedRatio": 0.88
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    }
+   ]
+  },
+  {
+   "team": {
+    "id": 1373393,
+    "name": "Team 1373393",
+    "recordOverall": {
+     "wins": 11,
+     "losses": 2,
+     "winPercentage": {
+      "value": 0.84615386,
+      "formatted": ".846"
+     },
+     "rank": 1,
+     "formatted": "11-2"
+    },
+    "recordDivision": {
+     "wins": 6,
+     "winPercentage": {
+      "value": 1.0,
+      "formatted": "1.000"
+     },
+     "rank": 1,
+     "formatted": "6-0"
+    },
+    "recordPostseason": {
+     "wins": 2,
+     "winPercentage": {
+      "value": 1.0,
+      "formatted": "1.000"
+     },
+     "rank": 2,
+     "formatted": "2-0"
+    },
+    "pointsFor": {
+     "value": 2063.12,
+     "formatted": "2,063.12"
+    },
+    "pointsAgainst": {
+     "value": 1513.62,
+     "formatted": "1,513.62"
+    },
+    "streak": {
+     "value": 7.0,
+     "formatted": "W7"
+    },
+    "waiverAcquisitionBudget": {
+     "value": 100.0,
+     "formatted": "$100"
+    }
+   },
+   "players": [
+    {
+     "proPlayer": {
+      "id": 8598,
+      "nameFull": "Russell Wilson",
+      "proTeamAbbreviation": "FA",
+      "position": "QB",
+      "externalIds": [
+       {
+        "id": "409d4cac-ee90-4470-9710-ebe671678339"
+       }
+      ],
+      "positionEligibility": [
+       "QB"
+      ],
+      "percentOwnedRatio": 0.02
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 11373,
+      "nameFull": "Mike Davis",
+      "proTeamAbbreviation": "FA",
+      "position": "RB",
+      "externalIds": [
+       {
+        "id": "e311a7a2-eddb-439c-86b4-b1f1984186bc"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    {
+     "proPlayer": {
+      "id": 12929,
+      "nameFull": "Dalvin Cook",
+      "proTeamAbbreviation": "FA",
+      "position": "RB",
+      "externalIds": [
+       {
+        "id": "8960d61e-433b-41ea-a7ad-4e76be87b582"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ],
+      "percentOwnedRatio": 0.01
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 12920,
+      "nameFull": "Leonard Fournette",
+      "proTeamAbbreviation": "FA",
+      "position": "RB",
+      "externalIds": [
+       {
+        "id": "7f46a7be-286e-4bfe-8778-d03dbe600ce9"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ],
+      "percentOwnedRatio": 0.01
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 11242,
+      "nameFull": "Tyler Lockett",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "externalIds": [
+       {
+        "id": "dffa69ad-331e-4f09-ae38-40a5a4406be6"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.03
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    {
+     "proPlayer": {
+      "id": 12197,
+      "nameFull": "Tyreek Hill",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "injury": {
+       "typeAbbreviaition": "SUS",
+       "description": "Suspension",
+       "severity": "OUT",
+       "typeFull": "Suspended"
+      },
+      "externalIds": [
+       {
+        "id": "01d8aee3-e1c4-4988-970a-8c0c2d08bd83"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.22
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    }
+   ]
+  },
+  {
+   "team": {
+    "id": 1373475,
+    "name": "Team 1373475",
+    "recordOverall": {
+     "wins": 11,
+     "losses": 2,
+     "winPercentage": {
+      "value": 0.84615386,
+      "formatted": ".846"
+     },
+     "rank": 2,
+     "formatted": "11-2"
+    },
+    "recordDivision": {
+     "wins": 4,
+     "losses": 2,
+     "winPercentage": {
+      "value": 0.6666667,
+      "formatted": ".667"
+     },
+     "rank": 1,
+     "formatted": "4-2"
+    },
+    "recordPostseason": {
+     "wins": 1,
+     "losses": 1,
+     "winPercentage": {
+      "value": 0.5,
+      "formatted": ".500"
+     },
+     "rank": 1,
+     "formatted": "1-1"
+    },
+    "pointsFor": {
+     "value": 2305.65,
+     "formatted": "2,305.65"
+    },
+    "pointsAgainst": {
+     "value": 1859.69,
+     "formatted": "1,859.69"
+    },
+    "streak": {
+     "value": -1.0,
+     "formatted": "L1"
+    },
+    "waiverAcquisitionBudget": {
+     "value": 100.0,
+     "formatted": "$100"
+    }
+   },
+   "players": [
+    {
+     "proPlayer": {
+      "id": 13775,
+      "nameFull": "Lamar Jackson",
+      "proTeamAbbreviation": "BAL",
+      "position": "QB",
+      "nflByeWeek": 13,
+      "injury": {
+       "typeAbbreviaition": "IR",
+       "description": "Thumb",
+       "severity": "OUT",
+       "typeFull": "Injured Reserve"
+      },
+      "externalIds": [
+       {
+        "id": "e06a9c07-453a-4bb0-a7e9-2c3a64166dad"
+       }
+      ],
+      "positionEligibility": [
+       "QB"
+      ],
+      "percentOwnedRatio": 0.82
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 12042,
+      "nameFull": "Derrick Henry",
+      "proTeamAbbreviation": "BAL",
+      "position": "RB",
+      "nflByeWeek": 13,
+      "externalIds": [
+       {
+        "id": "87c481c7-7414-43cc-82df-19ca0c2ae22e"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ],
+      "percentOwnedRatio": 0.98
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    {
+     "proPlayer": {
+      "id": 13111,
+      "nameFull": "Aaron Jones",
+      "proTeamAbbreviation": "MIN",
+      "position": "RB",
+      "nflByeWeek": 6,
+      "externalIds": [
+       {
+        "id": "27dd5b6e-ea65-4622-a6b4-460fd144407c"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ],
+      "percentOwnedRatio": 0.9
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 9338,
+      "nameFull": "Robert Woods",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "externalIds": [
+       {
+        "id": "618bedee-9259-4536-b0ff-fec98d2a20de"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.01
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    },
+    {
+     "proPlayer": {
+      "id": 12926,
+      "nameFull": "Chris Godwin",
+      "proTeamAbbreviation": "TB",
+      "position": "WR",
+      "nflByeWeek": 10,
+      "externalIds": [
+       {
+        "id": "baa61bb5-f8d0-4f90-bbe2-028576b8d33d"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.59
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 12913,
+      "nameFull": "Corey Davis",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "externalIds": [
+       {
+        "id": "e21e9081-44aa-464b-8d3e-83918d48b921"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     }
+    }
+   ]
+  },
+  {
+   "team": {
+    "id": 1373480,
+    "name": "Team 1373480",
+    "recordOverall": {
+     "wins": 9,
+     "losses": 4,
+     "winPercentage": {
+      "value": 0.6923077,
+      "formatted": ".692"
+     },
+     "rank": 6,
+     "formatted": "9-4"
+    },
+    "recordDivision": {
+     "wins": 4,
+     "losses": 2,
+     "winPercentage": {
+      "value": 0.6666667,
+      "formatted": ".667"
+     },
+     "rank": 2,
+     "formatted": "4-2"
+    },
+    "recordPostseason": {
+     "losses": 1,
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 6,
+     "formatted": "0-1"
+    },
+    "pointsFor": {
+     "value": 1856.02,
+     "formatted": "1,856.02"
+    },
+    "pointsAgainst": {
+     "value": 1760.17,
+     "formatted": "1,760.17"
+    },
+    "streak": {
+     "value": -1.0,
+     "formatted": "L1"
+    },
+    "waiverAcquisitionBudget": {
+     "value": 100.0,
+     "formatted": "$100"
+    }
+   },
+   "players": [
+    {
+     "proPlayer": {
+      "id": 10315,
+      "nameFull": "Derek Carr",
+      "proTeamAbbreviation": "FA",
+      "position": "QB",
+      "externalIds": [
+       {
+        "id": "9f026fc0-4449-4dc5-a226-2e2830619381"
+       }
+      ],
+      "positionEligibility": [
+       "QB"
+      ],
+      "percentOwnedRatio": 0.01
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 12151,
+      "nameFull": "Devontae Booker",
+      "proTeamAbbreviation": "FA",
+      "position": "RB",
+      "externalIds": [
+       {
+        "id": "cd705357-f282-4cbf-8f11-391618d981c3"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 14736,
+      "nameFull": "Devin Singletary",
+      "proTeamAbbreviation": "NYG",
+      "position": "RB",
+      "nflByeWeek": 8,
+      "externalIds": [
+       {
+        "id": "a961b0d4-5d7c-438e-90f0-2e1fa09f6c89"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ],
+      "percentOwnedRatio": 0.31
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 9380,
+      "nameFull": "Keenan Allen",
+      "proTeamAbbreviation": "SF",
+      "position": "WR",
+      "nflByeWeek": 8,
+      "externalIds": [
+       {
+        "id": "5f424505-f29f-433c-b3f2-1a143a04a010"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.59
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 12096,
+      "nameFull": "Michael Thomas",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "externalIds": [
+       {
+        "id": "90c1756d-1f47-41b7-89fe-b113c9850bc1"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.01
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 13776,
+      "nameFull": "Calvin Ridley",
+      "proTeamAbbreviation": "TEN",
+      "position": "WR",
+      "nflByeWeek": 9,
+      "externalIds": [
+       {
+        "id": "926e2674-52d6-4cec-9991-46ee85cc8cfd"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.18
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    }
+   ]
+  },
+  {
+   "team": {
+    "id": 1373501,
+    "name": "Team 1373501",
+    "recordOverall": {
+     "wins": 6,
+     "losses": 7,
+     "winPercentage": {
+      "value": 0.46153846,
+      "formatted": ".462"
+     },
+     "rank": 4,
+     "formatted": "6-7"
+    },
+    "recordDivision": {
+     "wins": 3,
+     "losses": 3,
+     "winPercentage": {
+      "value": 0.5,
+      "formatted": ".500"
+     },
+     "rank": 1,
+     "formatted": "3-3"
+    },
+    "recordPostseason": {
+     "losses": 1,
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 4,
+     "formatted": "0-1"
+    },
+    "pointsFor": {
+     "value": 1323.95,
+     "formatted": "1,323.95"
+    },
+    "pointsAgainst": {
+     "value": 1444.33,
+     "formatted": "1,444.33"
+    },
+    "streak": {
+     "value": -2.0,
+     "formatted": "L2"
+    },
+    "waiverAcquisitionBudget": {
+     "value": 100.0,
+     "formatted": "$100"
+    }
+   },
+   "players": [
+    {
+     "proPlayer": {
+      "id": 12919,
+      "nameFull": "Deshaun Watson",
+      "proTeamAbbreviation": "CLE",
+      "position": "QB",
+      "nflByeWeek": 11,
+      "injury": {
+       "typeAbbreviaition": "IR",
+       "description": "Knee",
+       "severity": "OUT",
+       "typeFull": "Injured Reserve"
+      },
+      "externalIds": [
+       {
+        "id": "eec5265c-7731-4bb6-8af2-4f98a67f9ab7"
+       }
+      ],
+      "positionEligibility": [
+       "QB"
+      ],
+      "percentOwnedRatio": 0.31
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 11724,
+      "nameFull": "Malcolm Brown",
+      "proTeamAbbreviation": "FA",
+      "position": "RB",
+      "externalIds": [
+       {
+        "id": "0e7e6cbb-0e88-4a74-b457-1753851e37f3"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 12934,
+      "nameFull": "Kareem Hunt",
+      "proTeamAbbreviation": "FA",
+      "position": "RB",
+      "externalIds": [
+       {
+        "id": "0ef0d0ca-2d2d-455b-ab63-a20c01303e37"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ],
+      "percentOwnedRatio": 0.05
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 11329,
+      "nameFull": "Stefon Diggs",
+      "proTeamAbbreviation": "WAS",
+      "position": "WR",
+      "nflByeWeek": 7,
+      "externalIds": [
+       {
+        "id": "a1c40664-b265-4083-aad2-54b4c734f2c5"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.92
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 14725,
+      "nameFull": "Mecole Hardman",
+      "proTeamAbbreviation": "IND",
+      "position": "WR",
+      "nflByeWeek": 13,
+      "externalIds": [
+       {
+        "id": "fe6dc768-d576-476c-b150-53b85af2a1d1"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.01
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 8493,
+      "nameFull": "T.Y. Hilton",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "externalIds": [
+       {
+        "id": "b8426cea-f8b9-4061-8d56-e70d1230103e"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    }
+   ]
+  },
+  {
+   "team": {
+    "id": 1373535,
+    "name": "Team 1373535",
+    "recordOverall": {
+     "wins": 6,
+     "losses": 7,
+     "winPercentage": {
+      "value": 0.46153846,
+      "formatted": ".462"
+     },
+     "rank": 9,
+     "formatted": "6-7"
+    },
+    "recordDivision": {
+     "wins": 4,
+     "losses": 2,
+     "winPercentage": {
+      "value": 0.6666667,
+      "formatted": ".667"
+     },
+     "rank": 2,
+     "formatted": "4-2"
+    },
+    "recordPostseason": {
+     "losses": 1,
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 9,
+     "formatted": "0-1"
+    },
+    "pointsFor": {
+     "value": 1676.93,
+     "formatted": "1,676.93"
+    },
+    "pointsAgainst": {
+     "value": 1776.36,
+     "formatted": "1,776.36"
+    },
+    "streak": {
+     "value": -1.0,
+     "formatted": "L1"
+    },
+    "waiverAcquisitionBudget": {
+     "value": 100.0,
+     "formatted": "$100"
+    }
+   },
+   "players": [
+    {
+     "proPlayer": {
+      "id": 8514,
+      "nameFull": "Ryan Tannehill",
+      "proTeamAbbreviation": "FA",
+      "position": "QB",
+      "externalIds": [
+       {
+        "id": "5812204c-6dae-4450-8011-99e0f72864ac"
+       }
+      ],
+      "positionEligibility": [
+       "QB"
+      ],
+      "percentOwnedRatio": 0.01
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 7535,
+      "nameFull": "Dion Lewis",
+      "proTeamAbbreviation": "FA",
+      "position": "RB",
+      "externalIds": [
+       {
+        "id": "b25ba2bd-80bd-4295-9034-cf9242fb207b"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 10475,
+      "nameFull": "James White",
+      "proTeamAbbreviation": "FA",
+      "position": "RB",
+      "externalIds": [
+       {
+        "id": "39f70428-a78a-494c-8676-438d953c289e"
+       }
+      ],
+      "positionEligibility": [
+       "RB"
+      ]
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 9311,
+      "nameFull": "DeAndre Hopkins",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "externalIds": [
+       {
+        "id": "5c48ade7-4b9a-4757-9643-87a6e3839e2b"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.03
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 14754,
+      "nameFull": "Diontae Johnson",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "externalIds": [
+       {
+        "id": "244c00c7-fe9a-4f4f-adff-1d5b9c8877e7"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.01
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    },
+    {
+     "proPlayer": {
+      "id": 10305,
+      "nameFull": "Allen Robinson",
+      "proTeamAbbreviation": "FA",
+      "position": "WR",
+      "externalIds": [
+       {
+        "id": "0fd32417-8410-4a8f-8919-386c433bca43"
+       }
+      ],
+      "positionEligibility": [
+       "WR"
+      ],
+      "percentOwnedRatio": 0.01
+     },
+     "viewingActualPoints": {
+      "formatted": "—"
+     },
+     "isKeeper": true
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "league_id": "206154",
+  "sport": "NFL",
+  "external_id_type": "SPORTRADAR"
+ }
+}

@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1350,
+      "value": 1364,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1290,
+      "value": 1304,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -795,6 +795,8 @@
       "sportsdataverse/f1/__init__.py",
       "sportsdataverse/f1/f1_extra.py",
       "sportsdataverse/f1/f1_parsers.py",
+      "sportsdataverse/f1/openf1_parsers.py",
+      "sportsdataverse/f1/openf1_runtime.py",
       "sportsdataverse/field_hockey/__init__.py",
       "sportsdataverse/find.py",
       "sportsdataverse/football/__init__.py",
@@ -1398,8 +1400,14 @@
       "sportsdataverse/providers/espn_fantasy/__init__.py",
       "sportsdataverse/providers/espn_fantasy/espn_fantasy_parsers.py",
       "sportsdataverse/providers/espn_fantasy/espn_fantasy_runtime.py",
+      "sportsdataverse/providers/fleaflicker/__init__.py",
+      "sportsdataverse/providers/fleaflicker/fleaflicker_parsers.py",
+      "sportsdataverse/providers/fleaflicker/fleaflicker_runtime.py",
       "sportsdataverse/providers/fox/__init__.py",
       "sportsdataverse/providers/fox/fox_api_parsers.py",
+      "sportsdataverse/providers/myfantasyleague/__init__.py",
+      "sportsdataverse/providers/myfantasyleague/mfl_parsers.py",
+      "sportsdataverse/providers/myfantasyleague/mfl_runtime.py",
       "sportsdataverse/providers/ncaa_gql/__init__.py",
       "sportsdataverse/providers/ncaa_gql/ncaa_gql_parsers.py",
       "sportsdataverse/providers/ncaa_gql/ncaa_gql_runtime.py",
@@ -1518,10 +1526,16 @@
       "sportsdataverse/soccer/wc/__init__.py",
       "sportsdataverse/soccer/wwc/__init__.py",
       "sportsdataverse/soccer/xthreat.py",
+      "sportsdataverse/sumo/__init__.py",
+      "sportsdataverse/sumo/sumo_parsers.py",
+      "sportsdataverse/sumo/sumo_runtime.py",
       "sportsdataverse/tennis/__init__.py",
       "sportsdataverse/tennis/tennis_espn_parsers.py",
       "sportsdataverse/tennis/wta_parsers.py",
       "sportsdataverse/tennis/wta_runtime.py",
+      "sportsdataverse/ultimate/__init__.py",
+      "sportsdataverse/ultimate/ufa_parsers.py",
+      "sportsdataverse/ultimate/ufa_runtime.py",
       "sportsdataverse/validation/__init__.py",
       "sportsdataverse/validation/box_reconcile.py",
       "sportsdataverse/validation/findings.py",
@@ -1755,7 +1769,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,350 explicit mypy targets, including 1,290 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,364 explicit mypy targets, including 1,304 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

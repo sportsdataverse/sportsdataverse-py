@@ -1,0 +1,38 @@
+{
+ "version": "1.0",
+ "encoding": "utf-8",
+ "topAdds": {
+  "player": [
+   {
+    "percent": "25.06",
+    "id": "0529"
+   },
+   {
+    "percent": "19.02",
+    "id": "15716"
+   },
+   {
+    "percent": "18.77",
+    "id": "17073"
+   },
+   {
+    "id": "17526",
+    "percent": "17.05"
+   },
+   {
+    "percent": "15.68",
+    "id": "17077"
+   },
+   {
+    "id": "14244",
+    "percent": "14.41"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026",
+  "COUNT": "5",
+  "TYPE": "topAdds",
+  "JSON": "1"
+ }
+}

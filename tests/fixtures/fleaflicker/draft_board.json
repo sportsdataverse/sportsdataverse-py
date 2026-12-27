@@ -1,0 +1,529 @@
+{
+ "draftOrder": [
+  {
+   "id": 63774,
+   "name": "Team 63774",
+   "sport": "NHL"
+  },
+  {
+   "id": 63411,
+   "name": "Team 63411",
+   "sport": "NHL"
+  },
+  {
+   "id": 63602,
+   "name": "Team 63602",
+   "sport": "NHL"
+  },
+  {
+   "id": 63278,
+   "name": "Team 63278",
+   "sport": "NHL"
+  }
+ ],
+ "rows": [
+  {
+   "round": 1,
+   "cells": [
+    {
+     "team": {
+      "id": 63774,
+      "name": "Team 63774",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 3228,
+       "nameFull": "Nathan MacKinnon",
+       "proTeamAbbreviation": "COL",
+       "position": "C",
+       "sport": "NHL",
+       "positionEligibility": [
+        "C"
+       ],
+       "percentOwnedRatio": 0.98
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 1,
+      "slot": 1,
+      "overall": 1
+     },
+     "color": "DRAFT_BOARD_PURPLE"
+    },
+    {
+     "team": {
+      "id": 63411,
+      "name": "Team 63411",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 3756,
+       "nameFull": "Connor McDavid",
+       "proTeamAbbreviation": "EDM",
+       "position": "C",
+       "sport": "NHL",
+       "positionEligibility": [
+        "C"
+       ],
+       "percentOwnedRatio": 0.99
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 1,
+      "slot": 2,
+      "overall": 2
+     },
+     "color": "DRAFT_BOARD_PURPLE"
+    },
+    {
+     "team": {
+      "id": 63602,
+      "name": "Team 63602",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 2965,
+       "nameFull": "Nikita Kucherov",
+       "proTeamAbbreviation": "TB",
+       "position": "RW",
+       "sport": "NHL",
+       "positionEligibility": [
+        "RW"
+       ],
+       "percentOwnedRatio": 0.99
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 1,
+      "slot": 3,
+      "overall": 3
+     },
+     "color": "DRAFT_BOARD_GREEN"
+    },
+    {
+     "team": {
+      "id": 63278,
+      "name": "Team 63278",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 9904,
+       "nameFull": "Macklin Celebrini",
+       "proTeamAbbreviation": "SJ",
+       "position": "C",
+       "sport": "NHL",
+       "positionEligibility": [
+        "C"
+       ],
+       "percentOwnedRatio": 0.98
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 1,
+      "slot": 4,
+      "overall": 4
+     },
+     "color": "DRAFT_BOARD_PURPLE"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "cells": [
+    {
+     "team": {
+      "id": 63774,
+      "name": "Team 63774",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 8521,
+       "nameFull": "Wyatt Johnston",
+       "proTeamAbbreviation": "DAL",
+       "position": "C/RW",
+       "sport": "NHL",
+       "positionEligibility": [
+        "C",
+        "RW"
+       ],
+       "percentOwnedRatio": 0.95
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 2,
+      "slot": 14,
+      "overall": 28
+     },
+     "descending": true,
+     "color": "DRAFT_BOARD_PURPLE"
+    },
+    {
+     "team": {
+      "id": 63411,
+      "name": "Team 63411",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 4859,
+       "nameFull": "Rasmus Dahlin",
+       "proTeamAbbreviation": "BUF",
+       "position": "D",
+       "sport": "NHL",
+       "positionEligibility": [
+        "D"
+       ],
+       "percentOwnedRatio": 0.97
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 2,
+      "slot": 13,
+      "overall": 27
+     },
+     "descending": true,
+     "color": "DRAFT_BOARD_BLUE"
+    },
+    {
+     "team": {
+      "id": 63602,
+      "name": "Team 63602",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 4413,
+       "nameFull": "Tage Thompson",
+       "proTeamAbbreviation": "BUF",
+       "position": "C/RW",
+       "sport": "NHL",
+       "positionEligibility": [
+        "C",
+        "RW"
+       ],
+       "percentOwnedRatio": 0.98
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 2,
+      "slot": 12,
+      "overall": 26
+     },
+     "descending": true,
+     "color": "DRAFT_BOARD_PURPLE"
+    },
+    {
+     "team": {
+      "id": 63278,
+      "name": "Team 63278",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 3746,
+       "nameFull": "Mitch Marner",
+       "proTeamAbbreviation": "VGK",
+       "position": "F",
+       "sport": "NHL",
+       "positionEligibility": [
+        "C",
+        "LW",
+        "RW"
+       ],
+       "percentOwnedRatio": 0.97
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 2,
+      "slot": 11,
+      "overall": 25
+     },
+     "descending": true,
+     "color": "DRAFT_BOARD_PURPLE"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "cells": [
+    {
+     "team": {
+      "id": 63774,
+      "name": "Team 63774",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 7898,
+       "nameFull": "Moritz Seider",
+       "proTeamAbbreviation": "DET",
+       "position": "D",
+       "sport": "NHL",
+       "positionEligibility": [
+        "D"
+       ],
+       "percentOwnedRatio": 0.91
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 3,
+      "slot": 1,
+      "overall": 29
+     },
+     "color": "DRAFT_BOARD_BLUE"
+    },
+    {
+     "team": {
+      "id": 63411,
+      "name": "Team 63411",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 5187,
+       "nameFull": "Logan Thompson",
+       "proTeamAbbreviation": "WSH",
+       "position": "G",
+       "sport": "NHL",
+       "positionEligibility": [
+        "G"
+       ],
+       "percentOwnedRatio": 0.94
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 3,
+      "slot": 2,
+      "overall": 30
+     },
+     "color": "DRAFT_BOARD_RED"
+    },
+    {
+     "team": {
+      "id": 63602,
+      "name": "Team 63602",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 2800,
+       "nameFull": "Filip Forsberg",
+       "proTeamAbbreviation": "NSH",
+       "position": "LW",
+       "sport": "NHL",
+       "positionEligibility": [
+        "LW"
+       ],
+       "percentOwnedRatio": 0.96
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 3,
+      "slot": 3,
+      "overall": 31
+     },
+     "color": "DRAFT_BOARD_GREEN"
+    },
+    {
+     "team": {
+      "id": 63278,
+      "name": "Team 63278",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 3515,
+       "nameFull": "William Nylander",
+       "proTeamAbbreviation": "TOR",
+       "position": "RW",
+       "sport": "NHL",
+       "positionEligibility": [
+        "RW"
+       ],
+       "percentOwnedRatio": 0.95
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 3,
+      "slot": 4,
+      "overall": 32
+     },
+     "color": "DRAFT_BOARD_GREEN"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "cells": [
+    {
+     "team": {
+      "id": 63774,
+      "name": "Team 63774",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 4198,
+       "nameFull": "Darren Raddysh",
+       "proTeamAbbreviation": "TOR",
+       "position": "D",
+       "sport": "NHL",
+       "positionEligibility": [
+        "D"
+       ],
+       "percentOwnedRatio": 0.8
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 4,
+      "slot": 14,
+      "overall": 56
+     },
+     "descending": true,
+     "color": "DRAFT_BOARD_BLUE"
+    },
+    {
+     "team": {
+      "id": 63411,
+      "name": "Team 63411",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 9284,
+       "nameFull": "Leo Carlsson",
+       "proTeamAbbreviation": "ANA",
+       "position": "C",
+       "sport": "NHL",
+       "positionEligibility": [
+        "C"
+       ],
+       "percentOwnedRatio": 0.91
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 4,
+      "slot": 13,
+      "overall": 55
+     },
+     "descending": true,
+     "color": "DRAFT_BOARD_PURPLE"
+    },
+    {
+     "team": {
+      "id": 63602,
+      "name": "Team 63602",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 4555,
+       "nameFull": "Drake Batherson",
+       "proTeamAbbreviation": "OTT",
+       "position": "W",
+       "sport": "NHL",
+       "positionEligibility": [
+        "LW",
+        "RW"
+       ],
+       "percentOwnedRatio": 0.9
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 4,
+      "slot": 12,
+      "overall": 54
+     },
+     "descending": true,
+     "color": "DRAFT_BOARD_GREEN"
+    },
+    {
+     "team": {
+      "id": 63278,
+      "name": "Team 63278",
+      "sport": "NHL"
+     },
+     "player": {
+      "proPlayer": {
+       "id": 8523,
+       "nameFull": "Dylan Guenther",
+       "proTeamAbbreviation": "UTA",
+       "position": "W",
+       "sport": "NHL",
+       "positionEligibility": [
+        "LW",
+        "RW"
+       ],
+       "percentOwnedRatio": 0.84
+      },
+      "viewingActualPoints": {
+       "formatted": "—"
+      }
+     },
+     "slot": {
+      "round": 4,
+      "slot": 11,
+      "overall": 53
+     },
+     "descending": true,
+     "color": "DRAFT_BOARD_GREEN"
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "league_id": "12100",
+  "sport": "NHL",
+  "season": "2026"
+ }
+}

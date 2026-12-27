@@ -1,5 +1,5 @@
 {
-  "total": 119,
+  "total": 124,
   "sports": [
     {
       "label": "Football",
@@ -699,6 +699,31 @@
           "key": "afl",
           "label": "AFL API v2",
           "href": "https://www.afl.com.au"
+        },
+        {
+          "key": "openf1",
+          "label": "OpenF1 API",
+          "href": "https://openf1.org"
+        },
+        {
+          "key": "sumo_api",
+          "label": "Sumo-API",
+          "href": "https://www.sumo-api.com"
+        },
+        {
+          "key": "ufa",
+          "label": "UFA stats API",
+          "href": "https://docs.ufastats.com/"
+        },
+        {
+          "key": "myfantasyleague",
+          "label": "MyFantasyLeague API",
+          "href": "https://www.myfantasyleague.com"
+        },
+        {
+          "key": "fleaflicker",
+          "label": "Fleaflicker API",
+          "href": "https://www.fleaflicker.com"
         },
         {
           "key": "squiggle",
