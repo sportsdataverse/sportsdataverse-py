@@ -1,0 +1,45 @@
+schema: hockey_league_translation
+kind: dataframe
+columns:
+- name: hockey_id
+  type: character
+  description: ''
+- name: player_name
+  type: character
+  description: ''
+- name: position_group
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: to_league
+  type: character
+  description: ''
+- name: from_league
+  type: character
+  description: ''
+- name: games
+  type: integer
+  description: ''
+- name: goals_per_game
+  type: numeric
+  description: ''
+- name: assists_per_game
+  type: numeric
+  description: ''
+- name: points_per_game
+  type: numeric
+  description: ''
+- name: translated_goals_per_game
+  type: numeric
+  description: ''
+- name: translated_assists_per_game
+  type: numeric
+  description: ''
+- name: translated_points_per_game
+  type: numeric
+  description: ''
+- name: past_moves
+  type: integer
+  description: ''

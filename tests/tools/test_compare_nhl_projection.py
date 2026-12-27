@@ -6,7 +6,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.nhl.nhl_player_projection import project_skaters
+from sportsdataverse.nhl.nhl_player_projection import ages, project_skaters
 from tools import compare_nhl_projection as compare
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "nhl_player_projection"
@@ -14,7 +14,13 @@ FIXTURES = Path(__file__).parents[1] / "fixtures" / "nhl_player_projection"
 
 @pytest.fixture(scope="module")
 def seasons() -> pl.DataFrame:
-    return pl.read_parquet(FIXTURES / "skater_seasons_2010_2026.parquet").with_columns(pl.col("season").cast(pl.Int64))
+    return pl.read_parquet(FIXTURES / "skater_seasons_2010_2027.parquet").with_columns(pl.col("season").cast(pl.Int64))
+
+
+@pytest.fixture(scope="module")
+def births(seasons) -> pl.DataFrame:
+    known = seasons.select("player_id", "age_2010").unique()
+    return known.select("player_id", birth_date=pl.date(2009 - pl.col("age_2010"), 10, 1))
 
 
 @pytest.fixture(scope="module")
@@ -43,11 +49,11 @@ def last_season(seasons, names) -> pl.DataFrame:
     return his.rename({c: f"{c}_his" for c in columns.values()})
 
 
-def test_the_scorer_gives_the_projections_own_errors(seasons, names, last_season, capsys):
-    rows = compare.paired(seasons, names, last_season, 2026)
+def test_the_scorer_gives_the_projections_own_errors(seasons, names, births, last_season, capsys):
+    rows = compare.paired(seasons, names, last_season, births, 2026)
     scores = {row["stat"]: row for row in compare.scores(rows).iter_rows(named=True)}
     assert scores["goals"]["rmse_his"] == pytest.approx(scores["goals"]["rmse_last_season"])
-    ours = project_skaters(seasons, 2026, season_games=82).join(
+    ours = project_skaters(seasons, 2026, ages(births, 2026), season_games=82).join(
         seasons.filter(season=2026).select("player_id", real="goals"), on="player_id", how="left"
     )
     ours = ours.join(rows.select("player_id"), on="player_id", how="semi").with_columns(pl.col("real").fill_null(0))
