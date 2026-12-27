@@ -89,8 +89,8 @@ def test_end_year_is_the_calendar_year_on_lnbp(wire):
 def test_montenegro_lists_its_seasons_under_the_start_year(wire):
     b = body("326__fixtures__default.json")  # with two seasons of the site's list of December 26, 2026, shortened
     first, second = "40443fe6-cbc3-11f1-9088-2dbc9a74c79e", "98f79f54-cd88-11f1-88db-f33497f54b3b"
-    b["data"]["seasons"]["competitions"] = {first: {"name": "CKL"}, second: {"name": "CKL 2"}}
-    b["data"]["seasons"]["seasons"] = [
+    b["data"]["seasons"]["competitions"] |= {first: {"name": "CKL"}, second: {"name": "CKL 2"}}
+    b["data"]["seasons"]["seasons"] += [
         {"competitionId": first, "nameLocal": "CKL 2026/27", "seasonId": "8482b83b", "year": 2026},
         {"competitionId": second, "nameLocal": "CKL 2 2026/27", "seasonId": "feaeb9b8", "year": 2026},
     ]
