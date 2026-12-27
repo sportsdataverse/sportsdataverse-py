@@ -39,6 +39,7 @@ def test_wbb_aliases_and_flat_package_bindings():
         "espn_wbb_scoreboard",
         "espn_wbb_schedule",
         "espn_wbb_game_rosters",
+        "wbb_adjusted_breakdowns",
         "wbb_adjustment_ledger",
         "wbb_teams",
         "project_bracket",

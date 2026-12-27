@@ -1,19 +1,20 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_draft"
-sidebar_label: "Models and calculators: build_mbb–mbb_draft"
+title: "Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_bracket"
+sidebar_label: "Models and calculators: build_mbb–mbb_bracket"
 sidebar_position: 15
-description: "Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_draft — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_bracket — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_draft
+# Men's college basketball — additional Python functions — Models and calculators: build_mbb–mbb_bracket
 
 ### build_mbb_season_wp {#build_mbb_season_wp}
 
-`build_mbb_season_wp(season: 'int', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`build_mbb_season_wp(season: 'int', *, league: 'str' = 'mens', pregame: "Literal['weekly', 'projection']" = 'weekly', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 A season's play-by-play with win-probability columns joined in.
 
 Loads the season's play-by-play, schedule, and team boxscores, builds a
-leakage-free weekly as-of pregame anchor per game, scores every play through
+leakage-free pregame anchor per game (weekly as-of ratings, or the day-by-day
+projections with `pregame="projection"`), scores every play through
 the bundled in-game win-probability artifact, and returns the full
 `load_mbb_pbp` frame with `pregame_home_prob` + `home_win_prob`
 appended -- the enrich-in-place shape that overwrites the season's
@@ -25,6 +26,7 @@ appended -- the enrich-in-place shape that overwrites the season's
 |---|---|---|---|
 | `season` | `int` |  | Season year (e.g. `2024`); bounded by `load_mbb_pbp` release availability (`>= 2002`). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the loaders + constants). |
+| `pregame` | `Literal['weekly', 'projection']` | `'weekly'` | The pregame anchor. `"weekly"` (default) is the one the play-by-play releases carry: ratings on this season's games before the game's week. It is over-confident early (2023-2026 calibration slope with a team under five games: 0.27 men, 0.38 women; 1 is calibrated). `"projection"` is `~sportsdataverse.mbb.mbb_pregame_projection.mbb_pregame_projections`' `rated_home_prob`, which blends in a preseason prior and rates day by day; it loads the previous season too. A women's season through 2008, whose box has no turnovers, uses `"weekly"` either way. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -92,8 +94,14 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 | `athlete_name_2` | String | Name of the secondary athlete on the play (e.g. assister / fouler), matching `athlete_id_2`. |
 | `athlete_name_3` | String |  |
 | `media_id` | String | Media identifier (video / image). |
-| `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. It comes from team ratings fit only on games before the game's week. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game. |
+| `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. By default it comes from team ratings fit only on games before the game's week; with pregame="projection" it comes from day-by-day ratings that blend in a preseason prior. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game. |
 | `home_win_prob` | Float64 | In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model from the score, clock and possession state, anchored on pregame_home_prob. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `pregame` is not `"weekly"` or `"projection"`. |
 
 **Example**
 
@@ -101,6 +109,10 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 from sportsdataverse.mbb import build_mbb_season_wp
 wp = build_mbb_season_wp(2024)
 wp.select("game_id", "game_play_number", "home_win_prob").head()
+
+# Anchored on the prior-blended projection
+
+wp = build_mbb_season_wp(2024, pregame="projection")
 ```
 
 ### build_net_points {#build_net_points}
@@ -1146,6 +1158,63 @@ from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
 ledger = adjustment_ledger(main_schedule_group(raw_game_efficiency(sched, box)))
 ```
 
+### mbb_adjusted_breakdowns {#mbb_adjusted_breakdowns}
+
+`mbb_adjusted_breakdowns(seasons: 'int | list[int]', *, league: 'str' = 'mens', metrics: 'Sequence[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Load a season's schedule and team box and build its `adjusted_breakdowns`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
+| `league` | `str` | `'mens'` | `"mens"` / `"womens"`. |
+| `metrics` | `Sequence[str] \| None` | `None` | Rates to return, in that order (default: every published one): `"efg"`, `"orb"`, `"three_share"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+`adjusted_breakdowns`'s table with the display name `team` after `team_id` (null where the schedule has none).
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `team_id` | String | ESPN team id (text). |
+| `team` | String | ESPN display name (null where the schedule has none). |
+| `efg_off_raw` | Float64 | Mean effective field-goal percentage per game, in percent, before any adjustment. |
+| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_off_shrunk` | Float64 | The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_off_n` | Int64 | Rated games behind the efg_off columns. |
+| `efg_off_rank` | Int64 | Rank on efg_off_shrunk within the season, highest first. |
+| `efg_def_raw` | Float64 | Mean effective field-goal percentage allowed per game, in percent, before any adjustment. |
+| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_def_shrunk` | Float64 | The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_def_n` | Int64 | Rated games behind the efg_def columns. |
+| `efg_def_rank` | Int64 | Rank on efg_def_shrunk within the season, lowest first. |
+| `orb_def_raw` | Float64 | Mean offensive rebound percentage allowed per game, in percent, before any adjustment. |
+| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `orb_def_shrunk` | Float64 | The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `orb_def_n` | Int64 | Rated games behind the orb_def columns. |
+| `orb_def_rank` | Int64 | Rank on orb_def_shrunk within the season, lowest first. |
+| `three_share_def_raw` | Float64 | Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment. |
+| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `three_share_def_shrunk` | Float64 | The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `three_share_def_n` | Int64 | Rated games behind the three_share_def columns. |
+| `three_share_def_rank` | Int64 | Rank on three_share_def_shrunk within the season, lowest first. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_adjusted_breakdowns
+bd = mbb_adjusted_breakdowns(2025)
+bd.sort("efg_def_rank").select("team", "efg_def_raw", "efg_def_adj", "efg_def_shrunk").head()
+
+# Only the shooting rates
+
+mbb_adjusted_breakdowns(2025, metrics=["efg"])
+```
+
 ### mbb_adjustment_ledger {#mbb_adjustment_ledger}
 
 `mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
@@ -1297,48 +1366,4 @@ No returns table is published for this function: no capture: it needs a bracket-
 ```python
 from sportsdataverse.mbb.mbb_season_sim import mbb_bracket_sim
 odds = mbb_bracket_sim(field_64, ratings, n_sims=20000, seed=42)
-```
-
-### mbb_draft_projection {#mbb_draft_projection}
-
-`mbb_draft_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
-
-Draft probability, projected pick, and pro tier per player-season.
-
-`draft_prob` is the probability of being selected in the draft
-immediately following the college season; `projected_pick` is the
-expected overall pick conditional on being drafted (lower = better);
-`pro_tier` buckets the pick through the bundled tier edges.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025`, feeding the June 2025 draft) or list of seasons. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact; womens = WNBA draft). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per qualifying player-season: `player_id:Utf8, player, season, team_id:Utf8, draft_prob, projected_pick, pro_tier`. Empty input returns the schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | Unique player identifier. |
-| `player` | String | Player name. |
-| `season` | Int64 | Season year. |
-| `team_id` | String | Unique team identifier. |
-| `draft_prob` | Float64 | Modeled probability (0 to 1) that the player is selected in the draft immediately following this college season, from a logistic model on the player's season box-score profile. |
-| `projected_pick` | Float64 | Expected overall draft pick conditional on being drafted, floored at 1; lower is better. |
-| `pro_tier` | String | Projected professional tier label, assigned by bucketing projected_pick through the bundled model's tier edges. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_draft_projection
-board = mbb_draft_projection(2025)
-
-# Pipeline next step (one line)
-
-board.sort("draft_prob", descending=True).head(30)
 ```

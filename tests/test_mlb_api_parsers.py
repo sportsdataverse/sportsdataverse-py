@@ -14,6 +14,12 @@ from __future__ import annotations
 import polars as pl
 import pytest
 
+from sportsdataverse.mlb.mlb_api_parsers import (
+    parse_mlb_api_draft,
+    parse_mlb_api_game_content,
+    parse_mlb_api_game_context_metrics,
+    parse_mlb_api_meta,
+)
 from tests.conftest import load_fixture
 
 
@@ -200,3 +206,42 @@ def test_schema_drift_warns_instead_of_reading_as_no_data(json_normalize_flavour
         assert parse_mlb_api_teams({**teams, "teams": [str(t) for t in teams["teams"]]}).height == 0
     with pytest.warns(SchemaDriftWarning, match="parse_mlb_api_timecodes"):
         assert parse_mlb_api_timecodes([{"ts": t} for t in stamps]).height == 0
+
+
+def test_draft_is_one_row_per_pick():
+    payload = _load("draft_2024")
+    df = parse_mlb_api_draft(payload)
+    picks = [p for r in payload["drafts"]["rounds"] for p in r["picks"]]
+    assert df.height == len(picks) > 0
+    assert df["person_id"].to_list() == [p["person"]["id"] for p in picks]
+    assert df["pick_number"].to_list() == [p["pickNumber"] for p in picks]
+
+
+def test_game_content_is_one_row_per_broadcast():
+    payload = _load("game_content_716390")
+    df = parse_mlb_api_game_content(payload)
+    listed = [(g["title"], i.get("mediaState")) for g in payload["media"]["epg"] for i in g["items"]]
+    assert list(zip(df["epg_title"], df["media_state"])) == listed and len(listed) > 0
+
+
+def test_game_context_metrics_is_one_row_named_as_the_schedule_is():
+    payload = _load("game_context_metrics_716390")
+    df = parse_mlb_api_game_context_metrics(payload)
+    assert df.height == 1
+    row = df.row(0, named=True)
+    assert row["game_pk"] == payload["game"]["gamePk"]
+    assert row["home_win_probability"] == payload["homeWinProbability"]
+    assert row["teams_home_team_id"] == payload["game"]["teams"]["home"]["team"]["id"]
+
+
+def test_meta_is_one_row_per_entry_of_the_list():
+    payload = _load("meta_game_types")
+    df = parse_mlb_api_meta(payload)
+    assert df.to_dicts() == payload and df.height > 5
+
+
+@pytest.mark.parametrize(
+    "parser", [parse_mlb_api_draft, parse_mlb_api_game_content, parse_mlb_api_game_context_metrics, parse_mlb_api_meta]
+)
+def test_an_empty_answer_has_no_rows(parser):
+    assert parser({}).height == 0

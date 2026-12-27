@@ -86,3 +86,19 @@ forced-try periods or two shootout-period starts from 2022–25. One 2026 start
 is level despite a prior score. Keep the weights and all regulation checks intact.
 A replacement needs independent support for an improvement and no regression
 on the fourth-quarter sample.
+
+To check a replacement without changing the holdout, run
+`python -m tools.validation.cfb_overtime_cohorts --release-root ROOT`.
+Place the unmodified `espn_cfb_pbp` file at
+`ROOT/pbp/parquet/play_by_play_2026.parquet` and the `cfb_schedules`
+release named `cfb_schedules_2026.parquet` at
+`ROOT/schedules/parquet/cfb_schedule_2026.parquet`. Compare SHA-256
+against the release metadata. Only previously unseen game IDs count as
+independent. Reconcile missing or revised snaps separately. The report
+lists additional tied second starts with their state and separates their
+game-cluster intervals from the full 2026 sample.
+
+On 25 December 2026, the 24 December public play-by-play
+(`0de17225d256`) and schedule (`09b000de0504`) reproduced every one of
+the 471 states above. No independent start was added. Do not interpret
+a repeated snapshot as an additional six observations.

@@ -10,6 +10,7 @@ the parser generalizes across games.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import polars as pl
@@ -17,6 +18,7 @@ import pytest
 
 from sportsdataverse.cfb.cfb_ncaa_pbp import (
     _SCRIMMAGE_TYPES,
+    _split_tacklers,
     _decompose_play_text,
     DRIVE_TITLES_SCHEMA,
     PBP_SCHEMA,
@@ -434,7 +436,105 @@ def test_tacklers_split_on_the_mangled_separator_or_left_null() -> None:
     single = df.filter(pl.col("play_text").str.ends_with("(Kristian Fulton).")).row(0, named=True)
     assert (single["tackler_1"], single["tackler_2"]) == ("Kristian Fulton", None)
     glued = df.filter(pl.col("play_text").str.contains("Kristian FultonJaCoby Stevens")).row(0, named=True)
-    assert (glued["tackler_1"], glued["tackler_2"]) == (None, None)  # separator lost: not recoverable
+    # separator lost, but Fulton (above) and Stevens are each named alone elsewhere in the game
+    assert (glued["tackler_1"], glued["tackler_2"]) == ("Kristian Fulton", "JaCoby Stevens")
+    alone = df.filter(pl.col("play_text").str.contains("Cameron TiddCaleb Peart")).row(0, named=True)
+    # neither is named alone, but only one capital can start the second name
+    assert (alone["tackler_1"], alone["tackler_2"]) == ("Cameron Tidd", "Caleb Peart")
+
+
+def test_a_tackler_group_reads_as_the_rosters_have_it_or_not_at_all() -> None:
+    """400 groups of the 2013 to 2026 pages the parser could not read, with the reading both teams' rosters give."""
+    groups = pl.read_csv(FIX / "tackler_groups.csv", schema_overrides={"tackler_2": pl.Utf8})
+    read = 0
+    for group, *expected in groups.select("group", "tackler_1", pl.col("tackler_2").fill_null("")).iter_rows():
+        names = _split_tacklers(group)[:2]
+        if names:
+            read += 1
+            assert [re.sub(r"\W", "", n) for n in names] == [re.sub(r"\W", "", n) for n in expected if n], group
+    assert read == 348
+
+
+@pytest.mark.parametrize(
+    ("group", "names"),
+    [
+        ("Kelvin UmePete Balthrop", ["Kelvin Ume", "Pete Balthrop"]),
+        ("Zach VIGILPaul PIUKALA", ["Zach VIGIL", "Paul PIUKALA"]),
+        ("Nate McBrideDevonte Wyatt", ["Nate McBride", "Devonte Wyatt"]),
+        ("Brandon IvoryTrey DePriest", ["Brandon Ivory", "Trey DePriest"]),
+        ("Kacy Rodgers IIJamal Carter", ["Kacy Rodgers II", "Jamal Carter"]),
+        (". Williams, Jr.Michael Hurns", ["Williams, Jr.", "Michael Hurns"]),
+        ("David GriffithQuentin MoonBrett Taylor", ["David Griffith", "Quentin Moon", "Brett Taylor"]),
+        ("Shaheed SalmonRay Ray Smith", ["Shaheed Salmon", "Ray Ray Smith"]),
+        ("Big Kat Bryant", ["Big Kat Bryant"]),
+        ("Mark Geers3aUdeogu, Ugo", ["Mark Geers", "Udeogu, Ugo"]),
+        ("VIGIL, NickGLOVER-WRIGHT,", ["VIGIL, Nick", "GLOVER-WRIGHT"]),
+        ("MEITZENHEIMER,3aWOODWARD, David", ["MEITZENHEIMER", "WOODWARD, David"]),
+        ("Lee,Jalen B.; Ollman,Joe", ["Lee,Jalen B.", "Ollman,Joe"]),
+        ("Hunter, Jacobi:Hall, P. J.", ["Hunter, Jacobi", "Hall, P. J."]),
+        ("Watkins, DamonThomas, Will II", ["Watkins, Damon", "Thomas, Will II"]),
+        ("OGBURN,Jr., Da", ["OGBURN,Jr., Da"]),
+        ("Royal, III,Ronnie", ["Royal, III,Ronnie"]),
+        ("MacCormack III,Bo", ["MacCormack III,Bo"]),
+        (",N. Delaney-ManLipscomb,Brian", ["N. Delaney-Man", "Lipscomb,Brian"]),
+        # a first name with a capital inside stays whole, and so does the next surname
+        ("GOFF, TraDariuADAMS, Blake", ["GOFF, TraDariu", "ADAMS, Blake"]),
+        ("SIMON,DaShawnTERRELL,Jr.,Dav", ["SIMON,DaShawn", "TERRELL,Jr.,Dav"]),
+        ("LEE, DaJonMcCORD, Shawn", ["LEE, DaJon", "McCORD, Shawn"]),
+        ("Curney, EdStephens-McQueen, T.", ["Curney, Ed", "Stephens-McQueen, T."]),
+        ("Vinson,HalLondonII,Bryan", ["Vinson,Hal", "LondonII,Bryan"]),
+        ("WASHINGTON, JesALEXANDER III", ["WASHINGTON, Jes", "ALEXANDER III"]),
+        ("BLASSER, KenUKELEGHARANYA R", ["BLASSER, Ken", "UKELEGHARANYA R"]),
+        # two readings, or none
+        ("Dan DelGrosso Carter Raleigh", []),
+        ("WIGGINSV. SMITH", []),
+        ("Simon D. Walker", []),
+        ("Harris,JAdams III", []),
+        ("Jones, A.Sayles III", []),
+        ("COUNCE, CPRATHER JR.", []),
+        ("QUINTON,JOCHI,V", []),
+        ("ROTHSCHILLER, JBARNWELL, Jr.", []),
+        # the team, not a player
+        ("San Diego State", []),
+        ("Army West Point", []),
+        ("touch by receiving team", []),
+    ],
+)
+def test_names_that_run_together(group: str, names: list[str]) -> None:
+    """Groups as the saved pages print them."""
+    assert _split_tacklers(group) == names
+
+
+def test_every_named_stop_of_a_page_has_a_tackler() -> None:
+    """South Dakota St. at Missouri St., 2015, whose pages separate no two tacklers."""
+    df = parse_cfb_ncaa_pbp(_variant("230304"))
+    row = df.filter(pl.col("play_text").str.contains("Jesse BobbitJe Ryan Butler")).row(0, named=True)
+    assert (row["tackler_1"], row["tackler_2"]) == ("Jesse Bobbit", "Je Ryan Butler")
+    runs = df.filter((pl.col("play_type") == "rush") & pl.col("play_text").str.contains(r"\([A-Z][a-z]"))
+    assert runs.height == 52 and runs.get_column("tackler_1").null_count() == 0
+
+
+def test_the_name_after_an_incompletion_broke_the_pass_up() -> None:
+    """2019 pages put the breakup in the tackler's place; nobody is tackled on an incompletion."""
+    for game, breakups in {"1735106": 3, "1735120": 5, "1735539": 2, "1735890": 11, "1736435": 7}.items():
+        incomplete = parse_cfb_ncaa_pbp(_variant(game)).filter(
+            (pl.col("pass_complete") == False) & pl.col("is_turnover").is_null() & (pl.col("no_play") == False)
+        )
+        assert incomplete.get_column("tackler_1").null_count() == incomplete.height
+        assert incomplete.get_column("broken_up_by").count() == breakups  # both teams' official PBU
+
+
+def test_a_fumble_keeps_the_man_who_forced_the_stop_and_names_who_recovered() -> None:
+    df = parse_cfb_ncaa_pbp(_variant("1735539"))
+    sack = df.filter(pl.col("play_text").str.starts_with("Tyler Pullum sacked for loss of 9")).row(0, named=True)
+    assert (sack["tackler_1"], sack["fumble_recovered_by"], sack["fumble_recovery_team"]) == (
+        "Jalen Porter",
+        "Nasir Player",
+        "ETSU",
+    )
+    # a returner who falls on his own fumble: his team keeps it
+    kick = df.filter(pl.col("play_text").str.contains("fumble by Jeffery Brewer")).row(0, named=True)
+    assert (kick["fumble_recovered_by"], kick["fumble_recovery_team"]) == ("Jeffery Brewer", "Shorter")
 
 
 # --- NC2: touchdown and PAT printed in one row (1735120) -----------------------
@@ -758,6 +858,31 @@ def test_a_penalty_notes_bracketed_player_is_not_a_named_defender() -> None:
             "Adrian Martinez pass incomplete to JD Spielman, PENALTY NIU personal foul (FOSTER, Traysho) 15 yards to "
             "the NIU19, 1ST DOWN NEB, NO PLAY.",
             {"receiver": "JD Spielman"},
+        ),
+        # a school's state in brackets stopped nobody, a nickname in brackets is part of the name (all 2026)
+        ("(00:06) Kneel down by Miami (OH) at MIA17 for loss of 1 yard.", {"tackler_1": None}),
+        (
+            "No Huddle-Shotgun Triplett,Jayden pass incomplete short middle thrown to LN(PA)33 broken up by Keys,Byron.",
+            {"tackler_1": None, "broken_up_by": "Keys,Byron"},
+        ),
+        (
+            "No Huddle-Shotgun Flottmeyer,Jackson pass complete short left to Clark,Julius caught at UST42, for 2 yards "
+            "to the UST42 (St. Thomas (MN)).",
+            {"receiver": "Clark,Julius", "tackler_1": None},
+        ),
+        (
+            "No Huddle-Shotgun Smith Jr.,Kenny rush middle for 5 yards loss to the MON16 (Walker,Scott (Tre)).",
+            {"tackler_1": "Walker,Scott", "tackler_2": None},
+        ),
+        (
+            "(01:16) No Huddle-Shotgun Hellums,Cale pass complete short middle to Howard,Samari caught at Bryant26, for "
+            "12 yards to the Bryant25 QB hurried by Walker,Scott (Tre) (Carter,Ezra), 1ST DOWN.",
+            {"hurrier_1": "Walker,Scott", "tackler_1": "Carter,Ezra"},
+        ),
+        (
+            "No Huddle-Shotgun Boyd,Quinn rush left for 4 yards gain to the STON12 fumbled by Boyd,Quinn at STON08 forced "
+            "by Tyler Williams,Ryan recovered by BRY Walker,Scott (Tre) at STON12, End Of Play.",
+            {"forced_by": "Tyler Williams,Ryan", "tackler_1": None},
         ),
         # and a player whose first name is QB keeps it
         (

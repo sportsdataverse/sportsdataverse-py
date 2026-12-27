@@ -15,7 +15,8 @@ from typing import Any, Dict, Optional, Union
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _as_pandas, _documented_empty
+from sportsdataverse._codegen_runtime import _documented_empty, _pandas_ids
+from sportsdataverse._common_espn_parsers import _ids_int64
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _SHAPE_ERRORS, _warn_schema_drift
 
@@ -25,7 +26,9 @@ _SECTION_ERRORS = (*_SHAPE_ERRORS, pl.exceptions.PolarsError, OverflowError)
 
 
 def _out(df: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
-    return _as_pandas(df) if return_as_pandas else df
+    """``df`` with every ``id`` / ``*_id`` column as ``Int64``, as polars or pandas (nullable ``Int64``)."""
+    df = _ids_int64(df)
+    return _pandas_ids(df) if return_as_pandas else df
 
 
 def _competitor(comp: dict, home_away: str) -> dict:

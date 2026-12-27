@@ -317,6 +317,9 @@ class Loader:
     # stays the ``"regular"`` asset; each key here adds a choice to the generated loader's
     # keyword-only ``season_type`` argument and is read from its own url.
     season_types: dict[str, str] = field(default_factory=dict)
+    # For a ``{season + N}`` asset: the year its ``season`` column holds. ``end`` (default) is the
+    # asset's own key; ``start`` when the producer stamps the START year inside the END-year file.
+    season_column: str = "end"
 
 
 #: The season type a loader's plain ``url`` holds; never a key of ``Loader.season_types``.
@@ -803,6 +806,16 @@ def _on_missing(ld: dict) -> str:
     return value
 
 
+def _season_column(ld: dict) -> str:
+    value = ld.get("season_column", "end")
+    if value not in ("end", "start"):
+        raise ValueError(f"{ld['fn']}: season_column must be 'end' or 'start', got {value!r}")
+    match = SEASON_TOKEN.search(ld["url"])
+    if value == "start" and not (match and match.group(1)):
+        raise ValueError(f"{ld['fn']}: season_column: start needs a {{season + N}} url")
+    return value
+
+
 def _season_types(ld: dict) -> dict[str, str]:
     """Validate a loader's ``season_types`` map: per-season urls, never the default type."""
     value = dict(ld.get("season_types", {}) or {})
@@ -858,6 +871,7 @@ def load_releases(path: Path) -> ReleasesConfig:
             play_id_from_id=bool(ld.get("play_id_from_id", False)),
             on_missing=_on_missing(ld),
             season_types=_season_types(ld),
+            season_column=_season_column(ld),
         )
         for ld in raw["loaders"]
     ]

@@ -3,11 +3,11 @@
 Every request goes through the shared :data:`sportsdataverse.basketball.basketball_runtime.SESSION`, which waits at least
 one second before **every** attempt, retries included (``dl_utils.download`` honors ``Retry-After`` on 429 / 503). The
 API needs no key, cookie or proxy (probed direct from a cloud host at 1 request per second,
-no throttling), so no proxy variable is read. ``api.vtb-league.com/robots.txt`` is a 404 (no rules).
+no throttling); ``SDV_PY_PROXY`` is used when it is set. ``api.vtb-league.com/robots.txt`` is a 404 (no rules).
 
-**Owner flag.** The league is run from Russia and several clubs are owned or sponsored by sanctioned state companies (the
-KHL precedent). Fetching on the user's own machine is fine; a published data release, hosted mirror or redistribution
-needs owner sign-off first.
+**Terms.** The league publishes terms of use for vtb-league.com, in Russian
+(https://vtb-league.com/documents/ru/2023-2024/07/terms-of-use-07-2023.pdf). Read them before you use or
+share the data.
 
 What the live API does (probed 2026-10-12):
 

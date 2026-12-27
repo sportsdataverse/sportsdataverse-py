@@ -37,3 +37,46 @@ def test_complete_notebook_collection_required(monkeypatch):
     assert result["passed"]
     monkeypatch.setattr("tools.live_status.MIN_NOTEBOOKS", 33)
     assert not notebook_summary(_log("32 passed in 804.37s (0:13:24)"))["passed"]
+
+
+def test_both_schedules_run_a_separate_wbb_check():
+    from pathlib import Path
+    import yaml
+    from tools.weekly_checks import wbb_export_status
+
+    workflows = Path(__file__).resolve().parents[2] / ".github/workflows"
+    assert wbb_export_status([]) is None
+    for path in ("live-tests-cron.yml", "quality.yml"):
+        jobs = yaml.safe_load((workflows / path).read_bytes())["jobs"]
+        assert "needs" not in jobs["wbb"]
+        assert jobs["wbb"]["permissions"] == {"contents": "read"}
+        assert "schedule" in jobs["wbb"]["if"]
+        assert any("wbb" in job.get("needs", []) for job in jobs.values())
+        (step,) = [
+            s for job in jobs.values() for s in job.get("steps", []) if s.get("name") == "Verify WBB export surface"
+        ]
+        assert "!cancelled()" in step["if"] and "schedule" in step["if"]
+        assert "tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports" in step["run"]
+        for status in ("success", "failure", "skipped"):
+            observed = dict(step, conclusion=status)
+            job = {"steps": [observed]}
+            assert wbb_export_status([job]) == status
+            assert wbb_export_status([job, job]) is None
+            assert wbb_export_status([{"steps": [observed, observed]}]) is None
+
+
+def test_standalone_exports_need_the_matching_job_and_step():
+    from tools.weekly_checks import scheduled_exports
+
+    run, jobs, _ = json.loads((Path(__file__).parents[1] / "fixtures/ci/live-51378869830.json").read_bytes())
+    job = dict(
+        jobs[0],
+        name="WBB export contract",
+        conclusion="success",
+        steps=[{"name": "Verify WBB export surface", "conclusion": "success"}],
+    )
+    assert scheduled_exports(run, [job], jobs) == "success"
+    assert scheduled_exports(run, [job, job], jobs) is None
+    assert scheduled_exports(run, [dict(job, run_attempt=run["run_attempt"] + 1)], jobs) is None
+    assert scheduled_exports(run, [dict(job, steps=[])], jobs) is None
+    assert scheduled_exports(run, [dict(job, conclusion="cancelled")], jobs) == "cancelled"

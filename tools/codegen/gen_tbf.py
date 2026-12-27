@@ -17,7 +17,7 @@ maintainers' private reference checkout (``$SDV_REFS_REPO``) and emits:
   ``description: ''`` (descriptions never live in ``schemas/**``).
 * ``tools/codegen/notes/tbf_descriptions.yaml`` -- ``{tbf_<short>: {column: text}}``, the block for
   ``manual_column_descriptions.yaml`` (Integration merges it). Text comes from :data:`LOCAL_BY` (a column whose meaning
-  differs by wrapper), :data:`LOCAL` (derived and renamed columns), then the ``tbf-returns.md`` row of the source
+  differs by wrapper or table), :data:`LOCAL` (derived and renamed columns), then the ``tbf-returns.md`` row of the source
   field, whose Turkish names and values are already glossed in English. An empty, short or filler text fails the run.
 * ``tests/fixtures/tbf/spec_paths.json`` -- the spec's routes, for the tests (CI has no reference checkout).
 
@@ -708,6 +708,10 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "category": "Statistic of the wrapper: points, assists, blocks, rebounds, steals, minutes, threes, turnovers "
         "or efficiency.",
     },
+    "leaders_minutes": {
+        "value": "Minutes played, as decimal minutes: the season total for kind total, the per-game average for kind "
+        "average (the API names the field grup and sends a clock: '01:51:58' is 111.97).",
+    },
     "teams": {
         "team_name": "Team name as registered for that season, uppercase with Turkish letters.",
         "city": "Home city (teamCityName), uppercase Turkish.",
@@ -817,8 +821,9 @@ def _md_route(route: str) -> str:
 
 
 def _describe(short: str, col: str, path: str, entry: Entry, md: Dict[str, Dict[str, str]]) -> str:
-    if col in LOCAL_BY.get(entry[1], {}):
-        return LOCAL_BY[entry[1]][col]
+    for key in (short, entry[1]):  # one wrapper's own text, then its table's
+        if col in LOCAL_BY.get(key, {}):
+            return LOCAL_BY[key][col]
     if col in LOCAL:
         return LOCAL[col]
     rows = md.get(_md_route(entry[0]), {})

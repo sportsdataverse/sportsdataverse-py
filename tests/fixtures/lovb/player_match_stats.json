@@ -1,0 +1,1542 @@
+{
+ "boxScore": {
+  "mainMatch": [
+   {
+    "id": "61066",
+    "athlete": {
+     "id": "252",
+     "slug": "reagan-rutherford",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 3,
+    "defense_digs_created": 7,
+    "points": 17,
+    "attack_effic": 0.154,
+    "attack_kill_percentage": 0.288,
+    "attack_kills": 15,
+    "attack_e": 4,
+    "attack_b": 3,
+    "attack_att": 52,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 3,
+    "serving_opp_in_sys": 0.2727272727272727,
+    "serving_att": 11,
+    "block_blks": 2,
+    "block_blks_good": 4,
+    "block_blks_att": 15,
+    "block_pos_tch_percentage": 0.26666666666666666,
+    "defense_digs": 8,
+    "defense_dig_percentage": 0.889,
+    "defense_digs_total": 9,
+    "setting_assist": 1,
+    "setting_effic": 0.25,
+    "setting_success": 1,
+    "setting_total": 4
+   },
+   {
+    "id": "61083",
+    "athlete": {
+     "id": "75",
+     "slug": "anne-buijs",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 3,
+    "defense_digs_created": 11,
+    "points": 16,
+    "attack_effic": 0.343,
+    "attack_kill_percentage": 0.371,
+    "attack_kills": 13,
+    "attack_e": 1,
+    "attack_b": 0,
+    "attack_att": 35,
+    "reception_made": 11,
+    "reception_in_sys_percentage": 0.6111111111111112,
+    "reception_error": 1,
+    "reception_att": 18,
+    "serving_ace": 0,
+    "serving_e": 1,
+    "serving_opp_att": 7,
+    "serving_opp_in_sys": 0.6363636363636364,
+    "serving_att": 12,
+    "block_blks": 3,
+    "block_blks_good": 5,
+    "block_blks_att": 10,
+    "block_pos_tch_percentage": 0.5,
+    "defense_digs": 13,
+    "defense_dig_percentage": 0.813,
+    "defense_digs_total": 16,
+    "setting_assist": 1,
+    "setting_effic": 0.3333333333333333,
+    "setting_success": 1,
+    "setting_total": 3
+   },
+   {
+    "id": "61070",
+    "athlete": {
+     "id": "194",
+     "slug": "madisen-skinner",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 3,
+    "defense_digs_created": 5,
+    "points": 12,
+    "attack_effic": 0.143,
+    "attack_kill_percentage": 0.286,
+    "attack_kills": 12,
+    "attack_e": 3,
+    "attack_b": 3,
+    "attack_att": 42,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 2,
+    "serving_opp_att": 3,
+    "serving_opp_in_sys": 0.5,
+    "serving_att": 8,
+    "block_blks": 0,
+    "block_blks_good": 1,
+    "block_blks_att": 6,
+    "block_pos_tch_percentage": 0.16666666666666666,
+    "defense_digs": 8,
+    "defense_dig_percentage": 0.571,
+    "defense_digs_total": 14,
+    "setting_assist": 1,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 5
+   },
+   {
+    "id": "61081",
+    "athlete": {
+     "id": "104",
+     "slug": "madi-bank",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 3,
+    "defense_digs_created": 14,
+    "points": 11,
+    "attack_effic": 0.25,
+    "attack_kill_percentage": 0.278,
+    "attack_kills": 10,
+    "attack_e": 0,
+    "attack_b": 1,
+    "attack_att": 36,
+    "reception_made": 13,
+    "reception_in_sys_percentage": 0.5652173913043478,
+    "reception_error": 0,
+    "reception_att": 23,
+    "serving_ace": 1,
+    "serving_e": 2,
+    "serving_opp_att": 7,
+    "serving_opp_in_sys": 0.6363636363636364,
+    "serving_att": 13,
+    "block_blks": 0,
+    "block_blks_good": 2,
+    "block_blks_att": 8,
+    "block_pos_tch_percentage": 0.25,
+    "defense_digs": 15,
+    "defense_dig_percentage": 0.882,
+    "defense_digs_total": 17,
+    "setting_assist": 3,
+    "setting_effic": 0.25,
+    "setting_success": 2,
+    "setting_total": 8
+   },
+   {
+    "id": "61059",
+    "athlete": {
+     "id": "300",
+     "slug": "jaelyn-keene",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 3,
+    "defense_digs_created": 0,
+    "points": 10,
+    "attack_effic": 0.643,
+    "attack_kill_percentage": 0.714,
+    "attack_kills": 10,
+    "attack_e": 0,
+    "attack_b": 1,
+    "attack_att": 14,
+    "reception_made": 1,
+    "reception_in_sys_percentage": 1,
+    "reception_error": 0,
+    "reception_att": 1,
+    "serving_ace": 0,
+    "serving_e": 1,
+    "serving_opp_att": 5,
+    "serving_opp_in_sys": 0.7142857142857143,
+    "serving_att": 8,
+    "block_blks": 0,
+    "block_blks_good": 6,
+    "block_blks_att": 9,
+    "block_pos_tch_percentage": 0.6666666666666666,
+    "defense_digs": 2,
+    "defense_dig_percentage": 1,
+    "defense_digs_total": 2,
+    "setting_assist": 1,
+    "setting_effic": 0.25,
+    "setting_success": 1,
+    "setting_total": 4
+   },
+   {
+    "id": "61082",
+    "athlete": {
+     "id": "101",
+     "slug": "rebekah-allick",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 3,
+    "defense_digs_created": 0,
+    "points": 8,
+    "attack_effic": 0.267,
+    "attack_kill_percentage": 0.4,
+    "attack_kills": 6,
+    "attack_e": 1,
+    "attack_b": 1,
+    "attack_att": 15,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 1,
+    "serving_e": 2,
+    "serving_opp_att": 2,
+    "serving_opp_in_sys": 0.2857142857142857,
+    "serving_att": 9,
+    "block_blks": 1,
+    "block_blks_good": 2,
+    "block_blks_att": 11,
+    "block_pos_tch_percentage": 0.18181818181818182,
+    "defense_digs": 3,
+    "defense_dig_percentage": 1,
+    "defense_digs_total": 3,
+    "setting_assist": 1,
+    "setting_effic": 0.5,
+    "setting_success": 1,
+    "setting_total": 2
+   },
+   {
+    "id": "61084",
+    "athlete": {
+     "id": "74",
+     "slug": "jordan-larson",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 3,
+    "defense_digs_created": 10,
+    "points": 7,
+    "attack_effic": 0.077,
+    "attack_kill_percentage": 0.192,
+    "attack_kills": 5,
+    "attack_e": 3,
+    "attack_b": 0,
+    "attack_att": 26,
+    "reception_made": 11,
+    "reception_in_sys_percentage": 0.55,
+    "reception_error": 1,
+    "reception_att": 20,
+    "serving_ace": 0,
+    "serving_e": 1,
+    "serving_opp_att": 11,
+    "serving_opp_in_sys": 0.5789473684210527,
+    "serving_att": 20,
+    "block_blks": 2,
+    "block_blks_good": 3,
+    "block_blks_att": 7,
+    "block_pos_tch_percentage": 0.42857142857142855,
+    "defense_digs": 11,
+    "defense_dig_percentage": 0.846,
+    "defense_digs_total": 13,
+    "setting_assist": 4,
+    "setting_effic": 0.3333333333333333,
+    "setting_success": 4,
+    "setting_total": 12
+   },
+   {
+    "id": "61060",
+    "athlete": {
+     "id": "285",
+     "slug": "brooke-nuneviller",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 2,
+    "sets_started": 1,
+    "defense_digs_created": 10,
+    "points": 7,
+    "attack_effic": 0.211,
+    "attack_kill_percentage": 0.263,
+    "attack_kills": 5,
+    "attack_e": 0,
+    "attack_b": 1,
+    "attack_att": 19,
+    "reception_made": 10,
+    "reception_in_sys_percentage": 0.5263157894736842,
+    "reception_error": 0,
+    "reception_att": 19,
+    "serving_ace": 1,
+    "serving_e": 0,
+    "serving_opp_att": 5,
+    "serving_opp_in_sys": 0.5555555555555556,
+    "serving_att": 9,
+    "block_blks": 1,
+    "block_blks_good": 1,
+    "block_blks_att": 2,
+    "block_pos_tch_percentage": 0.5,
+    "defense_digs": 12,
+    "defense_dig_percentage": 0.923,
+    "defense_digs_total": 13,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 3
+   },
+   {
+    "id": "61074",
+    "athlete": {
+     "id": "179",
+     "slug": "asjia-oneal",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 3,
+    "defense_digs_created": 2,
+    "points": 6,
+    "attack_effic": 0.267,
+    "attack_kill_percentage": 0.333,
+    "attack_kills": 5,
+    "attack_e": 1,
+    "attack_b": 0,
+    "attack_att": 15,
+    "reception_made": 1,
+    "reception_in_sys_percentage": 1,
+    "reception_error": 0,
+    "reception_att": 1,
+    "serving_ace": 0,
+    "serving_e": 1,
+    "serving_opp_att": 5,
+    "serving_opp_in_sys": 0.5,
+    "serving_att": 11,
+    "block_blks": 1,
+    "block_blks_good": 11,
+    "block_blks_att": 20,
+    "block_pos_tch_percentage": 0.55,
+    "defense_digs": 2,
+    "defense_dig_percentage": 0.667,
+    "defense_digs_total": 3,
+    "setting_assist": 0,
+    "setting_effic": -1,
+    "setting_success": -1,
+    "setting_total": 1
+   },
+   {
+    "id": "61080",
+    "athlete": {
+     "id": "107",
+     "slug": "bella-bergmark",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 3,
+    "defense_digs_created": 0,
+    "points": 5,
+    "attack_effic": 0.083,
+    "attack_kill_percentage": 0.25,
+    "attack_kills": 3,
+    "attack_e": 0,
+    "attack_b": 2,
+    "attack_att": 12,
+    "reception_made": 1,
+    "reception_in_sys_percentage": 0.3333333333333333,
+    "reception_error": 0,
+    "reception_att": 3,
+    "serving_ace": 0,
+    "serving_e": 1,
+    "serving_opp_att": 5,
+    "serving_opp_in_sys": 1,
+    "serving_att": 6,
+    "block_blks": 2,
+    "block_blks_good": 9,
+    "block_blks_att": 20,
+    "block_pos_tch_percentage": 0.45,
+    "defense_digs": 0,
+    "defense_dig_percentage": 0,
+    "defense_digs_total": 1,
+    "setting_assist": 1,
+    "setting_effic": 0.5,
+    "setting_success": 1,
+    "setting_total": 2
+   },
+   {
+    "id": "61061",
+    "athlete": {
+     "id": "281",
+     "slug": "camryn_haworth",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 3,
+    "defense_digs_created": 9,
+    "points": 5,
+    "attack_effic": 0.286,
+    "attack_kill_percentage": 0.286,
+    "attack_kills": 2,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 7,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 2,
+    "serving_e": 1,
+    "serving_opp_att": 6,
+    "serving_opp_in_sys": 0.46153846153846156,
+    "serving_att": 14,
+    "block_blks": 1,
+    "block_blks_good": 2,
+    "block_blks_att": 5,
+    "block_pos_tch_percentage": 0.4,
+    "defense_digs": 9,
+    "defense_dig_percentage": 0.75,
+    "defense_digs_total": 12,
+    "setting_assist": 21,
+    "setting_effic": 0.12195121951219512,
+    "setting_success": 10,
+    "setting_total": 82
+   },
+   {
+    "id": "61079",
+    "athlete": {
+     "id": "114",
+     "slug": "claire-chaussee",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 2,
+    "sets_started": 2,
+    "defense_digs_created": 1,
+    "points": 4,
+    "attack_effic": -0.067,
+    "attack_kill_percentage": 0.267,
+    "attack_kills": 4,
+    "attack_e": 3,
+    "attack_b": 2,
+    "attack_att": 15,
+    "reception_made": 6,
+    "reception_in_sys_percentage": 0.8571428571428571,
+    "reception_error": 0,
+    "reception_att": 7,
+    "serving_ace": 0,
+    "serving_e": 1,
+    "serving_opp_att": 3,
+    "serving_opp_in_sys": 1,
+    "serving_att": 4,
+    "block_blks": 0,
+    "block_blks_good": 2,
+    "block_blks_att": 4,
+    "block_pos_tch_percentage": 0.5,
+    "defense_digs": 2,
+    "defense_dig_percentage": 0.667,
+    "defense_digs_total": 3,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 1
+   },
+   {
+    "id": "61078",
+    "athlete": {
+     "id": "120",
+     "slug": "ana-carolina-da-silva",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 0,
+    "defense_digs_created": 1,
+    "points": 1,
+    "attack_effic": -0.5,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 1,
+    "attack_b": 0,
+    "attack_att": 2,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 3,
+    "serving_opp_in_sys": 0.75,
+    "serving_att": 4,
+    "block_blks": 1,
+    "block_blks_good": 1,
+    "block_blks_att": 2,
+    "block_pos_tch_percentage": 0.5,
+    "defense_digs": 2,
+    "defense_dig_percentage": 1,
+    "defense_digs_total": 2,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61065",
+    "athlete": {
+     "id": "267",
+     "slug": "lindsay-krause-wilderman",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 2,
+    "sets_started": 0,
+    "defense_digs_created": 1,
+    "points": 1,
+    "attack_effic": 0.2,
+    "attack_kill_percentage": 0.2,
+    "attack_kills": 1,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 5,
+    "reception_made": 1,
+    "reception_in_sys_percentage": 1,
+    "reception_error": 0,
+    "reception_att": 1,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 1,
+    "defense_dig_percentage": 1,
+    "defense_digs_total": 1,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61057",
+    "athlete": {
+     "id": "313",
+     "slug": "elise-ferreira",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 2,
+    "sets_started": 0,
+    "defense_digs_created": 5,
+    "points": 1,
+    "attack_effic": 0.5,
+    "attack_kill_percentage": 0.5,
+    "attack_kills": 1,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 2,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 1,
+    "serving_opp_in_sys": 0.5,
+    "serving_att": 2,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 1,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 6,
+    "defense_dig_percentage": 0.857,
+    "defense_digs_total": 7,
+    "setting_assist": 9,
+    "setting_effic": 0.18181818181818182,
+    "setting_success": 6,
+    "setting_total": 33
+   },
+   {
+    "id": "61056",
+    "athlete": {
+     "id": "318",
+     "slug": "ella-foti",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 3,
+    "defense_digs_created": 17,
+    "points": 1,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 4,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 1,
+    "serving_opp_att": 8,
+    "serving_opp_in_sys": 0.7272727272727273,
+    "serving_att": 12,
+    "block_blks": 1,
+    "block_blks_good": 5,
+    "block_blks_att": 11,
+    "block_pos_tch_percentage": 0.45454545454545453,
+    "defense_digs": 20,
+    "defense_dig_percentage": 1,
+    "defense_digs_total": 20,
+    "setting_assist": 31,
+    "setting_effic": 0.2127659574468085,
+    "setting_success": 20,
+    "setting_total": 94
+   },
+   {
+    "id": "61077",
+    "athlete": {
+     "id": "129",
+     "slug": "juliann-faucette",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 1,
+    "sets_started": 0,
+    "defense_digs_created": 0,
+    "points": 0,
+    "attack_effic": -0.25,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 1,
+    "attack_att": 4,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 1,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 0,
+    "defense_dig_percentage": 0,
+    "defense_digs_total": 0,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61076",
+    "athlete": {
+     "id": "170",
+     "slug": "bailey-miller",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 0,
+    "sets_started": 0,
+    "defense_digs_created": 0,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 0,
+    "defense_dig_percentage": 0,
+    "defense_digs_total": 0,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61075",
+    "athlete": {
+     "id": "175",
+     "slug": "beatrice-negretti",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 0,
+    "defense_digs_created": 1,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 3,
+    "serving_opp_in_sys": 0.6,
+    "serving_att": 5,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 2,
+    "defense_dig_percentage": 1,
+    "defense_digs_total": 2,
+    "setting_assist": 1,
+    "setting_effic": 1,
+    "setting_success": 1,
+    "setting_total": 1
+   },
+   {
+    "id": "61073",
+    "athlete": {
+     "id": "187",
+     "slug": "lexi-rodriguez",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 0,
+    "defense_digs_created": 11,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 13,
+    "reception_in_sys_percentage": 0.65,
+    "reception_error": 1,
+    "reception_att": 20,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 13,
+    "defense_dig_percentage": 0.813,
+    "defense_digs_total": 16,
+    "setting_assist": 3,
+    "setting_effic": 0.09090909090909091,
+    "setting_success": 1,
+    "setting_total": 11
+   },
+   {
+    "id": "61072",
+    "athlete": {
+     "id": "190",
+     "slug": "julia-sangiacomo",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 0,
+    "sets_started": 0,
+    "defense_digs_created": 0,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 0,
+    "defense_dig_percentage": 0,
+    "defense_digs_total": 0,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61071",
+    "athlete": {
+     "id": "192",
+     "slug": "vicky-savard",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 0,
+    "sets_started": 0,
+    "defense_digs_created": 0,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 0,
+    "defense_dig_percentage": 0,
+    "defense_digs_total": 0,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61069",
+    "athlete": {
+     "id": "208",
+     "slug": "lauren-briseno",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 0,
+    "defense_digs_created": 8,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 8,
+    "reception_in_sys_percentage": 0.47058823529411764,
+    "reception_error": 1,
+    "reception_att": 17,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 13,
+    "defense_dig_percentage": 0.813,
+    "defense_digs_total": 16,
+    "setting_assist": 3,
+    "setting_effic": 0.3,
+    "setting_success": 3,
+    "setting_total": 10
+   },
+   {
+    "id": "61068",
+    "athlete": {
+     "id": "217",
+     "slug": "molly-mccage",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 0,
+    "sets_started": 0,
+    "defense_digs_created": 0,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 0,
+    "defense_dig_percentage": 0,
+    "defense_digs_total": 0,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61067",
+    "athlete": {
+     "id": "245",
+     "slug": "sabrina-starks",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 0,
+    "sets_started": 0,
+    "defense_digs_created": 0,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 0,
+    "defense_dig_percentage": 0,
+    "defense_digs_total": 0,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61064",
+    "athlete": {
+     "id": "268",
+     "slug": "skyy-howard",
+     "pro_team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "5",
+     "slug": "lovb-nebraska-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 0,
+    "sets_started": 0,
+    "defense_digs_created": 0,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 0,
+    "defense_dig_percentage": 0,
+    "defense_digs_total": 0,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61063",
+    "athlete": {
+     "id": "270",
+     "slug": "keyt-alves",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 1,
+    "sets_started": 0,
+    "defense_digs_created": 1,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 1,
+    "reception_in_sys_percentage": 0.25,
+    "reception_error": 1,
+    "reception_att": 4,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 2,
+    "defense_dig_percentage": 1,
+    "defense_digs_total": 2,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61062",
+    "athlete": {
+     "id": "272",
+     "slug": "sherridan-atkinson",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 0,
+    "sets_started": 0,
+    "defense_digs_created": 0,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 0,
+    "defense_dig_percentage": 0,
+    "defense_digs_total": 0,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61058",
+    "athlete": {
+     "id": "310",
+     "slug": "nicole-drewnick",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 0,
+    "sets_started": 0,
+    "defense_digs_created": 0,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 0,
+    "defense_dig_percentage": 0,
+    "defense_digs_total": 0,
+    "setting_assist": 0,
+    "setting_effic": 0,
+    "setting_success": 0,
+    "setting_total": 0
+   },
+   {
+    "id": "61055",
+    "athlete": {
+     "id": "324",
+     "slug": "jennifer-nogueras-seilhamer",
+     "pro_team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball"
+     }
+    },
+    "opponent": {
+     "id": "2",
+     "slug": "lovb-austin-volleyball"
+    },
+    "game": {
+     "id": "157"
+    },
+    "season": {
+     "id": "3"
+    },
+    "sets_played": 3,
+    "sets_started": 0,
+    "defense_digs_created": 1,
+    "points": 0,
+    "attack_effic": 0,
+    "attack_kill_percentage": 0,
+    "attack_kills": 0,
+    "attack_e": 0,
+    "attack_b": 0,
+    "attack_att": 0,
+    "reception_made": 0,
+    "reception_in_sys_percentage": 0,
+    "reception_error": 0,
+    "reception_att": 0,
+    "serving_ace": 0,
+    "serving_e": 0,
+    "serving_opp_att": 0,
+    "serving_opp_in_sys": 0,
+    "serving_att": 0,
+    "block_blks": 0,
+    "block_blks_good": 0,
+    "block_blks_att": 0,
+    "block_pos_tch_percentage": 0,
+    "defense_digs": 2,
+    "defense_dig_percentage": 1,
+    "defense_digs_total": 2,
+    "setting_assist": 4,
+    "setting_effic": 0.13333333333333333,
+    "setting_success": 2,
+    "setting_total": 15
+   }
+  ],
+  "goldenSet": []
+ },
+ "gameId": 157,
+ "_request": {
+  "season": "2027",
+  "match": "261216-neb-atx"
+ }
+}

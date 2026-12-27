@@ -7,6 +7,10 @@
     "sha256": "bfc26279ddaddaed506eefdbb7ac61bf9ec90e8f6ffd1f75f2d056986a4a925e",
     "trainer": "tools/fit_third_down_curves.py"
   },
+  "cfb/models/cfb_yards_projection.json": {
+    "sha256": "5bbd20607ab892f9e0ff111a99b0b217b66adabb45dafebae5fe83dcaf6c26a6",
+    "trainer": "tools/models/cfb_yards_projection/fit.py"
+  },
   "cfb/models/punt_distribution.parquet": {
     "sha256": "cc768a79587c85955f9deafbe47d63d6fdf25884e21e82534af51ce8ed7dd037",
     "frozen_legacy": "External punt table without a retained local fit"
@@ -18,6 +22,10 @@
   "cricket/models/cricket_winprob_calibration.parquet": {
     "sha256": "c7dc913e7188bfaefb4be7e6fbc7d5004034ad5d09dceeb706e0f0a4050f6561",
     "trainer": "tools/models/league_ports/fit_cricket_resource_surface.py"
+  },
+  "hockeytech/models/hockey_league_translation.json": {
+    "sha256": "8bae7fdefde6d3958c816b71e740470fc500669d0ba20a0bb688c1f30ba9d77c",
+    "trainer": "tools/fit_hockey_league_translation.py"
   },
   "mbb/models/mbb_archetypes.json": {
     "sha256": "34f4707e785a6a98e6d92557d77b1bcc8699442a5d94db99af2eef40caf7deef",
@@ -79,6 +87,10 @@
     "sha256": "4771ce3ce83e35a7c761785c95320e31d17049785c66d43b7ffcaad772cf77a2",
     "trainer": "tools/models/nba_draft/fit_pick_curve.py"
   },
+  "nba/models/nba_play_chance.npz": {
+    "sha256": "9e7bc6130833099eedf9abcb2c4b7d5cb28f2c96712df14a2aa28b8d8d8c9f60",
+    "trainer": "tools/models/nba_projected_box/train_play_chance.py"
+  },
   "nba/models/nba_play_style_defense_player.json": {
     "sha256": "b87473d8810327c278a930a57dd881d4a1a7159a9333e6df2ceb6c7a07a20126",
     "trainer": "tools/models/play_style/fit_play_style.py"
@@ -138,6 +150,10 @@
   "nhl/models/nhl_in_game_wp.json": {
     "sha256": "637a864d50659f21bad715d5c926d545b908bb7656c88f9986fd9ebb99f46884",
     "trainer": "tools/models/nhl_prediction/train_in_game_wp.py"
+  },
+  "nhl/models/pwhl_in_game_wp.json": {
+    "sha256": "9f15b124af89e2aad75cd28f309974f7e58e5bdfd64b2cdcee6adc4ad358de62",
+    "trainer": "tools/models/pwhl_prediction/train_pwhl_in_game_wp.py"
   },
   "soccer/models/xthreat_statsbomb_open.json": {
     "sha256": "3e48f396021c5a7d65471736b538296b768ca404eecfad9f31a5b636fa6173c6",

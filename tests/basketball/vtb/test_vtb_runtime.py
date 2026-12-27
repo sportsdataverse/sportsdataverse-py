@@ -14,6 +14,7 @@ import pytest
 import requests
 
 from sportsdataverse.basketball import basketball_runtime as bb
+from sportsdataverse.basketball import vtb
 from sportsdataverse.basketball.vtb import vtb_infobasket_runtime as ib
 from sportsdataverse.basketball.vtb import vtb_league_runtime as lg
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -329,6 +330,51 @@ def test_a_stub_game_without_two_teams_is_refused(transport):
         ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})
 
 
+@pytest.mark.parametrize(
+    "field,value,refused", [("DisplayNumber", "99", False), ("Points", 31, True), ("TeamNumber", 2, True)]
+)
+def test_a_player_listed_twice_is_refused_unless_only_the_number_differs(field, value, refused, transport):
+    def mutate(d):
+        players = d["GameTeams"][0]["Players"]
+        players.append({**players[0], field: value})
+
+    transport({"/Widget/GetOnline/921391": _online(mutate)})
+    if not refused:
+        assert ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})["Online"]["GameID"] == 921391
+        return
+    with pytest.raises(AssetFetchError, match=r"game 921391 lists person \d+ twice"):
+        ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})
+
+
+def test_a_player_listed_twice_with_the_id_once_as_text_is_one_player(transport):
+    def mutate(d):
+        players = d["GameTeams"][0]["Players"]
+        players.append({**players[0], "DisplayNumber": "99", "PersonID": f"{players[0]['PersonID']}.0"})
+
+    transport({"/Widget/GetOnline/921391": _online(mutate)})
+    got = ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})
+    who = got["GameTeams"][0]["Players"][0]["PersonID"]
+    assert vtb.parse_vtb_infobasket_box_score(got)["person_id"].to_list().count(who) == 1
+
+
+def test_a_player_listed_for_both_clubs_is_refused(transport):
+    def mutate(d):
+        home, away = d["GameTeams"]
+        away["Players"].append(dict(home["Players"][0]))
+
+    transport({"/Widget/GetOnline/921391": _online(mutate)})
+    with pytest.raises(AssetFetchError, match=r"game 921391 lists person \d+ twice, for both clubs"):
+        ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})
+
+
+def test_a_person_id_of_a_wrong_type_does_not_break_the_page_check(transport):
+    def mutate(d):
+        d["GameTeams"][0]["Players"][0]["PersonID"] = [1]
+
+    transport({"/Widget/GetOnline/921391": _online(mutate)})
+    assert ib._get(f"{IB}/Widget/GetOnline/921391", {"format": "json"})["Online"]["GameID"] == 921391
+
+
 def test_the_game_page_needs_its_id_and_a_final_status(transport):
     page = raw("vtb_infobasket", "captures/Widget__GamePage__gameId__2026.json")
     live = {**page, "GameStatus": 2}
@@ -405,19 +451,70 @@ def test_the_stage_tree_and_standings_must_be_the_ones_asked_for(transport):
         ib._get(f"{IB}/Widget/CompTeamResults/1")
 
 
-def test_a_partial_team_stats_page_is_refused_and_an_empty_one_is_no_data(transport):
+def test_a_short_team_stats_page_is_refused_and_an_empty_one_is_no_data(transport):
     full = {"Count": 2, "Page": 0, "Pages": 1, "Stats": [{"TeamID": 1}, {"TeamID": 2}]}
-    paged = {**full, "Pages": 3}
     short = {**full, "Stats": [{"TeamID": 1}]}
     empty = {"Count": 0, "Page": 0, "Pages": 1, "Stats": []}
-    transport({"/Comp/GetSeasonsForTag": _seasons(), "/Comp/GetTeamStats/50714": [_response(body=full), _response(body=paged),
-               _response(body=short), _response(body=empty)]})  # fmt: skip
+    transport({"/Comp/GetSeasonsForTag": _seasons(), "/Comp/GetTeamStats/50714": [_response(body=full), _response(body=short),
+               _response(body=empty)]})  # fmt: skip
     assert ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})["Stats"]
-    for _ in range(2):
-        with pytest.raises(AssetFetchError, match="partial page"):
-            ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
+    with pytest.raises(AssetFetchError, match="partial page"):
+        ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
     with pytest.raises(NoDataError):
         ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
+
+
+def test_team_stats_over_two_pages_come_as_one_table(transport):
+    """The real 2025-26 body cut in two, as the site cuts a season with more than 16 clubs."""
+    whole = raw("vtb_infobasket", "full/team_stats_50714.json.gz")
+    first = {**whole, "Pages": 2, "Stats": whole["Stats"][:7]}
+    second = {**first, "Page": 1, "Stats": whole["Stats"][7:]}
+    other = {**second, "Count": 99}
+    twice = {**second, "Stats": whole["Stats"][6:]}
+    lacking = {**second, "Stats": whole["Stats"][8:]}
+    answers = [first, second, first, first, first, other, first, twice, first, lacking, second]
+    router = transport({"/Comp/GetSeasonsForTag": _seasons(), "/Comp/GetTeamStats/50714": [_response(body=a) for a in answers]})  # fmt: skip
+    got = ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
+    assert [t["TeamID"] for t in got["Stats"]] == [t["TeamID"] for t in whole["Stats"]]
+    assert [c["params"].get("page") for c in router.calls[1:]] == [0, 1]
+    for problem in ("asked for page 1", "asked for page 1", "on two of the", "partial page"):
+        with pytest.raises(AssetFetchError, match=problem):
+            ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
+    with pytest.raises(AssetFetchError, match="partial page"):  # a later page alone is not the season
+        ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 1})
+
+
+@pytest.mark.parametrize(
+    ("later", "error", "problem"),
+    [
+        (204, AssetFetchError, "page 1 of 2"),
+        (404, AssetFetchError, "page 1 of 2"),
+        ("empty", AssetFetchError, "page 1 of 2"),
+        (400, ValueError, "rejected the request: HTTP 400"),
+        (422, ValueError, "rejected the request: HTTP 422"),
+    ],
+)
+def test_a_missing_later_page_is_unknown_not_no_data(transport, later, error, problem):
+    whole = raw("vtb_infobasket", "full/team_stats_50714.json.gz")
+    first = {**whole, "Pages": 2, "Stats": whole["Stats"][:7]}
+    second = _response(body={**first, "Page": 1, "Stats": []})
+    if later != "empty":
+        second.status_code, second._content = later, b""
+    transport({"/Comp/GetSeasonsForTag": _seasons(), "/Comp/GetTeamStats/50714": [_response(body=first), second]})
+    with pytest.raises(error, match=problem):
+        ib._get(f"{IB}/Comp/GetTeamStats/2026", {"page": 0})
+
+
+def test_the_later_pages_get_the_callers_options(monkeypatch):
+    seen = []
+    monkeypatch.setattr(
+        ib,
+        "_fetch",
+        lambda url, wire, **kw: seen.append((wire["page"], kw)) or {"Page": 1, "Count": 2, "Stats": [{"TeamID": 2}]},
+    )
+    page0 = {"Page": 0, "Pages": 2, "Count": 2, "Stats": [{"TeamID": 1}]}
+    assert len(ib._all_pages("u", {"page": 0, "tag": "vtb"}, page0, proxy="p", headers={"a": "b"})["Stats"]) == 2
+    assert seen == [(1, {"proxy": "p", "headers": {"a": "b"}})]
 
 
 # --- personal data ------------------------------------------------------------------------------------------------------

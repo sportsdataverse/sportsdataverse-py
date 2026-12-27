@@ -52,6 +52,7 @@ def test_mbb_flat_bindings_and_historical_collisions():
         "mbb_pregame_projections",
         "mbb_player_game_expected_box",
         "mbb_player_season_box_rates",
+        "mbb_player_season_ranks",
         "mbb_ncaa_tournament",
     ):
         assert getattr(sdv, name) is getattr(mbb, name)

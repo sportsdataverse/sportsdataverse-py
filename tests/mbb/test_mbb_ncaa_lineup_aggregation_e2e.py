@@ -24,6 +24,7 @@ enriched.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -32,8 +33,10 @@ from sportsdataverse.mbb import mbb_ncaa_lineup_aggregation as agg
 from sportsdataverse.mbb.mbb_lineup_stats import calculate_aggregated_lineup_stats, lineup_to_team_report
 from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import get_box_lineup
 from sportsdataverse.mbb.mbb_ncaa_data_quality import ParseError
+from sportsdataverse.mbb.mbb_ncaa_lineup_enrich import create_player_events
 from sportsdataverse.mbb.mbb_ncaa_models import LineupEvent, TeamId
 from sportsdataverse.mbb.mbb_ncaa_pbp_parser import create_lineup_data
+from sportsdataverse.mbb.mbb_ratings import build_o_rtg
 from sportsdataverse.mbb.mbb_rapm import (
     DEFAULT_RAPM_CONFIG,
     build_player_context,
@@ -118,3 +121,32 @@ def test_rapm_excludes_whole_lineups_without_a_retained_player() -> None:
     assert sum(bool(row.get("rapmRemove")) for row in buckets) == 6
     for key in ("off_poss", "def_poss"):
         assert ctx["team_info"][key]["value"] == 49
+
+
+def test_offensive_credit_on_the_short_stints() -> None:
+    """A zero-shot stint can still earn free-throw credit. A player with no usage has no rating."""
+    box = get_box_lineup("individual_stats_5722355.html", _BOX_HTML, TeamId(_TEAM), format_version=1)
+    assert not isinstance(box, list)
+    events = _load_and_enrich_one_game()
+    for index, seconds, cases in (
+        (8, 39, {"ChKitts": (0, 0, None), "MaDauda": (1, 1, {"value": 50})}),
+        (20, 56, {"BrHall": (0, 2, {"value": 200}), "MiFulwiley": (1, 0, {"value": 0})}),
+    ):
+        event = events[index]
+        assert event.duration_mins * 60 == pytest.approx(seconds)
+        team = agg.lineup_stats_bucket(event)
+        # The player bucket carries the on-court team totals under team_*.
+        shared = {f"team_{k}": v for k, v in team.items() if k.startswith("total_off_")}
+        shared["oppo_total_def_drb"] = team["total_def_drb"]
+        roster = {
+            row.player.code: {
+                **agg.lineup_stats_bucket(replace(event, team_stats=row.player_stats)),
+                **shared,
+            }
+            for row in create_player_events(event, box)
+        }
+        for code, (attempts, ftm, expected) in cases.items():
+            rating, _, _, _, diag = build_o_rtg(roster[code], roster, team, 100.0, True, False)
+            assert rating == expected
+            assert (diag["rawFga"], diag["rawFtm"], diag["ptsProd"]) == (attempts, ftm, ftm)
+            assert (diag["fgPart"], diag["astPart"], diag["ppFg"], diag["ppAssist"]) == (0, 0, 0, 0)

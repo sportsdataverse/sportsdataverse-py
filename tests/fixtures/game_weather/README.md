@@ -1,6 +1,6 @@
 # Game weather fixtures
 
-Real rows captured 2026-12-23 for `tests/tools/test_build_game_weather.py`.
+Real rows for `tests/tools/test_build_game_weather.py`, captured 2026-12-23 (football) and 2026-12-25 (MLB and NHL).
 
 | File | What it is |
 |---|---|
@@ -12,6 +12,12 @@ Real rows captured 2026-12-23 for `tests/tools/test_build_game_weather.py`.
 | `reports.parquet` | the IEM reports of the airports near those three stadiums, 70 minutes either side of the three slices |
 | `locations.parquet`, `venues.parquet` | the `game_locations` rows of 401551752 and 401520216, and the stadiums of these games and the four below from `load_espn_venues` (read again on 2026-12-23 after the `venues` release's roof fix: SoFi Stadium is indoor) |
 | `locations_nfl.parquet`, `nfl_schedule_roofs.parquet` | the `game_locations` rows and nflverse's `game_id`, `espn`, `roof` of four NFL games: 401547403 (Atlanta, closed), 401547417 (Atlanta, open), 401547502 (Denver, outdoors) and 401873187 (Houston, January 2027, no roof yet) |
+| `mlb_schedule_2023.json` | the MLB Stats API's answer to `mlb_games(2023)`, cut to ten games (thirteen listings) |
+| `mlb_plays.parquet` | `inning`, `start_time` and `end_time` of every plate appearance of six games, from the `mlb_pbp` release, with `season` added |
+| `locations_mlb.parquet` | the `game_locations` rows of all of those games |
+| `nhl_reports.json` | the "Period Start" and "Period End" cells of four games' official play-by-play reports (`www.nhl.com/scores/htmlreports`) |
+| `nhl_games.parquet` | `game_id` and `start_utc` of the same four, from `game_locations` |
+| `locations_nhl.parquet`, `venues_nhl.parquet` | the `game_locations` and `load_espn_venues` rows of three 2025-26 games |
 
 The station list is `../venues_weather/ghcnh_station_list_trimmed.csv`.
 
@@ -43,5 +49,32 @@ And the four CFB 2023 games without plays here:
 | 401532447 | Miami University's airport reads 10 °C warmer than its three neighbours all evening |
 | 401551752 | the LA Bowl at SoFi Stadium, under a roof |
 
+MLB games:
+
+| Game | What it shows |
+|---|---|
+| 264394 | 2010, the whole clock an hour late |
+| 287487 | 2011, the first play alone logged an hour early |
+| 287535 | 2011, 16 plays share one start before the game |
+| 529641 | 2018, seven hours of rain before the first pitch |
+| 718777, 718682 | 2023, right; the first is at Wrigley Field |
+| 718776 | Tropicana Field, "Dome" |
+| 718671, 718598 | Chase Field with the roof open and closed |
+| 718603, 718622 | Rogers Centre with the roof open and closed |
+| 717637 | London Stadium |
+| 718203 | Nationals Park, suspended and finished on another day |
+| 716404 | Citi Field, called early and then resumed |
+| 716581 | Coors Field, listed twice: rained out, then played |
+
+NHL games:
+
+| Game | What it shows |
+|---|---|
+| 2013020610 | Ann Arbor 2014, overtime and a shootout |
+| 2020020287 | Lake Tahoe 2021, stopped for eight hours after one period |
+| 2023020573, 2025020641 | Seattle and Miami under an opened roof |
+| 2025020873 | Tampa 2026, outdoors |
+| 2025020014 | an ordinary indoor game |
+
 Sources: SportsDataverse releases (CC BY 4.0), nflverse (CC BY 4.0), IEM ASOS archive (NWS / FAA public-domain reports;
-IEM asks for attribution).
+IEM asks for attribution), the MLB Stats API and the NHL's game reports (facts only).

@@ -1,0 +1,196 @@
+{
+ "items": [
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 4,
+   "position_start": 1,
+   "position_current": 1,
+   "points_start": 408.0,
+   "points_current": 423.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 1,
+   "position_start": 2,
+   "position_current": 2,
+   "points_start": 396.0,
+   "points_current": 421.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 81,
+   "position_start": 3,
+   "position_current": 3,
+   "points_start": 392.0,
+   "points_current": 410.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 63,
+   "position_start": 4,
+   "position_current": 4,
+   "points_start": 309.0,
+   "points_current": 319.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 16,
+   "position_start": 5,
+   "position_current": 5,
+   "points_start": 230.0,
+   "points_current": 242.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 44,
+   "position_start": 6,
+   "position_current": 6,
+   "points_start": 152.0,
+   "points_current": 156.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 12,
+   "position_start": 7,
+   "position_current": 7,
+   "points_start": 150.0,
+   "points_current": 150.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 23,
+   "position_start": 8,
+   "position_current": 8,
+   "points_start": 73.0,
+   "points_current": 73.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 55,
+   "position_start": 9,
+   "position_current": 9,
+   "points_start": 64.0,
+   "points_current": 64.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 14,
+   "position_start": 12,
+   "position_current": 10,
+   "points_start": 48.0,
+   "points_current": 56.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 27,
+   "position_start": 11,
+   "position_current": 11,
+   "points_start": 49.0,
+   "points_current": 51.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 6,
+   "position_start": 10,
+   "position_current": 12,
+   "points_start": 51.0,
+   "points_current": 51.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 87,
+   "position_start": 13,
+   "position_current": 13,
+   "points_start": 41.0,
+   "points_current": 41.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 30,
+   "position_start": 14,
+   "position_current": 14,
+   "points_start": 38.0,
+   "points_current": 38.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 31,
+   "position_start": 16,
+   "position_current": 15,
+   "points_start": 32.0,
+   "points_current": 38.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 18,
+   "position_start": 17,
+   "position_current": 16,
+   "points_start": 32.0,
+   "points_current": 33.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 22,
+   "position_start": 15,
+   "position_current": 17,
+   "points_start": 33.0,
+   "points_current": 33.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 10,
+   "position_start": 18,
+   "position_current": 18,
+   "points_start": 22.0,
+   "points_current": 22.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 5,
+   "position_start": 19,
+   "position_current": 19,
+   "points_start": 19.0,
+   "points_current": 19.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 43,
+   "position_start": 20,
+   "position_current": 20,
+   "points_start": 0.0,
+   "points_current": 0.0
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 7,
+   "position_start": 21,
+   "position_current": 21,
+   "points_start": 0.0,
+   "points_current": 0.0
+  }
+ ],
+ "_request": {
+  "session_key": "9839"
+ }
+}

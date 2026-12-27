@@ -1,0 +1,323 @@
+{
+ "pageInfo": {
+  "page": 0,
+  "numPages": 1,
+  "pageSize": 100,
+  "numEntries": 34
+ },
+ "content": [
+  {
+   "id": 4725,
+   "name": "World Aquatics Championships - Singapore 2025",
+   "venueDateFrom": "2025-07-11T00:00:00Z",
+   "venueDateTo": "2025-08-03T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "SGP",
+    "countryName": "Singapore",
+    "city": "Singapore"
+   },
+   "competitionType": {
+    "id": 2,
+    "name": "World Championships",
+    "code": "WCH",
+    "disciplines": [
+     "SW",
+     "HD",
+     "OW",
+     "SY",
+     "WP",
+     "DV"
+    ]
+   },
+   "disciplines": [
+    "DV",
+    "SW",
+    "SY",
+    "OW",
+    "WP",
+    "HD"
+   ]
+  },
+  {
+   "id": 4732,
+   "name": "World Aquatics Masters Championships - Singapore 2025",
+   "venueDateFrom": "2025-07-26T00:00:00Z",
+   "venueDateTo": "2025-08-22T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "SGP",
+    "countryName": "Singapore",
+    "city": "Singapore"
+   },
+   "competitionType": {
+    "id": 43,
+    "name": "World Masters Championships",
+    "code": "MWC",
+    "disciplines": [
+     "WP",
+     "DV",
+     "SW",
+     "OW",
+     "SY"
+    ]
+   },
+   "disciplines": [
+    "DV",
+    "SW",
+    "SY",
+    "OW",
+    "WP"
+   ]
+  },
+  {
+   "id": 4759,
+   "name": "World Aquatics Junior Swimming Championships 2025",
+   "venueDateFrom": "2025-08-19T00:00:00Z",
+   "venueDateTo": "2025-08-24T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "ROU",
+    "countryName": "Romania",
+    "city": "Otopeni"
+   },
+   "competitionType": {
+    "id": 7,
+    "name": "World Junior Swimming Championships",
+    "code": "SWJC",
+    "disciplines": [
+     "SW"
+    ]
+   },
+   "disciplines": [
+    "SW"
+   ]
+  },
+  {
+   "id": 4998,
+   "name": "2025 FISU World University Games",
+   "venueDateFrom": "2025-07-16T00:00:00Z",
+   "venueDateTo": "2025-07-27T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "GER",
+    "countryName": "Germany",
+    "city": "Berlin"
+   },
+   "competitionType": {
+    "id": 54,
+    "name": "Universiade",
+    "disciplines": [
+     "WP",
+     "DV",
+     "SW",
+     "SY"
+    ]
+   },
+   "disciplines": [
+    "DV",
+    "SW",
+    "WP"
+   ]
+  },
+  {
+   "id": 5000,
+   "name": "Norwegian Long Course Championships 2025",
+   "venueDateFrom": "2025-07-03T00:00:00Z",
+   "venueDateTo": "2025-07-06T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "NOR",
+    "countryName": "Norway",
+    "city": "Rud"
+   },
+   "competitionType": {
+    "id": 73,
+    "name": "National Championships",
+    "disciplines": [
+     "DV",
+     "SW",
+     "OW",
+     "SY"
+    ]
+   },
+   "disciplines": [
+    "SW"
+   ]
+  },
+  {
+   "id": 5001,
+   "name": "Belarus Open Cup 2025",
+   "venueDateFrom": "2025-07-01T00:00:00Z",
+   "venueDateTo": "2025-07-05T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "BLR",
+    "countryName": "Belarus",
+    "city": "Minsk"
+   },
+   "competitionType": {
+    "id": 74,
+    "name": "Open",
+    "disciplines": [
+     "OW",
+     "DV",
+     "SW",
+     "SY"
+    ]
+   },
+   "disciplines": [
+    "SW"
+   ]
+  },
+  {
+   "id": 5004,
+   "name": "2025 European Aquatics Junior Swimming Championships (50m)",
+   "venueDateFrom": "2025-07-01T00:00:00Z",
+   "venueDateTo": "2025-07-06T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "SVK",
+    "countryName": "Slovakia",
+    "city": "Samorin"
+   },
+   "competitionType": {
+    "id": 57,
+    "name": "European Junior Championships",
+    "disciplines": [
+     "SW",
+     "OW",
+     "SY"
+    ]
+   },
+   "disciplines": [
+    "SW"
+   ]
+  },
+  {
+   "id": 5010,
+   "name": "Ontario Swimming Championships 2025",
+   "venueDateFrom": "2025-07-09T00:00:00Z",
+   "venueDateTo": "2025-07-13T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "CAN",
+    "countryName": "Canada",
+    "city": "Toronto"
+   },
+   "competitionType": {
+    "id": 73,
+    "name": "National Championships",
+    "disciplines": [
+     "DV",
+     "SW",
+     "OW",
+     "SY"
+    ]
+   },
+   "disciplines": [
+    "SW"
+   ]
+  },
+  {
+   "id": 5014,
+   "name": "79th All Kinki High School Swimming Championships",
+   "venueDateFrom": "2025-07-21T00:00:00Z",
+   "venueDateTo": "2025-07-23T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "JPN",
+    "countryName": "Japan",
+    "city": "Shiga"
+   },
+   "competitionType": {
+    "id": 63,
+    "name": "Collegiate/School",
+    "disciplines": [
+     "SW"
+    ]
+   },
+   "disciplines": [
+    "SW"
+   ]
+  },
+  {
+   "id": 5015,
+   "name": "Tokai Inter-High School Athletic Meet",
+   "venueDateFrom": "2025-07-17T00:00:00Z",
+   "venueDateTo": "2025-07-20T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "JPN",
+    "countryName": "Japan",
+    "city": "Suzuka"
+   },
+   "competitionType": {
+    "id": 63,
+    "name": "Collegiate/School",
+    "disciplines": [
+     "SW"
+    ]
+   },
+   "disciplines": [
+    "SW"
+   ]
+  },
+  {
+   "id": 5020,
+   "name": "2025 Speedo Canadian Championships (25m)",
+   "venueDateFrom": "2025-08-07T00:00:00Z",
+   "venueDateTo": "2025-08-10T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "CAN",
+    "countryName": "Canada",
+    "city": "Sherbrooke"
+   },
+   "competitionType": {
+    "id": 73,
+    "name": "National Championships",
+    "disciplines": [
+     "DV",
+     "SW",
+     "OW",
+     "SY"
+    ]
+   },
+   "disciplines": [
+    "SW"
+   ]
+  },
+  {
+   "id": 5021,
+   "name": "2025 Slovenian National Championships (50m)",
+   "venueDateFrom": "2025-08-01T00:00:00Z",
+   "venueDateTo": "2025-08-03T00:00:00Z",
+   "dateTbc": false,
+   "location": {
+    "countryCode": "SLO",
+    "countryName": "Slovenia",
+    "city": "Ljubljana"
+   },
+   "competitionType": {
+    "id": 73,
+    "name": "National Championships",
+    "disciplines": [
+     "DV",
+     "SW",
+     "OW",
+     "SY"
+    ]
+   },
+   "disciplines": [
+    "SW"
+   ]
+  }
+ ],
+ "_request": {
+  "disciplines": "SW",
+  "venueDateFrom": "2025-07-01T00:00:00+00:00",
+  "venueDateTo": "2025-08-31T00:00:00+00:00",
+  "pageSize": "100"
+ }
+}

@@ -25,7 +25,84 @@ GET /api/v1/draft/{year} — draft results for a year (optionally one round).
 
 ### Returns {#mlb_draft-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_mlb_api_list`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `bis_player_id` | Int64 | BIS (Baseball Info Solutions) player ID. |
+| `pick_round` | String | Draft round. |
+| `pick_number` | Int64 | Overall pick number. |
+| `display_pick_number` | Int64 | Pick number as displayed. |
+| `round_pick_number` | Int64 | Pick number within the round. |
+| `rank` | Int64 | The player's place in MLB Pipeline's draft ranking; null for a player it did not rank. |
+| `pick_value` | String | Assigned slot/pick value (dollars). |
+| `signing_bonus` | String | Signing bonus (dollars). |
+| `scouting_report` | String | Link to the scouting report. |
+| `blurb` | String | Prospect scouting blurb. |
+| `headshot_link` | String | URL to the player's headshot image. |
+| `is_drafted` | Boolean | Whether the prospect was drafted. |
+| `is_pass` | Boolean | Whether the pick was a pass. |
+| `year` | String | Year of the draft (e.g., 2024). |
+| `home_city` | String | Prospect home city. |
+| `home_country` | String | Prospect home country. |
+| `school_name` | String | School name. |
+| `school_school_class` | String | School class (e.g. 4YR JR, HS SR). |
+| `school_city` | String | City of the player's school. |
+| `school_country` | String | School country. |
+| `school_state` | String | School state. |
+| `person_id` | Int64 | MLB player ID. |
+| `person_full_name` | String | Player full name. |
+| `person_link` | String | API relative link to the person. |
+| `person_first_name` | String | Player first name. |
+| `person_last_name` | String | Player last name. |
+| `person_primary_number` | String | Player uniform number. |
+| `person_birth_date` | String | Birth date (YYYY-MM-DD). |
+| `person_current_age` | Int64 | Current age in years. |
+| `person_birth_city` | String | City of birth. |
+| `person_birth_state_province` | String | State or province of birth. |
+| `person_birth_country` | String | Country of birth. |
+| `person_height` | String | Height (feet and inches). |
+| `person_weight` | Int64 | Weight in pounds. |
+| `person_active` | Boolean | Whether the player is currently active. |
+| `person_primary_position_code` | String | Primary fielding position code. |
+| `person_primary_position_name` | String | Primary fielding position name. |
+| `person_primary_position_type` | String | Primary position type (e.g. Infielder). |
+| `person_primary_position_abbreviation` | String | Primary position abbreviation. |
+| `person_use_name` | String | Preferred first name. |
+| `person_use_last_name` | String | Preferred last name. |
+| `person_middle_name` | String | Player middle name. |
+| `person_boxscore_name` | String | Name as shown in box scores. |
+| `person_gender` | String | Player gender. |
+| `person_is_player` | Boolean | Whether the person is a player. |
+| `person_is_verified` | Boolean | Whether the player profile is verified. |
+| `person_draft_year` | Int64 | Year the player was drafted. |
+| `person_mlb_debut_date` | String | MLB debut date (YYYY-MM-DD). |
+| `person_bat_side_code` | String | Batting side code (L/R/S). |
+| `person_bat_side_description` | String | Batting side description. |
+| `person_pitch_hand_code` | String | Throwing hand code (L/R). |
+| `person_pitch_hand_description` | String | Throwing hand description. |
+| `person_name_first_last` | String | Name in first-last order. |
+| `person_name_slug` | String | URL-friendly name slug. |
+| `person_first_last_name` | String | First and last name. |
+| `person_last_first_name` | String | Name in last, first order. |
+| `person_last_init_name` | String | Last name with first initial. |
+| `person_init_last_name` | String | First initial with last name. |
+| `person_full_fml_name` | String | Full name (first-middle-last). |
+| `person_full_lfm_name` | String | Full name (last-first-middle). |
+| `person_strike_zone_top` | Float64 | Top of the player's strike zone (feet). |
+| `person_strike_zone_bottom` | Float64 | Bottom of the player's strike zone (feet). |
+| `team_spring_league_id` | Int64 | Spring training league ID. |
+| `team_spring_league_name` | String | Spring training league name. |
+| `team_spring_league_link` | String | MLB Stats API relative spring league link. |
+| `team_spring_league_abbreviation` | String | Spring training league abbreviation. |
+| `team_all_star_status` | String | Team all-star status flag. |
+| `team_id` | Int64 | ESPN team id of the team holding the pick. |
+| `team_name` | String | Team name. |
+| `team_link` | String | API link to the team. |
+| `draft_type_code` | String | Draft type code. |
+| `draft_type_description` | String | Draft type description. |
+| `home_state` | String | Prospect home state. |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#mlb_draft-raises}

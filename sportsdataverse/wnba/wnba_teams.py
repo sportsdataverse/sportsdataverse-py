@@ -55,6 +55,6 @@ def espn_wnba_teams(return_as_pandas: bool = False, **kwargs: object) -> pl.Data
         .. _nba_api: https://github.com/swar/nba_api
         .. _hoopR: https://hoopR.sportsdataverse.org
     """
-    url = "http://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams"
+    url = "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams"
     params = {"limit": 1000}
     return _espn_teams.teams_frame(url, params, return_as_pandas, **kwargs)

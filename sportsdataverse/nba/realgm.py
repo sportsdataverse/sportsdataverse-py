@@ -53,6 +53,7 @@ browser and no network; the test suite does exactly that.
 
 from __future__ import annotations
 
+import logging
 import atexit
 import os
 import re
@@ -154,14 +155,14 @@ def realgm_close_browser() -> None:
         if obj is not None:
             try:
                 obj.close()
-            except Exception:  # noqa: BLE001 -- a dead browser must not break teardown
-                pass
+            except Exception as exc:  # noqa: BLE001 -- a dead browser must not break teardown
+                logging.getLogger(__name__).debug("Could not close browser resource (%s)", type(exc).__name__)
     pw = _SESSION.get("playwright")
     if pw is not None:
         try:
             pw.stop()
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as exc:  # noqa: BLE001
+            logging.getLogger(__name__).debug("Could not close playwright (%s)", type(exc).__name__)
     _SESSION.clear()
 
 

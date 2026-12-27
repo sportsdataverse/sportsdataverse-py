@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Play-by-play processing"
 sidebar_label: "Play-by-play processing"
-sidebar_position: 8
+sidebar_position: 9
 description: "WNBA — additional Python functions — Play-by-play processing — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Play-by-play processing
@@ -49,7 +49,9 @@ action's position in the v3 event order, which is recomputed from `v3_pbp` with 
 `ft_in_typed_order`, `ft_in_trip_order` (only where the live ball backs attempt order) and
 `own_sub_after_own_events`; `replay_at_typed_position` through `ft_in_trip_order` need `score_home`
 and `score_away`, and `reb_after_its_miss` and `own_sub_after_own_events` need `team_id`, the
-latter also `player_name`, each read when `v3_pbp` carries it). An
+latter also `player_name`, each read when `v3_pbp` carries it). A coach's challenge request that v3
+files after its ruling, or after free throws ESPN lists after it, goes before them when ESPN lists it before
+them. An
 unaligned row keeps the key of the aligned row before it in the tick, and a tick with no aligned row
 gets the named repairs R1 / R2. A game is placed only when at
 least 95% of its rows align in the first pass (so the second pass changes the order inside a placed
@@ -64,8 +66,8 @@ its tick, and every operation is grouped by `game_id`. Each game is first put ba
 placed frame returned to array order), gets its `home_score` / `away_score` summed again inside
 each tick from the score entering it (the tick's lowest score before a row's points, whatever order the
 rows came in); `end_*_seconds_remaining` and the `lag_` / `lead_` period
-columns keep their array-order sequence by position inside the tick. A game that keeps ESPN's posted
-scores keeps its score columns (they can dip where a basket moves): the builders
+columns keep their array-order sequence by position inside the tick. A game whose
+ESPN scores are kept or patched keeps its score columns (they can dip where a basket moves): the builders
 (`helper_<lg>_play_by_play(..., v3_placement=True)`) leave such a game in array order.
 
 **Parameters**
@@ -107,7 +109,7 @@ The same rows in the new order (games in first-appearance order), `game_play_num
 | `points_attempted` | Int32 | Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type. |
 | `short_description` | String | Shortened version of ESPN's play description text, without score context. |
 | `game_id` | Int32 | Unique game identifier. |
-| `season` | Int32 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int32 | Season, the calendar year it is played in. |
 | `season_type` | Int32 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int32 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
@@ -146,7 +148,7 @@ The same rows in the new order (games in first-appearance order), `game_play_num
 | `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
 | `game_date` | Date | Game date (YYYY-MM-DD). |
 | `game_date_time` | Datetime(time_unit='us', time_zone='America/New_York') | Game start date/time (ISO 8601). |
-| `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays in the order given and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders place or repair only a 'rebuilt' game. |
+| `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays in the order given and equal to the official final on the last play), 'patched' (the feed is missing scoring plays and ESPN's scores fall somewhere: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls) or 'espn' (ESPN's per-play values, kept for every other game). The play-by-play builders place or repair only a 'rebuilt' game. |
 | `order_index` | Int64 | 0-based position of the play in the placed order within its game (Int64); game_play_number keeps ESPN's array position. |
 | `order_repair` | String | The R1 / R2 repair that moved this row, in a game left to R1 / R2 or in a tick of a v3-placed game where no row aligned to v3: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row no named repair moved, including every row v3 placement ordered. |
 | `order_source` | String | Per game: "v3_placement" when its rows were ordered inside each ESPN clock tick by the aligned stats.nba.com / stats.wnba.com v3 actions; otherwise the R1 / R2 result, "espn_array+R1/R2" when a repair moved any row, else "espn_array". The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN's posted scores although a move applies. |
@@ -213,9 +215,10 @@ by `game_id`. A game whose `score_source` is `"rebuilt"` and whose rows moved (a
 or the frame came in another order than the array order) gets its `home_score` / `away_score` summed
 again inside each tick in the repaired order (the builders' rule, crediting `home_team_id` /
 `away_team_id`), from the score entering the tick: the tick's lowest score less that row's points, so
-the result does not depend on the order the rows came in, and the rebuilt score never dips. A game that keeps ESPN's posted scores
-(`score_source` `"espn"`, or no `score_source`) keeps its score columns: a moved basket carries the
-score ESPN posted after its free throw, and the score dips. The `helper_<lg>_play_by_play(...,
+the result does not depend on the order the rows came in, and the rebuilt score never dips. A game
+whose ESPN scores are kept or patched (`score_source` `"espn"` or `"patched"`, or no
+`score_source`) keeps its score columns: a moved basket carries the score of the row it was posted
+on, after its free throw, and the score dips. The `helper_<lg>_play_by_play(...,
 order_repairs=True)` builders repair only rebuilt games; pass `games=` to do the same.
 
 **Parameters**
@@ -255,7 +258,7 @@ The same rows in the repaired order (games in first-appearance order) with three
 | `points_attempted` | Int64 | Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type. |
 | `short_description` | String | Shortened version of ESPN's play description text, without score context. |
 | `game_id` | Int64 | Unique game identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int64 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
@@ -294,7 +297,7 @@ The same rows in the repaired order (games in first-appearance order) with three
 | `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
 | `game_date` | Date | Game date (YYYY-MM-DD). |
 | `game_date_time` | Datetime | Game start date/time (ISO 8601). |
-| `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays in the order given and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders repair only a 'rebuilt' game. |
+| `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays in the order given and equal to the official final on the last play), 'patched' (the feed is missing scoring plays and ESPN's scores fall somewhere: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls) or 'espn' (ESPN's per-play values, kept for every other game). The play-by-play builders repair only a 'rebuilt' game. |
 | `order_index` | Int64 | 0-based position of the play in the repaired order within its game (Int64); game_play_number keeps ESPN's array position. |
 | `order_repair` | String | The repair that moved this row: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row that did not move. |
 | `order_source` | String | Per game: "espn_array+R1/R2" when the repairs moved any row, else "espn_array" (ESPN's array order kept). The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN's posted scores although a repair applies. |
@@ -385,6 +388,11 @@ and returns one row per PBP action with ten Int64 player-ID columns
 (`home_player_1..5` / `away_player_1..5`).  All transformation is
 performed by the shared `nba/` core with `league_id="10"` forwarded
 to the rotation endpoint.  Never raises on malformed payloads.
+
+When `SDV_PY_WNBA_RAW_JSON_DIR` names a raw store that holds the game's
+period-start box scores (`boxscoretraditionalv3_period`, 2006 on), the
+play-by-play fallback starts each period with the five players they list
+instead of inferring them.  They are never requested from the site.
 
 **Parameters**
 
@@ -517,7 +525,8 @@ Builds possessions from the enhanced PBP via
 `~sportsdataverse.nba.nba_possessions.build_possessions`, resolves
 on-court rosters via
 `~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`
-(play-by-play substitutions when the rotation is missing or malformed),
+(play-by-play substitutions when the rotation is missing or malformed,
+with the period starts of `wnba_on_court`),
 then attaches the 5v5 lineups via
 `~sportsdataverse.nba.nba_possessions.attach_possession_lineups`.
 All transformation is performed by the shared `nba/` cores — no WNBA-

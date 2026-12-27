@@ -230,14 +230,23 @@ def test_a_held_ball_opening_a_possession_is_its_hand_over(
 
 @pytest.mark.parametrize("case", ALL)
 def test_free_throw_trips(case: Path | str) -> None:
-    text, df, _ = _load(case)
+    text, df, rows = _load(case)
     ft = df.filter(pl.col("ft_trip_id").is_not_null())
     trips = ft.group_by("ft_trip_id").agg(
         pl.len().alias("n"), pl.col("ft_attempts").max().alias("m"), pl.col("ft_number")
     )
     numbered = trips.filter(pl.col("m").is_not_null())
-    # every numbered trip is whole (the fixtures hold no missed one-and-one front end), and holds one "1 of m"
-    assert numbered.filter(pl.col("n") != pl.col("m")).height == 0
+    # every numbered trip is whole (the fixtures hold no missed one-and-one front end), and holds one "1 of m". A
+    # lane violation by the shooting team takes its last free throw away: only that one may be missing
+    for r in numbered.filter(pl.col("n") != pl.col("m")).iter_rows(named=True):
+        last = max(i for i, p in enumerate(rows) if p["ft_trip_id"] == r["ft_trip_id"])
+        lost = [
+            p
+            for p in rows[last + 1 :]
+            if p["is_turnover"] and p["_team"] == rows[last]["_team"] and p["_sec"] == rows[last]["_sec"]
+        ]
+        assert r["n"] == r["m"] - 1 and sorted(r["ft_number"]) == list(range(1, r["m"]))
+        assert [p["turnover_type_std"] for p in lost] == ["lane_violation"]
     # stats.ncaa.org: the page's "freethrow 1of2" tokens; ESPN: each play's own text ("makes free throw
     # flagrant 1 of 2"), not its type
     plays = text if isinstance(case, str) else "\n".join(df["text"].drop_nulls())
@@ -360,7 +369,7 @@ def test_putback_and_clutch(case: Path | str) -> None:
     last: dict[str, Any] | None = None  # the last live offensive rebound, attempt or dead ball
     home = "home_score"
     margin = 0
-    for r in rows:
+    for i, r in enumerate(rows):
         if r["is_field_goal"]:
             want = (
                 last is not None
@@ -371,9 +380,13 @@ def test_putback_and_clutch(case: Path | str) -> None:
                 and not r["is_assisted"]
             )
             assert r["is_putback"] == want
-        live_oreb = r["is_offensive_rebound"] and not r["is_deadball_rebound"]
-        # any other rebound, a free throw or a timeout kills the ball: an inbound comes before the next shot
-        if live_oreb or r["is_field_goal"] or r["is_rebound"] or r["is_free_throw"] or r["is_timeout"]:
+        live_oreb = r["is_offensive_rebound"] and not r["is_deadball_rebound"] and not r["is_team_play"]
+        # any other rebound, a free throw, a timeout, a held ball or a foul (but the next shot's own) kills the ball: an
+        # inbound comes before the next shot
+        next_shot = next((x["_sec"] for x in rows[i + 1 :] if x["is_field_goal"]), None)
+        foul = r["is_foul"] and r["_sec"] != next_shot
+        dead = any(r[c] for c in ("is_rebound", "is_free_throw", "is_timeout", "is_jump_ball")) or foul
+        if live_oreb or r["is_field_goal"] or dead:
             last = {
                 "kind": "oreb" if live_oreb else "other",
                 "team": r["_team"],
@@ -664,17 +677,35 @@ def test_an_and_one_reads_its_own_next_free_throw() -> None:
     assert ncaa_possession_context(blank)["is_and_one"][make["r"]] is None
 
 
-def test_a_dead_ball_after_the_rebound_is_no_putback() -> None:
-    # a real putback with a dead-ball rebound (the ball knocked out off the defense) keyed between its live
-    # offensive rebound and the shot: the shot follows an inbound, so it is no putback
+@pytest.mark.parametrize(
+    ("change", "want"),
+    [
+        ({"is_deadball_rebound": True}, False),  # the ball knocked out off the defense
+        ({"is_team_play": True}, False),
+        ({"is_rebound": False, "is_offensive_rebound": False, "is_foul": True}, False),
+        ({"is_rebound": False, "is_offensive_rebound": False, "is_foul": True, "at_the_shot": True}, True),
+        ({"is_rebound": False, "is_offensive_rebound": False, "is_jump_ball": True}, False),
+    ],
+    ids=["deadball-rebound", "team-rebound", "foul", "foul-on-the-shot", "held-ball"],
+)
+def test_a_dead_ball_after_the_rebound_is_no_putback(change: dict[str, bool], want: bool) -> None:
+    # a real putback with a dead ball keyed between its live offensive rebound and the shot: the shot follows an
+    # inbound, so it is no putback. A foul at the shot's own clock is the foul on the shot
     _, df = _ncaa("qualifiers/pbp_6388769", *NCAA["qualifiers/pbp_6388769"])
     rows = df.with_row_index("r")
-    shot = rows.filter(pl.col("is_putback")).row(0, named=True)
+    shot = next(  # one later than its rebound, so the two clocks tell the fouls apart
+        r
+        for r in rows.filter(pl.col("is_putback")).iter_rows(named=True)
+        if rows["is_offensive_rebound"][r["r"] - 1] and rows["clock"][r["r"] - 1] != r["clock"]
+    )
     oreb = rows.filter((pl.col("r") < shot["r"]) & pl.col("is_offensive_rebound")).row(-1, named=True)
-    dead = rows.filter(pl.col("r") == oreb["r"]).with_columns(pl.lit(True).alias("is_deadball_rebound"))
+    dead = rows.filter(pl.col("r") == oreb["r"]).with_columns(
+        pl.lit(shot["clock"] if "at_the_shot" in change else oreb["clock"]).alias("clock"),
+        *(pl.lit(v).alias(c) for c, v in change.items() if c != "at_the_shot"),
+    )
     edited = pl.concat([rows.filter(pl.col("r") <= oreb["r"]), dead, rows.filter(pl.col("r") > oreb["r"])])
     out = ncaa_possession_context(edited.drop("r"))
-    assert out["is_putback"][shot["r"] + 1] is False and rows["is_putback"][shot["r"]] is True
+    assert out["is_putback"][shot["r"] + 1] is want and rows["is_putback"][shot["r"]] is True
 
 
 def test_a_shooting_trip_at_a_technicals_clock_still_hands_over() -> None:
@@ -742,3 +773,60 @@ def test_an_and_one_before_a_technical_free_throw_is_no_and_one() -> None:
         *(pl.when(at).then(None).otherwise(pl.col(c)).alias(c) for c in ("ft_attempts", "ft_number")),
     )
     assert ncaa_possession_context(tech)["is_and_one"][make["r"]] is False
+
+
+def test_a_side_that_scored_twice_running_did_not_start_on_its_own_basket() -> None:
+    """College through 2007-08 lists no turnover: the one that handed the ball over is unseen, so no make gets it."""
+    pbp = pl.read_parquet(FX / "second_chance" / "wbb_260402633_pbp.parquet")
+    out = enrich_release_pbp(pbp, {})
+    first = (
+        out.filter(pl.col("possession_number").is_not_null())
+        .unique("possession_number", keep="first")
+        .sort("possession_number")
+    )
+    again = (pl.col("offense_team_id") == pl.col("offense_team_id").shift(1)) & (
+        pl.col("period_number") == pl.col("period_number").shift(1)
+    )
+    runs = first.filter(again)
+    assert runs.height == 8
+    assert set(runs["possession_start_type"]) <= {"after_other_dead_ball", "after_def_rebound"}
+    assert runs["seconds_into_possession"].max() == 0
+    assert "after_made_fg" in set(first.filter(~again)["possession_start_type"])
+
+
+@pytest.mark.parametrize(
+    ("team", "want"),
+    [(99, ("after_live_ball_turnover", 4.0, True)), (2633, ("after_other_dead_ball", 0.0, False))],
+    ids=["by-the-side-with-the-ball-next", "by-the-other-side"],
+)
+def test_a_steal_listed_without_its_turnover_hands_the_ball_over(team: int, want: tuple[str, float, bool]) -> None:
+    # 260402633 (no turnovers): Augustus scores at 12:36 and her team again at 12:07. A steal between, at 12:11, as
+    # ESPN lists it in men's 2005-06 to 2008-09, is the turnover the feed leaves out, and starts a fast break
+    pbp = pl.read_parquet(FX / "second_chance" / "wbb_260402633_pbp.parquet").sort("game_play_number")
+    basket = (pl.col("period_number") == 1) & (pl.col("clock_display_value") == "12:07")
+    at = pbp.with_row_index("r").filter(basket)["r"][0]
+    clocks = [c for c in ("start_quarter_seconds_remaining", "start_half_seconds_remaining") if c in pbp.columns]
+    steal = pbp.slice(at, 1).with_columns(
+        pl.lit("Steal").cast(pbp.schema["type_text"]).alias("type_text"),
+        pl.lit("Seimone Augustus Steal.").alias("text"),
+        pl.lit(team).cast(pbp.schema["team_id"]).alias("team_id"),
+        *(pl.lit(False).alias(c) for c in ("shooting_play", "scoring_play")),
+        *(pl.col(c) + 4 for c in clocks),
+        pl.lit("12:11").alias("clock_display_value"),
+    )
+    edited = pl.concat([pbp.head(at), steal, pbp.slice(at)]).with_columns(
+        (pl.int_range(pl.len()) + 1).cast(pbp.schema["game_play_number"]).alias("game_play_number")
+    )
+    out = enrich_release_pbp(edited, {}).sort("game_play_number")
+    assert out["is_steal"][at] is True and out["is_turnover"].sum() == 0
+    row = out.row(at + 1, named=True)
+    assert (row["possession_start_type"], row["seconds_into_possession"], row["is_transition"]) == want
+
+
+def test_the_steal_flag_may_be_left_out_but_the_flags_the_rules_need_may_not() -> None:
+    pbp = pl.read_parquet(FX / "second_chance" / "wbb_260402633_pbp.parquet")
+    flagged = enrich_release_pbp(pbp, {})
+    want = espn_possession_context(flagged)
+    assert espn_possession_context(flagged.drop("is_steal")).equals(want.drop("is_steal"))
+    with pytest.raises(ValueError, match="is_rebound"):
+        espn_possession_context(flagged.drop("is_rebound"))

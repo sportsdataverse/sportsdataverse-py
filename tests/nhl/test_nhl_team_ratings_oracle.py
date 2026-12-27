@@ -28,6 +28,7 @@ FIXTURES_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "nhl_predictio
 #   spearman(adj_xg_net, moneypuck.xg_diff) = 0.9798
 #   mae(adj_xgf, moneypuck.xgf)             = 0.3882
 #   spearman(raw_xgf, adj_xgf)              = 0.9923
+# Re-observed 2026-12-26 on shot model v2: 0.9894, 0.1229 and 0.9967.
 # Floors below are the plan's documented values rounded to the safe side;
 # never loosen these without a fresh observed run + a comment explaining why.
 SPEARMAN_FLOOR = 0.85

@@ -1,0 +1,15 @@
+schema: espn_mlb_season_rankings
+kind: dataframe
+columns:
+- name: league
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: ranking_id
+  type: integer
+  description: ''
+- name: ref
+  type: character
+  description: ''

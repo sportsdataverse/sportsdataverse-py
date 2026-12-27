@@ -1,0 +1,86 @@
+{
+ "season_id": "c9sgab9f9yx00z75",
+ "stat": "era",
+ "direction": "ascending",
+ "qualification": "mlb_1_inning_per_team_game",
+ "calculation_version": "baseball-v4",
+ "source_through": "2026-09-15T17:41:19Z",
+ "count": 11,
+ "leaders": [
+  {
+   "rank": 1,
+   "tied": false,
+   "player_id": "qia9474ayx8cyeuw",
+   "provider_player_id": "qia9474ayx8cyeuw",
+   "player_name": "Meggie Meidlinger",
+   "profile_url": "https://www.womensprobaseballleague.com/players/meggie-meidlinger/",
+   "team_ids": [
+    "v4gisr4rbgmn67b0"
+   ],
+   "value": 1.83,
+   "games_played": 9,
+   "outs_pitched": 46
+  },
+  {
+   "rank": 2,
+   "tied": false,
+   "player_id": "pz426861jkjn70d3",
+   "provider_player_id": "pz426861jkjn70d3",
+   "player_name": "Claire O'Sullivan",
+   "profile_url": "https://www.womensprobaseballleague.com/players/claire-osullivan/",
+   "team_ids": [
+    "fttth861nft1j2s7"
+   ],
+   "value": 3.06,
+   "games_played": 6,
+   "outs_pitched": 48
+  },
+  {
+   "rank": 3,
+   "tied": false,
+   "player_id": "tnt51eebunwaqu93",
+   "provider_player_id": "tnt51eebunwaqu93",
+   "player_name": "Liz Gilder",
+   "profile_url": "https://www.womensprobaseballleague.com/players/liz-gilder/",
+   "team_ids": [
+    "vhubhz8li07tmgq8"
+   ],
+   "value": 4.13,
+   "games_played": 6,
+   "outs_pitched": 56
+  },
+  {
+   "rank": 4,
+   "tied": false,
+   "player_id": "06xgy0o4voly96uv",
+   "provider_player_id": "06xgy0o4voly96uv",
+   "player_name": "Jaida Lee",
+   "profile_url": "https://www.womensprobaseballleague.com/players/jaida-lee/",
+   "team_ids": [
+    "fttth861nft1j2s7"
+   ],
+   "value": 4.44,
+   "games_played": 8,
+   "outs_pitched": 52
+  },
+  {
+   "rank": 5,
+   "tied": false,
+   "player_id": "kodbwa3vuzo1kbzt",
+   "provider_player_id": "kodbwa3vuzo1kbzt",
+   "player_name": "Gigi Schiano",
+   "profile_url": "https://www.womensprobaseballleague.com/players/gisella-schiano/",
+   "team_ids": [
+    "9f08or2mffx81409"
+   ],
+   "value": 4.72,
+   "games_played": 9,
+   "outs_pitched": 80
+  }
+ ],
+ "_request": {
+  "season_id": "c9sgab9f9yx00z75",
+  "stat": "era",
+  "limit": "25"
+ }
+}

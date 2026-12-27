@@ -1,0 +1,59 @@
+{
+ "season": 2025,
+ "throughWeek": 20,
+ "teamId": "0610",
+ "smartId": "10400610-c40e-a673-1743-2ce2a5d5d731",
+ "teamAbbr": "BUF",
+ "similarTeamsCurrent": {
+  "offense": [
+   {
+    "smartId": "10402250-89fe-7b86-ef98-9062cd354256",
+    "teamId": "2250",
+    "teamAbbr": "JAX",
+    "teamSeason": 2025,
+    "similarityScore": 79.9
+   },
+   {
+    "smartId": "10401540-f97c-2d19-6fcd-fac6490a48b7",
+    "teamId": "1540",
+    "teamAbbr": "DET",
+    "teamSeason": 2025,
+    "similarityScore": 76.4
+   },
+   {
+    "smartId": "10400750-259b-33ac-eee3-a3852e83cd1f",
+    "teamId": "0750",
+    "teamAbbr": "CAR",
+    "teamSeason": 2025,
+    "similarityScore": 76
+   }
+  ],
+  "defense": [
+   {
+    "smartId": "10405110-ec3c-669e-2614-db3dc1736e95",
+    "teamId": "5110",
+    "teamAbbr": "WAS",
+    "teamSeason": 2025,
+    "similarityScore": 83.1
+   },
+   {
+    "smartId": "10402100-447f-396e-8149-0a434ffb2f23",
+    "teamId": "2100",
+    "teamAbbr": "TEN",
+    "teamSeason": 2025,
+    "similarityScore": 82.2
+   },
+   {
+    "smartId": "10402700-1662-d8ad-f45c-0b0ea460d045",
+    "teamId": "2700",
+    "teamAbbr": "MIA",
+    "teamSeason": 2025,
+    "similarityScore": 78.5
+   }
+  ]
+ },
+ "_request": {
+  "teamId": "0610",
+  "season": 2025
+ }
+}

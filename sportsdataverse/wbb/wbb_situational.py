@@ -28,7 +28,7 @@ __all__ = ["wbb_situational_lineup", "wbb_situational_player", "wbb_situational_
 def wbb_situational_team(
     seasons: int | list[int], *, top_n: int = 25, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
-    """Women's college team splits by situation: clutch, period, half, garbage time, score, venue, opponent, play type.
+    """Women's college team splits by situation: clutch, period, half, garbage, score, venue, opponent, play type, chance.
 
     Delegates to :func:`sportsdataverse.mbb.mbb_situational.mbb_situational_team` with ``league="womens"``.
 

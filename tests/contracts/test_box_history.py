@@ -50,3 +50,31 @@ def test_an_empty_listing_cannot_make_a_complete_window(tmp_path):
     assert result["verified_reports"] == 0
     assert result["unverified_runs"] == []
     assert all(row["weeks_short"] == 4 for row in result["sources"].values())
+
+
+def test_weekly_counts_require_consistent_game_and_stat_denominators():
+    import json
+    from tools.validation.box_report import _comparable_counts
+
+    data = json.loads((Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json").read_bytes())
+    levels = data["sources"]["NCAA baseball"]["levels"]
+    assert _comparable_counts(levels)
+    assert not _comparable_counts(dict(levels, team=dict(levels["team"], games=levels["team"]["games"] - 1)))
+    sb = levels["player"]["stats"]["sb"]
+    for count in (None, 0, -1, True, sb["n"] + 1):
+        sb["nonzero_n"] = count
+        assert not _comparable_counts(levels)
+
+
+def test_retained_report_and_provenance_are_immutable(tmp_path):
+    import pytest
+    from tools.validation.box_history import _retain
+
+    fixture = Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json"
+    content = fixture.read_bytes()
+    target = tmp_path / fixture.name
+    _retain(target, content)
+    _retain(target, content)
+    with pytest.raises(ValueError, match="local copy differs"):
+        _retain(target, content[:-1])
+    assert target.read_bytes() == content

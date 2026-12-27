@@ -80,7 +80,7 @@ def atrium_fixtures(
 
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         entity_id: Team UUID (entity_id in atrium_teams or any fixture row).
@@ -116,7 +116,7 @@ def atrium_fixtures(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -185,7 +185,7 @@ def atrium_seasons(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -222,7 +222,7 @@ def atrium_fixtures_ribbon(
 
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         entity_id: Team UUID (entity_id in atrium_teams or any fixture row).
@@ -256,7 +256,7 @@ def atrium_fixtures_ribbon(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -325,7 +325,7 @@ def atrium_fixture(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -392,7 +392,7 @@ def atrium_fixture_periods(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -459,7 +459,7 @@ def atrium_box_score(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -526,7 +526,7 @@ def atrium_team_box_score(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -593,7 +593,7 @@ def atrium_pbp(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -660,7 +660,7 @@ def atrium_shots(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -699,7 +699,7 @@ def atrium_standings(
 
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         round_number: Round (journee) number to show; the pages that take it list their rounds.
@@ -733,7 +733,7 @@ def atrium_standings(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -773,7 +773,7 @@ def atrium_standings_summary(
 
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         locale: Locale of the labels, e.g. en-EN or fr-FR. Omitted = the site's own language. Ids and codes never change.
@@ -806,7 +806,7 @@ def atrium_standings_summary(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -845,7 +845,7 @@ def atrium_teams(
 
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         locale: Locale of the labels, e.g. en-EN or fr-FR. Omitted = the site's own language. Ids and codes never change.
@@ -878,7 +878,7 @@ def atrium_teams(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -919,7 +919,7 @@ def atrium_team(
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
         entity_id: Team UUID (entity_id in atrium_teams or any fixture row).
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         locale: Locale of the labels, e.g. en-EN or fr-FR. Omitted = the site's own language. Ids and codes never change.
@@ -952,7 +952,7 @@ def atrium_team(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -993,7 +993,7 @@ def atrium_players(
 
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         entity_id: Team UUID (entity_id in atrium_teams or any fixture row).
@@ -1027,7 +1027,7 @@ def atrium_players(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1069,7 +1069,7 @@ def atrium_player(
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
         person_id: Player UUID (person_id in atrium_players or a box score), e.g. 4458f165-f865-11f0-8ebf-539c931c1654.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         locale: Locale of the labels, e.g. en-EN or fr-FR. Omitted = the site's own language. Ids and codes never change.
@@ -1102,7 +1102,7 @@ def atrium_player(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1144,7 +1144,7 @@ def atrium_player_seasons(
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
         person_id: Player UUID (person_id in atrium_players or a box score), e.g. 4458f165-f865-11f0-8ebf-539c931c1654.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         locale: Locale of the labels, e.g. en-EN or fr-FR. Omitted = the site's own language. Ids and codes never change.
@@ -1177,7 +1177,7 @@ def atrium_player_seasons(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1219,7 +1219,7 @@ def atrium_player_game_log(
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
         person_id: Player UUID (person_id in atrium_players or a box score), e.g. 4458f165-f865-11f0-8ebf-539c931c1654.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         locale: Locale of the labels, e.g. en-EN or fr-FR. Omitted = the site's own language. Ids and codes never change.
@@ -1252,7 +1252,7 @@ def atrium_player_game_log(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1294,7 +1294,7 @@ def atrium_leaders(
 
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         entity_id: Team UUID (entity_id in atrium_teams or any fixture row).
@@ -1328,7 +1328,7 @@ def atrium_leaders(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1368,7 +1368,7 @@ def atrium_player_stats(
 
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         locale: Locale of the labels, e.g. en-EN or fr-FR. Omitted = the site's own language. Ids and codes never change.
@@ -1401,7 +1401,7 @@ def atrium_player_stats(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1440,7 +1440,7 @@ def atrium_team_stats(
 
     Args:
         website_id: Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions.
-        season: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
+        season: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season.
         season_id: Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season.
         competition_id: Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it.
         locale: Locale of the labels, e.g. en-EN or fr-FR. Omitted = the site's own language. Ids and codes never change.
@@ -1473,7 +1473,7 @@ def atrium_team_stats(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1541,7 +1541,7 @@ def atrium_competition_player_stats(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1607,7 +1607,7 @@ def atrium_competition_team_stats(
 
     Notes:
         * Unofficial: this is the public endpoint the Sportradar Atrium / Synergy ``Connect`` widget calls from every visitor's browser (keyless; the host has no robots.txt). The data is Sportradar's and the leagues'. The wrappers read it on the caller's behalf, one request at least 1 s after the last, and never republish it as release assets. Keep crawls small and incremental.
-        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
+        * ``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years (``season=2026``): the site's own year is the START year on LNB and Montenegro and the calendar year elsewhere, and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's own year to that END year.
         * Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so ``person_id`` there is decoded from the widget link beside each name.
     """
     _caller_params = kwargs.pop("params", None) or {}

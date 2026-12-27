@@ -1,0 +1,495 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "nflGames": [
+     {
+      "gameId": "nfl.g.20261224021",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "displayName": "Houston @ Philadelphia",
+      "league": {
+       "name": "National Football League",
+       "fullName": "nfl",
+       "displayShort": "NFL",
+       "shortName": "NFL",
+       "sport": {
+        "name": "Football"
+       }
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/houston-texans-philadelphia-eagles-20261224021/"
+      },
+      "startDate": "2026-12-24-06:00",
+      "startTime": "2026-12-24T19:15:00-06:00",
+      "awayTeamId": "nfl.t.34",
+      "awayTeam": {
+       "fullName": "Houston Texans",
+       "teamId": "nfl.t.34",
+       "primaryColor": "03202F",
+       "secondaryColor": "A71930",
+       "displayName": "Houston",
+       "abbreviation": "HOU",
+       "location": "Houston",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/3hdVX4t2pSg17GrpkIESQw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/nTWkoAL1MpidVH1oXCVMNw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "wins": 6,
+         "gamesPlayed": 15,
+         "ties": 0,
+         "displayName": "6-9",
+         "leagueId": 2,
+         "teamId": "nfl.t.34",
+         "season": 2026,
+         "losses": 9,
+         "played": 15,
+         "winPct": ".400"
+        }
+       },
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "homeTeamId": "nfl.t.21",
+      "homeTeam": {
+       "fullName": "Philadelphia Eagles",
+       "teamId": "nfl.t.21",
+       "primaryColor": "004851",
+       "secondaryColor": "a2aaad",
+       "displayName": "Philadelphia",
+       "abbreviation": "PHI",
+       "location": "Philadelphia",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/xz4BhKY_W2B4dy41O95FfQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/VXuPPRysCJNAozLVFgMM9A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "wins": 4,
+         "gamesPlayed": 15,
+         "ties": 0,
+         "displayName": "4-11",
+         "leagueId": 2,
+         "teamId": "nfl.t.21",
+         "season": 2026,
+         "losses": 11,
+         "played": 15,
+         "winPct": ".267"
+        }
+       },
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "awayScore": 17,
+      "homeScore": 13,
+      "gameNotes": [
+       {
+        "note": "The Philadelphia Eagles are 1-9 (.100) after a loss over their last 10 games."
+       },
+       {
+        "note": "The Houston Texans are 0-4 (.000) against the spread over their last 4 games."
+       }
+      ],
+      "season": 2026,
+      "seasonPhase": "REGULAR_SEASON",
+      "tournamentId": null,
+      "winningTeamId": "nfl.t.34",
+      "broadcastChannels": [
+       {
+        "name": "Amazon Prime Video",
+        "abbr": "AMZN"
+       }
+      ],
+      "gameOddsSummary": {
+       "pregameOddsDisplay": "-6.5, O/U 35.5",
+       "favoriteId": "nfl.t.34",
+       "underdogTeamPredictedScore": 14.5,
+       "favoriteTeamPredictedScore": 21.0
+      },
+      "bets": [
+       {
+        "baseCategory": "TOTALS",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-25T01:15:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 815224579,
+          "americanOdds": -100,
+          "decimalOdds": "2.000",
+          "name": "Over 35.5",
+          "shortName": "O 35.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614794&context=playbook-yahoo-quickslip",
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": false,
+          "optionDetails": [
+           {
+            "value": "35.5",
+            "key": "over"
+           }
+          ],
+          "wagerPercentage": "69.8"
+         },
+         {
+          "id": 815224580,
+          "americanOdds": -109,
+          "decimalOdds": "1.920",
+          "name": "Under 35.5",
+          "shortName": "U 35.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614792&context=playbook-yahoo-quickslip",
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": true,
+          "optionDetails": [
+           {
+            "value": "35.5",
+            "key": "under"
+           }
+          ],
+          "wagerPercentage": "30.2"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 270035128
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-25T01:15:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 815224577,
+          "americanOdds": 245,
+          "decimalOdds": "3.450",
+          "name": "Philadelphia",
+          "shortName": "+245",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614790&context=playbook-yahoo-quickslip",
+          "teams": [
+           {
+            "displayName": "Philadelphia",
+            "abbreviation": "PHI",
+            "teamId": "nfl.t.21",
+            "fullName": "Philadelphia Eagles",
+            "teamLogoWhite": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/xz4BhKY_W2B4dy41O95FfQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+            },
+            "teamLogo": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/VXuPPRysCJNAozLVFgMM9A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+            }
+           }
+          ],
+          "teamIds": [
+           "nfl.t.21"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": "22.5"
+         },
+         {
+          "id": 815224578,
+          "americanOdds": -300,
+          "decimalOdds": "1.333",
+          "name": "Houston",
+          "shortName": "-300",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614791&context=playbook-yahoo-quickslip",
+          "teams": [
+           {
+            "displayName": "Houston",
+            "abbreviation": "HOU",
+            "teamId": "nfl.t.34",
+            "fullName": "Houston Texans",
+            "teamLogoWhite": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/3hdVX4t2pSg17GrpkIESQw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png"
+            },
+            "teamLogo": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/nTWkoAL1MpidVH1oXCVMNw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png"
+            }
+           }
+          ],
+          "teamIds": [
+           "nfl.t.34"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": "77.5"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 270035127
+       }
+      ]
+     },
+     {
+      "gameId": "nfl.g.20261225003",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "displayName": "Green Bay @ Chicago",
+      "league": {
+       "name": "National Football League",
+       "fullName": "nfl",
+       "displayShort": "NFL",
+       "shortName": "NFL",
+       "sport": {
+        "name": "Football"
+       }
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/green-bay-packers-chicago-bears-20261225003/"
+      },
+      "startDate": "2026-12-25-06:00",
+      "startTime": "2026-12-25T12:00:00-06:00",
+      "awayTeamId": "nfl.t.9",
+      "awayTeam": {
+       "fullName": "Green Bay Packers",
+       "teamId": "nfl.t.9",
+       "primaryColor": "203731",
+       "secondaryColor": "FFB612",
+       "displayName": "Green Bay",
+       "abbreviation": "GB",
+       "location": "Green Bay",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/63QtPuvjB6zB_UkUZqnvYg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_GB_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/QqT5rf81mugO7LlfkmfEtw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_GB.png"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "wins": 8,
+         "gamesPlayed": 15,
+         "ties": 0,
+         "displayName": "8-7",
+         "leagueId": 2,
+         "teamId": "nfl.t.9",
+         "season": 2026,
+         "losses": 7,
+         "played": 15,
+         "winPct": ".533"
+        }
+       },
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "homeTeamId": "nfl.t.3",
+      "homeTeam": {
+       "fullName": "Chicago Bears",
+       "teamId": "nfl.t.3",
+       "primaryColor": "0B162A",
+       "secondaryColor": "e64100",
+       "displayName": "Chicago",
+       "abbreviation": "CHI",
+       "location": "Chicago",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/9oP7eNzpLpG.Lyrtpiin7g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20230905/500px/bears_new_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/x.IbTbu9SE3dNMk7IJmNDA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20230905/500px/bears_new.png"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "wins": 12,
+         "gamesPlayed": 15,
+         "ties": 0,
+         "displayName": "12-3",
+         "leagueId": 2,
+         "teamId": "nfl.t.3",
+         "season": 2026,
+         "losses": 3,
+         "played": 15,
+         "winPct": ".800"
+        }
+       },
+       "rankPolls": [],
+       "playoffSeeds": []
+      },
+      "awayScore": 19,
+      "homeScore": 21,
+      "gameNotes": [
+       {
+        "note": "The Chicago Bears are 8-1 (.889) over their last 9 games."
+       },
+       {
+        "note": "The Chicago Bears have won their last 6 games at home."
+       }
+      ],
+      "season": 2026,
+      "seasonPhase": "REGULAR_SEASON",
+      "tournamentId": null,
+      "winningTeamId": "nfl.t.3",
+      "broadcastChannels": [
+       {
+        "name": "Netflix",
+        "abbr": "NFLX"
+       }
+      ],
+      "gameOddsSummary": {
+       "pregameOddsDisplay": "-3.5, O/U 47.5",
+       "favoriteId": "nfl.t.3",
+       "underdogTeamPredictedScore": 22.0,
+       "favoriteTeamPredictedScore": 25.5
+      },
+      "bets": [
+       {
+        "baseCategory": "TOTALS",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-25T18:00:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954411,
+          "americanOdds": -111,
+          "decimalOdds": "1.900",
+          "name": "Under 47.5",
+          "shortName": "U 47.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614800&context=playbook-yahoo-quickslip",
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": true,
+          "optionDetails": [
+           {
+            "value": "47.5",
+            "key": "under"
+           }
+          ],
+          "wagerPercentage": "16.24"
+         },
+         {
+          "id": 787954412,
+          "americanOdds": -110,
+          "decimalOdds": "1.900",
+          "name": "Over 47.5",
+          "shortName": "O 47.5",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614801&context=playbook-yahoo-quickslip",
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": false,
+          "optionDetails": [
+           {
+            "value": "47.5",
+            "key": "over"
+           }
+          ],
+          "wagerPercentage": "83.76"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 257463508
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-25T18:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954413,
+          "americanOdds": 150,
+          "decimalOdds": "2.500",
+          "name": "Green Bay",
+          "shortName": "+150",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614807&context=playbook-yahoo-quickslip",
+          "teams": [
+           {
+            "displayName": "Green Bay",
+            "abbreviation": "GB",
+            "teamId": "nfl.t.9",
+            "fullName": "Green Bay Packers",
+            "teamLogoWhite": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/63QtPuvjB6zB_UkUZqnvYg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_GB_wbg.png"
+            },
+            "teamLogo": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/QqT5rf81mugO7LlfkmfEtw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_GB.png"
+            }
+           }
+          ],
+          "teamIds": [
+           "nfl.t.9"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": "13.33"
+         },
+         {
+          "id": 787954414,
+          "americanOdds": -185,
+          "decimalOdds": "1.550",
+          "name": "Chicago",
+          "shortName": "-185",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614806&context=playbook-yahoo-quickslip",
+          "teams": [
+           {
+            "displayName": "Chicago",
+            "abbreviation": "CHI",
+            "teamId": "nfl.t.3",
+            "fullName": "Chicago Bears",
+            "teamLogoWhite": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/9oP7eNzpLpG.Lyrtpiin7g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20230905/500px/bears_new_wbg.png"
+            },
+            "teamLogo": {
+             "url": "https://s.yimg.com/iu/api/res/1.2/x.IbTbu9SE3dNMk7IJmNDA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20230905/500px/bears_new.png"
+            }
+           }
+          ],
+          "teamIds": [
+           "nfl.t.3"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": "86.67"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 257463509
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

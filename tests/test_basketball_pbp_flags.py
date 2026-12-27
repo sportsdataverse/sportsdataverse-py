@@ -360,3 +360,25 @@ def test_a_player_id_espn_puts_on_timeouts_stands_for_the_team() -> None:
     )
     assert out["is_team_play"].to_list() == [False, False, False, True, True, False]
     assert out["is_team_turnover"].to_list() == [False, False, False, False, True, False]
+
+
+def test_a_player_without_an_id_is_not_the_team() -> None:
+    """MBB 2007 "Yves Mbala Defensive Rebound." has no athlete id: ``add_roles`` names the player from the text."""
+    rows = [
+        (270080139, "Yves Mbala Defensive Rebound.", None, "Yves Mbala", None),
+        (270080139, "Yves Mbala Turnover.", None, None, "Yves Mbala"),
+        (270080139, "Saint Louis Defensive Rebound.", None, None, None),
+        (270080139, "Tommie Liddell Defensive Rebound.", 1, "Tommie Liddell", None),
+        # MBB 2017 401945627: the text's name is the team's, whatever add_roles took it for
+        (270080139, "Chicago State Defensive Rebound.", None, "Chicago State", None),
+        (270080139, "-  Team Defensive Rebound.", None, "-  Team", None),
+    ]
+    names = ["game_id", "text", "athlete_id_1", "rebound_player_name", "turnover_player_name"]
+    df = pl.DataFrame(rows, schema=names, orient="row", schema_overrides={"turnover_player_name": pl.String})
+    df = df.with_columns(pl.lit("Not Available").alias("type_text"), pl.lit("Chicago State").alias("away_team_name"))
+    want = [False, False, True, False, True, True]
+    out = espn_descriptor_flags(df)
+    assert out["is_team_play"].to_list() == want and out["is_team_turnover"].to_list() == [False] * 6
+    # without the names a missing id is all there is to read
+    bare = espn_descriptor_flags(df.drop("rebound_player_name", "turnover_player_name"))
+    assert bare["is_team_play"].to_list() == [True, True, True, False, True, True]

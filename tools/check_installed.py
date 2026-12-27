@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
 import tempfile
-from importlib import metadata
+from importlib import import_module, metadata
 from pathlib import Path
 
+BASKETBALL = ("cibacopa", "plk", "hunbasket", "proa", "lnp", "laliganacional", "kls")
 RESOURCES = ("py.typed", "cfb/models/cfb_cp_model.ubj", "schemas/raw/espn_summary.yaml")
 
 
@@ -58,7 +60,41 @@ def verify_loader(sdv) -> None:
         raise RuntimeError("Captured MBB pandas output differs from Polars")
 
 
-def verify(site: Path, *, minimal: bool = False) -> None:
+def basketball_exports(sdv) -> dict[str, list[str]]:
+    """Check the wheel's league, discovery and root bindings against both source lists."""
+    bindings = {}
+    for league in BASKETBALL:
+        prefix = f"sportsdataverse.basketball.{league}"
+        package = import_module(prefix)
+        api = import_module(f"{prefix}.{league}")
+        parsers = import_module(f"{prefix}.{league}_parsers")
+        public = [*api.__all__, *parsers.__all__]
+        if not public or package.__all__ != public or len(public) != len(set(public)):
+            raise RuntimeError(f"{league} exports differ from the ordered API and parser lists")
+        if sorted(sdv.list_functions(league)) != sorted(public):
+            raise RuntimeError(f"{league} exports differ from discovery")
+        for module in (api, parsers):
+            for name in module.__all__:
+                obj = getattr(module, name)
+                if getattr(package, name) is not obj or getattr(sdv, name) is not obj:
+                    raise RuntimeError(f"{name} is shadowed in the league or root package")
+                bindings[name] = [obj.__module__, obj.__qualname__]
+    return bindings
+
+
+def verify_import_order(site: Path, sdv) -> None:
+    """Compare the same wheel in fresh interpreters, with a nested league requested first or last."""
+    root_first = basketball_exports(sdv)
+    output = subprocess.check_output(
+        [sys.executable, "-I", str(Path(__file__).resolve()), "--league-first", str(site)],
+        cwd=site.parent,
+    )
+    if json.loads(output) != root_first:
+        raise RuntimeError("Basketball bindings changed with import order")
+    print(f"Verified {len(root_first)} basketball exports in both import orders")
+
+
+def verify(site: Path, *, minimal: bool = False, check_order: bool = False) -> None:
     sys.path.insert(0, str(site))
     if minimal:
         # Exercise the opposite import order in the two isolated installations.
@@ -84,6 +120,8 @@ def verify(site: Path, *, minimal: bool = False) -> None:
     ):
         raise RuntimeError("Imports escaped the wheel installation")
     check_files(package)
+    if check_order:
+        verify_import_order(site, sdv)
     verify_loader(sdv)
     if "load_mbb_pbp" not in sdv.list_functions()["mbb"]:
         raise RuntimeError("Installed loader missing from discovery")
@@ -123,13 +161,26 @@ def build(source: Path, target: Path) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", type=Path)
+    parser.add_argument("--league-first", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--check-order", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--minimal", action="store_true", help="Require a base install without the PDF extra")
     parser.add_argument("--base", type=Path)
     parser.add_argument("--types", action="store_true", help="Check typed consumers against the installed wheel")
     parser.add_argument("--runs", type=int, default=1)
     args = parser.parse_args()
+    if args.league_first:
+        site = args.league_first.resolve()
+        sys.path.insert(0, str(site))
+        for league in reversed(BASKETBALL):
+            import_module(f"sportsdataverse.basketball.{league}")
+        import sportsdataverse as sdv
+
+        if Path(sdv.__file__).resolve() != site / "sportsdataverse/__init__.py":
+            raise RuntimeError("League-first imports escaped the wheel installation")
+        print(json.dumps(basketball_exports(sdv)))
+        return
     if args.verify:
-        verify(args.verify.resolve(), minimal=args.minimal)
+        verify(args.verify.resolve(), minimal=args.minimal, check_order=args.check_order)
         return
     script = Path(__file__).resolve()
     sources = [("base", args.base.resolve())] if args.base else []
@@ -141,6 +192,8 @@ def main():
             verify_cmd = [sys.executable, "-I", str(script), "--verify", str(site)]
             if args.minimal:
                 verify_cmd.append("--minimal")
+            if label == "candidate":  # Older comparison wheels can predate the seven leagues.
+                verify_cmd.append("--check-order")
             subprocess.run(verify_cmd, cwd=tmp, check=True)
             if args.types and label == "candidate":
                 consumer = source / "tests" / "typing"

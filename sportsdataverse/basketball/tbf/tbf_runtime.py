@@ -39,10 +39,8 @@ from datetime import date
 from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 from urllib.parse import urlsplit
 
-from requests.adapters import HTTPAdapter
-
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse.basketball.basketball_runtime import PoliteSession
+from sportsdataverse.basketball.basketball_runtime import PoliteSession, _one_proxy
 from sportsdataverse.basketball.tbf.tbf_parsers import LEADER_CATEGORIES, _end_year, _i
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -82,8 +80,6 @@ class _TbfSession(PoliteSession):
 
 #: The pooled, throttled, no-redirect session every TBF request goes through.
 SESSION = _TbfSession()
-for _scheme in ("https://", "http://"):
-    SESSION.mount(_scheme, HTTPAdapter(pool_connections=4, pool_maxsize=8))
 
 #: Process caches: competition -> season rows of the prefix list; match id -> verified finished-game context.
 _PREFIX: Dict[str, List[Dict[str, Any]]] = {}
@@ -577,6 +573,7 @@ _ROUTES: Dict[str, Any] = {
 _PROFILE = re.compile(r"^/Player/get-player-detail-profile-and-career-info/([^/]+)$")
 
 
+@_one_proxy
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict[str, Any]:
     """GET a TBF wrapper route: map season / competition, check the answer's scope, stamp the request.
@@ -585,7 +582,7 @@ def _get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Di
         url: the wrapper's fully-built URL on ``miniappapi.tbf.org.tr``.
         params: the wrapper's arguments by name (``season``, ``competition``, ``week``, ``match_id``,
             ``team_process_id``, ``match_date``); ``None`` values are dropped.
-        **kwargs: accepted for wrapper compatibility; transport options are fixed.
+        **kwargs: ``proxy`` is used for every request of the call; the other transport options are fixed.
 
     Returns:
         The redacted TBF envelope, with the request stamped under ``_request``.

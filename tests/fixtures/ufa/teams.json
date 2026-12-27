@@ -1,0 +1,168 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "teamID": "allstars1",
+   "year": 2026,
+   "division": {
+    "divisionID": "allstars",
+    "name": "All Stars"
+   },
+   "city": "WUL",
+   "name": "All-Stars",
+   "fullName": "WUL All-Stars",
+   "abbrev": "WUL",
+   "wins": 0,
+   "losses": 0,
+   "ties": 0,
+   "standing": 2
+  },
+  {
+   "teamID": "allstars2",
+   "year": 2026,
+   "division": {
+    "divisionID": "allstars",
+    "name": "All Stars"
+   },
+   "city": "PUL",
+   "name": "All-Stars",
+   "fullName": "PUL All-Stars",
+   "abbrev": "PUL",
+   "wins": 0,
+   "losses": 0,
+   "ties": 0,
+   "standing": 1
+  },
+  {
+   "teamID": "sol",
+   "year": 2026,
+   "division": {
+    "divisionID": "south",
+    "name": "South"
+   },
+   "city": "Austin",
+   "name": "Sol",
+   "fullName": "Austin Sol",
+   "abbrev": "ATX",
+   "wins": 12,
+   "losses": 2,
+   "ties": 0,
+   "standing": 1
+  },
+  {
+   "teamID": "growlers",
+   "year": 2026,
+   "division": {
+    "divisionID": "south",
+    "name": "South"
+   },
+   "city": "San Diego",
+   "name": "Growlers",
+   "fullName": "San Diego Growlers",
+   "abbrev": "SD",
+   "wins": 7,
+   "losses": 6,
+   "ties": 0,
+   "standing": 3
+  },
+  {
+   "teamID": "apex",
+   "year": 2026,
+   "division": {
+    "divisionID": "west",
+    "name": "West"
+   },
+   "city": "Colorado",
+   "name": "Apex",
+   "fullName": "Colorado Apex",
+   "abbrev": "COL",
+   "wins": 3,
+   "losses": 9,
+   "ties": 0,
+   "standing": 4
+  },
+  {
+   "teamID": "steel",
+   "year": 2026,
+   "division": {
+    "divisionID": "west",
+    "name": "West"
+   },
+   "city": "Oregon",
+   "name": "Steel",
+   "fullName": "Oregon Steel",
+   "abbrev": "ORE",
+   "wins": 2,
+   "losses": 10,
+   "ties": 0,
+   "standing": 5
+  },
+  {
+   "teamID": "alleycats",
+   "year": 2026,
+   "division": {
+    "divisionID": "central",
+    "name": "Central"
+   },
+   "city": "Indianapolis",
+   "name": "AlleyCats",
+   "fullName": "Indianapolis AlleyCats",
+   "abbrev": "IND",
+   "wins": 7,
+   "losses": 7,
+   "ties": 0,
+   "standing": 3
+  },
+  {
+   "teamID": "thunderbirds",
+   "year": 2026,
+   "division": {
+    "divisionID": "central",
+    "name": "Central"
+   },
+   "city": "Pittsburgh",
+   "name": "Thunderbirds",
+   "fullName": "Pittsburgh Thunderbirds",
+   "abbrev": "PIT",
+   "wins": 2,
+   "losses": 9,
+   "ties": 1,
+   "standing": 4
+  },
+  {
+   "teamID": "union",
+   "year": 2026,
+   "division": {
+    "divisionID": "central",
+    "name": "Central"
+   },
+   "city": "Chicago",
+   "name": "Union",
+   "fullName": "Chicago Union",
+   "abbrev": "CHI",
+   "wins": 1,
+   "losses": 10,
+   "ties": 1,
+   "standing": 5
+  },
+  {
+   "teamID": "spiders",
+   "year": 2026,
+   "division": {
+    "divisionID": "west",
+    "name": "West"
+   },
+   "city": "Oakland",
+   "name": "Spiders",
+   "fullName": "Oakland Spiders",
+   "abbrev": "OAK",
+   "wins": 14,
+   "losses": 1,
+   "ties": 0,
+   "standing": 1
+  }
+ ],
+ "_request": {
+  "years": "2026"
+ }
+}

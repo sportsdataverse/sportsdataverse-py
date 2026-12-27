@@ -21,8 +21,10 @@ from typing import Callable, Dict, Mapping, Optional, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse import raw_source
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.errors import RawStoreMissError
+from sportsdataverse.nba.nba_possession_flags import _with_running_score
 from sportsdataverse.nba.nba_possession_rules import (
     SHOT_KEYS,
     _pick_home_away,
@@ -492,41 +494,6 @@ def _possession_start_type(
     return "OffDeadball"
 
 
-def _forward_fill_scores(rows: list) -> None:
-    """Stamp a running ``_home`` / ``_away`` score onto every pbp row, in place.
-
-    Two payload dialects exist and they disagree about what a NON-scoring row
-    reports. Modern games (2018+) carry the running total on every row; older
-    ones leave it as the literal string ``"0"`` on rebounds, misses and
-    substitutions, populating it only on scoring rows.
-
-    ``"0"`` is a truthy string, so accepting any non-empty value let those rows
-    reset the running score to zero. Possession points are a score DIFFERENCE,
-    so differencing against a collapsed score produced possessions worth up to
-    +/-140 points -- around 40% of pre-2018 possessions -- and wrecked the RAPM
-    fit built on them (response std 38.7 vs 1.2 on modern seasons) while leaving
-    modern seasons untouched.
-
-    A basketball score never decreases, so a backward step is ignored. That
-    resolves both dialects without having to detect which one a game is in.
-    """
-    last_home = 0
-    last_away = 0
-    for row in rows:
-        sh = (row.get("score_home") or "").strip()
-        sa = (row.get("score_away") or "").strip()
-        if sh:
-            value = int(sh)
-            if value >= last_home:
-                last_home = value
-        if sa:
-            value = int(sa)
-            if value >= last_away:
-                last_away = value
-        row["_home"] = last_home
-        row["_away"] = last_away
-
-
 def _count_as_possession(
     prev_poss_end_seconds: float,
     end_seconds: float,
@@ -720,10 +687,11 @@ def _assemble(enhanced_pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     except Exception:
         return empty_poss, empty_shooting
 
-    # Sort by order_index and convert to row-dicts for imperative traversal
-    rows = enhanced_pbp.sort("order_index").to_dicts()
-
-    _forward_fill_scores(rows)
+    # Sort by order_index and convert to row-dicts for imperative traversal, each with the score after it
+    # (a malformed frame without a score column reads as one that never scored)
+    blank = [c for c in ("event_type", "score_home", "score_away") if c not in enhanced_pbp.columns]
+    pbp = enhanced_pbp.with_columns(pl.lit(None, dtype=pl.Utf8).alias(c) for c in blank).sort("order_index")
+    rows = _with_running_score(pbp).to_dicts()
 
     groups = _build_possession_groups(rows, home_id, away_id)
 
@@ -867,9 +835,11 @@ def build_possessions(enhanced_pbp: pl.DataFrame) -> pl.DataFrame:
     period.  An offensive rebound extends the current possession and sets
     ``is_second_chance = True``.
 
-    Points are the offense team's score delta over the possession, derived
-    by forward-filling ``score_home`` / ``score_away`` and differencing at
-    possession boundaries.  The sum of ``points`` per offense team is
+    Points are the offense team's score delta over the possession.  The
+    score is summed from the plays, not read from ``score_home`` /
+    ``score_away``, because the feed posts a wrong score on some plays; a
+    game whose plays do not add up to the score it posts keeps the posted
+    one.  The sum of ``points`` per offense team is
     reconciled against the boxscore oracle for the three canonical fixture
     games.  A score by the defense inside a possession (a technical or
     flagrant free throw, or a basket a misplaced boundary puts there) is
@@ -1007,6 +977,45 @@ _LINEUP_ATTACHMENT_SCHEMA: dict[str, pl.DataType] = {
 }
 
 
+#: Rows logged while the ball is dead. A substitution's own row still lists the five before the swap, and a timeout,
+#: review or steal/block row (``other``) is typed ahead of it, so none of them says who plays the possession.
+_BEFORE_LIVE_EVENTS = ("substitution", "timeout", "replay", "period", "violation", "other")
+
+
+def _lineup_actions(possessions: pl.DataFrame, enhanced_pbp: pl.DataFrame) -> list[int | None]:
+    """Per possession, the ``action_number`` whose lineup plays it.
+
+    The possession's first row that is not in :data:`_BEFORE_LIVE_EVENTS`; its first row when it has no other.
+    """
+    span = possessions.select(
+        pl.col("start_order_index", "end_order_index").cast(pl.Int64), pl.int_range(pl.len()).alias("_row")
+    )
+    pbp = enhanced_pbp.select(
+        pl.col("order_index", "action_number").cast(pl.Int64), pl.col("event_type").fill_null("")
+    ).sort("order_index")
+    live = pbp.filter(~pl.col("event_type").is_in(_BEFORE_LIVE_EVENTS)).select(
+        pl.col("order_index").alias("_live"), pl.col("action_number").alias("_live_action")
+    )
+    return (
+        span.join(
+            pbp.select("order_index", "action_number").unique("order_index", keep="last"),
+            left_on="start_order_index",
+            right_on="order_index",
+            how="left",
+        )
+        .sort("start_order_index")
+        .join_asof(live, left_on="start_order_index", right_on="_live", strategy="forward")
+        .sort("_row")
+        .select(
+            pl.when(pl.col("_live") <= pl.col("end_order_index"))
+            .then(pl.col("_live_action"))
+            .otherwise(pl.col("action_number"))
+        )
+        .to_series()
+        .to_list()
+    )
+
+
 def attach_possession_lineups(
     possessions: pl.DataFrame,
     oncourt: pl.DataFrame,
@@ -1016,10 +1025,13 @@ def attach_possession_lineups(
 ) -> pl.DataFrame:
     """Attach the 5v5 on-court lineup to each possession (the RAPM stint matrix).
 
-    For each possession, looks up the 10 players on court at the possession's
-    first action (``start_order_index``), then splits them into
-    ``off_player_1..5`` (offense) and ``def_player_1..5`` (defense) by
-    comparing ``offense_team_id`` to *home_team_id*.
+    For each possession, looks up the 10 players on court at its first live
+    action, then splits them into ``off_player_1..5`` (offense) and
+    ``def_player_1..5`` (defense) by comparing ``offense_team_id`` to
+    *home_team_id*.  The rows logged before the ball is live (a substitution,
+    a timeout, a review, the period marker) are passed over: they still list
+    the player about to leave.  A possession with nothing else takes the
+    lineup of its first row.
 
     The *oncourt* frame is home/away-keyed
     (``home_player_1..5`` / ``away_player_1..5``).  When ``offense_team_id``
@@ -1033,12 +1045,13 @@ def attach_possession_lineups(
     a non-deterministic home/away inference that could silently swap the
     whole game's offense/defense columns.
 
-    Mapping ``start_order_index`` → ``action_number`` is done via the
+    Mapping ``order_index`` → ``action_number`` is done via the
     *enhanced_pbp* frame which carries both columns.
 
     Args:
         possessions: Output of :func:`build_possessions`.  Must contain
-            ``start_order_index`` (Int64) and ``offense_team_id`` (Int64).
+            ``start_order_index`` / ``end_order_index`` (Int64) and
+            ``offense_team_id`` (Int64).
         oncourt: Output of
             :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`.
             Must contain ``action_number`` (Int64) and
@@ -1046,7 +1059,7 @@ def attach_possession_lineups(
         enhanced_pbp: The same enhanced PBP frame passed to both
             :func:`build_possessions` and
             :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`.
-            Used to map ``order_index`` → ``action_number``.
+            Used for ``order_index``, ``action_number`` and ``event_type``.
         home_team_id: Integer team ID of the home team, from
             :func:`~sportsdataverse.nba.nba_lineups.boxscore_home_away`.
 
@@ -1101,12 +1114,9 @@ def attach_possession_lineups(
         return possessions.with_columns(null_cols)
 
     # ----------------------------------------------------------------------
-    # Step 1: build order_index → action_number map from enhanced_pbp.
+    # Step 1: the action whose lineup each possession takes.
     # ----------------------------------------------------------------------
-    idx_to_action: dict[int, int] = {
-        int(r["order_index"]): int(r["action_number"])
-        for r in enhanced_pbp.select(["order_index", "action_number"]).to_dicts()
-    }
+    lineup_actions = _lineup_actions(possessions, enhanced_pbp)
 
     # ----------------------------------------------------------------------
     # Step 2: build action_number → lineup dict from oncourt frame.
@@ -1124,11 +1134,8 @@ def attach_possession_lineups(
     off_cols_data: dict[str, list[Optional[int]]] = {f"off_player_{i}": [] for i in range(1, 6)}
     def_cols_data: dict[str, list[Optional[int]]] = {f"def_player_{i}": [] for i in range(1, 6)}
 
-    for r in possessions.select(["start_order_index", "offense_team_id"]).to_dicts():
-        order_idx = int(r["start_order_index"])
-        offense_id = int(r["offense_team_id"])
-
-        action_num = idx_to_action.get(order_idx)
+    for offense_team, action_num in zip(possessions["offense_team_id"].to_list(), lineup_actions):
+        offense_id = int(offense_team)
         lineup = action_to_lineup.get(action_num) if action_num is not None else None
 
         if lineup is None:
@@ -1210,7 +1217,7 @@ def _is_url_root(root: str) -> bool:
     than a local checkout — e.g. ``raw.githubusercontent.com/.../nba_stats/json`` or
     a CDN like ``cdn.jsdelivr.net/gh/...``. URL roots make the compile clone-free in
     CI: the committed per-game JSON is fetched over HTTP instead of read off disk."""
-    return root.startswith("http://") or root.startswith("https://")
+    return raw_source.is_url(root)
 
 
 def _season_dir_for_game(game_id: str) -> str:
@@ -1266,10 +1273,33 @@ def _http_get_json(url: str, *, timeout: Optional[float] = None) -> Optional[dic
         logger.warning("raw store: HTTP %s for %s", resp.status_code, url)
         return None
     try:
-        return resp.json()
+        return json.loads(raw_source.decompress(resp.content))
     except ValueError:
         logger.warning("raw store: undecodable JSON at %s", url)
         return None
+
+
+def _store_get_json(root: str, relpath: str) -> Optional[dict]:
+    """One capture from a store, committed as ``relpath`` or ``relpath.gz``; ``None`` when neither can be read.
+
+    A file that is there but unreadable is logged, and the other name is still tried.
+    """
+    base = root.rstrip("/") if _is_url_root(root) else root
+    for name in raw_source.candidates(base, relpath):
+        if _is_url_root(base):
+            payload = _http_get_json(f"{base}/{name}")
+            if payload is not None:
+                raw_source.remember(base, name)
+                return payload
+            continue
+        path = Path(base) / name
+        if not path.exists():
+            continue
+        try:
+            return json.loads(raw_source.decompress(path.read_bytes()))
+        except (OSError, ValueError):
+            logger.warning("raw store: unreadable %s", path)
+    return None
 
 
 def _raw_store_path(
@@ -1386,14 +1416,7 @@ def nba_raw_store_season_frame(
     if not root:
         return None
     relpath = f"{endpoint}/{season}/{variant}.json" if variant else f"{endpoint}/{season}.json"
-    if _is_url_root(root):
-        raw = _http_get_json(root.rstrip("/") + "/" + relpath)
-    else:
-        path = Path(root) / relpath
-        try:
-            raw = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-        except (OSError, ValueError):
-            raw = None
+    raw = _store_get_json(root, relpath)
     if not raw:
         return None
     parsed = parse_nba_stats_result_sets(raw, result_set=result_set)
@@ -1417,7 +1440,7 @@ def _through_raw_store(
 
     With ``SDV_PY_NBA_RAW_JSON_DIR`` unset (and read-only off) this is exactly
     ``fetch()``; read-only with no store root raises, see below. On a
-    hit the committed per-game JSON is returned without touching the network
+    hit the committed per-game JSON (``.json`` or ``.json.gz``) is returned without touching the network
     (offline rebuilds). On a miss the payload is fetched and persisted
     atomically (tmp + rename) so an interrupted run can't leave a torn file.
     A present-but-unreadable file falls back to ``fetch()`` and is rewritten;
@@ -1485,15 +1508,11 @@ def _through_raw_store(
         # unreachable — GitHub Actions with no proxy — so a miss returns empty
         # rather than falling back to a live fetch that would hang. The caller
         # then skips that game/endpoint just as it does for a genuinely-absent one.
-        url = root.rstrip("/") + "/" + _raw_store_relpath(endpoint, game_id, suffix)
-        payload = _http_get_json(url)
-        return payload if payload else {}
+        return _store_get_json(root, _raw_store_relpath(endpoint, game_id, suffix)) or {}
     path = Path(root) / _raw_store_relpath(endpoint, game_id, suffix)
-    if path.exists():
-        try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            logger.warning("raw store: unreadable %s", path)
+    stored = _store_get_json(root, _raw_store_relpath(endpoint, game_id, suffix))
+    if stored is not None:
+        return stored
     if ro:
         # Read-only == offline. Fetching here (the pre-0.0.76 behavior) made a
         # partially-captured store complete itself over the network, so a build

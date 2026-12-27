@@ -67,6 +67,7 @@ import re
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from sportsdataverse._codegen_runtime import _id_text
+from sportsdataverse.football.drive_start import _drive_start_yard_line
 
 #: Fox section / ``periodOfPlay`` labels -> period number.
 _PERIODS: Dict[str, int] = {
@@ -853,7 +854,7 @@ def _drive(
         "start": {
             "period": {"number": snaps[0]["period"]["number"], "type": "quarter"},
             "clock": snaps[0]["clock"],
-            "yardLine": snaps[0]["start"]["yardLine"],
+            "yardLine": _drive_start_yard_line(snaps),
             "text": None,
         },
         "end": {

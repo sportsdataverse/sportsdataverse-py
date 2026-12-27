@@ -15,7 +15,7 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | col_name | type | description |
 |---|---|---|
 | `pos_team_id` | Int64 | ESPN team id of the team on offense. Present for every season 2004+. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
+| `pos_team` | String | Name of the team the row describes. |
 | `rushing_highlight_yards_per_opp` | Float64 | Highlight yards per rushing opportunity. |
 | `total_pen_yards` | Int64 | Total penalty yards assessed. |
 | `EPA_penalty` | Float64 | Total EPA attributed to penalties. |
@@ -44,9 +44,13 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `EPA_explosive_rushing_rate` | Float64 | Explosive-play rate on rush plays, over ESPN's qualifying-play denominator. |
 | `EPA_non_explosive_rushing` | Float64 | Total EPA on rush plays with explosive plays excluded. |
 | `EPA_non_explosive_rushing_per_play` | Float64 | EPA per rush play with explosive plays excluded. |
+| `rushing_attempts` | Int64 | Team rushing attempts. |
+| `rushing_yards` | Float64 | Team rushing yards. |
 | `passes` | Int64 | Number of pass plays the team ran. |
 | `pass_yards` | Float64 | Total yards the team gained on pass plays. |
-| `yards_per_pass` | Float64 | Team game yards per pass. |
+| `yards_per_pass` | Float64 | Receiving yards per dropback, with a sack counted as a play of 0 yards. |
+| `sack_yards` | Float64 | Yards lost to sacks, as a negative number or 0. |
+| `yards_per_dropback` | Float64 | Net yards per pass play: pass_yards_net / passes, sacks taken off the yards. |
 | `passing_first_downs_created` | Int64 | Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards. |
 | `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`. |
 | `EPA_passing_overall` | Float64 | Total EPA on pass plays. |
@@ -111,7 +115,7 @@ Release: [espn_cfb_adv_passing](https://github.com/sportsdataverse/sportsdataver
 | col_name | type | description |
 |---|---|---|
 | `pos_team_id` | Int64 | ESPN team id of the team on offense. Present for every season 2004+. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
+| `pos_team` | String | Name of the team the row describes. |
 | `passer_player_name` | String | Display name of the passer -- the FIRST participant in that role on the play. |
 | `Comp` | Int64 | Completed passes recorded in the advanced box score. |
 | `Att` | Int64 | Pass attempts recorded in the advanced box score. |
@@ -120,7 +124,7 @@ Release: [espn_cfb_adv_passing](https://github.com/sportsdataverse/sportsdataver
 | `Pass_TD` | Int64 | Passing touchdowns. |
 | `Int` | Int64 | Interceptions thrown. |
 | `YPA` | Float64 | Yards per pass attempt. |
-| `EPA` | Float64 | Expected Points Added on the play (cfbfastR EPA model output). |
+| `EPA` | Float64 | Total expected points added on the passer's plays in the game. |
 | `EPA_per_Play` | Float64 | EPA per play on the passer's plays. |
 | `WPA` | Float64 | Win Probability Added summed over the passer's plays in the game, on a scale where 1 is a full win; negative values mean the plays lowered the team's chance of winning. |
 | `SR` | Float64 | Success rate on the passer's plays. |
@@ -138,7 +142,7 @@ Release: [espn_cfb_adv_passing](https://github.com/sportsdataverse/sportsdataver
 | `pass_epa` | Float64 | EPA credited to the player's pass plays. |
 | `rush_epa` | Float64 | EPA credited to the player's rush plays. |
 | `pen_epa` | Float64 | EPA attributable to penalties on the player's plays. |
-| `spread` | Float64 | Pre-game point spread from the selected provider. |
+| `spread` | Float64 | Pregame point spread for the passer's team, an input to the QBR model. |
 | `era0` | Int64 | Rule-era indicator for the earliest modeled era. |
 | `era1` | Int64 | Rule-era indicator for the second modeled era. |
 | `era2` | Int64 | Rule-era indicator for the third modeled era. |
@@ -160,13 +164,13 @@ Release: [espn_cfb_adv_rushing](https://github.com/sportsdataverse/sportsdataver
 | col_name | type | description |
 |---|---|---|
 | `pos_team_id` | Int64 | ESPN team id of the team on offense. Present for every season 2004+. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
+| `pos_team` | String | Name of the team the row describes. |
 | `rusher_player_name` | String | Display name of the ball carrier on a rush -- the FIRST participant in that role on the play. |
 | `Car` | Int64 | Rushing attempts credited to this ball carrier in the game, by the NCAA box convention ESPN's box uses -- a passer's sacks are their rushes and kneel-downs are rushes by `TEAM` (builds before 2026-11 count designed rushes only). |
 | `Yds` | Float64 | Rushing yards on the carrier's `Car` attempts, sack yardage included. |
 | `Rush_TD` | Int64 | Rushing touchdowns scored by this ball carrier in the game. |
 | `YPC` | Float64 | Yards per carry, `Yds` over `Car`. |
-| `EPA` | Float64 | Expected Points Added on the play (cfbfastR EPA model output). |
+| `EPA` | Float64 | Total expected points added on the player's rushes in the game. |
 | `EPA_per_Play` | Float64 | EPA per play on the carrier's designed rushes (sacks and kneel-downs excluded). |
 | `WPA` | Float64 | Total win probability added on this ball carrier's rushes in the game, as a change in win probability (fraction, not percent). Positive values mean the rushes raised the team's chance of winning. |
 | `SR` | Float64 | Success rate on the carrier's designed rushes (sacks and kneel-downs excluded). |
@@ -188,14 +192,14 @@ Release: [espn_cfb_adv_receiving](https://github.com/sportsdataverse/sportsdatav
 | col_name | type | description |
 |---|---|---|
 | `pos_team_id` | Int64 | ESPN team id of the team on offense. Present for every season 2004+. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
+| `pos_team` | String | Name of the team the row describes. |
 | `receiver_player_name` | String | Display name of the targeted receiver -- the FIRST participant in that role on the play. |
 | `Rec` | Int64 | Receptions credited to the receiver, the number of completions on plays where this player was the targeted receiver. |
 | `Tar` | Int64 | Times the player was targeted on a pass attempt, the denominator behind YPT. |
 | `Yds` | Float64 | Passing yards from the advanced box score. |
 | `Rec_TD` | Int64 | Receiving touchdowns, the count of the player's targeted plays that ended in a passing touchdown. |
 | `YPT` | Float64 | Receiving yards per target, the mean of receiving yardage over every target rather than over receptions only. |
-| `EPA` | Float64 | Expected Points Added on the play (cfbfastR EPA model output). |
+| `EPA` | Float64 | Total expected points added on the plays where the player was the targeted receiver. |
 | `EPA_per_Play` | Float64 | EPA per play on the passer's plays. |
 | `WPA` | Float64 | Win Probability Added summed over the plays on which the player was the targeted receiver; positive values mean the team's chance of winning rose. |
 | `SR` | Float64 | Success rate on the passer's plays. |
@@ -222,12 +226,12 @@ Release: [espn_cfb_adv_defensive](https://github.com/sportsdataverse/sportsdatav
 | col_name | type | description |
 |---|---|---|
 | `def_pos_team_id` | Int64 | ESPN team id of the team on defense. Present for every season 2004+. |
-| `def_pos_team` | String | Team name on defense at the start of the play. |
+| `def_pos_team` | String | Name of the team the row describes (the defense). |
 | `scrimmage_plays` | Int64 | Number of plays from scrimmage (rushes plus passes), excluding special teams. |
 | `TFL` | Int64 | Count of scrimmage plays the defense held to negative yardage (non-penalty, non-special-teams, ESPN statYardage below zero) plus every sack. |
 | `TFL_pass` | Int64 | The TFL count restricted to plays classified as passes, so it covers sacks together with completions and laterals stopped behind the line. |
 | `TFL_rush` | Int64 | The TFL count restricted to plays classified as rushes, that is rushing attempts the defense stopped for negative yardage. |
-| `havoc_total` | Int64 | Total havoc rate. |
+| `havoc_total` | Int64 | Havoc plays by the defense. |
 | `havoc_total_rate` | Float64 | Share of the defense's scrimmage plays producing a havoc event, a 0-to-1 fraction equal to havoc_total divided by scrimmage_plays. |
 | `fumbles` | Int64 | Fumbles the defense forced, counted from plays whose narrative contains the phrase forced by, not the total number of fumbles on the play. |
 | `def_int` | Int64 | Interceptions the defense recorded, counted from plays ESPN types as Interception Return or Interception Return Touchdown. |
@@ -235,7 +239,7 @@ Release: [espn_cfb_adv_defensive](https://github.com/sportsdataverse/sportsdatav
 | `num_pass_plays` | Int64 | Number of pass scrimmage plays the defense faced, the denominator behind havoc_total_pass_rate and sacks_rate. |
 | `havoc_total_pass` | Int64 | Havoc events (tackle for loss, sack, interception, forced fumble, or pass breakup) recorded on the pass plays the defense faced. |
 | `havoc_total_pass_rate` | Float64 | havoc_total_pass divided by num_pass_plays, the defense's havoc rate against the pass as a 0-to-1 fraction. |
-| `sacks` | Int64 | Team sacks. |
+| `sacks` | Int64 | Sacks by the defense. |
 | `sacks_rate` | Float64 | Sacks divided by pass plays faced, the defense's per-pass-play sack rate as a 0-to-1 fraction. |
 | `pass_breakups` | Int64 | Passes the defense broke up, counted from plays whose narrative contains the phrase broken up by. |
 | `havoc_total_rush` | Int64 | Havoc events recorded on the rush plays the defense faced, in practice tackles for loss and forced fumbles. |
@@ -282,7 +286,7 @@ Release: [espn_cfb_adv_drives](https://github.com/sportsdataverse/sportsdatavers
 | col_name | type | description |
 |---|---|---|
 | `pos_team_id` | Int64 | ESPN team id of the team on offense. Present for every season 2004+. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
+| `pos_team` | String | Name of the team the row describes. |
 | `drive_total_available_yards` | Float64 | Sum over the team's drives of each drive's starting distance to the opponent end zone, one row per drive. A drive counts under ESPN's drive team (all its snaps when none are that team's), and a start of 0 counts as missing. |
 | `drive_total_gained_yards` | Int64 | Sum of ESPN's per-drive yardage over the team's drives, one row per drive. |
 | `avg_field_position` | Float64 | Mean distance to the opponent end zone at drive start over the team's drives with a known start, one row per drive. |
@@ -290,6 +294,7 @@ Release: [espn_cfb_adv_drives](https://github.com/sportsdataverse/sportsdatavers
 | `yards_per_drive` | Float64 | Mean of ESPN's per-drive yardage over the team's drives, one row per drive. |
 | `drives` | Int64 | Number of distinct ESPN drive ids credited to the team: drives ESPN labels with the team on which it ran at least one scrimmage play. |
 | `drive_total_gained_yards_rate` | Float64 | Available-yards conversion as a percentage from 0 to 100: each drive's yardage capped at its available yards, summed over the team's drives and divided by drive_total_available_yards. Null when no drive start is known. |
+| `avg_start_ep` | Float64 | Mean expected points of the offense's drive starts on sportsdataverse-py's college field-position curve (sportsdataverse.cfb.cfb_field_position.load_fp_curve), each drive valued at its first scrimmage snap; a drive with no scrimmage snap is left out. |
 | `game_id` | Int64 | ESPN game identifier. |
 | `season` | Int64 | Season (4-digit year). |
 | `week` | Int64 | Game week of the season. |
@@ -392,7 +397,7 @@ Release: [espn_cfb_adv_specialists](https://github.com/sportsdataverse/sportsdat
 | col_name | type | description |
 |---|---|---|
 | `pos_team_id` | Int64 | ESPN team id of the team on offense. Present for every season 2004+. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
+| `pos_team` | String | Name of the team the row describes. |
 | `player_name` | String | Name of the special-teams player (kicker, punter, or kick/punt returner) that the row's per-game totals belong to. |
 | `field_goals` | Int64 | Field-goal attempts credited to this kicker, counted on field-goal attempts only (never kickoffs or PATs), under the kicking team. |
 | `field_goals_yards` | Int64 | Sum of the kicker's field-goal attempt distances parsed out of the play text; it stays at zero when no distance could be parsed from the narrative. |
@@ -418,8 +423,8 @@ Release: [espn_cfb_adv_turnover](https://github.com/sportsdataverse/sportsdatave
 | col_name | type | description |
 |---|---|---|
 | `pos_team_id` | Int64 | ESPN team id of the team on offense. Present for every season 2004+. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
-| `turnovers` | Int64 | Turnovers total. |
+| `pos_team` | String | Name of the team the row describes. |
+| `turnovers` | Int64 | Turnovers committed by the team. |
 | `st_turnovers_lost` | Int64 | Turnovers the team lost on special-teams plays. |
 | `Int` | Int64 | Interceptions thrown. |
 | `fumbles_lost` | Int64 | Fumbles this team lost to the opponent on every play, special teams included: ESPN's team box fumblesLost where the game has one, else the play-by-play count (fumbles_lost_pbp). |
@@ -458,7 +463,7 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `week` | Int64 | Game week of the season. |
 | `season_type` | Int32 | ESPN season type (2 = regular, 3 = postseason). |
 | `game_id` | Int64 | ESPN game identifier. |
-| `start_date` | String | Season start timestamp (ISO 8601, UTC). |
+| `start_date` | String | Kickoff date and time (ISO 8601, UTC). |
 | `team_id` | Int64 | ESPN team id. |
 | `team` | String | Team name. |
 | `opponent_id` | Int64 | ESPN team id of the opponent. |
@@ -497,9 +502,13 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `EPA_explosive_rushing_rate` | Float64 | Explosive-play rate on rush plays, over ESPN's qualifying-play denominator. |
 | `EPA_non_explosive_rushing` | Float64 | Total EPA on rush plays with explosive plays excluded. |
 | `EPA_non_explosive_rushing_per_play` | Float64 | EPA per rush play with explosive plays excluded. |
+| `rushing_attempts` | Int64 | Team rushing attempts. |
+| `rushing_yards` | Float64 | Team rushing yards. |
 | `passes` | Int64 | Number of pass plays the team ran. |
 | `pass_yards` | Float64 | Total yards the team gained on pass plays. |
-| `yards_per_pass` | Float64 | Team game yards per pass. |
+| `yards_per_pass` | Float64 | Receiving yards per dropback, with a sack counted as a play of 0 yards. |
+| `sack_yards` | Float64 | Yards lost to sacks, as a negative number or 0. |
+| `yards_per_dropback` | Float64 | Net yards per pass play: pass_yards_net / passes, sacks taken off the yards. |
 | `passing_first_downs_created` | Int64 | Pass plays that gave the team a first down, by yards or by penalty. `passing_first_downs` is the part by yards. |
 | `passing_first_downs_created_rate` | Float64 | Share of pass plays counted in `passing_first_downs_created`. |
 | `EPA_passing_overall` | Float64 | Total EPA on pass plays. |

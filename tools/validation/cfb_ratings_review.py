@@ -72,6 +72,15 @@ def review(candidate: dict, frame: pl.DataFrame, ratings: pl.DataFrame, gop: dic
     other = _verify(gop, independent, independent=True)
     if not held.equals(other.filter(pl.col("season") == 2025)):
         raise ValueError("GOP and combined 2025 holdouts differ")
+    # The producer fingerprint sorts its rows. Independently verify the
+    # original paired evaluation order before comparing any predictions.
+    ids = frame.filter(pl.col("season") == 2025)["game_id"]
+    order = hashlib.sha256(",".join(map(str, ids)).encode()).hexdigest()
+    if (
+        not ids.equals(independent.filter(pl.col("season") == 2025)["game_id"])
+        or order != "56213b14c17bd405d66e06b96f855d4556cb16bc375f820a54af8d4b4eceb3f0"
+    ):
+        raise ValueError("Shared 2025 holdout order differs from the frozen game IDs")
     engine = candidate["ratings_engine"]
     if not engine or ratings["ratings_engine"].unique().to_list() != [engine]:
         raise ValueError("Weekly ratings must have one known engine")
@@ -104,6 +113,7 @@ def review(candidate: dict, frame: pl.DataFrame, ratings: pl.DataFrame, gop: dic
         "consumer_scale_ratio": ratio,
         "training_games": candidate["n_train"],
         "holdout_2025": held.height,
+        "holdout_2025_order_sha256": order,
         "gop_training_games": fit["n_train"],
         "gop_holdout_2024_2025": other.height,
         "gop_frozen_baseline": _score(other, 48.4590, 2.7110, 17.1697),

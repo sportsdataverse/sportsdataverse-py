@@ -1,0 +1,15 @@
+schema: sumo_kimarite
+kind: dataframe
+columns:
+- name: kimarite
+  type: character
+  description: ''
+- name: count
+  type: integer
+  description: ''
+- name: last_basho_id
+  type: integer
+  description: ''
+- name: last_day
+  type: integer
+  description: ''

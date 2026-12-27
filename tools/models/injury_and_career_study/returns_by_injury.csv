@@ -1,0 +1,12 @@
+kind,absences,back_in_five
+illness,745,0.949
+recovery,779,0.946
+bruise,639,0.847
+concussion,113,0.841
+soreness,2111,0.798
+surgery,32,0.781
+sprain,1251,0.663
+other,216,0.593
+strain,533,0.553
+fracture,121,0.231
+tear,50,0.18

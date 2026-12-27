@@ -341,7 +341,7 @@ def _date(utc: Any) -> Optional[str]:
 class _Ids:
     """Team / player id rewriting into ESPN's space, collecting what did not map."""
 
-    def __init__(self, lookup: IdLookup):
+    def __init__(self, lookup: IdLookup) -> None:
         self.lookup = lookup
         self.players: dict[int, tuple[Optional[str], Optional[str]]] = {}
         self.unmapped: set[int] = set()

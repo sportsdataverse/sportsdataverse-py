@@ -18,7 +18,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_wnba_game_officials](additional/espn.md#espn_wnba_game_officials) | Pull the officials assigned to a WNBA game. |
 | [espn_wnba_game_rosters](additional/espn.md#espn_wnba_game_rosters) | espn_wnba_game_rosters() - Pull the game by id. |
 | [espn_wnba_pbp](additional/espn.md#espn_wnba_pbp) | espn_wnba_pbp() - Pull one game's play-by-play from ESPN's `wnba/summary` endpoint. |
-| [espn_wnba_player_stats](additional/espn.md#espn_wnba_player_stats) | Pull a WNBA athlete's ESPN **season** stat line. |
+| [espn_wnba_player_stats](additional/espn-2.md#espn_wnba_player_stats) | Pull a WNBA athlete's ESPN **season** stat line. |
 | [espn_wnba_schedule](additional/espn-2.md#espn_wnba_schedule) | espn_wnba_schedule - look up the WNBA schedule for a given season |
 | [espn_wnba_standings](additional/espn-2.md#espn_wnba_standings) | Pull ESPN WNBA standings for a season. |
 | [espn_wnba_team_roster](additional/espn-2.md#espn_wnba_team_roster) | Pull the current ESPN team roster for a WNBA team. |
@@ -32,9 +32,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 |---|---|
 | [load_wnba_stats_leaguedash](additional/sportsdataverse-data-releases.md#load_wnba_stats_leaguedash) | Load one asset family of the `wnba_stats_leaguedash` release. |
 | [load_wnba_stats_lineups](additional/sportsdataverse-data-releases.md#load_wnba_stats_lineups) | Load season-level WNBA 5-man lineup statistics (deprecated). |
+| [load_wnba_stats_matchups](additional/sportsdataverse-data-releases.md#load_wnba_stats_matchups) | Load offensive-vs-defensive player matchups (the `wnba_stats_matchups` release). |
 | [load_wnba_stats_player_season_stats](additional/sportsdataverse-data-releases.md#load_wnba_stats_player_season_stats) | Load season-level WNBA player statistics (deprecated). |
-| [load_wnba_stats_standings](additional/sportsdataverse-data-releases.md#load_wnba_stats_standings) | Load season-level WNBA standings (deprecated). |
-| [load_wnba_stats_team_season_stats](additional/sportsdataverse-data-releases.md#load_wnba_stats_team_season_stats) | Load season-level WNBA team statistics (deprecated). |
+| [load_wnba_stats_standings](additional/sportsdataverse-data-releases-2.md#load_wnba_stats_standings) | Load season-level WNBA standings (deprecated). |
+| [load_wnba_stats_team_season_stats](additional/sportsdataverse-data-releases-2.md#load_wnba_stats_team_season_stats) | Load season-level WNBA team statistics (deprecated). |
 
 ## WNBA Stats API
 
@@ -158,11 +159,13 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wnba_player_factor_rapm](additional/analytics-3.md#wnba_player_factor_rapm) | WNBA four-factor RAPM split (league_id='10'). See sportsdataverse.nba.nba_player_factor_rapm.nba_player_factor_rapm. |
 | [wnba_player_game_expected_box](additional/analytics-3.md#wnba_player_game_expected_box) | WNBA points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |
 | [wnba_player_on_off](additional/analytics-3.md#wnba_player_on_off) | WNBA player on/off (league_id='10'). See sportsdataverse.nba.nba_player_on_off.nba_player_on_off. |
+| [wnba_player_possessions_ended](additional/analytics-3.md#wnba_player_possessions_ended) | WNBA share of defensive possessions a player ends (league_id='10'). See sportsdataverse.nba.nba_player_possessions_ended.nba_player_possessions_ended. |
 | [wnba_player_props](additional/analytics-3.md#wnba_player_props) | WNBA player props (league_id='10'). See sportsdataverse.nba.nba_player_props.nba_player_props. |
 | [wnba_player_season_box_rates](additional/analytics-3.md#wnba_player_season_box_rates) | WNBA per-36 points, rebounds and assists per player-season, ranked, with the season usage. |
-| [wnba_player_shot_zones](additional/analytics-3.md#wnba_player_shot_zones) | WNBA season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3 (league_id='10'). See … |
-| [wnba_player_war](additional/analytics-3.md#wnba_player_war) | WNBA WAR and VORP per player-season from our BPM, RAPM and BOBAN (league_id='10'). See sportsdataverse.nba.nba_player_war.nba_player_war. |
-| [wnba_player_wowy](additional/analytics-3.md#wnba_player_wowy) | WNBA WOWY pairs (league_id='10'). See sportsdataverse.nba.nba_player_on_off.nba_player_wowy. |
+| [wnba_player_season_ranks](additional/analytics-3.md#wnba_player_season_ranks) | WNBA player leaderboards: per-game, per-36 and shooting rates ranked over a minutes minimum. |
+| [wnba_player_shot_zones](additional/analytics-4.md#wnba_player_shot_zones) | WNBA season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3 (league_id='10'). See … |
+| [wnba_player_war](additional/analytics-4.md#wnba_player_war) | WNBA WAR and VORP per player-season from our BPM, RAPM and BOBAN (league_id='10'). See sportsdataverse.nba.nba_player_war.nba_player_war. |
+| [wnba_player_wowy](additional/analytics-4.md#wnba_player_wowy) | WNBA WOWY pairs (league_id='10'). See sportsdataverse.nba.nba_player_on_off.nba_player_wowy. |
 | [wnba_playoff_series](additional/analytics-4.md#wnba_playoff_series) | WNBA postseason games keyed to their series (league_id='10'). See sportsdataverse.nba.nba_playoff_series.nba_playoff_series. |
 | [wnba_playoff_series_players](additional/analytics-4.md#wnba_playoff_series_players) | WNBA player totals per playoff series against the regular season (league_id='10'). See sportsdataverse.nba.nba_playoff_series.nba_playoff_series_players. |
 | [wnba_playoff_series_teams](additional/analytics-4.md#wnba_playoff_series_teams) | WNBA team totals per playoff series (league_id='10'). See sportsdataverse.nba.nba_playoff_series.nba_playoff_series_teams. |
@@ -174,18 +177,18 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wnba_situational_lineup](additional/analytics-4.md#wnba_situational_lineup) | WNBA five-man unit splits by situation (league_id='10'). See sportsdataverse.nba.nba_situational.nba_situational_lineup. |
 | [wnba_situational_player](additional/analytics-4.md#wnba_situational_player) | WNBA player on-floor splits by situation (league_id='10'). See sportsdataverse.nba.nba_situational.nba_situational_player. |
 | [wnba_situational_team](additional/analytics-4.md#wnba_situational_team) | WNBA team splits by situation (league_id='10'). See sportsdataverse.nba.nba_situational.nba_situational_team. |
-| [wnba_situational_team_games](additional/analytics-4.md#wnba_situational_team_games) | WNBA team splits by situation, one game at a time (league_id='10'). See sportsdataverse.nba.nba_situational.nba_situational_team_games. |
-| [wnba_team_clutch](additional/analytics-4.md#wnba_team_clutch) | WNBA clutch skill (league_id='10'). See sportsdataverse.nba.nba_clutch.nba_team_clutch. |
-| [wnba_team_game_four_factors](additional/analytics-4.md#wnba_team_game_four_factors) | WNBA per team and game four factors in points against the league average (league_id='10'). See … |
-| [wnba_team_game_possessions](additional/analytics-4.md#wnba_team_game_possessions) | WNBA per team and game possession counts (league_id='10'). See sportsdataverse.nba.nba_team_season_rates.nba_team_game_possessions. |
-| [wnba_team_luck](additional/analytics-4.md#wnba_team_luck) | WNBA luck and close-game record: Pythagorean expected wins vs actual, close-game W-L (league_id='10'). See sportsdataverse.nba.nba_team_luck.nba_team_luck. |
-| [wnba_team_season_flow](additional/analytics-4.md#wnba_team_season_flow) | WNBA game flow per team and season, with ranks (league_id='10'). See sportsdataverse.nba.nba_game_flow.nba_team_season_flow. |
+| [wnba_situational_team_games](additional/analytics-5.md#wnba_situational_team_games) | WNBA team splits by situation, one game at a time (league_id='10'). See sportsdataverse.nba.nba_situational.nba_situational_team_games. |
+| [wnba_team_clutch](additional/analytics-5.md#wnba_team_clutch) | WNBA clutch skill (league_id='10'). See sportsdataverse.nba.nba_clutch.nba_team_clutch. |
+| [wnba_team_game_four_factors](additional/analytics-5.md#wnba_team_game_four_factors) | WNBA per team and game four factors in points against the league average (league_id='10'). See … |
+| [wnba_team_game_possessions](additional/analytics-5.md#wnba_team_game_possessions) | WNBA per team and game possession counts (league_id='10'). See sportsdataverse.nba.nba_team_season_rates.nba_team_game_possessions. |
+| [wnba_team_luck](additional/analytics-5.md#wnba_team_luck) | WNBA luck and close-game record: Pythagorean expected wins vs actual, close-game W-L (league_id='10'). See sportsdataverse.nba.nba_team_luck.nba_team_luck. |
+| [wnba_team_season_flow](additional/analytics-5.md#wnba_team_season_flow) | WNBA game flow per team and season, with ranks (league_id='10'). See sportsdataverse.nba.nba_game_flow.nba_team_season_flow. |
 | [wnba_team_season_rates](additional/analytics-5.md#wnba_team_season_rates) | WNBA season team rates from possessions (league_id='10'). See sportsdataverse.nba.nba_team_season_rates.nba_team_season_rates. |
-| [wnba_team_shot_zones](additional/analytics-5.md#wnba_team_shot_zones) | WNBA season shot profile by zone per team, for and allowed (league_id='10'). See sportsdataverse.nba.nba_shot_zone_profiles.nba_team_shot_zones. |
-| [wnba_team_strength](additional/analytics-5.md#wnba_team_strength) | WNBA team strength: adjusted ratings, SOS, SOV, pace and four factors (league_id='10'). See sportsdataverse.nba.nba_team_strength.nba_team_strength. |
-| [wnba_tracking_drive_value](additional/analytics-5.md#wnba_tracking_drive_value) | WNBA drive value + rim-pressure (`league_id="10"` by-reference shim). |
-| [wnba_tracking_pass_value](additional/analytics-5.md#wnba_tracking_pass_value) | WNBA expected-assists / passer value (`league_id="10"` by-reference shim). |
-| [wnba_tracking_reb_oe](additional/analytics-5.md#wnba_tracking_reb_oe) | WNBA rebounding-over-expected (`league_id="10"` by-reference shim). |
+| [wnba_team_shot_zones](additional/analytics-6.md#wnba_team_shot_zones) | WNBA season shot profile by zone per team, for and allowed (league_id='10'). See sportsdataverse.nba.nba_shot_zone_profiles.nba_team_shot_zones. |
+| [wnba_team_strength](additional/analytics-6.md#wnba_team_strength) | WNBA team strength: adjusted ratings, SOS, SOV, pace and four factors (league_id='10'). See sportsdataverse.nba.nba_team_strength.nba_team_strength. |
+| [wnba_tracking_drive_value](additional/analytics-6.md#wnba_tracking_drive_value) | WNBA drive value + rim-pressure (`league_id="10"` by-reference shim). |
+| [wnba_tracking_pass_value](additional/analytics-6.md#wnba_tracking_pass_value) | WNBA expected-assists / passer value (`league_id="10"` by-reference shim). |
+| [wnba_tracking_reb_oe](additional/analytics-6.md#wnba_tracking_reb_oe) | WNBA rebounding-over-expected (`league_id="10"` by-reference shim). |
 | [wnba_tracking_rim_protect_value](additional/analytics-6.md#wnba_tracking_rim_protect_value) | WNBA rim-protection / shot-defend points-saved (`league_id="10"` |
 | [wnba_tracking_shot_diet_value](additional/analytics-6.md#wnba_tracking_shot_diet_value) | WNBA catch-&-shoot vs pull-up points-over-expected (`league_id="10"` |
 | [wnba_tracking_touch_value](additional/analytics-6.md#wnba_tracking_touch_value) | WNBA touch / possession-time value (`league_id="10"` by-reference shim). |

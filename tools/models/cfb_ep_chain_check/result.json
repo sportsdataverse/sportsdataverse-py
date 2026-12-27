@@ -1,0 +1,547 @@
+{
+ "seasons": {
+  "2014": {
+   "games": 853,
+   "halves_left_out": 22,
+   "plays": 138402,
+   "largest_gap_to_published_ep": 1.2070522643625736e-06
+  },
+  "2015": {
+   "games": 866,
+   "halves_left_out": 25,
+   "plays": 139583,
+   "largest_gap_to_published_ep": 1.5248078852891922e-06
+  },
+  "2016": {
+   "games": 857,
+   "halves_left_out": 16,
+   "plays": 138634,
+   "largest_gap_to_published_ep": 1.216307282447815e-06
+  },
+  "2017": {
+   "games": 872,
+   "halves_left_out": 23,
+   "plays": 137908,
+   "largest_gap_to_published_ep": 1.1798110790550709e-06
+  },
+  "2018": {
+   "games": 884,
+   "halves_left_out": 11,
+   "plays": 141365,
+   "largest_gap_to_published_ep": 1.1692172847688198e-06
+  },
+  "2019": {
+   "games": 890,
+   "halves_left_out": 25,
+   "plays": 139207,
+   "largest_gap_to_published_ep": 1.2168311513960361e-06
+  },
+  "2020": {
+   "games": 565,
+   "halves_left_out": 9,
+   "plays": 89558,
+   "largest_gap_to_published_ep": 1.1918018572032452e-06
+  },
+  "2021": {
+   "games": 842,
+   "halves_left_out": 108,
+   "plays": 123277,
+   "largest_gap_to_published_ep": 1.2976815924048424e-06
+  },
+  "2022": {
+   "games": 861,
+   "halves_left_out": 132,
+   "plays": 123379,
+   "largest_gap_to_published_ep": 1.1831289157271385e-06
+  },
+  "2023": {
+   "games": 903,
+   "halves_left_out": 60,
+   "plays": 132520,
+   "largest_gap_to_published_ep": 1.1918018572032452e-06
+  },
+  "2024": {
+   "games": 946,
+   "halves_left_out": 75,
+   "plays": 137853,
+   "largest_gap_to_published_ep": 1.1918018572032452e-06
+  },
+  "2025": {
+   "games": 956,
+   "halves_left_out": 90,
+   "plays": 138998,
+   "largest_gap_to_published_ep": 1.1918018572032452e-06
+  }
+ },
+ "all": {
+  "plays": 1580684,
+  "states_counted": 496,
+  "share_of_plays_counted": 0.9636499135817151,
+  "whole_mix": {
+   "chain": {
+    "td_for": 0.41729,
+    "td_against": 0.20412,
+    "fg_for": 0.17026,
+    "fg_against": 0.06538,
+    "safety_for": 0.00258,
+    "safety_against": 0.00226,
+    "no_score": 0.13811,
+    "ep": 1.80748
+   },
+   "model": {
+    "td_for": 0.40222,
+    "td_against": 0.20631,
+    "fg_for": 0.17331,
+    "fg_against": 0.06913,
+    "safety_for": 0.00316,
+    "safety_against": 0.00273,
+    "no_score": 0.14314,
+    "ep": 1.68477
+   },
+   "seen": {
+    "td_for": 0.40694,
+    "td_against": 0.20343,
+    "fg_for": 0.17249,
+    "fg_against": 0.06652,
+    "safety_for": 0.00288,
+    "safety_against": 0.00242,
+    "no_score": 0.14531,
+    "ep": 1.74342
+   }
+  },
+  "chain_vs_model": {
+   "largest_whole_mix_gap": 0.015075028432785909,
+   "whole_ep_gap": 0.12271463552530992,
+   "ep_share": 0.2298448013644726,
+   "ep_states": 90,
+   "mix_share": 0.27598052488669467,
+   "mix_states": 197,
+   "mix_share_by_class": {
+    "td_for": 0.14791507980089638,
+    "td_against": 0.09442241460026164,
+    "fg_for": 0.02964665929433081,
+    "fg_against": 0.0006902075304108854,
+    "safety_for": 0.0,
+    "safety_against": 0.0,
+    "no_score": 0.10081901252875333
+   },
+   "right_ep_wrong_mix_share": 0.12533434892742634,
+   "mean_abs_ep_gap": 0.16912723184376757,
+   "critical_values": [
+    3.8222495642053143,
+    4.445272106818662
+   ]
+  },
+  "seen_vs_model": {
+   "largest_whole_mix_gap": 0.004726304052696972,
+   "whole_ep_gap": 0.05865321020391723,
+   "ep_share": 0.00576459304959119,
+   "ep_states": 4,
+   "mix_share": 0.007327207715141041,
+   "mix_states": 8,
+   "mix_share_by_class": {
+    "td_for": 0.0037154801339167095,
+    "td_against": 0.0,
+    "fg_for": 0.0022243535077219735,
+    "fg_against": 0.0,
+    "safety_for": 0.0,
+    "safety_against": 0.0,
+    "no_score": 0.0029145610381328593
+   },
+   "right_ep_wrong_mix_share": 0.002721606595625691,
+   "mean_abs_ep_gap": 0.10250646618432797,
+   "critical_values": [
+    3.9123496750605233,
+    4.852263909229439
+   ]
+  }
+ },
+ "season_groups": {
+  "2014-2017": {
+   "plays": 554527,
+   "states_counted": 261,
+   "share_of_plays_counted": 0.8425504979919823,
+   "whole_mix": {
+    "chain": {
+     "td_for": 0.41609,
+     "td_against": 0.21002,
+     "fg_for": 0.16553,
+     "fg_against": 0.06429,
+     "safety_for": 0.0027,
+     "safety_against": 0.00239,
+     "no_score": 0.13899,
+     "ep": 1.74686
+    },
+    "model": {
+     "td_for": 0.40461,
+     "td_against": 0.20907,
+     "fg_for": 0.17261,
+     "fg_against": 0.06986,
+     "safety_for": 0.00318,
+     "safety_against": 0.0028,
+     "no_score": 0.13787,
+     "ep": 1.67775
+    },
+    "seen": {
+     "td_for": 0.40621,
+     "td_against": 0.20822,
+     "fg_for": 0.1677,
+     "fg_against": 0.06563,
+     "safety_for": 0.0031,
+     "safety_against": 0.0025,
+     "no_score": 0.14665,
+     "ep": 1.69331
+    }
+   },
+   "chain_vs_model": {
+    "largest_whole_mix_gap": 0.01148613556108763,
+    "whole_ep_gap": 0.06910920806198262,
+    "ep_share": 0.17335494935323256,
+    "ep_states": 56,
+    "mix_share": 0.14537795274170598,
+    "mix_states": 63,
+    "mix_share_by_class": {
+     "td_for": 0.11174207928558931,
+     "td_against": 0.05226796891765416,
+     "fg_for": 0.031228416289919153,
+     "fg_against": 0.0,
+     "safety_for": 0.0,
+     "safety_against": 0.0,
+     "no_score": 0.020934958983061237
+    },
+    "right_ep_wrong_mix_share": 0.04981182160652232,
+    "mean_abs_ep_gap": 0.16582284189329996,
+    "critical_values": [
+     3.63847925944674,
+     4.085083410538787
+    ]
+   },
+   "seen_vs_model": {
+    "largest_whole_mix_gap": 0.008778747352544247,
+    "whole_ep_gap": 0.01555224536907418,
+    "ep_share": 0.0,
+    "ep_states": 0,
+    "mix_share": 0.015573633024180968,
+    "mix_states": 4,
+    "mix_share_by_class": {
+     "td_for": 0.0,
+     "td_against": 0.0,
+     "fg_for": 0.0,
+     "fg_against": 0.0,
+     "safety_for": 0.0,
+     "safety_against": 0.0,
+     "no_score": 0.015573633024180968
+    },
+    "right_ep_wrong_mix_share": 0.015573633024180968,
+    "mean_abs_ep_gap": 0.10292180535072963,
+    "critical_values": [
+     3.664905064198662,
+     4.742404664564755
+    ]
+   }
+  },
+  "2018-2021": {
+   "plays": 493407,
+   "states_counted": 235,
+   "share_of_plays_counted": 0.8176130456195392,
+   "whole_mix": {
+    "chain": {
+     "td_for": 0.42402,
+     "td_against": 0.2053,
+     "fg_for": 0.16712,
+     "fg_against": 0.06352,
+     "safety_for": 0.00266,
+     "safety_against": 0.00234,
+     "no_score": 0.13504,
+     "ep": 1.84248
+    },
+    "model": {
+     "td_for": 0.40439,
+     "td_against": 0.20764,
+     "fg_for": 0.17334,
+     "fg_against": 0.06909,
+     "safety_for": 0.00316,
+     "safety_against": 0.00273,
+     "no_score": 0.13964,
+     "ep": 1.69088
+    },
+    "seen": {
+     "td_for": 0.41394,
+     "td_against": 0.20428,
+     "fg_for": 0.16859,
+     "fg_against": 0.06418,
+     "safety_for": 0.0029,
+     "safety_against": 0.00239,
+     "no_score": 0.14373,
+     "ep": 1.7818
+    }
+   },
+   "chain_vs_model": {
+    "largest_whole_mix_gap": 0.01962286694764359,
+    "whole_ep_gap": 0.15159610217600572,
+    "ep_share": 0.23944532606955313,
+    "ep_states": 66,
+    "mix_share": 0.26469425849248185,
+    "mix_states": 80,
+    "mix_share_by_class": {
+     "td_for": 0.2140443893175411,
+     "td_against": 0.08268630157253544,
+     "fg_for": 0.02850587851408675,
+     "fg_against": 0.0018443191928772798,
+     "safety_for": 0.0,
+     "safety_against": 0.0,
+     "no_score": 0.055135010245091785
+    },
+    "right_ep_wrong_mix_share": 0.0750252833867375,
+    "mean_abs_ep_gap": 0.1966605441794955,
+    "critical_values": [
+     3.5453334387069555,
+     3.9593272396791903
+    ]
+   },
+   "seen_vs_model": {
+    "largest_whole_mix_gap": 0.009541670947867509,
+    "whole_ep_gap": 0.09091641719594246,
+    "ep_share": 0.028272805209492366,
+    "ep_states": 2,
+    "mix_share": 0.0,
+    "mix_states": 0,
+    "mix_share_by_class": {
+     "td_for": 0.0,
+     "td_against": 0.0,
+     "fg_for": 0.0,
+     "fg_against": 0.0,
+     "safety_for": 0.0,
+     "safety_against": 0.0,
+     "no_score": 0.0
+    },
+    "right_ep_wrong_mix_share": 0.0,
+    "mean_abs_ep_gap": 0.14465676094874816,
+    "critical_values": [
+     3.617261667399147,
+     4.754167658060184
+    ]
+   }
+  },
+  "2022-2025": {
+   "plays": 532750,
+   "states_counted": 246,
+   "share_of_plays_counted": 0.815174096668231,
+   "whole_mix": {
+    "chain": {
+     "td_for": 0.4124,
+     "td_against": 0.1969,
+     "fg_for": 0.17799,
+     "fg_against": 0.06805,
+     "safety_for": 0.0024,
+     "safety_against": 0.00206,
+     "no_score": 0.1402,
+     "ep": 1.83903
+    },
+    "model": {
+     "td_for": 0.39772,
+     "td_against": 0.2022,
+     "fg_for": 0.17402,
+     "fg_against": 0.0684,
+     "safety_for": 0.00312,
+     "safety_against": 0.00266,
+     "no_score": 0.15189,
+     "ep": 1.6864
+    },
+    "seen": {
+     "td_for": 0.40124,
+     "td_against": 0.19765,
+     "fg_for": 0.1811,
+     "fg_against": 0.06963,
+     "safety_for": 0.00262,
+     "safety_against": 0.00237,
+     "no_score": 0.14539,
+     "ep": 1.76004
+    }
+   },
+   "chain_vs_model": {
+    "largest_whole_mix_gap": 0.014682035450642061,
+    "whole_ep_gap": 0.15262181093018712,
+    "ep_share": 0.2420478648521821,
+    "ep_states": 68,
+    "mix_share": 0.2645011731581417,
+    "mix_states": 94,
+    "mix_share_by_class": {
+     "td_for": 0.11715438761145004,
+     "td_against": 0.11040638198029093,
+     "fg_for": 0.02958610980760206,
+     "fg_against": 0.0,
+     "safety_for": 0.0,
+     "safety_against": 0.0,
+     "no_score": 0.12287376818395121
+    },
+    "right_ep_wrong_mix_share": 0.10015016424213985,
+    "mean_abs_ep_gap": 0.19250483053568712,
+    "critical_values": [
+     3.6147996589846696,
+     4.231186342948301
+    ]
+   },
+   "seen_vs_model": {
+    "largest_whole_mix_gap": 0.0070839982009108515,
+    "whole_ep_gap": 0.07363539050358714,
+    "ep_share": 0.008929141248240263,
+    "ep_states": 4,
+    "mix_share": 0.006291881745659315,
+    "mix_states": 2,
+    "mix_share_by_class": {
+     "td_for": 0.0,
+     "td_against": 0.0,
+     "fg_for": 0.005152510558423275,
+     "fg_against": 0.0,
+     "safety_for": 0.0,
+     "safety_against": 0.0,
+     "no_score": 0.0011393711872360395
+    },
+    "right_ep_wrong_mix_share": 0.005152510558423275,
+    "mean_abs_ep_gap": 0.12844116118877064,
+    "critical_values": [
+     3.5978715537088912,
+     4.902229857188261
+    ]
+   }
+  }
+ },
+ "time_left": {
+  "under 2": {
+   "plays": 122188,
+   "ep_chain": 1.599389126591808,
+   "ep_model": 1.5790187178773687,
+   "ep_seen": 1.6141600459946963,
+   "no_score_chain": 0.5655356786263788,
+   "no_score_model": 0.5950340819065703,
+   "no_score_seen": 0.5992626215340296,
+   "chain_ep_gap_share": 0.12236880872098732,
+   "chain_mix_gap_share": 0.5866860902870986,
+   "seen_ep_gap_share": 0.022277146691982844,
+   "seen_mix_gap_share": 0.037704193537826954
+  },
+  "2 to 5": {
+   "plays": 121581,
+   "ep_chain": 1.8124044110510693,
+   "ep_model": 1.7668017075036406,
+   "ep_seen": 1.8119709864205755,
+   "no_score_chain": 0.3703192743932031,
+   "no_score_model": 0.40233219828756145,
+   "no_score_seen": 0.4176851744927252,
+   "chain_ep_gap_share": 0.021187521076483994,
+   "chain_mix_gap_share": 0.5823278308288306,
+   "seen_ep_gap_share": 0.0,
+   "seen_mix_gap_share": 0.0
+  },
+  "5 to 15": {
+   "plays": 534897,
+   "ep_chain": 1.89691960826103,
+   "ep_model": 1.7960782879694595,
+   "ep_seen": 1.864653354010211,
+   "no_score_chain": 0.11744330310321427,
+   "no_score_model": 0.13486458308795898,
+   "no_score_seen": 0.13858417059732997,
+   "chain_ep_gap_share": 0.21677818346335836,
+   "chain_mix_gap_share": 0.18541513599814546,
+   "seen_ep_gap_share": 0.0,
+   "seen_mix_gap_share": 0.002432243964725919
+  },
+  "over 15": {
+   "plays": 744560,
+   "ep_chain": 1.8284776192650696,
+   "ep_model": 1.6500288199742128,
+   "ep_seen": 1.7151072131191578,
+   "no_score_chain": 0.029019635489416565,
+   "no_score_model": 0.01439755076823896,
+   "no_score_seen": 0.012794382722681855,
+   "chain_ep_gap_share": 0.3086789513269582,
+   "chain_mix_gap_share": 0.2613274954335446,
+   "seen_ep_gap_share": 0.008582249919415494,
+   "seen_mix_gap_share": 0.007620608144407436
+  }
+ },
+ "without_time": {
+  "plays": 1580684,
+  "states_counted": 171,
+  "share_of_plays_counted": 0.9973770848569352,
+  "whole_mix": {
+   "chain": {
+    "td_for": 0.42113,
+    "td_against": 0.20884,
+    "fg_for": 0.17145,
+    "fg_against": 0.0668,
+    "safety_for": 0.00259,
+    "safety_against": 0.00228,
+    "no_score": 0.12691,
+    "ep": 1.80055
+   },
+   "model": {
+    "td_for": 0.40222,
+    "td_against": 0.20631,
+    "fg_for": 0.17331,
+    "fg_against": 0.06913,
+    "safety_for": 0.00316,
+    "safety_against": 0.00273,
+    "no_score": 0.14314,
+    "ep": 1.68477
+   },
+   "seen": {
+    "td_for": 0.40694,
+    "td_against": 0.20343,
+    "fg_for": 0.17249,
+    "fg_against": 0.06652,
+    "safety_for": 0.00288,
+    "safety_against": 0.00242,
+    "no_score": 0.14531,
+    "ep": 1.74342
+   }
+  },
+  "chain_vs_model": {
+   "largest_whole_mix_gap": 0.018908448816114365,
+   "whole_ep_gap": 0.11578683387528232,
+   "ep_share": 0.2238138679204699,
+   "ep_states": 27,
+   "mix_share": 0.24252918356863232,
+   "mix_states": 75,
+   "mix_share_by_class": {
+    "td_for": 0.162763082311202,
+    "td_against": 0.00147784123834998,
+    "fg_for": 0.02405161309913936,
+    "fg_against": 0.0,
+    "safety_for": 0.0,
+    "safety_against": 0.0,
+    "no_score": 0.10560997644057891
+   },
+   "right_ep_wrong_mix_share": 0.1356988493588851,
+   "mean_abs_ep_gap": 0.1348933747773231,
+   "critical_values": [
+    3.5344151106346167,
+    3.859745726423584
+   ]
+  },
+  "seen_vs_model": {
+   "largest_whole_mix_gap": 0.004726304052696417,
+   "whole_ep_gap": 0.05865321020391123,
+   "ep_share": 0.004767556323718086,
+   "ep_states": 2,
+   "mix_share": 0.0226307092372669,
+   "mix_states": 12,
+   "mix_share_by_class": {
+    "td_for": 0.005805714488158291,
+    "td_against": 0.0,
+    "fg_for": 0.022630709237266906,
+    "fg_against": 0.0,
+    "safety_for": 0.0,
+    "safety_against": 0.0,
+    "no_score": 0.0
+   },
+   "right_ep_wrong_mix_share": 0.0226307092372669,
+   "mean_abs_ep_gap": 0.08154258719383929,
+   "critical_values": [
+    3.6873458535938304,
+    4.3231898249487966
+   ]
+  }
+ }
+}

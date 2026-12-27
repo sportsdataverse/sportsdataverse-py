@@ -21,16 +21,16 @@ columns:
   name: abbreviation
   type: character
 - description: ''
-  name: alias
-  type: character
-- description: ''
-  name: team_logo_white
-  type: character
-- description: ''
-  name: team_logo
-  type: character
-- description: ''
   name: players
+  type: character
+- description: ''
+  name: alias_url
+  type: character
+- description: ''
+  name: team_logo_white_url
+  type: character
+- description: ''
+  name: team_logo_url
   type: character
 kind: dataframe
 schema: league_injuries

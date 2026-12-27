@@ -67,6 +67,18 @@ def test_argument_text_is_dropped_everywhere():
         assert "Whether to include" not in gen._r_col_desc(league, "rank")
 
 
+@pytest.mark.parametrize("league", ["wbb", "wnba"])
+def test_an_integer_season_is_not_described_as_a_label(league):
+    """wehoop's text belongs to stats.wnba.com's text column; 29 integer columns carried it."""
+    label = "'YYYY-YY' string"
+    assert label in gen.table_cell_description("", league, "season", dtype="String")
+    for dtype in ("Int64", "Int32", "integer"):
+        assert label not in gen.table_cell_description("", league, "season", dtype=dtype)
+    row = re.compile(r"^\| *`?season`? *\| *U?Int\d+ *\|.*'YYYY-YY' string\)?\.? *\|", re.MULTILINE)
+    pages = list((DOCS / league).rglob("*.md"))
+    assert pages and not [p.name for p in pages if row.search(p.read_text(encoding="utf-8"))]
+
+
 def test_aggregate_families_get_no_r_fallback():
     assert "players_offense_passing_season" in gen._no_r_fallback_schemas()
     assert gen._r_col_desc("nfl", "cpoe", "players_offense_passing_season") == ""

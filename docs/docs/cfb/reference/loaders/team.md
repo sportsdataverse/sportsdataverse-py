@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Team: info–box"
 sidebar_label: "Team: info–box"
-sidebar_position: 11
+sidebar_position: 12
 description: "CFB dataset loaders — Team: info–box — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -15,9 +15,9 @@ Release: [cfb_team_info](https://github.com/sportsdataverse/sportsdataverse-data
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | ESPN team id. |
-| `school` | String | Team name. |
-| `mascot` | String | Team mascot. |
-| `abbreviation` | String | Metric abbreviation. |
+| `school` | String | School name, such as Alabama or Air Force. |
+| `mascot` | String | Team nickname, for example "Crimson Tide". |
+| `abbreviation` | String | Team abbreviation, for example "ALA". |
 | `alt_name1` | String | Team alternate name 1 (as it appears in `play_text`). |
 | `alt_name2` | String | Team alternate name 2 (as it appears in `play_text`). |
 | `alt_name3` | String | Team alternate name 3 (as it appears in `play_text`). |
@@ -25,7 +25,7 @@ Release: [cfb_team_info](https://github.com/sportsdataverse/sportsdataverse-data
 | `division` | String | Division in the conference for the team. |
 | `classification` | String | Conference classification (fbs, fcs, ii, iii). |
 | `color` | String | Primary team color (hex, no `#`). |
-| `alt_color` | String | Team color (alternate). |
+| `alt_color` | String | Secondary team color as a hex string. |
 | `logo` | String | URL of the team's primary logo image hosted on the College Football Data CDN; null for some teams with no logo listed. |
 | `logo_2` | String | URL of the team's alternate dark-background 500-pixel logo on ESPN's CDN, null for programs with no dark variant. |
 | `logos_3` | String | URL of the team's logo variant in slot 3 of ESPN's team-info logo list; null when the team publishes fewer variants. |
@@ -52,7 +52,7 @@ Release: [cfb_team_info](https://github.com/sportsdataverse/sportsdataverse-data
 | `timezone` | String | Time zone in which the venue resides (i.e. Eastern Time -> "America/New_York"). |
 | `latitude` | Float64 | Venue latitude in decimal degrees. |
 | `longitude` | Float64 | Venue longitude in decimal degrees. |
-| `elevation` | String | Venue elevation above sea level. |
+| `elevation` | String | Stadium elevation in meters. Carried as text on the source feed, so cast it before doing arithmetic. |
 | `capacity` | Int32 | Stadium capacity. |
 | `year_constructed` | Int32 | Year in which the venue was constructed. |
 | `grass` | Boolean | TRUE/FALSE response on whether the field is grass or not. |
@@ -221,11 +221,11 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `totalPenaltiesYards` | String | Penalties and penalty yards as a hyphen-separated string, for example 7-64. |
 | `turnovers` | String | Turnovers total. |
 | `fumblesLost` | String | Number of fumbles the team lost to the opponent, carried as a string. |
-| `interceptions` | String | Passing interceptions. |
+| `interceptions` | String | Interceptions thrown by the team. |
 | `possessionTime` | String | Time of possession as mm:ss; the two teams' values add up to 60 minutes in a regulation game. |
 | `team_id` | Int64 | ESPN team id. |
 | `team_abbreviation` | String | Team abbreviation. |
-| `team_name` | String | Team nickname. |
+| `team_name` | String | Full team name, such as "Indiana Hoosiers". |
 | `home_away` | String | `home` or `away`. |
 | `game_id` | Int64 | ESPN game identifier. |
 | `season` | Int64 | Season (4-digit year). |

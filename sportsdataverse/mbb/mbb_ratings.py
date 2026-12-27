@@ -219,9 +219,11 @@ oversight in this port.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Literal, NamedTuple
+from collections.abc import Callable
+from typing import Any, Literal, NamedTuple
 
 from sportsdataverse._common.possessions import COLLEGE_FT_POSSESSION_WEIGHT
+from sportsdataverse.mbb._offensive_shooting import _SHOT_BONUS, _assist_credit, _shooting_stats
 from sportsdataverse.mbb.mbb_lineup_stats import LineupStatSet, _field_val, _num
 
 __all__ = [
@@ -257,18 +259,6 @@ REPLACEMENT_LEVEL: float = 0.92
 #: possession is retained ~7% of the time without an off. rebound. Verbatim
 #: from ``RatingUtils.ts:324`` (``RatingUtils.retainPossWithReboundRate``).
 RETAIN_POSS_WITH_REBOUND_RATE: float = 1.07
-
-#: Shot-location keys in upstream iteration order (``RatingUtils.ts:432``).
-_SHOT_LOCS: tuple[str, str, str] = ("2prim", "2pmid", "3p")
-
-#: ``shotLocToLoc`` (``RatingUtils.ts:433-437``) -- maps a shot-location key
-#: to the suffix used by the ``total_off_ast_*`` / ``off_ast_*_target``
-#: aggregate field names.
-_SHOT_LOC_TO_LOC: dict[str, str] = {"3p": "3p", "2prim": "rim", "2pmid": "mid"}
-
-#: Points awarded per made shot at each ``_SHOT_LOCS`` index
-#: (``RatingUtils.ts:438``, ``shotBonus``).
-_SHOT_BONUS: tuple[int, int, int] = (2, 2, 3)
 
 
 def _sum_by(values: list[float], fn: Callable[[float, int], float]) -> float:
@@ -519,6 +509,26 @@ def _shot_production(
     )
 
 
+def _offensive_stat_reader(stat_set: LineupStatSet, override_adjusted: bool) -> Callable[[str], float]:
+    """Resolve the optional override projection once, leaving the raw lineup intact."""
+    overrides: dict[str, dict[str, float]] = _build_off_overrides(stat_set) if override_adjusted else {}
+
+    def stat_get(key: str) -> float:
+        """Port of the ``buildORtg``-local ``statGet`` closure
+        (``RatingUtils.ts:423-429``): prefer the override projection, fall
+        back to the raw stat-set field, then ``|| 0``.
+        """
+        override_field = overrides.get(key)
+        if override_field is not None:
+            raw = override_field.get("value")
+        else:
+            field = stat_set.get(key)
+            raw = field.get("value") if isinstance(field, dict) else None
+        return raw if raw else 0.0
+
+    return stat_get
+
+
 def build_o_rtg(
     stat_set: LineupStatSet | None,
     roster_stats_by_code: dict[str, LineupStatSet] | None,
@@ -619,20 +629,7 @@ def build_o_rtg(
 
     roster = roster_stats_by_code or {}
 
-    overrides: dict[str, dict[str, float]] = _build_off_overrides(stat_set) if override_adjusted else {}
-
-    def stat_get(key: str) -> float:
-        """Port of the ``buildORtg``-local ``statGet`` closure
-        (``RatingUtils.ts:423-429``): prefer the override projection, fall
-        back to the raw stat-set field, then ``|| 0``.
-        """
-        override_field = overrides.get(key)
-        if override_field is not None:
-            raw = override_field.get("value")
-        else:
-            field = stat_set.get(key)
-            raw = field.get("value") if isinstance(field, dict) else None
-        return raw if raw else 0.0
+    stat_get = _offensive_stat_reader(stat_set, override_adjusted)
 
     unblamed_tovs = max(
         _num(extra_team_stat_info, "total_off_to", 0.0) - _num(extra_team_stat_info, "sum_total_off_to", 0.0),
@@ -652,16 +649,7 @@ def build_o_rtg(
     off_poss = stat_get("off_poss")
     def_sos = _num(stat_set, "def_adj_opp", avg_efficiency)
 
-    made = [stat_get(f"total_off_{loc}_made") for loc in _SHOT_LOCS]
-    attempts_denom = [stat_get(f"total_off_{loc}_attempts") or 1.0 for loc in _SHOT_LOCS]  # ||1: used as denom
-    real_attempts = [stat_get(f"total_off_{loc}_attempts") for loc in _SHOT_LOCS]
-    assisted_pct = [stat_get(f"off_{loc}_ast") for loc in _SHOT_LOCS]
-    assists_totals = [stat_get(f"total_off_ast_{_SHOT_LOC_TO_LOC[loc]}") for loc in _SHOT_LOCS]
-    assists: list[tuple[str, dict[str, float]]] = []
-    for loc in _SHOT_LOCS:
-        target_field = stat_set.get(f"off_ast_{_SHOT_LOC_TO_LOC[loc]}_target")
-        player_map = target_field.get("value") if isinstance(target_field, dict) else None
-        assists.append((loc, player_map or {}))
+    shooting = _shooting_stats(stat_set, stat_get)
 
     team_ast = _num(stat_set, "team_total_off_assist", 0.0)
     team_fgm = stat_get("team_total_off_fgm")
@@ -691,49 +679,17 @@ def build_o_rtg(
 
     # don't use q_ast_classic except for display (inaccurate at scale, upstream comment)
     q_ast_classic = 1.14 * (others_ast / team_fgm) if team_fgm > 0 else 0.0
-    q_ast = (_sum_by(made, lambda player_made, ii: assisted_pct[ii] * player_made) / fgm) if fgm > 0 else 0.0
+    q_ast = (
+        (_sum_by(shooting.made, lambda player_made, ii: shooting.assisted_pct[ii] * player_made) / fgm)
+        if fgm > 0
+        else 0.0
+    )
 
     team_assist_contrib_classic = 0.5 * e_fg * q_ast
     fg_part_classic = fgm * (1 - team_assist_contrib_classic)
     ast_part_classic = 0.5 * ((team_pts_from_fg - pts_from_fg) / (2 * others_fga)) * ast if others_fga > 0 else 0.0
 
-    def cap_three_pt_assist_penalty(efg: float, shot_type: int) -> float:
-        """Port of the ``buildORtg``-local ``capThreePtAssistPenalty``
-        closure (``RatingUtils.ts:559-569``). ``shot_type == 2`` is the 3P
-        shot-location index (``_SHOT_LOCS[2] == "3p"``).
-        """
-        if shot_type == 2:
-            # shouldn't penalize 3P shooters for being good! in fact we'll
-            # give them a buff if they are really good (capped at 45%):
-            elite_3p_buff = min(efg - 0.38 * 1.5, 0.07 * 1.5) if efg > 0.38 * 1.5 else 0.0
-            return min(efg, 0.345 * 1.5) - elite_3p_buff
-        return efg
-
-    fgm_minus_assist_penalty: list[float] = []
-    for ii, player_made in enumerate(made):
-        # (0.5*eFG)*(assisted FGs=FG*assisted)
-        player_efg = 0.5 * _SHOT_BONUS[ii] * (player_made / attempts_denom[ii])
-        fgm_minus_assist_penalty.append(
-            player_made * (1 - 0.5 * cap_three_pt_assist_penalty(player_efg, ii) * assisted_pct[ii])
-        )
-    fg_part = sum(fgm_minus_assist_penalty)
-    # Back-calculate the classic-calc equivalents, for approximate diags display only:
-    team_assist_contrib = 1 - fg_part / fgm if fgm > 0 else 0.0
-    team_assisted_efg = 2 * (team_assist_contrib / q_ast) if q_ast > 0 else 0.0
-
-    capped_efg_by_shot_type: list[float] = []
-    for ii, (shot_loc, player_map) in enumerate(assists):
-        total_efg_count = assists_totals[ii] or 1.0
-        efg_part1 = 0.5 * _SHOT_BONUS[ii]
-        total = 0.0
-        for player_code, count in player_map.items():
-            roster_player = roster.get(player_code)
-            field = roster_player.get(f"off_{shot_loc}") if roster_player else None
-            # (if we can't find the player, fall back to team eFG for all phases)
-            player_efg = efg_part1 * _field_val(field, "value", others_efg / efg_part1)
-            total += cap_three_pt_assist_penalty(player_efg, ii) * count
-        capped_efg_by_shot_type.append(total / total_efg_count)
-    ast_part = [0.5 * capped_efg_by_shot_type[ii] * assists_totals[ii] for ii in range(3)]
+    credit = _assist_credit(shooting, roster, fgm=fgm, q_ast=q_ast, others_efg=others_efg)
 
     # We have the actual number of possessions, so we can do better than the legacy 0.475:
     actual_ft_poss = max(team_poss - (team_tov + team_fga - team_orb), 1.0 if fta > 0 else 0.0)
@@ -758,7 +714,7 @@ def build_o_rtg(
     )
     orb_part = orb * rebounds.team_orb_weight * rebounds.team_play_pct
 
-    sc_poss = (fg_part + sum(ast_part) + ft_part) * (1 - rebounds.team_orb_contrib) + orb_part
+    sc_poss = (credit.fg_part + sum(credit.ast_part) + ft_part) * (1 - rebounds.team_orb_contrib) + orb_part
     # (legacy assist code)
     sc_poss_classic = (fg_part_classic + ast_part_classic + ft_part) * (1 - rebounds.team_orb_contrib) + orb_part
 
@@ -768,10 +724,10 @@ def build_o_rtg(
     tot_poss = sc_poss + fgx_poss + ftx_poss + tov
 
     shots = _shot_production(
-        made=made,
-        real_attempts=real_attempts,
-        fgm_minus_assist_penalty=fgm_minus_assist_penalty,
-        ast_part=ast_part,
+        made=shooting.made,
+        real_attempts=shooting.real_attempts,
+        fgm_minus_assist_penalty=credit.fgm_minus_assist_penalty,
+        ast_part=credit.ast_part,
         team_orb_contrib=rebounds.team_orb_contrib,
         team_orb_pct=rebounds.team_orb_pct,
     )
@@ -830,7 +786,7 @@ def build_o_rtg(
             "ptsFgm": pts_from_fg,
             "rawFtm": ftm,
             "rawAssist": ast,
-            "rawAssistInfo": [f"{v:.0f}" for v in reversed(assists_totals)],  # (3p first)
+            "rawAssistInfo": [f"{v:.0f}" for v in reversed(shooting.assists_totals)],  # (3p first)
             "rawPts": pts_from_fg + ftm,
             "rawOrb": orb,
             "rawTo": tov,
@@ -863,7 +819,7 @@ def build_o_rtg(
             "teamOrbWeight": rebounds.team_orb_weight,
             "othersAssist": others_ast,
             "otherEfg": other_efg,
-            "otherEfgInfo": [f"{100 * v:.1f}" for v in reversed(capped_efg_by_shot_type)],  # (3p first)
+            "otherEfgInfo": [f"{100 * v:.1f}" for v in reversed(credit.capped_efg_by_shot_type)],  # (3p first)
             "otherPtsPerFgm": other_pts_per_fgm,
             "teamOrbContribPct": rebounds.team_orb_contrib,
             "teamScoredPlayPct": rebounds.team_play_pct,
@@ -871,8 +827,8 @@ def build_o_rtg(
             "teamAssistRate_Classic": q_ast_classic,
             "ppFgTeamAstPct_Classic": team_assist_contrib_classic,
             "teamAssistRate": q_ast,
-            "ppFgTeamAstPct": team_assist_contrib,
-            "teamAssistedEfg": team_assisted_efg,
+            "ppFgTeamAstPct": credit.team_assist_contrib,
+            "teamAssistedEfg": credit.team_assisted_efg,
             # Pts produced:
             "ptsProd": pprod,
             "ppOrb": pprod_orb_part,
@@ -886,9 +842,9 @@ def build_o_rtg(
             "missedBothFTs": prob_miss_both_ft,
             "offPlaysLessPoss": fga + fta * actual_fta_to_poss + tov - off_poss,
             "offPoss": off_poss,
-            "fgPart": fg_part,
+            "fgPart": credit.fg_part,
             "ftPart": ft_part,
-            "astPart": sum(ast_part),
+            "astPart": sum(credit.ast_part),
             "astPart_Classic": ast_part_classic,
             "orbPart": orb_part,
             "teamScoringPoss": team_scoring_poss,

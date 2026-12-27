@@ -542,7 +542,7 @@ DTYPES: Dict[str, Dict[str, str]] = {
         "foul_commited": "i",
         "foul_received": "i",
         "p_ir": "i",
-        "plus_minus": "i",
+        "plus_minus": "f",
         "assists_turnover_ratio": "f",
         "defensive_rating": "f",
         "efficiency": "i",

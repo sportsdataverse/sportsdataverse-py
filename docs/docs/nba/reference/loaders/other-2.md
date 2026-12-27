@@ -1,114 +1,11 @@
 ---
-title: "NBA dataset loaders — Other: shot_xfg–group_aliases"
-sidebar_label: "Other: shot_xfg–group_aliases"
-sidebar_position: 8
-description: "NBA dataset loaders — Other: shot_xfg–group_aliases — function reference in sdv-py, the SportsDataverse Python package."
+title: "NBA dataset loaders — Other: playtype–timeout_habits"
+sidebar_label: "Other: playtype–timeout_habits"
+sidebar_position: 12
+description: "NBA dataset loaders — Other: playtype–timeout_habits — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Other: shot_xfg–group_aliases
-
-## load_nba_shot_xfg
-
-Release: [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_xfg_{season}.parquet`
-
-:::caution[Coverage]
-One row per field-goal attempt, scored by the shot-make model (xfg, xpoints). The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons and its walk-forward check starts in 2018-19, so xfg before then is not validated (recentering still matches each season's make rate); it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
-:::
-
-### Returns {#load_nba_shot_xfg-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | NBA stats game id (10-character string, e.g. 0022500001). |
-| `season` | Int64 | NBA season, ending year (2026 = 2025-26). |
-| `season_type_id` | String | Third digit of the game id: '2' regular season, '4' playoffs, '5' play-in, '6' NBA Cup final. |
-| `period` | Int64 | Period of the shot (5 and up are overtimes). |
-| `clock` | String | Game clock remaining in the period at the shot, ISO 8601 duration (e.g. PT11M36.00S). |
-| `team_id` | Int64 | NBA stats id of the shooting team. |
-| `person_id` | Int64 | NBA stats person id of the shooter (load_nba_shot_value calls it player_id). |
-| `shot_value` | Int64 | Points the shot is worth if made (2 or 3). |
-| `shot_distance` | Int64 | Shot distance in feet as the play-by-play records it (whole feet). The model does not read it; it uses the distance from x_legacy / y_legacy. |
-| `x_legacy` | Int64 | Shot location, tenths of a foot left or right of the hoop. |
-| `y_legacy` | Int64 | Shot location, tenths of a foot from the hoop toward half court. |
-| `action_type` | String | Play-by-play action (Made Shot or Missed Shot). |
-| `sub_type` | String | Play-by-play shot type (e.g. Jump Shot, Driving Layup Shot), written by the scorer after the play. |
-| `shot_result` | String | Made or Missed. |
-| `xfg_booster` | Float64 | Raw make chance (0-1) from the bundled shot-make booster (location, value and shot type; trained on the 2022-23 to 2024-25 regular seasons), before recentering. |
-| `xfg` | Float64 | Make chance (0-1): xfg_booster after one logit shift per season so the regular-season mean equals that season's observed regular-season make rate. Every season type gets the same shift. |
-| `xpoints` | Float64 | Expected points of the attempt: xfg x shot_value. |
-
-```python
-load_nba_shot_xfg(seasons=2026)
-```
-
-## load_nba_tracking_value
-
-Release: [nba_tracking_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_tracking_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_tracking_value/nba_tracking_value_{season}.parquet`
-
-:::caution[Coverage]
-One row per player per season from stats.nba's player-tracking tables: rebounding, passing, drive, shot-diet, touch and rim-protection value over a role-bucket expectation. Season is the ending year, so 2026 is 2025-26.
-:::
-
-### Returns {#load_nba_tracking_value-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | NBA season, ending year (2026 = 2025-26). Regular season totals. |
-| `player_id` | Int64 | NBA stats person id. |
-| `team_id` | Int64 | NBA stats team id on the player's leaguedashptstats row. |
-| `player_name` | String | Player name as stats.nba's tracking tables give it. |
-| `position_bucket` | String | Role bucket (guard, wing or big) from the season's stats.nba player positions; every baseline below is computed within it. |
-| `gp` | Int64 | Regular-season games played (stats.nba tracking tables). |
-| `min` | Float64 | Minutes played (season total); the per-36 columns divide by it. |
-| `reb` | Float64 | Rebounds (null when the Rebounding tracking table does not list the player, as for every reb_* and *reb_oe column). |
-| `reb_chances` | Float64 | Rebound chances, stats.nba tracking. |
-| `reb_baseline_rate` | Float64 | Rebounds per chance in the player's bucket this season (bucket rebounds / bucket chances). |
-| `reb_expected` | Float64 | reb_chances x reb_baseline_rate. |
-| `reb_oe` | Float64 | Rebounds over expected: reb - reb_expected. Positive = converts more chances than their bucket; sums to 0 within a bucket. |
-| `reb_oe_per_36` | Float64 | reb_oe per 36 minutes played. |
-| `oreb_oe` | Float64 | Offensive rebounds over expected, the same construction on offensive chances. |
-| `dreb_oe` | Float64 | Defensive rebounds over expected, the same construction on defensive chances. |
-| `ast` | Float64 | Regular-season assists, season total (stats.nba Passing tracking measure). |
-| `passes` | Float64 | Passes made, stats.nba tracking. |
-| `ast_baseline_rate` | Float64 | Assists per pass in the player's bucket this season. |
-| `ast_expected` | Float64 | passes x ast_baseline_rate. |
-| `ast_oe` | Float64 | Assists over expected: ast - ast_expected. Positive = more assists per pass than their bucket. |
-| `ast_oe_per_36` | Float64 | ast_oe per 36 minutes played. |
-| `ast_pts_created` | Float64 | Points created by the player's assists, as stats.nba's Passing table reports it. |
-| `drives` | Float64 | Drives, stats.nba tracking. |
-| `drive_pts` | Float64 | Points the player scored on their drives. |
-| `drive_baseline_rate` | Float64 | Points per drive in the player's bucket this season. |
-| `drive_expected` | Float64 | drives x drive_baseline_rate. |
-| `drive_pts_oe` | Float64 | Drive points over expected: drive_pts - drive_expected. Positive = more points per drive than their bucket. |
-| `drive_pts_oe_per_36` | Float64 | drive_pts_oe per 36 minutes played. |
-| `drive_fta` | Float64 | Free-throw attempts drawn on drives. |
-| `rim_pressure` | Float64 | Z-score of drive_fta / drives within the bucket (foul drawing on drives). Null when drives is 0. |
-| `drive_ast` | Float64 | Assists on drives. |
-| `drive_tov` | Float64 | Turnovers on drives. |
-| `cs_fga` | Float64 | Catch-and-shoot field-goal attempts. |
-| `cs_pts` | Float64 | Points on catch-and-shoot attempts. |
-| `cs_pts_oe` | Float64 | Catch-and-shoot points over expected: cs_pts - cs_fga x the bucket's points per catch-and-shoot attempt. |
-| `pu_fga` | Float64 | Pull-up field-goal attempts. |
-| `pu_pts` | Float64 | Points on pull-up attempts. |
-| `pu_pts_oe` | Float64 | Pull-up points over expected: pu_pts - pu_fga x the bucket's points per pull-up attempt. |
-| `shot_diet_delta` | Float64 | cs_pts_oe / cs_fga minus pu_pts_oe / pu_fga, points per attempt. Positive = their edge comes from catch-and-shoot, negative = off the dribble. Null when either attempt count is 0. |
-| `touches` | Float64 | Touches, stats.nba tracking. |
-| `touch_pts` | Float64 | Points scored (stats.nba Possessions table). |
-| `touch_baseline_rate` | Float64 | Points per touch in the player's bucket this season. |
-| `touch_expected` | Float64 | touches x touch_baseline_rate. |
-| `pts_per_touch_oe` | Float64 | Points over expected from touches: touch_pts - touch_expected, a season total in points (not a per-touch rate, despite the name). |
-| `time_of_poss` | Float64 | Time of possession, minutes (stats.nba Possessions table, season total). |
-| `time_of_poss_eff` | Float64 | Z-score of touch_pts / time_of_poss within the bucket: scoring per unit of time on the ball. |
-| `d_fga` | Float64 | Opponent field-goal attempts at the rim defended by the player (stats.nba Defense table). |
-| `d_fgm` | Float64 | Opponent field goals made at the rim on those attempts. |
-| `d_fg_pct` | Float64 | Opponent FG% at the rim on those attempts, a fraction (stats.nba's value). |
-| `normal_fg_pct` | Float64 | The bucket's rim FG% allowed this season, a fraction (bucket d_fgm / bucket d_fga): the expected rate. |
-| `rim_protect_pts_saved` | Float64 | Points saved at the rim: (normal_fg_pct x d_fga - d_fgm) x 2. Positive = held shooters below their bucket's rate. |
-| `rim_protect_pts_saved_per_36` | Float64 | rim_protect_pts_saved per 36 minutes played. |
-
-```python
-load_nba_tracking_value(seasons=2026)
-```
+# NBA dataset loaders — Other: playtype–timeout_habits
 
 ## load_nba_playtype
 
@@ -238,4 +135,315 @@ One season-less file: every name, abbreviation, slug and source id that a source
 
 ```python
 load_nba_group_aliases()
+```
+
+## load_nba_odds
+
+Release: [yahoo_nba_odds](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/yahoo_nba_odds) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/yahoo_nba_odds/odds_{season + 1}.parquet`
+
+:::caution[Coverage]
+Yahoo's NBA betting lines as captured daily: one row per (snapshot day, game, bet, option), covering money lines, spreads and totals with the share of wagers on each side where Yahoo gives it. An open bet repeats on every as_of_date. Files are named by the season's END year while the season column keeps Yahoo's START year, so seasons=2026 reads odds_2027.parquet and returns season 2026 (the 2026-27 season). Snapshots start on December 16, 2026 and are only added to, so 2026 is the first season.
+:::
+
+### Returns {#load_nba_odds-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Day of the snapshot (Date, UTC). An open bet repeats on every snapshot, so filter to one as_of_date before counting. |
+| `league` | String | League code ("nba" on every row). |
+| `yahoo_game_id` | String | Yahoo game id, "nba.g." and a number ("nba.g.2026121602"). |
+| `game_status` | String | Yahoo's status of the game at the snapshot: PREGAME or FINAL. |
+| `start_time` | Datetime(time_unit='us', time_zone='UTC') | Scheduled start of the game, in UTC (Datetime). |
+| `season` | Int64 | Season of the game as Yahoo keys it (Int64): its START year, 2026 for the 2026-27 season, equal to the loader's seasons argument. The file name and most other NBA tables use the END year. |
+| `yahoo_home_team_id` | String | Yahoo team id of the home team ("nba.t.2"). |
+| `yahoo_away_team_id` | String | Yahoo team id of the away team ("nba.t.13"). |
+| `espn_home_team_id` | Int64 | ESPN team id of the home team (Int64), from the number in Yahoo's id: the two sources number the teams alike. |
+| `espn_away_team_id` | Int64 | ESPN team id of the away team (Int64), from the number in Yahoo's id: the two sources number the teams alike. |
+| `bet_id` | Int64 | Yahoo id of the bet (Int64); a bet holds two options. |
+| `bet_type` | String | MONEY_LINE, SPREAD or OVER_UNDER. |
+| `bet_status` | String | AVAILABLE while the bet is offered, CLOSED after. |
+| `bet_event_state` | String | Whether the bet is on the game before it starts (PREGAME) or while it is played (LIVE). |
+| `provider` | String | Source of the price as Yahoo names it ("ACTION_NETWORK"). |
+| `option_id` | Int64 | Yahoo id of the option within the bet (Int64); with as_of_date, yahoo_game_id and bet_id it keys the row. |
+| `option_name` | String | The option as Yahoo writes it: the team, with its points in a spread, or the over or under and its total. |
+| `yahoo_option_team_id` | String | Yahoo team id the option is on; null in an OVER_UNDER bet. |
+| `espn_option_team_id` | Int64 | ESPN team id the option is on (Int64); null in an OVER_UNDER bet. |
+| `option_key` | String | "over" or "under" in an OVER_UNDER bet, "points" in a SPREAD; null in a MONEY_LINE. |
+| `option_value` | Float64 | Points of a SPREAD option (negative for the favorite) or the total of an OVER_UNDER; null in a MONEY_LINE. |
+| `odds_american` | Int64 | American price of the option (Int64). |
+| `odds_decimal` | Float64 | Decimal price of the option: what a stake of 1 returns, stake included. |
+| `wager_percentage` | Float64 | Share of the wagers on this option, 0 to 100, the two options of a bet adding to 100; null on many bets. |
+
+```python
+load_nba_odds(seasons=2026)
+```
+
+## load_nba_official_seasons
+
+Release: [espn_nba_official_seasons](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_official_seasons) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_official_seasons/official_seasons_{season}.parquet`
+
+:::caution[Coverage]
+One row per official and NBA season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.nba.nba_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. ESPN names the officials without an id, so official_id is null: match seasons on official_name. Season is the ending year, so 2026 is 2025-26.
+:::
+
+### Returns {#load_nba_official_seasons-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `official_id` | Int64 | ESPN official id where the officials release carries one (WNBA, WBB); null where it has names only (NBA, MBB). |
+| `official_name` | String | Official's name, whitespace-normalized; the key when official_id is null. |
+| `games` | Int64 | Completed games of the season type the officials table lists the official on. |
+| `fouls_per_game` | Float64 | Both teams' fouls per game (ESPN team box fouls), over fouls_per_game_n games. |
+| `fouls_per_game_n` | Int64 | Games with a two-team box behind fouls_per_game. |
+| `fta_per_game` | Float64 | Both teams' free-throw attempts per game, over fta_per_game_n games. |
+| `fta_per_game_n` | Int64 | Games with a two-team box behind fta_per_game. |
+| `pace` | Float64 | Possessions (FGA - ORB + TOV + 0.44 FTA, averaged over the two teams) per regulation length (48 minutes NBA, 40 otherwise), over the games' minutes including overtime. |
+| `pace_n` | Int64 | Games with a box possession estimate and a known last period behind pace. |
+| `home_win_pct` | Float64 | Share of the official's non-neutral-site games with a recorded winner that the home team won. |
+| `home_win_pct_n` | Int64 | Non-neutral-site games with a recorded home winner behind home_win_pct. |
+| `home_minus_away_fouls` | Float64 | Home team's fouls minus the away team's, per non-neutral-site game. |
+| `home_minus_away_fouls_n` | Int64 | Non-neutral-site games with a two-team box behind home_minus_away_fouls. |
+
+```python
+load_nba_official_seasons(seasons=2026)
+```
+
+## load_nba_coaches
+
+Release: [espn_nba_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_coaches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_coaches/coaches_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's NBA head coaches as captured daily: one row per (snapshot day, team), 30 a day. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.
+:::
+
+### Returns {#load_nba_coaches-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Day of the snapshot (Date, UTC). Every coach repeats on every snapshot, so filter to one as_of_date for the current list. |
+| `league` | String | League code ("nba" on every row). |
+| `season` | Int64 | Season of the snapshot (Int64), keyed by its END year (2027 for the 2026-27 season). |
+| `coach_id` | Int64 | ESPN coach id (Int64). |
+| `first_name` | String | Coach's first name. |
+| `last_name` | String | Coach's last name. |
+| `team_id` | Int64 | ESPN team id of the team they coach (Int64); joins to the ESPN NBA teams and schedule datasets. |
+| `experience` | Int64 | Years of head-coaching experience as ESPN lists it (Int64). |
+
+```python
+load_nba_coaches(seasons=2027)
+```
+
+## load_nba_futures
+
+Release: [espn_nba_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_futures) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_futures/futures_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's NBA futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Team markets, awards and season leaders. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.
+:::
+
+### Returns {#load_nba_futures-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Day of the snapshot (Date, UTC). A market still open repeats on every snapshot, so filter to one as_of_date before counting rows. |
+| `league` | String | League code ("nba" on every row). |
+| `season` | Int64 | Season the market belongs to (Int64), keyed by its END year (2027 for the 2026-27 season). |
+| `future_id` | Int64 | ESPN id of the futures market (Int64); with as_of_date, provider_id and the athlete or team id it keys the row. |
+| `future_name` | String | Name of the futures market as ESPN writes it. |
+| `provider_id` | Int64 | ESPN id of the sportsbook that set the price (Int64; 100 = DraftKings). |
+| `provider_name` | String | Name of the sportsbook that set the price. |
+| `athlete_id` | Int64 | ESPN athlete id of the player the price is for (Int64); null in a team market. |
+| `team_id` | Int64 | ESPN team id the price is for (Int64); null in a player market. |
+| `value` | String | American price as ESPN writes it, a signed string ("+50000", "-150"). |
+| `odds_american` | Int64 | value as a number (Int64): the profit on a 100 stake when positive, the stake that wins 100 when negative. |
+
+```python
+load_nba_futures(seasons=2027)
+```
+
+## load_nba_event_odds
+
+Release: [espn_nba_event_odds](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_event_odds) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_event_odds/event_odds_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's NBA pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings'. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the END year, so 2027 is the 2026-27 season and the first one published; the file has no season column.
+:::
+
+### Returns {#load_nba_event_odds-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Day of the snapshot (Date, UTC). A game still to be played repeats on every snapshot, so filter to one as_of_date, or keep the last one per event_id, before counting games. |
+| `league` | String | League code ("nba" on every row). |
+| `event_id` | Int64 | ESPN event (game) id (Int64). |
+| `event_date` | Datetime(time_unit='us', time_zone='UTC') | Scheduled start of the game (UTC). |
+| `status_state` | String | State of the game at the snapshot; "pre" (not started) on every row so far. |
+| `provider_id` | Int64 | ESPN id of the sportsbook (Int64; 100 = DraftKings). |
+| `provider_name` | String | Name of the sportsbook; ESPN writes the same book as both "DraftKings" and "Draft Kings", so group on provider_id. |
+| `details` | String | ESPN's short text of the line, naming the favorite (e.g. "POR -5.5"). |
+| `spread` | Float64 | Current spread from the home team's side, in points: negative when the home team is favored. |
+| `over_under` | Float64 | Current over/under line for the total points. Null when the book had taken the price down. |
+| `home_team_id` | Int64 | ESPN team id of the home team (Int64). |
+| `away_team_id` | Int64 | ESPN team id of the away team (Int64). |
+| `home_favorite` | Boolean | ESPN's flag that the home team is the favorite. |
+| `away_favorite` | Boolean | ESPN's flag that the away team is the favorite. |
+| `home_moneyline_open` | Int64 | American moneyline price on the home team when the book opened the game (Int64). |
+| `home_moneyline_close` | Int64 | American moneyline price on the home team at the snapshot (Int64). ESPN calls the latest price the close, also before the game starts. Null when the book had taken the price down. |
+| `away_moneyline_open` | Int64 | American moneyline price on the away team when the book opened the game (Int64). |
+| `away_moneyline_close` | Int64 | American moneyline price on the away team at the snapshot (Int64). ESPN calls the latest price the close, also before the game starts. Null when the book had taken the price down. |
+| `home_spread_open` | Float64 | Opening spread from the home team's side, in points; negative when the home team was favored. |
+| `home_spread_close` | Float64 | Spread at the snapshot from the home team's side, in points; negative when the home team is favored. |
+| `home_spread_odds_open` | Int64 | American price on the home team's side of the opening spread (Int64). |
+| `home_spread_odds_close` | Int64 | American price on the home team's side of the spread at the snapshot (Int64). Null when the book had taken the price down. |
+| `away_spread_odds_open` | Int64 | American price on the away team's side of the opening spread (Int64). |
+| `away_spread_odds_close` | Int64 | American price on the away team's side of the spread at the snapshot (Int64). Null when the book had taken the price down. |
+| `total_open` | Float64 | Opening over/under line for the total points. |
+| `total_close` | Float64 | Over/under line for the total points at the snapshot. Null when the book had taken the price down. |
+| `over_odds_open` | Int64 | American price on the over of the opening total (Int64). |
+| `over_odds_close` | Int64 | American price on the over of the total at the snapshot (Int64). Null when the book had taken the price down. |
+| `under_odds_open` | Int64 | American price on the under of the opening total (Int64). |
+| `under_odds_close` | Int64 | American price on the under of the total at the snapshot (Int64). Null when the book had taken the price down. |
+
+```python
+load_nba_event_odds(seasons=2027)
+```
+
+## load_nba_injuries
+
+Release: [espn_nba_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_injuries) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_injuries/injuries_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's NBA injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.
+:::
+
+### Returns {#load_nba_injuries-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | UTC date the snapshot was taken. ESPN reports current state only, so the file stacks one snapshot per day (a rerun replaces that day's rows). |
+| `league` | String | League code ("nba" on every row). |
+| `season` | Int64 | Season ESPN's injuries payload reports (Int64), keyed by its END year (2027 for the 2026-27 season). |
+| `team_id` | Int64 | ESPN team id (Int64; joins to the ESPN roster and schedule assets). |
+| `team_display_name` | String | Team's full display name on ESPN (e.g. Memphis Grizzlies). |
+| `injury_id` | Int64 | ESPN identifier of the injury record. |
+| `athlete_id` | Int64 | ESPN athlete id (Int64), recovered from the player-card link (or the headshot URL) because ESPN omits athlete.id on this endpoint. |
+| `athlete_display_name` | String | Athlete's full name on ESPN. |
+| `athlete_short_name` | String | Athlete's short name on ESPN (e.g. J. Williams). |
+| `athlete_position` | String | Position abbreviation (e.g. G, F). |
+| `athlete_position_name` | String | Position name (e.g. Guard). |
+| `status` | String | Injury status as displayed (e.g. Out, Day-To-Day). |
+| `injury_date` | String | Date and time ESPN gives the injury record, ISO 8601 in UTC (e.g. 2026-09-08T20:42Z); can be long before as_of_date. |
+| `type_id` | Int64 | ESPN identifier of the injury status type. |
+| `type_name` | String | ESPN constant naming the injury status (e.g. INJURY_STATUS_OUT). |
+| `type_abbreviation` | String | Injury status abbreviation (e.g. O, DD). |
+| `type_description` | String | Injury status in words, mostly lower case (e.g. out, day-to-day). |
+| `detail_type` | String | Body part or kind of injury from ESPN's details object (e.g. Knee, Ankle). |
+| `detail_location` | String | Body region of the injury (e.g. Leg, Arm). |
+| `detail_detail` | String | Finer detail of the injury (e.g. Surgery, Sprain); null on about a third of rows. |
+| `detail_side` | String | Side of the body injured (Left, Right or Not Specified); null when not given. |
+| `detail_return_date` | String | Expected return date as ESPN lists it, a YYYY-MM-DD string. |
+| `detail_fantasy_status` | String | Fantasy-game status label (e.g. GTD, OUT, OFS). |
+| `short_comment` | String | Short news note on the injury. |
+| `long_comment` | String | Longer news note on the injury. |
+| `source_id` | Int64 | ESPN identifier of the injury record's source. |
+| `source_description` | String | Where ESPN's injury record came from (e.g. basic/manual). |
+
+```python
+load_nba_injuries(seasons=2027)
+```
+
+## load_nba_transactions
+
+Release: [espn_nba_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_transactions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_transactions/transactions_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's NBA transactions feed as captured daily since December 26, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN's feed reached back to the start of January 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date. The file is named by the season's END year (2027 is 2026-27).
+:::
+
+### Returns {#load_nba_transactions-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Day the transaction was first captured (Date, UTC), not the day it happened; see transaction_date. |
+| `league` | String | League code ("nba" on every row). |
+| `season` | Int64 | Season ESPN's transactions feed reported at capture (Int64), keyed by its END year (2027 for the 2026-27 season). It is the same on every row of the file, so moves made before that season began carry it too. |
+| `transaction_date` | Datetime(time_unit='us', time_zone='UTC') | Day ESPN dates the transaction, stored as midnight Pacific time in UTC (07:00 or 08:00 UTC). |
+| `team_id` | Int64 | ESPN team id of the team that made the move (Int64); joins to the ESPN NBA teams and schedule datasets. |
+| `team_abbreviation` | String | ESPN abbreviation of the team that made the move. |
+| `team_display_name` | String | Team's full display name on ESPN (e.g. Memphis Grizzlies). |
+| `description` | String | ESPN's text of the team's moves that day; one row can describe several moves and several players. |
+| `transaction_key` | String | SHA-1 key of the row, unique in the file: it is how a move already captured is not added twice. |
+
+```python
+load_nba_transactions(seasons=2027)
+```
+
+## load_nba_timeout_habits_team
+
+Release: [nba_timeout_habits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_timeout_habits) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_timeout_habits/nba_timeout_habits_team.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per NBA team and regular season with how it used its timeouts: how many, how early, after how large a run and how many were left late. How a team spends its timeouts depends on its games too, so these are habits, not grades. season is the END year, 1997 on. Built by hoopR-nba-stats-data from the league's play-by-play.
+:::
+
+### Returns {#load_nba_timeout_habits_team-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its END year (2026 for 2025-26). |
+| `team_id` | Int64 | NBA Stats team id (Int64). |
+| `team_abbreviation` | String | Team abbreviation that season. |
+| `games` | Int64 | Regular-season games of the team with at least one timeout on record. |
+| `timeouts` | Int64 | Charged timeouts, full and 20-second, in the first four quarters. |
+| `timeouts_per_game` | Float64 | timeouts per game. |
+| `challenge_timeouts` | Int64 | Timeouts called for a coach's challenge: they count as used, and are left out of the habit columns. |
+| `first_timeout_minutes` | Float64 | Average game minutes since the tip at the team's first timeout, challenges left out. |
+| `early_timeout_games` | Int64 | Games with a timeout in the first quarter before the 7:00 mark, challenges left out. No mandatory timeout comes that early, so each one is the coach's choice. |
+| `early_timeout_share` | Float64 | early_timeout_games per game, as a fraction. |
+| `possessions_down_5` | Int64 | Possessions the team began with the ball after being outscored by five or more over the previous six possessions of the quarter, both teams' counted. The fourth quarter's last two minutes are left out. |
+| `timeouts_down_5` | Int64 | Of possessions_down_5, those on which the team called a timeout before the possession ended. |
+| `timeout_share_down_5` | Float64 | timeouts_down_5 / possessions_down_5, as a fraction; null with no such possessions. |
+| `run_against_at_timeout` | Float64 | Average net points against the team over the previous six possessions, at each of its timeouts. |
+| `left_at_3_min` | Float64 | Average timeouts left with 3:00 to play in the fourth quarter, out of seven a game; null before 2017-18, when the rules were different. |
+| `under_2_left_at_3_min_share` | Float64 | Share of games with fewer than two timeouts left at that point; null before 2017-18. |
+
+```python
+load_nba_timeout_habits_team()
+```
+
+## load_nba_timeout_habits_coach
+
+Release: [nba_timeout_habits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_timeout_habits) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_timeout_habits/nba_timeout_habits_coach.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per NBA head coach, team and regular season with how they used timeouts: how many, how early, after how large a run and how many were left late. How a team spends its timeouts depends on its games too, so these are habits, not grades. season is the END year, 1997 on. Built by hoopR-nba-stats-data from the league's play-by-play. The coach of each game comes from Wikipedia's lists of coaching changes, so this table is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/): credit Wikipedia, and share anything you adapt from it under the same license.
+:::
+
+### Returns {#load_nba_timeout_habits_coach-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its END year (2026 for 2025-26). |
+| `team_id` | Int64 | NBA Stats team id (Int64). |
+| `team_abbreviation` | String | Team abbreviation that season. |
+| `coach_id` | String | NBA Stats coach id as text, or the coach's name where the source gives no id (75 of 1,013 coach seasons). |
+| `coach_name` | String | Head coach's name; the coach of each game comes from Wikipedia's lists of coaching changes. |
+| `is_interim` | Boolean | Whether the coach was an interim that season; null where the source does not say. |
+| `games` | Int64 | Regular-season games of the coach's team with at least one timeout on record. A game run by a stand-in stays with the head coach. |
+| `timeouts` | Int64 | Charged timeouts, full and 20-second, in the first four quarters. |
+| `timeouts_per_game` | Float64 | timeouts per game. |
+| `challenge_timeouts` | Int64 | Timeouts called for a coach's challenge: they count as used, and are left out of the habit columns. |
+| `first_timeout_minutes` | Float64 | Average game minutes since the tip at the team's first timeout, challenges left out. |
+| `early_timeout_games` | Int64 | Games with a timeout in the first quarter before the 7:00 mark, challenges left out. No mandatory timeout comes that early, so each one is the coach's choice. |
+| `early_timeout_share` | Float64 | early_timeout_games per game, as a fraction. |
+| `possessions_down_5` | Int64 | Possessions the team began with the ball after being outscored by five or more over the previous six possessions of the quarter, both teams' counted. The fourth quarter's last two minutes are left out. |
+| `timeouts_down_5` | Int64 | Of possessions_down_5, those on which the team called a timeout before the possession ended. |
+| `timeout_share_down_5` | Float64 | timeouts_down_5 / possessions_down_5, as a fraction; null with no such possessions. |
+| `run_against_at_timeout` | Float64 | Average net points against the team over the previous six possessions, at each of its timeouts. |
+| `left_at_3_min` | Float64 | Average timeouts left with 3:00 to play in the fourth quarter, out of seven a game; null before 2017-18, when the rules were different. |
+| `under_2_left_at_3_min_share` | Float64 | Share of games with fewer than two timeouts left at that point; null before 2017-18. |
+
+```python
+load_nba_timeout_habits_coach()
 ```

@@ -17,6 +17,12 @@ def _returns_dict(schema_doc: dict) -> bool:
     return schema_doc.get("kind") == "frames" and not schema_doc.get("frames_by")
 
 
+# The ``follow_links`` argument of a wrapper whose list ESPN answers with links only.
+FOLLOW_LINKS_DOC = (
+    "ESPN answers this list with links only. Pass True to fetch what each link points to and return its "
+    "fields as columns beside the link: one more request per row, ten at a time."
+)
+
 # Getters that raise the package error vocabulary (sportsdataverse/errors.py): a 404 is
 # ``NoDataError``, a 400/422 is ``ValueError``, any other failed fetch is ``AssetFetchError``
 # -- never ``{}``. Every generated wrapper on one of them names all three in ``Raises:``. Absent on purpose:
@@ -52,16 +58,27 @@ _VOCAB_GETTERS = frozenset(
         "sportsdataverse.golf.dpworld_runtime",
         "sportsdataverse.tennis.wta_runtime",
         "sportsdataverse.basketball.unrivaled.unrivaled_runtime",
+        "sportsdataverse.baseball.wpbl.wpbl_runtime",
         "sportsdataverse.lacrosse.nll_runtime",
         "sportsdataverse.golf.wagr_runtime",
         "sportsdataverse.golf.let_runtime",
         "sportsdataverse.cricket.cricsheet_runtime",
+        "sportsdataverse.f1.openf1_runtime",
+        "sportsdataverse.sumo.sumo_runtime",
+        "sportsdataverse.ultimate.ufa_runtime",
+        "sportsdataverse.providers.myfantasyleague.mfl_runtime",
+        "sportsdataverse.providers.fleaflicker.fleaflicker_runtime",
+        "sportsdataverse.volleyball.lovb_runtime",
+        "sportsdataverse.volleyball.mlv_runtime",
+        "sportsdataverse.baseball.ausl.ausl_runtime",
+        "sportsdataverse.aquatics.world_aquatics_runtime",
         "sportsdataverse.basketball.feb.feb_runtime",
         "sportsdataverse.basketball.scb.scb_runtime",
         "sportsdataverse.basketball.lba.lba_runtime",
         "sportsdataverse.basketball.acb.acb_runtime",
         "sportsdataverse.basketball.ibba.ibba_runtime",
         "sportsdataverse.basketball.ibba.ibba_segev_runtime",
+        "sportsdataverse.basketball.kls.kls_runtime",
         "sportsdataverse.basketball.kzs.kzs_runtime",
         "sportsdataverse.basketball.lkl.lkl_runtime",
         "sportsdataverse.basketball.aba.aba_runtime",
@@ -78,6 +95,12 @@ _VOCAB_GETTERS = frozenset(
         "sportsdataverse.basketball.plg.pleague_runtime",
         "sportsdataverse.basketball.plg.pleague_preciser_runtime",
         "sportsdataverse.basketball.cebl.cebl_runtime",
+        "sportsdataverse.basketball.cibacopa.cibacopa_runtime",
+        "sportsdataverse.basketball.plk.plk_runtime",
+        "sportsdataverse.basketball.hunbasket.hunbasket_runtime",
+        "sportsdataverse.basketball.proa.proa_runtime",
+        "sportsdataverse.basketball.lnp.lnp_runtime",
+        "sportsdataverse.basketball.laliganacional.laliganacional_runtime",
         "sportsdataverse.basketball.easl.easl_runtime",
         "sportsdataverse.hockey.sihf.sihf_runtime",
         "sportsdataverse.hockey.esports_runtime",
@@ -103,6 +126,7 @@ _VOCAB_GETTERS = frozenset(
         "sportsdataverse.nba.nba_stats_runtime",
         "sportsdataverse.nbagl.nbagl_stats_runtime",
         "sportsdataverse.nfl.nfl_api_runtime",
+        "sportsdataverse.nfl.nfl_ngs_trends_runtime",
         "sportsdataverse.nfl.pff_api_runtime",
         "sportsdataverse.nfl.pff_runtime",
         "sportsdataverse.soccer.mls.mls_api_runtime",
@@ -232,6 +256,7 @@ class EndpointDocs:
         curl_example: str = "",
         league_doc: str = "",
         see_also_fns: tuple[tuple[str, str], ...] = (),
+        links_only: bool = False,
     ) -> str:
         """Build a function docstring as a 4-space-indented block (precise indentation).
 
@@ -323,6 +348,8 @@ class EndpointDocs:
                 )
             else:
                 lines.append("    return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.")
+        if links_only:
+            lines.append(f"    follow_links: {FOLLOW_LINKS_DOC}")
         if extras.get("_family_opted_in", bool(extras)):
             # Only families that opted into the extended docstring contract document
             # **kwargs -- adding it unconditionally would rewrite ~1,800 already-shipped

@@ -413,9 +413,12 @@ from sportsdataverse.wbb import lineup_balancer as lineup_balancer  # noqa: F401
 from sportsdataverse.wbb import lineup_fixer as lineup_fixer  # noqa: F401
 from sportsdataverse.wbb import lineup_to_team_report as lineup_to_team_report  # noqa: F401
 from sportsdataverse.wbb import load_artifact as load_artifact  # noqa: F401
+from sportsdataverse.wbb import load_ncaa_wbb_blended_rating as load_ncaa_wbb_blended_rating  # noqa: F401
+from sportsdataverse.wbb import load_ncaa_wbb_linescore as load_ncaa_wbb_linescore  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_lineups as load_ncaa_wbb_lineups  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_matchup_stints as load_ncaa_wbb_matchup_stints  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_metric_curves as load_ncaa_wbb_metric_curves  # noqa: F401
+from sportsdataverse.wbb import load_ncaa_wbb_officials as load_ncaa_wbb_officials  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_pbp as load_ncaa_wbb_pbp  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_player_box as load_ncaa_wbb_player_box  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_possessions as load_ncaa_wbb_possessions  # noqa: F401
@@ -427,11 +430,18 @@ from sportsdataverse.wbb import load_ncaa_wbb_shots as load_ncaa_wbb_shots  # no
 from sportsdataverse.wbb import load_ncaa_wbb_team_box as load_ncaa_wbb_team_box  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_team_ids as load_ncaa_wbb_team_ids  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_team_rosters as load_ncaa_wbb_team_rosters  # noqa: F401
+from sportsdataverse.wbb import load_ncaa_wbb_team_stats as load_ncaa_wbb_team_stats  # noqa: F401
 from sportsdataverse.wbb import load_proxybonanza_pool as load_proxybonanza_pool  # noqa: F401
+from sportsdataverse.wbb import load_wbb_coaches as load_wbb_coaches  # noqa: F401
+from sportsdataverse.wbb import load_wbb_event_odds as load_wbb_event_odds  # noqa: F401
+from sportsdataverse.wbb import load_wbb_game_player_splits as load_wbb_game_player_splits  # noqa: F401
 from sportsdataverse.wbb import load_wbb_game_rosters as load_wbb_game_rosters  # noqa: F401
+from sportsdataverse.wbb import load_wbb_game_team_splits as load_wbb_game_team_splits  # noqa: F401
 from sportsdataverse.wbb import load_wbb_group_aliases as load_wbb_group_aliases  # noqa: F401
 from sportsdataverse.wbb import load_wbb_group_seasons as load_wbb_group_seasons  # noqa: F401
 from sportsdataverse.wbb import load_wbb_groups as load_wbb_groups  # noqa: F401
+from sportsdataverse.wbb import load_wbb_ncaa_tournament_games as load_wbb_ncaa_tournament_games  # noqa: F401
+from sportsdataverse.wbb import load_wbb_official_seasons as load_wbb_official_seasons  # noqa: F401
 from sportsdataverse.wbb import load_wbb_officials as load_wbb_officials  # noqa: F401
 from sportsdataverse.wbb import load_wbb_pbp as load_wbb_pbp  # noqa: F401
 from sportsdataverse.wbb import load_wbb_percentiles as load_wbb_percentiles  # noqa: F401
@@ -586,6 +596,7 @@ from sportsdataverse.wbb import update_config as update_config  # noqa: F401
 from sportsdataverse.wbb import using_roster_pos as using_roster_pos  # noqa: F401
 from sportsdataverse.wbb import validate_box_score as validate_box_score  # noqa: F401
 from sportsdataverse.wbb import validate_lineup as validate_lineup  # noqa: F401
+from sportsdataverse.wbb import wbb_adjusted_breakdowns as wbb_adjusted_breakdowns  # noqa: F401
 from sportsdataverse.wbb import wbb_adjustment_ledger as wbb_adjustment_ledger  # noqa: F401
 from sportsdataverse.wbb import wbb_bracket_sim as wbb_bracket_sim  # noqa: F401
 from sportsdataverse.wbb import wbb_bracketology as wbb_bracketology  # noqa: F401
@@ -612,10 +623,12 @@ from sportsdataverse.wbb import wbb_player_crosswalk as wbb_player_crosswalk  # 
 from sportsdataverse.wbb import wbb_player_game_expected_box as wbb_player_game_expected_box  # noqa: F401
 from sportsdataverse.wbb import wbb_player_on_off as wbb_player_on_off  # noqa: F401
 from sportsdataverse.wbb import wbb_player_season_box_rates as wbb_player_season_box_rates  # noqa: F401
+from sportsdataverse.wbb import wbb_player_season_ranks as wbb_player_season_ranks  # noqa: F401
 from sportsdataverse.wbb import wbb_player_shot_zones as wbb_player_shot_zones  # noqa: F401
 from sportsdataverse.wbb import wbb_player_war as wbb_player_war  # noqa: F401
 from sportsdataverse.wbb import wbb_player_wowy as wbb_player_wowy  # noqa: F401
 from sportsdataverse.wbb import wbb_predict_games as wbb_predict_games  # noqa: F401
+from sportsdataverse.wbb import wbb_preseason_outlook as wbb_preseason_outlook  # noqa: F401
 from sportsdataverse.wbb import wbb_schedule_crosswalk as wbb_schedule_crosswalk  # noqa: F401
 from sportsdataverse.wbb import wbb_season_projections as wbb_season_projections  # noqa: F401
 from sportsdataverse.wbb import wbb_season_sim as wbb_season_sim  # noqa: F401
@@ -1031,9 +1044,12 @@ __all__ = [
     "lineup_fixer",
     "lineup_to_team_report",
     "load_artifact",
+    "load_ncaa_wbb_blended_rating",
+    "load_ncaa_wbb_linescore",
     "load_ncaa_wbb_lineups",
     "load_ncaa_wbb_matchup_stints",
     "load_ncaa_wbb_metric_curves",
+    "load_ncaa_wbb_officials",
     "load_ncaa_wbb_pbp",
     "load_ncaa_wbb_player_box",
     "load_ncaa_wbb_possessions",
@@ -1045,11 +1061,18 @@ __all__ = [
     "load_ncaa_wbb_team_box",
     "load_ncaa_wbb_team_ids",
     "load_ncaa_wbb_team_rosters",
+    "load_ncaa_wbb_team_stats",
     "load_proxybonanza_pool",
+    "load_wbb_coaches",
+    "load_wbb_event_odds",
+    "load_wbb_game_player_splits",
     "load_wbb_game_rosters",
+    "load_wbb_game_team_splits",
     "load_wbb_group_aliases",
     "load_wbb_group_seasons",
     "load_wbb_groups",
+    "load_wbb_ncaa_tournament_games",
+    "load_wbb_official_seasons",
     "load_wbb_officials",
     "load_wbb_pbp",
     "load_wbb_percentiles",
@@ -1204,6 +1227,7 @@ __all__ = [
     "using_roster_pos",
     "validate_box_score",
     "validate_lineup",
+    "wbb_adjusted_breakdowns",
     "wbb_adjustment_ledger",
     "wbb_bracket_sim",
     "wbb_bracketology",
@@ -1230,10 +1254,12 @@ __all__ = [
     "wbb_player_game_expected_box",
     "wbb_player_on_off",
     "wbb_player_season_box_rates",
+    "wbb_player_season_ranks",
     "wbb_player_shot_zones",
     "wbb_player_war",
     "wbb_player_wowy",
     "wbb_predict_games",
+    "wbb_preseason_outlook",
     "wbb_schedule_crosswalk",
     "wbb_season_projections",
     "wbb_season_sim",

@@ -10,6 +10,7 @@ were removed; none was edited. Downloaded 2026-12-24.
 | Archive | Members | Kept |
 |---|---|---|
 | `WPBL/WPBLdata.zip` | 15 files | BSH202608020 and BSH202609110, first rows of the reference files |
+| `CurrentNames.csv` | not an archive | whole file |
 | `ballparks.zip` | `ballparks.csv` | first four rows |
 | `chadwick.zip` | `seasons/1871/GL1871.TXT`, `gamelog/GLWS.TXT` | not a Retrosheet archive: game log lines, see below |
 | `downloads/1871/1871csvs.zip` | `1871/1871allplayers.csv`, `1871/1871batting.csv`, `1871/1871fielding.csv`, `1871/1871gameinfo.csv`, `1871/1871pitching.csv`, `1871/1871teamstats.csv` | FW1187105040, the first National Association game |
@@ -35,3 +36,15 @@ were removed; none was edited. Downloaded 2026-12-24.
 
 The tests check the 2019 games against each other: the plays add up to the score, the line score and every batter's and
 pitcher's box line.
+
+## `parsed/`
+
+Rows of the loaders' own output, unchanged, for the ratings, the expectancy tables and the shared play-by-play map
+(`tests/mlb/test_mlb_retrosheet_expectancy.py`, `test_mlb_retrosheet_elo.py`, `tests/common/test_canon_retrosheet.py`).
+
+| File | Rows |
+|---|---|
+| `plays.parquet` | five whole games: CHN190807160 (the home team bats first), CIN196805260 (a tie), CAL196805102 (a steal of home), BOS197510210 (12 innings, 1975 World Series), CHN202105042 (7 innings, then automatic runners) |
+| `games.parquet` | those five, and every game of 1871 to 1875 |
+| `game_logs_1876.parquet` | every game of 1876, nine columns |
+| `mlb_re24_matrix_2023_2024.parquet` | not Retrosheet: `load_mlb_re24_matrix([2023, 2024])`, made from MLB's own feed, for the comparison |

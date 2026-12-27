@@ -202,3 +202,16 @@ def test_descriptions_do_not_borrow_soccer_prose():
                 col["name"],
                 d,
             )
+
+
+def test_one_odd_value_keeps_every_record() -> None:
+    """A setting served as text in one league, or two keys with one snake_case name, used to raise and lose the call."""
+    leagues = _load("user__user_id__leagues__nfl__season")
+    whole = parse_sleeper(leagues)
+    assert whole.schema["total_rosters"] == pl.Int64
+    odd = json.loads(json.dumps(leagues))
+    odd[0]["total_rosters"], odd[0]["totalRosters"] = "twelve", 99
+    frame = parse_sleeper(odd + leagues)
+    assert frame.height == 2 * len(leagues) and frame.columns == whole.columns
+    assert frame["total_rosters"][0] == "twelve"
+    assert frame["total_rosters"][len(leagues)] == str(whole["total_rosters"][0])

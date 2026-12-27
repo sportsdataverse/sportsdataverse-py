@@ -8,7 +8,7 @@ description: "Package — additional Python functions — ESPN — function refe
 
 ### espn_coaches_snapshot {#espn_coaches_snapshot}
 
-`espn_coaches_snapshot(league: 'str', *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_coaches_snapshot(league: 'str', *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch a season's head coaches: the Core v2 list, then each coach's `$ref` in turn.
 
@@ -31,6 +31,17 @@ reason (an HTTP 400 included) is skipped and the rest are kept; one
 **Returns**
 
 One frame with `COACH_SNAPSHOT_SCHEMA`'s columns.
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `season` | Int64 | Season year requested for the coaching roster. |
+| `coach_id` | Int64 | ESPN identifier for the coach. |
+| `first_name` | String | Coach’s given name. |
+| `last_name` | String | Coach’s family name. |
+| `team_id` | Int64 | ESPN team identifier from the coach’s team reference. |
+| `experience` | Int64 | Years of experience reported by ESPN for the coach. |
 
 **Raises**
 
@@ -94,7 +105,7 @@ df = espn_depthcharts_snapshot("nba", team_ids=[1, 2])
 
 ### espn_event_odds_snapshot {#espn_event_odds_snapshot}
 
-`espn_event_odds_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, start_date: 'date | None' = None, days: 'int' = 7, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_event_odds_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, start_date: 'date | None' = None, days: 'int' = 7, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch the scoreboard odds for `start_date` .. `start_date + days` in each league.
 
@@ -119,6 +130,39 @@ kept once per provider.
 
 One frame with `EVENT_ODDS_SNAPSHOT_SCHEMA`'s columns, long over league.
 
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `event_id` | Int64 | ESPN identifier for the game. |
+| `event_date` | Datetime | Scheduled game time in UTC. |
+| `status_state` | String | ESPN game state at collection, such as pre, in or post. |
+| `provider_id` | Int64 | ESPN identifier for the sportsbook quoting this price. |
+| `provider_name` | String | Sportsbook name as displayed by ESPN. |
+| `details` | String | Provider’s short description of the betting line. |
+| `spread` | Float64 | Spread from the provider’s summary line, with a pick’em recorded as zero. |
+| `over_under` | Float64 | Provider’s summary line for the combined score. |
+| `home_team_id` | Int64 | ESPN identifier for the home team on the odds record. |
+| `away_team_id` | Int64 | ESPN identifier for the away team on the odds record. |
+| `home_favorite` | Boolean | Whether the provider flags the home team as favored. Null when the flag is absent. |
+| `away_favorite` | Boolean | Whether the provider flags the away team as favored. Null when the flag is absent. |
+| `home_moneyline_open` | Int64 | Opening American price for the home team to win outright. |
+| `home_moneyline_close` | Int64 | Closing American price for the home team to win outright. |
+| `away_moneyline_open` | Int64 | Opening American price for the away team to win outright. |
+| `away_moneyline_close` | Int64 | Closing American price for the away team to win outright. |
+| `home_spread_open` | Float64 | Opening handicap for the home team, in scoring units. |
+| `home_spread_close` | Float64 | Closing handicap for the home team, in scoring units. |
+| `home_spread_odds_open` | Int64 | Opening American price for the home team to cover the spread. |
+| `home_spread_odds_close` | Int64 | Closing American price for the home team to cover the spread. |
+| `away_spread_odds_open` | Int64 | Opening American price for the away team to cover the spread. |
+| `away_spread_odds_close` | Int64 | Closing American price for the away team to cover the spread. |
+| `total_open` | Float64 | Opening combined score line quoted on the over side of the market. |
+| `total_close` | Float64 | Closing combined score line quoted on the over side of the market. |
+| `over_odds_open` | Int64 | Opening American price for the combined score to finish over the total. |
+| `over_odds_close` | Int64 | Closing American price for the combined score to finish over the total. |
+| `under_odds_open` | Int64 | Opening American price for the combined score to finish under the total. |
+| `under_odds_close` | Int64 | Closing American price for the combined score to finish under the total. |
+
 **Raises**
 
 | Exception | Description |
@@ -135,7 +179,7 @@ df = espn_event_odds_snapshot("nfl")
 
 ### espn_futures_snapshot {#espn_futures_snapshot}
 
-`espn_futures_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_futures_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch the Core v2 futures markets for one or more leagues.
 
@@ -155,6 +199,20 @@ Markets come inline, so a league costs one request, plus one for its current sea
 **Returns**
 
 One frame with `FUTURES_SNAPSHOT_SCHEMA`'s columns, long over league.
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `season` | Int64 | Season year requested for the futures market. |
+| `future_id` | Int64 | ESPN identifier for the futures market. |
+| `future_name` | String | Market title, such as the name of a championship winner market. |
+| `provider_id` | Int64 | ESPN identifier for the sportsbook quoting this price. |
+| `provider_name` | String | Sportsbook name as displayed by ESPN. |
+| `athlete_id` | Int64 | ESPN athlete identifier for a player selection, when supplied. |
+| `team_id` | Int64 | ESPN team identifier for a team selection, when supplied. |
+| `value` | String | Original sportsbook quote retained as text, including prices that cannot be parsed. |
+| `odds_american` | Int64 | Signed American price parsed from the quote. Even money is 100 and an invalid price is null. |
 
 **Raises**
 
@@ -216,7 +274,7 @@ df = espn_injuries_snapshot(["nfl", "nba", "nhl", "mlb", "wnba", "cfb"])
 
 ### espn_transactions_snapshot {#espn_transactions_snapshot}
 
-`espn_transactions_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb'), *, as_of_date: 'date | None' = None, since_date: 'date | None' = None, max_pages: 'int' = 20, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_transactions_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb'), *, as_of_date: 'date | None' = None, since_date: 'date | None' = None, max_pages: 'int' = 20, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch the league `transactions` feed (500 rows a page) for one or more leagues.
 
@@ -224,8 +282,10 @@ Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). 
 page's oldest row is not yet older than `since_date` and the feed's `pageIndex` is below
 its `pageCount`, the next page is read too, up to `max_pages`, so a snapshot reads back
 to `since_date` (after an outage, pass the last day collected) or warns that it could not.
-The feed looks filed by calendar year (`requestedYear`), so an early-January snapshot may
-not reach late December; that warns only when `since_date` was passed. Requests (leagues and pages) are sequential, `request_delay` apart.
+ESPN files the feed by calendar year, so the default request ends at January 1. An older
+`since_date` reads the earlier years too, and every January snapshot also reads the newest
+page of the year before, where late-December moves are. Requests (leagues and pages) are
+sequential, `request_delay` apart.
 A failed later page keeps the pages already read, with a warning. Pages that overlap are
 deduped on `transaction_key` and `description`.
 
@@ -236,13 +296,25 @@ deduped on `transaction_key` and `description`.
 | `leagues` | `str \| Sequence[str]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb')` | One league slug or a sequence; defaults to `ESPN_TRANSACTION_LEAGUES`. |
 | `as_of_date` | `date \| None` | `None` | Observation date stamped on every row; defaults to today (UTC). |
 | `since_date` | `date \| None` | `None` | Oldest transaction date the snapshot must reach; defaults to the day before `as_of_date`. |
-| `max_pages` | `int` | `20` | Most pages read per league (a hard cap; NFL had 6 on 2026-12-15). |
+| `max_pages` | `int` | `20` | Most pages read per league, all years together (a hard cap; NFL had 6 for 2026 on 2026-12-15). |
 | `request_delay` | `float` | `1.5` | Seconds to sleep between requests (leagues and pages). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
 One frame with `TRANSACTION_SNAPSHOT_SCHEMA`'s columns, long over league.
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `season` | Int64 | Season year on the ESPN transactions feed. |
+| `transaction_date` | Datetime | Time of the reported move in UTC. |
+| `team_id` | Int64 | ESPN identifier for the team making the move. |
+| `team_abbreviation` | String | Short code for the team in the transaction report. |
+| `team_display_name` | String | Full team name shown on the transaction. |
+| `description` | String | ESPN’s text describing the roster move. |
+| `transaction_key` | String | Deduplication key based on the reported timestamp and team ID, with a team tag when the ID is missing. |
 
 **Raises**
 
@@ -359,74 +431,74 @@ One row per play with `ep`/`epa`/`wp`/`wpa`/`cp`/`cpoe` and the other `enrich_nf
 | `play_type` | String | Play type in nflverse vocabulary (run, pass, punt, field_goal, kickoff, no_play), mapped from ESPN's play label. Null for unmapped markers such as timeouts. |
 | `qtr` | Int64 | Period number of the play; 5 and above are overtime. |
 | `ep` | Float64 | Expected points for the possession team at the start of the play, from the ported NFL model. |
-| `td_prob` | Float64 |  |
-| `opp_td_prob` | Float64 |  |
-| `fg_prob` | Float64 |  |
-| `opp_fg_prob` | Float64 |  |
-| `safety_prob` | Float64 |  |
-| `opp_safety_prob` | Float64 |  |
-| `no_score_prob` | Float64 |  |
+| `td_prob` | Float64 | Predicted probability of the possession team scoring a TD next. 'Next' in this context means the next score in the same game half. |
+| `opp_td_prob` | Float64 | Predicted probability of the defense scoring a TD next. 'Next' in this context means the next score in the same game half. |
+| `fg_prob` | Float64 | Predicted probability of the possession team scoring a FG next. 'Next' in this context means the next score in the same game half. |
+| `opp_fg_prob` | Float64 | Predicted probability of the defense scoring a FG next. 'Next' in this context means the next score in the same game half. |
+| `safety_prob` | Float64 | Predicted probability of the possession team scoring a safety next. 'Next' in this context means the next score in the same game half. |
+| `opp_safety_prob` | Float64 | Predicted probability of the defense scoring a safety next. 'Next' in this context means the next score in the same game half. |
+| `no_score_prob` | Float64 | Predicted probability of no score occurring for the rest of the half based on the expected points model. |
 | `epa` | Float64 | Expected points added by the play, from the possession team's perspective. |
-| `qb_epa` | Float64 |  |
-| `air_epa` | Float64 |  |
-| `yac_epa` | Float64 |  |
-| `comp_air_epa` | Float64 |  |
-| `comp_yac_epa` | Float64 |  |
-| `total_home_comp_air_epa` | Float64 |  |
-| `total_away_comp_air_epa` | Float64 |  |
-| `total_home_comp_yac_epa` | Float64 |  |
-| `total_away_comp_yac_epa` | Float64 |  |
-| `total_home_raw_air_epa` | Float64 |  |
-| `total_away_raw_air_epa` | Float64 |  |
-| `total_home_raw_yac_epa` | Float64 |  |
-| `total_away_raw_yac_epa` | Float64 |  |
-| `posteam_spread` | Float64 |  |
-| `elapsed_share` | Float64 |  |
-| `spread_time` | Float64 |  |
-| `Diff_Time_Ratio` | Float64 |  |
+| `qb_epa` | Float64 | Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA work more like passing yards on plays with fumbles. |
+| `air_epa` | Float64 | EPA from the air yards alone. For completions this represents the actual value provided through the air. For incompletions this represents the hypothetical value that could've been added through the air if the pass was completed. Always null here because no air yards are published for this league. |
+| `yac_epa` | Float64 | EPA from the yards after catch alone. For completions this represents the actual value provided after the catch. For incompletions this represents the difference between the hypothetical air_epa and the play's raw observed EPA (how much the incomplete pass cost the possession team). Always null here because no air yards are published for this league. |
+| `comp_air_epa` | Float64 | EPA from the air yards alone only for completions. Always null here because no air yards are published for this league. |
+| `comp_yac_epa` | Float64 | EPA from the yards after catch alone only for completions. Always null here because no air yards are published for this league. |
+| `total_home_comp_air_epa` | Float64 | Cumulative total completions air EPA for the home team in the game so far. Always null here because no air yards are published for this league. |
+| `total_away_comp_air_epa` | Float64 | Cumulative total completions air EPA for the away team in the game so far. Always null here because no air yards are published for this league. |
+| `total_home_comp_yac_epa` | Float64 | Cumulative total completions yac EPA for the home team in the game so far. Always null here because no air yards are published for this league. |
+| `total_away_comp_yac_epa` | Float64 | Cumulative total completions yac EPA for the away team in the game so far. Always null here because no air yards are published for this league. |
+| `total_home_raw_air_epa` | Float64 | Cumulative total raw air EPA for the home team in the game so far. Always null here because no air yards are published for this league. |
+| `total_away_raw_air_epa` | Float64 | Cumulative total raw air EPA for the away team in the game so far. Always null here because no air yards are published for this league. |
+| `total_home_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the home team in the game so far. Always null here because no air yards are published for this league. |
+| `total_away_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the away team in the game so far. Always null here because no air yards are published for this league. |
+| `posteam_spread` | Float64 | Point spread from the possession team's side. Always null here because no betting line is available. |
+| `elapsed_share` | Float64 | Share of regulation elapsed at the snap, (3600 - game_seconds_remaining) / 3600 clipped to [0, 1]. |
+| `spread_time` | Float64 | Win-probability model feature, posteam_spread * exp(-4 * elapsed_share). Always 0 here because no betting line is available. |
+| `Diff_Time_Ratio` | Float64 | Win-probability model feature, score_differential divided by exp(-4 * elapsed_share), so a lead weighs more as the game runs down. |
 | `wp` | Float64 | Possession team's modeled win probability at the start of the play, null in overtime. |
 | `vegas_wp` | Float64 | Possession team's win probability at the start of the play from the model version that takes the pregame point spread as an input, null in overtime. |
-| `home_wp` | Float64 |  |
-| `away_wp` | Float64 |  |
-| `def_wp` | Float64 |  |
-| `vegas_home_wpa` | Float64 |  |
-| `vegas_wpa` | Float64 |  |
+| `home_wp` | Float64 | Estimated win probability for the home team. |
+| `away_wp` | Float64 | Estimated win probability for the away team. |
+| `def_wp` | Float64 | Estimated win probability for the defense. |
+| `vegas_home_wpa` | Float64 | Win probability added (WPA) for the home team. No betting line is available for this league, so it comes from the model without a spread. |
+| `vegas_wpa` | Float64 | Win probability added (WPA) for the possession team. No betting line is available for this league, so it comes from the model without a spread and equals wpa. |
 | `wpa` | Float64 | Win probability added by the play, from the possession team's perspective. |
-| `air_wpa` | Float64 |  |
-| `yac_wpa` | Float64 |  |
-| `comp_air_wpa` | Float64 |  |
-| `comp_yac_wpa` | Float64 |  |
-| `total_home_comp_air_wpa` | Float64 |  |
-| `total_away_comp_air_wpa` | Float64 |  |
-| `total_home_comp_yac_wpa` | Float64 |  |
-| `total_away_comp_yac_wpa` | Float64 |  |
-| `total_home_raw_air_wpa` | Float64 |  |
-| `total_away_raw_air_wpa` | Float64 |  |
-| `total_home_raw_yac_wpa` | Float64 |  |
-| `total_away_raw_yac_wpa` | Float64 |  |
+| `air_wpa` | Float64 | WPA through the air (same logic as air_epa). Always null here because no air yards are published for this league. |
+| `yac_wpa` | Float64 | WPA from yards after the catch (same logic as yac_epa). Always null here because no air yards are published for this league. |
+| `comp_air_wpa` | Float64 | The air_wpa for completions only. Always null here because no air yards are published for this league. |
+| `comp_yac_wpa` | Float64 | The yac_wpa for completions only. Always null here because no air yards are published for this league. |
+| `total_home_comp_air_wpa` | Float64 | Cumulative total completions air WPA for the home team in the game so far. Always null here because no air yards are published for this league. |
+| `total_away_comp_air_wpa` | Float64 | Cumulative total completions air WPA for the away team in the game so far. Always null here because no air yards are published for this league. |
+| `total_home_comp_yac_wpa` | Float64 | Cumulative total completions yac WPA for the home team in the game so far. Always null here because no air yards are published for this league. |
+| `total_away_comp_yac_wpa` | Float64 | Cumulative total completions yac WPA for the away team in the game so far. Always null here because no air yards are published for this league. |
+| `total_home_raw_air_wpa` | Float64 | Cumulative total raw air WPA for the home team in the game so far. Always null here because no air yards are published for this league. |
+| `total_away_raw_air_wpa` | Float64 | Cumulative total raw air WPA for the away team in the game so far. Always null here because no air yards are published for this league. |
+| `total_home_raw_yac_wpa` | Float64 | Cumulative total raw yac WPA for the home team in the game so far. Always null here because no air yards are published for this league. |
+| `total_away_raw_yac_wpa` | Float64 | Cumulative total raw yac WPA for the away team in the game so far. Always null here because no air yards are published for this league. |
 | `cp` | Float64 | Modeled completion probability of the pass. Null here because the model needs air yards, which ESPN does not provide. |
 | `cpoe` | Float64 | Completion percentage over expected on the pass (completion minus cp). Null here because cp is unavailable. |
-| `xpass` | Float64 |  |
-| `pass_oe` | Float64 |  |
-| `xyac_epa` | Float64 |  |
-| `xyac_mean_yardage` | Float64 |  |
-| `xyac_median_yardage` | Float64 |  |
-| `xyac_success` | Float64 |  |
-| `xyac_fd` | Float64 |  |
-| `home_opening_kickoff` | Float64 |  |
+| `xpass` | Float64 | Probability of dropback scaled from 0 to 1. |
+| `pass_oe` | Float64 | Dropback percent over expected on a given play scaled from 0 to 100. |
+| `xyac_epa` | Float64 | Expected value of EPA gained after the catch, starting from where the catch was made. Zero yards after the catch would be listed as zero EPA. Always null here because no air yards are published for this league. |
+| `xyac_mean_yardage` | Float64 | Average expected yards after the catch based on where the ball was caught. Always null here because no air yards are published for this league. |
+| `xyac_median_yardage` | Float64 | Median expected yards after the catch based on where the ball was caught. Always null here because no air yards are published for this league. |
+| `xyac_success` | Float64 | Probability play earns positive EPA (relative to where play started) based on where ball was caught. Always null here because no air yards are published for this league. |
+| `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. Always null here because no air yards are published for this league. |
+| `home_opening_kickoff` | Float64 | 1 if the home team received the opening kickoff, taken here as the home team being the possession team on the game's first play that has one, else 0. |
 | `go_wp` | Float64 | Possession team's estimated win probability if it goes for it on fourth down. |
 | `first_down_prob` | Float64 | Estimated probability of converting when going for it on fourth down, always null here. |
-| `wp_succeed` | Float64 |  |
-| `wp_fail` | Float64 |  |
-| `fg_make_prob` | Float64 |  |
-| `make_fg_wp` | Float64 |  |
-| `miss_fg_wp` | Float64 |  |
+| `wp_succeed` | Float64 | Fourth downs only. Possession team's win probability if going for it converts. Always null here because there is no betting total to score fourth downs with. |
+| `wp_fail` | Float64 | Fourth downs only. Possession team's win probability if going for it fails to convert. Always null here because there is no betting total to score fourth downs with. |
+| `fg_make_prob` | Float64 | Fourth downs only. Probability a field-goal attempt from this spot is good, from the bundled fg_model. Always null here because there is no betting total to score fourth downs with. |
+| `make_fg_wp` | Float64 | Fourth downs only. Possession team's win probability if the field goal is good. Always null here because there is no betting total to score fourth downs with. |
+| `miss_fg_wp` | Float64 | Fourth downs only. Possession team's win probability if the field goal is missed. Always null here because there is no betting total to score fourth downs with. |
 | `fg_wp` | Float64 | Possession team's estimated win probability if it attempts a field goal on fourth down. |
 | `punt_wp` | Float64 | Possession team's estimated win probability if it punts on fourth down. |
 | `go_boost` | Float64 | Win probability advantage of going for it on fourth down over the better kicking option, always null here. |
-| `go_wp_diff` | Float64 |  |
-| `punt_wp_diff` | Float64 |  |
-| `fg_wp_diff` | Float64 |  |
+| `go_wp_diff` | Float64 | Fourth downs only. go_wp minus the recommended option's win probability; 0 when going for it is recommended, negative otherwise. Always null here because there is no betting total to score fourth downs with. |
+| `punt_wp_diff` | Float64 | Fourth downs only. punt_wp minus the recommended option's win probability; 0 when punting is recommended, negative otherwise. Always null here because there is no betting total to score fourth downs with. |
+| `fg_wp_diff` | Float64 | Fourth downs only. fg_wp minus the recommended option's win probability; 0 when kicking is recommended, negative otherwise. Always null here because there is no betting total to score fourth downs with. |
 | `fourth_down_recommendation` | String | Recommended fourth-down decision from the fourth-down model, always null here. |
 
 **Example**

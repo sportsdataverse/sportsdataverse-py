@@ -1,0 +1,79 @@
+schema: project_cfb_yards
+kind: frames
+hand_authored: true
+description: 'A dict of two DataFrames: teams (one row per team, game and stat) and players (one row per player,
+  game and stat).'
+frames:
+- section: teams
+  columns:
+  - name: season
+    type: integer
+    description: Season.
+  - name: week
+    type: integer
+    description: Week of the game.
+  - name: game_id
+    type: integer
+    description: ESPN game id.
+  - name: team_id
+    type: integer
+    description: ESPN team id.
+  - name: opponent_id
+    type: integer
+    description: ESPN team id of the opponent.
+  - name: stat
+    type: string
+    description: '`passing_yards` or `rushing_yards`.'
+  - name: season_average
+    type: number
+    description: The team's yards per game before this one.
+  - name: projection
+    type: number
+    description: Projected yards.
+  - name: low
+    type: integer
+    description: Low end of the 80% range.
+  - name: high
+    type: integer
+    description: High end of the 80% range.
+- section: players
+  columns:
+  - name: season
+    type: integer
+    description: Season.
+  - name: week
+    type: integer
+    description: Week of the game.
+  - name: game_id
+    type: integer
+    description: ESPN game id.
+  - name: team_id
+    type: integer
+    description: ESPN team id.
+  - name: opponent_id
+    type: integer
+    description: ESPN team id of the opponent.
+  - name: athlete_id
+    type: integer
+    description: ESPN athlete id.
+  - name: athlete_name
+    type: string
+    description: Player name.
+  - name: stat
+    type: string
+    description: '`passing_yards`, `rushing_yards` or `receiving_yards`.'
+  - name: games
+    type: integer
+    description: Games with a line in this stat before this one.
+  - name: season_average
+    type: number
+    description: His yards per team game before this one, games he missed included.
+  - name: projection
+    type: number
+    description: Projected yards.
+  - name: low_if_plays
+    type: integer
+    description: Low end of the 80% range if he plays.
+  - name: high_if_plays
+    type: integer
+    description: High end of the 80% range if he plays.

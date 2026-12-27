@@ -10,6 +10,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._espn_basketball_pbp import release_frame as _release_frame
+from sportsdataverse._espn_basketball_pbp import club_team_ids as _club_team_ids
 from sportsdataverse._espn_basketball_pbp import hoopr_coordinates as _hoopr_coordinates
 from sportsdataverse._espn_basketball_pbp import period_end_seconds as _period_end_seconds
 from sportsdataverse._espn_basketball_pbp import pickcenter_odds as _pickcenter_odds
@@ -60,8 +61,8 @@ def espn_mbb_pbp(
         turnover, foul, rebound, sub in / out and jump-ball winner / loser / recoverer) and
         ``shot_distance`` (feet) among them, then any column the release lacks; a pandas frame with
         ``return_as_pandas=True``.
-        Zero rows, with every column of the release, when ESPN has no play-by-play for the game
-        (``playByPlaySource == "none"``) or 10 or fewer plays (hoopR returns NULL).
+        Zero rows, with every column of the release, when ESPN has 10 or fewer plays for the game (hoopR
+        returns NULL), or marks it ``playByPlaySource == "none"`` and its plays do not reach the final score.
         With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
         ``order_repair`` and ``order_source`` (String) where the release has them (a zero-row frame always has them).
         A game with no betting line has null spread, home-favorite and home-team-spread
@@ -126,7 +127,7 @@ def espn_mbb_pbp(
 def _espn_mbb_summary_json(game_id: int | str, **kwargs: object) -> dict:
     """The raw ESPN ``summary`` payload for one game (the one request every per-game wrapper makes)."""
     summary_url = (
-        f"http://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event={game_id}"
+        f"https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event={game_id}"
     )
     return _download_json(download, summary_url, **kwargs)
 
@@ -348,7 +349,9 @@ def helper_mbb_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _A
     init = helper_mbb_pickcenter(pbp_txt)
     pbp_txt, init = helper_mbb_game_data(pbp_txt, init)
 
-    if pbp_txt.get("plays") and pbp_txt["header"]["competitions"][0].get("playByPlaySource") != "none":
+    # ESPN writes playByPlaySource "none" on some games it still sends plays for; keep them here, and
+    # helper_mbb_play_by_play leaves the game out when they do not reach the final score
+    if pbp_txt.get("plays"):
         pbp_txt = helper_mbb_pbp_features(game_id, pbp_txt, init)
     else:
         pbp_txt["plays"] = pl.DataFrame()
@@ -446,7 +449,7 @@ def helper_mbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: 
         pbp_txt["plays_mod"].append(p)
     pbp_txt["plays"] = pl.from_pandas(_json_normalize(pbp_txt, "plays_mod"))
     # hoopR / wehoop shot coordinates; ESPN's values kept as coordinate.{x,y}.raw (C-M20)
-    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])
+    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])
     pbp_txt["plays"] = (
         pbp_txt["plays"]
         .with_columns(

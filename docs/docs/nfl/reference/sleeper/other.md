@@ -29,13 +29,13 @@ A league.
 
 | col_name | type | description |
 |---|---|---|
-| `name` | String | Name, as reported by MFL but reordered into FirstName LastName instead of Last, First |
+| `name` | String | Name of the fantasy league. |
 | `status` | String | League status (e.g. 'pre_draft', 'drafting', 'in_season', 'complete'). |
 | `avatar` | String | Avatar image hash for the league's picture (e.g., "efaefa889ae24046a53265a3c71b8b64"); null when no custom image is set. |
 | `company_id` | String |  |
 | `shard` | Int64 | Integer number of the backend shard that hosts the league (e.g., 503). |
-| `season` | String | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
+| `season` | String | Season year, such as `2018`. |
+| `season_type` | String | Part of the season, such as `regular`. |
 | `sport` | String | Sport code of the league (e.g., "nfl"). |
 | `last_message_id` | String | Id of the most recent message in the league chat, as a string. |
 | `last_author_avatar` | String | Avatar image hash of the user who posted the most recent league chat message. |
@@ -399,10 +399,10 @@ Current NFL week and season state.
 
 | col_name | type | description |
 |---|---|---|
-| `week` | Int64 | Season week. |
+| `week` | Int64 | Current week of the season. |
 | `leg` | Int64 |  |
-| `season` | String | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
+| `season` | String | Season year, such as `2018`. |
+| `season_type` | String | Part of the season, such as `regular`. |
 | `league_season` | String | Season the Sleeper league year currently points at, as a string (e.g. '2026'). |
 | `previous_season` | String | Season before the current Sleeper season, as a string (e.g., '2025'). |
 | `season_start_date` | String | First day of the current Sleeper season (YYYY-MM-DD). |
@@ -444,8 +444,8 @@ Traded draft picks.
 
 | col_name | type | description |
 |---|---|---|
-| `round` | Int64 | Draft round |
-| `season` | String | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
+| `round` | Int64 | Draft round of the traded pick. |
+| `season` | String | Season of the draft the pick belongs to. |
 | `roster_id` | String | Roster id of the team the draft pick originally belongs to within the league (e.g., "2"). |
 | `owner_id` | String | Roster id of the team that currently holds the traded draft pick (e.g., "3"). This is a roster id, not a user id. |
 | `previous_owner_id` | String | Roster id of the team that held the draft pick immediately before the latest trade (e.g., "2"). |
@@ -494,7 +494,7 @@ Transactions for a week.
 | `transaction_id` | String | Sleeper transaction id, as a string. |
 | `adds` | String | JSON-encoded object mapping each added player id to the roster id that receives that player (e.g., {"3204": 2}). |
 | `consenter_ids` | String | JSON-encoded list of the roster ids that consented to the transaction. |
-| `drops` | String | Throws dropped |
+| `drops` | String | JSON object of the players dropped, each player_id with the roster_id that dropped the player. |
 | `roster_ids` | String | JSON-encoded list of the roster ids involved in the transaction. |
 | `status_updated` | Int64 | Time the transaction's status was last updated, as epoch milliseconds (e.g., 1536735860334). |
 | `waiver_budget` | String |  |
@@ -538,7 +538,7 @@ Trending adds (lookback_hours, limit).
 | col_name | type | description |
 |---|---|---|
 | `count` | Int64 | Number of Sleeper leagues that added the player over the lookback window. |
-| `player_id` | String | Player ID (aka GSIS ID) as defined by nflreadr::load_rosters |
+| `player_id` | String | Sleeper player id; joins to `sleeper_players`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -580,7 +580,7 @@ Look up a user by username or id.
 | `currencies` | String |  |
 | `data_updated` | String |  |
 | `deleted` | String |  |
-| `display_name` | String | Full name of player |
+| `display_name` | String | The user's display name. |
 | `email` | String |  |
 | `is_bot` | String | Flag marking whether the account is a bot account; null when the public user lookup omits it. |
 | `metadata` | String |  |
@@ -632,7 +632,7 @@ Leagues a user is in for a season.
 | col_name | type | description |
 |---|---|---|
 | `last_pinned_message_id` | String | Sleeper id of the message most recently pinned in the league chat, as a string. |
-| `season` | String | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
+| `season` | String | Season year, such as `2018`. |
 | `group_id` | String | Sleeper league-group id when the league belongs to a group; null otherwise. |
 | `loser_bracket_id` | String | Sleeper id of the league's losers (consolation) playoff bracket. |
 | `last_author_display_name` | String | Display name of the user who posted the most recent league chat message. |
@@ -649,7 +649,7 @@ Leagues a user is in for a season.
 | `display_order` | Int64 | Position of the bracket slot within its round, controlling top-to-bottom rendering. |
 | `league_id` | String | Sleeper league id, as a string. |
 | `last_author_is_bot` | String |  |
-| `name` | String | Name, as reported by MFL but reordered into FirstName LastName instead of Last, First |
+| `name` | String | Name of the fantasy league. |
 | `company_id` | String |  |
 | `last_author_id` | String | Sleeper user id of the author of the most recent league chat message, as a string. |
 | `roster_positions` | String | Roster slots in the league's lineup setup, as a JSON array string of position codes with one entry per slot. |
@@ -660,7 +660,7 @@ Leagues a user is in for a season.
 | `last_transaction_id` | String | Sleeper id of the league's most recent transaction (trade, waiver or free-agent move). |
 | `shard` | Int64 | Sleeper backend shard number assigned to the league. |
 | `avatar` | String | Avatar image hash of the league. |
-| `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
+| `season_type` | String | Part of the season, such as `regular`. |
 | `metadata_trophy_winner` | String | Trophy artwork key awarded to the league champion (e.g., "winner5"). |
 | `metadata_trophy_winner_background` | String | Background artwork key for the champion's trophy display (e.g., "fireworks"). |
 | `metadata_trophy_winner_banner_text` | String | Banner text shown on the champion's trophy (e.g., "CHAMPION"). |
@@ -825,7 +825,7 @@ Users in a league.
 | col_name | type | description |
 |---|---|---|
 | `avatar` | String | Sleeper avatar id for the user's profile image, as a hex hash string (e.g., "cc12ec49965eb7856f84d71cf85306af"). |
-| `display_name` | String | Full name of player |
+| `display_name` | String | The user's display name. |
 | `is_bot` | String | Whether the user is a bot account rather than a person; null when not flagged as a bot. |
 | `is_owner` | Boolean | Whether the user is flagged as an owner of the league. |
 | `league_id` | String | Sleeper league id the user belongs to, as a string. |

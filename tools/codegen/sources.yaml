@@ -54,6 +54,8 @@ providers:
       - sportsdataverse.mlb.mlb_game_rosters
       - sportsdataverse.mlb.mlb_espn_parsed
       - sportsdataverse.baseball.college_baseball.college_baseball_espn_parsed
+      - sportsdataverse.mlb.mlb_espn_season_tables
+      - sportsdataverse.baseball.college_baseball.college_baseball_espn_season_tables
       - sportsdataverse.nba.nba_game_rosters
       - sportsdataverse.nfl.nfl_game_rosters
       - sportsdataverse.nhl.nhl_game_rosters
@@ -98,9 +100,11 @@ providers:
     featured: true
     home: https://api.nfl.com
     auth: WEB_DESKTOP bearer token
-    flat_apis: [nfl_api]
+    flat_apis: [nfl_api, nfl_ngs_trends]
     modules:
       - sportsdataverse.nfl.nfl_api_runtime
+      - sportsdataverse.nfl.nfl_ngs_trends_runtime
+      - sportsdataverse.nfl.nfl_ngs_trends_parsers
       - sportsdataverse.nfl.nfl_games
 
   nfl_pro:
@@ -365,6 +369,14 @@ providers:
     modules:
       - sportsdataverse.basketball.bleague.*_runtime
 
+  kls:
+    label: Košarkaška liga Srbije (Serbia)
+    home: https://kss-live.com
+    auth: none
+    flat_apis: [kls]
+    modules:
+      - sportsdataverse.basketball.kls.*_runtime
+
   kzs:
     label: KZS (Basketball Federation of Slovenia)
     home: https://api.kzs.si
@@ -397,6 +409,43 @@ providers:
     modules:
       - sportsdataverse.basketball.cebl.*_runtime
 
+  plk:
+    label: PLK (Polish Basketball League)
+    home: https://plk.pl
+    auth: none
+    flat_apis: [plk]
+    modules:
+      - sportsdataverse.basketball.plk.*_runtime
+
+  cibacopa:
+    label: CIBACOPA (Mexico, Pacific coast)
+    home: https://cibacopa.mx
+    auth: none
+    flat_apis: [cibacopa]
+    modules:
+      - sportsdataverse.basketball.cibacopa.*_runtime
+  proa:
+    label: BARMER 2. Basketball Bundesliga ProA (Germany)
+    home: https://www.2basketballbundesliga.de
+    auth: none
+    flat_apis: [proa]
+    modules:
+      - sportsdataverse.basketball.proa.*_runtime
+  lnp:
+    label: LNP (Italy, Serie A2)
+    home: https://www.legapallacanestro.com
+    auth: none
+    flat_apis: [lnp]
+    modules:
+      - sportsdataverse.basketball.lnp.*_runtime
+  laliganacional:
+    label: Liga Nacional and Liga Femenina (Argentina)
+    home: https://www.laliganacional.com.ar
+    auth: none
+    flat_apis: [laliganacional]
+    modules:
+      - sportsdataverse.basketball.laliganacional.*_runtime
+
   aba_liga:
     label: ABA League
     home: https://www.aba-liga.com
@@ -404,6 +453,14 @@ providers:
     flat_apis: [aba]
     modules:
       - sportsdataverse.basketball.aba.*_runtime
+
+  hunbasket:
+    label: Hunbasket
+    home: https://hunbasket.hu
+    auth: none
+    flat_apis: [hunbasket]
+    modules:
+      - sportsdataverse.basketball.hunbasket.*_runtime
 
   easl:
     label: EASL (third-party sync server over Sportradar DataCore)
@@ -501,6 +558,8 @@ providers:
     modules:
       - sportsdataverse.mlb.mlb_api_extra
       - sportsdataverse.mlb.mlb_api_parsers
+      - sportsdataverse.mlb.mlb_api_pbp_parser
+      - sportsdataverse.mlb.mlb_game_details
 
   statcast:
     label: Baseball Savant (Statcast)
@@ -525,6 +584,8 @@ providers:
     auth: none
     modules:
       - sportsdataverse.mlb.mlb_retrosheet
+      - sportsdataverse.mlb.mlb_retrosheet_elo
+      - sportsdataverse.mlb.mlb_retrosheet_expectancy
       - sportsdataverse.mlb.mlb_retrosheet_files
       - sportsdataverse.mlb.mlb_retrosheet_runtime
 
@@ -546,6 +607,7 @@ providers:
     flat_apis: [nhl_edge]
     modules:
       - sportsdataverse.nhl.nhl_edge_parsers
+      - sportsdataverse.nhl.nhl_edge_season
 
   nhl_stats_rest:
     label: NHL Stats REST
@@ -783,6 +845,15 @@ providers:
       - sportsdataverse.tennis.wta_runtime
       - sportsdataverse.tennis.wta_parsers
 
+  wpbl:
+    label: Women's Pro Baseball League stats feed
+    home: https://www.womensprobaseballleague.com
+    auth: none (undocumented feed behind womensprobaseballleague.com)
+    flat_apis: [wpbl]
+    modules:
+      - sportsdataverse.baseball.wpbl.wpbl_runtime
+      - sportsdataverse.baseball.wpbl.wpbl_parsers
+
   unrivaled:
     label: Unrivaled page data
     home: https://www.unrivaled.basketball
@@ -809,6 +880,87 @@ providers:
     modules:
       - sportsdataverse.australian_football.afl_runtime
       - sportsdataverse.australian_football.afl_parsers
+
+  openf1:
+    label: OpenF1 API
+    home: https://openf1.org
+    auth: 'none for sessions that are over (CC BY-NC-SA 4.0: credit, no commercial use)'
+    flat_apis: [openf1]
+    modules:
+      - sportsdataverse.f1.openf1_runtime
+      - sportsdataverse.f1.openf1_parsers
+
+  sumo_api:
+    label: Sumo-API
+    home: https://www.sumo-api.com
+    auth: 'none (show a credit with the link)'
+    flat_apis: [sumo]
+    modules:
+      - sportsdataverse.sumo.sumo_runtime
+      - sportsdataverse.sumo.sumo_parsers
+
+  ufa:
+    label: UFA stats API
+    home: https://docs.ufastats.com/
+    auth: 'none'
+    flat_apis: [ufa]
+    modules:
+      - sportsdataverse.ultimate.ufa_runtime
+      - sportsdataverse.ultimate.ufa_parsers
+
+  myfantasyleague:
+    label: MyFantasyLeague API
+    home: https://www.myfantasyleague.com
+    auth: 'none for public leagues (no harvesting of leagues or users)'
+    flat_apis: [mfl]
+    modules:
+      - sportsdataverse.providers.myfantasyleague.mfl_runtime
+      - sportsdataverse.providers.myfantasyleague.mfl_parsers
+
+  fleaflicker:
+    label: Fleaflicker API
+    home: https://www.fleaflicker.com
+    auth: 'none'
+    flat_apis: [fleaflicker]
+    modules:
+      - sportsdataverse.providers.fleaflicker.fleaflicker_runtime
+      - sportsdataverse.providers.fleaflicker.fleaflicker_parsers
+
+  lovb:
+    label: League One Volleyball site
+    home: https://www.lovb.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [lovb]
+    modules:
+      - sportsdataverse.volleyball.lovb_runtime
+      - sportsdataverse.volleyball.lovb_parsers
+
+  mlv:
+    label: Major League Volleyball site API
+    home: https://mlvb.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [mlv]
+    modules:
+      - sportsdataverse.volleyball.mlv_runtime
+      - sportsdataverse.volleyball.mlv_parsers
+
+  ausl:
+    label: AUSL site
+    home: https://theausl.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [ausl]
+    modules:
+      - sportsdataverse.baseball.ausl.ausl_runtime
+      - sportsdataverse.baseball.ausl.ausl_parsers
+
+  world_aquatics:
+    label: World Aquatics site API
+    home: https://www.worldaquatics.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [world_aquatics]
+    modules:
+      - sportsdataverse.aquatics.world_aquatics_runtime
+      - sportsdataverse.aquatics.world_aquatics_parsers
 
   squiggle:
     label: Squiggle API
@@ -927,6 +1079,14 @@ providers:
       - sportsdataverse.soccer.soccer_events
       - sportsdataverse.soccer.spadl
       - sportsdataverse.soccer.xthreat
+      - sportsdataverse.soccer.match_measures
+
+  wyscout_open:
+    label: Wyscout open event data
+    home: https://doi.org/10.6084/m9.figshare.c.4415000
+    auth: none (files you download, CC BY 4.0, credit Pappalardo and others, 2019)
+    modules:
+      - sportsdataverse.soccer.spadl_wyscout
 
   reep:
     label: reep football id register
@@ -949,6 +1109,7 @@ providers:
     flat_apis: [mls_api]
     modules:
       - sportsdataverse.soccer.mls.mls_api_runtime
+      - sportsdataverse.soccer.mls.mls_match_report
 
   nwsl:
     label: NWSL official web API
@@ -1062,6 +1223,7 @@ categories:
       - sportsdataverse.nfl.espn_nflverse_view
       - sportsdataverse.nhl.nhl_pbp
       - sportsdataverse.nhl.nhl_microstat_pbp
+      - sportsdataverse.nhl.nhl_live_pbp
       - sportsdataverse.wbb.wbb_ncaa_game_pbp
       - sportsdataverse.wbb.wbb_pbp
       - sportsdataverse.wnba.wnba_pbp
@@ -1109,6 +1271,7 @@ categories:
       - sportsdataverse.mbb.mbb_ncaa_models
       - sportsdataverse.cfb.cfb_draft_projection
       - sportsdataverse.cfb.cfb_recruiting_projection
+      - sportsdataverse.cfb.cfb_yards_projection
       - sportsdataverse.mbb.mbb_draft_projection
       - sportsdataverse.mbb.mbb_recruiting_projection
       - sportsdataverse.mbb.mbb_transfer_projection
@@ -1136,6 +1299,7 @@ categories:
       - sportsdataverse.mbb.mbb_ratings
       - sportsdataverse.mbb.mbb_team_ratings
       - sportsdataverse.mbb.mbb_adjustment_ledger
+      - sportsdataverse.mbb.mbb_adjusted_breakdowns
       - sportsdataverse.nba.nba_team_ratings
       - sportsdataverse.nfl.nfl_ratings
       - sportsdataverse.nfl.nfl_adjusted_epa
@@ -1147,6 +1311,7 @@ categories:
       - sportsdataverse.pwhl.pwhl_team_ratings
       - sportsdataverse.wbb.wbb_team_ratings
       - sportsdataverse.wbb.wbb_adjustment_ledger
+      - sportsdataverse.wbb.wbb_adjusted_breakdowns
       - sportsdataverse.mbb.mbb_rapm
       - sportsdataverse.nba.nba_adj_rapm
       - sportsdataverse.nba.nba_box_prior
@@ -1179,6 +1344,7 @@ categories:
       - sportsdataverse._common.coach_seasons
       - sportsdataverse._common.official_seasons
       - sportsdataverse._common.player_box_expected
+      - sportsdataverse._common.player_season_ranks
       - sportsdataverse._common.metrics
       - sportsdataverse._common.ratings
       - sportsdataverse.cfb.model_calculators
@@ -1196,6 +1362,7 @@ categories:
       - sportsdataverse.mlb.mlb_win_expectancy
       - sportsdataverse.cfb.cfb_simulations
       - sportsdataverse.nfl.nfl_simulations
+      - sportsdataverse.mbb.mbb_preseason
       - sportsdataverse.mbb.mbb_season_sim
       - sportsdataverse.wbb.wbb_season_sim
       - sportsdataverse.mbb.mbb_box_bpm
@@ -1249,6 +1416,7 @@ categories:
       - sportsdataverse.analytics.basketball_percentiles
       - sportsdataverse.analytics.defense_vs_position
       - sportsdataverse.analytics.chain_maps
+      - sportsdataverse.analytics.fantasy_luck
       - sportsdataverse.football.drive_points
       - sportsdataverse.venues.locations
       - sportsdataverse.football.tendencies
@@ -1277,6 +1445,10 @@ categories:
       - sportsdataverse.nba.nba_player_props
       - sportsdataverse.nfl.nfl_player_props
       - sportsdataverse.nhl.nhl_player_props
+      - sportsdataverse.nhl.nhl_player_projection
+      - sportsdataverse.soccer.team_xg
+      - sportsdataverse.soccer.vaep
+      - sportsdataverse.nhl.nhl_starting_goalies
       - sportsdataverse.pwhl.pwhl_player_props
       - sportsdataverse.nba.nba_availability
       - sportsdataverse.nfl.nfl_availability
@@ -1296,6 +1468,7 @@ categories:
       - sportsdataverse.mlb.mlb_pitch_features
       - sportsdataverse.mlb.mlb_pitch_sequencing
       - sportsdataverse.mlb.mlb_pitch_injury
+      - sportsdataverse.mlb.mlb_player_value
       - sportsdataverse.mlb.mlb_stolen_base
       - sportsdataverse.nba.nba_clutch
       - sportsdataverse.nba.nba_team_season_rates
@@ -1305,6 +1478,7 @@ categories:
       - sportsdataverse.nba.nba_lineup_seasons
       - sportsdataverse.nba.nba_player_on_off
       - sportsdataverse.nba.nba_player_factor_rapm
+      - sportsdataverse.nba.nba_player_possessions_ended
       - sportsdataverse.nba.nba_play_style
       - sportsdataverse.nba.nba_game_flow
       - sportsdataverse.nba.nba_game_story
@@ -1323,6 +1497,7 @@ categories:
       - sportsdataverse.wnba.wnba_lineup_seasons
       - sportsdataverse.wnba.wnba_player_on_off
       - sportsdataverse.wnba.wnba_player_factor_rapm
+      - sportsdataverse.wnba.wnba_player_possessions_ended
       - sportsdataverse.wnba.wnba_game_flow
       - sportsdataverse.wnba.wnba_epv
       - sportsdataverse.wnba.wnba_situational
@@ -1367,6 +1542,7 @@ categories:
       - sportsdataverse.nba.nba_season_sim
       - sportsdataverse.nba.nba_rated_prior
       - sportsdataverse.nba.nba_pregame_projection
+      - sportsdataverse.nba.nba_projected_box
       - sportsdataverse.nba.nba_cup
       - sportsdataverse.nba.nba_neutral_site
       - sportsdataverse.wnba.wnba_season_sim
@@ -1417,6 +1593,7 @@ categories:
       - sportsdataverse.wbb.wbb_transfer_impact
       - sportsdataverse.mbb.mbb_shot_selection
       - sportsdataverse.nfl.nfl_playcall
+      - sportsdataverse.nfl.nfl_play_text_cpoe
       - sportsdataverse.nfl.nfl_gamescript
       - sportsdataverse.nfl.nfl_special_teams
       - sportsdataverse.nhl.nhl_special_teams

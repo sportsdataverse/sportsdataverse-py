@@ -275,6 +275,13 @@ def test_catcher_framing_postseason_scores_against_the_regular_season_zone(pitch
     assert not np.allclose(own["strikes_gained"].to_numpy(), full["strikes_gained"].to_numpy())
 
 
+def test_catcher_framing_postseason_is_centered_on_the_regular_season(pitches: pl.DataFrame) -> None:
+    """The regular season sums to zero; October keeps its own distance from it."""
+    assert abs(mlb_catcher_framing(pitches)["framing_runs"].sum()) < 1e-6
+    october = mlb_catcher_framing(pitches, season_type="postseason")
+    assert abs(october["framing_runs"].sum()) > 0.1, october["framing_runs"].sum()
+
+
 def _fitted(name: str, frame: pl.DataFrame, season_type: str) -> pl.DataFrame:
     """The four builders that fit on the pull, sorted on their key."""
     if name == "xstats":

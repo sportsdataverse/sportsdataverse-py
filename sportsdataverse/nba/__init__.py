@@ -191,6 +191,7 @@ from sportsdataverse.nba.nba_player_stats_ranks import (  # noqa: F401
     nba_player_stats_advanced_context,
 )
 from sportsdataverse.nba.nba_player_factor_rapm import nba_player_factor_rapm  # noqa: F401
+from sportsdataverse.nba.nba_player_possessions_ended import nba_player_possessions_ended  # noqa: F401
 from sportsdataverse.nba.nba_play_style import (  # noqa: F401
     nba_play_style_features,
     nba_player_play_styles,
@@ -234,7 +235,11 @@ from sportsdataverse.nba.nba_shot_zone_profiles import nba_player_shot_zones, nb
 from sportsdataverse.nba.nba_player_war import nba_player_war  # noqa: F401
 from sportsdataverse.nba.nba_coach_seasons import nba_coach_careers, nba_coach_seasons  # noqa: F401
 from sportsdataverse.nba.nba_official_seasons import nba_official_seasons  # noqa: F401
-from sportsdataverse.nba.nba_player_box_expected import nba_player_game_expected_box, nba_player_season_box_rates  # noqa: F401
+from sportsdataverse.nba.nba_player_box_expected import (
+    nba_player_game_expected_box,
+    nba_player_season_box_rates,
+    nba_player_season_ranks,
+)  # noqa: F401
 from sportsdataverse.nba.nba_game_flow import nba_game_flow, nba_score_rows, nba_team_season_flow  # noqa: F401
 from sportsdataverse.nba.nba_game_story import nba_game_story  # noqa: F401
 from sportsdataverse.nba.nba_second_chance import (
@@ -256,6 +261,11 @@ from sportsdataverse.nba.nba_season_rules import nba_draft_lottery_odds, nba_sea
 from sportsdataverse.nba.nba_season_sim import nba_season_sim  # noqa: F401
 from sportsdataverse.nba.nba_rated_prior import nba_rated_priors  # noqa: F401
 from sportsdataverse.nba.nba_pregame_projection import nba_pregame_projections  # noqa: F401
+from sportsdataverse.nba.nba_projected_box import (  # noqa: F401
+    grade_projected_box,
+    nba_projected_box,
+    project_box,
+)
 from sportsdataverse.nba.nba_cup import nba_cup_sim, nba_cup_standings  # noqa: F401
 from sportsdataverse.nba.nba_neutral_site import nba_neutral_site_games  # noqa: F401
 from sportsdataverse.nba.nba_game_predict import (  # noqa: F401

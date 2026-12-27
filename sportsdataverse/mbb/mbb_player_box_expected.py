@@ -1,4 +1,5 @@
-"""Men's college per-36 box rates and the usage-adjusted box expectation: ``mbb.player_season_box_rates`` / ``mbb.player_game_expected_box``.
+"""Men's college per-36 box rates, the ranked season table and the usage-adjusted box expectation:
+``mbb.player_season_box_rates`` / ``mbb.player_season_ranks`` / ``mbb.player_game_expected_box``.
 
 Thin wrappers over :mod:`sportsdataverse._common.player_box_expected` on the ESPN
 ``load_mbb_player_boxscore`` release.
@@ -11,7 +12,7 @@ import polars as pl
 
 from sportsdataverse._common.player_box_expected import league_player_box_expected
 
-__all__ = ["mbb_player_game_expected_box", "mbb_player_season_box_rates"]
+__all__ = ["mbb_player_game_expected_box", "mbb_player_season_box_rates", "mbb_player_season_ranks"]
 
 
 def mbb_player_season_box_rates(
@@ -87,4 +88,43 @@ def mbb_player_game_expected_box(
         .. _hoopR: https://hoopR.sportsdataverse.org
     """
     out = league_player_box_expected("mbb", seasons)["player_game_expected_box"]
+    return out.to_pandas() if return_as_pandas else out
+
+
+def mbb_player_season_ranks(seasons: int | list[int], *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Men's college basketball player leaderboards: per-game, per-36 and shooting rates ranked over a minutes minimum.
+
+    One row per player over every game, postseason included,
+    from ESPN's player box. A player is ``qualified`` with a quarter of the 40 minutes a game of a
+    full team-season to date (``min_minutes``: 330 minutes in 2025-26). Only
+    qualified players are ranked, and each rate also needs its own sample: the games, minutes or attempts at
+    which it is half signal on odd / even games. ``fg3_pct`` never reaches that within a season, so it
+    is given without a rank.
+
+    Args:
+        seasons: A season or list of seasons, named by the year it ends (2026 is 2025-26).
+        return_as_pandas: Return a pandas frame instead of polars.
+
+    Returns:
+        One row per ``(season, athlete_id)`` (the ESPN id): ``team_id`` (the last game's team),
+        ``games``, ``minutes``, ``min_minutes``, ``qualified``, then per game (``_pg``) minutes,
+        points, rebounds, assists, steals, blocks, turnovers and threes made, the same per 36 minutes
+        (``_per36``), ``fg_pct`` / ``fg3_pct`` / ``ft_pct`` / ``efg_pct`` / ``ts_pct`` as fractions and
+        ``usg_pct`` in percent, each with ``_n`` (its games, minutes or attempts), ``_rank`` (1 is
+        best; fewest for turnovers) and ``_pct``. A season without a release returns that schema with
+        zero rows.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb.mbb_player_box_expected import mbb_player_season_ranks
+            ranks = mbb_player_season_ranks(2026)
+            ranks.sort("pts_pg_rank").select("athlete_id", "games", "pts_pg", "pts_pg_rank").head(10)
+
+        See Also:
+            * `hoopR`_ -- the R companion for NBA and men's college basketball
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+    """
+    out = league_player_box_expected("mbb", seasons)["player_season_ranks"]
     return out.to_pandas() if return_as_pandas else out

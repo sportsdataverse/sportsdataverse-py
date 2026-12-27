@@ -68,11 +68,12 @@ _CASES, _PER_STEM = _cases()
 _NO_COMMITTED_CAPTURE = {"bart_wbb", "sports247", "sports247_site_pages"}
 
 # Families whose captures ARE committed, under tests/fixtures/<stem>/, but whose parsers need request context
-# (EX-SYNC-f): tools/pr_data_diff.py runs them with it (all but pleague_preciser, which nothing runs yet).
+# (EX-SYNC-f): tools/pr_data_diff.py runs them with it (all but hunbasket, whose own tests do, and pleague_preciser,
+# which nothing runs yet).
 # A capture whose parser needs none goes in native_capture_index.yaml.
 _UNMAPPED_CAPTURES = {
-    "aba", "acb", "cba", "easl", "fiba_gdap", "kbl", "kzs", "pleague_preciser", "scb", "sportpress", "tbf",
-    "vtb_infobasket", "wjbl",
+    "aba", "acb", "cba", "cibacopa", "easl", "fiba_gdap", "hunbasket", "kbl", "kls", "kzs", "laliganacional", "lnp",
+    "pleague_preciser", "plk", "proa", "scb", "sportpress", "tbf", "vtb_infobasket", "wjbl",
 }  # fmt: skip
 
 
@@ -132,6 +133,54 @@ def test_an_indexed_capture_feeds_its_endpoint(stem: str, short: str, rel: str):
 
 @pytest.mark.parametrize(("stem", "short", "cap"), _CASES)
 def test_native_schema_rederives_from_its_capture(stem, short, cap):
+    _check_capture_schema(stem, short, cap)
+
+
+def test_pff_career_pass_blocking_keeps_seasons_separate_from_the_summary():
+    """Only the season rows carry grades. The career total has no season or game."""
+    from sportsdataverse.nfl.pff_parsers import parse_pff_player_detail
+
+    cap = FIX / "pff_api" / "player_offense_pass_blocking.json"
+    response = _load(cap)["pass_blocking"]
+    subject = response["subject"]
+    assert "season" not in subject
+    summary = dict(response["career"], league_id=subject["league_id"], season=None)
+    # PFF supplies an array even for these single-team seasons. Tables store arrays as JSON text.
+    assert all(row["franchise_id"] == [7] for row in response["seasons"])
+    seasons = [
+        dict(row, franchise_id="[7]", player_id=subject["player_id"], league_id=subject["league_id"])
+        for row in response["seasons"]
+    ]
+    assert [(row["season"], row["grades_pass_block"]) for row in seasons] == [(2025, 65.4), (2024, 78.4), (2023, 37.3)]
+    assert "grades_pass_block" not in summary
+    assert all("game_id" not in row for row in [summary, *seasons])
+    for career, expected in ((False, [summary]), (True, seasons)):
+        polars = parse_pff_player_detail(_load(cap), career=career)
+        pandas = parse_pff_player_detail(_load(cap), career=career, return_as_pandas=True)
+        assert polars.columns == list(pandas.columns) == list(expected[0])
+        assert polars.to_dicts() == pandas.to_dict("records") == expected
+
+
+def test_pff_weekly_pass_blocking_preserves_all_fields():
+    """The published weekly example includes the 20 fields absent from the career example."""
+    from sportsdataverse.nfl.pff_parsers import parse_pff_player_detail
+
+    short = "player_offense_pass_blocking"
+    cap = FIX / "pff_api" / "weekly" / f"{short}.json"
+    _check_capture_schema("pff_api", short, cap)
+    response = _load(cap)["pass_blocking"]
+    (week,) = response["weeks"]
+    assert week["game_id"] == 23108 and week["grades_pass_block"] == 76.5
+    expected = {k: v for k, v in week.items() if k != "game"}
+    expected.update({f"game_{k}": v for k, v in week["game"].items()})
+    expected.update({k: response["subject"][k] for k in ("league_id", "season")})
+    polars = parse_pff_player_detail(_load(cap))
+    pandas = parse_pff_player_detail(_load(cap), return_as_pandas=True)
+    assert polars.columns == list(pandas.columns) == list(expected)
+    assert polars.to_dicts() == pandas.to_dict("records") == [expected]
+
+
+def _check_capture_schema(stem, short, cap):
     api = _api(stem)
     ep = next(e for e in api.endpoints if e.short == short)
     parser = getattr(importlib.import_module(f"sportsdataverse.{api.parser_module}"), ep.parser)

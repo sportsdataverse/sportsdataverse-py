@@ -22,6 +22,7 @@ if not __package__:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from tools.codegen.generate import ENDPOINTS, FLAT_APIS, _manual_col_desc, _r_col_desc, _r_dict_applies
+from tools.codegen.spec import YAML_LOADER
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCHEMA_DIR = os.path.join(ROOT, "tools", "codegen", "schemas")
@@ -41,7 +42,7 @@ def _flat_leagues() -> dict[str, str]:
     for stem, prefix in FLAT_APIS:
         p = ENDPOINTS / f"{stem}.yaml"
         if p.exists():
-            for ep in (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("endpoints") or []:
+            for ep in (yaml.load(p.read_text(encoding="utf-8"), Loader=YAML_LOADER) or {}).get("endpoints") or []:
                 if ep.get("returns_schema"):
                     out.setdefault(ep["returns_schema"], prefix)
     return out
@@ -112,7 +113,7 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     # parser). Their names and types are real; ESPN publishes no field dictionary to describe
     # them from. Each is CAPPED at its measured count: lower a cap as columns are authored.
     "athlete_overview.yaml": 1,
-    "conferences.yaml": 3,
+    "conferences.yaml": 2,
     "venue.yaml": 1,
     # Same 2026-10-07 sweep, second pass: the two power-index tables whose links had pointed at no
     # schema since 0.0.67 (the rest of that pass was authored 2026-12-12). fpi.yaml was captured
@@ -122,7 +123,7 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     # Fox Sports and KenPom tables from the same capture sweep. KenPom's column names are
     # hoopR's kp_* @return vocabulary in snake case, so it is the source to author them from.
     "native/fox_api": 42,
-    "native/kenpom": 30,
+    "native/kenpom": 27,
     "native/nflpro": 24,  # the un-authorable NGS fields only (2026-10-07); was None
     "native/nba_stats": 23,
     "native/wnba_stats": 16,
@@ -143,17 +144,17 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "autodoc/ahl": 2,
     "autodoc/ajhl": 1,
     "autodoc/cchl": 1,
-    "autodoc/cfb": 345,
+    "autodoc/cfb": 333,
     "autodoc/chl": 2,
-    "autodoc/global": 65,
+    "autodoc/global": 8,
     "autodoc/gojhl": 1,
     "autodoc/mbb": 18,
     "autodoc/mlb": 14,
-    "autodoc/nba": 92,
+    "autodoc/nba": 62,
     # -494 (2026-11-24): the 123 ESPN-processor columns build_nfl_season, calculate_epa, calculate_wpa and
     # split_pat_rows shared undescribed (123 x 4) are described once under build_nfl_season, which the other
     # three inherit (generate._DESC_INHERITS), plus calculate_epa's ep_start / ep_end. Was 1220.
-    "autodoc/nfl": 134,
+    "autodoc/nfl": 42,
     "autodoc/nhl": 13,
     "autodoc/nojhl": 1,
     "autodoc/ohl": 2,
@@ -161,19 +162,18 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "autodoc/qmjhl": 4,
     "autodoc/sjhl": 1,
     "autodoc/ushl": 2,
-    "autodoc/wbb": 37,
+    "autodoc/wbb": 24,
     "autodoc/whl": 1,
     "autodoc/wnba": 33,
     "autodoc/college_baseball": 3,
     "autodoc/mch": 5,
-    "autodoc/soccer": 32,
-    "loader_schemas": 29,
+    "loader_schemas": 14,
     "native/cbs_napi": 12,
-    "native/mls_api": 4,
+    "native/mls_api": 1,
     "native/nhl_api_web": 1,  # was 6: right_rail / club_stats(_season) built 2026-10-07 (dict -> frames)
     "native/nhl_records": 1,
     "native/nhl_stats_rest": 1,
-    "native/nwsl_api": 5,
+    "native/nwsl_api": 4,
     "native/sports247_site_pages": 12,
     "summary": 3,
     # wave-2 intake families, same situation: the specs are capture-derived and these providers
@@ -226,6 +226,8 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "native/lkl": 0,
     "native/tbf": 0,
     "native/cebl": 0,
+    "native/hunbasket": 0,
+    "native/proa": 0,
     "native/aba": 0,
     "native/easl": 0,
     "native/sportpress": 0,
@@ -252,7 +254,7 @@ def _rendering_loaders() -> set[str]:
     path = os.path.join(ROOT, "tools", "codegen", "endpoints", "releases.yaml")
     try:
         with open(path, encoding="utf-8") as fh:
-            raw = yaml.safe_load(fh) or {}
+            raw = yaml.load(fh, Loader=YAML_LOADER) or {}
     except (yaml.YAMLError, OSError):
         return set()
     return {ld["fn"] for ld in raw.get("loaders", []) if "fn" in ld}
@@ -299,7 +301,7 @@ def iter_schema_columns() -> list[dict]:
     for f in glob.glob(os.path.join(SCHEMA_DIR, "**", "*.yaml"), recursive=True):
         try:
             with open(f, encoding="utf-8") as fh:
-                d = yaml.safe_load(fh)
+                d = yaml.load(fh, Loader=YAML_LOADER)
         except (yaml.YAMLError, OSError):
             continue
         if not isinstance(d, dict):
@@ -350,19 +352,25 @@ def _uncovered(r: dict) -> bool:
     return not (_r_dict_applies(key) and _r_col_desc(r["league"], r["col"], r["schema"]))
 
 
-def residual_columns() -> list[dict]:
+def residual_columns(rows: list[dict] | None = None) -> list[dict]:
     """Uncovered blank columns OUTSIDE the deferred buckets (the ratchet target)."""
-    return [r for r in iter_schema_columns() if _uncovered(r) and r["bucket"] not in _DEFERRED_BUCKETS]
+    if rows is None:
+        rows = iter_schema_columns()
+    return [r for r in rows if r["bucket"] not in _DEFERRED_BUCKETS and _uncovered(r)]
 
 
-def deferred_columns() -> list[dict]:
+def deferred_columns(rows: list[dict] | None = None) -> list[dict]:
     """Uncovered blank columns INSIDE the deferred buckets (tracked follow-up)."""
-    return [r for r in iter_schema_columns() if _uncovered(r) and r["bucket"] in _DEFERRED_BUCKETS]
+    if rows is None:
+        rows = iter_schema_columns()
+    return [r for r in rows if r["bucket"] in _DEFERRED_BUCKETS and _uncovered(r)]
 
 
-def residual_by_bucket() -> dict:
+def residual_by_bucket(residual: list[dict] | None = None) -> dict:
+    if residual is None:
+        residual = residual_columns()
     counts: dict[str, int] = {}
-    for r in residual_columns():
+    for r in residual:
         counts[r["bucket"]] = counts.get(r["bucket"], 0) + 1
     return dict(sorted(counts.items(), key=lambda kv: -kv[1]))
 
@@ -370,12 +378,13 @@ def residual_by_bucket() -> dict:
 def report() -> str:
     """Each deferred bucket's uncovered count beside its cap, then the totals (``--report``)."""
     counts: dict[str, int] = {}
-    for r in deferred_columns():
+    rows = iter_schema_columns()
+    for r in deferred_columns(rows):
         counts[r["bucket"]] = counts.get(r["bucket"], 0) + 1
     lines = [f"{b}: {counts.get(b, 0)} / {cap}" for b, cap in sorted(_DEFERRED_BUCKETS.items())]
     below = sum(1 for b, cap in _DEFERRED_BUCKETS.items() if cap is not None and counts.get(b, 0) < cap)
     lines += [
-        f"residual (outside the deferred buckets): {len(residual_columns())}",
+        f"residual (outside the deferred buckets): {len(residual_columns(rows))}",
         f"deferred cells: {sum(counts.values())}; buckets below their cap (lower it): {below}",
         f"deferred buckets: {len(_DEFERRED_BUCKETS)}",
     ]
@@ -386,14 +395,15 @@ def main() -> None:
     if "--report" in sys.argv[1:]:
         print(report())
         return
-    residual = residual_columns()
-    deferred = deferred_columns()
+    rows = iter_schema_columns()
+    residual = residual_columns(rows)
+    deferred = deferred_columns(rows)
     print(
         json.dumps(
             {
                 "residual": len(residual),
                 "deferred": len(deferred),
-                "by_bucket": residual_by_bucket(),
+                "by_bucket": residual_by_bucket(residual),
                 "columns": residual,
             },
             indent=2,

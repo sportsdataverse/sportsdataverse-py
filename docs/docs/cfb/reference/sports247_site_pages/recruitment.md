@@ -98,7 +98,7 @@ Committed institution for a recruitment.
 | col_name | type | description |
 |---|---|---|
 | `key` | Int64 | Primary key of this entity (the id used in its `.json` route). |
-| `name` | String | Position name (e.g. `Quarterback`). |
+| `name` | String | Name of the institution: a school, or a professional team in league lists. |
 | `type` | String | Institution type code (college / pro / high school). |
 | `group` | String | Institution group (division/level) bitmask code. |
 | `location` | Int64 | FK -> Location (`/Institution/{Location}/Location.json`). |
@@ -107,7 +107,7 @@ Committed institution for a recruitment.
 | `longitude` | Float64 | Venue longitude in decimal degrees. |
 | `rankable` | String | Whether the institution participates in class rankings. |
 | `mascot` | String | Team mascot. |
-| `abbreviation` | String | Metric abbreviation. |
+| `abbreviation` | String | Abbreviation of the institution's name (e.g. `UF`). |
 | `primary_color` | String | Institution's primary brand color as a hex RGB string with the leading hash (e.g., "#0352a1"). |
 | `secondary_color` | String | Institution's secondary brand color as a hex RGB string with the leading hash (e.g., "#f8581d"). |
 | `is_foreign` | String | Whether the institution is located outside the United States. |
@@ -155,7 +155,7 @@ All institutions the recruit has interest links with.
 | col_name | type | description |
 |---|---|---|
 | `key` | Int64 | Primary key of this entity (the id used in its `.json` route). |
-| `name` | String | Position name (e.g. `Quarterback`). |
+| `name` | String | Name of the institution: a school, or a professional team in league lists. |
 | `type` | String | Institution type code (college / pro / high school). |
 | `group` | String | Institution group (division/level) bitmask code. |
 | `location` | Int64 | FK -> Location (`/Institution/{Location}/Location.json`). |
@@ -164,7 +164,7 @@ All institutions the recruit has interest links with.
 | `longitude` | Float64 | Venue longitude in decimal degrees. |
 | `rankable` | String | Whether the institution participates in class rankings. |
 | `mascot` | String | Team mascot. |
-| `abbreviation` | String | Metric abbreviation. |
+| `abbreviation` | String | Abbreviation of the institution's name (e.g. `UF`). |
 | `primary_color` | String | Institution's primary brand color as a hex RGB string with the leading hash (e.g., "#0352a1"). |
 | `secondary_color` | String | Institution's secondary brand color as a hex RGB string with the leading hash (e.g., "#f8581d"). |
 | `is_foreign` | String | Whether the institution is located outside the United States. |
@@ -212,7 +212,7 @@ Institutions that have offered the recruit.
 | col_name | type | description |
 |---|---|---|
 | `key` | Int64 | Primary key of this entity (the id used in its `.json` route). |
-| `name` | String | Position name (e.g. `Quarterback`). |
+| `name` | String | Name of the institution: a school, or a professional team in league lists. |
 | `type` | String | Institution type code (college / pro / high school). |
 | `group` | String | Institution group (division/level) bitmask code. |
 | `location` | Int64 | FK -> Location (`/Institution/{Location}/Location.json`). |
@@ -221,7 +221,7 @@ Institutions that have offered the recruit.
 | `longitude` | Float64 | Venue longitude in decimal degrees. |
 | `rankable` | String | Whether the institution participates in class rankings. |
 | `mascot` | String | Team mascot. |
-| `abbreviation` | String | Metric abbreviation. |
+| `abbreviation` | String | Abbreviation of the institution's name (e.g. `UF`). |
 | `primary_color` | String | Institution's primary brand color as a hex RGB string with the leading hash (e.g., "#0352a1"). |
 | `secondary_color` | String | Institution's secondary brand color as a hex RGB string with the leading hash (e.g., "#f8581d"). |
 | `is_foreign` | String | Whether the institution is located outside the United States. |

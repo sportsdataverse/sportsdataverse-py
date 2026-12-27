@@ -1,0 +1,1 @@
+- **Tooling:** Preview both type inventories and distinguish path-filtered docs from missing checks. (#2056)

@@ -1,0 +1,21 @@
+schema: mfl_rules
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: league_id
+  type: character
+  description: ''
+- name: positions
+  type: character
+  description: ''
+- name: event
+  type: character
+  description: ''
+- name: points
+  type: character
+  description: ''
+- name: range
+  type: character
+  description: ''

@@ -1,7 +1,7 @@
 ---
 title: "NHL — additional Python functions — NHL Records"
 sidebar_label: "NHL Records"
-sidebar_position: 4
+sidebar_position: 5
 description: "NHL — additional Python functions — NHL Records — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NHL — additional Python functions — NHL Records

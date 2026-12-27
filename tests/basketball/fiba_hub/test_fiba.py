@@ -509,3 +509,12 @@ def test_utc_offset_is_float64_on_every_gdap_table():
     rows[0]["utcOffset"] = 5.5
     df = gp.parse_fiba_gdap_schedule(rows)
     assert df.schema["utc_offset"] == pl.Float64 and df["utc_offset"][0] == 5.5
+
+
+def test_a_whole_number_sent_as_text_with_a_decimal_is_that_number():
+    page = _load(PAGE_FX, "page__events__elw2025.json")
+    want = pp.parse_fiba_gamepage_box_players(page)
+    stats = page["gameDetails"]["c"][0]["Children"][0]["Stats"]
+    made = stats["FTM"]
+    stats["FTM"] = f"{made}.0"
+    assert pp.parse_fiba_gamepage_box_players(page).equals(want)

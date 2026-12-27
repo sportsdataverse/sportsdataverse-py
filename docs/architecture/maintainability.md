@@ -37,52 +37,55 @@ generated library modules using the same file selection as the quality scoreboar
 
 <!-- BEGIN generated module inventory -->
 
-**1,213 of 1,213 handwritten modules** are checked by mypy.
-The full gate includes 1,259 paths across the library and tooling.
+**1,317 of 1,317 handwritten modules** are checked by mypy.
+The full gate includes 1,379 paths across the library and tooling.
 
 | Package area | Checked | Handwritten |
 | --- | ---: | ---: |
-| `_common` | 34 | 34 |
-| `analytics` | 7 | 7 |
+| `_common` | 41 | 41 |
+| `analytics` | 8 | 8 |
+| `aquatics` | 3 | 3 |
 | `australian_football` | 5 | 5 |
-| `baseball` | 13 | 13 |
-| `basketball` | 126 | 126 |
+| `baseball` | 22 | 22 |
+| `basketball` | 150 | 150 |
 | `boxing` | 5 | 5 |
-| `cfb` | 97 | 97 |
+| `cfb` | 101 | 101 |
 | `cricket` | 7 | 7 |
-| `f1` | 3 | 3 |
+| `f1` | 5 | 5 |
 | `field_hockey` | 1 | 1 |
-| `football` | 42 | 42 |
+| `football` | 43 | 43 |
 | `golf` | 12 | 12 |
 | `hockey` | 69 | 69 |
-| `hockeytech` | 9 | 9 |
+| `hockeytech` | 12 | 12 |
 | `lacrosse` | 5 | 5 |
-| `mbb` | 108 | 108 |
-| `mlb` | 48 | 48 |
+| `mbb` | 113 | 113 |
+| `mlb` | 54 | 54 |
 | `mma` | 4 | 4 |
-| `nba` | 115 | 115 |
+| `nba` | 117 | 117 |
 | `nbagl` | 4 | 4 |
-| `nfl` | 99 | 99 |
-| `nhl` | 40 | 40 |
+| `nfl` | 104 | 104 |
+| `nhl` | 46 | 46 |
 | `odds` | 8 | 8 |
-| `package root` | 45 | 45 |
-| `providers` | 24 | 24 |
+| `package root` | 47 | 47 |
+| `providers` | 30 | 30 |
 | `pwhl` | 12 | 12 |
 | `racing` | 8 | 8 |
 | `registry` | 2 | 2 |
 | `rugby` | 3 | 3 |
 | `rugby_league` | 3 | 3 |
 | `schemas` | 1 | 1 |
-| `scrape` | 38 | 38 |
-| `soccer` | 33 | 33 |
+| `scrape` | 39 | 39 |
+| `soccer` | 38 | 38 |
+| `sumo` | 3 | 3 |
 | `tennis` | 4 | 4 |
+| `ultimate` | 3 | 3 |
 | `validation` | 6 | 6 |
 | `venues` | 6 | 6 |
-| `volleyball` | 3 | 3 |
+| `volleyball` | 7 | 7 |
 | `water_polo` | 1 | 1 |
-| `wbb` | 90 | 90 |
+| `wbb` | 91 | 91 |
 | `wexp` | 12 | 12 |
-| `wnba` | 61 | 61 |
+| `wnba` | 62 | 62 |
 
 Every handwritten module is in the gate.
 

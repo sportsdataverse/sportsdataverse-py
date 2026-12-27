@@ -1,0 +1,341 @@
+{
+ "season": 2025,
+ "throughWeek": 19,
+ "conference": "ALL",
+ "division": "ALL",
+ "teams": [
+  {
+   "teamId": "3800",
+   "smartId": "10403800-517c-7b8c-65a3-c61b95d86123",
+   "teamAbbr": "ARI",
+   "conferenceAbbr": "NFC",
+   "divisionAbbr": "NCW",
+   "weeks": [
+    {
+     "week": 1,
+     "gameInfo": {
+      "gameDate": "2025-09-07",
+      "gameId": 2025090705,
+      "gameState": "POST",
+      "opponentId": "10403300-f235-cf9b-6d3a-2f182be48dd1",
+      "opponentTeamId": "3300",
+      "opponentTeamAbbr": "NO",
+      "gameLocation": "AWAY",
+      "result": "WIN",
+      "teamTotalPoints": 20,
+      "opponentTotalPoints": 13,
+      "scoreDifferential": 7,
+      "byeWeek": false
+     },
+     "stats": {
+      "totalOffenseEPA": 0.506,
+      "totalOffensePassEPA": 2.746,
+      "totalOffenseRushEPA": -2.24,
+      "totalDefenseEPA": -2.488,
+      "totalDefensePassEPA": -1.27,
+      "totalDefenseRushEPA": -1.218,
+      "totalNetEPA": 2.994
+     },
+     "seasonToDate": {
+      "totalNetEPA": 2.994,
+      "totalNetEPARank": 14,
+      "scoreDifferential": 7,
+      "scoreDifferentialRank": 6,
+      "totalOffenseEPA": 0.506,
+      "totalOffenseEPARank": 16,
+      "totalDefenseEPA": -2.488,
+      "totalDefenseEPARank": 14
+     }
+    },
+    {
+     "week": 2,
+     "gameInfo": {
+      "gameDate": "2025-09-14",
+      "gameId": 2025091409,
+      "gameState": "POST",
+      "opponentId": "10400750-259b-33ac-eee3-a3852e83cd1f",
+      "opponentTeamId": "0750",
+      "opponentTeamAbbr": "CAR",
+      "gameLocation": "HOME",
+      "result": "WIN",
+      "teamTotalPoints": 27,
+      "opponentTotalPoints": 22,
+      "scoreDifferential": 5,
+      "byeWeek": false
+     },
+     "stats": {
+      "totalOffenseEPA": 5.357,
+      "totalOffensePassEPA": 7.045,
+      "totalOffenseRushEPA": -1.688,
+      "totalDefenseEPA": -3.852,
+      "totalDefensePassEPA": -1.081,
+      "totalDefenseRushEPA": -2.771,
+      "totalNetEPA": 9.209
+     },
+     "seasonToDate": {
+      "totalNetEPA": 12.203,
+      "totalNetEPARank": 12,
+      "totalNetEPARankChange": 2,
+      "scoreDifferential": 12,
+      "scoreDifferentialRank": 9,
+      "scoreDifferentialRankChange": -3,
+      "totalOffenseEPA": 5.863,
+      "totalOffenseEPARank": 12,
+      "totalOffenseEPARankChange": 4,
+      "totalDefenseEPA": -6.34,
+      "totalDefenseEPARank": 16,
+      "totalDefenseEPARankChange": -2
+     }
+    },
+    {
+     "week": 7,
+     "gameInfo": {
+      "gameDate": "2025-10-19",
+      "gameId": 2025101909,
+      "gameState": "POST",
+      "opponentId": "10401800-ab22-323d-721a-cee4713c4c2d",
+      "opponentTeamId": "1800",
+      "opponentTeamAbbr": "GB",
+      "gameLocation": "HOME",
+      "result": "LOSS",
+      "teamTotalPoints": 23,
+      "opponentTotalPoints": 27,
+      "scoreDifferential": -4,
+      "byeWeek": false
+     },
+     "stats": {
+      "totalOffenseEPA": -3.999,
+      "totalOffensePassEPA": 2.648,
+      "totalOffenseRushEPA": -6.647,
+      "totalDefenseEPA": 3.177,
+      "totalDefensePassEPA": 5.94,
+      "totalDefenseRushEPA": -2.762,
+      "totalNetEPA": -7.176
+     },
+     "seasonToDate": {
+      "totalNetEPA": -7.042,
+      "totalNetEPARank": 20,
+      "totalNetEPARankChange": 0,
+      "scoreDifferential": -1,
+      "scoreDifferentialRank": 17,
+      "scoreDifferentialRankChange": -1,
+      "totalOffenseEPA": -14.231,
+      "totalOffenseEPARank": 18,
+      "totalOffenseEPARankChange": 0,
+      "totalDefenseEPA": -7.189,
+      "totalDefenseEPARank": 20,
+      "totalDefenseEPARankChange": -1
+     }
+    },
+    {
+     "week": 8,
+     "gameInfo": {
+      "byeWeek": true
+     },
+     "seasonToDate": {
+      "totalNetEPA": -7.042,
+      "totalNetEPARank": 16,
+      "totalNetEPARankChange": 4,
+      "scoreDifferential": -1,
+      "scoreDifferentialRank": 15,
+      "scoreDifferentialRankChange": 2,
+      "totalOffenseEPA": -14.231,
+      "totalOffenseEPARank": 17,
+      "totalOffenseEPARankChange": 1,
+      "totalDefenseEPA": -7.189,
+      "totalDefenseEPARank": 20,
+      "totalDefenseEPARankChange": 0
+     }
+    }
+   ]
+  },
+  {
+   "teamId": "0610",
+   "smartId": "10400610-c40e-a673-1743-2ce2a5d5d731",
+   "teamAbbr": "BUF",
+   "conferenceAbbr": "AFC",
+   "divisionAbbr": "ACE",
+   "weeks": [
+    {
+     "week": 1,
+     "gameInfo": {
+      "gameDate": "2025-09-07",
+      "gameId": 2025090712,
+      "gameState": "POST",
+      "opponentId": "10400325-48de-3d6a-be29-8f829437f4c8",
+      "opponentTeamId": "0325",
+      "opponentTeamAbbr": "BAL",
+      "gameLocation": "HOME",
+      "result": "WIN",
+      "teamTotalPoints": 41,
+      "opponentTotalPoints": 40,
+      "scoreDifferential": 1,
+      "byeWeek": false
+     },
+     "stats": {
+      "totalOffenseEPA": 17.47,
+      "totalOffensePassEPA": 17.632,
+      "totalOffenseRushEPA": -0.162,
+      "totalDefenseEPA": 14.094,
+      "totalDefensePassEPA": 9.915,
+      "totalDefenseRushEPA": 4.179,
+      "totalNetEPA": 3.376
+     },
+     "seasonToDate": {
+      "totalNetEPA": 3.376,
+      "totalNetEPARank": 13,
+      "scoreDifferential": 1,
+      "scoreDifferentialRank": 15,
+      "totalOffenseEPA": 17.47,
+      "totalOffenseEPARank": 2,
+      "totalDefenseEPA": 14.094,
+      "totalDefenseEPARank": 29
+     }
+    },
+    {
+     "week": 2,
+     "gameInfo": {
+      "gameDate": "2025-09-14",
+      "gameId": 2025091406,
+      "gameState": "POST",
+      "opponentId": "10403430-1bc3-42c4-c7d8-39f38aed5f12",
+      "opponentTeamId": "3430",
+      "opponentTeamAbbr": "NYJ",
+      "gameLocation": "AWAY",
+      "result": "WIN",
+      "teamTotalPoints": 30,
+      "opponentTotalPoints": 10,
+      "scoreDifferential": 20,
+      "byeWeek": false
+     },
+     "stats": {
+      "totalOffenseEPA": 9.529,
+      "totalOffensePassEPA": 7.348,
+      "totalOffenseRushEPA": 2.181,
+      "totalDefenseEPA": -16.458,
+      "totalDefensePassEPA": -11.123,
+      "totalDefenseRushEPA": -5.335,
+      "totalNetEPA": 25.987
+     },
+     "seasonToDate": {
+      "totalNetEPA": 29.363,
+      "totalNetEPARank": 5,
+      "totalNetEPARankChange": 8,
+      "scoreDifferential": 21,
+      "scoreDifferentialRank": 4,
+      "scoreDifferentialRankChange": 11,
+      "totalOffenseEPA": 26.999,
+      "totalOffenseEPARank": 2,
+      "totalOffenseEPARankChange": 0,
+      "totalDefenseEPA": -2.364,
+      "totalDefenseEPARank": 19,
+      "totalDefenseEPARankChange": 10
+     }
+    },
+    {
+     "week": 7,
+     "gameInfo": {
+      "byeWeek": true
+     },
+     "seasonToDate": {
+      "totalNetEPA": 48.589,
+      "totalNetEPARank": 8,
+      "totalNetEPARankChange": -1,
+      "scoreDifferential": 30,
+      "scoreDifferentialRank": 10,
+      "scoreDifferentialRankChange": -2,
+      "totalOffenseEPA": 37.621,
+      "totalOffenseEPARank": 5,
+      "totalOffenseEPARankChange": 1,
+      "totalDefenseEPA": -10.968,
+      "totalDefenseEPARank": 19,
+      "totalDefenseEPARankChange": -1
+     }
+    },
+    {
+     "week": 8,
+     "gameInfo": {
+      "gameDate": "2025-10-26",
+      "gameId": 2025102602,
+      "gameState": "POST",
+      "opponentId": "10400750-259b-33ac-eee3-a3852e83cd1f",
+      "opponentTeamId": "0750",
+      "opponentTeamAbbr": "CAR",
+      "gameLocation": "AWAY",
+      "result": "WIN",
+      "teamTotalPoints": 40,
+      "opponentTotalPoints": 9,
+      "scoreDifferential": 31,
+      "byeWeek": false
+     },
+     "stats": {
+      "totalOffenseEPA": 16.315,
+      "totalOffensePassEPA": 6.543,
+      "totalOffenseRushEPA": 9.772,
+      "totalDefenseEPA": -24.13,
+      "totalDefensePassEPA": -20.128,
+      "totalDefenseRushEPA": -4.002,
+      "totalNetEPA": 40.445
+     },
+     "seasonToDate": {
+      "totalNetEPA": 89.034,
+      "totalNetEPARank": 3,
+      "totalNetEPARankChange": 5,
+      "scoreDifferential": 61,
+      "scoreDifferentialRank": 5,
+      "scoreDifferentialRankChange": 5,
+      "totalOffenseEPA": 53.936,
+      "totalOffenseEPARank": 4,
+      "totalOffenseEPARankChange": 1,
+      "totalDefenseEPA": -35.098,
+      "totalDefenseEPARank": 11,
+      "totalDefenseEPARankChange": 8
+     }
+    },
+    {
+     "week": 19,
+     "gameInfo": {
+      "gameDate": "2026-01-11",
+      "gameId": 2026011100,
+      "gameState": "POST",
+      "opponentId": "10402250-89fe-7b86-ef98-9062cd354256",
+      "opponentTeamId": "2250",
+      "opponentTeamAbbr": "JAX",
+      "gameLocation": "AWAY",
+      "result": "WIN",
+      "teamTotalPoints": 27,
+      "opponentTotalPoints": 24,
+      "scoreDifferential": 3,
+      "byeWeek": false
+     },
+     "stats": {
+      "totalOffenseEPA": 12.008,
+      "totalOffensePassEPA": 6.797,
+      "totalOffenseRushEPA": 5.211,
+      "totalDefenseEPA": -0.033,
+      "totalDefensePassEPA": -0.489,
+      "totalDefenseRushEPA": 0.455,
+      "totalNetEPA": 12.041
+     },
+     "seasonToDate": {
+      "totalNetEPA": 174.731,
+      "totalNetEPARank": 3,
+      "totalNetEPARankChange": 0,
+      "scoreDifferential": 119,
+      "scoreDifferentialRank": 6,
+      "scoreDifferentialRankChange": -1,
+      "totalOffenseEPA": 101.275,
+      "totalOffenseEPARank": 3,
+      "totalOffenseEPARankChange": 0,
+      "totalDefenseEPA": -73.456,
+      "totalDefenseEPARank": 13,
+      "totalDefenseEPARankChange": 0
+     }
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "season": 2025
+ }
+}

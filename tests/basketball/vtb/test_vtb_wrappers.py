@@ -21,6 +21,7 @@ from sportsdataverse.basketball.vtb import vtb_league as lg_api
 from sportsdataverse.basketball.vtb import vtb_league_runtime as lg_rt
 from tests.basketball.vtb._fx import CASES, FIXTURES, ROOT, body
 
+TERMS_URL = "https://vtb-league.com/documents/ru/2023-2024/07/terms-of-use-07-2023.pdf"
 HOSTS = {"vtb_league": "https://api.vtb-league.com", "vtb_infobasket": "https://org.infobasket.su"}
 DOCS = {
     fam: yaml.safe_load((ROOT / "tools" / "codegen" / "endpoints" / f"{fam}.yaml").read_text(encoding="utf-8"))
@@ -108,14 +109,16 @@ def test_no_path_token_named_league_or_sport_and_the_tokens_are_the_path_params(
             assert all(p["required"] for p in e.get("path_params", []))
 
 
-def test_the_family_headers_carry_the_owner_flag_and_the_refusal_vocabulary():
+def test_the_family_headers_link_the_terms_and_carry_the_refusal_vocabulary():
     for fam, doc in DOCS.items():
         assert doc["api"] == fam and doc["host"] == HOSTS[fam] and doc["name_pattern"] == f"{fam}_{{short}}"
         assert doc["getter_module"] == f"sportsdataverse.basketball.vtb.{fam}_runtime"
         assert doc["module"] == fam and doc["parser_module"] == f"basketball.vtb.{fam}_parsers"
         notes = " ".join(doc["docstring"]["notes"])
-        for needle in ("Owner flag", "sanction", "sign-off", "Russia", "END years", "at least 1 s", "Unofficial"):
+        for needle in (TERMS_URL, "Read them", "END years", "at least 1 s", "Unofficial"):
             assert needle in notes, (fam, needle)
+        for stale in ("No terms", "sanction", "sign-off"):
+            assert stale not in notes, (fam, stale)
         raises = " ".join(doc["docstring"]["raises"])
         assert "NoDataError" in raises and "AssetFetchError" in raises
     assert "BadRequest" in " ".join(DOCS["vtb_infobasket"]["docstring"]["notes"])
@@ -201,6 +204,7 @@ def test_the_wrappers_use_their_family_runtime_getter():
     assert ib_api._get is ib_rt._get and lg_api._get is lg_rt._get
 
 
-def test_the_home_package_documents_the_owner_flag():
-    doc = inspect.getdoc(vtb)
-    assert "sanction" in doc and "sign-off" in doc and "END years" in doc
+def test_the_home_package_and_the_runtimes_link_the_terms():
+    for module in (vtb, ib_rt, lg_rt):
+        doc = inspect.getdoc(module)
+        assert TERMS_URL in doc and "END year" in doc and "sanction" not in doc and "sign-off" not in doc

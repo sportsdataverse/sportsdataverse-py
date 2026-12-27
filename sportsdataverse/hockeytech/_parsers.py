@@ -8,9 +8,8 @@ from __future__ import annotations
 
 import re
 import sys
-from collections.abc import Callable as _Callable
 from datetime import date
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional, Protocol, overload
 
 import pandas as pd
 import polars as pl
@@ -38,9 +37,31 @@ def _snake_columns(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+@overload
 def _to_frame(
-    records: List[Dict[str, Any]], return_as_pandas: bool, *, parser: Optional[str] = None, stacklevel: int = 4
-) -> Any:
+    records: list[dict[str, Any]],
+    return_as_pandas: Literal[False],
+    *,
+    parser: str | None = None,
+    stacklevel: int = 4,
+) -> pl.DataFrame: ...
+
+
+@overload
+def _to_frame(
+    records: list[dict[str, Any]], return_as_pandas: Literal[True], *, parser: str | None = None, stacklevel: int = 4
+) -> pd.DataFrame: ...
+
+
+@overload
+def _to_frame(
+    records: list[dict[str, Any]], return_as_pandas: bool, *, parser: str | None = None, stacklevel: int = 4
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def _to_frame(
+    records: list[dict[str, Any]], return_as_pandas: bool, *, parser: str | None = None, stacklevel: int = 4
+) -> pl.DataFrame | pd.DataFrame:
     """Flatten ``records`` to a frame with every id Int64 (task 5.2).
 
     ``parser`` names the public parser in an id-refusal warning; it defaults to the calling function's name, and
@@ -166,7 +187,25 @@ _SCHEDULE_RENAME = {
 }
 
 
-def parse_schedule(payload: Any, return_as_pandas: bool = False, season_id: Optional[int] = None) -> Any:
+@overload
+def parse_schedule(
+    payload: Any, return_as_pandas: Literal[False] = False, season_id: int | None = None
+) -> pl.DataFrame: ...
+
+
+@overload
+def parse_schedule(payload: Any, return_as_pandas: Literal[True], season_id: int | None = None) -> pd.DataFrame: ...
+
+
+@overload
+def parse_schedule(
+    payload: Any, return_as_pandas: bool, season_id: int | None = None
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_schedule(
+    payload: Any, return_as_pandas: bool = False, season_id: Optional[int] = None
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/schedule`` or ``modulekit/scorebar`` JSON payload.
 
     One row per game. ``schedule`` (``SiteKit.Schedule``) is the season-scoped view the
@@ -201,7 +240,19 @@ def parse_schedule(payload: Any, return_as_pandas: bool = False, season_id: Opti
     return _to_frame(rows, return_as_pandas)
 
 
-def parse_standings(payload: Any, return_as_pandas: bool = False) -> Any:
+@overload
+def parse_standings(payload: Any, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_standings(payload: Any, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_standings(payload: Any, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_standings(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/standings`` JSON payload into a flat frame.
 
     The payload is a top-level LIST of section dicts, each containing a
@@ -243,8 +294,20 @@ def parse_standings(payload: Any, return_as_pandas: bool = False) -> Any:
     return _pandas_ids(df) if return_as_pandas else df
 
 
+@overload
+def parse_teams(payload: Any, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_teams(payload: Any, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_teams(payload: Any, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
 @_documented_empty("autodoc/pwhl/pwhl_teams")
-def parse_teams(payload: Any, return_as_pandas: bool = False) -> Any:
+def parse_teams(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/teamsbyseason`` JSON payload into a flat frame.
 
     Returns a :class:`polars.DataFrame` by default; pass ``return_as_pandas=True``
@@ -268,7 +331,19 @@ def parse_teams(payload: Any, return_as_pandas: bool = False) -> Any:
     return _to_frame(rows, return_as_pandas, stacklevel=5)
 
 
-def parse_roster(payload: Any, return_as_pandas: bool = False) -> Any:
+@overload
+def parse_roster(payload: Any, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_roster(payload: Any, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_roster(payload: Any, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_roster(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/roster`` JSON payload into a flat frame.
 
     Returns a :class:`polars.DataFrame` by default; pass ``return_as_pandas=True``
@@ -617,6 +692,24 @@ def mmss_to_seconds(value: Any) -> Optional[int]:
         return None
 
 
+def _never_closed(shift: dict[str, Any], shifts: list[dict[str, Any]]) -> bool:
+    """Whether a shift the feed ends at ``"00:00"`` was in fact never closed.
+
+    The league used to leave ``end_time`` empty on such a shift. It now also writes ``"00:00"``, which keeps the player
+    on the ice until the period ends. A player can't start another shift during one that is still running, so a later
+    start in the same period gives it away. A shift from the opening faceoff (``"20:00"``) is left alone: those are
+    goalies who played the whole period and carry a stray second entry.
+    """
+    start = mmss_to_seconds(shift.get("start_time"))
+    if not start or start == 1200 or mmss_to_seconds(shift.get("end_time")) != 0:
+        return False
+    # a phantom entry starts at "00:00", so 0 is not a later shift
+    return any(
+        other.get("period") == shift.get("period") and 0 < (mmss_to_seconds(other.get("start_time")) or 0) < start
+        for other in shifts
+    )
+
+
 @_documented_empty("autodoc/pwhl/pwhl_game_shifts")
 def parse_shifts(payload: Any, game_id: Any = None, return_as_pandas: bool = False) -> Any:
     """Parse a HockeyTech ``modulekit/gameshifts`` JSON payload into a flat frame.
@@ -630,6 +723,11 @@ def parse_shifts(payload: Any, game_id: Any = None, return_as_pandas: bool = Fal
     end_time``).  ``start_s`` and ``end_s`` are the raw countdown values
     converted to seconds -- so ``start_s >= end_s`` for every row.
 
+    A shift the league never closed has an empty ``end_time``, a ``"00:00"``
+    ``length`` and a null ``end_s``. The feed also writes such a shift as if it
+    ran to the end of the period; when the same player starts another shift
+    later in that period, it is returned as never closed.
+
     Args:
         payload: The parsed JSON dict from the HockeyTech ``gameshifts``
             endpoint (keyed under ``SiteKit.Gameshifts``).
@@ -641,7 +739,10 @@ def parse_shifts(payload: Any, game_id: Any = None, return_as_pandas: bool = Fal
     rows: List[Dict[str, Any]] = []
     for side in ("home", "visitor"):
         for player in gs.get(side, []) or []:
-            for sh in player.get("shifts", []) or []:
+            shifts = player.get("shifts", []) or []
+            for sh in shifts:
+                if _never_closed(sh, shifts):
+                    sh = {**sh, "end_time": "", "length": "00:00"}
                 rows.append(
                     {
                         "game_id": game_id,
@@ -666,7 +767,19 @@ def parse_shifts(payload: Any, game_id: Any = None, return_as_pandas: bool = Fal
     return _pandas_ids(df) if return_as_pandas else df
 
 
-def parse_player_stats(payload: Any, return_as_pandas: bool = False) -> Any:
+@overload
+def parse_player_stats(payload: Any, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_player_stats(payload: Any, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_player_stats(payload: Any, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_player_stats(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/player`` (seasonstats) JSON payload.
 
     ``SiteKit.Player`` is a dict with keys ``regular``, ``exhibition``, and
@@ -863,9 +976,22 @@ def parse_game_summary(payload: Any, game_id: Any = None) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+class _FlatSiteKitParser(Protocol):
+    """A single-table SiteKit parser, with the backend selected by its caller."""
+
+    @overload
+    def __call__(self, payload: Any, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+    @overload
+    def __call__(self, payload: Any, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+    @overload
+    def __call__(self, payload: Any, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def _flat_sitekit_parser(
     key: str, name: str, rename: Optional[Dict[str, str]] = None, records: Optional[str] = None
-) -> _Callable[..., pl.DataFrame | pd.DataFrame]:
+) -> _FlatSiteKitParser:
     """Factory that creates a flat SiteKit extractor for the given ``key``.
 
     The returned parser reads ``SiteKit.<key>`` -- a list of dicts, or, for views that wrap

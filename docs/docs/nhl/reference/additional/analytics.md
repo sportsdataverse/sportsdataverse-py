@@ -1,7 +1,7 @@
 ---
 title: "NHL — additional Python functions — Analytics"
 sidebar_label: "Analytics"
-sidebar_position: 11
+sidebar_position: 12
 description: "NHL — additional Python functions — Analytics — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NHL — additional Python functions — Analytics
@@ -101,7 +101,7 @@ Per-skater EDGE skating-value composite (z-score or percentile blend).
 |---|---|---|---|
 | `season` | `int` |  | Season end-year (e.g. `2024` for 2023-24). |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. PWHL short-circuits to a zero-row frame (no EDGE feed) BEFORE any network access. |
-| `detail_frames` | `DataFrame \| None` | `None` | Pre-parsed EDGE aggregate (one row per skater with the `_COMPONENTS` columns) for offline use. When `None` on the NHL path, the live per-skater `nhl_edge_skater_*_detail` fetch would run -- not implemented offline; supply `detail_frames`. |
+| `detail_frames` | `DataFrame \| None` | `None` | The skaters to score, one row each, in polars: the skater frame of `~sportsdataverse.nhl.nhl_edge_season.nhl_edge_season`, or any frame with `player_id`, `season`, `top_speed`, `distance_km`, `speed_bursts_20` and `oz_time_pct`. Scores are relative to the skaters in it, so pass the season (or everyone past a games cut), not one player. `None` returns zero rows; nothing is fetched here. |
 | `method` | `Literal['zscore', 'percentile']` | `'zscore'` | `"zscore"` (default, original composite) or `"percentile"` -- see the module docstring's flesh-out note. |
 | `include_zone_balance` | `bool` | `False` | add the derived `oz_dz_time_balance` component when `dz_time_pct` is present in `detail_frames` (default `False` -- preserves the original 4-component output). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
@@ -124,8 +124,9 @@ Per-skater frame: `player_id`, `season`, `top_speed`, `distance_km`, `speed_burs
 **Example**
 
 ```python
-from sportsdataverse.nhl.nhl_edge_value import nhl_edge_skating_value
+from sportsdataverse.nhl import nhl_edge_season, nhl_edge_skating_value
 
+edge_df = nhl_edge_season(2024, player_ids=[8478402, 8477492, 8478010, 8479318])
 out = nhl_edge_skating_value(season=2024, detail_frames=edge_df)
 
 # Percentile composite + zone-balance component
@@ -502,6 +503,78 @@ out = nhl_penalty_value(pbp)
 out_pwhl = nhl_penalty_value(pwhl_pbp, league="pwhl")
 ```
 
+### nhl_player_projection {#nhl_player_projection}
+
+`nhl_player_projection(season: 'int', *, boxscores: 'pl.DataFrame | None' = None, births: 'pl.DataFrame | None' = None, season_games: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Project every NHL skater's regular season from his last three.
+
+A skater's goals, assists, shots, hits and blocked shots per 60 minutes are averaged over the last three seasons,
+the latest counting most, and pulled toward the league rate at his position; ice time a game is projected the same
+way. Games come from how much he played in the last two seasons and in the last month of the latest, his ice time a
+game and his age. Only seasons before `season` are read. It does not know his new team, an injury or a retirement,
+and its rates do not know his age, so they run high for players past 28. Skaters with no NHL game in the three
+seasons (rookies) have no row. Goalies are not projected.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | Season to project, as the year it ends in (2027 is 2026-27); 2013 or later. |
+| `boxscores` | `DataFrame \| None` | `None` | Skater boxscores of the three seasons before it, as `load_nhl_skater_boxscores` returns them. Loaded when not given. |
+| `births` | `DataFrame \| None` | `None` | `player_id` and `birth_date` (Date) of the skaters. Read from the NHL's bios report when not given, which takes about 15 requests; a skater missing from it counts as 26. |
+| `season_games` | `int \| None` | `None` | Games a team plays that season. The NHL schedule's length when not given. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per skater, most projected points first.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season projected, as the year it ends in (2027 for 2026-27). |
+| `player_id` | Int64 | NHL player id, the same one the boxscores use. |
+| `player_name` | String | The skater's name as the boxscores print it (e.g. "C. McDavid"). |
+| `team_abbrev` | String | Team of his latest game in the three seasons read, which may not be his team in the projected season. |
+| `position_group` | String | F for forwards, D for defensemen, from his latest season. |
+| `last_season` | Int64 | Latest season he played in, as the year it ends in. |
+| `prior_toi` | Float64 | Hours of ice time in the three seasons read, which is how much record the projection rests on. |
+| `games` | Float64 | Games projected for the season, with the chance that he does not play counted in. |
+| `toi_per_game` | Float64 | Minutes of ice time projected for each game he plays. |
+| `toi` | Float64 | Hours of ice time projected for the season, games x toi_per_game / 60. |
+| `goals` | Float64 | Goals projected for the season. |
+| `assists` | Float64 | Assists projected for the season. |
+| `points` | Float64 | Points projected for the season, goals plus assists. |
+| `shots_on_goal` | Float64 | Shots on goal projected for the season. |
+| `hits` | Float64 | Hits projected for the season. |
+| `blocked_shots` | Float64 | Blocked shots projected for the season. |
+| `goals_per_60` | Float64 | Goals projected per 60 minutes of his ice time. |
+| `assists_per_60` | Float64 | Assists projected per 60 minutes of his ice time. |
+| `points_per_60` | Float64 | Points projected per 60 minutes of his ice time. |
+| `shots_on_goal_per_60` | Float64 | Shots on goal projected per 60 minutes of his ice time. |
+| `hits_per_60` | Float64 | Hits projected per 60 minutes of his ice time. |
+| `blocked_shots_per_60` | Float64 | Blocked shots projected per 60 minutes of his ice time. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `season` is before 2013, or `boxscores` has no game of the season before it. |
+| `AssetFetchError` | The boxscores or the bios report could not be read. |
+
+**Example**
+
+```python
+from sportsdataverse.nhl import nhl_player_projection
+
+projection = nhl_player_projection(2027)
+print(projection.select("player_name", "games", "goals", "assists", "points").head(10))
+
+# Best shooters by rate, among skaters with a real record
+
+projection.filter(pl.col("prior_toi") > 40).sort("shots_on_goal_per_60", descending=True).head()
+```
+
 ### nhl_player_props {#nhl_player_props}
 
 `nhl_player_props(seasons: 'Union[int, list[int]]', *, league: 'str' = 'nhl', as_of_date: '_dt.date | None' = None, stats: 'tuple[str, ...]' = ('shots', 'points'), load_skater_boxscores: 'Callable[[Any], pl.DataFrame] | None' = None, team_ratings: 'Callable[..., pl.DataFrame] | None' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
@@ -522,7 +595,7 @@ per-projected-game ratings.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons (`load_nhl_skater_boxscores` only publishes seasons >= 2024). |
+| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons, each named by the year it ends (`load_nhl_skater_boxscores` publishes 2010 onward). |
 | `league` | `str` | `'nhl'` | resolves `prop_kappa`/`pos_priors`/`prop_team_volume_slope` via `get_constants`. |
 | `as_of_date` | `date \| None` | `None` | if given, only games strictly before this date are projected AND the matchup/game-script ratings snapshot is computed as-of this cutoff. NOTE: the per-player usage rate is strictly-prior regardless of this arg (it never needed a cutoff); this arg tightens *which* games are projected and the *single* ratings snapshot, but does not make the ratings per-projected-game as-of (a documented approximation -- see the module docstring). |
 | `stats` | `tuple[str, ...]` | `('shots', 'points')` | which stat families to project (`"shots"`, `"points"`). |
@@ -532,7 +605,7 @@ per-projected-game ratings.
 
 **Returns**
 
-A polars (or pandas) DataFrame, one row per (player, game, stat). Empty/malformed input returns a zero-row frame with the documented schema.
+A polars (or pandas) DataFrame, one row per (player, game, stat). Empty/malformed input returns a zero-row frame with the documented schema. `season` is the box's own: both years for the NHL (`20242025`), the ending year for the PWHL (`2025`).
 
 | col_name | type | description |
 |---|---|---|
@@ -639,7 +712,7 @@ nhl_score_distribution(preds, top_n=5)
 
 ### nhl_special_teams_value {#nhl_special_teams_value}
 
-`nhl_special_teams_value(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str' = 'v1', players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_special_teams_value(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
 
 Per-skater share of power-play/penalty-kill value (goals) above/below the league rate.
 
@@ -653,8 +726,8 @@ Per-skater share of power-play/penalty-kill value (goals) above/below the league
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- selects `league_xg_rate_pp`/`_pk` via `LEAGUE_CONSTANTS`. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 | `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (another league's own xG model); skip re-scoring with the NHL boosters, which would replace it. |
-| `xg_model` | `str` | `'v1'` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality` and measures against that model's league rates. With `xg_scored=True` it names the model the `xg` came from. |
-| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for `xg_model="v2"`: shooters' positions and shooting sides. |
+| `xg_model` | `str \| None` | `None` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality` and measures against that model's league rates. `None` is `"v2"` for the NHL and `"v1"` for the PWHL. With `xg_scored=True` it names the model the `xg` came from, and `None` reads it off `pbp`: `"v2"` when `nhl_shot_quality` scored it. |
+| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for the `"v2"` model: shooters' positions and shooting sides. |
 | `_stints` | `DataFrame \| None` | `None` | internal test hook -- inject a pre-built stints frame. |
 
 **Returns**
@@ -676,8 +749,64 @@ import polars as pl
 from sportsdataverse.nhl.nhl_special_teams import nhl_special_teams_value
 pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
 shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-st = nhl_special_teams_value(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
+st = nhl_special_teams_value(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
 print(st.sort("pp_value", descending=True).head(10))
+```
+
+### nhl_starting_goalies {#nhl_starting_goalies}
+
+`nhl_starting_goalies(season: 'int', *, load_goalie_boxscores: 'Callable[[Any], pl.DataFrame] | None' = None, load_schedule: 'Callable[[Any], pl.DataFrame] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Chance that each of a team's goalies starts, for every game played this season and each team's next one.
+
+Every row uses only games before its own, and nothing announced about it. On 2024-25 to December 2026, seasons the
+tested model was not fitted on, the likeliest goalie started 77% of the time, against 59% for the goalie with the
+most starts in the team's last ten games. A starter the team has confirmed is a better guide than this.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | the year the season ends (2027 is 2026-27), 2011 or later. |
+| `load_goalie_boxscores` | `Callable[[Any], DataFrame] \| None` | `None` | the goalie-box loader, called as `f(seasons)` with `season` and up to three seasons before it; `None` reads `~sportsdataverse.nhl.nhl_loaders.load_nhl_goalie_boxscores`. |
+| `load_schedule` | `Callable[[Any], DataFrame] \| None` | `None` | the schedule loader, called as `f([season])`; `None` reads `~sportsdataverse.nhl.nhl_loaders.load_nhl_schedule`. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+A polars (or pandas) DataFrame, one row per team-game and candidate goalie, likeliest first. The candidates are the goalies the team dressed in its last 25 games and, in its first five games, those who started for it last season, but for any who has since dressed for another team, so a goalie new to the team has no row before he first dresses. A team's chances add up to 1. `started` is null for a game not played yet. No data returns a zero-row frame with this schema.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season's end year (2027 for 2026-27). |
+| `game_id` | Int64 | NHL game id (e.g. 2026020001). |
+| `game_date` | Date | Date of the game. |
+| `team` | String | Abbreviation of the team whose goalie this is (e.g. "NJD"). |
+| `opp_team` | String | Abbreviation of the opponent (e.g. "BUF"). |
+| `is_home` | Boolean | True when the goalie's team is the home team. |
+| `player_id` | Int64 | NHL player id of the candidate goalie. |
+| `player_name` | String | The goalie's name as the boxscores print it (e.g. "J. Markstrom"). |
+| `start_prob` | Float64 | Chance that this goalie starts, from what was known before the game; a team's candidates add up to 1. |
+| `started` | Boolean | True when he started, false when another goalie did, null when the game has not been played. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `season` is before 2011, the first season with one before it to read. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nhl import nhl_starting_goalies
+goalies = nhl_starting_goalies(2027)
+goalies.filter(pl.col("started").is_null())  # each team's next game
+
+# The likeliest starters of the games to come, both teams of each, as ``nhl_goalie_saves(starters=...)`` takes them
+
+starters = goalies.filter(pl.col("started").is_null()).unique(["game_id", "team"], keep="first")
+starters = starters.filter(pl.len().over("game_id") == 2)
 ```
 
 ### nhl_total_goals_distribution {#nhl_total_goals_distribution}

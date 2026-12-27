@@ -1,7 +1,7 @@
 ---
 title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Team"
 sidebar_label: "Team"
-sidebar_position: 7
+sidebar_position: 8
 description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -105,7 +105,7 @@ Yahoo shangrila persisted query `teamRoster` -> one row per `teams` entry
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamRoster`
 
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamRoster](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamRoster)
+**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamRoster?teamId=nfl.t.21](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamRoster?teamId=nfl.t.21)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -119,8 +119,8 @@ Yahoo shangrila persisted query `teamRoster` -> one row per `teams` entry
 
 | col_name | type | description |
 |---|---|---|
-| `league_current_season` | String | Yahoo league-season identifier for the league's season currently in progress. |
-| `roster` | String | JSON-encoded roster of the players on the team for the requested season. |
+| `roster` | String | JSON-encoded list of the team's players, some no longer active; `active` in each entry tells them apart. |
+| `league_current_season` | Int64 | Season in progress in the league, such as 2026. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -135,7 +135,7 @@ Yahoo shangrila persisted query `teamRoster` -> one row per `teams` entry
 ### Example {#yahoo_team_roster-example}
 
 ```python
-yahoo_team_roster()
+yahoo_team_roster(team_id='nfl.t.21')
 ```
 
 ## yahoo_team_schedule_by_season
@@ -296,7 +296,7 @@ Yahoo shangrila persisted query `teamTransactions` -> one row per `teams` entry
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamTransactions`
 
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamTransactions](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamTransactions)
+**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamTransactions?teamId=nfl.t.21](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamTransactions?teamId=nfl.t.21)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -315,12 +315,12 @@ Yahoo shangrila persisted query `teamTransactions` -> one row per `teams` entry
 | `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
 | `primary_color` | String | Team's main color, as a hex code without the `#`. |
 | `abbreviation` | String | Team abbreviation, such as `PHI`. |
+| `transactions` | String | JSON-encoded list of the team's roster transactions over the requested window. |
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
-| `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
+| `alias_domain` | String | Site the Yahoo page belongs to, `https://sports.yahoo.com`. |
 | `team_logo_white_url` | String | Absolute URL of the team's white knockout logo, the variant used on dark backgrounds. |
 | `team_logo_url` | String | Absolute URL of the team's standard logo image on Yahoo's image CDN. |
-| `transactions` | String | JSON-encoded list of the team's roster transactions over the requested window. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -335,7 +335,7 @@ Yahoo shangrila persisted query `teamTransactions` -> one row per `teams` entry
 ### Example {#yahoo_team_transactions-example}
 
 ```python
-yahoo_team_transactions()
+yahoo_team_transactions(team_id='nfl.t.21')
 ```
 
 ## yahoo_teams_basic

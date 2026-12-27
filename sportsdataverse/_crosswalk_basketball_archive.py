@@ -9,8 +9,9 @@ archives instead:
   ESPN game rosters (``espn_{nba,wnba}_game_rosters``), as published parquet.
 * **Stats side** -- the per-game ``stats.nba.com`` / ``stats.wnba.com`` JSON kept in
   ``hoopR-nba-stats-raw`` / ``wehoop-wnba-stats-raw``: ``boxscoretraditionalv3``
-  for teams and players, ``boxscoresummaryv2`` (then ``leaguegamelog``) for the
-  game date, which the box score does not carry.
+  for teams and players, ``leaguegamelog`` (then ``boxscoresummaryv2``) for the
+  game date, which the box score does not carry. The summary keeps the date a game was
+  first scheduled for, so a rescheduled game's summary date is not the day it was played.
 
 Matching, in order:
 
@@ -20,7 +21,9 @@ Matching, in order:
    leaves unpaired (All-Star weekend's several exhibitions on one date tie) then pair
    on the player names they share on a date.
 2. **Games** join on ``(US-Eastern date, home ESPN team, away ESPN team)``, through
-   the league module's own ``_assemble_schedule_crosswalk``.
+   the league module's own ``_assemble_schedule_crosswalk``. A game with no ESPN game on
+   its game-log date takes its summary date when ESPN completed that matchup then: a suspended
+   game is logged on the day it started, and ESPN lists the day it was finished.
 3. **Players** match inside each matched (game, team) -- about 15 names a side --
    on normalized name, tie-broken by jersey, with
    :func:`~sportsdataverse._common_crosswalk_basketball.fuzzy_match`. A name the
@@ -141,7 +144,8 @@ def read_stats_archive(stats_dir: Union[str, Path], league: str, season: int) ->
 
     Returns:
         ``{"games", "players", "teams"}``. ``games`` has ``{p}_game_id``,
-        ``{p}_game_code``, ``game_date`` (``pl.Date``, US-Eastern), ``season_type``,
+        ``{p}_game_code``, ``game_date`` (``pl.Date``, US-Eastern: the game log's, else the
+        summary's), ``summary_date`` (``pl.Date``, ``boxscoresummaryv2``'s own), ``season_type``,
         ``{p}_home_team_id``, ``{p}_away_team_id``. ``players`` has one row per
         player per box score: ``{p}_game_id``, ``{p}_team_id``, ``{p}_player_id``,
         ``{p}_player_name``, ``{p}_jersey_num``, ``{p}_position``. ``teams`` has
@@ -195,8 +199,10 @@ def read_stats_archive(stats_dir: Union[str, Path], league: str, season: int) ->
     if unreadable:
         log.warning("%s %s: %d unreadable box score files skipped", league, season, unreadable)
 
-    # Game date + code: boxscoresummaryv2 first, the team game log for the rest.
-    dates: Dict[str, Optional[str]] = {}
+    # Game code: boxscoresummaryv2. Game date: the team game log, boxscoresummaryv2 for the rest
+    # (it keeps a rescheduled game's first date: 11 regular-season NBA games in 2025-26).
+    summary_dates: dict[str, str | None] = {}
+    log_dates: dict[str, str | None] = {}
     codes: Dict[str, Optional[str]] = {}
     for path in sorted((root / "boxscoresummaryv2" / str(season)).glob("*.json")):
         try:
@@ -206,7 +212,7 @@ def read_stats_archive(stats_dir: Union[str, Path], league: str, season: int) ->
         for row in rows[:1]:
             sid = _text(row.get("GAME_ID"))
             if sid is not None:
-                dates[sid] = (_text(row.get("GAME_DATE_EST")) or "")[:10] or None
+                summary_dates[sid] = (_text(row.get("GAME_DATE_EST")) or "")[:10] or None
                 codes[sid] = _text(row.get("GAMECODE"))
     for name in ("regular-season.json", "playoffs.json"):
         path = root / "leaguegamelog" / str(season) / name
@@ -218,14 +224,15 @@ def read_stats_archive(stats_dir: Union[str, Path], league: str, season: int) ->
             continue
         for row in rows:
             lid = _text(row.get("GAME_ID"))
-            if lid is not None and dates.get(lid) is None:
-                dates[lid] = (_text(row.get("GAME_DATE")) or "")[:10] or None
+            if lid is not None and log_dates.get(lid) is None:
+                log_dates[lid] = (_text(row.get("GAME_DATE")) or "")[:10] or None
 
     cup = _CUP_LABEL.get(league)
     game_schema = {
         f"{p}_game_id": pl.Utf8,
         f"{p}_game_code": pl.Utf8,
         "game_date": pl.Utf8,
+        "summary_date": pl.Utf8,
         "season_type": pl.Utf8,
         f"{p}_home_team_id": pl.Utf8,
         f"{p}_away_team_id": pl.Utf8,
@@ -234,12 +241,15 @@ def read_stats_archive(stats_dir: Union[str, Path], league: str, season: int) ->
         {
             **g,
             f"{p}_game_code": codes.get(str(g[f"{p}_game_id"])),
-            "game_date": dates.get(str(g[f"{p}_game_id"])),
+            "game_date": log_dates.get(str(g[f"{p}_game_id"])) or summary_dates.get(str(g[f"{p}_game_id"])),
+            "summary_date": summary_dates.get(str(g[f"{p}_game_id"])),
             "season_type": _SEASON_TYPES.get(str(g[f"{p}_game_id"])[2:3], cup),
         }
         for g in games
     ]
-    games_df = pl.DataFrame(game_rows, schema=game_schema).with_columns(as_date(pl.col("game_date")))
+    games_df = pl.DataFrame(game_rows, schema=game_schema).with_columns(
+        as_date(pl.col("game_date")), as_date(pl.col("summary_date"))
+    )
     players_df = pl.DataFrame(
         players,
         schema={
@@ -414,6 +424,46 @@ def _pair_exhibition_by_roster(
         [(r["espn_team_id"], r[f"{p}_team_id"]) for r in rows],
     )
     return pl.concat([pairs, pl.DataFrame(rows, schema=pairs.schema)])
+
+
+def _with_summary_dates(
+    stats_games: pl.DataFrame, espn_games: pl.DataFrame, espn_schedule: pl.DataFrame, pairs: pl.DataFrame, p: str
+) -> pl.DataFrame:
+    """Move a game to its ``summary_date`` when only that date has the ESPN game.
+
+    A suspended game is logged on the day it started, while ESPN (and ``boxscoresummaryv2``) carry the day it
+    was finished: the WNBA's 1021900079 started 2019-07-05 and ended 2019-08-05. Only a completed ESPN game
+    counts, where the schedule says so: a postponed game's first date still holds ESPN's abandoned listing.
+    """
+    played = espn_games
+    if "status_type_completed" in espn_schedule.columns:
+        done = espn_schedule.filter(pl.col("status_type_completed").cast(pl.Boolean, strict=False).fill_null(False))
+        played = espn_games.join(_espn_games(done).select("espn_game_id"), on="espn_game_id", how="semi")
+    ids = pairs.select(pl.col(f"{p}_team_id"), "espn_team_id")
+    sides = ["home_espn_team_id", "away_espn_team_id"]
+    keyed = stats_games
+    for side in ("home", "away"):
+        keyed = keyed.join(
+            ids.rename({f"{p}_team_id": f"{p}_{side}_team_id", "espn_team_id": f"{side}_espn_team_id"}),
+            on=f"{p}_{side}_team_id",
+            how="left",
+            maintain_order="left",
+        )
+    assert keyed.schema["summary_date"] == played.schema["game_date"], "game_date dtype mismatch"
+    moved = (
+        keyed.join(espn_games, on=["game_date", *sides], how="anti")
+        .join(played, left_on=["summary_date", *sides], right_on=["game_date", *sides], how="semi")
+        .get_column(f"{p}_game_id")
+    )
+    if moved.is_empty():
+        return stats_games
+    log.info("%s: %d game(s) dated by the box score summary, not the game log: %s", p, moved.len(), moved.to_list())
+    return stats_games.with_columns(
+        pl.when(pl.col(f"{p}_game_id").is_in(moved.implode()))
+        .then(pl.col("summary_date"))
+        .otherwise(pl.col("game_date"))
+        .alias("game_date")
+    )
 
 
 def _team_crosswalk(
@@ -872,6 +922,7 @@ def build_archive_crosswalks(
     espn_games = _espn_games(espn_schedule)
     stats_games = stats["games"]
     pairs = _pair_exhibition_by_roster(_pair_teams(espn_games, stats_games, p), espn_games, espn_game_rosters, stats, p)
+    stats_games = _with_summary_dates(stats_games, espn_games, espn_schedule, pairs, p)
     team = _team_crosswalk(league, season, _espn_teams(espn_schedule), pairs, stats["teams"])
     schedule = mod._assemble_schedule_crosswalk(espn_games, stats_games, team, season)
     player = _player_crosswalk(

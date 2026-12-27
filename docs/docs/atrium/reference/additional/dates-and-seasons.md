@@ -17,7 +17,7 @@ The `seasonId` of a site's season, from its END year and optionally its competit
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `website_id` | `int` |  | the site (see `SITES`: 12 LNB, 14 LNBP, 3 NBL1, 13 El Salvador, 22 Panama, 326 Montenegro). |
-| `season` | `int` |  | the sdv season END year (2026 = 2025-26 on LNB; the calendar year on the other sites). |
+| `season` | `int` |  | the sdv season END year (2026 = 2025-26 on LNB and Montenegro; the calendar year on the other sites). |
 | `competition_id` | `Optional[str]` | `None` | the competition when the site lists several for that year (see `atrium_seasons`). Omit it when the year is unique. |
 
 **Returns**

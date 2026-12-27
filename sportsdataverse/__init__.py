@@ -98,6 +98,17 @@ if _TYPE_CHECKING:
         fei_ratings,
         special_teams_ratings,
     )
+
+    # The dynamic PWHL export list hides these readers from mypy's root lookup.
+    from sportsdataverse.pwhl import (
+        pwhl_player_game_log as pwhl_player_game_log,
+        pwhl_player_stats as pwhl_player_stats,
+        pwhl_schedule as pwhl_schedule,
+        pwhl_standings as pwhl_standings,
+        pwhl_team_roster as pwhl_team_roster,
+        pwhl_teams as pwhl_teams,
+        pwhl_transactions as pwhl_transactions,
+    )
     from sportsdataverse.wbb import (
         LEAGUE_CONSTANTS,
         LeagueConstants,
@@ -158,6 +169,8 @@ from sportsdataverse.f1 import (  # noqa: F401,E402
     f1_season_results,
     parse_f1_mrdata,
 )
+from sportsdataverse.f1.openf1 import *
+from sportsdataverse.f1.openf1_parsers import *
 
 # --- ESPN additional leagues — sport param-families stay top-level; minor/alias
 #     leagues are nested under sport-group packages (0.0.65+). ---
@@ -173,6 +186,9 @@ from sportsdataverse.tennis import *
 from sportsdataverse.racing import *
 from sportsdataverse.mma import *
 from sportsdataverse.boxing import *
+from sportsdataverse.sumo import *
+from sportsdataverse.ultimate import *
+from sportsdataverse.aquatics import *
 from sportsdataverse.rugby import *
 from sportsdataverse.rugby_league import *
 from sportsdataverse.australian_football import *
@@ -249,6 +265,13 @@ from sportsdataverse.basketball.kzs import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.lkl import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.tbf import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.cebl import *  # noqa: F401,F403,E402
+from sportsdataverse.basketball.cibacopa import *
+from sportsdataverse.basketball.plk import *
+from sportsdataverse.basketball.hunbasket import *
+from sportsdataverse.basketball.proa import *
+from sportsdataverse.basketball.lnp import *
+from sportsdataverse.basketball.laliganacional import *
+from sportsdataverse.basketball.kls import *
 from sportsdataverse.basketball.aba import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.easl import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.bnxt import *  # noqa: F401,F403,E402
@@ -311,6 +334,15 @@ from sportsdataverse.analytics.chain_maps import (
     nhl_chain_steps,
 )
 
+# Fantasy luck and playoff odds for a head-to-head points league on ESPN or Sleeper: top-level
+# sportsdataverse.fantasy_luck is the FUNCTION; import the rest from sportsdataverse.analytics.fantasy_luck.
+from sportsdataverse.analytics.fantasy_luck import (
+    espn_fantasy_season,
+    fantasy_luck,
+    fantasy_playoff_odds,
+    sleeper_fantasy_season,
+)
+
 # Paper Index deserved-win shares + season luck (CFBE-5d): ported from Game on Paper.
 from sportsdataverse.analytics.paper_index import deserved_wins, paper_index_game, paper_index_games
 
@@ -318,10 +350,10 @@ from sportsdataverse.analytics.paper_index import deserved_wins, paper_index_gam
 # Yahoo second-host injuries / odds / transactions snapshots, stamped with as_of_date for append-only
 # collection, and the as-of reader for valid_from / valid_to pregame snapshot tables.
 from sportsdataverse.espn_daily_snapshots import (
-    espn_coaches_snapshot,
-    espn_event_odds_snapshot,
-    espn_futures_snapshot,
-    espn_transactions_snapshot,
+    espn_coaches_snapshot as espn_coaches_snapshot,
+    espn_event_odds_snapshot as espn_event_odds_snapshot,
+    espn_futures_snapshot as espn_futures_snapshot,
+    espn_transactions_snapshot as espn_transactions_snapshot,
 )
 from sportsdataverse.espn_snapshots import espn_depthcharts_snapshot, espn_injuries_snapshot, pregame_state_as_of
 from sportsdataverse.yahoo_snapshots import (

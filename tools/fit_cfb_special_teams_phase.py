@@ -37,6 +37,7 @@ from sportsdataverse.cfb.cfb_special_teams_phase import (
     PHASES,
     _fg_attempts,
     _fg_kicker_values,
+    _fill_make_prob,
     _frame,
     _kept,
     _phase_plays,
@@ -61,6 +62,8 @@ _PBP_COLUMNS = (
     "fg_kicker_player_id",
     "period",
     "pos_score_diff_start",
+    "season",
+    "start.yardsToEndzone",
 )
 
 
@@ -87,7 +90,7 @@ def load_season(data_repo: Path, season: int) -> pl.DataFrame:
 
 def season_halves(plays: pl.DataFrame, season: int) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Per phase, team and half (odd/even game of the rated team): raw, n, and the half's league mean m; FG kickers."""
-    df = _frame(plays)
+    df = _fill_make_prob(_frame(plays))
     kept = _kept(df)
     order = df.select("game_id", "seasonType", "week").unique("game_id")
     units = _phase_plays(kept).join(order, on="game_id", how="left")

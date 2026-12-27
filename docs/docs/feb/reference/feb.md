@@ -57,16 +57,16 @@ Game header: competition, tip-off, venue, officials, status, both teams and the 
 | `status_text` | String | Game state label in English ('FINISHED'). Null up to 2024-25. |
 | `home_team_id` | Int64 | Home team-season id (key space: FEB team registrations, new every season). |
 | `home_team` | String | Home team name for the season (sponsor name, uppercase). |
-| `home_team_code` | String | Home federation team code, 8 digits as a string. Null on 2020-21 games. |
-| `home_club_code` | String | Home federation club code, 6 digits as a string. Null on 2020-21 games. |
+| `home_team_code` | String | Home federation team code, 8 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
+| `home_club_code` | String | Home federation club code, 6 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
 | `home_score` | Int64 | Home points: the final score when clock is FINAL, else the live score. |
 | `away_team_id` | Int64 | Away team-season id (key space: FEB team registrations, new every season). |
 | `away_team` | String | Away team name for the season (sponsor name, uppercase). |
-| `away_team_code` | String | Away federation team code, 8 digits as a string. Null on 2020-21 games. |
-| `away_club_code` | String | Away federation club code, 6 digits as a string. Null on 2020-21 games. |
+| `away_team_code` | String | Away federation team code, 8 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
+| `away_club_code` | String | Away federation club code, 6 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
 | `away_score` | Int64 | Away points: the final score when clock is FINAL, else the live score. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_game_info-raises}
 
@@ -105,7 +105,7 @@ Points each team scored in each period of a game.
 | `home_points` | Int64 | Points the home team scored IN this period (not cumulative). |
 | `away_points` | Int64 | Points the away team scored IN this period (not cumulative). |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_period_scores-raises}
 
@@ -143,8 +143,8 @@ Team totals of both teams in a game: shooting, rebounds, assists, turnovers, fou
 | `team_side` | String | Side of the game the row belongs to: home or away (the feed's TEAM[0] / TEAM[1], or its 1/2 and 0/1 side codes, normalized). |
 | `team_id` | Int64 | Team-season id (key space: FEB team registrations; a NEW id every season, e.g. HLA Alicante = 979989 in 2025-26 and 1008687 in 2026-27). Joins the schedule's home_team_id / away_team_id; not a club or player id. |
 | `team` | String | Team name as registered for the season (sponsor name, uppercase: 'HLA ALICANTE'). |
-| `team_code` | String | Federation team code, 8 digits as a string: the 6-digit club_code plus a 2-digit team suffix ('03058600'). Null on 2020-21 games. |
-| `club_code` | String | Federation club code, 6 digits as a string (the first 6 digits of team_code). Whether it is stable across seasons is unverified. Null on 2020-21 games. |
+| `team_code` | String | Federation team code, 8 digits as a string: the 6-digit club_code plus a 2-digit team suffix ('03058600'). Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
+| `club_code` | String | Federation club code, 6 digits as a string (the first 6 digits of team_code). Whether it is stable across seasons is unverified. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
 | `seconds_played` | Int64 | Seconds on court (the feed's min, an integer count of seconds: 1064 = 17:44; a team row sums its players, 12000 = 200:00). Null on /TeamStats rows. |
 | `min_formatted` | String | Time played as 'mm:ss'; '0:00' on /TeamStats rows (only box-score totals carry a value). |
 | `pts` | Int64 | Team points: the final score when the game is over, else the live score. |
@@ -179,7 +179,7 @@ Team totals of both teams in a game: shooting, rebounds, assists, turnovers, fou
 | `bench` | Int64 | Bench points. Null on every sampled game: the federation's stat crews do not fill it. |
 | `paint` | Int64 | Points in the paint. Null on every sampled game: the federation's stat crews do not fill it. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_team_stats-raises}
 
@@ -252,7 +252,7 @@ Per-player box score of a game: minutes, points, shooting splits, rebounds, assi
 | `pllss` | Int64 | Plus/minus while the player was on court (balance, page column +/-), signed integer. |
 | `val` | Int64 | FEB efficiency rating (valoracion): points + rebounds + assists + steals + blocks + fouls drawn - missed shots - turnovers - shots blocked - fouls committed. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_player_box-raises}
 
@@ -314,7 +314,7 @@ Play-by-play of a game (KeyFacts): every shot, rebound, foul, substitution and t
 | `log_time` | Datetime | Wall-clock time the play was logged, Spanish local time, naive datetime. Null up to 2024-25 and in most 2025-26 games. |
 | `log_time_utc` | Datetime | The log time in UTC, naive datetime. Null up to 2024-25 and in most 2025-26 games. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_pbp-raises}
 
@@ -360,7 +360,7 @@ Every field-goal attempt of a game with its court position (percent of a full-co
 | `x` | Float64 | Court x position: percent (0-100) of the length of a horizontal full-court image, origin top-left. Teams change ends at half-time; meters (x/100 x 28) are an unverified inference. |
 | `y` | Float64 | Court y position: percent (0-100) of the width of a horizontal full-court image from the top edge; baskets sit near y = 50. Meters (y/100 x 15) are an unverified inference. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_shots-raises}
 
@@ -407,7 +407,7 @@ Each team's top players of a game by points, rebounds, assists and fouls.
 | `captain` | Boolean | True for the team captain. Null up to 2024-25, where the feed does not send it. |
 | `value` | Int64 | The player's count in the row's category (points, rebounds, assists or personal fouls). |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_leaders-raises}
 
@@ -466,7 +466,7 @@ Today's (or the latest) games of every live FEB competition, with scores and sta
 | `away_score` | Int64 | Away points (0 before tip-off). |
 | `period_scores` | String | Points per period as 'home-away' pairs joined by ';' ('16-16;19-16;10-21;14-14'); null before tip-off. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_overview-raises}
 
@@ -494,6 +494,7 @@ Full schedule of one group (phase) of a competition season: every round, game, r
 |---|---|:---:|:---:|:---:|---|
 | `group` | `group` |  | `Y` |  | Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError. |
 | `season` | `season` |  | `Y` |  | Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``. |
+| `phase_id` | `phase_id` |  |  | `Y` | One phase of the season (integer): a ``phase_id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError. No column names the phase: add it before you stack several. Take the id from the same function's record: the calendar (``feb_schedule``) lists the groups of the regular season only, playoffs and cups are in ``feb_results``. The ``final`` table of ``feb_standings`` is the same in every phase. |
 
 ### Returns {#feb_schedule-returns}
 
@@ -520,7 +521,7 @@ Full schedule of one group (phase) of a competition season: every round, game, r
 | `date` | Date | Game date; null for played games on the schedule page (use round_date). |
 | `time` | String | Tip-off 'HH:MM', Spanish local time; null for played games on the schedule page. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_schedule-raises}
 
@@ -538,7 +539,7 @@ feb_schedule(group=1, season=2027)
 
 ## feb_results
 
-Latest round's results and the next round's fixtures of a competition season.
+One round's results (the latest unless you pick another) and the next round's fixtures of a season.
 
 **Endpoint URL:** `GET https://baloncestoenvivo.feb.es/resultados.aspx`
 
@@ -548,6 +549,8 @@ Latest round's results and the next round's fixtures of a competition season.
 |---|---|:---:|:---:|:---:|---|
 | `group` | `group` |  | `Y` |  | Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError. |
 | `season` | `season` |  | `Y` |  | Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``. |
+| `phase_id` | `phase_id` |  |  | `Y` | One phase of the season (integer): a ``phase_id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError. No column names the phase: add it before you stack several. Take the id from the same function's record: the calendar (``feb_schedule``) lists the groups of the regular season only, playoffs and cups are in ``feb_results``. The ``final`` table of ``feb_standings`` is the same in every phase. |
+| `round_id` | `round_id` |  |  | `Y` | One round of that phase (integer): a ``round_id`` of ``rounds`` in the raw record. Omitted, the round the site shows. A round the menu lacks raises NoDataError. |
 
 ### Returns {#feb_results-returns}
 
@@ -573,7 +576,7 @@ Latest round's results and the next round's fixtures of a competition season.
 | `date` | Date | Game date; null for played games on the schedule page (use round_date). |
 | `time` | String | Tip-off 'HH:MM', Spanish local time; null for played games on the schedule page. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_results-raises}
 
@@ -601,6 +604,7 @@ League table of a competition season (live standings, or the final classificatio
 |---|---|:---:|:---:|:---:|---|
 | `group` | `group` |  | `Y` |  | Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError. |
 | `season` | `season` |  | `Y` |  | Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``. |
+| `phase_id` | `phase_id` |  |  | `Y` | One phase of the season (integer): a ``phase_id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError. No column names the phase: add it before you stack several. Take the id from the same function's record: the calendar (``feb_schedule``) lists the groups of the regular season only, playoffs and cups are in ``feb_results``. The ``final`` table of ``feb_standings`` is the same in every phase. |
 
 ### Returns {#feb_standings-returns}
 
@@ -623,11 +627,11 @@ League table of a competition season (live standings, or the final classificatio
 | `points_against` | Int64 | Points conceded (PC); null in the final classification. |
 | `point_diff` | Int64 | Point difference (DIF), signed; points_for minus points_against on a table that prints PT instead; null in the final classification. |
 | `win_pct` | Float64 | Win percentage, 0-100 (the page's '100,0%', decimal comma converted); null on a table that prints PT instead. |
-| `league_points` | Int64 | Classification points (PT), on the past seasons whose table prints them (2019-20, for one); null elsewhere. |
+| `league_points` | Int64 | Classification points (PT), on the past seasons whose table prints them (2019-20, for one); null elsewhere. A sanctioned club's points already include the deduction, so they can be lower than its wins and losses give; the table's mark for such a club is not returned. |
 | `streak` | Int64 | Current streak as a signed integer: +3 = three wins in a row, -2 = two losses. |
 | `streak_text` | String | The streak cell verbatim ('+3'). |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_standings-raises}
 

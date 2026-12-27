@@ -1,0 +1,15 @@
+schema: mlb_event_run_values
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: event_type
+  type: character
+  description: ''
+- name: n
+  type: integer
+  description: ''
+- name: run_value
+  type: double
+  description: ''

@@ -36,10 +36,14 @@ def _scoring(events: pl.DataFrame, possessions: pl.DataFrame, teams: tuple, rost
         not rows
         or None in rows
         or len(rows) != possessions.height
+        or set(rows) != set(range(1, len(rows) + 1))
         or events["order_index"].null_count()
         or events["order_index"].n_unique() != events.height
     ):
         raise ValueError("Missing or duplicate possession or event key")
+    numbers = events.sort("order_index")["possession_number"].drop_nulls()
+    if not numbers.is_sorted() or set(numbers) != set(rows):
+        raise ValueError("Missing or out-of-order possession boundary")
     scores: Counter = Counter()
     by_player: Counter = Counter()
     by_possession: Counter = Counter()
@@ -135,6 +139,53 @@ def inspect_game(directory: Path, year: int, game_id: str) -> dict:
     }
 
 
+def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[dict]:
+    """Align score changes rather than event IDs, which differ between the feeds."""
+    events = (
+        pl.scan_parquet(directory / f"nba_play_by_play_{year}.parquet")
+        .filter(game_id=gid)
+        .sort("order_index")
+        .collect()
+    )
+    original = (
+        pl.read_parquet(archive / "nba_v2_events.parquet").filter(game_id=gid).sort(pl.col("event_num").cast(pl.Int64))
+    )
+    changes = []
+    last = 0
+    for event in events.iter_rows(named=True):
+        total = event["points_total"]
+        if total and total != last:
+            changes.append(event)
+            last = total
+    trace = []
+    previous = (0, 0)
+    for row in original.drop_nulls("score").iter_rows(named=True):
+        score = tuple(map(int, row["score"].split(" - ")))
+        # Start/end period markers also carry the unchanged score.
+        if score == previous:
+            continue
+        event = changes[len(trace)] if len(trace) < len(changes) else None
+        if (
+            event is None
+            or score != (int(event["score_away"]), int(event["score_home"]))
+            or str(event["person_id"]) != row["player1_id"]
+            or str(event["team_id"]) != row["player1_team_id"]
+        ):
+            raise ValueError(f"{gid}: scoring mismatch at NBA v2 event {row['event_num']}")
+        trace.append(
+            {
+                "event_num": int(row["event_num"]),
+                "period": row["period"],
+                "points": sum(score) - sum(previous),
+                **{key: event[key] for key in ("order_index", "person_id", "team_id", "possession_number")},
+            }
+        )
+        previous = score
+    if len(trace) != len(changes) or not trace:
+        raise ValueError(f"{gid}: missing scoring evidence")
+    return trace
+
+
 def quarter_trace(directory: Path, game: dict) -> list[dict]:
     """Locate score divergence between NBA v2 events and official regulation lines."""
     gid = game["game_id"]
@@ -193,6 +244,8 @@ if __name__ == "__main__":
     if args.v2:
         for game in results:
             game["quarters"] = quarter_trace(args.v2, game)
+            year = next(year for year, ids in GAMES.items() if game["game_id"] in ids)
+            game["scoring_trace"] = scoring_trace(args.directory, args.v2, year, game["game_id"])
     print(json.dumps(results, indent=2))
     unresolved = any(disputed(result) for result in results)
     if args.v2:

@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl._impact_xg import score_shots, shot_model
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
 from sportsdataverse.nhl.nhl_special_teams import nhl_special_teams_value
@@ -138,7 +138,7 @@ def nhl_skater_war(
     league: str = "nhl",
     return_as_pandas: bool = False,
     xg_scored: bool = False,
-    xg_model: str = "v1",
+    xg_model: str | None = None,
     players: pl.DataFrame | None = None,
     _stints: pl.DataFrame | None = None,
     _rapm: pl.DataFrame | None = None,
@@ -155,8 +155,9 @@ def nhl_skater_war(
             model); skip re-scoring with the NHL boosters, which would replace it.
         xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality`` and
             measures against that model's league rates.
-            With ``xg_scored=True`` it names the model the ``xg`` came from.
-        players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
+            ``None`` is ``"v2"`` for the NHL and ``"v1"`` for the PWHL. With ``xg_scored=True`` it names the model
+            the ``xg`` came from, and ``None`` reads it off ``pbp``: ``"v2"`` when ``nhl_shot_quality`` scored it.
+        players: ``load_nhl_rosters``-shaped, for the ``"v2"`` model: shooters' positions and shooting sides.
         _stints: ``build_stints`` output to reuse (not part of the public contract).
         _rapm: ``nhl_skater_rapm`` output to reuse with ``_stints``; it must come from the same stints, ``league``
             and ``xg_model``, at ``strength_states=["5v5"]`` (not part of the public contract).
@@ -179,7 +180,7 @@ def nhl_skater_war(
             from sportsdataverse.nhl.nhl_war import nhl_skater_war
             pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
             shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-            war = nhl_skater_war(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
+            war = nhl_skater_war(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
             print(war.sort("war", descending=True).head(10))
 
     See Also:
@@ -188,6 +189,7 @@ def nhl_skater_war(
 
     .. _EvolvingHockey: https://evolving-hockey.com
     """
+    xg_model = shot_model(pbp, league=league, xg_scored=xg_scored, xg_model=xg_model)
     cfg = get_constants(league, xg_model)  # first: an unknown league or model is an error on an empty frame too
     if pbp.height == 0 or shifts.height == 0:
         return pl.DataFrame(schema=_WAR_SCHEMA)

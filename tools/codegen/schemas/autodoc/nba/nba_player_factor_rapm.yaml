@@ -37,6 +37,15 @@ columns:
 - name: o_other_rapm
   type: double
   description: ''
+- name: o_trans_freq_rapm
+  type: double
+  description: ''
+- name: o_trans_pts_rapm
+  type: double
+  description: ''
+- name: o_nontrans_pts_rapm
+  type: double
+  description: ''
 - name: d_efg_rapm
   type: double
   description: ''
@@ -50,6 +59,15 @@ columns:
   type: double
   description: ''
 - name: d_other_rapm
+  type: double
+  description: ''
+- name: d_trans_freq_rapm
+  type: double
+  description: ''
+- name: d_trans_pts_rapm
+  type: double
+  description: ''
+- name: d_nontrans_pts_rapm
   type: double
   description: ''
 - name: rapm_rank
@@ -100,6 +118,24 @@ columns:
 - name: o_other_rapm_pct
   type: double
   description: ''
+- name: o_trans_freq_rapm_rank
+  type: double
+  description: ''
+- name: o_trans_freq_rapm_pct
+  type: double
+  description: ''
+- name: o_trans_pts_rapm_rank
+  type: double
+  description: ''
+- name: o_trans_pts_rapm_pct
+  type: double
+  description: ''
+- name: o_nontrans_pts_rapm_rank
+  type: double
+  description: ''
+- name: o_nontrans_pts_rapm_pct
+  type: double
+  description: ''
 - name: d_efg_rapm_rank
   type: double
   description: ''
@@ -130,6 +166,24 @@ columns:
 - name: d_other_rapm_pct
   type: double
   description: ''
+- name: d_trans_freq_rapm_rank
+  type: double
+  description: ''
+- name: d_trans_freq_rapm_pct
+  type: double
+  description: ''
+- name: d_trans_pts_rapm_rank
+  type: double
+  description: ''
+- name: d_trans_pts_rapm_pct
+  type: double
+  description: ''
+- name: d_nontrans_pts_rapm_rank
+  type: double
+  description: ''
+- name: d_nontrans_pts_rapm_pct
+  type: double
+  description: ''
 - name: rapm_se
   type: double
   description: ''
@@ -154,6 +208,15 @@ columns:
 - name: o_other_rapm_se
   type: double
   description: ''
+- name: o_trans_freq_rapm_se
+  type: double
+  description: ''
+- name: o_trans_pts_rapm_se
+  type: double
+  description: ''
+- name: o_nontrans_pts_rapm_se
+  type: double
+  description: ''
 - name: d_efg_rapm_se
   type: double
   description: ''
@@ -167,6 +230,15 @@ columns:
   type: double
   description: ''
 - name: d_other_rapm_se
+  type: double
+  description: ''
+- name: d_trans_freq_rapm_se
+  type: double
+  description: ''
+- name: d_trans_pts_rapm_se
+  type: double
+  description: ''
+- name: d_nontrans_pts_rapm_se
   type: double
   description: ''
 - name: rapm_n
@@ -193,6 +265,15 @@ columns:
 - name: o_other_rapm_n
   type: integer
   description: ''
+- name: o_trans_freq_rapm_n
+  type: integer
+  description: ''
+- name: o_trans_pts_rapm_n
+  type: integer
+  description: ''
+- name: o_nontrans_pts_rapm_n
+  type: integer
+  description: ''
 - name: d_efg_rapm_n
   type: integer
   description: ''
@@ -208,7 +289,22 @@ columns:
 - name: d_other_rapm_n
   type: integer
   description: ''
+- name: d_trans_freq_rapm_n
+  type: integer
+  description: ''
+- name: d_trans_pts_rapm_n
+  type: integer
+  description: ''
+- name: d_nontrans_pts_rapm_n
+  type: integer
+  description: ''
 - name: pts_per_fga
+  type: double
+  description: ''
+- name: pts_per_trans_poss
+  type: double
+  description: ''
+- name: pts_per_nontrans_poss
   type: double
   description: ''
 - name: ridge_alpha

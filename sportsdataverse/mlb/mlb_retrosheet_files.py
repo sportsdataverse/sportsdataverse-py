@@ -28,6 +28,7 @@ __all__ = [
     "load_mlb_retrosheet_discrepancies",
     "load_mlb_retrosheet_ejections",
     "load_mlb_retrosheet_events",
+    "load_mlb_retrosheet_franchises",
     "load_mlb_retrosheet_game_logs",
     "load_mlb_retrosheet_managers",
     "load_mlb_retrosheet_people",
@@ -53,6 +54,7 @@ _FILES: dict[str, _rs.Table] = {
     "relatives": _rs.Table(),
     "ballparks": _rs.Table(dates=("start", "end"), date_format=_US_DATE),
     "teams": _rs.Table(ints=("first", "last")),
+    "franchises": _rs.Table(dates=("start", "end"), date_format=_US_DATE),
     "ejections": _rs.Table(ints=("dh", "inning"), dates=("date",), date_format=_US_DATE, unknown=-1),
     "transactions": _rs.Table(ints=_rs._cols("time transaction_id draft_round pick_number"), padded=("type",)),
     "discrepancies": _rs.Table(ints=("year",)),
@@ -64,6 +66,9 @@ _TRANSACTION_COLUMNS = _rs._cols(
 )
 _SCHEDULE_COLUMNS = _rs._cols(
     "date number day visitor visitor_league visitor_game home home_league home_game day_night location postponed makeup"
+)
+_FRANCHISE_COLUMNS = _rs._cols(
+    "franchise team league division location nickname alternate_nickname start end city state"
 )
 _ROSTER_COLUMNS = _rs._cols("id last first bats throws team position")
 
@@ -499,6 +504,60 @@ def load_mlb_retrosheet_teams(return_as_pandas: bool = False) -> pl.DataFrame | 
     """
     frame = _whole("teams", "teams.zip", "teams.csv", "load_mlb_retrosheet_teams")
     return _output(frame, return_as_pandas)
+
+
+def load_mlb_retrosheet_franchises(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Load Retrosheet's list of franchises: every name and team code the 30 clubs of today have played under.
+
+    A team code changes when a club moves (the Braves are BSN, MLN and ATL). ``franchise`` is the club's code today,
+    so it joins their seasons. Clubs that no longer exist are not in it, Negro League clubs included.
+
+    The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
+    may contact Retrosheet at "www.retrosheet.org".
+
+    Args:
+        return_as_pandas (bool): If True, returns a pandas dataframe, else polars (default).
+
+    Returns:
+        pl.DataFrame: One row per franchise and span of dates with the same code, league, division and name.
+
+        | col_name | type | description |
+        |:---|:---|:---|
+        | franchise | Utf8 | Team code the club has today. |
+        | team | Utf8 | Team code in Retrosheet's tables for games of that span. |
+        | league | Utf8 | League the club played in (NA, NL, AA, AL). |
+        | division | Utf8 | Division (E, C or W); null before 1969. |
+        | location | Utf8 | City or area in the club's name. |
+        | nickname | Utf8 | Nickname of the club. |
+        | alternate_nickname | Utf8 | Another nickname in use at the time. |
+        | start | Date | First game under that name. |
+        | end | Date | Last game under that name; null for the current one. |
+        | city | Utf8 | City of the home ballpark. |
+        | state | Utf8 | State or province of the home ballpark. |
+
+    Raises:
+        NoDataError: Retrosheet no longer has the file where it was (404).
+        AssetFetchError: the file could not be fetched (429, 5xx, a dropped connection), or a web page came back.
+
+    Example:
+        The whole file::
+
+            from sportsdataverse.mlb import load_mlb_retrosheet_franchises
+            franchises = load_mlb_retrosheet_franchises()
+
+        Every code the Braves have had::
+
+            import polars as pl
+            franchises.filter(pl.col("franchise") == "ATL")["team"].unique()
+
+    See Also:
+        * `Retrosheet`_ -- the source
+
+    .. _Retrosheet: https://www.retrosheet.org/CurrentNames.csv
+    """
+    fn = "load_mlb_retrosheet_franchises"
+    data = _rs._fetch(f"{_rs.RETROSHEET}/CurrentNames.csv")
+    return _output(_rs._typed(data, _FILES["franchises"], fn, list(_FRANCHISE_COLUMNS)), return_as_pandas)
 
 
 def load_mlb_retrosheet_ejections(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:

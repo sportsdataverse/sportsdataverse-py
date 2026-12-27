@@ -65,6 +65,21 @@ def test_team_stats_by_period() -> None:
     assert df.get_column("away_team").drop_nulls().unique().to_list() == ["Coppin St."]
 
 
+def test_team_stats_overtime_rows_are_periods() -> None:
+    # The page labels overtime "1stOT", with no space: each was read as a stat of that name.
+    html = (FIX / "bkb_team_stats_6613757.html").read_text(encoding="utf-8")
+    df = parse_ncaa_bb_team_stats(html, contest_id="6613757")
+    order = ["total", "1st Half", "2nd Half", "1stOT", "2ndOT", "3rdOT"]
+    assert df.get_column("period").unique(maintain_order=True).to_list() == order
+    assert not df.get_column("stat").str.contains("OT$").any()
+    assert df.select("stat", "period").is_unique().all()
+    points = df.filter(pl.col("stat") == "PTS").select(
+        "period", pl.col("away_value").cast(pl.Int64), pl.col("home_value").cast(pl.Int64)
+    )
+    assert points.filter(pl.col("period") == "total").row(0)[1:] == (89, 87)
+    assert points.filter(pl.col("period") != "total").select("away_value", "home_value").sum().row(0) == (89, 87)
+
+
 def test_team_stats_empty() -> None:
     df = parse_ncaa_bb_team_stats("")
     assert df.height == 0 and df.columns == list(TEAM_STATS_SCHEMA.keys())

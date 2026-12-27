@@ -1,0 +1,190 @@
+{
+ "written": "2026-12-26T05:35Z",
+ "seasons": [
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "range": "99%",
+ "rule": {
+  "season": 0.001,
+  "mae": 0.02
+ },
+ "mbb": {
+  "ideas": {
+   "A": {
+    "version": "A25",
+    "games": 22963,
+    "log_loss_today": 0.53485,
+    "log_loss": 0.53391,
+    "change": -0.000931,
+    "se": 0.000192,
+    "range": [
+     -0.001427,
+     -0.000436
+    ],
+    "by_season": {
+     "2023": -0.001439,
+     "2024": -0.000559,
+     "2025": -0.000618,
+     "2026": -0.00111
+    },
+    "margin_mae_today": 9.0783,
+    "margin_mae_change": -0.01763,
+    "rule": {
+     "range_below_zero": true,
+     "no_season_worse": true,
+     "margin_error": true
+    },
+    "passed": true
+   },
+   "B": {
+    "version": "B25_same",
+    "games": 22963,
+    "log_loss_today": 0.53485,
+    "log_loss": 0.53498,
+    "change": 0.000135,
+    "se": 0.000199,
+    "range": [
+     -0.000378,
+     0.000648
+    ],
+    "by_season": {
+     "2023": -0.000475,
+     "2024": 0.000313,
+     "2025": 0.000347,
+     "2026": 0.000352
+    },
+    "margin_mae_today": 9.0783,
+    "margin_mae_change": 0.01621,
+    "rule": {
+     "range_below_zero": false,
+     "no_season_worse": true,
+     "margin_error": true
+    },
+    "passed": false
+   }
+  },
+  "raw_against_today": {
+   "games": 22963,
+   "log_loss_today": 0.53485,
+   "log_loss": 0.60123,
+   "change": 0.066383,
+   "se": 0.005751,
+   "range": [
+    0.055112,
+    0.077654
+   ],
+   "by_season": {
+    "2023": 0.064768,
+    "2024": 0.059563,
+    "2025": 0.075827,
+    "2026": 0.065315
+   },
+   "margin_mae_today": 9.0783,
+   "margin_mae_change": 1.1694
+  }
+ },
+ "wbb": {
+  "ideas": {
+   "A": {
+    "version": "A50",
+    "games": 22316,
+    "log_loss_today": 0.46425,
+    "log_loss": 0.46224,
+    "change": -0.002006,
+    "se": 0.000454,
+    "range": [
+     -0.003176,
+     -0.000835
+    ],
+    "by_season": {
+     "2023": -0.001668,
+     "2024": -0.001935,
+     "2025": -0.001938,
+     "2026": -0.002474
+    },
+    "margin_mae_today": 9.9373,
+    "margin_mae_change": -0.0553,
+    "rule": {
+     "range_below_zero": true,
+     "no_season_worse": true,
+     "margin_error": true
+    },
+    "passed": true
+   },
+   "B": {
+    "version": "B25_same",
+    "games": 22316,
+    "log_loss_today": 0.46425,
+    "log_loss": 0.46472,
+    "change": 0.00047,
+    "se": 0.000377,
+    "range": [
+     -0.000501,
+     0.001442
+    ],
+    "by_season": {
+     "2023": 0.000853,
+     "2024": 6e-05,
+     "2025": 0.000679,
+     "2026": 0.000293
+    },
+    "margin_mae_today": 9.9373,
+    "margin_mae_change": 0.08954,
+    "rule": {
+     "range_below_zero": false,
+     "no_season_worse": true,
+     "margin_error": false
+    },
+    "passed": false
+   },
+   "C": {
+    "version": "C",
+    "games": 22316,
+    "log_loss_today": 0.46425,
+    "log_loss": 0.46437,
+    "change": 0.000117,
+    "se": 0.000393,
+    "range": [
+     -0.000895,
+     0.00113
+    ],
+    "by_season": {
+     "2023": -0.000639,
+     "2024": 0.000814,
+     "2025": -0.000561,
+     "2026": 0.000845
+    },
+    "margin_mae_today": 9.9373,
+    "margin_mae_change": -0.13555,
+    "rule": {
+     "range_below_zero": false,
+     "no_season_worse": true,
+     "margin_error": true
+    },
+    "passed": false
+   }
+  },
+  "raw_against_today": {
+   "games": 22316,
+   "log_loss_today": 0.46425,
+   "log_loss": 0.56502,
+   "change": 0.100772,
+   "se": 0.006631,
+   "range": [
+    0.087776,
+    0.113768
+   ],
+   "by_season": {
+    "2023": 0.103579,
+    "2024": 0.097766,
+    "2025": 0.100486,
+    "2026": 0.101272
+   },
+   "margin_mae_today": 9.9373,
+   "margin_mae_change": 1.96436
+  }
+ }
+}

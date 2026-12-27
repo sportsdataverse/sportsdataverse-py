@@ -44,7 +44,7 @@ def test_holdout_seasons_move_no_constant() -> None:
 
 
 def test_gate_verdicts_as_scored() -> None:
-    """The pre-registered gate, scored once: kick returns fail (shrunk .259 < raw .267 on 2014-2023)."""
+    """The pre-registered gate, scored once: kick returns fail (shrunk .251 < raw .260 on 2014-2023)."""
     g = fit.gate(fit.split_half(HALVES, _K_PHASE))
     assert dict(g.select("phase", "passed").iter_rows()) == {
         "punt": True,

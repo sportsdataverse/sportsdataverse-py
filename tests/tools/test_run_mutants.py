@@ -480,3 +480,21 @@ def test_multiline_timeout_mutation_changes_the_file_and_restores_original_bytes
     assert rm.run_row(rule, tmp_path)["status"] == "killed"
     assert observed == [text, text.replace(rule["snippet"], rule["mutant"], 1)]
     assert source.read_bytes() == original
+
+
+def test_dry_run_leads_with_repairs_and_keeps_the_full_list_on_request(tree, capsys):
+    _, run = tree
+    rows = [
+        row("working", "test_mod.py::test_add"),
+        row("stale", "test_mod.py::test_add", snippet="return a * b"),
+        row("lost-test", "gone_test.py"),
+    ]
+    assert run(rows, "--dry-run") == 1
+    output = capsys.readouterr().out
+    assert "working" not in output
+    assert "stale  mod.py  ->  test_mod.py::test_add  !! snippet occurs 0 times" in output
+    assert "lost-test  mod.py  ->  gone_test.py  !! test not found" in output
+    assert "DRY-RUN: 1/3 rows applicable" in output
+    assert run(rows, "--list", "--dry-run") == 1
+    output = capsys.readouterr().out
+    assert output.index("stale") < output.index("working")

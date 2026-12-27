@@ -265,9 +265,9 @@ Row-subset of `lineups`; schema unchanged.
 | `d_fga` | Float64 | Field goal attempts by the opponent while the lineup was on the court. |
 | `fgm` | Float64 | Field goals made. |
 | `d_fgm` | Float64 | Field goals made by the opponent while the lineup was on the court. |
-| `tpa` | Float64 |  |
+| `tpa` | Float64 | Three-point attempts by the lineup's team while the lineup was on the floor. |
 | `d_tpa` | Float64 | Three-point field goal attempts by the opponent while the lineup was on the court. |
-| `tpm` | Float64 |  |
+| `tpm` | Float64 | Three-pointers made by the lineup's team while the lineup was on the floor. |
 | `d_tpm` | Float64 | Three-point field goals made by the opponent while the lineup was on the court. |
 | `fta` | Float64 | Free throw attempts. |
 | `d_fta` | Float64 | Free throw attempts by the opponent while the lineup was on the court. |
@@ -277,22 +277,22 @@ Row-subset of `lineups`; schema unchanged.
 | `d_rima` | Float64 | Field goal attempts at the rim by the opponent while the lineup was on the court. |
 | `rimm` | Float64 | Field goals made at the rim by the team while the lineup was on the court. |
 | `d_rimm` | Float64 | Field goals made at the rim by the opponent while the lineup was on the court. |
-| `orb` | Float64 |  |
+| `orb` | Float64 | Offensive rebounds by the lineup's team while the lineup was on the floor. |
 | `d_orb` | Float64 | Offensive rebounds by the opponent while the lineup was on the court. |
-| `drb` | Float64 |  |
+| `drb` | Float64 | Defensive rebounds by the lineup's team while the lineup was on the floor. |
 | `d_drb` | Float64 | Defensive rebounds by the opponent while the lineup was on the court. |
 | `blk` | Float64 | Blocks. |
-| `d_blk` | Float64 |  |
+| `d_blk` | Float64 | Blocked shots credited to the opponent while the lineup was on the floor, i.e. the lineup's own shots that were blocked. |
 | `to` | Float64 | To. |
 | `d_to` | Float64 | Turnovers committed by the opponent while the lineup was on the court. |
 | `ast` | Float64 | Assists. |
 | `d_ast` | Float64 | Assists by the opponent while the lineup was on the court. |
-| `e_poss` | Float64 |  |
+| `e_poss` | Float64 | Estimated possessions: the average of the team's and the opponent's rounded FGA + weighted FTA − ORB + TO totals. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
 | `d_fg_pct` | Float64 | Opponent field goal percentage while the lineup was on the court (0-1). |
-| `tpp` | Float64 |  |
+| `tpp` | Float64 | Three-point percentage (tpm / tpa) as a 0–1 fraction, rounded to 3 decimals; 0 when there were no attempts. |
 | `d_tpp` | Float64 | Opponent three-point percentage while the lineup was on the court. |
-| `ftp` | Float64 |  |
+| `ftp` | Float64 | Free throw percentage (ftm / fta) as a 0–1 fraction, rounded to 3 decimals; 0 when there were no attempts. |
 | `d_ftp` | Float64 | Opponent free throw percentage while the lineup was on the court. |
 | `efg_pct` | Float64 | Effective field goal percentage, which gives made three-pointers 1.5 times the weight of made two-pointers. |
 | `d_efg_pct` | Float64 | Opponent effective field goal percentage while the lineup was on the court, with made three-pointers weighted 1.5 times. |
@@ -309,13 +309,13 @@ Row-subset of `lineups`; schema unchanged.
 | `mid_rate` | Float64 | Share of field goal attempts taken from mid-range. |
 | `d_mid_rate` | Float64 | Share of opponent field goal attempts taken from mid-range while the lineup was on the court. |
 | `ft_rate` | Float64 | Ft rate. |
-| `d_ft_rate` | Float64 |  |
-| `ast_rate` | Float64 |  |
-| `d_ast_rate` | Float64 |  |
+| `d_ft_rate` | Float64 | Opponent free throw rate: opponent free throw attempts per field goal attempt (d_fta / d_fga). |
+| `ast_rate` | Float64 | Assisted share of made field goals (ast / fgm), rounded to 3 decimals. |
+| `d_ast_rate` | Float64 | Assisted share of opponent made field goals (d_ast / d_fgm). |
 | `to_rate` | Float64 | To rate. |
 | `d_to_rate` | Float64 | Opponent turnovers per opponent possession while the lineup was on the court. |
-| `blk_rate` | Float64 |  |
-| `o_blk_rate` | Float64 |  |
+| `blk_rate` | Float64 | Share of opponent field goal attempts blocked by the lineup's team (blk / d_fga). |
+| `o_blk_rate` | Float64 | Share of the team's own field goal attempts that were blocked by the opponent (d_blk / fga). |
 | `orb_pct` | Float64 | Offensive rebound percentage. |
 | `drb_pct` | Float64 | Defensive rebound percentage. |
 | `time_per_poss` | Float64 | Average length of the lineup's offensive possessions, in seconds. |
@@ -403,7 +403,7 @@ pos_class_to_score("WF")
 
 ### project_bracket {#project_bracket}
 
-`project_bracket(resume: 'pl.DataFrame', auto_bids: 'set[str]', *, league: 'str' = 'mens', field_size: 'int' = 68) -> 'pl.DataFrame'`
+`project_bracket(resume: 'pl.DataFrame', auto_bids: 'set[str]', *, league: 'str' = 'mens', field_size: 'int | None' = None) -> 'pl.DataFrame'`
 
 Select and seed a tournament field from a per-team résumé frame.
 
@@ -411,22 +411,34 @@ Select and seed a tournament field from a per-team résumé frame.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `resume` | `DataFrame` |  | One row per (season, team_id) with `adj_em_z, sos, wab, quad1_w` (the ratings + strength-of-schedule outputs joined). |
+| `resume` | `DataFrame` |  | One row per (season, team_id) with `adj_em_z, sos, wab, quad1_w`: the frame `mbb_strength_of_schedule()` or `wbb_strength_of_schedule()` returns. With its `eligible` column, teams barred from the tournament are left out of the field. |
 | `auto_bids` | `set[str]` |  | `team_id` set of conference auto-bid teams (see `~sportsdataverse.mbb.mbb_college_season.conference_auto_bids`); always in the field. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (kept for shim parity; the blend is league-agnostic). |
-| `field_size` | `int` | `68` | Tournament field size (68). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. It picks the season's field size; the blend is league-agnostic. |
+| `field_size` | `int \| None` | `None` | Tournament field size. `None` (default) is the season's own: men 65 teams from 2001, 68 from 2011 and 76 from 2027; women 64 through 2021, 68 from 2022 and 76 from 2027. |
 
 **Returns**
 
-One row per input team: `season, team_id, resume_score, projected_seed` (1-16, null outside the field; in a 68-team field the last four at-large teams and the four worst auto-bids share First Four slots, so every line has four slots), `at_large_prob` (logistic in `resume_score` centered on the selection cutoff -- every selected at-large clears 0.5), `auto_bid`, `at_large_rank` (1 = the best résumé without an auto-bid; null for auto-bids), `bid` (exactly `field_size` true).
+One row per input team: `season, team_id, resume_score, projected_seed` (1-16, null outside the field; the lowest at-large and auto-bid teams share a slot with their opening-game opponent, four of each kind in a 68-team field and 12 in a 76-team field, so every line has four slots), `at_large_prob` (logistic in `resume_score` centered on the selection cutoff -- every selected at-large clears 0.5), `auto_bid`, `at_large_rank` (1 = the best résumé without an auto-bid; null for auto-bids), `bid` (exactly `field_size` true, or every scored team when there are fewer). A team that is not eligible, or whose résumé is still incomplete (no Division I game yet), is not scored: null numbers and no bid, last in its season.
 
-No returns table is published for this function: no capture: it needs a resume frame (strength of schedule joined with the ratings' adj_em_z) that no package function returns.
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by its end year (2024 is 2023-24). |
+| `team_id` | String | ESPN team id (Utf8). |
+| `resume_score` | Float64 | Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over the scored teams. Null for a team that is not eligible or has no Division I game yet. |
+| `projected_seed` | Int64 | Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field. |
+| `at_large_prob` | Float64 | At-large probability: a logistic in resume_score centered midway between the last at-large team in and the first out. |
+| `auto_bid` | Boolean | True for a scored team the caller listed in auto_bids. |
+| `at_large_rank` | Int64 | Order among scored teams without an auto-bid, by resume_score (1 = best). Null for auto-bids and unscored teams. |
+| `bid` | Boolean | In the projected field. |
 
 **Example**
 
 ```python
-from sportsdataverse.mbb.mbb_bracketology import project_bracket
-field = project_bracket(resume, auto_bids)
+from sportsdataverse.mbb import mbb_strength_of_schedule, project_bracket
+resume = mbb_strength_of_schedule([2025])
+field = project_bracket(resume, auto_bids={"2", "150"})
+
+:func:`mbb_bracketology` does both steps and works out the auto-bids itself.
 ```
 
 ### regress_shot_quality {#regress_shot_quality}
@@ -499,7 +511,7 @@ One row per (season, team_id): `season, team_id, sos, sos_rank, wab, quad1_w .. 
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `sos` | Float64 | Strength of schedule. |
 | `sos_rank` | Int64 | Rank of sos within the season, 1 = the hardest schedule (ties share the better rank). |
@@ -635,10 +647,10 @@ One row per Division I team -- see the mbb core for the full contract.
 | `auto_bid` | Boolean | Holds the conference's auto-bid: the conference-tournament champion, or before the final the conference leader still alive. |
 | `conf_champion` | Boolean | True when the conference-tournament final has been played and this team holds the auto-bid (the runner-up when the champion is ineligible). |
 | `at_large_rank` | Int64 | Order among eligible teams without an auto-bid, by resume_score (1 = best). Null for auto-bids and ineligible teams. |
-| `bid` | Boolean | In the projected 68-team field. |
-| `projected_seed` | Int64 | Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four in pairs, so every line has four slots. Null outside the field. |
+| `bid` | Boolean | In the projected field (68 teams; 76 from 2027). |
+| `projected_seed` | Int64 | Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field. |
 | `at_large_prob` | Float64 | At-large probability: a logistic in resume_score centered midway between the last at-large team in and the first out. |
-| `bubble` | String | last_four_byes (at-large ranks 29-32 with 36 at-large slots), last_four_in (33-36), first_four_out (37-40), next_four_out (41-44); null otherwise. |
+| `bubble` | String | last_four_byes (the last four at-large teams that skip the opening games), last_four_in, first_four_out, next_four_out; null otherwise. With 36 at-large slots of 68 those are at-large ranks 29-32, 33-36, 37-40 and 41-44; with 44 of 76, 29-32, 41-44, 45-48 and 49-52 (33-40 also play an opening game). |
 
 **Example**
 
@@ -925,49 +937,4 @@ The columns of `sportsdataverse.mbb.mbb_epv.mbb_epv_lineup_games`.
 ```python
 from sportsdataverse.wbb import wbb_epv_lineup_games
 wbb_epv_lineup_games(2026).sort("net_epv", descending=True).head()
-```
-
-### wbb_epv_player_games {#wbb_epv_player_games}
-
-`wbb_epv_player_games(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Per women's college player and game: EPV added on her own actions and on-court EPV +/-.
-
-Delegates to `sportsdataverse.mbb.mbb_epv.mbb_epv_player_games` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26), from the booster's first training season (2022) on. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-The columns of `sportsdataverse.mbb.mbb_epv.mbb_epv_player_games`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends. |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `team_id` | Int64 | ESPN team id of the player's team. |
-| `player_id` | String | stats.ncaa.org player id. |
-| `epv_own` | Float64 | EPV credited to the player's own events: as the offensive actor the play's epv_added, as a defensive actor its negative, a steal or block the negative of the turnover or miss it ended. |
-| `own_actions` | Int64 | How many of the player's own events were credited. |
-| `off_epv_on` | Float64 | EPV added by the player's team with the ball while the player was on the floor (the ten on each event's row; the possession's starting ten where the row's is incomplete). |
-| `def_epv_on` | Float64 | EPV added by the opponent with the ball while the player was on the floor. |
-| `epv_on` | Float64 | On-court EPV +/-: off_epv_on - def_epv_on. |
-| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a season is before the first one served. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_epv_player_games
-wbb_epv_player_games(2026).sort("epv_on", descending=True).head()
 ```

@@ -7,6 +7,7 @@ The fixtures are the released schedule, team box and preseason prior
 from __future__ import annotations
 
 import datetime
+import json
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +17,7 @@ from scipy.stats import norm
 
 from sportsdataverse.mbb import mbb_pregame_projection
 from sportsdataverse.mbb.mbb_game_predict import predict_margin, win_prob_from_margin
-from sportsdataverse.mbb.mbb_prediction_constants import PREGAME_PROB_CALIBRATION, get_constants
+from sportsdataverse.mbb.mbb_prediction_constants import PREGAME_PROB_CALIBRATION, PRESEASON_PRIOR, get_constants
 from sportsdataverse.mbb.mbb_pregame_projection import (
     PREGAME_PROJECTION_SCHEMA,
     college_pregame_projections,
@@ -280,14 +281,30 @@ def test_shipped_temperatures_are_the_frozen_run() -> None:
     tools/models/mbb_prediction/pregame_calibration_frozen.json and pregame_calibration_holdout.json are the
     run's records. A nearby k (say 1.20) would satisfy the shape tests above; it does not satisfy this.
     """
-    import json
-
     tools = Path(__file__).resolve().parents[2] / "tools" / "models" / "mbb_prediction"
     frozen = json.loads((tools / "pregame_calibration_frozen.json").read_text(encoding="utf-8"))
     holdout = json.loads((tools / "pregame_calibration_holdout.json").read_text(encoding="utf-8"))
     assert frozen["wbb"]["selected"] == "C1" and holdout["wbb"]["verdict"] == "ADOPT"
     assert PREGAME_PROB_CALIBRATION["womens"] == frozen["wbb"]["C1"]["k"] == 1.1603
     assert holdout["mbb"]["verdict"] == "NO CHANGE" and PREGAME_PROB_CALIBRATION["mens"] == 1.0
+
+
+def test_a_rejected_refit_changed_nothing() -> None:
+    """The 2026-12-25 conference-target refit failed its registered rule in both leagues.
+
+    The recorded verdict follows from the recorded numbers, and the constants are still the shipped side.
+    """
+    tools = Path(__file__).resolve().parents[2] / "tools/models/mbb_prediction"
+    if not tools.is_dir():
+        pytest.skip("tools/ is not in the sdist")
+    scored = json.loads((tools / "pregame_calibration_refit_holdout.json").read_text(encoding="utf-8"))
+    frozen = json.loads((tools / "pregame_calibration_refit_frozen.json").read_text(encoding="utf-8"))
+    for lg, league in (("mbb", "mens"), ("wbb", "womens")):
+        r = scored[lg]
+        d, se = r["both"]["d_log_loss"]
+        assert r["rule"]["R1_both_dll_upper_below_0"] is (d + 1.96 * se < 0) is False
+        assert r["verdict"] == "NO CHANGE" and r["candidate"] == frozen[lg]["k"]
+        assert r["shipped"] == {"target": PRESEASON_PRIOR[league].target, "k": PREGAME_PROB_CALIBRATION[league]}
 
 
 def test_womens_temperature_only_on_the_default_blend() -> None:

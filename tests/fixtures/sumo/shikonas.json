@@ -1,0 +1,21 @@
+{
+ "items": [
+  {
+   "id": "202503-19",
+   "bashoId": "202503",
+   "rikishiId": 19,
+   "shikonaEn": "Hoshoryu",
+   "shikonaJp": "豊昇龍　智勝"
+  },
+  {
+   "id": "201711-19",
+   "bashoId": "201711",
+   "rikishiId": 19,
+   "shikonaEn": "Hoshoryu Tomokatsu",
+   "shikonaJp": ""
+  }
+ ],
+ "_request": {
+  "rikishiId": "19"
+ }
+}

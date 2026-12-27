@@ -1,10 +1,63 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: remove_diacritics–validate_lineup"
-sidebar_label: "stats.ncaa.org: remove_diacritics–validate_lineup"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: possession_deciles–validate_lineup"
+sidebar_label: "stats.ncaa.org: possession_deciles–validate_lineup"
 sidebar_position: 8
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: remove_diacritics–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: possession_deciles–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: remove_diacritics–validate_lineup
+# Men's college basketball — additional Python functions — stats.ncaa.org: possession_deciles–validate_lineup
+
+### possession_deciles {#possession_deciles}
+
+`possession_deciles(players: 'pl.DataFrame', *, n_bins: 'int' = 10) -> 'pl.DataFrame'`
+
+Equal-count possession bins: median of every SE column, mean of every coverage flag.
+
+One table serves both SE validations: on `solve_rapm_league`
+output the median posterior SE must fall with playing time (Spearman
+strongly negative; the top deciles flatten at a collinearity floor --
+heavy-minute starters share the floor with the same four teammates); on
+`split_half_se_check` output the sampling coverage should sit
+near 0.95 in every bin. Uses `poss` when present, else
+`off_poss + def_poss`. Bins are rank-based (always `n_bins`
+equal-count bins), so heavy ties at low possessions cannot collapse a
+decile.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `players` | `DataFrame` |  | Output of `solve_rapm_league` or the `per_player` frame of `split_half_se_check`. |
+| `n_bins` | `int` | `10` | Number of equal-count bins (10 = deciles). |
+
+**Returns**
+
+One row per bin, sorted: `decile` (0 = fewest possessions), `n`, `poss_min`, `poss_max`, `median_<se col>` ... and `coverage_<c>[_sampling]` ... (only for the columns present).
+
+| col_name | type | description |
+|---|---|---|
+| `decile` | Int64 | Possession-exposure bin, 0 = the players with the fewest possessions. |
+| `n` | Int64 | Number of players in the bin. |
+| `poss_min` | Int64 | Fewest possessions of any player in the bin. |
+| `poss_max` | Int64 | Most possessions of any player in the bin. |
+| `median_orapm_se` | Float64 | Median orapm_se of the players in the bin. |
+| `median_drapm_se` | Float64 | Median drapm_se of the players in the bin. |
+| `median_rapm_net_se` | Float64 | Median rapm_net_se of the players in the bin. |
+| `median_orapm_se_sampling` | Float64 | Median orapm_se_sampling of the players in the bin. |
+| `median_drapm_se_sampling` | Float64 | Median drapm_se_sampling of the players in the bin. |
+| `median_rapm_net_se_sampling` | Float64 | Median rapm_net_se_sampling of the players in the bin. |
+| `coverage_orapm` | Float64 | Share of the bin's players whose split-half orapm difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_orapm_sampling` | Float64 | Share of the bin's players whose split-half orapm difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_drapm` | Float64 | Share of the bin's players whose split-half drapm difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_drapm_sampling` | Float64 | Share of the bin's players whose split-half drapm difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_rapm_net` | Float64 | Share of the bin's players whose split-half rapm_net difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_rapm_net_sampling` | Float64 | Share of the bin's players whose split-half rapm_net difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+
+**Example**
+
+```python
+d = possession_deciles(players)
+assert d["median_rapm_net_se"][0] > d["median_rapm_net_se"][-1]
+```
 
 ### remove_diacritics {#remove_diacritics}
 
@@ -594,7 +647,7 @@ parse_team_name(["Kansas"], TeamId("Kansas"), box.team.year, home, away)
 
 ### solve_rapm_league {#solve_rapm_league}
 
-`solve_rapm_league(stints: 'pl.DataFrame', *, ridge_lambda: 'float' = 1000.0, prior_mean: "'pl.DataFrame | None'" = None, compute_se: 'bool' = True, return_as_pandas: 'bool' = False) -> "'tuple[pl.DataFrame | pd.DataFrame, dict[str, float]]'"`
+`solve_rapm_league(stints: 'pl.DataFrame', *, ridge_lambda: 'float' = 1000.0, prior_mean: 'pl.DataFrame | None' = None, prior_variance: 'bool' = False, compute_se: 'bool' = True, return_as_pandas: 'bool' = False) -> 'tuple[pl.DataFrame | pd.DataFrame, dict[str, float]]'`
 
 Weighted sparse joint O/D ridge over matchup stints.
 
@@ -604,18 +657,20 @@ Weighted sparse joint O/D ridge over matchup stints.
 |---|---|---|---|
 | `stints` | `DataFrame` |  | Output of `aggregate_stints`. Two OPTIONAL columns are honored when present, both no-ops when absent: `fit_weight` (Float64) multiplies the row's possession weight — the decay weight of a stacked multi-season design, where older seasons enter the same fit at `decay ** (t - s)`; and `y_offset` (Float64) is subtracted from the row's per-100 rate before centering, which is how a pooled design removes the season-to-season scoring-level drift that would otherwise credit a player for the era he played in. `off_poss` / `def_poss` always report real possessions, never weighted ones. |
 | `ridge_lambda` | `float` | `1000.0` | L2 penalty on the possession-weighted normal equations. Because rows are weighted by possessions, the same `lambda` is exactly equivalent to a per-possession ridge with that penalty. |
-| `prior_mean` | `DataFrame \| None` | `None` | Optional frame with `player_id` (Utf8), `orapm_prior` and `drapm_prior`: the ridge then shrinks each player toward THAT point instead of zero (`beta ~ N(b0, sigma^2 / lambda)`), which is the box-score-plus-minus-prior form of RAPM. Solved by re-centering — `delta = beta - b0` against the offset target `y - X b0` — so `lambda` keeps its meaning and the posterior covariance `sigma^2 (X'WX + lambda I)^-1` (hence every `*_se` column) is unchanged. Players absent from the frame keep a zero prior; a frame that overlaps NO rated player raises rather than silently degrading to the flat ridge. |
+| `prior_mean` | `DataFrame \| None` | `None` | Optional frame with `player_id` (Utf8), `orapm_prior` and `drapm_prior`: the ridge then shrinks each player toward THAT point instead of zero (`beta ~ N(b0, sigma^2 / lambda)`), which is the box-score-plus-minus-prior form of RAPM. Solved by re-centering — `delta = beta - b0` against the offset target `y - X b0` — so `lambda` keeps its meaning and the posterior covariance `sigma^2 (X'WX + lambda I)^-1` (hence every `*_se` column) is unchanged unless `prior_variance=True`. Players absent from the frame keep a zero prior; a frame that overlaps NO rated player raises rather than silently degrading to the flat ridge. |
+| `prior_variance` | `bool` | `False` | Widen every standard error for the prior mean's own error (module docstring, "An estimated prior mean"). Off by default. Needs `prior_mean` with `orapm_prior_se` and `drapm_prior_se`, the standard errors of the two prior columns on the same per-100 scale, and reads an optional `prior_od_cov` (their covariance within a player; 0 when absent). The ratings do not change. Players absent from the frame add nothing. |
 | `compute_se` | `bool` | `True` | Also return the posterior standard errors (module docstring, "Uncertainty"). Costs one dense Cholesky inverse of the `(2P+1)`-square penalized Gram matrix. One such matrix is ~0.8 GB for a D-I season (P ~ 5,000, dim ~ 10,001); the symmetrize step holds two of them at once, so the peak is ~1.6 GB and a few seconds. Switch off for pooled designs past ~20k columns. |
 | `return_as_pandas` | `bool` | `False` | Return the players frame as pandas. |
 
 **Returns**
 
-`(players, info)`. `players` has one row per rated player: `player_id`, `orapm`, `drapm` (positive = good defense), `rapm_net = orapm + drapm` (all per 100 possessions), `off_poss`, `def_poss`, the posterior standard errors `orapm_se`, `drapm_se`, `rapm_net_se` and the sampling (sandwich) standard errors `*_se_sampling` (both net SEs include the O/D covariance; all six are null when `compute_se=False`; see the module docstring for which to publish). `info` carries `intercept` (possession-weighted league mean pts/100), `hca` (half the home-minus-away offensive gap), `ridge_lambda`, `n_stints`, `n_poss`, `prior_mean_mad` (mean |b0| over the player block — 0.0 without a prior, so a prior that silently failed to attach is visible in the output rather than only in the intent), the lsqr diagnostics and, with SEs, `sigma2` (weighted residual variance on the per-100 scale = `1e4 x` the per-possession points variance, ~1.3e4 in D-I), `df_eff` (trace of the ridge hat matrix), `hca_se` and `solve_max_abs_dev` (max |lsqr - exact| coefficient deviation -- the exact solve comes free with the factorization and doubles as the solver-tolerance check).
+`(players, info)`. `players` has one row per rated player: `player_id`, `orapm`, `drapm` (positive = good defense), `rapm_net = orapm + drapm` (all per 100 possessions), `off_poss`, `def_poss`, the posterior standard errors `orapm_se`, `drapm_se`, `rapm_net_se` and the sampling (sandwich) standard errors `*_se_sampling` (both net SEs include the O/D covariance; all six are null when `compute_se=False`; see the module docstring for which to publish). `info` carries `intercept` (possession-weighted league mean pts/100), `hca` (half the home-minus-away offensive gap), `ridge_lambda`, `n_stints`, `n_poss`, `prior_mean_mad` (mean |b0| over the player block — 0.0 without a prior, so a prior that silently failed to attach is visible in the output rather than only in the intent), the lsqr diagnostics and, with SEs, `sigma2` (weighted residual variance on the per-100 scale = `1e4 x` the per-possession points variance, ~1.3e4 in D-I), `df_eff` (trace of the ridge hat matrix), `hca_se` and `solve_max_abs_dev` (max |lsqr - exact| coefficient deviation -- the exact solve comes free with the factorization and doubles as the solver-tolerance check). With `prior_variance=True` it also carries `prior_se_mean` (mean prior standard error over the player block), except for empty stints.
 
 **Raises**
 
 | Exception | Description |
 |---|---|
+| `ValueError` | `prior_variance=True` without a `prior_mean`, without `compute_se`, or with prior standard errors that are absent, missing for a listed player, non-finite or negative. Also when a `prior_od_cov` column holds a missing or non-finite value, or one larger than the product of the two standard errors. |
 | `RuntimeError` | Lsqr stopped without converging, or the penalized Gram matrix is not positive definite (`ridge_lambda` must be > 0 for the SEs). |
 
 **Example**
@@ -638,7 +693,7 @@ players.with_columns(
 
 ### split_half_se_check {#split_half_se_check}
 
-`split_half_se_check(resolved: 'pl.DataFrame', *, ridge_lambda: 'float' = 1000.0, refit: "'Any | None'" = None) -> "'tuple[pl.DataFrame, dict[str, float]]'"`
+`split_half_se_check(resolved: 'pl.DataFrame', *, ridge_lambda: 'float' = 1000.0, refit: 'Any | None' = None) -> 'tuple[pl.DataFrame, dict[str, float]]'`
 
 Odd-vs-even-game refit: are the standard errors on the right scale?
 
@@ -684,7 +739,7 @@ possession_deciles(per_player)
 
 ### stack_seasons {#stack_seasons}
 
-`stack_seasons(per_season: "'dict[int, pl.DataFrame]'", target: 'int', decay: 'float') -> 'pl.DataFrame'`
+`stack_seasons(per_season: 'dict[int, pl.DataFrame]', target: 'int', decay: 'float') -> 'pl.DataFrame'`
 
 Pool several seasons' stints into ONE decayed-weight design for `target`.
 

@@ -1,0 +1,231 @@
+{
+ "version": "1.0",
+ "rosters": {
+  "franchise": [
+   {
+    "week": "3",
+    "id": "0001",
+    "player": [
+     {
+      "id": "13189",
+      "drafted": "3.04",
+      "status": "ROSTER"
+     },
+     {
+      "id": "11680",
+      "drafted": "4.02",
+      "status": "ROSTER"
+     },
+     {
+      "id": "13290",
+      "status": "ROSTER",
+      "drafted": "6.02"
+     },
+     {
+      "status": "ROSTER",
+      "drafted": "8.02",
+      "id": "13158"
+     },
+     {
+      "status": "ROSTER",
+      "drafted": "24.03",
+      "id": "10273"
+     },
+     {
+      "id": "14085",
+      "status": "ROSTER",
+      "drafted": "13.04"
+     }
+    ]
+   },
+   {
+    "player": [
+     {
+      "status": "ROSTER",
+      "drafted": "1.03",
+      "id": "13163"
+     },
+     {
+      "id": "13319",
+      "status": "ROSTER",
+      "drafted": "2.03"
+     },
+     {
+      "status": "ROSTER",
+      "drafted": "3.03",
+      "id": "14102"
+     },
+     {
+      "drafted": "4.03",
+      "status": "ROSTER",
+      "id": "14071"
+     },
+     {
+      "status": "ROSTER",
+      "drafted": "5.03",
+      "id": "12176"
+     },
+     {
+      "id": "14087",
+      "status": "ROSTER",
+      "drafted": "9.03"
+     }
+    ],
+    "week": "3",
+    "id": "0002"
+   },
+   {
+    "player": [
+     {
+      "id": "11678",
+      "status": "ROSTER",
+      "drafted": "1.03"
+     },
+     {
+      "status": "ROSTER",
+      "drafted": "11.03",
+      "id": "12611"
+     },
+     {
+      "id": "10313",
+      "status": "ROSTER",
+      "drafted": "20.01"
+     },
+     {
+      "status": "ROSTER",
+      "drafted": "9.02",
+      "id": "12678"
+     },
+     {
+      "id": "12912",
+      "drafted": "",
+      "status": "ROSTER"
+     },
+     {
+      "status": "ROSTER",
+      "drafted": "3.02",
+      "id": "11222"
+     }
+    ],
+    "week": "3",
+    "id": "0003"
+   },
+   {
+    "player": [
+     {
+      "id": "13132",
+      "status": "ROSTER",
+      "drafted": ""
+     },
+     {
+      "id": "12175",
+      "drafted": "",
+      "status": "ROSTER"
+     },
+     {
+      "drafted": "",
+      "status": "ROSTER",
+      "id": "12677"
+     },
+     {
+      "id": "13378",
+      "drafted": "",
+      "status": "ROSTER"
+     },
+     {
+      "id": "13382",
+      "drafted": "",
+      "status": "ROSTER"
+     },
+     {
+      "id": "11225",
+      "status": "ROSTER",
+      "drafted": ""
+     }
+    ],
+    "week": "3",
+    "id": "0004"
+   },
+   {
+    "player": [
+     {
+      "status": "ROSTER",
+      "drafted": "1.05",
+      "id": "14104"
+     },
+     {
+      "id": "14109",
+      "drafted": "2.01",
+      "status": "ROSTER"
+     },
+     {
+      "id": "13668",
+      "drafted": "3.05",
+      "status": "ROSTER"
+     },
+     {
+      "id": "13671",
+      "status": "ROSTER",
+      "drafted": "4.01"
+     },
+     {
+      "id": "13606",
+      "drafted": "7.05",
+      "status": "ROSTER"
+     },
+     {
+      "drafted": "8.01",
+      "status": "ROSTER",
+      "id": "9662"
+     }
+    ],
+    "id": "0005",
+    "week": "3"
+   },
+   {
+    "player": [
+     {
+      "drafted": "",
+      "status": "ROSTER",
+      "id": "12630"
+     },
+     {
+      "id": "10312",
+      "drafted": "",
+      "status": "ROSTER"
+     },
+     {
+      "drafted": "",
+      "status": "ROSTER",
+      "id": "13116"
+     },
+     {
+      "id": "11644",
+      "status": "ROSTER",
+      "drafted": ""
+     },
+     {
+      "id": "13146",
+      "status": "ROSTER",
+      "drafted": ""
+     },
+     {
+      "id": "11227",
+      "drafted": "",
+      "status": "ROSTER"
+     }
+    ],
+    "id": "0006",
+    "week": "3"
+   }
+  ]
+ },
+ "encoding": "utf-8",
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "W": "3",
+  "TYPE": "rosters",
+  "JSON": "1"
+ }
+}

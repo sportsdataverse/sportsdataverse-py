@@ -1,0 +1,214 @@
+{
+ "summary": {
+  "offense": {
+   "players": 109,
+   "found": 3,
+   "top_found": 3,
+   "top_chance_above_average": 0.8335410227013911,
+   "top_chance_matters": 0.6916833855789106,
+   "needs_a_caution": true,
+   "redraw_any": 0.033,
+   "within_team_game_found": 0.195,
+   "errors_usable": true
+  },
+  "defense": {
+   "players": 109,
+   "found": 0,
+   "top_found": 0,
+   "top_chance_above_average": 0.7456344392377459,
+   "top_chance_matters": 0.5826349280840307,
+   "needs_a_caution": true,
+   "redraw_any": 0.026000000000000002,
+   "within_team_game_found": 0.066,
+   "errors_usable": true
+  },
+  "net": {
+   "players": 109,
+   "found": 0,
+   "top_found": 0,
+   "top_chance_above_average": 0.8006464971885556,
+   "top_chance_matters": 0.7001965677392952,
+   "needs_a_caution": true,
+   "redraw_any": 0.027000000000000003,
+   "within_team_game_found": 0.096,
+   "errors_usable": true
+  }
+ },
+ "seasons": {
+  "2009": {
+   "offense": {
+    "players": 124,
+    "found": 3,
+    "top_found": 3,
+    "top_chance_above_average": 0.7945896102610557,
+    "top_chance_matters": 0.6356454674073445,
+    "redraw_any": 0.01,
+    "redraw_found": 0.01,
+    "within_team_game_any": 0.18,
+    "within_team_game_found": 0.225
+   },
+   "defense": {
+    "players": 124,
+    "found": 0,
+    "top_found": 0,
+    "top_chance_above_average": 0.7225604007349127,
+    "top_chance_matters": 0.5520526223227445,
+    "redraw_any": 0.01,
+    "redraw_found": 0.01,
+    "within_team_game_any": 0.065,
+    "within_team_game_found": 0.065
+   },
+   "net": {
+    "players": 124,
+    "found": 0,
+    "top_found": 0,
+    "top_chance_above_average": 0.7760933256692584,
+    "top_chance_matters": 0.6692696886001663,
+    "redraw_any": 0.04,
+    "redraw_found": 0.05,
+    "within_team_game_any": 0.0,
+    "within_team_game_found": 0.0
+   }
+  },
+  "2010": {
+   "offense": {
+    "players": 105,
+    "found": 1,
+    "top_found": 1,
+    "top_chance_above_average": 0.8335410227013911,
+    "top_chance_matters": 0.6916833855789106,
+    "redraw_any": 0.05,
+    "redraw_found": 0.05,
+    "within_team_game_any": 0.09,
+    "within_team_game_found": 0.105
+   },
+   "defense": {
+    "players": 105,
+    "found": 0,
+    "top_found": 0,
+    "top_chance_above_average": 0.7786079710868279,
+    "top_chance_matters": 0.6146538543357458,
+    "redraw_any": 0.035,
+    "redraw_found": 0.04,
+    "within_team_game_any": 0.075,
+    "within_team_game_found": 0.08
+   },
+   "net": {
+    "players": 105,
+    "found": 0,
+    "top_found": 0,
+    "top_chance_above_average": 0.8035612600089133,
+    "top_chance_matters": 0.7010348203768997,
+    "redraw_any": 0.03,
+    "redraw_found": 0.035,
+    "within_team_game_any": 0.025,
+    "within_team_game_found": 0.035
+   }
+  },
+  "2011": {
+   "offense": {
+    "players": 109,
+    "found": 2,
+    "top_found": 2,
+    "top_chance_above_average": 0.8040776424521691,
+    "top_chance_matters": 0.6553655004947168,
+    "redraw_any": 0.02,
+    "redraw_found": 0.03,
+    "within_team_game_any": 0.165,
+    "within_team_game_found": 0.195
+   },
+   "defense": {
+    "players": 109,
+    "found": 0,
+    "top_found": 0,
+    "top_chance_above_average": 0.7456344392377459,
+    "top_chance_matters": 0.5826349280840307,
+    "redraw_any": 0.025,
+    "redraw_found": 0.025,
+    "within_team_game_any": 0.035,
+    "within_team_game_found": 0.045
+   },
+   "net": {
+    "players": 109,
+    "found": 0,
+    "top_found": 0,
+    "top_chance_above_average": 0.7866454651519161,
+    "top_chance_matters": 0.6788625149969483,
+    "redraw_any": 0.005,
+    "redraw_found": 0.005,
+    "within_team_game_any": 0.055,
+    "within_team_game_found": 0.055
+   }
+  },
+  "2012": {
+   "offense": {
+    "players": 112,
+    "found": 7,
+    "top_found": 7,
+    "top_chance_above_average": 0.8563461047881,
+    "top_chance_matters": 0.7268747281938491,
+    "redraw_any": 0.035,
+    "redraw_found": 0.035,
+    "within_team_game_any": 0.195,
+    "within_team_game_found": 0.245
+   },
+   "defense": {
+    "players": 112,
+    "found": 0,
+    "top_found": 0,
+    "top_chance_above_average": 0.7181719856611738,
+    "top_chance_matters": 0.5580284168054415,
+    "redraw_any": 0.03,
+    "redraw_found": 0.03,
+    "within_team_game_any": 0.065,
+    "within_team_game_found": 0.07
+   },
+   "net": {
+    "players": 112,
+    "found": 3,
+    "top_found": 3,
+    "top_chance_above_average": 0.8006464971885556,
+    "top_chance_matters": 0.7001965677392952,
+    "redraw_any": 0.03,
+    "redraw_found": 0.03,
+    "within_team_game_any": 0.125,
+    "within_team_game_found": 0.17
+   }
+  },
+  "2013": {
+   "offense": {
+    "players": 109,
+    "found": 7,
+    "top_found": 7,
+    "top_chance_above_average": 0.8545255759716319,
+    "top_chance_matters": 0.7193818919405015,
+    "redraw_any": 0.05,
+    "redraw_found": 0.055,
+    "within_team_game_any": 0.16,
+    "within_team_game_found": 0.205
+   },
+   "defense": {
+    "players": 109,
+    "found": 0,
+    "top_found": 0,
+    "top_chance_above_average": 0.7824627903631096,
+    "top_chance_matters": 0.6217342431279443,
+    "redraw_any": 0.03,
+    "redraw_found": 0.035,
+    "within_team_game_any": 0.065,
+    "within_team_game_found": 0.07
+   },
+   "net": {
+    "players": 109,
+    "found": 6,
+    "top_found": 6,
+    "top_chance_above_average": 0.8287155625952689,
+    "top_chance_matters": 0.7299066208287627,
+    "redraw_any": 0.03,
+    "redraw_found": 0.03,
+    "within_team_game_any": 0.175,
+    "within_team_game_found": 0.22
+   }
+  }
+ }
+}

@@ -4,7 +4,7 @@ frames:
 - section: header
   columns:
   - name: id
-    type: character
+    type: integer
     description: ''
   - name: uid
     type: character
@@ -25,7 +25,7 @@ frames:
     type: character
     description: ''
   - name: league_id
-    type: character
+    type: integer
     description: ''
   - name: league_name
     type: character
@@ -34,7 +34,7 @@ frames:
     type: character
     description: ''
   - name: competition_id
-    type: character
+    type: integer
     description: ''
   - name: competition_date
     type: character
@@ -60,7 +60,7 @@ frames:
 - section: lineups
   columns:
   - name: team_id
-    type: character
+    type: integer
     description: ''
   - name: home_away
     type: character
@@ -69,7 +69,7 @@ frames:
     type: character
     description: ''
   - name: athlete_id
-    type: character
+    type: integer
     description: ''
   - name: position
     type: character
@@ -137,13 +137,13 @@ frames:
 - section: key_events
   columns:
   - name: id
-    type: character
+    type: integer
     description: ''
   - name: type
     type: character
     description: ''
   - name: type_id
-    type: character
+    type: integer
     description: ''
   - name: type_slug
     type: character
@@ -164,7 +164,7 @@ frames:
     type: integer
     description: ''
   - name: team_id
-    type: character
+    type: integer
     description: ''
   - name: team_name
     type: character
@@ -191,19 +191,19 @@ frames:
     type: double
     description: ''
   - name: source_id
-    type: character
+    type: integer
     description: ''
   - name: source_description
     type: character
     description: ''
   - name: athlete_id
-    type: character
+    type: integer
     description: ''
   - name: athlete_name
     type: character
     description: ''
   - name: athlete2_id
-    type: character
+    type: integer
     description: ''
   - name: athlete2_name
     type: character
@@ -214,7 +214,7 @@ frames:
 - section: team_stats
   columns:
   - name: team_id
-    type: character
+    type: integer
     description: ''
   - name: team_name
     type: character
@@ -324,13 +324,13 @@ frames:
     type: character
     description: ''
   - name: play_id
-    type: character
+    type: integer
     description: ''
   - name: play_type
     type: character
     description: ''
   - name: play_type_id
-    type: character
+    type: integer
     description: ''
   - name: play_type_slug
     type: character
@@ -357,19 +357,19 @@ frames:
     type: character
     description: ''
   - name: team_id
-    type: character
+    type: integer
     description: ''
   - name: team_name
     type: character
     description: ''
   - name: athlete_id
-    type: character
+    type: integer
     description: ''
   - name: athlete_name
     type: character
     description: ''
   - name: athlete2_id
-    type: character
+    type: integer
     description: ''
   - name: athlete2_name
     type: character
@@ -398,7 +398,7 @@ frames:
 - section: leaders
   columns:
   - name: team_id
-    type: character
+    type: integer
     description: ''
   - name: team_name
     type: character
@@ -410,7 +410,7 @@ frames:
     type: character
     description: ''
   - name: athlete_id
-    type: character
+    type: integer
     description: ''
   - name: athlete
     type: character
@@ -439,7 +439,7 @@ frames:
     type: character
     description: ''
   - name: team_id
-    type: character
+    type: integer
     description: ''
   - name: team_uid
     type: character
@@ -471,7 +471,7 @@ frames:
 - section: head_to_head
   columns:
   - name: event_id
-    type: character
+    type: integer
     description: ''
   - name: game_date
     type: character
@@ -483,10 +483,10 @@ frames:
     type: character
     description: ''
   - name: home_team_id
-    type: character
+    type: integer
     description: ''
   - name: away_team_id
-    type: character
+    type: integer
     description: ''
   - name: home_team_score
     type: character
@@ -528,12 +528,12 @@ frames:
     type: struct
     description: ''
   - name: perspective_team_id
-    type: character
+    type: integer
     description: ''
 - section: last_five
   columns:
   - name: team_id
-    type: character
+    type: integer
     description: ''
   - name: team_name
     type: character
@@ -542,7 +542,7 @@ frames:
     type: integer
     description: ''
   - name: event_id
-    type: character
+    type: integer
     description: ''
   - name: game_date
     type: character
@@ -554,10 +554,10 @@ frames:
     type: character
     description: ''
   - name: home_team_id
-    type: character
+    type: integer
     description: ''
   - name: away_team_id
-    type: character
+    type: integer
     description: ''
   - name: home_team_score
     type: character
@@ -583,7 +583,7 @@ frames:
 - section: game_info
   columns:
   - name: venue_id
-    type: character
+    type: integer
     description: ''
   - name: venue_full_name
     type: character
@@ -606,16 +606,16 @@ frames:
 - section: shootout
   columns:
   - name: team_entry_id
-    type: character
+    type: integer
     description: ''
   - name: team_name
     type: character
     description: ''
   - name: shot_id
-    type: character
+    type: integer
     description: ''
   - name: player_id
-    type: character
+    type: integer
     description: ''
   - name: player
     type: character

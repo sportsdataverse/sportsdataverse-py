@@ -105,12 +105,12 @@ job in `.github/workflows/quality.yml` when it runs on `main` (nightly, or a dis
 The **coverage** badge reads the shields.io endpoint JSON that its `publish coverage badge (main only)`
 job writes to the orphan `badges` branch. The **coverage (all, incl. generated)** badge reads
 [Codecov](https://app.codecov.io/gh/sportsdataverse/sportsdataverse-py), which receives that job's
-`coverage.xml`; the same total is still written to `badges/coverage-all.json`.
+`coverage.xml`. The badge publisher also writes the total to `badges/coverage-all.json`.
 
 - **coverage** is line coverage of hand-written code, `coverage_handwritten_percent` from
   `tools/quality_scoreboard.py`. Generated modules (`*_espn_ext.py`, `sportsdataverse/parsed/`
   and any file carrying the codegen marker) are left out. This is the number the scoreboard
-  gates and ratchets against `baseline/coverage-devel.json`, so it is the one to cite.
+  gates and ratchets against `baseline/coverage-devel.json`.
 - **coverage (all, incl. generated)** is the plain pytest-cov total over the whole package,
   generated code included. The coverage job runs `tests/codegen` as well as the offline
   suite, because `tests/codegen` is what calls the generated wrappers; only the subprocess
@@ -125,13 +125,15 @@ informational. Pull requests do not upload. To measure a branch, run
 `gh workflow run quality.yml --ref <branch> -f coverage_only=true`, which runs the coverage job
 without the mutation registry.
 
-The badges follow every finished `main` run, including one whose coverage gate or a test
-failed: that run still measured coverage, so the badge shows the drop rather than an older,
-higher number. A badge keeps its last published value only when a run produced no coverage
-report at all (it was canceled, or failed before the suite ran); it never shows a number
-no run measured. That holds for both badges: the Codecov one shows the last report Codecov
-received, so a run that dies before its upload, or whose upload fails (the step does not
-fail the job), leaves it at the previous report.
+The hand-written badge shows the last published passing measurement on `main`. Publication
+requires a successful coverage job and the artifact ID from that same run attempt. A test
+failure, coverage drop below the gate, timeout or missing upload leaves the previous badge
+in place. To cite a specific run, check its gate result and its `coverage-scoreboard-<attempt>`
+artifact if available. A failed attempt can still upload diagnostics.
+
+The whole-package badge shows the latest report Codecov received, including reports from
+failed attempts. It can differ from `badges/coverage-all.json`, which updates alongside the
+hand-written badge. A missing or failed Codecov upload leaves its previous report in place.
 
 ### Worktrees
 
@@ -202,6 +204,15 @@ are intentionally migrating).
   uv run ruff check sportsdataverse/<your_module>.py
   ```
 
+  **Before merging anything**, run what the pull request's jobs run and see every failure at once:
+
+  ```sh
+  uv run python tools/pr_preflight.py           # `--quick` leaves out the slow test suites
+  ```
+
+  It reads the steps from `quality.yml` and `codegen.yml` and runs them on your last commit merged
+  into `main`, in a temporary worktree. `--list` shows the steps, and the jobs only CI can run.
+
   The strict-typing gate is a **ratchet** keyed on `[tool.mypy] files`
   in `pyproject.toml` — append your module's path to that `files` list
   once it type-checks cleanly. The gate checks *only* the listed modules
@@ -264,11 +275,28 @@ dispatch. Its jobs:
 - **`coverage delta (offline suite)`** (nightly and on dispatch, not on merges): the offline suite once under pytest-cov
   (`pytest -n auto --dist loadgroup --ignore=tests/codegen --cov=sportsdataverse`), then the
   scoreboard with `--coverage-json`. It uploads `coverage.json` + `scoreboard-ci.json` as the
-  `coverage-scoreboard` artifact; on `main` the `publish coverage badge` job turns that into the
-  README badges (see [Coverage numbers](#coverage-numbers)).
+  `coverage-scoreboard-<attempt>` artifact. On `main` a passing coverage job enables publication
+  of the hand-written badge (see [Coverage numbers](#coverage-numbers)).
 - **`mutation registry (I/N)`** (nightly and on dispatch): see [Mutation registry](#mutation-registry).
-- **`nightly red -> tracking issue`**: a red nightly coverage or mutants run opens, or comments on,
-  one issue labeled `nightly:red`.
+- **`nightly red -> tracking issue`**: a failed nightly coverage, mutation or WBB export check updates
+  the tracking issue labeled `nightly:red`.
+
+Before landing a PR, fetch the target branch and the PR head into a trusted checkout of the default
+branch with the development dependencies. Copy the `python tools/merge_inputs.py --pr …` command from
+the quality job summary. Run it immediately before merging, including when using admin privileges.
+It checks the open PR and both live branch tips, requires the applicable checks to have finished
+successfully and checks each initial checkout against the merge commit’s ordered parents on GitHub.
+The quality log must also contain the command for that pair. Suites tied to other or multiple PRs
+cannot supply required evidence. A missing result, partial rollup or expired log blocks verification.
+
+Keep the candidate checkout first in each required job. Before renaming jobs, narrowing path filters
+or upgrading checkout, stage compatible verification on the default branch while the existing jobs
+still run. Keep old and new jobs during the transition and remove old names only after the trusted
+policy requires their replacements. Regenerate results on the new base before landing dependent PRs.
+
+Wait for pending checks and rerun the command. If the inputs
+changed, refresh the branch and review the new result. Pass the verified head to
+`gh pr merge --match-head-commit`. This read-only check does not approve or merge anything.
 
 ### The scoreboard and its baselines
 
@@ -315,7 +343,10 @@ Which baseline gates a pull request:
   into a task PR.
 
 **Adding checked modules.** After the expanded `uv run --frozen mypy` passes, run
-`uv run --frozen python tools/quality_scoreboard.py --protect-mypy-additions` and review the diff.
+`uv run --frozen python -m tools.maintainer_inventory --sync` and review the diff.
+This refreshes both the protected counts and the guide from one inventory.
+Use `--check` to preview changes without writing. The older
+`tools/quality_scoreboard.py --protect-mypy-additions` updates only the scoreboard.
 Commit the new paths and updated counts with the change. A CLI or generated target can leave the
 handwritten count unchanged. The command preserves unrelated metrics and rejects removals, duplicate
 or missing paths, pending replacements and lower counts.
@@ -343,8 +374,10 @@ coverage metrics. Re-seed them with `--write`:
 ```sh
 # lint + size only; never give this file coverage metrics, or the lint job fails them as "not measured"
 uv run --frozen python tools/quality_scoreboard.py --write baseline/scoreboard-devel.json
-# coverage: copy scoreboard-ci.json from the coverage-scoreboard artifact of a green CI run of the
-# branch head (CI numbers, not a local run), or measure from a pytest-cov JSON report:
+# For coverage, verify a green CI run at the exact branch-head SHA. Select the artifact
+# coverage-scoreboard-<attempt> for the successful coverage attempt (e.g. coverage-scoreboard-2
+# for attempt 2) and copy scoreboard-ci.json. Never use a failed attempt's diagnostic snapshot.
+# To measure a pytest-cov JSON report locally instead, run the following command.
 uv run --frozen python tools/quality_scoreboard.py --write baseline/coverage-devel.json --coverage-json coverage.json
 ```
 
@@ -374,7 +407,7 @@ restores the source.
 uv run --frozen python tools/run_mutants.py --list                      # print the rows, run nothing
 uv run --frozen python tools/run_mutants.py --dry-run                   # validate every snippet + test path
 uv run --frozen python tools/run_mutants.py --only <id|finding|group>   # one row, finding or group
-uv run --frozen python tools/run_mutants.py --shard 2/12                # one round-robin CI shard
+uv run --frozen python tools/run_mutants.py --shard 2/14                # one round-robin CI shard
 uv run --frozen python tools/run_mutants.py --dry-run --paths a.py b.py  # rows touching these files
 uv run --frozen python tools/run_mutants.py --changed-since origin/main # rows this branch touches
 uv run --frozen python tools/run_mutants.py                             # every row (slow: ~20 s a row)
@@ -387,7 +420,7 @@ the rows touching the staged files, pre-push dry-runs every row, and a PR runs t
 touched rows. The full registry runs nightly; `gh workflow run quality.yml --ref <branch>` runs it
 for a branch.
 
-In CI the nightly `mutants` job is a 12-shard matrix; each shard runs `--shard I/N` with I/N taken from
+In CI the nightly `mutants` job is a 14-shard matrix; each shard runs `--shard I/N` with I/N taken from
 `strategy.job-index` / `strategy.job-total`, so editing the matrix can never leave a row unrun.
 When the slowest shard nears the job's `timeout-minutes`, add a shard or raise the timeout.
 

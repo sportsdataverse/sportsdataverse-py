@@ -1,0 +1,110 @@
+{
+ "season_id": "c9sgab9f9yx00z75",
+ "team_id": "9f08or2mffx81409",
+ "team_url": "https://www.womensprobaseballleague.com/teams/boston/",
+ "calculation_version": "baseball-v4",
+ "source_through": "2026-09-11T02:36:55Z",
+ "aggregation": "roster_player_sums",
+ "standing": {
+  "rank": 4,
+  "tied": false,
+  "team_id": "9f08or2mffx81409",
+  "team_name": "Boston Hunters",
+  "team_url": "https://www.womensprobaseballleague.com/teams/boston/",
+  "logo_url": "https://static.prestosports.com/action/sports/logos?rpi=WPBL001&sport=bsb",
+  "games_played": 15,
+  "wins": 4,
+  "losses": 11,
+  "ties": 0,
+  "winning_percentage": 0.267,
+  "games_behind": 6,
+  "runs_for": 86,
+  "runs_against": 134,
+  "run_differential": -48,
+  "hits_for": 111,
+  "errors": 35,
+  "team_lob": 112,
+  "home": {
+   "wins": 1,
+   "losses": 7,
+   "ties": 0
+  },
+  "away": {
+   "wins": 3,
+   "losses": 4,
+   "ties": 0
+  },
+  "last_ten": {
+   "wins": 2,
+   "losses": 8,
+   "ties": 0
+  },
+  "streak": {
+   "type": "L",
+   "length": 5
+  }
+ },
+ "batting": {
+  "batting_average": 0.267,
+  "on_base_percentage": 0.394,
+  "slugging_percentage": 0,
+  "ops": 0.394,
+  "games_played": 15,
+  "games_started": 0,
+  "plate_appearances": 0,
+  "at_bats": 416,
+  "runs": 86,
+  "hits": 111,
+  "doubles": 22,
+  "triples": 0,
+  "home_runs": 7,
+  "rbi": 68,
+  "walks": 74,
+  "hit_by_pitch": 15,
+  "strikeouts": 79,
+  "sacrifice_hits": 3,
+  "sacrifice_flies": 2,
+  "stolen_bases": 26,
+  "caught_stealing": 4,
+  "total_bases": 0,
+  "batter_lob": 0,
+  "hits_per_game": 7.4,
+  "runs_per_game": 5.733
+ },
+ "pitching": {
+  "games_played": 15,
+  "games_started": 15,
+  "outs_pitched": 306,
+  "innings_pitched": "102.0",
+  "hits_allowed": 172,
+  "runs_allowed": 134,
+  "earned_runs": 98,
+  "era": 6.73,
+  "walks": 77,
+  "strikeouts": 50,
+  "home_runs_allowed": 13,
+  "batters_faced": 573,
+  "pitch_count": 2131,
+  "wins": 4,
+  "losses": 11,
+  "saves": 0,
+  "pitcher_lob": 0
+ },
+ "fielding": {
+  "games_played": 15,
+  "games_started": 0,
+  "putouts": 306,
+  "assists": 111,
+  "errors": 35,
+  "total_chances": 452,
+  "double_plays": 0,
+  "passed_balls": 9,
+  "stolen_bases_allowed": 0,
+  "caught_stealing": 0,
+  "fielding_percentage": 0.923
+ },
+ "_request": {
+  "team_id": "9f08or2mffx81409",
+  "season_id": "c9sgab9f9yx00z75"
+ }
+}

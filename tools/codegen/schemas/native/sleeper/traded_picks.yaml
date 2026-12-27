@@ -1,8 +1,8 @@
 columns:
-- description: ''
+- description: "Draft round of the traded pick."
   name: round
   type: integer
-- description: ''
+- description: "Season of the draft the pick belongs to."
   name: season
   type: character
 - description: ''

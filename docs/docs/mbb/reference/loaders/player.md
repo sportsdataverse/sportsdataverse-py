@@ -1,7 +1,7 @@
 ---
 title: "MBB dataset loaders — Player"
 sidebar_label: "Player"
-sidebar_position: 2
+sidebar_position: 4
 description: "MBB dataset loaders — Player — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -43,7 +43,7 @@ Release: [espn_mens_college_basketball_player_boxscores](https://github.com/spor
 | `points` | Int32 | Points scored. |
 | `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
 | `ejected` | Boolean | TRUE if the player was ejected from the game. |
-| `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
+| `did_not_play` | Boolean | True when ESPN lists the player and they did not play; such a row has no minutes. To find who played, check minutes too: 700 to 1,400 rows in most seasons are false with no minutes. |
 | `athlete_jersey` | String | Athlete jersey number. |
 | `athlete_short_name` | String | Athlete short display name. |
 | `athlete_headshot_href` | String | Athlete headshot image URL. |
@@ -68,7 +68,18 @@ Release: [espn_mens_college_basketball_player_boxscores](https://github.com/spor
 | `opponent_team_color` | String | Opponent team primary color (hex). |
 | `opponent_team_alternate_color` | String | Opponent team alternate color (hex). |
 | `opponent_team_score` | Int32 | Opponent team's score. |
-| `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
+| `active` | Boolean | From 2026, true for the players ESPN has on the floor when the game ended, normally five a team; a player who finished on the bench is false. It does not mean active for the game. Not usable before 2026: only part of the games are marked before 2014, 2014 to 2024 are false on every row and 2025 is almost all null. |
+| `sc_fga` | Int64 | Second-chance field-goal attempts: the offense's attempts after its first offensive rebound of the possession (a missed end-of-period heave left out, as the box leaves it out). |
+| `sc_fgm` | Int64 | Second-chance field goals made. |
+| `sc_fg3a` | Int64 | Second-chance three-point attempts. |
+| `sc_fg3m` | Int64 | Second-chance threes made. |
+| `sc_fta` | Int64 | Second-chance free-throw attempts (the offense's technical free throws in the window included). |
+| `sc_ftm` | Int64 | Second-chance free throws made. |
+| `sc_fg_pts` | Int64 | Second-chance field-goal points: 2 * sc_fgm + sc_fg3m. |
+| `sc_ft_pts` | Int64 | Second-chance free-throw points: sc_ftm. |
+| `sc_pts` | Int64 | The player's second-chance points: sc_fg_pts + sc_ft_pts. |
+| `sc_ast` | Int64 | Second-chance field goals the player assisted (the make's play text names them as the passer). |
+| `sc_fg_pct` | Float64 | sc_fgm / sc_fga; null without an attempt. |
 
 ```python
 load_mbb_player_boxscore(seasons=2024)
@@ -117,6 +128,7 @@ Release: [espn_mens_college_basketball_player_season_stats](https://github.com/s
 | `stat_description` | String | ESPN's prose glossary definition of the statistic named in stat_name, for example defining assists as a pass to a teammate that leads directly to a field goal. |
 | `display_value` | String | Display-formatted value. |
 | `value` | Float64 | Numeric or string value field. |
+| `stat_source` | String | Where the value came from: "espn" (ESPN's season statistics) or "player_box" (computed from the player box scores, for a statistic ESPN's feed leaves out). |
 
 ```python
 load_mbb_player_season_stats(seasons=2025)

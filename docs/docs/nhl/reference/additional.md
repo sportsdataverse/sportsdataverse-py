@@ -29,12 +29,21 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [load_nhl_player_box](additional/sportsdataverse-data-releases.md#load_nhl_player_box) | Alias of load_nhl_player_boxscore() for naming parity with fastRhockey (R). |
 | [load_nhl_skater_box](additional/sportsdataverse-data-releases.md#load_nhl_skater_box) | Alias of load_nhl_skater_boxscores() for naming parity with fastRhockey (R). |
 | [load_nhl_team_box](additional/sportsdataverse-data-releases.md#load_nhl_team_box) | Alias of load_nhl_team_boxscore() for naming parity with fastRhockey (R). |
+| [nhl_teams](additional/sportsdataverse-data-releases.md#nhl_teams) | Load NHL team ID information and logos |
 
 ## NHL Web API
 
 | Function | Summary |
 |---|---|
 | [nhl_scoreboard](additional/nhl-web-api.md#nhl_scoreboard) | In-game scoreboard payload (renamed from `nhl_web_scoreboard`). |
+
+## NHL EDGE
+
+| Function | Summary |
+|---|---|
+| [nhl_edge_season](additional/nhl-edge.md#nhl_edge_season) | Fetch an NHL EDGE season as one wide row per skater, goalie or team. |
+| [nhl_edge_season_ids](additional/nhl-edge.md#nhl_edge_season_ids) | List the skaters, goalies or teams of a season, by NHL id. |
+| [nhl_edge_season_rows](additional/nhl-edge.md#nhl_edge_season_rows) | Turn NHL EDGE pages already fetched into one wide row per skater, goalie or team. |
 
 ## NHL Records
 
@@ -81,8 +90,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [nhl_game_pbp](additional/play-by-play-processing.md#nhl_game_pbp) | Fetch NHL games from the league's feed, during or after play, with expected goals on the unblocked shots. |
 | [nhl_microstat_pbp](additional/play-by-play-processing.md#nhl_microstat_pbp) | Fetch NHL games from api-web and return their plays in the microstat pbp contract. |
 | [nhl_pbp_disk](additional/play-by-play-processing.md#nhl_pbp_disk) | Read a saved ESPN NHL play-by-play payload from disk. |
+| [nhl_web_pbp_to_full](additional/play-by-play-processing.md#nhl_web_pbp_to_full) | Convert raw api-web play-by-play payloads to the shape of `load_nhl_pbp_full`, without a request. |
 | [nhl_web_pbp_to_microstat](additional/play-by-play-processing.md#nhl_web_pbp_to_microstat) | Convert raw api-web play-by-play payloads to the microstat pbp contract. |
 
 ## Models and calculators
@@ -113,7 +124,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nhl_line_games](additional/models-and-calculators.md#nhl_line_games) | Forward trios and defence pairs at 5v5: ice time together, and shots for and against, per game. |
 | [nhl_shooting_talent](additional/models-and-calculators.md#nhl_shooting_talent) | Each shooter's finishing talent: goals per expected goal, shrunk to their position's average. |
 | [nhl_shot_features](additional/models-and-calculators-2.md#nhl_shot_features) | Build the shot model's inputs: one row per unblocked shot, everything known before the puck left the stick. |
-| [nhl_shot_quality](additional/models-and-calculators-2.md#nhl_shot_quality) | Score every unblocked shot: the chance it scores, and the chance of each thing that happens if it does not. |
+| [nhl_shot_quality](additional/models-and-calculators-2.md#nhl_shot_quality) | Score every unblocked shot with a location: the chance it scores, and the chance of each thing if it does not. |
 | [nhl_shot_shift_context](additional/models-and-calculators-2.md#nhl_shot_shift_context) | How long both sides had been on the ice, and how long their penalties had left, when each shot was taken. |
 | [nhl_shot_value](additional/models-and-calculators-2.md#nhl_shot_value) | One row per shot attempt with danger, rebound, outcome, flurry-adjusted and score-adjusted xG. |
 | [nhl_shot_value_summary](additional/models-and-calculators-2.md#nhl_shot_value_summary) | Sum `nhl_shot_value` rows per shooter, team, goalie, game or any other of its columns. |
@@ -145,10 +156,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nhl_goalie_saves](additional/analytics.md#nhl_goalie_saves) | Starting goalie saves projection with a central interval, per goalie-game. |
 | [nhl_in_game_win_prob](additional/analytics.md#nhl_in_game_win_prob) | Per-play live home win probability from the bundled in-game logistic. |
 | [nhl_penalty_value](additional/analytics.md#nhl_penalty_value) | Per-player net penalty drawn/taken value. |
+| [nhl_player_projection](additional/analytics.md#nhl_player_projection) | Project every NHL skater's regular season from his last three. |
 | [nhl_player_props](additional/analytics.md#nhl_player_props) | Empirical-Bayes shots/points player-prop projections. |
 | [nhl_predict_games](additional/analytics.md#nhl_predict_games) | Vectorized pregame margin/win-prob/total (+ market edge) over a schedule. |
 | [nhl_score_distribution](additional/analytics.md#nhl_score_distribution) | Most likely final scores per game, from the regulation score model behind `nhl_predict_games`. |
 | [nhl_special_teams_value](additional/analytics.md#nhl_special_teams_value) | Per-skater share of power-play/penalty-kill value (goals) above/below the league rate. |
+| [nhl_starting_goalies](additional/analytics.md#nhl_starting_goalies) | Chance that each of a team's goalies starts, for every game played this season and each team's next one. |
 | [nhl_total_goals_distribution](additional/analytics.md#nhl_total_goals_distribution) | Distribution of the final-score total goals per game, from the same model as `nhl_score_distribution`. |
 | [nhl_zone_transitions](additional/analytics.md#nhl_zone_transitions) | Per-player controlled/dump entry & exit rates + xG-weighted values. |
 | [predict_margin](additional/analytics.md#predict_margin) | Expected home-minus-away goal margin. |

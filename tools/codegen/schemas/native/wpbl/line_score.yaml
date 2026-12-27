@@ -1,0 +1,33 @@
+schema: wpbl_line_score
+kind: dataframe
+columns:
+- name: game_id
+  type: character
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: is_home
+  type: logical
+  description: ''
+- name: record
+  type: character
+  description: ''
+- name: runs_by_inning
+  type: list
+  description: ''
+- name: runs
+  type: integer
+  description: ''
+- name: hits
+  type: integer
+  description: ''
+- name: errors
+  type: integer
+  description: ''
+- name: left_on_base
+  type: integer
+  description: ''

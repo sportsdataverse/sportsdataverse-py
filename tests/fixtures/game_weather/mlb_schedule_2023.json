@@ -1,0 +1,286 @@
+{
+ "dates": [
+  {
+   "games": [
+    {
+     "gamePk": 718777,
+     "status": {
+      "detailedState": "Final"
+     },
+     "venue": {
+      "location": {
+       "country": "USA"
+      },
+      "fieldInfo": {
+       "roofType": "Open"
+      }
+     },
+     "weather": {
+      "condition": "Sunny",
+      "temp": "42"
+     }
+    },
+    {
+     "gamePk": 718776,
+     "status": {
+      "detailedState": "Final"
+     },
+     "venue": {
+      "location": {
+       "country": "USA"
+      },
+      "fieldInfo": {
+       "roofType": "Dome"
+      }
+     },
+     "weather": {
+      "condition": "Dome",
+      "temp": "72"
+     }
+    }
+   ]
+  },
+  {
+   "games": [
+    {
+     "gamePk": 718671,
+     "status": {
+      "detailedState": "Final"
+     },
+     "venue": {
+      "location": {
+       "country": "USA"
+      },
+      "fieldInfo": {
+       "roofType": "Retractable"
+      }
+     },
+     "weather": {
+      "condition": "Clear",
+      "temp": "77"
+     }
+    }
+   ]
+  },
+  {
+   "games": [
+    {
+     "gamePk": 718622,
+     "status": {
+      "detailedState": "Final"
+     },
+     "venue": {
+      "location": {
+       "country": "Canada"
+      },
+      "fieldInfo": {
+       "roofType": "Retractable"
+      }
+     },
+     "weather": {
+      "condition": "Roof Closed",
+      "temp": "68"
+     }
+    }
+   ]
+  },
+  {
+   "games": [
+    {
+     "gamePk": 718598,
+     "status": {
+      "detailedState": "Final"
+     },
+     "venue": {
+      "location": {
+       "country": "USA"
+      },
+      "fieldInfo": {
+       "roofType": "Retractable"
+      }
+     },
+     "weather": {
+      "condition": "Roof Closed",
+      "temp": "72"
+     }
+    },
+    {
+     "gamePk": 718603,
+     "status": {
+      "detailedState": "Final"
+     },
+     "venue": {
+      "location": {
+       "country": "Canada"
+      },
+      "fieldInfo": {
+       "roofType": "Retractable"
+      }
+     },
+     "weather": {
+      "condition": "Clear",
+      "temp": "61"
+     }
+    }
+   ]
+  },
+  {
+   "games": [
+    {
+     "gamePk": 718203,
+     "resumeDate": "2023-05-14T16:35:00Z",
+     "status": {
+      "detailedState": "Final"
+     },
+     "venue": {
+      "location": {
+       "country": "USA"
+      },
+      "fieldInfo": {
+       "roofType": "Open"
+      }
+     },
+     "weather": {
+      "condition": "Cloudy",
+      "temp": "67"
+     }
+    }
+   ]
+  },
+  {
+   "games": [
+    {
+     "gamePk": 718203,
+     "resumedFrom": "2023-05-13T20:05:00Z",
+     "status": {
+      "detailedState": "Final"
+     },
+     "venue": {
+      "location": {
+       "country": "USA"
+      },
+      "fieldInfo": {
+       "roofType": "Open"
+      }
+     },
+     "weather": {
+      "condition": "Cloudy",
+      "temp": "67"
+     }
+    }
+   ]
+  },
+  {
+   "games": [
+    {
+     "gamePk": 717637,
+     "status": {
+      "detailedState": "Final"
+     },
+     "venue": {
+      "location": {
+       "country": "United Kingdom"
+      },
+      "fieldInfo": {
+       "roofType": "Open"
+      }
+     },
+     "weather": {
+      "condition": "Cloudy",
+      "temp": "81"
+     }
+    }
+   ]
+  },
+  {
+   "games": [
+    {
+     "gamePk": 716581,
+     "status": {
+      "detailedState": "Postponed"
+     },
+     "venue": {
+      "location": {
+       "country": "USA"
+      },
+      "fieldInfo": {
+       "roofType": "Open"
+      }
+     },
+     "weather": {
+      "condition": "Sunny",
+      "temp": "68"
+     }
+    }
+   ]
+  },
+  {
+   "games": [
+    {
+     "gamePk": 716581,
+     "status": {
+      "detailedState": "Final"
+     },
+     "venue": {
+      "location": {
+       "country": "USA"
+      },
+      "fieldInfo": {
+       "roofType": "Open"
+      }
+     },
+     "weather": {
+      "condition": "Sunny",
+      "temp": "68"
+     }
+    }
+   ]
+  },
+  {
+   "games": [
+    {
+     "gamePk": 716404,
+     "resumeDate": "2023-10-02T17:10:00Z",
+     "status": {
+      "detailedState": "Completed Early"
+     },
+     "venue": {
+      "location": {
+       "country": "USA"
+      },
+      "fieldInfo": {
+       "roofType": "Open"
+      }
+     },
+     "weather": {
+      "condition": "Cloudy",
+      "temp": "62"
+     }
+    }
+   ]
+  },
+  {
+   "games": [
+    {
+     "gamePk": 716404,
+     "resumedFrom": "2023-09-28T23:10:00Z",
+     "status": {
+      "detailedState": "Completed Early"
+     },
+     "venue": {
+      "location": {
+       "country": "USA"
+      },
+      "fieldInfo": {
+       "roofType": "Open"
+      }
+     },
+     "weather": {
+      "condition": "Cloudy",
+      "temp": "62"
+     }
+    }
+   ]
+  }
+ ]
+}

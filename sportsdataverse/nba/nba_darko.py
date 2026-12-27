@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from typing import Dict, Generator, List, Tuple, Union
 
@@ -9,6 +10,8 @@ import numpy as np
 import pandas as pd
 import polars as pl
 from scipy.optimize import minimize
+
+_LOG = logging.getLogger(__name__)
 
 
 @dataclass
@@ -222,7 +225,9 @@ def _fit_noise_params(
     carry-forward) a genuinely low-autocorrelation-but-skilled panel; this is acceptable for
     season-to-season NBA ratings where cross-sectional persistence ``ρ ≈ 0.9+`` is the norm.
 
-    Deterministic (no RNG). Falls back to ``defaults`` if optimization fails/non-finite.
+    Deterministic (no RNG). Numerical failures and unsuccessful or non-finite
+    fits log the reason and use the defaults before applying the moment floor.
+    Programming errors propagate. Diagnostics omit player data and exception text.
 
     Args:
         panel: ``player_id``, ``season``, ``rating`` (+ optional ``weight``) panel.
@@ -239,10 +244,20 @@ def _fit_noise_params(
     q_mle, ob = defaults
     try:
         res = minimize(_neg_loglik, x0, args=(series, aging_curve), method="Nelder-Mead")
-        if res.success and np.all(np.isfinite(res.x)):
-            q_mle, ob = float(np.exp(res.x[0])), float(np.exp(res.x[1]))
-    except Exception:
-        pass
+    except (FloatingPointError, OverflowError, np.linalg.LinAlgError) as exc:
+        _LOG.warning("DARKO using default noise parameters after %s", type(exc).__name__)
+    else:
+        if not res.success:
+            _LOG.warning("DARKO using default noise parameters after optimizer non-convergence")
+        elif not np.all(np.isfinite(res.x)):
+            _LOG.warning("DARKO using default noise parameters after non-finite log estimate")
+        else:
+            with np.errstate(over="ignore"):
+                q_estimate, obs_estimate = np.exp(res.x)
+            if np.isfinite(q_estimate) and np.isfinite(obs_estimate):
+                q_mle, ob = float(q_estimate), float(obs_estimate)
+            else:
+                _LOG.warning("DARKO using default noise parameters after non-finite variance")
     # Moment-based lower bound: prevent q collapsing to zero on low-persistence panels.
     rho = _lag1_autocorr(series)
     rho_clamped = max(_rho_min, min(0.99, rho))

@@ -9,6 +9,9 @@ from tools.hooks.run_provider_regressions import (
     FOOTBALL,
     NCAA,
     NHL_SCORING,
+    HOCKEYTECH,
+    MAIN_HISTORY,
+    FEED_REPLAY,
     WBB_EXPORTS,
     NFL,
     ROOT,
@@ -39,6 +42,31 @@ def test_provider_regressions_follow_inputs_and_callers():
     assert selected_tests(["docs/index.md"]) == ()
 
 
+def test_new_shot_games_and_attempts_replay_their_consumers():
+    for path in (
+        "sportsdataverse/hockeytech/_canon_adapt.py",
+        "tests/fixtures/hockeytech/shot_games/2027/december/qmjhl_33082.json.gz",
+        "tests/hockeytech/shot_panels.py",
+        *HOCKEYTECH,
+    ):
+        assert selected_tests([path, path]) == HOCKEYTECH
+    for path in (
+        "tools/main_checks.py",
+        "tools/weekly_checks.py",
+        "tests/tools/main_attempts.json",
+        "tests/fixtures/ci/retry-30357513488.json",
+        *MAIN_HISTORY,
+    ):
+        assert selected_tests([path, path]) == MAIN_HISTORY
+
+
+def test_hockey_consumers_share_the_model_and_fit_checks():
+    assert selected_tests(["tools/fit_nhl_replacement_level.py"]) == PWHL + NHL_SCORING
+    assert selected_tests(["tests/fixtures/nhl_player_impact/pre_2070/shot_value.parquet"]) == PWHL + NHL_SCORING
+    assert selected_tests(["tools/fit_pwhl_impact_rates.py"]) == PWHL
+    assert "tests/test_dl_utils.py" in selected_tests(["sportsdataverse/dl_utils.py"])
+
+
 def test_provider_regression_suite_is_complete_and_present():
     tests = (
         NCAA
@@ -51,12 +79,27 @@ def test_provider_regression_suite_is_complete_and_present():
         + PWHL
         + WBB_EXPORTS
         + NHL_SCORING
+        + FEED_REPLAY
+        + HOCKEYTECH
+        + MAIN_HISTORY
         + tuple(TOOL_TESTS.values())
     )
     assert selected_tests([".github/workflows/quality.yml"]) == tests
     assert selected_tests(list(reversed(tests))) == tests
     for path in tests:
         assert (ROOT / path).is_file(), path
+
+
+def test_wpbl_and_mls_sources_fixtures_and_metadata_select_the_replay():
+    for path in (
+        "sportsdataverse/baseball/wpbl/wpbl_parsers.py",
+        "sportsdataverse/soccer/mls/mls_api_parsers.py",
+        "tests/fixtures/wpbl/batting.json",
+        "tests/fixtures/mls_api/match_events.json",
+        "tools/codegen/endpoints/wpbl.yaml",
+        "tools/codegen/schemas/native/mls_api/match_events.yaml",
+    ):
+        assert selected_tests([path, path]).count(FEED_REPLAY[0]) == 1
 
 
 def test_windows_handoff_is_explicit_even_when_linux_fails(monkeypatch, tmp_path):

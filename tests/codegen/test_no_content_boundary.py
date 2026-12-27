@@ -510,6 +510,16 @@ _LOOKUPS = {
         "_page",
         lambda R: R._get("https://www.aba-liga.com" + R.LIVE + "/create_json.php", {"game_no": 1, "season": 2025}),
     ),
+    "hunbasket plays behind a shot chart": (
+        "basketball.hunbasket.hunbasket_runtime",
+        "_body",
+        lambda R: R._get(R.HOST + "/dobasterkep/2026/hun_1"),
+    ),
+    "hunbasket a season of several stages": (
+        "basketball.hunbasket.hunbasket_runtime",
+        "_page",
+        lambda R: R._get(R.HOST + "/menetrend-teljes/2026"),
+    ),
     "fiba page-URL lookups": (
         "basketball.fiba_hub.fiba_runtime",
         "_page_url",

@@ -1,7 +1,7 @@
 """Parsers for the generated ``tpbl`` wrappers (TPBL, Taiwan's Taipei Professional Basketball League).
 
-The source is the Laravel JSON API behind tpbl.basketball (``https://api.tpbl.basketball/api``): 11 keyless GET
-routes, no play-by-play. Each public ``parse_tpbl_*`` takes what the wrapper returns with ``return_parsed=False``
+The source is the Laravel JSON API behind tpbl.basketball (``https://api.tpbl.basketball/api``): 12 keyless GET
+routes. Each public ``parse_tpbl_*`` takes what the wrapper returns with ``return_parsed=False``
 (the JSON body, a list wrapped as ``{"data": [...]}``, with the request stamped under ``_request`` by
 ``tpbl_runtime``) or a bare body, and follows the package parser contract: a polars frame by default, pandas with
 ``return_as_pandas=True``, snake_case columns, and a zero-row frame with the documented columns and dtypes, never an
@@ -43,6 +43,13 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse.basketball.tpbl.tpbl_stats import (
+    _LOG_PERCENTAGES,
+    _LOG_STATS,
+    _PLAYER_STATS,
+    _TEAM_PERIOD_STATS,
+    _TEAM_TOTAL_STATS,
+)
 from sportsdataverse.errors import _data_only
 
 __all__ = [
@@ -53,6 +60,7 @@ __all__ = [
     "parse_tpbl_divisions",
     "parse_tpbl_game",
     "parse_tpbl_games",
+    "parse_tpbl_pbp",
     "parse_tpbl_player_games",
     "parse_tpbl_player_shots",
     "parse_tpbl_referees",
@@ -71,335 +79,6 @@ _REQUEST = "_request"
 N, S, F, B = pl.Int64, pl.String, pl.Float64, pl.Boolean
 D, DT = pl.Date, pl.Datetime("us")
 _LABEL = re.compile(r"^\s*(\d{4})\s*-\s*(\d{4})")
-
-# Stat columns, in the API's own order. Names are the API's; the text duplicates ('12/21') and the
-# placeholders that are always null on a player line are left out.
-_PLAYER_STATS = (
-    "time_on_court",
-    "score",
-    "plus_minus",
-    "field_goals_made",
-    "field_goals_missed",
-    "field_goals_attempted",
-    "field_goals_percentage",
-    "two_pointers_made",
-    "two_pointers_missed",
-    "two_pointers_attempted",
-    "two_pointers_percentage",
-    "three_pointers_made",
-    "three_pointers_missed",
-    "three_pointers_attempted",
-    "three_pointers_percentage",
-    "free_throws_made",
-    "free_throws_missed",
-    "free_throws_attempted",
-    "free_throws_percentage",
-    "rebounds",
-    "defensive_rebounds",
-    "offensive_rebounds",
-    "defensive_fouls",
-    "offensive_fouls",
-    "personal_fouls",
-    "fouls",
-    "assists",
-    "steals",
-    "blocks",
-    "turnovers",
-    "points_in_paint",
-    "second_chance_points",
-    "fast_break_points",
-    "efficiency",
-    "efg",
-    "tsp",
-    "pir",
-    "field_goals_made_in_the_paint",
-    "field_goals_missed_in_the_paint",
-    "field_goals_attempted_in_the_paint",
-    "field_goals_made_on_fast_break",
-    "field_goals_missed_on_fast_break",
-    "field_goals_attempted_on_fast_break",
-    "field_goals_made_on_second_chance",
-    "field_goals_missed_on_second_chance",
-    "field_goals_attempted_on_second_chance",
-    "technical_fouls",
-    "unsportsmanlike_fouls",
-    "disqualifying_fouls",
-    "bad_pass_turnovers",
-    "ball_handling_turnovers",
-    "out_of_bounds_turnovers",
-    "travel_turnovers",
-    "three_seconds_turnovers",
-    "five_seconds_turnovers",
-    "back_court_turnovers",
-    "offensive_goal_tending_turnovers",
-    "double_dribble_turnovers",
-    "carry_turnovers",
-    "offensive_foul_turnovers",
-    "other_turnovers",
-    "points_off_turnovers",
-    "two_pointers_jump_shot_made",
-    "two_pointers_jump_shot_missed",
-    "two_pointers_jump_shot_attempted",
-    "three_pointers_jump_shot_made",
-    "three_pointers_jump_shot_missed",
-    "three_pointers_jump_shot_attempted",
-    "two_pointers_layup_made",
-    "two_pointers_layup_missed",
-    "two_pointers_layup_attempted",
-    "two_pointers_driving_layup_made",
-    "two_pointers_driving_layup_missed",
-    "two_pointers_driving_layup_attempted",
-    "two_pointers_dunk_made",
-    "two_pointers_dunk_missed",
-    "two_pointers_dunk_attempted",
-    "two_pointers_putback_dunk_made",
-    "two_pointers_putback_dunk_missed",
-    "two_pointers_putback_dunk_attempted",
-    "two_pointers_putback_tip_in_made",
-    "two_pointers_putback_tip_in_missed",
-    "two_pointers_putback_tip_in_attempted",
-    "two_pointers_alley_oop_made",
-    "two_pointers_alley_oop_missed",
-    "two_pointers_alley_oop_attempted",
-    "two_pointers_hook_shot_made",
-    "two_pointers_hook_shot_missed",
-    "two_pointers_hook_shot_attempted",
-    "three_pointers_hook_shot_made",
-    "three_pointers_hook_shot_missed",
-    "three_pointers_hook_shot_attempted",
-    "two_pointers_floating_jump_shot_made",
-    "two_pointers_floating_jump_shot_missed",
-    "two_pointers_floating_jump_shot_attempted",
-    "three_pointers_floating_jump_shot_made",
-    "three_pointers_floating_jump_shot_missed",
-    "three_pointers_floating_jump_shot_attempted",
-    "two_pointers_fadeaway_jump_shot_made",
-    "two_pointers_fadeaway_jump_shot_missed",
-    "two_pointers_fadeaway_jump_shot_attempted",
-    "three_pointers_fadeaway_jump_shot_made",
-    "three_pointers_fadeaway_jump_shot_missed",
-    "three_pointers_fadeaway_jump_shot_attempted",
-    "two_pointers_turnaround_jump_shot_made",
-    "two_pointers_turnaround_jump_shot_missed",
-    "two_pointers_turnaround_jump_shot_attempted",
-    "three_pointers_turnaround_jump_shot_made",
-    "three_pointers_turnaround_jump_shot_missed",
-    "three_pointers_turnaround_jump_shot_attempted",
-    "two_pointers_step_back_jump_shot_made",
-    "two_pointers_step_back_jump_shot_missed",
-    "two_pointers_step_back_jump_shot_attempted",
-    "three_pointers_step_back_jump_shot_made",
-    "three_pointers_step_back_jump_shot_missed",
-    "three_pointers_step_back_jump_shot_attempted",
-    "two_pointers_pull_up_jump_shot_made",
-    "two_pointers_pull_up_jump_shot_missed",
-    "two_pointers_pull_up_jump_shot_attempted",
-    "three_pointers_pull_up_jump_shot_made",
-    "three_pointers_pull_up_jump_shot_missed",
-    "three_pointers_pull_up_jump_shot_attempted",
-)
-_TEAM_TOTAL_STATS = (
-    "field_goals_made",
-    "field_goals_missed",
-    "field_goals_attempted",
-    "field_goals_percentage",
-    "two_pointers_made",
-    "two_pointers_missed",
-    "two_pointers_attempted",
-    "two_pointers_percentage",
-    "three_pointers_made",
-    "three_pointers_missed",
-    "three_pointers_attempted",
-    "three_pointers_percentage",
-    "free_throws_made",
-    "free_throws_missed",
-    "free_throws_attempted",
-    "free_throws_percentage",
-    "won_score",
-    "total_won_score",
-    "lost_score",
-    "total_lost_score",
-    "rebounds",
-    "defensive_rebounds",
-    "offensive_rebounds",
-    "defensive_fouls",
-    "offensive_fouls",
-    "personal_fouls",
-    "fouls",
-    "assists",
-    "steals",
-    "blocks",
-    "turnovers",
-    "points_in_paint",
-    "second_chance_points",
-    "fast_break_points",
-)
-_TEAM_PERIOD_STATS = (
-    "won_score",
-    "time_on_court",
-    "lost_score",
-    "total_won_score",
-    "total_lost_score",
-    "field_goals_made",
-    "field_goals_missed",
-    "field_goals_attempted",
-    "field_goals_percentage",
-    "two_pointers_made",
-    "two_pointers_missed",
-    "two_pointers_attempted",
-    "two_pointers_percentage",
-    "three_pointers_made",
-    "three_pointers_missed",
-    "three_pointers_attempted",
-    "three_pointers_percentage",
-    "free_throws_made",
-    "free_throws_missed",
-    "free_throws_attempted",
-    "free_throws_percentage",
-    "rebounds",
-    "defensive_rebounds",
-    "offensive_rebounds",
-    "defensive_fouls",
-    "offensive_fouls",
-    "personal_fouls",
-    "fouls",
-    "assists",
-    "steals",
-    "blocks",
-    "turnovers",
-    "points_in_paint",
-    "second_chance_points",
-    "fast_break_points",
-)
-_LOG_STATS = (
-    "score",
-    "rebounds",
-    "assists",
-    "steals",
-    "blocks",
-    "turnovers",
-    "fouls",
-    "roster_fouls",
-    "bench_fouls",
-    "time_on_court",
-    "two_pointers_made",
-    "two_pointers_missed",
-    "two_pointers_attempted",
-    "three_pointers_made",
-    "three_pointers_missed",
-    "three_pointers_attempted",
-    "free_throws_made",
-    "free_throws_missed",
-    "free_throws_attempted",
-    "field_goals_made",
-    "field_goals_missed",
-    "field_goals_attempted",
-    "field_goals_made_in_the_paint",
-    "field_goals_missed_in_the_paint",
-    "field_goals_attempted_in_the_paint",
-    "field_goals_made_on_fast_break",
-    "field_goals_missed_on_fast_break",
-    "field_goals_attempted_on_fast_break",
-    "field_goals_made_on_second_chance",
-    "field_goals_missed_on_second_chance",
-    "field_goals_attempted_on_second_chance",
-    "defensive_rebounds",
-    "offensive_rebounds",
-    "offensive_fouls",
-    "defensive_fouls",
-    "personal_fouls",
-    "technical_fouls",
-    "unsportsmanlike_fouls",
-    "disqualifying_fouls",
-    "bad_pass_turnovers",
-    "ball_handling_turnovers",
-    "out_of_bounds_turnovers",
-    "travel_turnovers",
-    "three_seconds_turnovers",
-    "five_seconds_turnovers",
-    "back_court_turnovers",
-    "offensive_goal_tending_turnovers",
-    "double_dribble_turnovers",
-    "carry_turnovers",
-    "offensive_foul_turnovers",
-    "other_turnovers",
-    "plus_minus",
-    "fast_break_points",
-    "second_chance_points",
-    "points_in_paint",
-    "points_off_turnovers",
-    "two_pointers_jump_shot_made",
-    "two_pointers_jump_shot_missed",
-    "two_pointers_jump_shot_attempted",
-    "three_pointers_jump_shot_made",
-    "three_pointers_jump_shot_missed",
-    "three_pointers_jump_shot_attempted",
-    "two_pointers_layup_made",
-    "two_pointers_layup_missed",
-    "two_pointers_layup_attempted",
-    "two_pointers_driving_layup_made",
-    "two_pointers_driving_layup_missed",
-    "two_pointers_driving_layup_attempted",
-    "two_pointers_dunk_made",
-    "two_pointers_dunk_missed",
-    "two_pointers_dunk_attempted",
-    "two_pointers_putback_dunk_made",
-    "two_pointers_putback_dunk_missed",
-    "two_pointers_putback_dunk_attempted",
-    "two_pointers_putback_tip_in_made",
-    "two_pointers_putback_tip_in_missed",
-    "two_pointers_putback_tip_in_attempted",
-    "two_pointers_alley_oop_made",
-    "two_pointers_alley_oop_missed",
-    "two_pointers_alley_oop_attempted",
-    "two_pointers_hook_shot_made",
-    "two_pointers_hook_shot_missed",
-    "two_pointers_hook_shot_attempted",
-    "three_pointers_hook_shot_made",
-    "three_pointers_hook_shot_missed",
-    "three_pointers_hook_shot_attempted",
-    "two_pointers_floating_jump_shot_made",
-    "two_pointers_floating_jump_shot_missed",
-    "two_pointers_floating_jump_shot_attempted",
-    "three_pointers_floating_jump_shot_made",
-    "three_pointers_floating_jump_shot_missed",
-    "three_pointers_floating_jump_shot_attempted",
-    "two_pointers_fadeaway_jump_shot_made",
-    "two_pointers_fadeaway_jump_shot_missed",
-    "two_pointers_fadeaway_jump_shot_attempted",
-    "three_pointers_fadeaway_jump_shot_made",
-    "three_pointers_fadeaway_jump_shot_missed",
-    "three_pointers_fadeaway_jump_shot_attempted",
-    "two_pointers_turnaround_jump_shot_made",
-    "two_pointers_turnaround_jump_shot_missed",
-    "two_pointers_turnaround_jump_shot_attempted",
-    "three_pointers_turnaround_jump_shot_made",
-    "three_pointers_turnaround_jump_shot_missed",
-    "three_pointers_turnaround_jump_shot_attempted",
-    "two_pointers_step_back_jump_shot_made",
-    "two_pointers_step_back_jump_shot_missed",
-    "two_pointers_step_back_jump_shot_attempted",
-    "three_pointers_step_back_jump_shot_made",
-    "three_pointers_step_back_jump_shot_missed",
-    "three_pointers_step_back_jump_shot_attempted",
-    "two_pointers_pull_up_jump_shot_made",
-    "two_pointers_pull_up_jump_shot_missed",
-    "two_pointers_pull_up_jump_shot_attempted",
-    "three_pointers_pull_up_jump_shot_made",
-    "three_pointers_pull_up_jump_shot_missed",
-    "three_pointers_pull_up_jump_shot_attempted",
-    "efficiency",
-    "pir",
-)
-_LOG_PERCENTAGES = (
-    "two_pointers_percentage",
-    "three_pointers_percentage",
-    "free_throws_percentage",
-    "field_goals_percentage",
-    "turnovers_percentage",
-    "efg",
-    "tsp",
-)
 
 
 def _stat_dtype(name: str) -> Any:
@@ -561,6 +240,32 @@ _ROSTER_SPEC: Spec = {
 _SHOT: Spec = {"rounds": S, "is_made": B, "point_x": N, "point_y": N, "offense_basket": N}
 _TEAM_SHOTS_SPEC: Spec = {"division_id": N, "team_id": N, **_SHOT}
 _PLAYER_SHOTS_SPEC: Spec = {"division_id": N, "player_id": N, **{k: v for k, v in _SHOT.items() if k != "rounds"}}
+_PBP_SPEC: Spec = {
+    "game_id": N,
+    "play_num": N,
+    "period": N,
+    "seconds_left": F,
+    "event_type": S,
+    "event_outcome": S,
+    "shot_type": S,
+    "is_made": B,
+    "points": N,
+    "side": S,
+    "team_id": N,
+    "gohoops_squad_id": N,
+    "team": S,
+    "player_id": N,
+    "gohoops_person_id": N,
+    "gohoops_roster_id": N,
+    "player": S,
+    "number": S,
+    "home_score": N,
+    "away_score": N,
+    "point_x": N,
+    "point_y": N,
+    "offense_basket": N,
+    "event_order": N,
+}
 _PLAYER_GAMES_SPEC: Spec = {
     "player_id": N,
     "gohoops_person_id": N,
@@ -598,6 +303,7 @@ SPECS: Dict[str, Spec] = {
     "box_player_periods": _BOX_PLAYER_PERIODS_SPEC,
     "box_teams": _BOX_TEAMS_SPEC,
     "box_team_periods": _BOX_TEAM_PERIODS_SPEC,
+    "pbp": _PBP_SPEC,
     "roster": _ROSTER_SPEC,
     "team_shots": _TEAM_SHOTS_SPEC,
     "player_shots": _PLAYER_SHOTS_SPEC,
@@ -607,16 +313,13 @@ SPECS: Dict[str, Spec] = {
 
 # ----------------------------------------------------------------------------- coercion helpers
 def _i(v: Any) -> Optional[int]:
-    """An int from an int, an integral float or a digit string; ``None`` otherwise (a bool is not an id)."""
-    if isinstance(v, bool) or v is None:
-        return None
-    if isinstance(v, int):
-        return v
-    if isinstance(v, float):
-        return int(v) if v.is_integer() else None
-    if isinstance(v, str) and re.fullmatch(r"-?\d+", v.strip()):
-        return int(v.strip())
-    return None
+    """An int from an int, an integral float or a digit string; ``None`` otherwise (a bool is not an id), and for a
+    number that does not fit an ``Int64`` column."""
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)
+    elif isinstance(v, str) and re.fullmatch(r"-?\d{1,19}", v.strip()):
+        v = int(v.strip())
+    return v if type(v) is int and -(2**63) <= v < 2**63 else None
 
 
 def _f(v: Any) -> Optional[float]:
@@ -666,6 +369,10 @@ def _dict(v: Any) -> Dict[str, Any]:
     return v if isinstance(v, dict) else {}
 
 
+def _dicts(v: Any) -> List[Dict[str, Any]]:
+    return [r for r in v if isinstance(r, dict)] if isinstance(v, list) else []
+
+
 def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
@@ -691,7 +398,7 @@ def _body(raw: Any) -> Tuple[Any, Dict[str, Any]]:
 
 def _list(raw: Any) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     body, req = _body(raw)
-    return ([r for r in body if isinstance(r, dict)] if isinstance(body, list) else []), req
+    return _dicts(body), req
 
 
 def _season_ctx(req: Dict[str, Any]) -> Dict[str, Any]:
@@ -1223,6 +930,97 @@ def parse_tpbl_box_team_periods(
 
 
 # ----------------------------------------------------------------------------- division and player routes
+_WORTH = {"FreeThrow": 1, "TwoPointer": 2, "ThreePointer": 3}
+
+
+def _play_points(event: Dict[str, Any]) -> Optional[int]:
+    """The points a play made: 0 for a miss, ``None`` when it is no shot. ``AndOne`` is a made shot with a foul."""
+    worth = _WORTH.get(str(event.get("event_type")))
+    return None if worth is None else worth if event.get("event_outcome") in ("Made", "AndOne") else 0
+
+
+def _shot_key(shot: Dict[str, Any], period: Any, made: Any) -> str:
+    """What names a shot in both lists of the plays. Two shots of one player can share all of it, mostly two free throws;
+    they are then matched in the order of the lists."""
+    who = (_at(shot, "team", "id"), _at(shot, "player", "id"))
+    return repr((shot.get("order"), period, shot.get("event_type"), *who, made))
+
+
+@_data_only
+def parse_tpbl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+    """Play-by-play of one finished game (``/games/{game_id}/broadcasts``).
+
+    Args:
+        raw: the body ``tpbl_pbp(..., return_parsed=False)`` returns (with ``_request`` stamped).
+        return_as_pandas: return a pandas frame instead of polars.
+        columns: documented columns to guarantee (added as nulls when missing).
+
+    Returns:
+        One row per play, in the order of the feed, substitutions included (``event_type`` ``Rotation``, one row for
+        each player who enters or leaves). ``is_made`` and ``points`` are null for a play that is no shot;
+        ``event_outcome`` ``AndOne`` is a made shot with a foul. ``home_score`` and ``away_score`` are the score after
+        the play (the API sends the one before it). ``point_x`` and ``point_y`` are the shot's place in millimeters, as
+        in ``tpbl_team_shots``, null for free throws. ``seconds_left`` counts down in the quarter; the scorer enters
+        plays late now and then, so it can go up from one row to the next. ``player`` is null for a team's play (a team
+        rebound, a timeout). ``game_id`` is null on a bare body. A body without plays gives a zero-row frame.
+        Bad input is a typed zero-row frame.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.tpbl import tpbl_pbp
+
+            plays = tpbl_pbp(game_id=6)
+    """
+    body, req = _body(raw)
+    events = [(q, e) for q in _dicts(_at(body, "rounds")) for e in _dicts(q.get("events"))]
+    # the second list has the places; a shot that was entered late can stand elsewhere in it
+    spots: Dict[str, List[Dict[str, Any]]] = {}
+    for s in _dicts(_at(body, "score_events")):
+        spots.setdefault(_shot_key(s, s.get("round"), s.get("is_made")), []).append(s)
+    rows = []
+    for i, (quarter, e) in enumerate(events):
+        team, player = _dict(e.get("team")), _dict(e.get("player"))
+        team_id, points, left = _i(team.get("id")), _play_points(e), _f(e.get("event_quarter_time"))
+        same = [] if points is None else spots.get(_shot_key(e, quarter.get("round"), points > 0), [])
+        spot = same.pop(0) if same and e.get("event_type") != "FreeThrow" else {}
+        before = {s: _dict(_at(e, "current_points", f"{s}_team")) for s in _SIDES}
+        side = next((s for s in _SIDES if team_id is not None and _i(before[s].get("id")) == team_id), None)
+        score = {s: _i(before[s].get("points")) for s in _SIDES}
+        had = score.get(side) if side else None
+        if side and points and had is not None:
+            score[side] = had + points
+        rows.append(
+            {
+                "game_id": _i(req.get("game_id")),
+                "play_num": i + 1,
+                "period": _i(quarter.get("round")),
+                "seconds_left": None if left is None else left / 1000,
+                "event_type": _s(e.get("event_type")),
+                "event_outcome": _s(e.get("event_outcome")),
+                "shot_type": _s(e.get("shoot_action")),
+                "is_made": None if points is None else points > 0,
+                "points": points,
+                "side": side,
+                "team_id": team_id,
+                "gohoops_squad_id": _i(team.get("gohoops_squad_id")),
+                "team": _s(team.get("name")),
+                "player_id": _i(player.get("id")),
+                "gohoops_person_id": _i(player.get("gohoops_id")),
+                "gohoops_roster_id": _i(player.get("gohoops_roster_id")),
+                "player": _s(player.get("name")),
+                "number": _s(player.get("number")),
+                "home_score": score["home"],
+                "away_score": score["away"],
+                "point_x": _i(spot.get("event_point_X")),
+                "point_y": _i(spot.get("event_point_Y")),
+                "offense_basket": _i(e.get("offense_basket")),
+                "event_order": _i(e.get("order")),
+            }
+        )
+    return _frame(rows, _PBP_SPEC, columns, return_as_pandas)
+
+
 @_data_only
 def parse_tpbl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
     """The roster of one team in one division (``/divisions/{division_id}/teams/{team_id}/players``).

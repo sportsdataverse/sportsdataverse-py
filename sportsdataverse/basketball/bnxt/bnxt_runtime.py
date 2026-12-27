@@ -483,8 +483,6 @@ def _c_overview(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -
 
 def _c_box(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
     ident = _game(ids["gameId"])
-    if not _same(ident["competition_id"], ids["competitionId"]):
-        raise _fail(f"{where}: out of scope: game {ids['gameId']} is of competition {ident['competition_id']}")
     rows = _data_list(body, where)
     if len(rows) != 2 or sorted(r.get("is_home") is True for r in rows) != [False, True]:
         raise _fail(f"{where}: not two teams, one home and one away")
@@ -501,16 +499,22 @@ def _c_box(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> Non
 
 
 _PERIOD_MARKER = 1101
+_TIMEOUT = 1011
 
 
 def _c_film(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
     ident = _game(ids["gameId"])
-    if not _same(ident["competition_id"], ids["competitionId"]):
-        raise _fail(f"{where}: out of scope: game {ids['gameId']} is of competition {ident['competition_id']}")
     rows = _data_list(body, where)
     orders = [r.get("order") for r in rows]
-    if not all(_is_int(o) for o in orders) or orders != sorted(set(orders)):  # type: ignore[type-var]
-        raise _fail(f"{where}: event order is not strictly increasing")
+    if not all(_is_int(o) for o in orders) or sorted(orders) != list(range(len(orders))):  # type: ignore[type-var]
+        raise _fail(f"{where}: an event order is missing or there twice")
+    if orders != sorted(orders):  # type: ignore[type-var]
+        # in four games of 2023-24 timeouts have each other's numbers; the rows come as the clock has them
+        others = [r["order"] for r in rows if r.get("event_code") != _TIMEOUT]
+        clock = [[r.get(k) for k in ("period", "minute", "second")] for r in rows]
+        timed = all(_is_int(v) for at in clock for v in at)
+        if others != sorted(others) or not timed or clock != sorted(clock):
+            raise _fail(f"{where}: the events are neither in their order nor in the clock's")
     want = {True: ident["home"], False: ident["away"]}
     for r in rows:
         home, tid = r.get("is_home"), _get_in(r, "team", "id")
@@ -642,11 +646,15 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
             q[name] = _int_arg(q[name], name)
     canonical = pattern.pattern.strip("^$")
     path = re.sub(r"\(\?P<(\w+)>\[\^/\]\+\)", lambda mm: str(ids[mm.group(1)]), canonical)
-    if check in _GATED:  # the gate reads the game first, so an unfinished game costs one request
-        with _rt._no_content_unknown(f"{base.netloc}/schedule/find/{ids['gameId']} (the finished-game check)"):
-            _game(ids["gameId"])
-    body = _scrub_personal(_call(path, q or None))
     where = f"{base.netloc}{path}"
+    if check in _GATED:  # the gate reads the game first: an unfinished game or another competition's costs one request
+        with _rt._no_content_unknown(f"{base.netloc}/schedule/find/{ids['gameId']} (the finished-game check)"):
+            ident = _game(ids["gameId"])
+        if "competitionId" in ids and not _same(ident["competition_id"], ids["competitionId"]):
+            if ident["competition_id"] is None:
+                _finished.pop(ids["gameId"], None)  # sent without its competition: ask again next time
+            raise _fail(f"{where}: out of scope: game {ids['gameId']} is of competition {ident['competition_id']}")
+    body = _scrub_personal(_call(path, q or None))
     check(body, ids, q, where)
     if isinstance(body, list):
         body = {"data": body}

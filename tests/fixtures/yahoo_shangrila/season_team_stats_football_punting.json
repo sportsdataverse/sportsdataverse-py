@@ -1,0 +1,73 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_PUNTING",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "PUNTS",
+    "displayName": "Punts",
+    "abbreviation": "Punt",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "cutTypes": [
+   {
+    "cutTypeId": "HOME",
+    "displayName": "Home"
+   },
+   {
+    "cutTypeId": "AWAY",
+    "displayName": "Away"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "CLEM",
+       "displayName": "Clemson",
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/teams/clemson/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_PUNTING",
+        "value": "13"
+       },
+       {
+        "statId": "PUNTS",
+        "value": null
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "DUKE",
+       "displayName": "Duke",
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/teams/duke/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_PUNTING",
+        "value": "14"
+       },
+       {
+        "statId": "PUNTS",
+        "value": null
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

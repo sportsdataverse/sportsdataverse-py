@@ -1,0 +1,32 @@
+[
+ {
+  "contest_id": "6460633",
+  "espn_game_id": "401808536",
+  "match_method": "exact"
+ },
+ {
+  "contest_id": "6481323",
+  "espn_game_id": "401831378",
+  "match_method": "single_team"
+ },
+ {
+  "contest_id": "6484874",
+  "espn_game_id": "401830826",
+  "match_method": "exact"
+ },
+ {
+  "contest_id": "6388769",
+  "espn_game_id": "401823425",
+  "match_method": "exact"
+ },
+ {
+  "contest_id": "6388905",
+  "espn_game_id": "401824070",
+  "match_method": "exact"
+ },
+ {
+  "contest_id": "6388907",
+  "espn_game_id": "401813757",
+  "match_method": "exact"
+ }
+]

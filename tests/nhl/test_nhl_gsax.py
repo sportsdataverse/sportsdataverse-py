@@ -65,7 +65,7 @@ def test_nhl_goalie_gsax_on_real_fixture_runs_and_telescopes_correctly():
     # holds at large sample; see the dedicated oracle gate in
     # test_nhl_player_impact_oracle.py for that empirical, tolerance-bounded check).
     pbp = pl.read_parquet(FIX / "pbp_sample.parquet")
-    out = nhl_goalie_gsax(pbp, pl.DataFrame(), model_dir=MODELS)
+    out = nhl_goalie_gsax(pbp, pl.DataFrame(), model_dir=MODELS, xg_model="v1")
     assert out.height > 0
     assert out.schema["player_id"] == pl.Int64
     assert abs(out["gsax"].sum() - (out["xga"].sum() - out["ga"].sum())) < 1e-6

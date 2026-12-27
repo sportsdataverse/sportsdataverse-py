@@ -64,6 +64,8 @@ _NAME = rf"{_WORD}(?:\s+{_WORD})*(?:,\s*{_WORD}\.?)?"
 _SEP_RE = re.compile(
     r"(?:3a|;)\s+(?=[A-Z]|\.\s*[A-Z]|(?:van|von|ten|ter|de[lr]?|dela|d[aiu]|la|le|mac|mc)\s*[A-Z]|[a-z]+,[a-z]\b"
     r"|\d{1,2}\s+(?:out|advanced|scored|stole)\b)"  # uniform numbers for names: "3a 4 advanced to third" (2023)
+    # "Gellos,D scored: 48 scored." (2022). A runner with a name is cut out of a ":" row by _RUNNER_START_RE.
+    r"|:\s+(?=\d{1,2}\s+(?:out at|advanced|scored|stole)\b)"
 )
 # Count + pitch sequence, e.g. "(3-2 FBFBBF)" or "(0-0)".
 _COUNT_RE = re.compile(r"\((\d+)-(\d+)(?:\s+([A-Z]+))?\)")
@@ -122,7 +124,8 @@ _BASES = {"1st": "first", "2nd": "second", "3rd": "third"}  # "Moore advances to
 _MOVE_RE = re.compile(r"\b(?:advanced (?:from \w+(?: base)? )?to (\w+)|(?:stole|steals) (second|third|2nd|3rd))\b")
 # Present-tense pages (2022-2024) put each run in its own sentence: "... left field. Brown scores. Cates scores",
 # or lead with it: "Booker scores on steal of home". Counted only on a present-tense page (see below).
-_PRESENT_SCORES_RE = re.compile(rf"(?:^|\.\s+)({_NAME})\s+scores\b")  # "Escobar  scores" (two spaces, 2023)
+# A uniform number stands in for a name here too: "Henderson scores. 9 scores" (2022).
+_PRESENT_SCORES_RE = re.compile(rf"(?:^|\.\s+)({_NAME}|\d{{1,2}})\s+scores\b")  # "Escobar  scores" (two spaces, 2023)
 # On a present-tense page each verb reads as its past-tense twin, so one classifier serves both. A past-tense
 # page is never normalized: its scorer comments ("Martinez scores on PB on 1-1 pitch.", 2025) restate a run
 # the row before already counted.
@@ -649,6 +652,42 @@ def _decompose(desc: str, present: bool = False) -> "dict":
     return out
 
 
+_RUNNING_PLAYS = {"runner_advance", "stolen_base", "wild_pitch", "passed_ball", "balk"}
+
+
+def _surname(name: str) -> str:
+    """The family name of a runner in any of the page's forms: "Tatom, J.", "J. Tatom", "Tatom"."""
+    return (name.split(",")[0].split() or [name])[-1].casefold()
+
+
+def _drop_restated_runs(rows: list[dict]) -> None:
+    """Blank a scorer's comment that repeats the run of the row next to it.
+
+    "Tatom, J. stole home." is followed by "Tatom stole home on a delayed steal ..." (2024): one run, two rows. The
+    page's own score tells them apart. It moves once, so the row that names nobody but the same runner and leaves the
+    score where it was is the comment, whichever of the two comes first. Rows without a score are left alone.
+
+    Args:
+        rows: One game's decomposed rows in page order, changed in place.
+    """
+    scores = [(r["score_away"], r["score_home"]) for r in rows]
+    moved = [i > 0 and None not in scores[i] + scores[i - 1] and scores[i] != scores[i - 1] for i in range(len(rows))]
+    for i in range(1, len(rows)):
+        pair = rows[i - 1], rows[i]
+        if moved[i - 1] == moved[i] or None in scores[i - 1] + scores[i]:
+            continue
+        if (pair[0]["inning"], pair[0]["inning_top_bot"]) != (pair[1]["inning"], pair[1]["inning_top_bot"]):
+            continue
+        comment, play = pair if moved[i] else pair[::-1]
+        # only a base-running row led by the runner himself, with no one else in it, can be a comment on his run
+        if comment["play_type"] not in _RUNNING_PLAYS or comment["runners_advanced"]:
+            continue
+        if comment["scoring_runners"] != [comment["batter"]]:
+            continue
+        if _surname(comment["batter"]) in map(_surname, play["scoring_runners"]):
+            comment.update(play_type="other", batter=None, runs_scored=0, scoring_runners=[], is_scoring_play=False)
+
+
 PBP_SCHEMA: "dict[str, type[pl.DataType] | pl.DataType]" = {
     "contest_id": pl.Utf8,
     "inning": pl.Int64,
@@ -750,6 +789,7 @@ def decompose_college_baseball_plays(
         }
         row.update(_decompose(desc, present))
         out.append(row)
+    _drop_restated_runs(out)
     df = pl.DataFrame(out, schema=PBP_SCHEMA) if out else pl.DataFrame(schema=PBP_SCHEMA)
     if return_as_pandas:
         # B-L36: an integer column with a missing value (the count on a play with no pitch count) stays a

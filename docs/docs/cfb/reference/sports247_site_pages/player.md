@@ -124,7 +124,7 @@ Player's current PlayerInstitution (committed/enrolled school).
 | `next_institution_type` | String | Level of the player's next institution (e.g. college, professional), per 247Sports. |
 | `next_institution_group` | String | Grouping (e.g. conference/division) of the player's next institution, per 247Sports. |
 | `start_year` | Int64 | Span starting year. |
-| `start_date` | String | Season start timestamp (ISO 8601, UTC). |
+| `start_date` | String | Date the player's time at the institution starts, as a US-format text timestamp (M/D/YYYY h:mm:ss AM/PM); null when 247Sports has none. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -189,7 +189,7 @@ Player's high-school PlayerInstitution row.
 | `next_institution_type` | String | Level of the player's next institution (e.g. college, professional), per 247Sports. |
 | `next_institution_group` | String | Grouping (e.g. conference/division) of the player's next institution, per 247Sports. |
 | `start_year` | Int64 | Span starting year. |
-| `start_date` | String | Season start timestamp (ISO 8601, UTC). |
+| `start_date` | String | Date the player's time at the institution starts, as a US-format text timestamp (M/D/YYYY h:mm:ss AM/PM); null when 247Sports has none. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -252,7 +252,7 @@ Player-at-institution association detail.
 | `next_institution_type` | String | Level of the player's next institution (e.g. college, professional), per 247Sports. |
 | `next_institution_group` | String | Grouping (e.g. conference/division) of the player's next institution, per 247Sports. |
 | `start_year` | Int64 | Span starting year. |
-| `start_date` | String | Season start timestamp (ISO 8601, UTC). |
+| `start_date` | String | Date the player's time at the institution starts, as a US-format text timestamp (M/D/YYYY h:mm:ss AM/PM); null when 247Sports has none. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

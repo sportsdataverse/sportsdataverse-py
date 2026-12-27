@@ -1,0 +1,42 @@
+schema: espn_college_baseball_team_season_statistics
+kind: dataframe
+columns:
+- name: league
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: season_type
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: category_name
+  type: character
+  description: ''
+- name: category_display
+  type: character
+  description: ''
+- name: stat_name
+  type: character
+  description: ''
+- name: stat_abbrev
+  type: character
+  description: ''
+- name: stat_display
+  type: character
+  description: ''
+- name: value
+  type: double
+  description: ''
+- name: display_value
+  type: character
+  description: ''
+- name: rank
+  type: integer
+  description: ''
+- name: rank_display_value
+  type: character
+  description: ''

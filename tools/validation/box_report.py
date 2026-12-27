@@ -310,6 +310,21 @@ def _write(report: dict[str, Any], out: Path) -> None:
         part.replace(path)
 
 
+def _comparable_counts(levels):
+    """Require the same games at each level and meaningful per-stat denominators."""
+    games = None
+    for row in levels.values():
+        count = row.get("games")
+        if type(count) is not int or count <= 0 or (games is not None and games != count):
+            return False
+        games = count
+        for metric in (row.get("stats") or {}).values():
+            total, nonzero = metric.get("n"), metric.get("nonzero_n")
+            if type(total) is not int or type(nonzero) is not int or not 0 < nonzero <= total:
+                return False
+    return games is not None
+
+
 def trend(paths: list[Path]) -> dict[str, Any]:
     """Keep errors visible and count only consecutive, comparable weekly observations.
 
@@ -362,8 +377,11 @@ def trend(paths: list[Path]) -> dict[str, Any]:
             if "error" in source:
                 observation["error"] = source["error"]
             observations.append(observation)
+            # Compare denominators on paired team/player reports only.
+            observation["comparable_counts"] = "team" not in levels or _comparable_counts(levels)
             valid = (
-                report["complete"]
+                observation["comparable_counts"]
+                and report["complete"]
                 and not source.get("error")
                 and source.get("season") is not None
                 and source["season"] == source.get("newest")

@@ -765,10 +765,11 @@ def lba_championships(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -791,19 +792,21 @@ def lba_championships(
 def lba_calendar(
     championship_id: int,
     round: Optional[int] = None,
+    stage: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Games of one round of a championship: teams, score, venue, referees and broadcasters.
+    """Games of one round of a championship, or of one stage of its playoffs: teams, score, venue, referees and broadcasters.
 
     Endpoint: ``GET https://www.legabasket.it/api/championships/get-championships-calendar-by-id``
     Example URL: https://www.legabasket.it/api/championships/get-championships-calendar-by-id?id=602&d=1
 
     Args:
         championship_id: Championship id (championship_id in lba_championships): one season AND one phase.
-        round: Round number (day_serial, 1, 2, ...). Omitted = the current round (the last played for a finished championship).
+        round: Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, 4001 = finals game 1 in the playoffs). Omitted = the current round. A finished championship has none (NoDataError, which lists the rounds and stages); return_parsed=False then still has them in filters.days and filters.phases. The 2023-24 playoffs number the games of every stage from 1, so a round needs its stage there (AssetFetchError without).
+        stage: Stage of the playoffs: 5 = quarterfinals, 6 = semifinals, 7 = finals. Without a round: all of its games. Omitted: the round alone decides, and a round that several stages share needs a stage.
         return_parsed: parse the payload through parse_lba_calendar -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -830,16 +833,18 @@ def lba_calendar(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "id": championship_id,
         "d": round,
+        "ph_id": stage,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -892,10 +897,11 @@ def lba_game(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -954,10 +960,11 @@ def lba_box_score(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1016,10 +1023,11 @@ def lba_team_box_score(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1080,10 +1088,11 @@ def lba_pbp(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1143,10 +1152,11 @@ def lba_pbp_legend(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1206,10 +1216,11 @@ def lba_shots(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1270,10 +1281,11 @@ def lba_standings(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1332,10 +1344,11 @@ def lba_teams(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1394,10 +1407,11 @@ def lba_roster(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1455,10 +1469,11 @@ def lba_roster_coach(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1518,10 +1533,11 @@ def lba_team_players_stats(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1585,10 +1601,11 @@ def lba_players(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1648,10 +1665,11 @@ def lba_player(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1710,10 +1728,11 @@ def lba_player_stats(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1773,10 +1792,11 @@ def lba_game_log(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1838,10 +1858,11 @@ def lba_players_leaderboard(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1905,10 +1926,11 @@ def lba_teams_leaderboard(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
-        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+        * Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
         * robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
         * Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
         * Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+        * Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
         * Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
     """
     if board not in ("teams_offensive", "teams_defensive"):

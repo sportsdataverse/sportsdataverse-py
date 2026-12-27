@@ -1,0 +1,98 @@
+frames:
+- columns:
+  - description: Name of the competition.
+    name: competition_name
+    type: character
+  - description: Sportec competition id
+    name: competition_id
+    type: character
+  - description: Match day number within the season.
+    name: match_day
+    type: integer
+  - description: Sportec id of the match day (MLS-DAY-...).
+    name: match_day_id
+    type: character
+  - description: Season year
+    name: season
+    type: integer
+  - description: Sportec season id
+    name: season_id
+    type: character
+  - description: When the feed last wrote this record (UTC).
+    name: created
+    type: character
+  - description: Sportec match id (MLS-MAT-*)
+    name: match_id
+    type: character
+  - description: Home and away team names, joined by a colon.
+    name: match_title
+    type: character
+  - description: State of the match, e.g. finalWhistle.
+    name: match_status
+    type: character
+  - description: State of the data, e.g. postmatch.
+    name: data_status
+    type: character
+  - description: Actual kick-off time (UTC).
+    name: kickoff_time
+    type: character
+  - description: Scheduled kick-off time (UTC).
+    name: planned_kickoff_time
+    type: character
+  - description: Last minute played, e.g. 90+9.
+    name: minute_of_play
+    type: character
+  - description: Score, home first, e.g. 3:2.
+    name: result
+    type: character
+  section: match_info
+- columns:
+  - description: Id of the event in the feed, the same as in the events of mls_match_events.
+    name: event_id
+    type: character
+  - description: Kind of item, e.g. Goal, ShotAtGoal, Foul, Caution, Substitution
+      or Lineups.
+    name: event_type
+    type: character
+  - description: The feed's finer kind, e.g. SavedShot, OwnGoal or Yellow; null for
+      most kinds.
+    name: sub_type
+    type: character
+  - description: 'Period of the item: firstHalf or secondHalf in the matches read.'
+    name: game_section
+    type: character
+  - description: Match minute; 45 or 90 in stoppage time, 0 before the kick-off.
+    name: minute
+    type: integer
+  - description: Minute of stoppage time, 2 for 45+2; null outside it.
+    name: stoppage_minute
+    type: integer
+  - description: Seconds on the running clock, 2700 at the start of the second half.
+    name: clock_seconds
+    type: integer
+  - description: Time of day of the item (UTC).
+    name: event_time
+    type: character
+  - description: 'Sportec id of the item''s team: the fouling team of a foul, the
+      conceding one of an own goal.'
+    name: team_id
+    type: character
+  - description: Short name of the item's team, e.g. Miami.
+    name: team_name
+    type: character
+  - description: Three-letter code of the item's team, e.g. MIA.
+    name: team_abbreviation
+    type: character
+  - description: 'Sportec id of the main player: shooter, fouler, booked player, player
+      coming on.'
+    name: player_id
+    type: character
+  - description: 'Sportec id of the second player: fouled player or player going off.'
+    name: other_player_id
+    type: character
+  - description: The sentence MLS shows for the item, in English.
+    name: commentary
+    type: character
+  section: commentary
+kind: frames
+schema: match_commentary

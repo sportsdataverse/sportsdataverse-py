@@ -22,8 +22,9 @@ import numpy as np
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse.nhl._impact_xg import score_shots
 from sportsdataverse.nhl.nhl_shot_quality import SHOT_OUTCOMES, _penalty_shot
-from sportsdataverse.nhl.nhl_xg import _named_goalies, nhl_xg
+from sportsdataverse.nhl.nhl_xg import _named_goalies
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -193,6 +194,9 @@ def _flurries(p: pl.DataFrame) -> pl.DataFrame:
     # against the team that took the last shot, before this row
     q = q.with_columns(_last=pl.col("_side").shift(1).over(g), _scored=pl.col("_goal").shift(1).over(g))
     left = pl.col("_shot").not_() & (pl.col("x_fixed") * pl.col("_last") < _BLUE_LINE_X).fill_null(False)
+    # the other team's shot ends it also without an xG, which it lacks when the feed gives no location
+    theirs = pl.col("_shot").not_() & pl.col("event_type").is_in(_UNBLOCKED) & (pl.col("_own") != pl.col("_last"))
+    left = left | theirs.fill_null(False)
     q = q.with_columns(_brk=(pl.col("_dead") | left).cast(pl.Int64).cum_sum().over(g))
     s = q.filter("_shot").with_columns(_pbrk=pl.col("_brk").shift(1).over(g))
     new = (
@@ -218,6 +222,8 @@ def nhl_shot_value(
     xg_scored: bool = False,
     model_dir: str | None = None,
     league: str = "nhl",
+    xg_model: str | None = None,
+    players: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """One row per shot attempt with danger, rebound, outcome, flurry-adjusted and score-adjusted xG.
@@ -247,9 +253,12 @@ def nhl_shot_value(
     Args:
         pbp: a ``load_nhl_pbp_full``-shaped frame in file order, whole games. Pass every row, line
             changes included: ``outcome`` reads them.
-        xg_scored: ``pbp`` already carries the ``xg`` to use, so skip :func:`nhl_xg`.
-        model_dir: passed to :func:`nhl_xg` (booster directory).
-        league: ``"nhl"`` or ``"pwhl"``, passed to :func:`nhl_xg`.
+        xg_scored: ``pbp`` already carries the ``xg`` to use, so don't score it again.
+        model_dir: local models for the scorer ``xg_model`` names.
+        league: ``"nhl"`` or ``"pwhl"``.
+        xg_model: ``"v2"`` scores with :func:`nhl_shot_quality` (NHL only), ``"v1"`` with :func:`nhl_xg`.
+            ``None`` is ``"v2"`` for the NHL and ``"v1"`` for the PWHL.
+        players: ``load_nhl_rosters``-shaped, for the ``"v2"`` model: shooters' positions and shooting sides.
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -280,7 +289,7 @@ def nhl_shot_value(
     empty = pl.DataFrame(schema=_SHOT_SCHEMA)
     if pbp.height == 0:
         return _as_pandas(empty) if return_as_pandas else empty
-    p = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)
+    p = score_shots(pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league)
     missing = [c for c in (*_REQUIRED, "xg") if c not in p.columns]
     if missing:
         raise ValueError(f"pbp lacks {missing}, which nhl_shot_value needs")

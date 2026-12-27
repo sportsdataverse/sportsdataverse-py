@@ -575,3 +575,24 @@ def test_captured_page_parses_to_its_data_table(fn, fixture, path, rows, first):
     assert calls == [path]
     assert frame.height == rows
     assert {k: frame.row(0, named=True)[k] for k in first} == first
+
+
+def test_teardown_failure_logging_excludes_session_data(monkeypatch, caplog):
+    import importlib
+
+    module = importlib.import_module("sportsdataverse.nba.realgm")
+
+    class DeadSession:
+        def close(self):
+            raise RuntimeError("response body and credentials")
+
+        def stop(self):
+            raise OSError("driver secret")
+
+    session = {"page": DeadSession(), "playwright": DeadSession()}
+    monkeypatch.setattr(module, "_SESSION", session)
+    with caplog.at_level("DEBUG", logger=module.__name__):
+        module.realgm_close_browser()
+    assert not session
+    assert "RuntimeError" in caplog.text and "OSError" in caplog.text
+    assert "credentials" not in caplog.text and "secret" not in caplog.text

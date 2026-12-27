@@ -1,0 +1,852 @@
+api: mfl
+docstring:
+  example_import: true
+  notes:
+  - 'Data from MyFantasyLeague''s developer API (https://api.myfantasyleague.com). It is free to use in
+    almost any way, but not to harvest league or user data: read the leagues you were asked about, not
+    every league.'
+  - 'Public leagues only: no login is sent, and a private league is an ``AssetFetchError``. Owners'' names
+    are not returned.'
+  - Player and franchise ids are text with leading zeros (0531, 0001). ``mfl_players(details=1)`` maps
+    a player to ESPN, CBS, Rotowire, Sportradar and Fleaflicker ids.
+  - 'Calls from one process are spaced a second apart, and an HTTP 429 is raised at once, as the site
+    asks. Keep what you fetch: the player list changes once a day at most.'
+  raises:
+  - 'sportsdataverse.errors.NoDataError: the site has no such league, or nothing of what was asked for
+    (an auction in a league that drafts).'
+  - 'ValueError: the request is wrong (HTTP 400 or 422).'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a private league, a rate limit, a
+    server error, or an answer that is not JSON.'
+  see_also:
+  - name: MyFantasyLeague developer program
+    note: the API reference and its rules
+    url: https://api.myfantasyleague.com/2026/api_info?STATE=details
+endpoints:
+- example_args: &id001
+    league_id: '54040'
+    season: 2020
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: league
+  parser: parse_mfl_league
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/league
+  short: league
+  summary: 'A fantasy league and its settings: size, weeks, rosters, starting lineup and waivers.'
+- example_args: *id001
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: league
+  parser: parse_mfl_franchises
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/franchises
+  short: franchises
+  summary: A league's franchises, with division, waiver order and blind bid money left.
+- example_args: *id001
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: rules
+  parser: parse_mfl_rules
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/rules
+  short: rules
+  summary: A league's scoring rules by position. ``mfl_all_rules()`` explains each event.
+- example_args:
+    season: 2026
+  fixed_params:
+    JSON: 1
+    TYPE: allRules
+  parser: parse_mfl_all_rules
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/all_rules
+  short: all_rules
+  summary: Every scoring rule the site has, with what it counts.
+- example_args:
+    league_id: '54040'
+    season: 2020
+    week: 3
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  - description: Week; omitted, the current one.
+    name: week
+    query_key: W
+    type: int
+  - description: Only this franchise, such as 0001.
+    name: franchise_id
+    query_key: FRANCHISE
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: rosters
+  parser: parse_mfl_rosters
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/rosters
+  short: rosters
+  summary: Every franchise's players, with status and, in a salary league, salary and contract.
+- example_args:
+    league_id: '54040'
+    position: TE
+    season: 2020
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  - description: 'Position: ``QB``, ``RB``, ``WR``, ``TE``, ``PK`` or ``Def``.'
+    name: position
+    query_key: POSITION
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: freeAgents
+  parser: parse_mfl_free_agents
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/free_agents
+  short: free_agents
+  summary: The players no franchise of a league has.
+- example_args:
+    league_id: '54040'
+    season: 2020
+    week: 3
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  - description: Week; omitted, the whole season.
+    name: week
+    query_key: W
+    type: int
+  - description: Only this franchise, such as 0001.
+    name: franchise_id
+    query_key: F
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: schedule
+  parser: parse_mfl_schedule
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/schedule
+  short: schedule
+  summary: The fantasy schedule, one row per franchise per game, with scores and results.
+- example_args: *id001
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  fixed_params:
+    ALL: 1
+    JSON: 1
+    TYPE: leagueStandings
+  parser: parse_mfl_standings
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/standings
+  short: standings
+  summary: The standings of a league. A column the league does not show is null.
+- example_args:
+    league_id: '54040'
+    season: 2020
+    week: 3
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  - description: Week; omitted, the current one.
+    name: week
+    query_key: W
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: weeklyResults
+  parser: parse_mfl_weekly_results
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/weekly_results
+  short: weekly_results
+  summary: 'A week''s games: score, best possible score, and the ids of starters and bench.'
+- example_args:
+    league_id: '54040'
+    season: 2020
+    week: 3
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  - description: Week; omitted, the current one.
+    name: week
+    query_key: W
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: weeklyResults
+  parser: parse_mfl_weekly_players
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/weekly_players
+  short: weekly_players
+  summary: The points of every rostered player in a week, and whether the player started.
+- example_args:
+    league_id: '54040'
+    season: 2020
+    week: 3
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  - description: Week; omitted, the current one.
+    name: week
+    query_key: W
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: liveScoring
+  parser: parse_mfl_live_scoring
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/live_scoring
+  short: live_scoring
+  summary: A week's scores as they stand, with players and seconds left.
+- example_args:
+    league_id: '54040'
+    limit: 5
+    season: 2020
+    week: 3
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  - description: Week, ``YTD`` for the season so far, or ``AVG`` for the weekly average; omitted, the
+      current week.
+    name: week
+    query_key: W
+    type: int|str
+  - description: MyFantasyLeague player id, or several separated by commas.
+    name: player_id
+    query_key: PLAYERS
+    type: str
+  - description: 'Position: ``QB``, ``RB``, ``WR``, ``TE``, ``PK`` or ``Def``.'
+    name: position
+    query_key: POSITION
+    type: str
+  - description: '``freeagent`` for only the players no franchise has.'
+    name: status
+    query_key: STATUS
+    type: str
+  - description: About how many players to return; the site can send one more.
+    name: limit
+    query_key: COUNT
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: playerScores
+  parser: parse_mfl_player_scores
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/player_scores
+  short: player_scores
+  summary: Players' fantasy points in a week or the season so far, under the league's rules.
+- example_args:
+    league_id: '54040'
+    limit: 5
+    season: 2020
+    week: 3
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  - description: Week; omitted, the current one.
+    name: week
+    query_key: W
+    type: int
+  - description: MyFantasyLeague player id, or several separated by commas.
+    name: player_id
+    query_key: PLAYERS
+    type: str
+  - description: 'Position: ``QB``, ``RB``, ``WR``, ``TE``, ``PK`` or ``Def``.'
+    name: position
+    query_key: POSITION
+    type: str
+  - description: '``freeagent`` for only the players no franchise has.'
+    name: status
+    query_key: STATUS
+    type: str
+  - description: About how many players to return; the site can send one more.
+    name: limit
+    query_key: COUNT
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: projectedScores
+  parser: parse_mfl_projected_scores
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/projected_scores
+  short: projected_scores
+  summary: Players' projected fantasy points for a week, from FantasySharks' projections under the league's
+    rules.
+- example_args: *id001
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: draftResults
+  parser: parse_mfl_draft_results
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/draft_results
+  short: draft_results
+  summary: 'A league''s draft: round, pick, franchise, player and time. An auction league has none.'
+- example_args: *id001
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: futureDraftPicks
+  parser: parse_mfl_future_draft_picks
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/future_draft_picks
+  short: future_draft_picks
+  summary: The picks each franchise holds in coming drafts, and whose they were.
+- example_args:
+    league_id: '54040'
+    season: 2020
+    week: 3
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  - description: Week; omitted, the current one.
+    name: week
+    query_key: W
+    type: int
+  - description: Types separated by commas, such as ``TRADE,FREE_AGENT,BBID_WAIVER,IR,TAXI``, or ``*``
+      for every type.
+    name: transaction_type
+    query_key: TRANS_TYPE
+    type: str
+  - description: Only this franchise, such as 0001.
+    name: franchise_id
+    query_key: FRANCHISE
+    type: str
+  - description: Only the last so many days.
+    name: days
+    query_key: DAYS
+    type: int
+  - description: Most transactions to return.
+    name: limit
+    query_key: COUNT
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: transactions
+  parser: parse_mfl_transactions
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/transactions
+  short: transactions
+  summary: 'A league''s moves: free agents, waivers and blind bids, trades, injured reserve and taxi squad.'
+- example_args: *id001
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  fixed_params:
+    INCLUDE_DRAFT_PICKS: 1
+    JSON: 1
+    TYPE: tradeBait
+  parser: parse_mfl_trade_bait
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/trade_bait
+  short: trade_bait
+  summary: What each franchise offers for trade, and what it wants.
+- example_args:
+    league_id: '54040'
+    player_id: 13189,12620
+    season: 2020
+    week: 3
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  - description: MyFantasyLeague player id, or several separated by commas.
+    name: player_id
+    query_key: P
+    required: true
+    type: str
+  - description: Week; omitted, the current one.
+    name: week
+    query_key: W
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: playerRosterStatus
+  parser: parse_mfl_player_roster_status
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/player_roster_status
+  short: player_roster_status
+  summary: 'Where a player is in a league: franchise, and starting, benched, injured reserve or taxi squad.'
+- example_args: *id001
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: playoffBrackets
+  parser: parse_mfl_playoff_brackets
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/playoff_brackets
+  short: playoff_brackets
+  summary: A league's playoff brackets.
+- example_args:
+    bracket_id: 1
+    league_id: '37920'
+    season: 2020
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  - description: Bracket id from ``mfl_playoff_brackets()``.
+    name: bracket_id
+    query_key: BRACKET_ID
+    required: true
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: playoffBracket
+  parser: parse_mfl_playoff_bracket
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/playoff_bracket
+  short: playoff_bracket
+  summary: The games of one playoff bracket.
+- example_args: *id001
+  extra_params:
+  - description: MyFantasyLeague league id. The league must be public.
+    name: league_id
+    query_key: L
+    required: true
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: pointsAllowed
+  parser: parse_mfl_points_allowed
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY). A league keeps its id but its data is per season.
+    name: season
+    type: int
+  returns_schema: native/mfl/points_allowed
+  short: points_allowed
+  summary: Fantasy points each NFL team has allowed by position, under the league's rules.
+- example_args:
+    player_id: 13189,0531,14836
+    season: 2026
+  extra_params:
+  - default: 1
+    description: 1 adds size, birth date, draft, college and the player's ids at other sites.
+    name: details
+    query_key: DETAILS
+    type: int
+  - description: MyFantasyLeague player id, or several separated by commas.
+    name: player_id
+    query_key: PLAYERS
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: players
+  parser: parse_mfl_players
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/players
+  short: players
+  summary: MyFantasyLeague's players. Changes once a day at most, so fetch the whole list once and keep
+    it.
+- example_args:
+    period: AUG15
+    season: 2026
+  extra_params:
+  - description: 'Only drafts started after this point: ``ALL``, ``RECENT``, ``DRAFT``, ``JUNE``, ``JULY``,
+      ``AUG1``, ``AUG15``, ``START``, ``MID`` or ``PLAYOFF``. Not for a past season.'
+    name: period
+    query_key: PERIOD
+    type: str
+  - description: 'Only leagues of this size: 8 (or fewer), 10, 12, 14 or 16 (or more).'
+    name: franchises
+    query_key: FCOUNT
+    type: int
+  - description: 1 for only leagues with points per reception, 0 for only those without.
+    name: is_ppr
+    query_key: IS_PPR
+    type: int
+  - description: 'Letters of the league types to count: N redraft, K keeper, R rookie-only drafts.'
+    name: league_types
+    query_key: IS_KEEPER
+    type: str
+  - description: 1 for only mock drafts, 0 for none.
+    name: is_mock
+    query_key: IS_MOCK
+    type: int
+  - description: Only players picked in at least this percentage of the drafts.
+    name: cutoff
+    query_key: CUTOFF
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: adp
+  parser: parse_mfl_adp
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/adp
+  short: adp
+  summary: Average draft position across the site's drafts.
+- example_args:
+    period: AUG15
+    season: 2026
+  extra_params:
+  - description: 'Only auctions started after this point: ``ALL``, ``RECENT``, ``DRAFT``, ``JUNE``, ``JULY``,
+      ``AUG1``, ``AUG15``, ``START``, ``MID`` or ``PLAYOFF``. Not for a past season.'
+    name: period
+    query_key: PERIOD
+    type: str
+  - description: 1 for only leagues with points per reception, 0 for only those without.
+    name: is_ppr
+    query_key: IS_PPR
+    type: int
+  - description: 'Letters of the league types to count: N redraft, K keeper, R rookie-only drafts.'
+    name: league_types
+    query_key: IS_KEEPER
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: aav
+  parser: parse_mfl_aav
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/aav
+  short: aav
+  summary: Average auction value across the site's auctions, on a scale of 1,000 dollars a league.
+- example_args:
+    limit: 5
+    season: 2026
+  extra_params:
+  - description: About how many players to return; the site can send one more.
+    name: limit
+    query_key: COUNT
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: topAdds
+  parser: parse_mfl_trend
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/top_adds
+  short: top_adds
+  summary: The players added in most leagues this week.
+- example_args:
+    limit: 5
+    season: 2026
+  extra_params:
+  - description: About how many players to return; the site can send one more.
+    name: limit
+    query_key: COUNT
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: topDrops
+  parser: parse_mfl_trend
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/top_drops
+  short: top_drops
+  summary: The players dropped in most leagues this week.
+- example_args:
+    limit: 5
+    season: 2026
+  extra_params:
+  - description: About how many players to return; the site can send one more.
+    name: limit
+    query_key: COUNT
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: topStarters
+  parser: parse_mfl_trend
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/top_starters
+  short: top_starters
+  summary: The players started in most leagues this week.
+- example_args:
+    limit: 5
+    season: 2026
+  extra_params:
+  - description: About how many players to return; the site can send one more.
+    name: limit
+    query_key: COUNT
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: topTrades
+  parser: parse_mfl_trend
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/top_trades
+  short: top_trades
+  summary: The players traded in most leagues this week.
+- example_args:
+    limit: 5
+    season: 2026
+  extra_params:
+  - description: About how many players to return; the site can send one more.
+    name: limit
+    query_key: COUNT
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: topOwns
+  parser: parse_mfl_trend
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/top_owns
+  short: top_owns
+  summary: The players on a roster in most leagues.
+- example_args:
+    position: TE
+    season: 2026
+  extra_params:
+  - description: Position; omitted, all.
+    name: position
+    query_key: POS
+    type: str
+  fixed_params:
+    JSON: 1
+    TYPE: playerRanks
+  parser: parse_mfl_player_ranks
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/player_ranks
+  short: player_ranks
+  summary: FantasySharks' player rankings, this week's and last week's.
+- example_args:
+    season: 2026
+    week: 10
+  extra_params:
+  - description: Week; omitted, the latest.
+    name: week
+    query_key: W
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: injuries
+  parser: parse_mfl_injuries
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/injuries
+  short: injuries
+  summary: 'The NFL injury report: status, injury and expected return.'
+- example_args:
+    season: 2026
+    week: 3
+  extra_params:
+  - description: Week, or ``ALL`` for the season; omitted, the current week.
+    name: week
+    query_key: W
+    type: int|str
+  fixed_params:
+    JSON: 1
+    TYPE: nflSchedule
+  parser: parse_mfl_nfl_schedule
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/nfl_schedule
+  short: nfl_schedule
+  summary: The NFL schedule with kickoff, scores and point spreads.
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Only the teams with their bye in this week.
+    name: week
+    query_key: W
+    type: int
+  fixed_params:
+    JSON: 1
+    TYPE: nflByeWeeks
+  parser: parse_mfl_nfl_bye_weeks
+  path: /{season}/export
+  path_params:
+  - description: Season (YYYY).
+    name: season
+    type: int
+  returns_schema: native/mfl/nfl_bye_weeks
+  short: nfl_bye_weeks
+  summary: Each NFL team's bye week.
+getter_module: sportsdataverse.providers.myfantasyleague.mfl_runtime
+host: https://api.myfantasyleague.com
+module: mfl
+name_pattern: mfl_{short}
+parser_module: providers.myfantasyleague.mfl_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: mfl_

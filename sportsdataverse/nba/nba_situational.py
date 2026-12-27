@@ -35,7 +35,7 @@ from sportsdataverse._common.situational_splits import (
     situational_team_games,
 )
 from sportsdataverse._common.team_strength import RIDGE_LAMBDA, possession_ridge_ratings
-from sportsdataverse.nba.nba_possession_flags import POSSESSION_FLAGS_SCHEMA, add_possession_flags
+from sportsdataverse.nba.nba_possession_flags import _PLAY_POINT_COLS, POSSESSION_FLAGS_SCHEMA, add_possession_flags
 from sportsdataverse.nba.nba_team_season_rates import _check_args, _regulation_periods, nba_possession_rate_rows
 
 if TYPE_CHECKING:
@@ -71,7 +71,8 @@ def nba_situation_rows(
         possessions: ``load_nba_stats_possessions`` / ``load_wnba_stats_possessions`` rows, every
             possession of each game (BB-D7 reads the previous possession and the starters).
         pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows of the same games (``game_id``,
-            ``order_index``, ``event_type``, ``seconds_remaining``, ``score_home``, ``score_away``).
+            ``order_index``, ``event_type``, ``seconds_remaining``, ``score_home``, ``score_away``;
+            ``location``, ``shot_value`` and ``sub_type`` keep wrong posted scores out of the margin).
         schedule: ``load_nba_stats_schedules`` / ``load_wnba_stats_schedules`` rows.
         league_id: ``"00"`` NBA or ``"10"`` WNBA.
         season_type: The schedule ``season_type`` to keep (as
@@ -101,13 +102,13 @@ def nba_situation_rows(
     poss = possessions.with_columns(pl.col("game_id").cast(pl.Utf8)).join(games, on="game_id", how="semi")
     if poss.height == 0:
         return pl.DataFrame(schema=_ROWS)
-    events = (
-        pbp.select(_PBP_COLUMNS).with_columns(pl.col("game_id").cast(pl.Utf8)).join(games, on="game_id", how="semi")
-    )
+    cols = [*_PBP_COLUMNS, *(c for c in _PLAY_POINT_COLS if c in pbp.columns)]
+    events = pbp.select(cols).with_columns(pl.col("game_id").cast(pl.Utf8)).join(games, on="game_id", how="semi")
     # a release that already carries BB-D7's flags is re-flagged: this version's window, never a clash
     flagged = add_possession_flags(poss.drop(*POSSESSION_FLAGS_SCHEMA, strict=False), events)
     extras = flagged.select(
         *_KEY,
+        "fg3a",
         _regulation_periods().alias("reg_periods"),
         "is_transition",
         "is_garbage_time",
@@ -185,7 +186,9 @@ def nba_situational_team(
     Returns:
         One row per ``(season, team_id, family, split)``: ``games``, ``minutes`` / ``seconds``,
         ``poss`` / ``opp_poss``, ``pts`` / ``opp_pts``, ``plus_minus``, ``off_rtg`` / ``def_rtg`` /
-        ``net_rtg`` (per 100 possessions) and their ``_n``. Ids are the stats.nba.com ids (Int64).
+        ``net_rtg`` (per 100 possessions) and their ``_n``, and the possessions' ``fga``, ``fgm``,
+        ``fg3a``, ``fg3m``, ``fta``, ``ftm`` and ``tov`` with the opponents' as ``opp_fga`` and so on.
+        Ids are the stats.nba.com ids (Int64).
         Empty input returns that schema with zero rows.
 
     Raises:
@@ -194,9 +197,18 @@ def nba_situational_team(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.nba.nba_situational import nba_situational_team
             splits = nba_situational_team(2026)
             splits.filter(split="clutch").sort("net_rtg", descending=True).head()
+
+        Shooting and turnovers in transition::
+
+            splits.filter(split="transition").select(
+                "team_id",
+                efg_pct=(pl.col("fgm") + pl.col("fg3m") / 2) / pl.col("fga"),
+                tov_pct=pl.col("tov") / pl.col("poss"),
+            )
     """
     _check_args(league_id, season_type)
     n = _top_n(top_n, league_id)

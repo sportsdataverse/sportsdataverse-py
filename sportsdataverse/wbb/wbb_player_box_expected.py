@@ -1,4 +1,5 @@
-"""Women's college per-36 box rates and the usage-adjusted box expectation: ``wbb.player_season_box_rates`` / ``wbb.player_game_expected_box``.
+"""Women's college per-36 box rates, the ranked season table and the usage-adjusted box expectation:
+``wbb.player_season_box_rates`` / ``wbb.player_season_ranks`` / ``wbb.player_game_expected_box``.
 
 Thin wrappers over :mod:`sportsdataverse._common.player_box_expected` on the ESPN
 ``load_wbb_player_boxscore`` release.
@@ -11,7 +12,7 @@ import polars as pl
 
 from sportsdataverse._common.player_box_expected import league_player_box_expected
 
-__all__ = ["wbb_player_game_expected_box", "wbb_player_season_box_rates"]
+__all__ = ["wbb_player_game_expected_box", "wbb_player_season_box_rates", "wbb_player_season_ranks"]
 
 
 def wbb_player_season_box_rates(
@@ -87,4 +88,43 @@ def wbb_player_game_expected_box(
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
     out = league_player_box_expected("wbb", seasons)["player_game_expected_box"]
+    return out.to_pandas() if return_as_pandas else out
+
+
+def wbb_player_season_ranks(seasons: int | list[int], *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Women's college basketball player leaderboards: per-game, per-36 and shooting rates ranked over a minutes minimum.
+
+    One row per player over every game, postseason included,
+    from ESPN's player box. A player is ``qualified`` with a quarter of the 40 minutes a game of a
+    full team-season to date (``min_minutes``: 320 minutes in 2025-26). Only
+    qualified players are ranked, and each rate also needs its own sample: the games, minutes or attempts at
+    which it is half signal on odd / even games. ``fg3_pct`` never reaches that within a season, so it
+    is given without a rank.
+
+    Args:
+        seasons: A season or list of seasons, named by the year it ends (2026 is 2025-26).
+        return_as_pandas: Return a pandas frame instead of polars.
+
+    Returns:
+        One row per ``(season, athlete_id)`` (the ESPN id): ``team_id`` (the last game's team),
+        ``games``, ``minutes``, ``min_minutes``, ``qualified``, then per game (``_pg``) minutes,
+        points, rebounds, assists, steals, blocks, turnovers and threes made, the same per 36 minutes
+        (``_per36``), ``fg_pct`` / ``fg3_pct`` / ``ft_pct`` / ``efg_pct`` / ``ts_pct`` as fractions and
+        ``usg_pct`` in percent, each with ``_n`` (its games, minutes or attempts), ``_rank`` (1 is
+        best; fewest for turnovers) and ``_pct``. A season without a release returns that schema with
+        zero rows.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.wbb.wbb_player_box_expected import wbb_player_season_ranks
+            ranks = wbb_player_season_ranks(2026)
+            ranks.sort("pts_pg_rank").select("athlete_id", "games", "pts_pg", "pts_pg_rank").head(10)
+
+        See Also:
+            * `wehoop`_ -- the R companion for WNBA and women's college basketball
+
+        .. _wehoop: https://wehoop.sportsdataverse.org
+    """
+    out = league_player_box_expected("wbb", seasons)["player_season_ranks"]
     return out.to_pandas() if return_as_pandas else out

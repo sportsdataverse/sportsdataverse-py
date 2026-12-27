@@ -181,6 +181,7 @@ from sportsdataverse.mlb import mlb_leagues as _raw_mlb_leagues
 from sportsdataverse.mlb import mlb_linescore as _raw_mlb_linescore
 from sportsdataverse.mlb import mlb_meta as _raw_mlb_meta
 from sportsdataverse.mlb import mlb_official_scorers as _raw_mlb_official_scorers
+from sportsdataverse.mlb import mlb_pbp as _raw_mlb_pbp
 from sportsdataverse.mlb import mlb_people as _raw_mlb_people
 from sportsdataverse.mlb import mlb_person as _raw_mlb_person
 from sportsdataverse.mlb import mlb_person_game_stats as _raw_mlb_person_game_stats
@@ -288,14 +289,43 @@ from sportsdataverse.mlb import called_strike_prob_grid as called_strike_prob_gr
 from sportsdataverse.mlb import catch_prob_surface as catch_prob_surface  # noqa: F401
 from sportsdataverse.mlb import count_strike_run_value as count_strike_run_value  # noqa: F401
 from sportsdataverse.mlb import download as download  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_athletes_index as espn_mlb_athletes_index  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_betting as espn_mlb_betting  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_calendar as espn_mlb_calendar  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_coaches as espn_mlb_coaches  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_draft_status as espn_mlb_draft_status  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_freeagents as espn_mlb_freeagents  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_futures as espn_mlb_futures  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_all as espn_mlb_game_all  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_info as espn_mlb_game_info  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_player_box as espn_mlb_game_player_box  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_probables as espn_mlb_game_probables  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_game_rosters as espn_mlb_game_rosters  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_team_records as espn_mlb_game_team_records  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_team_roster_entry as espn_mlb_game_team_roster_entry  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_team_score as espn_mlb_game_team_score  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_pbp as espn_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_player_box as espn_mlb_player_box  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_player_contract as espn_mlb_player_contract  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_player_eventlog_v2 as espn_mlb_player_eventlog_v2  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_player_stats as espn_mlb_player_stats  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_schedule as espn_mlb_schedule  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_season_leaders as espn_mlb_season_leaders  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_season_ranking as espn_mlb_season_ranking  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_season_rankings as espn_mlb_season_rankings  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_team_box as espn_mlb_team_box  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_current_roster as espn_mlb_team_current_roster  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_depthchart as espn_mlb_team_depthchart  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_odds_records as espn_mlb_team_odds_records  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_record_detail as espn_mlb_team_record_detail  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_season_profile as espn_mlb_team_season_profile  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_season_roster as espn_mlb_team_season_roster  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_season_statistics as espn_mlb_team_season_statistics  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_stats as espn_mlb_team_stats  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_teams as espn_mlb_teams  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_week_ranking as espn_mlb_week_ranking  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_week_rankings as espn_mlb_week_rankings  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_wp as espn_mlb_wp  # noqa: F401
 from sportsdataverse.mlb import event_run_value as event_run_value  # noqa: F401
 from sportsdataverse.mlb import fit_zone_model as fit_zone_model  # noqa: F401
 from sportsdataverse.mlb import fox_mlb_event_matchup as fox_mlb_event_matchup  # noqa: F401
@@ -315,6 +345,7 @@ from sportsdataverse.mlb import fox_mlb_scorechip as fox_mlb_scorechip  # noqa: 
 from sportsdataverse.mlb import fox_mlb_scores_segment as fox_mlb_scores_segment  # noqa: F401
 from sportsdataverse.mlb import fox_mlb_team_header as fox_mlb_team_header  # noqa: F401
 from sportsdataverse.mlb import fox_mlb_teamnav as fox_mlb_teamnav  # noqa: F401
+from sportsdataverse.mlb import helper_espn_mlb_pbp as helper_espn_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import helper_espn_mlb_player_box as helper_espn_mlb_player_box  # noqa: F401
 from sportsdataverse.mlb import helper_espn_mlb_team_box as helper_espn_mlb_team_box  # noqa: F401
 from sportsdataverse.mlb import leverage_index as leverage_index  # noqa: F401
@@ -324,13 +355,16 @@ from sportsdataverse.mlb import load_mlb_chadwick_countries as load_mlb_chadwick
 from sportsdataverse.mlb import load_mlb_chadwick_links as load_mlb_chadwick_links  # noqa: F401
 from sportsdataverse.mlb import load_mlb_chadwick_names as load_mlb_chadwick_names  # noqa: F401
 from sportsdataverse.mlb import load_mlb_chadwick_register as load_mlb_chadwick_register  # noqa: F401
+from sportsdataverse.mlb import load_mlb_coaches as load_mlb_coaches  # noqa: F401
 from sportsdataverse.mlb import load_mlb_command_plus as load_mlb_command_plus  # noqa: F401
 from sportsdataverse.mlb import load_mlb_depth_charts as load_mlb_depth_charts  # noqa: F401
 from sportsdataverse.mlb import load_mlb_expected_hr as load_mlb_expected_hr  # noqa: F401
 from sportsdataverse.mlb import load_mlb_expected_stats as load_mlb_expected_stats  # noqa: F401
+from sportsdataverse.mlb import load_mlb_futures as load_mlb_futures  # noqa: F401
 from sportsdataverse.mlb import load_mlb_group_aliases as load_mlb_group_aliases  # noqa: F401
 from sportsdataverse.mlb import load_mlb_group_seasons as load_mlb_group_seasons  # noqa: F401
 from sportsdataverse.mlb import load_mlb_groups as load_mlb_groups  # noqa: F401
+from sportsdataverse.mlb import load_mlb_injuries as load_mlb_injuries  # noqa: F401
 from sportsdataverse.mlb import load_mlb_lahman_all_star as load_mlb_lahman_all_star  # noqa: F401
 from sportsdataverse.mlb import load_mlb_lahman_appearances as load_mlb_lahman_appearances  # noqa: F401
 from sportsdataverse.mlb import load_mlb_lahman_awards_managers as load_mlb_lahman_awards_managers  # noqa: F401
@@ -363,6 +397,7 @@ from sportsdataverse.mlb import load_mlb_oaa as load_mlb_oaa  # noqa: F401
 from sportsdataverse.mlb import load_mlb_oaa_direction as load_mlb_oaa_direction  # noqa: F401
 from sportsdataverse.mlb import load_mlb_officials as load_mlb_officials  # noqa: F401
 from sportsdataverse.mlb import load_mlb_park_dimensions as load_mlb_park_dimensions  # noqa: F401
+from sportsdataverse.mlb import load_mlb_park_outlines as load_mlb_park_outlines  # noqa: F401
 from sportsdataverse.mlb import load_mlb_pbp as load_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import load_mlb_pitches as load_mlb_pitches  # noqa: F401
 from sportsdataverse.mlb import load_mlb_re24_matrix as load_mlb_re24_matrix  # noqa: F401
@@ -373,6 +408,7 @@ from sportsdataverse.mlb import load_mlb_retrosheet_discrepancies as load_mlb_re
 from sportsdataverse.mlb import load_mlb_retrosheet_ejections as load_mlb_retrosheet_ejections  # noqa: F401
 from sportsdataverse.mlb import load_mlb_retrosheet_events as load_mlb_retrosheet_events  # noqa: F401
 from sportsdataverse.mlb import load_mlb_retrosheet_fielding as load_mlb_retrosheet_fielding  # noqa: F401
+from sportsdataverse.mlb import load_mlb_retrosheet_franchises as load_mlb_retrosheet_franchises  # noqa: F401
 from sportsdataverse.mlb import load_mlb_retrosheet_game_logs as load_mlb_retrosheet_game_logs  # noqa: F401
 from sportsdataverse.mlb import load_mlb_retrosheet_games as load_mlb_retrosheet_games  # noqa: F401
 from sportsdataverse.mlb import load_mlb_retrosheet_managers as load_mlb_retrosheet_managers  # noqa: F401
@@ -397,9 +433,12 @@ from sportsdataverse.mlb import load_mlb_stuff_plus as load_mlb_stuff_plus  # no
 from sportsdataverse.mlb import load_mlb_team_aliases as load_mlb_team_aliases  # noqa: F401
 from sportsdataverse.mlb import load_mlb_team_group_seasons as load_mlb_team_group_seasons  # noqa: F401
 from sportsdataverse.mlb import load_mlb_team_ids as load_mlb_team_ids  # noqa: F401
+from sportsdataverse.mlb import load_mlb_transactions as load_mlb_transactions  # noqa: F401
 from sportsdataverse.mlb import load_mlb_we_table as load_mlb_we_table  # noqa: F401
 from sportsdataverse.mlb import load_mlb_wpa as load_mlb_wpa  # noqa: F401
 from sportsdataverse.mlb import load_mlb_xera as load_mlb_xera  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_baseball_espn_schools as load_ncaa_baseball_espn_schools  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_baseball_espn_team_crosswalk as load_ncaa_baseball_espn_team_crosswalk  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_games as load_ncaa_baseball_games  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_group_aliases as load_ncaa_baseball_group_aliases  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_group_seasons as load_ncaa_baseball_group_seasons  # noqa: F401
@@ -416,37 +455,55 @@ from sportsdataverse.mlb import load_ncaa_baseball_team_stats as load_ncaa_baseb
 from sportsdataverse.mlb import load_ncaa_baseball_teams as load_ncaa_baseball_teams  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_softball_espn_schools as load_ncaa_softball_espn_schools  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_softball_espn_team_crosswalk as load_ncaa_softball_espn_team_crosswalk  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_group_aliases as load_ncaa_softball_group_aliases  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_group_seasons as load_ncaa_softball_group_seasons  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_groups as load_ncaa_softball_groups  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_team_group_seasons as load_ncaa_softball_team_group_seasons  # noqa: F401
 from sportsdataverse.mlb import mae as mae  # noqa: F401
 from sportsdataverse.mlb import mlb_attendance as mlb_attendance  # noqa: F401
 from sportsdataverse.mlb import mlb_base_out_transitions as mlb_base_out_transitions  # noqa: F401
 from sportsdataverse.mlb import mlb_baserunning_value as mlb_baserunning_value  # noqa: F401
 from sportsdataverse.mlb import mlb_batter_projection as mlb_batter_projection  # noqa: F401
+from sportsdataverse.mlb import mlb_batting_orders as mlb_batting_orders  # noqa: F401
 from sportsdataverse.mlb import mlb_catcher_blocking as mlb_catcher_blocking  # noqa: F401
 from sportsdataverse.mlb import mlb_catcher_framing as mlb_catcher_framing  # noqa: F401
 from sportsdataverse.mlb import mlb_catcher_throwing as mlb_catcher_throwing  # noqa: F401
 from sportsdataverse.mlb import mlb_command_plus as mlb_command_plus  # noqa: F401
 from sportsdataverse.mlb import mlb_divisions as mlb_divisions  # noqa: F401
 from sportsdataverse.mlb import mlb_draft_prospects as mlb_draft_prospects  # noqa: F401
+from sportsdataverse.mlb import mlb_event_run_values as mlb_event_run_values  # noqa: F401
 from sportsdataverse.mlb import mlb_expected_home_runs as mlb_expected_home_runs  # noqa: F401
 from sportsdataverse.mlb import mlb_expected_stats as mlb_expected_stats  # noqa: F401
 from sportsdataverse.mlb import mlb_fielding_oaa as mlb_fielding_oaa  # noqa: F401
+from sportsdataverse.mlb import mlb_game_info as mlb_game_info  # noqa: F401
+from sportsdataverse.mlb import mlb_game_pks as mlb_game_pks  # noqa: F401
 from sportsdataverse.mlb import mlb_game_story as mlb_game_story  # noqa: F401
 from sportsdataverse.mlb import mlb_injury_risk as mlb_injury_risk  # noqa: F401
 from sportsdataverse.mlb import mlb_markov_run_expectancy as mlb_markov_run_expectancy  # noqa: F401
+from sportsdataverse.mlb import mlb_park_run_factors as mlb_park_run_factors  # noqa: F401
 from sportsdataverse.mlb import mlb_pbp_diff as mlb_pbp_diff  # noqa: F401
 from sportsdataverse.mlb import mlb_pbp_live as mlb_pbp_live  # noqa: F401
 from sportsdataverse.mlb import mlb_person_stats as mlb_person_stats  # noqa: F401
 from sportsdataverse.mlb import mlb_pitch_classify as mlb_pitch_classify  # noqa: F401
 from sportsdataverse.mlb import mlb_pitch_era as mlb_pitch_era  # noqa: F401
 from sportsdataverse.mlb import mlb_pitch_tunneling as mlb_pitch_tunneling  # noqa: F401
+from sportsdataverse.mlb import mlb_player_value as mlb_player_value  # noqa: F401
+from sportsdataverse.mlb import mlb_player_value_parts as mlb_player_value_parts  # noqa: F401
 from sportsdataverse.mlb import mlb_playerid_lookup as mlb_playerid_lookup  # noqa: F401
 from sportsdataverse.mlb import mlb_playerid_reverse_lookup as mlb_playerid_reverse_lookup  # noqa: F401
+from sportsdataverse.mlb import mlb_probables as mlb_probables  # noqa: F401
 from sportsdataverse.mlb import mlb_prop_strikeouts as mlb_prop_strikeouts  # noqa: F401
 from sportsdataverse.mlb import mlb_prop_team_runs as mlb_prop_team_runs  # noqa: F401
 from sportsdataverse.mlb import mlb_props as mlb_props  # noqa: F401
 from sportsdataverse.mlb import mlb_pythagenpat as mlb_pythagenpat  # noqa: F401
 from sportsdataverse.mlb import mlb_pythagenpat_table as mlb_pythagenpat_table  # noqa: F401
+from sportsdataverse.mlb import mlb_retrosheet_base_out_states as mlb_retrosheet_base_out_states  # noqa: F401
+from sportsdataverse.mlb import mlb_retrosheet_elo as mlb_retrosheet_elo  # noqa: F401
+from sportsdataverse.mlb import mlb_retrosheet_play_values as mlb_retrosheet_play_values  # noqa: F401
+from sportsdataverse.mlb import mlb_retrosheet_run_expectancy as mlb_retrosheet_run_expectancy  # noqa: F401
+from sportsdataverse.mlb import mlb_retrosheet_win_expectancy as mlb_retrosheet_win_expectancy  # noqa: F401
 from sportsdataverse.mlb import mlb_run_expectancy_matrix as mlb_run_expectancy_matrix  # noqa: F401
+from sportsdataverse.mlb import mlb_runs_per_win as mlb_runs_per_win  # noqa: F401
 from sportsdataverse.mlb import mlb_schedule as mlb_schedule  # noqa: F401
 from sportsdataverse.mlb import mlb_seasons as mlb_seasons  # noqa: F401
 from sportsdataverse.mlb import mlb_sequence_run_value as mlb_sequence_run_value  # noqa: F401
@@ -473,9 +530,16 @@ from sportsdataverse.mlb import mlb_umpire_called_strike_prob as mlb_umpire_call
 from sportsdataverse.mlb import mlb_win_expectancy as mlb_win_expectancy  # noqa: F401
 from sportsdataverse.mlb import mlb_win_probability_added as mlb_win_probability_added  # noqa: F401
 from sportsdataverse.mlb import most_recent_mlb_season as most_recent_mlb_season  # noqa: F401
+from sportsdataverse.mlb import parse_mlb_api_draft as parse_mlb_api_draft  # noqa: F401
+from sportsdataverse.mlb import parse_mlb_api_game_content as parse_mlb_api_game_content  # noqa: F401
+from sportsdataverse.mlb import parse_mlb_api_game_context_metrics as parse_mlb_api_game_context_metrics  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_list as parse_mlb_api_list  # noqa: F401
+from sportsdataverse.mlb import parse_mlb_api_meta as parse_mlb_api_meta  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_officials as parse_mlb_api_officials  # noqa: F401
+from sportsdataverse.mlb import parse_mlb_api_pbp as parse_mlb_api_pbp  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_person_stats as parse_mlb_api_person_stats  # noqa: F401
+from sportsdataverse.mlb import parse_mlb_api_pitches as parse_mlb_api_pitches  # noqa: F401
+from sportsdataverse.mlb import parse_mlb_api_runners as parse_mlb_api_runners  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_schedule as parse_mlb_api_schedule  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_standings as parse_mlb_api_standings  # noqa: F401
 from sportsdataverse.mlb import parse_mlb_api_team_roster as parse_mlb_api_team_roster  # noqa: F401
@@ -493,6 +557,7 @@ from sportsdataverse.mlb import pitch_features as pitch_features  # noqa: F401
 from sportsdataverse.mlb import pitcher_appearance_trends as pitcher_appearance_trends  # noqa: F401
 from sportsdataverse.mlb import predict_sb_success as predict_sb_success  # noqa: F401
 from sportsdataverse.mlb import prop_over_prob as prop_over_prob  # noqa: F401
+from sportsdataverse.mlb import retrosheet_fielding_time as retrosheet_fielding_time  # noqa: F401
 from sportsdataverse.mlb import run_value as run_value  # noqa: F401
 from sportsdataverse.mlb import sb_attempts_from_pitches as sb_attempts_from_pitches  # noqa: F401
 from sportsdataverse.mlb import sb_attempts_from_statsapi as sb_attempts_from_statsapi  # noqa: F401
@@ -513,8 +578,10 @@ __all__ = [
     "catch_prob_surface",
     "count_strike_run_value",
     "download",
+    "espn_mlb_athletes_index",
     "espn_mlb_award",
     "espn_mlb_awards",
+    "espn_mlb_betting",
     "espn_mlb_calendar",
     "espn_mlb_calendar_site",
     "espn_mlb_cdn_boxscore",
@@ -524,24 +591,32 @@ __all__ = [
     "espn_mlb_coach",
     "espn_mlb_coach_record",
     "espn_mlb_coach_season",
+    "espn_mlb_coaches",
     "espn_mlb_conferences",
     "espn_mlb_draft",
+    "espn_mlb_draft_status",
     "espn_mlb_fpi",
     "espn_mlb_franchise",
     "espn_mlb_franchises",
+    "espn_mlb_freeagents",
+    "espn_mlb_futures",
     "espn_mlb_game",
+    "espn_mlb_game_all",
     "espn_mlb_game_broadcasts",
     "espn_mlb_game_competition",
+    "espn_mlb_game_info",
     "espn_mlb_game_leaders",
     "espn_mlb_game_odds",
     "espn_mlb_game_official_detail",
     "espn_mlb_game_officials",
     "espn_mlb_game_play",
     "espn_mlb_game_play_personnel",
+    "espn_mlb_game_player_box",
     "espn_mlb_game_plays",
     "espn_mlb_game_powerindex",
     "espn_mlb_game_predictor",
     "espn_mlb_game_probabilities",
+    "espn_mlb_game_probables",
     "espn_mlb_game_propbets",
     "espn_mlb_game_rosters",
     "espn_mlb_game_scoringplays",
@@ -551,7 +626,10 @@ __all__ = [
     "espn_mlb_game_team_leaders",
     "espn_mlb_game_team_linescores",
     "espn_mlb_game_team_record",
+    "espn_mlb_game_team_records",
     "espn_mlb_game_team_roster",
+    "espn_mlb_game_team_roster_entry",
+    "espn_mlb_game_team_score",
     "espn_mlb_game_team_statistics",
     "espn_mlb_game_teams",
     "espn_mlb_games",
@@ -567,9 +645,11 @@ __all__ = [
     "espn_mlb_player_bio",
     "espn_mlb_player_box",
     "espn_mlb_player_career_stats",
+    "espn_mlb_player_contract",
     "espn_mlb_player_contracts",
     "espn_mlb_player_core",
     "espn_mlb_player_eventlog",
+    "espn_mlb_player_eventlog_v2",
     "espn_mlb_player_gamelog",
     "espn_mlb_player_hotzones",
     "espn_mlb_player_info",
@@ -601,10 +681,13 @@ __all__ = [
     "espn_mlb_season_group_teams",
     "espn_mlb_season_groups",
     "espn_mlb_season_info",
+    "espn_mlb_season_leaders",
     "espn_mlb_season_players",
     "espn_mlb_season_pointer",
     "espn_mlb_season_powerindex",
     "espn_mlb_season_powerindex_leaders",
+    "espn_mlb_season_ranking",
+    "espn_mlb_season_rankings",
     "espn_mlb_season_team",
     "espn_mlb_season_teams",
     "espn_mlb_season_type",
@@ -624,14 +707,22 @@ __all__ = [
     "espn_mlb_team",
     "espn_mlb_team_box",
     "espn_mlb_team_core",
+    "espn_mlb_team_current_roster",
+    "espn_mlb_team_depthchart",
     "espn_mlb_team_depthcharts",
     "espn_mlb_team_history",
     "espn_mlb_team_injuries",
     "espn_mlb_team_leaders",
     "espn_mlb_team_news",
+    "espn_mlb_team_odds_records",
     "espn_mlb_team_record",
+    "espn_mlb_team_record_detail",
     "espn_mlb_team_roster",
     "espn_mlb_team_schedule",
+    "espn_mlb_team_season_profile",
+    "espn_mlb_team_season_roster",
+    "espn_mlb_team_season_statistics",
+    "espn_mlb_team_stats",
     "espn_mlb_team_transactions",
     "espn_mlb_teams",
     "espn_mlb_teams_core",
@@ -640,6 +731,9 @@ __all__ = [
     "espn_mlb_transactions",
     "espn_mlb_venue",
     "espn_mlb_venues",
+    "espn_mlb_week_ranking",
+    "espn_mlb_week_rankings",
+    "espn_mlb_wp",
     "event_run_value",
     "fit_zone_model",
     "fox_mlb_event_matchup",
@@ -665,6 +759,7 @@ __all__ = [
     "fox_mlb_team_roster",
     "fox_mlb_team_stats",
     "fox_mlb_teamnav",
+    "helper_espn_mlb_pbp",
     "helper_espn_mlb_player_box",
     "helper_espn_mlb_team_box",
     "leverage_index",
@@ -674,13 +769,16 @@ __all__ = [
     "load_mlb_chadwick_links",
     "load_mlb_chadwick_names",
     "load_mlb_chadwick_register",
+    "load_mlb_coaches",
     "load_mlb_command_plus",
     "load_mlb_depth_charts",
     "load_mlb_expected_hr",
     "load_mlb_expected_stats",
+    "load_mlb_futures",
     "load_mlb_group_aliases",
     "load_mlb_group_seasons",
     "load_mlb_groups",
+    "load_mlb_injuries",
     "load_mlb_lahman_all_star",
     "load_mlb_lahman_appearances",
     "load_mlb_lahman_awards_managers",
@@ -713,6 +811,7 @@ __all__ = [
     "load_mlb_oaa_direction",
     "load_mlb_officials",
     "load_mlb_park_dimensions",
+    "load_mlb_park_outlines",
     "load_mlb_pbp",
     "load_mlb_pitches",
     "load_mlb_re24_matrix",
@@ -723,6 +822,7 @@ __all__ = [
     "load_mlb_retrosheet_ejections",
     "load_mlb_retrosheet_events",
     "load_mlb_retrosheet_fielding",
+    "load_mlb_retrosheet_franchises",
     "load_mlb_retrosheet_game_logs",
     "load_mlb_retrosheet_games",
     "load_mlb_retrosheet_managers",
@@ -747,9 +847,12 @@ __all__ = [
     "load_mlb_team_aliases",
     "load_mlb_team_group_seasons",
     "load_mlb_team_ids",
+    "load_mlb_transactions",
     "load_mlb_we_table",
     "load_mlb_wpa",
     "load_mlb_xera",
+    "load_ncaa_baseball_espn_schools",
+    "load_ncaa_baseball_espn_team_crosswalk",
     "load_ncaa_baseball_games",
     "load_ncaa_baseball_group_aliases",
     "load_ncaa_baseball_group_seasons",
@@ -766,6 +869,10 @@ __all__ = [
     "load_ncaa_baseball_teams",
     "load_ncaa_softball_espn_schools",
     "load_ncaa_softball_espn_team_crosswalk",
+    "load_ncaa_softball_group_aliases",
+    "load_ncaa_softball_group_seasons",
+    "load_ncaa_softball_groups",
+    "load_ncaa_softball_team_group_seasons",
     "mae",
     "mlb_all_star_ballot",
     "mlb_all_star_final_vote",
@@ -778,6 +885,7 @@ __all__ = [
     "mlb_base_out_transitions",
     "mlb_baserunning_value",
     "mlb_batter_projection",
+    "mlb_batting_orders",
     "mlb_boxscore",
     "mlb_catcher_blocking",
     "mlb_catcher_framing",
@@ -790,6 +898,7 @@ __all__ = [
     "mlb_draft",
     "mlb_draft_latest",
     "mlb_draft_prospects",
+    "mlb_event_run_values",
     "mlb_expected_home_runs",
     "mlb_expected_stats",
     "mlb_fielding_oaa",
@@ -801,8 +910,10 @@ __all__ = [
     "mlb_game_content",
     "mlb_game_context_metrics",
     "mlb_game_guids",
+    "mlb_game_info",
     "mlb_game_officials",
     "mlb_game_pace",
+    "mlb_game_pks",
     "mlb_game_story",
     "mlb_game_timestamps",
     "mlb_high_low",
@@ -816,6 +927,8 @@ __all__ = [
     "mlb_markov_run_expectancy",
     "mlb_meta",
     "mlb_official_scorers",
+    "mlb_park_run_factors",
+    "mlb_pbp",
     "mlb_pbp_diff",
     "mlb_pbp_live",
     "mlb_people",
@@ -828,14 +941,23 @@ __all__ = [
     "mlb_play_analytics",
     "mlb_play_by_play",
     "mlb_play_context_metrics_averages",
+    "mlb_player_value",
+    "mlb_player_value_parts",
     "mlb_playerid_lookup",
     "mlb_playerid_reverse_lookup",
+    "mlb_probables",
     "mlb_prop_strikeouts",
     "mlb_prop_team_runs",
     "mlb_props",
     "mlb_pythagenpat",
     "mlb_pythagenpat_table",
+    "mlb_retrosheet_base_out_states",
+    "mlb_retrosheet_elo",
+    "mlb_retrosheet_play_values",
+    "mlb_retrosheet_run_expectancy",
+    "mlb_retrosheet_win_expectancy",
     "mlb_run_expectancy_matrix",
+    "mlb_runs_per_win",
     "mlb_schedule",
     "mlb_schedule_postseason",
     "mlb_schedule_postseason_series",
@@ -926,9 +1048,16 @@ __all__ = [
     "mlb_win_probability",
     "mlb_win_probability_added",
     "most_recent_mlb_season",
+    "parse_mlb_api_draft",
+    "parse_mlb_api_game_content",
+    "parse_mlb_api_game_context_metrics",
     "parse_mlb_api_list",
+    "parse_mlb_api_meta",
     "parse_mlb_api_officials",
+    "parse_mlb_api_pbp",
     "parse_mlb_api_person_stats",
+    "parse_mlb_api_pitches",
+    "parse_mlb_api_runners",
     "parse_mlb_api_schedule",
     "parse_mlb_api_standings",
     "parse_mlb_api_team_roster",
@@ -946,6 +1075,7 @@ __all__ = [
     "pitcher_appearance_trends",
     "predict_sb_success",
     "prop_over_prob",
+    "retrosheet_fielding_time",
     "run_value",
     "sb_attempts_from_pitches",
     "sb_attempts_from_statsapi",
@@ -3168,6 +3298,20 @@ def mlb_official_scorers(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_mlb_official_scorers(*args, **kwargs)
+
+
+def mlb_pbp(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``mlb.mlb_pbp``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.mlb.mlb_pbp` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.mlb.mlb_pbp` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_mlb_pbp(*args, **kwargs)
 
 
 def mlb_people(*args, **kwargs):

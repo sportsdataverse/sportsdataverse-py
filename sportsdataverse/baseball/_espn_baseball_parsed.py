@@ -18,16 +18,19 @@ import json
 import math
 import re
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Iterable, Mapping
-from urllib.parse import quote
+from typing import Any, Iterable, Mapping, Sequence
+from urllib.parse import quote, urlencode
 from zoneinfo import ZoneInfo
 
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._codegen_runtime import _cast_ids_int64, _download_json
+from sportsdataverse._crosswalk_basketball_sources import CrosswalkSourceError, FetchTally
 from sportsdataverse.dl_utils import download
+from sportsdataverse.errors import AssetFetchError
 
 __all__: list[str] = []
 
@@ -38,6 +41,12 @@ _DATETIME = pl.Datetime("us", "America/New_York")
 LEAGUE_SLUGS: dict[str, str] = {"mlb": "mlb", "college_baseball": "college-baseball"}
 
 _SUMMARY_URL = "https://site.api.espn.com/apis/site/v2/sports/baseball/{slug}/summary?event={game_id}"
+_SITE_URL = "https://site.api.espn.com/apis/site/v2/sports/baseball/{slug}/{path}"
+_CORE_URL = "https://sports.core.api.espn.com/v2/sports/baseball/leagues/{slug}/{path}"
+#: Items per page of a Core v2 list (ESPN's largest page).
+_CORE_PAGE_SIZE = 1000
+#: Records fetched at once where a list needs one request per item.
+_FETCH_WORKERS = 8
 
 
 # --------------------------------------------------------------------------------------------------
@@ -53,6 +62,64 @@ def _espn_json(url: str, **kwargs: Any) -> Any:
 def _summary_json(league: str, game_id: int | str, **kwargs: Any) -> dict[str, Any]:
     """One game's ESPN Site v2 ``summary`` payload."""
     payload = _espn_json(_SUMMARY_URL.format(slug=LEAGUE_SLUGS[league], game_id=quote(str(game_id), safe="")), **kwargs)
+    return payload if isinstance(payload, dict) else {}
+
+
+def _core_json(
+    league: str, *path: int | str, query: Mapping[str, int | str] | None = None, **kwargs: Any
+) -> dict[str, Any]:
+    """One ESPN Core v2 resource; ``path`` is the route after the league slug, one segment each."""
+    route = "/".join(quote(str(part), safe="") for part in path)
+    if query:
+        route = f"{route}?{urlencode(query)}"
+    payload = _espn_json(_CORE_URL.format(slug=LEAGUE_SLUGS[league], path=route), **kwargs)
+    return payload if isinstance(payload, dict) else {}
+
+
+def _core_items(league: str, *path: int | str, limit: int | None = None, **kwargs: Any) -> list[Any]:
+    """The ``items`` of an ESPN Core v2 list, every page of it (or the first ``limit`` items)."""
+    items: list[Any] = []
+    page = 1
+    while limit is None or len(items) < limit:
+        payload = _core_json(league, *path, query={"limit": _CORE_PAGE_SIZE, "page": page}, **kwargs)
+        batch = _arr(payload.get("items"))
+        items += batch
+        if not batch or page >= (_to_int(payload.get("pageCount")) or 1):
+            break
+        page += 1
+    return items if limit is None else items[:limit]
+
+
+def _core_records(
+    league: str, path: tuple[int | str, ...], ids: list[int], endpoint: str, **kwargs: Any
+) -> list[tuple[int, dict[str, Any] | None]]:
+    """One Core v2 resource per id (``<path>/<id>``), in order; a failed one is ``None`` with a warning.
+
+    Raises :class:`~sportsdataverse.errors.AssetFetchError` when every one of them failed.
+    """
+    if not ids:
+        return []
+    tally = FetchTally(endpoint)
+    with ThreadPoolExecutor(max_workers=min(_FETCH_WORKERS, len(ids))) as pool:
+        records = pool.map(lambda i: tally.fetch(f"id={i}", lambda: _core_json(league, *path, i, **kwargs)), ids)
+        pairs = list(zip(ids, records, strict=True))
+    try:
+        tally.finish()
+    except CrosswalkSourceError as exc:
+        raise AssetFetchError(str(exc)) from exc
+    return pairs
+
+
+def _site_team_json(league: str, team_id: int | str, **kwargs: Any) -> dict[str, Any]:
+    """ESPN's site ``team`` page of one team, with its current roster."""
+    route = f"teams/{quote(str(team_id), safe='')}?enable=roster"
+    payload = _espn_json(_SITE_URL.format(slug=LEAGUE_SLUGS[league], path=route), **kwargs)
+    return payload if isinstance(payload, dict) else {}
+
+
+def _site_teams_json(league: str, **kwargs: Any) -> dict[str, Any]:
+    """ESPN's site directory of every team in the league."""
+    payload = _espn_json(_SITE_URL.format(slug=LEAGUE_SLUGS[league], path="teams?limit=1000"), **kwargs)
     return payload if isinstance(payload, dict) else {}
 
 
@@ -441,7 +508,7 @@ def helper_espn_baseball_player_box(payload: Mapping[str, Any] | str | bytes | N
                 if pos is None:
                     pos = atl.get("position")
                 pos = _obj(pos)
-                stats = a.get("stats") or []
+                stats = _arr(a.get("stats"))
                 row: dict[str, Any] = {
                     **meta,
                     "stat_group": gtype,
@@ -471,3 +538,204 @@ def helper_espn_baseball_player_box(payload: Mapping[str, Any] | str | bytes | N
     # group, say), then any further column ESPN sends, as baseballr adds it
     order = [*_PLAYER_BOX_HEAD, *_PLAYER_BOX_STATS, *(n for n in stat_names if n not in PLAYER_BOX_SCHEMA)]
     return _frame(rows, PLAYER_BOX_SCHEMA, order)
+
+
+# --------------------------------------------------------------------------------------------------
+# play-by-play
+# --------------------------------------------------------------------------------------------------
+
+
+def _flatten_records(
+    records: Sequence[Mapping[str, Any]],
+) -> tuple[list[str], list[dict[str, Any]]]:
+    """``jsonlite::fromJSON(flatten = TRUE)`` over an array of JSON objects.
+
+    The column set is the union of keys in first-appearance order; a key that holds an object is
+    flattened to ``<key>.<subkey>`` and, as jsonlite places nested data frames, moved after every
+    scalar column of its level (recursively). Lists stay list cells.
+    """
+
+    def layout(rows: Sequence[Mapping[str, Any]]) -> list[tuple[str, ...]]:
+        keys: dict[str, None] = {}
+        for row in rows:
+            keys.update(dict.fromkeys(row))
+        scalar: list[tuple[str, ...]] = []
+        nested: list[tuple[str, ...]] = []
+        for key in keys:
+            if not key:
+                continue  # an unnamed JSON field: baseballr drops the column it makes
+            subs = [row[key] for row in rows if isinstance(row.get(key), Mapping)]
+            if subs:
+                nested += [(key, *path) for path in layout(subs)]
+            else:
+                scalar.append((key,))
+        return scalar + nested
+
+    def pick(row: Mapping[str, Any], path: tuple[str, ...]) -> Any:
+        value: Any = row
+        for part in path:
+            if not isinstance(value, Mapping):
+                return None
+            value = value.get(part)
+        return value
+
+    paths = layout(records)
+    names = [".".join(path) for path in paths]
+    rows = [{name: pick(rec, path) for name, path in zip(names, paths, strict=True)} for rec in records]
+    return names, rows
+
+
+def _json_column(name: str, values: list[Any]) -> pl.Series:
+    """One flattened JSON column with jsonlite's type: logical, integer, double, character or a list."""
+    present = [v for v in values if v is not None]
+    if present and all(isinstance(v, bool) for v in present):
+        return pl.Series(name, values, dtype=pl.Boolean)
+    if present and all(isinstance(v, int) and not isinstance(v, bool) for v in present):
+        if all(-(2**31) < v < 2**31 for v in present):
+            return pl.Series(name, values, dtype=pl.Int32)
+        if (name == "id" or name.endswith(".id")) and all(abs(v) < 2**63 for v in present):
+            return pl.Series(name, values, dtype=pl.Int64)  # a double would round an id past 2**53
+        return pl.Series(name, values, dtype=pl.Float64)
+    if present and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in present):
+        return pl.Series(name, values, dtype=pl.Float64)
+    if present and all(isinstance(v, list) for v in present):
+        return pl.Series(
+            name,
+            [[_r_chr(x) for x in v] if v is not None else None for v in values],
+            dtype=pl.List(pl.String),
+        )
+    return pl.Series(name, [_r_chr(v) for v in values], dtype=pl.String)
+
+
+def _with_schema(frame: pl.DataFrame, schema: Mapping[str, pl.DataType]) -> pl.DataFrame:
+    """Give the columns ``schema`` names its dtypes, and every id column ``Int64``.
+
+    A payload-driven column takes its dtype from one game's values (a run line of ``8`` reads as an
+    integer), so the documented ones are cast to their documented dtype.
+    """
+    ids = [c for c in frame.columns if (c == "id" or c.endswith("_id") or c.startswith("athlete_id_"))]
+    casts = [
+        pl.col(c).cast(d, strict=False)
+        for c, d in schema.items()
+        if c in frame.columns and c not in ids and frame.schema[c] != d and d != pl.List(pl.String())
+    ]
+    return _cast_ids_int64(frame, ids).with_columns(casts)
+
+
+def _team_header(payload: Mapping[str, Any]) -> dict[str, Any]:
+    """The ``home_team_*`` / ``away_team_*`` columns from the summary header's competitors.
+
+    Each side is read from its own competitor entry (``homeAway``); the logo is the first of the
+    team's logos and the dark logo the second; the record is the competitor's first (overall) one.
+    """
+    out: dict[str, Any] = {}
+    competitors = [c for c in _arr(_competition(payload).get("competitors")) if isinstance(c, Mapping)]
+    for side in ("home", "away"):
+        comp = next((c for c in competitors if c.get("homeAway") == side), {})
+        team = _obj(comp.get("team"))
+        logos = [lg.get("href") for lg in _arr(team.get("logos")) if isinstance(lg, Mapping)]
+        records = [r for r in _arr(comp.get("record")) if isinstance(r, Mapping)]
+        out.update(
+            {
+                f"{side}_team_id": _to_int(team.get("id")),
+                f"{side}_team_mascot": team.get("name"),
+                f"{side}_team_name": team.get("location"),
+                f"{side}_team_abbrev": team.get("abbreviation"),
+                f"{side}_team_logo": logos[0] if logos else None,
+                f"{side}_team_logo_dark": logos[1] if len(logos) > 1 else None,
+                f"{side}_team_full_name": team.get("displayName"),
+                f"{side}_team_color": team.get("color"),
+                f"{side}_team_alternate_color": team.get("alternateColor"),
+                f"{side}_team_score": _to_int(comp.get("score")),
+                f"{side}_team_winner": _bool(comp.get("winner")),
+                f"{side}_team_record": records[0].get("summary") if records else None,
+            }
+        )
+    return out
+
+
+_S, _I, _I64, _B = pl.String(), pl.Int32(), pl.Int64(), pl.Boolean()
+#: The documented play-by-play columns (baseballr's ``espn_mlb_pbp`` return table). A payload's
+#: play fields are flattened as ESPN sends them, so a game can carry columns this list does not
+#: name (and lack some it does); a zero-row frame has exactly these.
+PBP_SCHEMA: dict[str, pl.DataType] = {
+    "id": _I64, "sequence_number": _S, "text": _S, "away_score": _I, "home_score": _I,
+    "scoring_play": _B, "score_value": _I, "wallclock": _S, "at_bat_id": _I64, "summary_type": _S,
+    "outs": _I, "type": pl.List(pl.String()), "bat_order": _I, "at_bat_pitch_number": _I,
+    "pitch_velocity": _I, "trajectory": _S, "alternative_play": _S, "type_id": _I64, "type_text": _S,
+    "type_type": _S, "type_alternative_text": _S, "type_abbreviation": _S, "period_type": _S,
+    "period_number": _I, "period_display_value": _S, "team_id": _I64, "pitch_count_balls": _I,
+    "pitch_count_strikes": _I, "result_count_balls": _I, "result_count_strikes": _I, "bats_type": _S,
+    "bats_abbreviation": _S, "bats_display_value": _S, "pitch_coordinate_x": _I, "pitch_coordinate_y": _I,
+    "pitch_type_id": _I64, "pitch_type_text": _S, "pitch_type_abbreviation": _S, "hit_coordinate_x": _I,
+    "hit_coordinate_y": _I, "alternative_type_id": _I64, "alternative_type_text": _S,
+    "alternative_type_abbreviation": _S, "alternative_type_alternative_text": _S,
+    "alternative_type_type": _S, "on_first_athlete_id": _I64, "on_second_athlete_id": _I64,
+    "on_third_athlete_id": _I64, "play_id": _I64, "athlete_id_1": _I64, "athlete_id_2": _I64,
+    "athlete_id_3": _I64, "athlete_id_4": _I64, "athlete_id_5": _I64,
+    **{
+        f"{side}_team_{col}": dtype
+        for side in ("home", "away")
+        for col, dtype in (
+            ("id", _I64), ("mascot", _S), ("name", _S), ("abbrev", _S), ("logo", _S), ("logo_dark", _S),
+            ("full_name", _S), ("color", _S), ("alternate_color", _S), ("score", _I), ("winner", _B),
+            ("record", _S),
+        )
+    },
+    **_META_SCHEMA,
+}  # fmt: skip
+
+#: baseballr's ``athlete_id_1`` - ``athlete_id_5``: a pitcher, a batter and up to three runners.
+_PARTICIPANT_SLOTS = 5
+
+
+def helper_espn_baseball_pbp(payload: Mapping[str, Any] | str | bytes | None) -> pl.DataFrame:
+    """One row per play from a summary payload's ``plays`` (``helper_espn_mlb_pbp``).
+
+    Every play field is flattened the way ``jsonlite::fromJSON(flatten = TRUE)`` does it
+    (``pitchCoordinate.x`` -> ``pitch_coordinate_x``), the play's participants become ``type`` (their
+    roles, in order) and ``athlete_id_1`` - ``athlete_id_5`` (the first five of them), and the
+    home and away teams and the game header are added to every row. A zero-row frame with
+    :data:`PBP_SCHEMA` when the payload has no plays.
+    """
+    game = _as_payload(payload)
+    plays = [p for p in _arr(game.get("plays")) if isinstance(p, Mapping)]
+    if not plays or _competition(game).get("playByPlaySource") == "none":
+        return _empty(PBP_SCHEMA)
+    names, rows = _flatten_records(plays)
+    has_participants = any("participants" in p for p in plays)
+    columns: dict[str, pl.Series] = {}
+    for name in names:
+        if name == "participants":
+            roles = [
+                [_r_chr(pt.get("type")) for pt in row["participants"] if isinstance(pt, Mapping)]
+                if isinstance(row.get("participants"), list) and row["participants"]
+                else None
+                for row in rows
+            ]
+            columns["type"] = pl.Series("type", roles, dtype=pl.List(pl.String))
+            continue
+        columns[name] = _json_column(name, [row.get(name) for row in rows])
+    if has_participants:
+        columns["play.id"] = _json_column("play.id", [row.get("id") for row in rows])
+        for slot in range(_PARTICIPANT_SLOTS):
+            slot_ids: list[int | None] = []
+            for play in plays:
+                parts = [pt for pt in _arr(play.get("participants")) if isinstance(pt, Mapping)]
+                slot_ids.append(_to_int(_obj(parts[slot].get("athlete")).get("id")) if slot < len(parts) else None)
+            columns[f"athlete.id.{slot + 1}"] = pl.Series(f"athlete.id.{slot + 1}", slot_ids, dtype=pl.Int64)
+    header = _team_header(game)
+    for col, value in header.items():
+        columns[col] = pl.Series(col, [value] * len(plays), dtype=PBP_SCHEMA[col])
+    frame = pl.DataFrame(list(columns.values()))
+    frame.columns = _janitor_names(frame.columns)
+    meta = _game_meta(game)
+    frame = frame.with_columns(
+        [
+            pl.lit(meta[col], dtype=PBP_SCHEMA[col]).alias(col)
+            if col != "game_date_time"
+            else _series(col, [meta[col]] * len(plays), _DATETIME)
+            for col in _META_SCHEMA
+        ]
+    )
+    return _with_schema(frame, PBP_SCHEMA)

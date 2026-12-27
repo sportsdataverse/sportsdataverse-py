@@ -203,8 +203,18 @@ def test_team_returns_schema_keeps_its_text_columns() -> None:
     the full page has "113.4 43" (value and rank) in the scouting report."""
     schema = _returns_schema("team")
     assert schema["report_table"]["offense"] == schema["report_table"]["defense"] == pl.Utf8
-    assert schema["schedule_table"]["10"] == pl.Utf8
+    assert schema["schedule_table"]["6"] == schema["schedule_table"]["10"] == pl.Utf8
     assert schema["depth_chart"]["number"] == pl.Utf8
+
+
+def test_a_schedule_with_no_overtime_stacks_with_one_that_has_it() -> None:
+    """The fixture's games all ended in regulation: its marker columns have no value and used to be Float64."""
+    page = json.loads((_FIX / "team.json").read_text(encoding="utf-8"))
+    regulation = kenpom_runtime.parse_kenpom_page(page)["schedule_table"]
+    overtime = kenpom_runtime.parse_kenpom_page(page.replace("<td>&nbsp</td>", "<td>OT</td>", 1))["schedule_table"]
+    assert regulation["6"].null_count() == regulation.height and overtime["6"].drop_nulls().to_list() == ["OT"]
+    assert regulation.schema == overtime.schema == _returns_schema("team")["schedule_table"]
+    assert pl.concat([regulation, overtime]).height == 2 * regulation.height
 
 
 def test_depth_chart_number_is_text_when_every_number_is_null() -> None:

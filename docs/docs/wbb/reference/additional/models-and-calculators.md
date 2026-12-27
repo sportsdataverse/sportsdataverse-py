@@ -769,7 +769,7 @@ One row per (season, team_id): `season, team_id, adj_o, adj_d, adj_em, raw_o, ra
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `adj_o` | Float64 | Adj o. |
 | `adj_d` | Float64 | Adj d. |
@@ -853,7 +853,7 @@ One row per (season, team_id): `season, team_id, adj_tempo`. Empty input returns
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `adj_tempo` | Float64 | Opponent-adjusted tempo in possessions per 40 minutes for the team-season (overtime scaled out). It is solved iteratively from each game's possessions per 40 minutes, minus the opponent's adjusted tempo, plus the season's mean. |
 
@@ -901,7 +901,7 @@ One row per (player_id, season, team_id): `player_id:Utf8, season, team_id:Utf8,
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `player` | String | Player name. |
 | `position` | String | Listed roster position (G, F, C, etc.). |
@@ -1060,7 +1060,7 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `away_linescores` | String | Away team's points in each period, stored as text listing the period number, value and display value. |
 | `away_records` | String | Away team's win-loss records, stored as text listing each record's name, type and summary, including the overall record. |
 | `game_id` | Int64 | Unique game identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `status_type_alt_detail` | String | Status type alt detail. |
 | `tournament_id` | Int64 | ESPN tournament identifier. |
@@ -1103,7 +1103,7 @@ The subset with `season < target_season`.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `adj_o` | Float64 | Adj o. |
 | `adj_d` | Float64 | Adj d. |

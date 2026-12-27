@@ -32,3 +32,13 @@ def test_batted_balls_are_a_subset_of_real_pitches(game, pitches, contacts):
     assert_frame_equal(matched, contact, check_exact=True)
     assert all(contact[key].null_count() < contacts for key in FIELDS)
     assert contact["hit_distance"].null_count() == 1
+    # Agreement between two parser calls cannot detect the same loss on both.
+    by_id = {row["play_id"]: row for row in payload["exit_velocity"]}
+    for row in contact.iter_rows(named=True):
+        captured = by_id[row["play_id"]]
+        for key in FIELDS:
+            value = captured.get(key)
+            if value is None:
+                assert row[key] is None
+            else:
+                assert float(row[key]) == float(value), (game, row["play_id"], key)

@@ -41,7 +41,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [pwhl_player_stats](additional/hockeytech-leaguestat.md#pwhl_player_stats) | PWHL player season stats across all seasons. |
 | [pwhl_player_toi](additional/hockeytech-leaguestat.md#pwhl_player_toi) | Per-player time-on-ice totals for a single PWHL game. |
 | [pwhl_playoff_bracket](additional/hockeytech-leaguestat.md#pwhl_playoff_bracket) | PWHL playoff bracket for a given season. |
-| [pwhl_schedule](additional/hockeytech-leaguestat.md#pwhl_schedule) | PWHL schedule — one row per game of one season (matches fastRhockey `pwhl_schedule`). |
+| [pwhl_schedule](additional/hockeytech-leaguestat-2.md#pwhl_schedule) | PWHL schedule — one row per game of one season (matches fastRhockey `pwhl_schedule`). |
 | [pwhl_scorebar](additional/hockeytech-leaguestat-2.md#pwhl_scorebar) | PWHL live scorebar (today ± 3 days). |
 | [pwhl_shooting_talent](additional/hockeytech-leaguestat-2.md#pwhl_shooting_talent) | the schema of `nhl_shooting_talent`, one row per shooter, best first. |
 | [pwhl_shot_shift_context](additional/hockeytech-leaguestat-2.md#pwhl_shot_shift_context) | How long both PWHL sides had been on the ice at each shot -- shim over `nhl_shot_shift_context`. |

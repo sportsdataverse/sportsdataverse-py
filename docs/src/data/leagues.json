@@ -178,6 +178,11 @@
           "group": "International leagues"
         },
         {
+          "prefix": "kls",
+          "label": "KLS (Serbia)",
+          "group": "International leagues"
+        },
+        {
           "prefix": "kzs",
           "label": "KZS",
           "group": "International leagues"
@@ -200,6 +205,36 @@
         {
           "prefix": "aba",
           "label": "ABA League",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "cibacopa",
+          "label": "CIBACOPA",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "plk",
+          "label": "Polish Basketball League",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "hunbasket",
+          "label": "Hungarian NB I/A",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "proa",
+          "label": "ProA (Germany)",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "lnp",
+          "label": "Italian Serie A2 (LNP)",
+          "group": "International leagues"
+        },
+        {
+          "prefix": "laliganacional",
+          "label": "Liga Nacional (Argentina)",
           "group": "International leagues"
         },
         {
@@ -435,6 +470,14 @@
           "prefix": "college_softball",
           "label": "College softball",
           "group": "College baseball & softball"
+        },
+        {
+          "prefix": "wpbl",
+          "label": "Women's Pro Baseball League"
+        },
+        {
+          "prefix": "ausl",
+          "label": "Athletes Unlimited Softball League"
         }
       ]
     },
@@ -626,6 +669,31 @@
           "prefix": "ncaa_gql",
           "label": "NCAA.com scoreboards",
           "group": "Cross-sport providers"
+        },
+        {
+          "prefix": "myfantasyleague",
+          "label": "MyFantasyLeague",
+          "group": "Cross-sport providers"
+        },
+        {
+          "prefix": "fleaflicker",
+          "label": "Fleaflicker",
+          "group": "Cross-sport providers"
+        },
+        {
+          "prefix": "sumo",
+          "label": "Sumo",
+          "group": "Combat sports"
+        },
+        {
+          "prefix": "ultimate",
+          "label": "Ultimate (UFA)",
+          "group": "Ultimate"
+        },
+        {
+          "prefix": "aquatics",
+          "label": "Aquatics (World Aquatics)",
+          "group": "Aquatics"
         }
       ]
     }

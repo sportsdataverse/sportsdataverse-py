@@ -19,9 +19,18 @@ endpoints:
     query_key: sportId
     type: int
     default: 1
+    description: "MLB answers with its own postseason whatever the level. For a minor league's, use `mlb_schedule(season=2026, sport_id=11, game_type='F,D,L,W,C')`."
   - name: hydrate
     query_key: hydrate
     type: str
+  - name: game_types
+    query_key: gameTypes
+    type: str
+    description: "Rounds to keep, comma-separated: `F` wild card, `D` division series, `L` league championship, `W` World Series."
+  - name: series_number
+    query_key: seriesNumber
+    type: int
+    description: "Number of the series within its round."
   parser: parse_mlb_api_schedule
   returns_schema: native/mlb_api/schedule_postseason
 - short: pbp
@@ -47,7 +56,7 @@ endpoints:
     type: str
   example_args:
     game_pk: 716390
-  parser: parse_mlb_api_list
+  parser: parse_mlb_api_pbp
 - short: boxscore
   summary: "GET /api/v1/game/{gamePk}/boxscore \u2014 team + player boxscore for one game."
   path: /api/v1/game/{game_pk}/boxscore
@@ -114,9 +123,13 @@ endpoints:
   - name: fields
     query_key: fields
     type: str
+  - name: timecode
+    query_key: timecode
+    type: str
+    description: "Moment to answer for, as `YYYYMMDD_HHMMSS` in UTC; :func:`mlb_game_timestamps` lists a game's own."
   example_args:
     game_pk: 716390
-  parser: parse_mlb_api_list
+  parser: parse_mlb_api_game_context_metrics
 - short: win_probability
   summary: "GET /api/v1/game/{gamePk}/winProbability \u2014 per-play WP timeline."
   path: /api/v1/game/{game_pk}/winProbability
@@ -128,6 +141,10 @@ endpoints:
   - name: fields
     query_key: fields
     type: str
+  - name: timecode
+    query_key: timecode
+    type: str
+    description: "Moment to answer for, as `YYYYMMDD_HHMMSS` in UTC; :func:`mlb_game_timestamps` lists a game's own."
   example_args:
     game_pk: 716390
   parser: parse_mlb_api_win_probability
@@ -142,7 +159,7 @@ endpoints:
     required: true
   example_args:
     game_pk: 716390
-  parser: parse_mlb_api_list
+  parser: parse_mlb_api_game_content
 - short: team
   summary: "GET /api/v1/teams/{teamId} \u2014 single team detail."
   path: /api/v1/teams/{team_id}
@@ -366,6 +383,10 @@ endpoints:
   - name: hydrate
     query_key: hydrate
     type: str
+  - name: venue_ids
+    query_key: venueIds
+    type: int|List[int]
+    description: "Ids of the ballparks to keep."
   parser: parse_mlb_api_list
   returns_schema: native/mlb_api/venues
 - short: venue
@@ -396,7 +417,7 @@ endpoints:
     required: true
   example_args:
     meta_type: leagueLeaderTypes
-  parser: parse_mlb_api_list
+  parser: parse_mlb_api_meta
 - short: awards
   summary: "GET /api/v1/awards \u2014 list award IDs (call with no params to enumerate)."
   path: /api/v1/awards
@@ -452,10 +473,19 @@ endpoints:
     default: 100
   example_args:
     year: 2024
-  parser: parse_mlb_api_list
+  parser: parse_mlb_api_draft
 - short: umpires
   summary: "GET /api/v1/jobs/umpires \u2014 current umpire crew assignments."
   path: /api/v1/jobs/umpires
+  extra_params:
+  - name: sport_id
+    query_key: sportId
+    type: int
+    description: "Level the umpires work at: 1 is MLB (the default), 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie."
+  - name: date
+    query_key: date
+    type: str
+    description: "Day of the assignments, as `YYYY-MM-DD`; today by default."
   parser: parse_mlb_api_list
   returns_schema: native/mlb_api/umpires
 - short: conferences
@@ -1227,6 +1257,10 @@ endpoints:
   - name: fields
     query_key: fields
     type: str
+  - name: sit_codes
+    query_key: sitCodes
+    type: str
+    description: "Situations to split by, comma-separated (`vl` is against left-handers); needs `stats='statSplits'`."
   example_args:
     season: '2023'
     sport_ids: '1'

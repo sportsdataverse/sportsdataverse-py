@@ -1,0 +1,12 @@
+schema: mfl_nfl_bye_weeks
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: bye_week
+  type: integer
+  description: ''

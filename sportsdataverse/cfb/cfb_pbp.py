@@ -635,6 +635,37 @@ def _penalty_accepted_rows(plays: pl.Series) -> pl.Series:
     ).to_series()
 
 
+def _side_named_by_nickname() -> pl.Expr:
+    """The fouling side ("home" / "away") in 2004's texts, which name it by nickname alone; null for any other text.
+
+    The nickname has to be exactly one team's, today's or its 2004 one (:data:`_NICKNAMES_2004`). When both teams share
+    it (two Tigers) the ball decides: it moved against the side that fouled. Null when neither settles it.
+    """
+
+    def squash(e: pl.Expr) -> pl.Expr:
+        return e.str.to_uppercase().str.replace_all(r"[^A-Z0-9]", "")
+
+    name = squash(pl.col("text").str.extract(_PENALTY_ON_NICKNAME, 1))
+    home, away = (
+        pl.any_horizontal(
+            name == squash(pl.col(f"{side}TeamMascot")),
+            name == pl.col(f"{side}TeamId").replace_strict(_NICKNAMES_2004, default=None, return_dtype=pl.Utf8),
+        ).fill_null(False)
+        for side in ("home", "away")
+    )
+    lost = pl.col("end.yardsToEndzone") - pl.col("start.yardsToEndzone")
+    kept_ball = pl.col("start.pos_team.id") == pl.col("end.pos_team.id")
+    home_ball = pl.col("start.pos_team.id") == pl.col("homeTeamId")
+    return (
+        pl.when(home & ~away)
+        .then(pl.lit("home"))
+        .when(away & ~home)
+        .then(pl.lit("away"))
+        .when(home & away & kept_ball & (lost != 0))
+        .then(pl.when(home_ball == (lost > 0)).then(pl.lit("home")).otherwise(pl.lit("away")))
+    )
+
+
 def _penalty_team_text() -> pl.Expr:
     """The text the penalized-team resolver reads: on a declined / offsetting play that enforces another foul
     (:func:`_penalty_enforced`), that foul's clause, so the team whose foul was enforced is penalized (owner,
@@ -780,7 +811,7 @@ def _norm_player_name(name: str | None) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-from sportsdataverse.cfb import _end_state, _scores
+from sportsdataverse.cfb import _end_state, _play_metrics, _scores, _yardage
 from sportsdataverse.cfb._end_state import _in_same_half
 from sportsdataverse.cfb._yardage import (
     _RETURNER_STEPPED_OUT_RE,
@@ -1243,6 +1274,13 @@ def _warn_period_steps_back(play_df: pl.DataFrame, game_id: str | int) -> None:
         )
 
 
+def _note_only() -> pl.Expr:
+    """A period marker or possession note that ESPN typed a run, pass, sack or punt (24 rows, 2004-2025)."""
+    return (
+        pl.col("text").cast(pl.String).str.contains(_NOTE_ONLY_RE) & pl.col("type.text").str.contains(_NOTE_TYPES_RE)
+    ).fill_null(False)
+
+
 def _reconcile_play_scores(play_df: pl.DataFrame) -> pl.DataFrame:
     """Repair ``homeScore`` / ``awayScore`` before the end markers are dropped and any margin is derived."""
     # An "End of Game" / "End of OT" marker is dropped after this, but it is often the only row
@@ -1251,7 +1289,7 @@ def _reconcile_play_scores(play_df: pl.DataFrame) -> pl.DataFrame:
     # 38-38 against a 43-41 marker). Carry a marker's higher score back onto the play before
     # it, so the game still ends at its final; a lower score on a marker is a glitch and is
     # ignored.
-    marker = pl.col("type.text").str.contains("(?i)end of|(?i)end period")
+    marker = pl.col("type.text").str.contains("(?i)end of|(?i)end period") | _note_only()
     play_df = play_df.with_columns(
         *[
             pl.when(marker.shift(-1).fill_null(False) & (pl.col(c).shift(-1) > pl.col(c)))
@@ -1746,6 +1784,18 @@ _PENALTY_TOKEN_RES = [
     (re.compile(r"([A-Z(][\w.&'()-]*(?:\s+[A-Z(][\w.&'()-]*){0,2})\s+penalty\s+-?\d+\s+yard"), "suffix"),
 ]
 
+# 2004 names the fouling team by its nickname alone, last in the text: "15 yard penalty on Sooners."
+_PENALTY_ON_NICKNAME = r"\byard penalty on (?:the )?([A-Z][\w &'-]*)\.?\s*$"
+# The 2004 nicknames ESPN's team records no longer carry, by team id. Each comes from that season's fouls: in every game
+# with the name, the other school's fouls use the nickname it still has (20 games, 144 fouls).
+_NICKNAMES_2004 = {
+    62: "WARRIORS",  # Hawai'i
+    183: "ORANGEMEN",  # Syracuse
+    249: "EAGLES",  # North Texas
+    2032: "INDIANS",  # Arkansas State
+    2433: "INDIANS",  # Louisiana Monroe
+}
+
 _SQUASH_RE = re.compile(r"[^A-Z0-9]")
 
 
@@ -2054,6 +2104,12 @@ _SPOT_RE = r"at (.+)$"
 #: "... pass complete to Diondre Overton for 8 yds for a TD", "... for a 11 yard touchdown".
 # ESPN period markers and 2011-13 possession notes it sometimes types as a run or a pass
 _SNAP_NOTE_RE = r"(?i)^\s*(?:(?:end|start) of\b|\S+ ball on \S+ \d{1,2}\.?\s*$)"
+# a period marker or possession note and nothing else, on a row typed a snap: "End of 4th Quarter" (Rush),
+# "OKST ball on OKST 25." (Passing Touchdown), "Start of 2nd quarter, BYU ball on BYU28." (Punt). A kickoff or
+# field goal keeps its row, the only record of that kick; a play whose text opens with the marker keeps its row too
+_BALL_ON = r"\S+ ball on \S+ ?\d{1,2}"
+_NOTE_ONLY_RE = rf"(?i)^\s*(?:{_BALL_ON}|(?:end|start) of (?:the )?(?:\S+ )?(?:quarter|half|game|ot|overtime)(?:, {_BALL_ON})?)\.?\s*$"
+_NOTE_TYPES_RE = r"(?i)^(?:rush|pass|sack|punt)"
 _TD_GAIN_RE = r"(?i)\b(\d{1,3}) Yd (?:Run|Rush|pass)\b|\bfor (?:a )?(\d{1,3})[ -](?:yards?|yds?|yd)\b"
 
 
@@ -2185,8 +2241,7 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
         return play_df
     text = pl.col("text").cast(pl.String).fill_null("")
     # period markers and 2011-13 possession notes ESPN typed a run or a pass ("End of OT", "WFrst ball
-    # on Syrac 25.") are no snap and get no down or spot. They keep the flag: the series logic leans on
-    # a note to split two possessions ESPN filed under one drive id (323290201)
+    # on Syrac 25.") are no snap and get no down or spot; __add_downs_data drops the rows that say nothing else
     scrimmage = (pl.col("rush").eq(True) | pl.col("pass").eq(True)).fill_null(False)
     scrimmage = scrimmage & ~text.str.contains(_SNAP_NOTE_RE)
     down_bad = scrimmage & ~pl.col("start.down").is_between(1, 4).fill_null(True)
@@ -4451,7 +4506,7 @@ def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataF
     )
 
 
-def _overtime_period(columns: "list[str]") -> pl.Expr:
+def _overtime_period(columns: list[str]) -> pl.Expr:
     """The overtime period a play belongs to, for feeds that number every overtime 5 (401112081, 3OT; #505).
 
     Two possessions per period, each starting at the 25, so the overtime drives are paired; a split
@@ -4971,6 +5026,28 @@ def _erase_no_play_snap(play_df: pl.DataFrame) -> pl.DataFrame:
             for c in yards
             if c in play_df.columns
         ),
+    )
+
+
+def _net_yards_of_penalty_typed_snap(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Give a run or pass ESPN typed "Penalty" the yards the ball moved, as ``statYardage`` has on a "Rush" row.
+
+    ESPN adds the foul to the gain whichever way it went: a 2-yard run and a 10-yard hold is 12 (401762875), which read
+    as a first down on 1st & 10. The yard lines have the -8. A play that ends with the other team's ball, or with no
+    spot, takes its own credited yards.
+    """
+    need = {"statYardage", "yds_rushed", "yds_receiving", "start.pos_team.id", "end.pos_team.id", *_YARDLINE_SPOT_COLS}
+    if not need <= set(play_df.columns):
+        return play_df
+    net = pl.when(pl.col("start.pos_team.id") == pl.col("end.pos_team.id")).then(
+        pl.col("start.yardsToEndzone") - pl.col("end.yardsToEndzone")
+    )
+    own = pl.when(pl.col("rush") == True).then(pl.col("yds_rushed")).otherwise(pl.col("yds_receiving"))
+    dtype = play_df.schema["statYardage"]
+    return play_df.with_columns(
+        statYardage=pl.when(_yardage.penalty_typed_carry_or_pass())
+        .then(pl.coalesce(net.cast(dtype, strict=False), own.cast(dtype, strict=False), pl.col("statYardage")))
+        .otherwise(pl.col("statYardage"))
     )
 
 
@@ -5751,6 +5828,13 @@ def _play_clock_and_possession(plays: pl.DataFrame, init: dict) -> tuple[pl.Data
 
 def _resolve_drive_spots(plays: pl.DataFrame) -> pl.DataFrame:
     """Repair start distances before borrowing the next real snap to fill missing end spots."""
+    # A declined foul leaves the ball at the start, unless the row is a run or pass that counts: it has its end from
+    # ``_resolve_vendor_snap_types`` ("Holding declined VAN Personal Foul ... 15 yards", 401856705253).
+    declined = (
+        (pl.col("type.text") == "Penalty")
+        & pl.col("text").str.contains(r"(?i)declined")
+        & ~(_penalty_typed_run() | _penalty_typed_pass())
+    )
     return (
         plays.with_columns(
             pl.when(pl.col("start.yardLine").is_null() == False)
@@ -5775,10 +5859,7 @@ def _resolve_drive_spots(plays: pl.DataFrame) -> pl.DataFrame:
             .alias("end.yard"),
         )
         .with_columns(
-            pl.when((pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains(r"(?i)declined")))
-            .then(pl.col("start.yard"))
-            .otherwise(pl.col("end.yard"))
-            .alias("end.yard"),
+            pl.when(declined).then(pl.col("start.yard")).otherwise(pl.col("end.yard")).alias("end.yard"),
         )
         .with_columns(
             # ESPN uses -1 as a MISSING marker for end.yardsToEndzone, not as a
@@ -5814,7 +5895,7 @@ def _resolve_drive_spots(plays: pl.DataFrame) -> pl.DataFrame:
         # from the next play's start.distance, which must already be resolved.
         .pipe(_repair_amp0_distance)
         .with_columns(
-            pl.when((pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains(r"(?i)declined")))
+            pl.when(declined)
             .then(pl.col("start.yardsToEndzone"))
             .otherwise(pl.col("end.yardsToEndzone"))
             .alias("end.yardsToEndzone"),
@@ -6127,6 +6208,32 @@ def _penalty_typed_snap() -> pl.Expr:
     ).fill_null(False)
 
 
+def _penalty_typed_run() -> pl.Expr:
+    """A run ESPN typed "Penalty" that is a carry: the vendor text credits it to the spot of the foul, or a foul followed.
+
+    "A.Gray rush left for 59 yards gain (10) ... PENALTY" has the credited yards in parentheses, and ESPN's box counts
+    the carry (401762442). A pre-snap foul means the snap did not count ("PENALTY Hawaii Offside", 401778312). The same
+    carry with a foul after it has none: "rush left for 4 yards gain to the Tulsa37 ... PENALTY Tulsa Personal Foul"
+    (401762512).
+    """
+    credited = (
+        (pl.col("type.text") == "Penalty")
+        & pl.col("text").str.contains(_PENALTY_TYPED_RUN_RE).fill_null(False)
+        & (pl.col("text").str.contains("NO PLAY").fill_null(False) == False)
+        & (pl.col("text").str.contains(_PRE_SNAP_FOUL_RE).fill_null(False) == False)
+    )
+    followed = _penalty_typed_snap() & pl.col("text").str.contains(
+        _VENDOR_LEAD + r" rush (?:(?:left|right|middle) )?for\b"
+    )
+    return (credited | followed).fill_null(False)
+
+
+def _penalty_typed_pass() -> pl.Expr:
+    """A pass ESPN typed "Penalty" that is an attempt: the foul came after it, or was declined."""
+    thrown = pl.col("text").str.contains(_VENDOR_LEAD + r" pass (?:complete|incomplete)\b")
+    return (_penalty_typed_snap() & thrown).fill_null(False)
+
+
 def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     """Type a kick, or a snap that stood, by its text where ESPN typed the fumble or the flag that followed it.
 
@@ -6134,9 +6241,9 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     #24 E.Porter" as "Fumble Recovery (Opponent)" (401864511), and a snap with a foul after it, or a declined one, as
     "Penalty". ESPN itself typed the same kick "Kickoff" through 2024. Read as a fumble, a kickoff kept the kicking
     team in possession. A run or a pass with an enforced foul keeps "Penalty": it is a carry or an attempt
-    (``__add_rush_pass_flags``) but stays out of the team's scrimmage plays, as #1556 settled. So does a punt with an
-    enforced foul on the kicker: the box counts the punt, but the kicking team keeps the ball (401868188), and the type
-    "Punt" values the next snap for the receivers.
+    (``__add_rush_pass_flags``) and a scrimmage play (``_yardage.penalty_typed_carry_or_pass``). A punt with an
+    enforced foul on the kicker keeps "Penalty" too: the box counts the punt, but the kicking team keeps the ball
+    (401868188), and the type "Punt" values the next snap for the receivers.
 
     ESPN also types some other plays "Kickoff", which gave them a kickoff's teams and expected points: 26 released rows
     in 2007-26, 23 field goals and punts (18 of them 2025-26 field goals blocked or returned, as 401866418785 in
@@ -6147,9 +6254,15 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     ESPN ends a snap with a declined foul where the foul would have put it: a 3-yard catch on 3rd & 10 at the 34 ends
     3rd & 15 at the 39 (401858209). The next snap says where the ball went, else (a half's last play, a live game's
     latest) the end stays at the start.
+
+    An enforced foul after a run or pass that counts has the same fault: ESPN's end is the start plus the foul, without
+    the gain. A 3-yard run and a 10-yard hold from the 78 end at the 85, not the 88 (401754598323), and a run credited
+    with 16 yards ended 99 yards out, EPA -3.97 (401856635255). The next snap has the spot; with none in the half,
+    ESPN's end stays.
     """
     ruling = _ruling_text()
     ty = pl.col("type.text")
+    flagged_type = ty == "Penalty"
     flagged = _penalty_typed_snap()
     declined = flagged & ruling.str.contains(r"(?i)\bdeclined\b") & ~ruling.str.contains(r"\d yards? from \w")
     kick = ty.is_in(["Fumble Recovery (Own)", "Fumble Recovery (Opponent)", "Fumble"]) | flagged
@@ -6203,6 +6316,17 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     )
     retyped = pl.col("type.text") != pl.col("_was")
     stood = pl.col("_declined") & retyped
+    # a dead-ball foul after a catch leaves it standing too ("1ST DOWN, PENALTY SJSU False Start", 401864544158)
+    caught = flagged_type & ruling.str.contains("(?i)pass complete") & ~ruling.str.contains(_SNAP_WIPED_RE)
+    enforced = _penalty_typed_run() | _penalty_typed_pass() | caught.fill_null(False)
+    # a foul before the next snap starts where this play ended too, but a kickoff or a try does not
+    next_is_snap = (
+        _in_same_half(_next_real_play)
+        & _next_real_play("start.down").is_between(1, 4)
+        & _next_real_play("start.yardsToEndzone").is_between(1, 99)
+        & ~_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE)
+        & ((_next_real_play("start.team.id") == pl.col("start.team.id")) | (pl.col("start.down") == 4))
+    )
 
     def _last_end(key: str) -> pl.Expr:
         real = ~pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
@@ -6220,7 +6344,7 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
             for key in ("down", "distance", "yardLine", "yardsToEndzone")
         ),
         *(
-            pl.when(stood & _in_same_half(_next_real_play))
+            pl.when((stood & _in_same_half(_next_real_play)) | (enforced & next_is_snap))
             .then(_next_real_play(f"start.{key}"))
             .when(stood)
             .then(pl.col(f"start.{key}"))
@@ -7084,7 +7208,7 @@ def _kickoff_returner() -> pl.Expr:
 def _credit_kick_returns(play_df: pl.DataFrame) -> pl.DataFrame:
     return (
         play_df.with_columns(
-            punt_block_player=pl.when((pl.col("type.text").str.contains(r"(?i)yd return of blocked punt")))
+            punt_block_player=pl.when(pl.col("type.text").str.contains(r"(?i)yd return of blocked punt"))
             .then(
                 pl.col("text")
                 .str.extract(r"(?i)(.+) yd return of blocked")
@@ -7528,37 +7652,6 @@ def _touchdown_flags() -> dict[str, pl.Expr]:
     }
 
 
-def _play_directions_and_pressure() -> dict[str, pl.Expr]:
-    return {
-        # --- Pass depth/direction + rush direction (Game on Paper matrix fields) ---
-        # Read from the phrase ESPN writes for a charted pass, "pass [complete|incomplete]
-        # short|deep left|middle|right" (football/espn_text.py PASS_DEPTH_RE /
-        # PASS_DIRECTION_RE); null when the phrase is absent (sacks, screens, and almost
-        # every play before 2025 Week 9, whose text omits it; the older "pass up the
-        # middle" and the 2004 feed's "pass incomplete to the left side." / "pass across
-        # the middle" still give a direction).
-        # Depth: ESPN's "short" | "deep" -- deep is 20+ air yards, short anything under
-        # Direction: "left" | "middle" | "right"
-        "pass_depth": pl.when(pl.col("pass") == True)
-        .then(pl.col("text").str.extract(_espn_text.PASS_DEPTH_RE, 1))
-        .otherwise(None),
-        "pass_direction": pl.when(pl.col("pass") == True)
-        .then(pl.col("text").str.extract(_espn_text.PASS_DIRECTION_RE, 1))
-        .otherwise(None),
-        # Rush direction from the rush clause's gap phrase ("rush left", "left end",
-        # "up the middle", 2003-04's "rushed right side"), not from a later clause
-        # (football/espn_text.py RUSH_DIRECTION_RE / rush_direction).
-        "rush_direction": pl.when(pl.col("rush") == True).then(_espn_text.rush_direction("text")).otherwise(None),
-        # QB pressured into a hurried throw -- ESPN appends "QB hurried by
-        # #NN X.Name" to the play text. A whitespace-bounded flag (null text
-        # -> False) so it stays a clean boolean for downstream filters/models.
-        # It records hurried incompletions far more than pressures: on 2026 FBS
-        # Weeks 1-12 it is on 21.8% of incompletions, 1.0% of completions and 2.8%
-        # of sacks, and 236 of 1,517 FBS defense-games have none.
-        "qb_hurry": pl.col("text").str.contains(r"(?i)\shurried by\s").fill_null(False),
-    }
-
-
 def _turnovers_and_kicks() -> dict[str, pl.Expr]:
     return {
         # --- Change of possession via turnover
@@ -7609,7 +7702,7 @@ def _turnovers_and_kicks() -> dict[str, pl.Expr]:
     }
 
 
-class CFBPlayProcess(object):
+class CFBPlayProcess:
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
     Wraps the ESPN ``playbyplay`` / ``summary`` endpoints (or a local JSON dump)
@@ -7780,7 +7873,7 @@ class CFBPlayProcess(object):
         if summary is None:
             cache_buster = int(time.time() * 1000)
             # summary endpoint for pickcenter array
-            summary_url = f"http://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event={self.gameId}&{cache_buster}"
+            summary_url = f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event={self.gameId}&{cache_buster}"
             summary = _download_json(download, summary_url, **kwargs)
         if self.raw == True:
             logger.debug(f"{self.gameId}: raw cfb_pbp data requested, returning keys: {summary.keys()}")
@@ -8203,6 +8296,7 @@ class CFBPlayProcess(object):
         play_df = _reconcile_play_scores(play_df)
         play_df = play_df.filter(
             pl.col("type.text").str.contains("(?i)end of|(?i)coin toss|(?i)end period|(?i)wins toss") == False,
+            ~_note_only(),
         )
         _warn_period_steps_back(play_df, self.gameId)
         play_df = _restore_confirmed_first_downs(play_df)
@@ -8447,19 +8541,7 @@ class CFBPlayProcess(object):
                     # a run ESPN types "Penalty" because its accepted foul is enforced: the vendor text writes the
                     # run's credited yards in parentheses ("A.Gray rush left for 59 yards gain (10) ... PENALTY"),
                     # and ESPN's box counts the carry (401762442). Not a NO PLAY.
-                    .or_(
-                        (pl.col("type.text") == "Penalty")
-                        & pl.col("text").str.contains(_PENALTY_TYPED_RUN_RE).fill_null(False)
-                        & (pl.col("text").str.contains("NO PLAY").fill_null(False) == False)
-                        # a pre-snap foul means the snap did not count ("PENALTY Hawaii Offside", 401778312)
-                        & (pl.col("text").str.contains(_PRE_SNAP_FOUL_RE).fill_null(False) == False)
-                    )
-                    # the same carry with a foul after it has no parentheses: "rush left for 4 yards gain to the
-                    # Tulsa37 ... PENALTY Tulsa Personal Foul" (401762512)
-                    .or_(
-                        _penalty_typed_snap()
-                        & pl.col("text").str.contains(_VENDOR_LEAD + r" rush (?:(?:left|right|middle) )?for\b")
-                    ),
+                    .or_(_penalty_typed_run()),
                 )
                 .then(True)
                 .otherwise(False)
@@ -8569,10 +8651,7 @@ class CFBPlayProcess(object):
                         )
                         .and_(pl.col("text").str.contains(r"(?i)intercept")),
                     )
-                    .or_(
-                        _penalty_typed_snap()
-                        & pl.col("text").str.contains(_VENDOR_LEAD + r" pass (?:complete|incomplete)\b")
-                    ),
+                    .or_(_penalty_typed_pass()),
                 )
                 .then(True)
                 .otherwise(False)
@@ -8644,6 +8723,7 @@ class CFBPlayProcess(object):
         """
         home, away = self._repaired_running_scores(play_df)
         _scores._credit_bundled_conversion(play_df, home, away)
+        _scores._credit_overtime_scores(play_df, home, away)
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),
@@ -9188,7 +9268,32 @@ class CFBPlayProcess(object):
                 .otherwise(False),
                 **_pass_attempts_and_targets(),
                 **_touchdown_flags(),
-                **_play_directions_and_pressure(),
+                # --- Pass depth/direction + rush direction (Game on Paper matrix fields) ---
+                # Read from the phrase ESPN writes for a charted pass, "pass [complete|incomplete]
+                # short|deep left|middle|right" (football/espn_text.py PASS_DEPTH_RE /
+                # PASS_DIRECTION_RE); null when the phrase is absent (sacks, screens, and almost
+                # every play before 2025 Week 9, whose text omits it; the older "pass up the
+                # middle" and the 2004 feed's "pass incomplete to the left side." / "pass across
+                # the middle" still give a direction).
+                # Depth: ESPN's "short" | "deep" -- deep is 20+ air yards, short anything under
+                # Direction: "left" | "middle" | "right"
+                pass_depth=pl.when(pl.col("pass") == True)
+                .then(pl.col("text").str.extract(_espn_text.PASS_DEPTH_RE, 1))
+                .otherwise(None),
+                pass_direction=pl.when(pl.col("pass") == True)
+                .then(pl.col("text").str.extract(_espn_text.PASS_DIRECTION_RE, 1))
+                .otherwise(None),
+                # Rush direction from the rush clause's gap phrase ("rush left", "left end",
+                # "up the middle", 2003-04's "rushed right side"), not from a later clause
+                # (football/espn_text.py RUSH_DIRECTION_RE / rush_direction).
+                rush_direction=pl.when(pl.col("rush") == True).then(_espn_text.rush_direction("text")).otherwise(None),
+                # QB pressured into a hurried throw -- ESPN appends "QB hurried by
+                # #NN X.Name" to the play text. A whitespace-bounded flag (null text
+                # -> False) so it stays a clean boolean for downstream filters/models.
+                # It records hurried incompletions far more than pressures: on 2026 FBS
+                # Weeks 1-12 it is on 21.8% of incompletions, 1.0% of completions and 2.8%
+                # of sacks, and 236 of 1,517 FBS defense-games have none.
+                qb_hurry=pl.col("text").str.contains(r"(?i)\shurried by\s").fill_null(False),
                 **_turnovers_and_kicks(),
             )
             # who hurried the throw: name + jersey from the text, the id later from the defense's roster
@@ -9210,7 +9315,10 @@ class CFBPlayProcess(object):
         return (
             play_df.with_columns(
                 **_categories.units_and_special_teams(),
-                play=pl.when(pl.col("type.text").is_in(["Timeout", "End Period", "End of Half", "Penalty"]) == False)
+                play=pl.when(
+                    (pl.col("type.text").is_in(["Timeout", "End Period", "End of Half", "Penalty"]) == False)
+                    | _yardage.penalty_typed_carry_or_pass()
+                )
                 .then(True)
                 .otherwise(False),
             )
@@ -9286,7 +9394,10 @@ class CFBPlayProcess(object):
                     (pl.col("sp") == False)
                     .and_(pl.col("kneel_down") == False)
                     .and_(
-                        pl.col("type.text").is_in(
+                        # a run or pass that stands is a snap, whatever label ESPN gave its foul (NM-0469)
+                        _yardage.penalty_typed_carry_or_pass()
+                        | pl.col("type.text")
+                        .is_in(
                             [
                                 "Timeout",
                                 "Extra Point Good",
@@ -9296,7 +9407,7 @@ class CFBPlayProcess(object):
                                 "Penalty",
                             ],
                         )
-                        == False,
+                        .not_(),
                     )
                     # a field goal a penalty wiped out (No Play): no attempt (fg_attempt), and no snap either
                     .and_((_no_play_kick() & pl.col("text").str.contains(r"(?i)field goal").fill_null(False)) == False),
@@ -9542,7 +9653,7 @@ class CFBPlayProcess(object):
             # empty on modern ESPN text ("complete short middle to ...") so it can't
             # be used here.
             yards_after_catch=pl.when(pl.col("completion") == True)
-            .then(pl.col("statYardage").cast(pl.Int64) - pl.col("air_yards"))
+            .then(_yardage.ball_yards(play_df.columns).cast(pl.Int64) - pl.col("air_yards"))
             .otherwise(pl.lit(None, dtype=pl.Int64)),
         )
         return play_df.drop("_catch_abbr", "_catch_yardline", "_catch_team")
@@ -9713,6 +9824,7 @@ class CFBPlayProcess(object):
             parse_penalty_team_side=_parse_penalty_team_side,
             parse_penalty_spot=_parse_penalty_spot,
             penalty_team_text=_penalty_team_text(),
+            penalty_side=_side_named_by_nickname(),
             sign_penalty_yards=True,
         )
         if {"pos_fumble_lost", "def_fumble_lost"} <= set(play_df.columns):
@@ -9838,373 +9950,7 @@ class CFBPlayProcess(object):
         )
 
     def __after_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
-        play_df = (
-            play_df.with_columns(
-                new_down=pl.when(pl.col("type.text") == "Timeout")
-                .then(pl.col("start.down"))
-                .when((pl.col("type.text").is_in(penalty)).and_(pl.col("penalty_1st_conv") == True))
-                .then(1)
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == True)
-                    .and_(pl.col("penalty_declined") == False),
-                )
-                .then(pl.col("start.down"))
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == True)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") < pl.col("start.distance"))
-                    .and_(pl.col("start.down") <= 3),
-                )
-                .then(pl.col("start.down") + 1)
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == True)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") < pl.col("start.distance"))
-                    .and_(pl.col("start.down") == 4),
-                )
-                .then(1)
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == True)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") >= pl.col("start.distance")),
-                )
-                .then(1)
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == False)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") < pl.col("start.distance"))
-                    .and_(pl.col("start.down") <= 3),
-                )
-                .then(pl.col("start.down") + 1)
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == False)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") < pl.col("start.distance"))
-                    .and_(pl.col("start.down") == 4),
-                )
-                .then(1)
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == False)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") >= pl.col("start.distance")),
-                )
-                .then(1)
-                .otherwise(pl.col("start.down")),
-                new_distance=pl.when(pl.col("type.text") == "Timeout")
-                .then(pl.col("start.distance"))
-                .when((pl.col("type.text").is_in(penalty)).and_(pl.col("penalty_1st_conv") == True))
-                .then(10)
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == True)
-                    .and_(pl.col("penalty_declined") == False),
-                )
-                .then(pl.col("start.distance"))
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == True)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") < pl.col("start.distance"))
-                    .and_(pl.col("start.down") <= 3),
-                )
-                .then(pl.col("start.distance"))
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == True)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") < pl.col("start.distance"))
-                    .and_(pl.col("start.down") == 4),
-                )
-                .then(pl.col("start.distance"))
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == True)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") >= pl.col("start.distance")),
-                )
-                .then(pl.col("start.distance"))
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == False)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") < pl.col("start.distance"))
-                    .and_(pl.col("start.down") <= 3),
-                )
-                .then(pl.col("start.distance"))
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == False)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") < pl.col("start.distance"))
-                    .and_(pl.col("start.down") == 4),
-                )
-                .then(pl.col("start.distance"))
-                .when(
-                    (pl.col("type.text").is_in(penalty))
-                    .and_(pl.col("penalty_1st_conv") == False)
-                    .and_(pl.col("penalty_offset") == False)
-                    .and_(pl.col("penalty_declined") == True)
-                    .and_(pl.col("statYardage") >= pl.col("start.distance")),
-                )
-                .then(pl.col("start.distance"))
-                .otherwise(pl.col("start.distance")),
-                middle_8=pl.when(
-                    (pl.col("start.adj_TimeSecsRem") >= 1560).and_(pl.col("start.adj_TimeSecsRem") <= 2040),
-                )
-                .then(True)
-                .otherwise(False),
-                # Field-position flags measure distance to the OPPONENT's goal line, not ESPN's
-                # absolute yardLine. yardLine runs 0-100 across the field, so `<= 20` picked out
-                # plays backed up against one particular end zone -- the red zone for the team going
-                # one way and its own shadow for the team going the other. On 401864570 that left
-                # goal_to_go false on all 8 plays ESPN itself labels "& Goal", and rz_play true on
-                # 14 of the 24 real red-zone snaps.
-                rz_play=pl.when(pl.col("start.yardsToEndzone") <= 20).then(True).otherwise(False),
-                under_2=pl.when(pl.col("start.TimeSecsRem") <= 120).then(True).otherwise(False),
-                # goal-to-go is an equality, not a threshold: the line to gain IS the goal line, so
-                # the distance needed equals the yards remaining. `>=` would also swallow a feed row
-                # where distance exceeds yards-to-goal, which is not a real down and distance.
-                goal_to_go=pl.when(pl.col("start.distance") == pl.col("start.yardsToEndzone"))
-                .then(True)
-                .otherwise(False),
-                scoring_opp=pl.when(pl.col("start.yardsToEndzone") <= 40).then(True).otherwise(False),
-                # Gate on `rush`, the stuff-rate denominator, not `type.text == "Rush"`: a carry the
-                # feed types as a fumble recovery or a safety is a rush in the denominator, so with the
-                # literal type it could never count as a stuff (401856886: three carries lost 2-6
-                # yards that way). cfbfastR's stuffed_run gates on `rush == 1` too. Kneels stay out.
-                stuffed_run=pl.when(
-                    (pl.col("rush") == True)
-                    .and_(pl.col("yds_rushed") <= 0)
-                    .and_(pl.col("kneel_down").fill_null(False) == False)
-                )
-                .then(True)
-                .otherwise(False),
-                stopped_run=pl.when(
-                    (pl.col("rush") == True)
-                    .and_(pl.col("yds_rushed") <= 2)
-                    .and_(pl.col("kneel_down").fill_null(False) == False)
-                )
-                .then(True)
-                .otherwise(False),
-                # An "opportunity" is a carry where the blocking did its job, i.e. the run
-                # REACHED 4 yards -- cfbfastR's espn_cfb_15 oracle is
-                # `opportunity_run = ((rush == 1) & (yds_rushed >= 4))`, and the sibling
-                # cfb-data producer agrees. This was inverted to `<= 4`, which also made
-                # opp_highlight_yards identically 0 (its gate demanded <= 4 rushing yards
-                # while highlight yards only accrue from 4 up, so the two could never
-                # co-occur).
-                # Gate on `rush`, not `type.text == "Rush"`. The literal play-type
-                # string excludes "Rushing Touchdown" and "Fumble Recovery (Own)"
-                # rushes, so a 4-yard rushing TD was not counted as an opportunity;
-                # cfbfastR's oracle gates on `rush == 1`. It also left
-                # adj_rush_yardage null on those plays while line_yards below gates
-                # on `rush`, so the decomposition disagreed with itself.
-                opportunity_run=pl.when((pl.col("rush") == True).and_(pl.col("yds_rushed") >= 4))
-                .then(True)
-                .otherwise(False),
-                highlight_run=pl.when((pl.col("rush") == True).and_(pl.col("yds_rushed") >= 8))
-                .then(True)
-                .otherwise(False),
-                # The standard per-yard adjusted-line-yards band (losses 120%, yards 0-4 100%, yards
-                # 5-10 50%, beyond 10 0%; cap 7), the NFL processor's twin: the line takes half of
-                # yards 5-10, the carrier (second level) the other half, open field everything past
-                # 10, so the three parts sum to the carry. It was a 0-3 / 4-8 / cap 5.5 band (C-NF-3).
-                adj_rush_yardage=pl.when((pl.col("rush") == True).and_(pl.col("yds_rushed") > 10))
-                .then(10)
-                .when((pl.col("rush") == True).and_(pl.col("yds_rushed") <= 10))
-                .then(pl.col("yds_rushed"))
-                .otherwise(None),
-            )
-            .with_columns(
-                line_yards=pl.when((pl.col("rush") == True).and_(pl.col("yds_rushed") < 0))
-                .then(1.2 * pl.col("adj_rush_yardage"))
-                .when((pl.col("rush") == True).and_(pl.col("yds_rushed") <= 4))
-                .then(pl.col("adj_rush_yardage"))
-                .when((pl.col("rush") == True).and_(pl.col("yds_rushed") <= 10))
-                .then(4 + 0.5 * (pl.col("adj_rush_yardage") - 4))
-                .when((pl.col("rush") == True).and_(pl.col("yds_rushed") > 10))
-                .then(7.0)
-                .otherwise(None),
-                second_level_yards=pl.when((pl.col("rush") == True).and_(pl.col("yds_rushed") >= 4))
-                .then(0.5 * (pl.col("adj_rush_yardage") - 4))
-                .when(pl.col("rush") == True)
-                .then(0)
-                .otherwise(None),
-                open_field_yards=pl.when((pl.col("rush") == True).and_(pl.col("yds_rushed") > 10))
-                .then(pl.col("yds_rushed") - pl.col("adj_rush_yardage"))
-                .when(pl.col("rush") == True)
-                .then(0)
-                .otherwise(None),
-            )
-            .with_columns(
-                highlight_yards=pl.col("second_level_yards") + pl.col("open_field_yards"),
-            )
-            .with_columns(
-                opp_highlight_yards=pl.when(pl.col("opportunity_run") == True)
-                .then(pl.col("highlight_yards"))
-                .when((pl.col("opportunity_run") == False).and_(pl.col("rush") == True))
-                .then(0)
-                .otherwise(None),
-                short_rush_success=pl.when(
-                    (pl.col("start.distance") < 2)
-                    .and_(pl.col("rush") == True)
-                    .and_(pl.col("statYardage") >= pl.col("start.distance")),
-                )
-                .then(True)
-                .when(
-                    (pl.col("start.distance") < 2)
-                    .and_(pl.col("rush") == True)
-                    .and_(pl.col("statYardage") < pl.col("start.distance")),
-                )
-                .then(False)
-                .otherwise(None),
-                short_rush_attempt=pl.when((pl.col("start.distance") < 2).and_(pl.col("rush") == True))
-                .then(True)
-                .when((pl.col("start.distance") >= 2).and_(pl.col("rush") == True))
-                .then(False)
-                .otherwise(None),
-                # Power success is a run on 3rd or 4th down with TWO YARDS OR LESS to go, plus a run
-                # on 1st- or 2nd-and-goal from the two or closer. The old form tested `distance < 2`,
-                # which drops every 3rd-and-2 -- the most common power down there is -- and carried no
-                # goal-line clause at all. The attempt flag's two branches were also identical, so its
-                # False branch was unreachable and the column was True-or-null rather than boolean.
-                _power_situation=(pl.col("rush") == True).and_(
-                    (pl.col("start.down").is_in([3, 4]).and_(pl.col("start.distance") <= 2)).or_(
-                        pl.col("start.down")
-                        .is_in([1, 2])
-                        .and_(pl.col("start.distance") == pl.col("start.yardsToEndzone"))
-                        .and_(pl.col("start.yardsToEndzone") <= 2)
-                    )
-                ),
-                early_down=pl.when(
-                    ((pl.col("down_1") == True).or_(pl.col("down_2") == True)).and_(pl.col("scrimmage_play") == True),
-                )
-                .then(True)
-                .otherwise(False),
-                late_down=pl.when(
-                    ((pl.col("down_3") == True).or_(pl.col("down_4"))).and_(pl.col("scrimmage_play") == True),
-                )
-                .then(True)
-                .otherwise(False),
-            )
-            .with_columns(
-                power_rush_attempt=pl.when(pl.col("rush") == True).then(pl.col("_power_situation")).otherwise(None),
-                power_rush_success=pl.when(pl.col("_power_situation"))
-                .then(pl.col("statYardage") >= pl.col("start.distance"))
-                .when(pl.col("rush") == True)
-                .then(False)
-                .otherwise(None),
-            )
-            .drop("_power_situation")
-            .with_columns(
-                early_down_pass=pl.when((pl.col("pass") == True).and_(pl.col("early_down") == True))
-                .then(True)
-                .otherwise(False),
-                early_down_rush=pl.when((pl.col("rush") == True).and_(pl.col("early_down") == True))
-                .then(True)
-                .otherwise(False),
-                late_down_pass=pl.when((pl.col("pass") == True).and_(pl.col("late_down") == True))
-                .then(True)
-                .otherwise(False),
-                late_down_rush=pl.when((pl.col("rush") == True).and_(pl.col("late_down") == True))
-                .then(True)
-                .otherwise(False),
-                # a later down whose distance the feed lost (NM-0293) is neither: null, not a silent False
-                standard_down=pl.when(
-                    pl.col("scrimmage_play")
-                    & pl.col("start.down").is_in([2, 3, 4])
-                    & pl.col("start.distance").is_null()
-                )
-                .then(None)
-                .when((pl.col("scrimmage_play") == True).and_(pl.col("down_1") == True))
-                .then(True)
-                .when(
-                    (pl.col("scrimmage_play") == True)
-                    .and_(pl.col("down_2") == True)
-                    .and_(pl.col("start.distance") < 8),
-                )
-                .then(True)
-                .when(
-                    (pl.col("scrimmage_play") == True)
-                    .and_(pl.col("down_3") == True)
-                    .and_(pl.col("start.distance") < 5),
-                )
-                .then(True)
-                .when(
-                    (pl.col("scrimmage_play") == True)
-                    .and_(pl.col("down_4") == True)
-                    .and_(pl.col("start.distance") < 5),
-                )
-                .then(True)
-                .otherwise(False),
-                passing_down=pl.when(
-                    pl.col("scrimmage_play")
-                    & pl.col("start.down").is_in([2, 3, 4])
-                    & pl.col("start.distance").is_null()
-                )
-                .then(None)
-                .when(
-                    (pl.col("scrimmage_play") == True)
-                    .and_(pl.col("down_2") == True)
-                    .and_(pl.col("start.distance") >= 8),
-                )
-                .then(True)
-                .when(
-                    (pl.col("scrimmage_play") == True)
-                    .and_(pl.col("down_3") == True)
-                    .and_(pl.col("start.distance") >= 5),
-                )
-                .then(True)
-                .when(
-                    (pl.col("scrimmage_play") == True)
-                    .and_(pl.col("down_4") == True)
-                    .and_(pl.col("start.distance") >= 5),
-                )
-                .then(True)
-                .otherwise(False),
-                TFL=pl.when(
-                    (pl.col("type.text") != "Penalty").and_(pl.col("sp") == False).and_(pl.col("statYardage") < 0),
-                )
-                .then(True)
-                .when(pl.col("sack_vec") == True)
-                .then(True)
-                .otherwise(False),
-            )
-            .with_columns(
-                TFL_pass=pl.when((pl.col("TFL") == True).and_(pl.col("pass") == True)).then(True).otherwise(False),
-                TFL_rush=pl.when((pl.col("TFL") == True).and_(pl.col("rush") == True)).then(True).otherwise(False),
-                havoc=pl.when(pl.col("pass_breakup") == True)
-                .then(True)
-                .when(pl.col("TFL") == True)
-                .then(True)
-                .when(pl.col("int") == True)
-                .then(True)
-                .when(pl.col("forced_fumble") == True)
-                .then(True)
-                .otherwise(False),
-            )
-        )
-        return play_df
+        return _play_metrics.after_columns(play_df)
 
     def __add_spread_time(self, play_df: pl.DataFrame) -> pl.DataFrame:
         play_df = (
@@ -10688,7 +10434,8 @@ class CFBPlayProcess(object):
         kick = (t.is_in(kickoff_vec) | (pl.col("penalty_assessed_on_kickoff") == True)).fill_null(False)
         kick_team = _next(start_team, ~kick)
         # The scorer's lead before the try, read off the kickoff row the try hands to: the
-        # receiver's margin there is -(lead + the try's points). Where ESPN counts the kick
+        # receiver's margin there is -(lead + the try's points), or lead + the try's points when
+        # the scorer itself receives (a try that ends the first half). Where ESPN counts the kick
         # on the touchdown row already, end.pos_score_diff sits a point high; the kickoff's
         # margin is the one the try's wp_after is restated from, so the board is built on it.
         _try_type = _next(t, dead)
@@ -10704,7 +10451,9 @@ class CFBPlayProcess(object):
         _kick_psd = _next(pl.col("pos_score_diff_start"), ~kick)
         lead = (
             pl.when(_realised.is_not_null() & _kick_psd.is_not_null())
-            .then(-_kick_psd.cast(pl.Float64) - _realised)
+            .then(
+                pl.when(kick_team == end_team).then(_kick_psd).otherwise(-_kick_psd).cast(pl.Float64) - _realised,
+            )
             .otherwise(
                 pl.when(start_team == end_team)
                 .then(pl.col("end.pos_score_diff"))
@@ -10909,9 +10658,9 @@ class CFBPlayProcess(object):
         play_df = _one_name_per_player(play_df)
 
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
-        # a rush on a scrimmage play, or a run ESPN typed "Penalty" (its carry stands, its yardage is the
-        # credited yds_rushed): the rusher box only, never the team's plays / yards / first downs
-        _ran = (pl.col("rush") == True) & ((pl.col("scrimmage_play") == True) | (pl.col("type.text") == "Penalty"))
+        # a rush on a scrimmage play, one ESPN typed "Penalty" for the foul after it included (its yardage is the
+        # credited yds_rushed): the rushers' lines and the team's rushes, as in ESPN's box
+        _ran = (pl.col("rush") == True) & (pl.col("scrimmage_play") == True)
         # QBR setup predates the participant join. Refresh the name so _passing_table
         # matches cleaned passers (e.g. Eddie Buehler) instead of raw play text.
         # See tests/cfb/test_create_box_score.py.
@@ -10973,7 +10722,8 @@ class CFBPlayProcess(object):
         try:
             box.update(
                 _create_usage_box(
-                    play_df,
+                    # the scripts' yards are the ball's, as the team totals' are, not net of a foul after the play
+                    play_df.with_columns(statYardage=_yardage.ball_yards()),
                     getattr(self, "participants", None),
                     league="cfb",
                     rosters=getattr(self, "game_roster", None),
@@ -11759,6 +11509,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__add_play_category_flags)
                     .pipe(self.__add_yardage_cols)
                     .pipe(_credit_to_spot_of_foul)
+                    .pipe(_net_yards_of_penalty_typed_snap)
                     .pipe(self.__add_air_yards_cols)
                     .pipe(self.__add_player_cols)
                     .pipe(self.__add_text_features)
@@ -12004,6 +11755,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__add_play_category_flags)
                     .pipe(self.__add_yardage_cols)
                     .pipe(_credit_to_spot_of_foul)
+                    .pipe(_net_yards_of_penalty_typed_snap)
                     .pipe(self.__add_air_yards_cols)
                     .pipe(self.__add_player_cols)
                     .pipe(self.__add_text_features)

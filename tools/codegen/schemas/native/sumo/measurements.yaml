@@ -1,0 +1,15 @@
+schema: sumo_measurements
+kind: dataframe
+columns:
+- name: basho_id
+  type: integer
+  description: ''
+- name: rikishi_id
+  type: integer
+  description: ''
+- name: height
+  type: numeric
+  description: ''
+- name: weight
+  type: numeric
+  description: ''

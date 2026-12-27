@@ -9,6 +9,7 @@ score with its flag, both summed along the published order. All run on the parse
 from __future__ import annotations
 
 import re
+from collections import Counter
 from typing import Any, Callable
 
 import polars as pl
@@ -87,6 +88,76 @@ def _carry_sort_scores(rows: list[dict[str, Any]]) -> None:
         ]
         if shots:
             r["_sort_score"] = min(shots, key=lambda t: t[0])[1]["_sort_score"]
+
+
+#: The most seconds between an assist and its basket when other rows separate them (few real pairs sit further apart).
+_ASSIST_WINDOW = 10
+
+
+def _credit_assist(target: dict[str, Any], assist: dict[str, Any]) -> None:
+    """Name the passer on ``target``, in place."""
+    target["player_2"] = assist["player_1"]
+    target["event_description"] = f"{target['event_description']} - {assist['event_description']}"
+
+
+def _is_own_basket(row: dict[str, Any], assist: dict[str, Any]) -> bool:
+    """A made field goal by the assist's team in the assist's period."""
+    made = row["event_type"] in _FG_TYPES and row["event_result"] == "made"
+    return made and (row["period"], row["event_team"]) == (assist["period"], assist["event_team"])
+
+
+def _own_row_before(rows: list[dict[str, Any]], i: int) -> dict[str, Any] | None:
+    """The nearest row before assist ``i``, in its period, by its own team, that is no made shot and has no second player."""
+    assist = rows[i]
+    for r in reversed(rows[:i]):
+        if r["period"] != assist["period"]:
+            break
+        own = r["event_team"] == assist["event_team"] and r["event_type"] not in (None, "Assist")
+        if own and r["player_2"] is None and r["event_result"] != "made":
+            return r
+    return None
+
+
+def _merge_assists(rows: list[dict[str, Any]], *, fix_assists: bool) -> None:
+    """Fold each ``Assist`` row into the basket it set up, in place on the arranged rows.
+
+    bigballR (all_functions.R:353-362) gives an assist to the row before it, whatever that row is. In
+    up to 0.7% of a season's assists (most on 2009-10 to 2018-19 pages) that is the
+    other team's play, or not a made shot. With ``fix_assists`` an assist whose row before is not its
+    own team's basket goes to that team's nearest basket within ``_ASSIST_WINDOW`` seconds that has no
+    assister yet and was not made by the passer. With no such basket on the page it goes to the team's
+    nearest earlier row that is not a made shot, so the passer keeps the assist in the box score and no
+    basket is marked assisted by mistake; with no such row either, it is dropped.
+    """
+    pairs = zip(rows, rows[1:], strict=False)
+    if not fix_assists:
+        for row, nxt in pairs:
+            if nxt["event_type"] == "Assist":
+                _credit_assist(row, nxt)
+        return
+    unplaced = []
+    for i, (row, nxt) in enumerate(pairs, start=1):
+        if nxt["event_type"] == "Assist":
+            if _is_own_basket(row, nxt):
+                _credit_assist(row, nxt)
+            else:
+                unplaced.append(i)
+    for i in unplaced:
+        assist = rows[i]
+        near = [
+            (abs(r["game_seconds"] - assist["game_seconds"]), abs(j - i), j)
+            for j, r in enumerate(rows)
+            if _is_own_basket(r, assist)
+            and r["player_2"] is None
+            and r["player_1"] != assist["player_1"]
+            and abs(r["game_seconds"] - assist["game_seconds"]) <= _ASSIST_WINDOW
+        ]
+        if near:
+            _credit_assist(rows[min(near)[2]], assist)
+            continue
+        fallback = _own_row_before(rows, i)
+        if fallback is not None:
+            _credit_assist(fallback, assist)
 
 
 def _is_missed_last_ft(row: dict[str, Any]) -> bool:
@@ -190,7 +261,7 @@ def _line_score_final(meta_rows: list[list[str]]) -> tuple[int, int] | None:
 
 def _rebuilt_score(rows: list[dict[str, Any]], home: str, away: str) -> list[tuple[int, int]]:
     """The made shots' points summed per team along the published order: a running ``(home, away)``
-    score that never falls, whatever the page posts."""
+    score that never falls, whatever the page posts. An own goal is two for the other team."""
     hs = aw = 0
     rebuilt = []
     for r in rows:
@@ -199,17 +270,57 @@ def _rebuilt_score(rows: list[dict[str, Any]], home: str, away: str) -> list[tup
                 hs += r["shot_value"]
             elif r["event_team"] == away:
                 aw += r["shot_value"]
+        elif (r.get("event_type") or "").startswith("Wrong Basket"):
+            if r["event_team"] == home:
+                aw += 2
+            elif r["event_team"] == away:
+                hs += 2
         rebuilt.append((hs, aw))
     return rebuilt
+
+
+def _orient_scores(rows: list[dict[str, Any]], home: str, away: str, shot_values: dict[str, int]) -> None:
+    """Put each posted ``home_score``/``away_score`` on its own team, in place, before the rows are sorted.
+
+    The parser reads a Score cell away-first, as bigballR does. Of 199,209 released games (2009-10 to December 2026),
+    1,196 are written otherwise, nearly all of them at neutral sites: 1,106 since 2018-19 are home-first on every
+    row (1613299, 6639989), 74 are home-first on the made shots alone (1717225) and 16 on the other rows alone
+    (859305). So the made shots and the other rows are judged apart: a group is swapped when that brings it closer
+    to the score the made shots add up to (``_rebuilt_score``, by clock). A page with no parsed shot rebuilds to
+    0-0, where neither order is closer.
+
+    The order of the rows within one second isn't known yet, so a row votes only where that can't matter: a made
+    shot alone in its second, or another row in a second without one. Letting every row vote gives the same answer
+    on all of those games; this keeps a page with a handful of plays right too.
+
+    It runs before ``_arrange``, which breaks ties within a second on the posted pair: on a page that mixes the two
+    orders, fouls and free throws of the same second were sorted wrong too.
+    """
+    clock = sorted(rows, key=lambda r: (r["period"], r["game_seconds"]))
+    valued = [{**r, "shot_value": shot_values.get(r["event_type"])} for r in clock]
+    pairs = list(zip(clock, _rebuilt_score(valued, home, away), strict=True))
+    shots = Counter((r["period"], r["game_seconds"]) for r in clock if r["event_result"] == "made")
+    for made in (True, False):
+        group = [
+            (r, score)
+            for r, score in pairs
+            if (r["event_result"] == "made") == made and r["home_score"] is not None and r["away_score"] is not None
+        ]
+        votes = [(r, score) for r, score in group if shots[(r["period"], r["game_seconds"])] == made]
+        as_read = sum(abs(r["home_score"] - h) + abs(r["away_score"] - a) for r, (h, a) in votes)
+        swapped = sum(abs(r["away_score"] - h) + abs(r["home_score"] - a) for r, (h, a) in votes)
+        if swapped < as_read:
+            for r, _ in group:
+                r["home_score"], r["away_score"] = r["away_score"], r["home_score"]
 
 
 def _posted_score(rows: list[dict[str, Any]], home: str, away: str) -> list[tuple[int, int]]:
     """The page's own posted ``(home, away)`` score per row, the last one posted carried onto a row
     without one, 0-0 before the first, and oriented by the made shots.
 
-    Some pages write the score home-first while the parser reads it away-first (as bigballR does; in
-    the fixtures, neutral-site games such as 1613299 and 6639989), so when more made shots raise the
-    other team's posted number than their own the pair is swapped; a tie (no evidence) keeps it.
+    ``_orient_scores`` has already put home-first pages (1613299, 6639989) right; with
+    ``fix_score_order=False`` they arrive swapped, so when more made shots raise the other team's posted
+    number than their own the pair is swapped here; a tie (no evidence) keeps it.
     """
     hs = aw = agree = swapped = 0
     posted = []
@@ -235,7 +346,7 @@ def _running_score(
     The rebuilt score (``_rebuilt_score``) is kept (``"rebuilt"``) only when its last row reproduces
     ``final``, the line score's totals; otherwise each row carries the posted score
     (``_posted_score``, ``"ncaa"``). A line score that cannot be read (``final`` None) always gives
-    ``"ncaa"``. Either way the posted ``home_score``/``away_score`` stay as the page has them.
+    ``"ncaa"``. Either way the posted ``home_score``/``away_score`` keep the page's numbers.
     """
     rebuilt = _rebuilt_score(rows, home, away)
     if _p6_source(rows, rebuilt, final) == "rebuilt":

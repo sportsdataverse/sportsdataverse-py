@@ -22,6 +22,7 @@ from sportsdataverse._basketball_game_state import (
     INTENTIONAL_MARGIN,
     INTENTIONAL_SECONDS,
     _mens_clock_on,
+    _possession_flags,
     mens_college_shot_clock,
 )
 from sportsdataverse._basketball_pbp_flags import _row_order
@@ -268,6 +269,66 @@ def test_ncaa_one_and_one_fouls_are_in_the_bonus(name: str) -> None:
 
 def test_ncaa_fixtures_have_one_and_ones() -> None:
     assert sum(_ncaa(n, *NCAA[n])[1]["is_one_and_one"].sum() for n in NCAA) > 10
+
+
+@pytest.mark.parametrize(
+    ("between", "first_shot", "want"),
+    [
+        ([], 667.0, True),
+        ([], 666.0, True),
+        ([], 665.0, False),
+        # NBA 2014: a turnover at 1:23, a substitution at 1:13, the three at 1:07: 16 s, no fast break
+        ([("is_substitution", 669.0)], 665.0, False),
+        ([("is_foul", 669.0)], 665.0, False),
+        # a rebound does hand the ball over
+        ([("is_rebound", 669.0)], 665.0, True),
+        # MBB 2007: a steal with no turnover row
+        ([("is_steal", 669.0)], 665.0, True),
+        # MBB 2007 270170201: the foul row came before the rebound that won the ball, on the new possession
+        ([("is_foul", 673.0), ("won", 673.0)], 665.0, True),
+        # MBB 320632168: a stray rebound row opens a possession that a rebound did not win
+        ([("is_foul", 669.0), ("stray", 669.0)], 665.0, False),
+        # NBA 401585188: a make at 4:31, a defensive three seconds' technical at 4:05, a shot at 4:01
+        ([("technical", 669.0)], 665.0, False),
+    ],
+    ids=[
+        "7s",
+        "8s",
+        "9s",
+        "substitution",
+        "foul",
+        "rebound",
+        "steal",
+        "foul-then-won-rebound",
+        "stray-rebound",
+        "technical",
+    ],
+)
+def test_a_row_after_the_hand_over_does_not_restart_a_fast_breaks_clock(
+    between: list[tuple[str, float]], first_shot: float, want: bool
+) -> None:
+    rows = [("is_field_goal", 700.0, 0), ("is_turnover", 674.0, 0)]
+    rows += [("is_rebound", s, 1) if c in ("won", "stray") else (c, s, 0) for c, s in between]
+    rows += [("is_field_goal", first_shot, 1)]
+    flags = ("is_field_goal", "is_free_throw", "is_rebound", "is_turnover", "is_jump_ball", "is_foul", "is_steal")
+    ev = pl.DataFrame(
+        [{**{f: f == c for f in flags}, "_sec": s, "_poss": p, "_ord": i} for i, (c, s, p) in enumerate(rows)]
+    )
+    start = "after_def_rebound" if "won" in dict(between) else "after_live_ball_turnover"
+    technical = pl.lit("technical" if "technical" in dict(between) else None, dtype=pl.String)
+    ev = ev.with_columns(
+        pl.when(pl.col("_sec") == 669.0).then(technical).alias("ft_kind"),
+        pl.col("is_free_throw") | ((pl.col("_sec") == 669.0) & technical.is_not_null()),
+        pl.lit("g").alias("game_id"),
+        pl.lit(1).alias("_period"),
+        pl.lit(True).alias("_pro"),
+        pl.lit(4).alias("_reg_periods"),
+        pl.lit(start).alias("possession_start_type"),
+        pl.lit(False).alias("is_ato"),
+        pl.lit(0).alias("_home_score"),
+        pl.lit(0).alias("_away_score"),
+    )
+    assert _possession_flags(ev)["is_transition"][-1] is want
 
 
 def _rows(df: pl.DataFrame) -> list[dict[str, Any]]:

@@ -1,10 +1,131 @@
 ---
-title: "Women's college basketball — additional Python functions — Analytics: wbb_strength–wbb_team"
-sidebar_label: "Analytics: wbb_strength–wbb_team"
+title: "Women's college basketball — additional Python functions — Analytics: wbb_situational–wbb_team"
+sidebar_label: "Analytics: wbb_situational–wbb_team"
 sidebar_position: 18
-description: "Women's college basketball — additional Python functions — Analytics: wbb_strength–wbb_team — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Analytics: wbb_situational–wbb_team — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Analytics: wbb_strength–wbb_team
+# Women's college basketball — additional Python functions — Analytics: wbb_situational–wbb_team
+
+### wbb_situational_team {#wbb_situational_team}
+
+`wbb_situational_team(seasons: 'int | list[int]', *, top_n: 'int' = 25, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's college team splits by situation: clutch, period, half, garbage, score, venue, opponent, play type, chance.
+
+Delegates to `sportsdataverse.mbb.mbb_situational.mbb_situational_team` with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). |
+| `top_n` | `int` | `25` | How many of the season's best teams by the published `adj_em` are `vs_top`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(season, team_id, family, split)` with the columns of `sportsdataverse.nba.nba_situational.nba_situational_team`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `team_id` | Int64 | ESPN team id of the team (Int64). |
+| `family` | String | The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance (from the play-by-play); within a family the splits add up to the all row. |
+| `split` | String | The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time; leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance. |
+| `games` | Int64 | Games with at least one possession in the split (does not add up across a family). |
+| `minutes` | Float64 | Game-clock minutes of the split's possessions (seconds / 60). |
+| `seconds` | Float64 | Game-clock seconds of the split's possessions: each possession's start clock minus its end clock. |
+| `poss` | Int64 | Offensive possessions in the split. |
+| `opp_poss` | Int64 | Defensive possessions in the split. |
+| `pts` | Int64 | Points scored on the offensive possessions. |
+| `opp_pts` | Int64 | Points allowed on the defensive possessions. |
+| `plus_minus` | Int64 | Plus-minus over the split: pts - opp_pts. |
+| `off_rtg` | Float64 | Offensive rating: pts per 100 poss; null with no offensive possessions. |
+| `def_rtg` | Float64 | Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions. |
+| `net_rtg` | Float64 | Net rating: off_rtg - def_rtg; null when either is null. |
+| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
+| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
+| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
+| `fga` | Int64 | Field-goal attempts on the split's offensive possessions; null without play-by-play. |
+| `fgm` | Int64 | Made field goals on the split's offensive possessions; null without play-by-play. |
+| `fg3a` | Int64 | Three-point attempts on the split's offensive possessions; null without play-by-play. |
+| `fg3m` | Int64 | Made threes on the split's offensive possessions; null without play-by-play. |
+| `fta` | Int64 | Free-throw attempts on the split's offensive possessions (a technical's belong to no possession); null without play-by-play. |
+| `ftm` | Int64 | Made free throws on the split's offensive possessions (a technical's belong to no possession); null without play-by-play. |
+| `tov` | Int64 | Turnovers on the split's offensive possessions; null without play-by-play. |
+| `opp_fga` | Int64 | Opponent field-goal attempts on the split's defensive possessions; null without play-by-play. |
+| `opp_fgm` | Int64 | Opponent made field goals on the split's defensive possessions; null without play-by-play. |
+| `opp_fg3a` | Int64 | Opponent three-point attempts on the split's defensive possessions; null without play-by-play. |
+| `opp_fg3m` | Int64 | Opponent made threes on the split's defensive possessions; null without play-by-play. |
+| `opp_fta` | Int64 | Opponent free-throw attempts on the split's defensive possessions (a technical's belong to no possession); null without play-by-play. |
+| `opp_ftm` | Int64 | Opponent made free throws on the split's defensive possessions (a technical's belong to no possession); null without play-by-play. |
+| `opp_tov` | Int64 | Opponent turnovers on the split's defensive possessions; null without play-by-play. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_situational_team
+wbb_situational_team(2026).filter(split="clutch").sort("net_rtg", descending=True).head()
+```
+
+### wbb_situational_team_games {#wbb_situational_team_games}
+
+`wbb_situational_team_games(seasons: 'int | list[int]', *, top_n: 'int' = 25, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's college team splits by situation, one game at a time.
+
+Delegates to `sportsdataverse.mbb.mbb_situational.mbb_situational_team_games` with
+`league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). |
+| `top_n` | `int` | `25` | How many of the season's best teams by the published `adj_em` are `vs_top`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(season, team_id, game_id, family, split)` with the columns of `sportsdataverse.mbb.mbb_situational.mbb_situational_team_games`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `team_id` | Int64 | ESPN team id of the team (Int64). |
+| `game_id` | String | stats.ncaa.org contest id. |
+| `family` | String | The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance (from the play-by-play); within a family the splits add up to the all row. |
+| `split` | String | The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time; leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance. |
+| `games` | Int64 | 1: the row is one game (summed over a team-season's rows it is the season row's games). |
+| `minutes` | Float64 | Game-clock minutes of the split's possessions (seconds / 60). |
+| `seconds` | Float64 | Game-clock seconds of the split's possessions: each possession's start clock minus its end clock. |
+| `poss` | Int64 | Offensive possessions in the split. |
+| `opp_poss` | Int64 | Defensive possessions in the split. |
+| `pts` | Int64 | Points scored on the offensive possessions. |
+| `opp_pts` | Int64 | Points allowed on the defensive possessions. |
+| `plus_minus` | Int64 | Plus-minus over the split: pts - opp_pts. |
+| `off_rtg` | Float64 | Offensive rating: pts per 100 poss; null with no offensive possessions. |
+| `def_rtg` | Float64 | Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions. |
+| `net_rtg` | Float64 | Net rating: off_rtg - def_rtg; null when either is null. |
+| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
+| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
+| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
+| `fga` | Int64 | Field-goal attempts in the split: the team's shot_value 2 and 3 events in the ncaa pbp; null on the families other than all and garbage. |
+| `fgm` | Int64 | Made field goals in the split (event_result made); null on the families other than all and garbage. |
+| `fg3a` | Int64 | Three-point attempts in the split (shot_value 3); null on the families other than all and garbage. |
+| `fg3m` | Int64 | Made threes in the split; null on the families other than all and garbage. |
+| `fta` | Int64 | Free-throw attempts in the split (shot_value 1); null on the families other than all and garbage. |
+| `ftm` | Int64 | Made free throws in the split; null on the families other than all and garbage. |
+| `oreb` | Int64 | Offensive rebounds in the split (Offensive Rebound events, team rebounds included); null on the families other than all and garbage. |
+| `dreb` | Int64 | Defensive rebounds in the split (Defensive Rebound events, team rebounds included); null on the families other than all and garbage. |
+| `tov` | Int64 | Turnovers in the split (Turnover events, team turnovers included); null on the families other than all and garbage. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_situational_team_games
+wbb_situational_team_games(2026).filter(split="clutch").head()
+```
 
 ### wbb_strength_of_schedule {#wbb_strength_of_schedule}
 

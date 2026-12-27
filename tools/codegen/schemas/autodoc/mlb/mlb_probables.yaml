@@ -1,0 +1,27 @@
+schema: mlb_probables
+kind: dataframe
+columns:
+- name: game_pk
+  type: integer
+  description: ''
+- name: game_date
+  type: character
+  description: ''
+- name: full_name
+  type: character
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: home_plate_full_name
+  type: character
+  description: ''
+- name: home_plate_id
+  type: integer
+  description: ''

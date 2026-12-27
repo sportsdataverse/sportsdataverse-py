@@ -22,8 +22,8 @@ The moment is the PA with the largest absolute WPA (earliest on ties). Files pub
 December 2026 key a PA's WPA to the next PA's index, with the last PA's on a closing row past the game's end;
 the adapter recognises such a game by that row and moves its values back to the PAs that made them. The top performer is the
 player with the most WPA as batter (his side's view) and pitcher (the other side's WPA, negated). The
-releases carry ids, not names, so ``player_name`` is null. Periods are innings ``1``-``9``; extra innings keep
-their number and are marked overtime.
+releases carry ids, not names, so ``player_name`` is null. Periods are innings ``1``-``9`` (``1``-``7`` in
+the seven-inning doubleheaders of 2020 and 2021); extra innings keep their number and are marked overtime.
 """
 
 from __future__ import annotations
@@ -41,6 +41,10 @@ if TYPE_CHECKING:
 __all__ = ["mlb_game_story"]
 
 _REGULATION = 9
+#: 7-inning games: both halves of every regular-season doubleheader from August 1, 2020 through 2021.
+_SHORT_REGULATION, _SHORT_FROM, _SHORT_THROUGH = 7, "2020-08-01", "2021-12-31"
+#: Four more that MLB scheduled for 7 innings but lists as single games (Stats API ``scheduledInnings``).
+_SHORT_SINGLE_GAMES = (630872, 632679, 633499, 634003)
 _EDGES = (
     ("starting_pitching", "accounting"),
     ("bullpen", "accounting"),
@@ -56,14 +60,20 @@ def _automatic_runner(half: list[str]) -> pl.Expr:
     The release pbp has no runner movements, so when he scores or is put out on the half's first PA
     nothing after it shows he was there. That PA's own result does: runs beyond a home run's one, or outs
     beyond the batter's (none if he reached), need a runner on base before it. A batter who comes all the
-    way round on a hit and errors reads as one too, so the check runs only past the 9th, where the rule puts him.
+    way round on a hit and errors reads as one too, so the check runs only past ``regulation_periods``, where
+    the rule puts him.
     """
     hr = (pl.col("event") == "Home Run").fill_null(False)
     first = pl.col("at_bat_index") == pl.col("at_bat_index").min().over(half)
     batter_out = pl.when(hr | (pl.col("_batter_on") == True)).then(0).otherwise(1)
     implied = (pl.col("runs_on_play") > hr.cast(pl.Int64)) | (pl.col("_outs_after") > batter_out)
     return (
-        pl.when(first & (pl.col("inning") > _REGULATION) & (pl.col("base_state") == "___") & implied.fill_null(False))
+        pl.when(
+            first
+            & (pl.col("inning") > pl.col("regulation_periods"))
+            & (pl.col("base_state") == "___")
+            & implied.fill_null(False)
+        )
         .then(pl.lit("_2_"))
         .otherwise(pl.col("base_state"))
         .alias("base_state")
@@ -110,12 +120,12 @@ def _states(pbp: pl.DataFrame, re24: pl.DataFrame, games: pl.DataFrame) -> pl.Da
     half = ["game_id", "inning", "half"]
     out = (
         st.join(pa, on=["game_id", "at_bat_index"], how="left")
-        .with_columns(_automatic_runner(half))
         .join(
-            games.select("game_id", "season", "home_team_id", "away_team_id"),
+            games.select("game_id", "season", "home_team_id", "away_team_id", "regulation_periods"),
             on="game_id",
             how="inner",
         )
+        .with_columns(_automatic_runner(half))
         .join(
             re,
             left_on=["season", "base_state", "outs_start"],
@@ -205,11 +215,29 @@ def _edges(st: pl.DataFrame, games: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _inputs(
-    pbp: pl.DataFrame, schedule: pl.DataFrame, wpa: pl.DataFrame, re24: pl.DataFrame
-) -> tuple[pl.DataFrame, ...]:
-    """The core's four inputs (games, edges, plays, players) for :func:`mlb_game_story`."""
-    games = (
+def _regulation(columns: list[str]) -> pl.Expr:
+    """Innings each ``schedule`` row was scheduled for: its ``scheduled_innings``, else the 2020-21 doubleheader rule.
+
+    With the four in ``_SHORT_SINGLE_GAMES`` it equals the Stats API's ``scheduledInnings`` on all 8,353 regular-
+    and postseason finals of 2019 to 2022. The schedule release does not carry that field.
+    """
+    if "scheduled_innings" in columns:
+        return pl.col("scheduled_innings").cast(pl.Int64).fill_null(_REGULATION)
+    short = pl.col("game_pk").cast(pl.Int64).is_in(_SHORT_SINGLE_GAMES)
+    if {"game_type", "game_date", "double_header"} <= set(columns):
+        day = pl.col("game_date").cast(pl.Utf8).str.slice(0, 10)
+        twin = pl.col("double_header").is_in(["Y", "S"]) & (pl.col("game_type") == "R")
+        short = short | (twin & day.is_between(pl.lit(_SHORT_FROM), pl.lit(_SHORT_THROUGH))).fill_null(False)
+    return pl.when(short).then(_SHORT_REGULATION).otherwise(_REGULATION).cast(pl.Int64)
+
+
+def _games(schedule: pl.DataFrame) -> pl.DataFrame:
+    """One row per game: teams, final score and regulation innings.
+
+    A postponed game keeps its ``game_pk``: the schedule lists it without a score, then again on the day it was
+    played. The row with the final counts.
+    """
+    return (
         schedule.select(
             pl.col("game_pk").cast(pl.Int64).alias("game_id"),
             pl.col("season").cast(pl.Int64),
@@ -217,14 +245,19 @@ def _inputs(
             pl.col("away_team_id").cast(pl.Int64),
             pl.col("home_score").cast(pl.Int64),
             pl.col("away_score").cast(pl.Int64),
+            _regulation(schedule.columns).alias("regulation_periods"),
         )
-        .unique("game_id", keep="first")
-        .join(
-            pbp.select(pl.col("game_pk").cast(pl.Int64).alias("game_id")).unique(),
-            on="game_id",
-            how="semi",
-        )
-        .with_columns(pl.lit(_REGULATION, dtype=pl.Int64).alias("regulation_periods"))
+        .sort(pl.any_horizontal(pl.col("home_score", "away_score").is_null()), maintain_order=True)
+        .unique("game_id", keep="first", maintain_order=True)
+    )
+
+
+def _inputs(
+    pbp: pl.DataFrame, schedule: pl.DataFrame, wpa: pl.DataFrame, re24: pl.DataFrame
+) -> tuple[pl.DataFrame, ...]:
+    """The core's four inputs (games, edges, plays, players) for :func:`mlb_game_story`."""
+    games = _games(schedule).join(
+        pbp.select(pl.col("game_pk").cast(pl.Int64).alias("game_id")).unique(), on="game_id", how="semi"
     )
     st = _states(pbp, re24, games)
     st = st.join(_wpa_by_pa(wpa, st), on=["game_id", "at_bat_index"], how="left")

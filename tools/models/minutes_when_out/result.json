@@ -1,0 +1,88 @@
+{
+ "tuned": {
+  "cases": 1111,
+  "averages": 7.533274492497794,
+  "plain": {
+   "a": 0.0,
+   "b": 1.0,
+   "error": 6.819198409994615
+  },
+  "role": {
+   "a": 0.0,
+   "b": 1.0,
+   "c": 0.2,
+   "error": 6.765323115963546
+  }
+ },
+ "scored": {
+  "cases": 1606,
+  "teammates": 14250,
+  "error": {
+   "averages": 7.515929824561402,
+   "plain": 6.713855955991153,
+   "role": 6.681219169383836
+  },
+  "gain": 0.03263678660731588,
+  "range": [
+   0.009682626234580457,
+   0.05743601454047712
+  ],
+  "share_of_plain_gain": 0.04069049982328079,
+  "gain_by_season": {
+   "2023": 0.024248045584282268,
+   "2024": 0.038489876760315185,
+   "2025": 0.034819147230974304
+  },
+  "minutes_per_sd_of_likeness": 0.8430420654205072,
+  "checks": {
+   "range_above_zero": true,
+   "better_every_season": true,
+   "big_enough": false
+  },
+  "passes": false
+ },
+ "first_run": {
+  "tuned": {
+   "cases": 1111,
+   "averages": 7.852511155416311,
+   "plain": {
+    "a": 0.0,
+    "b": 1.0,
+    "error": 7.2916205117750685
+   },
+   "role": {
+    "a": 0.0,
+    "b": 1.0,
+    "c": 0.2,
+    "error": 7.2399630219526685
+   }
+  },
+  "scored": {
+   "cases": 1606,
+   "teammates": 14542,
+   "error": {
+    "averages": 7.704744876908265,
+    "plain": 6.9625753302564135,
+    "role": 6.929774209678051
+   },
+   "gain": 0.032801120578363215,
+   "range": [
+    0.010783480419392394,
+    0.05556171473367648
+   ],
+   "share_of_plain_gain": 0.04419626314005859,
+   "gain_by_season": {
+    "2023": 0.02031477355675892,
+    "2024": 0.04296390247996532,
+    "2025": 0.034789053591742586
+   },
+   "minutes_per_sd_of_likeness": 0.8144121070616714,
+   "checks": {
+    "range_above_zero": true,
+    "better_every_season": true,
+    "big_enough": false
+   },
+   "passes": false
+  }
+ }
+}

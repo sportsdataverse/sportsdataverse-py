@@ -78,7 +78,7 @@ GSAX_SUM_TOL = 6.0
 
 
 def test_gsax_league_sum_near_zero_within_small_sample_tolerance():
-    gsax = nhl_goalie_gsax(_pbp(), pl.DataFrame(), model_dir=MODELS)
+    gsax = nhl_goalie_gsax(_pbp(), pl.DataFrame(), model_dir=MODELS, xg_model="v1")
     total = gsax["gsax"].sum()
     assert abs(total) <= GSAX_SUM_TOL, f"league sum(gsax) off: {total:.2f} (tol={GSAX_SUM_TOL})"
 
@@ -90,7 +90,7 @@ def test_gsax_moneypuck_concurrent_validity():
             "MoneyPuck per-goalie GSAx sample is data-blocked -- "
             "see tests/fixtures/nhl_player_impact/README.md capture contract."
         )
-    mine = nhl_goalie_gsax(_pbp(), pl.DataFrame(), model_dir=MODELS)
+    mine = nhl_goalie_gsax(_pbp(), pl.DataFrame(), model_dir=MODELS, xg_model="v1")
     assert mine.schema["player_id"] == mp.schema["player_id"]
     joined = mine.join(mp, on="player_id", how="inner")
     # This is a small-sample SANITY check, not a statistically-powered validity gate:
@@ -122,7 +122,7 @@ def test_rapm_off_coefficients_are_ridge_centered():
     # toward, but does not force to exactly, zero absent a shared reference level).
     # A gross sign-flip or scaling bug (e.g. per-game instead of per-60) would blow this
     # far past a small band around the observed value.
-    rapm = nhl_skater_rapm(_pbp(), _shifts(), model_dir=MODELS)
+    rapm = nhl_skater_rapm(_pbp(), _shifts(), model_dir=MODELS, xg_model="v1")
     assert rapm.height > 0
     mean_off = rapm["xg_rapm_off"].mean()
     assert abs(mean_off) < 1.0, f"off coefficients not ridge-centered: mean={mean_off:.3f}"
@@ -141,7 +141,7 @@ def test_rapm_evolvinghockey_concurrent_validity():
     # EH's EV table. "5v5" is this codebase's own even-strength proxy (see
     # nhl_skater_war's ev_off/ev_def components), matching that definition instead of
     # comparing mismatched all-situations-vs-EV-only numbers.
-    mine = nhl_skater_rapm(_pbp(), _shifts(), model_dir=MODELS, strength_states=["5v5"])
+    mine = nhl_skater_rapm(_pbp(), _shifts(), model_dir=MODELS, xg_model="v1", strength_states=["5v5"])
     assert mine.schema["player_id"] == eh.schema["player_id"]
     joined = mine.join(eh, on="player_id", how="inner")
     # >=50, not >5: the fixture pairs n=72 skaters, so a crosswalk collapse (e.g. a name
@@ -177,7 +177,7 @@ UNIT_RATINGS_FLOOR = 0.15
 def test_unit_ratings_internal_gate_summed_rapm_tracks_on_ice_xg_diff():
     from sportsdataverse.nhl.nhl_unit_ratings import nhl_unit_ratings
 
-    units = nhl_unit_ratings(_pbp(), _shifts(), model_dir=MODELS, min_toi=0.0)
+    units = nhl_unit_ratings(_pbp(), _shifts(), model_dir=MODELS, xg_model="v1", min_toi=0.0)
     assert units.height > 0
     corr = spearman_corr(units["summed_rapm"].to_numpy(), (units["on_ice_xgf"] - units["on_ice_xga"]).to_numpy())
     assert corr >= UNIT_RATINGS_FLOOR, f"unit-ratings internal gate below floor: {corr:.3f} < {UNIT_RATINGS_FLOOR}"
@@ -220,7 +220,7 @@ def test_special_teams_pp_rate_reconciles_with_league_constant_order_of_magnitud
 
     assert pp_duration > 0, "no PP stints found on the fixture"
     observed_rate = pp_xgf * 3600.0 / pp_duration
-    ratio = observed_rate / get_constants("nhl").league_xg_rate_pp
+    ratio = observed_rate / get_constants("nhl", "v1").league_xg_rate_pp
     assert PP_RATE_RATIO_BAND[0] <= ratio <= PP_RATE_RATIO_BAND[1], (
         f"PP rate reconciliation off: observed={observed_rate:.2f}/60 ratio={ratio:.2f} outside {PP_RATE_RATIO_BAND}"
     )
@@ -229,7 +229,7 @@ def test_special_teams_pp_rate_reconciles_with_league_constant_order_of_magnitud
 def test_war_runs_on_real_fixture_and_is_bounded():
     from sportsdataverse.nhl.nhl_war import nhl_skater_war
 
-    war = nhl_skater_war(_pbp(), _shifts(), model_dir=MODELS)
+    war = nhl_skater_war(_pbp(), _shifts(), model_dir=MODELS, xg_model="v1")
     assert war.height > 0
     # A real construction-invariant sanity bound (not a calibration claim): no single
     # skater's WAR over a 3-game sample should be wildly outsized (catches, e.g., the
@@ -252,7 +252,7 @@ def test_war_evolvinghockey_concurrent_validity():
             "EvolvingHockey per-skater WAR sample is data-blocked (subscription-gated) -- "
             "see tests/fixtures/nhl_player_impact/README.md capture contract."
         )
-    mine = nhl_skater_war(_pbp(), _shifts(), model_dir=MODELS)
+    mine = nhl_skater_war(_pbp(), _shifts(), model_dir=MODELS, xg_model="v1")
     assert mine.schema["player_id"] == eh.schema["player_id"]
     joined = mine.join(eh, on="player_id", how="inner")
     # >=50, not >5: the fixture pairs n=72 skaters, so a crosswalk collapse should fail

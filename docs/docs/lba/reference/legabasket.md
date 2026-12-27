@@ -9,13 +9,15 @@ toc_max_heading_level: 2
 
 `sportsdataverse.basketball.lba` — 19 endpoints.
 
-> **Note:** Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not redistributed as release assets, and any published data release of this source needs separate sign-off.
+> **Note:** Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself calls. The site's terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" (copying data and information without written authorization is not allowed), except for personal, non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not redistributed as release assets.
 
 > **Note:** robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per round, and do not backfill a history in a burst.
 
 > **Note:** Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id is one season AND one phase (Regular Season and Play Off differ).
 
 > **Note:** Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.
+
+> **Note:** Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. One who did not play is left out. Raw payloads are as sent.
 
 > **Note:** Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
 
@@ -47,7 +49,7 @@ toc_max_heading_level: 2
 | Function | Summary |
 |---|---|
 | [lba_championships](legabasket/other.md#lba_championships) | Championships of a season, one per phase (Regular Season, Play Off); every season when none is given. |
-| [lba_calendar](legabasket/other.md#lba_calendar) | Games of one round of a championship: teams, score, venue, referees and broadcasters. |
+| [lba_calendar](legabasket/other.md#lba_calendar) | Games of one round of a championship, or of one stage of its playoffs: teams, score, venue, referees and broadcasters. |
 | [lba_game](legabasket/other.md#lba_game) | Game header: teams, venue, quarter scores, coaches, referees and broadcasters. |
 | [lba_box_score](legabasket/other.md#lba_box_score) | Box score of a final game: one row per player of both teams (Italian-named stat columns). |
 | [lba_pbp](legabasket/other.md#lba_pbp) | Play-by-play of a final game (2017-18 on), one row per action with x/y; coordinate frame by era. |

@@ -1,0 +1,18 @@
+schema: openf1_team_radio
+kind: dataframe
+columns:
+- name: session_key
+  type: integer
+  description: ''
+- name: meeting_key
+  type: integer
+  description: ''
+- name: date
+  type: datetime
+  description: ''
+- name: driver_number
+  type: integer
+  description: ''
+- name: recording_url
+  type: character
+  description: ''

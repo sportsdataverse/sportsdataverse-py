@@ -1122,6 +1122,18 @@ def _season_date(year: int, mon: int, day: int) -> str:
     return date(year if mon >= 7 else year + 1, mon, day).isoformat()
 
 
+#: The logo file of an All-Star weekend team (``a8.png``) or a team not known yet (``tbd.png``); a club's is two letters
+#: (``at.png``).
+_NO_CLUB_LOGO = re.compile(r"/logo/\d{4}/s/(a\d+|tbd)\.")
+#: The promotion and relegation games between B1 and B2 (11), and B2 and B3 (17, by its name on the page): one of the
+#: clubs is of the other division, whose clubs the page's club select lacks.
+_TWO_DIVISIONS = (11, 17)
+_CLUB_LOGO = re.compile(r"/logo/\d{4}/s/[a-z]{2}\.")
+#: Clubs from abroad on the league's pages, which have no logo there: Anyang KGC (January 14, 2017). By name, because a
+#: club of the league with a new name could lack its logo too.
+_GUESTS = ("安養KGC",)
+
+
 def _club(name: Optional[str], by_name: Mapping[str, str]) -> Optional[str]:
     """The club id of a game card's team name.
 
@@ -1146,6 +1158,12 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
     root = _dom(html)
     _check("active tab", _active_tabs(root), {str(tab)})
     _check("selected year", _selected(root, "year"), str(year))
+    # Such a page lists the season's events and selects none. A blank list, or a page cut in it, proves nothing.
+    events = _options(root.find("select", name="event"))
+    held = {o["value"] for o in events}
+    whole = held and all((value or "").isdecimal() for value in held) and "</html>" in html
+    if whole and str(event) not in held and not any(o["selected"] for o in events):
+        raise _NotParsed(f"division {tab} has no event {event} in {year}: its list has {sorted(held)}", empty=True)
     _check("selected event", _selected(root, "event"), str(event))
     _check("selected month", _selected(root, "mon"), f"{mon:02d}")
     current = set()
@@ -1166,6 +1184,8 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
         raise _NotParsed(f"game list ids {[u.attrs.get('id') for u in lists]} != ['schedule-b{tab}']")
     games = []
     for li in lists[[u.attrs.get("id") for u in lists].index(f"schedule-b{tab}")].findall("li", cls="list-item"):
+        if "item-media" in li.classes() and "id" not in li.attrs:  # a ticket or broadcast link inside an upcoming game
+            continue
         key = _i(li.attrs.get("id"))
         link = li.find("a", cls="data-game")
         href = link.attrs.get("href", "") if link else ""
@@ -1176,15 +1196,35 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
         if key is None or f"ScheduleKey={key}&" not in href + "&":
             raise _NotParsed(f"game item {li.attrs.get('id')!r} without a matching game_detail link")
         teams = {}
-        for side in ("home", "away"):
-            span = next((s for s in li.findall("span", cls="team") if side in s.classes()), None)
-            name_node = span.find("span", cls="team-name") if span is not None else None
-            name = name_node.text() if name_node is not None else None
-            club = _club(name, by_name)
-            if club is None:
-                raise _NotParsed(f"game {key}: {side} team {name!r} not in the club select")
+        cards = {
+            s: next((n for n in li.findall("span", cls="team") if s in n.classes()), None) for s in ("home", "away")
+        }
+        names, kinds, has_logo = {}, {}, {}
+        for side, span in cards.items():
+            logo, name_node = (span and span.find("img"), span and span.find("span", cls="team-name"))
+            names[side] = name_node.text() if name_node is not None else None
+            kind = _NO_CLUB_LOGO.search(logo.attrs.get("src") or "") if logo is not None else None
+            # both must say that a team is not known yet: a club whose logo is not there keeps its id
+            kinds[side] = kind and (kind.group(1) != "tbd" or names[side] == "未定") and kind.group(1)
+            if logo is None and names[side] == "未定":  # 2018-19 has no logo there
+                kinds[side] = "tbd"
+            has_logo[side] = logo is not None and bool(_CLUB_LOGO.search(logo.attrs.get("src") or ""))
+        no_club = all(kinds.values())  # an All-Star team against a club is a mistake; a club can wait for its opponent
+        clubs_here = {}
+        for side, name in names.items():
+            star = kinds[side] and kinds[side] != "tbd"  # _club would take 長崎 UNITED for the club 長崎
+            clubs_here[side] = None if no_club or star else _club(name, by_name)
+        for side, name in names.items():
+            club, rival = clubs_here[side], "away" if side == "home" else "home"
+            # a guest plays a club of this page: two names that it does not list are a mistake
+            promotion = event in _TWO_DIVISIONS and has_logo[side] and name != "未定"
+            guest = clubs_here[rival] is not None and (promotion or name in _GUESTS)
             score = li.find("span", cls=f"{side}-score")
-            teams[side] = (club, name, _i(score.text()) if score is not None else None)
+            points = _i(score.text()) if score is not None else None
+            unknown = kinds[side] == "tbd"
+            if club is None and not (name and (no_club or unknown or guest) and not (unknown and points is not None)):
+                raise _NotParsed(f"game {key}: {side} team {name!r} not in the club select")
+            teams[side] = (club, name, points)
         arena = li.find("div", cls="info-arena")
         spans = [s.text() for s in arena.findall("span")] if arena is not None else []
         if len(spans) < 2:
@@ -1248,13 +1288,41 @@ _STANDINGS_HEADER = [
     "地区優勝",
     "対戦成績",
 ]
+# The season under way has two columns more before the division title: games played (wins + losses) and the share played.
+# Both are left out, so that every season has the same columns.
+_STANDINGS_PROGRESS = ["試合数", "試合消化率"]
 _LAST_N = {"過去5試合": 5, "過去10試合": 10}
 _SECTIONS = {"東地区": "East", "中地区": "Central", "西地区": "West", "ワイルドカード": "Wild card"}
 
 
 def _num(s: Any) -> Optional[float]:
     s = (s or "").strip()
-    return float(s) if re.fullmatch(r"\d*\.\d+|\d+", s) else None
+    # games behind the leader can be negative while the clubs have not played equally often
+    return float(s) if re.fullmatch(r"-?(?:\d*\.\d+|\d+)", s) else None
+
+
+def _standings_header(trs: List[_Node]) -> Tuple[List[str], bool]:
+    """The checked header of a standings table, and whether it had the two extra columns of a season under way."""
+    head = [c.text() for c in trs[0].children if isinstance(c, _Node) and c.tag in ("td", "th")] if trs else []
+    under_way = head[13:15] == _STANDINGS_PROGRESS
+    if under_way:
+        del head[13:15]
+    if (
+        len(head) != len(_STANDINGS_HEADER)
+        or any(w is not None and h != w for h, w in zip(head, _STANDINGS_HEADER))
+        or head[11] not in _LAST_N
+    ):
+        raise _NotParsed(f"standings header drift: {head}")
+    return head, under_way
+
+
+def _drop_progress(cells: List[_Node]) -> None:
+    """Take the two extra cells of a season under way out of a row; a short row is left for the width check."""
+    if len(cells) <= 14:
+        return
+    if _i(cells[13].text()) != (_i(cells[2].text()) or 0) + (_i(cells[3].text()) or 0):
+        raise _NotParsed(f"standings row: games played {cells[13].text()!r} is not wins + losses")
+    del cells[13:15]
 
 
 def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
@@ -1273,17 +1341,13 @@ def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
             section = n.text()
         elif n.tag == "table" and "table-standings" in n.classes():
             trs = list(n.findall("tr"))
-            head = [c.text() for c in trs[0].children if isinstance(c, _Node) and c.tag in ("td", "th")] if trs else []
-            if (
-                len(head) != len(_STANDINGS_HEADER)
-                or any(w is not None and h != w for h, w in zip(head, _STANDINGS_HEADER))
-                or head[11] not in _LAST_N
-            ):
-                raise _NotParsed(f"standings header drift: {head}")
+            head, under_way = _standings_header(trs)
             body = [[c for c in tr.children if isinstance(c, _Node) and c.tag == "td"] for tr in trs[1:]]
             if not body:
                 raise _NotParsed(f"standings table {section!r} has zero rows")
             for c in body:
+                if under_way:
+                    _drop_progress(c)
                 if len(c) != len(_STANDINGS_HEADER):
                     raise _NotParsed(f"standings row width {len(c)} != {len(_STANDINGS_HEADER)}")
                 a = c[1].find("a", cls="team")
@@ -1372,8 +1436,9 @@ def parse_bleague_schedule(
 
     Returns:
         One row per game of that day with its ``schedule_key`` (the key every game wrapper takes), local date,
-        round, both clubs (``team_id`` is text; names are the page's short Japanese names), final score, venue and
-        tip-off time. ``tab`` is the division (1 = B1, 2 = B2, 3 = B3) and ``event`` the competition type;
+        round, both teams (``team_id`` is text, and null for a team that is none of the page's clubs; names are the
+        page's short Japanese names), final score, venue and tip-off time. ``tab`` is the division (1 = B1, 2 = B2,
+        3 = B3) and ``event`` the competition type;
         ``season`` is the END year. A record without games gives a zero-row frame.
         Bad input is a typed zero-row frame.
 

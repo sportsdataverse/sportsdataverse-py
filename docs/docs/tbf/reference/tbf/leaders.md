@@ -277,7 +277,7 @@ Deprecated, removed in 0.4.0. Season leaders in minutes played: the server's top
 | `team_process_id` | Int64 | Team-season id (takimKodu, sent as a string; key space: TBF team registrations; despite the name NOT the club id). |
 | `team_name` | String | Team name as registered for that season, uppercase with Turkish letters (sponsor name: 'PİZZABULLS BORDO BANDIRMA'). |
 | `games` | Int64 | Games played (macSayisi, sent as a string). |
-| `value` | Float64 | The ranked statistic: the season total for kind total, the per-game average for kind average (the API names the field grup and sends it as a string). |
+| `value` | Float64 | Minutes played, as decimal minutes: the season total for kind total, the per-game average for kind average (the API names the field grup and sends a clock: '01:51:58' is 111.97). |
 
 **`return_parsed=False`** — the raw body (`dict`): the TBF envelope `{data, isSuccess, message, problemDetails}` with personal fields redacted, plus `_request` (the season, competition, game and team ids the runtime resolved).
 

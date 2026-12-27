@@ -17,14 +17,19 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
+from sportsdataverse.nhl.nhl_gsax import nhl_goalie_gsax
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
+from sportsdataverse.nhl.nhl_shot_value import nhl_shot_value
 from sportsdataverse.nhl.nhl_special_teams import nhl_special_teams_value
 from sportsdataverse.nhl.nhl_unit_ratings import nhl_unit_ratings
-from sportsdataverse.pwhl._impact_contract import adapt_pwhl_impact_inputs
+from sportsdataverse.nhl.nhl_war import nhl_skater_war
+from sportsdataverse.pwhl._impact_contract import adapt_pwhl_impact_inputs, adapt_pwhl_pbp
 from sportsdataverse.pwhl.pwhl_player_impact import (
     pwhl_goalie_gsax,
+    pwhl_shot_value,
     pwhl_skater_rapm,
     pwhl_skater_war,
     pwhl_special_teams_value,
@@ -220,7 +225,6 @@ def test_goalie_gsax_credits_each_shot_to_the_feed_goalie(pbp, shifts):
 
 
 def test_borrowed_booster_refuses_missing_geometry_on_hockeytech_capture(pbp):
-    from sportsdataverse.pwhl._impact_contract import adapt_pwhl_pbp
     from sportsdataverse.pwhl.pwhl_player_impact import pwhl_xg
 
     events = adapt_pwhl_pbp(pbp, xg_model=fit_pwhl_coord_xg(pbp, calibrate_strength=False))
@@ -236,3 +240,42 @@ def test_borrowed_booster_refuses_missing_geometry_on_hockeytech_capture(pbp):
     assert mean_xg["GOAL"] / mean_xg["SHOT"] == pytest.approx(2.109, abs=0.006)
     with pytest.raises(ValueError, match="shot_angle, shot_distance"):
         pwhl_xg(events, model_dir=MODELS)
+
+
+@pytest.fixture(scope="module")
+def scored_inputs(pbp, shifts):
+    # Fit once. Coordinate fitting varies across platforms, so pin the contract
+    # at the league boundary instead of freezing one solver's probabilities.
+    model = fit_pwhl_coord_xg(pbp)
+    events, chart = adapt_pwhl_impact_inputs(pbp, shifts, xg_model=model)
+    return model, events, chart
+
+
+@pytest.mark.parametrize(
+    ("wrapper", "engine"),
+    [
+        (pwhl_skater_rapm, nhl_skater_rapm),
+        (pwhl_skater_war, nhl_skater_war),
+        (pwhl_special_teams_value, nhl_special_teams_value),
+        (pwhl_goalie_gsax, nhl_goalie_gsax),
+        (pwhl_unit_ratings, nhl_unit_ratings),
+        (pwhl_shot_value, nhl_shot_value),
+    ],
+    ids=lambda fn: fn.__name__,
+)
+def test_pwhl_keeps_its_scored_shots_and_rates(pbp, shifts, wrapper, engine, scored_inputs):
+    model, events, chart = scored_inputs
+    if wrapper is pwhl_shot_value:
+        # Shot tables have the play-only event IDs. The impact adapter inserts line changes.
+        plays = adapt_pwhl_pbp(pbp, xg_model=model)
+        result = wrapper(pbp, xg_model=model)
+        reference = engine(plays, league="pwhl", xg_scored=True, xg_model="v1")
+        keys = ["game_id", "event_id"]
+    else:
+        units = wrapper is pwhl_unit_ratings
+        options = {"min_toi": 0.0} if units else {}
+        result = wrapper(pbp, shifts, xg_model=model, **options)
+        reference = engine(events, chart, league="pwhl", xg_scored=True, xg_model="v1", **options)
+        keys = ["team", "unit_ids"] if units else ["player_id"]
+    assert reference.height > 0
+    assert_frame_equal(result.sort(keys), reference.sort(keys))

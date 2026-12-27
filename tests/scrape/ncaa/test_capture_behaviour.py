@@ -8,9 +8,10 @@ stub serving those bodies.
 
 from __future__ import annotations
 
+import json
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict, List
@@ -195,6 +196,124 @@ def test_vocabulary_team_sweeps_do_not_swallow_a_bug(tmp_path):
         rosters.capture_rosters(2015, league="wbb", root=tmp_path, fetch_fn=fetch, team_ids=[7])
 
 
+ILLINOIS = 609554  # 2025-26 men's roster page, captured twice: July 13 and August 1, 2026
+ROSTER_JUL = (FIX / "bigballr" / "html" / "roster_609554.html").read_text(encoding="utf-8")
+ROSTER_AUG = (FIX / "capture" / "roster_609554_20260801.html").read_text(encoding="utf-8")
+
+
+def _saved_roster(root: Path, captured_at: str) -> Dict[str, Path]:
+    """Capture the July page into *root*, dated *captured_at*; the files a refresh may replace."""
+    counts = rosters.capture_rosters(2026, league="mbb", root=root, fetch_fn=lambda p: ROSTER_JUL, team_ids=[ILLINOIS])
+    assert counts == (1, 0, 0)
+    paths = {
+        "html": root / "mbb" / "rosters" / "html" / "2026" / f"{ILLINOIS}.html",
+        "json": root / "mbb" / "rosters" / "json" / "2026" / f"{ILLINOIS}.json",
+        "payload": root / "mbb" / "team_rosters" / "2026" / f"{ILLINOIS}.json",
+    }
+    payload = json.loads(paths["payload"].read_text(encoding="utf-8"))
+    paths["payload"].write_text(json.dumps({**payload, "captured_at": captured_at}), encoding="utf-8")
+    return paths
+
+
+def test_roster_refresh_replaces_only_pages_older_than_the_date(tmp_path):
+    paths = _saved_roster(tmp_path, "2026-07-13T02:24:03")
+    fetched: List[str] = []
+
+    def fetch(path):
+        fetched.append(path)
+        return ROSTER_AUG
+
+    def run(before):
+        return rosters.capture_rosters(
+            2026, league="mbb", root=tmp_path, fetch_fn=fetch, team_ids=[ILLINOIS], refresh_before=before
+        )
+
+    assert run(None) == (0, 1, 0)  # without a date a saved roster is never fetched again
+    assert run(date(2026, 7, 13)) == (0, 1, 0)  # captured that day, so already fresh
+    assert fetched == [] and paths["html"].read_text(encoding="utf-8") == ROSTER_JUL
+    assert run(date(2026, 7, 14)) == (1, 0, 0)
+    assert fetched == [f"teams/{ILLINOIS}/roster"]
+    assert paths["html"].read_text(encoding="utf-8") == ROSTER_AUG
+    assert len(json.loads(paths["payload"].read_text(encoding="utf-8"))["players"]) == 14
+    assert run(date(2026, 7, 14)) == (0, 1, 0)  # a restarted refresh does not repeat the team
+    assert len(fetched) == 1
+
+
+@pytest.mark.parametrize("html_saved", [True, False], ids=["with-saved-html", "payload-only"])
+def test_roster_refresh_keeps_the_saved_page_when_the_new_one_has_no_roster(tmp_path, html_saved):
+    paths = _saved_roster(tmp_path, "2026-07-13T02:24:03")
+    if not html_saved:  # a season captured before the rosters tree existed
+        paths["html"].unlink()
+    before = {k: p.read_bytes() for k, p in paths.items() if p.exists()}
+    counts = rosters.capture_rosters(
+        2026,
+        league="mbb",
+        root=tmp_path,
+        fetch_fn=lambda p: DENIED,
+        team_ids=[ILLINOIS],
+        refresh_before=date(2026, 8, 1),
+    )
+    assert counts == (0, 0, 1)
+    assert {k: p.read_bytes() for k, p in paths.items() if p.exists()} == before
+
+
+def test_roster_refresh_keeps_the_saved_page_when_the_new_one_has_no_coach(tmp_path, caplog):
+    """All 1,089 saved 2010 and 2026 pages checked have a coach card, so a page without one is a bad answer.
+
+    None was found to use here: this is the real August page with its card's link to the coach taken out.
+    """
+    paths = _saved_roster(tmp_path, "2026-07-13T02:24:03")
+    before = {k: p.read_bytes() for k, p in paths.items()}
+    assert ROSTER_AUG.count('href="/people/42235') >= 1
+    page = ROSTER_AUG.replace('href="/people/42235', 'href="/')
+    counts = rosters.capture_rosters(
+        2026,
+        league="mbb",
+        root=tmp_path,
+        fetch_fn=lambda p: page,
+        team_ids=[ILLINOIS],
+        refresh_before=date(2026, 8, 1),
+    )
+    assert counts == (0, 0, 1) and "no coach card" in caplog.text
+    assert {k: p.read_bytes() for k, p in paths.items()} == before
+
+
+@pytest.mark.parametrize("error", [NoDataError("HTTP 404"), AssetFetchError("pool exhausted")], ids=["404", "failed"])
+def test_roster_refresh_keeps_the_saved_page_when_the_fetch_fails(tmp_path, error):
+    paths = _saved_roster(tmp_path, "2026-07-13T02:24:03")
+    before = {k: p.read_bytes() for k, p in paths.items()}
+
+    def fetch(path):
+        raise error
+
+    counts = rosters.capture_rosters(
+        2026, league="mbb", root=tmp_path, fetch_fn=fetch, team_ids=[ILLINOIS], refresh_before=date(2026, 8, 1)
+    )
+    assert counts == (0, 0, 1)
+    assert {k: p.read_bytes() for k, p in paths.items()} == before
+
+
+def test_roster_refresh_skips_the_fetchers_page_cache(tmp_path, monkeypatch):
+    """The fetcher answers from its cache first, so a refresh that did not force would rewrite the old page."""
+    paths = _saved_roster(tmp_path, "2026-07-13T02:24:03")
+    forced: List[bool] = []
+
+    def fetch_html(path, *, force=False):
+        forced.append(force)
+        return ROSTER_AUG if force else ROSTER_JUL
+
+    monkeypatch.delenv("NCAA_VENDOR", raising=False)
+    monkeypatch.setattr(
+        "sportsdataverse.mbb.mbb_ncaa_fetch.NcaaFetcher.with_browser",
+        lambda *a, **k: SimpleNamespace(fetch_html=fetch_html),
+    )
+    counts = rosters.capture_rosters(
+        2026, league="mbb", root=tmp_path, team_ids=[ILLINOIS], refresh_before=date(2026, 8, 1)
+    )
+    assert counts == (1, 0, 0) and forced == [True]
+    assert paths["html"].read_text(encoding="utf-8") == ROSTER_AUG
+
+
 def test_shards_are_disjoint_and_cover_every_contest():
     ids = [str(i) for i in range(10, 0, -1)]
     parts = [capture.shard(ids, i, 3) for i in range(3)]
@@ -315,6 +434,11 @@ def test_rosters_main_binds_league_and_root(tmp_path, monkeypatch):
     rosters._main("wbb", str(tmp_path))
     args, kwargs = seen["rosters"]
     assert args == (2015,) and kwargs["league"] == "wbb" and kwargs["root"] == tmp_path
+    assert kwargs["refresh_before"] is None
+
+    monkeypatch.setattr(sys, "argv", ["rosters", "--season", "2026", "--refresh-before", "2026-08-01"])
+    rosters._main("wbb", str(tmp_path))
+    assert seen["rosters"][1]["refresh_before"] == date(2026, 8, 1)
 
 
 def test_datasets_main_binds_league_and_root(tmp_path, monkeypatch):

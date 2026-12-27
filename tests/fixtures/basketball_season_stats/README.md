@@ -1,16 +1,16 @@
 # basketball_season_stats fixtures
 
 Real plays and ESPN's own box scores for `calculate_<league>_player_stats` and `calculate_<league>_team_stats`.
-Captured 2026-12-22 from the `sportsdataverse-data` releases.
+Captured 2026-12-22 from the `sportsdataverse-data` releases; the three games marked + were added 2026-12-26.
 
 | file | rows | what it is |
 |---|---|---|
-| `pbp_nba.parquet` | 3,541 | `load_nba_pbp([2019, 2025])` rows of eight games, cut to the columns the stats read. |
+| `pbp_nba.parquet` | 4,046 | `load_nba_pbp([2019, 2025, 2026])` rows of nine games, cut to the columns the stats read. |
 | `pbp_wnba.parquet` | 1,139 | `load_wnba_pbp([2015])` rows of three games. |
-| `pbp_mbb.parquet` | 2,064 | `load_mbb_pbp([2008, 2025])` rows of five games. |
+| `pbp_mbb.parquet` | 2,736 | `load_mbb_pbp([2008, 2024, 2025])` rows of seven games, with the running score. |
 | `pbp_wbb.parquet` | 645 | `load_wbb_pbp([2025])` rows of two games. |
-| `box_player.parquet` | 366 | Players with a stat line in `load_<league>_player_boxscore` for those games. |
-| `box_team.parquet` | 36 | `load_<league>_team_boxscore` for those games. |
+| `box_player.parquet` | 434 | Players with a stat line in `load_<league>_player_boxscore` for those games. |
+| `box_team.parquet` | 42 | `load_<league>_team_boxscore` for those games. |
 
 ## The games
 
@@ -24,12 +24,15 @@ Captured 2026-12-22 from the `sportsdataverse-data` releases.
 | nba | 401705385 Memphis at Cleveland, 2025-02-23 | Tristan Thompson did not play and was called for a technical foul; a double technical foul |
 | nba | 401705718 Minnesota at Milwaukee, 2025-04-08 | a double personal foul and a double technical foul on the same two players |
 | nba | 401705470 Cleveland at Charlotte, 2025-03-07 | a double technical foul that names one player twice |
+| nba | 401810094 Atlanta at Phoenix, 2025-11-16 + | three missed heaves, which the box charges to nobody |
 | wnba | 400610640, 400610642, June 2015 | an older feed |
 | wnba | 400610803 Los Angeles at Tulsa, 2015-08-28 | a coach's technical foul with an id and no name |
 | mbb | 401706370, 401721246, February 2025 | free throws without a shooter role |
 | mbb | 401700188 Liberty at Louisiana Tech, 2025-01-11 | rebounds credited to the team after a missed first free throw |
 | mbb | 401720664 Paul Quinn at Lamar, 2024-11-04 | Stephen Cruz has an id and no name in the plays, and is missing from ESPN's box |
 | mbb | 273140045 Mount St. Mary's at George Washington, 2007-11-10 | no turnovers or blocks in the feed |
+| mbb | 401573407 Eastern Washington at Idaho State, 2024-01-20 + | a three by Ethan Price that put two on the score; the box has a two |
+| mbb | 401602633 La Verne at Cal Poly, 2023-11-06 + | the same by Joel Armotrading |
 | wbb | 401700473, 401700479, January 2025 | |
 
 They were picked because the feed has every play of theirs, so each line must equal the box. Two team fouls do not:
@@ -69,3 +72,16 @@ Share of player game lines and of team game lines that equal the box score, in p
   foul out through 2007 (0 of 13 in 2004) and counts it from 2009.
 - Technical fouls: in 12 league seasons (2003 to 2025) the plays never name a coach on one (161 of them) and name the
   player on 9,688 of 9,751. A player who sat out gets a game row for one, which is not a game played.
+
+## Heaves and threes that scored two (2026-12-26)
+
+Team game lines that equal the box score before and after both rules, whole seasons:
+
+| | team games | field goals attempted | threes made | threes attempted |
+|---|---|---|---|---|
+| NBA 2025-26 | 2,642 | 1,642 to 2,595 | unchanged | 1,644 to 2,594 |
+| NBA 2026-27, to 2026-12-25 | 916 | 550 to 890 | unchanged | 541 to 886 |
+| MBB 2024 | 12,302 | unchanged | 12,248 to 12,276 | 12,081 to 12,108 |
+
+All 1,159 heaves of NBA 2025-26 were missed, and ESPN's player and team boxes both leave them out. NBA 2025-26 loses 7
+and 6 lines that a heave had made equal by chance.

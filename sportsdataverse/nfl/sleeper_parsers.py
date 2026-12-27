@@ -43,8 +43,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
-from sportsdataverse._parser_common import _json_normalize
-from sportsdataverse.dl_utils import underscore
+from sportsdataverse._parser_common import _normalize_rows
 from sportsdataverse.errors import _data_only
 
 __all__ = ["parse_sleeper"]
@@ -86,28 +85,8 @@ def _freeze(row: Dict[str, Any]) -> Dict[str, Any]:
     return {k: json.dumps(v) if _is_id_keyed(k, v) else v for k, v in row.items()}
 
 
-def _encode(value: Any) -> Any:
-    return json.dumps(value) if isinstance(value, (list, dict)) else value
-
-
 def _to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
-    if not rows:
-        return pl.DataFrame()
-    pdf = _json_normalize([_freeze(r) for r in rows], sep="_")
-    pdf.columns = [underscore(str(c)) for c in pdf.columns]
-    for name in pdf.columns:
-        if pdf[name].dtype == object:
-            pdf[name] = pdf[name].map(_encode)
-    df = pl.from_pandas(pdf)
-    ids = []
-    for name, dtype in df.schema.items():
-        if not _ID.search(name) or dtype == pl.String:
-            continue
-        expr = pl.col(name)
-        if dtype.is_float():
-            expr = expr.cast(pl.Int64, strict=False)
-        ids.append(expr.cast(pl.String).alias(name))
-    return df.with_columns(ids) if ids else df
+    return _normalize_rows([_freeze(r) for r in rows], text_ids=_ID)
 
 
 @_data_only

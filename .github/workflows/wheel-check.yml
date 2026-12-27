@@ -2,6 +2,7 @@ name: Installed wheel
 on:
   pull_request:
     paths:
+      - "tests/test_raw_source.py"
       - "tools/check_installed.py"
       - "tests/typing/**"
       - "tools/benchmark_import.py"
@@ -43,10 +44,17 @@ jobs:
         run: uv sync --no-default-groups --frozen --python 3.13.2 --no-install-project
       - name: Check installed base wheel and missing PDF extra
         working-directory: candidate
-        run: uv run --no-sync python tools/check_installed.py --minimal
+        run: uv run --no-sync --with pandas-stubs==3.1.2.261202 --with mypy==2.1.0 python tools/check_installed.py --minimal --types
       - name: Install locked dependencies without the checkout
         working-directory: candidate
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2 --no-install-project
+      - name: Check native checkout locking and Git updates
+        working-directory: candidate
+        run: uv run --no-sync python -m pytest -q tests/test_raw_source.py
+      - name: Type-check the Windows checkout lock
+        if: runner.os == 'Windows'
+        working-directory: candidate
+        run: uv run --no-sync python -m mypy sportsdataverse/raw_source.py
       - name: Check wheel and replay captured data
         working-directory: candidate
         run: uv run --no-sync --with pandas-stubs==3.1.2.261202 python tools/check_installed.py --types

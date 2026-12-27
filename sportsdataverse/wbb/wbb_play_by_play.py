@@ -23,19 +23,22 @@ and the nested-``participants`` compat unnest emits no ``play_id`` companion
 column and tolerates 0-3 participants where R assumes exactly 2.
 
 Running score: ``home_score``/``away_score`` are rebuilt from the scoring plays and kept
-only when the rebuild reproduces the header final; otherwise ESPN's per-play values are
-kept, and ``score_source`` (``"rebuilt"``/``"espn"``) says which. The same rule is ported
-to the hoopR / wehoop R helpers; their PRs land before any producer republish (see
-``_repair_running_score``).
+only when the rebuild reproduces the header final. When the feed is missing scoring plays and
+ESPN's per-play score dips on its way to the final, the rebuild is filled up to that score
+(``_fill_missing_points``); otherwise ESPN's per-play values are kept. ``score_source``
+(``"rebuilt"``/``"patched"``/``"espn"``) says which. The same rule is ported to the hoopR /
+wehoop R helpers; their PRs land before any producer republish (see ``_repair_running_score``).
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
+import numpy.typing as npt
 import polars as pl
 
-from sportsdataverse._espn_basketball_pbp import hoopr_coordinates, pickcenter_odds
+from sportsdataverse._espn_basketball_pbp import club_team_ids, hoopr_coordinates, pickcenter_odds
 from sportsdataverse.basketball.espn_order_repairs import (
     ORDER_COLUMNS,
     SOURCE_SCORES_KEPT,
@@ -197,20 +200,23 @@ def helper_wbb_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.D
             (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`):
             rows are sorted into the repaired order before the running score is
             rebuilt, and ``order_index``, ``order_repair`` and ``order_source`` are
-            appended after ``score_source``. A game that keeps ESPN's posted scores
-            (``score_source`` ``"espn"``) is left in array order, since moving a
+            appended after ``score_source``. A game whose ESPN scores are kept or patched
+            (``score_source`` ``"espn"`` / ``"patched"``) is left in array order, since moving a
             scoring row would make its posted score dip. Default False keeps ESPN's array order
             and the columns as released, until the releases are rebuilt together
             under the republish guard.
 
     Returns:
         pl.DataFrame: One row per play. Empty (zero-column) frame when the
-        payload has ``playByPlaySource == "none"`` or 10 or fewer plays
-        (R guard) -- season builders skip empty frames.
+        payload has 10 or fewer plays (R guard), or is marked
+        ``playByPlaySource == "none"`` and is not a finished game whose plays
+        reach the final score -- season builders skip empty frames.
         ``home_score`` / ``away_score`` are rebuilt from the scoring plays
         when that reproduces the header's official final, otherwise they are
         ESPN's per-play values; the last column, ``score_source``
-        (``"rebuilt"`` / ``"espn"``), says which. Select it by name: a
+        (``"rebuilt"`` / ``"patched"`` / ``"espn"``), says which: ``"patched"`` is a
+        game whose feed is missing scoring plays and whose ESPN scores fall somewhere, the same sum
+        with the missing points placed where ESPN's scores show them. Select it by name: a
         release built from this frame can carry columns after it.
         With ``order_repairs``, the rows come in the repaired order (``game_play_number``
         still the ESPN array position) and the empty frame carries the three order columns.
@@ -260,7 +266,7 @@ def _basketball_play_by_play(
     competitions = header.get("competitions") or []
     comp = competitions[0] if competitions else {}
     plays_raw = final.get("plays") or []
-    if not competitions or comp.get("playByPlaySource") == "none" or len(plays_raw) <= 10:
+    if not competitions or len(plays_raw) <= 10:
         return _empty_play_by_play(order_repairs, v3_league is not None)
     competitors = comp.get("competitors") or []
 
@@ -268,21 +274,7 @@ def _basketball_play_by_play(
     season = header.get("season") or {}
     home_id = _home_team_id(competitors)
 
-    # Compat: old nested participants[] -> dotted keys (R unnest_wider branch).
-    plays: list[dict[str, Any]] = []
-    for p in _with_pickcenter_line(plays_raw, final.get("pickcenter")):
-        parts = p.get("participants")
-        if isinstance(parts, list):
-            p = {k: v for k, v in p.items() if k != "participants"}
-            for i, part in enumerate(parts[:3]):
-                p[f"participants.{i}.athlete.id"] = ((part or {}).get("athlete") or {}).get("id")
-        # R round-trips game_json through jsonlite::toJSON (default digits = 4)
-        # before plucking plays, so every double is rounded to 4 decimal
-        # places. Visible on WNBA's fractional clocks, where the stored
-        # payload carries float32-widened values (57.900001525878906 -> 57.9);
-        # a no-op for WBB's integer clocks and one-decimal coordinates.
-        p = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in p.items()}
-        plays.append(p)
+    plays = _play_records(plays_raw, final.get("pickcenter"))
 
     # First-seen key order across all plays (R: fromJSON record-union order).
     order: dict[str, None] = {}
@@ -296,7 +288,7 @@ def _basketball_play_by_play(
 
     # Coordinate transform (R lines 3058-3090), shared with the four pbp processors.
     has_coords = "coordinate.x" in df.columns and "coordinate.y" in df.columns
-    df = hoopr_coordinates(df, home_id)
+    df = hoopr_coordinates(club_team_ids(df, final), home_id)
 
     # R id_vars fallback: bound only when plays lack the team columns.
     if "homeTeamName" not in df.columns:
@@ -337,7 +329,65 @@ def _basketball_play_by_play(
         + [pl.col(c).cast(pl.Boolean, strict=False) for c in _BOOLEAN_COLS if c in df.columns]
         + [pl.col(c).cast(t, strict=False) for c, t in _LIVE_DETAIL_DTYPES.items() if c in df.columns]
     )
+    if comp.get("playByPlaySource") == "none" and not _reaches_final(df, comp):
+        return _empty_play_by_play(order_repairs, v3_league is not None)
     return _score_and_order(df, competitors, order_repairs, v3_league)
+
+
+def _play_records(plays_raw: list[dict[str, Any]], pickcenter: Any) -> list[dict[str, Any]]:
+    """ESPN's plays as flat records: the line, dotted participant keys and rounded doubles.
+
+    Args:
+        plays_raw: The payload's ``plays``.
+        pickcenter: The payload's ``pickcenter`` (see :func:`_with_pickcenter_line`).
+
+    Returns:
+        list[dict]: One record per play, in payload order.
+    """
+    # Compat: old nested participants[] -> dotted keys (R unnest_wider branch).
+    plays: list[dict[str, Any]] = []
+    for p in _with_pickcenter_line(plays_raw, pickcenter):
+        parts = p.get("participants")
+        if isinstance(parts, list):
+            p = {k: v for k, v in p.items() if k != "participants"}
+            for i, part in enumerate(parts[:3]):
+                p[f"participants.{i}.athlete.id"] = ((part or {}).get("athlete") or {}).get("id")
+        # R round-trips game_json through jsonlite::toJSON (default digits = 4)
+        # before plucking plays, so every double is rounded to 4 decimal
+        # places. Visible on WNBA's fractional clocks, where the stored
+        # payload carries float32-widened values (57.900001525878906 -> 57.9);
+        # a no-op for WBB's integer clocks and one-decimal coordinates.
+        p = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in p.items()}
+        plays.append(p)
+    return plays
+
+
+def _reaches_final(df: pl.DataFrame, comp: dict[str, Any]) -> bool:
+    """Whether a finished game's plays carry its score to the official final.
+
+    Read only for a game ESPN marks ``playByPlaySource == "none"``. The R producers skip every such game, but
+    ESPN still sends plays for some: of the 38 such NBA and WNBA games of 2009 to 2026 with a box score and no
+    published plays, 26 reach the final and 12 stop early or miss baskets. A game still being played keeps
+    the R rule and stays out, since its header and its last play need not agree yet.
+
+    Args:
+        df: The builder frame after the released dtype casts.
+        comp: ``header.competitions[0]`` of the same payload.
+
+    Returns:
+        bool: True when the last row's score, after :func:`_repair_running_score`, is the header's final.
+    """
+    if not ((comp.get("status") or {}).get("type") or {}).get("completed"):
+        return False
+    competitors = comp.get("competitors") or []
+    final = [
+        next((_to_int(c.get("score")) for c in competitors if (c.get("homeAway") == "home") is home), None)
+        for home in (True, False)
+    ]
+    if None in final or not {"home_score", "away_score"}.issubset(df.columns):
+        return False
+    scored = _repair_running_score(_fill_free_throw_value(_null_unavailable_line(df)), competitors)
+    return list(scored.select("home_score", "away_score").row(-1)) == final
 
 
 def _score_and_order(
@@ -355,9 +405,9 @@ def _score_and_order(
     :func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order` gives (the named in-tick
     repairs R1 and R2) before the running score is rebuilt, so a rebuilt score follows the repaired order,
     and appends its ``order_index``, ``order_repair`` and ``order_source`` columns after ``score_source``.
-    Only a game whose score is rebuilt is repaired: a game that keeps ESPN's posted scores keeps the
-    array order, since a kept ESPN score rides with its row and moving a basket keyed after its free throw
-    ahead of it would make that posted score dip. Its ``order_source`` is ``"espn_array+scores_kept"`` when
+    Only a game whose score is rebuilt is repaired: a game that keeps ESPN's posted scores, or is patched up
+    to them, keeps the array order, since that score rides with its row and moving a basket keyed after its
+    free throw ahead of it would make the score dip. Its ``order_source`` is ``"espn_array+scores_kept"`` when
     a repair would have moved a row, else ``"espn_array"``. The rebuild's outcome does not depend on row
     order (its check is the final), so it is read from the array-order pass.
     """
@@ -472,6 +522,41 @@ def _fill_free_throw_value(df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns(value.cast(df.schema["score_value"]).alias("score_value"))
 
 
+def _fill_missing_points(
+    posted: npt.NDArray[np.int32], summed: npt.NDArray[np.int32], final: int
+) -> npt.NDArray[np.int64]:
+    """One side's running score when the feed is missing some of its scoring plays.
+
+    ``summed`` ends ``final - summed[-1]`` points short, so the true score is ``summed`` plus the points missed
+    so far: a count that starts at 0 or more, never falls and ends at that shortfall. ESPN's ``posted`` score
+    says when the points went missing (``posted - summed``), with rows that lag or run backwards. The count
+    returned is the one with the smallest total absolute difference from that, so a few bad rows cannot move
+    it; on a tie the later, larger count wins.
+
+    Args:
+        posted: ESPN's per-play score for the side, in array order.
+        summed: The running sum of the side's scoring plays, same rows.
+        final: The side's official final, at least ``summed[-1]``.
+
+    Returns:
+        np.ndarray: Int64 score per row, never falling and ending at ``final``.
+    """
+    levels = np.arange(final - int(summed[-1]) + 1)
+    gap = posted.astype(np.int64) - summed
+    best: npt.NDArray[np.int64] = np.zeros(len(levels), dtype=np.int64)
+    cost: npt.NDArray[np.int64] = np.empty((len(gap), len(levels)), dtype=np.int64)
+    for row, value in enumerate(gap):
+        best = np.minimum.accumulate(best) + np.abs(levels - value)
+        cost[row] = best
+    missed: npt.NDArray[np.int64] = np.empty(len(gap), dtype=np.int64)
+    level = len(levels) - 1
+    missed[-1] = level
+    for row in range(len(gap) - 2, -1, -1):
+        level -= int(np.argmin(cost[row, level::-1]))
+        missed[row] = level
+    return summed + missed
+
+
 def _repair_running_score(df: pl.DataFrame, competitors: list[dict[str, Any]]) -> pl.DataFrame:
     """Rebuild the running score from the scoring plays when that reproduces the official final.
 
@@ -485,9 +570,21 @@ def _repair_running_score(df: pl.DataFrame, competitors: list[dict[str, Any]]) -
     re-sorted by ``sequence_number``, which is not chronological), or under ``order_repairs`` the
     repaired order :func:`_score_and_order` sorts into first, crediting the header's home or away team by
     ``team_id``. A made free throw shipped with ``scoreValue`` 0 (NBA/WNBA 2013-2019) counts 1.
-    The rebuilt pair replaces ESPN's on every row only when its last row equals the header
-    final; otherwise every row keeps ESPN's value. ``score_source`` (last column) records which:
-    ``"rebuilt"`` or ``"espn"``.
+    The rebuilt pair replaces ESPN's on every row when its last row equals the header final
+    (``score_source`` ``"rebuilt"``).
+
+    When the rebuild ends short of the final the feed is missing scoring plays. If ESPN's own score then
+    dips somewhere but still ends on the final, :func:`_fill_missing_points` adds the missing points to the
+    rebuild where ESPN's score says they came (``"patched"``: never dips, ends on the final). Taking ESPN's
+    running maximum instead leaves more rows wrong than ESPN's own score does, because a score posted too
+    high then stays. Checked on such games against the leagues' own play-by-play (share of rows off by any
+    amount, three seconds of slack; "right" is games with no such row): NBA 2013 (394 games) 0.57% against
+    0.69% for ESPN's score, 92% right against 65%; NBA 2016 (589) 0.38% / 0.88%, 95% / 68%; WNBA 2013 (38)
+    0.53% / 1.76%, 92% / 63%. Against stats.ncaa.org in 2022, 58 of 391 college games improve, one gets
+    worse and the rest do not change.
+
+    Every other game keeps ESPN's value on every row (``"espn"``): no final, a rebuild over the final, a
+    score that never dips, or one that misses the final too.
 
     Args:
         df: The builder frame after the released dtype casts.
@@ -495,21 +592,37 @@ def _repair_running_score(df: pl.DataFrame, competitors: list[dict[str, Any]]) -
 
     Returns:
         pl.DataFrame: ``df`` with ``home_score`` / ``away_score`` (Int32) rebuilt or untouched,
-        plus ``score_source`` (String).
+        plus ``score_source`` (String, last column: ``"rebuilt"``, ``"patched"`` or ``"espn"``).
     """
     home = next((c for c in competitors if c.get("homeAway") == "home"), {})
     away = next((c for c in competitors if c.get("homeAway") != "home"), {})
     home_id = _to_int((home.get("team") or {}).get("id"))
     away_id = _to_int((away.get("team") or {}).get("id"))
-    final = (_to_int(home.get("score")), _to_int(away.get("score")))
+    home_final, away_final = _to_int(home.get("score")), _to_int(away.get("score"))
     espn = df.with_columns(pl.lit("espn").alias("score_source"))
-    if home_id is None or away_id is None or None in final or not set(_SCORE_INPUTS).issubset(df.columns):
+    if home_id is None or away_id is None or home_final is None or away_final is None:
         return espn
+    if not set(_SCORE_INPUTS).issubset(df.columns):
+        return espn
+    final = (home_final, away_final)
     points = scoring_points()
     rebuilt = df.select(
         pl.when(pl.col("team_id") == home_id).then(points).otherwise(0).cum_sum().cast(pl.Int32).alias("home_score"),
         pl.when(pl.col("team_id") == away_id).then(points).otherwise(0).cum_sum().cast(pl.Int32).alias("away_score"),
     )
-    if rebuilt.row(rebuilt.height - 1) != final:
+    ends = rebuilt.row(rebuilt.height - 1)
+    if ends == final:
+        return df.with_columns([*rebuilt.get_columns(), pl.lit("rebuilt").alias("score_source")])
+    posted = df.select("home_score", "away_score")
+    if (
+        any(total > official for total, official in zip(ends, final))
+        or posted.row(posted.height - 1) != final
+        or sum(posted.null_count().row(0)) > 0
+        or not any((col.diff() < 0).any() for col in posted)
+    ):
         return espn
-    return df.with_columns([*rebuilt.get_columns(), pl.lit("rebuilt").alias("score_source")])
+    patched = [
+        pl.Series(col, _fill_missing_points(posted[col].to_numpy(), rebuilt[col].to_numpy(), official), pl.Int32)
+        for col, official in zip(posted.columns, final)
+    ]
+    return df.with_columns([*patched, pl.lit("patched").alias("score_source")])

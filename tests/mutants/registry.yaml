@@ -860,7 +860,7 @@
 - id: cfb-second-level-yards-offset
   group: cfb-rush-yards
   finding: C-H1
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: '.then(0.5 * (pl.col("adj_rush_yardage") - 4))'
   mutant: '.then(0.5 * (pl.col("adj_rush_yardage") - 3))'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "decomposition and (400547866 or 401628455)"
@@ -872,7 +872,7 @@
 - id: cfb-line-yards-band-five-to-ten
   group: cfb-rush-yards
   finding: C-NF-3
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: '.then(4 + 0.5 * (pl.col("adj_rush_yardage") - 4))'
   mutant: '.then(3 + 0.5 * (pl.col("adj_rush_yardage") - 3))'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "line_yards_band and gains_of_four and (400547866 or 401628455)"
@@ -882,7 +882,7 @@
 - id: cfb-line-yards-cap-seven
   group: cfb-rush-yards
   finding: C-NF-3
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: '.then(7.0)'
   mutant: '.then(5.5)'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "line_yards_band and gains_of_four and (400547866 or 401628455)"
@@ -892,13 +892,13 @@
 - id: cfb-adj-rush-yardage-cap-ten
   group: cfb-rush-yards
   finding: C-H1
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: |-
     adj_rush_yardage=pl.when((pl.col("rush") == True).and_(pl.col("yds_rushed") > 10))
-                    .then(10)
+            .then(10)
   mutant: |-
     adj_rush_yardage=pl.when((pl.col("rush") == True).and_(pl.col("yds_rushed") > 10))
-                    .then(8)
+            .then(8)
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "decomposition and (400547866 or 401628455)"
   expected: kill
   note: the pre-2.1 cap of 8 with the line capped at 7 over-credits every 11+ carry by one yard
@@ -906,7 +906,7 @@
 - id: cfb-line-yards-loss-credit
   group: cfb-rush-yards
   finding: C-NF-3
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: '.then(1.2 * pl.col("adj_rush_yardage"))'
   mutant: '.then(pl.col("adj_rush_yardage"))'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "losses_and_gains and (400547866 or 401628455)"
@@ -916,7 +916,7 @@
 - id: cfb-line-yards-loss-null
   group: cfb-rush-yards
   finding: C-NF-3
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: '.then(1.2 * pl.col("adj_rush_yardage"))'
   mutant: '.then(None)'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "losses_and_gains and (400547866 or 401628455)"
@@ -1639,6 +1639,16 @@
   expected: kill
   note: the ledger gate's own mutation; the row-level parity now runs offline
 
+- id: soccer-press-zone-shifted
+  group: spadl-offline
+  finding: ACC-2026-0494
+  file: sportsdataverse/soccer/match_measures.py
+  snippet: '    pressed = _is(*DEFENSIVE_ACTIONS) & (pl.col("start_x") >= FIELD_LENGTH - PRESS_ZONE)'
+  mutant: '    pressed = _is(*DEFENSIVE_ACTIONS) & (pl.col("start_x") >= PRESS_ZONE)'
+  test: tests/soccer/test_soccer_match_measures.py -k "raw_events"
+  expected: kill
+  note: PPDA counts the defending side's own frame, so the zone is the mirror of the passing side's
+
 - id: xgb-threads-unclamped
   group: untested-modules
   finding: supp-013
@@ -2137,6 +2147,7 @@
                         .pipe(self.__add_series_data)
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
+                        .pipe(_restore_long_wording)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
                         .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
@@ -2148,6 +2159,7 @@
                         .pipe(self.__add_series_data)
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
+                        .pipe(_restore_long_wording)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
                         .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
@@ -2532,7 +2544,7 @@
   group: basketball-coordinates
   finding: C-M20
   file: sportsdataverse/mbb/mbb_pbp.py
-  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])'
+  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])'
   mutant: '    pass'
   test: tests/validation/test_basketball_coordinates.py -k hoopr_convention
   expected: kill
@@ -2541,7 +2553,7 @@
   group: basketball-coordinates
   finding: C-M20
   file: sportsdataverse/nba/nba_pbp.py
-  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])'
+  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])'
   mutant: '    pass'
   test: tests/validation/test_basketball_coordinates.py -k "hoopr_convention or game_page"
   expected: kill
@@ -2552,7 +2564,7 @@
   group: basketball-coordinates
   finding: C-M20
   file: sportsdataverse/wbb/wbb_pbp.py
-  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])'
+  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])'
   mutant: '    pass'
   test: tests/validation/test_basketball_coordinates.py -k hoopr_convention
   expected: kill
@@ -2561,7 +2573,7 @@
   group: basketball-coordinates
   finding: C-M20
   file: sportsdataverse/wnba/wnba_pbp.py
-  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])'
+  snippet: '    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])'
   mutant: '    pass'
   test: tests/validation/test_basketball_coordinates.py -k hoopr_convention
   expected: kill
@@ -3039,8 +3051,8 @@
   group: codegen-runtime
   finding: A-L19
   file: sportsdataverse/dl_utils.py
-  snippet: 'retryable = status in retry_statuses and not (status == 403 and permanent_403)'
-  mutant: 'retryable = status in retry_statuses'
+  snippet: 'return status in retry_statuses and not (status == 403 and permanent_403)'
+  mutant: 'return status in retry_statuses'
   test: tests/test_dl_utils.py -k permanent_403
   expected: kill
 
@@ -3057,8 +3069,8 @@
   group: codegen-runtime
   finding: A-N11
   file: sportsdataverse/dl_utils.py
-  snippet: '            if retryable and status_retries < status_budget and attempt < attempts - 1 and waited + delay <= max_wait:'
-  mutant: '            if retryable and status_retries < status_budget and attempt < attempts - 1 and True:'
+  snippet: '    if remaining > 0 and waited + delay <= max_wait:'
+  mutant: '    if remaining > 0:'
   test: tests/test_dl_utils.py -k retry_after_waits
   expected: kill
 
@@ -3281,8 +3293,8 @@
   group: codegen-runtime
   finding: A-L19
   file: sportsdataverse/dl_utils.py
-  snippet: 'retryable = status in retry_statuses and not (status == 403 and permanent_403)'
-  mutant: 'retryable = status in retry_statuses and not permanent_403'
+  snippet: 'return status in retry_statuses and not (status == 403 and permanent_403)'
+  mutant: 'return status in retry_statuses and not permanent_403'
   test: tests/test_dl_utils.py -k still_retries_its_transient
   expected: kill
   note: R880-2
@@ -3301,8 +3313,8 @@
   group: codegen-runtime
   finding: A-M13
   file: sportsdataverse/dl_utils.py
-  snippet: '                    if _is_data_body(url, body):'
-  mutant: '                    if True:'
+  snippet: '        if _is_data_body(url, body):'
+  mutant: '        if True:'
   test: tests/test_runtime_body_vocabulary.py -k never_cached
   expected: kill
   note: R880-4, a cached 2xx error envelope or scalar re-raised for the whole TTL
@@ -4656,8 +4668,8 @@
   group: codegen-runtime
   finding: A-L11
   file: tools/codegen/generate.py
-  snippet: "            except FileNotFoundError:  # fsspec's HTTP 404: this season is not published"
-  mutant: "            except Exception:  # fsspec's HTTP 404: this season is not published"
+  snippet: "            if isinstance(sch, FileNotFoundError):  # fsspec's HTTP 404: this season is not published"
+  mutant: "            if isinstance(sch, Exception):  # fsspec's HTTP 404: this season is not published"
   test: tests/codegen/test_generate.py -k failed_read_is_not_an_absent_season
   expected: kill
   note: a 403 on a footer read as an unpublished season and rebuilt the schema from an older one
@@ -6100,8 +6112,8 @@
   group: pwhl-impact-routing
   finding: supp-001
   file: sportsdataverse/pwhl/pwhl_player_props.py
-  snippet: '        load_skater_boxscores=_pwhl_props_box,'
-  mutant: '        load_skater_boxscores=None,'
+  snippet: '    kwargs.setdefault("load_skater_boxscores", _pwhl_props_box)'
+  mutant: '    kwargs.setdefault("load_skater_boxscores", None)'
   test: tests/pwhl/test_pwhl_prediction_model_shims.py::test_pwhl_player_props_routing_reads_pwhl_loaders_only
   expected: kill
   note: the PWHL shim must bind its own box loader.
@@ -7606,8 +7618,8 @@
   group: share-private-bodies
   finding: B-L28
   file: sportsdataverse/cfb/cfb_ncaa_box.py
-  snippet: "from sportsdataverse.scrape.ncaa._box_html import _cells, _cid, _finish, _int, _rows  # B-L28: one body each\n"
-  mutant: "from sportsdataverse.scrape.ncaa._box_html import _cells, _cid, _finish, _int, _rows  # B-L28: one body each\n\n\ndef _int(v: str) -> \"int | None\":\n    return int(v) if v and v.lstrip(\"-\").isdigit() else None\n"
+  snippet: "    _player_stats_frames,\n    _rows,\n)\n"
+  mutant: "    _player_stats_frames,\n    _rows,\n)\n\n\ndef _int(v: str) -> \"int | None\":\n    return int(v) if v and v.lstrip(\"-\").isdigit() else None\n"
   test: tests/test_shared_private_bodies.py -k _box_html
   expected: kill
   note: The pre-6.1 state, a third copy of the box readers in the football module.
@@ -8395,6 +8407,77 @@
   test: tests/nhl/test_nhl_edge_value.py -k "player_id_is_int64"
   expected: kill
   note: The skating value keeps the EDGE capture's text player ids, so it joins no NHL frame.
+
+# --- NHL EDGE season tables (ACC-2026-0262)
+- id: nhl-edge-season-missing-page-raises
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '    if missing:'
+  mutant: '    if False:'
+  test: tests/nhl/test_nhl_edge_season.py -k "incomplete_or_mismatched"
+  expected: kill
+  note: "A page the caller never fetched reads as null instead of raising."
+
+- id: nhl-edge-season-wrong-id-raises
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '    if who.get("id") is not None and int(who["id"]) != entity_id:'
+  mutant: '    if who.get("id") is None:'
+  test: tests/nhl/test_nhl_edge_season.py -k "incomplete_or_mismatched"
+  expected: kill
+  note: "One player's page is stored under another's id."
+
+- id: nhl-edge-season-stand-in-page-gives-no-row
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '    if _is_stand_in(detail, season, game_type):'
+  mutant: '    if False:'
+  test: tests/nhl/test_nhl_edge_season.py -k "playoffs_the_team_missed"
+  expected: kill
+  note: "A team that missed the playoffs gets a playoff row holding its regular season."
+
+- id: nhl-edge-season-only-404-is-null
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '    except NoDataError:'
+  mutant: '    except Exception:'
+  test: tests/nhl/test_nhl_edge_season.py -k "failed_request_raises"
+  expected: kill
+  note: "A refused request (429, 5xx) becomes a null row instead of an error."
+
+- id: nhl-edge-season-ids-skip-preseason
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '        if game["gameType"] == 2  # the preseason has European clubs'
+  mutant: '        if game["gameType"] == 1  # the preseason has European clubs'
+  test: tests/nhl/test_nhl_edge_season.py -k "ids_list_every_player_once"
+  expected: kill
+  note: "The season's clubs come from the wrong games."
+
+- id: nhl-edge-season-list-cell-matches-row
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: 'all(r.get(k) == v for k, v in cell.row.items())'
+  mutant: 'True'
+  test: tests/nhl/test_nhl_edge_season.py -k "right_strength_and_position"
+  expected: kill
+  note: "A by-strength or by-position value is read from the first list entry whatever it is."
+
+- id: nhl-edge-season-first-season-guard
+  group: nhl-edge-season
+  finding: ACC-2026-0262
+  file: sportsdataverse/nhl/nhl_edge_season.py
+  snippet: '    if year < _FIRST_SEASON:'
+  mutant: '    if False:'
+  test: tests/nhl/test_nhl_edge_season.py -k "arguments_edge_has_nothing_for"
+  expected: kill
+  note: "A season before tracking began sends thousands of requests that all answer 404."
 
 - id: cfb-drive-columns-every-documented-drive-key
   group: dtype-contract-5-1
@@ -9748,9 +9831,9 @@
 - id: bb-cs-sim-at-large-cut
   group: bb-college-season
   finding: BB-D17
-  file: sportsdataverse/mbb/mbb_college_season.py
-  snippet: 'at_large = (~auto) & eligible[None, :] & (al_rank < (FIELD_SIZE - n_auto)[:, None])'
-  mutant: 'at_large = (~auto) & eligible[None, :] & (al_rank <= (FIELD_SIZE - n_auto)[:, None])'
+  file: sportsdataverse/mbb/mbb_ncaa_tournament.py
+  snippet: 'at_large = (~auto) & eligible[None, :] & (al_rank < (field_size - n_auto)[:, None])'
+  mutant: 'at_large = (~auto) & eligible[None, :] & (al_rank <= (field_size - n_auto)[:, None])'
   test: tests/mbb/test_mbb_college_season.py::test_season_sim_accounting
   expected: kill
   note: Each simulated field holds exactly 68; one extra at-large makes bid_prob sum to 69.
@@ -9759,8 +9842,8 @@
   group: bb-college-season
   finding: BB-D17
   file: sportsdataverse/mbb/mbb_ncaa_tournament.py
-  snippet: 'ff_al, ff_ab = al[-4:], ab[-4:]'
-  mutant: 'ff_al, ff_ab = al[:4], ab[-4:]'
+  snippet: 'ff_al, ff_ab = al[len(al) - n_al :], ab[len(ab) - n_ab :]'
+  mutant: 'ff_al, ff_ab = al[:n_al], ab[len(ab) - n_ab :]'
   test: tests/mbb/test_mbb_college_season.py::test_first_four_seed_structure_and_bubble
   expected: kill
   note: The First Four at-large pairs are the last four in, not the best four at-large teams.
@@ -9789,8 +9872,8 @@
   group: bb-college-season
   finding: BB-D17
   file: sportsdataverse/mbb/mbb_ncaa_tournament.py
-  snippet: 'np.take_along_axis(ff_winners, np.maximum(-slots - 1, 0), axis=1)'
-  mutant: 'np.take_along_axis(ff_winners[:, ::-1], np.maximum(-slots - 1, 0), axis=1)'
+  snippet: 'np.take_along_axis(winners, np.maximum(-slots - 1, 0), axis=1)'
+  mutant: 'np.take_along_axis(winners[:, ::-1], np.maximum(-slots - 1, 0), axis=1)'
   test: tests/mbb/test_mbb_college_season.py::test_tournament_first_four_winners_take_their_slots
   expected: kill
   note: First Four game k's winner fills that game's own bracket slot.
@@ -10142,8 +10225,8 @@
   group: bb-game-impact
   finding: BB-D6
   file: sportsdataverse/nba/nba_game_impact.py
-  snippet: 'pl.col("seconds_remaining").shift(1).over(["game_id", "period"]).fill_null(period_len)'
-  mutant: 'pl.col("seconds_remaining").shift(1).over(["game_id"]).fill_null(period_len)'
+  snippet: 'pl.col("seconds_remaining").shift(1).over(["game_id", "period"]).fill_null(pl.col("_period_len"))'
+  mutant: 'pl.col("seconds_remaining").shift(1).over(["game_id"]).fill_null(pl.col("_period_len"))'
   test: tests/nba/test_nba_game_impact.py::test_team_sums_are_five_times_the_team_totals
   expected: kill
   note: Without the period window each new period starts from the last clock of the previous one, so a team's minutes are not the game length.
@@ -10323,7 +10406,7 @@
   group: bb-lineup-seasons
   finding: BB-D4
   file: sportsdataverse/nba/nba_game_impact.py
-  snippet: 'halves = pl.col("seconds_remaining").filter(pl.col("period") == 1).max().over("game_id") > quarter'
+  snippet: 'halves = clock.filter(pl.col("period") == 1).max().over("game_id") > _HALF_GAME_FIRST_PERIOD_SECONDS'
   mutant: 'halves = pl.lit(False)'
   test: tests/nba/test_nba_lineup_seasons.py::test_wnba_half_seasons_count_the_whole_game
   expected: kill
@@ -10344,8 +10427,12 @@
   group: bb-coach-seasons
   finding: BB-D8
   file: sportsdataverse/nba/nba_coach_seasons.py
-  snippet: 'spellings.join(rec.select("season", "team_id", "_name", "wins", "losses"), on=["season", "team_id", "_name"])'
-  mutant: 'spellings.join(rec.select("season", "team_id", "wins", "losses"), on=["season", "team_id"])'
+  snippet: |-
+    rec.select("season", "team_id", "_name", "wins", (pl.col("wins") + pl.col("losses")).alias("games")),
+                on=["season", "team_id", "_name"],
+  mutant: |-
+    rec.select("season", "team_id", "wins", (pl.col("wins") + pl.col("losses")).alias("games")),
+                on=["season", "team_id"],
   test: tests/nba/test_nba_coach_seasons.py::test_coach_of_record_against_basketball_reference
   expected: kill
   note: Taking ESPN's count for any coach it lists under the team (its assistants too) puts the wrong runs on the stats candidates.
@@ -10364,9 +10451,9 @@
   file: sportsdataverse/_common/coach_seasons.py
   snippet: '"all" if last == 0 else "first" if j == 0 else "last" if j == last else "middle"'
   mutant: '"all" if last == 0 else "last" if j == 0 else "first" if j == last else "middle"'
-  test: tests/nba/test_nba_coach_seasons.py::test_mid_season_change_is_split_by_game
+  test: tests/nba/test_nba_coach_seasons.py::test_a_promoted_interim_follows_the_fired_opener
   expected: kill
-  note: A gap at the start filled by the closer credits Lue with Blatt's 41 games.
+  note: A gap at the end is the closer's; given to the opener, Mike Woodson's eight games of 2026-27 Sacramento go uncredited.
 - id: bb-cs-run-wins
   group: bb-coach-seasons
   finding: BB-D8
@@ -10416,8 +10503,8 @@
   group: bb-coach-seasons
   finding: BB-D8
   file: sportsdataverse/nba/nba_coach_seasons.py
-  snippet: 'pl.col("position") != "last"'
-  mutant: 'pl.col("position") != "none"'
+  snippet: 'fills = last & pl.col("_inside") & pl.col("_opened").is_not_null()'
+  mutant: 'fills = last & pl.col("_opened").is_not_null()'
   test: tests/nba/test_nba_coach_seasons.py::test_coach_season_counts_against_basketball_reference
   expected: kill
   note: A count-less closer filling the games after a counted opener gives John Beilein Larry Drew's 76 games of 2018-19.
@@ -10543,11 +10630,91 @@
   group: bb-game-impact
   finding: nba-lineup-totals
   file: sportsdataverse/nba/nba_enhanced_pbp.py
-  snippet: 'pl.col("person_id").cast(pl.Int64).replace(_PLAY_ID_FIXES),'
-  mutant: 'pl.col("person_id").cast(pl.Int64),'
+  snippet: '.then(pl.col("person_id").cast(pl.Int64).replace(_PLAY_ID_FIXES))'
+  mutant: '.then(pl.col("person_id").cast(pl.Int64))'
   test: tests/nba/test_nba_sub_names.py::test_a_player_with_two_ids_holds_one_spot
   expected: kill
   note: A player whose plays and box score carry different ids never fills two spots.
+
+- id: bb-lt-hopkins-and-berezhynska-ids
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_enhanced_pbp.py
+  snippet: '_PLAY_ID_FIXES = {100069: 100374, 1962936717: 203563, 1962936173: 201491, 775: 511, 471: 1489}'
+  mutant: '_PLAY_ID_FIXES = {100069: 100374}'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_player_with_two_ids_holds_one_spot
+  expected: kill
+  note: Two WNBA players whose plays carry another id than the box score hold one spot each.
+
+- id: bb-lt-play-id-fix-needs-a-team
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_enhanced_pbp.py
+  snippet: '        pl.when(pl.col("team_id").cast(pl.Int64) > 0)'
+  mutant: '        pl.when(True)'
+  test: tests/nba/test_nba_sub_names.py::test_a_replay_ruling_keeps_its_number
+  expected: kill
+  note: A replay ruling's person_id is not a player, even where a player's plays once carried that number.
+
+- id: bb-lt-period-boxes-seed-the-fallback
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: '        if boxes:'
+  mutant: '        if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_period_starts_with_the_five_its_box_lists
+  expected: kill
+  note: Without a usable rotation, stored period box scores say who starts each period.
+
+- id: bb-lt-contradicted-period-box
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: '            if wrong and wrong > _plays_off_the_floor(period_rows, name_map, pbp_seed, team_id):'
+  mutant: '            if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_box_its_own_plays_contradict_is_not_used
+  expected: kill
+  note: A period box score that lists players the period's own plays contradict is not used.
+
+- id: bb-lt-listed-starters-open-the-game
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: '        if period == 1:  # the listed starters beat inference, as in players_on_court_from_pbp'
+  mutant: '        if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_the_first_period_starts_with_the_listed_starters
+  expected: kill
+  note: A first period without its own box score opens with the listed starters, not an inferred five.
+
+- id: bb-lt-period-boxes-store-only
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/wnba/wnba_engine.py
+  snippet: "    except RawStoreMissError:\n        return {}"
+  mutant: "    except RawStoreMissError:\n        raise"
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_the_period_boxes_come_from_the_store_only
+  expected: kill
+  note: A game with no stored period box score falls back to its plays, read-only stores included.
+
+- id: bb-lt-damaged-period-box
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/wnba/wnba_engine.py
+  snippet: '    except (AttributeError, KeyError, TypeError, ValueError):'
+  mutant: '    except RuntimeError:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_a_period_damaged_inside_is_skipped
+  expected: kill
+  note: A stored period damaged below its top level is skipped alone; the play-by-play stands in for it.
+
+- id: bb-lt-no-period-boxes-in-halves
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/wnba/wnba_engine.py
+  snippet: '    if regulation_shape(season_of(game_id, _WNBA_LEAGUE_ID), _WNBA_LEAGUE_ID)[0] != 4:'
+  mutant: '    if False:'
+  test: tests/wnba/test_wnba_quarter_lineups.py::test_games_played_in_halves_have_no_period_boxes
+  expected: kill
+  note: Games before 2006 were played in halves, so no quarter box score is read for them.
 
 - id: bb-lt-check-warns
   group: bb-game-impact
@@ -10912,6 +11079,46 @@
   test: tests/nba/test_nba_situational.py::test_player_clutch_against_stats_nba
   expected: kill
   note: The offense's possessions would be credited to the defenders, under the offense's team id.
+
+- id: bb-sit-shots-other-end
+  group: bb-situational
+  finding: BB-D21
+  file: sportsdataverse/_common/situational_splits.py
+  snippet: '*[(pl.lit(None, dtype=pl.Float64) if is_off else pl.col(c)).alias(f"opp_{c}") for c in SHOOTING_COUNTS],'
+  mutant: '*[(pl.col(c) if is_off else pl.lit(None, dtype=pl.Float64)).alias(f"opp_{c}") for c in SHOOTING_COUNTS],'
+  test: tests/mbb/test_mbb_situational.py::test_shots_and_turnovers_are_the_team_box
+  expected: kill
+  note: A team's own shots would be its opponents' too.
+
+- id: bb-sit-shots-null-not-zero
+  group: bb-situational
+  finding: BB-D21
+  file: sportsdataverse/_common/situational_splits.py
+  snippet: 'pl.when((pl.col(c).count() > 0) | (pl.col(poss).sum() == 0)).then(pl.col(c).sum()).alias(c)'
+  mutant: 'pl.col(c).sum().alias(c)'
+  test: tests/nba/test_nba_situational.py::test_counts_a_source_lacks_are_null
+  expected: kill
+  note: A season without play-by-play would read as a team that never took a shot.
+
+- id: bb-preseason-shared-miss
+  group: bb-situational
+  finding: ACC-2026-0316
+  file: sportsdataverse/mbb/mbb_preseason.py
+  snippet: 'miss = rng.standard_normal((b, n)) * sd'
+  mutant: 'miss = rng.standard_normal((b, n)) * 0.0'
+  test: tests/mbb/test_mbb_preseason.py::test_against_the_season_that_followed
+  expected: kill
+  note: Each game would miss by itself, so a season's wins would bunch and the 80% range hold too few teams.
+
+- id: bb-preseason-line
+  group: bb-situational
+  finding: ACC-2026-0316
+  file: sportsdataverse/mbb/mbb_preseason.py
+  snippet: 'em = fit.intercept + fit.slope * prior'
+  mutant: 'em = fit.intercept + prior'
+  test: tests/mbb/test_mbb_preseason.py::test_against_the_season_that_followed
+  expected: kill
+  note: The women's prior is shrunk to blend with games; read by itself it puts the best teams far too low.
 
 - id: bb-sit-college-slots
   group: bb-situational
@@ -11701,6 +11908,46 @@
   expected: kill
   note: Value moved between parts (rebounds charged to turnovers) keeps every sum; only the per-possession parts show it.
 
+- id: bb-frapm-trans-values
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'in_trans, rest = by_kind[True], by_kind[False]'
+  mutant: 'rest, in_trans = by_kind[True], by_kind[False]'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_each_transition_part_on_real_possessions
+  expected: kill
+  note: A transition possession worth the other kind's points still adds up to the total.
+
+- id: bb-frapm-trans-partial-flag
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'flagged = FLAG in possessions.columns and possessions[FLAG].null_count() == 0'
+  mutant: 'flagged = FLAG in possessions.columns'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_transition_parts_are_null_without_a_usable_flag
+  expected: kill
+  note: A season with an unknown possession would be split on a guess.
+
+- id: bb-frapm-trans-mixed-seasons
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'pl.concat(fits, how="diagonal_relaxed")'
+  mutant: 'pl.concat(fits, how="vertical_relaxed")'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_a_season_without_the_flag_does_not_cost_the_others_theirs
+  expected: kill
+  note: Seasons with and without the flag carry their columns in a different order.
+
+- id: bb-frapm-trans-order
+  group: bb-factor-rapm
+  finding: ACC-2026-0470
+  file: sportsdataverse/_common/factor_rapm.py
+  snippet: 'TRANSITION_PARTS = ("trans_freq", "trans_pts", "nontrans_pts")'
+  mutant: 'TRANSITION_PARTS = ("trans_freq", "nontrans_pts", "trans_pts")'
+  test: tests/nba/test_nba_player_factor_rapm.py::test_each_transition_component_is_its_own_ridge
+  expected: kill
+  note: Swapped labels keep every sum.
+
 - id: bb-frapm-zero-match-warning
   group: bb-factor-rapm
   finding: BB-D10
@@ -11977,7 +12224,7 @@
 - id: cfb-standings-descent-common-opponents-big12
   group: cfb-standings
   finding: '#1140'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: '{"kind": "record_vs_common_desc", "mode": "next_highest", "grouped_ties": True, "common_only": True},'
   mutant: '{"kind": "record_vs_common_desc", "mode": "next_highest", "grouped_ties": True},'
   test: tests/cfb/test_cfb_standings.py::TestCommonOpponentDescent::test_2026_big12_descent_skips_opponents_not_all_tied_teams_played
@@ -11990,7 +12237,7 @@
 - id: cfb-standings-mac-2025-epoch
   group: cfb-standings
   finding: '#1145'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: '    "MAC": [_epoch(_P5_TEMPLATE), _epoch(_MAC_2025, 2025)],'
   mutant: '    "MAC": [_epoch(_P5_TEMPLATE)],'
   test: tests/cfb/test_cfb_standings.py::TestRegistry2026Parity::test_matches_cfbseedr_standings
@@ -12001,7 +12248,7 @@
 - id: cfb-standings-mac-2025-order-of-finish
   group: cfb-standings
   finding: '#1145'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: "    {\"kind\": \"analytics_rating\"},\n    {\"kind\": \"record_vs_common_desc\", \"mode\": \"order_of_finish\", \"grouped_ties\": True, \"common_only\": True},\n"
   mutant: "    {\"kind\": \"analytics_rating\"},\n"
   test: tests/cfb/test_cfb_standings.py::TestMacCusaEpochs::test_2023_mac_order_of_finish_under_both_epochs
@@ -12012,7 +12259,7 @@
 - id: cfb-standings-cusa-2025-epoch
   group: cfb-standings
   finding: '#1146'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: '    "Conference USA": [_epoch(_CUSA_2024), _epoch(_CUSA_2025, 2025)],'
   mutant: '    "Conference USA": [_epoch(_CUSA_2024)],'
   test: tests/cfb/test_cfb_standings.py::TestMacCusaEpochs
@@ -12023,7 +12270,7 @@
 - id: cfb-standings-cusa-2025-descent
   group: cfb-standings
   finding: '#1146'
-  file: sportsdataverse/cfb/cfb_standings.py
+  file: sportsdataverse/cfb/cfb_tiebreaker_rules.py
   snippet: "    {\"kind\": \"record_vs_common\"},\n    {\"kind\": \"record_vs_common_desc\", \"mode\": \"order_of_finish\", \"grouped_ties\": True, \"common_only\": True},\n    {\"kind\": \"analytics_rating\"},\n"
   mutant: "    {\"kind\": \"record_vs_common\"},\n    {\"kind\": \"analytics_rating\"},\n"
   test: tests/cfb/test_cfb_standings.py::TestMacCusaEpochs::test_2026_cusa_win_pct_then_descent
@@ -13131,6 +13378,47 @@
   expected: kill
   note: A page the origin 500s on halts the nightly capture as BAN-SUSPECT instead of counting one failed contest.
 
+# --- NCAA college baseball pbp: runners named by a uniform number, runs told twice (2026-12-25) ------
+- id: bb-number-after-colon-not-cut
+  group: bb-uniform-number-runners
+  finding: bb-uniform-number-runners
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '    r"|:\s+(?=\d{1,2}\s+(?:out at|advanced|scored|stole)\b)"'
+  mutant: '    r""'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"uniform_number_after_a_colon\""
+  expected: kill
+  note: "A numbered runner's base goes to the batter: 'Gellos,D singled (0-0): 48 advanced to second.' moves Gellos."
+
+- id: bb-present-number-scores-dropped
+  group: bb-uniform-number-runners
+  finding: bb-uniform-number-runners
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '({_NAME}|\d{{1,2}})\s+scores\b'
+  mutant: '({_NAME})\s+scores\b'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"uniform_number_scores\""
+  expected: kill
+  note: "'Henderson scores. 9 scores' counts one run on a present-tense page."
+
+- id: bb-restated-run-counted-twice
+  group: bb-uniform-number-runners
+  finding: bb-restated-runs
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '    _drop_restated_runs(out)'
+  mutant: '    pass'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"repeats_a_run\""
+  expected: kill
+  note: "'Tatom stole home on a delayed steal ...' after 'Tatom, J. stole home.' is a second run and a second steal."
+
+- id: bb-restated-run-ignores-the-score
+  group: bb-uniform-number-runners
+  finding: bb-restated-runs
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if moved[i - 1] == moved[i] or None in scores[i - 1] + scores[i]:'
+  mutant: 'if False:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"runners_of_one_name\""
+  expected: kill
+  note: "Two teammates with one surname who score back to back lose a run."
+
 # --- NCAA college baseball pbp: runner clauses in every page format (2026-11-26) -------------------
 - id: bb-runner-clauses-not-cut
   group: bb-runner-clauses
@@ -13522,6 +13810,36 @@
   expected: kill
   note: A slate re-run after puck drop would feed each game's own saves into its projection.
 
+- id: nhl-starting-goalies-moved-goalie
+  group: nhl-starting-goalies
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_starting_goalies.py
+  snippet: '        return [p for p in pool if self.team_of[p] == team]'
+  mutant: '        return pool'
+  test: tests/nhl/test_nhl_starting_goalies.py::test_schema_and_chances
+  expected: kill
+  note: A traded goalie would stay a candidate of the team he left and take some of its chance.
+
+- id: nhl-starting-goalies-next-game-only
+  group: nhl-starting-goalies
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_starting_goalies.py
+  snippet: '        .unique("team", keep="first", maintain_order=True)'
+  mutant: '        .unique("team", keep="last", maintain_order=True)'
+  test: tests/nhl/test_nhl_starting_goalies.py::test_next_game_of_every_team
+  expected: kill
+  note: A team would get its last scheduled game instead of its next one.
+
+- id: nhl-starting-goalies-day-before
+  group: nhl-starting-goalies
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_starting_goalies.py
+  snippet: '        for g in sides_today:  # only once the whole day is read'
+  mutant: '        for g in [*sides_today, *sides_today]:  # only once the whole day is read'
+  test: tests/nhl/test_nhl_starting_goalies.py::test_inputs_of_a_captured_team
+  expected: kill
+  note: Each game would count twice in the shares that feed the model.
+
 - id: bb-factor-points-defense-sign
   group: bb-factor-points
   finding: bb-d42-factor-points
@@ -13678,13 +13996,13 @@
 - id: cfb-stuff-gate-on-rush
   group: cfb-stuff-any-rush
   finding: cfb-stuff-any-rush
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: |-
     (pl.col("rush") == True)
-                        .and_(pl.col("yds_rushed") <= 0)
+                .and_(pl.col("yds_rushed") <= 0)
   mutant: |-
     (pl.col("type.text") == "Rush")
-                        .and_(pl.col("yds_rushed") <= 0)
+                .and_(pl.col("yds_rushed") <= 0)
   test: tests/cfb/test_cfb_pbp_processor_fixes.py::test_a_loss_on_a_rush_typed_fumble_or_safety_is_a_stuff
   expected: kill
   note: A loss on a carry the feed types as a fumble recovery or a safety would never be a stuff.
@@ -13692,13 +14010,13 @@
 - id: cfb-stopped-gate-on-rush
   group: cfb-stuff-any-rush
   finding: cfb-stuff-any-rush
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_play_metrics.py
   snippet: |-
     (pl.col("rush") == True)
-                        .and_(pl.col("yds_rushed") <= 2)
+                .and_(pl.col("yds_rushed") <= 2)
   mutant: |-
     (pl.col("type.text") == "Rush")
-                        .and_(pl.col("yds_rushed") <= 2)
+                .and_(pl.col("yds_rushed") <= 2)
   test: tests/cfb/test_cfb_pbp_processor_fixes.py::test_a_loss_on_a_rush_typed_fumble_or_safety_is_a_stuff
   expected: kill
   note: The same carries would never be stopped runs.
@@ -14585,8 +14903,8 @@
   group: bb-present-tense
   finding: bb-present-tense
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: "_PRESENT_SCORES_RE = re.compile(rf\"(?:^|\\.\\s+)({_NAME})\\s+scores\\b\")"
-  mutant: "_PRESENT_SCORES_RE = re.compile(rf\"(?:^|\\.\\s+)({_NAME}) scores\\b\")"
+  snippet: "_PRESENT_SCORES_RE = re.compile(rf\"(?:^|\\.\\s+)({_NAME}|\\d{{1,2}})\\s+scores\\b\")"
+  mutant: "_PRESENT_SCORES_RE = re.compile(rf\"(?:^|\\.\\s+)({_NAME}|\\d{{1,2}}) scores\\b\")"
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k runner_clauses"
   expected: kill
   note: "'Easley  scores on wild pitch' (two spaces, 2023) counts no run."
@@ -15689,10 +16007,11 @@
   file: sportsdataverse/nfl/ep_wp.py
   snippet: '        & pl.col("down").is_null()'
   mutant: '        & pl.lit(True)'
-  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_halfs_last_snap_and_a_touchdown_are_not_lead_ko
+  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_snap_before_a_kickoff_in_the_same_quarter_is_not_lead_ko
   expected: kill
   note: >-
-    On ESPN pbp the half's last snap comes right before the third quarter's kickoff; it is not a kickoff.
+    A snap right before a kickoff is not a kickoff. The quarter guard covers the half's last snap, so this one
+    needs a snap in the kickoff's own quarter.
 - id: nfl-try-scenario-flips-receive-2h-ko
   group: nfl-try-kickoff-wp
   finding: nfl-try-kickoff-wp
@@ -16337,8 +16656,8 @@
   group: nfl-no-play
   finding: lane-B-nfl-no-play
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'return marked & ~scored.fill_null(False) &'
-  mutant: 'return marked &'
+  snippet: 'return (marked & ~scored.fill_null(False) &'
+  mutant: 'return (marked &'
   test: tests/nfl/test_nfl_no_play_snaps.py
   expected: kill
   note: >-
@@ -17465,7 +17784,38 @@
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py
   expected: kill
   note: >-
-    An explicit incompletion at a missing spot cannot score six.
+    ESPN's 0 for a 2005 snap at midfield is the 50, not the goal line, so an
+    incompletion there neither scores six nor costs 7.5 points of EPA.
+- id: nfl-midfield-no-gain-end
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '(("start", at_midfield), ("end", stayed))'
+  mutant: '(("start", at_midfield),)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "missing_snap"
+  expected: kill
+  note: >-
+    A play from the 50 that gained nothing ends there, not at the goal line.
+- id: nfl-replay-ruling-names-catch
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.and_(ruling.str.contains(_NFL_PASS_TYPE_NOT_COMPLETE_RE) == False)'
+  mutant: '.and_(pl.col("text").str.contains(_NFL_PASS_TYPE_NOT_COMPLETE_RE) == False)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "overturned"
+  expected: kill
+  note: >-
+    A catch replay awarded is told as an incompletion first.
+- id: nfl-replay-ruling-cut-short
+  group: nfl-wpa-scores
+  finding: lane-B-nfl-wpa-scores
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'pl.when(whole | threw)'
+  mutant: 'pl.when(whole)'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "overturned"
+  expected: kill
+  note: >-
+    A pass ruling counts where the feed cut it off or wrote a note after it.
 
 - id: cfb-team-codes-unknown
   group: cfb-team-codes
@@ -18224,6 +18574,56 @@
   expected: kill
   note: >-
     A file with each WPA on its own plate appearance would be moved back one.
+- id: mlb-game-story-keeps-postponed-row
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: '.sort(pl.any_horizontal(pl.col("home_score", "away_score").is_null()), maintain_order=True)'
+  mutant: '.sort("season", maintain_order=True)'
+  test: tests/common/test_game_story_more.py -k postponed_listing
+  expected: kill
+  note: >-
+    A game first listed as postponed would keep that row's empty score and drop out of the story.
+- id: mlb-game-story-runner-only-past-the-9th
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: '& (pl.col("inning") > pl.col("regulation_periods"))'
+  mutant: '& (pl.col("inning") > _REGULATION)'
+  test: tests/common/test_game_story_more.py -k seven_inning_game
+  expected: kill
+  note: >-
+    The runner placed on 2nd in the 8th of a 7-inning game would be missed.
+- id: mlb-game-story-single-seven-inning-games
+  group: mlb-game-story-schedule
+  finding: ACC-2026-0081
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: 'short = pl.col("game_pk").cast(pl.Int64).is_in(_SHORT_SINGLE_GAMES)'
+  mutant: 'short = pl.lit(False)'
+  test: tests/common/test_game_story_more.py -k regulation_innings
+  expected: kill
+  note: >-
+    Four 7-inning games that the schedule lists as single games would count as 9.
+- id: canon-half-inning-end-always-three-outs
+  group: canon-half-innings
+  finding: ACC-2026-0081
+  file: sportsdataverse/_common/canon_adapt_retrosheet.py
+  snippet: 'end_type=pl.when(pl.col("outs") == _OUTS)'
+  mutant: 'end_type=pl.when(pl.col("outs") <= _OUTS)'
+  test: tests/common/test_canon_retrosheet.py -k half_innings
+  expected: kill
+  note: >-
+    A half that ends on the winning run would look like any other.
+- id: canon-half-inning-counts-over-the-file
+  group: canon-half-innings
+  finding: ACC-2026-0081
+  file: sportsdataverse/_common/canon_adapt_retrosheet.py
+  snippet: 'number = pl.int_range(1, pl.len() + 1).over("game_key")'
+  mutant: 'number = pl.int_range(1, pl.len() + 1)'
+  test: tests/common/test_canon_retrosheet.py -k half_innings
+  expected: kill
+  note: >-
+    Half innings would be numbered through the whole file instead of within each game.
 - id: bb-sacrifice-tag-needs-comma
   group: bb-play-types
   finding: bb-play-types
@@ -18678,7 +19078,7 @@
   finding: ACC-2026-0322
   file: sportsdataverse/nhl/nhl_war.py
   snippet: '    st = nhl_special_teams_value(pbp, shifts, league=league, xg_model=xg_model, _stints=_stints)'
-  mutant: '    st = nhl_special_teams_value(pbp, shifts, league=league, _stints=_stints)'
+  mutant: '    st = nhl_special_teams_value(pbp, shifts, league=league, xg_model="v1", _stints=_stints)'
   test: tests/nhl/test_nhl_impact_xg_model.py::test_war_v2_is_measured_against_the_v2_rates
   expected: kill
   note: The special-teams half of WAR must use the same model as the even-strength half.
@@ -18692,3 +19092,616 @@
   test: tests/tools/test_fit_nhl_replacement_level.py::test_the_fit_scores_with_the_model_it_is_asked_for
   expected: kill
   note: A refit for v2 that scored with v1 would print v1 rates under the v2 name.
+
+# --- ACC-2026-0473: share of defensive possessions a player ends -----------------------------------
+- id: bb-ended-recovered-only
+  group: bb-possessions-ended
+  finding: ACC-2026-0473
+  file: sportsdataverse/nba/nba_player_possessions_ended.py
+  snippet: '(pl.col("is_rebound") & ~pl.col("is_offensive_rebound")).shift(-1)'
+  mutant: 'pl.col("is_rebound").shift(-1)'
+  test: tests/nba/test_nba_player_possessions_ended.py::test_recovered_blocks_and_possessions_equal_a_plain_count
+  expected: kill
+  note: A block the offense rebounded would count as ending the possession.
+
+- id: bb-ended-charges-dropped
+  group: bb-possessions-ended
+  finding: ACC-2026-0473
+  file: sportsdataverse/nba/nba_player_possessions_ended.py
+  snippet: 'pl.sum_horizontal("steals", "blocks_recovered", "charges_drawn")'
+  mutant: 'pl.sum_horizontal("steals", "blocks_recovered")'
+  test: tests/nba/test_nba_player_possessions_ended.py::test_nba_share_counts_charges
+  expected: kill
+  note: A charge drawn would not end a possession.
+
+- id: bb-ended-untracked-is-zero
+  group: bb-possessions-ended
+  finding: ACC-2026-0473
+  file: sportsdataverse/nba/nba_player_possessions_ended.py
+  snippet: 'pl.when("charges_counted").then(pl.col("charges_drawn").fill_null(0))'
+  mutant: 'pl.col("charges_drawn").fill_null(0)'
+  test: tests/nba/test_nba_player_possessions_ended.py::test_wnba_share_leaves_charges_null
+  expected: kill
+  note: A season whose charges nobody published would read as zero charges.
+
+- id: bb-ended-counted-possessions
+  group: bb-possessions-ended
+  finding: ACC-2026-0473
+  file: sportsdataverse/nba/nba_player_possessions_ended.py
+  snippet: 'poss.filter(pl.col("count_as_possession"))'
+  mutant: 'poss'
+  test: tests/nba/test_nba_player_possessions_ended.py::test_recovered_blocks_and_possessions_equal_a_plain_count
+  expected: kill
+  note: Rows the possession table marks as not possessions would dilute the share.
+
+- id: mlb-framing-centered
+  group: mlb-framing
+  finding: NM-0772
+  file: sportsdataverse/mlb/mlb_catcher_framing.py
+  snippet: 'return _center_on_league(scored, reference, ["framing_run", "strike_gain"])'
+  mutant: 'return scored'
+  test: tests/mlb/test_mlb_catcher_framing_oracle.py::test_a_regular_season_adds_up_to_zero
+  expected: kill
+  note: Every catcher would be charged the zone model's bias again, about 0.9 runs per 1,000 takes.
+
+- id: mlb-framing-postseason-reference
+  group: mlb-framing
+  finding: NM-0772
+  file: sportsdataverse/mlb/mlb_catcher_framing.py
+  snippet: 'reference = scored if season_type == "regular" else _score(fit_takes)'
+  mutant: 'reference = scored'
+  test: tests/mlb/test_mlb_season_type.py::test_catcher_framing_postseason_is_centered_on_the_regular_season
+  expected: kill
+  note: A postseason table would be centered on October's own catchers instead of the regular season.
+
+- id: mlb-value-swing-by-stint
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'swing = pl.when(outs.sum().over(stint) > 0).then(pl.col("contact") - even_contact).otherwise(0.0)'
+  mutant: 'swing = pl.col("contact") - even_contact'
+  test: tests/mlb/test_mlb_player_value.py::test_a_games_contact_changes_the_range_and_no_total
+  expected: kill
+  note: A pitcher who got nobody out would carry contact runs no other game of his takes back.
+
+- id: mlb-value-traded-pitcher
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'even_contact = pl.col("contact").sum().over(stint) * outs / outs.sum().over(stint)'
+  mutant: 'even_contact = pl.col("contact").sum().over("season", "player_id") * outs / outs.sum().over("season", "player_id")'
+  test: tests/mlb/test_mlb_player_value.py::test_a_games_contact_changes_the_range_and_no_total
+  expected: kill
+  note: A traded pitcher's contact would move runs from one of his clubs to the other.
+
+- id: mlb-value-pitches-sorted
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: 'pitches = pitches.sort([*_PA, "pitch_number"])'
+  mutant: 'pitches = pitches'
+  test: tests/mlb/test_mlb_player_value.py::test_the_same_inputs_in_another_order_give_the_same_parts
+  expected: kill
+  note: The fitted models would depend on the order the pitches were read in.
+
+- id: mlb-value-placed-runner-stays
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '.select(*_PA, pl.coalesce("placed", *stayed))'
+  mutant: '.select(*_PA, "placed")'
+  test: tests/mlb/test_mlb_player_value.py::test_extra_innings_start_with_a_runner_on_second
+  expected: kill
+  note: An extra inning whose first batter leaves the runner on second would start with the bases empty.
+
+- id: mlb-value-placed-runner-advances
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '.with_columns(pl.coalesce("on_2b", "placed"))'
+  mutant: '.with_columns("on_2b")'
+  test: tests/mlb/test_mlb_player_value.py::test_extra_innings_start_with_a_runner_on_second
+  expected: kill
+  note: That runner's chance to score on a single would be missing from baserunning and outfield arms.
+
+- id: mlb-value-replacement-regulars
+  group: mlb-player-value
+  finding: ACC-2026-0492
+  file: sportsdataverse/mlb/mlb_player_value.py
+  snippet: '_REGULARS = {"hitter": 13, "pitcher": 12}'
+  mutant: '_REGULARS = {"hitter": 9, "pitcher": 12}'
+  test: tests/mlb/test_mlb_player_value.py::test_replacement_is_everyone_outside_the_regulars
+  expected: kill
+  note: Bench regulars would count as replacements and shrink every hitter's total.
+
+- id: ncaa-score-order-votes
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "    if votes:\n        return votes < 0"
+  mutant: "    if False:\n        return votes < 0"
+  test: tests/basketball/test_sources_ncaa.py::test_the_baskets_decide_which_team_the_score_columns_belong_to
+  expected: kill
+  note: Point totals alone tie or point the wrong way on real pages with plays missing or listed twice.
+
+- id: ncaa-score-order-last-row
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "if (h < home or a < away) and a >= home and h >= away:"
+  mutant: "if False:"
+  test: tests/basketball/test_sources_ncaa.py::test_the_baskets_decide_which_team_the_score_columns_belong_to
+  expected: kill
+  note: An away-first page whose last score is already home first would end with its final reversed.
+
+- id: ncaa-score-order-refuses
+  group: ncaa-score-order
+  finding: ACC-2026-0633
+  file: sportsdataverse/mbb/ncaa_pbp/to_espn_summary.py
+  snippet: "    if as_is == crossed:"
+  mutant: "    if False:"
+  test: tests/basketball/test_sources_ncaa.py::test_a_level_score_with_no_basket_is_refused
+  expected: kill
+  note: A game whose plays do not tell the order would be served as if home first.
+
+- id: cfb-ncaa-defense-kickoff-possession
+  group: cfb-ncaa-defense
+  finding: ACC-2026-0276
+  file: sportsdataverse/cfb/cfb_ncaa_defense.py
+  snippet: 'other[offense] if play["play_type"] == "punt" else offense'
+  mutant: 'other[offense] if play["play_type"] in _KICKS else offense'
+  test: tests/cfb/test_cfb_ncaa_defense.py -k "official_totals"
+  expected: kill
+  note: A kickoff sits in the receiving team's drive, so a returner keeping his own fumble would count as a takeaway.
+
+- id: cfb-ncaa-tacklers-cut-inside-a-three-word-name
+  group: cfb-ncaa-defense
+  finding: ACC-2026-0276
+  file: sportsdataverse/cfb/cfb_ncaa_pbp.py
+  snippet: "if joins == _joins(names, 3) or not any("
+  mutant: "if joins or not any("
+  test: tests/cfb/test_cfb_ncaa_pbp.py -k "run_together"
+  expected: kill
+  note: '"Dan DelGrosso Carter Raleigh" would be read as Dan Del and Grosso Carter Raleigh.'
+
+- id: nhl-unlisted-skater-read-as-forward
+  group: nhl-unlisted-skaters
+  finding: NM-0816
+  file: sportsdataverse/nhl/_skater_positions.py
+  snippet: '        out.update({i: "D" if v["D"] > v["F"] else "F" for i, v in votes.items()})'
+  mutant: '        out.update({i: "F" for i in votes})'
+  test: tests/nhl/test_nhl_skater_positions.py::test_an_unlisted_defenceman_costs_no_line_or_pair
+  expected: kill
+  note: A defenceman the rosters lack would cost his team-mates their line and pair time, as before.
+
+- id: nhl-unlisted-skater-unit-ratings
+  group: nhl-unlisted-skaters
+  finding: NM-0816
+  file: sportsdataverse/nhl/nhl_unit_ratings.py
+  snippet: '        place = _with_unlisted(place, _even_fives(_stints), "nhl_unit_ratings")'
+  mutant: '        place = {**{i: "F" for ids, _ in _even_fives(_stints) for i in ids}, **place}'
+  test: tests/nhl/test_nhl_skater_positions.py::test_an_unlisted_defenceman_costs_no_line_or_pair
+  expected: kill
+  note: The line ratings would drop those lines again, without a warning.
+
+- id: basketball-call-proxy-first-lookup
+  group: basketball-shared-proxy
+  finding: NM-0857
+  file: sportsdataverse/basketball/basketball_runtime.py
+  snippet: '    chosen = given if given is not None else _call_proxies.get()'
+  mutant: '    chosen = given'
+  test: tests/basketball/test_shared_proxy.py -k "first_lookup"
+  expected: kill
+  note: A reader's own proxy would not cover the lookup it makes first, which would leave from the caller's address.
+
+- id: mls-commentary-end-of-match-last
+  group: mls-commentary
+  finding: ACC-2026-0494
+  file: sportsdataverse/soccer/mls/mls_api_parsers.py
+  snippet: '    return row["event_type"] == "MatchEnd", int(event_id) if event_id.isdigit() else 0'
+  mutant: '    return False, int(event_id) if event_id.isdigit() else 0'
+  test: tests/soccer/test_mls_api.py -k "first_item_first"
+  expected: kill
+  note: The end of the match would come before the last whistle, which shares its second.
+
+- id: nhl-projection-league-pull
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '        / (_weighted("hours", weights) + weights.league)'
+  mutant: '        / _weighted("hours", weights)'
+  test: tests/nhl/test_nhl_player_projection.py::test_one_skater_by_hand
+  expected: kill
+  note: A short record would be pushed up instead of toward the league rate.
+
+- id: nhl-projection-regular-season-only
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '    regular = boxscores.filter(pl.col("game_id") // 10_000 % 100 == 2).with_columns('
+  mutant: '    regular = boxscores.filter(pl.col("game_id") // 10_000 % 100 >= 2).with_columns('
+  test: tests/nhl/test_nhl_player_projection.py::test_seasons_count_regular_season_games_only
+  expected: kill
+  note: Playoff games would count as regular-season games.
+
+- id: nhl-projection-late-season-window
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '    late = pl.col("date") > pl.col("date").max().over("season") - pl.duration(days=LATE_DAYS)'
+  mutant: '    late = pl.col("date") > pl.col("date").max() - pl.duration(days=LATE_DAYS)'
+  test: tests/nhl/test_nhl_player_projection.py::test_each_season_has_its_own_end
+  expected: kill
+  note: Only the latest season read would have a last month, so every earlier one would count as missed.
+
+- id: nhl-projection-role-of-the-latest-season
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '    role = (pl.col("hours") / pl.col("gp") / pl.col("league_toi")).first()  # sorted by lag: his latest season'
+  mutant: '    role = (pl.col("hours") / pl.col("gp") / pl.col("league_toi")).last()  # sorted by lag: his latest season'
+  test: tests/nhl/test_nhl_player_projection.py::test_the_fit_reads_what_the_projection_reads
+  expected: kill
+  note: A skater's place in the lineup would be three seasons old.
+
+- id: hockey-translation-level-upside-down
+  group: hockey-league-translation
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_translation.py
+  snippet: '        moved = pl.col(f"{stat}_per_game") * pl.col("level_to") / pl.col("level_from")'
+  mutant: '        moved = pl.col(f"{stat}_per_game") * pl.col("level_from") / pl.col("level_to")'
+  test: tests/hockeytech/test_translation.py::test_one_skater_by_hand
+  expected: kill
+  note: A skater called up would be expected to score more than he did below.
+
+- id: hockey-translation-goalies-in
+  group: hockey-league-translation
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_translation.py
+  snippet: '        crosswalk.filter(position.is_not_null() & ~position.str.starts_with("G"))'
+  mutant: '        crosswalk.filter(position.is_not_null())'
+  test: tests/hockeytech/test_translation.py::test_who_is_translated
+  expected: kill
+  note: Goalies would count as forwards who never score and pull every league's numbers down.
+
+- id: nhl-ratings-full-step
+  group: nhl-early-ratings
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_team_ratings.py
+  snippet: '        adj_o, adj_d = (adj_o + new_o) / 2.0, (adj_d + new_d) / 2.0'
+  mutant: '        adj_o, adj_d = new_o, new_d'
+  test: tests/nhl/test_nhl_team_ratings.py::test_two_teams_that_have_only_met_each_other
+  expected: kill
+  note: Two teams that have only met each other would swap between two answers and end on the league average.
+
+- id: nhl-ratings-one-level-for-all-groups
+  group: nhl-early-ratings
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_team_ratings.py
+  snippet: '    group = _linked_groups(ti, oi, n)[ti]'
+  mutant: '    group = np.zeros_like(ti)'
+  test: tests/nhl/test_nhl_team_ratings.py::test_each_group_of_teams_is_centered_on_the_league_average
+  expected: kill
+  note: Every rating of 2012-13 and 2020-21, when groups of teams never met, would move.
+
+- id: nhl-zone-carries-over-the-break
+  group: nhl-early-ratings
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_zone_transitions.py
+  snippet: '        pl.col("zone_code").shift(1).over(["_game", "period", "_team"]).alias("_prev_zone"),'
+  mutant: '        pl.col("zone_code").shift(1).over(["_game", "_team"]).alias("_prev_zone"),'
+  test: tests/nhl/test_nhl_zone_transitions.py::test_the_break_ends_the_sequence
+  expected: kill
+  note: A period's opening faceoff at center ice would count as a zone exit.
+
+- id: espn-wrong-team-not-corrected
+  group: espn-basketball-wrong-teams
+  finding: NM-0873
+  file: sportsdataverse/_espn_basketball_pbp.py
+  snippet: '    if not wrong:'
+  mutant: '    if wrong or not wrong:'
+  test: tests/test_espn_basketball_wrong_teams.py
+  expected: kill
+  note: Plays logged under a team that is not in the game would stay out of both clubs' totals.
+
+- id: espn-wrong-team-points-not-moved
+  group: espn-basketball-wrong-teams
+  finding: NM-0873
+  file: sportsdataverse/_espn_basketball_pbp.py
+  snippet: '                to_home += up if own_side else -up'
+  mutant: '                to_home += 0'
+  test: tests/test_espn_basketball_wrong_teams.py
+  expected: kill
+  note: The corrected plays' points would stay with the other side.
+
+- id: second-chance-technical-after-basket
+  group: espn-basketball-wrong-teams
+  finding: NM-0873
+  file: sportsdataverse/nba/nba_second_chance.py
+  snippet: '((pl.col("_chance") >= 2) & ~_after_basket()).alias("_win"),'
+  mutant: '(pl.col("_chance") >= 2).alias("_win"),'
+  test: tests/nba/test_nba_second_chance.py -k technical_called_after_the_basket
+  expected: kill
+  note: A technical's free throws after the side's own basket would count as second-chance points.
+
+# --- NM-0813, NM-0882, ACC-2026-0494: box-score shots, unplayed periods and the MLS match report ----
+- id: season-stats-missed-heave
+  group: box-shots-periods-mls-report
+  finding: NM-0813
+  file: sportsdataverse/_common/basketball_season_stats.py
+  snippet: 'plays = plays.with_columns(_fga=pl.col("_shot") & ~heave)'
+  mutant: 'plays = plays.with_columns(_fga=pl.col("_shot"))'
+  test: tests/test_basketball_season_stats.py -k missed_heave
+  expected: kill
+  note: The box score charges a missed end-of-period heave to nobody.
+
+- id: season-stats-three-that-scored-two
+  group: box-shots-periods-mls-report
+  finding: NM-0813
+  file: sportsdataverse/_common/basketball_season_stats.py
+  snippet: '_three=pl.col("_fga") & _three(rules) & ~pl.col("_scored_two"),'
+  mutant: '_three=pl.col("_fga") & _three(rules),'
+  test: tests/test_basketball_season_stats.py -k put_two_on_the_score
+  expected: kill
+  note: A three changed to a two on review keeps its value and text; only the score shows it.
+
+- id: game-splits-three-that-scored-two
+  group: box-shots-periods-mls-report
+  finding: NM-0813
+  file: sportsdataverse/nba/nba_game_splits.py
+  snippet: '.with_columns(pl.col("_three") & ~_scored_two(pbp))'
+  mutant: '.with_columns(pl.col("_three"))'
+  test: tests/nba/test_nba_game_splits.py -k 401573407
+  expected: kill
+  note: The splits would count one three more than the box score.
+
+- id: game-splits-three-that-rose-by-two
+  group: box-shots-periods-mls-report
+  finding: NM-0813
+  file: sportsdataverse/nba/nba_game_splits.py
+  snippet: 'rise = {s: pl.col(s) - pl.col(s).shift(1, fill_value=0) for s in ("_hs", "_as")}'
+  mutant: 'rise = {"_hs": pl.col("_dh"), "_as": pl.col("_da")}'
+  test: tests/nba/test_nba_game_splits.py -k a_point_too_many
+  expected: kill
+  note: A real three after a row that read one point too many rises by two in the repaired score.
+
+- id: game-flow-called-off-early
+  group: box-shots-periods-mls-report
+  finding: NM-0882
+  file: sportsdataverse/nba/nba_game_flow.py
+  snippet: 'pl.when(last < n_reg)'
+  mutant: 'pl.when(False)'
+  test: tests/nba/test_nba_unplayed_periods.py -k called_off
+  expected: kill
+  note: The last margin would be held through a quarter nobody played.
+
+- id: unplayed-period-opened-only
+  group: box-shots-periods-mls-report
+  finding: NM-0882
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: 'return pbp.filter((pl.col("period") >= 1) & happened)'
+  mutant: 'return pbp.filter(pl.col("period") >= 1)'
+  test: tests/nba/test_nba_unplayed_periods.py
+  expected: kill
+  note: An overtime the feed only opened would add five minutes to every player on the floor.
+
+- id: unplayed-period-zero
+  group: box-shots-periods-mls-report
+  finding: NM-0882
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: 'return pbp.filter((pl.col("period") >= 1) & happened)'
+  mutant: 'return pbp.filter(happened)'
+  test: tests/nba/test_nba_unplayed_periods.py
+  expected: kill
+  note: Blank rows filed under period 0 would add a quarter.
+
+- id: mls-report-own-goal-side
+  group: box-shots-periods-mls-report
+  finding: ACC-2026-0494
+  file: sportsdataverse/soccer/mls/mls_match_report.py
+  snippet: 'own = events.filter(pl.col("event_type") == "own_goals").select(_other("side").alias("side"))'
+  mutant: 'own = events.filter(pl.col("event_type") == "own_goals").select("side")'
+  test: tests/soccer/test_mls_match_report.py -k own_goal_on_the_other_side
+  expected: kill
+  note: The feed files an own goal under the team that conceded it.
+
+- id: mls-report-shootout
+  group: box-shots-periods-mls-report
+  finding: ACC-2026-0494
+  file: sportsdataverse/soccer/mls/mls_match_report.py
+  snippet: 'every_shot.filter(in_shootout), every_shot.filter(~in_shootout.fill_null(False))'
+  mutant: 'every_shot.filter(in_shootout), every_shot'
+  test: tests/soccer/test_mls_match_report.py -k shootout_counts_only
+  expected: kill
+  note: Shootout kicks would count as shots and goals of the match.
+
+- id: mls-report-unknown-xg
+  group: box-shots-periods-mls-report
+  finding: ACC-2026-0494
+  file: sportsdataverse/soccer/mls/mls_match_report.py
+  snippet: 'has_xg = shots["xg"].is_not_null().any()'
+  mutant: 'has_xg = True'
+  test: tests/soccer/test_mls_match_report.py -k without_a_single_xg
+  expected: kill
+  note: MLS NEXT Pro shots carry no xG; a total of zero would read as a measurement.
+
+# --- NM-0925: possession points and margins from the plays, not the posted score ------------------
+- id: posted-score-decides-points
+  group: posted-score
+  finding: NM-0925
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: 'pl.when(agree).then(played[s])'
+  mutant: 'pl.when(False).then(played[s])'
+  test: tests/nba/test_nba_posted_score.py -k takes_the_jump
+  expected: kill
+  note: One wrong score in the feed made single WNBA possessions worth 32 to 64 points.
+
+- id: posted-score-no-fallback
+  group: posted-score
+  finding: NM-0925
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: 'pl.when(agree).then(played[s])'
+  mutant: 'pl.when(True).then(played[s])'
+  test: tests/nba/test_nba_posted_score.py -k 0020900216
+  expected: kill
+  note: A made free throw filed as an untyped row would drop out of its team's points.
+
+- id: posted-score-single-free-throw
+  group: posted-score
+  finding: NM-0925
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: '.then(pl.col("sub_type").cast(pl.Utf8).str.extract(_SINGLE_FT_POINTS, 1).cast(pl.Int64).fill_null(1))'
+  mutant: '.then(1)'
+  test: tests/nba/test_nba_posted_score.py -k g_league
+  expected: kill
+  note: A G League "Free Throw 2PT" is one attempt worth two points.
+
+- id: posted-score-margin
+  group: posted-score
+  finding: NM-0925
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: 'score = ev.select("game_id", "order_index", (pl.col("_home") - pl.col("_away")).alias("_hma"))'
+  mutant: 'score = ev.select("game_id", "order_index", (_running_score("score_home") - _running_score("score_away")).alias("_hma"))'
+  test: tests/nba/test_nba_posted_score.py -k margin_at_change
+  expected: kill
+  note: The margin at a change of possession would follow the wrong posted score.
+
+- id: hockey-crosswalk-one-candidate
+  group: hockey-crosswalk
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_crosswalk.py
+  snippet: '                if a < b and found[b] == {a} and not groups.clash(a, b):'
+  mutant: '                if a < b and found[b] == {a}:'
+  test: tests/hockeytech/test_crosswalk.py -k "two_ids_in_one_season"
+  expected: kill
+  note: Two players of one league with one birth date and like names would become one person.
+
+- id: hockey-crosswalk-junior-ages
+  group: hockey-crosswalk
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_crosswalk.py
+  snippet: '    ids = ids.with_columns(born=pl.when(likely).then(pl.col("born")))'
+  mutant: '    ids = ids.with_columns(born=pl.col("born"))'
+  test: tests/hockeytech/test_crosswalk.py -k "junior_of_26"
+  expected: kill
+  note: A junior whose feed carries an NHL player's birth date would become that NHL player.
+
+- id: stats-capture-refuses-another-seasons-answer
+  group: stats-season-answers
+  finding: NM-0941
+  file: sportsdataverse/scrape/stats/season_capture.py
+  snippet: '    if answers_other_season(payload, kwargs):'
+  mutant: '    if False:'
+  test: tests/scrape/test_stats_season_answers.py
+  expected: kill
+  note: The newest 30,000 games of all time would be filed under every season again.
+
+- id: stats-capture-asks-again-for-a-wrong-season-file
+  group: stats-season-answers
+  finding: NM-0941
+  file: sportsdataverse/scrape/stats/season_capture.py
+  snippet: '    return endpoint in _STORED_SEASON_UNCHECKED or not answers_other_season(_read_payload(path), kwargs)'
+  mutant: '    return True'
+  test: tests/scrape/test_stats_season_answers.py
+  expected: kill
+  note: A stored answer for another season would count as captured for good.
+
+- id: stats-playoffpicture-gets-its-season
+  group: stats-season-answers
+  finding: NM-0941
+  file: sportsdataverse/scrape/stats/endpoints.py
+  snippet: '        return f"2{season}"'
+  mutant: '        return str(season)'
+  test: tests/scrape/test_stats_season_answers.py
+  expected: kill
+  note: playoffpicture reads "2" + the START year; a bare year is no season to it.
+
+- id: ncaa-xwalk-parsed-game-beats-the-schedule-page
+  group: ncaa-xwalk-contested-games
+  finding: ACC-2026-0253
+  file: sportsdataverse/scrape/ncaa/espn_game_xwalk.py
+  snippet: '    both = pl.concat([parsed_schedule_side(root, league, season), ncaa_schedule_side(root, league, season)])'
+  mutant: '    both = pl.concat([ncaa_schedule_side(root, league, season), parsed_schedule_side(root, league, season)])'
+  test: tests/scrape/ncaa/test_espn_game_xwalk_in_season.py -k "real_contested"
+  expected: kill
+  note: A page that cuts "Ohio St." to "Ohio", or links a neighbor's contest, would name the teams.
+
+- id: ncaa-xwalk-final-picks-the-game-played
+  group: ncaa-xwalk-contested-games
+  finding: ACC-2026-0253
+  file: sportsdataverse/scrape/ncaa/espn_game_xwalk.py
+  snippet: '        pl.coalesce("same_final", "espn_game_id").alias("espn_game_id"),'
+  mutant: '        pl.coalesce("espn_game_id", "same_final").alias("espn_game_id"),'
+  test: tests/scrape/ncaa/test_espn_game_xwalk_in_season.py -k "real_contested"
+  expected: kill
+  note: A contest would keep ESPN's unplayed second copy of the game.
+
+- id: ncaa-xwalk-schedule-page-fills-a-missing-team
+  group: ncaa-xwalk-contested-games
+  finding: ACC-2026-0253
+  file: sportsdataverse/scrape/ncaa/espn_game_xwalk.py
+  snippet: '        .sort(missing, maintain_order=True)'
+  mutant: '        .sort(missing > 0, maintain_order=True)'
+  test: tests/scrape/ncaa/test_espn_game_xwalk_in_season.py -k "real_contested"
+  expected: kill
+  note: A parsed game without team ids would hide the one its schedule page has.
+
+- id: pr-evidence-failure
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/pr_checks.py
+  snippet: '            elif status == "SUCCESS":'
+  mutant: '            elif status in {"SUCCESS", "FAILURE"}:'
+  test: tests/contracts/test_pr_checks.py -k "seven_leagues_were_blocked"
+  expected: kill
+  note: A failed job on the seven-league PR would count as a pass.
+
+- id: pr-evidence-missing
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/pr_checks.py
+  snippet: '    if missing:'
+  mutant: '    if missing and not passed:'
+  test: tests/contracts/test_pr_checks.py -k "earlier_green_check"
+  expected: kill
+  note: A rollup with one passing job could omit another required job.
+
+- id: pr-evidence-replacement
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/merge_inputs.py
+  snippet: '    if checked_jobs(check_live(*args), head, paths) != jobs:'
+  mutant: '    if checked_jobs(check_live(*args), head, paths).keys() != jobs.keys():'
+  test: tests/contracts/test_pr_checks.py -k "job_replacement"
+  expected: kill
+  note: A new attempt with the same job names would escape review.
+
+- id: pr-evidence-parents
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/merge_inputs.py
+  snippet: '            if [p["sha"] for p in commit["parents"]] != [base, head]:'
+  mutant: '            if len(commit["parents"]) != 2:'
+  test: tests/contracts/test_pr_checks.py -k "mixed_bases"
+  expected: kill
+  note: An older two-parent merge could pass on a different base.
+
+- id: pr-evidence-association
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/merge_inputs.py
+  snippet: '            if suite["matchingPullRequests"]["nodes"] != expected:'
+  mutant: '            if not suite["matchingPullRequests"]["nodes"]:'
+  test: tests/contracts/test_merge_inputs.py -k "invalidates_after_either"
+  expected: kill
+  note: A suite belonging to a different PR would count toward the current one.
+
+- id: genius-schedule-commented-competition
+  group: genius-schedule
+  finding: PR-2152
+  file: sportsdataverse/basketball/genius/genius_runtime.py
+  snippet: '    page = BeautifulSoup(html, "html.parser")'
+  mutant: '    page = BeautifulSoup(html.replace("<!--", "").replace("-->", ""), "html.parser")'
+  test: tests/basketball/test_genius.py -k "comments_cannot_identify"
+  expected: kill
+  note: A hidden field inside a comment could reject the correct LKL schedule or certify an unidentified one.

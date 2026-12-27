@@ -340,7 +340,7 @@ INFOBASKET: Dict[str, Entry] = {
         "/Widget/GetOnline/{game_id}",
         IB.parse_vtb_infobasket_pbp,
         _ONLINE,
-        "Play-by-play of a finished game with shot x/y (2022-23 onwards; earlier games have no plays).",
+        "Play-by-play of a finished game with shot x/y (2022-23 onwards and some 2021-22 games; other games have no plays).",
         {"path_params": _ONLINE_P, "fixed_params": FMT, "example_args": {"game_id": 921391}},
     ),
     "game_staff": (
@@ -851,7 +851,13 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "game_time": "Tip-off as an ISO 8601 string in Moscow time (+03:00).",
         "game_date_time": "Tip-off as an ISO 8601 string in Moscow time (+03:00).",
     },
-    "box_score": {"game_id": _CTX_GAME, "team_id": _CTX_TEAM},
+    "box_score": {
+        "game_id": _CTX_GAME,
+        "team_id": _CTX_TEAM,
+        "player_number": "Shirt number as an integer (-1 when none); null when the feed lists the player twice with different ones.",
+        "display_number": "Shirt number as displayed ('0' and '00' differ); null when the feed lists the player twice with different ones.",
+        "pos_id": "Position code: 1 point guard, 2 shooting guard, 3 small forward, 4 power forward, 5 center; null when the feed lists the player twice with different ones.",
+    },
     "team_box_score": {
         "game_id": _CTX_GAME,
         "score": "Final points of the team.",
@@ -862,12 +868,13 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "play_id": "Play id within the game (the row-0 header play included); parent_play_id points at another play_id.",
         "parent_play_id": "play_id of the parent play (a made shot's children: shot type, assist, possession change).",
         "play_type_id": "Play type code (see play_type; the full table is in vtb-returns.md).",
+        "play_second": "Time ELAPSED in the period, in tenths of a second (6000 = 600 s = the end of a 10-minute quarter); null for a play the feed puts after the end of its period; header (type 0), correction (69) and clock-stopped (70) rows keep the feed's time there. Game clock = period length - play_second / 10.",
         "play_sort_order": "Order among plays sharing the same play_second.",
         "play_flag": "Play flag; 0 in every sample (meaning unverified).",
         "start_id": "Line-up slot id within this game's line-up (0 = the placeholder row); not a person id.",
-        "team_number": "Side (1 or 2) of the line-up slot the play belongs to; null for a play with no player.",
-        "team_id": "Infobasket TeamID of the team the play belongs to; null for a play with no player.",
-        "person_id": "Infobasket PersonID of the player of the line-up slot; null for a play with no player.",
+        "team_number": "Side (1 or 2) of the line-up slot the play belongs to; null for a play of neither team.",
+        "team_id": "Infobasket TeamID of the team the play belongs to (coach and bench fouls included); null for a play of neither team.",
+        "person_id": "Infobasket PersonID of the player of the line-up slot; null for a play with no player, a coach or bench foul included.",
         "play_zone": "Court zone code of a shot: 1-3 count as paint in the site's widget, 3-pointers sit in zones 7-12; the full map is unverified.",
         "play_x": "Shot x in decimeters across the court, -75..75, origin at the basket center (orientation from the renderer, unverified).",
         "play_y": "Shot y in decimeters from the basket toward midcourt (about -16 baseline, 124 midcourt).",
@@ -1116,18 +1123,17 @@ def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
 
 # --- family docs --------------------------------------------------------------------------------------------------------
 
-OWNER_FLAG = (
-    "Owner flag: the VTB United League is run from Russia and several clubs are owned or "
-    "sponsored by sanctioned state companies (the KHL precedent); Infobasket is the Russian basketball federation's stats "
-    "platform. Fetching on your own machine is fine; any published data release, hosted mirror or redistribution needs "
-    "owner (sanctions / legal) sign-off first. No accounts or payments are involved."
+TERMS = (
+    "Terms: the league publishes terms of use for vtb-league.com, in Russian "
+    "(https://vtb-league.com/documents/ru/2023-2024/07/terms-of-use-07-2023.pdf). Read them before you use or "
+    "share the data."
 )
 COMMON_NOTES = [
-    OWNER_FLAG,
-    "Unofficial and unsupported: both hosts are keyless public JSON backends of vtb-league.com. No terms of use are "
-    "published; robots.txt is a 404 on api.vtb-league.com and org.infobasket.su (no rules; vtb-league.com disallows only "
-    "/wp/wp-admin/). The runtime waits at least 1 s before every request, retries included, and honors Retry-After on "
-    "429 / 503. No key, cookie or proxy is used (live-verified direct from the droplet 2026-10-12).",
+    TERMS,
+    "Unofficial and unsupported: both hosts are keyless public JSON backends of vtb-league.com (Infobasket is the Russian "
+    "basketball federation's stats platform). robots.txt is a 404 on api.vtb-league.com and org.infobasket.su (no rules; "
+    "vtb-league.com disallows only /wp/wp-admin/). The runtime waits at least 1 s before every request, retries included, and honors Retry-After on "
+    "429 / 503. No key, cookie or proxy is needed (live-verified direct from the droplet 2026-10-12).",
     "Seasons are END years (2026 = 2025-26) on both backends. Infobasket keys everything by competition id: "
     "vtb_infobasket_seasons maps the END year to the season-level CompID, and the season-keyed wrappers do that mapping "
     "for you. CompID means three things: a season (50714), a stage below it (50720 regular season, 54281 playoff; "
@@ -1147,9 +1153,10 @@ INFOBASKET_NOTES = [
     "Errors are HTTP 200: an unknown id answers {MessageType, Message}, an unknown game the string 'BadRequest'; both are "
     "AssetFetchError (a failed fetch), never an empty frame. A body for another game, person, team, competition or "
     "season than the one asked for is AssetFetchError too, as is a game that is not final (box score, plays and header "
-    "need GameStatus 1) and a partial GetTeamStats page. An empty list is NoDataError.",
-    "Coverage: calendars and box scores from 2009-10; play-by-play and shot x/y from 2022-23 only (earlier games give an "
-    "empty pbp frame), officials in the line-ups from 2022-23. Shot x/y are decimeters from the basket center "
+    "need GameStatus 1) and a partial GetTeamStats page. Team statistics take one request per 16 clubs and come "
+    "as one body. An empty list is NoDataError.",
+    "Coverage: calendars and box scores from 2009-10; play-by-play and shot x/y from 2022-23 and for some 2021-22 games "
+    "(other games give an empty pbp frame; a play the scorer canceled is left out), officials in the line-ups from 2022-23. Shot x/y are decimeters from the basket center "
     "(orientation unverified). Counting statistics are null instead of 0 on the wire (the parsers fill 0), percentages "
     "and averages are comma-decimal strings (the parsers return floats), the paint statistics are broken and dropped, "
     "and dates come in three encodings (the parsers return ISO strings; .NET instants as Moscow time with its +03:00 "

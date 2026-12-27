@@ -1077,7 +1077,7 @@ Two limits. A coin flip ignores who is good, so it is a little too kind to weak 
 three seasons is a small test: the calibration table has only 24 forecasts in its second row.
 
 To run it on this season, change 2026 to the current season and `today` to the date, and take the games still to come from
-[`pwhl_schedule`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_schedule). For another league, change the points for a win and the number
+[`pwhl_schedule`](../pwhl/reference/additional/hockeytech-leaguestat-2.md#pwhl_schedule). For another league, change the points for a win and the number
 of playoff places.
 
 ## Where to next

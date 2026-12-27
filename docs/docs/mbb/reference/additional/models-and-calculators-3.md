@@ -1,10 +1,54 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_in–win_prob"
-sidebar_label: "Models and calculators: mbb_in–win_prob"
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to"
+sidebar_label: "Models and calculators: mbb_draft–score_to"
 sidebar_position: 16
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_in–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_in–win_prob
+# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to
+
+### mbb_draft_projection {#mbb_draft_projection}
+
+`mbb_draft_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Draft probability, projected pick, and pro tier per player-season.
+
+`draft_prob` is the probability of being selected in the draft
+immediately following the college season; `projected_pick` is the
+expected overall pick conditional on being drafted (lower = better);
+`pro_tier` buckets the pick through the bundled tier edges.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025`, feeding the June 2025 draft) or list of seasons. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact; womens = WNBA draft). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per qualifying player-season: `player_id:Utf8, player, season, team_id:Utf8, draft_prob, projected_pick, pro_tier`. Empty input returns the schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | String | Unique player identifier. |
+| `player` | String | Player name. |
+| `season` | Int64 | Season year. |
+| `team_id` | String | Unique team identifier. |
+| `draft_prob` | Float64 | Modeled probability (0 to 1) that the player is selected in the draft immediately following this college season, from a logistic model on the player's season box-score profile. |
+| `projected_pick` | Float64 | Expected overall draft pick conditional on being drafted, floored at 1; lower is better. |
+| `pro_tier` | String | Projected professional tier label, assigned by bucketing projected_pick through the bundled model's tier edges. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_draft_projection
+board = mbb_draft_projection(2025)
+
+# Pipeline next step (one line)
+
+board.sort("draft_prob", descending=True).head(30)
+```
 
 ### mbb_in_game_win_prob {#mbb_in_game_win_prob}
 
@@ -175,6 +219,71 @@ out.select("game_id", "game_date", "exp_home_margin", "rated_home_prob").head()
 mbb_pregame_projections(2026, league="womens", prior_games=0)
 ```
 
+### mbb_preseason_outlook {#mbb_preseason_outlook}
+
+`mbb_preseason_outlook(season: 'int', *, league: 'str' = 'mens', n_sims: 'int' = 10000, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Every Division I team before its season: rating, projected wins, and an 80% range for both.
+
+Loads the released ESPN schedule and team box of the season and the one before, and stands in the
+summer before: no result of the season is used, whenever this is run. The rating is the final
+AdjEM last season's results point to (`PRESEASON_RANGE`); it does not know the roster. The wins
+are the regular season's, without conference tournaments, over the schedule as released, so a past
+season's holds the opponents its early tournaments turned out to bring.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | Season to look ahead to, named by the year it ends (e.g. `2027`). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `n_sims` | `int` | `10000` | Simulated seasons. |
+| `seed` | `int` | `0` | RNG seed; the same arguments give the same table. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per Division I team, best rating first: `rating` (expected final AdjEM, points per 100 possessions against an average team) with `rating_lo` / `rating_hi` and its rank, `games`, `proj_wins` / `proj_losses` with `wins_lo` / `wins_hi`, and the conference record. Each range is meant to hold for 8 teams in 10. Zero rows when the season before has no box scores.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends. |
+| `team_id` | String | ESPN team id (Utf8). |
+| `team` | String | ESPN's name for the school, without the nickname, e.g. Duke. |
+| `conference_id` | String | ESPN conference id, read off the schedule (Utf8). |
+| `conference` | String | Conference short name; null for independents. |
+| `opening_date` | Date | Date of the season's first game. No result from it on is used. |
+| `rating` | Float64 | Preseason rating: the final AdjEM (points per 100 possessions against an average team) that last season's results point to. It does not know the roster. |
+| `rating_lo` | Float64 | Low end of the 80% range for the final rating. |
+| `rating_hi` | Float64 | High end of the 80% range for the final rating. |
+| `rating_rank` | Float64 | Rank of rating within Division I, 1 is best. |
+| `rating_pct` | Float64 | Percentile of rating within Division I. |
+| `games` | Int64 | Regular-season games on the schedule, conference tournaments left out; a game called off is not one. |
+| `proj_wins` | Float64 | Projected regular-season wins: the mean over the simulated seasons. |
+| `proj_losses` | Float64 | Projected regular-season losses: games - proj_wins. |
+| `wins_lo` | Int64 | Low end of the 80% range for regular-season wins. |
+| `wins_hi` | Int64 | High end of the 80% range for regular-season wins. |
+| `conf_games` | Int64 | Regular-season conference games on the schedule. |
+| `proj_conf_wins` | Float64 | Projected regular-season conference wins: the mean over the simulated seasons. |
+| `proj_conf_losses` | Float64 | Projected regular-season conference losses. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_preseason_outlook
+mbb_preseason_outlook(2027).head(25)
+
+# Pipeline next step (one line)
+
+mbb_preseason_outlook(2027).group_by("conference").agg(pl.col("rating").mean())
+```
+
 ### mbb_recruiting_projection {#mbb_recruiting_projection}
 
 `mbb_recruiting_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
@@ -233,7 +342,7 @@ Loads the released ESPN schedule and team box, rates every team on the games str
 before `as_of_date`, and runs
 `~sportsdataverse.mbb.mbb_college_season.simulate_season`: the remaining regular
 season, the regular-season conference titles, every unfinished conference tournament
-(the auto-bid), and the 68-team field and its seeds, `n_sims` times from
+(the auto-bid), and the season's field and its seeds, `n_sims` times from
 `numpy.random.default_rng(seed)`. The same arguments give the same table.
 
 **Parameters**
@@ -250,7 +359,7 @@ season, the regular-season conference titles, every unfinished conference tourna
 
 **Returns**
 
-One row per Division I team: current and projected overall and conference W-L, the projected conference standing (`proj_conf_win_pct_rank`, 1 best within the conference), `reg_season_title_prob` (co-champions count), `conf_tourney_title_prob`, `auto_bid_prob` (the champion's, or the runner-up's when the champion is ineligible), `at_large_prob`, `bid_prob`, `seed_mean` (over sims with a bid), `seed_1_prob` .. `seed_16_prob`, and the chance to reach each NCAA tournament round, `reach_s16_prob` .. `reach_final_prob` and `champion_prob` (each sim's field plays the First Four and the 64-team bracket, seeded on the S-curve).
+One row per Division I team: current and projected overall and conference W-L, the projected conference standing (`proj_conf_win_pct_rank`, 1 best within the conference), `reg_season_title_prob` (co-champions count), `conf_tourney_title_prob`, `auto_bid_prob` (the champion's, or the runner-up's when the champion is ineligible), `at_large_prob`, `bid_prob`, `seed_mean` (over sims with a bid), `seed_1_prob` .. `seed_16_prob`, and the chance to reach each NCAA tournament round, `reach_s16_prob` .. `reach_final_prob` and `champion_prob` (each sim's field plays its opening games and the 64-team bracket, seeded on the S-curve).
 
 | col_name | type | description |
 |---|---|---|
@@ -275,7 +384,7 @@ One row per Division I team: current and projected overall and conference W-L, t
 | `conf_tourney_title_prob` | Float64 | Share of sims winning the conference tournament (a played final is certain). Ineligible teams play it too, so this can differ from auto_bid_prob. |
 | `auto_bid_prob` | Float64 | Share of sims holding the conference's auto-bid: the tournament champion, or the runner-up when the champion is ineligible. |
 | `at_large_prob` | Float64 | Share of sims with an at-large bid. |
-| `bid_prob` | Float64 | Share of sims in the 68-team field (auto_bid_prob + at_large_prob). |
+| `bid_prob` | Float64 | Share of sims in the field, 68 teams or 76 from 2027 (auto_bid_prob + at_large_prob). |
 | `seed_mean` | Float64 | Mean seed line over the sims with a bid; null when never in the field. |
 | `seed_1_prob` | Float64 | Share of all sims with a 1 seed (unconditional; the 16 lines sum to bid_prob). |
 | `seed_2_prob` | Float64 | Share of all sims with a 2 seed (unconditional; the 16 lines sum to bid_prob). |
@@ -297,7 +406,7 @@ One row per Division I team: current and projected overall and conference W-L, t
 | `reach_e8_prob` | Float64 | Share of all sims in which the team reaches the Elite Eight (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
 | `reach_f4_prob` | Float64 | Share of all sims in which the team reaches the Final Four (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
 | `reach_final_prob` | Float64 | Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
-| `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. |
+| `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the opening games, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. |
 | `n_sims` | Int64 | Simulated seasons. |
 
 **Example**
@@ -309,7 +418,7 @@ odds = mbb_season_projections(2024, as_of_date=datetime.date(2024, 2, 1), n_sims
 
 # Pipeline next step (one line)
 
-odds.sort("bid_prob", descending=True).head(68)
+odds.sort("bid_prob", descending=True).head(76)
 ```
 
 ### mbb_season_sim {#mbb_season_sim}
@@ -331,7 +440,7 @@ Monte Carlo the remaining schedule: expected wins + title odds.
 
 **Returns**
 
-One row per team: `season, team_id, exp_wins` (mean simulated total wins), `playoff_prob` (share of sims finishing in the top 68 win totals -- a field-size proxy, ties broken by `adj_em`) and `conf_title_prob` (share of sims with the most wins among conference members; ties count for every tied team; null without a `conference` column).
+One row per team: `season, team_id, exp_wins` (mean simulated total wins), `playoff_prob` (share of sims finishing in the top win totals, as many as the season's NCAA field takes: 68, 76 from 2027 -- a proxy, ties broken by `adj_em`) and `conf_title_prob` (share of sims with the most wins among conference members; ties count for every tied team; null without a `conference` column).
 
 No returns table is published for this function: no capture: it needs a remaining schedule whose every team has a ratings row, and the package schedule also carries non-Division I opponents the ratings do not rate (KeyError naming them); filter the schedule to rated teams first.
 
@@ -1121,182 +1230,4 @@ from sportsdataverse.mbb.mbb_ncaa_models import score_to_tuple
 
 score_to_tuple("55-68")   # (55, 68)
 score_to_tuple("garbage")  # (0, 0)
-```
-
-### simulate_game {#simulate_game}
-
-`simulate_game(home_em: 'float', away_em: 'float', neutral: 'bool', rng: 'np.random.Generator', *, league: 'str' = 'mens') -> 'bool'`
-
-Sample one game outcome: margin `~ Normal(exp_margin, margin_sd)`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `home_em` | `float` |  | Home team's adjusted efficiency margin. |
-| `away_em` | `float` |  | Away team's adjusted efficiency margin. |
-| `neutral` | `bool` |  | True for a neutral-site game. |
-| `rng` | `Generator` |  | A seeded `numpy.random.Generator` (caller owns determinism). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
-
-**Returns**
-
-True if the home team wins the sampled game.
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse.mbb.mbb_season_sim import simulate_game
-simulate_game(20.0, 5.0, False, np.random.default_rng(0))
-```
-
-### slow_regression {#slow_regression}
-
-`slow_regression(player_weight_matrix: 'NDArray[np.float64]', ridge_lambda: 'float', ctx: 'RapmPlayerContext') -> 'NDArray[np.float64]'`
-
-Build the Tikhonov (ridge) regression solver matrix.
-
-Faithful port of the private `RapmUtils.slowRegression`
-(`RapmUtils.ts:756-769`): `(XᵀX + ridge_lambda·I)⁻¹Xᵀ`, where `X`
-is `player_weight_matrix` (one row per lineup, one column per player --
-see `calc_player_weights`). See the section banner above for why
-this is a plain matrix inverse (`numpy.linalg.inv`), not an SVD.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `player_weight_matrix` | `NDArray[float64]` |  | The off/def design matrix, shape `(num_lineups, ctx["num_players"])`. |
-| `ridge_lambda` | `float` |  | The Tikhonov regularization strength. |
-| `ctx` | `RapmPlayerContext` |  | A `RapmPlayerContext` -- only `ctx["num_players"]` is read (sizes the identity matrix). |
-
-**Returns**
-
-The `(num_players, num_lineups)` solver matrix; apply it to a target vector via `calculate_rapm`.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `numpy.linalg.LinAlgError` | If `XᵀX + ridge_lambda·I` is singular -- not reachable with `ridge_lambda > 0` (which always makes the matrix positive-definite), but possible with `ridge_lambda <= 0` on a rank-deficient `X`. |
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse.mbb.mbb_rapm import slow_regression, calculate_rapm
-
-x = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
-solver = slow_regression(x, 1.0, ctx)  # ctx["num_players"] == 2
-rapm = calculate_rapm(solver, [1.0, 2.0, 3.0])
-```
-
-### spearman_corr {#spearman_corr}
-
-`spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
-
-Spearman rank correlation between two arrays.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `a` | `ndarray` |  | First array of values. |
-| `b` | `ndarray` |  | Second array of values (same length as `a`). |
-
-**Returns**
-
-The Spearman rank correlation coefficient.
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse._common.metrics import spearman_corr
-spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
-```
-
-### talent_split_mse {#talent_split_mse}
-
-`talent_split_mse(scored: 'pl.DataFrame', *, k: 'float', seed: 'int' = 0) -> 'float'`
-
-Weighted MSE of the k-regressed first half predicting the raw second half.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `scored` | `DataFrame` |  | `mbb_shot_quality` output. |
-| `k` | `float` |  | Shrinkage pseudo-shots to evaluate. |
-| `seed` | `int` | `0` | Split seed. |
-
-**Returns**
-
-`sum(n_h2 * (oe_h1 * n_h1/(n_h1+k) - oe_h2)^2) / sum(n_h2)`.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_shooter_talent import talent_split_mse
-talent_split_mse(scored, k=200.0)
-```
-
-### transfer_cohort {#transfer_cohort}
-
-`transfer_cohort(rosters: 'pl.DataFrame', *, max_gap: 'int' = 0) -> 'pl.DataFrame'`
-
-One row per transfer: same `player_id`, different `team_id` in
-
-consecutive seasons.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `rosters` | `DataFrame` |  | Frame with `player_id`, `team_id`, `season` (extra columns ignored; one row per player-season-team). |
-| `max_gap` | `int` | `0` | Seasons a player may be missing between the two teams. `0` (default) needs consecutive seasons; `1` also finds a transfer who sat out a year. The earlier team is always his latest season in the window, never one before it. |
-
-**Returns**
-
-`player_id: Utf8, from_team_id:Utf8, to_team_id:Utf8, from_season:Int64, to_season:Int64` -- a player transferring twice appears twice.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | Unique player identifier. |
-| `from_team_id` | String | Unique identifier for from team. |
-| `to_team_id` | String | Unique identifier for to team. |
-| `from_season` | Int64 | Season the player was on the origin team (from_team_id), as an integer season label taken from the input roster frame. |
-| `to_season` | Int64 | Season the player appeared on the destination team (to_team_id); always exactly one more than from_season. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_box_bpm, transfer_cohort
-bpm = mbb_box_bpm([2025, 2026]).filter(pl.col("min") >= 150)
-moves = transfer_cohort(bpm.select("player_id", "team_id", "season"))
-```
-
-### win_prob_from_margin {#win_prob_from_margin}
-
-`win_prob_from_margin(exp_margin: 'float', *, league: 'str' = 'mens') -> 'float'`
-
-Home win probability from an expected margin (normal-CDF closed form).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `exp_margin` | `float` |  | Expected home-minus-away margin in points. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the fitted margin sigma). |
-
-**Returns**
-
-Probability the home team wins, in `(0, 1)`.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_game_predict import win_prob_from_margin
-win_prob_from_margin(5.0)
 ```

@@ -11,6 +11,8 @@ Fixtures (``fixtures/box_convention/``, the trimmed form of ``fixtures/README.md
 * 401856864 Utah @ Arizona -- Noah Fifita's 8 designed carries plus 4 sacks are ESPN's 12 for -16.
 * 401856884 Florida @ Kentucky -- Aaron Philo's sack (-11) is in his 15 / 102; three kneels.
 * 401856889 Alabama @ Vanderbilt -- Vanderbilt's 6 sacks of Jared Curtis.
+
+Three committed summaries hold a run ESPN typed "Penalty" (:data:`PENALTY_TYPED_RUNS`).
 """
 
 from __future__ import annotations
@@ -31,6 +33,8 @@ pytestmark = pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultO
 
 FIX = Path(__file__).parent / "fixtures" / "box_convention"
 GAMES = (401856864, 401856884, 401856889)
+#: game -> (team, ESPN's rushing attempts for it) of a run ESPN typed "Penalty"
+PENALTY_TYPED_RUNS = {401754598: (152, 42), 401858439: (84, 46), 401762858: (2117, 34)}
 
 
 def _summary(gid: int) -> dict:
@@ -113,3 +117,26 @@ def test_epa_columns_stay_on_designed_rushes(game):
     lines = {(int(r["pos_team"]), r["rusher_player_name"]): r for r in box["rush"]}
     for tid, name, epa in by_rusher.iter_rows():
         assert lines[(int(tid), name)]["EPA"] == pytest.approx(epa, abs=0.06)
+
+
+@pytest.mark.parametrize("gid", PENALTY_TYPED_RUNS)
+def test_a_run_typed_penalty_is_a_carry_for_the_rusher_and_the_team(gid):
+    """ESPN counts a run shortened by a foul in the team's attempts: it is a scrimmage play, in ``rushes`` and EPA.
+
+    #1957 took it out of the team row only: the rushers' EPA then no longer added up to the team's
+    (401754598, NC State: 0.72 against 0.04).
+    """
+    summary = json.loads((FIX.parent / f"summary_{gid}.json").read_text(encoding="utf-8"))
+    proc = CFBPlayProcess(gameId=gid, join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    box = proc.run_processing_pipeline()["advBoxScore"]
+    tid, attempts = PENALTY_TYPED_RUNS[gid]
+    runs = proc.plays_frame.filter((pl.col("rush") == True) & (pl.col("pos_team") == tid))  # noqa: E712
+    typed = runs.filter(pl.col("type.text") == "Penalty")
+    assert typed["scrimmage_play"].to_list() == [True]
+
+    team = next(r for r in box["team"] if int(r["pos_team"]) == tid)
+    assert team["rushing_attempts"] == _espn_team(summary)[tid]["att"] == attempts
+    assert team["rushes"] == runs.filter(pl.col("scrimmage_play") == True).height  # noqa: E712
+    rushers = sum(r["EPA"] or 0 for r in box["rush"] if int(r["pos_team"]) == tid)
+    assert team["EPA_rushing_overall"] == pytest.approx(rushers, abs=0.03)

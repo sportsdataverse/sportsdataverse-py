@@ -7,10 +7,12 @@ never infers success from a workflow conclusion, scheduled run or PR check.
 
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 from datetime import datetime, timezone
 
+WORKFLOWS = ("tests", "quality", "codegen", "docs-deploy", "docs-index")
 REQUIRED = {"pytest (offline, parallel)", "pytest (whole-game oracles)"}
 
 
@@ -18,10 +20,62 @@ def api(path):
     return json.loads(subprocess.check_output(["gh", "api", "repos/{owner}/{repo}/" + path]))
 
 
+def has_attempt(run):
+    """IDs must be positive integers. JSON booleans and 1.0 compare equal to 1."""
+    return (
+        isinstance(run, dict)
+        and type(run.get("id")) is int
+        and run["id"] > 0
+        and type(run.get("run_attempt")) is int
+        and run["run_attempt"] > 0
+        and isinstance(run.get("head_sha"), str)
+        and bool(run["head_sha"].strip())
+    )
+
+
+def latest_attempts(runs):
+    """A prior attempt cannot supply evidence for a rerun, regardless of input order."""
+    by_id = {}
+    seen = set()
+    for run in runs:
+        if not has_attempt(run):
+            # Skipping an unidentifiable run could silently select an earlier success.
+            return []
+        key = run["id"], run["run_attempt"]
+        if key in seen:
+            # Conflicting conclusions on the same attempt have no safe order.
+            return []
+        seen.add(key)
+        previous = by_id.get(run["id"])
+        if previous is None or run["run_attempt"] > previous["run_attempt"]:
+            by_id[run["id"]] = run
+    return [by_id[key] for key in sorted(by_id, reverse=True)]
+
+
+def attempt_jobs(run, rows):
+    """Reject the entire projection if even one job belongs to a different attempt.
+
+    Dropping just that row could hide a duplicate or activate a legacy fallback.
+    """
+    if not has_attempt(run) or not isinstance(rows, list):
+        return []
+    for job in rows:
+        if (
+            not isinstance(job, dict)
+            or type(job.get("run_id")) is not int
+            or type(job.get("run_attempt")) is not int
+            or job["run_id"] != run["id"]
+            or job["run_attempt"] != run["run_attempt"]
+            or job.get("head_sha") != run["head_sha"]
+        ):
+            return []
+    return rows
+
+
 def history(commits, runs, fetch_jobs):
     """Pick the latest push per commit and inspect jobs for that exact run attempt."""
     by_commit = {}
-    for run in sorted(runs, key=lambda r: r["id"], reverse=True):
+    for run in latest_attempts(runs):
         if run["event"] == "push" and run["head_branch"] == "main":
             by_commit.setdefault(run["head_sha"], run)
     for distance, sha in enumerate(commits):
@@ -30,13 +84,12 @@ def history(commits, runs, fetch_jobs):
             yield distance, sha, "no push run in window", None
             continue
         outcome = run["conclusion"] or run["status"]
-        if outcome == "success":
-            jobs = fetch_jobs(run)
-            matches = [job for job in jobs if job["name"] in REQUIRED]
+        if run["status"] == "completed" and outcome == "success":
+            matches = [job for job in attempt_jobs(run, fetch_jobs(run)) if job.get("name") in REQUIRED]
             if (
                 {job["name"] for job in matches} == REQUIRED
                 and len(matches) == len(REQUIRED)
-                and all(job["conclusion"] == "success" and job["head_sha"] == sha for job in matches)
+                and all(job.get("conclusion") == "success" for job in matches)
             ):
                 yield distance, sha, "verified", run
                 return
@@ -45,14 +98,146 @@ def history(commits, runs, fetch_jobs):
 
 
 def jobs(run):
-    return api(f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100")["jobs"]
+    if not has_attempt(run):
+        return []
+    page = api(f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100")
+    # The small main and live workflows must fit one page. Never hide a duplicate.
+    if not isinstance(page, dict) or type(page.get("total_count")) is not int:
+        return []
+    rows = page.get("jobs")
+    if not isinstance(rows, list) or not 0 <= page["total_count"] == len(rows) <= 100:
+        return []
+    return attempt_jobs(run, rows)
 
 
 def timestamp(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+def first_integration(commits, runs, fetch_jobs):
+    """Inspect oldest first. Keep failures visible even if a later push passed."""
+    latest = {}
+    for run in reversed(latest_attempts(runs)):
+        if run["event"] == "push" and run["head_branch"] == "main":
+            latest[run["head_sha"], run["path"]] = run
+
+    for sha in commits:
+        run = latest.get((sha, ".github/workflows/tests.yml"))
+        if not run or run["conclusion"] not in {"success", "failure"} or run["status"] != "completed":
+            continue
+        selected = [job for job in attempt_jobs(run, fetch_jobs(run)) if job.get("name") in REQUIRED]
+        if len(selected) != len(REQUIRED) or {j["name"] for j in selected} != REQUIRED:
+            continue
+        if any(j.get("conclusion") not in {"failure", "success"} for j in selected):
+            continue
+        evidence = {}
+        for name in WORKFLOWS:
+            entry = latest.get((sha, f".github/workflows/{name}.yml"))
+            if entry:
+                evidence[name] = {"status": entry["conclusion"] or entry["status"], "url": entry["html_url"]}
+            else:
+                evidence[name] = {"status": "not observed"}
+        for job in selected:
+            evidence[job["name"]] = {"status": job["conclusion"], "url": job["html_url"]}
+        return {"revision": sha, "checks": evidence}
+    return None
+
+
+def _docs_filter(workflow, paths):
+    """Prove exclusion only for the exact paths and directory globs used here."""
+    import yaml
+
+    try:
+        triggers = yaml.safe_load(workflow)
+        push = triggers.get("on", triggers.get(True))["push"]
+        patterns = push["paths"]
+    except (AttributeError, KeyError, TypeError, yaml.YAMLError):
+        return False
+    if not isinstance(patterns, list) or not patterns or not paths:
+        return False
+    for pattern in patterns:
+        if not isinstance(pattern, str) or not pattern:
+            return False
+        directory = pattern.endswith("/**")
+        literal = pattern[:-2] if directory else pattern
+        if not literal or not all(char.isalnum() or char in "-_./" for char in literal):
+            return False
+        if any(path.startswith(literal) if directory else path == literal for path in paths):
+            return False
+    return True
+
+
+def _git(*args):
+    return subprocess.check_output(["git", *args], text=True, stderr=subprocess.DEVNULL)
+
+
+def explain_docs(result, commits, runs):
+    """Annotate absent docs checks only across an observed parent-to-child push.
+
+    An older deployment is context, never evidence that this revision passed.
+    A shallow clone or an unobserved push boundary leaves the check unresolved.
+    """
+    sha = result["revision"]
+    checks = result["checks"]
+    missing = [name for name in ("docs-deploy", "docs-index") if checks[name]["status"] == "not observed"]
+    if not missing:
+        return
+    earlier = commits[commits.index(sha) + 1 :]
+    pushes = [run for run in runs if run["event"] == "push" and run["head_branch"] == "main"]
+    observed = {run["head_sha"] for run in pushes if run["path"] == ".github/workflows/tests.yml"}
+    if not earlier or earlier[0] not in observed:
+        return
+    parent = earlier[0]
+    try:
+        paths = _git("diff", "--name-only", "--no-renames", "-z", parent, sha).rstrip("\0").split("\0")
+        for name in missing:
+            source = f".github/workflows/{name}.yml"
+            if not _docs_filter(_git("show", f"{sha}:{source}"), paths):
+                continue
+            info = {"status": "path-filtered", "compared_to": parent}
+            previous = [r for r in pushes if r["path"] == source and r["head_sha"] in earlier]
+            if previous:
+                last = min(previous, key=lambda r: (earlier.index(r["head_sha"]), -r["id"]))
+                info["previous_run"] = {
+                    "revision": last["head_sha"],
+                    "url": last["html_url"],
+                    "status": last["conclusion"] or last["status"],
+                }
+            checks[name] = info
+    except (subprocess.CalledProcessError, UnicodeError, ImportError):
+        return
+
+
+def report_containing(revision):
+    """Resolve the first full test attempt on the merge or a first-parent descendant."""
+    start = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", revision + "^{commit}"], text=True
+    ).strip()
+    commits = subprocess.check_output(
+        ["git", "rev-list", "--first-parent", "--max-count=100", "origin/main"], text=True
+    ).splitlines()
+    if start not in commits:
+        raise SystemExit("Fetch origin/main and supply a merge in its last 100 first-parent commits.")
+    candidates = list(reversed(commits[: commits.index(start) + 1]))
+    runs = []
+    for name in WORKFLOWS:
+        runs.extend(api(f"actions/workflows/{name}.yml/runs?branch=main&event=push&per_page=100")["workflow_runs"])
+    result = first_integration(candidates, runs, jobs)
+    if result:
+        explain_docs(result, commits, runs)
+    print(json.dumps({"merge": start, "integration": result}, indent=2))
+    if not result:
+        raise SystemExit("No completed pair observed in the available main push history.")
+    if any(c["status"] not in {"success", "path-filtered"} for c in result["checks"].values()):
+        raise SystemExit("One or more checks on that revision were missing, pending or unsuccessful.")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--contains", metavar="MERGE", help="report the first full main push containing a merge")
+    args = parser.parse_args()
+    if args.contains:
+        return report_containing(args.contains)
     commits = subprocess.check_output(
         ["git", "rev-list", "--first-parent", "--max-count=100", "HEAD"], text=True
     ).splitlines()

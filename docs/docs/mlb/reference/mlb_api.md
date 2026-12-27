@@ -89,12 +89,12 @@ toc_max_heading_level: 2
 | [mlb_people](mlb_api/other.md#mlb_people) | GET /api/v1/people?personIds=... — bulk person lookup by MLBAM id. |
 | [mlb_person](mlb_api/other.md#mlb_person) | GET /api/v1/people/{personId} — single person detail. |
 | [mlb_person_game_stats](mlb_api/other.md#mlb_person_game_stats) | GET /api/v1/people/{personId}/stats/game/{gamePk} — one player, one game. |
-| [mlb_sport_players](mlb_api/other.md#mlb_sport_players) | GET /api/v1/sports/{sportId}/players — every player in a sport for a season. |
-| [mlb_sports](mlb_api/other.md#mlb_sports) | GET /api/v1/sports — list known sports (MLB, MiLB, KBO, NPB, …). |
-| [mlb_leagues](mlb_api/other.md#mlb_leagues) | GET /api/v1/leagues — list leagues. |
-| [mlb_season](mlb_api/other.md#mlb_season) | GET /api/v1/seasons/{seasonId} — single season detail. |
-| [mlb_venues](mlb_api/other.md#mlb_venues) | GET /api/v1/venues — list venues. |
-| [mlb_venue](mlb_api/other.md#mlb_venue) | GET /api/v1/venues/{venueId} — single venue detail. |
+| [mlb_sport_players](mlb_api/other-2.md#mlb_sport_players) | GET /api/v1/sports/{sportId}/players — every player in a sport for a season. |
+| [mlb_sports](mlb_api/other-2.md#mlb_sports) | GET /api/v1/sports — list known sports (MLB, MiLB, KBO, NPB, …). |
+| [mlb_leagues](mlb_api/other-2.md#mlb_leagues) | GET /api/v1/leagues — list leagues. |
+| [mlb_season](mlb_api/other-2.md#mlb_season) | GET /api/v1/seasons/{seasonId} — single season detail. |
+| [mlb_venues](mlb_api/other-2.md#mlb_venues) | GET /api/v1/venues — list venues. |
+| [mlb_venue](mlb_api/other-2.md#mlb_venue) | GET /api/v1/venues/{venueId} — single venue detail. |
 | [mlb_meta](mlb_api/other-2.md#mlb_meta) | GET /api/v1/{metaType} — enum lookup (the API's self-describing surface). |
 | [mlb_awards](mlb_api/other-2.md#mlb_awards) | GET /api/v1/awards — list award IDs (call with no params to enumerate). |
 | [mlb_award_recipients](mlb_api/other-2.md#mlb_award_recipients) | GET /api/v1/awards/{awardId}/recipients — historical winners of one award. |

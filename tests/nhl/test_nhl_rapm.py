@@ -45,6 +45,31 @@ def _synthetic_scored() -> pl.DataFrame:
     ).with_columns(pl.col("game_id").cast(pl.Int64), pl.col("event_id").cast(pl.Int64))
 
 
+def test_build_stints_names_a_team_it_cannot_abbreviate():
+    from sportsdataverse.errors import SchemaDriftWarning
+
+    shifts = pl.read_parquet(FIX / "shifts_sample.parquet")
+    renamed = shifts.with_columns(pl.col("event_team").replace("Seattle Kraken", "Kraken"))
+    with pytest.warns(SchemaDriftWarning, match=r"\['Kraken'\]") as caught:
+        build_stints(renamed, _synthetic_scored())
+    assert caught[0].filename == __file__
+
+
+def test_build_stints_reads_montreals_2009_10_shifts():
+    """82 charts of 2009-10 call the team "Canadiens Montreal": its skaters were left out of every stint.
+
+    Observed 2026-12-26 on 2009020002 (MTL at TOR, overtime): 315.8 skater-minutes for Toronto, 316.7 for Montreal."""
+    shifts = pl.read_parquet(FIX / "montreal_2009_10_shifts.parquet")
+    assert "Canadiens Montreal" in shifts["event_team"].to_list()
+    stints = build_stints(shifts, pl.read_parquet(FIX / "montreal_2009_10_pbp.parquet"))
+    toronto, montreal = (
+        stints.select((pl.col(side).list.len() * pl.col("duration")).sum() / 60).item()
+        for side in ("home_ids", "away_ids")
+    )
+    assert toronto == pytest.approx(315.8, abs=0.1)
+    assert montreal == pytest.approx(316.7, abs=0.1)
+
+
 def test_build_stints_folds_two_changes_into_three_intervals():
     stints = build_stints(_synthetic_shifts(), _synthetic_scored())
     stints = stints.sort("start_s")

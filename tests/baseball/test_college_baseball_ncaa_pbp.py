@@ -422,6 +422,169 @@ def test_present_tense_steal_of_home_is_a_stolen_base_and_one_run() -> None:
     assert (row["play_type"], row["runs_scored"], row["scoring_runners"]) == ("stolen_base", 1, ["Booker"])
 
 
+@pytest.mark.parametrize(
+    ("where", "description", "play_type", "scorers", "advances", "outs"),
+    [
+        (
+            "2022 2167832",
+            "Gellos,D singled to left field (0-0): 48 advanced to second.",
+            "single",
+            [],
+            ["48->second"],
+            0,
+        ),
+        (
+            "2022 2167832",
+            "Gellos,D advanced to second on a wild pitch: 48 advanced to third.",
+            "wild_pitch",
+            [],
+            ["Gellos,D->second", "48->third"],
+            0,
+        ),
+        (
+            "2022 2167832",
+            "Sherick,K tripled down the rf line, 2 RBI (3-1): Gellos,D scored: 48 scored.",
+            "triple",
+            ["Gellos,D", "48"],
+            [],
+            0,
+        ),
+        (
+            "2017 g4315387",
+            "32 reached on a fielders choice, RBI: 7 out at second 2b to ss: 1 scored.",
+            "fielders_choice",
+            ["1"],
+            [],
+            1,
+        ),
+        (
+            "2017 g4319668",
+            "Mikula,A tripled to left center, 3 RBI: Milillo,D scored: 4 scored: Mcdermott,M scored, unearned.",
+            "triple",
+            ["Milillo,D", "4", "Mcdermott,M"],
+            [],
+            0,
+        ),
+    ],
+)
+def test_a_uniform_number_after_a_colon_is_a_runner(
+    where: str, description: str, play_type: str, scorers: list, advances: list, outs: int
+) -> None:
+    """Pages that part clauses with ":" and print a number for a name: the number moves, not the batter."""
+    play = _decompose(description)
+    got = (play["play_type"], play["scoring_runners"], play["runners_advanced"], play["outs_on_play"])
+    assert got == (play_type, scorers, advances, outs), where
+    assert play["runs_scored"] == len(scorers), where
+
+
+@pytest.mark.parametrize(
+    ("where", "description", "scorers"),
+    [
+        (
+            "2022 g5212400",
+            "Glass homers on a fly ball to left field. Henderson scores. 9 scores",
+            ["Henderson", "9", "Glass"],
+        ),
+        (
+            "2022 g5212400",
+            "Lewis singles on a hard ground ball to center fielder Scott. 9 scores. Glass scores",
+            ["9", "Glass"],
+        ),
+        ("2022 g5288649", "Glider Jr grounds out, shortstop Vivier to first baseman Martinez. 5 scores", ["5"]),
+        ("2022 g5288778", "54 scores on error by catcher LaCourse", ["54"]),
+    ],
+)
+def test_a_uniform_number_scores_on_a_present_tense_page(where: str, description: str, scorers: list) -> None:
+    play = _decompose(description, present=True)
+    assert (play["runs_scored"], play["scoring_runners"]) == (len(scorers), scorers), where
+    assert _decompose(description)["runs_scored"] == 0, "a past-tense page's comments never score"
+
+
+# Rows as published, with the page's own score after each: one run told twice. (contest, half, rows, scorer rows)
+_RESTATED_RUNS = [
+    (
+        "2024 4535928",
+        [
+            ("Janek, W. struck out swinging (1-2 KFBS).", 10, 1),
+            ("Tatom, J. stole home.", 11, 1),
+            ("Tatom stole home on a delayed steal on the throw back to the mound.", 11, 1),
+        ],
+        [0, 1, 0],
+    ),
+    (
+        "2022 2169460",
+        [
+            ("J. Rivera grounded out to 2b (2-1 BFB).", 3, 7),
+            ("Riopelle scored, unearned.", 3, 8),
+            ("Riopelle scored on dead ball..ball bounced and was caught/trapped by umpire.", 3, 8),
+        ],
+        [0, 1, 0],
+    ),
+    (  # the comment comes first
+        "2019 1662151",
+        [
+            ("PAHUKOA, D. flied out to cf (0-2 FS).", 8, 1),
+            ("Robbins scored on a dead ball3a ball lodged in catchers equipment after F8.", 8, 1),
+            ("ROBBINS, G. scored.", 8, 2),
+        ],
+        [0, 0, 1],
+    ),
+    (  # the run is a clause of the batter's row
+        "2025 6311927",
+        [
+            ("Pop fly fell into shallow left-center field.", 4, 2),
+            (
+                "PITTS, R singled to first base, bunt, RBI (0-0)3a WHITTLE, D advanced to second3a GIBBS, D scored.",
+                4,
+                3,
+            ),
+            ("Gibbs scored ahead of catcher's tag.", 4, 3),
+        ],
+        [0, 1, 0],
+    ),
+]
+
+
+@pytest.mark.parametrize(("where", "rows", "runs"), _RESTATED_RUNS)
+def test_a_comment_that_repeats_a_run_does_not_score_again(where: str, rows: list, runs: list) -> None:
+    plays = decompose_college_baseball_plays(
+        [{"inning": 7, "inning_top_bot": "top", "description": d, "score_away": a, "score_home": h} for d, a, h in rows]
+    ).to_dicts()
+    assert [p["runs_scored"] for p in plays] == runs, where
+    comment = next(p for p, n in zip(plays[1:], runs[1:], strict=True) if n == 0)
+    assert (comment["play_type"], comment["batter"], comment["scoring_runners"]) == ("other", None, []), where
+    assert comment["is_scoring_play"] is False, where
+
+
+@pytest.mark.parametrize(
+    ("rows", "runs"),
+    [
+        (  # 2017 contest g4347795: S. Little follows W. Little home
+            [
+                ("Thompson flied out to cf (2-2 FBBF).", 3, 1),
+                ("S. Little tripled to right center, RBI (3-1 BBBK): W. Little scored.", 4, 1),
+                ("S. Little scored on a wild pitch.", 5, 1),
+            ],
+            [0, 1, 1],
+        ),
+        (  # 2019 contest 1655206: Na. Jones, then N. Jones
+            [
+                ("JONES, N. walked (3-2 KBBFBB).", 0, 1),
+                ("JONES, Na. stole home.", 1, 1),
+                ("KAUFFMAN tripled down the rf line, RBI (1-2 BKFF) JONES, N. scored.", 2, 1),
+            ],
+            [0, 1, 1],
+        ),
+    ],
+)
+def test_two_runners_of_one_name_both_score(rows: list[tuple[str, int, int]], runs: list[int]) -> None:
+    """The score moves on both rows, so neither one is a comment on the other."""
+    plays = decompose_college_baseball_plays(
+        [{"inning": 8, "inning_top_bot": "top", "description": d, "score_away": a, "score_home": h} for d, a, h in rows]
+    )
+    assert plays["runs_scored"].to_list() == runs
+
+
 def test_steal_of_home_comment_on_a_past_tense_page_stays_unknown() -> None:
     """A past-tense page's present-tense scorer comment is never re-read as a play (round-2 review of #1368)."""
     rows = decompose_college_baseball_plays(

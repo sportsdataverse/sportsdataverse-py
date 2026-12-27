@@ -410,9 +410,7 @@ def write(tables: dict[str, pl.DataFrame], out: Path, edition: int) -> None:
 
 def upload(out: Path) -> None:
     """Publish a finished build, then compare the sha256 GitHub gives for each file with the build's."""
-    import subprocess
-
-    from sportsdataverse.release import _gh_env, _invoke_gh, sportsdataverse_upload
+    from sportsdataverse.release import _invoke_gh, _release_exists, sportsdataverse_upload
 
     sums = out / "SHA256SUMS"
     if not sums.exists():
@@ -427,10 +425,7 @@ def upload(out: Path) -> None:
         line for line in (out / "README.md").read_text("utf-8").splitlines() if line.startswith("**The Lahman")
     )
     notes = f"{credit}\n\nThese parquet files are an adaptation, under the same license. README.md lists the changes."
-    view = subprocess.run(["gh", "release", "view", TAG, "-R", REPO], capture_output=True, text=True, env=_gh_env())
-    if view.returncode and "not found" not in view.stderr.lower():
-        raise SystemExit(f"gh release view {TAG} failed: {view.stderr.strip()}")  # auth or network, not absence
-    if view.returncode:
+    if not _release_exists(TAG, REPO):
         _invoke_gh(["release", "create", TAG, "-R", REPO, "--title", TAG, "--notes", notes])
     else:
         _invoke_gh(["release", "edit", TAG, "-R", REPO, "--notes", notes])

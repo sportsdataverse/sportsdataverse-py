@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pandas as pd
 import polars as pl
 import pytest
 
@@ -174,3 +175,28 @@ def test_pwhl_player_info_non_scalar_fields_become_null():
     row = P.parse_player_info(raw).row(0, named=True)
     assert (row["player_id"], row["first_name"], row["jersey_number"], row["last_name"]) == (12, None, "5", "Keller")
     assert row["name"] == "Keller"
+
+
+@pytest.mark.parametrize(
+    ("reader", "args", "capture", "season_id"),
+    [
+        (api.pwhl_schedule, (), "pwhl_schedule_8.json", 8),
+        (api.pwhl_standings, (), "pwhl_standings_5.json", 5),
+        (api.pwhl_teams, (), "pwhl_teams_5.json", 5),
+        (api.pwhl_team_roster, (1,), "pwhl_roster_1_5.json", 5),
+    ],
+)
+def test_season_tables_preserve_backend_and_nullable_ids(monkeypatch, reader, args, capture, season_id):
+    # Replay each reply and a real SiteKit response lacking the requested table.
+    for filename in (capture, "pwhl_seasons.json"):
+        payload = _load(filename)
+        monkeypatch.setattr(api, "hockeytech_api", lambda *a, **kw: payload)
+        frame = reader(*args, season_id=season_id)
+        pdf = reader(*args, None, season_id, True)
+        assert isinstance(frame, pl.DataFrame) and isinstance(pdf, pd.DataFrame)
+        assert frame.is_empty() == (filename != capture)
+        assert frame.columns == list(pdf.columns) and frame.height == len(pdf)
+        for column, dtype in frame.schema.items():
+            if column == "id" or column.endswith("_id"):
+                assert dtype == pl.Int64 and pdf[column].dtype == pd.Int64Dtype()
+                assert frame[column].to_list() == [None if pd.isna(v) else int(v) for v in pdf[column]]

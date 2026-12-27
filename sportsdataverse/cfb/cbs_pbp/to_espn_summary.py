@@ -69,6 +69,7 @@ from sportsdataverse.football.cbs_common import (
     _subplay_body,
     _type_object,
 )
+from sportsdataverse.football.drive_start import _drive_start_yard_line
 from sportsdataverse.cfb.yahoo_pbp.to_espn_summary import (
     ESPN_PLAY_TYPES,
     _clock,
@@ -563,7 +564,7 @@ def _drive(
                 "type": "quarter",
             },
             "clock": {"displayValue": _clock(str(cbs_drive.get("starting_time") or "0:00"))},
-            "yardLine": (first.get("start") or {}).get("yardLine"),
+            "yardLine": _drive_start_yard_line(plays),
             "text": cbs_drive.get("starting_yardline"),
         },
         "end": {

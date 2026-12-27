@@ -20,6 +20,25 @@ def test_december_release():
     assert games["game_date"].max() == "2026-12-21"
 
 
+def test_explicit_retained_replay_keeps_the_card_and_other_digests_mandatory(tmp_path):
+    name = "nba_possessions_2027.parquet"
+    saved = CAPTURE / name
+    for filename in (CARD, "nba_schedule_2027.parquet", "nba_player_impact_2027.parquet"):
+        shutil.copyfile(CAPTURE / filename, tmp_path / filename)
+    with pytest.raises(ValueError, match="require a published fit"):
+        load(tmp_path, 2027, retained_possessions=saved)
+    with pytest.raises(ValueError, match="Unverified or changed file: nba_possessions_2027"):
+        load(tmp_path, 2027, published=True, retained_possessions=CAPTURE / "nba_schedule_2027.parquet")
+    expected = load(CAPTURE, 2027, published=True)
+    actual = load(tmp_path, 2027, published=True, retained_possessions=saved)
+    for observed, reference in zip(actual, expected, strict=True):
+        assert observed.equals(reference)
+    assert not (tmp_path / name).exists()
+    shutil.copyfile(saved, tmp_path / "nba_schedule_2027.parquet")
+    with pytest.raises(ValueError, match="Unverified or changed file: nba_schedule_2027"):
+        load(tmp_path, 2027, published=True, retained_possessions=saved)
+
+
 @pytest.mark.parametrize(
     "change,reason",
     [

@@ -1,7 +1,7 @@
 ---
 title: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting"
 sidebar_label: "Models and calculators: ImpactConfig–nhl_shooting"
-sidebar_position: 7
+sidebar_position: 8
 description: "NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NHL — additional Python functions — Models and calculators: ImpactConfig–nhl_shooting
@@ -16,7 +16,7 @@ League-specific constants consumed by every player-impact engine function.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `goals_per_win` | `float` |  | goals-per-win denominator for GAR->WAR (a seeded value until it is fitted from NHL team wins vs goal differential). |
+| `goals_per_win` | `float` |  | goals-per-win denominator for GAR->WAR (NHL: fitted from team wins vs goal differential, see the note above `LEAGUE_CONSTANTS`; PWHL: seeded). |
 | `replacement_ev_off` | `float` |  | EV xGF/60 of a unit of five replacement-level skaters (a TEAM on-ice rate, not a RAPM coefficient; see `replacement_rapm`). |
 | `replacement_ev_def` | `float` |  | EV xGA/60 allowed by a unit of five replacement-level skaters. |
 | `league_xg_rate_ev` | `float` |  | league-average even-strength xG rate (per 60), the level the two replacement rates are measured against. |
@@ -220,7 +220,7 @@ out = add_shot_geometry(pl.DataFrame({"x_fixed": [80], "y": [0]}))
 
 ### adjust_rate_opponent {#adjust_rate_opponent}
 
-`adjust_rate_opponent(game_rates: 'pl.DataFrame', *, for_col: 'str', against_col: 'str', hfa: 'float', avg: 'float', shrink_k: 'float', max_iter: 'int' = 100, tol: 'float' = 0.0001) -> 'pl.DataFrame'`
+`adjust_rate_opponent(game_rates: 'pl.DataFrame', *, for_col: 'str', against_col: 'str', hfa: 'float', avg: 'float', shrink_k: 'float', max_iter: 'int' = 5000, tol: 'float' = 0.0001) -> 'pl.DataFrame'`
 
 Opponent-adjust a per-game for/against rate by iterative fixed-point, then shrink.
 
@@ -228,7 +228,8 @@ League-agnostic: every constant (`hfa`, `avg`, `shrink_k`) is passed
 in -- no NHL/PWHL number is hard-coded here. This is the flagged T7.2
 "rate-iterative + shrinkage" shared-solver candidate (the hockey
 counterpart of the NFL/CFB per-play ridge); `for_col`/`against_col`
-are symmetric (offense sees opponent defense).
+are symmetric (offense sees opponent defense). Each pass moves half way to
+the new estimate, so the ratings settle from a season's first game on.
 
 **Parameters**
 
@@ -238,10 +239,10 @@ are symmetric (offense sees opponent defense).
 | `for_col` | `str` |  | name of the team's own-side rate column (e.g. `"xgf"`). |
 | `against_col` | `str` |  | name of the team's against-side rate column (e.g. `"xga"`). |
 | `hfa` | `float` |  | home-ice edge added to the home side / subtracted from the away side. |
-| `avg` | `float` |  | league mean rate to adjust and shrink toward. |
+| `avg` | `float` |  | league mean rate to adjust and shrink toward. The ratings are centered on it, not on the mean of `game_rates`, within each group of teams that games tie together. |
 | `shrink_k` | `float` |  | games-played prior strength for the post-convergence shrink. |
-| `max_iter` | `int` | `100` | maximum fixed-point iterations. |
-| `tol` | `float` | `0.0001` | convergence tolerance on the max absolute update. |
+| `max_iter` | `int` | `5000` | maximum fixed-point passes. A full season takes about 15, the first week up to about 1,300. |
+| `tol` | `float` | `0.0001` | stop once a full pass would move no rating by more than this. |
 
 **Returns**
 
@@ -833,6 +834,7 @@ empty net belong to nobody, and neither does a shot the plays name no goalie for
 
 Every column of `nhl_shot_value_summary` counts what the goalie faced, by danger and by what came next.
 `goals_saved_above_expected` is `xg` less `goals`, unadjusted; `nhl_goalie_gsax` rates goalies from it.
+A goal whose shot has no `xg` is in `goals` but not in that difference.
 
 **Parameters**
 
@@ -922,7 +924,7 @@ whole.group_by("player_id").agg(pl.col("goals_saved_above_expected").sum()).sort
 
 ### nhl_goalie_gsax {#nhl_goalie_gsax}
 
-`nhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, league: 'str' = 'nhl', xg_scored: 'bool' = False, xg_model: 'str' = 'v1', players: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`nhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, league: 'str' = 'nhl', xg_scored: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-goalie goals-saved-above-expected (GSAx) for the games in `pbp`.
 
@@ -937,13 +939,13 @@ rest of the player-impact spine but is not currently required for TOI.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame (or an already `nhl_xg`-scored one -- re-scoring is idempotent since the prior `xg` column is dropped first). |
+| `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame. An `xg` it carries is replaced by the scores of `xg_model` (the NHL's default is not the model of the published `xg`); `xg_scored=True` keeps it. |
 | `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame (currently unused; accepted for interface parity -- see the module docstring). |
 | `model_dir` | `str \| None` | `None` | local models for the scorer `xg_model` names. |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
 | `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (the PWHL adapter scores HockeyTech shots with its own model), so skip the `nhl_xg` re-score. |
-| `xg_model` | `str` | `'v1'` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality`. With `xg_scored=True` it names the model the `xg` came from. |
-| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for `xg_model="v2"`: shooters' positions and shooting sides. |
+| `xg_model` | `str \| None` | `None` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality`. `None` is `"v2"` for the NHL and `"v1"` for the PWHL. With `xg_scored=True` it names the model the `xg` came from, and `None` reads it off `pbp`: `"v2"` when `nhl_shot_quality` scored it. |
+| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for the `"v2"` model: shooters' positions and shooting sides. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -966,7 +968,7 @@ rest of the player-impact spine but is not currently required for TOI.
 import polars as pl
 from sportsdataverse.nhl.nhl_gsax import nhl_goalie_gsax
 pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
-gsax = nhl_goalie_gsax(pbp, pl.DataFrame(), model_dir="tests/fixtures/nhl_player_impact/xg_models")
+gsax = nhl_goalie_gsax(pbp, pl.DataFrame(), model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
 print(gsax.sort("gsax", descending=True))
 
 # Pipeline next step
@@ -991,7 +993,7 @@ ratings; these are the plain totals.
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | the `load_nhl_pbp_full`-shaped frame `shots` came from, line changes included. |
 | `shots` | `DataFrame` |  | `nhl_shot_value` output for the same games. |
-| `positions` | `DataFrame` |  | a frame with `player_id` and `position` or `position_code` (`"D"`, `"LD"` or `"RD"` for defencemen). |
+| `positions` | `DataFrame` |  | a frame with `player_id` and `position` or `position_code` (`"D"`, `"LD"` or `"RD"` for defencemen). A skater it leaves out is placed by who they played with, with a warning that names them. |
 | `shifts` | `DataFrame \| None` | `None` | line changes for plays that carry none, as in `nhl_skater_games`. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 

@@ -525,7 +525,7 @@ Play-by-play ('film') of a finished game with court x/y (every season from 2021-
 |---|---|---|
 | `game_id` | Int64 | Game id the film was asked for (the body does not echo it). |
 | `competition_id` | Int64 | Competition id the film was asked for; checked against the game. |
-| `order` | Int64 | Event sequence number in the game, strictly increasing from 0. |
+| `order` | Int64 | Event number in the game, from 0. The rows are in game order; in a few games timeouts have each other's numbers. |
 | `period` | Int64 | Period of the event: 1-4 quarters, 5 and up overtimes. |
 | `minute` | Int64 | Whole minutes ELAPSED in the period (not clock remaining). |
 | `second` | Int64 | Seconds elapsed within that minute. |

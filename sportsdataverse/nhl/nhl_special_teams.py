@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl._impact_xg import score_shots, shot_model
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints
 
@@ -110,7 +110,7 @@ def nhl_special_teams_value(
     league: str = "nhl",
     return_as_pandas: bool = False,
     xg_scored: bool = False,
-    xg_model: str = "v1",
+    xg_model: str | None = None,
     players: pl.DataFrame | None = None,
     _stints: pl.DataFrame | None = None,
 ) -> "pl.DataFrame | pd.DataFrame":
@@ -127,8 +127,9 @@ def nhl_special_teams_value(
             model); skip re-scoring with the NHL boosters, which would replace it.
         xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality`` and
             measures against that model's league rates.
-            With ``xg_scored=True`` it names the model the ``xg`` came from.
-        players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
+            ``None`` is ``"v2"`` for the NHL and ``"v1"`` for the PWHL. With ``xg_scored=True`` it names the model
+            the ``xg`` came from, and ``None`` reads it off ``pbp``: ``"v2"`` when ``nhl_shot_quality`` scored it.
+        players: ``load_nhl_rosters``-shaped, for the ``"v2"`` model: shooters' positions and shooting sides.
         _stints: internal test hook -- inject a pre-built stints frame.
 
     Returns:
@@ -146,9 +147,10 @@ def nhl_special_teams_value(
             from sportsdataverse.nhl.nhl_special_teams import nhl_special_teams_value
             pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
             shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-            st = nhl_special_teams_value(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
+            st = nhl_special_teams_value(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
             print(st.sort("pp_value", descending=True).head(10))
     """
+    xg_model = shot_model(pbp, league=league, xg_scored=xg_scored, xg_model=xg_model)
     cfg = get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
     if _stints is not None:
         stints = _stints

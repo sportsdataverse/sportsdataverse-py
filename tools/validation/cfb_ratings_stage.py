@@ -1,7 +1,8 @@
 """Audit a coordinated 2024–26 CFB ratings build against released keys and the frozen fit.
 
 Run python -m tools.validation.cfb_ratings_stage STAGED PUBLIC. The two directories
-contain cfb_ratings[_weekly]_YEAR.parquet files. A successful audit never publishes.
+contain cfb_ratings[_weekly]_YEAR.parquet files. Omit STAGED to check the
+published files independently. A successful audit never publishes.
 """
 
 from __future__ import annotations
@@ -49,6 +50,7 @@ def _holdout_deltas(games: pl.DataFrame, weekly: pl.DataFrame) -> dict:
             "game_id",
             "season",
             "week",
+            side=pl.lit(side),
             team_id=f"{side}_id",
             frozen=f"rt_adj_net_{side}",
         )
@@ -57,14 +59,23 @@ def _holdout_deltas(games: pl.DataFrame, weekly: pl.DataFrame) -> dict:
     if both["adj_net"].null_count():
         raise ValueError("Missing preceding-week rating for the 2025 holdout")
     delta = (both["adj_net"] - both["frozen"]).abs()
-    return {
+    changed = both.filter(delta != 0)
+    report: dict = {
         "games": held.height,
-        "changed_games": both.filter(delta != 0)["game_id"].n_unique(),
+        "changed_games": changed["game_id"].n_unique(),
         "max_abs_change": delta.max(),
     }
+    if not changed.is_empty():
+        # Retain the exact input values, including drift below display precision.
+        report["changed_inputs"] = (
+            changed.sort("game_id", "side")
+            .select("season", "game_id", "side", "team_id", "frozen", "adj_net", through_week=pl.col("week") - 1)
+            .to_dicts()
+        )
+    return report
 
 
-def audit(staged: Path, public: Path) -> dict:
+def audit(staged: Path | None, public: Path) -> dict:
     """Require all six products, the intended engine and both original holdouts."""
     games = pl.read_parquet(_FROZEN / "identified.parquet")
     fit = review(
@@ -79,25 +90,53 @@ def audit(staged: Path, public: Path) -> dict:
     for season in (2024, 2025, 2026):
         for weekly in (False, True):
             name = f"cfb_ratings{'_weekly' if weekly else ''}_{season}.parquet"
-            path = staged / name
-            frame = pl.read_parquet(path)
-            engine = check_asset(frame, pl.read_parquet(public / name), season, weekly=weekly)
-            if engine != fit["engine"]:
-                raise ValueError(f"{name} differs from the frozen fit engine")
+            try:
+                raw = ((public if staged is None else staged) / name).read_bytes()
+                frame = pl.read_parquet(raw)
+            except (OSError, pl.exceptions.PolarsError) as exc:
+                if staged is not None:
+                    raise
+                records[name] = {"error": str(exc)}
+                continue
+            record = {"rows": frame.height, "sha256": hashlib.sha256(raw).hexdigest()}
+            records[name] = record
+            try:
+                if staged is None:
+                    engine = verify(frame, season, weekly=weekly)
+                else:
+                    engine = check_asset(frame, pl.read_parquet(public / name), season, weekly=weekly)
+                if engine != fit["engine"]:
+                    raise ValueError(f"{name} differs from the frozen fit engine")
+                record["engine"] = engine
+            except (ValueError, UserWarning, pl.exceptions.PolarsError) as exc:
+                if staged is not None:
+                    raise
+                # Unknown provenance blocks release. Still quantify any input
+                # drift against the exact same frozen games for diagnosis.
+                record["error"] = str(exc)
+                if not isinstance(exc, UserWarning):
+                    continue
             if season == 2025 and weekly:
-                checks = _holdout_deltas(games, frame)
-            records[name] = {"rows": frame.height, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-    return {"assets": records, "staged_holdout": checks, "frozen_review": fit}
+                try:
+                    checks = _holdout_deltas(games, frame)
+                except (ValueError, pl.exceptions.PolarsError) as exc:
+                    if staged is not None:
+                        raise
+                    checks = {"error": str(exc)}
+    key = "published_holdout" if staged is None else "staged_holdout"
+    return {"assets": records, key: checks, "frozen_review": fit}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("staged", type=Path)
+    parser.add_argument("staged", type=Path, nargs="?")
     parser.add_argument("public", type=Path)
     args = parser.parse_args()
     report = audit(args.staged, args.public)
     print(json.dumps(report, allow_nan=False, indent=2))
-    return int(bool(report["staged_holdout"]["changed_games"]))
+    key = "published_holdout" if args.staged is None else "staged_holdout"
+    failed = any("error" in record for record in report["assets"].values())
+    return int(failed or "error" in report[key] or bool(report[key]["changed_games"]))
 
 
 if __name__ == "__main__":

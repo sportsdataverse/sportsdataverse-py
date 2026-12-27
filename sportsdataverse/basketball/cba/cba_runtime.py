@@ -8,13 +8,15 @@ Three things make this host unusual (live-verified 2026-10-12):
   added. ponytail: the key is a constant here; if the site rotates it every request fails with an
   ``AssetFetchError`` naming the decrypt step, and the fix is the new constant from the bundle.
   Anything that does not decrypt is REFUSED: the API's unencrypted HTTP 500 envelope, an empty 200 body, a plain body.
-* **The host blocks datacenter IPs at TCP.** Set ``CBA_PROXY`` (a residential proxy URL; owner ruling: Decodo, small
-  requests only). The value is read by :func:`basketball_runtime.proxy_from_env`, never logged and never put in an
-  error. Without it the request goes direct and fails FAST from a datacenter: a 5 s connect timeout
+* **The host blocks datacenter IPs at TCP.** Set ``CBA_PROXY`` (a residential proxy URL), or the
+  package-wide ``SDV_PY_PROXY``, which it wins over. The value is read by
+  :func:`basketball_runtime.proxy_from_env`, never logged and never put in an error. Without either the request goes
+  direct and fails FAST from a datacenter: a 5 s connect timeout
   (:data:`FAST_CONNECT_TIMEOUT`) and no retry of a refused or timed-out CONNECT (a read timeout or a connection reset
   mid-response is still retried), so the ``AssetFetchError`` naming
   ``CBA_PROXY`` comes in seconds, not after three 60 s connect timeouts. On a network where direct access works (a
-  residential IP), set ``CBA_DIRECT=1`` (:data:`DIRECT_ENV`): direct requests then get the full timeout and retries.
+  residential IP), set ``CBA_DIRECT=1`` (:data:`DIRECT_ENV`): requests then use neither
+  proxy variable and get the full timeout and retries.
 * **Several game routes answer team-season tables, not game data** (``schedule-shoot-list``,
   ``schedule-four-elements``): their rows cannot be scoped to the game (documented in the wrapper notes).
 
@@ -51,14 +53,15 @@ import requests
 from urllib3.exceptions import NewConnectionError
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse.basketball.basketball_runtime import SESSION, proxy_from_env
+from sportsdataverse.basketball.basketball_runtime import GLOBAL_PROXY_ENV, SESSION, proxy_from_env
 from sportsdataverse.basketball.cba.cba_aes import Undecryptable, decrypt_body
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__ = ["DIRECT_ENV", "PROXY_ENV", "REQUEST_KEY", "wire_season"]
 
 PROXY_ENV = "CBA_PROXY"
-#: Set to ``1`` where direct access works (a residential IP): no proxy, but the full timeout and retries.
+#: Set to ``1`` where direct access works (a residential IP): no proxy variable is used, and
+#: requests get the full timeout and retries.
 DIRECT_ENV = "CBA_DIRECT"
 REQUEST_KEY = "_request"
 API = "https://data-server.cbaleague.com"
@@ -178,8 +181,10 @@ def _fetch(route: str, query: Dict[str, Any]) -> Any:
     where = _rt._where(url)
     # Fifteen of these routes took a POST with a JSON body until autumn 2026. The host now answers a POST with HTTP 500
     # "Request method 'POST' not supported" (live-verified 2026-12-23), so every route is a GET.
-    proxies = proxy_from_env(PROXY_ENV)
-    fast = proxies is None and os.environ.get(DIRECT_ENV, "").strip() != "1"
+    direct = os.environ.get(DIRECT_ENV, "").strip() == "1"
+    # {} is "no proxy"; None would let the shared session read SDV_PY_PROXY
+    proxies = {} if direct else proxy_from_env(PROXY_ENV, GLOBAL_PROXY_ENV)
+    fast = proxies is None
     timeout: Any = (FAST_CONNECT_TIMEOUT, TIMEOUT) if fast else TIMEOUT
     resp = None
     for attempt in range(ATTEMPTS):
@@ -192,7 +197,7 @@ def _fetch(route: str, query: Dict[str, Any]) -> Any:
             if attempt == ATTEMPTS - 1 or dropped:
                 hint = (
                     f" (set {PROXY_ENV}: the host blocks datacenter IPs; {DIRECT_ENV}=1 if direct access works here)"
-                    if proxies is None
+                    if not proxies
                     else ""
                 )
                 tries = "on the first attempt" if dropped else f"after {ATTEMPTS} attempts"

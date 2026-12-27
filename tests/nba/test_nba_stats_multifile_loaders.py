@@ -13,6 +13,7 @@ import pytest
 from sportsdataverse._returns_schemas import SCHEMAS
 from sportsdataverse._codegen_runtime import SeasonNotFoundError
 from sportsdataverse.nba import nba_loaders_extra as x
+from sportsdataverse.wnba import load_wnba_stats_matchups
 from tests.conftest import skip_if_no_live
 
 BASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
@@ -102,6 +103,41 @@ def test_matchups_default_to_the_regular_season_and_rollup_takes_both(urls):
     assert pairs.select("season_type", "per_mode", "season").row(0) == ("regular-season", "totals", 2025)
 
 
+def test_wnba_matchups_read_the_calendar_season_they_name(urls):
+    """A WNBA season is one year: the asset of 2025 is ``_2025``, never the NBA's one-later END year."""
+    pairs = load_wnba_stats_matchups(2025, per_mode="totals")
+    load_wnba_stats_matchups([2024, 2025], season_type="playoffs", per_mode="pergame")
+    assert urls == [
+        BASE + "wnba_stats_matchups/leagueseasonmatchups_regular-season_totals_2025.parquet",
+        BASE + "wnba_stats_matchups/leagueseasonmatchups_playoffs_pergame_2024.parquet",
+        BASE + "wnba_stats_matchups/leagueseasonmatchups_playoffs_pergame_2025.parquet",
+    ]
+    assert pairs.select("season_type", "per_mode", "season").row(0) == ("regular-season", "totals", 2025)
+
+
+def test_wnba_matchups_come_back_in_the_documented_order(monkeypatch):
+    """Both per modes: ``matchup_time_sec`` is in the totals files only and sits before ``season``."""
+    documented = list(SCHEMAS["autodoc/wnba/load_wnba_stats_matchups"])
+
+    def fake(url, *args, **kwargs):
+        cols = [c for c in documented if "totals" in url or c != "matchup_time_sec"]
+        return pl.DataFrame({c: [1] for c in cols})
+
+    monkeypatch.setattr(x, "_read_release_parquet", fake)
+    out = load_wnba_stats_matchups(2025)
+    assert out.columns == documented
+    assert out["matchup_time_sec"].to_list() == [None, 1]
+
+
+@skip_if_no_live
+def test_wnba_matchups_live_columns_match_the_docs():
+    out = load_wnba_stats_matchups([2023, 2026], season_type=None)
+    assert out.columns == list(SCHEMAS["autodoc/wnba/load_wnba_stats_matchups"])
+    assert out["season"].unique().sort().to_list() == [2023, 2026]
+    key = ["season", "season_type", "per_mode", "off_player_id", "def_player_id"]
+    assert not out.select(key).is_duplicated().any()
+
+
 @pytest.mark.parametrize(
     ("fn", "stem"),
     [
@@ -125,6 +161,7 @@ def test_draft_combine_tables(fn, stem, urls):
         (x.load_nba_stats_hustle_player, 2015),
         (x.load_nba_stats_matchups, 2017),
         (x.load_nba_stats_matchups_rollup, 2017),
+        (load_wnba_stats_matchups, 2023),
         (x.load_nba_stats_draft_combine_stats, 2000),
     ],
 )
@@ -303,3 +340,54 @@ def test_empty_schema_no_published_season_is_the_documented_table(fn, monkeypatc
     # R978-3: pandas, with the Arrow-backed dtypes a non-empty multi-file load has
     assert isinstance(pdf, pd.DataFrame) and len(pdf) == 0 and list(pdf.columns) == list(want)
     assert all(str(t).endswith("[pyarrow]") for t in pdf.dtypes)
+
+
+def test_shooting_reads_the_named_table_by_end_year(monkeypatch):
+    urls = []
+
+    def fake(url, *a, **k):
+        urls.append(url)
+        return pl.DataFrame({"season": [int(url[-12:-8])], "corner_3_fga": [1.0], "team_id": [1]})
+
+    monkeypatch.setattr(x, "_read_release_parquet", fake)
+    out = x.load_nba_stats_shooting("team_shot_locations", [1996, 2024])
+    assert sorted(urls) == [f"{BASE}nba_stats_shooting/team_shot_locations_{y}.parquet" for y in (1997, 2025)]
+    assert out["season"].to_list() == [1997, 2025]
+
+
+@pytest.mark.parametrize("table, first", x.NBA_STATS_SHOOTING_TABLES.items())
+def test_shooting_starts_at_the_tables_own_first_season(table, first, monkeypatch):
+    monkeypatch.setattr(x, "_read_release_parquet", lambda *a, **k: pytest.fail("read before the season check"))
+    with pytest.raises(SeasonNotFoundError, match=str(first)):
+        x.load_nba_stats_shooting(table, first - 1)
+
+
+def test_shooting_rejects_an_unknown_table(monkeypatch):
+    monkeypatch.setattr(x, "_read_release_parquet", lambda *a, **k: pytest.fail("read an unknown table"))
+    with pytest.raises(ValueError, match="unknown table 'shots'"):
+        x.load_nba_stats_shooting("shots", 2024)
+
+
+@skip_if_no_live
+def test_live_shooting_tables_hold_the_documented_columns():
+    """Each table's first and newest full season: columns, dtypes, one row per key, corner threes that add up."""
+    from tests.conftest import documented_schema
+
+    want = documented_schema("autodoc/nba/load_nba_stats_shooting")
+    seen = set()
+    for table, first in x.NBA_STATS_SHOOTING_TABLES.items():
+        for season in (first, 2024):
+            df = x.load_nba_stats_shooting(table, season)
+            assert df.height and dict(df.schema) == {c: t for c, t in want.items() if c in df.columns}, table
+            assert set(df["season"]) == {season + 1}
+            key = [
+                c
+                for c in ("player_id", "player_position", "team_id", "season_type", "per_mode", "defense_category")
+                if c in df.columns
+            ]
+            assert not df.select(key).is_duplicated().any(), table
+            seen |= set(df.columns)
+            if "corner_3_fga" in df.columns:
+                totals = df.filter(pl.col("per_mode") == "totals")
+                assert (totals["left_corner_3_fga"] + totals["right_corner_3_fga"] == totals["corner_3_fga"]).all()
+    assert seen == set(want), "a documented column no table has"

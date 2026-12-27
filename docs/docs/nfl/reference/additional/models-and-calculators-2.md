@@ -52,7 +52,7 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | col_name | type | description |
 |---|---|---|
 | `game_play_number` | Int64 | 1-based order of the row in the game, numbered after duplicate plays are dropped (it skips the coin-toss and end-of-period / half / game rows removed later). |
-| `id` | Int64 | ID of the player in the 'name' column. |
+| `id` | Int64 | ESPN play id, unique to each play. |
 | `sequenceNumber` | Int64 | ESPN's sequenceNumber, the feed's ordering number for the play within the game. |
 | `text` | String | ESPN's play description, with the HTML entities `&apos;`, `&quot;` and `&amp;` unescaped. |
 | `awayScore` | Int64 | Away team's running score after the play -- ESPN's awayScore with feed errors repaired (a score rises only on or right after a scoring play). |
@@ -284,14 +284,14 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `pos_unit` | String | Possession team's unit on the play -- "Punt Offense", "Kickoff Return", "Field Goal Offense" or "Offense". |
 | `def_pos_unit` | String | Defensive unit on the play -- "Punt Return", "Kickoff Defense", "Field Goal Defense" or "Defense". |
 | `lead_play_type` | String | Play type (type.text, as the processor has re-typed it) of the next row; null on the last row. |
-| `sp` | Boolean | Binary indicator for whether or not a score occurred on the play. |
+| `sp` | Boolean | True on a special teams play (kickoff, punt or field goal attempt). |
 | `play` | Boolean | Binary indicator: 1 if the play was a 'normal' play (including penalties), 0 otherwise. |
 | `scrimmage_play` | Boolean | True when the play is a play from scrimmage rather than a special-teams or administrative row. |
 | `change_of_pos_team` | Boolean | True when the next row's possession team differs from this one's, and on the game's last row. |
 | `pos_score_diff_end` | Int64 | Score differential from the possessing team's perspective at the end of the play. |
-| `fumble_lost` | Boolean | Binary indicator for if the fumble was lost. |
+| `fumble_lost` | Boolean | True when the fumble was recovered by the other team. |
 | `fumble_recovered` | Boolean | True when a fumble on the play was recovered. |
-| `field_goal_result` | String | String indicator for result of field goal attempt: made, missed, or blocked. |
+| `field_goal_result` | String | Outcome of the field goal attempt: "made", "missed" or "blocked"; null on other plays. |
 | `extra_point_result` | String | String indicator for the result of the extra point attempt: good, failed, blocked, safety (touchback in defensive endzone is 1 point apparently), or aborted. |
 | `two_point_conv_result` | String | String result of the two-point conversion attempt: success, failure, or safety (touchback in the defensive end zone). |
 | `kneel_down` | Boolean | Whether the play is an offensive kneel, from explicit kneel text plus an end-of-half TEAM-rush heuristic. |
@@ -325,7 +325,7 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `fg_return_player_name` | String | Name of the player returning a blocked or missed field goal, parsed from the play text. |
 | `kickoff_player_name` | String | Name of the kicker on a kickoff, parsed from the play text ("C.Little kicks 65 yards ..."). |
 | `kickoff_return_player_name` | String | Name of the player returning the kickoff, when the play was returned. |
-| `punter_player_name` | String | String name for the punter. |
+| `punter_player_name` | String | Name of the player who punted. |
 | `punt_block_player_name` | String | Name of the player who blocked the punt, parsed from the play text; null when none. |
 | `punt_return_player_name` | String | Name of the player returning the punt, when the punt was returned. |
 | `punt_block_return_player_name` | String | Name of the player returning a blocked punt, parsed from the play text. |
@@ -351,15 +351,15 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `is_st_turnover` | Boolean | Whether the giveaway happened on a special-teams play (kick or punt snap, or a return). |
 | `is_blocked_punt_turnover` | Boolean | Blocked-punt possession loss (blocked-punt TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
 | `is_blocked_fg_turnover` | Boolean | Blocked-field-goal possession loss (blocked-FG TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
-| `sack_team` | Int64 | Team id credited with the sack (the defense). |
-| `interception_team` | Int64 | Team id credited with the interception (the defense). |
-| `pass_breakup_team` | Int64 | Team id credited with the pass breakup (the defense). |
-| `forced_fumble_team` | Int64 | Team id credited with forcing the fumble -- the side opposite the fumbling player (the covering team on returns). |
+| `sack_team` | Int64 | ESPN team id of the defense, the side a sack is credited to. Filled on every play, not only sacks; filter on `sack`. |
+| `interception_team` | Int64 | ESPN team id of the defense, the side an interception is credited to. Filled on every play; filter on `int`. |
+| `pass_breakup_team` | Int64 | ESPN team id of the defense, the side a pass breakup is credited to. Filled on every play, not only breakups. |
+| `forced_fumble_team` | Int64 | ESPN team id of the side that would be credited with forcing a fumble. Filled on every play; filter on `fumble_vec`. |
 | `fumble_recovery_team` | Int64 | Team id that recovered the fumble or muff, from parsed text with a giveaway / own-recovery fallback. |
-| `punt_return_team` | Int64 | Team id of the punt-returning side. |
-| `kick_return_team` | Int64 | Team id of the kick-returning side. |
-| `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
-| `punt_team` | Int64 | Team id punting the ball (the kicking team). |
+| `punt_return_team` | Int64 | ESPN team id of the side receiving the kick. Filled on all kicking plays; filter on `punt`. |
+| `kick_return_team` | Int64 | ESPN team id of the side receiving the kick. Filled on all kicking plays; filter on `kickoff_play`. |
+| `fg_team` | Int64 | ESPN team id of the kicking side. Filled on all kicking plays, not only field goal attempts. |
+| `punt_team` | Int64 | ESPN team id of the kicking side. Filled on all kicking plays; filter on `punt`. |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
 | `penalty_yards_signed` | Int64 | Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but is not a reliable enforcement direction (NFL; college signs it by the fouling side). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
@@ -367,8 +367,8 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
 | `lateral_player_name` | String | After a completed pass, the player the ball was lateraled to ("Lateral to ..."); null otherwise. |
 | `yds_lateral` | Int64 | After a completed pass, the yards gained by the player the ball was lateraled to; null otherwise. |
-| `yards_after_catch` | Int64 | Numeric value for distance in yards perpendicular to the yard line where the receiver made the reception to where the play ended. |
-| `air_yards` | Int64 | Numeric value for distance in yards perpendicular to the line of scrimmage at where the targeted receiver either caught or didn't catch the ball. |
+| `yards_after_catch` | Int64 | Yards the receiver gained after the catch, negative when yardage was lost; null when the play text gives no catch spot. |
+| `air_yards` | Int64 | Yards from the line of scrimmage to the catch or thrown-to spot the play text names, negative behind the line; null when the text names none. |
 | `air_yardsToEndzone` | Int64 | Yards to the endzone at the catch spot, parsed from the 2025+ vendor catch-spot text; null before 2025 or when unresolvable. |
 | `new_down` | Int64 | Down after the play, including any penalty enforcement. |
 | `new_distance` | Int64 | Distance to go after the play, including any penalty enforcement. |
@@ -422,7 +422,7 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `shotgun` | Int64 | Binary indicator for whether or not the play was in shotgun formation. |
 | `no_huddle` | Int64 | Binary indicator for whether or not the play was in no_huddle formation. |
 | `pass_middle` | Int64 | 1 when the pass location parsed from the text is "middle", else 0. |
-| `down` | Int64 | The down for the given play. |
+| `down` | Int64 | Down of the play, 1 to 4; 0 or -1 on plays without a down, such as kickoffs. |
 | `distance` | Int64 | Yards to go for a first down at the start of the play (10 on a kickoff). |
 | `start.yardsToEndzone.touchback` | Int64 | ESPN's `yardsToEndzone.touchback` value for the play state at the start of the play. |
 | `penalty_assessed_on_kickoff` | Boolean | Whether a penalty was assessed on a kickoff; such plays take the kickoff/touchback win-probability handling. |
@@ -487,7 +487,7 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `def_wp_after` | Float64 | Defensive team's win probability after the play (1 - wp_after). |
 | `home_wp_after` | Float64 | Home team's win probability after the play (0-1). |
 | `away_wp_after` | Float64 | Away team's win probability after the play (0-1). |
-| `wpa` | Float64 | Win probability added (WPA) for the posteam. |
+| `wpa` | Float64 | Win probability added on the play for the team in possession, from the SportsDataverse model. |
 | `wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play. |
 | `vegas_wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play, incorporating pre-game Vegas line. |
 | `def_wp` | Float64 | Estimated win probability for the defteam. |
@@ -507,7 +507,7 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `away_wp_after_naive` | Float64 | End-of-play naive win probability mapped to the away team. |
 | `cp` | Float64 | Numeric value indicating the probability for a complete pass based on comparable game situations. |
 | `cpoe` | Float64 | For a single pass play this is 1 - cp when the pass was completed or 0 - cp when the pass was incomplete. Analyzed for a whole game or season an indicator for the passer how much over or under expectation his completion percentage was. |
-| `xpass` | Float64 | Probability of dropback scaled from 0 to 1. |
+| `xpass` | Float64 | Modeled probability of a pass given the game situation (0-1); null outside runs and passes. |
 | `pass_oe` | Float64 | Dropback percent over expected on a given play scaled from 0 to 100. |
 | `xyac_epa` | Float64 | Expected value of EPA gained after the catch, starting from where the catch was made. Zero yards after the catch would be listed as zero EPA. |
 | `xyac_mean_yardage` | Float64 | Average expected yards after the catch based on where the ball was caught. |
@@ -547,7 +547,7 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `two_pt_wp_diff` | Float64 | two_pt_wp minus xp_wp; positive favors going for two. |
 | `two_pt_recommendation` | String | Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp". |
 | `qbr_epa` | Float64 | EPA variant used as an input to the QBR calculation. |
-| `weight` | Float64 | Official weight, in pounds |
+| `weight` | Float64 | Weight the play gets in the QBR average: 0.6 when the team's win probability before the play is below 0.1 or above 0.9, 0.9 when it is 0.1 to 0.2 or 0.8 to 0.9, and 1 otherwise. |
 | `non_fumble_sack` | Boolean | True when the play was a sack that did not produce a fumble. |
 | `sack_epa` | Float64 | EPA credited to the play when it is a sack. |
 | `pass_epa` | Float64 | EPA credited to the play when it is a pass. |

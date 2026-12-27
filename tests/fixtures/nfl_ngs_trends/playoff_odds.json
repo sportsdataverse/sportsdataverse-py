@@ -1,0 +1,149 @@
+{
+ "season": 2025,
+ "throughWeek": 18,
+ "conference": "ALL",
+ "division": "ALL",
+ "teams": [
+  {
+   "teamId": "1400",
+   "smartId": "10401400-b89b-96e5-55d1-caa7e18de3d8",
+   "teamAbbr": "DEN",
+   "conference": "AFC",
+   "division": "ACW",
+   "conferenceSeed": 1,
+   "divisionSeed": 1,
+   "playoffs": {
+    "projectedWins": 14,
+    "playoffProbability": 1,
+    "playoffLeverage": 0,
+    "divisionWinProbability": 1,
+    "seedOneProbability": 1,
+    "firstPickProbability": 0,
+    "gameInfo": {
+     "gameDate": "2026-01-04",
+     "kickoffTime": "16:25:00",
+     "gameId": 2026010404,
+     "gameKey": 60103,
+     "gameState": "POST",
+     "opponentId": "10404400-3b35-073f-197e-194bb8240723",
+     "opponentTeamId": "4400",
+     "opponentTeamAbbr": "LAC",
+     "gameLocation": "HOME",
+     "result": "WIN",
+     "teamTotalPoints": 19,
+     "opponentTotalPoints": 3
+    }
+   },
+   "stats": {
+    "currentRecord": "14-3",
+    "avgOffenseEPA": -0.026,
+    "avgOffenseEPARank": 13,
+    "pointsPerGame": 23.210526315789473,
+    "pointsPerGameRank": 15,
+    "yardsPerGame": 334.47,
+    "yardsPerGameRank": 12,
+    "avgDefenseEPA": -0.139,
+    "avgDefenseEPARank": 6,
+    "oppPointsPerGame": 18.473684210526315,
+    "oppPointsPerGameRank": 4,
+    "oppYardsPerGame": 283.42,
+    "oppYardsPerGameRank": 3
+   }
+  },
+  {
+   "teamId": "0610",
+   "smartId": "10400610-c40e-a673-1743-2ce2a5d5d731",
+   "teamAbbr": "BUF",
+   "conference": "AFC",
+   "division": "ACE",
+   "conferenceSeed": 6,
+   "divisionSeed": 2,
+   "playoffs": {
+    "projectedWins": 12,
+    "playoffProbability": 1,
+    "playoffLeverage": 0,
+    "divisionWinProbability": 0,
+    "seedOneProbability": 0,
+    "firstPickProbability": 0,
+    "gameInfo": {
+     "gameDate": "2026-01-04",
+     "kickoffTime": "16:25:00",
+     "gameId": 2026010401,
+     "gameKey": 60100,
+     "gameState": "POST",
+     "opponentId": "10403430-1bc3-42c4-c7d8-39f38aed5f12",
+     "opponentTeamId": "3430",
+     "opponentTeamAbbr": "NYJ",
+     "gameLocation": "HOME",
+     "result": "WIN",
+     "teamTotalPoints": 35,
+     "opponentTotalPoints": 8
+    }
+   },
+   "stats": {
+    "currentRecord": "12-5",
+    "avgOffenseEPA": 0.084,
+    "avgOffenseEPARank": 2,
+    "pointsPerGame": 28.31578947368421,
+    "pointsPerGameRank": 3,
+    "yardsPerGame": 378.21,
+    "yardsPerGameRank": 3,
+    "avgDefenseEPA": -0.071,
+    "avgDefenseEPARank": 13,
+    "oppPointsPerGame": 22.210526315789473,
+    "oppPointsPerGameRank": 12,
+    "oppYardsPerGame": 299.53,
+    "oppYardsPerGameRank": 8
+   }
+  },
+  {
+   "teamId": "3800",
+   "smartId": "10403800-517c-7b8c-65a3-c61b95d86123",
+   "teamAbbr": "ARI",
+   "conference": "NFC",
+   "division": "NCW",
+   "conferenceSeed": 16,
+   "divisionSeed": 4,
+   "playoffs": {
+    "projectedWins": 3,
+    "playoffProbability": 0,
+    "playoffLeverage": 0,
+    "divisionWinProbability": 0,
+    "seedOneProbability": 0,
+    "firstPickProbability": 0,
+    "gameInfo": {
+     "gameDate": "2026-01-04",
+     "kickoffTime": "16:25:00",
+     "gameId": 2026010407,
+     "gameKey": 60106,
+     "gameState": "POST",
+     "opponentId": "10402510-8931-0d5f-9815-79bb79649a65",
+     "opponentTeamId": "2510",
+     "opponentTeamAbbr": "LAR",
+     "gameLocation": "AWAY",
+     "result": "LOSS",
+     "teamTotalPoints": 20,
+     "opponentTotalPoints": 37
+    }
+   },
+   "stats": {
+    "currentRecord": "3-14",
+    "avgOffenseEPA": -0.061,
+    "avgOffenseEPARank": 19,
+    "pointsPerGame": 20.88235294117647,
+    "pointsPerGameRank": 22,
+    "yardsPerGame": 325.76,
+    "yardsPerGameRank": 19,
+    "avgDefenseEPA": 0.059,
+    "avgDefenseEPARank": 28,
+    "oppPointsPerGame": 28.705882352941178,
+    "oppPointsPerGameRank": 29,
+    "oppYardsPerGame": 357.71,
+    "oppYardsPerGameRank": 26
+   }
+  }
+ ],
+ "_request": {
+  "season": 2025
+ }
+}

@@ -31,12 +31,9 @@ from __future__ import annotations
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 from urllib.parse import urlsplit
 
-import requests
-from requests.adapters import HTTPAdapter
-
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
-from sportsdataverse.dl_utils import _RETRYABLE_STATUS
+from sportsdataverse.basketball.lba.lba_parsers import _in_stage, _list, _obj, _round_number, _stages
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: list = []
@@ -47,8 +44,8 @@ INTERVAL = 2.0
 #: Key the request is stamped under (see the module docstring).
 REQUEST_KEY = "_request"
 
-#: Statuses retried by the transport: the package default minus the site's deterministic 500.
-RETRY_STATUSES = frozenset(_RETRYABLE_STATUS) - {500}
+#: Statuses retried by the transport: the shared set (no 403) minus the site's deterministic 500.
+RETRY_STATUSES = _bb.RETRY_STATUSES - {500}
 
 #: The one game status that means final (``0`` scheduled, ``1`` live, ``2`` final).
 FINAL = "2"
@@ -60,16 +57,13 @@ _SEASON_PARAMS = ("s", "year")
 class _LbaSession(_bb.PoliteSession):
     """A polite session whose spacing is :data:`INTERVAL`, not the shared one-second default."""
 
-    def request(self, method: str | bytes, url: str | bytes, *args: Any, **kwargs: Any) -> requests.Response:
-        """Wait :data:`INTERVAL` for ``url``'s host, then send the request (every attempt, retries included)."""
-        _bb._polite_wait(url if isinstance(url, str) else url.decode(), INTERVAL)
-        return requests.Session.request(self, method, url, *args, **kwargs)
+    def _wait(self, url: str) -> None:
+        """Wait :data:`INTERVAL` for ``url``'s host (every attempt, retries included)."""
+        _bb._polite_wait(url, INTERVAL)
 
 
 #: The pooled session every legabasket.it request goes through.
 SESSION = _LbaSession()
-for _scheme in ("https://", "http://"):
-    SESSION.mount(_scheme, HTTPAdapter(pool_connections=4, pool_maxsize=8))
 
 _MISSING = object()
 _ERROR_KEYS = frozenset({"error", "errors", "message", "status", "statusCode", "code", "detail"})
@@ -101,7 +95,7 @@ SCOPE: Dict[str, List[Tuple[str, str]]] = {
     "/championships/get-championships-calendar-by-id": [
         ("competition.id", "id"),
         ("matches[].championship_id", "id"),
-        ("matches[].number", "d"),  # `number` is the round (the `d` echo)
+        ("matches[].day_serial", "d"),  # not `number`: in the playoffs that is the game of the series
     ],
     "/championships/get-championships-matches-by-id": [("match.id", "id")],
     "/championships/get-championships-matches-scores-by-id": [("match.id", "id")],
@@ -192,6 +186,9 @@ def _error(url: str, body: Any) -> None:
         raise AssetFetchError(f"{where} answered an error envelope: {str(body)[:120]}")
 
 
+_CALENDAR = "/championships/get-championships-calendar-by-id"
+
+
 def _is_empty(value: Any) -> bool:
     if isinstance(value, (list, dict)):
         return not any(v not in (None, "", [], {}) for v in (value if isinstance(value, list) else value.values()))
@@ -201,10 +198,20 @@ def _is_empty(value: Any) -> bool:
 def _check(url: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]) -> None:
     """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial or out-of-scope one."""
     where = _rt._where(url)
+    if route == _CALENDAR:
+        _stage(where, params, body)
     path = ROWS.get(route)
     if path is not None:
         (got,) = _values(body, path)
         if got is _MISSING or _is_empty(got):
+            rounds = _values(body, "filters.days")[0]
+            asked = params.get("d") is not None or params.get("ph_id") is not None
+            if route == _CALENDAR and not asked and isinstance(rounds, list) and rounds:
+                if not _same(_values(body, "competition.id")[0], int(params["id"])):
+                    raise AssetFetchError(f"{where}: not the calendar of championship {params['id']}")
+                if not all(map(_round_number, rounds)):
+                    raise AssetFetchError(f"{where}: a round of championship {params['id']} has no number")
+                return  # a finished championship without a current round: no games, but the list of its rounds
             raise NoDataError(f"{where}: the site answered no rows at {path!r}")
     for dotted, key in SCOPE.get(route, []):
         if params.get(key) is None:
@@ -240,6 +247,25 @@ def _check(url: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]
             raise AssetFetchError(f"{where}: truncated page ({len(rows)} rows of {count!r}); pass a larger page size")
 
 
+def _stage(where: str, params: Mapping[str, Any], body: Mapping[str, Any]) -> None:
+    """The games of a stage of the playoffs are its own; and a round that several stages have needs its stage."""
+    stages = _stages(body)
+    if params.get("ph_id") is not None:
+        name = stages.get(int(params["ph_id"]))
+        got = {m.get("day_name") if isinstance(m, dict) else None for m in body.get("matches") or []}
+        if any(name is None or not _in_stage(day, name) for day in got):
+            raise AssetFetchError(
+                f"{where}: asked for stage {params['ph_id']} of {stages}, the body has {sorted(map(str, got))}"
+            )
+    elif params.get("d") is not None:
+        days = [_round_number(day) for day in _list(_obj(body.get("filters")).get("days"))]
+        if body.get("matches") and int(params["d"]) not in days:  # nothing says whether several stages have it
+            raise AssetFetchError(f"{where}: the body has games but doesn't list round {params['d']}")
+        if days.count(int(params["d"])) > 1:  # the site answers with one of them
+            known = f", one of {stages}" if stages else ""
+            raise AssetFetchError(f"{where}: several stages have a round {params['d']}; pass stage too{known}")
+
+
 def _round(where: str, body: Mapping[str, Any], day: int) -> None:
     """Standings on one round: one ``championships_day_id`` on every row and no team past ``day`` games played."""
     rows = [r for r in body.get("standings") or [] if isinstance(r, dict)]
@@ -269,13 +295,15 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     Raises:
         NoDataError: the host answered 404, or a body with no rows (an unknown season, a play-by-play before
             2017-18, standings of a finished championship without a round).
-        ValueError: the season is not an END year, or the host answered 400 / 422.
+        ValueError: the season is not an END year, the stage is not an int, or the host answered 400 / 422.
         AssetFetchError: any other non-2xx (a 500 at once, unretried: unknown id or outage), a connection
             failure after retries, an empty / non-JSON / error-shaped 200, a game that is not final on a stat
             route, a truncated page, or a body for another season, championship, game, team, player, round or
             category than the one asked for.
     """
     wire = {k: v for k, v in (params or {}).items() if v is not None}
+    if type(wire.get("ph_id", 0)) is not int:
+        raise ValueError(f"stage must be a whole number (5, 6 or 7); got {wire['ph_id']!r}")
     sent = _to_start(wire)
     kwargs.setdefault("session", SESSION)
     kwargs.setdefault("retry_statuses", RETRY_STATUSES)

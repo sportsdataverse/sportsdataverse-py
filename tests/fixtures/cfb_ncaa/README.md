@@ -7,6 +7,7 @@
   - [cfbfastR-mapper pbp fixtures (vendored from `ncaa-mfb-football-raw`)](#cfbfastr-mapper-pbp-fixtures-vendored-from-ncaa-mfb-football-raw)
   - [2025-season page variants (captured 2026-08-19)](#2025-season-page-variants-captured-2026-08-19)
   - [2019-season and 2025 text/side-code variants (bundles captured 2026-08-19 / 2026-08-21)](#2019-season-and-2025-textside-code-variants-bundles-captured-2026-08-19--2026-08-21)
+  - [Tackler groups with the rosters' reading (2026-12-26)](#tackler-groups-with-the-rosters-reading-2026-12-26)
   - [Parsed bundles (NC12-NC15, vendored 2026-09-19)](#parsed-bundles-nc12-nc15-vendored-2026-09-19)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -39,7 +40,9 @@ game, for the box/drives/officials parsers in `cfb/cfb_ncaa_box.py`:
 |---|---|---|
 | `mfb_drives_5362283.html` | Drives | <https://stats.ncaa.org/contests/5362283/drives> |
 | `mfb_team_stats_5362283.html` | Team Stats (by period) | <https://stats.ncaa.org/contests/5362283/team_stats> |
+| `mfb_team_stats_6403210.html` | Team Stats of a five-overtime game (South Dakota @ Southern Ill.), from ncaa-mfb-football-raw `mfb/raw/2026`, captured 2026-08-19; the page's form tokens are blanked | <https://stats.ncaa.org/contests/6403210/team_stats> |
 | `mfb_individual_stats_5362283.html` | Individual Stats | <https://stats.ncaa.org/contests/5362283/individual_stats> |
+| `mfb_individual_stats_3213331.html` | Individual Stats, an opponent outside the NCAA (Virginia-Lynchburg at South Carolina St., fall 2023; from the `ncaa-mfb-football-raw` bundle captured 2026-08-20) | <https://stats.ncaa.org/contests/3213331/individual_stats> |
 | `mfb_officials_5362283.html` | Officials | <https://stats.ncaa.org/contests/5362283/officials> |
 | `mfb_box_score_5362283.html` | Box Score (linescore + game info) | <https://stats.ncaa.org/contests/5362283/box_score> |
 
@@ -84,6 +87,8 @@ Consumed by `tests/cfb/test_cfb_ncaa_pbp.py` and `test_cfb_ncaa_cfbfastr.py`.
 | file | contest_id | game (page date) | variant pinned | source URL |
 |---|---|---|---|---|
 | `mfb_play_by_play_1735106.html` | 1735106 | Villanova @ Colgate (2019, 34-14) | 2019-era text: `"for loss of N yards"`, a fumble advance with a later `"for 1 yard"` clause, `"to the 50 yardline"` | <https://stats.ncaa.org/contests/1735106/play_by_play> |
+| `mfb_play_by_play_230304.html` | 230304 | South Dakota St. @ Missouri St. (2015) | two tacklers with nothing between their names: `"(Jesse BobbitJe Ryan Butler)"`; the page's form tokens are blanked | <https://stats.ncaa.org/contests/230304/play_by_play> |
+| `mfb_play_by_play_1737981.html` | 1737981 | Jacksonville St. @ UT Martin (2019) | the same on the 2019 pages: `"(DJ ColemanTyre McKinney)"`; form tokens blanked | <https://stats.ncaa.org/contests/1737981/play_by_play> |
 | `mfb_play_by_play_6386303.html` | 6386303 | WestConn @ New Haven (2025-10-11, 0-69) | 6-letter side code (`WSTCNN25`); sacks and kneels read `"for loss of N yards"` | <https://stats.ncaa.org/contests/6386303/play_by_play> |
 | `mfb_play_by_play_6396796.html` | 6396796 | Auburn @ Oklahoma (2025-09-20, 17-24) | play text writes side codes the drive headers never use (`"OU36"` for the headers' `OKL`) | <https://stats.ncaa.org/contests/6396796/play_by_play> |
 | `mfb_play_by_play_6386333.html` | 6386333 | Tulane @ Tulsa (2025-09-27, 31-14) | the text's side code starts with the OTHER team's header code (`"TULANE30"` vs Tulsa `TUL`, Tulane `TLN`), so a prefix match is confidently wrong | <https://stats.ncaa.org/contests/6386333/play_by_play> |
@@ -96,6 +101,14 @@ Consumed by `tests/cfb/test_cfb_ncaa_pbp.py` and `test_cfb_ncaa_cfbfastr.py`.
 | `mfb_play_by_play_6386300.html` | 6386300 | New Haven @ Saginaw Valley (2025-11-22) | own-side vote determinism (NC9): the game whose `yards_to_goal` flipped with `PYTHONHASHSEED` between two identical season builds on main | <https://stats.ncaa.org/contests/6386300/play_by_play> |
 | `mfb_play_by_play_1736435.html` | 1736435 | SFA @ Lamar University (2019-09-28, 24-17) | side code ending in a digit: `"SFA225"` is `SFA2` + 25 | <https://stats.ncaa.org/contests/1736435/play_by_play> |
 | `mfb_play_by_play_1735539.html` | 1735539 | Shorter @ ETSU (2019-09-07, 10-48) | hyphenated side code `SU-ETSU` (drive titles + yard lines) | <https://stats.ncaa.org/contests/1735539/play_by_play> |
+
+## Tackler groups with the rosters' reading (2026-12-26)
+
+`tackler_groups.csv`: 400 of the 3,142 different tackler groups, by random draw, that the parser of 2026-12-26 could
+not read on the pages of 2013 to 2026 although the players are on the two teams' rosters. `tackler_1` and `tackler_2` are the one way to cut the
+group into names on those rosters (`mfb/rosters/parquet` in `ncaa-mfb-football-raw`: full names, or an initial or a
+surname alone where the page prints no more). Nothing in the file comes from the parser. Consumed by
+`tests/cfb/test_cfb_ncaa_pbp.py`: a group reads as here or not at all.
 
 ## Parsed bundles (NC12-NC15, vendored 2026-09-19)
 

@@ -111,7 +111,8 @@ def main() -> None:
     _report("STOLEN_BASE", j["sb_run_value"].to_numpy(), j["runs_stolen_on_running_act"].to_numpy())
 
     # -- ② catcher blocking (mirror test_mlb_catcher_defense_oracle) --------
-    mine = mlb_catcher_blocking(pitches)
+    # Every wild pitch and passed ball StatsAPI recorded: the pitch text tells fewer than 1 in 10.
+    mine = mlb_catcher_blocking(pitches, pl.read_parquet(FIX / "loose_ball_runners_2024.parquet"))
     sav = pl.read_parquet(FIX / "lb_catcher_blocking_2024.parquet").with_columns(
         pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("catcher_id")
     )

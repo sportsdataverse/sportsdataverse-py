@@ -235,9 +235,10 @@ def repair_espn_pbp_order(pbp: pl.DataFrame, *, games: Iterable[int | str] | Non
     or the frame came in another order than the array order) gets its ``home_score`` / ``away_score`` summed
     again inside each tick in the repaired order (the builders' rule, crediting ``home_team_id`` /
     ``away_team_id``), from the score entering the tick: the tick's lowest score less that row's points, so
-    the result does not depend on the order the rows came in, and the rebuilt score never dips. A game that keeps ESPN's posted scores
-    (``score_source`` ``"espn"``, or no ``score_source``) keeps its score columns: a moved basket carries the
-    score ESPN posted after its free throw, and the score dips. The ``helper_<lg>_play_by_play(...,
+    the result does not depend on the order the rows came in, and the rebuilt score never dips. A game
+    whose ESPN scores are kept or patched (``score_source`` ``"espn"`` or ``"patched"``, or no
+    ``score_source``) keeps its score columns: a moved basket carries the score of the row it was posted
+    on, after its free throw, and the score dips. The ``helper_<lg>_play_by_play(...,
     order_repairs=True)`` builders repair only rebuilt games; pass ``games=`` to do the same.
 
     Args:

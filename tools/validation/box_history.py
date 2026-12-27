@@ -1,6 +1,7 @@
 """Collect the four most recent weekly box reports without substituting manual runs.
 
 Run python -m tools.validation.box_history DIRECTORY with gh authenticated.
+The directory retains an immutable run manifest beside each verified report.
 The JSON summary is informational. A full window permits review, never a new floor.
 """
 
@@ -24,8 +25,12 @@ def _report(run, audit):
         raise ValueError("retried or incomplete run")
     rid = run["id"]
     files = [item for item in pages(f"runs/{rid}/artifacts", "artifacts", audit) if item["name"] == f"box-report-{rid}"]
-    if len(files) != 1 or files[0]["expired"]:
-        raise ValueError("missing, duplicate or expired report")
+    if not files:
+        raise ValueError("missing report")
+    if len(files) != 1:
+        raise ValueError("duplicate report")
+    if files[0]["expired"]:
+        raise ValueError("expired report")
     item = files[0]
     if item["workflow_run"]["head_sha"] != run["head_sha"] or item["workflow_run"]["id"] != rid:
         raise ValueError("report from another run")
@@ -42,7 +47,17 @@ def _report(run, audit):
         raise ValueError("report outside run dates")
     if not isinstance(report["complete"], bool) or set(report["sources"]) != set(SOURCES):
         raise ValueError("inconsistent sources or completion flag")
-    return day, content
+    return day, content, {"artifact_id": item["id"], "archive_digest": item["digest"]}
+
+
+def _retain(path, content):
+    """Never replace evidence from an earlier audit or accept a different local copy."""
+    try:
+        with path.open("xb") as stream:
+            stream.write(content)
+    except FileExistsError:
+        if path.read_bytes() != content:
+            raise ValueError(f"local copy differs: {path.name}") from None
 
 
 def collect(runs, audit, directory: Path):
@@ -60,18 +75,25 @@ def collect(runs, audit, directory: Path):
         entry = {"run": run["id"], "revision": run["head_sha"], "created": run["created_at"]}
         entries.append(entry)
         try:
-            day, content = _report(run, audit)
+            day, content, provenance = _report(run, audit)
             if day in seen:
                 raise ValueError("duplicate report date")
             seen.add(day)
             path = directory / f"box-{day}-{int(run['id'])}.json"
-            if path.exists() and path.read_bytes() != content:
-                raise ValueError("local copy differs")
-            if not path.exists():
-                path.write_bytes(content)
+            _retain(path, content)
+            manifest = {
+                **entry,
+                **provenance,
+                "attempt": run["run_attempt"],
+                "date": day.isoformat(),
+                "report": path.name,
+                "sha256": hashlib.sha256(content).hexdigest(),
+            }
+            # A sidecar must not match the box-*.json report glob.
+            proof = directory / f"provenance-{int(run['id'])}.json"
+            _retain(proof, (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode())
             paths.append(path)
-            entry["date"] = day.isoformat()
-            entry["sha256"] = hashlib.sha256(content).hexdigest()
+            entry.update(manifest)
         except (ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
             entry["unverified"] = str(exc)
 

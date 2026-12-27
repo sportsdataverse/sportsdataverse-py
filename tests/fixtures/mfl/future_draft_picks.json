@@ -1,0 +1,264 @@
+{
+ "version": "1.0",
+ "futureDraftPicks": {
+  "franchise": [
+   {
+    "futureDraftPick": [
+     {
+      "year": "2021",
+      "round": "1",
+      "originalPickFor": "0001"
+     },
+     {
+      "round": "2",
+      "year": "2021",
+      "originalPickFor": "0001"
+     },
+     {
+      "year": "2021",
+      "round": "3",
+      "originalPickFor": "0001"
+     },
+     {
+      "originalPickFor": "0001",
+      "round": "4",
+      "year": "2021"
+     }
+    ],
+    "id": "0001"
+   },
+   {
+    "id": "0002",
+    "futureDraftPick": [
+     {
+      "originalPickFor": "0002",
+      "round": "1",
+      "year": "2021"
+     },
+     {
+      "originalPickFor": "0002",
+      "year": "2021",
+      "round": "4"
+     },
+     {
+      "round": "4",
+      "year": "2021",
+      "originalPickFor": "0012"
+     },
+     {
+      "originalPickFor": "0006",
+      "year": "2021",
+      "round": "3"
+     },
+     {
+      "originalPickFor": "0006",
+      "year": "2021",
+      "round": "4"
+     },
+     {
+      "originalPickFor": "0004",
+      "year": "2021",
+      "round": "3"
+     }
+    ]
+   },
+   {
+    "id": "0003",
+    "futureDraftPick": [
+     {
+      "year": "2021",
+      "round": "3",
+      "originalPickFor": "0003"
+     },
+     {
+      "originalPickFor": "0014",
+      "round": "2",
+      "year": "2021"
+     },
+     {
+      "year": "2021",
+      "round": "4",
+      "originalPickFor": "0004"
+     }
+    ]
+   },
+   {
+    "futureDraftPick": [
+     {
+      "round": "1",
+      "year": "2021",
+      "originalPickFor": "0004"
+     },
+     {
+      "originalPickFor": "0004",
+      "year": "2021",
+      "round": "2"
+     }
+    ],
+    "id": "0004"
+   },
+   {
+    "id": "0005",
+    "futureDraftPick": [
+     {
+      "originalPickFor": "0005",
+      "year": "2021",
+      "round": "1"
+     },
+     {
+      "originalPickFor": "0005",
+      "round": "3",
+      "year": "2021"
+     },
+     {
+      "round": "4",
+      "year": "2021",
+      "originalPickFor": "0005"
+     }
+    ]
+   },
+   {
+    "id": "0006",
+    "futureDraftPick": [
+     {
+      "originalPickFor": "0006",
+      "round": "1",
+      "year": "2021"
+     },
+     {
+      "year": "2021",
+      "round": "2",
+      "originalPickFor": "0006"
+     }
+    ]
+   },
+   {
+    "id": "0007",
+    "futureDraftPick": [
+     {
+      "round": "1",
+      "year": "2021",
+      "originalPickFor": "0007"
+     },
+     {
+      "originalPickFor": "0007",
+      "year": "2021",
+      "round": "2"
+     },
+     {
+      "originalPickFor": "0007",
+      "year": "2021",
+      "round": "3"
+     },
+     {
+      "year": "2021",
+      "round": "4",
+      "originalPickFor": "0007"
+     }
+    ]
+   },
+   {
+    "futureDraftPick": [
+     {
+      "year": "2021",
+      "round": "1",
+      "originalPickFor": "0014"
+     },
+     {
+      "round": "3",
+      "year": "2021",
+      "originalPickFor": "0014"
+     },
+     {
+      "originalPickFor": "0008",
+      "year": "2021",
+      "round": "3"
+     },
+     {
+      "year": "2021",
+      "round": "3",
+      "originalPickFor": "0009"
+     },
+     {
+      "year": "2021",
+      "round": "4",
+      "originalPickFor": "0014"
+     },
+     {
+      "originalPickFor": "0003",
+      "round": "1",
+      "year": "2021"
+     },
+     {
+      "year": "2021",
+      "round": "2",
+      "originalPickFor": "0003"
+     },
+     {
+      "round": "4",
+      "year": "2021",
+      "originalPickFor": "0003"
+     },
+     {
+      "originalPickFor": "0008",
+      "year": "2021",
+      "round": "4"
+     }
+    ],
+    "id": "0008"
+   },
+   {
+    "id": "0009",
+    "futureDraftPick": [
+     {
+      "year": "2021",
+      "round": "1",
+      "originalPickFor": "0009"
+     },
+     {
+      "round": "2",
+      "year": "2021",
+      "originalPickFor": "0009"
+     },
+     {
+      "originalPickFor": "0009",
+      "round": "4",
+      "year": "2021"
+     }
+    ]
+   },
+   {
+    "futureDraftPick": [
+     {
+      "originalPickFor": "0010",
+      "round": "1",
+      "year": "2021"
+     },
+     {
+      "round": "2",
+      "year": "2021",
+      "originalPickFor": "0010"
+     },
+     {
+      "round": "3",
+      "year": "2021",
+      "originalPickFor": "0010"
+     },
+     {
+      "originalPickFor": "0010",
+      "year": "2021",
+      "round": "4"
+     }
+    ],
+    "id": "0010"
+   }
+  ]
+ },
+ "encoding": "utf-8",
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "TYPE": "futureDraftPicks",
+  "JSON": "1"
+ }
+}

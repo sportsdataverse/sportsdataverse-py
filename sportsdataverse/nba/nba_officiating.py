@@ -216,6 +216,12 @@ NBA_REFEREE_REPLAY_SCHEMA = pl.Schema(
 )
 
 
+# What the feed sends for a league it holds nothing on for a date: ``Table1`` inside ``Table``,
+# as a pair. Seen for the G League and WNBA in 2015-16 and 2016-17, for the days before the feed's
+# first (2015-12-02), for April 2020, and for a date whose crews are not posted yet.
+_NO_RECORD_BLOCK = {"Table": {"rows": [], "Table1": ["rows", []]}}
+
+
 def _gid(game_id: str | int) -> str:
     """Zero-pad a caller-supplied game id to 10 digits, checked before it builds a URL.
 
@@ -831,7 +837,9 @@ def nba_referee_assignments(
         A date with no games for the requested league is not an error -- the endpoint
         always returns a 200 with an empty ``rows`` list for that league's block, so
         ``result["officials"]`` and ``result["replay_center"]`` come back as zero-row
-        DataFrames rather than raising ``NoDataError``. Because every league's block is
+        DataFrames rather than raising ``NoDataError``. So do a league the feed does not
+        cover that far back and a date whose crews are not posted yet (the league posts
+        them the morning of the games). Because every league's block is
         always present, a response without it is treated as a failed fetch.
 
     Example:
@@ -875,12 +883,13 @@ def nba_referee_assignments(
     payload = _official_json(resp, f"{_ASSIGN_URL}?date={day}")
 
     # The feed carries nba, gl and wnba blocks, each with Table and Table1 holding a
-    # ``rows`` list, on every date (zero rows on a day without games), so anything
-    # else is an error envelope or a changed schema -- never an empty day. Checked
-    # before the raw return too, so a raw capture never stores an error envelope.
+    # ``rows`` list, on every date (zero rows on a day without games), or exactly
+    # ``_NO_RECORD_BLOCK`` where it holds nothing. Anything else is an error envelope
+    # or a changed schema -- never an empty day. Checked before the raw return too,
+    # so a raw capture never stores an error envelope.
     def _valid(lg: str) -> bool:
         b = payload.get(lg)
-        return (
+        return b == _NO_RECORD_BLOCK or (
             isinstance(b, dict)
             and all(
                 isinstance(b.get(t), dict)

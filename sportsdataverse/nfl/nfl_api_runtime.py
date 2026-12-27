@@ -16,7 +16,7 @@ ESPN-aware error handling) rather than calling :mod:`requests` directly.
 from __future__ import annotations
 
 import sys as _sys
-from typing import Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Dict, List, Optional, Union
 
 from sportsdataverse._codegen_runtime import _json_body, _transport_errors
 from sportsdataverse.dl_utils import _DownloadOptions, download
@@ -25,6 +25,11 @@ from sportsdataverse.nfl.nfl_games import nfl_headers_gen
 
 if _sys.version_info >= (3, 11):
     from typing import Unpack as _Unpack
+
+if TYPE_CHECKING:
+    import requests
+
+    from sportsdataverse.cache import CachedResponse
 
 
 __all__ = ["_get", "_bool_str"]
@@ -40,6 +45,20 @@ def _bool_str(value: Optional[bool]) -> Optional[str]:
     if value is None:
         return None
     return str(value).lower()
+
+
+def _fetch(
+    url: str,
+    params: dict | None = None,
+    headers: dict[str, str] | None = None,
+    **kwargs: _Unpack[_DownloadOptions],
+) -> requests.Response | CachedResponse:
+    """One ``api.nfl.com`` answer, minting a token when ``headers`` is ``None``; raises as :func:`_get` does."""
+    if headers is None:
+        headers = nfl_headers_gen()
+    clean = {k: v for k, v in (params or {}).items() if v is not None}
+    with _transport_errors(url):
+        return download(url=url, params=clean, headers=headers, **kwargs)
 
 
 def _get(
@@ -69,12 +88,7 @@ def _get(
             204/205) or not JSON, or an object carrying a non-empty GraphQL ``errors``
             list (a partial answer is an unknown one).
     """
-    if headers is None:
-        headers = nfl_headers_gen()
-    clean = {k: v for k, v in (params or {}).items() if v is not None}
-    with _transport_errors(url):
-        resp = download(url=url, params=clean, headers=headers, **kwargs)
-    body = _json_body(resp, url)
+    body = _json_body(_fetch(url, params, headers, **kwargs), url)
     if isinstance(body, dict) and body.get("errors"):
         raise AssetFetchError(f"{url} answered with GraphQL errors: {str(body['errors'])[:200]}")
     return body

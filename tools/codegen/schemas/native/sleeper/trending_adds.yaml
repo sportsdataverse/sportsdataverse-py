@@ -2,7 +2,7 @@ columns:
 - description: ''
   name: count
   type: integer
-- description: ''
+- description: "Sleeper player id; joins to `sleeper_players`."
   name: player_id
   type: character
 kind: dataframe

@@ -23,7 +23,7 @@ import pytest
 
 from tools.validation import cli
 from tools.validation.checks import raw_capture as rc
-from tools.validation.raw_repo import EMPTY_BLOB, RawRepo, load_schedule
+from tools.validation.raw_repo import EMPTY_BLOB, Entry, RawRepo, load_schedule
 
 FIX = Path(__file__).parent / "fixtures" / "raw_captures"
 ESPN = "nfl/espn/raw/2026"
@@ -350,6 +350,7 @@ def test_baseline_worse_guards_only_gated_shares():
     assert not rc.baseline_worse(("families", "f", "top", "k", "types", "empty"), 1.0, 0.9)
     assert not rc.baseline_worse(("families", "f", "top", "k", "present"), 0.8, 0.6)  # never gated
     assert not rc.baseline_worse(("families", "f", "n_files"), 150, 140)
+    assert rc.baseline_worse(("families", "f", "n_files"), 150, 19)  # its required keys would stop being checked
 
 
 def test_pregame_captures_are_never_sampled(setup, monkeypatch):
@@ -401,6 +402,27 @@ SINGLES = [
     ("pwhl_raw", "final", "pwhl_final_18.json.gz", "18"),
     ("pwhl_raw", "raw", "pwhl_raw_142.json.gz", "142"),
     ("mlb_raw", "statsapi", "mlb_statsapi_824445.json.gz", "824445"),
+    ("nba_stats_raw", "playbyplayv3", "nba_stats_playbyplayv3_0022600433.json.gz", "0022600433"),
+    (
+        "nba_stats_raw",
+        "boxscoretraditionalv3_period",
+        "nba_stats_boxscoretraditionalv3_period_0022600437.json.gz",
+        "0022600437",
+    ),
+    ("nba_stats_raw", "hustlestatsboxscore", "nba_stats_hustlestatsboxscore_0022600397.json.gz", "0022600397"),
+    (
+        "wnba_stats_raw",
+        "boxscoretraditionalv3",
+        "wnba_stats_boxscoretraditionalv3_1022600239.json.gz",
+        "1022600239",
+    ),
+    ("wnba_stats_raw", "boxscoresummaryv2", "wnba_stats_boxscoresummaryv2_1022600050.json.gz", "1022600050"),
+    ("ncaa_mbb_raw", "raw", "ncaa_mbb_raw_6634733.json.gz", "6634733"),
+    ("ncaa_mbb_raw", "json", "ncaa_mbb_json_6645197.json.gz", "6645197"),
+    ("ncaa_wbb_raw", "raw", "ncaa_wbb_raw_6642207.json.gz", "6642207"),
+    ("ncaa_wbb_raw", "json", "ncaa_wbb_json_6639716.json.gz", "6639716"),
+    ("ncaa_mfb_raw", "raw", "ncaa_mfb_raw_6599413.json.gz", "6599413"),
+    ("ncaa_mfb_raw", "json", "ncaa_mfb_json_6620497.json.gz", "6620497"),
 ]
 
 
@@ -631,3 +653,209 @@ def test_a_completed_game_saved_before_it_ended_is_an_error(tmp_path):
     assert f.sample == [{"id": "849817", "state": "Preview"}]
     # Its pregame keys never reach the drift check or a baseline.
     assert [gid for gid, _ in sigs] == ["824445"]
+
+
+#: The schedule fixtures' games of the types the NBA scraper owes: id -> (season, date, completed).
+NBA_STATS_ROWS = {
+    "0022500001": (2026, dt.date(2025, 10, 21), True),
+    "0042500121": (2026, dt.date(2026, 4, 18), True),
+    "0052500111": (2026, dt.date(2026, 4, 14), True),
+    "0062500001": (2026, dt.date(2025, 12, 16), True),
+    "0022600001": (2027, dt.date(2026, 10, 20), True),
+    "0062600001": (2027, dt.date(2026, 12, 11), True),
+    "0022600438": (2027, dt.date(2026, 12, 26), False),
+}
+
+
+def _nba_stats_repo(tmp_path: Path, extra: dict[str, Path] | None = None) -> tuple[RawRepo, dict]:
+    files = {
+        f"nba_stats/json/scheduleleaguev2/{y}.json": FIX / "nba_stats_schedule" / f"{y}.json" for y in (2026, 2027)
+    }
+    return _schedule_repo(tmp_path, "nba_stats_raw", {**files, **(extra or {})})
+
+
+def test_nba_stats_schedule_keeps_the_games_the_scraper_owes(tmp_path):
+    repo, spec = _nba_stats_repo(tmp_path)
+    sched = load_schedule(repo, spec)
+    # Preseason (0012500001, 0012600009) and All-Star (0032500004) games are saved in some seasons only.
+    assert {r[0]: r[1:] for r in sched.select("id", "season", "date", "completed").iter_rows()} == NBA_STATS_ROWS
+
+
+def test_newest_files_limits_a_per_season_schedule(tmp_path):
+    repo, spec = _nba_stats_repo(tmp_path)
+    assert load_schedule(repo, {**spec, "newest_files": 1}).get_column("season").unique().to_list() == [2027]
+
+
+def test_captures_of_games_the_schedule_leaves_out_are_not_orphans(tmp_path):
+    pbp = "nba_stats/json/playbyplayv3/2027"
+    real = FIX / "single" / "nba_stats_playbyplayv3_0022600433.json.gz"
+    repo, _ = _nba_stats_repo(tmp_path, {f"{pbp}/{g}.json": real for g in ("0022600001", "0012600009")})
+    fam = rc.source_config("nba_stats_raw")["families"]["playbyplayv3"]
+    assert set(rc.list_family(repo, fam, [2026, 2027])[0]) == {"0022600001"}
+    # Without the family's pattern the preseason capture is listed, and would read as an orphan.
+    assert set(rc.list_family(repo, {**fam, "ids": ""}, [2026, 2027])[0]) == {"0022600001", "0012600009"}
+
+
+NCAA = FIX / "ncaa"
+NCAA_AS_OF = dt.date(2026, 12, 27)
+#: Completed 2025-26 men's games whose pages stats.ncaa.org never served whole.
+NCAA_MBB_KNOWN = {"6460633", "6481323", "6484874"}
+
+
+def _ncaa_root(tmp_path: Path) -> Path:
+    """A checkouts root with the men's college store's real crosswalks beside the ESPN store's real schedule."""
+    root = tmp_path / "checkouts"
+    sources = rc.load_config()["sources"]
+    xwalk = root / sources["ncaa_mbb_raw"]["checkout"] / "mbb" / "xwalk" / "espn_game_id"
+    xwalk.mkdir(parents=True)
+    shutil.copyfile(NCAA / "mbb_xwalk_2026.json", xwalk / "2026.json")
+    (xwalk / "2027.json").write_bytes(gzip.decompress((NCAA / "mbb_xwalk_2027.json.gz").read_bytes()))
+    espn = root / sources["mbb_raw"]["checkout"] / "mbb"
+    espn.mkdir(parents=True)
+    shutil.copyfile(NCAA / "mbb_schedule_master.parquet", espn / "mbb_schedule_master.parquet")
+    for name in ("ncaa_mbb_raw", "mbb_raw"):
+        _git(root / sources[name]["checkout"], "init", "-q")
+        _commit(root / sources[name]["checkout"])
+    return root
+
+
+def _edit_crosswalk(root: Path, fn) -> None:
+    repo = root / rc.load_config()["sources"]["ncaa_mbb_raw"]["checkout"]
+    path = repo / "mbb/xwalk/espn_game_id/2027.json"
+    path.write_text(json.dumps(fn(json.loads(path.read_text(encoding="utf-8")))), encoding="utf-8")
+    _commit(repo)
+
+
+def _listed(ids) -> dict[str, Entry]:
+    return {i: Entry(path=f"{i}.json.gz", name=f"{i}.json.gz", oid="1") for i in ids}
+
+
+def test_ncaa_contests_take_date_and_result_from_the_espn_schedule(tmp_path):
+    cfg, _, sched, seasons = rc._prepare("ncaa_mbb_raw", _ncaa_root(tmp_path), NCAA_AS_OF)
+    assert seasons == [2026, 2027]
+    own = sched.filter(pl.col("id").is_not_null() & (pl.col("season") == 2027))
+    # The real store on 2026-12-26: 2,762 contests, 13 with no ESPN id and so no date.
+    assert own.height == 2762 and own.get_column("id").is_unique().all()
+    assert own.get_column("date").null_count() == own.filter(~pl.col("completed")).height == 13
+    # The parsed game's own line score carries its date.
+    parsed = json.loads(gzip.decompress((FIX / "single" / "ncaa_mbb_json_6645197.json.gz").read_bytes()))
+    played = dt.datetime.strptime(parsed["linescore"][0]["game_date"][:10], "%m/%d/%Y").date()
+    ((date, done),) = own.filter(pl.col("id") == "6645197").select("date", "completed").iter_rows()
+    assert done and (date - played).days in (0, 1)  # ESPN dates are UTC
+    # ESPN's games the store has no contest for stay, without an id: 8 of 2,757 completed ones.
+    lost = sched.filter(pl.col("id").is_null() & pl.col("completed"))
+    assert lost.height == 8
+    (f,) = rc.check_unlinked(cfg, sched, seasons, NCAA_AS_OF)
+    assert f.severity.value == "warn" and f.needs_judgment and f.actual == 8 and f.locator["lost_days"] == []
+
+
+def test_days_of_games_the_ncaa_scraper_never_found_are_an_error(tmp_path):
+    root = _ncaa_root(tmp_path)
+    _, _, before, _ = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    lost = set(
+        before.filter(pl.col("date").is_between(dt.date(2026, 12, 5), dt.date(2026, 12, 6)))
+        .get_column("id")
+        .drop_nulls()
+    )
+    _edit_crosswalk(root, lambda rows: [r for r in rows if r["contest_id"] not in lost])
+    cfg, _, sched, seasons = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    # Nothing the store lists is missing, so completeness alone is silent.
+    captured = _listed(sched.filter(pl.col("season") == 2027).get_column("id").drop_nulls())
+    fam = cfg["families"]["raw"]
+    assert rc.check_completeness(cfg, "raw", fam, sched, captured, True, [2027], NCAA_AS_OF) == []
+    (f,) = rc.check_unlinked(cfg, sched, seasons, NCAA_AS_OF)
+    assert f.severity.value == "error" and f.locator["season"] == 2027
+    assert f.actual == len(lost) + 8 and f.actual > 2 * f.expected
+    # Games newer than freshness_days are left to the scraper's backlog.
+    (f,) = rc.check_unlinked(cfg, sched, seasons, dt.date(2026, 12, 9))
+    assert f.severity.value == "warn"
+
+
+def test_one_lost_day_is_an_error_even_under_the_season_limit(tmp_path):
+    root = _ncaa_root(tmp_path)
+    _, _, before, _ = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    day = dt.date(2026, 12, 14)
+    lost = set(before.filter(pl.col("date") == day).get_column("id").drop_nulls())
+    _edit_crosswalk(root, lambda rows: [r for r in rows if r["contest_id"] not in lost])
+    cfg, _, sched, seasons = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    (f,) = rc.check_unlinked(cfg, sched, seasons, NCAA_AS_OF)
+    assert f.actual == len(lost) + 8 and f.actual < f.expected
+    assert f.severity.value == "error" and f.locator["lost_days"] == [str(day)]
+
+
+def test_a_new_season_is_late_from_its_opener_not_from_last_season(tmp_path):
+    cfg, _, sched, _ = rc._prepare("ncaa_mbb_raw", _ncaa_root(tmp_path), NCAA_AS_OF)
+    captured = _listed(sched.filter(pl.col("season") == 2026).get_column("id").drop_nulls())
+    opener = sched.filter((pl.col("season") == 2027) & pl.col("completed")).get_column("date").min()
+
+    def lag(days: int):
+        fam = cfg["families"]["raw"]
+        (f,) = rc.check_freshness(cfg, "raw", fam, sched, captured, opener + dt.timedelta(days=days))
+        return f
+
+    assert lag(2).severity.value == "info" and lag(2).actual == 2
+    assert lag(8).severity.value == "error" and lag(8).actual == 8
+
+
+def test_an_ncaa_scraper_that_stopped_is_an_error_not_the_off_season(tmp_path):
+    root = _ncaa_root(tmp_path)
+    _, _, before, _ = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    gone = set(before.filter(pl.col("date") > dt.date(2026, 12, 12)).get_column("id").drop_nulls())
+    _edit_crosswalk(root, lambda rows: [r for r in rows if r["contest_id"] not in gone])
+    cfg, _, sched, _ = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    captured = _listed(sched.get_column("id").drop_nulls())
+    as_of = dt.date(2026, 12, 23)
+    (f,) = rc.check_freshness(cfg, "raw", cfg["families"]["raw"], sched, captured, as_of)
+    assert f.severity.value == "error" and f.actual == 10
+    # Without the second source the same store reads as the off-season.
+    alone = sched.filter(pl.col("id").is_not_null())
+    (g,) = rc.check_freshness(cfg, "raw", cfg["families"]["raw"], alone, captured, as_of)
+    assert g.severity.value == "info" and "off-season" in g.message
+
+
+def test_known_missing_games_are_the_only_ones_excused(tmp_path):
+    cfg, _, sched, _ = rc._prepare("ncaa_mbb_raw", _ncaa_root(tmp_path), NCAA_AS_OF)
+    assert set(cfg["known_missing"]) == NCAA_MBB_KNOWN and all(cfg["known_missing"].values())
+    fam = cfg["families"]["raw"]
+    due = set(sched.filter((pl.col("season") == 2026) & pl.col("completed")).get_column("id").drop_nulls())
+    assert NCAA_MBB_KNOWN < due and len(due) == 6
+    run = lambda c, ids: rc.check_completeness(c, "raw", fam, sched, _listed(ids), True, [2026], NCAA_AS_OF)  # noqa: E731
+    assert run(cfg, due - NCAA_MBB_KNOWN) == []
+    (f,) = run({**cfg, "known_missing": {}}, due - NCAA_MBB_KNOWN)
+    assert {r["id"] for r in f.sample} == NCAA_MBB_KNOWN
+    other = min(due - NCAA_MBB_KNOWN)
+    (f,) = run(cfg, due - NCAA_MBB_KNOWN - {other})
+    assert (f.expected, f.actual) == (3, 2)  # the excused three are neither owed nor counted as captured
+    assert [r["id"] for r in f.sample] == [other]
+
+
+def test_a_link_needs_the_second_schedule(tmp_path):
+    root = _ncaa_root(tmp_path)
+    shutil.rmtree(root / rc.load_config()["sources"]["mbb_raw"]["checkout"])
+    (f,) = rc.run_source("ncaa_mbb_raw", root=root, as_of=NCAA_AS_OF)
+    assert f.severity.value == "error" and "linked source mbb_raw (sportsdataverse/hoopR-mbb-raw)" in f.message
+    repo = RawRepo(root / rc.load_config()["sources"]["ncaa_mbb_raw"]["checkout"])
+    with pytest.raises(ValueError, match="mbb_raw"):
+        load_schedule(repo, rc.load_config()["sources"]["ncaa_mbb_raw"]["schedule"])
+
+
+def test_ncaa_football_keeps_its_own_dates_and_adds_espns_unlisted_games(tmp_path):
+    files = {"mfb/schedules/parquet/2027.parquet": NCAA / "mfb_schedule_2027.parquet"}
+    repo, spec = _schedule_repo(tmp_path, "ncaa_mfb_raw", files)
+    espn, espn_spec = _schedule_repo(
+        tmp_path, "cfb_raw", {"cfb/cfb_schedule_master.parquet": NCAA / "cfb_schedule_master.parquet"}
+    )
+    linked = load_schedule(espn, espn_spec)
+    sched = load_schedule(repo, spec, linked=linked)
+    own = sched.filter(pl.col("id").is_not_null())
+    # Two rows a game (one per team) become one; FCS games ESPN's FBS file lacks keep their own date and result.
+    assert own.height == 42 and own.get_column("completed").all() and own.get_column("date").null_count() == 0
+    fcs = own.filter(~pl.col("espn_game_id").is_in(linked.get_column("id").implode()).fill_null(False))
+    assert fcs.height > 0
+    # stats.ncaa.org files the 2026 season as 2027, so ESPN's season is shifted to match.
+    assert sched.get_column("season").unique().to_list() == [2027]
+    # An FCS game is ours alone, so it never counts towards the share of ESPN's games we have.
+    assert not fcs.get_column("linked_completed").any()
+    unlisted = sched.filter(pl.col("id").is_null())
+    assert unlisted.height == linked.height - (own.height - fcs.height)
+    assert unlisted.filter(~pl.col("completed")).height > 0  # bowls still to come

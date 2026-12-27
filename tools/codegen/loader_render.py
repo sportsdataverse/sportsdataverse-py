@@ -67,7 +67,14 @@ def build_loader_docstring(ld: spec.Loader, schemas: dict) -> str:
     # `seasons` argument. Documented rather than restamped -- rewriting the column
     # would make the frame disagree with the file it was read from, and downstream
     # partitioners key off this value.
-    if token and token.group(1) and any(c["name"] == "season" for c in schemas.get(ld.fn) or []):
+    shifted = token and token.group(1) and any(c["name"] == "season" for c in schemas.get(ld.fn) or [])
+    if shifted and ld.season_column == "start":
+        lines.append("")
+        lines.append("    .. note:: The ``season`` COLUMN carries the START year, the same value as")
+        lines.append("       the ``seasons`` argument, although the asset is named for the END year.")
+        lines.append("       Most sibling loaders stamp the END year, so normalize before joining")
+        lines.append("       on ``season`` across the two.")
+    elif shifted:
         off = int(token.group(1))
         lines.append("")
         lines.append("    .. warning:: The ``season`` COLUMN carries the END year -- it is the")

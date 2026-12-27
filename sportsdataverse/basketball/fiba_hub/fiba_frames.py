@@ -34,7 +34,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse._codegen_runtime import _as_pandas, _from_rows
 from sportsdataverse.basketball.fiba_hub import fiba_dtypes
 from sportsdataverse.dl_utils import underscore
 
@@ -118,10 +118,7 @@ def _frame(rows: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
     rows = [r for r in rows if r]
     if not rows:
         return pl.DataFrame()
-    try:
-        return pl.from_dicts(rows, infer_schema_length=None, strict=False)
-    except Exception:  # noqa: BLE001 -- a malformed body parses to nothing, never raises
-        return pl.DataFrame()
+    return _from_rows(rows)
 
 
 def _finish(
@@ -155,13 +152,15 @@ def _finish(
             if allnull:
                 casts.append(pl.col(col).cast(want))
                 continue
+            if code == "i" and series.dtype == pl.String:  # "12.0" is the number 12
+                series = series.str.replace(r"^\s*([+-]?\d+)\.0+\s*$", "${1}")
             try:
                 ok = series.cast(want, strict=True)
             except Exception:  # noqa: BLE001 -- keep the column as parsed rather than null the values
                 continue
             if code == "i" and not series.dtype.is_integer() and not ok.cast(series.dtype, strict=False).equals(series):
                 continue  # a fractional number is not an id
-            casts.append(pl.col(col).cast(want, strict=True))
+            casts.append(pl.lit(ok).alias(col))
         if casts:
             df = df.with_columns(casts)
         missing = [

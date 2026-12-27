@@ -24,7 +24,7 @@ Polars dataframe containing betting lines available for the available seasons.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Float64 | 247Sports referencing id for the recruit. |
+| `id` | Float64 | Id of the game in the odds data, shared by all of its rows. Equal to `game_id` on part of the 2020 and later rows, a different number before that. |
 | `game_id` | Int64 | ESPN game identifier. |
 | `season` | Float64 | Season (4-digit year). |
 | `game_desc` | String | Human-readable description of the game, typically including team names and context. |
@@ -93,15 +93,15 @@ one row per matched player, carrying `espn_team_id` / `fox_team_id` provenance p
 | `person_key` | String | Normalized player-name join key: 'Last, First' flipped, lowercased, ASCII-folded, punctuation stripped and runs of initials merged, so 'C.J.' and 'CJ' both give 'cj' (e.g. 'josh brown'). |
 | `espn_athlete_id` | Int64 | ESPN athlete id of the player; null when the player is not on the ESPN roster. |
 | `fox_athlete_id` | String | Fox Sports athlete id of the player, stored as text; null when the player has no Fox roster match. |
-| `yahoo_athlete_id` | String | Present but unpopulated in the published data (all null): the asset is built with providers=('espn', 'fox'), so no Yahoo ids are joined. |
-| `name` | String | Position name (e.g. `Quarterback`). |
+| `yahoo_athlete_id` | String | Yahoo Sports player id, such as "ncaaf.p.336280"; null when the player has no Yahoo roster match. |
+| `name` | String | Player's name as the matched rosters list it. |
 | `espn_jersey` | String | Jersey number from the ESPN roster, stored as text. |
-| `fox_jersey` | String |  |
+| `fox_jersey` | String | Jersey number from the Fox Sports roster; empty in the published file. |
 | `espn_position` | String | Position abbreviation from the ESPN roster (e.g., 'QB'); null when the player is not on the ESPN roster. |
 | `fox_position` | String | Position abbreviation from the Fox Sports roster (e.g. 'QB', 'OL', 'DB'); null when the player has no Fox roster match or Fox lists no position. |
-| `yahoo_position` | String | Present but unpopulated in the published data (all null): the asset is built with providers=('espn', 'fox'), so no Yahoo positions are joined. |
-| `match_method` | String | Combination of matched sources, e.g. "fox+bart" / "fox_only" / "bart_only" / "espn_only". |
-| `matched_sources` | String | Plus-joined provenance tag naming which rosters listed the player: 'espn+fox', 'espn' or 'fox'. The published asset is built without Yahoo, so 'yahoo' never appears. |
+| `yahoo_position` | String | Position abbreviation from the Yahoo Sports roster; null when the player has no Yahoo roster match. |
+| `match_method` | String | How the rosters were joined: "name" when the player was matched on name, "unmatched" when only one roster lists the player. |
+| `matched_sources` | String | Rosters that list the player, joined with a plus sign, such as "espn+fox+yahoo", "espn+fox" or "yahoo". |
 
 **Example**
 

@@ -76,6 +76,42 @@ wrappers), captured **2026-07-10**, ids pinned `Int64` at capture time. No synth
   `stuff_plus` to ~97.6, outside the ±0.5 target; centering on this broader out-of-training
   population is the more defensible choice for a "league average" reference).
 
+For the **2015–2024 private candidates**, these same 15 pitchers are part
+of training. Run
+`python -m tools.models.mlb_pitching.centering DOWNLOADS CANDIDATES OUTPUT.csv`
+to reproduce `centering_2024.csv` from the registered 2024 training release.
+The tool verifies the ordered inputs and matches the oracle events and
+predictors. It does not use subsequent seasons. Candidate SHA-256 digests:
+
+- Stuff+ `dc820f6cdca4d98937bbb75e905ed9e471b8a5eafa6d50c78137a3186733a65b`
+- Command+ `aa97eb8ca41b07b6ba53c25e6b9dece328d76f73e63d2e90a88ff98de7ce2895`
+
+The season mean is weighted by eligible pitches. Reweight full-season
+pitch-type means using the sample counts to measure the mix shift.
+The residual measures differences within types.
+
+| Candidate | Season mean | Mix shift | Within types | Sample mean |
+|---|---:|---:|---:|---:|
+| Stuff+ | 100.745 | −0.487 | +0.498 | 100.756 |
+| Command+ | 100.353 | −0.048 | +0.427 | 100.731 |
+
+Stuff+ misses even on the full season. For Command+, differences within
+pitch types push the sample outside the ±0.5 band. Both sample checks
+still fail. Do not use these shifts to recenter the models on the
+sample or replace independent forward evaluation.
+
+## `era_siera/pitcher_seasons.parquet` and `era_siera/league_seasons.parquet`
+
+- Source: `python -m tools.models.mlb_pitching.fit_era_siera collect`, 2026-12-27, regular seasons 2015-2026.
+- `pitcher_seasons` (9,836 rows): batters faced, strikeouts, walks, batted balls and ground balls from the
+  `load_mlb_statcast` releases, and outs, earned runs and batters faced (`retro_bf`) from
+  `load_mlb_retrosheet_pitching`, joined on the MLB id through the Chadwick register. No pitcher is missing on
+  either side, and the 2024 ERAs equal Savant's (`savant_expected_stats_2024.parquet`, 366 pitchers, two decimals)
+  to within 0.006.
+- `league_seasons` (12 rows): league wOBA and expected wOBA, and the runs a plate appearance gains per 1.000 of wOBA.
+- The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
+  may contact Retrosheet at "www.retrosheet.org".
+
 ## Deferred (not captured): `stuff_plus_leaderboard_sample_2024.parquet`
 
 The plan called for a small hand-entered sample from a **public published Stuff+ leaderboard**
@@ -112,3 +148,34 @@ releases are separate captures. Their coverage and exact rates can differ.
 The held-out seasons clear the 0.04 Command+ floor and miss the 0.20 Stuff+
 floor. Recalibration cannot change these ranks. Leave the weights in place
 while both signed rank failures and calibration are reviewed.
+
+The denominator check compares Savant pitches, regular-season event counts
+and eligible model pitches for each pitcher and pitch type. Equal totals do
+not establish equal event identities. Keep all matched arsenals in the gate.
+
+| Stuff+ on equal counts | Arsenals | Savant rank correlation | Event prevention rank correlation |
+|---|---:|---:|---:|
+| 2024 fixture | 28 | −0.3665 | −0.3623 |
+| 2025 | 384 | 0.0492 | 0.0555 |
+| 2026 | 348 | 0.0081 | 0.0300 |
+
+The largest 2024 gaps both involve curveballs with all three counts equal.
+Pitcher 607625 had 503 pitches and ranked 37th on Stuff+ against third on
+both references. Pitcher 605483 had 462 pitches and ranked 41st on Command+
+against first on both. Removing count differences leaves both 2024 rank
+failures and both later Stuff+ failures in place.
+
+Run `python -m tools.models.mlb_pitching.component_audit` to recompute
+the largest gaps across all 42 matched arsenals. For each pitch, convert
+the shipped tree contributions from batting run value to pitcher Plus
+points and check that the sum with the bias reproduces the public score.
+For 607625, horizontal movement (−2.53) and spin (−1.88) reduced Stuff+
+to 97.93 on average. For 605483, horizontal location (−3.18), throwing
+hand (−2.59) and vertical location (−2.17) outweighed positive Command+
+contributions including distance from center (+3.14). The mean was 98.15.
+
+Resampling games 2,000 times gave 95% intervals of 96.78–99.08 (33 games)
+and 97.14–99.02 (20 games) respectively. These describe mean scores for
+the selected cases. They cannot establish causal effects or quantify
+out-of-sample rank uncertainty. Keep the full signed rank checks and
+require an untouched season before considering changes.

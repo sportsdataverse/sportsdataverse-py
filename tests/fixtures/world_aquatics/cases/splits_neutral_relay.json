@@ -1,0 +1,716 @@
+{
+ "DisciplineName": "Men's 4x100m Medley Relay",
+ "EventName": "Olympic Games Tokyo 2020",
+ "SportCode": "SW",
+ "Id": "452ad4ce-feca-44ec-8a13-f8a468269795",
+ "Heats": [
+  {
+   "Name": "Final",
+   "PhaseName": "Finals",
+   "SportCode": "SW",
+   "UtcDateTime": "2021-08-01T02:46:46",
+   "IsSummary": false,
+   "ResultStatus": "OFFICIAL",
+   "Results": [
+    {
+     "Lane": 1,
+     "RecordType": "WR",
+     "SubResults": [
+      {
+       "RT": "0.50",
+       "Splits": [
+        {
+         "Time": "25.21",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.21"
+        },
+        {
+         "Time": "52.31",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.10"
+        }
+       ],
+       "Points": 973,
+       "Time": "52.31",
+       "HeatRank": 1,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "MURPHY Ryan",
+       "AthleteResultAge": 26,
+       "PersonId": "f6930109-ccb3-44d6-ad5b-8ae5bdc13d16"
+      },
+      {
+       "RT": "0.18",
+       "Splits": [
+        {
+         "Time": "01:19.00",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "26.69"
+        },
+        {
+         "Time": "01:50.80",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "31.80"
+        }
+       ],
+       "Time": "1:50.80",
+       "HeatRank": 1,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "ANDREW Michael",
+       "AthleteResultAge": 22,
+       "PersonId": "236b1fd2-5a01-456f-9ec0-49cdce0344e6"
+      },
+      {
+       "RT": "0.23",
+       "Splits": [
+        {
+         "Time": "02:13.48",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "22.68"
+        },
+        {
+         "Time": "02:39.83",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "26.35"
+        }
+       ],
+       "Time": "2:39.83",
+       "HeatRank": 1,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "DRESSEL Caeleb",
+       "AthleteResultAge": 24,
+       "PersonId": "7678b6fd-787d-4168-a4b0-9ac07411d82e"
+      },
+      {
+       "RT": "0.04",
+       "Splits": [
+        {
+         "Time": "03:01.77",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "21.94"
+        },
+        {
+         "Time": "03:26.78",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "25.01"
+        }
+       ],
+       "Time": "3:26.78",
+       "HeatRank": 1,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "APPLE Zach",
+       "AthleteResultAge": 24,
+       "PersonId": "e41a991f-6eb8-403d-817b-d15899215ca4"
+      }
+     ],
+     "Splits": [],
+     "Points": 1007,
+     "Time": "3:26.78",
+     "Rank": 1,
+     "HeatRank": 1,
+     "NAT": "USA",
+     "NATName": "United States of America",
+     "MedalTag": "G"
+    },
+    {
+     "Lane": 3,
+     "SubResults": [
+      {
+       "RT": "0.53",
+       "Splits": [
+        {
+         "Time": "25.68",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.68"
+        },
+        {
+         "Time": "52.82",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.14"
+        }
+       ],
+       "Points": 945,
+       "Time": "52.82",
+       "HeatRank": 4,
+       "NAT": "RUS",
+       "NATName": "Russia",
+       "FullName": "RYLOV Evgeny",
+       "AthleteResultAge": 24,
+       "PersonId": "7da7d98d-eec4-4891-af0d-bced96673b9b"
+      },
+      {
+       "RT": "0.11",
+       "Splits": [
+        {
+         "Time": "01:19.91",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "27.09"
+        },
+        {
+         "Time": "01:51.88",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "31.97"
+        }
+       ],
+       "Time": "1:51.88",
+       "HeatRank": 4,
+       "NAT": "RUS",
+       "NATName": "Russia",
+       "FullName": "PRIGODA Kirill",
+       "AthleteResultAge": 25,
+       "PersonId": "1c076085-c3ab-4304-ad52-4bbb74ed449a"
+      },
+      {
+       "RT": "0.25",
+       "Splits": [
+        {
+         "Time": "02:15.17",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "23.29"
+        },
+        {
+         "Time": "02:42.19",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "27.02"
+        }
+       ],
+       "Time": "2:42.19",
+       "HeatRank": 4,
+       "NAT": "RUS",
+       "NATName": "Russia",
+       "FullName": "MINAKOV Andrei",
+       "AthleteResultAge": 19,
+       "PersonId": "40aada0a-5d0b-4de7-94b8-3c5062b2c976"
+      },
+      {
+       "RT": "0.31",
+       "Splits": [
+        {
+         "Time": "03:04.42",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "22.23"
+        },
+        {
+         "Time": "03:29.22",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "24.80"
+        }
+       ],
+       "Time": "3:29.22",
+       "HeatRank": 4,
+       "NAT": "RUS",
+       "NATName": "Russia",
+       "FullName": "KOLESNIKOV Kliment",
+       "AthleteResultAge": 21,
+       "PersonId": "60163a2b-86c4-4625-8e73-32a5abb08c9f"
+      }
+     ],
+     "Splits": [],
+     "Points": 972,
+     "Time": "3:29.22",
+     "TimeBehind": "02.44",
+     "Rank": 4,
+     "HeatRank": 4,
+     "NAT": "ROC",
+     "NATName": "ROC"
+    }
+   ]
+  },
+  {
+   "Name": "Heats Summary",
+   "PhaseName": "Summary",
+   "SportCode": "SW",
+   "UtcDateTime": "2021-07-30T12:14:14",
+   "IsSummary": true,
+   "ResultStatus": "OFFICIAL",
+   "Results": [
+    {
+     "Lane": 5,
+     "SubResults": [
+      {
+       "RT": "0.53",
+       "Splits": [
+        {
+         "Time": "25.83",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.83"
+        },
+        {
+         "Time": "53.20",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.37"
+        }
+       ],
+       "Points": 925,
+       "Time": "53.20",
+       "HeatRank": 2,
+       "NAT": "ROC",
+       "NATName": "ROC",
+       "FullName": "TARASEVICH Grigory",
+       "AthleteResultAge": 25,
+       "PersonId": "cef3572c-7357-4eae-8d82-2547c352c810"
+      },
+      {
+       "RT": "0.38",
+       "Splits": [
+        {
+         "Time": "01:21.29",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "28.09"
+        },
+        {
+         "Time": "01:52.75",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "31.46"
+        }
+       ],
+       "Time": "1:52.75",
+       "HeatRank": 2,
+       "NAT": "ROC",
+       "NATName": "ROC",
+       "FullName": "CHUPKOV Anton",
+       "AthleteResultAge": 24,
+       "PersonId": "2f28abec-30ce-4d34-9ca8-14be08ba7afa"
+      },
+      {
+       "RT": "0.26",
+       "Splits": [
+        {
+         "Time": "02:16.32",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "23.57"
+        },
+        {
+         "Time": "02:43.95",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "27.63"
+        }
+       ],
+       "Time": "2:43.95",
+       "HeatRank": 2,
+       "NAT": "RUS",
+       "NATName": "Russia",
+       "FullName": "VEKOVISHCHEV Mikhail",
+       "AthleteResultAge": 22,
+       "PersonId": "6ef4e1ac-f3a3-4609-a58f-6ee60151f47d"
+      },
+      {
+       "RT": "0.23",
+       "Splits": [
+        {
+         "Time": "03:06.37",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "22.42"
+        },
+        {
+         "Time": "03:31.66",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "25.29"
+        }
+       ],
+       "Time": "3:31.66",
+       "HeatRank": 2,
+       "NAT": "RUS",
+       "NATName": "Russia",
+       "FullName": "GRINEV Vladislav",
+       "AthleteResultAge": 25,
+       "PersonId": "c08206ae-24c3-4fe7-af4d-94d621679100"
+      }
+     ],
+     "Splits": [],
+     "Points": 939,
+     "Time": "3:31.66",
+     "TimeBehind": "01.64",
+     "Rank": 3,
+     "HeatRank": 2,
+     "NAT": "ROC",
+     "NATName": "ROC",
+     "Qualified": "Q"
+    },
+    {
+     "Lane": 4,
+     "SubResults": [
+      {
+       "RT": "0.62",
+       "Splits": [
+        {
+         "Time": "25.70",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.70"
+        },
+        {
+         "Time": "53.51",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.81"
+        }
+       ],
+       "Points": 909,
+       "Time": "53.51",
+       "HeatRank": 4,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "ARMSTRONG Hunter",
+       "AthleteResultAge": 20,
+       "PersonId": "c92b419a-3306-4691-b5f2-c7670095e0a3"
+      },
+      {
+       "RT": "0.31",
+       "Splits": [
+        {
+         "Time": "01:21.33",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "27.82"
+        },
+        {
+         "Time": "01:52.71",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "31.38"
+        }
+       ],
+       "Time": "1:52.71",
+       "HeatRank": 4,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "WILSON Andrew",
+       "AthleteResultAge": 27,
+       "PersonId": "2511efd6-f700-4523-a6b9-4df2ce4e2c43"
+      },
+      {
+       "RT": "0.22",
+       "Splits": [
+        {
+         "Time": "02:16.17",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "23.46"
+        },
+        {
+         "Time": "02:44.04",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "27.87"
+        }
+       ],
+       "Time": "2:44.04",
+       "HeatRank": 4,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "SHIELDS Tom",
+       "AthleteResultAge": 30,
+       "PersonId": "87a5b835-01e6-49df-90f6-eb8fc920b3a2"
+      },
+      {
+       "RT": "0.36",
+       "Splits": [
+        {
+         "Time": "03:06.90",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "22.86"
+        },
+        {
+         "Time": "03:32.29",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "25.39"
+        }
+       ],
+       "Time": "3:32.29",
+       "HeatRank": 4,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "PIERONI Blake",
+       "AthleteResultAge": 25,
+       "PersonId": "d203d4a5-96c0-4fed-b0ee-aa46876b5e51"
+      }
+     ],
+     "Splits": [],
+     "Points": 930,
+     "Time": "3:32.29",
+     "TimeBehind": "02.27",
+     "Rank": 7,
+     "HeatRank": 4,
+     "NAT": "USA",
+     "NATName": "United States of America",
+     "Qualified": "Q"
+    }
+   ]
+  },
+  {
+   "Name": "Heat 1",
+   "PhaseName": "Heats",
+   "SportCode": "SW",
+   "UtcDateTime": "2021-07-30T12:14:14",
+   "IsSummary": false,
+   "ResultStatus": "OFFICIAL",
+   "Results": [
+    {
+     "Lane": 4,
+     "SubResults": [
+      {
+       "RT": "0.62",
+       "Splits": [
+        {
+         "Time": "25.70",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.70"
+        },
+        {
+         "Time": "53.51",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.81"
+        }
+       ],
+       "Points": 909,
+       "Time": "53.51",
+       "HeatRank": 4,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "ARMSTRONG Hunter",
+       "AthleteResultAge": 20,
+       "PersonId": "c92b419a-3306-4691-b5f2-c7670095e0a3"
+      },
+      {
+       "RT": "0.31",
+       "Splits": [
+        {
+         "Time": "01:21.33",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "27.82"
+        },
+        {
+         "Time": "01:52.71",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "31.38"
+        }
+       ],
+       "Time": "1:52.71",
+       "HeatRank": 4,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "WILSON Andrew",
+       "AthleteResultAge": 27,
+       "PersonId": "2511efd6-f700-4523-a6b9-4df2ce4e2c43"
+      },
+      {
+       "RT": "0.22",
+       "Splits": [
+        {
+         "Time": "02:16.17",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "23.46"
+        },
+        {
+         "Time": "02:44.04",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "27.87"
+        }
+       ],
+       "Time": "2:44.04",
+       "HeatRank": 4,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "SHIELDS Tom",
+       "AthleteResultAge": 30,
+       "PersonId": "87a5b835-01e6-49df-90f6-eb8fc920b3a2"
+      },
+      {
+       "RT": "0.36",
+       "Splits": [
+        {
+         "Time": "03:06.90",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "22.86"
+        },
+        {
+         "Time": "03:32.29",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "25.39"
+        }
+       ],
+       "Time": "3:32.29",
+       "HeatRank": 4,
+       "NAT": "USA",
+       "NATName": "United States of America",
+       "FullName": "PIERONI Blake",
+       "AthleteResultAge": 25,
+       "PersonId": "d203d4a5-96c0-4fed-b0ee-aa46876b5e51"
+      }
+     ],
+     "Splits": [],
+     "Points": 930,
+     "Time": "3:32.29",
+     "TimeBehind": "02.27",
+     "Rank": 7,
+     "HeatRank": 4,
+     "NAT": "USA",
+     "NATName": "United States of America",
+     "Qualified": "Q"
+    }
+   ]
+  },
+  {
+   "Name": "Heat 2",
+   "PhaseName": "Heats",
+   "SportCode": "SW",
+   "UtcDateTime": "2021-07-30T12:20:24",
+   "IsSummary": false,
+   "ResultStatus": "OFFICIAL",
+   "Results": [
+    {
+     "Lane": 5,
+     "SubResults": [
+      {
+       "RT": "0.53",
+       "Splits": [
+        {
+         "Time": "25.83",
+         "Distance": "50m",
+         "Order": 1,
+         "DifferentialTime": "25.83"
+        },
+        {
+         "Time": "53.20",
+         "Distance": "100m",
+         "Order": 2,
+         "DifferentialTime": "27.37"
+        }
+       ],
+       "Points": 925,
+       "Time": "53.20",
+       "HeatRank": 2,
+       "NAT": "ROC",
+       "NATName": "ROC",
+       "FullName": "TARASEVICH Grigory",
+       "AthleteResultAge": 25,
+       "PersonId": "cef3572c-7357-4eae-8d82-2547c352c810"
+      },
+      {
+       "RT": "0.38",
+       "Splits": [
+        {
+         "Time": "01:21.29",
+         "Distance": "150m",
+         "Order": 3,
+         "DifferentialTime": "28.09"
+        },
+        {
+         "Time": "01:52.75",
+         "Distance": "200m",
+         "Order": 4,
+         "DifferentialTime": "31.46"
+        }
+       ],
+       "Time": "1:52.75",
+       "HeatRank": 2,
+       "NAT": "ROC",
+       "NATName": "ROC",
+       "FullName": "CHUPKOV Anton",
+       "AthleteResultAge": 24,
+       "PersonId": "2f28abec-30ce-4d34-9ca8-14be08ba7afa"
+      },
+      {
+       "RT": "0.26",
+       "Splits": [
+        {
+         "Time": "02:16.32",
+         "Distance": "250m",
+         "Order": 5,
+         "DifferentialTime": "23.57"
+        },
+        {
+         "Time": "02:43.95",
+         "Distance": "300m",
+         "Order": 6,
+         "DifferentialTime": "27.63"
+        }
+       ],
+       "Time": "2:43.95",
+       "HeatRank": 2,
+       "NAT": "RUS",
+       "NATName": "Russia",
+       "FullName": "VEKOVISHCHEV Mikhail",
+       "AthleteResultAge": 22,
+       "PersonId": "6ef4e1ac-f3a3-4609-a58f-6ee60151f47d"
+      },
+      {
+       "RT": "0.23",
+       "Splits": [
+        {
+         "Time": "03:06.37",
+         "Distance": "350m",
+         "Order": 7,
+         "DifferentialTime": "22.42"
+        },
+        {
+         "Time": "03:31.66",
+         "Distance": "400m",
+         "Order": 8,
+         "DifferentialTime": "25.29"
+        }
+       ],
+       "Time": "3:31.66",
+       "HeatRank": 2,
+       "NAT": "RUS",
+       "NATName": "Russia",
+       "FullName": "GRINEV Vladislav",
+       "AthleteResultAge": 25,
+       "PersonId": "c08206ae-24c3-4fe7-af4d-94d621679100"
+      }
+     ],
+     "Splits": [],
+     "Points": 939,
+     "Time": "3:31.66",
+     "TimeBehind": "00.19",
+     "Rank": 3,
+     "HeatRank": 2,
+     "NAT": "ROC",
+     "NATName": "ROC",
+     "Qualified": "Q"
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "event_id": "452ad4ce-feca-44ec-8a13-f8a468269795"
+ }
+}

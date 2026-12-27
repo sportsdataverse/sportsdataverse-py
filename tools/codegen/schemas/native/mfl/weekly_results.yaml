@@ -1,0 +1,42 @@
+schema: mfl_weekly_results
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: league_id
+  type: character
+  description: ''
+- name: week
+  type: integer
+  description: ''
+- name: regular_season
+  type: logical
+  description: ''
+- name: franchise_id
+  type: character
+  description: ''
+- name: opponent_id
+  type: character
+  description: ''
+- name: is_home
+  type: logical
+  description: ''
+- name: score
+  type: numeric
+  description: ''
+- name: best_score
+  type: numeric
+  description: ''
+- name: result
+  type: character
+  description: ''
+- name: starters
+  type: list
+  description: ''
+- name: bench
+  type: list
+  description: ''
+- name: best_lineup
+  type: list
+  description: ''

@@ -77,7 +77,7 @@ def espn_cfb_schedule(
         "limit": limit,
     }
 
-    url = "http://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard"
+    url = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard"
 
     events_txt = _download_json(download, url, params=params, **kwargs)
     return _schedule_frame(
@@ -166,7 +166,7 @@ def espn_cfb_calendar(
         full_schedule = __ondays_cfb_calendar(season, **kwargs)
 
     else:
-        url = "http://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard"
+        url = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard"
 
         params = {"dates": season, "groups": groups if groups is not None else "80"}
 
@@ -214,7 +214,7 @@ def __ondays_cfb_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     result = result.with_columns(dateURL=pl.col("dates").str.slice(0, 10))
 
     result = result.with_columns(
-        url="http://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates="
+        url="https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates="
         + pl.col("dateURL"),
     )
 

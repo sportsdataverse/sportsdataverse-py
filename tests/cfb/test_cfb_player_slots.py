@@ -5,6 +5,7 @@ Fixtures (real ESPN captures, see ``tests/cfb/fixtures/README.md``):
 * ``player_slots/plays.json``: 20 real plays from 2025-26 games (one per rule), each with the processed play
   columns the rules read (``cfb_text_features``' text tacklers and penalized player among them), the game's core-v2 participants for the play (list form) and the same play's row in
   the ``espn_cfb_play_participants`` release (its text form).
+* ``player_slots/xp_kickers.json``: every extra point of three 2026 games, with the kicker participants of the game.
 * ``summary_401856682.json`` + ``participants_401856682.json`` (Ohio State @ Texas, 2026) for the whole pipeline,
   and ``summary_332570254.json`` (2013, before ESPN's participants) for the null era.
 """
@@ -42,6 +43,46 @@ _PLAY_SCHEMA = {
     "text_tackler_2_player_name": pl.Utf8,
     "text_penalty_player_name": pl.Utf8,
 }
+
+
+_XP_DOC = json.loads((FIX / "player_slots" / "xp_kickers.json").read_text(encoding="utf-8"))
+
+
+def _xp_ids(game_id: int, without: str | None = None) -> tuple[dict[int, int | None], dict[int, int]]:
+    """Play id -> (the slot's kicker id, ESPN's ``patScorer``), optionally without one kicker's participants."""
+    parts = [p for p in _XP_DOC["participants"] if str(p["play_id"]).startswith(str(game_id))]
+    if without:
+        parts = [p for p in parts if without not in (p["kicker_player_ids"] or []) + (p["pat_scorer_player_ids"] or [])]
+    plays = pl.from_dicts([p for p in _XP_DOC["plays"] if p["game_id"] == game_id], infer_schema_length=None)
+    out = _add_cfb_player_slots(plays, pl.from_dicts(parts, infer_schema_length=None))
+    espn = {p["play_id"]: int(p["pat_scorer_player_ids"][0]) for p in parts if p["pat_scorer_player_ids"]}
+    return dict(out.select("id", "xp_kicker_player_id").iter_rows()), espn
+
+
+def test_xp_filed_under_the_other_teams_kicker():
+    """Wake Forest's second try carries Louisville's Hilbert (5296134); ESPN's box has Calvert (5228152) 3 of 3."""
+    got, espn = _xp_ids(401858243)
+    assert espn[401858243209] == 5296134
+    assert {k: v for k, v in got.items() if v != espn[k]} == {401858243209: 5228152}
+    assert list(got.values()).count(5228152) == list(got.values()).count(5296134) == 3
+
+
+def test_xp_of_the_other_teams_kicker_is_null_without_his_own_kicker():
+    """No participant is named Calvert: the wrong id still goes, and nobody is guessed."""
+    got, _ = _xp_ids(401858243, without="5228152")
+    assert got[401858243209] is None
+
+
+@pytest.mark.parametrize(
+    "game_id",
+    [
+        401858207,  # the text has the other team's Chadha on a try ESPN rightly gives McLaughlin
+        401866469,  # the text has a teammate (Saltarelli) on two of Hautanen's tries
+    ],
+)
+def test_xp_keeps_espns_kicker_where_only_the_text_differs(game_id):
+    got, espn = _xp_ids(game_id)
+    assert got == espn
 
 
 def _slots(parts_key: str = "participants") -> dict[str, dict]:

@@ -17,7 +17,7 @@ columns:
 - description: ''
   name: deleted
   type: character
-- description: ''
+- description: "The user's display name."
   name: display_name
   type: character
 - description: ''

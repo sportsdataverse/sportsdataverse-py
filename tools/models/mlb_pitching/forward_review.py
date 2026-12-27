@@ -147,7 +147,12 @@ def _registered(candidates: Path) -> dict:
         return {name: json.loads((directory / f"{name}.card.json").read_bytes()) for name in refit.FEATURES}
 
     cards = read(candidates)
-    if cards not in (read(CARDS), read(CARDS / "replay")):
+    # New evidence augments the exact registered replay without replacing
+    # any original card field or accepting a mixture of old and new runs.
+    replay = read(CARDS / "replay")
+    evidence = json.loads((CARDS / "replay" / "ordered_inputs.json").read_bytes())
+    ordered = {name: {**evidence[name], **card} for name, card in replay.items()}
+    if cards not in (read(CARDS), replay, ordered):
         raise ValueError("Expected a complete registered candidate pair")
     for name, card in cards.items():
         if (
@@ -196,7 +201,12 @@ def review(downloads: Path, candidates: Path, references: Path, output: Path) ->
         }
         players = []
         for year, frame in held.items():
-            rated = ev.score(refit.complete(frame, features), model, candidates)
+            eligible = refit.complete(frame, features)
+            if "ordered_inputs_sha256" in card:
+                eligible = eligible.sort(refit.KEY)
+                if refit.input_digests(eligible, features) != card["ordered_inputs_sha256"][str(year)]:
+                    raise ValueError(f"Changed ordered holdout inputs for {model} in {year}")
+            rated = ev.score(eligible, model, candidates)
             report[str(year)] = {
                 "reference_sha256": refit.digest(boards[year]),
                 **_season(model, year, rated, pl.read_parquet(boards[year]), card),

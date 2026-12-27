@@ -1,0 +1,179 @@
+{
+  "constants": {
+    "run_exponent": 0.275,
+    "park_prior_games_next_season_error": {
+      "0": 0.09526,
+      "40": 0.09158,
+      "80": 0.09116,
+      "120": 0.09189,
+      "160": 0.09305,
+      "240": 0.09565,
+      "400": 0.10016
+    },
+    "position_runs": {
+      "0": {
+        "runs": -3.3,
+        "se": 0.3
+      },
+      "2": {
+        "runs": 2.7,
+        "se": 2.2
+      },
+      "3": {
+        "runs": -3.0,
+        "se": 0.5
+      },
+      "4": {
+        "runs": -1.1,
+        "se": 0.6
+      },
+      "5": {
+        "runs": -0.6,
+        "se": 0.7
+      },
+      "6": {
+        "runs": 3.1,
+        "se": 0.8
+      },
+      "7": {
+        "runs": -1.9,
+        "se": 0.6
+      },
+      "8": {
+        "runs": 4.3,
+        "se": 0.8
+      },
+      "9": {
+        "runs": -0.3,
+        "se": 0.6
+      }
+    },
+    "runs_allowed_weight_next_season_r": {
+      "0.0": 0.3241,
+      "0.1": 0.3216,
+      "0.2": 0.3172,
+      "0.3": 0.3112,
+      "0.4": 0.3035,
+      "0.5": 0.2945,
+      "0.6": 0.2844,
+      "0.7": 0.2734,
+      "0.8": 0.2619,
+      "0.9": 0.2501,
+      "1.0": 0.2383
+    }
+  },
+  "adds_up": {
+    "largest_league_total_runs": 0.0,
+    "team_rmse_runs": 18.6,
+    "team_rmse_runs_by_season": {
+      "2015": 22.5,
+      "2016": 20.6,
+      "2017": 18.9,
+      "2018": 15.8,
+      "2019": 21.5,
+      "2020": 9.9,
+      "2021": 16.2,
+      "2022": 17.8,
+      "2023": 19.4,
+      "2024": 18.8,
+      "2025": 17.5,
+      "2026": 21.0
+    },
+    "no_fielding_team_rmse_runs": 20.6,
+    "passed": true
+  },
+  "predicts": {
+    "returning_players": {
+      "club_seasons": 90,
+      "rmse_wins": 8.9855,
+      "run_difference_rmse_wins": 8.7744,
+      "same_guess_for_all_rmse_wins": 11.561,
+      "gap_80": [
+        -0.111,
+        0.519
+      ],
+      "chance_better": 0.2,
+      "without": {
+        "batting": 9.5745,
+        "steals": 9.0411,
+        "extra_bases": 8.9598,
+        "range": 9.1911,
+        "double_plays": 8.9535,
+        "arm": 9.016,
+        "framing": 9.036,
+        "throwing": 8.9806,
+        "blocking": 8.9869,
+        "position": 8.9853,
+        "pitching": 9.6114,
+        "leverage": 8.9782
+      }
+    },
+    "passed": false
+  },
+  "earns_its_place": {
+    "passed": [
+      "batting",
+      "steals",
+      "range",
+      "arm",
+      "framing",
+      "blocking",
+      "pitching"
+    ],
+    "failed": [
+      "extra_bases",
+      "double_plays",
+      "throwing",
+      "position",
+      "leverage"
+    ]
+  },
+  "not_part_of_the_rule": {
+    "returning_players_passing_parts_only": {
+      "club_seasons": 90,
+      "rmse_wins": 8.9159,
+      "run_difference_rmse_wins": 8.7744,
+      "same_guess_for_all_rmse_wins": 11.561,
+      "gap_80": [
+        -0.182,
+        0.447
+      ],
+      "chance_better": 0.282,
+      "without": {
+        "batting": 9.4052,
+        "steals": 8.9712,
+        "range": 9.1334,
+        "arm": 8.9463,
+        "framing": 8.9683,
+        "blocking": 8.9178,
+        "pitching": 9.5147
+      }
+    },
+    "everyone_on_next_seasons_club": {
+      "club_seasons": 90,
+      "rmse_wins": 8.7952,
+      "run_difference_rmse_wins": 8.7744,
+      "same_guess_for_all_rmse_wins": 11.561,
+      "gap_80": [
+        -0.538,
+        0.59
+      ],
+      "chance_better": 0.501,
+      "without": {
+        "batting": 9.2571,
+        "steals": 8.8704,
+        "extra_bases": 8.7688,
+        "range": 8.9403,
+        "double_plays": 8.7792,
+        "arm": 8.8092,
+        "framing": 8.8834,
+        "throwing": 8.7657,
+        "blocking": 8.8121,
+        "position": 8.7916,
+        "pitching": 9.381,
+        "leverage": 8.7901
+      }
+    },
+    "team_rmse_runs_passing_parts_only": 19.4
+  }
+}

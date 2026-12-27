@@ -578,7 +578,31 @@ def test_a_halfs_last_snap_and_a_touchdown_are_not_lead_ko(split):
         before_kick += view.filter(next_kick & (pl.col("down").is_not_null() | (pl.col("touchdown") == 1))).height
         lead = view.filter(ep_wp._lead_kickoff_expr(view))
         assert lead.filter(pl.col("down").is_not_null() | (pl.col("touchdown") == 1)).height == 0, e
+        # On the minimum supported projection, quarter and scoring flags cannot mask a missing down guard.
+        minimal = view.select("game_id", "kickoff_attempt", "desc", "season", "down")
+        assert minimal.filter(ep_wp._lead_kickoff_expr(minimal) & pl.col("down").is_not_null()).is_empty(), e
     assert before_kick >= 3  # the half's last snaps (and, unsplit, the touchdowns) are there to leave alone
+
+
+def test_a_snap_before_a_kickoff_in_the_same_quarter_is_not_lead_ko():
+    """The down alone rules a snap out: no quarter or touchdown says so here."""
+    frame = pl.DataFrame(
+        {
+            "game_id": ["g"] * 4,
+            "kickoff_attempt": [0, 1, 0, 1],
+            "desc": [
+                "J.Conner up the middle for 2 yards.",
+                "M.Prater kicks 65 yards.",
+                "Kickoff hit the skycam wire.",
+                "M.Prater kicks 65 yards.",
+            ],
+            "season": [2020] * 4,
+            "qtr": [2] * 4,
+            "down": [4, None, None, None],
+            "touchdown": [0] * 4,
+        }
+    )
+    assert frame.select(ep_wp._lead_kickoff_expr(frame).alias("lead"))["lead"].to_list() == [False, False, True, False]
 
 
 def test_a_defensive_touchdowns_try_takes_the_scorers_timeouts():

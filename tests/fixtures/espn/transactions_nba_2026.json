@@ -1,0 +1,65 @@
+{
+ "timestamp": "2026-12-25T06:11:41Z",
+ "status": "success",
+ "season": {
+  "year": 2027,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026-27"
+ },
+ "requestedYear": {
+  "year": 2026,
+  "displayName": "2026"
+ },
+ "count": 459,
+ "pageIndex": 1,
+ "pageSize": 500,
+ "pageCount": 1,
+ "transactions": [
+  {
+   "date": "2026-12-20T08:00Z",
+   "description": "Signed G Blake Wesley to a rest-of-season contract.",
+   "team": {
+    "id": "11",
+    "abbreviation": "IND",
+    "displayName": "Indiana Pacers"
+   }
+  },
+  {
+   "date": "2026-12-19T08:00Z",
+   "description": "Signed G Blake Wesley.",
+   "team": {
+    "id": "11",
+    "abbreviation": "IND",
+    "displayName": "Indiana Pacers"
+   }
+  },
+  {
+   "date": "2026-01-05T08:00Z",
+   "description": "Waived C Tony Bradley.",
+   "team": {
+    "id": "11",
+    "abbreviation": "IND",
+    "displayName": "Indiana Pacers"
+   }
+  },
+  {
+   "date": "2026-01-03T08:00Z",
+   "description": "Signed G Tristen Newton to a two-way contract. Waived F Tyler Smith.",
+   "team": {
+    "id": "10",
+    "abbreviation": "HOU",
+    "displayName": "Houston Rockets"
+   }
+  },
+  {
+   "date": "2026-01-02T08:00Z",
+   "description": "Signed C Christian Koloko to a 10-day contract.",
+   "team": {
+    "id": "29",
+    "abbreviation": "MEM",
+    "displayName": "Memphis Grizzlies"
+   }
+  }
+ ]
+}

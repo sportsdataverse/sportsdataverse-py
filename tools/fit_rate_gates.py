@@ -1,8 +1,8 @@
 # tools/fit_rate_gates.py
 """Fit the rank sample gates of the basketball season tables: each rate's split-half r = 0.5 point.
 
-The fitted values are frozen into :mod:`sportsdataverse._common.rate_gates` (``TEAM_MIN_N`` and
-``ON_OFF_MIN_N``) with a comment citing this script -- never tuned ad hoc. The study behind it
+The fitted values are frozen into :mod:`sportsdataverse._common.rate_gates` (``TEAM_MIN_N``,
+``PLAYER_BOX_MIN_N``, ``PLAYER_RANK_MIN_N`` and ``ON_OFF_MIN_N``) with a comment citing this script -- never tuned ad hoc. The study behind it
 (both units compared, the published conventions) is summarized in sportsdataverse-py #1126.
 
 **Method** (Blackport's truncated split-half, at game granularity). A team-season's regular-season
@@ -27,6 +27,11 @@ holdout seasons the median rate is about half signal at its gate (single rates s
   games are ordered by date and split odd / even; the unit is games, so ``n`` is a count of games and
   the rate is points, rebounds or assists per game. ``r(n)`` correlates the two halves across
   player-seasons (each half demeaned within its season), the way the team curve does across teams.
+* **Player season ranks** (``PLAYER_RANK_MIN_N``): the games ``{lg}_player_season_ranks`` sums (every college
+  game, tournaments included), split the same way, for the rest of its rates
+  (:data:`PLAYER_RANK_RATES`), each on its own unit: games for a
+  per-game line, minutes for a per-36 rate and usage, attempts for a shooting percentage. The grid is
+  the team curve's, over the player-seasons with any of the unit.
 * **Player on/off** (``ON_OFF_MIN_N``): the BB-D6 game impact box (``{nba,mbb}_game_player_impact``);
   the team's game totals are its on-court sums over five players. Halves are the team's odd / even
   games in ``game_id`` order (the impact box carries no date; any split that ignores the results is
@@ -58,6 +63,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
+from sportsdataverse._common.player_season_ranks import PLAYER_BOX_COLUMNS, rank_game_rows
 from sportsdataverse._common.possessions import ft_possession_weight
 
 #: league -> kind -> (train, holdout) seasons by END year, disjoint, the holdout after the train.
@@ -70,8 +76,21 @@ SPANS: dict[str, dict[str, tuple[range, range]]] = {
 # the per-game box rates use each league's team spans
 for _lg in SPANS:
     SPANS[_lg]["player_box"] = SPANS[_lg]["team"]
+    SPANS[_lg]["player_rank"] = SPANS[_lg]["team"]
 #: Per-game player rate -> its count column; the unit (``_n``) is games.
 PLAYER_RATES: dict[str, str] = {"pts_pg": "pts", "reb_pg": "reb", "ast_pg": "ast"}
+#: Player season rate -> (numerator, denominator, the unit of its sample).
+PLAYER_RANK_RATES: dict[str, tuple[str, str, str]] = {
+    "min_pg": ("minutes", "games", "games"),
+    **{f"{s}_pg": (s, "games", "games") for s in ("stl", "blk", "tov", "fg3m")},
+    **{f"{s}_per36": (s, "minutes", "minutes") for s in ("stl", "blk", "tov", "fg3m")},
+    "fg_pct": ("fgm", "fga", "fga"),
+    "fg3_pct": ("fg3m", "fg3a", "fg3a"),
+    "ft_pct": ("ftm", "fta", "fta"),
+    "efg_pct": ("efgm", "fga", "fga"),
+    "ts_pct": ("half_pts", "tsa", "tsa"),
+    "usg_pct": ("uses", "usg_den", "minutes"),
+}
 #: Player-seasons at a grid point of the player curve.
 MIN_PLAYERS = 100
 #: Team rate -> (numerator, denominator, the ``_n`` unit, the table's ``_n`` per unit).
@@ -276,8 +295,7 @@ def _player_box(league: str, season: int) -> pl.DataFrame:
         "mbb": load_mbb_player_boxscore,
         "wbb": load_wbb_player_boxscore,
     }[league]
-    keep = ["game_id", "season", "season_type", "game_date", "athlete_id", "minutes", "points", "rebounds", "assists"]
-    return load([season]).select(keep)
+    return load([season]).select(PLAYER_BOX_COLUMNS)
 
 
 def player_games(league: str, seasons: range, data: Path | None = None) -> pl.DataFrame:
@@ -312,6 +330,37 @@ def player_curve(t: pl.DataFrame, rate: str) -> list[tuple[float, float, int]]:
         w = _half_rates(t, PLAYER_RATES[rate], "games", "games", float(n))
         if w.height >= MIN_PLAYERS:
             pts.append((float(n), _corr(w["a"], w["b"]), w.height))
+    return pts
+
+
+def player_rank_games(league: str, seasons: range, data: Path | None = None) -> pl.DataFrame:
+    """The rows ``{lg}_player_season_ranks`` sums, one per player-game, keyed as :func:`player_games`."""
+    frames = [
+        rank_game_rows(
+            _cached(data, f"{league}_player_box_{s}.parquet", lambda s=s: _player_box(league, s)), league=league
+        )
+        for s in seasons
+    ]
+    return (
+        pl.concat(frames)
+        .filter(pl.col("in_rate") == True)  # noqa: E712
+        .drop("team_id")
+        .rename({"athlete_id": "team_id"})
+        .with_columns(pl.lit(1.0).alias("games"))
+    )
+
+
+def player_rank_curve(t: pl.DataFrame, rate: str) -> list[tuple[float, float, int]]:
+    """``(n, r, player-seasons)`` over a log grid of ``n`` in the rate's own unit."""
+    num, den, unit = PLAYER_RANK_RATES[rate]
+    t = _halves(t.drop_nulls([num, den, unit]).filter(pl.col(unit) > 0))
+    totals = t.group_by("season", "team_id").agg(pl.col(unit).sum())[unit].to_numpy() / 2
+    lo, hi = np.quantile(totals, 0.15), np.quantile(totals, 0.97)
+    pts = []
+    for n in np.unique(np.geomspace(max(lo / 4, 1.0), hi * 0.9, 14)):
+        w = _half_rates(t, num, den, unit, float(n))
+        if w.height >= MIN_PLAYERS:
+            pts.append((float(((w["u_0"] + w["u_1"]) / 2).mean()), _corr(w["a"], w["b"]), w.height))
     return pts
 
 
@@ -459,7 +508,7 @@ def on_off_curve(h: pl.DataFrame, rate: str, *, bins: int, min_bin: int) -> list
     )
 
 
-KINDS = ("team", "on_off", "player_box")
+KINDS = ("team", "on_off", "player_box", "player_rank")
 
 
 def fit_league(league: str, data: Path | None = None, kinds: tuple[str, ...] = KINDS) -> pl.DataFrame:
@@ -478,6 +527,12 @@ def fit_league(league: str, data: Path | None = None, kinds: tuple[str, ...] = K
         g = player_games(league, seasons, data)
         for rate in PLAYER_RATES:
             rows.append(_row("player_box", league, rate, span, seasons, player_curve(g, rate)))
+    for span, seasons in zip(("train", "holdout"), SPANS[league]["player_rank"], strict=True):
+        if "player_rank" not in kinds:
+            break
+        g = player_rank_games(league, seasons, data)
+        for rate in PLAYER_RANK_RATES:
+            rows.append(_row("player_rank", league, rate, span, seasons, player_rank_curve(g, rate)))
     bins, min_bin = ON_OFF_BINS[league]
     for span, seasons in zip(("train", "holdout"), SPANS[league]["on_off"] if "on_off" in kinds else (), strict=False):
         h = on_off_halves(league, seasons, data)

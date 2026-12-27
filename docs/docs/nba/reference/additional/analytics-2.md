@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Analytics: calculate_nba–nba_draft"
-sidebar_label: "Analytics: calculate_nba–nba_draft"
-sidebar_position: 20
-description: "NBA — additional Python functions — Analytics: calculate_nba–nba_draft — function reference in sdv-py, the SportsDataverse Python package."
+title: "NBA — additional Python functions — Analytics: calculate_nba–nba_cup"
+sidebar_label: "Analytics: calculate_nba–nba_cup"
+sidebar_position: 21
+description: "NBA — additional Python functions — Analytics: calculate_nba–nba_cup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: calculate_nba–nba_draft
+# NBA — additional Python functions — Analytics: calculate_nba–nba_cup
 
 ### calculate_nba_team_stats {#calculate_nba_team_stats}
 
@@ -21,6 +21,9 @@ players and both teams.
 Ratings are points per 100 possessions, counted from the feed's `possession_number`.
 
 All-Star games are left out. The NBA Cup final, which the league keeps out of its own totals, is counted.
+
+A missed heave at the end of a period is no one's attempt, as in the box score since 2025-26.
+A basket the feed calls a three counts as a two when the score rose by two.
 
 **Parameters**
 
@@ -161,7 +164,7 @@ CTG-exact.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Frame with `period`, `start_seconds_remaining` and `start_order_index`. |
-| `enhanced_pbp` | `DataFrame` |  | The enhanced PBP frame (supplies the running score). |
+| `enhanced_pbp` | `DataFrame` |  | The game's enhanced PBP frame (supplies the running score, as in `~sportsdataverse.nba.nba_possession_flags.add_possession_flags`). |
 | `starters_on_court` | `Optional[dict[int, int]]` | `None` | Optional map `possession_number -> number of starters on the floor across BOTH teams`. When given, a possession is garbage time only if that count is <= `~nba_play_context_constants.GARBAGE_TIME_MAX_STARTERS`. |
 
 **Returns**
@@ -271,6 +274,42 @@ late Q4 possession is a real possession.
 ```python
 poss = flag_heave_possessions(poss)
 clean = poss.filter(pl.col("is_heave_possession") == False)
+```
+
+### grade_projected_box {#grade_projected_box}
+
+`grade_projected_box(projections: 'pl.DataFrame', logs: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+How far past projections were from what happened, by day and stat.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `projections` | `DataFrame` |  | `project_box` rows, best as they were stored before tip-off. |
+| `logs` | `DataFrame` |  | Player game logs of the same season. |
+
+**Returns**
+
+`PROJECTED_BOX_GRADE_SCHEMA`, one row per game date and `stat` (`min`, the six box stats and `play`). For the box, over players who played: `error` is the mean absolute error, `avg_error` that of the player's season average, `bias` projected minus actual. For `play`, over players not listed Out: `error` is the Brier score of `play_prob`, `avg_error` is null, `bias` the mean chance minus the share who played.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2027 is 2026-27). |
+| `game_date` | Date | Game date (US Eastern). |
+| `stat` | String | What is graded: min, pts, reb, ast, fg3m, stl, tov, or play (the chance of playing). |
+| `n` | Int32 | Player games graded: players who played for the box stats, players not listed Out for play. |
+| `error` | Float64 | Mean absolute error of the projection; for play, the Brier score of play_prob. |
+| `avg_error` | Float64 | Mean absolute error of the player's season average before the game, on the same rows. Null for play. |
+| `bias` | Float64 | Mean projected minus actual; for play, the mean chance minus the share who played. |
+
+**Example**
+
+```python
+from sportsdataverse.nba import grade_projected_box, load_nba_stats_player_game_logs, nba_projected_box
+
+# the loader names 2026-27 by its first year
+grade = grade_projected_box(nba_projected_box(2027), load_nba_stats_player_game_logs([2026]))
 ```
 
 ### hoopshype_salaries {#hoopshype_salaries}
@@ -763,7 +802,7 @@ only. Who coached each game: see `sportsdataverse.nba.nba_coach_seasons`.
 | `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). The WNBA season is its calendar year. |
 | `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
 | `season_type` | `str` | `'regular-season'` | `"regular-season"` (default), `"playoffs"` or `"play-in"`; the postseason games go to the coach of the team's last regular-season game. |
-| `espn` | `bool` | `True` | Read ESPN's per-coach records (2002 on) to split a team-season that changed coach (about 90 requests a season). `False` credits only the seasons one coach had throughout. |
+| `espn` | `bool` | `True` | Read ESPN's per-coach records (2002 on) to split a team-season that changed coach (about 150 requests a season). `False` credits only the seasons one coach had throughout. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
@@ -1005,52 +1044,4 @@ One row per team (stats.nba.com `team_id`, Int64), sorted by conference, group a
 import polars as pl
 from sportsdataverse.nba.nba_cup import nba_cup_standings
 nba_cup_standings(2026).filter(pl.col("knockout_seed").is_not_null())
-```
-
-### nba_draft_lottery_odds {#nba_draft_lottery_odds}
-
-`nba_draft_lottery_odds(*, league_id: 'str' = '00', chances: 'Sequence[float] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Exact draft-lottery odds by pre-lottery slot: the chance each slot gets each pick.
-
-NBA: the 2019 odds, 14 slots, four picks drawn. WNBA: two picks drawn, with the published
-chances for the number of lottery teams. Every ordered draw is enumerated (24,024 for the
-NBA), so the odds are exact, not simulated.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `chances` | `Sequence[float] \| None` | `None` | Chances per slot, worst record first. Default: `NBA_LOTTERY_CHANCES` (NBA) or the five-team `WNBA_LOTTERY_CHANCES` table (WNBA, the 2026 lottery; pass `WNBA_LOTTERY_CHANCES[7]` for the seven-team 2027 lottery). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(lottery_slot, pick)`: `lottery_slot` (1 = the worst record), `chances` (the slot's chances), `pick` and `probability`.
-
-| col_name | type | description |
-|---|---|---|
-| `lottery_slot` | Int64 | Pre-lottery slot, 1 = the worst record. |
-| `chances` | Float64 | The slot's chances in 1,000 (NBA 2019 table; WNBA published table or the caller's). |
-| `pick` | Int64 | Draft pick number. |
-| `probability` | Float64 | Exact probability that the slot gets the pick, from enumerating every ordered draw. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not `"00"` or `"10"`, or `chances` has a non-positive or non-finite entry or fewer entries than picks drawn. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_season_rules import nba_draft_lottery_odds
-odds = nba_draft_lottery_odds()
-odds.filter(pl.col("lottery_slot") == 1)
-
-# A WNBA lottery with its own chances
-
-nba_draft_lottery_odds(league_id="10", chances=[442, 276, 178, 104])
 ```

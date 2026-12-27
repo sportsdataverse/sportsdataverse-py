@@ -1,20 +1,21 @@
 """Verify the scheduled Torvik, live and notebook results together.
 
-The notebook step continues on error, so use its archived pytest summary.
+Require the complete notebook collection, including on older runs that masked step failures.
 Run from a full checkout with python -m tools.live_status.
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import io
 import json
 import re
 import zipfile
 
-from tools.main_checks import api, timestamp
+from tools.main_checks import api, attempt_jobs, has_attempt, timestamp
 from tools.torvik_status import scheduled_result
-from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, included, pages
+from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, included, pages, scheduled_exports
 
 
 # A partial notebook collection can be green even when a tutorial disappeared.
@@ -29,19 +30,27 @@ def notebook_summary(blob: bytes) -> dict:
         if entry.file_size > 16_000_000:
             raise ValueError("oversized notebook log")
         log = archive.read(entry).decode("utf-8", errors="replace")
+    return parse_summary(log)
+
+
+def parse_summary(log: str) -> dict:
+    """Check the final pytest line, including the minimum collection size."""
     last = log.strip().splitlines()[-1:] or [""]
     summary = last[0].strip("= ")
     result = re.fullmatch(r"([0-9]+ [a-z]+(?:, [0-9]+ [a-z]+)*) in ([0-9]+(?:\.[0-9]+)?)s(?: \([0-9:]+\))?", summary)
     if not result:
         raise ValueError("missing final notebook pytest summary")
-    counts = {label: int(n) for n, label in (item.split() for item in result[1].split(", "))}
+    fields = [item.split() for item in result[1].split(", ")]
+    counts = {label: int(n) for n, label in fields}
+    if len(counts) != len(fields):
+        raise ValueError("duplicate notebook pytest counts")
     clean = set(counts) <= {"passed", "warning", "warnings"} and counts.get("passed", 0) >= MIN_NOTEBOOKS
     return {"counts": counts, "seconds": float(result[2]), "passed": clean}
 
 
 def notebook_result(run, audit):
     # Notebook artifacts have no attempt suffix. Never attribute an earlier log to a rerun.
-    if run["run_attempt"] != 1 or run["status"] != "completed":
+    if not has_attempt(run) or run["run_attempt"] != 1 or run["status"] != "completed":
         return {"unverified": "not a completed first attempt"}
     files = [f for f in pages(f"runs/{run['id']}/artifacts", "artifacts", audit) if f["name"] == "pytest-notebooks-log"]
     if len(files) != 1 or files[0]["expired"]:
@@ -62,29 +71,34 @@ def notebook_result(run, audit):
 def live_report(run, jobs, notebook):
     if run["path"] != ".github/workflows/live-tests-cron.yml":
         raise ValueError("unexpected live workflow")
-    matching = [
-        job
-        for job in jobs
-        if job["run_id"] == run["id"]
-        and job["run_attempt"] == run["run_attempt"]
-        and job["head_sha"] == run["head_sha"]
-        and job["name"].startswith("pytest --live (")
-    ]
+    jobs = attempt_jobs(run, jobs)
+    matching = [job for job in jobs if job["name"].startswith("pytest --live (")]
     result = scheduled_result(run, matching)
     steps = [s for job in matching for s in job["steps"] if s["name"] == "Run remaining live tests"]
     live = steps[0]["conclusion"] if len(steps) == 1 else None
+    separate = [job for job in jobs if job["name"] == "example notebooks"]
+    # Older schedules ran nbmake inside the live job.
+    owners = separate or matching
+    notebook_steps = [
+        step for job in owners for step in job["steps"] if step["name"] == "Run example notebooks (nbmake)"
+    ]
+    notebook_status = notebook_steps[0]["conclusion"] if len(owners) == len(notebook_steps) == 1 else None
     elapsed = None
     if len(matching) == 1 and matching[0]["completed_at"] and matching[0]["started_at"]:
         elapsed = (timestamp(matching[0]["completed_at"]) - timestamp(matching[0]["started_at"])).total_seconds()
-    repaired = included("77495af7d3b6", run["head_sha"])
-    includes_wbb = included(WBB_EXPORT_REPAIR, run["head_sha"])
+    repaired = included("77495af7d3b6", run.get("head_sha"))
+    export = scheduled_exports(run, jobs, matching)
+    includes_wbb = included(WBB_EXPORT_REPAIR, run.get("head_sha"))
     passed = (
         repaired
         and includes_wbb
+        and export == "success"
         and result["suite"] == "success"
         and result["torvik"] == "passed"
         and live == "success"
         and notebook.get("passed") is True
+        and notebook_status == "success"
+        and owners[0]["conclusion"] == "success"
         and len(matching) == 1
         and matching[0]["conclusion"] == "success"
     )
@@ -92,14 +106,24 @@ def live_report(run, jobs, notebook):
         result,
         includes_repair=repaired,
         includes_wbb_export_repair=includes_wbb,
+        wbb_export=export,
         live=live,
         notebook=notebook,
+        notebook_step=notebook_status,
         job_seconds=elapsed,
         recovered=passed,
     )
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-log", type=argparse.FileType("r", encoding="utf-8"))
+    args = parser.parse_args()
+    if args.check_log:
+        with args.check_log as stream:
+            result = parse_summary(stream.read())
+        print(json.dumps(result))
+        return 0 if result["passed"] else 1
     run = api("actions/workflows/live-tests-cron.yml/runs?event=schedule&branch=main&per_page=1")["workflow_runs"][0]
     audit = Audit()
     result = live_report(run, audit.jobs(run), notebook_result(run, audit))

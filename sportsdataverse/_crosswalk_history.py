@@ -169,7 +169,7 @@ def _in_window(day: Optional[date], window: Tuple[date, date], slack: int = 3) -
 class Store:
     """Raw payload files for one provider and league under an ``*-alt-raw`` checkout."""
 
-    def __init__(self, root: Path, provider: str, league: str):
+    def __init__(self, root: Path, provider: str, league: str) -> None:
         self.base = Path(root) / provider / league
         self._missing: Dict[Tuple[str, int], Dict[str, str]] = {}
         self._failed: dict[tuple[str, int], dict[str, int]] = {}
@@ -258,7 +258,7 @@ class Store:
 class Pacer:
     """One host's request pace, set only by env, with a running request tally."""
 
-    def __init__(self, provider: str):
+    def __init__(self, provider: str) -> None:
         rps = os.environ.get(f"XWALK_{provider.upper()}_RPS") or os.environ.get("XWALK_RPS")
         self.rps = float(rps) if rps else _DEFAULT_RPS[provider]
         if self.rps <= 0:

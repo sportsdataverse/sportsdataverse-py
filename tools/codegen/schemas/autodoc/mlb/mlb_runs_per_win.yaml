@@ -1,0 +1,12 @@
+schema: mlb_runs_per_win
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: runs_per_game
+  type: double
+  description: ''
+- name: runs_per_win
+  type: double
+  description: ''

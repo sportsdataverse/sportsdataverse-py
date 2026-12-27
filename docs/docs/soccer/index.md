@@ -17,10 +17,11 @@ description: "sdv-py Soccer (all): endpoint references, dataset loaders and pars
 | [FIFA](#fifa) | `api.fifa.com` | 9 | none |
 | [Football-Data.co.uk](#football-data-co-uk) | `www.football-data.co.uk` | 3 | none (CSV archive) |
 | [OpenLigaDB](#openligadb) | `api.openligadb.de` | 11 | none |
-| [kloppy open event data](#kloppy-open-event-data) | `kloppy.pysport.org` | 8 | none (optional `soccer` extra) |
+| [kloppy open event data](#kloppy-open-event-data) | `kloppy.pysport.org` | 12 | none (optional `soccer` extra) |
+| [Wyscout open event data](#wyscout-open-event-data) | `doi.org` | 2 | none (files you download, CC BY 4.0, credit Pappalardo and others, 2019) |
 | [reep football id register](#reep-football-id-register) | `github.com` | 1 | none (bundled table, CC0 1.0) |
 | [Transfermarkt dataset (CC0)](#transfermarkt-dataset-cc0) | `github.com` | 7 | none (public CSV files, CC0 1.0) |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 17 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 27 | — |
 
 ## ESPN {#espn}
 
@@ -77,24 +78,34 @@ description: "sdv-py Soccer (all): endpoint references, dataset loaders and pars
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional) | 8 |
+| [Hand-written wrappers](reference/additional/kloppy-open-event-data) | 12 |
+
+## Wyscout open event data {#wyscout-open-event-data}
+
+| Reference | Functions |
+|---|---:|
+| [Hand-written wrappers](reference/additional/wyscout-open-event-data) | 2 |
 
 ## reep football id register {#reep-football-id-register}
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional) | 1 |
+| [Hand-written wrappers](reference/additional/reep-football-id-register) | 1 |
 
 ## Transfermarkt dataset (CC0) {#transfermarkt-dataset-cc0}
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional) | 7 |
+| [Hand-written wrappers](reference/additional/transfermarkt-dataset-cc0) | 7 |
 ## Tools and helpers
 
 ### Analytics {#analytics}
 
-- [`soccer_game_story`](reference/additional#soccer_game_story)
+- [`SoccerVAEP`](reference/additional/analytics#SoccerVAEP)
+- [`soccer_atomic_spadl`](reference/additional/analytics#soccer_atomic_spadl)
+- [`soccer_game_story`](reference/additional/analytics#soccer_game_story)
+- [`soccer_player_rating`](reference/additional/analytics#soccer_player_rating)
+- [`soccer_team_xg`](reference/additional/analytics#soccer_team_xg)
 
 
 ## See also

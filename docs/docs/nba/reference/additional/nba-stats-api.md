@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — NBA Stats API: live_boxscore–live_scoreboard"
 sidebar_label: "NBA Stats API: live_boxscore–live_scoreboard"
-sidebar_position: 4
+sidebar_position: 5
 description: "NBA — additional Python functions — NBA Stats API: live_boxscore–live_scoreboard — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — NBA Stats API: live_boxscore–live_scoreboard

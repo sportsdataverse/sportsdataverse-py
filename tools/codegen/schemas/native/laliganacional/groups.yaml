@@ -1,0 +1,12 @@
+columns:
+- description: ''
+  name: phase_id
+  type: integer
+- description: ''
+  name: group_id
+  type: integer
+- description: ''
+  name: group
+  type: character
+kind: dataframe
+schema: laliganacional_groups

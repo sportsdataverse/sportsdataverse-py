@@ -17,6 +17,18 @@ release findings already had a name on replay. Including game_rosters/json
 now corroborates two additional throws by Brandon Summers in 292480221.
 His unique game jersey, passing line and yards agree. With these rosters,
 36 passers are named and 22 remain unnamed on the 58 matched keys.
+For a CFB-only replay, run
+python -m tools.validation.football_drift ROOT --college-only --identities CFB --reparse
+where ROOT/espn_cfb_model_pbp holds the release parquets and CFB contains
+json/raw, play_participants/json and game_rosters/json from the same checkout.
+Each numeric passer gets a jersey_match with the original token, offense,
+candidate IDs and an exact, ambiguous or absent verdict. The outer status
+describes participant evidence alone. Inspect current separately for excluded
+keys. A roster candidate alone never establishes a name. Among the 24
+matched numeric plays, two were exact, seven ambiguous and 15 absent.
+Four more raw keys were excluded on replay and are reported separately
+with reason 'unmatched play'.
+
 The 1999 NFL descriptions
 used bracketed numbers for all 169 passers, 101 rushers and 142 receivers.
 These are diagnostic counts. No capture or release record is edited.
@@ -28,7 +40,7 @@ import argparse
 import json
 from collections import Counter
 from collections.abc import Iterator
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import polars as pl
@@ -106,41 +118,62 @@ def _identity_rows(dataset: str, frame: pl.DataFrame) -> Iterator[dict]:
             yield {**row, "role": name.split("_")[0]}
 
 
-def _cfb_evidence(folder: Path, game: int) -> tuple[dict, dict, dict]:
+@dataclass
+class _CollegeEvidence:
+    # Replay the very same bytes used to decide identity, including current-drive corrections.
+    summary: dict = field(compare=False)
+    plays: dict[str, tuple[str | None, str]]
+    passing: dict[tuple[str, str], set[str]]
+    participants: list[dict]
+    roster: list[dict]
+
+
+def _capture_rows(folder: Path, game: int, source: str, label: str) -> list[dict]:
+    path = folder / source / "json" / f"{game}.json"
+    if not path.exists():
+        return []
+    capture = json.loads(path.read_bytes())
+    rows = capture["data"]
+    if str(capture["game_id"]) != str(game) or any(str(r.get("game_id", game)) != str(game) for r in rows):
+        raise ValueError(f"Wrong {label} capture for {game}")
+    return rows
+
+
+def _cfb_evidence(folder: Path, game: int) -> _CollegeEvidence:
     """Keep exact play IDs. No nearest-play or jersey substitution."""
     raw = json.loads((folder / "json" / "raw" / f"{game}.json").read_bytes())
     if str(raw["header"]["id"]) != str(game):
         raise ValueError(f"Wrong game summary for {game}")
-    plays: dict[str, list[str | None]] = {}
+    plays: dict[str, tuple[str | None, str]] = {}
     drives = raw["drives"]
     # Mirror the processor: current can repeat a corrected snapshot.
     for drive in [*(drives.get("previous") or []), drives.get("current") or {}]:
         for play in drive.get("plays") or []:
-            plays[str(play["id"])] = [play.get("text")]
-    passing: dict[str, set[str]] = {}
+            offense = str(((play.get("start") or {}).get("team") or {}).get("id") or "")
+            plays[str(play["id"])] = play.get("text"), offense
+    passing: dict[tuple[str, str], set[str]] = {}
     for team in raw.get("boxscore", {}).get("players", []):
+        team_id = str((team.get("team") or {}).get("id") or "")
         for group in team.get("statistics", []):
             if group["name"] == "passing":
                 for player in group.get("athletes", []):
                     athlete = player.get("athlete") or {}
-                    if athlete.get("id") and athlete.get("displayName"):
-                        passing.setdefault(str(athlete["id"]), set()).add(athlete["displayName"])
-    participants: dict[str, list[str | int | None]] = {}
-    path = folder / "play_participants" / "json" / f"{game}.json"
-    if path.exists():
-        capture = json.loads(path.read_bytes())
-        if str(capture["game_id"]) != str(game):
-            raise ValueError(f"Wrong participant capture for {game}")
-        for part in capture["data"]:
-            participants.setdefault(str(part["play_id"]), []).append(part.get("passer_player_id"))
-    return plays, participants, passing
+                    if team_id and athlete.get("id") and athlete.get("displayName"):
+                        key = team_id, str(athlete["id"])
+                        passing.setdefault(key, set()).add(athlete["displayName"])
+    return _CollegeEvidence(
+        raw,
+        plays,
+        passing,
+        _capture_rows(folder, game, "play_participants", "participant"),
+        _capture_rows(folder, game, "game_rosters", "roster"),
+    )
 
 
-def _reconcile(row: dict, evidence: tuple[dict, dict, dict]) -> dict:
-    plays, participants, passing = evidence
+def _reconcile(row: dict, evidence: _CollegeEvidence) -> dict:
     play = str(row["id"])
-    raw = plays.get(play, [])
-    ids = participants.get(play, [])
+    raw = [evidence.plays[play][0]] if play in evidence.plays else []
+    ids = [part.get("passer_player_id") for part in evidence.participants if str(part["play_id"]) == play]
     result = {"raw_text": raw, "captured_ids": ids}
     if len(raw) != 1 or raw[0] != row["source"]:
         return {**result, "status": "unmatched source"}
@@ -148,25 +181,70 @@ def _reconcile(row: dict, evidence: tuple[dict, dict, dict]) -> dict:
         return {**result, "status": "missing or ambiguous participant"}
     if row["participant_id"] is not None and str(row["participant_id"]) != str(ids[0]):
         return {**result, "status": "id conflict"}
-    names = passing.get(str(ids[0]), set())
+    names = evidence.passing.get((evidence.plays[play][1], str(ids[0])), set())
     if len(names) != 1:
         return {**result, "status": "no unique passing box match"}
     return {**result, "status": "corroborated", "box_name": next(iter(names))}
 
 
-def _reparse(folder: Path, game: int) -> dict[str, list[dict]]:
+def _jersey_match(row: dict, evidence: _CollegeEvidence) -> dict:
+    """Audit a numeric or alphanumeric token without assigning an athlete."""
+    token = row["source"].lstrip().removeprefix("-").split()[0]
+    team = evidence.plays.get(str(row["id"]), (None, ""))[1]
+    candidates = [
+        r for r in evidence.roster if team and str(r.get("team_id")) == team and str(r.get("jersey")).strip() == token
+    ]
+    ids = row["captured_ids"]
+    athlete = ids[0] if ids and ids[0] else row["participant_id"]
+    info = {
+        "token": token,
+        "offense": team,
+        "roster_ids": sorted(str(c["athlete_id"]) for c in candidates if c.get("athlete_id")),
+        "passing_box_ids": sorted(player for offense, player in evidence.passing if offense == team),
+    }
+    if row["status"] == "unmatched source" or not row["current"]:
+        return {**info, "status": "absent", "reason": "unmatched play"}
+    if len(row["current"]) != 1 or len(ids) > 1 or row["status"] == "id conflict":
+        return {**info, "status": "ambiguous", "reason": "conflicting play or participant"}
+    if not candidates:
+        reason = "no offense jersey" if evidence.roster else "no game roster"
+        return {**info, "status": "absent", "reason": reason}
+    # A provider ID can distinguish duplicate jerseys but must never be replaced
+    # by a different player who happens to wear the same number.
+    if athlete is not None:
+        candidates = [c for c in candidates if str(c.get("athlete_id")) == str(athlete)]
+    if len(candidates) != 1:
+        return {**info, "status": "ambiguous", "reason": "no unique roster identity"}
+    current = row["current"][0]
+    player = str(candidates[0].get("athlete_id"))
+    name = candidates[0].get("full_name")
+    if not (
+        isinstance(name, str)
+        and any(char.isalpha() for char in name)
+        and name.lstrip().removeprefix("-").strip().casefold() != token.casefold()
+        and player.isascii()
+        and player.isdecimal()
+        and int(player) > 0
+        and evidence.passing.get((team, player)) == {name}
+        and current["text"] == row["source"]
+        and str(current["passer_player_id"]) == player
+        and current["passer_player_name"] == name
+    ):
+        return {**info, "status": "ambiguous", "reason": "roster, passing box or replay disagree"}
+    return {**info, "status": "exact", "athlete_id": player, "name": name}
+
+
+def _reparse(evidence: _CollegeEvidence, game: int) -> dict[str, list[dict]]:
     """Run one complete captured game offline. Retain duplicate keys rather than picking a row."""
     from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
-    raw = json.loads((folder / "json" / "raw" / f"{game}.json").read_bytes())
-    path = folder / "play_participants" / "json" / f"{game}.json"
-    captures = json.loads(path.read_bytes()) if path.exists() else None
-    roster_path = folder / "game_rosters" / "json" / f"{game}.json"
-    roster = json.loads(roster_path.read_bytes()) if roster_path.exists() else None
-    if roster is not None and str(roster["game_id"]) != str(game):
-        raise ValueError(f"Wrong roster capture for {game}")
-    processor = CFBPlayProcess(gameId=game, join_participants=False, participants=captures, game_roster=roster)
-    processor.espn_cfb_pbp(summary=raw)
+    processor = CFBPlayProcess(
+        gameId=game,
+        join_participants=False,
+        participants=evidence.participants or None,
+        game_roster=evidence.roster or None,
+    )
+    processor.espn_cfb_pbp(summary=evidence.summary)
     processor.run_processing_pipeline()
     current: dict[str, list[dict]] = {}
     frame = processor.plays_frame
@@ -177,10 +255,11 @@ def _reparse(folder: Path, game: int) -> dict[str, list[dict]]:
     return current
 
 
-def identities(root: Path, cfb: Path, *, reparse: bool = False) -> Iterator[dict]:
+def identities(root: Path, cfb: Path, *, reparse: bool = False, college_only: bool = False) -> Iterator[dict]:
     """Audit all CFB passer gaps and the 1999 NFL roles against their original descriptions."""
     counts: Counter[tuple] = Counter()
-    for dataset in ("cfb_model_pbp", "nfl_model_pbp"):
+    datasets = ("cfb_model_pbp",) if college_only else ("cfb_model_pbp", "nfl_model_pbp")
+    for dataset in datasets:
         tag, stem = RELEASES[dataset]
         files = sorted(
             (root / tag).glob(
@@ -192,7 +271,7 @@ def identities(root: Path, cfb: Path, *, reparse: bool = False) -> Iterator[dict
         for path in files:
             season = int(path.stem[-4:])
             frame = pl.read_parquet(path)
-            games: dict[int, tuple] = {}
+            games: dict[int, _CollegeEvidence] = {}
             current: dict[int, dict] = {}
             for row in _identity_rows(dataset, frame):
                 if dataset == "cfb_model_pbp":
@@ -202,8 +281,10 @@ def identities(root: Path, cfb: Path, *, reparse: bool = False) -> Iterator[dict
                     row.update(_reconcile(row, games[game]))
                     if reparse:
                         if game not in current:
-                            current[game] = _reparse(cfb, game)
+                            current[game] = _reparse(games[game], game)
                         row["current"] = current[game].get(str(row["id"]), [])
+                        if row["numeric"]:
+                            row["jersey_match"] = _jersey_match(row, games[game])
                 else:
                     row["status"] = "numeric role token" if row["numeric"] else "review"
                 counts[dataset, season, row["role"], row["numeric"], row["status"]] += 1
@@ -221,11 +302,14 @@ def main() -> None:
     parser.add_argument(
         "--reparse", action="store_true", help="Include all current CFB parser matches per exact play key"
     )
+    parser.add_argument("--college-only", action="store_true", help="Read only CFB model releases")
     args = parser.parse_args()
     if args.reparse and not args.identities:
         parser.error("--reparse requires --identities")
     for record in (
-        identities(args.root, args.identities, reparse=args.reparse) if args.identities else replay(args.root)
+        identities(args.root, args.identities, reparse=args.reparse, college_only=args.college_only)
+        if args.identities
+        else replay(args.root, college_only=args.college_only)
     ):
         print(json.dumps(record, default=str, allow_nan=False))
 

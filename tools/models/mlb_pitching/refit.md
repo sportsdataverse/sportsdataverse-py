@@ -132,7 +132,7 @@ failure. Use a fresh output directory. No weights are installed or published.
 A second 2015–24 fit on December 24 used the same release digests, software
 versions, training counts, parameters and season assignments. Its model bytes
 and prediction summaries differ. Keep both sets of cards, in `candidates/`
-and `candidates/replay/`. Exact retraining reproducibility is unresolved.
+and `candidates/replay/`. The ordered replay below isolates which of these pairs can be reproduced.
 The `forward/original` and `forward/replay` fixture directories preserve both
 sets of scores, full hashes and decisions. These comparisons reuse holdouts,
 so they cannot demonstrate performance on a new season.
@@ -152,3 +152,36 @@ For the forward intervals, resample the same 324 returning pitchers in
 prevention. Each interval includes zero. Neither run clears the original
 calibration checks, and both Stuff+ fits miss the signed rank floor. Leave
 the packaged models and releases unchanged.
+
+**Ordered replay.** Sort regular-season pitches by game, plate appearance
+and pitch number before feature generation. Sort the eligible rows again
+before constructing each matrix, in ascending season order. A fixed seed
+alone cannot pin the events selected by row subsampling. The cards now
+record separate digests of the ordered event keys (little-endian int64),
+feature matrix and labels (little-endian float32, C order) per season.
+These hashes cover the actual booster inputs after eligibility filtering.
+
+```sh
+python -m tools.models.mlb_pitching.refit DOWNLOADS FIT_A &&
+python -m tools.models.mlb_pitching.refit DOWNLOADS FIT_B --verify-against FIT_A &&
+python -m tools.models.mlb_pitching.forward_review DOWNLOADS FIT_B OUTPUT
+```
+
+Run the three commands as one shell chain. The second fit writes its files
+before comparing them with the first. If either fit or the comparison fails,
+the shell stops before forward scoring. A standalone forward report checks
+the registered candidate and cannot establish that the two fits matched.
+A repeat alone cannot qualify a new candidate. The forward check also
+requires the registered card pair and verifies the ordered holdouts
+against `candidates/replay/ordered_inputs.json` for the augmented pair.
+The two original registration records remain intact.
+
+The full ordered run replicated the December 24 replay UBJs exactly.
+Across 324 returning pitchers the maximum changes from those replay
+scores were below 0.000000000001. Differences from the earlier pair
+remain 5.6734 Stuff+ and 0.0891 Command+. The earlier run did not record
+its event ordering, so the cause of that difference remains unproven.
+
+The 2024 means are 100.756 and 100.731. Stuff+ also misses the signed
+rank floor in both holdout seasons. The unchanged forward review exits
+with status 1. Keep both candidates out of production.

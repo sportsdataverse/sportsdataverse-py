@@ -442,6 +442,11 @@ covers the sixteen breaking changes.
   `CFBPlayProcess` delegates; graduated from Game on Paper. (#470)
 - **ESPN (cross-league):** the ESPN CDN family (`cdn.espn.com/core`) as generated
   `espn_<league>_cdn_*` wrappers, with a per-endpoint league allowlist from a live probe. (#681)
+- **Soccer:** 30 wrappers for three sources: `fifa_*` (9: competitions, seasons, teams, stadiums and the match
+  calendar), `fotmob_*` (14: leagues, matches, tables, players and transfers) and `uefa_*` (7: matches, standings,
+  teams, players and live scores). (#704)
+- **Sleeper:** 15 `sleeper_*` wrappers for the fantasy football API: leagues, rosters, matchups, drafts, transactions,
+  players and trending adds. (#704)
 - **EuroLeague:** 8 new wrappers: `euroleague_game_points()` (shot chart), `euroleague_game_pbp()`,
   `euroleague_game_boxscore()`, `euroleague_game_header()`, `euroleague_standings(kind=)`,
   `euroleague_player_stats()`, `euroleague_team_stats()` and `euroleague_game_report()`.

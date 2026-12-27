@@ -47,7 +47,8 @@ SITE_DESC = (
     "13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions."
 )
 SEASON_DESC = (
-    "Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on "
+    "Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; "
+    "the calendar year on "
     "the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). "
     "Omit season and season_id for the site's default season."
 )
@@ -316,7 +317,8 @@ COMMON: Dict[str, str] = {
     "website_id": "Site config id the body came from (12 LNB, 14 LNBP, 3 NBL1, 13 El Salvador, 22 Panama, 236 Austria, "
     "326 Montenegro), read from the body's links.self.",
     "season_id": "Season UUID: one competition in one year (LNB mints a new competition_id for every edition).",
-    "season_end_year": "Season END year (the sdv key): the site's year + 1 on LNB (site 12), the calendar year on the "
+    "season_end_year": "Season END year (the sdv key): the site's year + 1 on LNB (site 12) and Montenegro (site 326), "
+    "the calendar year on the "
     "other registered sites; null when the site is unregistered, lists no seasons or the body has no season list.",
     "competition_id": "Competition UUID of the season.",
     "competition_name": "Competition name in the site's language, e.g. Betclic ELITE or LIGA CALIENTE.MX LNBP.",
@@ -354,8 +356,9 @@ COMMON: Dict[str, str] = {
     "table_label": "The table's heading in the site's language (e.g. Moyennes).",
     "entity_name": "Team name as the site prints it; for player rows of a stat table it is the player's team.",
     "season_name": "Season name in the site's language, e.g. Betclic ELITE 2025.",
-    "season_year": "The site's own year of the season (START year on LNB, calendar year elsewhere).",
-    "year": "The site's own year of the season: the START year on LNB (site 12), the calendar year elsewhere.",
+    "season_year": "The site's own year of the season (START year on LNB and Montenegro, calendar year elsewhere).",
+    "year": "The site's own year of the season: the START year on LNB (site 12) and Montenegro (site 326), "
+    "the calendar year elsewhere.",
     "abbreviation_local": "Local abbreviation of the season; null in every body seen.",
     "is_default_season": "True for the season the body is about (the site's default when none was asked).",
     "team_id": "Team UUID of the player's team (entity_id elsewhere).",
@@ -610,7 +613,7 @@ ROUTE: Dict[str, Dict[str, str]] = {
     },
     "player_seasons": {
         "season_name": "Competition-season the line is for, in the site's language (Betclic ELITE - Playoffs 2025).",
-        "season_year": "The site's own year of that season (START year on LNB).",
+        "season_year": "The site's own year of that season (START year on LNB and Montenegro).",
         "season_end_year": "Season END year of that season (sdv key); null when the site is unmapped.",
         "team_id": "Team UUID the player played for in that season.",
         "team_name": "Name of the team the player played for in that season.",
@@ -766,7 +769,8 @@ def main() -> None:
                 "and never republish it as release assets. Keep crawls small and incremental.",
                 "``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, "
                 "22 Panama, 236 Austria, 326 Montenegro); one site carries many competitions. Seasons are END years "
-                "(``season=2026``): the site's own year is the START year on LNB and the calendar year elsewhere, "
+                "(``season=2026``): the site's own year is the START year on LNB and Montenegro and the "
+                "calendar year elsewhere, "
                 "and a year can hold several competitions, so pair ``season`` with ``competition_id`` (see "
                 "``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site's "
                 "own year to that END year.",

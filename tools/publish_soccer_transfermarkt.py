@@ -82,17 +82,9 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     files = build(args.out)
     if args.upload:
-        import subprocess
+        from sportsdataverse.release import _invoke_gh, _release_exists, sportsdataverse_upload
 
-        from sportsdataverse.release import _gh_env, _invoke_gh, sportsdataverse_upload
-
-        view = subprocess.run(
-            ["gh", "release", "view", TAG, "-R", "sportsdataverse/sportsdataverse-data"],
-            capture_output=True, text=True, env=_gh_env(),
-        )  # fmt: skip
-        if view.returncode and "not found" not in view.stderr.lower():
-            raise SystemExit(f"gh release view {TAG} failed: {view.stderr.strip()}")  # auth or network, not absence
-        if view.returncode:
+        if not _release_exists(TAG, "sportsdataverse/sportsdataverse-data"):
             _invoke_gh(
                 ["release", "create", TAG, "-R", "sportsdataverse/sportsdataverse-data", "--title", TAG, "--notes",
                  f"Transfermarkt dataset mirror (CC0 1.0), snapshot {SNAPSHOT}. See README.md."]

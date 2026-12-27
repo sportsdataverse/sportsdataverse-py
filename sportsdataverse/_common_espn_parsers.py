@@ -212,8 +212,22 @@ def _zero_rows_unless_dict(parse: _Parser) -> _Parser:
 
 
 def _snake_columns(df: pd.DataFrame) -> pd.DataFrame:
-    """Rename all columns to snake_case via :func:`underscore`."""
+    """Rename all columns to snake_case via :func:`underscore`.
+
+    Two keys that share one snake_case name become one column with the first value present: an MLB player has
+    ``debutYear`` and ``debut: {"year": ...}``, both ``debut_year``.
+    """
     df.columns = [underscore(c) for c in df.columns]
+    if df.columns.is_unique:
+        return df
+    for name in df.columns[df.columns.duplicated()].unique():
+        twins = [df.iloc[:, i] for i, c in enumerate(df.columns) if c == name]
+        merged = twins[0]
+        for twin in twins[1:]:
+            merged = merged.where(merged.notna(), twin)
+        first = list(df.columns).index(name)
+        df = df.loc[:, df.columns != name].copy()
+        df.insert(first, name, merged)
     return df
 
 
@@ -1152,8 +1166,8 @@ def parse_coaches(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame
     Note:
         The core-v2 coaches endpoint uses ``$ref``-heavy pagination. This
         parser handles the *inline* shape (``items[].id`` present). When
-        items contain only ``$ref`` links, the frame will have a single
-        ``ref`` column — follow the refs to get rich coach objects.
+        items contain only ``$ref`` links, the frame has a single ``$ref``
+        column; the wrapper's ``follow_links=True`` fetches the coaches first.
     """
     if not payload:
         return _empty_frame(return_as_pandas)
@@ -2130,10 +2144,10 @@ def _documented_or_bare_empty(documented_table: Optional[str], return_as_pandas:
     """
     if not documented_table:
         return _empty_frame(return_as_pandas)
-    df = _empty_from_schema(documented_table, return_as_pandas=return_as_pandas)
-    if return_as_pandas:
-        df = df.astype(dict.fromkeys([c for c in ("count", "page_count") if c in df.columns], "Int64"))
-    return df
+    if not return_as_pandas:
+        return _empty_from_schema(documented_table)
+    df = _empty_from_schema(documented_table, return_as_pandas=True)
+    return df.astype(dict.fromkeys([c for c in ("count", "page_count") if c in df.columns], "Int64"))
 
 
 @_overload
@@ -2166,7 +2180,8 @@ def parse_items(
 
     Many Core v2 ``items`` are just ``{"$ref": "<url>"}`` pointers — this
     parser does NOT auto-resolve them; it returns one row per item, so
-    ``$ref``-only items yield a frame with a single ``$ref`` column.
+    ``$ref``-only items yield a frame with a single ``$ref`` column. The
+    wrapper's ``follow_links=True`` fetches them first.
 
     Args:
         payload: Raw JSON dict from any Core v2 paginated list endpoint

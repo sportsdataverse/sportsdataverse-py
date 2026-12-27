@@ -1,12 +1,14 @@
 """Compare the #633 overtime samples without fitting or publishing anything.
 
 Run python -m tools.validation.cfb_overtime_cohorts from the repository root.
+Pass --release-root ROOT for an independent 2026 PBP and schedule replay.
 Drive-formula predictions include shootout-period rows only to reproduce the
 existing holdout metric. They do not measure the separate shootout API.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -14,7 +16,7 @@ import numpy as np
 import polars as pl
 
 from sportsdataverse.cfb.cfb_wp_overtime import ot_live_wp
-from tools.fit_cfb_wp_overtime import ot_inputs
+from tools.fit_cfb_wp_overtime import load_states, ot_inputs
 
 _KEYS = ["season", "game_id", "period"]
 _SNAP = [*_KEYS, "game_play_number"]
@@ -91,12 +93,23 @@ def _strata(frame: pl.DataFrame) -> dict:
     return {name: summarize(frame.filter(mask)) for name, mask in strata.items()}
 
 
+def _check_independence(holdout: pl.DataFrame, *calibration: pl.DataFrame) -> None:
+    """Use game IDs alone so a changed year cannot hide a reused game."""
+    seen = set(holdout["game_id"])
+    for earlier in calibration:
+        overlap = seen.intersection(earlier["game_id"])
+        if overlap:
+            raise ValueError(f"Holdout overlaps calibration games: {sorted(overlap)}")
+
+
 def compare(folder: Path) -> dict:
     """Reconcile identical game, period and possession-order keys across vintages."""
     old = pl.read_csv(folder / "opening_626.csv")
     plays = pl.read_parquet(folder / "overtime_2022_2025.parquet")
     new = opening_snaps(plays)
-    later = opening_snaps(pl.read_parquet(folder / "overtime_2026.parquet"))
+    holdout = pl.read_parquet(folder / "overtime_2026.parquet")
+    _check_independence(holdout, plays, old)
+    later = opening_snaps(holdout)
     missing = old.join(new, on=_KEYS, how="anti").select(_SNAP)
     second = (
         plays.filter(pl.col("ot_second"))
@@ -138,5 +151,64 @@ def compare(folder: Path) -> dict:
     }
 
 
+def release_delta(frozen: pl.DataFrame, current: pl.DataFrame) -> dict:
+    """Isolate independent games. A correction to a known game needs review first."""
+    for frame in (frozen, current):
+        if frame["season"].unique().to_list() != [2026] or frame["start.pos_team.id"].null_count():
+            raise ValueError("Expected 2026 overtime states with possession teams")
+    previous = frozen["game_id"].unique()
+    known = pl.col("game_id").is_in(previous.implode())
+    if not current.filter(known).sort(_SNAP).equals(frozen.sort(_SNAP)):
+        raise ValueError("Reconcile missing or revised frozen games before extending the holdout")
+    # Check team and outcome identity even when no games were added.
+    all_starts = opening_snaps(current)
+    games = current.filter(~known)
+    additions = all_starts.filter(~known)
+    return {
+        "eligible_snaps": current.height,
+        "games": current["game_id"].n_unique(),
+        "new_games": sorted(games["game_id"].unique()),
+        "new_games_without_tied_starts": sorted(set(games["game_id"]).difference(additions["game_id"])),
+        "new_starts": additions.select(
+            *_SNAP,
+            "start.pos_team.id",
+            "ot_second",
+            "first_scored",
+            "pos_score_diff_start",
+            "start.yardsToEndzone",
+            "start.down",
+            "start.distance",
+            "won",
+            "predicted",
+        ).to_dicts(),
+        "new_calibration": _strata(additions),
+        "complete_calibration": _strata(all_starts),
+    }
+
+
+def check_release(folder: Path, root: Path) -> dict:
+    """Replay post-regulation scrimmage states with the original eligibility filters."""
+    frozen = pl.read_parquet(folder / "overtime_2026.parquet")
+    states = load_states(root, range(2026, 2027))
+    current = states.filter(
+        pl.col("period") >= 5,
+        pl.col("start.yardsToEndzone").is_between(1, 99),
+        pl.col("start.distance").is_between(1, 99),
+    ).select(frozen.columns)
+    _check_independence(
+        current,
+        pl.read_parquet(folder / "overtime_2022_2025.parquet", columns=["game_id"]),
+        pl.read_csv(folder / "opening_626.csv", columns=["game_id"]),
+    )
+    return release_delta(frozen, current)
+
+
 if __name__ == "__main__":
-    print(json.dumps(compare(Path("tests/cfb/fixtures/wp_overtime")), indent=2, allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release-root", type=Path)
+    args = parser.parse_args()
+    folder = Path("tests/cfb/fixtures/wp_overtime")
+    result = compare(folder)
+    if args.release_root:
+        result["release_2026"] = check_release(folder, args.release_root)
+    print(json.dumps(result, indent=2, allow_nan=False))
