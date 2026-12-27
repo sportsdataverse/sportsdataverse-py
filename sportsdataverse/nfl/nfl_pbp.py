@@ -2867,11 +2867,14 @@ def _order_by_game_clock(plays: pl.DataFrame, order: dict[int, int]) -> pl.DataF
     return plays.sort(by=["_order", "start.adj_TimeSecsRem"], maintain_order=True)
 
 
+# ESPN sometimes omits the leading zero minutes ("(:49)"). Reject malformed feed
+# times before comparing them to the play above, even if they normalize to a plausible time.
+_CLOCK_RE = r"^([0-9]{0,2}):([0-5][0-9])$"
+
+
 def _clock_secs(clock: pl.Expr) -> pl.Expr:
     """Seconds in a ``"MM:SS"`` or ``":SS"`` clock, null for anything else."""
-    # ESPN sometimes omits the leading zero minutes ("(:49)"). Reject malformed feed
-    # times before comparing them to the play above, even if they normalize to a plausible time.
-    part = clock.str.extract_groups(r"^([0-9]{0,2}):([0-5][0-9])$").struct
+    part = clock.str.extract_groups(_CLOCK_RE).struct
     return part[0].replace("", "0").cast(pl.Int32) * 60 + part[1].cast(pl.Int32)
 
 
@@ -2881,7 +2884,7 @@ def _feed_clocks(game_id: int, snap_clocks: dict[int, tuple[int, str]] | None) -
     for play_id, value in (snap_clocks or {}).items():
         try:
             pid, (qtr, clock) = float(play_id), value  # nflverse's play_id and qtr are floats
-            if pid.is_integer() and 0 < pid < 1_000_000 and 0 < int(qtr) < 10 and isinstance(clock, str):
+            if pid.is_integer() and 0 < pid < 1_000_000 and 0 < int(qtr) < 10 and re.fullmatch(_CLOCK_RE, clock):
                 feed[int(f"{game_id}{int(pid)}")] = (int(qtr), clock)
         except (TypeError, ValueError, OverflowError):
             continue
@@ -2898,7 +2901,9 @@ def _scoring_snap_clock(
     field goals 4, against nflverse) and most other plays with the clock at the snap. Prefer the NFL feed's
     snap for the same play id and quarter. ESPN text can repeat the preceding play's time, so use its
     leading timestamp only without a valid feed clock. With neither, or where it would start the play before the row
-    above it, ESPN's clock stays. ``clock.displayValue`` always keeps ESPN's.
+    above it, ESPN's clock stays. ``clock.displayValue`` always keeps ESPN's. An end-of-period row above a
+    score that moved goes to the end of its period, so the play above ends at that snap and not at 0:00. No other
+    row changes place.
     """
     if (plays["season"].cast(pl.Int64)[0] or 0) < 2014:  # right before then, and 2002-04 ids are not the NFL's
         return plays
@@ -2908,6 +2913,9 @@ def _scoring_snap_clock(
     above = pl.when(~ends.fill_null(False)).then(own).forward_fill().shift(1).over("period.number").fill_null(900)
     nfl = _clock_secs(pl.col("_feed"))
     in_text = _clock_secs(pl.col("text").str.extract(r"^\((\d{0,2}:\d\d)\)"))
+    # the snap of the next moved score; ESPN also types a real play "End Period" (401772919), well before that snap
+    snap = pl.when(pl.col("_late") > 0).then(own + pl.col("_late")).backward_fill().over("period.number")
+    last = pl.col("_row").max().over("period.number")  # not right below the score: a kickoff can follow it
     return (
         plays.join(_feed_clocks(game_id, snap_clocks), on="id", how="left", maintain_order="left")
         .with_columns(
@@ -2919,15 +2927,17 @@ def _scoring_snap_clock(
         .with_columns(
             _late=pl.when(pl.col("scoringPlay") == True, pl.col("_snap") > own, pl.col("_snap") <= pl.col("_above"))
             .then(pl.col("_snap") - own)
-            .otherwise(0)
+            .otherwise(0),
+            _row=pl.int_range(pl.len()),
         )
+        .sort(pl.when(ends, own < snap).then(last + 0.5).otherwise(pl.col("_row")), maintain_order=True)
         .with_columns(
             ((own + pl.col("_late")) // 60).cast(pl.Int32).alias("clock.minutes"),
             ((own + pl.col("_late")) % 60).cast(pl.Int32).alias("clock.seconds"),
             pl.col("start.TimeSecsRem") + pl.col("_late"),
             pl.col("start.adj_TimeSecsRem") + pl.col("_late"),
         )
-        .drop("_feed_qtr", "_feed", "_snap", "_above", "_late")
+        .drop("_feed_qtr", "_feed", "_snap", "_above", "_late", "_row")
     )
 
 

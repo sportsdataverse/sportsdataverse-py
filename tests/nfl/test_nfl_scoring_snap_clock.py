@@ -1,7 +1,7 @@
 """A scoring play starts at its snap, not at the clock ESPN stamps when it ends (2014 on).
 
 Fixtures: trimmed nfl-raw summaries already in ``fixtures/`` (README). Oracle: nflverse ``time`` on
-the same play id (``play_by_play_{2014,2019,2024}.parquet``, read 2026-12-27).
+the same play id (``play_by_play_{2014,2018,2019,2024}.parquet``, read 2026-12-27).
 """
 
 from __future__ import annotations
@@ -140,6 +140,7 @@ def test_float_keys_match_and_unusable_entries_are_skipped():
         358.0: (1.0, "11:03"),  # nflverse's play_id and qtr are floats
         663: (1, "03:57"),
         "663": (1, "03:57"),  # the same play twice must not double its row
+        "663.0": (1, "xx"),  # a clock that can't be read must not replace the good one
         945: (None, "14:10"),
         1407: (2, None),
         1899: None,
@@ -166,32 +167,77 @@ def test_a_score_that_is_the_newest_live_play_ends_at_espns_clock():
     assert last.select("start.adj_TimeSecsRem", "end.adj_TimeSecsRem").row(0) == (2700 + 237, 2700 + 231)
 
 
+def _rows(game_id: int, rows: list[tuple]) -> pl.DataFrame:
+    """Play rows from (play id, quarter, type, is a score, seconds left in the quarter)."""
+    ids, qtr, kind, score, secs = map(list, zip(*rows))
+    return pl.DataFrame(
+        {
+            "id": [int(f"{game_id}{p}") for p in ids],
+            "season": [2016] * len(rows),
+            "period.number": qtr,
+            "type.text": kind,
+            "text": ["no clock in the text"] * len(rows),
+            "scoringPlay": score,
+            "clock.minutes": [s // 60 for s in secs],
+            "clock.seconds": [s % 60 for s in secs],
+            "start.TimeSecsRem": secs,
+            "start.adj_TimeSecsRem": secs,
+        }
+    )
+
+
 @pytest.mark.parametrize(
     ("above", "expected"),
     [
         ("End of Game", 11),  # 400874560: END GAME sorts above the safety that ended it
         ("End of Regulation", 11),
+        ("End of Half", 11),
+        ("End Period", 11),
         ("Timeout", 0),  # a timeout is where it belongs: the safety can't start before it
+        (None, 0),  # so is a row ESPN gives no type
     ],
 )
 def test_only_an_end_of_period_row_above_a_score_is_looked_past(above, expected):
     game_id = 400874560
-    plays = pl.DataFrame(
-        {
-            "id": [int(f"{game_id}{p}") for p in (4326, 4353, 4394)],
-            "season": [2016] * 3,
-            "period.number": [4] * 3,
-            "type.text": ["Penalty", above, "Safety"],
-            "text": ["(:11) (Punt formation) PENALTY on BLT-S.Koch", above, "S. Koch OB in end zone for a Safety"],
-            "scoringPlay": [False, False, True],
-            "clock.minutes": [0, 0, 0],
-            "clock.seconds": [55, 0, 0],
-            "start.TimeSecsRem": [55, 0, 0],
-            "start.adj_TimeSecsRem": [55, 0, 0],
-        }
-    )
+    plays = _rows(game_id, [(4326, 4, "Penalty", False, 55), (4353, 4, above, False, 0), (4394, 4, "Safety", True, 0)])
     got = _scoring_snap_clock(plays, game_id, {4394: (4, "00:11")})
-    assert got["start.TimeSecsRem"].to_list() == [55, 0, expected]
+    assert _clocks(got, game_id) == {4326: 55, 4353: 0, 4394: expected}
+
+
+def test_the_play_above_an_end_of_period_row_ends_at_the_scores_snap():
+    # 2018_08_IND_OAK: END QUARTER 1 (938) sorts between an incompletion (917) and the field goal (956) after it
+    path, game_id = "era_play_order/summary_401030749_trimmed.json.gz", 401030749
+    espn, got = _plays(path, game_id), _plays(path, game_id, ((956, (1, "00:03")),))
+    assert got["id"].equals(espn["id"]) and got["game_play_number"].equals(espn["game_play_number"])
+
+    def changed(col: str) -> dict[int, tuple[int, int]]:
+        before, after = _clocks(espn, game_id, col), _clocks(got, game_id, col)
+        return {p: (before[p], s) for p, s in after.items() if s != before[p]}
+
+    assert changed("start.TimeSecsRem") == {956: (900, 903)}
+    # the field goal ends with the quarter; it had run on to the first snap of the second one
+    assert changed("end.TimeSecsRem") == {917: (900, 903), 956: (849, 900)}
+    assert changed("end.adj_TimeSecsRem") == {917: (2700, 2703), 956: (2649, 2700)}
+
+
+def test_an_end_of_period_row_moves_only_to_the_end_of_a_period_whose_score_moved():
+    game_id = 400874560
+    rows = [
+        (10, 1, "Rush", False, 30),
+        (20, 1, "End Period", False, 0),  # above a score, but of the next quarter
+        (30, 2, "Kickoff Return Touchdown", True, 888),
+        (40, 2, "End Period", False, 20),  # a real play with the wrong type (401772919)
+        (45, 2, "Rush", False, 15),
+        (50, 2, "End of Half", False, 0),
+        (60, 2, "Field Goal Good", True, 4),
+        (70, 2, "Kickoff", False, 4),  # the half goes on after the field goal
+        (80, 3, "Rush", False, 20),
+        (90, 3, "End Period", False, 0),
+        (100, 3, "Field Goal Good", True, 0),  # no snap clock, so nothing moves in this quarter
+    ]
+    got = _scoring_snap_clock(_rows(game_id, rows), game_id, {30: (2, "15:00"), 60: (2, "00:08")})
+    assert list(_clocks(got, game_id)) == [10, 20, 30, 40, 45, 60, 70, 50, 80, 90, 100]
+    assert got["start.TimeSecsRem"].to_list() == [30, 0, 900, 20, 15, 8, 4, 0, 20, 0, 0]
 
 
 def test_another_feeds_clock_is_left_alone(monkeypatch):
