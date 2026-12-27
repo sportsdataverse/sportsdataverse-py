@@ -19254,6 +19254,16 @@
   expected: kill
   note: A kickoff sits in the receiving team's drive, so a returner keeping his own fumble would count as a takeaway.
 
+- id: cfb-ncaa-tacklers-cut-inside-a-three-word-name
+  group: cfb-ncaa-defense
+  finding: ACC-2026-0276
+  file: sportsdataverse/cfb/cfb_ncaa_pbp.py
+  snippet: "if joins == _joins(names, 3) or not any("
+  mutant: "if joins or not any("
+  test: tests/cfb/test_cfb_ncaa_pbp.py -k "run_together"
+  expected: kill
+  note: '"Dan DelGrosso Carter Raleigh" would be read as Dan Del and Grosso Carter Raleigh.'
+
 - id: nhl-unlisted-skater-read-as-forward
   group: nhl-unlisted-skaters
   finding: NM-0816
