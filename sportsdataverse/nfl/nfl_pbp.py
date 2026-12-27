@@ -2863,6 +2863,54 @@ def _order_by_game_clock(plays: pl.DataFrame, order: dict[int, int]) -> pl.DataF
     return plays.sort(by=["_order", "start.adj_TimeSecsRem"], maintain_order=True)
 
 
+def _scoring_snap_clock(
+    plays: pl.DataFrame, game_id: int, snap_clocks: dict[int, tuple[int, str]] | None
+) -> pl.DataFrame:
+    """Start each scoring play at its snap, where the snap clock is known.
+
+    From 2014 on ESPN stamps a scoring play with the clock at its END (touchdowns 5-12 s late, made
+    field goals 4, against nflverse) and most other plays with the clock at the snap. The snap clock is the one
+    the play's own text leads with, "(1:50) M.Bryant 34 yard field goal", else the NFL feed's for the
+    same play id (``snap_clocks``). With neither, or where it would start the play before the row
+    above it, ESPN's clock stays. ``clock.displayValue`` always keeps ESPN's.
+    """
+    if (plays["season"].cast(pl.Int64)[0] or 0) < 2014:  # right before then, and 2002-04 ids are not the NFL's
+        return plays
+    feed = [(int(f"{game_id}{pid}"), int(qtr), clock) for pid, (qtr, clock) in (snap_clocks or {}).items() if clock]
+    feed_df = pl.DataFrame(feed, schema={"id": pl.Int64, "_feed_qtr": pl.Int32, "_feed": pl.String}, orient="row")
+
+    def secs(clock: pl.Expr) -> pl.Expr:
+        part = clock.str.extract_groups(r"^\(?(\d{0,2}):(\d\d)\)?").struct
+        return part[0].replace("", "0").cast(pl.Int32) * 60 + part[1].cast(pl.Int32)
+
+    own = 60 * pl.col("clock.minutes") + pl.col("clock.seconds")
+    same_period = pl.col("period.number") == pl.col("period.number").shift(1)
+    above = pl.when(same_period).then(own.shift(1)).fill_null(900)
+    in_text = secs(pl.col("text").str.extract(r"^(\(\d{0,2}:\d\d\))"))
+    return (
+        plays.join(feed_df, on="id", how="left", maintain_order="left")
+        .with_columns(
+            _snap=pl.when(in_text > own)
+            .then(in_text)
+            .when(pl.col("_feed_qtr") == pl.col("period.number"))
+            .then(secs(pl.col("_feed"))),
+            _above=above,
+        )
+        .with_columns(
+            _late=pl.when(pl.col("scoringPlay") == True, pl.col("_snap") > own, pl.col("_snap") <= pl.col("_above"))
+            .then(pl.col("_snap") - own)
+            .otherwise(0)
+        )
+        .with_columns(
+            ((own + pl.col("_late")) // 60).cast(pl.Int32).alias("clock.minutes"),
+            ((own + pl.col("_late")) % 60).cast(pl.Int32).alias("clock.seconds"),
+            pl.col("start.TimeSecsRem") + pl.col("_late"),
+            pl.col("start.adj_TimeSecsRem") + pl.col("_late"),
+        )
+        .drop("_feed_qtr", "_feed", "_snap", "_above", "_late")
+    )
+
+
 def _deduplicate_drive_plays(plays: pl.DataFrame) -> pl.DataFrame:
     # drop true duplicates only: the same play id again, or an identical copy
     # (same text and start state) on the next row
@@ -4061,6 +4109,10 @@ class NFLPlayProcess:
             ``nfl_pbp_disk()`` flow (offline replay).
         return_keys (list[str] | None): If supplied, ``run_processing_pipeline``
             returns only the listed keys from the result dict.
+        snap_clocks (dict[int, tuple[int, str]] | None): The NFL feed's clock at the snap,
+            ``{play_id: (qtr, "MM:SS")}`` (nflverse ``play_id``, ``qtr`` and ``time``). From 2014 on
+            ESPN stamps a scoring play with the clock at its end; this gives its start columns the
+            snap clock. Without it, only plays whose own text leads with the clock are corrected.
 
     Example:
         End-to-end pipeline against the live ESPN endpoint::
@@ -4146,6 +4198,7 @@ class NFLPlayProcess:
             }
         self.odds_override = odds_override
         self.odds_source: str | None = None
+        self.snap_clocks: dict[int, tuple[int, str]] | None = kwargs.get("snap_clocks")  # type: ignore[assignment]
         self.raw = raw
         self.path_to_json = path_to_json
         self.return_keys = return_keys
@@ -4351,6 +4404,8 @@ class NFLPlayProcess:
         plays = _stamp_game_context(plays, init, self.gameId, _summary_header(pbp_txt))
         plays = _order_by_game_clock(plays, order)
         plays = _deduplicate_drive_plays(plays)
+        if getattr(self, "source", "espn") == "espn":
+            plays = _scoring_snap_clock(plays, self.gameId, self.snap_clocks)
         pbp_txt["drives"] = _repair_drive_payload(pbp_txt["drives"], plays)
 
         plays = _fill_midfield_spot(plays)
