@@ -1,0 +1,1 @@
+- **Basketball:** NBA shot models now reject malformed shot-type lists before scoring. (#2186)

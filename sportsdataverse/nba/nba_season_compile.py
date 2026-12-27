@@ -11,7 +11,8 @@ import logging
 import os
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable, List, Optional, Union
+from typing import TYPE_CHECKING
+from collections.abc import Callable
 
 if TYPE_CHECKING:
     from .nba_possessions import RawStoreDir
@@ -80,8 +81,8 @@ def _index_select(frame: pl.DataFrame) -> pl.DataFrame:
 
 
 def _season_index_from_store(
-    season: int, season_type: str, raw_store_dir: "RawStoreDir", league_id: str = "00"
-) -> Optional[pl.DataFrame]:
+    season: int, season_type: str, raw_store_dir: RawStoreDir, league_id: str = "00"
+) -> pl.DataFrame | None:
     """``(game_id, game_date)`` index from a COMMITTED leaguegamelog in the raw
     store (local dir or ``http(s)://`` base), or ``None`` when the store is unset,
     the capture is absent, or it holds no game of *league_id*.
@@ -120,10 +121,10 @@ def _season_game_index(
     season: int,
     season_type: str,
     *,
-    proxy_url: Optional[str] = None,
-    raw_store_dir: "RawStoreDir" = None,
+    proxy_url: str | None = None,
+    raw_store_dir: RawStoreDir = None,
     league_id: str = "00",
-    raw_store_readonly: Optional[bool] = None,
+    raw_store_readonly: bool | None = None,
 ) -> pl.DataFrame:
     """``(game_id, game_date)`` index for a season from leaguegamelog (monkeypatchable).
 
@@ -182,27 +183,14 @@ def _season_game_index(
     return _index_select(log)
 
 
-def _game_ids_for_season(
-    season: int,
-    season_type: str,
-    *,
-    proxy_url: Optional[str] = None,
-    raw_store_dir: "RawStoreDir" = None,
-) -> List[str]:
-    """Return the (deduped) game ids for a season (delegates to :func:`_season_game_index`)."""
-    return _season_game_index(season, season_type, proxy_url=proxy_url, raw_store_dir=raw_store_dir)[
-        "game_id"
-    ].to_list()
-
-
 def _fetch_possessions(
     game_id: str,
     league_id: str,
     *,
     lineup_source: str = "auto",
-    proxy_url: Optional[str] = None,
+    proxy_url: str | None = None,
     raw_store_dir: RawStoreDir = None,
-    raw_store_readonly: Optional[bool] = None,
+    raw_store_readonly: bool | None = None,
 ) -> pl.DataFrame:
     """Fetch one game's possession+lineup frame (monkeypatchable).
 
@@ -240,15 +228,15 @@ def compile_nba_season(
     season_type: str = "Regular Season",
     *,
     resume: bool = True,
-    cache_dir: Optional[str] = None,
+    cache_dir: str | None = None,
     delay_s: float = 0.6,
     lineup_source: str = "auto",
-    proxy_provider: Optional[Callable[[], Optional[str]]] = None,
+    proxy_provider: Callable[[], str | None] | None = None,
     raw_store_dir: RawStoreDir = None,
-    raw_store_readonly: Optional[bool] = None,
+    raw_store_readonly: bool | None = None,
     league_id: str = "00",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Compile a full season's possession stint matrix (cached + resumable + throttled).
 
     Discovers game ids, dedupes, then per game loads the cached parquet if present
@@ -361,7 +349,7 @@ def compile_nba_season(
     # dedupe preserving order
     game_ids = list(dict.fromkeys(index["game_id"].to_list()))
 
-    frames: List[pl.DataFrame] = []
+    frames: list[pl.DataFrame] = []
     total = len(game_ids)
 
     for i, gid in enumerate(game_ids, 1):

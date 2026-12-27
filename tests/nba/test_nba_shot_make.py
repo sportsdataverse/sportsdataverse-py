@@ -8,6 +8,7 @@ shot chart (``tests/fixtures/nba_shot_value``) also holds. The WNBA has no boost
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -41,6 +42,18 @@ def _chart() -> tuple[pl.DataFrame, pl.DataFrame]:
 
 def _ll(y: np.ndarray, p: np.ndarray) -> float:
     return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
+
+
+def test_shot_type_metadata_requires_a_list_of_strings() -> None:
+    # Work on an independent copy so we never mutate the cached predictor.
+    booster = load_shot_make_model("00").copy()
+    levels = _shot_make_levels(booster)
+    assert levels
+    for invalid in (levels[0], [levels]):
+        booster.set_attr(shot_types=json.dumps(invalid))
+        with pytest.raises(ValueError, match="shot_types"):
+            _shot_make_levels(booster)
+    assert _shot_make_levels(load_shot_make_model("00")) == levels
 
 
 def test_booster_reads_the_design():

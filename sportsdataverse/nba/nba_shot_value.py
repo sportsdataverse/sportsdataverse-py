@@ -24,7 +24,9 @@ from __future__ import annotations
 
 import functools
 import json
-from typing import TYPE_CHECKING, Literal, Union
+
+# Keep the legacy typing names exported through nba.__init__.
+from typing import TYPE_CHECKING, Literal, Union as Union
 
 import numpy as np
 import pandas as pd
@@ -119,7 +121,10 @@ def load_shot_make_model(league_id: str = "00") -> xgb.Booster:
 
 def _shot_make_levels(booster: xgb.Booster) -> list[str]:
     """The shot-type levels a shot-make booster was fitted with (its ``shot_types`` attribute)."""
-    return json.loads(booster.attr("shot_types") or "[]")
+    levels = json.loads(booster.attr("shot_types") or "[]")
+    if not isinstance(levels, list) or not all(isinstance(level, str) for level in levels):
+        raise ValueError("Expected shot_types to be a list of strings")
+    return levels
 
 
 def _shot_make_feature_names(levels: list[str]) -> list[str]:
@@ -138,7 +143,7 @@ def _shot_make_design(shots: pl.DataFrame, levels: list[str]) -> np.ndarray:
     "any other type" branch. The fitting script builds its training matrix with this same function.
     """
     x, y = _located("x_legacy"), _located("y_legacy")
-    num = shots.select(
+    num: np.ndarray = shots.select(
         ((x**2 + y**2).sqrt() / 10).alias("distance_ft"),
         x,
         y,
@@ -271,7 +276,7 @@ def score_shot_xpoints(
     league_id: str = "00",
     model: Literal["zone", "location"] | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Score each shot with its make chance and expected points.
 
     ``base_fg_pct`` is the make chance: ``model="location"`` (NBA default) is :func:`add_shot_make_prob`
@@ -374,7 +379,7 @@ def make_prob_by_context(
     ptshots: pl.DataFrame,
     *,
     return_as_pandas: bool = False,
-) -> "dict[str, Union[pl.DataFrame, pd.DataFrame]]":
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Marginal FG% tables by defender distance and by shot clock.
 
     The public API exposes defender-distance and shot-clock only as aggregate
@@ -425,7 +430,7 @@ def make_prob_joint(
     overall_fg_pct: float,
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Independence-combined defender x shot-clock make probability.
 
     Combines the two marginal FG% tables under a conditional-independence
@@ -496,7 +501,7 @@ def shooter_talent(
     league_id: str = "00",
     min_attempts: int = 50,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Regressed shooter true-talent: make%-above-expected, shrunk to the mean.
 
     Aggregates :func:`score_shot_xpoints` output per shooter and regresses the
@@ -568,7 +573,7 @@ def shot_selection_quality(
     *,
     min_attempts: int = 50,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Player shot-selection quality: mean expected value vs the league mean.
 
     ``xev_per_shot`` is a player's mean ``xpoints`` (the value of the LOOKS
@@ -634,7 +639,7 @@ def zone_value_map(
     scored_shots: pl.DataFrame,
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-player per-zone value map: points and expected points per shot.
 
     Collapses ``shot_zone_basic`` to a canonical zone via ``ZONE_COLLAPSE``
@@ -693,10 +698,10 @@ def zone_value_map(
 
 
 def _fetch_scored(
-    player_ids: "list[int]",
+    player_ids: list[int],
     season: str,
     league_id: str,
-) -> "tuple[pl.DataFrame, pl.DataFrame]":
+) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Fetch + concat per-shot frames and keep one LeagueAverages, scored.
 
     ``game_id_nullable=None`` is REQUIRED: the wrapper's empty-string default
@@ -743,13 +748,13 @@ def _pin_shot_ids(sc: pl.DataFrame) -> pl.DataFrame:
 
 
 def nba_shot_value(
-    player_ids: "list[int]",
+    player_ids: list[int],
     season: str,
     *,
     league_id: str = "00",
     include_context: bool = False,
     return_as_pandas: bool = False,
-) -> "dict[str, Union[pl.DataFrame, pd.DataFrame]]":
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """One-call shot-value spine: fetch, score, and run all five models.
 
     Fetches each player's ``shotchartdetail``, scores per-shot expected points
@@ -783,7 +788,7 @@ def nba_shot_value(
         * `hoopR <https://hoopR.sportsdataverse.org>`_ -- men's basketball (R)
     """
     scored, league_avgs = _fetch_scored(player_ids, season, league_id)
-    out: "dict[str, pl.DataFrame]" = {
+    out: dict[str, pl.DataFrame] = {
         "shots": scored,
         "talent": shooter_talent(scored, league_id=league_id),
         "selection": shot_selection_quality(scored),
@@ -850,7 +855,7 @@ def nba_shot_value_lineups(
     team_id: int,
     league_id: str = "00",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Scored per-shot frame for one 5-man lineup (``shotchartlineupdetail``).
 
     Args:
