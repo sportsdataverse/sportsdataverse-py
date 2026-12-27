@@ -10,7 +10,7 @@ import re
 import threading
 import time
 import urllib.parse
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 from sportsdataverse._codegen_runtime import _check_status
 from sportsdataverse.dl_utils import download
@@ -28,7 +28,7 @@ _last_request_ts = 0.0
 _RATE_LOCK = threading.Lock()  # 4.5 / B-GB-26: two threads must not both read a stale stamp
 
 # League-specific Referer headers. Falls back to no Referer for unknown leagues.
-_LEAGUE_REFERER: Dict[str, str] = {
+_LEAGUE_REFERER: dict[str, str] = {
     "pwhl": "https://www.thepwhl.com/",
     "ahl": "https://www.theahl.com/",
     "ohl": "https://www.ontariohockeyleague.com/",
@@ -47,7 +47,7 @@ def _strip_jsonp(text: str) -> str:
     return text.strip()
 
 
-def _invalid_view_reason(payload: Any) -> Optional[str]:
+def _invalid_view_reason(payload: Any) -> str | None:
     """Return a human reason when ``payload`` is a HockeyTech invalid-view sentinel.
 
     HockeyTech reports an unknown view with **HTTP 200 and an error in the body**,
@@ -78,7 +78,7 @@ def _redact(text: str, secret: str = "") -> str:
     return text.replace(secret, "REDACTED") if secret else text
 
 
-def _build_url(league: str, feed: str, view: str, params: Optional[Dict[str, Any]] = None) -> str:
+def _build_url(league: str, feed: str, view: str, params: dict[str, Any] | None = None) -> str:
     cfg = get_config(league)
     merged = {
         "feed": feed,
@@ -98,7 +98,7 @@ def _build_url(league: str, feed: str, view: str, params: Optional[Dict[str, Any
     return cfg.base_url + "?" + urllib.parse.urlencode(merged)
 
 
-def _parse_body(text: str, where: str, key: str) -> Union[Dict[str, Any], list]:
+def _parse_body(text: str, where: str, key: str) -> dict[str, Any] | list:
     """The feed's JSON (JSONP stripped); an empty, unparseable or scalar body is a failed fetch."""
     try:
         payload, parsed = json.loads(_strip_jsonp(text)), True
@@ -115,12 +115,12 @@ def hockeytech_api(
     league: str,
     feed: str,
     view: str,
-    params: Optional[Dict[str, Any]] = None,
+    params: dict[str, Any] | None = None,
     *,
     timeout: int = 30,
     max_retries: int = 3,
     **kwargs: object,
-) -> Union[Dict[str, Any], list]:
+) -> dict[str, Any] | list:
     """Fetch and parse one HockeyTech feed call: the chokepoint every league family requests through.
 
     Adds the league's key, ``client_code`` and ``site_id``, strips the JSONP wrapper,
@@ -170,7 +170,7 @@ def hockeytech_api(
     global _last_request_ts
     url = _build_url(league, feed, view, params)
     referer = _LEAGUE_REFERER.get(league)
-    headers: Dict[str, str] = {"User-Agent": _UA, "Accept": "application/json"}
+    headers: dict[str, str] = {"User-Agent": _UA, "Accept": "application/json"}
     if referer:
         headers["Referer"] = referer
     where = f"hockeytech_api({league}/{feed}/{view})"  # no URL: it carries the key
@@ -184,7 +184,7 @@ def hockeytech_api(
 
     # Error text from requests / download() quotes the URL, which carries the key: redact
     # it, and raise outside the except block so the original is not chained either.
-    failure: Optional[Exception] = None
+    failure: Exception | None = None
     try:
         resp = download(url, headers=headers, timeout=timeout, num_retries=max_retries)
     except NoDataError as exc:

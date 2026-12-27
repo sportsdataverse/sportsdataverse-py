@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 import sys
 from datetime import date
-from typing import Any, Dict, List, Literal, Optional, Protocol, overload
+from typing import Any, Literal, Protocol, overload
 
 import pandas as pd
 import polars as pl
@@ -96,7 +96,7 @@ def _sitekit(payload: Any, key: str) -> Any:
     return site.get(key) if isinstance(site, dict) else None
 
 
-def _derive_season_year(name: str) -> Optional[int]:
+def _derive_season_year(name: str) -> int | None:
     """End year of a season name; the first rule that matches wins.
 
     1. ``YYYY-YYYY`` / ``YYYY-YY`` (``-`` or ``/``, spaces allowed): "2025-2026", "2025/26",
@@ -204,7 +204,7 @@ def parse_schedule(
 
 
 def parse_schedule(
-    payload: Any, return_as_pandas: bool = False, season_id: Optional[int] = None
+    payload: Any, return_as_pandas: bool = False, season_id: int | None = None
 ) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/schedule`` or ``modulekit/scorebar`` JSON payload.
 
@@ -261,7 +261,7 @@ def parse_standings(payload: Any, return_as_pandas: bool = False) -> pl.DataFram
     ``return_as_pandas=True`` for a :class:`pandas.DataFrame`. An empty/None
     payload returns a zero-row frame of the same type, never raises.
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     sections = payload if isinstance(payload, list) else (payload or {}).get("sections", [])
     for sec in sections or []:
         if not isinstance(sec, dict):
@@ -315,7 +315,7 @@ def parse_teams(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | 
     frame of the same type, never raises.
     """
     raw = _sitekit(payload, "Teamsbyseason") or []
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for t in raw:
         rows.append(
             {
@@ -354,7 +354,7 @@ def parse_roster(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame |
     because ``pd.json_normalize`` cannot flatten bare lists.
     """
     raw = _sitekit(payload, "Roster") or []
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for player in raw:
         if not isinstance(player, dict):
             # Intentionally skip non-dict entries (e.g. the coaching-staff sub-list);
@@ -376,7 +376,7 @@ def _player(d: Any) -> dict:
     }
 
 
-def _str_or_none(v: Any) -> Optional[str]:
+def _str_or_none(v: Any) -> str | None:
     """Return str(v) if v is not None/empty, else None."""
     if v is None:
         return None
@@ -384,9 +384,9 @@ def _str_or_none(v: Any) -> Optional[str]:
     return s if s else None
 
 
-def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]:
+def _parse_pbp_a(events: list[Any], game_id: Any = None) -> list[dict[str, Any]]:
     """Convert a list of raw HockeyTech dialect-a event dicts to flat row dicts."""
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for e in events:
         if not isinstance(e, dict):
             continue
@@ -404,7 +404,7 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
         # A penalty shot names its team in "shooter_team" and a shootout attempt in "shooterTeam", both as objects.
         shooter_team = d.get("shooter_team") or d.get("shooterTeam") or {}
         raw_team = d.get("team_id") or d.get("shooterTeamId") or d.get("teamId") or shooter_team.get("id")
-        base: Dict[str, Any] = {
+        base: dict[str, Any] = {
             "game_id": game_id,
             "event": ev,
             "team_id": _str_or_none(raw_team),
@@ -569,7 +569,7 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
     return rows
 
 
-def _parse_pbp_b(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]:
+def _parse_pbp_b(events: list[Any], game_id: Any = None) -> list[dict[str, Any]]:
     """Convert a list of raw HockeyTech dialect-b event dicts to flat row dicts.
 
     Dialect b covers OHL, WHL, and QMJHL.  Despite the league registry marking
@@ -653,7 +653,7 @@ def parse_pbp(
         return_as_pandas: If ``True``, return a :class:`pandas.DataFrame`
             instead of a :class:`polars.DataFrame`.
     """
-    events: List[Any] = payload if isinstance(payload, list) else []
+    events: list[Any] = payload if isinstance(payload, list) else []
     if pbp_style == "hockeytech_b":
         rows = _parse_pbp_b(events, game_id=game_id)
     else:
@@ -666,7 +666,7 @@ def parse_pbp(
     return frame.with_columns(pl.col(names).cast(pl.String))
 
 
-def mmss_to_seconds(value: Any) -> Optional[int]:
+def mmss_to_seconds(value: Any) -> int | None:
     """Convert a ``'MM:SS'`` clock string to total seconds.
 
     Returns ``None`` for ``None`` or empty string inputs.  Countdown-clock
@@ -736,7 +736,7 @@ def parse_shifts(payload: Any, game_id: Any = None, return_as_pandas: bool = Fal
             instead of a :class:`polars.DataFrame`.
     """
     gs = _sitekit(payload, "Gameshifts") or {}
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for side in ("home", "visitor"):
         for player in gs.get(side, []) or []:
             shifts = player.get("shifts", []) or []
@@ -792,7 +792,7 @@ def parse_player_stats(payload: Any, return_as_pandas: bool = False) -> pl.DataF
     frame of the same type, never raises.
     """
     player = _sitekit(payload, "Player") or {}
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for stat_type in ("regular", "exhibition", "playoff"):
         sub = player.get(stat_type) if isinstance(player, dict) else None
         for season in sub or []:
@@ -801,7 +801,7 @@ def parse_player_stats(payload: Any, return_as_pandas: bool = False) -> pl.DataF
             # Coerce all scalar values to str to avoid mixed int/str dtype errors
             # when the "Total" summary rows use numeric types for fields that are
             # otherwise string-valued (e.g. max_start_date, veteran_status).
-            row: Dict[str, Any] = {
+            row: dict[str, Any] = {
                 k: (str(v) if v is not None and not isinstance(v, (list, dict)) else v) for k, v in season.items()
             }
             row["stat_type"] = stat_type
@@ -823,7 +823,7 @@ def parse_leaders(payload: Any, return_as_pandas: bool = False) -> Any:
     Returns a :class:`polars.DataFrame` by default. An empty/None payload or
     a fixture with empty result lists returns a zero-row frame without raising.
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
 
     # Shape 1: SiteKit.Statviewtype (standard modulekit endpoint)
     stat_view = _sitekit(payload, "Statviewtype")
@@ -854,7 +854,7 @@ def parse_leaders(payload: Any, return_as_pandas: bool = False) -> Any:
     return _to_frame(rows, return_as_pandas)
 
 
-def _shots_by_period_to_records(sbp: Any) -> List[Dict[str, Any]]:
+def _shots_by_period_to_records(sbp: Any) -> list[dict[str, Any]]:
     """Normalize ``shotsByPeriod`` into a list of flat row dicts.
 
     The PWHL ``gc/gamesummary`` endpoint returns::
@@ -871,7 +871,7 @@ def _shots_by_period_to_records(sbp: Any) -> List[Dict[str, Any]]:
     if isinstance(sbp, list):
         return sbp
     if isinstance(sbp, dict):
-        rows: List[Dict[str, Any]] = []
+        rows: list[dict[str, Any]] = []
         for side in ("visitor", "home"):
             per_period = sbp.get(side)
             if not isinstance(per_period, dict):
@@ -883,7 +883,7 @@ def _shots_by_period_to_records(sbp: Any) -> List[Dict[str, Any]]:
 
 
 @_dict_only
-def parse_game_summary(payload: Any, game_id: Any = None) -> Dict[str, Any]:
+def parse_game_summary(payload: Any, game_id: Any = None) -> dict[str, Any]:
     """Parse a HockeyTech ``gc/gamesummary`` JSON payload.
 
     Returns a dict with five :class:`polars.DataFrame` values:
@@ -910,12 +910,12 @@ def parse_game_summary(payload: Any, game_id: Any = None) -> Dict[str, Any]:
     subframes and a one-row ``game`` frame whose ``game_id`` is the supplied arg; with no
     ``game_id`` either, the ``game`` frame has zero rows too (A-L17).
     """
-    gc_root: Dict[str, Any] = (payload or {}).get("GC", {}) or {}
+    gc_root: dict[str, Any] = (payload or {}).get("GC", {}) or {}
 
     # Prefer GC.Gamesummary (live PWHL path); fall back to direct GC keys
     # (alternate dialect where homeTeam/visitingTeam live directly under GC).
     if gc_root.get("Gamesummary") is not None:
-        summary: Dict[str, Any] = gc_root.get("Gamesummary", {}) or {}
+        summary: dict[str, Any] = gc_root.get("Gamesummary", {}) or {}
     elif gc_root.get("details") is not None or gc_root.get("homeTeam") is not None:
         summary = gc_root
     else:
@@ -990,7 +990,7 @@ class _FlatSiteKitParser(Protocol):
 
 
 def _flat_sitekit_parser(
-    key: str, name: str, rename: Optional[Dict[str, str]] = None, records: Optional[str] = None
+    key: str, name: str, rename: dict[str, str] | None = None, records: str | None = None
 ) -> _FlatSiteKitParser:
     """Factory that creates a flat SiteKit extractor for the given ``key``.
 

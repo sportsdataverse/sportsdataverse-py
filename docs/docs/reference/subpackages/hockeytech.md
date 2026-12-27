@@ -381,7 +381,7 @@ hockey_league_overlap(players)
 
 ### hockeytech_api {#hockeytech_api}
 
-`hockeytech_api(league: 'str', feed: 'str', view: 'str', params: 'Optional[Dict[str, Any]]' = None, *, timeout: 'int' = 30, max_retries: 'int' = 3, **kwargs: 'object') -> 'Union[Dict[str, Any], list]'`
+`hockeytech_api(league: 'str', feed: 'str', view: 'str', params: 'dict[str, Any] | None' = None, *, timeout: 'int' = 30, max_retries: 'int' = 3, **kwargs: 'object') -> 'dict[str, Any] | list'`
 
 Fetch and parse one HockeyTech feed call: the chokepoint every league family requests through.
 
@@ -397,7 +397,7 @@ error message.
 | `league` | `str` |  | HockeyTech league code (`"pwhl"`, `"ahl"`, `"echl"`, ...). |
 | `feed` | `str` |  | The feed name: `"modulekit"`, `"gc"` or `"statviewfeed"`. |
 | `view` | `str` |  | The view within the feed (`"seasons"`, `"schedule"`, `"gamesummary"`, `"gameCenterPlayByPlay"`, ...). The `gc` feed sends it as `tab=`, the others as `view=`. |
-| `params` | `Optional[Dict[str, Any]]` | `None` | Extra query parameters (`{"season_id": 5}`, `{"game_id": 2}`). A `None` value is dropped. |
+| `params` | `dict[str, Any] \| None` | `None` | Extra query parameters (`{"season_id": 5}`, `{"game_id": 2}`). A `None` value is dropped. |
 | `timeout` | `int` | `30` | Seconds to wait for each response. |
 | `max_retries` | `int` | `3` | Retries on a transport error or a retryable status. |
 

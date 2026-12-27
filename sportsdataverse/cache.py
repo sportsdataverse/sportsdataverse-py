@@ -71,6 +71,7 @@ import re
 import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile as _NamedTemporaryFile
 from typing import Any
 
 from requests import Request
@@ -421,6 +422,19 @@ def _request_secrets(url: str, params: dict[str, Any] | None = None) -> list[str
     return [v for v in dict.fromkeys(found) if len(v) >= 8]  # a short value would shred ordinary text
 
 
+def _write_cache_entry(path: Path, payload: str) -> None:
+    """Publish only a complete response, leaving any previous entry intact on interruption."""
+    # Each writer owns a distinct temporary file in the destination directory.
+    # Close before replacing on Windows. The .tmp suffix keeps it out of cache reads and clears.
+    staging = _NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False)
+    try:
+        with staging:
+            staging.write(payload)
+        os.replace(staging.name, path)
+    finally:
+        Path(staging.name).unlink(missing_ok=True)
+
+
 def cache_set(
     url: str,
     params: dict[str, Any] | None,
@@ -452,7 +466,7 @@ def cache_set(
         try:
             cache_dir.mkdir(parents=True, exist_ok=True)
             path = cache_dir / f"{key}.json"
-            path.write_text(json.dumps(entry, ensure_ascii=False), encoding="utf-8")
+            _write_cache_entry(path, json.dumps(entry, ensure_ascii=False))
         except OSError:
             # Disk full / permission denied — fail silently so a cache
             # write never breaks the calling wrapper.
