@@ -305,10 +305,10 @@ The fantasy schedule, one row per franchise per game, with scores and results.
 | `league_id` | String | MyFantasyLeague id of the league, as text. |
 | `week` | Int64 | Week of the season. |
 | `franchise_id` | String | Id of the franchise in the league, text with leading zeros. |
-| `opponent_id` | String | Id of the franchise on the other side. |
+| `opponent_id` | String | Id of the franchise on the other side; null for a franchise without an opponent that week. |
 | `is_home` | Boolean | True for the home franchise. |
 | `score` | Float64 | Points the franchise scored. |
-| `result` | String | W, L or T; null before the game is over. |
+| `result` | String | W, L or T; null before the game is over and for a franchise without an opponent. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -405,11 +405,11 @@ A week's games: score, best possible score, and the ids of starters and bench.
 | `week` | Int64 | Week of the season. |
 | `regular_season` | Boolean | True for a regular season game. |
 | `franchise_id` | String | Id of the franchise in the league, text with leading zeros. |
-| `opponent_id` | String | Id of the franchise on the other side. |
+| `opponent_id` | String | Id of the franchise on the other side; null for a franchise without an opponent that week. |
 | `is_home` | Boolean | True for the home franchise. |
 | `score` | Float64 | Points the franchise scored. |
 | `best_score` | Float64 | Points the best lineup would have scored. |
-| `result` | String | W, L or T; null before the game is over. |
+| `result` | String | W, L or T; null before the game is over and for a franchise without an opponent. |
 | `starters` | List | Player ids of the starters. |
 | `bench` | List | Player ids of the players who did not start. |
 | `best_lineup` | List | Player ids of the lineup that would have scored most. |
@@ -499,7 +499,7 @@ A week's scores as they stand, with players and seconds left.
 | `league_id` | String | MyFantasyLeague id of the league, as text. |
 | `week` | Int64 | Week of the season. |
 | `franchise_id` | String | Id of the franchise in the league, text with leading zeros. |
-| `opponent_id` | String | Id of the franchise on the other side. |
+| `opponent_id` | String | Id of the franchise on the other side; null for a franchise without an opponent that week. |
 | `is_home` | Boolean | True for the home franchise. |
 | `score` | Float64 | Points the franchise scored. |
 | `seconds_remaining` | Int64 | Seconds of NFL games left for the franchise's starters. |
@@ -684,9 +684,10 @@ A league's moves: free agents, waivers and blind bids, trades, injured reserve a
 | `timestamp` | Datetime | When the transaction was made, UTC. |
 | `type` | String | Kind of transaction, such as FREE_AGENT, BBID_WAIVER, TRADE, IR or TAXI. |
 | `franchise_id` | String | Id of the franchise in the league, text with leading zeros. |
-| `added` | List | Player ids added; null for a kind that adds none. |
+| `added` | List | Player ids added; null for a kind that adds none, auction bids included. |
 | `dropped` | List | Player ids dropped; null for a kind that drops none. |
-| `bid` | Float64 | Winning blind bid; null for another kind. |
+| `bid` | Float64 | Amount bid: the winning blind bid of a waiver, or an auction's opening, later or winning bid; null for another kind. |
+| `bid_player_id` | String | Player an auction bid is for; null for another kind. |
 | `trade_partner_id` | String | Id of the other franchise in a trade. |
 | `gave_up` | List | Ids of the players and picks franchise_id gave in a trade; a pick starts with DP or FP. |
 | `received` | List | Ids of the players and picks franchise_id got in a trade; a pick starts with DP or FP. |
