@@ -535,8 +535,8 @@ Season totals of one ProA team's players (regular season).
 | `season` | Int64 | Season END year (2027 = 2026-27). |
 | `team_id` | Int64 | The site's team id, the same in every season. |
 | `round` | String | Round the totals cover, in German (Hauptrunde = regular season). |
-| `player_id` | Int64 | The site's player id, the same in every season and on every page. Null when the site credits no player. |
-| `player_name` | String | Player's full name. |
+| `player_id` | Int64 | The site's player id; null where the totals do not link the player. |
+| `player_name` | String | Player's full name; null where the site leaves it out. |
 | `jersey` | Int64 | Jersey number, as the site lists it. |
 | `games` | Int64 | Number of games played. |
 | `minutes` | String | Playing time over the season, mm:ss. |
