@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.live_status import live_report, notebook_summary
+from tools.live_status import _job_evidence, live_report, notebook_summary
 
 
 def _log(last_line):
@@ -24,6 +24,8 @@ def test_continue_on_error_cannot_hide_a_notebook_failure():
     assert notebook == {"counts": {"failed": 1, "passed": 31}, "seconds": 1014.78, "passed": False}
     result = live_report(run, jobs, notebook)
     assert result["torvik"] == "passed" and result["live"] == "failure"
+    assert result["mlb_job"] is None
+    assert result["live_job"]["attempt"] == run["run_attempt"]
     assert not result["includes_wbb_export_repair"]
     assert result["job_seconds"] == 10902 and not result["recovered"]
     assert live_report(dict(run, run_attempt=2), jobs, notebook)["torvik"] == "unverified"
@@ -80,3 +82,14 @@ def test_standalone_exports_need_the_matching_job_and_step():
     assert scheduled_exports(run, [dict(job, run_attempt=run["run_attempt"] + 1)], jobs) is None
     assert scheduled_exports(run, [dict(job, steps=[])], jobs) is None
     assert scheduled_exports(run, [dict(job, conclusion="cancelled")], jobs) == "cancelled"
+
+
+def test_job_evidence_rejects_ambiguous_or_missing_test_results():
+    run, jobs, _ = json.loads((Path(__file__).parents[1] / "fixtures/ci/live-51378869830.json").read_bytes())
+    step = "Run remaining live tests"
+    evidence = _job_evidence(jobs, step)
+    assert evidence["job"] == evidence["step"] == "failure"
+    assert evidence["attempt"] == run["run_attempt"]
+    assert _job_evidence(jobs + jobs, step) is None
+    assert _job_evidence(jobs, "Run MLB live tests")["step"] is None
+    assert _job_evidence([dict(jobs[0], steps=jobs[0]["steps"] * 2)], step)["step"] is None
