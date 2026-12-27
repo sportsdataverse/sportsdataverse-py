@@ -57,7 +57,7 @@ A frame of numbers under socceraction's feature names.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | The actions are of the other kind, or hold a penalty shoot-out. |
+| `ValueError` | The actions are of the other kind, are out of order, or hold a penalty shoot-out. |
 
 **Example**
 
@@ -90,7 +90,7 @@ The model itself.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | The actions are of the other kind, or hold a penalty shoot-out. |
+| `ValueError` | The actions are of the other kind, are out of order, or hold a penalty shoot-out. |
 
 **Example**
 
@@ -118,7 +118,7 @@ Two boolean columns, one row per action.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | The actions are of the other kind, or hold a penalty shoot-out. |
+| `ValueError` | The actions are of the other kind, are out of order, or hold a penalty shoot-out. |
 
 **Example**
 
@@ -169,7 +169,7 @@ Two columns, one row per action.
 | Exception | Description |
 |---|---|
 | `NotFittedError` | The model is not fitted. |
-| `ValueError` | The actions are of the other kind, or hold a penalty shoot-out. |
+| `ValueError` | The actions are of the other kind, are out of order, or hold a penalty shoot-out. |
 
 **Example**
 
@@ -198,7 +198,7 @@ Value each action.
 | Exception | Description |
 |---|---|
 | `NotFittedError` | The model is not fitted. |
-| `ValueError` | The actions are of the other kind, or hold a penalty shoot-out. |
+| `ValueError` | The actions are of the other kind, are out of order, or hold a penalty shoot-out. |
 
 **Example**
 
@@ -248,7 +248,7 @@ scores is followed by a `goal`, and so on.
 
 **Returns**
 
-One row per atomic action. `x` and `y` are where it starts and `dx` and `dy` how far the ball goes, in meters. Its team always attacks left to right. No actions give a zero-row frame.
+One row per atomic action, sorted by match and time. `x` and `y` are where it starts and `dx` and `dy` how far the ball goes, in meters. Its team always attacks left to right. No actions give a zero-row frame.
 
 | col_name | type | description |
 |---|---|---|
@@ -414,7 +414,7 @@ said less about the second half of the season (`docs/docs/architecture/soccer-pl
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `values` | `DataFrame` |  | Valued actions from `SoccerVAEP.rate`, of any number of matches. |
-| `minutes` | `DataFrame` |  | Minutes played: `game_id`, `player_id` and `minutes_played`, one row per player and match (for the open Wyscout data, `soccer_wyscout_minutes`). Only matches that `values` holds are counted. |
+| `minutes` | `DataFrame` |  | Minutes played: `game_id`, `player_id` and `minutes_played`, one row per player and match (for the open Wyscout data, `soccer_wyscout_minutes`). Only matches that both frames hold are counted. |
 | `min_minutes` | `float` | `0` | Leave out players with fewer minutes. Ratings of a few hundred minutes are mostly chance. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
