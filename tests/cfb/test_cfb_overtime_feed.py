@@ -1126,3 +1126,21 @@ def test_captured_timeouts_are_not_replies():
         for side in ("home", "away"):
             ids = snaps.filter(pl.col("start.pos_team.id") == record[side])["id"]
             assert record[f"{side}_opening_id"] == (ids[0] if len(ids) else None)
+
+
+def test_independent_scoring_ledger_does_not_fill_a_missing_possession():
+    from tools.validation.cfb_overtime_possessions import _scoring_ids
+
+    audit = pl.read_csv(FIX / "wp_overtime" / "ot2_2022_2025.csv")
+    for game in (401641021, 401628439, 401752740):
+        row = audit.filter(pl.col("game") == game).row(0, named=True)
+        ledger = _scoring_ids(_summary(game), {side: row[side] for side in ("home", "away")})
+        assert ledger == {key: row[key] for key in ledger}
+
+    missing = [
+        (row[f"{side}_points"] > 0, bool(row[f"{side}_score_ids"]))
+        for row in audit.iter_rows(named=True)
+        for side in ("home", "away")
+        if row[f"{side}_opening_id"] is None
+    ]
+    assert sorted(missing) == [(False, False)] * 11 + [(True, False)] + [(True, True)] * 8

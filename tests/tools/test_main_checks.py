@@ -95,6 +95,18 @@ def test_first_full_push_after_matrix_repair_keeps_the_quality_failure():
         incomplete = [dict(j) for j in jobs]
         del incomplete[0][key]
         assert first_integration(commits, runs, lambda _: incomplete) is None
+    from tools.main_checks import integration_history
+
+    # Preserve the first failed attempt while seeking a complete replacement.
+    failed = dict(runs[0], conclusion="failure")
+    failed_jobs = [dict(job, head_sha=merge, run_id=failed["id"], conclusion="failure") for job in jobs]
+    first, recovery = integration_history(
+        commits, [failed, *runs[1:]], lambda r: failed_jobs if r["head_sha"] == merge else jobs
+    )
+    assert first["revision"] == merge and first["run"] == failed["id"]
+    assert recovery["revision"] == checked and recovery["attempt"] == 1
+    assert recovery["checks"]["quality"]["status"] == "failure"
+    assert integration_history(commits, runs, lambda _: jobs[:1]) == (None, None)
     jobs[1]["run_attempt"] = 2
     assert first_integration(commits, runs, lambda _: jobs) is None
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
+from sportsdataverse._codegen_runtime import _JsonData
 from sportsdataverse.nba.nba_stats_runtime import _DefaultSeason, _latest_season
 from sportsdataverse.nba.nba_stats_runtime import _get as _nba_get
 from sportsdataverse.nba.nba_stats_runtime import stats_headers
@@ -57,7 +58,7 @@ def _get(
     *,
     host: str = "stats.wnba.com",
     **kwargs: Any,
-) -> dict:
+) -> _JsonData:
     """Fetch a stats.wnba.com endpoint and return parsed JSON.
 
     Thin shim over :func:`sportsdataverse.nba.nba_stats_runtime._get` with

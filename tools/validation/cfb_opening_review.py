@@ -91,12 +91,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("replay", type=Path)
     parser.add_argument("--captures", type=Path, help="Audit trusted pregame receipts for games missing a book")
+    parser.add_argument(
+        "--schedule", type=Path, help="Independent cfb_schedule_master.parquet for capture verification"
+    )
     args = parser.parse_args()
+    if args.schedule and not args.captures:
+        parser.error("--schedule requires --captures")
     report = review(args.replay)
     if args.captures:
+        import polars as pl
+
         from tools.validation.cfb_betting_release import receipt_candidates
 
-        report["receipt_audit"] = receipt_candidates(report["needs_dated_quotes"], args.captures)
+        schedule = pl.read_parquet(args.schedule) if args.schedule else None
+        report["schedule_checked"] = schedule is not None
+        report["receipt_audit"] = receipt_candidates(report["needs_dated_quotes"], args.captures, schedule=schedule)
     print(json.dumps(report, indent=2, allow_nan=False))
     if any(entry["status"] != "candidate" for entry in report.get("receipt_audit", [])):
         raise SystemExit(1)

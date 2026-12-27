@@ -85,10 +85,13 @@ observed games, without controlling for differences between books.
 | Eligible controls | all | 520 | 0.093972 | 0.093940 |
 | No eligible book | absent | 43 | 0.057390 | 0.223798 |
 
-Use `python -m tools.validation.cfb_opening_review REPLAY.jsonl --captures DATED`
+Use `python -m tools.validation.cfb_opening_review REPLAY.jsonl --captures DATED --schedule cfb_schedule_master.parquet`
 to audit the 43 missing prices. The command lists missing and invalid
-receipts and exits nonzero if any remain. A dated candidate still needs
-independent schedule verification and a separate replay. This audit
+receipts and exits nonzero if any remain. Both this command and the betting
+release check accept the raw producer's schedule master. Require a unique game
+with a confirmed date and time and exact kickoff agreement across time zones.
+Omitting the schedule checks only the collector's own clock. A dated candidate
+still needs a separate replay. This audit
 leaves the original 590 games and their scores unchanged.
 
 None of those 43 historical files had a dated receipt. Keep rollout on

@@ -515,7 +515,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.history:
         if args.out.resolve() in {p.resolve() for p in args.history}:
             parser.error("use a separate output file")
-        args.out.write_text(json.dumps(trend(args.history), indent=2, allow_nan=False) + "\n", encoding="utf8")
+        summary = trend(args.history)
+        for row in summary.values():
+            row["aggregate_window_complete"] = row["review_eligible"]
+            row["review_eligible"] = False
+            row["evidence"] = "aggregate only"
+        args.out.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf8")
         return 0
     waiting = {name: {"error": "not reached before the run stopped"} for name in SOURCES}
     report: dict[str, Any] = {"date": date.today().isoformat(), "complete": False, "sources": waiting}

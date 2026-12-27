@@ -4,7 +4,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from tools.nba_disputed_games import GAMES, disputed, inspect_game, scoring_trace
+from tools.nba_disputed_games import GAMES, disputed, disputed_credits, inspect_game, scoring_trace
 
 CAPTURE = Path(__file__).parents[1] / "fixtures" / "nba_disputes"
 LEDGER = json.loads((CAPTURE / "producer_ledger.json").read_bytes())
@@ -56,6 +56,29 @@ def test_v2_and_published_scoring_changes_match_in_order():
     ]
     last = traces[-1][-1]
     assert (last["event_num"], last["order_index"], last["possession_number"], last["points"]) == (462, 446, 193, 3)
+
+
+def test_individual_credits_remain_separate_by_team():
+    credits = []
+    for year, ids in GAMES.items():
+        logs = pl.read_parquet(CAPTURE / f"player_game_logs_{year}.parquet")
+        for gid in ids:
+            game = inspect_game(CAPTURE, year, gid)
+            trace = scoring_trace(CAPTURE, CAPTURE, year, gid)
+            for row in disputed_credits(game, trace):
+                official = logs.filter(game_id=gid, team_id=row["team_id"], player_id=row["person_id"])
+                assert row["official_points"] == official["pts"].sum()
+                credits.append((row["person_id"], row["observed_points"], row["official_points"], row["event_numbers"]))
+            with pytest.raises(ValueError, match="incomplete scoring trace"):
+                disputed_credits(game, trace[:-1])
+    assert credits == [
+        (36, 0, 7, []),
+        (36, 7, 0, [317, 320, 330]),
+        (957, 3, 5, [376, 380]),
+        (88, 2, 4, [448]),
+        (45, 20, 23, [14, 37, 61, 213, 217, 218, 237, 278]),
+        (2407, 8, 5, [414, 423, 437, 462]),
+    ]
 
 
 def test_v2_missing_basket_cannot_pass_on_equal_final_scores(tmp_path):

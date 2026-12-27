@@ -12,6 +12,8 @@ import hashlib
 import io
 import json
 import zipfile
+
+import polars as pl
 from datetime import date
 from pathlib import Path
 
@@ -20,23 +22,61 @@ from tools.validation.box_report import SOURCES, trend
 from tools.weekly_checks import Audit, pages
 
 
-def _report(run, audit):
+def _artifact(run, audit, files, name):
+    matches = [item for item in files if item["name"] == name]
+    if not matches:
+        raise ValueError(f"missing {name}")
+    if len(matches) != 1 or matches[0]["expired"]:
+        raise ValueError(f"duplicate or expired {name}")
+    item = matches[0]
+    owner = item["workflow_run"]
+    if owner["head_sha"] != run["head_sha"] or owner["id"] != run["id"]:
+        raise ValueError("artifact from another run")
+    raw = audit.read(f"artifacts/{item['id']}/zip")
+    if raw is None or item.get("digest") != "sha256:" + hashlib.sha256(raw).hexdigest():
+        raise ValueError("artifact download or digest failure")
+    return raw, {"artifact_id": item["id"], "archive_digest": item["digest"]}
+
+
+def _check_rows(raw, sources):
+    """Read in memory, never extract paths supplied by an artifact."""
+    counts = {}
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        names = archive.namelist()
+        if len(set(names)) != len(names) or sum(i.file_size for i in archive.infolist()) > 256_000_000:
+            raise ValueError("duplicate or oversized discrepancy archive")
+        for name in sources:
+            levels = sources[name].get("levels", {})
+            for level in ("team", "player"):
+                if level not in levels:
+                    continue
+                stem = f"{name}-{level}"
+                summary = json.loads(archive.read(stem + ".json"))
+                keys = ["game_id", "team_id"] + (["player_id"] if level == "player" else [])
+                columns = [*keys, "kind", "stat", "official", "rebuilt"]
+                rows = pl.read_parquet(io.BytesIO(archive.read(stem + ".parquet")), columns=columns)
+                if not isinstance(summary, dict) or not isinstance(summary.get("counts"), dict):
+                    raise ValueError(f"missing counts for {stem}")
+                for side in ("official", "rebuilt"):
+                    if type(summary.get(side)) is not int or summary[side] < 0:
+                        raise ValueError(f"invalid denominator for {stem}")
+                if any(not isinstance(kind, str) or not kind.strip() for kind in rows["kind"].unique()):
+                    raise ValueError(f"missing finding kind for {stem}")
+                observed = dict(rows.group_by("kind").len().iter_rows())
+                if observed != summary["counts"] or any(type(v) is not int for v in summary["counts"].values()):
+                    raise ValueError(f"row counts differ for {stem}")
+                counts[stem] = observed
+    if not counts:
+        raise ValueError("no comparable discrepancy tables")
+    return counts
+
+
+def _report(run, audit, directory):
     if run["run_attempt"] != 1 or run["status"] != "completed":
         raise ValueError("retried or incomplete run")
     rid = run["id"]
-    files = [item for item in pages(f"runs/{rid}/artifacts", "artifacts", audit) if item["name"] == f"box-report-{rid}"]
-    if not files:
-        raise ValueError("missing report")
-    if len(files) != 1:
-        raise ValueError("duplicate report")
-    if files[0]["expired"]:
-        raise ValueError("expired report")
-    item = files[0]
-    if item["workflow_run"]["head_sha"] != run["head_sha"] or item["workflow_run"]["id"] != rid:
-        raise ValueError("report from another run")
-    raw = audit.read(f"artifacts/{item['id']}/zip")
-    if raw is None or item.get("digest") != "sha256:" + hashlib.sha256(raw).hexdigest():
-        raise ValueError("report download or digest failure")
+    files = list(pages(f"runs/{rid}/artifacts", "artifacts", audit))
+    raw, provenance = _artifact(run, audit, files, f"box-report-{rid}")
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         if archive.namelist() != ["box_report.json"] or archive.infolist()[0].file_size > 4_000_000:
             raise ValueError("unexpected box report archive")
@@ -47,7 +87,25 @@ def _report(run, audit):
         raise ValueError("report outside run dates")
     if not isinstance(report["complete"], bool) or set(report["sources"]) != set(SOURCES):
         raise ValueError("inconsistent sources or completion flag")
-    return day, content, {"artifact_id": item["id"], "archive_digest": item["digest"]}
+    # Keep the aggregate even when the optional row audit failed or was not yet published.
+    try:
+        name = f"box-audit-{rid}-{run['run_attempt']}"
+        details, proof = _artifact(run, audit, files, name)
+        path = directory / f"{name}.zip"
+        _retain(path, details)
+        verified = dict(
+            proof,
+            file=path.name,
+            counts=_check_rows(details, report["sources"]),
+            revision=run["head_sha"],
+            run=rid,
+            attempt=run["run_attempt"],
+        )
+        _retain(directory / f"details-{rid}.json", (json.dumps(verified, indent=2, sort_keys=True) + "\n").encode())
+        provenance["details"] = verified
+    except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, pl.exceptions.PolarsError) as exc:
+        provenance["details_unverified"] = str(exc)
+    return day, content, provenance
 
 
 def _retain(path, content):
@@ -75,7 +133,7 @@ def collect(runs, audit, directory: Path):
         entry = {"run": run["id"], "revision": run["head_sha"], "created": run["created_at"]}
         entries.append(entry)
         try:
-            day, content, provenance = _report(run, audit)
+            day, content, provenance = _report(run, audit, directory)
             if day in seen:
                 raise ValueError("duplicate report date")
             seen.add(day)
@@ -83,7 +141,8 @@ def collect(runs, audit, directory: Path):
             _retain(path, content)
             manifest = {
                 **entry,
-                **provenance,
+                "archive_digest": provenance["archive_digest"],
+                "artifact_id": provenance["artifact_id"],
                 "attempt": run["run_attempt"],
                 "date": day.isoformat(),
                 "report": path.name,
@@ -94,14 +153,16 @@ def collect(runs, audit, directory: Path):
             _retain(proof, (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode())
             paths.append(path)
             entry.update(manifest)
+            entry.update(provenance)
         except (ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
             entry["unverified"] = str(exc)
 
     result = trend(paths)
     # Missing the newest week must not leave an earlier window looking current.
     full = len(entries) == len(paths) == 4 and not audit.errors
+    full_details = full and all("details" in entry for entry in entries)
     for row in result.values():
-        row["review_eligible"] = row["review_eligible"] and full
+        row["review_eligible"] = row["review_eligible"] and full_details
         row["weeks_short"] = max(0, 4 - row["comparable_weeks"])
     # Historical observations remain useful even when the latest artifact is absent.
     return {
@@ -110,7 +171,8 @@ def collect(runs, audit, directory: Path):
         "sources": result,
         "verified_reports": len(paths),
         "unverified_runs": [entry["run"] for entry in entries if "unverified" in entry],
-        "all_artifacts_verified": full,
+        "all_artifacts_verified": full_details,
+        "verified_details": sum("details" in entry for entry in entries),
     }
 
 

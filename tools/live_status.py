@@ -82,6 +82,17 @@ def _job_evidence(rows, step_name):
     }
 
 
+def _delivery(jobs, label):
+    """An optional upload failure is evidence loss, independent of provider status."""
+    missing = [step for job in jobs for step in job["steps"] if step["name"] == f"Report missing {label} inventory"]
+    if any(step.get("conclusion") == "success" for step in missing):
+        return "failure"
+    steps = [
+        step for job in jobs for step in job["steps"] if step.get("name") == f"Upload {label} selection and outcomes"
+    ]
+    return steps[0].get("conclusion") if len(steps) == 1 else None
+
+
 def live_report(run, jobs, notebook):
     if run["path"] != ".github/workflows/live-tests-cron.yml":
         raise ValueError("unexpected live workflow")
@@ -128,6 +139,7 @@ def live_report(run, jobs, notebook):
         wbb_export=export,
         live=live,
         mlb=mlb,
+        inventory_steps={lane: _delivery(jobs, lane) for lane in ("mlb", "other")},
         live_job=live_job,
         mlb_job=mlb_job,
         notebook=notebook,

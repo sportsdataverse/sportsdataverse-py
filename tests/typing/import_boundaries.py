@@ -14,10 +14,21 @@ if TYPE_CHECKING:
     import sportsdataverse as sdv
     from sportsdataverse import espn_daily_snapshots as daily
     from sportsdataverse import mlb, nba, nfl
-    from sportsdataverse._codegen_runtime import _as_pandas, _empty_from_schema, _pandas_ids, _str_or_null
+    from sportsdataverse._codegen_runtime import (
+        _as_pandas,
+        _empty_from_schema,
+        _follow_links,
+        _json_data,
+        _json_text,
+        _pandas_ids,
+        _str_or_null,
+    )
     from sportsdataverse._common_espn_parsers import parse_items, parse_scoreboard, parse_teams
     from sportsdataverse.hockeytech._parsers import (
+        _frame,
+        parse_game_info,
         parse_player_game_log,
+        parse_player_info,
         parse_player_stats,
         parse_roster,
         parse_schedule,
@@ -177,7 +188,22 @@ if TYPE_CHECKING:
         assert_type(sdv.pwhl.pwhl_team_roster(1, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
         assert_type(parse_schedule(payload, True, season_id=8), pd.DataFrame)
 
+    def check_transport_shapes(payload: object, text: str, url: str) -> None:
+        assert_type(_json_data(url, 200, payload), dict[str, object] | list[object] | str)
+        raw = _json_text(url, 200, text)
+        assert_type(raw, dict[str, object] | list[object] | str)
+        assert_type(_follow_links(raw), dict[str, object] | list[object] | str)
+
     def check_hockey_tables(payload: object, flag: bool) -> None:
+        assert_type(_frame([], {}, False), pl.DataFrame)
+        assert_type(_frame([], {}, True), pd.DataFrame)
+        assert_type(_frame([], {}, flag), pl.DataFrame | pd.DataFrame)
+        assert_type(parse_game_info(payload), pl.DataFrame)
+        assert_type(parse_game_info(payload, True), pd.DataFrame)
+        assert_type(parse_game_info(payload, flag), pl.DataFrame | pd.DataFrame)
+        assert_type(parse_player_info(payload), pl.DataFrame)
+        assert_type(parse_player_info(payload, True), pd.DataFrame)
+        assert_type(parse_player_info(payload, flag), pl.DataFrame | pd.DataFrame)
         assert_type(parse_player_stats(payload), pl.DataFrame)
         assert_type(parse_player_stats(payload, True), pd.DataFrame)
         assert_type(parse_player_stats(payload, flag), pl.DataFrame | pd.DataFrame)

@@ -529,6 +529,20 @@ def test_secondary_ids_and_teams_follow_retained_event_order(game_id: str) -> No
         assert frame[f"{slot}_team_id"].to_list() == [str(team) if team is not None else None for team in teams]
 
 
+@pytest.mark.parametrize(
+    ("game_id", "numbers"),
+    [("0022100001", ["148", "689"]), ("0022200001", ["139"]), ("0022300001", ["599"]), ("0022500584", ["143", "552"])],
+)
+def test_classify_team_shot_clock_turnovers(game_id: str, numbers: List[str]) -> None:
+    """The six team turnovers retain their provider IDs without secondary players."""
+    frame = nba_v3_to_v2_pbp(_pbp(game_id), None) if game_id == "0022500584" else _v2_frame(game_id)
+    rows = frame.filter(pl.col("description").str.contains("Turnover: Shot Clock", literal=True))
+    assert rows["event_num"].to_list() == numbers
+    assert rows.select("event_type", "event_action_type", "player2_id", "player3_id").rows() == [
+        ("5", "11", None, None)
+    ] * len(numbers)
+
+
 def test_v3_to_v2_pbp_known_assisted_made_shot_has_player2_id_set() -> None:
     """actionNumber 7 in 0022300001: 'Turner ... (Haliburton 1 AST)' -- a Made Shot with an assist."""
     df = _v2_frame("0022300001")

@@ -248,6 +248,10 @@ def test_runner_attribution_change_restarts_comparable_weeks(tmp_path: Path) -> 
         path.write_text(json.dumps(report))
         paths.append(path)
     assert box_report.trend(paths)[name]["review_eligible"]
+    output = tmp_path / "aggregate.json"
+    assert box_report.main(["--history", *map(str, paths), "--out", str(output)]) == 0
+    aggregate = json.loads(output.read_bytes())[name]
+    assert aggregate["aggregate_window_complete"] and not aggregate["review_eligible"]
     source["runner_attribution"] = "secondary-clauses-v1"
     paths[-1].write_text(json.dumps(report))
     trend = box_report.trend(paths)[name]

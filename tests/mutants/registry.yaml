@@ -18012,11 +18012,12 @@
   finding: lane-C-team-codes
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: '_RECOVERY_TOKEN_RE.sub("", text[:start])'
-  mutant: 'text[:start]'
+  mutant: '_RECOVERY_TOKEN_RE.sub("", text[start:])'
   test: tests/cfb/test_cfb_team_codes.py -k "401110859103944301"
   expected: kill
   note: >-
-    LSU ARKANSAS Penalty is Arkansas's foul.
+    Reading after the interference marker loses Arkansas's foul even though LSU still keeps the ball.
+    Simply omitting recovery stripping is equivalent on this play because the penalty parser also handles it.
 - id: cfb-fumble-teams-kicker
   group: cfb-fumble-teams
   finding: lane-C-kick-fumbles

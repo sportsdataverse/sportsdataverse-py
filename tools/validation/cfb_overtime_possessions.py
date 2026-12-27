@@ -27,17 +27,27 @@ def _snaps(frame: pl.DataFrame) -> pl.DataFrame:
     return frame.filter((pl.col("period") == 6) & ~pl.col("type.text").is_in(NOT_A_SNAP))
 
 
+def _scoring_ids(summary: dict, sides: dict[str, int]) -> dict[str, str]:
+    """Keep the independent scoring ledger by team, even without a drive snap."""
+    ledger = [
+        event
+        for event in summary["scoringPlays"]
+        if event["period"]["number"] == 6 and event["type"]["text"] != "End of Game"
+    ]
+    if any(int(event["team"]["id"]) not in sides.values() for event in ledger):
+        raise ValueError("Unknown OT2 scoring team")
+    result = {"score_ids": "|".join(str(event["id"]) for event in ledger)}
+    for side, team in sides.items():
+        result[f"{side}_score_ids"] = "|".join(str(event["id"]) for event in ledger if int(event["team"]["id"]) == team)
+    return result
+
+
 def _row(season: int, game: int, summary: dict, published: pl.DataFrame) -> dict | None:
     teams = {team["homeAway"]: team for team in summary["header"]["competitions"][0]["competitors"]}
     old = _snaps(published)
     if old.is_empty() and not any(len(team.get("linescores", [])) >= 6 for team in teams.values()):
         return None
 
-    ledger = [
-        event["id"]
-        for event in summary["scoringPlays"]
-        if event["period"]["number"] == 6 and event["type"]["text"] != "End of Game"
-    ]
     drive_ids = [
         int(play["id"])
         for drive in summary["drives"]["previous"]
@@ -50,7 +60,7 @@ def _row(season: int, game: int, summary: dict, published: pl.DataFrame) -> dict
     row = {
         "season": season,
         "game": game,
-        "score_ids": "|".join(map(str, ledger)),
+        **_scoring_ids(summary, {side: int(team["team"]["id"]) for side, team in teams.items()}),
         "duplicate_ids": len(drive_ids) - len(set(drive_ids)),
     }
     for side in ("home", "away"):

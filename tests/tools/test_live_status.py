@@ -93,3 +93,23 @@ def test_job_evidence_rejects_ambiguous_or_missing_test_results():
     assert _job_evidence(jobs + jobs, step) is None
     assert _job_evidence(jobs, "Run MLB live tests")["step"] is None
     assert _job_evidence([dict(jobs[0], steps=jobs[0]["steps"] * 2)], step)["step"] is None
+
+
+def test_optional_inventory_cannot_label_provider_drift():
+    import yaml
+    from tools.live_status import _delivery
+
+    workflow = Path(__file__).parents[2] / ".github/workflows/live-tests-cron.yml"
+    jobs = yaml.safe_load(workflow.read_bytes())["jobs"]
+    for job, lane in (("live", "other"), ("mlb", "mlb")):
+        upload, notice = [
+            s
+            for s in jobs[job]["steps"]
+            if s.get("id") == "inventory" or s.get("name") == f"Report missing {lane} inventory"
+        ]
+        assert upload["continue-on-error"] is True and "steps.inventory.outcome" in notice["if"]
+        steps = [dict(upload, conclusion="success"), dict(notice, conclusion="skipped")]
+        assert _delivery([{"steps": steps}], lane) == "success"
+        steps[-1]["conclusion"] = "success"
+        assert _delivery([{"steps": steps}], lane) == "failure"
+        assert _delivery([], lane) is None

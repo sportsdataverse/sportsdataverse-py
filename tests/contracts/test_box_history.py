@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from tools.validation.box_history import collect
 from tools.validation.box_report import trend
 from tools.weekly_checks import Audit
@@ -67,7 +69,6 @@ def test_weekly_counts_require_consistent_game_and_stat_denominators():
 
 
 def test_retained_report_and_provenance_are_immutable(tmp_path):
-    import pytest
     from tools.validation.box_history import _retain
 
     fixture = Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json"
@@ -78,3 +79,84 @@ def test_retained_report_and_provenance_are_immutable(tmp_path):
     with pytest.raises(ValueError, match="local copy differs"):
         _retain(target, content[:-1])
     assert target.read_bytes() == content
+
+
+def test_detail_archive_must_match_the_observed_rows(tmp_path: Path) -> None:
+    import io
+    import json
+    import zipfile
+
+    import polars as pl
+
+    from tools.validation.box_audit import review
+    from tools.validation.box_history import SOURCES, _check_rows
+
+    data = pl.read_parquet(Path(__file__).parent / "fixtures/bball_box_parity/nba_team_box.parquet")
+    review(tmp_path, "ESPN nba", "team", data.slice(1), data, ["team_score"])
+    sources = {name: {} for name in SOURCES}
+    sources["ESPN nba"] = {"levels": {"team": {}}}
+
+    def archive():
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for path in tmp_path.iterdir():
+                z.write(path, path.name)
+        return buf.getvalue()
+
+    summary = tmp_path / "ESPN nba-team.json"
+    counts = json.loads(summary.read_bytes())
+    assert counts["counts"] == {"missing_rebuilt_row": 1}
+    assert _check_rows(archive(), sources)["ESPN nba-team"] == counts["counts"]
+    summary.write_text(json.dumps(dict(counts, counts={})))
+    with pytest.raises(ValueError, match="counts differ"):
+        _check_rows(archive(), sources)
+    summary.write_text(json.dumps(counts))
+    parquet = tmp_path / "ESPN nba-team.parquet"
+    partial = pl.read_parquet(parquet).drop("game_id")
+    partial.write_parquet(parquet)
+    with pytest.raises(pl.exceptions.ColumnNotFoundError):
+        _check_rows(archive(), sources)
+
+
+def test_optional_archive_io_failure_keeps_aggregate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fault-inject the two optional writes during a replay, without claiming a scheduled artifact."""
+    import io
+    import zipfile
+    from tools.validation import box_history
+
+    capture = (Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json").read_bytes()
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as bundle:
+        bundle.writestr("box_report.json", capture)
+    run = dict(
+        id=50892489224,
+        run_attempt=1,
+        status="completed",
+        head_branch="main",
+        event="schedule",
+        path=".github/workflows/validation-cron.yml",
+        head_sha="f1e43b2fce927b68f0dbc5130d78bf8d5abe3533",
+        created_at="2026-12-24T00:00:00Z",
+        updated_at="2026-12-24T23:59:59Z",
+    )
+    monkeypatch.setattr(box_history, "pages", lambda *args: [])
+    monkeypatch.setattr(
+        box_history,
+        "_artifact",
+        lambda *args: (archive.getvalue(), {"artifact_id": 0, "archive_digest": "local replay"}),
+    )
+    monkeypatch.setattr(box_history, "_check_rows", lambda *_: {})
+    retain = box_history._retain
+    for suffix in (".zip", ".json"):
+
+        def fail_optional(path, content, failed=suffix):
+            if path.name.startswith(("box-audit-", "details-")) and path.suffix == failed:
+                raise OSError("detail write failed")
+            retain(path, content)
+
+        monkeypatch.setattr(box_history, "_retain", fail_optional)
+        result = collect([run], Audit(), tmp_path)
+        assert result["verified_reports"] == 1 and result["verified_details"] == 0
+        assert result["runs"][0]["details_unverified"] == "detail write failed"
+        assert (tmp_path / result["runs"][0]["report"]).read_bytes() == capture
+        assert not any(r["review_eligible"] for r in result["sources"].values())
