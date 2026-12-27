@@ -10,8 +10,8 @@ exception, for an empty or unrecognized input.
 **Dtypes** are pinned by column name (:data:`SPECS`), never sampled. The API sends percentages as one-decimal
 strings (``"57.1"``) and attendance as a string; the parsers cast at the boundary. Every id is ``Int64``; shirt
 numbers stay strings. The ``'made/attempted'`` text columns (``"12/21"``) duplicate the made / attempted counts and
-are dropped. Birth dates and contact fields never reach a frame (the runtime also redacts them from the raw body);
-referees appear by name only.
+are dropped. Contact fields and any birth date but a player's never reach a frame (the runtime also redacts them from
+the raw body); referees appear by name only.
 
 **Id key spaces.** TPBL ids and GoHoops ids are different systems; the API echoes both.
 
@@ -229,6 +229,7 @@ _ROSTER_SPEC: Spec = {
     "alt_name": S,
     "number": S,
     "position": S,
+    "birth_date": D,
     "height_cm": N,
     "weight_kg": F,
     "nationality": S,
@@ -1031,7 +1032,7 @@ def parse_tpbl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Opti
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per registered player. Birth dates are dropped (personal data). ``gohoops_roster_id`` is the key of
+        One row per registered player. ``gohoops_roster_id`` is the key of
         ``tpbl_box_players``. A roster is not everyone who played: players who left the squad are missing here and
         appear in the box scores with status 'withdrawn' (division 2 lists 13 registered players for team 4 while 22
         appeared in its box scores). ``position`` is the API's PascalCase enum (PointGuardAndShootingGuard, ...),
@@ -1065,6 +1066,7 @@ def parse_tpbl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Opti
                 "alt_name": _s(meta.get("alt_name")),
                 "number": _s(r.get("number")),
                 "position": _s(meta.get("position")),
+                "birth_date": _date(meta.get("birthday")),
                 "height_cm": _i(meta.get("height")),
                 "weight_kg": _f(meta.get("weight")),
                 "nationality": _s(meta.get("nationality")),

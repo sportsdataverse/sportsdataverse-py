@@ -121,6 +121,9 @@ code has to change and which numbers move on their own.
   calendar has the regular season's groups only. They returned only what the page shows first. (#2092)
 - **Basketball, Taiwan (TPBL):** `tpbl_pbp()` returns the play-by-play of a finished game since 2024-25: shots with
   their place, fouls, rebounds, turnovers and substitutions, with the score after each play. (#2092)
+- **Basketball, Taiwan (TPBL):** `tpbl_roster()` has the players' `birth_date`, and raw answers keep a player's
+  `meta.birthday`; before, the reader took it out. Contact fields and other people's birth dates are still
+  taken out. (#2171)
 - **Basketball:** `basketball_team_games()` and `basketball_percentiles()` build the 1st to 99th percentile of 24
   team-game rates for an NBA, WNBA or college season. (#1775)
 - **Basketball:** `hunbasket_*` reads Hungary's NB I/A, men and women, from hunbasket.hu: schedules, standings, box

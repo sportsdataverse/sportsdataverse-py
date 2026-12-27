@@ -39,6 +39,9 @@ columns:
   name: position
   type: character
 - description: ''
+  name: birth_date
+  type: date
+- description: ''
   name: height_cm
   type: integer
 - description: ''
