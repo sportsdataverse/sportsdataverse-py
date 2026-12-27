@@ -142,9 +142,9 @@ See Also:
 from __future__ import annotations
 
 import copy
+from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
-from collections.abc import Callable
 
 from sportsdataverse.mbb.mbb_ncaa_events import (
     is_gen2,
@@ -192,13 +192,12 @@ from sportsdataverse.mbb.mbb_ncaa_models import (
     ShotClockStats,
     score_to_tuple,
 )
-from sportsdataverse.mbb.mbb_ncaa_names import TidyPlayerContext, build_tidy_player_context, tidy_player
+from sportsdataverse.mbb.mbb_ncaa_names import TidyPlayerContext, build_tidy_player_context, code_from_box, tidy_player
 from sportsdataverse.mbb.mbb_ncaa_possessions import (
     ConcurrentClump,
     concurrent_event_handler,
     lineup_as_raw_clumps,
 )
-from sportsdataverse.mbb.mbb_ncaa_names import code_from_box
 
 __all__ = [
     "enrich_lineup",
@@ -670,6 +669,55 @@ def _increment_player_3p_shot_info(
     _bump_player_tuple(shot_info, bucket_attr, player_index)
 
 
+# Keep the Scala match order. A shot has a made/missed flag, other events do not.
+_EVENT_RULES: tuple[tuple[Callable[[str], str | None], str, bool | None], ...] = (
+    (parse_free_throw_made, "ft", True),
+    (parse_free_throw_missed, "ft", False),
+    (parse_rim_made, "fg_rim", True),
+    (parse_rim_missed, "fg_rim", False),
+    (parse_two_pointer_made, "fg_mid", True),
+    (parse_two_pointer_missed, "fg_mid", False),
+    (parse_three_pointer_made, "fg_3p", True),
+    (parse_three_pointer_missed, "fg_3p", False),
+    (parse_offensive_rebound, "orb", None),
+    (parse_defensive_rebound, "drb", None),
+    (parse_turnover, "to", None),
+    (parse_stolen, "stl", None),
+    (parse_shot_blocked, "blk", None),
+    (parse_assist, "assist", None),
+    (parse_personal_foul, "foul", None),
+    (parse_flagrant_foul, "foul", None),
+    (parse_technical_foul, "foul", None),
+    (parse_offensive_foul, "foul", None),
+)
+
+
+def _clump_stat(text: str | None) -> tuple[str, str, bool | None] | None:
+    if text is None:
+        return None
+    for parse, bucket, made in _EVENT_RULES:
+        player = parse(text)
+        if player is None or (bucket == "orb" and parse_offensive_deadball_rebound(text) is not None):
+            continue
+        return player, bucket, made
+    return None
+
+
+def _count_attempt(stats: LineupEventStats, bucket: str, made: bool, selectors: list[str]) -> None:
+    """Count a field goal at the overall, point-value and shot-location levels."""
+    groups: tuple[FieldGoalStats, ...]
+    if bucket == "ft":
+        groups = (stats.ft,)
+    elif bucket == "fg_3p":
+        groups = (stats.fg, stats.fg_3p)
+    else:
+        groups = (stats.fg, stats.fg_2p, stats.fg_rim if bucket == "fg_rim" else stats.fg_mid)
+    for group in groups:
+        _increment_shot_clock(group.attempts, selectors)
+        if made:
+            _increment_shot_clock(group.made, selectors)
+
+
 def _enrich_stats_with_clump(
     event_parser: PossessionEvent,
     player_filter_coder: PlayerFilterCoder | None,
@@ -714,171 +762,35 @@ def _enrich_stats_with_clump(
     is_scramble_builder, _ = is_scramble(clump, prev_clumps, event_parser, player_version)
 
     for ev in clump.evs:
-        s = event_parser.attacking_team(ev)
-        if s is None:
+        match = _clump_stat(event_parser.attacking_team(ev))
+        if match is None:
+            continue
+        player, bucket, made = match
+        if player_filter is not None and not player_filter(player):
             continue
 
-        player = parse_free_throw_made(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.ft.attempts, selectors)
-                _increment_shot_clock(stats.ft.made, selectors)
+        if made is None and bucket not in ("to", "assist"):
+            _increment_shot_clock(_get_or_create_shot_clock(stats, bucket), _BASE_SELECTORS)
             continue
 
-        player = parse_free_throw_missed(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.ft.attempts, selectors)
-            continue
-
-        player = parse_rim_made(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg.made, selectors)
-                _increment_shot_clock(stats.fg_2p.attempts, selectors)
-                _increment_shot_clock(stats.fg_2p.made, selectors)
-                _increment_shot_clock(stats.fg_rim.attempts, selectors)
-                _increment_shot_clock(stats.fg_rim.made, selectors)
-                _maybe_increment_assisted_stats(
-                    stats, "fg_rim", "ast_rim", clump, event_parser, player_coder, selectors
-                )
-            continue
-
-        player = parse_rim_missed(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg_2p.attempts, selectors)
-                _increment_shot_clock(stats.fg_rim.attempts, selectors)
-            continue
-
-        player = parse_two_pointer_made(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg.made, selectors)
-                _increment_shot_clock(stats.fg_2p.attempts, selectors)
-                _increment_shot_clock(stats.fg_2p.made, selectors)
-                _increment_shot_clock(stats.fg_mid.attempts, selectors)
-                _increment_shot_clock(stats.fg_mid.made, selectors)
-                _maybe_increment_assisted_stats(
-                    stats, "fg_mid", "ast_mid", clump, event_parser, player_coder, selectors
-                )
-            continue
-
-        player = parse_two_pointer_missed(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg_2p.attempts, selectors)
-                _increment_shot_clock(stats.fg_mid.attempts, selectors)
-            continue
-
-        player = parse_three_pointer_made(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg.made, selectors)
-                _increment_shot_clock(stats.fg_3p.attempts, selectors)
-                _increment_shot_clock(stats.fg_3p.made, selectors)
-                _maybe_increment_assisted_stats(stats, "fg_3p", "ast_3p", clump, event_parser, player_coder, selectors)
-                _increment_player_3p_shot_info(
-                    stats, ev, True, clump, event_parser, player_index, is_scramble_builder, is_transition_builder
-                )
-            continue
-
-        player = parse_three_pointer_missed(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg_3p.attempts, selectors)
-                _increment_player_3p_shot_info(
-                    stats, ev, False, clump, event_parser, player_index, is_scramble_builder, is_transition_builder
-                )
-            continue
-
-        player = parse_offensive_rebound(s)
-        if player is not None and parse_offensive_deadball_rebound(s) is None:
-            if player_filter is None or player_filter(player):
-                orb = _get_or_create_shot_clock(stats, "orb")
-                _increment_shot_clock(orb, _BASE_SELECTORS)
-            continue
-
-        player = parse_defensive_rebound(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                drb = _get_or_create_shot_clock(stats, "drb")
-                _increment_shot_clock(drb, _BASE_SELECTORS)
-            continue
-
-        player = parse_turnover(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
+        selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
+        if made is None:
+            if bucket == "to":
                 _increment_shot_clock(stats.to, selectors)
-            continue
-
-        player = parse_stolen(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                stl = _get_or_create_shot_clock(stats, "stl")
-                _increment_shot_clock(stl, _BASE_SELECTORS)
-            continue
-
-        player = parse_shot_blocked(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                blk = _get_or_create_shot_clock(stats, "blk")
-                _increment_shot_clock(blk, _BASE_SELECTORS)
-            continue
-
-        player = parse_assist(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                assist = _get_or_create_shot_clock(stats, "assist")
-                _increment_shot_clock(assist, selectors)
+            else:
+                _increment_shot_clock(_get_or_create_shot_clock(stats, "assist"), selectors)
                 _increment_assisted_fg_stats(stats, clump, event_parser, player_coder, selectors)
             continue
 
-        player = parse_personal_foul(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                foul = _get_or_create_shot_clock(stats, "foul")
-                _increment_shot_clock(foul, _BASE_SELECTORS)
-            continue
-
-        player = parse_flagrant_foul(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                foul = _get_or_create_shot_clock(stats, "foul")
-                _increment_shot_clock(foul, _BASE_SELECTORS)
-            continue
-
-        player = parse_technical_foul(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                foul = _get_or_create_shot_clock(stats, "foul")
-                _increment_shot_clock(foul, _BASE_SELECTORS)
-            continue
-
-        player = parse_offensive_foul(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                foul = _get_or_create_shot_clock(stats, "foul")
-                _increment_shot_clock(foul, _BASE_SELECTORS)
-            continue
-
-        # else: no-op (matches the Scala catch-all `case (state, _) => state`)
+        _count_attempt(stats, bucket, made, selectors)
+        if made and bucket != "ft":
+            _maybe_increment_assisted_stats(
+                stats, bucket, bucket.replace("fg_", "ast_"), clump, event_parser, player_coder, selectors
+            )
+        if bucket == "fg_3p":
+            _increment_player_3p_shot_info(
+                stats, ev, made, clump, event_parser, player_index, is_scramble_builder, is_transition_builder
+            )
 
     return stats
 

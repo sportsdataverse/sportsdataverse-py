@@ -193,6 +193,191 @@ def _team_id(team: dict[str, Any]) -> str | None:
 # --------------------------------------------------------------------------- #
 # adapter
 # --------------------------------------------------------------------------- #
+def _fox_header(h: dict[str, Any], left: dict[str, Any], right: dict[str, Any], covered: bool) -> dict[str, Any]:
+    def team_meta(t: dict[str, Any], side: str) -> dict[str, Any]:
+        return {
+            "homeAway": side,
+            "team": {
+                "id": _team_id(t),
+                "name": (t.get("stackedNameBottom") or "").strip(),  # mascot
+                "location": (t.get("longName") or t.get("name") or "").strip(),
+                "abbreviation": _abbr(t),
+            },
+        }
+
+    yr = None
+    m = re.search(r"(\d{4})-\d{2}-\d{2}", h.get("eventTime") or "")
+    if m:
+        yr = int(m.group(1))
+
+    return {
+        "id": h.get("id"),
+        "season": {"year": yr, "type": 2},
+        "week": None,
+        "competitions": [
+            {
+                "status": {"type": {"completed": (h.get("eventStatus") == 3) and covered}},
+                "playByPlaySource": "full",
+                "boxscoreSource": "full",
+                "competitors": [team_meta(right, "home"), team_meta(left, "away")],
+            }
+        ],
+    }
+
+
+def _possession_ids(
+    left: dict[str, Any], right: dict[str, Any], away_id: str | None, home_id: str | None
+) -> dict[str, str | None]:
+    # Possession resolver: map every team display string Fox might attach to a
+    # play/drive (logo altText, longName, stacked names, abbr) -> team id. The
+    # play's team logo (``play.image.altText``) names the team running the play
+    # -- the correct possession signal, NOT the field-position abbr in the title
+    # (which is whose *territory* the ball sits in).
+    name2id: dict[str, str | None] = {}
+    for t, tid in ((left, away_id), (right, home_id)):
+        for key in (
+            t.get("imageAltText"),
+            t.get("longName"),
+            t.get("stackedNameTop"),
+            t.get("name"),
+            (t.get("entityLink") or {}).get("imageAltText"),
+        ):
+            if key:
+                name2id[key.strip()] = tid
+    return name2id
+
+
+def _drive_scores(g: dict[str, Any]) -> dict[str, int]:
+    post: dict[str, int] = {}
+    for sc in g.get("scores") or []:
+        try:
+            post[(sc.get("title") or "").strip()] = int(sc.get("score"))
+        except (TypeError, ValueError):
+            pass
+    return post
+
+
+def _fox_play(
+    p: dict[str, Any],
+    *,
+    game_id: Any,
+    seq: int,
+    name2id: dict[str, str | None],
+    off_id: str | None,
+    home_id: str | None,
+    score: tuple[int, int],
+    final_score: tuple[int, int] | None,
+) -> dict[str, Any]:
+    """Use a drive's new score only on a scoring play at the end of that drive."""
+    parsed = _parse_title(p.get("title"))
+    ttext = _espn_type_text(p, parsed)
+    play_team = (p.get("image") or {}).get("altText") or ""
+    pos_id = name2id.get(play_team.strip()) or off_id
+    # field-position side: the drive's team (the play's image names the team
+    # CREDITED -- the sacker, the interceptor), the kicker on a kickoff
+    side_id = off_id or pos_id
+    is_home_poss = (side_id == home_id) != ttext.startswith("Kickoff")
+    # an unresolved side gets no field position rather than a guessed (mirrored) one
+    spot = None if side_id is None else _scrimmage_spot(p)
+    ytg = None if spot is None else (spot if is_home_poss else 100 - spot)
+    # _yards_gained is the displacement toward the away goal line (home's direction)
+    gained = _yards_gained(p) if is_home_poss else -_yards_gained(p)
+    is_score = ttext in (
+        "Rushing Touchdown",
+        "Passing Touchdown",
+        "Field Goal Good",
+        "Extra Point Good",
+        "Interception Return Touchdown",
+        "Punt Return Touchdown",
+        "Kickoff Return Touchdown",
+    )
+    hs, as_ = final_score if is_score and final_score is not None else score
+
+    def _yl(y: int | None, _home: bool = is_home_poss) -> int | None:
+        if y is None:
+            return None
+        return (100 - y) if _home else y
+
+    end_ytg = None if ytg is None else max(0, ytg - gained)
+    return {
+        "id": f"{game_id}{seq:03d}",
+        "sequenceNumber": str(seq),
+        "text": p.get("playDescription"),
+        "type": {"text": ttext},
+        "scoringPlay": bool(is_score),
+        "statYardage": gained,
+        "homeScore": hs,
+        "awayScore": as_,
+        "clock": {"displayValue": p.get("timeOfPlay") or "0:00"},
+        "period": {"number": _period_num(p.get("periodOfPlay"))},
+        "start": {
+            "down": parsed["down"],
+            "distance": parsed["distance"],
+            "yardLine": _yl(ytg),
+            "yardsToEndzone": ytg,
+            "downDistanceText": re.split(r"[^\x00-\x7f]", p.get("title") or "")[0].strip(),
+            "team": {"id": pos_id},
+        },
+        "end": {
+            "down": None,
+            "distance": None,
+            "yardLine": _yl(end_ytg),
+            "yardsToEndzone": end_ytg,
+            "team": {"id": pos_id},
+        },
+    }
+
+
+def _link_play_states(plays_out: list[dict[str, Any]]) -> None:
+    # A play's END state = the NEXT play's START state within the drive
+    # (correct EPA "end" situation + keeps end.* columns numerically typed
+    # -- an all-null column is inferred as String and breaks comparisons).
+    for i in range(len(plays_out) - 1):
+        nxt = plays_out[i + 1]["start"]
+        end = plays_out[i]["end"]
+        if nxt["down"] is not None:
+            end["down"] = nxt["down"]
+            end["distance"] = nxt["distance"]
+        if nxt["yardsToEndzone"] is not None:
+            end["yardsToEndzone"] = nxt["yardsToEndzone"]
+            end["yardLine"] = nxt["yardLine"]
+            end["team"]["id"] = nxt["team"]["id"]
+
+
+def _fox_drive(g: dict[str, Any], plays_out: list[dict[str, Any]], off_name: str, abbr: str) -> dict[str, Any]:
+    first, last = plays_out[0], plays_out[-1]
+    drive_yards = sum(pp["statYardage"] for pp in plays_out if isinstance(pp["statYardage"], (int, float)))
+    return {
+        "id": g.get("id"),
+        "displayResult": g.get("title"),
+        "result": g.get("title"),
+        "shortDisplayResult": g.get("title"),
+        "description": g.get("subtitle"),
+        "isScore": (g.get("title") in ("TOUCHDOWN", "FIELD GOAL")),
+        "team": {
+            "shortDisplayName": off_name,
+            "displayName": off_name,
+            "name": off_name,
+            "abbreviation": abbr,
+        },
+        "yards": drive_yards,
+        "offensivePlays": len(plays_out),
+        "timeElapsed": {"displayValue": None},
+        "start": {
+            "period": {"number": first["period"]["number"], "type": None},
+            "yardLine": first["start"]["yardLine"],
+            "clock": {"displayValue": first["clock"]["displayValue"]},
+            "text": None,
+        },
+        "end": {
+            "period": {"number": last["period"]["number"], "type": None},
+            "yardLine": last["end"]["yardLine"],
+            "clock": {"displayValue": last["clock"]["displayValue"]},
+        },
+        "plays": plays_out,
+    }
+
+
 def fox_to_espn_summary(fox_data: dict[str, Any]) -> dict[str, Any]:
     """Adapt a Fox ``cfb/event/{id}/data`` payload into the ESPN-summary shape.
 
@@ -225,52 +410,8 @@ def fox_to_espn_summary(fox_data: dict[str, Any]) -> dict[str, Any]:
     away_id, home_id = _team_id(left), _team_id(right)
     away_abbr, home_abbr = _abbr(left), _abbr(right)
 
-    def team_meta(t: dict[str, Any], side: str) -> dict[str, Any]:
-        return {
-            "homeAway": side,
-            "team": {
-                "id": _team_id(t),
-                "name": (t.get("stackedNameBottom") or "").strip(),  # mascot
-                "location": (t.get("longName") or t.get("name") or "").strip(),
-                "abbreviation": _abbr(t),
-            },
-        }
-
-    yr = None
-    m = re.search(r"(\d{4})-\d{2}-\d{2}", h.get("eventTime") or "")
-    if m:
-        yr = int(m.group(1))
-
-    header = {
-        "id": h.get("id"),
-        "season": {"year": yr, "type": 2},
-        "week": None,
-        "competitions": [
-            {
-                "status": {"type": {"completed": (h.get("eventStatus") == 3) and covered}},
-                "playByPlaySource": "full",
-                "boxscoreSource": "full",
-                "competitors": [team_meta(right, "home"), team_meta(left, "away")],
-            }
-        ],
-    }
-
-    # Possession resolver: map every team display string Fox might attach to a
-    # play/drive (logo altText, longName, stacked names, abbr) -> team id. The
-    # play's team logo (``play.image.altText``) names the team running the play
-    # -- the correct possession signal, NOT the field-position abbr in the title
-    # (which is whose *territory* the ball sits in).
-    name2id: dict[str, str | None] = {}
-    for t, tid in ((left, away_id), (right, home_id)):
-        for key in (
-            t.get("imageAltText"),
-            t.get("longName"),
-            t.get("stackedNameTop"),
-            t.get("name"),
-            (t.get("entityLink") or {}).get("imageAltText"),
-        ):
-            if key:
-                name2id[key.strip()] = tid
+    header = _fox_header(h, left, right, covered)
+    name2id = _possession_ids(left, right, away_id, home_id)
 
     secs = (fox_data.get("pbp") or {}).get("sections") or []
 
@@ -291,12 +432,7 @@ def fox_to_espn_summary(fox_data: dict[str, Any]) -> dict[str, Any]:
             off_name = (g.get("entityLink") or {}).get("imageAltText") or ""
             # the drive's team from its contentUri (as fox_common does), the display name as fallback
             off_id = _team_id(g) or name2id.get(off_name.strip())
-            post: dict[str, int] = {}
-            for sc in g.get("scores") or []:
-                try:
-                    post[(sc.get("title") or "").strip()] = int(sc.get("score"))
-                except (TypeError, ValueError):
-                    pass
+            post = _drive_scores(g)
             post_home = post.get(home_abbr, home_running)
             post_away = post.get(away_abbr, away_running)
 
@@ -304,117 +440,21 @@ def fox_to_espn_summary(fox_data: dict[str, Any]) -> dict[str, Any]:
             group_plays = g.get("plays") or []
             for idx, p in enumerate(group_plays):
                 seq += 1
-                parsed = _parse_title(p.get("title"))
-                ttext = _espn_type_text(p, parsed)
-                play_team = (p.get("image") or {}).get("altText") or ""
-                pos_id = name2id.get(play_team.strip()) or off_id
-                # field-position side: the drive's team (the play's image names the team
-                # CREDITED -- the sacker, the interceptor), the kicker on a kickoff
-                side_id = off_id or pos_id
-                is_home_poss = (side_id == home_id) != ttext.startswith("Kickoff")
-                # an unresolved side gets no field position rather than a guessed (mirrored) one
-                spot = None if side_id is None else _scrimmage_spot(p)
-                ytg = None if spot is None else (spot if is_home_poss else 100 - spot)
-                # _yards_gained is the displacement toward the away goal line (home's direction)
-                gained = _yards_gained(p) if is_home_poss else -_yards_gained(p)
-                is_score = ttext in (
-                    "Rushing Touchdown",
-                    "Passing Touchdown",
-                    "Field Goal Good",
-                    "Extra Point Good",
-                    "Interception Return Touchdown",
-                    "Punt Return Touchdown",
-                    "Kickoff Return Touchdown",
-                )
-                hs, as_ = home_running, away_running
-                if is_score and idx == len(group_plays) - 1:
-                    hs, as_ = post_home, post_away
-
-                def _yl(y: int | None, _home: bool = is_home_poss) -> int | None:
-                    if y is None:
-                        return None
-                    return (100 - y) if _home else y
-
-                end_ytg = None if ytg is None else max(0, ytg - gained)
                 plays_out.append(
-                    {
-                        "id": f"{header['id']}{seq:03d}",
-                        "sequenceNumber": str(seq),
-                        "text": p.get("playDescription"),
-                        "type": {"text": ttext},
-                        "scoringPlay": bool(is_score),
-                        "statYardage": gained,
-                        "homeScore": hs,
-                        "awayScore": as_,
-                        "clock": {"displayValue": p.get("timeOfPlay") or "0:00"},
-                        "period": {"number": _period_num(p.get("periodOfPlay"))},
-                        "start": {
-                            "down": parsed["down"],
-                            "distance": parsed["distance"],
-                            "yardLine": _yl(ytg),
-                            "yardsToEndzone": ytg,
-                            "downDistanceText": re.split(r"[^\x00-\x7f]", p.get("title") or "")[0].strip(),
-                            "team": {"id": pos_id},
-                        },
-                        "end": {
-                            "down": None,
-                            "distance": None,
-                            "yardLine": _yl(end_ytg),
-                            "yardsToEndzone": end_ytg,
-                            "team": {"id": pos_id},
-                        },
-                    }
+                    _fox_play(
+                        p,
+                        game_id=header["id"],
+                        seq=seq,
+                        name2id=name2id,
+                        off_id=off_id,
+                        home_id=home_id,
+                        score=(home_running, away_running),
+                        final_score=(post_home, post_away) if idx == len(group_plays) - 1 else None,
+                    )
                 )
-
-            # A play's END state = the NEXT play's START state within the drive
-            # (correct EPA "end" situation + keeps end.* columns numerically typed
-            # -- an all-null column is inferred as String and breaks comparisons).
-            for i in range(len(plays_out) - 1):
-                nxt = plays_out[i + 1]["start"]
-                end = plays_out[i]["end"]
-                if nxt["down"] is not None:
-                    end["down"] = nxt["down"]
-                    end["distance"] = nxt["distance"]
-                if nxt["yardsToEndzone"] is not None:
-                    end["yardsToEndzone"] = nxt["yardsToEndzone"]
-                    end["yardLine"] = nxt["yardLine"]
-                    end["team"]["id"] = nxt["team"]["id"]
-
+            _link_play_states(plays_out)
             home_running, away_running = post_home, post_away
-
-            first, last = plays_out[0], plays_out[-1]
-            drive_yards = sum(pp["statYardage"] for pp in plays_out if isinstance(pp["statYardage"], (int, float)))
-            drives_out.append(
-                {
-                    "id": g.get("id"),
-                    "displayResult": g.get("title"),
-                    "result": g.get("title"),
-                    "shortDisplayResult": g.get("title"),
-                    "description": g.get("subtitle"),
-                    "isScore": (g.get("title") in ("TOUCHDOWN", "FIELD GOAL")),
-                    "team": {
-                        "shortDisplayName": off_name,
-                        "displayName": off_name,
-                        "name": off_name,
-                        "abbreviation": (home_abbr if off_id == home_id else away_abbr),
-                    },
-                    "yards": drive_yards,
-                    "offensivePlays": len(plays_out),
-                    "timeElapsed": {"displayValue": None},
-                    "start": {
-                        "period": {"number": first["period"]["number"], "type": None},
-                        "yardLine": first["start"]["yardLine"],
-                        "clock": {"displayValue": first["clock"]["displayValue"]},
-                        "text": None,
-                    },
-                    "end": {
-                        "period": {"number": last["period"]["number"], "type": None},
-                        "yardLine": last["end"]["yardLine"],
-                        "clock": {"displayValue": last["clock"]["displayValue"]},
-                    },
-                    "plays": plays_out,
-                }
-            )
+            drives_out.append(_fox_drive(g, plays_out, off_name, home_abbr if off_id == home_id else away_abbr))
 
     return {
         "header": header,
