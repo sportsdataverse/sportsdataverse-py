@@ -868,9 +868,17 @@ def _team(block: str, side: str) -> Dict[str, Any]:
     }
 
 
+def _uncommented(page: str) -> str:
+    """The page without its HTML comments: what is commented out is no game and proves nothing."""
+    page = re.sub(r"<!--.*?-->", "", page, flags=re.S)
+    if "<!--" in page:
+        raise _NotParsed("a comment on the page is not closed")
+    return page
+
+
 def _parse_schedule(page: str) -> Dict[str, Any]:
     matches = []
-    for b in re.split(r'(?=<div class="match-wrap )', page)[1:]:
+    for b in re.split(r'(?=<div class="match-wrap )', _uncommented(page))[1:]:
         head = re.match(r'<div class="match-wrap STATUS_(\w+)"\s+id\s*=\s*"extfix_(\d+)"', b)
         if not head:
             continue
@@ -1119,6 +1127,7 @@ def parse_genius_schedule(
         page's text (``'Oct 10, 2026, 6:00 PM'``, local time, zone not stated). ``link_match_id`` is null for
         orgs that hide match pages (FFBB); ``venue_id`` is null when the venue is plain text.
         LKL's page names no team and no venue: its rows have the match id, the time, the status and the scores.
+        ``org`` is there the ORG you asked for; nothing on the page confirms it.
         A malformed record gives a zero-row frame.
 
     Example:

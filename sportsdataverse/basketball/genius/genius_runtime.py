@@ -34,7 +34,7 @@ failure, which means the answer is unknown, not empty:
 * **a body for another scope than the one asked for**: a recent-games window of another competition, a ``/u/``
   shell for another match, a competition chooser or schedule for another ORG or competition, a schedule block whose
   link names another match, a widget whose games belong to another webcast ORG. A schedule page is checked by its
-  hidden ``competitionId`` field too: pages of some ORGs (LKL) name no team, match or competition in their blocks.
+  hidden ``competitionId`` field too: the blocks of some ORGs' pages (LKL) link no team, match or competition.
   Such a page is refused when its other links name another ORG; LKL's have none, so there no link confirms the ORG;
 * an unfinished game: ``data.json`` is final once its play-by-play holds the ``game`` / ``end`` row, or its newest row
   ends the last regulation period or an overtime with the score not tied. Anything else is refused, so a half-played
@@ -59,7 +59,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
-from sportsdataverse.basketball.genius.genius_parsers import _int, _NotParsed, _page_record
+from sportsdataverse.basketball.genius.genius_parsers import _int, _NotParsed, _page_record, _uncommented
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -76,7 +76,8 @@ WIDGET = "widget.wh.geniussports.com"
 #: retry only adds load; the error is marked transient so a caller retries later.
 RETRY_STATUSES = frozenset({408, 429, 502, 503, 504})
 ATTEMPTS = 3
-_PAGE_ORG = re.compile(r"geniussports\.com\\?/(?:embednf\\?/)?(\w+)\\?/en\\?/")
+#: The ORGs the full and site-relative links of a schedule page name.
+_PAGE_ORG = re.compile(r"""(?:geniussports\.com|["'])/(?:embednf/)?(\w+)/en/""")
 #: Public site-widget keys (embedded in each league site's page) -> the webcast ORG their games carry.
 WIDGET_KEYS: Dict[str, str] = {
     "RFJIN037I07QV520B7WEXKV1GYNA31": "ESAKE",
@@ -312,7 +313,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
                 raise AssetFetchError(
                     f"{_rt._where(url)}: neither the page nor a block names a competition, so it cannot be checked"
                 )
-            orgs = set(_PAGE_ORG.findall(text))
+            page = json.loads(text)["html"] if kind == "embednf" else text
+            orgs = set(_PAGE_ORG.findall(_uncommented(page)))
             if orgs - {org}:
                 raise _wrong(url, "org", sorted(orgs), org)
         for m in empty:

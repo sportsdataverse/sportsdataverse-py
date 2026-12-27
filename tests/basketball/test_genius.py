@@ -657,8 +657,10 @@ def test_a_page_whose_blocks_name_nothing_is_checked_by_its_own_competition_fiel
     with pytest.raises(AssetFetchError, match="names a competition"):
         rt._get(LKL_URL)
     page = json.loads(text)
-    for path, fits in (("embednf/LKL", True), ("HKS", False), ("embednf/HKS", False)):
-        linked = json.dumps({**page, "html": page["html"] + f'<a href="https://{rt.HOSTED}/{path}/en/">'})
+    site = f"https://{rt.HOSTED}"
+    links = ((f"{site}/embednf/LKL", True), (f"{site}/HKS", False), (f"{site}/embednf/HKS", False), ("/HKS", False))
+    for link, fits in links:
+        linked = json.dumps({**page, "html": page["html"] + f'<a href="{link}/en/">'})
         for sent in (linked, linked.replace("/", "\\/")):  # Genius escapes the slashes of its envelope
             answer(200, sent)
             if fits:
@@ -677,6 +679,24 @@ def test_comments_cannot_identify_or_contradict_a_schedule(answer):
     assert len(rt._get(LKL_URL)["matches"]) == 3
     answer(200, json.dumps({**page, "html": page["html"].replace(field, f"<!-- {field} -->")}))
     with pytest.raises(AssetFetchError, match="names a competition"):
+        rt._get(LKL_URL)
+
+
+def test_a_block_or_link_that_is_commented_out_is_no_game_and_no_proof(answer):
+    page = json.loads(_html("embednf_LKL_28293_first3.json"))
+    start = '<div class="match-wrap '
+    head, one, two, three = page["html"].split(start)
+    answer(200, json.dumps({**page, "html": f"{head}<!-- {start}{one} -->{start}{two}{start}{three}"}))
+    assert len(rt._get(LKL_URL)["matches"]) == 2
+    link = '<!-- <a href="/{}/en/competition/28293/team/1"> -->'
+    answer(200, json.dumps({**page, "html": page["html"] + link.format("HKS")}))
+    assert len(rt._get(LKL_URL)["matches"]) == 3
+    bare = page["html"].replace("competitionId", "other")
+    answer(200, json.dumps({**page, "html": bare.replace("</div>", "</div>" + link.format("LKL"))}))
+    with pytest.raises(AssetFetchError, match="names a competition"):
+        rt._get(LKL_URL)
+    answer(200, json.dumps({**page, "html": page["html"] + "<!-- cut"}))
+    with pytest.raises(AssetFetchError, match="not closed"):
         rt._get(LKL_URL)
 
 
