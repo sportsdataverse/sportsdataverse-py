@@ -17,6 +17,12 @@ def _returns_dict(schema_doc: dict) -> bool:
     return schema_doc.get("kind") == "frames" and not schema_doc.get("frames_by")
 
 
+# The ``follow_links`` argument of a wrapper whose list ESPN answers with links only.
+FOLLOW_LINKS_DOC = (
+    "ESPN answers this list with links only. Pass True to fetch what each link points to and return its "
+    "fields as columns beside the link: one more request per row, ten at a time."
+)
+
 # Getters that raise the package error vocabulary (sportsdataverse/errors.py): a 404 is
 # ``NoDataError``, a 400/422 is ``ValueError``, any other failed fetch is ``AssetFetchError``
 # -- never ``{}``. Every generated wrapper on one of them names all three in ``Raises:``. Absent on purpose:
@@ -241,6 +247,7 @@ class EndpointDocs:
         curl_example: str = "",
         league_doc: str = "",
         see_also_fns: tuple[tuple[str, str], ...] = (),
+        links_only: bool = False,
     ) -> str:
         """Build a function docstring as a 4-space-indented block (precise indentation).
 
@@ -332,6 +339,8 @@ class EndpointDocs:
                 )
             else:
                 lines.append("    return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.")
+        if links_only:
+            lines.append(f"    follow_links: {FOLLOW_LINKS_DOC}")
         if extras.get("_family_opted_in", bool(extras)):
             # Only families that opted into the extended docstring contract document
             # **kwargs -- adding it unconditionally would rewrite ~1,800 already-shipped

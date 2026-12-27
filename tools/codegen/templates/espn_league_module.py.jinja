@@ -54,6 +54,9 @@ def {{ ep.fn_name }}(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
 {% endif %}
+{% if ep.links_only %}
+    follow_links: bool = False,
+{% endif %}
     **kwargs,
 {% if ep.parser %}
 ) -> {{ ep.parsed_annotation }}:
@@ -102,6 +105,10 @@ def {{ ep.fn_name }}(
         params=_params,
         **kwargs,
     )
+{% if ep.links_only %}
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
+{% endif %}
 {% if ep.parser %}
     if return_parsed:
 {% if ep.documented_table %}

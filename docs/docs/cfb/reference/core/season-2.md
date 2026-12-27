@@ -1,7 +1,7 @@
 ---
 title: "College football — ESPN core API (v2) — Season: qbr"
 sidebar_label: "Season: qbr"
-sidebar_position: 6
+sidebar_position: 7
 description: "College football — ESPN core API (v2) — Season: qbr — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

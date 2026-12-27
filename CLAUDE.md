@@ -376,6 +376,8 @@ cover the long tail:
   (`team`, `venue`, `franchise`, `coach`, etc.).
 - `parse_items` — Core v2 paginated `{items: [...]}` and the
   Core v2 `{entries: [...]}` variant (athlete_statisticslog).
+  A list ESPN answers with `{"$ref"}` links only (its documented table is `$ref` with or without the page counts)
+  gets `follow_links=` from codegen (`generate._links_only`, `_codegen_runtime._follow_links`).
 - `parse_summary` — Site v2 `summary` dispatcher (21 sub-frames
   per game).
 
