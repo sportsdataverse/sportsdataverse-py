@@ -112,7 +112,7 @@ def test_a_period_opens_with_no_zone_before_it() -> None:
     assert counts == {"entry": 3772, "exit": 568}
     events = CORPUS.select(pl.col("game_id").cast(pl.Utf8), "event_idx", "period", "time_in_period", "type_desc_key")
     opening = events.filter(time_in_period="00:00", type_desc_key="faceoff")
-    assert opening.height == 387
+    assert opening.height == 382  # three a game and 22 overtimes
     assert found.join(opening, on=["game_id", "event_idx"], how="semi").is_empty()
 
 
