@@ -64,6 +64,9 @@ _SF_CONTRACT_SCHEMA: dict[str, pl.PolarsDataType] = {
 
 assert set(_SF_CONTRACT_SCHEMA) == set(NFLVERSE_FRAME_CONTRACT)
 
+#: Columns :func:`build_spring_football_pbp` adds for overtime attempts and realized scores.
+_RESULT_COLUMNS: tuple[str, ...] = ("overtime_attempt", "td_team", "field_goal_result", "sp")
+
 
 def _check_scorable(league: str) -> None:
     """Validate ``league`` and refuse the ones no EP/WP pipeline ships for (CFL)."""
@@ -78,6 +81,23 @@ def _check_scorable(league: str) -> None:
 
 def _empty_sf_frame() -> pl.DataFrame:
     return pl.DataFrame(schema=_SF_CONTRACT_SCHEMA)
+
+
+def _overtime_roles(
+    play: dict, off_id: Union[str, None], def_id: Union[str, None]
+) -> tuple[Union[str, None], Union[str, None]]:
+    """``(attempting team, other team)`` of an overtime attempt.
+
+    Overtime is a shootout of attempts from the 5, and ESPN does not label them like plays: some carry
+    no offense/defense role, and one the offense scored is typed "Defensive 2pt Conversion" with the
+    roles swapped. ``end.team`` names the attempting team on every overtime row of the three 2023 XFL
+    overtime games. Without it, ESPN's roles stand.
+    """
+    end_team = ((play.get("end") or {}).get("team") or {}).get("id")
+    if end_team is None:
+        return off_id, def_id
+    ids = [str(tp["id"]) for tp in play.get("teamParticipants") or [] if isinstance(tp, dict) and tp.get("id")]
+    return str(end_team), next((i for i in ids if i != str(end_team)), def_id)
 
 
 def _play_team_roles(payload: dict) -> dict[str, tuple[Union[str, None], Union[str, None]]]:
@@ -107,6 +127,8 @@ def _play_team_roles(payload: dict) -> dict[str, tuple[Union[str, None], Union[s
                     off_id = str(tid) if tid is not None else None
                 elif tp.get("type") == "defense":
                     def_id = str(tid) if tid is not None else None
+            if ((play.get("period") or {}).get("number") or 0) > 4:
+                off_id, def_id = _overtime_roles(play, off_id, def_id)
             out[str(pid)] = (off_id, def_id)
     return out
 
@@ -143,15 +165,62 @@ def _half2_receiver(payload: dict, home_id: Union[str, None], away_id: Union[str
     return None
 
 
+def _overtime_columns(type_text: pl.Expr, text: pl.Expr, period: pl.Expr, spot: int) -> list[pl.Expr]:
+    """``overtime_attempt``, and the spot and play type ESPN leaves off an overtime attempt.
+
+    An attempt is every overtime row but a penalty, a timeout and the end-of-game marker. ESPN puts
+    some attempts at the 0; the rule puts them all at ``spot``.
+    """
+    attempt = (period > 4) & (type_text.is_in(["Penalty", "Official Timeout", "End of Half", "End of Game"]) == False)  # noqa: E712
+    attempt = attempt.fill_null(period > 4)  # an attempt ESPN gives no type
+    kind = pl.when(text.str.contains(r"(?i)\bpass\b")).then(pl.lit("pass"))
+    kind = kind.when(text.str.contains(r"(?i)\b(?:run|rush)\b")).then(pl.lit("run"))
+    return [
+        attempt.cast(pl.Int8).alias("overtime_attempt"),
+        pl.when(attempt).then(pl.lit(spot, dtype=pl.Int64)).otherwise(pl.col("yardline_100")).alias("yardline_100"),
+        pl.when(attempt).then(kind.otherwise(None)).otherwise(pl.col("play_type")).alias("play_type"),
+    ]
+
+
+def _score_columns(type_text: pl.Expr, text: pl.Expr) -> list[pl.Expr]:
+    """The nflverse result columns the EPA scoring overlays read: ``td_team``, ``field_goal_result``, ``sp``.
+
+    A touchdown is typed as one, or typed as the pass it was with "TOUCHDOWN" in its text. It must also
+    put six points up: ESPN types a run stopped at the 1 a "Rushing Touchdown" (event 401517749).
+    """
+    home_points = pl.col("_home_score_after") - pl.col("_home_score_before")
+    away_points = pl.col("_away_score_after") - pl.col("_away_score_before")
+    named = type_text.str.contains("Touchdown").fill_null(False) | text.str.contains("TOUCHDOWN").fill_null(False)
+    away_team = pl.when(pl.col("posteam") == pl.col("home_team")).then(pl.col("defteam")).otherwise(pl.col("posteam"))
+    return [
+        pl.when(named & (home_points >= 6))
+        .then(pl.col("home_team"))
+        .when(named & (away_points >= 6))
+        .then(away_team)
+        .otherwise(None)
+        .alias("td_team"),
+        type_text.replace_strict(
+            {"Field Goal Good": "made", "Field Goal Missed": "missed"}, default=None, return_dtype=pl.Utf8
+        ).alias("field_goal_result"),
+        (pl.max_horizontal(home_points, away_points) > 0).cast(pl.Int8).alias("sp"),
+    ]
+
+
 def build_spring_football_pbp(summary: dict, *, league: str) -> pl.DataFrame:
     """Unroll an ESPN spring-football summary into an nflverse-shape pbp frame.
 
     Reuses ``parse_summary_drive_plays`` for the drive/play unroll, then maps
     ESPN's Site v2 field names (``start.down``, ``clock.displayValue``, ...)
     onto the ``NFLVERSE_FRAME_CONTRACT`` minimum ``sportsdataverse.nfl.ep_wp``
-    needs. Timeouts remaining are not tracked by ESPN's spring-football
-    summary and default to 3/3 (full) for every play; ``roof`` defaults to
-    null (the contract's documented "unknown -> retractable" default).
+    needs. Overtime is a shootout, not a period (``overtime_rounds`` attempts a
+    team from ``overtime_spot``): its rows come after the regulation ones
+    wherever ESPN filed them, ``posteam`` is the attempting team, the clock is
+    0 as in ESPN's feed, and ``overtime_attempt`` is 1 on each attempt. ESPN's
+    list of attempts can be incomplete (it has one of event 401517784's).
+
+    Timeouts remaining are not tracked by ESPN's spring-football summary and
+    default to 3/3 (full) for every play; ``roof`` defaults to null (the
+    contract's documented "unknown -> retractable" default).
 
     Args:
         summary: Raw dict from ``espn_{league}_summary(return_parsed=False)``.
@@ -161,9 +230,11 @@ def build_spring_football_pbp(summary: dict, *, league: str) -> pl.DataFrame:
 
     Returns:
         One row per play with every ``NFLVERSE_FRAME_CONTRACT`` column
-        (ids ``Utf8``). Zero rows (same schema) when the payload carries no
-        drives -- true today for every captured UFL game (see module
-        docstring).
+        (ids ``Utf8``), plus ``qtr``, ``play_type``, ``kickoff_attempt``,
+        ``air_yards`` (all null), ``overtime_attempt`` and the scoring results
+        ``td_team``, ``field_goal_result`` and ``sp``. Zero rows, with the
+        contract columns alone, when the payload carries no drives -- true
+        today for every captured UFL game (see module docstring).
 
     Raises:
         ValueError: ``league`` is unknown, or is ``"cfl"`` (no CFL pipeline ships).
@@ -208,14 +279,16 @@ def build_spring_football_pbp(summary: dict, *, league: str) -> pl.DataFrame:
         pl.Series("defteam", def_ids, dtype=pl.Utf8),
     )
 
-    sort_cols = ["drive_sequence"]
-    if "sequence_number" in df.columns:
-        df = df.with_columns(pl.col("sequence_number").cast(pl.Int64, strict=False).alias("_seq"))
-        sort_cols.append("_seq")
-    df = df.sort(sort_cols)
-
     def _col_or(name: str, dtype: pl.PolarsDataType) -> pl.Expr:
         return pl.col(name) if name in df.columns else pl.lit(None, dtype=dtype)
+
+    # ESPN files some overtime attempts under the game's first drive, which put them before the opening
+    # kickoff with the final score on the board. Overtime goes last, in sequence order.
+    is_ot = (_col_or("period_number", pl.Int64).cast(pl.Int64, strict=False) > 4).fill_null(False)
+    sort_cols = [is_ot, pl.when(is_ot).then(None).otherwise(pl.col("drive_sequence"))]
+    if "sequence_number" in df.columns:
+        sort_cols.append(pl.col("sequence_number").cast(pl.Int64, strict=False))
+    df = df.sort(sort_cols, maintain_order=True)
 
     # ESPN marks kickoffs / non-play markers with start.down == 0 -- map to
     # null so `_apply_feature_substitution` / `_is_real_play_expr` in
@@ -230,6 +303,7 @@ def build_spring_football_pbp(summary: dict, *, league: str) -> pl.DataFrame:
     home_score_after = _col_or("home_score", pl.Int64).cast(pl.Int64, strict=False).fill_null(0)
     away_score_after = _col_or("away_score", pl.Int64).cast(pl.Int64, strict=False).fill_null(0)
     type_text = _col_or("type_text", pl.Utf8).cast(pl.Utf8)
+    text = _col_or("text", pl.Utf8).cast(pl.Utf8)
     # nflverse `play_type` vocabulary, mapped from ESPN's `type.text` label.
     # Unmapped labels (markers like "Official Timeout" / "End of Game") stay
     # null, matching nflverse's own convention for non-play rows.
@@ -259,11 +333,7 @@ def build_spring_football_pbp(summary: dict, *, league: str) -> pl.DataFrame:
         period.alias("qtr"),
         _col_or("start_distance", pl.Int64).cast(pl.Int64, strict=False).alias("ydstogo"),
         _col_or("start_yards_to_endzone", pl.Int64).cast(pl.Int64, strict=False).alias("yardline_100"),
-        # ponytail: OT clock is zeroed (game/half_seconds_remaining = 0 in
-        # period 5+), which diverges from nflfastR's carry-the-quarter-clock
-        # OT convention. Untestable today -- no captured spring-football OT
-        # game exists in the corpus. Upgrade path: when an OT fixture lands,
-        # mirror nflfastR (game_seconds_remaining = OT clock, half = "OT").
+        # Overtime has no clock (ESPN sends 0:00 on every overtime row), so nothing remains.
         pl.when(period <= 4)
         .then(clock_secs + quarters_left * 900)
         .otherwise(0)
@@ -294,6 +364,8 @@ def build_spring_football_pbp(summary: dict, *, league: str) -> pl.DataFrame:
         # downscope; see module docstring).
         pl.lit(None, dtype=pl.Float64).alias("air_yards"),
         (type_text == "Kickoff").fill_null(False).cast(pl.Int8).alias("kickoff_attempt"),
+        home_score_after.alias("_home_score_after"),
+        away_score_after.alias("_away_score_after"),
         home_score_after.shift(1).fill_null(0).alias("_home_score_before"),
         away_score_after.shift(1).fill_null(0).alias("_away_score_before"),
     )
@@ -320,13 +392,18 @@ def build_spring_football_pbp(summary: dict, *, league: str) -> pl.DataFrame:
         .cast(pl.Int8)
         .alias("receive_2h_ko"),
     )
-    df = df.with_columns((pl.col("posteam_score") - pl.col("defteam_score")).alias("score_differential"))
+    spot = get_sf_constants(league, season=season).overtime_spot
+    df = df.with_columns(
+        (pl.col("posteam_score") - pl.col("defteam_score")).alias("score_differential"),
+        *_overtime_columns(type_text, text, period, spot),
+        *_score_columns(type_text, text),
+    )
 
-    # `air_yards` / `kickoff_attempt` / `play_type` / `qtr` aren't part of
+    # `air_yards` / `kickoff_attempt` / `play_type` / `qtr` and the results aren't part of
     # NFLVERSE_FRAME_CONTRACT (the contract is the documented *minimum*) but
-    # `enrich_nfl_pbp`'s CP / xpass steps unconditionally require them --
-    # kept alongside the contract columns.
-    extra_cols = ["air_yards", "kickoff_attempt", "play_type", "qtr"]
+    # `enrich_nfl_pbp`'s CP / xpass steps unconditionally require the first four
+    # and its EPA overlays the last three -- kept alongside the contract columns.
+    extra_cols = ["air_yards", "kickoff_attempt", "play_type", "qtr", *_RESULT_COLUMNS]
     return df.select(sorted(NFLVERSE_FRAME_CONTRACT) + extra_cols)
 
 
@@ -345,10 +422,9 @@ def enrich_spring_football_pbp(
     rule constants of
     :func:`~sportsdataverse.football.spring_football_constants.get_sf_constants`
     threaded in: the kickoff-touchback spot (``touchback_yardline``) and the
-    EP point vector (``ep_point_values``).  Overtime ``wp`` / ``vegas_wp`` are
-    null for these leagues: their overtime is a conversion shootout
-    (``rules/xfl.yaml`` ``xfl-2020-overtime-five-round-shootout``), not a
-    possession format any NFL closed form describes.
+    EP point vector (``ep_point_values``).  ``ep``, ``epa``, ``wp``, ``wpa`` and
+    ``vegas_wp`` are null in overtime: it is a shootout of attempts from the 5,
+    which no NFL model describes.  The regulation play before it earns ``0 - ep``.
 
     Args:
         pbp: Output of :func:`build_spring_football_pbp`.
