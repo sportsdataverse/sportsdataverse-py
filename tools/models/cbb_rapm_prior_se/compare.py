@@ -8,8 +8,8 @@ Rule, written before any number below was computed
 --------------------------------------------------
 **Seasons that may be used.** The 2026-09-02 comparison scored 2016 to 2025 and chose its settings on 2014 and 2015.
 ``check.py`` used up men 2017, 2019, 2022, 2024 and women 2022, 2024 for coverage. The blended college rating used up
-2023 to 2026 (box score plus on-court is close to the same question). 2010 has complete lineups for 28% of possessions,
-under the producers' 65% floor, so a three-season fit starts at 2013. That leaves:
+2023 to 2026 (box score plus on-court is close to the same question). 2010 has complete lineups for 28% (men) and 29%
+(women) of possessions, under the producers' 65% floor, so a three-season fit starts at 2013. That leaves:
 
 * accuracy: **2013**, men and women, and nothing else;
 * coverage: men 2013, 2014, 2015, 2016, 2018, 2020, 2021; women 2013 to 2021.
@@ -53,15 +53,50 @@ predicted once. The box prior reads the fitted games only. ``pooled_spm`` passes
 * men only: team strength still agrees with Torvik at 0.93 or better (Torvik has no women's ratings before 2021).
 
 **3. Standard errors.** ``pooled_spm`` with ``prior_variance=True``: sampling-SE coverage of offense, defense and net
-all inside [0.92, 0.98] in every season listed and posterior coverage of net at least 0.95, the producers' gate 5(d)
-unchanged; and gate 5(b) as decided in part 1. Both halves share one box model, so its own error is not seen here.
-A build would still run every gate on every season it publishes, 2023 to 2026 included; ``--part rest`` reads gates
-5(a) to 5(c), which use no game as a test, on the seasons coverage leaves out. It is reported and decides nothing.
+all inside [0.92, 0.98] in every season listed, the producers' gate 5(d) unchanged; and gate 5(b) as decided in part 1.
+*Added with the note above:* that gate's other half, posterior coverage of net at least 0.95, counts too; and both
+halves share one box model, so its own error is not seen here. *Added after parts 1 and 2 were known:* ``--part rest``
+reads gates 5(a) to 5(c), which use no game as a test, on the seasons coverage leaves out. It is reported and decides
+nothing.
 
 **Verdict, per league.** The box prior is *ready to propose* only if 2 and 3 both pass. Whatever the result, no default,
 producer gate or published file changes here: that is a republish and the owner's decision. ``sigma2`` is reported so a
 gate 5(a) band can be derived, because an estimator without one cannot publish. A failed part is recorded as failed and
 not scored again on these seasons; the next fair season for accuracy is 2027, once it is over.
+
+Result, 2026-12-26: the box prior is *ready to propose* for men and women, and gate 5(b) stays as it is
+------------------------------------------------------------------------------------------------------
+Producer data: ncaa-mbb-hoops-data a3eb076, ncaa-wbb-hoops-data da196e3. Numbers in ``compare_*.json`` beside this file.
+
+**1. Gate 5(b) keeps reading the season's possessions.** Each reading flags the same 5 of 15 broken errors (the
+shuffled ones), so the fit's possessions did not earn the change. Neither reading catches ``one_season`` or
+``short_window`` at -0.80. The season's reading even scores ``one_season`` better than the right errors in all five
+seasons (-0.90 to -0.96 against -0.88 to -0.89). On the fit's possessions the right errors run from -0.96 to -0.98 and
+``one_season`` from -0.85 to -0.89, so a second, tighter limit there could catch it (but not ``short_window``, which
+overlaps the right errors). That would be a new gate and needs its own rule. Women's three-season fit *without* a prior
+still fails 5(b), in 2020, 2021 and 2024 (-0.796, -0.795, -0.791), and stays unpublished.
+
+**2. Accuracy, 2013.** Average miss on a held-out game's margin, in points, and Spearman with the next season:
+
+=======  ======  ============  ============  ============  ==============  ===========================
+league   games   ``flat``      ``spm``       ``pooled``    ``pooled_spm``  ``pooled_spm`` - ``pooled``
+=======  ======  ============  ============  ============  ==============  ===========================
+men      5,341   8.81 / 0.373  8.73 / 0.409  8.73 / 0.381  8.67 / 0.414    -0.059 (-0.086, -0.031)
+women    5,108   9.63 / 0.461  9.43 / 0.496  9.41 / 0.480  9.28 / 0.507    -0.123 (-0.168, -0.078)
+=======  ======  ============  ============  ============  ==============  ===========================
+
+Men's agreement with Torvik is 0.984 either way. It is one season, so the range says nothing about how seasons differ,
+and the gain is small: under 1.5% of the average miss.
+
+**3. Standard errors.** All 16 seasons pass. Over them, coverage of offense is 0.932 to 0.943, of defense 0.956 to
+0.965, of net 0.940 to 0.954; gate 5(b) is -0.879 to -0.888 for men and -0.824 to -0.852 for women. The offense errors
+are still a little narrow (the spread of z is 1.06 to 1.09, where 1 is right).
+
+**The other seasons, read after the verdict.** With the prior and its error, every season from 2013 to 2026 passes gates
+5(b) and 5(c): 5(b) is at worst -0.861 for men (2026) and -0.822 for women (2024), so the women's three-season fit
+clears it with the prior and not without. ``sigma2`` runs from 12,600 to 13,341 for men and 11,695 to 12,380 for women;
+the producers' rule (12.5% either side, rounded to 1,000) gives [11000, 15000] and [10000, 14000], the bands their
+other fits already have. Torvik was read on 2013 only.
 
 Usage::
 
@@ -289,14 +324,26 @@ def accuracy(p: Panel, season: int) -> dict[str, Any]:
         d = (err[a]["abs_err"] - err[b]["abs_err"]).to_numpy()
         res[f"{a}_vs_{b}"] = {"mean": float(d.mean()), "ci": list(p.stab.cluster_bootstrap(d))}
     v, old = res["versions"]["pooled_spm"], res["versions"]["pooled"]
-    checks = {
-        "error_lower": res["pooled_spm_vs_pooled"]["ci"][1] < 0,
-        "next_season_not_lower": v["next_season_spearman"] >= old["next_season_spearman"],
-    }
-    if p.lg == "mbb":
-        checks["torvik"] = v["torvik_spearman"] is not None and v["torvik_spearman"] >= p.brl.SPEARMAN_FLOOR["mbb"]
-    res["checks"], res["pass"] = checks, all(checks.values())
+    floor = p.brl.SPEARMAN_FLOOR["mbb"] if p.lg == "mbb" else None
+    res["checks"] = accuracy_checks(res["pooled_spm_vs_pooled"]["ci"], v, old, floor)
+    res["pass"] = all(res["checks"].values())
     return res
+
+
+def accuracy_checks(ci: list[float], new: dict, old: dict, torvik_floor: float | None) -> dict[str, bool]:
+    """Part 2's rule: ``ci`` is the range of the new version's error minus the old one's."""
+    checks = {
+        "error_lower": ci[1] < 0,
+        "next_season_not_lower": new["next_season_spearman"] >= old["next_season_spearman"],
+    }
+    if torvik_floor is not None:
+        checks["torvik"] = new["torvik_spearman"] is not None and new["torvik_spearman"] >= torvik_floor
+    return checks
+
+
+def in_band(cov: dict[str, float], band: tuple[float, float]) -> bool:
+    """Every rating's coverage inside the producers' band; a missing number is outside it."""
+    return all(band[0] <= v <= band[1] for v in cov.values())
 
 
 def box_fit(
@@ -330,12 +377,11 @@ def coverage(p: Panel, season: int) -> dict[str, Any]:
         return players, info
 
     _, s = split_half_se_check(now, refit=refit)
-    lo, hi = p.brl.SE_SAMPLING_COVERAGE_BAND
     cov = {c: s[f"coverage_sampling_{c}"] for c in COLS}
     return {
         "n_players": s["n_players"],
         "coverage": cov,
-        "coverage_pass": all(lo <= v <= hi for v in cov.values()),
+        "coverage_pass": in_band(cov, p.brl.SE_SAMPLING_COVERAGE_BAND),
         "z_sd": {c: s[f"z_sd_sampling_{c}"] for c in COLS},
         "posterior_coverage_net": s["coverage_rapm_net"],
         **box_gate(p, season),

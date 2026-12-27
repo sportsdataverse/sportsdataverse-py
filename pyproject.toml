@@ -1499,6 +1499,7 @@ files = [
     "tools/models/cbb_blended_rating/rate.py",
     "tools/models/cbb_blended_rating/run.py",
     "tools/models/cbb_blended_rating/score.py",
+    "tools/models/cbb_rapm_prior_se/compare.py",
     # venue weather (ACC-2026-0121)
     "sportsdataverse/venues/__init__.py",
     "sportsdataverse/venues/_era5.py",

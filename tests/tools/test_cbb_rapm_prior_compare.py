@@ -1,10 +1,21 @@
 """The gate 5(b) reading and its decision rule in ``tools/models/cbb_rapm_prior_se/compare.py``, on hand-counted stints."""
 
+import json
+
 import polars as pl
 import pytest
 
 from sportsdataverse.mbb.mbb_ncaa_rapm_league import STINT_SCHEMA, stack_seasons, stint_exposure
-from tools.models.cbb_rapm_prior_se.compare import decide_gate, fit_exposure, gate_5b, verdict
+from tools.models.cbb_rapm_prior_se.compare import (
+    COVERAGE_SEASONS,
+    HERE,
+    accuracy_checks,
+    decide_gate,
+    fit_exposure,
+    gate_5b,
+    in_band,
+    verdict,
+)
 
 
 def _stints(*rows):
@@ -85,3 +96,44 @@ def test_the_verdict_needs_every_part_and_reads_the_decided_possessions():
         got = verdict(gate, {"pass": True}, [*good, bad], -0.80, 0.95)
         assert not got["ready_to_propose"]
         assert 2015 in got["coverage_misses"] + got["gate_5b_misses"]
+
+
+@pytest.mark.parametrize(
+    ("ci", "spearman", "torvik", "failed"),
+    [
+        ([-0.09, -0.03], 0.41, 0.98, set()),
+        ([-0.09, 0.001], 0.41, 0.98, {"error_lower"}),
+        ([0.03, 0.09], 0.41, 0.98, {"error_lower"}),
+        ([-0.09, -0.03], 0.37, 0.98, {"next_season_not_lower"}),
+        ([-0.09, -0.03], 0.41, 0.92, {"torvik"}),
+        ([-0.09, -0.03], 0.41, None, {"torvik"}),
+    ],
+)
+def test_each_accuracy_check_can_fail(ci, spearman, torvik, failed):
+    new = {"next_season_spearman": spearman, "torvik_spearman": torvik}
+    got = accuracy_checks(ci, new, {"next_season_spearman": 0.38}, 0.93)
+    assert {k for k, ok in got.items() if not ok} == failed
+    assert "torvik" not in accuracy_checks(ci, new, {"next_season_spearman": 0.38}, None)
+
+
+def test_one_rating_outside_the_band_fails_the_season():
+    good = {"orapm": 0.93, "drapm": 0.96, "rapm_net": 0.94}
+    assert in_band(good, (0.92, 0.98))
+    for bad in (0.919, 0.981, float("nan")):
+        assert not in_band({**good, "orapm": bad}, (0.92, 0.98))
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb"])
+def test_the_saved_verdict_follows_from_the_saved_parts(league):
+    def read(name):
+        return json.loads((HERE / f"compare_{name}.json").read_text(encoding="utf-8"))
+
+    gate, acc, cov = read("mbb_gate"), read(f"{league}_accuracy"), read(f"{league}_coverage")
+    assert decide_gate(gate["cases"], -0.80) == gate["decision"]
+    v = acc["versions"]
+    assert v["pooled_spm"]["mae"] - v["pooled"]["mae"] == pytest.approx(acc["pooled_spm_vs_pooled"]["mean"])
+    floor = 0.93 if league == "mbb" else None
+    assert accuracy_checks(acc["pooled_spm_vs_pooled"]["ci"], v["pooled_spm"], v["pooled"], floor) == acc["checks"]
+    assert tuple(r["season"] for r in cov) == COVERAGE_SEASONS[league]
+    assert all(in_band(r["coverage"], (0.92, 0.98)) == r["coverage_pass"] for r in cov)
+    assert verdict(gate, acc, cov, -0.80, 0.95) == read(f"{league}_verdict")
