@@ -618,8 +618,8 @@ A league's trades, one row per player or pick under the team that gets it, 10 tr
 | `status` | String | State of the trade, such as EXECUTED, OPEN or VETOED. |
 | `proposed_at` | Datetime | When the trade was proposed, UTC. |
 | `approved_at` | Datetime | When the trade was approved, UTC. |
-| `team_id` | Int64 | Fleaflicker id of the team that gets the player or pick. |
-| `team` | String | Name of the team that gets the player or pick. |
+| `team_id` | Int64 | Fleaflicker id of the team that gets the player or pick or, on a released row, lets the player go. |
+| `team` | String | Name of the team that gets the player or pick or, on a released row, lets the player go. |
 | `asset` | String | player or pick for what the team gets, released for a player it lets go to make room. |
 | `player_id` | Int64 | Fleaflicker id of the player; ids are per sport. |
 | `player` | String | Full name of the player. |

@@ -64,6 +64,15 @@ def test_mfl_a_franchise_outside_the_matchups_keeps_its_row(name):
     assert rows["opponent_id"].is_null().to_list() == [False] * 4 + [True] * 2
 
 
+def test_mfl_a_franchise_with_two_games_in_a_week_lists_its_players_once():
+    raw = _load("mfl", "weekly_results_two_games")
+    results = mfl.parse_mfl_weekly_results(raw)
+    twice = results.group_by("franchise_id").agg(pl.col("opponent_id").n_unique()).sort("opponent_id")
+    assert results.height == 4 and twice["opponent_id"].to_list() == [1, 1, 2]
+    players = mfl.parse_mfl_weekly_players(raw)
+    assert players.height == players.unique(["franchise_id", "player_id"]).height == 9
+
+
 def test_mfl_starters_add_up_to_the_score():
     results = mfl.parse_mfl_weekly_results(_load("mfl", "weekly_results"))
     players = mfl.parse_mfl_weekly_players(_load("mfl", "weekly_players"))

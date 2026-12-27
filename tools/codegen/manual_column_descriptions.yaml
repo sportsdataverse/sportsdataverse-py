@@ -132069,8 +132069,8 @@ fleaflicker_trades:
   status: State of the trade, such as EXECUTED, OPEN or VETOED.
   proposed_at: When the trade was proposed, UTC.
   approved_at: When the trade was approved, UTC.
-  team_id: Fleaflicker id of the team that gets the player or pick.
-  team: Name of the team that gets the player or pick.
+  team_id: Fleaflicker id of the team that gets the player or pick or, on a released row, lets the player go.
+  team: Name of the team that gets the player or pick or, on a released row, lets the player go.
   asset: player or pick for what the team gets, released for a player it lets go to make room.
   player_id: Fleaflicker id of the player; ids are per sport.
   player: Full name of the player.

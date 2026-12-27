@@ -131,7 +131,7 @@ def _sides(raw: Any, matchup: dict[str, Any]) -> list[dict[str, Any]]:
     """
     sides = nodes(matchup, "franchise")
     ids = [side.get("id") for side in sides]
-    if len(ids) == 2 and ids[0] == ids[1]:
+    if len(ids) == 2 and ids[0] is not None and ids[0] == ids[1]:
         return [{**_of_league(raw), **sides[0], "opponent_id": None, "result": None, "isHome": None}]
     return [
         {**_of_league(raw), **side, "opponent_id": ids[1 - i] if len(ids) == 2 else None}
@@ -589,9 +589,11 @@ def parse_mfl_weekly_players(raw: Any, return_as_pandas: bool = False) -> pl.Dat
     Returns:
         A frame with :data:`WEEKLY_PLAYERS` columns.
     """
+    # A franchise with two games in the week is listed in both, with the same players.
+    teams = {str(side.get("id")): side for side in _week_sides(raw, "weeklyResults")}
     rows = [
         {**player, **_of_league(raw), "week": team["week"], "franchise_id": team.get("id")}
-        for team in _week_sides(raw, "weeklyResults")
+        for team in teams.values()
         for player in nodes(team, "player")
     ]
     return table(rows, WEEKLY_PLAYERS, return_as_pandas)

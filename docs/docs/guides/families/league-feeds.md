@@ -103,7 +103,7 @@ A season is a calendar year in most of these sports. The exceptions:
 | `wpbl_*` | An id, one for the regular season and one for the playoffs: `wpbl_seasons()`. `wpbl_schedule()` and `wpbl_teams()` cover every season without one |
 | `mfl_*`, `fleaflicker_*` | The year the season **starts** in: `2026` is 2026-27 for the NFL, NBA and NHL |
 | `sumo_*` | No season: a tournament is its year and month, `"202611"` |
-| `openf1_*` | `year` for the season, then `session_key` from `openf1_sessions()`. Data starts in 2023 |
+| `openf1_*` | The calendar year, then `session_key` from `openf1_sessions()`. Data starts in 2023 |
 | `motogp_*`, `afl_*`, `champion_data_*` | An id, not a year. Look it up with `motogp_seasons()`, `afl_seasons()` or `champion_data_competitions()` |
 
 ## Traps
