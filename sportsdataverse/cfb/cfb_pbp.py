@@ -4878,6 +4878,35 @@ def _restore_ot_penalty(
     return df[order], pl.Series("period", [*labels.head(foul), 5, 5, 6, 6], dtype=labels.dtype)
 
 
+def _lone_ot_touchdown(df: pl.DataFrame, header: dict | None) -> pl.Series | None:
+    """Recover OT2 for a lone touchdown after a scoreless OT1 (401752740).
+
+    ESPN files both the play and scoring summary as OT1. Require both drive
+    endpoints and both teams' linescores to locate it. Never add a missing snap.
+    """
+    if not header or not {"drive.start.period.number", "drive.end.period.number"} <= set(df.columns):
+        return None
+    labels = df["period.number"]
+    if df.is_empty() or labels[-1] != 5 or (labels >= 5).sum() != 1:
+        return None
+    if not df["scoringPlay"][-1] or df["type.text"][-1] not in ("Rushing Touchdown", "Passing Touchdown"):
+        return None
+    if any(df[f"drive.{edge}.period.number"][-1] != 6 for edge in ("start", "end")):
+        return None
+    offense = str(df["start.pos_team.id"][-1])
+    competitors = (header.get("competitions") or [{}])[0].get("competitors") or []
+    points = {}
+    for team in competitors:
+        scores = team.get("linescores") or []
+        if len(scores) != 6 or scores[4].get("displayValue") != "0":
+            return None
+        points[str((team.get("team") or {}).get("id"))] = scores[5].get("displayValue")
+    teams = {str(df[key][-1]) for key in ("homeTeamId", "awayTeamId")}
+    if set(points) != teams or points.get(offense) != "6" or "0" not in points.values():
+        return None
+    return pl.Series("period", [*labels.head(df.height - 1), 6], dtype=labels.dtype)
+
+
 def _restore_ot_reply(df: pl.DataFrame, summary: list | None) -> tuple[pl.DataFrame, pl.Series | None]:
     """Recover a second overtime when the only OT2 label is the opening team's late-filed score.
 
@@ -8560,6 +8589,8 @@ class CFBPlayProcess:
         ot_periods = None
         if overtimes == 2:
             play_df, ot_periods = _restore_ot_reply(play_df, (self.json or {}).get("scoringPlays"))
+            if ot_periods is None:
+                ot_periods = _lone_ot_touchdown(play_df, (self.json or {}).get("header"))
         _warn_period_steps_back(play_df, self.gameId)
         play_df = _restore_confirmed_first_downs(play_df)
         play_df = _timeout_start_state(play_df)
