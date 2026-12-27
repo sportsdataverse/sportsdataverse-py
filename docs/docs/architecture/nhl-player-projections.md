@@ -86,6 +86,18 @@ points are a tie. Both miss in opposite directions: ours runs 5 points low over 
 
 So the next gain in totals is a better games projection, not better rates.
 
+### A better games projection: the rule
+
+Written before any score on a season past 2021-22. The candidate gives the share of the schedule a skater plays from
+the shares of his last two seasons, his share of the last 30 days of last season, his ice time a game against his
+position's, whether he played last season, and his age in whole years. It was chosen on 2012-13 to 2021-22, each season
+predicted from the other nine. It replaces the linear fit on the last three shares only when all three hold:
+
+1. On 2026-27 up to December 22, which nothing here has used, its squared error on the share of games played is smaller
+   by more than two standard errors, one cluster per player, and at neither position larger.
+2. The same on 2022-23 to 2025-26, at each position on its own. Other choices have used those seasons; this one has not.
+3. Points over 82 games miss by no more than before at either position, on 2022-23 to 2025-26.
+
 ## Step 2: age (planned)
 
 The average does not know how old a player is, and it shows. On the tuning seasons, actual minus projected rate, in
