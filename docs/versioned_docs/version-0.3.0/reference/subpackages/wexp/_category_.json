@@ -1,0 +1,6 @@
+{
+  "label": "Win expectancy (wexp)",
+  "position": 50,
+  "collapsed": true,
+  "link": {"type": "doc", "id": "reference/subpackages/wexp"}
+}
