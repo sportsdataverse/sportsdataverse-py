@@ -28,7 +28,9 @@ def test_bowling_green_indiana_matches_unique_defenders_even_without_ncaa_clock(
     assert out["solo_tackle_1_player_id"].to_list() == [530692, None, None]
     assert out["assist_tackle_1_player_id"].to_list() == [None, 513020, 513022]
     assert out["assist_tackle_2_player_id"].to_list() == [None, 553459, 513029]
-    assert out["tackle_for_loss_1_player_id"].null_count() == 3  # loss on a completion
+    # Hunter and Murphy brought down Gehrig Dieter for a loss of three on the reception.
+    assert out["tackle_for_loss_1_player_id"].to_list() == [None, None, 513022]
+    assert out["tackle_for_loss_2_player_id"].to_list() == [None, None, 513029]
     assert _supplement_tackles(out, ncaa, roster, _norm_player_name).equals(out)
     assert _supplement_tackles(plays, ncaa, [], _norm_player_name).equals(plays)
 

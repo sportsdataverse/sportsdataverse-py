@@ -9,6 +9,8 @@ from typing import Any
 
 import polars as pl
 
+from sportsdataverse.cfb.cfb_player_slots import _run_loss
+
 _NCAA = {
     "espn_game_id",
     "contest_id",
@@ -121,14 +123,14 @@ def _tackle_credit(
     ids = [roster[(str(e["def_pos_team"]), normalize(name))] for name in names]
     if any(len(s) != 1 for s in ids) or len(set.union(*ids)) != len(names):
         return {}
-    return _tackle_slots(names, ids, e["rush"] and e["statYardage"] < 0)
+    return _tackle_slots(names, ids, e["_loss"])
 
 
-def _tackle_slots(names: list[str | None], ids: list[set[int]], run_loss: bool) -> dict[str, Any]:
+def _tackle_slots(names: list[str | None], ids: list[set[int]], loss: bool) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for j, (name, athletes) in enumerate(zip(names, ids, strict=True), 1):
         slots = ["solo_tackle_1" if len(names) == 1 else f"assist_tackle_{j}"]
-        if run_loss:
+        if loss:
             slots.append(f"tackle_for_loss_{j}")
         for slot in slots:
             for field, value in (("name", name), ("id", next(iter(athletes)))):
@@ -167,7 +169,7 @@ def _supplement_tackles(
     for roster_name, athlete, team in records:
         roster[(team, roster_name)].add(athlete)
     credit = [c for c in plays.columns if "tackle" in c and c.endswith(("_player_id", "_player_name"))]
-    es = plays.select(*sorted(_ESPN), *credit).to_dicts()
+    es = plays.select(*sorted(_ESPN), *credit, _run_loss(plays).alias("_loss")).to_dicts()
     ns = ncaa.select(sorted(_NCAA)).to_dicts()
     lookup = _unique(ns, False)
     edits: dict[str, list[Any]] = {}
