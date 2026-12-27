@@ -16,7 +16,7 @@ import dataclasses
 import importlib
 import json
 import os
-from typing import TYPE_CHECKING, Any, Dict, Union
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from sportsdataverse._codegen_runtime import _as_pandas
@@ -47,7 +47,7 @@ def _provider_module(key: str) -> Any:
     return importlib.import_module(f"kloppy.{_OPEN_DATA_PROVIDERS[key]}")
 
 
-def _stamp_game_id(dataset: Any, game_id: Union[int, str]) -> Any:
+def _stamp_game_id(dataset: Any, game_id: int | str) -> Any:
     """Record ``game_id`` on a dataset whose loader left it unset (kloppy's StatsBomb one does)."""
     if dataset.metadata.game_id is None:
         dataset.metadata = dataclasses.replace(dataset.metadata, game_id=str(game_id))
@@ -56,11 +56,11 @@ def _stamp_game_id(dataset: Any, game_id: Union[int, str]) -> Any:
 
 # provider -> the kloppy module attribute whose ``load_open_data(match_id=...)`` serves it.
 # ponytail: statsbomb only; Metrica / SkillCorner open samples follow the same shape when asked for.
-_OPEN_DATA_PROVIDERS: Dict[str, str] = {"statsbomb": "statsbomb"}
+_OPEN_DATA_PROVIDERS: dict[str, str] = {"statsbomb": "statsbomb"}
 # The files each provider's loader reads, as (GitHub repository, paths): evicted from kloppy's cache when one
 # arrives cut off (a file never cached, such as a match without 360 data, matches nothing). The first path is
 # the one a corrupt-body error names.
-_OPEN_DATA_FILES: Dict[str, tuple] = {
+_OPEN_DATA_FILES: dict[str, tuple] = {
     "statsbomb": (
         "statsbomb/open-data",
         ("data/events/{match_id}.json", "data/lineups/{match_id}.json", "data/three-sixty/{match_id}.json"),
@@ -68,7 +68,7 @@ _OPEN_DATA_FILES: Dict[str, tuple] = {
 }
 
 
-def _open_data_urls(key: str, match_id: Union[int, str]) -> list:
+def _open_data_urls(key: str, match_id: int | str) -> list:
     """Every URL a cached copy of the match's files can sit under; the events file's resolved URL first.
 
     kloppy's ``github_resolve_raw_data_url`` makes a live HEAD request and returns where GitHub redirects
@@ -108,7 +108,7 @@ def _evict_cached(urls: list) -> None:
                 os.remove(fn)
 
 
-def _load_open_data(module: Any, key: str, match_id: Union[int, str], kwargs: Dict[str, Any]) -> Any:
+def _load_open_data(module: Any, key: str, match_id: int | str, kwargs: dict[str, Any]) -> Any:
     """``module.load_open_data``, retried once after evicting a cut-off body from kloppy's cache.
 
     The cache keeps a truncated download, so a plain retry would re-read the same partial file. A
@@ -128,7 +128,7 @@ def _load_open_data(module: Any, key: str, match_id: Union[int, str], kwargs: Di
             ) from exc
 
 
-def soccer_events_to_frame(dataset: Any, *, return_as_pandas: bool = False) -> Union[pl.DataFrame, pd.DataFrame]:
+def soccer_events_to_frame(dataset: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Turn a kloppy dataset (any provider, any file) into a tidy frame.
 
     The one place the package's column convention is applied to kloppy output: one row per
@@ -183,7 +183,7 @@ def soccer_events_to_frame(dataset: Any, *, return_as_pandas: bool = False) -> U
     return _as_pandas(df) if return_as_pandas else df
 
 
-def soccer_open_dataset(provider: str, match_id: Union[int, str], **kwargs: Any) -> Any:
+def soccer_open_dataset(provider: str, match_id: int | str, **kwargs: Any) -> Any:
     """Load one match of a provider's free open event data as a kloppy ``EventDataset``.
 
     ``provider="statsbomb"`` reads StatsBomb open data (https://github.com/statsbomb/open-data)
@@ -236,11 +236,11 @@ def soccer_open_dataset(provider: str, match_id: Union[int, str], **kwargs: Any)
 
 def soccer_open_events(
     provider: str,
-    match_id: Union[int, str],
+    match_id: int | str,
     *,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Load one match of a provider's free open event data as a tidy frame.
 
     ``provider="statsbomb"`` reads StatsBomb open data (https://github.com/statsbomb/open-data)

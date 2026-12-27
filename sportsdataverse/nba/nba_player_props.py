@@ -39,7 +39,7 @@ from __future__ import annotations
 import datetime as dt
 import math
 import warnings
-from typing import Any, Literal, Union, overload
+from typing import Any, Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -476,7 +476,7 @@ def _optional(box: pl.DataFrame, name: str, dtype: pl.DataType) -> pl.Expr:
 
 
 def _load_ratings(
-    season: int, league_id: str, as_of_date: Union[dt.date, None] = None
+    season: int, league_id: str, as_of_date: dt.date | None = None
 ) -> pl.DataFrame:  # pragma: no cover - live network
     """Live team ratings for pace, from games strictly before ``as_of_date`` (monkeypatched in tests)."""
     from sportsdataverse.nba.nba_team_ratings import nba_team_ratings
@@ -484,7 +484,7 @@ def _load_ratings(
     return nba_team_ratings(season, league_id=league_id, as_of_date=as_of_date)
 
 
-def _load_game_date(season: int, league_id: str, game_id: str) -> Union[dt.date, None]:  # pragma: no cover - live
+def _load_game_date(season: int, league_id: str, game_id: str) -> dt.date | None:  # pragma: no cover - live
     """The game's date from the season schedule (the one ``nba_team_ratings`` reads); ``None`` if absent."""
     from sportsdataverse.nba.nba_team_ratings import _league_loaders, _normalize_schedule
 
@@ -586,7 +586,7 @@ def nba_player_props(
     away_team_id: str,
     *,
     league_id: str = "00",
-    as_of_date: Union[dt.date, None] = None,
+    as_of_date: dt.date | None = None,
     return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 
@@ -599,7 +599,7 @@ def nba_player_props(
     away_team_id: str,
     *,
     league_id: str = "00",
-    as_of_date: Union[dt.date, None] = None,
+    as_of_date: dt.date | None = None,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
@@ -611,9 +611,9 @@ def nba_player_props(
     away_team_id: str,
     *,
     league_id: str = "00",
-    as_of_date: Union[dt.date, None] = None,
+    as_of_date: dt.date | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-player expected prop lines + team pace projection for a matchup.
 
     Loads the season's box logs and team ratings (games strictly before ``as_of_date``), computes

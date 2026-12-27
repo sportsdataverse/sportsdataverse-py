@@ -22,7 +22,8 @@ from __future__ import annotations
 
 import io
 import re
-from typing import Any, Callable, Dict, Optional
+from typing import Any
+from collections.abc import Callable
 
 import polars as pl
 
@@ -234,8 +235,8 @@ def html_tables(
     *,
     min_rows: int = 1,
     return_as_pandas: bool = False,
-    text_columns: Optional[Callable[[Any], Dict[int, str]]] = None,
-) -> Dict[str, Any]:
+    text_columns: Callable[[Any], dict[int, str]] | None = None,
+) -> dict[str, Any]:
     """Parse every ``<table>`` on a page into cleaned DataFrames.
 
     The Python counterpart of wehoop's ``.hhs_tables()`` and of the per-function
@@ -282,7 +283,7 @@ def html_tables(
     # "Te-Hina Paopao  This HTML5 audio..." and quietly breaks every name join.
     for junk in soup.find_all(["script", "style", "audio", "video", "noscript", "svg"]):
         junk.decompose()
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for i, node in enumerate(soup.find_all("table")):
         try:
             frames = pd.read_html(io.StringIO(str(node)), flavor="lxml")

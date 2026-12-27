@@ -45,7 +45,8 @@ from __future__ import annotations
 
 import functools
 import warnings
-from typing import Any, Callable, Optional, TypeVar
+from typing import Any, TypeVar
+from collections.abc import Callable
 
 _F = TypeVar("_F", bound=Callable[..., Any])
 
@@ -55,10 +56,10 @@ __all__ = ["build_deprecation_message", "warn_deprecated", "deprecated"]
 def build_deprecation_message(
     name: str,
     *,
-    replacement: Optional[str] = None,
-    since: Optional[str] = None,
-    removed_in: Optional[str] = None,
-    extra: Optional[str] = None,
+    replacement: str | None = None,
+    since: str | None = None,
+    removed_in: str | None = None,
+    extra: str | None = None,
 ) -> str:
     """Compose the canonical one-line deprecation message.
 
@@ -92,10 +93,10 @@ def build_deprecation_message(
 def warn_deprecated(
     name: str,
     *,
-    replacement: Optional[str] = None,
-    since: Optional[str] = None,
-    removed_in: Optional[str] = None,
-    extra: Optional[str] = None,
+    replacement: str | None = None,
+    since: str | None = None,
+    removed_in: str | None = None,
+    extra: str | None = None,
     stacklevel: int = 2,
 ) -> None:
     """Emit a standardized :class:`DeprecationWarning`.
@@ -123,11 +124,11 @@ def warn_deprecated(
 
 def deprecated(
     *,
-    replacement: Optional[str] = None,
-    since: Optional[str] = None,
-    removed_in: Optional[str] = None,
-    extra: Optional[str] = None,
-    name: Optional[str] = None,
+    replacement: str | None = None,
+    since: str | None = None,
+    removed_in: str | None = None,
+    extra: str | None = None,
+    name: str | None = None,
 ) -> Callable[[_F], _F]:
     """Decorator that fires a :class:`DeprecationWarning` on every call.
 

@@ -31,7 +31,7 @@ snake-cased columns via :func:`sportsdataverse.dl_utils.underscore`.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -44,7 +44,7 @@ from sportsdataverse.errors import _data_only
 __all__ = ["parse_sports247_site_page"]
 
 
-def _extract_rows(raw: Any) -> List[Dict[str, Any]]:
+def _extract_rows(raw: Any) -> list[dict[str, Any]]:
     """Normalize any site-page payload to a list of row dicts.
 
     ``list`` -> as-is; a single ``dict`` (the detail routes) -> ``[raw]``;
@@ -73,7 +73,7 @@ def _cast_numeric_strings(df: pl.DataFrame) -> pl.DataFrame:
     ``"7.0"``), so its dtype never depends on the payload. FK/PK columns already arrive
     Int64 from ``json_normalize`` and are untouched.
     """
-    casts: List[pl.Expr] = []
+    casts: list[pl.Expr] = []
     for col, dtype in df.schema.items():
         if col.endswith(_TEXT_SUFFIXES):
             if dtype != pl.Utf8:
@@ -95,7 +95,7 @@ def _cast_numeric_strings(df: pl.DataFrame) -> pl.DataFrame:
     out = df.with_columns(casts) if casts else df
     # 247 writes "0.000000" for a location it does not know: null a pair that is exactly (0, 0),
     # which is no campus, but keep a lone 0 (the equator, the Greenwich meridian).
-    coords: List[pl.Expr] = []
+    coords: list[pl.Expr] = []
     for lat in [c for c in out.columns if c.endswith("latitude")]:
         lon = lat[: -len("latitude")] + "longitude"
         if lon in out.columns and out.schema[lat].is_numeric() and out.schema[lon].is_numeric():
@@ -106,10 +106,10 @@ def _cast_numeric_strings(df: pl.DataFrame) -> pl.DataFrame:
 
 @_data_only
 def parse_sports247_site_page(
-    raw: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]],
+    raw: dict[str, Any] | list[dict[str, Any]] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse any 247sports.com site-page ``*.json`` payload into a tidy frame.
 
     Flattens the object / array payload with ``pandas.json_normalize(sep="_")``

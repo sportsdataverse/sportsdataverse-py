@@ -21,7 +21,7 @@ malformed payload, and snake_cased columns.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -39,7 +39,7 @@ __all__ = [
 _GOALS_ADDED_KEYS = ("player_id", "team_id", "general_position", "minutes_played", "minutes")
 
 
-def _as_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
+def _as_rows(raw: dict[str, Any] | list[Any] | None) -> list[Any]:
     """Normalize an ASA body to a row list (``[]`` for anything unusable)."""
     if isinstance(raw, list):
         return raw
@@ -50,10 +50,10 @@ def _as_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
 
 @_data_only
 def parse_asa(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a flat American Soccer Analysis array into a tidy frame.
 
     Covers every ASA route except the three ``goals-added`` ones (see
@@ -94,10 +94,10 @@ def parse_asa(
 
 @_data_only
 def parse_asa_goals_added(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Dict[str, Union[pl.DataFrame, pd.DataFrame]]:
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse an ASA Goals Added (g+) payload into a summary + long action frame.
 
     ``players/goals-added``, ``teams/goals-added`` and ``goalkeepers/goals-added``
@@ -142,7 +142,7 @@ def parse_asa_goals_added(
     """
     rows = [r for r in _as_rows(raw) if isinstance(r, dict)]
     summary = [{k: v for k, v in row.items() if k != "data"} for row in rows]
-    actions: List[Dict[str, Any]] = []
+    actions: list[dict[str, Any]] = []
     for row in rows:
         keys = {k: row[k] for k in _GOALS_ADDED_KEYS if k in row}
         for action in row.get("data") or []:

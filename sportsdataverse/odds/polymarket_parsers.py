@@ -41,7 +41,7 @@ from __future__ import annotations
 
 import re
 import warnings
-from typing import Any, Dict, List, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -74,10 +74,10 @@ _FLOAT_COLS = {"settlement", "minimum_trade_qty", "singles_rfq_config_midpoint_d
 _TABLES = "native/polymarket"
 
 
-def _book_rows(raw: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _book_rows(raw: dict[str, Any]) -> list[dict[str, Any]]:
     """One row per price level, tagged by side, carrying the book's scalars."""
     scalars = {k: v for k, v in raw.items() if k not in _BOOK_SIDES and not isinstance(v, (list, dict))}
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for key, side in _BOOK_SIDES.items():
         levels = raw.get(key)
         for level in levels if isinstance(levels, list) else []:  # a malformed side is no levels, never a raise
@@ -86,7 +86,7 @@ def _book_rows(raw: Dict[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
-def _as_rows(raw: Any) -> List[Dict[str, Any]]:
+def _as_rows(raw: Any) -> list[dict[str, Any]]:
     """Apply the module row rule; ``[]`` for anything unusable."""
     if isinstance(raw, list):
         return [r for r in raw if isinstance(r, dict)]
@@ -114,7 +114,7 @@ def _as_rows(raw: Any) -> List[Dict[str, Any]]:
     return [body] if body else []
 
 
-def _to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
+def _to_frame(rows: list[dict[str, Any]]) -> pl.DataFrame:
     df = _normalize_rows(rows, text_ids=_ID)
     return _pin_floats(df) if rows else df
 
@@ -141,10 +141,10 @@ def _pin_floats(df: pl.DataFrame) -> pl.DataFrame:
 @_documented_empty(_TABLES)
 @_data_only
 def parse_polymarket(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse any Polymarket gamma, clob or US body into a tidy frame.
 
     Args:

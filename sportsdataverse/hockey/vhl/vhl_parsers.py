@@ -61,7 +61,8 @@ from __future__ import annotations
 
 import re
 from html.parser import HTMLParser
-from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple, Union
+from typing import Any, Optional, Union
+from collections.abc import Callable, Iterator, Sequence
 
 import pandas as pd
 import polars as pl
@@ -124,13 +125,13 @@ class _Node:
 
     __slots__ = ("attrs", "children", "parent", "tag")
 
-    def __init__(self, tag: str, attrs: Sequence[Tuple[str, str]] = (), parent: Optional["_Node"] = None) -> None:
+    def __init__(self, tag: str, attrs: Sequence[tuple[str, str]] = (), parent: _Node | None = None) -> None:
         self.tag = tag
-        self.attrs: Dict[str, str] = dict(attrs)
-        self.children: List[Union["_Node", str]] = []
+        self.attrs: dict[str, str] = dict(attrs)
+        self.children: list[_Node | str] = []
         self.parent = parent
 
-    def iter(self, tag: Optional[str] = None) -> Iterator["_Node"]:
+    def iter(self, tag: str | None = None) -> Iterator[_Node]:
         """Descendants in document order, through an explicit stack (no recursion)."""
         stack = [iter(self.children)]
         while stack:
@@ -142,19 +143,19 @@ class _Node:
                     yield c
                 stack.append(iter(c.children))
 
-    def classes(self) -> List[str]:
+    def classes(self) -> list[str]:
         return (self.attrs.get("class") or "").split()
 
-    def find_all(self, tag: Optional[str] = None, cls: Optional[str] = None) -> List["_Node"]:
+    def find_all(self, tag: str | None = None, cls: str | None = None) -> list[_Node]:
         return [n for n in self.iter(tag) if cls is None or cls in n.classes()]
 
-    def find(self, tag: Optional[str] = None, cls: Optional[str] = None) -> Optional["_Node"]:
+    def find(self, tag: str | None = None, cls: str | None = None) -> _Node | None:
         return next((n for n in self.iter(tag) if cls is None or cls in n.classes()), None)
 
     def text(self) -> str:
         """Whitespace-collapsed text; block elements are padded with spaces. Iterative."""
-        out: List[str] = []
-        stack: List[Iterator[Any]] = [iter(self.children)]
+        out: list[str] = []
+        stack: list[Iterator[Any]] = [iter(self.children)]
         while stack:
             c = next(stack[-1], None)
             if c is None:
@@ -168,7 +169,7 @@ class _Node:
                 stack.append(iter(c.children))
         return re.sub(r"\s+", " ", "".join(out)).strip()
 
-    def links(self) -> List[str]:
+    def links(self) -> list[str]:
         return [a.attrs.get("href") or "" for a in self.iter("a")]
 
 
@@ -177,7 +178,7 @@ class _Builder(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.root = self.cur = _Node("#root")
 
-    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         while self.cur.parent is not None and tag in _CLOSES.get(self.cur.tag, ()):
             self.cur = self.cur.parent
         node = _Node(tag, [(k, v or "") for k, v in attrs], self.cur)
@@ -185,11 +186,11 @@ class _Builder(HTMLParser):
         if tag not in _VOID:
             self.cur = node
 
-    def handle_startendtag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.cur.children.append(_Node(tag, [(k, v or "") for k, v in attrs], self.cur))
 
     def handle_endtag(self, tag: str) -> None:
-        n: Optional[_Node] = self.cur
+        n: _Node | None = self.cur
         while n is not None and n.tag != tag:
             n = n.parent
         if n is not None and n.parent is not None:  # a stray end tag with no open match is ignored
@@ -208,7 +209,7 @@ def _parse_html(page: str) -> _Node:
 
 
 # ------------------------------------------------------------------- cells, specs and tables
-def _int(v: Any) -> Optional[int]:
+def _int(v: Any) -> int | None:
     if isinstance(v, bool):
         return None
     if isinstance(v, int):
@@ -219,7 +220,7 @@ def _int(v: Any) -> Optional[int]:
         return None
 
 
-def _num(s: str) -> Union[int, float, None]:
+def _num(s: str) -> int | float | None:
     """``'12'`` -> 12, ``'94.6'`` -> 94.6, ``'-1'`` -> -1; ``''``, ``'-'`` and anything else -> None."""
     s = (s or "").strip()
     if re.fullmatch(r"[-+]?\d+", s):
@@ -229,7 +230,7 @@ def _num(s: str) -> Union[int, float, None]:
     return None
 
 
-def _str(s: Optional[str]) -> Optional[str]:
+def _str(s: str | None) -> str | None:
     s = (s or "").strip()
     return s or None
 
@@ -239,7 +240,7 @@ def _same(a: Any, b: Any) -> bool:
     return type(a) is type(b) and a == b
 
 
-def _id(href: str, kind: str) -> Optional[int]:
+def _id(href: str, kind: str) -> int | None:
     """The numeric id of a ``/players/<id>/`` or ``/teams/<id>/`` link (any host), else None."""
     m = re.search(rf"/{kind}/(\d+)/", href or "")
     return int(m.group(1)) if m else None
@@ -251,23 +252,23 @@ def _need(cond: Any, msg: str, *, empty: bool = False) -> None:
 
 
 Cell = Optional[_Node]
-Conv = Callable[[Cell, str], Dict[str, Any]]
+Conv = Callable[[Cell, str], dict[str, Any]]
 
 
-def _N(cell: Cell, key: str) -> Dict[str, Any]:  # number
+def _N(cell: Cell, key: str) -> dict[str, Any]:  # number
     return {key: _num(cell.text()) if cell is not None else None}
 
 
-def _N0(cell: Cell, key: str) -> Dict[str, Any]:  # broadcast count: a blank cell is zero
+def _N0(cell: Cell, key: str) -> dict[str, Any]:  # broadcast count: a blank cell is zero
     txt = cell.text().strip() if cell is not None else ""
     return {key: 0 if txt == "" else _num(txt)}
 
 
-def _S(cell: Cell, key: str) -> Dict[str, Any]:  # string
+def _S(cell: Cell, key: str) -> dict[str, Any]:  # string
     return {key: _str(cell.text()) if cell is not None else None}
 
 
-def _T(cell: Cell, key: str) -> Dict[str, Any]:  # mm:ss time; '-' (no time on ice) -> None
+def _T(cell: Cell, key: str) -> dict[str, Any]:  # mm:ss time; '-' (no time on ice) -> None
     v = _str(cell.text()) if cell is not None else None
     return {key: None if v == "-" else v}
 
@@ -275,54 +276,54 @@ def _T(cell: Cell, key: str) -> Dict[str, Any]:  # mm:ss time; '-' (no time on i
 _PERSON = re.compile(r"^(?:(\d+)\s*\.\s*)?(.*?)\s*(?:\((\d+|C|A)\))?$")
 
 
-def _person(cell: Cell) -> Tuple[Optional[int], Optional[str], Optional[int], Optional[str]]:
+def _person(cell: Cell) -> tuple[int | None, str | None, int | None, str | None]:
     m = _PERSON.match(cell.text() if cell is not None else "")
     ids = [i for i in (_id(h, "players") for h in (cell.links() if cell is not None else [])) if i is not None]
     jersey, name, paren = (m.group(1), m.group(2), m.group(3)) if m else (None, "", None)
     return (ids[0] if ids else None), (name or None), _int(jersey), paren
 
 
-def _P(cell: Cell, key: str) -> Dict[str, Any]:  # player link: id + name
+def _P(cell: Cell, key: str) -> dict[str, Any]:  # player link: id + name
     pid, name, _j, _p = _person(cell)
     return {f"{key}_id": pid, key: name}
 
 
-def _PR(cell: Cell, key: str) -> Dict[str, Any]:  # player + captaincy suffix "(C)" / "(A)"
+def _PR(cell: Cell, key: str) -> dict[str, Any]:  # player + captaincy suffix "(C)" / "(A)"
     pid, name, _j, paren = _person(cell)
     return {f"{key}_id": pid, key: name, "captaincy": paren if paren in ("C", "A") else None}
 
 
-def _PJ(cell: Cell, key: str) -> Dict[str, Any]:  # "71.Polshakov Zakhar(12)": id, name, jersey, season count
+def _PJ(cell: Cell, key: str) -> dict[str, Any]:  # "71.Polshakov Zakhar(12)": id, name, jersey, season count
     pid, name, jersey, paren = _person(cell)
     return {f"{key}_id": pid, key: name, f"{key}_jersey": jersey, f"{key}_season_total": _int(paren)}
 
 
-def _PN(cell: Cell, key: str) -> Dict[str, Any]:  # "29. Krasnov Ivan V.": id, name, jersey
+def _PN(cell: Cell, key: str) -> dict[str, Any]:  # "29. Krasnov Ivan V.": id, name, jersey
     pid, name, jersey, _p = _person(cell)
     return {f"{key}_id": pid, key: name, f"{key}_jersey": jersey}
 
 
-def _JL(cell: Cell, key: str) -> Dict[str, Any]:  # "30,5,51,71,90,92" -> [30, 5, 51, 71, 90, 92]
+def _JL(cell: Cell, key: str) -> dict[str, Any]:  # "30,5,51,71,90,92" -> [30, 5, 51, 71, 90, 92]
     return {key: [int(x) for x in re.findall(r"\d+", cell.text() if cell is not None else "")]}
 
 
-def _GFA(cell: Cell, key: str) -> Dict[str, Any]:  # "226-131" -> goals_for, goals_against
+def _GFA(cell: Cell, key: str) -> dict[str, Any]:  # "226-131" -> goals_for, goals_against
     m = re.fullmatch(r"(\d+)\s*-\s*(\d+)", cell.text() if cell is not None else "")
     return {"goals_for": int(m.group(1)) if m else None, "goals_against": int(m.group(2)) if m else None}
 
 
-def _TOIS(cell: Cell, key: str) -> Dict[str, Any]:  # "16:45(22)" -> toi "16:45", shifts 22
+def _TOIS(cell: Cell, key: str) -> dict[str, Any]:  # "16:45(22)" -> toi "16:45", shifts 22
     m = re.fullmatch(r"(\d+:\d\d)\s*(?:\((\d+)\))?", cell.text() if cell is not None else "")
     return {"toi": m.group(1) if m else None, "shifts": _int(m.group(2)) if m else None}
 
 
-def _RUP(cell: Cell, key: str) -> Dict[str, Any]:  # "Жиляков Богдан(з)" -> name + position letter
+def _RUP(cell: Cell, key: str) -> dict[str, Any]:  # "Жиляков Богдан(з)" -> name + position letter
     txt = cell.text() if cell is not None else ""
     m = re.fullmatch(r"(.*?)\s*\((\w)\)", txt)
     return {key: m.group(1) if m else _str(txt), "position_code": m.group(2) if m else None}
 
 
-def _STD_TEAM(cell: Cell, key: str) -> Dict[str, Any]:  # standings: name + /stats/players/<tn>/all/<id>/
+def _STD_TEAM(cell: Cell, key: str) -> dict[str, Any]:  # standings: name + /stats/players/<tn>/all/<id>/
     href = next(iter(cell.links()), "") if cell is not None else ""
     m = re.search(r"/stats/players/(\d+)/all/(\d+)/", href)
     return {
@@ -332,10 +333,10 @@ def _STD_TEAM(cell: Cell, key: str) -> Dict[str, Any]:  # standings: name + /sta
     }
 
 
-Spec = List[Tuple[Optional[str], Optional[str], Conv]]
+Spec = list[tuple[str | None, str | None, Conv]]
 
 
-def _cells(tr: _Node) -> List[_Node]:
+def _cells(tr: _Node) -> list[_Node]:
     return [c for c in tr.children if isinstance(c, _Node) and c.tag in ("td", "th")]
 
 
@@ -347,15 +348,15 @@ def _span(cell: _Node) -> int:
     return max(_int(cell.attrs.get("colspan")) or 1, 1)
 
 
-def _width(cells: List[_Node]) -> int:
+def _width(cells: list[_Node]) -> int:
     """Rendered column count of a row: colspans summed."""
     return sum(_span(c) for c in cells)
 
 
-def _table_parts(table: _Node) -> Tuple[List[_Node], List[List[_Node]]]:
+def _table_parts(table: _Node) -> tuple[list[_Node], list[list[_Node]]]:
     """``(header cells, body rows)`` of a table (see the module docstring)."""
-    head: List[_Node] = []
-    body: List[List[_Node]] = []
+    head: list[_Node] = []
+    body: list[list[_Node]] = []
     has_body = any(c.tag == "tbody" for c in table.iter())
     for tr in table.iter("tr"):
         sect = tr.parent.tag if tr.parent is not None else ""
@@ -371,8 +372,8 @@ def _table_parts(table: _Node) -> Tuple[List[_Node], List[List[_Node]]]:
 
 
 def _read_table(
-    table: Optional[_Node], spec: Spec, what: str, skip: Optional[Callable[[List[_Node]], bool]] = None
-) -> List[Dict[str, Any]]:
+    table: _Node | None, spec: Spec, what: str, skip: Callable[[list[_Node]], bool] | None = None
+) -> list[dict[str, Any]]:
     """Rows of a table as dicts per ``spec``; refuses a missing table, header drift, a row of the
     wrong width and zero rows."""
     _need(table is not None, f"{what}: table missing")
@@ -393,10 +394,10 @@ def _read_table(
         if not cells or (skip and skip(cells)):
             continue
         _need(_width(cells) == w, f"{what}: row {n} spans {_width(cells)} columns, header {w}")
-        grid: List[_Node] = []
+        grid: list[_Node] = []
         for c in cells:
             grid += [c] * _span(c)
-        row: Dict[str, Any] = {}
+        row: dict[str, Any] = {}
         for i, (_h, key, conv) in enumerate(spec):
             if key:
                 row.update(conv(grid[offsets[i]], key))
@@ -635,7 +636,7 @@ EN_MONTHS = {
 
 
 # ------------------------------------------------------------------------ record builders
-def _selected(root: _Node, name: str) -> Tuple[Optional[int], Optional[str]]:
+def _selected(root: _Node, name: str) -> tuple[int | None, str | None]:
     """``(tn, label)`` of the selected <option> of <select name=name>; the tn is the first number in its value."""
     sel = next((s for s in root.iter("select") if s.attrs.get("name") == name), None)
     opt = next((o for o in (sel.iter("option") if sel else []) if "selected" in o.attrs), None)
@@ -645,7 +646,7 @@ def _selected(root: _Node, name: str) -> Tuple[Optional[int], Optional[str]]:
     return (int(m.group(1)) if m else None), _str(opt.text())
 
 
-def _tournament(root: _Node, name: str, tn: Optional[int] = None) -> Dict[str, Any]:
+def _tournament(root: _Node, name: str, tn: int | None = None) -> dict[str, Any]:
     """The page's own tournament (the selected option); when ``tn`` is given it must be that one
     (a bad or ignored tn silently serves another season)."""
     got, label = _selected(root, name)
@@ -656,7 +657,7 @@ def _tournament(root: _Node, name: str, tn: Optional[int] = None) -> Dict[str, A
     return {"tn": got, "label": label, "season": _str(season), "stage": _str(stage)}
 
 
-def _tournament_table(page: Union[str, _Node]) -> List[Dict[str, Any]]:
+def _tournament_table(page: str | _Node) -> list[dict[str, Any]]:
     """Every tournament the calendar's ``<select name="tournament">`` offers, newest first.
 
     Args:
@@ -679,8 +680,8 @@ def _tournament_table(page: Union[str, _Node]) -> List[Dict[str, Any]]:
     return out
 
 
-def _calendar(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-    rec: Dict[str, Any] = {"tournament": _tournament(root, "tournament", (want or {}).get("tn"))}
+def _calendar(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
+    rec: dict[str, Any] = {"tournament": _tournament(root, "tournament", (want or {}).get("tn"))}
     tn = rec["tournament"]["tn"]
     sel = next((s for s in root.iter("select") if s.attrs.get("name") == "tournament"), None)
     rec["tournaments"] = [
@@ -711,7 +712,7 @@ def _calendar(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             num = card.find(cls="calendar-page__match-num")
             city = card.find(cls="calendar-page__match-city")
             online = next((h for h in card.links() if "online.vhlru.ru/online/" in h), None)
-            row: Dict[str, Any] = {
+            row: dict[str, Any] = {
                 "game_id": int(hm.group(2)),
                 "game_number": _int((num.text() if num else "").lstrip("№")),
                 "date": _str(d.text() if d else ""),
@@ -747,7 +748,7 @@ def _calendar(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     return rec
 
 
-def _ru_date(txt: str) -> Tuple[Optional[str], Optional[str]]:
+def _ru_date(txt: str) -> tuple[str | None, str | None]:
     """``'18 Март 2026, Среда, 17:00'`` -> ``('2026-03-18', '17:00')``."""
     m = re.match(r"(\d{1,2})\s+(\w+)\s+(\d{4})(?:.*?(\d{1,2}:\d\d))?", txt or "")
     mon = RU_MONTHS.get(m.group(2).lower()[:3]) if m else None
@@ -756,7 +757,7 @@ def _ru_date(txt: str) -> Tuple[Optional[str], Optional[str]]:
     return f"{m.group(3)}-{mon:02d}-{int(m.group(1)):02d}", m.group(4)
 
 
-def _officials(p: Optional[_Node]) -> List[Dict[str, Any]]:
+def _officials(p: _Node | None) -> list[dict[str, Any]]:
     out = []
     for part in re.split(r"\s+and\s+", p.text() if p else ""):
         m = re.fullmatch(r"(\d+)\.\s*(.+)", part.strip())
@@ -765,12 +766,12 @@ def _officials(p: Optional[_Node]) -> List[Dict[str, Any]]:
     return out
 
 
-def _walk(node: _Node) -> List[Tuple[Optional[str], Optional[str], Optional[str], _Node]]:
+def _walk(node: _Node) -> list[tuple[str | None, str | None, str | None, _Node]]:
     """Pre-order walk of the protocol through an explicit stack: track the current h3 / h4 / h5
     headings and emit ``(title, team, desc, table)`` for every table, in document order."""
-    ctx: Dict[str, Optional[str]] = {}
+    ctx: dict[str, str | None] = {}
     out = []
-    stack: List[Iterator[Any]] = [iter(node.children)]
+    stack: list[Iterator[Any]] = [iter(node.children)]
     while stack:
         c = next(stack[-1], None)
         if c is None:
@@ -792,7 +793,7 @@ def _walk(node: _Node) -> List[Tuple[Optional[str], Optional[str], Optional[str]
     return out
 
 
-def _shootout(table: _Node) -> List[Dict[str, Any]]:
+def _shootout(table: _Node) -> list[dict[str, Any]]:
     """Rows come in pairs per round: A = [score, home shooter, ..., away goalie]; B = [home goalie,
     away shooter]. The score cell (rowspan 2) is the score AFTER the round."""
     head, body = _table_parts(table)
@@ -829,12 +830,12 @@ def _shootout(table: _Node) -> List[Dict[str, Any]]:
     return rounds
 
 
-def _report(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def _report(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
     card = root.find(cls="match-card")
     _need(card is not None, "no match-card (unknown game, or a tn that does not hold this game)", empty=True)
     assert card is not None
 
-    def t(cls: str, node: _Node = card) -> Optional[str]:
+    def t(cls: str, node: _Node = card) -> str | None:
         n = node.find(cls=cls)
         return _str(n.text()) if n else None
 
@@ -854,7 +855,7 @@ def _report(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     sm = re.match(r"(\d+):(\d+)\s*(OT|SO)?", score or "")
     _need(sm, f"no final score ({score!r})")
     assert sm is not None
-    game: Dict[str, Any] = {
+    game: dict[str, Any] = {
         "stage": t("match-card__league-name"),
         "season": season,
         "game_number": number,
@@ -885,14 +886,14 @@ def _report(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     _need(prot is not None, "no match-centr-protocol")
     assert prot is not None
     tables = _walk(prot)
-    rec: Dict[str, Any] = {"game": game, "goals": [], "shootout": [], "penalties": [], "goalies": [], "skaters": []}
+    rec: dict[str, Any] = {"game": game, "goals": [], "shootout": [], "penalties": [], "goalies": [], "skaters": []}
     goals_t = next((tb for ti, _tm, _d, tb in tables if (ti or "").lower() == "scoring summary"), None)
     rec["goals"] = _read_table(goals_t, REPORT_GOALS, "goals")
     assert goals_t is not None
     short = [c.text() for c in _table_parts(goals_t)[0][-2:]]  # short team names, home first
     game["home_short"], game["away_short"] = short
 
-    def side(team: Optional[str]) -> str:  # section headings use the full name, the goals header the short one
+    def side(team: str | None) -> str:  # section headings use the full name, the goals header the short one
         home, away = {game["home_team"], short[0]}, {game["away_team"], short[1]}
         _need(not home & away and team in home | away, f"team heading {team!r} not in {sorted(home)} / {sorted(away)}")
         return "home" if team in home else "away"
@@ -937,7 +938,7 @@ def _report(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     return rec
 
 
-def _online(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def _online(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
     title_node = root.find("title")
     title = title_node.text() if title_node else ""
     m = re.search(r"ВХЛ\.\s*(.*?)\.\s*Игра номер (\d+)\s+(.*?):\s*(.*?)\s*\(онлайн", title)
@@ -982,12 +983,12 @@ def _online(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             }
         )
     _need(events, "zero events")
-    rec: Dict[str, Any] = {"game": game, "events": events, "team_stats": [], "player_stats": []}
+    rec: dict[str, Any] = {"game": game, "events": events, "team_stats": [], "player_stats": []}
     for tab, sidek in (("stat-teams", None), ("stat-teamA", "home"), ("stat-teamB", "away")):
         box = next((n for n in root.find_all(cls="game__content_tabs__item") if n.attrs.get("data-tab") == tab), None)
         _need(box is not None, f"no {tab} tab")
         assert box is not None
-        periods: List[Any] = []
+        periods: list[Any] = []
         for per in box.iter():
             pt = per.attrs.get("data-tab") or ""
             pm = re.fullmatch(r"stats-teams-(match|period-(\d+))", pt)
@@ -1007,8 +1008,8 @@ def _online(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     return rec
 
 
-def _standings(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-    rec: Dict[str, Any] = {"tournament": _tournament(root, "team", (want or {}).get("tn"))}
+def _standings(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
+    rec: dict[str, Any] = {"tournament": _tournament(root, "team", (want or {}).get("tn"))}
     tn = rec["tournament"]["tn"]
     rows = _read_table(root.find("table"), STANDINGS, "standings")
     for r in rows:  # every team link must point into the same tournament (fail closed on a missing link)
@@ -1017,8 +1018,8 @@ def _standings(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     return rec
 
 
-def _stats_players(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-    rec: Dict[str, Any] = {"tournament": _tournament(root, "tournament", (want or {}).get("tn"))}
+def _stats_players(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
+    rec: dict[str, Any] = {"tournament": _tournament(root, "tournament", (want or {}).get("tn"))}
     tables = {}
     for wrap in root.find_all(cls="table__wrapper"):
         h2, tb = wrap.find("h2"), wrap.find("table")
@@ -1032,7 +1033,7 @@ def _stats_players(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any
     return rec
 
 
-def _career(table: Optional[_Node], what: str) -> List[Dict[str, Any]]:
+def _career(table: _Node | None, what: str) -> list[dict[str, Any]]:
     """Season-by-season rows: a label row (``'25/26 | Regular Season'``, no stats) precedes that season's team rows."""
     head = [c.text() for c in _table_parts(table)[0]] if table is not None else []
     spec: Spec = [
@@ -1063,7 +1064,7 @@ def _career(table: Optional[_Node], what: str) -> List[Dict[str, Any]]:
     return out
 
 
-def _player(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def _player(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
     games = next((h for h in root.links() if re.search(r"/players/\d+/games/", h)), "")
     pid = _id(games.replace("/games/", "/"), "players")
     _need(isinstance(pid, int), "no /players/<id>/games/ link: not a player page")
@@ -1073,7 +1074,7 @@ def _player(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     num = h1.find(cls="player-card__number") if h1 else None
     name = h1.text().replace(num.text(), "").strip() if (h1 and num) else (h1.text() if h1 else "")
     _need(name, "no player name")
-    props: Dict[str, Optional[str]] = {}
+    props: dict[str, str | None] = {}
     for item in root.find_all(cls="player-card__item"):
         k = item.find(cls="player-card__property")
         if k:
@@ -1081,7 +1082,7 @@ def _player(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     img = root.find("img", cls="player-card__img")
     pos = root.find(cls="player-card__subtitle")
     tables = root.find_all("table")
-    rec: Dict[str, Any] = {
+    rec: dict[str, Any] = {
         "player_id": pid,
         "name": name,
         "jersey": _int((num.text() if num else "").lstrip("#")),
@@ -1101,7 +1102,7 @@ def _player(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     return rec
 
 
-def _team(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def _team(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
     h1 = root.find("h1", cls="title")
     name = _str(h1.text()) if h1 else None
     content = root.find(cls="team__content")
@@ -1118,7 +1119,7 @@ def _team(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         if b:
             role = p.text()[: -len(b.text())].strip().rstrip(":").strip()
             officials.append({"role": _str(role), "name": _str(b.text())})
-    contacts: Dict[str, Optional[str]] = {}
+    contacts: dict[str, str | None] = {}
     for li in content.find_all(cls="team__contacts-item"):
         k, _, v = li.text().partition(":")
         contacts[k.strip()] = _str(v)
@@ -1127,7 +1128,7 @@ def _team(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     asof = root.find(cls="right_team")
     cap = next((p.text() for p in root.iter("p") if p.text().startswith("Capacity:")), None)
     addr = content.find("address")
-    rec: Dict[str, Any] = {
+    rec: dict[str, Any] = {
         "name": name,
         "full_name": hm.group(1) if hm else None,
         "city": hm.group(2) if hm else None,
@@ -1150,7 +1151,7 @@ def _team(root: _Node, want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     return rec
 
 
-_BUILDERS: Dict[str, Callable[[_Node, Optional[Dict[str, Any]]], Dict[str, Any]]] = {
+_BUILDERS: dict[str, Callable[[_Node, dict[str, Any] | None], dict[str, Any]]] = {
     "calendar": _calendar,
     "report": _report,
     "online": _online,
@@ -1161,7 +1162,7 @@ _BUILDERS: Dict[str, Callable[[_Node, Optional[Dict[str, Any]]], Dict[str, Any]]
 }
 
 
-def _page_record(kind: str, page: str, want: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def _page_record(kind: str, page: str, want: dict[str, Any] | None = None) -> dict[str, Any]:
     """The parsed record of one page, or :class:`_NotParsed`.
 
     Args:
@@ -1201,7 +1202,7 @@ _LIST_INT_COL = frozenset({"home_on_ice", "away_on_ice", "player_ids"})
 _LIST_STR_COL = frozenset({"period_scores"})
 
 
-def _spec_cols(spec: Spec) -> List[str]:
+def _spec_cols(spec: Spec) -> list[str]:
     """The record keys a spec produces, in order (its converters run on an empty cell)."""
     return [k for _h, key, conv in spec if key for k in conv(None, key) if not k.startswith("_")]
 
@@ -1277,7 +1278,7 @@ def _cell(value: Any, dtype: Any) -> Any:
 
 
 def _frame(
-    rows: List[Dict[str, Any]], cols: Sequence[str], columns: Optional[Sequence[str]], return_as_pandas: bool
+    rows: list[dict[str, Any]], cols: Sequence[str], columns: Sequence[str] | None, return_as_pandas: bool
 ) -> Frame:
     """A frame with exactly ``cols`` (then any documented ``columns`` it lacks), dtypes by name."""
     names = list(dict.fromkeys([*cols, *(columns or [])]))
@@ -1287,7 +1288,7 @@ def _frame(
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _record(raw: Any, kind: str, key: str) -> Optional[Dict[str, Any]]:
+def _record(raw: Any, kind: str, key: str) -> dict[str, Any] | None:
     """The page record: ``raw`` itself when it is one (it has ``key``), else ``raw`` parsed as HTML."""
     if isinstance(raw, dict):
         return raw if key in raw else None
@@ -1304,12 +1305,12 @@ def _record(raw: Any, kind: str, key: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def _req(rec: Dict[str, Any]) -> Dict[str, Any]:
+def _req(rec: dict[str, Any]) -> dict[str, Any]:
     r = rec.get(_REQUEST)
     return dict(r) if isinstance(r, dict) else {}
 
 
-def _end_year(label: Any) -> Optional[int]:
+def _end_year(label: Any) -> int | None:
     """``'25/26'`` -> 2026, ``'2025/2026'`` -> 2026; anything else -> None."""
     m = re.fullmatch(r"\s*(\d{2}|\d{4})\s*/\s*(\d{2}|\d{4})\s*", label or "") if isinstance(label, str) else None
     if not m:
@@ -1318,21 +1319,21 @@ def _end_year(label: Any) -> Optional[int]:
     return end if end >= 1000 else 2000 + end
 
 
-def _stage(label: Any) -> Optional[str]:
+def _stage(label: Any) -> str | None:
     """``'Regular Season'`` -> ``'regular'``, ``'Playoffs'`` -> ``'playoff'``; else None."""
     low = (label or "").strip().lower() if isinstance(label, str) else ""
     return "regular" if low.startswith("regular") else "playoff" if low.startswith("playoff") else None
 
 
-def _obj(value: Any) -> Dict[str, Any]:
+def _obj(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _list(value: Any) -> List[Dict[str, Any]]:
+def _list(value: Any) -> list[dict[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
-def _scope(rec: Dict[str, Any]) -> Dict[str, Any]:
+def _scope(rec: dict[str, Any]) -> dict[str, Any]:
     """``season`` / ``stage`` / ``tn`` of a tournament page: the page's own, the request's as fallback."""
     t = _obj(rec.get("tournament"))
     req = _req(rec)
@@ -1343,7 +1344,7 @@ def _scope(rec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _iso_day(text: Any, season: Optional[int]) -> Optional[str]:
+def _iso_day(text: Any, season: int | None) -> str | None:
     """Calendar ``'18 March'`` -> ``'2026-03-18'`` (August to December fall in the START year)."""
     m = re.fullmatch(r"\s*(\d{1,2})\s+([A-Za-z]+)\s*", text) if isinstance(text, str) else None
     mon = EN_MONTHS.get(m.group(2).lower()) if m else None
@@ -1377,7 +1378,7 @@ _SCHEDULE_COLS = [
 ]
 
 
-def parse_vhl_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_vhl_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Games of one tournament (``/en/calendar/{tn}/0/``), one row per game.
 
     Args:
@@ -1451,7 +1452,7 @@ _GAME_INFO_COLS = [
 ]
 
 
-def _report_key(rec: Dict[str, Any]) -> Dict[str, Any]:
+def _report_key(rec: dict[str, Any]) -> dict[str, Any]:
     """The game key of a report record: page fields first, the request stamp for what the page lacks."""
     g = _obj(rec.get("game"))
     req = _req(rec)
@@ -1464,7 +1465,7 @@ def _report_key(rec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def parse_vhl_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_vhl_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The game header of a report (``/en/report/{tn}/?idgame=``) as one row.
 
     Args:
@@ -1506,12 +1507,12 @@ def parse_vhl_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Op
 _GOALS_COLS = [*_GAME_KEY, "team_side", "team_page_id", *_spec_cols(REPORT_GOALS)]
 
 
-def _score(s: Any) -> Optional[Tuple[int, int]]:
+def _score(s: Any) -> tuple[int, int] | None:
     m = re.fullmatch(r"\s*(\d+)\s*:\s*(\d+)\s*", s) if isinstance(s, str) else None
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
-def _side_page(rec: Dict[str, Any], side: Any) -> Dict[str, Any]:
+def _side_page(rec: dict[str, Any], side: Any) -> dict[str, Any]:
     """``team_page_id`` / ``team`` (short name) of a report row's ``team_side``."""
     g = _obj(rec.get("game"))
     if side not in ("home", "away"):
@@ -1519,7 +1520,7 @@ def _side_page(rec: Dict[str, Any], side: Any) -> Dict[str, Any]:
     return {"team_page_id": g.get(f"{side}_team_page_id"), "team": g.get(f"{side}_short")}
 
 
-def parse_vhl_goals(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_vhl_goals(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The scoring summary of a report, one row per goal (the shootout winner is the last row).
 
     Args:
@@ -1571,12 +1572,12 @@ _TEAM_COLS = ["team_side", "team_page_id", "team"]
 _PENALTY_COLS = [*_GAME_KEY, *_TEAM_COLS, *_spec_cols(REPORT_PENALTIES)]
 
 
-def _side_rows(rec: Dict[str, Any], key: str) -> List[Dict[str, Any]]:
+def _side_rows(rec: dict[str, Any], key: str) -> list[dict[str, Any]]:
     k = _report_key(rec)
     return [{**r, **k, **_side_page(rec, r.get("team_side"))} for r in _list(rec.get(key))]
 
 
-def parse_vhl_penalties(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_vhl_penalties(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The penalty summary of a report, one row per penalty (per-period total rows dropped).
 
     Args:
@@ -1611,7 +1612,7 @@ _PLAYER_BOX_COLS = [*_GAME_KEY, *_TEAM_COLS, "position_group", *_spec_cols(REPOR
 _GOALIE_BOX_COLS = [*_GAME_KEY, *_TEAM_COLS, *_spec_cols(REPORT_GOALIES)]
 
 
-def parse_vhl_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_vhl_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Skater lines of a report (Players summary > Defensmen / Forwards), one row per skater.
 
     Args:
@@ -1646,7 +1647,7 @@ def parse_vhl_player_box(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _frame(rows, _PLAYER_BOX_COLS, columns, return_as_pandas)
 
 
-def parse_vhl_goalie_box(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_vhl_goalie_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Goalie lines of a report (Players summary > Goaltenders); GP 0 = dressed, did not play.
 
     Args:
@@ -1697,7 +1698,7 @@ _PBP_COLS = [
 ]
 
 
-def parse_vhl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_vhl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The text broadcast (``online.vhlru.ru/online/{game_id}.html``), one row per event.
 
     Args:
@@ -1751,7 +1752,7 @@ _SCOPE_COLS = ["season", "stage", "tn"]
 _STANDINGS_COLS = [*_SCOPE_COLS, *_spec_cols(STANDINGS)]
 
 
-def parse_vhl_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_vhl_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """League standings of one regular season (``/en/standings/league/{tn}/``), one row per team.
 
     Args:
@@ -1789,9 +1790,7 @@ _SKATER_STATS_COLS = [*_SCOPE_COLS, "position_group", *_spec_cols(STATS_SKATERS)
 _GOALIE_STATS_COLS = [*_SCOPE_COLS, *_spec_cols(STATS_GOALIES)]
 
 
-def parse_vhl_skater_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_vhl_skater_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Season stats of every skater of a tournament (``/en/stats/players/{tn}/``).
 
     Args:
@@ -1833,9 +1832,7 @@ def parse_vhl_skater_stats(
     return _frame(rows, _SKATER_STATS_COLS, columns, return_as_pandas)
 
 
-def parse_vhl_goalie_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_vhl_goalie_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Season stats of every goalie of a tournament (``/en/stats/players/{tn}/``).
 
     Args:
@@ -1883,7 +1880,7 @@ _PLAYER_COLS = [
 ]
 
 
-def parse_vhl_player(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_vhl_player(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A player's card (``/en/players/{player_id}/``) as one row.
 
     Args:
@@ -1918,9 +1915,7 @@ _CAREER_STATS = list(dict.fromkeys([*_spec_cols(CAREER_SKATER), *_spec_cols(CARE
 _CAREER_COLS = ["player_id", "season", "stage", "tn", "team_season_id", "team", "jersey", *_CAREER_STATS]
 
 
-def parse_vhl_player_career(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_vhl_player_career(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A player's career by season, stage and team (``/en/players/{player_id}/`` table 1).
 
     Args:
@@ -1967,7 +1962,7 @@ _ROSTER_COLS = [
 ]
 
 
-def parse_vhl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_vhl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The CURRENT roster of a team page (``/en/teams/{team_page_id}/``), one row per player.
 
     Args:

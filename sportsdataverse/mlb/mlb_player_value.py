@@ -27,7 +27,7 @@ Read before using the total:
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -141,7 +141,7 @@ _PARTS_SCHEMA = {
 }
 
 
-def _out(df: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def _out(df: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     return df.to_pandas() if return_as_pandas else df
 
 
@@ -166,7 +166,7 @@ def _league_zero(value: str, by: str) -> pl.Expr:
 
 
 def _part(
-    df: pl.DataFrame, player: str, team: str, name: str, runs: str = "v", n: Optional[pl.Expr] = None
+    df: pl.DataFrame, player: str, team: str, name: str, runs: str = "v", n: pl.Expr | None = None
 ) -> pl.DataFrame:
     """Runs and opportunities by game, player and club, as rows of the long parts frame."""
     count = pl.len() if n is None else n
@@ -316,7 +316,7 @@ def _event_values(plays: pl.DataFrame, min_events: int = 25) -> pl.DataFrame:
 
 def mlb_event_run_values(
     pbp: pl.DataFrame, runners: pl.DataFrame, schedule: pl.DataFrame, *, return_as_pandas: bool = False
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Average run value of each way a plate appearance can end, in one season's own play.
 
     The value is the change in run expectancy plus the runs that scored. Plate appearances with a
@@ -353,7 +353,7 @@ def mlb_event_run_values(
 
 def mlb_runs_per_win(
     schedule: pl.DataFrame, *, exponent: float = RUN_EXPONENT, return_as_pandas: bool = False
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Runs that buy one win at each season's scoring level.
 
     Args:
@@ -396,7 +396,7 @@ def mlb_park_run_factors(
     seasons_back: int = 3,
     prior_games: float = PARK_PRIOR_GAMES,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Runs scored in each park against its clubs' road games, pulled toward 1.
 
     Args:
@@ -896,7 +896,7 @@ def retrosheet_fielding_time(
     schedule: pl.DataFrame,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Time at each position by game from Retrosheet, for seasons before Statcast names the fielders.
 
     Anything built from this must carry Retrosheet's notice (``RETROSHEET_NOTICE``).
@@ -1030,13 +1030,13 @@ def mlb_player_value_parts(
     runners: pl.DataFrame,
     schedule: pl.DataFrame,
     *,
-    pitches: Optional[pl.DataFrame] = None,
-    expected_era: Optional[pl.DataFrame] = None,
-    leverage: Optional[pl.DataFrame] = None,
-    fielding_time: Optional[pl.DataFrame] = None,
+    pitches: pl.DataFrame | None = None,
+    expected_era: pl.DataFrame | None = None,
+    leverage: pl.DataFrame | None = None,
+    fielding_time: pl.DataFrame | None = None,
     min_fit: int = 50,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """One season's value parts, in runs against the league average, by player and game.
 
     With ``pitches`` (2015 on) every part is measured. Without them there is no fielding, and
@@ -1218,11 +1218,11 @@ def mlb_player_value(
     parts: pl.DataFrame,
     schedule: pl.DataFrame,
     *,
-    earlier: Optional[pl.DataFrame] = None,
-    parts_in_total: Optional[Sequence[str]] = None,
+    earlier: pl.DataFrame | None = None,
+    parts_in_total: Sequence[str] | None = None,
     by_team: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Runs above average, runs and wins above replacement, and an 80% range, by player and season.
 
     This number has not passed its own pass rule: see the module's notes before ranking anyone by it.

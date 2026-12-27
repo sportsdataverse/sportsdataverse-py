@@ -22,17 +22,18 @@ deliberate *deltas* from the sibling :mod:`sportsdataverse.cfb.sports247_runtime
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any
+from collections.abc import Callable
 
 from sportsdataverse._codegen_runtime import _CHROME_UA, _json_text, _transport_errors
 from sportsdataverse.dl_utils import _ENV_TIMEOUT, _env_int
 
 __all__ = ["_get", "site_headers"]
 
-Transport = Callable[[str, dict, dict, Optional[str]], tuple]
+Transport = Callable[[str, dict, dict, str | None], tuple]
 
 
-def site_headers() -> Dict[str, str]:
+def site_headers() -> dict[str, str]:
     """Build browser-mimicking request headers for 247sports.com.
 
     Returns:
@@ -58,7 +59,7 @@ def _curl_transport(
     url: str,
     params: dict,
     headers: dict,
-    proxy_url: Optional[str],
+    proxy_url: str | None,
 ) -> tuple:
     try:
         from curl_cffi import requests as creq
@@ -82,12 +83,12 @@ def _curl_transport(
 
 def _get(
     url: str,
-    params: Optional[Dict[str, Any]] = None,
-    headers: Optional[Dict[str, str]] = None,
-    transport: Optional[Transport] = None,
-    proxy_url: Optional[str] = None,
+    params: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
+    transport: Transport | None = None,
+    proxy_url: str | None = None,
     **kwargs: Any,
-) -> Union[Dict, List]:
+) -> dict | list:
     """GET a 247sports.com site-page ``*.json`` route and return its JSON body.
 
     Auth-free and slash-preserving (see the module docstring for why): a single
@@ -125,7 +126,7 @@ def _get(
                 return 200, '{"Key": 24099}'
             data = rt._get("https://247sports.com/Institution/24099.json", transport=fake)
     """
-    clean: Dict[str, Any] = {k: v for k, v in (params or {}).items() if v is not None}
+    clean: dict[str, Any] = {k: v for k, v in (params or {}).items() if v is not None}
     hdrs = dict(headers or site_headers())
     _transport = transport or _curl_transport
     with _transport_errors(url):

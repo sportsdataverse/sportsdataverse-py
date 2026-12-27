@@ -14,7 +14,7 @@ literally").
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -38,13 +38,13 @@ __all__ = [
 
 
 def ncaa_wbb_team_schedule(
-    team_id: Optional[int] = None,
+    team_id: int | None = None,
     *,
-    team: Optional[str] = None,
-    season: Optional[str] = None,
-    fetcher: Optional["NcaaFetcher"] = None,
+    team: str | None = None,
+    season: str | None = None,
+    fetcher: NcaaFetcher | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Scrape a women's team's season schedule from stats.ncaa.org.
 
     Port of wbigballR ``get_team_schedule`` with name resolution fixed to the
@@ -82,13 +82,13 @@ def ncaa_wbb_team_schedule(
 
 
 def ncaa_wbb_team_roster(
-    team_id: Optional[int] = None,
+    team_id: int | None = None,
     *,
-    team: Optional[str] = None,
-    season: Optional[str] = None,
-    fetcher: Optional["NcaaFetcher"] = None,
+    team: str | None = None,
+    season: str | None = None,
+    fetcher: NcaaFetcher | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Scrape a women's team roster from stats.ncaa.org.
 
     Port of wbigballR ``get_team_roster`` with name resolution fixed to the

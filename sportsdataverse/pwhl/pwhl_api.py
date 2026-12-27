@@ -10,7 +10,7 @@ fastRhockey; they are resolved to the integer HockeyTech ``season_id``.
 from __future__ import annotations
 
 import warnings
-from typing import Any, Literal, Optional, overload
+from typing import Any, Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -114,7 +114,7 @@ def most_recent_pwhl_season() -> int:
     return most_recent_season_yr(pwhl_season_id(), _LG)
 
 
-def _sid(season: Optional[int], season_id: Optional[int]) -> int:
+def _sid(season: int | None, season_id: int | None) -> int:
     """The caller's season id; the newest regular season's when neither is given, read from one
     ``modulekit/seasons`` fetch (not one to pick the year and a second to resolve it)."""
     if season is not None or season_id is not None:
@@ -146,8 +146,8 @@ def pwhl_schedule(
 
 
 def pwhl_schedule(
-    season: Optional[int] = None,
-    season_id: Optional[int] = None,
+    season: int | None = None,
+    season_id: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """PWHL schedule — one row per game of one season (matches fastRhockey ``pwhl_schedule``).
@@ -303,8 +303,8 @@ def pwhl_standings(
 
 
 def pwhl_standings(
-    season: Optional[int] = None,
-    season_id: Optional[int] = None,
+    season: int | None = None,
+    season_id: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """PWHL standings — one row per team.
@@ -381,8 +381,8 @@ def pwhl_teams(
 
 
 def pwhl_teams(
-    season: Optional[int] = None,
-    season_id: Optional[int] = None,
+    season: int | None = None,
+    season_id: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """PWHL teams for a given season.
@@ -451,8 +451,8 @@ def pwhl_team_roster(
 
 def pwhl_team_roster(
     team_id: int,
-    season: Optional[int] = None,
-    season_id: Optional[int] = None,
+    season: int | None = None,
+    season_id: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """PWHL team roster for a given team + season.
@@ -555,8 +555,8 @@ def pwhl_player_stats(player_id: int, return_as_pandas: bool = False) -> pl.Data
 
 
 def pwhl_leaders(
-    season: Optional[int] = None,
-    season_id: Optional[int] = None,
+    season: int | None = None,
+    season_id: int | None = None,
     return_as_pandas: bool = False,
 ) -> Any:
     """PWHL statistical leaders for a given season.
@@ -930,8 +930,8 @@ def pwhl_player_search(name: str, return_as_pandas: bool = False) -> Any:
 
 
 def pwhl_stats(
-    season: Optional[int] = None,
-    season_id: Optional[int] = None,
+    season: int | None = None,
+    season_id: int | None = None,
     position: str = "skaters",
     return_as_pandas: bool = False,
 ) -> Any:
@@ -1085,8 +1085,8 @@ def pwhl_transactions(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataF
 
 
 def pwhl_playoff_bracket(
-    season: Optional[int] = None,
-    season_id: Optional[int] = None,
+    season: int | None = None,
+    season_id: int | None = None,
     return_as_pandas: bool = False,
 ) -> Any:
     """PWHL playoff bracket for a given season.

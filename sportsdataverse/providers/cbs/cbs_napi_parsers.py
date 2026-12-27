@@ -44,7 +44,8 @@ would likewise arrive as ``String`` and refuse to concat with the same column's
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, Iterable, List, Union
+from typing import Any, Union
+from collections.abc import Iterable
 
 import pandas as pd
 import polars as pl
@@ -67,15 +68,15 @@ DataFrameT = Union[pl.DataFrame, pd.DataFrame]
 _ERROR_KEYS = ("error", "errors", "warnings")
 
 
-def _dedupe(names: Iterable[str]) -> List[str]:
+def _dedupe(names: Iterable[str]) -> list[str]:
     """snake_case column names with a ``_2``/``_3`` suffix on collisions.
 
     ``json_normalize`` can produce two source keys that snake-case to the same
     name (``team-code_id`` vs ``teamCode_id``); pandas tolerates duplicate
     columns but polars rejects the frame.
     """
-    seen: Dict[str, int] = {}
-    out: List[str] = []
+    seen: dict[str, int] = {}
+    out: list[str] = []
     for raw in names:
         name = underscore(str(raw))
         if name in seen:
@@ -132,7 +133,7 @@ def _canonicalize_dtypes(df: pl.DataFrame) -> pl.DataFrame:
     return df
 
 
-def _rows_to_frame(rows: List[Any]) -> pl.DataFrame:
+def _rows_to_frame(rows: list[Any]) -> pl.DataFrame:
     """Flatten a list of NAPI records into a tidy polars frame."""
     if not rows:
         return pl.DataFrame()
@@ -152,7 +153,7 @@ def _rows_to_frame(rows: List[Any]) -> pl.DataFrame:
     return _canonicalize_dtypes(pl.from_pandas(frame))
 
 
-def _envelope_rows(raw: Any) -> List[Any]:
+def _envelope_rows(raw: Any) -> list[Any]:
     """Resolve any NAPI envelope to the record list the frame is built from."""
     if isinstance(raw, list):
         return raw
@@ -174,7 +175,7 @@ def _envelope_rows(raw: Any) -> List[Any]:
 
 @_data_only
 def parse_cbs_napi(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
 ) -> DataFrameT:
@@ -230,7 +231,7 @@ def parse_cbs_napi(
 
 
 def parse_cbs_napi_standings(
-    raw: Union[Dict[str, Any], None],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
 ) -> DataFrameT:
@@ -279,7 +280,7 @@ def parse_cbs_napi_standings(
         frame = pl.DataFrame()
         return _as_pandas(frame) if return_as_pandas else frame
     numeric_years = all(str(year).isdigit() for year in raw)
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for year, by_type in raw.items():
         if not isinstance(by_type, dict):
             continue
@@ -377,7 +378,7 @@ _DRIVE_BOOL_COLUMNS = ("score_on_drive", "inside_the_20")
 _SUBPLAYS_DTYPE = pl.List(pl.Struct({"type": pl.String, "order": pl.String}))
 
 
-def _flat_subplays(subplays: Any) -> List[Dict[str, Any]]:
+def _flat_subplays(subplays: Any) -> list[dict[str, Any]]:
     """``{"subplay": [{"type", "order", "<event>": {...}}]}`` -> flat event dicts.
 
     Each sub-event's type-named block (``kickoff``, ``complete_pass``, ...) is
@@ -386,11 +387,11 @@ def _flat_subplays(subplays: Any) -> List[Dict[str, Any]]:
     events = subplays.get("subplay") if isinstance(subplays, dict) else subplays
     if isinstance(events, dict):  # a lone sub-event may arrive unwrapped
         events = [events]
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for event in events if isinstance(events, list) else []:
         if not isinstance(event, dict):
             continue
-        flat: Dict[str, Any] = {}
+        flat: dict[str, Any] = {}
         for key, value in event.items():
             if isinstance(value, dict):
                 flat.update(value)
@@ -410,7 +411,7 @@ def _scoring_frame(
 ) -> DataFrameT:
     # The documented columns are always present (typed null when CBS omits one,
     # as older games do) so frames from any games -- or none -- stack.
-    schema: Dict[str, Any] = {
+    schema: dict[str, Any] = {
         c: (
             pl.Int64
             if c in int_columns
@@ -440,7 +441,7 @@ def _scoring_frame(
 
 
 def parse_cbs_napi_scoring_plays(
-    raw: Union[Dict[str, Any], None],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
 ) -> DataFrameT:
@@ -521,7 +522,7 @@ def parse_cbs_napi_scoring_plays(
 
 
 def parse_cbs_napi_scoring_drives(
-    raw: Union[Dict[str, Any], None],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
 ) -> DataFrameT:

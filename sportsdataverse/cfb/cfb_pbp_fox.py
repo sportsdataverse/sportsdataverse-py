@@ -50,7 +50,7 @@ from __future__ import annotations
 
 import re
 import warnings
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from sportsdataverse.cfb.cfb_fox_ext import _fox_get
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
@@ -74,7 +74,7 @@ _NEUTRAL_ODDS = {
 # --------------------------------------------------------------------------- #
 # play-level parsing helpers
 # --------------------------------------------------------------------------- #
-def _parse_title(title: Optional[str]) -> Dict[str, Any]:
+def _parse_title(title: str | None) -> dict[str, Any]:
     """Parse a Fox play ``title`` into down/distance/field-side/yardline.
 
     Handles ``"1st & 10 . FSU 35"`` (modern) and admin titles
@@ -105,7 +105,7 @@ def _parse_title(title: Optional[str]) -> Dict[str, Any]:
     return out
 
 
-def _scrimmage_spot(play: Dict[str, Any]) -> Optional[int]:
+def _scrimmage_spot(play: dict[str, Any]) -> int | None:
     """The snap's absolute 0-100 spot from the away goal line (modalPlay drive-chart geometry)."""
     mp = (play.get("modalPlay") or {}).get("play") or {}
     for e in mp.get("events") or []:
@@ -117,7 +117,7 @@ def _scrimmage_spot(play: Dict[str, Any]) -> Optional[int]:
     return None
 
 
-def _yards_gained(play: Dict[str, Any]) -> int:
+def _yards_gained(play: dict[str, Any]) -> int:
     mp = (play.get("modalPlay") or {}).get("play") or {}
     evs = mp.get("events") or []
     if evs and evs[0].get("yardStart") is not None and evs[-1].get("yardEnd") is not None:
@@ -125,12 +125,12 @@ def _yards_gained(play: Dict[str, Any]) -> int:
     return 0
 
 
-def _event_texts(play: Dict[str, Any]) -> List[str]:
+def _event_texts(play: dict[str, Any]) -> list[str]:
     mp = (play.get("modalPlay") or {}).get("play") or {}
     return [e.get("text", "").upper() for e in (mp.get("events") or [])]
 
 
-def _espn_type_text(play: Dict[str, Any], parsed: Dict[str, Any]) -> str:
+def _espn_type_text(play: dict[str, Any], parsed: dict[str, Any]) -> str:
     """Resolve ESPN ``type.text`` from the Fox event set + title + description."""
     evs = set(_event_texts(play))
     desc = (play.get("playDescription") or "").lower()
@@ -176,15 +176,15 @@ def _espn_type_text(play: Dict[str, Any], parsed: Dict[str, Any]) -> str:
     return "No Play"
 
 
-def _period_num(s: Optional[str]) -> Optional[int]:
+def _period_num(s: str | None) -> int | None:
     return {"1ST": 1, "2ND": 2, "3RD": 3, "4TH": 4, "OT": 5}.get((s or "").upper().strip())
 
 
-def _abbr(team: Dict[str, Any]) -> str:
+def _abbr(team: dict[str, Any]) -> str:
     return (team.get("name") or "").strip()
 
 
-def _team_id(team: Dict[str, Any]) -> Optional[str]:
+def _team_id(team: dict[str, Any]) -> str | None:
     uri = team.get("uri") or (team.get("entityLink") or {}).get("contentUri") or ""
     m = re.search(r"/teams/(\d+)", uri)
     return m.group(1) if m else None
@@ -193,7 +193,7 @@ def _team_id(team: Dict[str, Any]) -> Optional[str]:
 # --------------------------------------------------------------------------- #
 # adapter
 # --------------------------------------------------------------------------- #
-def fox_to_espn_summary(fox_data: Dict[str, Any]) -> Dict[str, Any]:
+def fox_to_espn_summary(fox_data: dict[str, Any]) -> dict[str, Any]:
     """Adapt a Fox ``cfb/event/{id}/data`` payload into the ESPN-summary shape.
 
     Args:
@@ -225,7 +225,7 @@ def fox_to_espn_summary(fox_data: Dict[str, Any]) -> Dict[str, Any]:
     away_id, home_id = _team_id(left), _team_id(right)
     away_abbr, home_abbr = _abbr(left), _abbr(right)
 
-    def team_meta(t: Dict[str, Any], side: str) -> Dict[str, Any]:
+    def team_meta(t: dict[str, Any], side: str) -> dict[str, Any]:
         return {
             "homeAway": side,
             "team": {
@@ -260,7 +260,7 @@ def fox_to_espn_summary(fox_data: Dict[str, Any]) -> Dict[str, Any]:
     # play's team logo (``play.image.altText``) names the team running the play
     # -- the correct possession signal, NOT the field-position abbr in the title
     # (which is whose *territory* the ball sits in).
-    name2id: Dict[str, Optional[str]] = {}
+    name2id: dict[str, str | None] = {}
     for t, tid in ((left, away_id), (right, home_id)):
         for key in (
             t.get("imageAltText"),
@@ -284,14 +284,14 @@ def fox_to_espn_summary(fox_data: Dict[str, Any]) -> Dict[str, Any]:
 
     home_running, away_running = 0, 0
     seq = 0
-    drives_out: List[Dict[str, Any]] = []
+    drives_out: list[dict[str, Any]] = []
 
     for s in secs:
         for g in s.get("groups") or []:
             off_name = (g.get("entityLink") or {}).get("imageAltText") or ""
             # the drive's team from its contentUri (as fox_common does), the display name as fallback
             off_id = _team_id(g) or name2id.get(off_name.strip())
-            post: Dict[str, int] = {}
+            post: dict[str, int] = {}
             for sc in g.get("scores") or []:
                 try:
                     post[(sc.get("title") or "").strip()] = int(sc.get("score"))
@@ -300,7 +300,7 @@ def fox_to_espn_summary(fox_data: Dict[str, Any]) -> Dict[str, Any]:
             post_home = post.get(home_abbr, home_running)
             post_away = post.get(away_abbr, away_running)
 
-            plays_out: List[Dict[str, Any]] = []
+            plays_out: list[dict[str, Any]] = []
             group_plays = g.get("plays") or []
             for idx, p in enumerate(group_plays):
                 seq += 1
@@ -330,7 +330,7 @@ def fox_to_espn_summary(fox_data: Dict[str, Any]) -> Dict[str, Any]:
                 if is_score and idx == len(group_plays) - 1:
                     hs, as_ = post_home, post_away
 
-                def _yl(y: Optional[int], _home: bool = is_home_poss) -> Optional[int]:
+                def _yl(y: int | None, _home: bool = is_home_poss) -> int | None:
                     if y is None:
                         return None
                     return (100 - y) if _home else y
@@ -440,11 +440,11 @@ def fox_to_espn_summary(fox_data: Dict[str, Any]) -> Dict[str, Any]:
 # --------------------------------------------------------------------------- #
 def fox_cfb_play_process(
     event_id: str | int,
-    odds_override: Optional[Dict[str, Any]] = None,
+    odds_override: dict[str, Any] | None = None,
     process: bool = True,
     raw: bool = False,
     **kwargs: Any,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Build a *processed* CFB play-by-play game from FoxSports as a backup to ESPN.
 
     Where :func:`~sportsdataverse.cfb.cfb_fox_ext.fox_cfb_pbp` returns the raw Fox

@@ -36,7 +36,7 @@ from __future__ import annotations
 from xml.etree.ElementTree import ParseError
 
 import re
-from typing import Any, List, Optional, Tuple, Union
+from typing import Any
 from urllib.parse import urlsplit
 
 import pandas as pd
@@ -96,7 +96,7 @@ def _dig(obj: Any, *keys: str) -> Any:
     return obj
 
 
-def _rows(obj: Any) -> List[Any]:
+def _rows(obj: Any) -> list[Any]:
     """XML-to-JSON rows: a lone element is an object, repeated ones an array."""
     if isinstance(obj, dict):
         return [obj] if obj else []
@@ -154,7 +154,7 @@ def _listing_root(url: str, text: str) -> Any:
     return root
 
 
-def _page_state(root: Any) -> Tuple[bool, Optional[str]]:
+def _page_state(root: Any) -> tuple[bool, str | None]:
     """``(IsTruncated, last Key)`` of a listing page."""
     truncated, last = False, None
     for el in root:
@@ -168,7 +168,7 @@ def _page_state(root: Any) -> Tuple[bool, Optional[str]]:
     return truncated, last
 
 
-def _get_listing(url: str, params: Optional[dict] = None, **kwargs: Any) -> str:
+def _get_listing(url: str, params: dict | None = None, **kwargs: Any) -> str:
     """GET one ListObjects V1 page as XML text (throttled, error vocabulary, scope-checked)."""
     text = _ehr.get_text(url, params, **kwargs)
     truncated, last = _page_state(_listing_root(url, text))
@@ -177,7 +177,7 @@ def _get_listing(url: str, params: Optional[dict] = None, **kwargs: Any) -> str:
     return text
 
 
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET an ELH route: the listing as XML text, everything else as checked JSON.
 
     Raises:
@@ -194,7 +194,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     return raw
 
 
-def elh_game_ids(season: int, *, return_as_pandas: bool = False, **kwargs: Any) -> Union[pl.DataFrame, pd.DataFrame]:
+def elh_game_ids(season: int, *, return_as_pandas: bool = False, **kwargs: Any) -> pl.DataFrame | pd.DataFrame:
     """Every hokej.cz game id with a play-by-play file in a season, paging the S3 listing.
 
     Lists ``match/{season - 1}/full/`` (the bucket files a season under its START year) a
@@ -240,8 +240,8 @@ def elh_game_ids(season: int, *, return_as_pandas: bool = False, **kwargs: Any) 
     """
     start = elh_start_year(season)
     prefix = f"match/{start}/full/"
-    pages: List[str] = []
-    marker: Optional[str] = None
+    pages: list[str] = []
+    marker: str | None = None
     for _ in range(MAX_PAGES):
         text = _get_listing(f"{S3}/", {"prefix": prefix, "marker": marker}, **kwargs)
         pages.append(text)
