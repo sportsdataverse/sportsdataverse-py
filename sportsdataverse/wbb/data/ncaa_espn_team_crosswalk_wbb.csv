@@ -4944,6 +4944,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2023-24,560609,Charleston So.,Big South,wbb:big-south,2127,Charleston Southern Buccaneers,Charleston Southern,Buccaneers,CHSO,Big South Conference,6,exact
 2023-24,560928,Charlotte,AAC,wbb:american,2429,Charlotte 49ers,Charlotte,49ers,CLT,American Athletic Conference,62,exact
 2023-24,561140,Chattanooga,SoCon,wbb:socon,236,Chattanooga Mocs,Chattanooga,Mocs,UTC,Southern Conference,24,exact
+2023-24,560675,Chicago St.,Independent,wbb:independents,2130,Chicago State Cougars,Chicago State,Cougars,CHST,Division I Independents,43,exact
 2023-24,560677,Cincinnati,Big 12,wbb:big-12,2132,Cincinnati Bearcats,Cincinnati,Bearcats,CIN,Big 12 Conference,8,exact
 2023-24,560679,Clemson,ACC,wbb:acc,228,Clemson Tigers,Clemson,Tigers,CLEM,Atlantic Coast Conference,2,exact
 2023-24,560681,Cleveland St.,Horizon,wbb:horizon,325,Cleveland State Vikings,Cleveland State,Vikings,CLE,Horizon League,45,exact
@@ -4970,6 +4971,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2023-24,560725,Duquesne,Atlantic 10,wbb:atlantic-10,2184,Duquesne Dukes,Duquesne,Dukes,DUQ,Atlantic 10 Conference,3,exact
 2023-24,560730,ETSU,SoCon,wbb:socon,2193,East Tennessee State Buccaneers,East Tennessee State,Buccaneers,ETSU,Southern Conference,24,exact
 2023-24,560728,East Carolina,AAC,wbb:american,151,East Carolina Pirates,East Carolina,Pirates,ECU,American Athletic Conference,62,exact
+2023-24,561268,East Texas A&M,Southland,wbb:southland,2837,East Texas A&M Lions,East Texas A&M,Lions,ETAM,Southland Conference,25,exact
 2023-24,560732,Eastern Ill.,OVC,wbb:ovc,2197,Eastern Illinois Panthers,Eastern Illinois,Panthers,EIU,Ohio Valley Conference,20,exact
 2023-24,560737,Eastern Ky.,ASUN,wbb:asun,2198,Eastern Kentucky Colonels,Eastern Kentucky,Colonels,EKU,ASUN Conference,46,exact
 2023-24,560739,Eastern Mich.,MAC,wbb:mac,2199,Eastern Michigan Eagles,Eastern Michigan,Eagles,EMU,Mid-American Conference,14,exact
@@ -5302,6 +5304,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2024-25,591683,Charleston So.,Big South,wbb:big-south,2127,Charleston Southern Buccaneers,Charleston Southern,Buccaneers,CHSO,Big South Conference,6,exact
 2024-25,591826,Charlotte,AAC,wbb:american,2429,Charlotte 49ers,Charlotte,49ers,CLT,American Athletic Conference,62,exact
 2024-25,592006,Chattanooga,SoCon,wbb:socon,236,Chattanooga Mocs,Chattanooga,Mocs,UTC,Southern Conference,24,exact
+2024-25,591715,Chicago St.,NEC,wbb:nec,2130,Chicago State Cougars,Chicago State,Cougars,CHST,Northeast Conference,19,exact
 2024-25,591716,Cincinnati,Big 12,wbb:big-12,2132,Cincinnati Bearcats,Cincinnati,Bearcats,CIN,Big 12 Conference,8,exact
 2024-25,591717,Clemson,ACC,wbb:acc,228,Clemson Tigers,Clemson,Tigers,CLEM,Atlantic Coast Conference,2,exact
 2024-25,591718,Cleveland St.,Horizon,wbb:horizon,325,Cleveland State Vikings,Cleveland State,Vikings,CLE,Horizon League,45,exact
@@ -5328,6 +5331,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2024-25,591736,Duquesne,Atlantic 10,wbb:atlantic-10,2184,Duquesne Dukes,Duquesne,Dukes,DUQ,Atlantic 10 Conference,3,exact
 2024-25,591738,ETSU,SoCon,wbb:socon,2193,East Tennessee State Buccaneers,East Tennessee State,Buccaneers,ETSU,Southern Conference,24,exact
 2024-25,591737,East Carolina,AAC,wbb:american,151,East Carolina Pirates,East Carolina,Pirates,ECU,American Athletic Conference,62,exact
+2024-25,591978,East Texas A&M,Southland,wbb:southland,2837,East Texas A&M Lions,East Texas A&M,Lions,ETAM,Southland Conference,25,exact
 2024-25,591739,Eastern Ill.,OVC,wbb:ovc,2197,Eastern Illinois Panthers,Eastern Illinois,Panthers,EIU,Ohio Valley Conference,20,exact
 2024-25,591741,Eastern Ky.,ASUN,wbb:asun,2198,Eastern Kentucky Colonels,Eastern Kentucky,Colonels,EKU,ASUN Conference,46,exact
 2024-25,591742,Eastern Mich.,MAC,wbb:mac,2199,Eastern Michigan Eagles,Eastern Michigan,Eagles,EMU,Mid-American Conference,14,exact
@@ -5415,6 +5419,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2024-25,591805,McNeese,Southland,wbb:southland,2377,McNeese Cowboys,McNeese,Cowboys,MCN,Southland Conference,25,exact
 2024-25,591806,Memphis,AAC,wbb:american,235,Memphis Tigers,Memphis,Tigers,MEM,American Athletic Conference,62,exact
 2024-25,591807,Mercer,SoCon,wbb:socon,2382,Mercer Bears,Mercer,Bears,MER,Southern Conference,24,exact
+2024-25,592223,Mercyhurst,NEC,wbb:nec,2385,Mercyhurst Lakers,Mercyhurst,Lakers,MERC,Northeast Conference,19,exact
 2024-25,591661,Merrimack,MAAC,wbb:maac,2771,Merrimack Warriors,Merrimack,Warriors,MRMK,Metro Atlantic Athletic Conference,13,exact
 2024-25,591809,Miami (FL),ACC,wbb:acc,2390,Miami Hurricanes,Miami,Hurricanes,MIA,Atlantic Coast Conference,2,dict
 2024-25,591808,Miami (OH),MAC,wbb:mac,193,Miami (OH) RedHawks,Miami (OH),RedHawks,M-OH,Mid-American Conference,14,exact
@@ -5661,6 +5666,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2025-26,610185,Charleston So.,Big South,wbb:big-south,2127,Charleston Southern Buccaneers,Charleston Southern,Buccaneers,CHSO,Big South Conference,6,exact
 2025-26,610578,Charlotte,AAC,wbb:american,2429,Charlotte 49ers,Charlotte,49ers,CLT,American Conference,62,exact
 2025-26,610073,Chattanooga,SoCon,wbb:socon,236,Chattanooga Mocs,Chattanooga,Mocs,UTC,Southern Conference,24,exact
+2025-26,610273,Chicago St.,NEC,wbb:nec,2130,Chicago State Cougars,Chicago State,Cougars,CHST,Northeast Conference,19,exact
 2025-26,610276,Cincinnati,Big 12,wbb:big-12,2132,Cincinnati Bearcats,Cincinnati,Bearcats,CIN,Big 12 Conference,8,exact
 2025-26,610280,Clemson,ACC,wbb:acc,228,Clemson Tigers,Clemson,Tigers,CLEM,Atlantic Coast Conference,2,exact
 2025-26,610282,Cleveland St.,Horizon,wbb:horizon,325,Cleveland State Vikings,Cleveland State,Vikings,CLE,Horizon League,45,exact
@@ -5687,6 +5693,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2025-26,610334,Duquesne,Atlantic 10,wbb:atlantic-10,2184,Duquesne Dukes,Duquesne,Dukes,DUQ,Atlantic 10 Conference,3,exact
 2025-26,610339,ETSU,SoCon,wbb:socon,2193,East Tennessee State Buccaneers,East Tennessee State,Buccaneers,ETSU,Southern Conference,24,exact
 2025-26,610336,East Carolina,AAC,wbb:american,151,East Carolina Pirates,East Carolina,Pirates,ECU,American Conference,62,exact
+2025-26,610014,East Texas A&M,Southland,wbb:southland,2837,East Texas A&M Lions,East Texas A&M,Lions,ETAM,Southland Conference,25,exact
 2025-26,610342,Eastern Ill.,OVC,wbb:ovc,2197,Eastern Illinois Panthers,Eastern Illinois,Panthers,EIU,Ohio Valley Conference,20,exact
 2025-26,610347,Eastern Ky.,ASUN,wbb:asun,2198,Eastern Kentucky Colonels,Eastern Kentucky,Colonels,EKU,ASUN Conference,46,exact
 2025-26,610351,Eastern Mich.,MAC,wbb:mac,2199,Eastern Michigan Eagles,Eastern Michigan,Eagles,EMU,Mid-American Conference,14,exact
@@ -5774,6 +5781,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2025-26,610511,McNeese,Southland,wbb:southland,2377,McNeese Cowboys,McNeese,Cowboys,MCN,Southland Conference,25,exact
 2025-26,610515,Memphis,AAC,wbb:american,235,Memphis Tigers,Memphis,Tigers,MEM,American Conference,62,exact
 2025-26,610518,Mercer,SoCon,wbb:socon,2382,Mercer Bears,Mercer,Bears,MER,Southern Conference,24,exact
+2025-26,610636,Mercyhurst,NEC,wbb:nec,2385,Mercyhurst Lakers,Mercyhurst,Lakers,MERC,Northeast Conference,19,exact
 2025-26,610117,Merrimack,MAAC,wbb:maac,2771,Merrimack Warriors,Merrimack,Warriors,MRMK,Metro Atlantic Athletic Conference,13,exact
 2025-26,610524,Miami (FL),ACC,wbb:acc,2390,Miami Hurricanes,Miami,Hurricanes,MIA,Atlantic Coast Conference,2,dict
 2025-26,610521,Miami (OH),MAC,wbb:mac,193,Miami (OH) RedHawks,Miami (OH),RedHawks,M-OH,Mid-American Conference,14,exact
@@ -5802,6 +5810,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2025-26,610587,Nebraska,Big Ten,wbb:big-ten,158,Nebraska Cornhuskers,Nebraska,Cornhuskers,NEB,Big Ten Conference,7,exact
 2025-26,610590,Nevada,MWC,wbb:mountain-west,2440,Nevada Wolf Pack,Nevada,Wolf Pack,NEV,Mountain West Conference,44,exact
 2025-26,610592,New Hampshire,America East,wbb:america-east,160,New Hampshire Wildcats,New Hampshire,Wildcats,UNH,America East Conference,1,exact
+2025-26,611189,New Haven,NEC,wbb:nec,2441,New Haven Chargers,New Haven,Chargers,NHVN,Northeast Conference,19,exact
 2025-26,610601,New Mexico,MWC,wbb:mountain-west,167,New Mexico Lobos,New Mexico,Lobos,UNM,Mountain West Conference,44,exact
 2025-26,610597,New Mexico St.,C-USA,wbb:cusa,166,New Mexico State Aggies,New Mexico State,Aggies,NMSU,Conference USA,11,exact
 2025-26,610604,New Orleans,Southland,wbb:southland,2443,LSU New Orleans Privateers,LSU New Orleans,Privateers,NOLA,Southland Conference,25,exact
