@@ -340,10 +340,11 @@ def check_game(raw: dict[str, Any]) -> None:
     scores = _kind(raw, 0)
     last = (scores[-1][4], scores[-1][5]) if scores else None
     _need(last == _final(raw), f"last score {last} is not the team box score {_final(raw)}")
-    # Two plays can be equal, but in no sound game more than one in 25 is.
-    plays = [json.dumps(r[2:]) for r in _kind(raw, 1)]
-    again = len(plays) - len(set(plays))
-    _need(again * 10 <= len(plays), f"{again} of {len(plays)} plays come twice under new ids")
+    # Shots and free throws only: rebounds and fouls look alike while the clock stands at 600, as it does for half of a
+    # few games. In sound games of 2014-15 to 2026-27 at most 1 in 50 comes twice, in two games with a second copy 1 in 3.
+    shots = [json.dumps(r[2:]) for r in _kind(raw, 1) if r[9] in POINTS]
+    again = len(shots) - len(set(shots))
+    _need(again * 20 <= len(shots), f"{again} of {len(shots)} shots and free throws come twice under new ids")
 
 
 def _id(v: Any) -> int | None:

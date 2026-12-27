@@ -410,9 +410,11 @@ def test_a_game_with_many_plays_sent_twice_is_refused():
     """In one game of 2014-15 a third of the plays come twice under new ids, without a second whistle."""
     raw = copy.deepcopy(_raw(2005820))
     plays = [x for x in raw["history"] if x[0] == 1]
-    raw["history"] += [[1, x[1] + 10**6, *x[2:]] for x in plays[: len(plays) // 25]]
+    shots, others = ([x for x in plays if (x[9] in P.POINTS) == shot] for shot in (True, False))
+    # rebounds, fouls and the like of one player look alike while the clock stands still, and so can two free throws
+    raw["history"] += [[1, x[1] + 10**6, *x[2:]] for x in [*others, *shots[: len(shots) // 25]]]
     P.check_game(raw)
-    raw["history"] += [[1, x[1] + 10**7, *x[2:]] for x in plays[: len(plays) // 8]]
+    raw["history"] += [[1, x[1] + 10**7, *x[2:]] for x in shots[: len(shots) // 10]]
     with pytest.raises(P._NotParsed, match="come twice under new ids"):
         P.check_game(raw)
 

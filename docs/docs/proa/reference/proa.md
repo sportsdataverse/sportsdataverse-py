@@ -272,13 +272,13 @@ The play-by-play of one finished ProA game, with the points of every play.
 | `season` | Int64 | Season END year (2027 = 2026-27). |
 | `league` | String | Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB Süd for a ProB game id. |
 | `seq` | Int64 | Order of the row within the game, from 1, as the site sends the plays. |
-| `play_id` | Int64 | The site's number of the play within the game; numbers of plays it took back are missing. |
+| `play_id` | Int64 | The site's number of the play within the game; numbers of plays it took back are missing, and a period mark can have the number of a play. |
 | `period` | Int64 | Period number: 1-4 are quarters, 5 and up overtimes. |
 | `clock` | String | Time left in the period, mm:ss. |
 | `seconds_left` | Int64 | Seconds left in the period, counting down from 600 (300 in overtime). |
 | `home_score` | Int64 | Home team's running score after the play, as the site gives it. |
 | `away_score` | Int64 | Away team's running score after the play, as the site gives it. |
-| `side` | String | home or away; null on a period mark. |
+| `side` | String | home or away; null on a period mark and on a play of no team. |
 | `team_id` | Int64 | The site's team id, the same in every season. |
 | `player_id` | Int64 | The site's player id, the same in every season and on every page. Null when the site credits no player. |
 | `player_name` | String | Player's full name. |
@@ -329,7 +329,7 @@ Every field-goal attempt of one finished ProA game with its position.
 | `game_id` | Int64 | The site's game id, one number range for ProA, ProB and BBL-Pokal games. |
 | `season` | Int64 | Season END year (2027 = 2026-27). |
 | `league` | String | Competition as the site labels it: ProA, BBL-Pokal, or ProB Nord / ProB Süd for a ProB game id. |
-| `play_id` | Int64 | The site's number of the play within the game; numbers of plays it took back are missing. |
+| `play_id` | Int64 | The site's number of the play within the game; numbers of plays it took back are missing, and a period mark can have the number of a play. |
 | `period` | Int64 | Period number: 1-4 are quarters, 5 and up overtimes. |
 | `clock` | String | Time left in the period, mm:ss. |
 | `seconds_left` | Int64 | Seconds left in the period, counting down from 600 (300 in overtime). |
