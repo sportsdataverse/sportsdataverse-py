@@ -342,6 +342,7 @@ def test_referee_assignments_invalid_date_raises_before_request(monkeypatch, bad
     [
         {"nba": {"Table": {"rows": []}, "Table1": {"rows": []}}},  # no wnba block
         {"wnba": {"Table": {"rows": []}}},  # block without Table1
+        {"wnba": {"Table": {"rows": [{"game_id": "1022600097"}], "Table1": ["rows", []]}}},  # games, no Table1
         {"message": "error"},  # error envelope
         {"wnba": {"Table": None, "Table1": {"rows": []}}},  # null table
         {"wnba": {"Table": {}, "Table1": {"rows": []}}},  # table without rows
@@ -416,6 +417,22 @@ def test_short_non_numeric_game_id_gives_null_season_type_not_index_error(gid):
     out = parse_nba_l2m(p)
     assert out["game"]["game_id"][0] == gid
     assert out["game"]["season_type"][0] is None
+
+
+@pytest.mark.parametrize(
+    ("day", "nba_games"),
+    # The NBA's first day in the feed, with nothing on the other two leagues; a day not posted yet.
+    [("2015-12-02", 9), ("2026-12-27", 0)],
+)
+def test_referee_assignments_league_without_a_record_is_empty(monkeypatch, day, nba_games):
+    body = (FIX / f"referee_assignments_{day}.json").read_text(encoding="utf-8")
+    monkeypatch.setattr(mod, "_official_get", lambda url, **kw: _Resp(200, body, "application/json"))
+    assert nba_referee_assignments(day, raw=True) == json.loads(body)
+    assert nba_referee_assignments(day)["officials"]["game_id"].n_unique() == nba_games
+    for league in ("gl", "wnba"):
+        out = nba_referee_assignments(day, league=league)
+        assert out["officials"].schema == NBA_REFEREE_ASSIGN_SCHEMA and out["officials"].height == 0
+        assert out["replay_center"].schema == NBA_REFEREE_REPLAY_SCHEMA and out["replay_center"].height == 0
 
 
 def test_malformed_game_date_is_null_not_raised():
