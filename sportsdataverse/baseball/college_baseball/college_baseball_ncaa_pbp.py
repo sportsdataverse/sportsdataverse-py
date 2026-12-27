@@ -318,7 +318,11 @@ def _classify(rest: str, present: bool = False) -> tuple[str, dict]:
     low = rest.lower()
     if present:
         low = _to_past(low)
-    x: dict = {}
+    # Earlier decisions take priority even when a later runner clause describes another out.
+    return _hit_or_award(low) or _batter_out(low) or _reached_or_sacrificed(low) or _runner_action(low, rest, present)
+
+
+def _hit_or_award(low: str) -> tuple[str, dict] | None:
     # order: specific before general (substitution is detected upstream in _decompose)
     # "struck out swinging, hit into double play c to 2b" stays the batter's strikeout, and a hit stays a hit
     if "double play" in low and not low.startswith(("struck out", "singled", "doubled", "tripled")):
@@ -337,9 +341,13 @@ def _classify(rest: str, present: bool = False) -> tuple[str, dict]:
         or "intentionally walked" in low
         or re.match(r"reached on an? (?:intentional )?walk\b", low)
     ):
-        return "walk", x
+        return "walk", {}
     if low.startswith("hit by pitch"):
-        return "hit_by_pitch", x
+        return "hit_by_pitch", {}
+    return None
+
+
+def _batter_out(low: str) -> tuple[str, dict] | None:
     if low.startswith("struck out"):
         t = "swinging" if "swinging" in low else ("looking" if "looking" in low else None)
         # a dropped third strike: "struck out swinging, reached first on a wild pitch" is a strikeout and no out
@@ -352,39 +360,52 @@ def _classify(rest: str, present: bool = False) -> tuple[str, dict]:
         return "groundout", {"is_out": True}
     if low.startswith(("grounded out", "grounded into triple play")):
         return "groundout", {"is_out": True, "hit_trajectory": "ground"}
-    if low.startswith("flied out") or low.startswith("flied into"):
+    if low.startswith(("flied out", "flied into")):
         return "flyout", {"is_out": True, "hit_trajectory": "fly"}
-    if low.startswith("lined out") or low.startswith("lined into"):
+    if low.startswith(("lined out", "lined into")):
         return "lineout", {"is_out": True, "hit_trajectory": "line"}
     if re.match(r"popped (?:up|out)\b|infield fly\b(?! rule)", low):
         return "popup", {"is_out": True, "hit_trajectory": "pop"}
     if low.startswith("fouled out"):
         return "foulout", {"is_out": True, "hit_trajectory": "foul"}
+    return None
+
+
+def _reached_or_sacrificed(low: str) -> tuple[str, dict] | None:
     if re.search(r"fielder'?s choice", low):  # 2020 pages drop the apostrophe
         # "grounds into fielder's choice to shortstop Brown" (2023) is the whole row: the runner's out has no clause
-        return "fielders_choice", {"is_out": True} if low.startswith("grounds into") else x
+        return "fielders_choice", {"is_out": True} if low.startswith("grounds into") else {}
     if _REACHED_ON_ERROR_RE.search(low):
-        return "reached_on_error", x
+        return "reached_on_error", {}
     if re.match(r"(?:reached|awarded base) on catcher'?s'? interference", low):
-        return "catcher_interference", x
+        return "catcher_interference", {}
     # after the fielder's choice and error tests: a 2026 "sacrifice bunt" can end in either
     if low.startswith(("sacrifice fly", "hit a sacrifice fly")):
         return "flyout", {"is_out": True, "hit_trajectory": "fly"}
     if low.startswith(("sacrifice bunt", "sacrifice hit", "sacrifices", "hit a sacrifice bunt")):
         return "groundout", {"is_out": True, "hit_trajectory": "ground"}
+    return None
+
+
+def _runner_action(low: str, rest: str, present: bool) -> tuple[str, dict]:
+    """Use the original capitalization for scorer and substitution notation."""
     if present and "scores on steal of home" in low:  # "Booker scores on steal of home" (2023)
-        return "stolen_base", x
+        return "stolen_base", {}
     if "stole " in low and not low.startswith("out at"):  # "out at third c to 3b, stole third" is an out
-        return "stolen_base", x
+        return "stolen_base", {}
     if not low.startswith("out at"):  # "out at home, c unassisted after advancing on passed ball" is the out
         if "wild pitch" in low:
-            return "wild_pitch", x
+            return "wild_pitch", {}
         if "passed ball" in low:
-            return "passed_ball", x
+            return "passed_ball", {}
     if re.search(r"\bon a balk\b", low):
-        return "balk", x
+        return "balk", {}
     if low.startswith(("advanced to", "advanced from")) or "advanced to" in low[:20] or rest.startswith("scored"):
-        return "runner_advance", x
+        return "runner_advance", {}
+    return _runner_result(low, rest, present)
+
+
+def _runner_result(low: str, rest: str, present: bool) -> tuple[str, dict]:
     how = _runner_out(low)
     # On a past-tense page a bare "Hartong picked off." or "Manuel caught stealing 2nd, catcher Floyd" is a scorer's
     # comment on the row before: counting it gave the half-inning four outs in all 30 such rows checked.
@@ -396,12 +417,12 @@ def _classify(rest: str, present: bool = False) -> tuple[str, dict]:
         return "out", {"is_out": True}
     # a pickoff throw that got away: the runner is safe and moves up
     if re.match(r"(?:picked off|failed pickoff attempt), (?:advanced to|scored)\b", low):
-        return "runner_advance", x
+        return "runner_advance", {}
     if low.startswith("placed on "):  # the extra-innings runner
-        return "runner_placed", x
+        return "runner_placed", {}
     if re.search(r"\bfor\s+[A-Z/]", rest):  # softball courtesy-runner / sub notation ("... for Name")
-        return "substitution", x
-    return "unknown", x
+        return "substitution", {}
+    return "unknown", {}
 
 
 def _normalize_description(desc: str) -> str:
