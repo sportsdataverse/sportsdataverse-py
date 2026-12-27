@@ -22365,6 +22365,13 @@ gojhl_season_id:
   season_yr: 'End year of the season the row belongs to, read from its name: "2025-26", "2025/26" and "2025-2026" are 2026,
     "26-27" is 2027, a compact "2425" is 2025. A preseason or exhibition named with the one year it starts in belongs to the
     next season ("2026 Pre-season" is 2027). Null when the name holds no year.'
+kijhl_standings:
+  team_code: Team abbreviation, with the feed's clinch marker before it once a place is settled, for example 'x - PRI'
+  row: Games won in regulation or overtime, so shootout wins are left out
+  team_rank: Place in the team's division, counted from 1
+  past_10: Record over the last ten games as wins, losses, overtime losses and shootout losses, for example '7-3-0-0'. Seasons
+    through 2020 read wins, losses, ties and overtime losses
+  team: Team name, with the same clinch marker as team_code, for example 'x - Princeton Posse'
 kijhl_season_id:
   game_type_label: 'Game type read from the season name, first match wins: "preseason" (pre-season, preseason), "playoffs"
     (playoff, post), "exhibition", else "regular". One-off events such as all-star games are labeled "regular" too; season
