@@ -64,7 +64,6 @@ _TAGS = {
     1001: "fairplay",
     1302: "missed_ball",
     1401: "interception",
-    1501: "clearance",
     1601: "sliding_tackle",
     1701: "red_card",
     1702: "yellow_card",
