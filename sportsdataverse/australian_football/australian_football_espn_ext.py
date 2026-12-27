@@ -11,7 +11,7 @@ from typing import Dict, Optional, Union  # noqa: F401
 import pandas as pd  # noqa: F401
 import polars as pl  # noqa: F401
 
-from sportsdataverse._codegen_runtime import _check_kwargs, _get, _path_seg
+from sportsdataverse._codegen_runtime import _check_kwargs, _follow_links, _get, _path_seg
 from sportsdataverse._common_espn_parsers import (
     parse_core_leaders,
     parse_event_competitor_linescores,
@@ -554,6 +554,7 @@ def espn_australian_football_seasons(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Seasons.
@@ -568,6 +569,7 @@ def espn_australian_football_seasons(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -594,6 +596,8 @@ def espn_australian_football_seasons(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="seasons")
     return raw
@@ -654,6 +658,7 @@ def espn_australian_football_season_types(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season types.
@@ -668,6 +673,7 @@ def espn_australian_football_season_types(
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -692,6 +698,8 @@ def espn_australian_football_season_types(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_types")
     return raw
@@ -755,6 +763,7 @@ def espn_australian_football_season_weeks(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season weeks.
@@ -770,6 +779,7 @@ def espn_australian_football_season_weeks(
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -794,6 +804,8 @@ def espn_australian_football_season_weeks(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_weeks")
     return raw
@@ -861,6 +873,7 @@ def espn_australian_football_season_week_games(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season week events.
@@ -878,6 +891,7 @@ def espn_australian_football_season_week_games(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -904,6 +918,8 @@ def espn_australian_football_season_week_games(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_week_events")
     return raw
@@ -917,6 +933,7 @@ def espn_australian_football_season_teams(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season teams.
@@ -933,6 +950,7 @@ def espn_australian_football_season_teams(
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -960,6 +978,8 @@ def espn_australian_football_season_teams(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_teams")
     return raw
@@ -1023,6 +1043,7 @@ def espn_australian_football_games(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Events.
@@ -1038,6 +1059,7 @@ def espn_australian_football_games(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1065,6 +1087,8 @@ def espn_australian_football_games(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="events")
     return raw
@@ -1681,6 +1705,7 @@ def espn_australian_football_teams_core(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Teams core.
@@ -1696,6 +1721,7 @@ def espn_australian_football_teams_core(
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1726,6 +1752,8 @@ def espn_australian_football_teams_core(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="teams_core")
     return raw
@@ -1789,6 +1817,7 @@ def espn_australian_football_venues(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Venues.
@@ -1803,6 +1832,7 @@ def espn_australian_football_venues(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1829,6 +1859,8 @@ def espn_australian_football_venues(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="venues")
     return raw
@@ -1889,6 +1921,7 @@ def espn_australian_football_positions(
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
+    follow_links: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Positions.
@@ -1903,6 +1936,7 @@ def espn_australian_football_positions(
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        follow_links: ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1929,6 +1963,8 @@ def espn_australian_football_positions(
         params=_params,
         **kwargs,
     )
+    if follow_links:
+        raw = _follow_links(raw, **kwargs)
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="positions")
     return raw

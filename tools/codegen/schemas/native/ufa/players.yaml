@@ -1,0 +1,24 @@
+schema: ufa_players
+kind: dataframe
+columns:
+- name: player_id
+  type: character
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: jersey_number
+  type: character
+  description: ''
+- name: active
+  type: logical
+  description: ''

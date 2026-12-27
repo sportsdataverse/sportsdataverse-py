@@ -8,8 +8,12 @@ each over the repo's own schedule/manifest and its committed captures:
   the game id its filename names (or, for a family with ``inner_id_column``, the
   id the schedule maps that filename to).
 * ``raw_completeness``: every completed, due game of the scanned seasons has a
-  capture in each family (ERROR, with a sample of missing ids); captures newer
+  capture in each family (ERROR, with a sample of missing ids), except those the
+  source's ``known_missing`` explains; captures newer
   than every scheduled game mean the schedule fell behind the scraper (ERROR);
+  for a source whose schedule has a ``link`` to a second source, a day of the
+  second source's games with no row here, or more than ``max_unlinked`` of a
+  season's, mean the scraper missed them (ERROR; fewer is a WARN);
   any other capture the schedule lacks, and any game captured in one family but
   not its sibling, is a WARN that needs judgment (exhibitions and re-keyed games
   are real cases).
@@ -67,6 +71,12 @@ MIN_REQUIRED_FILES = 20
 LIST_ELEMENTS = 5000
 #: Cap on per-finding sample rows.
 SAMPLE_CAP = 20
+#: At most this many linked-source games without a row here are read as ordinary crosswalk misses, so a season's
+#: first weeks do not trip on a few (a whole season of the NCAA repos had 0 to 26, measured 2026-12-27).
+UNLINKED_FLOOR = 15
+#: A date with at least this many linked-source games, half or more of them without a row here, was missed. In
+#: 2025-26 and 2026-27 no date of the NCAA repos had more than one such game (measured 2026-12-27).
+LOST_DAY_GAMES = 5
 #: Child keys made only of digits are ids (``timeouts.{team_id}``), not schema.
 ID_KEY = "{id}"
 _SOFT_TYPES = frozenset({"null", "empty"})
@@ -353,6 +363,8 @@ def check_completeness(
     due = scoped.filter(pl.col("completed") & (pl.col("date") <= due_by) & pl.col(fid).is_not_null())
     cap_ids = pl.Series("cap", list(captured), dtype=pl.String)
     assert due.schema[fid] == cap_ids.dtype, "schedule and capture ids must share a dtype"
+    explained = pl.Series("known", list(cfg.get("known_missing", {})), dtype=pl.String)
+    due = due.filter(~pl.col(fid).is_in(explained.implode()) | pl.col(fid).is_in(cap_ids.implode()))
     missing = due.filter(~pl.col(fid).is_in(cap_ids.implode())).sort("date", descending=True)
     known = (scoped if partitioned else sched).get_column(fid).drop_nulls().to_list()
     orphans = sorted(set(captured) - set(known), reverse=True)
@@ -403,6 +415,66 @@ def check_completeness(
                 metric=float(len(other)),
                 needs_judgment=True,
                 sample=[{"id": i} for i in other[:n]],
+            )
+        )
+    return out
+
+
+def check_unlinked(cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int], as_of: dt.date) -> list[Finding]:
+    """The linked source's completed games that this source has no row for, per scanned season.
+
+    A scraper that misses a day of games never lists them, so :func:`check_completeness` cannot see them; the
+    second source can. A few games never match between two sources, so what gates is a lost day
+    (:data:`LOST_DAY_GAMES`) or a season total above the source's ``max_unlinked`` share (and
+    :data:`UNLINKED_FLOOR`); fewer is a WARN. Only games older than ``freshness_days`` count: a busy weekend
+    takes the scraper days to work through, and :func:`check_freshness` covers a full stop.
+    """
+    link = cfg["schedule"].get("link")
+    if not link:
+        return []
+    due_by = as_of - dt.timedelta(days=int(cfg["freshness_days"]))
+    out = []
+    for season in seasons:
+        # The linked source's own completed games, once each: a row of ours it does not have is not counted.
+        due = sched.filter(
+            (pl.col("season") == season) & pl.col("linked_completed") & (pl.col("date") <= due_by)
+        ).unique(link["column"])
+        lost = due.filter(pl.col("id").is_null()).sort("date", descending=True)
+        if not lost.height:
+            continue
+        days = (
+            due.group_by("date")
+            .agg(pl.len().alias("games"), pl.col("id").is_null().sum().alias("lost"))
+            .filter((pl.col("games") >= LOST_DAY_GAMES) & (pl.col("lost") * 2 >= pl.col("games")))
+            .sort("date", descending=True)
+        )
+        limit = max(float(UNLINKED_FLOOR), float(cfg["max_unlinked"]) * due.height)
+        gated = days.height > 0 or lost.height > limit
+        what = f"season {season}: {lost.height}/{due.height} completed games of {link['source']} have no game here"
+        if days.height:
+            what += (
+                f", {days.height} whole day(s) of them ({', '.join(str(d) for d in days.get_column('date').head(5))})"
+            )
+        out.append(
+            _finding(
+                "raw_completeness",
+                Severity.ERROR if gated else Severity.WARN,
+                cfg,
+                f"{what} (limit {limit:.0f}): the scraper missed them, or the id crosswalk did not match them",
+                locator={
+                    "kind": "unlinked",
+                    "season": season,
+                    "linked_source": link["source"],
+                    "lost_days": [str(d) for d in days.get_column("date")],
+                },
+                expected=limit,
+                actual=lost.height,
+                metric=float(lost.height),
+                needs_judgment=not gated,
+                sample=[
+                    {link["column"]: r[link["column"]], "date": str(r["date"])}
+                    for r in lost.head(int(cfg["missing_sample"])).iter_rows(named=True)
+                ],
             )
         )
     return out
@@ -711,12 +783,18 @@ def check_freshness(
                 locator=loc,
                 metric=float(window.height),
                 sample=[
-                    {"id": r[fid], "date": str(r["date"])}
+                    {"id": r[fid] or r.get(cfg["schedule"].get("link", {}).get("column")), "date": str(r["date"])}
                     for r in window.sort("date", descending=True).head(5).iter_rows(named=True)
                 ],
             )
         ]
     lag = None if newest_cap is None or newest_done is None else float((newest_done - newest_cap).days)
+    if lag is not None and newest_cap is not None and newest_done is not None:
+        # Until a season's first capture, the lag runs from its opener, not from last season's final.
+        season = done.filter(pl.col("date") == newest_done).get_column("season").max()
+        opener = _max_date(done.filter(pl.col("season") == season).sort("date").head(1))
+        if opener is not None and newest_cap < opener:
+            lag = float((newest_done - opener).days + 1)
     sev = Severity.ERROR if lag is None or lag > n else Severity.INFO
     shown = "no capture of any completed game" if lag is None else f"{lag:g} day(s)"
     return [
@@ -776,12 +854,18 @@ def baseline_worse(path: tuple[str, ...], old: float, new: float) -> bool:
     every baseline value had one concrete type must not change type or empty out.
     A refresh that drops such a share below 1.0 silently stops that key being
     checked, so it is worse. Shares already below 1.0 move with every re-sample
-    and gate nothing, so their changes are not. A removed key or type is always
+    and gate nothing, so their changes are not. A file count falling below
+    :data:`MIN_REQUIRED_FILES` stops every required key of that level being
+    checked, so it is worse too. A removed key or type is always
     worse (:func:`~tools.validation.checks._refresh_guard.changes_for_the_worse`).
     """
-    if old < 1.0 or new >= old or not path:
+    if not path:
         return False
     leaf = path[-1]
+    if leaf == "n_files":
+        return new < MIN_REQUIRED_FILES <= old
+    if old < 1.0 or new >= old:
+        return False
     is_type = len(path) >= 2 and path[-2] == "types" and leaf not in _SOFT_TYPES
     return leaf in ("present", "always") or is_type
 
@@ -804,7 +888,14 @@ def _prepare(
     repo = RawRepo(checkout_path(cfg, root))
     fams = cfg["families"].values()
     extra = tuple(sorted({c for f in fams for c in (f.get("schedule_id"), f.get("inner_id_column")) if c}))
-    sched = load_schedule(repo, cfg["schedule"], extra)
+    linked = None
+    if "link" in cfg["schedule"]:
+        other = source_config(cfg["schedule"]["link"]["source"], config)
+        try:
+            linked = load_schedule(RawRepo(checkout_path(other, root)), other["schedule"])
+        except (OSError, ValueError, KeyError, RuntimeError, pl.exceptions.PolarsError) as exc:
+            raise RuntimeError(f"linked source {other['name']} ({other['repo']}) did not load: {exc}") from exc
+    sched = load_schedule(repo, cfg["schedule"], extra, linked)
     return cfg, repo, sched, scanned_seasons(sched, as_of, int(cfg["scan_seasons"]))
 
 
@@ -889,6 +980,7 @@ def run_source(
         findings += check_freshness(cfg, fam_name, fam, sched, captured, as_of, ahead)
         coverage["families"][fam_name] = {"listed": len(captured), "sampled": len(sample), "parsed": len(sigs)}
     findings += _one_per_cause(cfg, behind)
+    findings += check_unlinked(cfg, sched, seasons, as_of)
     fams = list(cfg["families"].items())
     for fam_name, fam in fams[1:]:
         first_name, first = fams[0]

@@ -1,0 +1,136 @@
+api: ufa
+docstring:
+  example_import: true
+  notes:
+  - 'Data from the Ultimate Frisbee Association''s documented stats API (the league was the AUDL until
+    2024). No key. sdv-py publishes no data from it: each call reads the API when you run it.'
+  - Seasons start in 2012. Team, player and game ids are the league's own short texts.
+  see_also:
+  - name: UFA API reference
+    note: the league's documentation, with every event type
+    url: https://docs.ufastats.com/
+endpoints:
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season (YYYY), several separated by commas, or ``all``.
+    name: season
+    query_key: years
+    required: true
+    type: int|str
+  - description: Team id, such as spiders, or several separated by commas.
+    name: team_id
+    query_key: teamIDs
+    type: str
+  - description: Division id, or several separated by commas.
+    name: division_id
+    query_key: divisionIDs
+    type: str
+  parser: parse_ufa_teams
+  path: /api/v1/teams
+  returns_schema: native/ufa/teams
+  short: teams
+  summary: Professional ultimate teams by season, with division, record and standing.
+- example_args:
+    season: 2026
+    team_id: spiders
+  extra_params:
+  - description: Season (YYYY), several separated by commas, or ``all``.
+    name: season
+    query_key: years
+    required: true
+    type: int|str
+  - description: Team id, such as spiders, or several separated by commas.
+    name: team_id
+    query_key: teamIDs
+    type: str
+  - description: Player id, such as bjagt, or several separated by commas.
+    name: player_id
+    query_key: playerIDs
+    type: str
+  parser: parse_ufa_players
+  path: /api/v1/players
+  returns_schema: native/ufa/players
+  short: players
+  summary: Players and the teams that rostered them, by season.
+- example_args:
+    date: 2026-08
+  extra_params:
+  - description: A date, month or year (2026-08), or a range (2026-06:2026-07).
+    name: date
+    query_key: date
+    type: str
+  - description: Game id, or several separated by commas.
+    name: game_id
+    query_key: gameIDs
+    type: str
+  - description: Team id, such as spiders, or several separated by commas.
+    name: team_id
+    query_key: teamIDs
+    type: str
+  - description: '``Upcoming``, ``Live`` or ``Final``, or several separated by commas.'
+    name: status
+    query_key: statuses
+    type: str
+  - description: Week, such as week-16, or several separated by commas.
+    name: week
+    query_key: weeks
+    type: str
+  parser: parse_ufa_games
+  path: /api/v1/games
+  returns_schema: native/ufa/games
+  short: games
+  summary: Games with teams, score, status, week, start time and place. Give ``date`` or ``game_id``.
+- example_args:
+    game_id: 2026-08-28-MIN-OAK
+  extra_params:
+  - description: Game id from ``ufa_games()``, such as 2026-08-28-MIN-OAK.
+    name: game_id
+    query_key: gameID
+    required: true
+    type: str
+  parser: parse_ufa_game_events
+  path: /api/v1/gameEvents
+  returns_schema: native/ufa/game_events
+  short: game_events
+  summary: 'Every event of a game with field coordinates: passes, goals, blocks, pulls and turnovers.'
+- example_args:
+    game_id: 2026-08-28-MIN-OAK
+  extra_params:
+  - description: Game id from ``ufa_games()``, such as 2026-08-28-MIN-OAK.
+    name: game_id
+    query_key: gameID
+    required: true
+    type: str
+  parser: parse_ufa_player_game_stats
+  path: /api/v1/playerGameStats
+  returns_schema: native/ufa/player_game_stats
+  short: player_game_stats
+  summary: Each player's statistics in a game.
+- example_args:
+    player_id: bjagt
+  extra_params:
+  - description: Player id, such as bjagt, or up to 100 separated by commas.
+    name: player_id
+    query_key: playerIDs
+    required: true
+    type: str
+  - description: Season (YYYY), or several separated by commas; omitted, every season.
+    name: season
+    query_key: years
+    type: int|str
+  parser: parse_ufa_player_stats
+  path: /api/v1/playerStats
+  returns_schema: native/ufa/player_stats
+  short: player_stats
+  summary: Players' statistics by season.
+getter_module: sportsdataverse.ultimate.ufa_runtime
+host: https://www.backend.ufastats.com
+module: ufa
+name_pattern: ufa_{short}
+parser_module: ultimate.ufa_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: ufa_

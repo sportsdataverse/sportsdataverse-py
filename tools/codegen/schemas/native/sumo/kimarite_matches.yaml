@@ -1,0 +1,45 @@
+schema: sumo_kimarite_matches
+kind: dataframe
+columns:
+- name: basho_id
+  type: integer
+  description: ''
+- name: division
+  type: character
+  description: ''
+- name: day
+  type: integer
+  description: ''
+- name: match_number
+  type: integer
+  description: ''
+- name: east_id
+  type: integer
+  description: ''
+- name: east_shikona
+  type: character
+  description: ''
+- name: east_rank
+  type: character
+  description: ''
+- name: west_id
+  type: integer
+  description: ''
+- name: west_shikona
+  type: character
+  description: ''
+- name: west_rank
+  type: character
+  description: ''
+- name: kimarite
+  type: character
+  description: ''
+- name: winner_id
+  type: integer
+  description: ''
+- name: winner_shikona
+  type: character
+  description: ''
+- name: loser_id
+  type: integer
+  description: ''

@@ -1,0 +1,120 @@
+{
+ "playoffBracket": {
+  "bracket_id": "1",
+  "playoffRound": [
+   {
+    "playoffGame": [
+     {
+      "away": {
+       "seed": "1",
+       "points": "155.52",
+       "franchise_id": "0009"
+      },
+      "home": {
+       "seed": "8",
+       "points": "163.78",
+       "franchise_id": "0010"
+      },
+      "game_id": "1"
+     },
+     {
+      "away": {
+       "seed": "2",
+       "points": "139.06",
+       "franchise_id": "0013"
+      },
+      "home": {
+       "franchise_id": "0008",
+       "points": "156.88",
+       "seed": "7"
+      },
+      "game_id": "2"
+     },
+     {
+      "away": {
+       "franchise_id": "0006",
+       "points": "141.52",
+       "seed": "3"
+      },
+      "home": {
+       "points": "114.88",
+       "franchise_id": "0004",
+       "seed": "6"
+      },
+      "game_id": "3"
+     },
+     {
+      "away": {
+       "seed": "4",
+       "points": "160.58",
+       "franchise_id": "0014"
+      },
+      "home": {
+       "seed": "5",
+       "franchise_id": "0011",
+       "points": "102.52"
+      },
+      "game_id": "4"
+     }
+    ],
+    "week": "14"
+   },
+   {
+    "week": "15",
+    "playoffGame": [
+     {
+      "away": {
+       "franchise_id": "0010",
+       "winner_of_game": "1",
+       "points": "162.48"
+      },
+      "game_id": "5",
+      "home": {
+       "winner_of_game": "4",
+       "points": "167.12",
+       "franchise_id": "0014"
+      }
+     },
+     {
+      "away": {
+       "winner_of_game": "2",
+       "points": "139.72",
+       "franchise_id": "0008"
+      },
+      "game_id": "6",
+      "home": {
+       "winner_of_game": "3",
+       "points": "114.08",
+       "franchise_id": "0006"
+      }
+     }
+    ]
+   },
+   {
+    "week": "16",
+    "playoffGame": {
+     "home": {
+      "points": "133.42",
+      "winner_of_game": "6",
+      "franchise_id": "0008"
+     },
+     "game_id": "7",
+     "away": {
+      "franchise_id": "0014",
+      "winner_of_game": "5",
+      "points": "162.04"
+     }
+    }
+   }
+  ]
+ },
+ "encoding": "utf-8",
+ "version": "1.0",
+ "_request": {
+  "season": "2020",
+  "L": "37920",
+  "BRACKET_ID": "1",
+  "TYPE": "playoffBracket",
+  "JSON": "1"
+ }
+}

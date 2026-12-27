@@ -1,0 +1,107 @@
+{
+ "encoding": "utf-8",
+ "version": "1.0",
+ "adp": {
+  "player": [
+   {
+    "maxPick": "34",
+    "draftSelPct": "67",
+    "draftsSelectedIn": "2349",
+    "minPick": "1",
+    "rank": "1",
+    "id": "16162",
+    "averagePick": "1.61"
+   },
+   {
+    "averagePick": "2.54",
+    "id": "16161",
+    "rank": "2",
+    "minPick": "1",
+    "draftsSelectedIn": "2396",
+    "draftSelPct": "68",
+    "maxPick": "29"
+   },
+   {
+    "draftsSelectedIn": "2377",
+    "draftSelPct": "68",
+    "maxPick": "49",
+    "rank": "3",
+    "minPick": "1",
+    "averagePick": "4.35",
+    "id": "15281"
+   },
+   {
+    "id": "14802",
+    "averagePick": "6.52",
+    "minPick": "1",
+    "rank": "4",
+    "maxPick": "50",
+    "draftSelPct": "69",
+    "draftsSelectedIn": "2435"
+   },
+   {
+    "id": "13589",
+    "averagePick": "7.08",
+    "draftsSelectedIn": "2315",
+    "draftSelPct": "66",
+    "maxPick": "94",
+    "rank": "5",
+    "minPick": "1"
+   },
+   {
+    "id": "13130",
+    "averagePick": "7.79",
+    "draftsSelectedIn": "2455",
+    "maxPick": "72",
+    "draftSelPct": "70",
+    "rank": "6",
+    "minPick": "1"
+   },
+   {
+    "maxPick": "180",
+    "draftSelPct": "62",
+    "draftsSelectedIn": "2182",
+    "minPick": "1",
+    "rank": "7",
+    "id": "16211",
+    "averagePick": "7.92"
+   },
+   {
+    "id": "16185",
+    "averagePick": "8.16",
+    "minPick": "1",
+    "rank": "8",
+    "draftSelPct": "61",
+    "maxPick": "144",
+    "draftsSelectedIn": "2147"
+   },
+   {
+    "averagePick": "8.85",
+    "id": "15715",
+    "maxPick": "79",
+    "draftSelPct": "68",
+    "draftsSelectedIn": "2402",
+    "minPick": "1",
+    "rank": "9"
+   },
+   {
+    "draftsSelectedIn": "2443",
+    "draftSelPct": "70",
+    "maxPick": "155",
+    "rank": "10",
+    "minPick": "1",
+    "id": "15287",
+    "averagePick": "9.63"
+   }
+  ],
+  "totalPicks": "1061",
+  "totalDrafts": "3489",
+  "timestamp": "1798330783"
+ },
+ "_request": {
+  "season": "2026",
+  "PERIOD": "AUG15",
+  "TYPE": "adp",
+  "JSON": "1"
+ }
+}

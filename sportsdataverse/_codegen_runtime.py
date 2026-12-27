@@ -12,8 +12,10 @@ import io
 import json
 import logging
 import numbers
+import re
 import time
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any, Callable, Dict, Iterator, List, Literal, Optional, TypeVar, cast, overload
 from urllib.parse import quote, urlsplit
@@ -730,6 +732,74 @@ def _get(
         if body is not None:
             kwargs[kind] = {k: v for k, v in body.items() if v is not None} if isinstance(body, dict) else body
     return _download_json(transport or download, url, params=clean, **kwargs)
+
+
+# Requests in flight at once while following links: ESPN Core v2 answers 403 under heavier load.
+_LINK_WORKERS = 10
+
+
+def _linked_ids(detail: dict) -> dict:
+    """``detail`` with the ``id`` of each link it holds, where the link names one.
+
+    A coach's ``team`` is ``{"$ref": ".../teams/5?lang=en"}``: it becomes ``{"$ref": ..., "id": 5}``. Only a link
+    to the plural of its own key counts, so ``college`` -> ``colleges/2000`` but not ``statistics/0``.
+    """
+    out = dict(detail)
+    for key, value in detail.items():
+        if isinstance(value, dict) and "id" not in value and isinstance(value.get("$ref"), str):
+            found = re.search(rf"/{re.escape(key)}s/(\d+)$", value["$ref"].split("?", 1)[0])
+            if found:
+                out[key] = {**value, "id": int(found.group(1))}
+    return out
+
+
+def _follow_links(payload: Any, **kwargs: Any) -> Any:
+    """A Core v2 list with the resource behind each ``{"$ref": url}`` item in the item's place.
+
+    ESPN lists venues, coaches, athletes, seasons and more as links only. Each distinct link is fetched once,
+    :data:`_LINK_WORKERS` at a time, with the caller's ``download`` arguments. An item keeps its own ``$ref``
+    and its place. An item that is not a bare link, and a payload without ``items``, come back as they are.
+
+    Raises:
+        AssetFetchError: no link could be read, and at least one failed for a reason other than a 404.
+
+    Warns:
+        UserWarning: some links could not be read. Their items stay links, so their other columns are null.
+    """
+    items = payload.get("items") if isinstance(payload, dict) else None
+    if not isinstance(items, list):
+        return payload
+    links = [
+        i["$ref"] if isinstance(i, dict) and set(i) == {"$ref"} and isinstance(i["$ref"], str) else None for i in items
+    ]
+    distinct = list(dict.fromkeys(link for link in links if link))
+    if not distinct:
+        return payload
+
+    def fetch(link: str) -> dict | Exception:
+        try:
+            detail = _download_json(download, re.sub(r"^http://", "https://", link), **kwargs)
+        except (NoDataError, AssetFetchError, ValueError) as exc:
+            return exc
+        return detail if isinstance(detail, dict) else AssetFetchError(f"{_where(link)} did not answer an object")
+
+    with ThreadPoolExecutor(max_workers=min(_LINK_WORKERS, len(distinct))) as pool:
+        answers = dict(zip(distinct, pool.map(fetch, distinct)))
+    failed = [a for a in answers.values() if isinstance(a, Exception)]
+    if failed:
+        broken = next((e for e in failed if isinstance(e, AssetFetchError)), None)
+        if broken is not None and len(failed) == len(distinct):
+            raise AssetFetchError(f"none of the {len(distinct)} links in the list could be read: {broken}") from broken
+        warnings.warn(
+            f"{len(failed)} of {len(distinct)} links could not be read, so those rows hold only the link: {failed[0]}",
+            UserWarning,
+            stacklevel=3,
+        )
+    followed = []
+    for item, link in zip(items, links):
+        detail = answers.get(link) if link else None
+        followed.append({**_linked_ids(detail), "$ref": link} if isinstance(detail, dict) else item)
+    return {**payload, "items": followed}
 
 
 def _integral(value: Any) -> int | None:
