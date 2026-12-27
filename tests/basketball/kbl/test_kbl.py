@@ -329,6 +329,9 @@ def test_an_empty_text_cast_is_asked_for_again(transport):
 
 def test_old_team_box_must_still_add_up(transport):
     box = _load("full/match__gmkey__team-record__S47G01N49.json")
+    transport({**_old_game(), f"/match/{GM}/team-record": _resp(body=[*box, box[0]])})
+    with pytest.raises(AssetFetchError, match="in 3 rows"):
+        rt._get(f"{API}/match/{GM}/team-record")
     box[0]["records"]["score"] += 1
     transport({**_old_game(), f"/match/{GM}/team-record": _resp(body=box)})
     with pytest.raises(AssetFetchError, match="team scores"):

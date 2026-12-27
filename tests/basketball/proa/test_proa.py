@@ -323,6 +323,10 @@ def test_an_old_game_without_a_whistle_is_over_at_the_end_of_its_last_period():
         tonight["info"]["date"] = f"{date.today() - timedelta(days=days):%d.%m.%Y}"
         with pytest.raises(P._NotParsed, match="not finished"):
             P.check_game(tonight)
+    overtime = copy.deepcopy(raw)  # its end is missing, the last mark is the fourth quarter's
+    [x for x in overtime["history"] if x[0] == 1][-1][2] = 5
+    with pytest.raises(P._NotParsed, match="not finished"):
+        P.check_game(overtime)
     tied = copy.deepcopy(raw)
     home, away = (next(x for x in tied["history"] if x[0] == 2 and x[2] == n) for n in (1, 2))
     away[3:12] = home[3:12]
@@ -347,6 +351,10 @@ def test_plays_sent_again_after_the_whistle_are_left_out(site):
     # the second copy has the right scores of the periods
     wrong = [*rows[:whistle], [*rows[whistle][:5], 0, 0]]
     site.pages["history"] = _packets([*wrong, *again, *rows[whistle + 1 :]])
+    assert proa.proa_pbp(game_id=2005820, return_parsed=False) == alone
+    # the second copy ends its last period twice, as a period and as the game
+    twice = [x for r in again for x in ([[*r[:4], 1, *r[5:]], r] if r[0] == 3 and r[4] == 2 else [r])]
+    site.pages["history"] = _packets([*wrong, *twice, *rows[whistle + 1 :]])
     assert proa.proa_pbp(game_id=2005820, return_parsed=False) == alone
     # a wrong score after the whistle does not replace a right one
     site.pages["history"] = _packets([*rows[: whistle + 1], [3, 10**8, 4, 0, 2, 0, 0], *rows[whistle + 1 :]])

@@ -301,8 +301,8 @@ def _check_team_record(where: str, ctx: Mapping[str, Any], rows: List[Any]) -> N
             raise AssetFetchError(f"{where}: a team-record row is not an object")
         got[row.get("tcode")] = _int_of(_obj(row.get("records")).get("score"))
     want = {ctx["home"]: ctx["totals"]["home"], ctx["away"]: ctx["totals"]["away"]}
-    if got != want:
-        raise AssetFetchError(f"{where}: team scores {got} are not the header's {want}")
+    if got != want or len(rows) != len(want):
+        raise AssetFetchError(f"{where}: team scores {got} in {len(rows)} rows are not the header's {want}")
 
 
 def _box_teams(rows: List[Mapping[str, Any]], box: List[Any]) -> List[Mapping[str, Any]]:
@@ -342,6 +342,20 @@ def _check_match_chart(where: str, ctx: Mapping[str, Any], body: Any, shooters: 
             )
 
 
+def _match_chart(where: str, gmkey: str, ctx: Dict[str, Any], body: Any, shooters: bool, **kw: Any) -> Any:
+    """The checked match chart, with the clubs of its shooters from the box score."""
+    shots = _rows(_obj(body).get("shootLog"))
+    if shooters and shots:
+        try:
+            with _rt._no_content_unknown(f"{where} (the clubs of its shooters)"):
+                box = _game_route("player_stat", gmkey, **kw)  # checked against the final score
+        except NoDataError as exc:  # there is a chart, so this is not "no data"
+            raise AssetFetchError(f"{where}: no box score to tell the clubs of its shooters: {exc}") from exc
+        body = {**body, "shootLog": _box_teams(shots, box)}
+    _check_match_chart(where, ctx, body, shooters)
+    return body
+
+
 def _game_route(name: str, gmkey: str, shooters: bool = True, **kw: Any) -> Any:
     """A game route of a final game, checked against its header.
 
@@ -375,16 +389,7 @@ def _game_route(name: str, gmkey: str, shooters: bool = True, **kw: Any) -> Any:
             raise NoDataError(f"{where}: the final game has no box score")
         (_check_player_stat if name == "player_stat" else _check_team_record)(where, ctx, rows)
         return rows
-    shots = _rows(_obj(body).get("shootLog"))
-    if shooters and shots:
-        try:
-            with _rt._no_content_unknown(f"{where} (the clubs of its shooters)"):
-                box = _game_route("player_stat", gmkey, **kw)  # checked against the final score
-        except NoDataError as exc:  # there is a chart, so this is not "no data"
-            raise AssetFetchError(f"{where}: no box score to tell the clubs of its shooters: {exc}") from exc
-        body = {**body, "shootLog": _box_teams(shots, box)}
-    _check_match_chart(where, ctx, body, shooters)
-    return body
+    return _match_chart(where, gmkey, ctx, body, shooters, **kw)
 
 
 # --- seasons, leagues -----------------------------------------------------------------------------------------------

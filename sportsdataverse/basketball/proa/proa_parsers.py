@@ -243,11 +243,11 @@ def first_copy(rows: list[list[Any]]) -> list[list[Any]]:
     new = sum((plays[1] - plays[0]).values())
     _need(not new, f"{len(ends)} final whistles, and {new} plays after the first that are not a copy")
     box = _final({"history": rows})
-    score = {(r[2], r[4]): r[5:] for r in rows if r[0] == 3 and r[4] in (1, 2)}
+    score = {r[2]: r[5:] for r in rows if r[0] == 3 and r[4] in (1, 2)}  # the last mark of a period, as in its table
     if tuple(map(sum, zip(*score.values()))) != box:
         score = {}
     rows = [r for i, r in enumerate(rows) if i <= ends[0] or r[0] not in (1, 3)]
-    rows = [[*r[:5], *score.get((r[2], r[4]), r[5:])] if r[0] == 3 else r for r in rows]
+    rows = [[*r[:5], *score.get(r[2], r[5:])] if r[0] == 3 and r[4] in (1, 2) else r for r in rows]
     made = _made(rows)
     _need(made == box, f"{len(ends)} final whistles, and {made} points up to the first, not {box}")
     return rows
@@ -270,7 +270,8 @@ def _over(raw: Any) -> bool:
     home, away = _final(raw)
     day = _de_date(raw["info"].get("date"))
     past = day is not None and day < date.today() - timedelta(days=1)  # it can still come, and be yesterday elsewhere
-    return past and home != away and bool(marks) and marks[-1][2] >= 4 and marks[-1][3:5] == [0, 1]
+    last = max([4, *(r[2] for r in _kind(raw, 1))])  # an end of the fourth quarter does not end an overtime
+    return past and home != away and bool(marks) and marks[-1][2] >= last and marks[-1][3:5] == [0, 1]
 
 
 def _kind(raw: Any, kind: int) -> list[list[Any]]:
