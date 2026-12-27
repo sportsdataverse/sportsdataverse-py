@@ -48,7 +48,7 @@ December 25: 14,783 passes in 228 games. Chosen: with the hit, 800 trees (the la
 ## Before it could ship
 
 1. Compare with our own ESPN plays: done, it fails and is no longer needed (last section).
-2. Saiem's yes: a new bundled model.
+2. Saiem's yes: a new bundled model. Asked for on December 26, 2026, for games in progress only (last section).
 
 ESPN's text has these words from week 8 of 2008 on. Earlier games would stay empty.
 
@@ -75,3 +75,15 @@ for the run before a fault in the script was corrected. Plays: `espn_nfl_pbp` as
   it agrees with nflverse's CPOE at 0.994 to 0.995 in 2023 to 2026 and is filled in every one; from 2006 to 2022 it is
   filled in 95% to 100%.
 - **Recommendation: bundle nothing.** What is left for this model is a game in progress, before its air yards arrive.
+
+## For games in progress
+
+Built on December 26, 2026 at Saiem's request: `nfl_play_text_cpoe()` in the package, and `train.py` here. The bundled
+model is the one tested on 2026 above, fitted on 2006 to 2025 and not refitted since. It never enters the box score or a
+published file: a game gets CPOE from air yards once those arrive.
+
+One change from the comparison above: a throw without a length is left out of a passer's estimate instead of scored. The
+model met such rows almost only as incompletions, so it read ESPN's own touchdown wording as a 46% catch (they are caught 80%
+to 93% of the time). It gives up nothing: on our own plays of 2026, 459 passer games of 15 or more throws, the estimate agrees
+with nflverse's CPOE at 0.918 (0.920 before). Half of those games are within 2.5 points of nflverse's number, one in ten is
+more than 6 points off, and the sign is the same in 86%.

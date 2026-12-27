@@ -62719,6 +62719,14 @@ nfl_game_script:
   season: Season of the aggregate.
   sec_per_play: Season mean of the per-game sec_per_play.
   team: Team abbreviation.
+nfl_play_text_cpoe:
+  pos_team: 'ESPN id of the passer''s team, as the processed plays hold it.'
+  passer_player_name: 'Passer, as the play text names them.'
+  Att: 'Pass attempts in the plays given.'
+  CPOE_att: 'Attempts the estimate scores: no spikes, and no throw whose text names no length.'
+  xComp: 'Completions expected on the scored attempts, from the play-text model.'
+  xCompPct: 'Expected completion percentage on the scored attempts, as a share from 0 to 1.'
+  CPOE: 'Estimated completion percentage over expected on the scored attempts, as a share: 0.05 is 5 points over. Not the CPOE from air yards that the finished box carries.'
 nfl_kicker_rating:
   exp_made: Sum of environment-adjusted make probabilities (expected makes).
   fg_att: Field-goal attempts.

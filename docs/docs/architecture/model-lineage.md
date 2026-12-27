@@ -20,7 +20,7 @@ at. "Byte-identical" means the bundled file's sha256 equals the GitHub release
 asset's `digest` (checked 2026-10-22; the CFB column is checked against a pin of the release on
 every PR and against the release itself nightly, see [Publishing a CFB model](#publishing-a-cfb-model)).
 
-## Bundled boosters (34)
+## Bundled boosters (35)
 
 ### CFB (`sportsdataverse/cfb/models/`, 11)
 
@@ -69,7 +69,7 @@ and gated on non-inferiority to the previous booster on the 2026 regular-season 
 against the outgoing fit on a fresh holdout, 2026 weeks 5-14, because R1's weeks 1-4 had already been spent
 choosing between arms.
 
-### NFL (`sportsdataverse/nfl/models/`, 11)
+### NFL (`sportsdataverse/nfl/models/`, 12)
 
 The trainers live in [`nfl-data`](https://github.com/sportsdataverse/nfl-data)
 under `python/model_training/` (read at `98cfb72`); its `models/REGISTRY.md` holds
@@ -86,6 +86,7 @@ the gates and cadence. All NFL boosters ship cards. Ten lack a retained local tr
 | `sportsdataverse/nfl/models/two_pt_model.ubj` | `decision_models` (per the nfl-data registry) | `c61e0d9ad1` | unverifiable (no release asset; bundle only) |
 | `sportsdataverse/nfl/models/qbr_model.ubj` | `akeaswaran/cfb_qbr` `qbr_xgb.R` (`ca94e63`, 2021; a CFB-trained model) | `2e52d0625a` (re-saved with feature names, trees unchanged) | n/a (no release) |
 | `sportsdataverse/nfl/models/nfl_playcall.ubj` | sdv-py `tools/models/nfl_scheme/train_playcall.py` (`04b729e6d2`) | `04b729e6d2` | n/a (bundle only) |
+| `sportsdataverse/nfl/models/play_text_cp_model.ubj` | sdv-py `tools/models/nfl_game_state_completion/train.py` (nflverse plays, 2006-2025; tested on 2026) | this PR | n/a (bundle only) |
 | `sportsdataverse/nfl/models/ot_wp_out.ubj` | nflfastR's overtime drive-outcome booster (nflfastR 7.0.0 `R/sysdata.rda` at `fd2334e9`, nflverse/nflfastR #644), exported by sdv-py `tools/models/nfl_ot_wp/export_nflfastr_ot_wp.R`; not refit | `6ae0045e79` | n/a (bundle only; byte-identical to the fd2334e9 export) |
 | `sportsdataverse/nfl/models/ot_wp_dur.ubj` | nflfastR's overtime drive-duration booster (same source and export) | `6ae0045e79` | n/a (bundle only; byte-identical to the fd2334e9 export) |
 
