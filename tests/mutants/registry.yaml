@@ -19078,7 +19078,7 @@
   finding: ACC-2026-0322
   file: sportsdataverse/nhl/nhl_war.py
   snippet: '    st = nhl_special_teams_value(pbp, shifts, league=league, xg_model=xg_model, _stints=_stints)'
-  mutant: '    st = nhl_special_teams_value(pbp, shifts, league=league, _stints=_stints)'
+  mutant: '    st = nhl_special_teams_value(pbp, shifts, league=league, xg_model="v1", _stints=_stints)'
   test: tests/nhl/test_nhl_impact_xg_model.py::test_war_v2_is_measured_against_the_v2_rates
   expected: kill
   note: The special-teams half of WAR must use the same model as the even-strength half.
