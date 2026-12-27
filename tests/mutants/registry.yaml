@@ -19586,6 +19586,66 @@
   expected: kill
   note: A junior whose feed carries an NHL player's birth date would become that NHL player.
 
+- id: stats-capture-refuses-another-seasons-answer
+  group: stats-season-answers
+  finding: NM-0941
+  file: sportsdataverse/scrape/stats/season_capture.py
+  snippet: '    if answers_other_season(payload, kwargs):'
+  mutant: '    if False:'
+  test: tests/scrape/test_stats_season_answers.py
+  expected: kill
+  note: The newest 30,000 games of all time would be filed under every season again.
+
+- id: stats-capture-asks-again-for-a-wrong-season-file
+  group: stats-season-answers
+  finding: NM-0941
+  file: sportsdataverse/scrape/stats/season_capture.py
+  snippet: '    return endpoint in _STORED_SEASON_UNCHECKED or not answers_other_season(_read_payload(path), kwargs)'
+  mutant: '    return True'
+  test: tests/scrape/test_stats_season_answers.py
+  expected: kill
+  note: A stored answer for another season would count as captured for good.
+
+- id: stats-playoffpicture-gets-its-season
+  group: stats-season-answers
+  finding: NM-0941
+  file: sportsdataverse/scrape/stats/endpoints.py
+  snippet: '        return f"2{season}"'
+  mutant: '        return str(season)'
+  test: tests/scrape/test_stats_season_answers.py
+  expected: kill
+  note: playoffpicture reads "2" + the START year; a bare year is no season to it.
+
+- id: ncaa-xwalk-parsed-game-beats-the-schedule-page
+  group: ncaa-xwalk-contested-games
+  finding: ACC-2026-0253
+  file: sportsdataverse/scrape/ncaa/espn_game_xwalk.py
+  snippet: '    both = pl.concat([parsed_schedule_side(root, league, season), ncaa_schedule_side(root, league, season)])'
+  mutant: '    both = pl.concat([ncaa_schedule_side(root, league, season), parsed_schedule_side(root, league, season)])'
+  test: tests/scrape/ncaa/test_espn_game_xwalk_in_season.py -k "real_contested"
+  expected: kill
+  note: A page that cuts "Ohio St." to "Ohio", or links a neighbor's contest, would name the teams.
+
+- id: ncaa-xwalk-final-picks-the-game-played
+  group: ncaa-xwalk-contested-games
+  finding: ACC-2026-0253
+  file: sportsdataverse/scrape/ncaa/espn_game_xwalk.py
+  snippet: '        pl.coalesce("same_final", "espn_game_id").alias("espn_game_id"),'
+  mutant: '        pl.coalesce("espn_game_id", "same_final").alias("espn_game_id"),'
+  test: tests/scrape/ncaa/test_espn_game_xwalk_in_season.py -k "real_contested"
+  expected: kill
+  note: A contest would keep ESPN's unplayed second copy of the game.
+
+- id: ncaa-xwalk-schedule-page-fills-a-missing-team
+  group: ncaa-xwalk-contested-games
+  finding: ACC-2026-0253
+  file: sportsdataverse/scrape/ncaa/espn_game_xwalk.py
+  snippet: '        .sort(missing, maintain_order=True)'
+  mutant: '        .sort(missing > 0, maintain_order=True)'
+  test: tests/scrape/ncaa/test_espn_game_xwalk_in_season.py -k "real_contested"
+  expected: kill
+  note: A parsed game without team ids would hide the one its schedule page has.
+
 - id: pr-evidence-failure
   group: pr-evidence
   finding: PR-2095

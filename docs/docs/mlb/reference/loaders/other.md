@@ -60,7 +60,7 @@ load_mlb_we_table(seasons=2024)
 Release: [mlb_game_state](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_game_state) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_game_state/mlb_wpa_{season}.parquet`
 
 :::caution[Coverage]
-One row per plate appearance, each value on its own play. Files downloaded before December 23, 2026 were wrong: each value sat one plate appearance late, with an extra closing row per game, so download them again (a cached copy too). game_id is text here and is the game_pk of the other MLB tables: cast it to Int64 before joining them.
+One row per plate appearance, each value on its own play, for the regular season and the postseason: join load_mlb_pbp's game_type to tell them apart. Files downloaded before December 27, 2026 hold the regular season only. Files downloaded before December 23, 2026 were wrong: each value sat one plate appearance late, with an extra closing row per game, so download them again (a cached copy too). game_id is text here and is the game_pk of the other MLB tables: cast it to Int64 before joining them.
 :::
 
 ### Returns {#load_mlb_wpa-returns}

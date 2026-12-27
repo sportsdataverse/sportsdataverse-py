@@ -213,3 +213,29 @@ def test_conflicting_results_for_one_game_raise():
     bad = pl.concat([results.head(1), results.head(1).with_columns(pl.col("home_score") + 1)])
     with pytest.raises(ValueError, match="5028"):
         mlb_win_expectancy(pbp, bad)
+
+
+def test_postseason_extra_innings_match_savant_without_the_automatic_runner():
+    """Postseason extra innings open with the bases empty, in years whose regular-season ones do not."""
+    pbp = pl.read_parquet(f"{FIXTURE_DIR}/pbp_postseason_extras_2024_2025.parquet")
+    states = pbp_base_out_states(pbp)
+    opens = states.filter(pl.col("at_bat_index") == pl.col("at_bat_index").min().over("game_id", "inning", "half"))
+    assert opens.filter(pl.col("inning") > 9).height == 20  # 813032 went 18 innings
+    assert opens["base_state"].unique().to_list() == ["___"]
+
+    results = (
+        pbp.sort("game_id", "at_bat_index")
+        .group_by("game_id", maintain_order=True)
+        .agg(
+            pl.col("result_home_score").last().alias("home_score"),
+            pl.col("result_away_score").last().alias("away_score"),
+        )
+    )
+    wpa = mlb_win_probability_added(mlb_win_expectancy(pbp, results)).join(pbp, on=["game_id", "at_bat_index"])
+    assert wpa.height == pbp.height == 236
+    extra = wpa.filter(pl.col("about_inning") > 9)
+    gap = (extra["wpa"] - extra["savant_delta_home_win_exp"]).abs()
+    assert (gap.len(), gap.null_count()) == (83, 0)
+    # observed 0.0007 on average and 0.0025 at most; valued with the automatic runner, 0.040 and 0.226
+    assert gap.mean() < 0.001
+    assert gap.max() < 0.004

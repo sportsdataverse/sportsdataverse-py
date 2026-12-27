@@ -12,7 +12,8 @@ play-by-play into expected points and win probability, a validator that checks a
 processed game against invariant rules, a win-expectancy benchmarking harness, and
 a set of season analytics built on the released play-by-play. Every bundled model and
 fitted constant names the script that produced it on the
-[Model lineage](../architecture/model-lineage.md) page.
+[Model lineage](../architecture/model-lineage.md) page. The [model write-ups](./models/index.md) say how some of the
+basketball, baseball, hockey and soccer models were tested, and what they can't do.
 
 ## NFL expected points and win probability
 
