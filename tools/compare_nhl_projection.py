@@ -33,8 +33,14 @@ import polars as pl
 from sportsdataverse._common_crosswalk_basketball import normalize_name
 from sportsdataverse.dl_utils import download
 from sportsdataverse.nhl.nhl_loaders import load_nhl_skater_boxscores
-from sportsdataverse.nhl.nhl_player_projection import HISTORY_SEASONS, project_skaters, skater_seasons
-from tools.fit_nhl_player_projection import bios, clustered
+from sportsdataverse.nhl.nhl_player_projection import (
+    HISTORY_SEASONS,
+    ages,
+    project_skaters,
+    skater_bios,
+    skater_seasons,
+)
+from tools.fit_nhl_player_projection import clustered
 
 #: Season, spreadsheet, and the name of its tab of top scorers. The post that links each one gives leave to copy it.
 SHEETS = {
@@ -79,9 +85,9 @@ def public_projection(season: int) -> pl.DataFrame:
     return his.rename({c: f"{c}_his" for c in his.columns if c not in ("name", "position_group")})
 
 
-def full_names(first: int, last: int) -> pl.DataFrame:
-    """``player_id``, ``name`` and ``position_group`` of every skater of those seasons: the boxscores hold initials."""
-    return bios(first, last).select(
+def full_names(bios: pl.DataFrame) -> pl.DataFrame:
+    """``player_id``, ``name`` and ``position_group`` from the bios report: the boxscores hold initials."""
+    return bios.select(
         "player_id",
         name="skater_full_name",
         position_group=pl.when(pl.col("position_code") == "D").then(pl.lit("D")).otherwise(pl.lit("F")),
@@ -108,7 +114,9 @@ def match(his: pl.DataFrame, names: pl.DataFrame) -> pl.DataFrame:
     return pl.concat(parts)
 
 
-def paired(seasons: pl.DataFrame, names: pl.DataFrame, his: pl.DataFrame, season: int) -> pl.DataFrame:
+def paired(
+    seasons: pl.DataFrame, names: pl.DataFrame, his: pl.DataFrame, births: pl.DataFrame, season: int
+) -> pl.DataFrame:
     """One row per skater both projected: ours, his (``_his``), last season (``_last``) and what happened (``_real``)."""
     stats = [*COLUMNS.values(), *FANTASY_COLUMNS.values()]
     totals = seasons.with_columns(points=pl.col("goals") + pl.col("assists"), games=pl.col("gp"))
@@ -118,7 +126,7 @@ def paired(seasons: pl.DataFrame, names: pl.DataFrame, his: pl.DataFrame, season
     )
     known = names.join(seasons.filter(pl.col("season") >= season - HISTORY_SEASONS), on="player_id", how="semi")
     found = match(his, known)
-    ours = project_skaters(seasons, season, season_games=82)
+    ours = project_skaters(seasons, season, ages(births, season), season_games=82)
     rank = pl.struct(-pl.col("points_last").fill_null(0), "player_id").rank("ordinal")
     everyone = ours.join(before, on="player_id", how="left").with_columns(top=rank <= TOP_SCORERS)
     rows = everyone.join(found.drop("name", "position_group"), on="player_id").join(after, on="player_id", how="left")
@@ -162,8 +170,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     first, last = min(args.seasons) - HISTORY_SEASONS, max(args.seasons)
     boxscores = pl.read_parquet(args.boxscores) if args.boxscores else load_nhl_skater_boxscores(range(first, last + 1))
-    seasons, names = skater_seasons(boxscores), full_names(first, last)
-    rows = pl.concat([paired(seasons, names, public_projection(s), s) for s in args.seasons])
+    seasons, bios = skater_seasons(boxscores), skater_bios(first, last)
+    names = full_names(bios)
+    rows = pl.concat([paired(seasons, names, public_projection(s), bios, s) for s in args.seasons])
     with pl.Config(tbl_cols=-1, tbl_rows=-1, tbl_width_chars=160, float_precision=3, tbl_hide_dataframe_shape=True):
         for label, part in (
             ("everyone both project", rows),

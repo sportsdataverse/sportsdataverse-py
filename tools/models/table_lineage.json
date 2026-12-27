@@ -23,6 +23,10 @@
     "sha256": "c7dc913e7188bfaefb4be7e6fbc7d5004034ad5d09dceeb706e0f0a4050f6561",
     "trainer": "tools/models/league_ports/fit_cricket_resource_surface.py"
   },
+  "hockeytech/models/hockey_league_translation.json": {
+    "sha256": "8bae7fdefde6d3958c816b71e740470fc500669d0ba20a0bb688c1f30ba9d77c",
+    "trainer": "tools/fit_hockey_league_translation.py"
+  },
   "mbb/models/mbb_archetypes.json": {
     "sha256": "34f4707e785a6a98e6d92557d77b1bcc8699442a5d94db99af2eef40caf7deef",
     "trainer": "tools/models/mbb_player_value/fit_archetypes.py"
