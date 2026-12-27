@@ -76,8 +76,6 @@ WIDGET = "widget.wh.geniussports.com"
 #: retry only adds load; the error is marked transient so a caller retries later.
 RETRY_STATUSES = frozenset({408, 429, 502, 503, 504})
 ATTEMPTS = 3
-#: The competition a schedule page names itself; the quotes are escaped inside the ``embednf`` envelope.
-_PAGE_COMP = re.compile(r'\bid\s*=\s*\\?"competitionId\\?"\s+value\s*=\s*\\?"(\d+)\\?"')
 _PAGE_ORG = re.compile(r"geniussports\.com\\?/(?:embednf\\?/)?(\w+)\\?/en\\?/")
 #: Public site-widget keys (embedded in each league site's page) -> the webcast ORG their games carry.
 WIDGET_KEYS: Dict[str, str] = {
@@ -193,6 +191,16 @@ def _page(kind: str, url: str, text: str) -> Dict[str, Any]:
         raise AssetFetchError(f"{_rt._where(url)}: not the page asked for: {exc}") from None
 
 
+def _schedule_competitions(kind: str, text: str) -> set[int]:
+    """Only active inputs identify a page. The embed envelope was validated by _page."""
+    from bs4 import BeautifulSoup
+
+    html = json.loads(text)["html"] if kind == "embednf" else text
+    page = BeautifulSoup(html, "html.parser")
+    values = (field.get("value") for field in page.find_all("input", id="competitionId"))
+    return {int(value) for value in values if isinstance(value, str) and value.isdecimal()}
+
+
 def _finished(body: Dict[str, Any]) -> bool:
     """A ``game`` / ``end`` row, or a scorer who closed the last period and not the game.
 
@@ -293,7 +301,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
         rec["_request"] = {"org": org}
     else:  # schedule / embednf
         org, comp_id = ids[0], int(ids[1])
-        named = {int(c) for c in _PAGE_COMP.findall(text)}
+        named = _schedule_competitions(kind, text)
         if named - {comp_id}:
             raise _wrong(url, "competition", sorted(named), comp_id)
         # A "To be determined" slot (an unfilled play-off game: FFBB 21849) has no team or match link, so it names

@@ -668,6 +668,18 @@ def test_a_page_whose_blocks_name_nothing_is_checked_by_its_own_competition_fiel
                 rt._get(LKL_URL)
 
 
+def test_comments_cannot_identify_or_contradict_a_schedule(answer):
+    page = json.loads(_html("embednf_LKL_28293_first3.json"))
+    field = '<input type = "hidden" id = "competitionId" value = "28293">'
+    assert page["html"].count(field) == 1
+    other = field.replace("28293", "28294")
+    answer(200, json.dumps({**page, "html": page["html"] + f"<!-- {other} -->"}))
+    assert len(rt._get(LKL_URL)["matches"]) == 3
+    answer(200, json.dumps({**page, "html": page["html"].replace(field, f"<!-- {field} -->")}))
+    with pytest.raises(AssetFetchError, match="names a competition"):
+        rt._get(LKL_URL)
+
+
 def test_a_page_that_names_another_competition_is_refused_whatever_its_blocks_say(answer):
     field = '<input type = "hidden" id = "competitionId" value = "{}"></body>'
     text = _html("hosted_ESAKE_34541_first3.html")
