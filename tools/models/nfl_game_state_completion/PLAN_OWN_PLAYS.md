@@ -34,3 +34,11 @@ It carries over if all five hold.
 The table of eight percentages, the simple alternative, is put through parts 4 and 5 as well, for comparison.
 
 A pass ships nothing. If the final check of the rebuild replaces a file, the comparison is run again on the new one.
+
+## Correction after the first run
+
+The first run (`result_own_plays_first_run.json`) failed parts 1 to 4. Part of that was this script's own fault. It
+dropped rows with `two_point_attempt`, but in our plays that flag sits on the touchdown throw before the try: all 324
+such rows of 2023 to 2026 that count as a pass attempt are touchdown throws or interceptions returned for touchdowns, and
+none is a throw on a try. The filter is removed. It was found by looking at the missing throws after seeing the result, so
+both runs are kept. No limit of the rule changed.

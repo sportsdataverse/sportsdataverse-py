@@ -32,7 +32,6 @@ COLUMNS = {
     "season": pl.Int32,
     "pass_attempt": pl.Boolean,
     "sack": pl.Boolean,
-    "two_point_attempt": pl.Boolean,
     "qb_spike": pl.Int64,
     "completion": pl.Float64,
     "passer_player_id": pl.Int64,
@@ -50,11 +49,13 @@ COLUMNS = {
 
 
 def our_passes(plays: pl.DataFrame) -> pl.DataFrame:
-    """Every pass thrown in our plays, with the columns ``study.passes`` gives nflverse's."""
+    """Every pass thrown in our plays, with the columns ``study.passes`` gives nflverse's.
+
+    ``two_point_attempt`` is not a filter: our row of a touchdown throw also carries the try that followed it.
+    """
     rows = plays.select(pl.col(c).cast(t) for c, t in COLUMNS.items()).filter(
         pl.col("pass_attempt").fill_null(value=False),
         ~pl.col("sack").fill_null(value=False),
-        ~pl.col("two_point_attempt").fill_null(value=False),
         pl.col("qb_spike").fill_null(0) == 0,
     )
     down, togo = pl.col("down"), pl.col("distance")
