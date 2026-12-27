@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 from functools import partial
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -39,7 +39,7 @@ _SCHEMA = {
 }
 
 
-def _load_recruits(seasons: "list[int]", league: str = "mens") -> pl.DataFrame:
+def _load_recruits(seasons: list[int], league: str = "mens") -> pl.DataFrame:
     """Resolve the season's recruiting class to a tidy frame (one HTTP call
     per recruit -- ESPN ships the class as a paginated ``$ref`` collection).
 
@@ -95,7 +95,7 @@ def _load_recruits(seasons: "list[int]", league: str = "mens") -> pl.DataFrame:
 
 @overload
 def mbb_recruiting_projection(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: Literal[False] = False,
@@ -104,7 +104,7 @@ def mbb_recruiting_projection(
 
 @overload
 def mbb_recruiting_projection(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: Literal[True],
@@ -112,11 +112,11 @@ def mbb_recruiting_projection(
 
 
 def mbb_recruiting_projection(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Expected freshman box-BPM per recruit + over/under-performance residual.
 
     Scores each recruit of the season's incoming class through the bundled

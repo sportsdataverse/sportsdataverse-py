@@ -832,7 +832,7 @@ teams.group_by("team_id").agg(pl.col("off_epv_per_poss").mean()).sort("off_epv_p
 
 ### wnba_expected_turnovers {#wnba_expected_turnovers}
 
-`wnba_expected_turnovers(season: 'str', *, base: "'Optional[pl.DataFrame]'" = None, player_mix: "'Optional[pl.DataFrame]'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_expected_turnovers(season: 'str', *, base: 'pl.DataFrame | None' = None, player_mix: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA expected turnovers / ball-security skill (`league_id="10"`).
 
@@ -845,8 +845,8 @@ to the women's league.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `season` | `str` |  | Season string, e.g. `"2024"`. |
-| `base` | `Optional[DataFrame]` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base`) frame. |
-| `player_mix` | `Optional[DataFrame]` | `None` | Injected Synergy player-level offensive mix. |
+| `base` | `DataFrame \| None` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base`) frame. |
+| `player_mix` | `DataFrame \| None` | `None` | Injected Synergy player-level offensive mix. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -865,7 +865,7 @@ print(t.sort("ball_security_skill", descending=True).head())
 
 ### wnba_foul_drawing {#wnba_foul_drawing}
 
-`wnba_foul_drawing(season: 'str', *, base: "'Optional[pl.DataFrame]'" = None, advanced: "'Optional[pl.DataFrame]'" = None, player_mix: "'Optional[pl.DataFrame]'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_foul_drawing(season: 'str', *, base: 'pl.DataFrame | None' = None, advanced: 'pl.DataFrame | None' = None, player_mix: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA foul-drawing / FT-generation (`league_id="10"`).
 
@@ -878,9 +878,9 @@ women's league.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `season` | `str` |  | Season string, e.g. `"2024"`. |
-| `base` | `Optional[DataFrame]` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base`) frame. |
-| `advanced` | `Optional[DataFrame]` | `None` | Injected `Advanced`-measure frame. |
-| `player_mix` | `Optional[DataFrame]` | `None` | Injected Synergy player-level offensive mix. |
+| `base` | `DataFrame \| None` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base`) frame. |
+| `advanced` | `DataFrame \| None` | `None` | Injected `Advanced`-measure frame. |
+| `player_mix` | `DataFrame \| None` | `None` | Injected Synergy player-level offensive mix. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

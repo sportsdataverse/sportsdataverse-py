@@ -18,7 +18,7 @@ producer repos feed them the persisted HTML their capture stages write.
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -42,12 +42,12 @@ _CONTEST_HREF_RE = re.compile(r"/contests/(\d+)/")
 _PLAYER_HREF_RE = re.compile(r"/players/(\d+)")
 _GAME_NUM_RE = re.compile(r"\((\d+)\)\s*$")
 
-TEAM_LIST_SCHEMA: "dict[str, pl.DataType]" = {
+TEAM_LIST_SCHEMA: dict[str, pl.DataType] = {
     "team_id": pl.Utf8,
     "team_name": pl.Utf8,
 }
 
-TEAM_SCHEDULE_SCHEMA: "dict[str, pl.DataType]" = {
+TEAM_SCHEDULE_SCHEMA: dict[str, pl.DataType] = {
     "team_id": pl.Utf8,
     "team_name": pl.Utf8,
     "date": pl.Utf8,
@@ -62,7 +62,7 @@ TEAM_SCHEDULE_SCHEMA: "dict[str, pl.DataType]" = {
     "attendance": pl.Int64,
 }
 
-TEAM_ROSTER_SCHEMA: "dict[str, pl.DataType]" = {
+TEAM_ROSTER_SCHEMA: dict[str, pl.DataType] = {
     "team_id": pl.Utf8,
     "team_name": pl.Utf8,
     "player_id": pl.Utf8,
@@ -94,14 +94,12 @@ _ROSTER_COLMAP = {
 }
 
 
-def _finish(
-    rows: "list[dict]", schema: "dict[str, pl.DataType]", return_as_pandas: bool
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+def _finish(rows: list[dict], schema: dict[str, pl.DataType], return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     df = pl.DataFrame(rows, schema=schema) if rows else pl.DataFrame(schema=schema)
     return _as_pandas(df) if return_as_pandas else df
 
 
-def parse_ncaa_team_list(html: str, *, return_as_pandas: bool = False) -> "Union[pl.DataFrame, pd.DataFrame]":
+def parse_ncaa_team_list(html: str, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``team/inst_team_list`` page -> one row per team.
 
     Args:
@@ -127,8 +125,8 @@ def parse_ncaa_team_list(html: str, *, return_as_pandas: bool = False) -> "Union
     from bs4 import BeautifulSoup
 
     soup = BeautifulSoup(html or "", "html.parser")
-    rows: "list[dict]" = []
-    seen: "set[str]" = set()
+    rows: list[dict] = []
+    seen: set[str] = set()
     for a in soup.select('a[href*="/teams/"]'):
         m = _TEAM_HREF_RE.search(a.get("href") or "")
         name = a.get_text(" ", strip=True)
@@ -140,10 +138,10 @@ def parse_ncaa_team_list(html: str, *, return_as_pandas: bool = False) -> "Union
 
 def parse_ncaa_team_schedule(
     html: str,
-    team_id: "Optional[str]" = None,
+    team_id: str | None = None,
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a team page's schedule table -> one row per game.
 
     Args:
@@ -182,7 +180,7 @@ def parse_ncaa_team_schedule(
         # survive because the record marker requires digits.
         team_name = re.sub(r"\s*\([\d\-]+\).*$", "", header.get_text(" ", strip=True)) or None
     table = soup.find("table")
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     if table is not None:
         for tr in table.find_all("tr"):
             # Header rows are <th>-only, and there can be more than one: older
@@ -224,10 +222,10 @@ def parse_ncaa_team_schedule(
 
 def parse_ncaa_team_roster(
     html: str,
-    team_id: "Optional[str]" = None,
+    team_id: str | None = None,
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a team roster page -> one row per player.
 
     Header-keyed (teams vary in which columns they publish); ``player_id``
@@ -263,7 +261,7 @@ def parse_ncaa_team_roster(
     if header:
         team_name = re.sub(r"\s*\([\d\-]+\).*$", "", header.get_text(" ", strip=True)) or None
     table = soup.find("table", id=re.compile(r"^rosters_form_players_.*_data_table$"))
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     if table is not None:
         trs = table.find_all("tr")
         if trs:

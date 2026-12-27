@@ -32,7 +32,8 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any, Literal, Optional, Protocol, Sequence, Union, overload
+from typing import Any, Literal, Protocol, overload
+from collections.abc import Sequence
 
 import polars as pl
 
@@ -51,7 +52,7 @@ __all__ = [
 #: bigballR ``get_shot_locations`` output contract → sdv-py snake_case
 #: (``Half_Status`` → ``period`` / ``Time`` → ``clock``, mirroring the pbp
 #: contract in ``tests/mbb/_bigballr_oracle.PBP_RENAME``).
-SHOTS_RENAME: "dict[str, str]" = {
+SHOTS_RENAME: dict[str, str] = {
     "ID": "game_id",
     "Half_Status": "period",
     "Time": "clock",
@@ -65,7 +66,7 @@ SHOTS_RENAME: "dict[str, str]" = {
 }
 
 #: Output contract dtypes. ``game_id`` stays Utf8 (opaque contest id).
-SHOTS_SCHEMA: "dict[str, type[pl.DataType]]" = {
+SHOTS_SCHEMA: dict[str, type[pl.DataType]] = {
     "game_id": pl.Utf8,
     "period": pl.Int64,
     "clock": pl.Utf8,
@@ -80,7 +81,7 @@ SHOTS_SCHEMA: "dict[str, type[pl.DataType]]" = {
 
 #: ``(n_regulation_periods, regulation_period_seconds, ot_period_seconds)``
 #: — MBB halves; the WBB model comes from ``wbb_period_model(season)``.
-_MBB_PERIOD_MODEL: "tuple[int, int, int]" = (2, 1200, 300)
+_MBB_PERIOD_MODEL: tuple[int, int, int] = (2, 1200, 300)
 
 #: One shot per line: ``addShot(<8 comma-separated fields>);`` (R ``:14``,
 #: PCRE ``(?<=addShot\().+?(?=\);)`` per line — capture-group rewrite, no
@@ -89,7 +90,7 @@ _ADD_SHOT_RE = re.compile(r"addShot\((.+?)\);")
 
 #: Suffix-comma fixes BEFORE the field split, in R's exact order (``:17-21``;
 #: the ``", II"`` rule intentionally shadows ``", III"``/``", IV"``).
-_SUFFIX_FIXES: "tuple[tuple[str, str], ...]" = (
+_SUFFIX_FIXES: tuple[tuple[str, str], ...] = (
     (", Jr.", " Jr."),
     (", JR.", " JR."),
     (", II", " II"),
@@ -119,7 +120,7 @@ _BASKET_X_RIGHT = 88.75
 _BASKET_Y = 25.0
 
 
-def _float_or_none(x: str) -> Optional[float]:
+def _float_or_none(x: str) -> float | None:
     """R ``as.numeric`` — unparseable becomes missing, never raises."""
     try:
         return float(x)
@@ -135,7 +136,7 @@ def parse_ncaa_bb_shots(
     html: str,
     game_id: str,
     *,
-    period_model: "tuple[int, int, int]" = _MBB_PERIOD_MODEL,
+    period_model: tuple[int, int, int] = _MBB_PERIOD_MODEL,
 ) -> pl.DataFrame:
     """Parse one box-score page's ``addShot`` JS calls into the shots frame.
 
@@ -187,14 +188,14 @@ def parse_ncaa_bb_shots(
     """
     n_reg, reg_len, ot_len = period_model
 
-    periods: "list[Optional[int]]" = []
-    clocks: "list[Optional[str]]" = []
-    game_seconds: "list[Optional[int]]" = []
-    teams: "list[Optional[str]]" = []
-    players: "list[Optional[str]]" = []
-    results: "list[str]" = []
-    xs: "list[Optional[float]]" = []
-    ys: "list[Optional[float]]" = []
+    periods: list[int | None] = []
+    clocks: list[str | None] = []
+    game_seconds: list[int | None] = []
+    teams: list[str | None] = []
+    players: list[str | None] = []
+    results: list[str] = []
+    xs: list[float | None] = []
+    ys: list[float | None] = []
 
     if isinstance(html, bytes):  # parse_html (the other ports) reads bytes too
         html = html.decode("utf-8", "replace")
@@ -219,7 +220,7 @@ def parse_ncaa_bb_shots(
         clock_m = _CLOCK_RE.search(desc)
         if clock_m is None or period is None:
             clock = None
-            secs: Optional[int] = None
+            secs: int | None = None
         else:
             clock = clock_m.group(0)
             elapsed_end = min(period, n_reg) * reg_len + max(period - n_reg, 0) * ot_len
@@ -281,28 +282,28 @@ class _SupportsFetchGameBox(Protocol):
 
 @overload
 def ncaa_mbb_shot_locations(
-    game_ids: "Sequence[object]",
+    game_ids: Sequence[object],
     *,
-    fetcher: Optional[_SupportsFetchGameBox] = ...,
+    fetcher: _SupportsFetchGameBox | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
 
 @overload
 def ncaa_mbb_shot_locations(
-    game_ids: "Sequence[object]",
+    game_ids: Sequence[object],
     *,
-    fetcher: Optional[_SupportsFetchGameBox] = ...,
+    fetcher: _SupportsFetchGameBox | None = ...,
     return_as_pandas: Literal[True],
 ) -> Any: ...
 
 
 def ncaa_mbb_shot_locations(
-    game_ids: "Sequence[object]",
+    game_ids: Sequence[object],
     *,
-    fetcher: Optional[_SupportsFetchGameBox] = None,
+    fetcher: _SupportsFetchGameBox | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, Any]":
+) -> pl.DataFrame | Any:
     """Scrape MBB shot locations for one or more games (bigballR
     ``get_shot_locations``, ``get_shot_locations.R:3-89``).
 
@@ -346,12 +347,12 @@ def ncaa_mbb_shot_locations(
 
 
 def _shot_locations(
-    game_ids: "Sequence[object]",
-    period_model: "tuple[int, int, int]",
-    fetcher: Optional[_SupportsFetchGameBox],
+    game_ids: Sequence[object],
+    period_model: tuple[int, int, int],
+    fetcher: _SupportsFetchGameBox | None,
     return_as_pandas: bool,
     log: logging.Logger = logger,
-) -> "Union[pl.DataFrame, Any]":
+) -> pl.DataFrame | Any:
     """The shots driver behind ``ncaa_mbb_shot_locations`` and ``ncaa_wbb_shot_locations`` (B-L26).
 
     The leagues differ only in ``period_model``: MBB halves, WBB the model for the season's era.
@@ -360,8 +361,8 @@ def _shot_locations(
     # R :5 drops NAs; NaN and non-integral floats map to None, 6470186.0 -> "6470186"
     ids = [g for g in map(_utf8_id, game_ids) if g is not None]
 
-    def _run(f: _SupportsFetchGameBox) -> "list[pl.DataFrame]":
-        frames: "list[pl.DataFrame]" = []
+    def _run(f: _SupportsFetchGameBox) -> list[pl.DataFrame]:
+        frames: list[pl.DataFrame] = []
         for gid in ids:
             df = parse_ncaa_bb_shots(f.fetch_game_box(gid), gid, period_model=period_model)
             found = sorted({t for t in df["team"].to_list() if t is not None})
@@ -411,13 +412,13 @@ def ncaa_mbb_join_pbp_shots(
     shots: pl.DataFrame,
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, Any]": ...
+) -> pl.DataFrame | Any: ...
 def ncaa_mbb_join_pbp_shots(
     pbp: pl.DataFrame,
     shots: pl.DataFrame,
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, Any]":
+) -> pl.DataFrame | Any:
     """Attach shot-chart coordinates to play-by-play rows (bigballR
     ``join_pbp_shots``, ``get_shot_locations.R:93-135``).
 

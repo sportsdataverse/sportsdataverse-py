@@ -45,7 +45,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Optional, Sequence, Union
+from typing import Any
+from collections.abc import Sequence
 
 import pandas as pd
 import polars as pl
@@ -122,7 +123,7 @@ def _join(prefix: str, key: str) -> str:
     return prefix + "_" + key
 
 
-def _flatten(obj: Dict[str, Any], prefix: str, out: Dict[str, Any], skip: Optional[str] = None) -> None:
+def _flatten(obj: dict[str, Any], prefix: str, out: dict[str, Any], skip: str | None = None) -> None:
     """Flatten ``obj`` into ``out`` (first occurrence of a column wins); lists become JSON cells."""
     for key in sorted(obj):
         if key == skip:
@@ -135,7 +136,7 @@ def _flatten(obj: Dict[str, Any], prefix: str, out: Dict[str, Any], skip: Option
             out[col] = json.dumps(value) if isinstance(value, list) else value
 
 
-def _shape(values: List[Any], shape: Dict[str, Any]) -> Dict[str, Any]:
+def _shape(values: list[Any], shape: dict[str, Any]) -> dict[str, Any]:
     """Merge the key structure of every dict in ``values`` into ``shape`` (nested dicts)."""
     for value in values:
         if isinstance(value, dict):
@@ -146,7 +147,7 @@ def _shape(values: List[Any], shape: Dict[str, Any]) -> Dict[str, Any]:
     return shape
 
 
-def _flatten_by(obj: Dict[str, Any], shape: Dict[str, Any], prefix: str, out: Dict[str, Any]) -> None:
+def _flatten_by(obj: dict[str, Any], shape: dict[str, Any], prefix: str, out: dict[str, Any]) -> None:
     """Flatten ``obj`` along the merged ``shape`` (sorted keys; absent leaves are ``None``)."""
     for key in sorted(shape):
         value = obj.get(key)
@@ -161,7 +162,7 @@ def _singular(list_key: str) -> str:
     return underscore(list_key[:-1] if list_key.endswith("s") else list_key)
 
 
-def _row_list(node: Dict[str, Any], table: Optional[str]) -> Optional[str]:
+def _row_list(node: dict[str, Any], table: str | None) -> str | None:
     """The key of the row list to descend into at ``node``, or ``None`` when ``node`` is a row."""
     for key in sorted(node):
         if isinstance(node[key], list) and (key in _DESCEND or key == table):
@@ -170,16 +171,16 @@ def _row_list(node: Dict[str, Any], table: Optional[str]) -> Optional[str]:
 
 
 def _explode(
-    node: Dict[str, Any],
+    node: dict[str, Any],
     list_key: str,
     prefix: str,
-    carried: Dict[str, Any],
+    carried: dict[str, Any],
     leaves: set,
-    table: Optional[str],
-    rows: List[Dict[str, Any]],
+    table: str | None,
+    rows: list[dict[str, Any]],
 ) -> None:
     """Carry ``node``'s scalars (under ``prefix``) and recurse into ``node[list_key]``."""
-    own: Dict[str, Any] = {}
+    own: dict[str, Any] = {}
     _flatten(node, prefix, own, skip=list_key)
     for col, value in own.items():
         leaf = col[len(prefix) :].lstrip("_")
@@ -199,7 +200,7 @@ def _explode(
             _explode(element, next_key, child_prefix, carried, leaves, table, rows)
 
 
-def _rows(raw: Any, table: Optional[str]) -> List[Dict[str, Any]]:
+def _rows(raw: Any, table: str | None) -> list[dict[str, Any]]:
     mrdata = raw.get("MRData") if isinstance(raw, dict) else None
     if not isinstance(mrdata, dict):
         return []
@@ -210,18 +211,18 @@ def _rows(raw: Any, table: Optional[str]) -> List[Dict[str, Any]]:
     list_key = next((k for k in sorted(node) if isinstance(node[k], list)), None)
     if list_key is None:
         return []
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     _explode(node, list_key, "", {}, set(), table, rows)
     return rows
 
 
 def parse_f1_mrdata(
-    raw: Union[Dict[str, Any], None],
-    table: Optional[str] = None,
+    raw: dict[str, Any] | None,
+    table: str | None = None,
     *,
     return_as_pandas: bool = False,
-    columns: Optional[Sequence[str]] = None,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+    columns: Sequence[str] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """Flatten a Jolpica / Ergast ``MRData`` envelope into a tidy frame.
 
     Covers every ``f1`` route: the row list is found by descending from the
@@ -269,7 +270,7 @@ def parse_f1_mrdata(
     if not rows:
         empty = pl.DataFrame({c: pl.Series(c, [], dtype=pl.String) for c in columns or []})
         return as_output(_typed(empty), return_as_pandas=return_as_pandas)
-    cols: List[str] = []
+    cols: list[str] = []
     for row in rows:
         cols.extend(c for c in row if c not in cols)
     df = pl.DataFrame(

@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Union
+from typing import Any, Union
 
 import pandas as pd
 import polars as pl
@@ -91,7 +91,7 @@ def _pin_id_columns(frame: pl.DataFrame) -> pl.DataFrame:
     return frame
 
 
-def _rows_to_frame(rows: List[Any]) -> pl.DataFrame:
+def _rows_to_frame(rows: list[Any]) -> pl.DataFrame:
     """Flatten a list of JSON records into a tidy polars frame.
 
     Mirrors the On3/247 flatteners: ``json_normalize`` for nested dicts,
@@ -107,8 +107,8 @@ def _rows_to_frame(rows: List[Any]) -> pl.DataFrame:
         return pl.DataFrame({"value": [None if r is None else str(r) for r in rows]})
     normalized = [r if isinstance(r, dict) else {"value": r} for r in rows]
     df = _json_normalize(normalized, sep="_")
-    seen: Dict[str, int] = {}
-    cols: List[str] = []
+    seen: dict[str, int] = {}
+    cols: list[str] = []
     for c in df.columns:
         name = underscore(re.sub(r"\W+", "_", str(c))).strip("_")
         if name in seen:
@@ -134,7 +134,7 @@ def _rows_to_frame(rows: List[Any]) -> pl.DataFrame:
     return _pin_id_columns(pl.from_pandas(df))
 
 
-def _descend(node: Any) -> List[Any]:
+def _descend(node: Any) -> list[Any]:
     """Walk down single-key wrapper levels to the list of row records.
 
     Yahoo wraps rows in one or more single-key envelopes: ``leagues`` is a
@@ -171,7 +171,7 @@ def _descend(node: Any) -> List[Any]:
         return []
 
 
-def _tables(raw: Any) -> Dict[str, pl.DataFrame]:
+def _tables(raw: Any) -> dict[str, pl.DataFrame]:
     """``{snake_cased data key: frame}`` for a shangrila envelope (``{}`` when malformed).
 
     Keyed by the TOP-LEVEL ``data`` key rather than the key the rows were finally
@@ -274,7 +274,7 @@ def parse_yahoo_shangrila_tables(
     raw: Any,
     *,
     return_as_pandas: bool = False,
-) -> Dict[str, Frame]:
+) -> dict[str, Frame]:
     """Parse a multi-collection shangrila payload into one frame per collection.
 
     Used by the 26 queries whose ``data`` object carries more than one collection

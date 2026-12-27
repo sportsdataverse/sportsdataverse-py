@@ -39,7 +39,7 @@ print(season)
 
 ### pwhl_season_id {#pwhl_season_id}
 
-`pwhl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All PWHL seasons with end-year + game-type labels (HockeyTech `seasons`).
 

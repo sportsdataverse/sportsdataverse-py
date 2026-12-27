@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import io
 import logging
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -61,7 +61,7 @@ __all__ = [
 # No "St. Thomas" entry: ESPN now lists team 2900 as plain "St. Thomas", the
 # name Torvik and KenPom already use.
 # ---------------------------------------------------------------------------
-BART_ALIAS: Dict[str, str] = {
+BART_ALIAS: dict[str, str] = {
     "Mississippi": "Ole Miss",
     "Connecticut": "UConn",
     "McNeese St.": "McNeese",
@@ -108,7 +108,7 @@ BART_ALIAS: Dict[str, str] = {
 # Every Torvik alias also applies to KenPom (same terse style); the last four
 # handle KenPom-specific divergences.
 # ---------------------------------------------------------------------------
-KP_ALIAS: Dict[str, str] = {
+KP_ALIAS: dict[str, str] = {
     # shared with Torvik
     "Mississippi": "Ole Miss",
     "Connecticut": "UConn",
@@ -161,7 +161,7 @@ KP_ALIAS: Dict[str, str] = {
 # .mbb_fox_display_alias). Both sides are already normalized keys. No
 # "st thomas tommies" entry: Fox's "St. Thomas Tommies" already matches ESPN.
 # ---------------------------------------------------------------------------
-FOX_DISPLAY_ALIAS: Dict[str, str] = {
+FOX_DISPLAY_ALIAS: dict[str, str] = {
     # Fox drops "University", uses shortened or alternative forms
     "american eagles": "american university eagles",
     "appalachian state mountaineers": "app state mountaineers",
@@ -246,15 +246,15 @@ SCHEDULE_COLUMNS = [
 ]
 
 
-def _apply_alias(values: List[Optional[str]], table: Dict[str, str]) -> List[Optional[str]]:
+def _apply_alias(values: list[str | None], table: dict[str, str]) -> list[str | None]:
     return [table.get(v, v) if v is not None else v for v in values]
 
 
-def _bart_keys(values: List[Optional[str]]) -> List[str]:
+def _bart_keys(values: list[str | None]) -> list[str]:
     return [normalize_college_team(v) for v in _apply_alias(values, BART_ALIAS)]
 
 
-def _kp_keys(values: List[Optional[str]]) -> List[str]:
+def _kp_keys(values: list[str | None]) -> list[str]:
     return [normalize_college_team(v) for v in _apply_alias(values, KP_ALIAS)]
 
 
@@ -293,7 +293,7 @@ def _kp_keys(values: List[Optional[str]]) -> List[str]:
 #
 # The file is append-only by season, so the diff is the new year's rows.
 # ---------------------------------------------------------------------------
-_KP_TEAMS_CACHE: Dict[str, pl.DataFrame] = {}
+_KP_TEAMS_CACHE: dict[str, pl.DataFrame] = {}
 
 
 def _kenpom_teams(season: int) -> pl.DataFrame:
@@ -334,7 +334,7 @@ def _kenpom_teams(season: int) -> pl.DataFrame:
 # read as null. The names are season-agnostic, as the 2023 source recorded
 # them (some predate a rename).
 # ---------------------------------------------------------------------------
-_TEAM_NAMES_CACHE: Dict[str, pl.DataFrame] = {}
+_TEAM_NAMES_CACHE: dict[str, pl.DataFrame] = {}
 
 
 def _team_names() -> pl.DataFrame:
@@ -352,9 +352,9 @@ def _team_names() -> pl.DataFrame:
 
 def _assemble_team_crosswalk(
     espn: pl.DataFrame,
-    fox: Optional[pl.DataFrame],
-    bart: Optional[pl.DataFrame],
-    kp: Optional[pl.DataFrame],
+    fox: pl.DataFrame | None,
+    bart: pl.DataFrame | None,
+    kp: pl.DataFrame | None,
     season: int,
 ) -> pl.DataFrame:
     """Pure assembler behind :func:`mbb_team_crosswalk` (no network).
@@ -496,7 +496,7 @@ def _assemble_schedule_crosswalk(
         ``pl.DataFrame`` with :data:`SCHEDULE_COLUMNS`.
     """
     lookup = team_xwalk.filter(pl.col("bart_team").is_not_null())
-    resolve: Dict[str, int] = {}
+    resolve: dict[str, int] = {}
     for key, tid in zip(_bart_keys(lookup["bart_team"].to_list()), lookup["espn_team_id"].to_list()):
         resolve.setdefault(key, tid)
 
@@ -563,16 +563,16 @@ def _assemble_schedule_crosswalk(
 
 
 def mbb_team_crosswalk(
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
-    fox: Optional[pl.DataFrame] = None,
-    bart: Optional[pl.DataFrame] = None,
-    kenpom: Optional[pl.DataFrame] = None,
+    fox: pl.DataFrame | None = None,
+    bart: pl.DataFrame | None = None,
+    kenpom: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
     strict: bool = False,
     yahoo: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Build the MBB cross-source team crosswalk (ESPN / Fox / Torvik / KenPom / Yahoo).
 
     One row per ESPN team, keyed on ``espn_team_id``. Fox joins on the
@@ -690,16 +690,16 @@ def mbb_team_crosswalk(
 
 
 def mbb_schedule_crosswalk(
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
     return_as_pandas: bool = False,
     strict: bool = False,
     fox: bool = False,
     yahoo: bool = False,
-    bart: Optional[pl.DataFrame] = None,
-    bart_games: Optional[pl.DataFrame] = None,
+    bart: pl.DataFrame | None = None,
+    bart_games: pl.DataFrame | None = None,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Build the MBB cross-source schedule crosswalk (ESPN / Torvik / Fox / Yahoo).
 
     One row per game. Dates reduce to the Eastern-Time game date before
@@ -782,13 +782,13 @@ def mbb_schedule_crosswalk(
 
 
 def mbb_player_crosswalk(
-    season: Optional[int] = None,
+    season: int | None = None,
     min_confidence: float = 0.92,
     *,
     return_as_pandas: bool = False,
     strict: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Build the MBB cross-source player crosswalk (ESPN / Fox).
 
     One row per ESPN athlete per team. Fox is matched by normalized name
@@ -844,7 +844,7 @@ def mbb_player_crosswalk(
     season = int(season) if season is not None else most_recent_mbb_season()
     # Only the ESPN / Fox team ids are read, so skip Torvik (403s datacenter IPs).
     team_xwalk = mbb_team_crosswalk(season=season, bart=pl.DataFrame(), strict=strict, **kwargs)
-    frames: List[pl.DataFrame] = []
+    frames: list[pl.DataFrame] = []
     espn_tally = FetchTally("espn_mbb_team_roster", strict=strict)
     fox_tally = FetchTally("fox_mbb_team_roster", strict=strict)
     for row in team_xwalk.iter_rows(named=True):

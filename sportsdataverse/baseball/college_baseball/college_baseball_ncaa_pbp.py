@@ -27,7 +27,7 @@ clauses.
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 from bs4 import BeautifulSoup
@@ -156,7 +156,7 @@ def _to_past(text: str) -> str:
     return _PRESENT_VERB_RE.sub(lambda m: _PRESENT_TO_PAST.get(m.group(1), m.group(1)), text)
 
 
-def _is_present_tense(descs: "list[str]") -> bool:
+def _is_present_tense(descs: list[str]) -> bool:
     """A page (one call's rows) is present-tense when its present-tense verb rows outnumber the past-tense ones."""
     present = sum(bool(_PRESENT_VERB_RE.search(d)) for d in descs)
     return present > sum(bool(_PAST_VERB_RE.search(d)) for d in descs)
@@ -194,7 +194,7 @@ _COMMENT_RE = re.compile(
 )
 
 
-def _runner_out(clause: str) -> "str | None":
+def _runner_out(clause: str) -> str | None:
     """How a runner clause ends in an out: ``caught_stealing``, ``pickoff``, plain ``out``, or None (safe)."""
     low = clause.lower()
     if not _OUT_RE.search(low) and (not _BARE_RUNNER_OUT_RE.match(clause) or re.search(r"\badvanced\b|\bstole\b", low)):
@@ -270,7 +270,7 @@ def _name_closes(name: str, clause: str) -> bool:
     return re.search(rf",\s*{re.escape(name)}(?:,\s*unearned)?(?:,\s*(?:\d+ )?RBI)?\.?\s*$", clause) is not None
 
 
-def _clauses(desc: str) -> "list[str]":
+def _clauses(desc: str) -> list[str]:
     out = []
     for piece in _SEP_RE.split(desc):  # the separators first, so none is left glued to a clause
         cuts = [m.start() for m in _RUNNER_START_RE.finditer(piece) if re.search("[A-Za-z]", piece[: m.start()])]
@@ -281,9 +281,9 @@ def _clauses(desc: str) -> "list[str]":
     return out[:1] + [part for c in out[1:] for part in _split_stuck_names(c)]
 
 
-def _split_tail_name(clause: str) -> "list[str]":
+def _split_tail_name(clause: str) -> list[str]:
     """Give each name that ends a clause its own: "A singled, RBI (0-0) BO." is ["A singled, RBI (0-0)", "BO."]."""
-    names: "list[str]" = []
+    names: list[str] = []
     while not _NAME_ONLY_RE.match(clause) and (tail := _TAIL_NAME_RE.search(clause)):
         if _BY_FIELDER_RE.search(clause[: tail.start("n")]):
             break
@@ -300,9 +300,9 @@ def _split_tail_name(clause: str) -> "list[str]":
     return [clause, *names]
 
 
-def _split_stuck_names(clause: str) -> "list[str]":
+def _split_stuck_names(clause: str) -> list[str]:
     """Give each runner in a row of names a clause: "A. Bo C. Dy scored" is ["A. Bo", "C. Dy scored"]."""
-    names: "list[str]" = []
+    names: list[str] = []
     while (
         not _DOUBLED_RE.match(clause)
         and (run := _SCORED_RE.match(clause) or _NAME_ONLY_RE.match(clause))
@@ -313,7 +313,7 @@ def _split_stuck_names(clause: str) -> "list[str]":
     return [*names, clause]
 
 
-def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
+def _classify(rest: str, present: bool = False) -> tuple[str, dict]:
     """Map a batter clause's verb phrase to (play_type, extra fields)."""
     low = rest.lower()
     if present:
@@ -583,7 +583,7 @@ def _finish_scoring(
     # "hit into double play ss to 2b to 1b" with no clause for the runner is still two outs
 
 
-def _decompose(desc: str, present: bool = False) -> "dict":
+def _decompose(desc: str, present: bool = False) -> dict:
     """Turn one raw pbp ``description`` into the structured field dict."""
     out: dict = {
         "batter": None,
@@ -688,7 +688,7 @@ def _drop_restated_runs(rows: list[dict]) -> None:
             comment.update(play_type="other", batter=None, runs_scored=0, scoring_runners=[], is_scoring_play=False)
 
 
-PBP_SCHEMA: "dict[str, type[pl.DataType] | pl.DataType]" = {
+PBP_SCHEMA: dict[str, type[pl.DataType] | pl.DataType] = {
     "contest_id": pl.Utf8,
     "inning": pl.Int64,
     "inning_top_bot": pl.Utf8,
@@ -723,10 +723,10 @@ PBP_SCHEMA: "dict[str, type[pl.DataType] | pl.DataType]" = {
 
 
 def decompose_college_baseball_plays(
-    rows: "list[dict]",
+    rows: list[dict],
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Decompose pre-extracted play rows into the full :data:`PBP_SCHEMA` frame.
 
     The row-level half of :func:`parse_college_baseball_ncaa_pbp` -- the play-text
@@ -767,7 +767,7 @@ def decompose_college_baseball_plays(
 
         .. _baseballr: https://billpetti.github.io/baseballr/
     """
-    out: "list[dict]" = []
+    out: list[dict] = []
     present = _is_present_tense([r.get("description") or "" for r in rows])
     for i, r in enumerate(rows, start=1):
         sa, sh = r.get("score_away"), r.get("score_home")
@@ -800,10 +800,10 @@ def decompose_college_baseball_plays(
 
 def parse_college_baseball_ncaa_pbp(
     html: str,
-    contest_id: "str | int | None" = None,
+    contest_id: str | int | None = None,
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a stats.ncaa.org college-baseball ``play_by_play`` page into a tidy frame.
 
     One row per NCAA pbp row: inning context (``inning``/``inning_top_bot``/
@@ -836,7 +836,7 @@ def parse_college_baseball_ncaa_pbp(
     """
     soup = BeautifulSoup(html or "", "html.parser")
     cid = str(contest_id) if contest_id is not None else None
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     play_number = 0
 
     for inning_idx, table in enumerate(soup.select("table.table"), start=1):

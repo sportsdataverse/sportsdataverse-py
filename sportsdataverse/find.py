@@ -29,7 +29,7 @@ teams-site call on every lookup.
 from __future__ import annotations
 
 from collections.abc import Callable as _Callable
-from typing import Any, Dict, List, Literal as _Literal, Optional, Union, overload as _overload
+from typing import Any, Literal as _Literal, overload as _overload
 
 from sportsdataverse.errors import NoDataError
 
@@ -49,7 +49,7 @@ _LEAGUE_SLUG = {
 }
 
 # Per-process team-list cache. Keyed by league name.
-_TEAM_CACHE: Dict[str, List[Dict[str, Any]]] = {}
+_TEAM_CACHE: dict[str, list[dict[str, Any]]] = {}
 
 
 def _slugs(league: str) -> tuple[str, str, str]:
@@ -69,7 +69,7 @@ def _resolve_league_callable(league: str, fn_attr: str) -> _Callable[..., Any]:
     return getattr(mod, fn_attr)
 
 
-def _list_teams(league: str) -> List[Dict[str, Any]]:
+def _list_teams(league: str) -> list[dict[str, Any]]:
     """Return a flat list of team dicts for the league (cached)."""
     _, teams_attr, _ = _slugs(league)
     league = league.lower()
@@ -89,7 +89,7 @@ def _list_teams(league: str) -> List[Dict[str, Any]]:
     return flat
 
 
-def _matches(needle: str, *fields: Optional[str]) -> bool:
+def _matches(needle: str, *fields: str | None) -> bool:
     """Case-insensitive substring match against any of the supplied fields."""
     needle = (needle or "").strip().lower()
     if not needle:
@@ -137,7 +137,7 @@ def find_team(
     league: str,
     *,
     multi: bool = False,
-) -> Union[Optional[Dict[str, Any]], List[Dict[str, Any]]]:
+) -> dict[str, Any] | None | list[dict[str, Any]]:
     """Resolve a team name to ESPN team metadata.
 
     Performs case-insensitive substring matching against the team's
@@ -206,13 +206,13 @@ def find_team(
 # ---------------------------------------------------------------------------
 
 
-def _roster_athletes(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _roster_athletes(payload: dict[str, Any]) -> list[dict[str, Any]]:
     """The athlete dicts of a raw roster payload, whichever shape it ships.
 
     NBA / WNBA / MBB / WBB list the athletes flat; MLB / NFL / NHL / CFB group them by position
     (``{"position": ..., "items": [...]}``), and each grouped athlete gains that ``position_group``.
     """
-    flat_athletes: List[Dict[str, Any]] = []
+    flat_athletes: list[dict[str, Any]] = []
     for entry in payload.get("athletes") or []:
         if not isinstance(entry, dict):
             continue
@@ -230,7 +230,7 @@ def find_athlete(
     name: str,
     league: str,
     *,
-    team: Optional[str] = None,
+    team: str | None = None,
     multi: _Literal[True],
 ) -> list[dict[str, Any]]: ...
 
@@ -240,7 +240,7 @@ def find_athlete(
     name: str,
     league: str,
     *,
-    team: Optional[str] = None,
+    team: str | None = None,
     multi: _Literal[False] = False,
 ) -> dict[str, Any] | None: ...
 
@@ -250,7 +250,7 @@ def find_athlete(
     name: str,
     league: str,
     *,
-    team: Optional[str] = None,
+    team: str | None = None,
     multi: bool,
 ) -> dict[str, Any] | list[dict[str, Any]] | None: ...
 
@@ -259,9 +259,9 @@ def find_athlete(
     name: str,
     league: str,
     *,
-    team: Optional[str] = None,
+    team: str | None = None,
     multi: bool = False,
-) -> Union[Optional[Dict[str, Any]], List[Dict[str, Any]]]:
+) -> dict[str, Any] | None | list[dict[str, Any]]:
     """Resolve an athlete name to ESPN athlete metadata.
 
     Strategy: when a ``team=`` filter is given, hit that team's roster
@@ -311,14 +311,14 @@ def find_athlete(
     league = league.lower()
     roster_fn = _resolve_league_callable(league, f"espn_{league_attr}_team_roster")
 
-    candidate_teams: List[Dict[str, Any]]
+    candidate_teams: list[dict[str, Any]]
     if team is not None:
         t = find_team(team, league=league)
         candidate_teams = [t] if t else []
     else:
         candidate_teams = _list_teams(league)
 
-    matches: List[Dict[str, Any]] = []
+    matches: list[dict[str, Any]] = []
     for t in candidate_teams:
         team_id = t.get("id")
         if team_id is None:
@@ -356,8 +356,8 @@ def find_event(
     date: str,
     league: str,
     *,
-    home: Optional[str] = None,
-    away: Optional[str] = None,
+    home: str | None = None,
+    away: str | None = None,
     multi: _Literal[True],
 ) -> list[dict[str, Any]]: ...
 
@@ -367,8 +367,8 @@ def find_event(
     date: str,
     league: str,
     *,
-    home: Optional[str] = None,
-    away: Optional[str] = None,
+    home: str | None = None,
+    away: str | None = None,
     multi: _Literal[False] = False,
 ) -> dict[str, Any] | None: ...
 
@@ -378,8 +378,8 @@ def find_event(
     date: str,
     league: str,
     *,
-    home: Optional[str] = None,
-    away: Optional[str] = None,
+    home: str | None = None,
+    away: str | None = None,
     multi: bool,
 ) -> dict[str, Any] | list[dict[str, Any]] | None: ...
 
@@ -388,10 +388,10 @@ def find_event(
     date: str,
     league: str,
     *,
-    home: Optional[str] = None,
-    away: Optional[str] = None,
+    home: str | None = None,
+    away: str | None = None,
     multi: bool = False,
-) -> Union[Optional[Dict[str, Any]], List[Dict[str, Any]]]:
+) -> dict[str, Any] | None | list[dict[str, Any]]:
     """Resolve a game to its ESPN event ID via the scoreboard endpoint.
 
     Args:
@@ -442,7 +442,7 @@ def find_event(
     payload = scoreboard_fn(dates=date_int, return_parsed=False)
     events = (payload or {}).get("events") or []
 
-    def _team_label(competitor: Dict[str, Any]) -> str:
+    def _team_label(competitor: dict[str, Any]) -> str:
         team = competitor.get("team") or {}
         return " ".join(
             str(v)
@@ -455,7 +455,7 @@ def find_event(
             if v
         )
 
-    matches: List[Dict[str, Any]] = []
+    matches: list[dict[str, Any]] = []
     for ev in events:
         comp = (ev.get("competitions") or [{}])[0]
         cs = comp.get("competitors") or []
@@ -480,7 +480,7 @@ def find_event(
 # ---------------------------------------------------------------------------
 
 
-def clear_team_cache(league: Optional[str] = None) -> None:
+def clear_team_cache(league: str | None = None) -> None:
     """Reset the in-process team-list cache.
 
     Args:

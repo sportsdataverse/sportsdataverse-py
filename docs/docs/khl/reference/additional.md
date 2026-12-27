@@ -13,7 +13,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 ### khl_club_crosswalk {#khl_club_crosswalk}
 
-`khl_club_crosswalk(season: 'Optional[int]' = None, stage: 'Optional[str]' = 'regular', *, tournament_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Frame'`
+`khl_club_crosswalk(season: 'int | None' = None, stage: 'str | None' = 'regular', *, tournament_id: 'int | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Frame'`
 
 Club id <-> team-season id for one tournament, read from a covering set of game headers.
 
@@ -24,9 +24,9 @@ headers (about 15 requests, each waiting its polite second) and maps the ids the
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | season END year (2026 = 2025-26); None = the site's current season. |
-| `stage` | `Optional[str]` | `'regular'` | `regular` or `playoff` (team-season ids differ per tournament). |
-| `tournament_id` | `Optional[int]` | `None` | khl.ru tournament id (tnId), instead of season / stage. |
+| `season` | `int \| None` | `None` | season END year (2026 = 2025-26); None = the site's current season. |
+| `stage` | `str \| None` | `'regular'` | `regular` or `playoff` (team-season ids differ per tournament). |
+| `tournament_id` | `int \| None` | `None` | khl.ru tournament id (tnId), instead of season / stage. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**

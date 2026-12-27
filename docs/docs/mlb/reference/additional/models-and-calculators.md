@@ -464,7 +464,7 @@ proj.sort("proj_xwoba", descending=True).head()
 
 ### mlb_command_plus {#mlb_command_plus}
 
-`mlb_command_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_command_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Score pitches with the bundled Command+/Location+ (②) run-value model.
 
@@ -926,7 +926,7 @@ table = mlb_pythagenpat_table(results)
 
 ### mlb_run_expectancy_matrix {#mlb_run_expectancy_matrix}
 
-`mlb_run_expectancy_matrix(seasons: 'Union[int, List[int], None]' = None, *, pbp: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_run_expectancy_matrix(seasons: 'int | list[int] | None' = None, *, pbp: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Empirical RE24 run-expectancy matrix by base-out state.
 
@@ -942,8 +942,8 @@ artifact**.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, List[int], None]` | `None` | One season (int) or a list of seasons to collect via `sportsdataverse.mlb.mlb_api_extra.mlb_schedule`. Ignored when `pbp` is supplied. |
-| `pbp` | `Optional[DataFrame]` | `None` | Pre-collected parsed play-by-play frame (skips the network collector -- primarily for tests / offline reuse). |
+| `seasons` | `int \| list[int] \| None` | `None` | One season (int) or a list of seasons to collect via `sportsdataverse.mlb.mlb_api_extra.mlb_schedule`. Ignored when `pbp` is supplied. |
+| `pbp` | `DataFrame \| None` | `None` | Pre-collected parsed play-by-play frame (skips the network collector -- primarily for tests / offline reuse). |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -970,7 +970,7 @@ matrix.filter(pl.col("base_state") == "___").sort("outs")
 
 ### mlb_stuff_plus {#mlb_stuff_plus}
 
-`mlb_stuff_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_stuff_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Score pitches with the bundled Stuff+ (①) run-value model.
 

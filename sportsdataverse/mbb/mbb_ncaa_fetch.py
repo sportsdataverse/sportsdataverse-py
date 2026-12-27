@@ -112,7 +112,8 @@ import time
 import uuid
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
+from collections.abc import Callable
 from urllib.parse import urlsplit
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
@@ -196,10 +197,10 @@ class NcaaFetchConfig:
     # Sphinx signature stays JSX-safe -- same rationale as
     # sportsdataverse/nfl/config.py's NflConfig.cache_dir. Always concrete
     # after __post_init__.
-    cache_dir: Optional[Path] = None
-    proxy_url: Optional[str] = None
-    proxybonanza_key: Optional[str] = None
-    proxybonanza_pkg: Optional[str] = None
+    cache_dir: Path | None = None
+    proxy_url: str | None = None
+    proxybonanza_key: str | None = None
+    proxybonanza_pkg: str | None = None
     timeout: int = 45
     impersonate: str = "chrome"
     max_retries: int = 2
@@ -220,7 +221,7 @@ class NcaaFetchConfig:
     terms_retries: int = 3
     # Injection point for tests / alternate transports. ``None`` -> the real
     # curl_cffi-backed transport built lazily by NcaaFetcher.
-    transport: Optional[FetchTransport] = None
+    transport: FetchTransport | None = None
 
     def __post_init__(self) -> None:
         if self.cache_dir is None:
@@ -247,7 +248,7 @@ class NcaaFetchConfig:
 _NETWORK_CODE = re.compile(r"^net::ERR_[A-Z_]{1,64}\b")
 
 
-def _redact_proxy_url(url: Optional[str]) -> str:
+def _redact_proxy_url(url: str | None) -> str:
     """Mask ``login:password`` in a ``http://login:password@host:port`` URL."""
     if not url:
         return "None"
@@ -377,7 +378,7 @@ def reset_config() -> NcaaFetchConfig:
     return _config
 
 
-def _default_pool_transport(url: str, headers: "dict[str, str]") -> "tuple[int, str]":
+def _default_pool_transport(url: str, headers: dict[str, str]) -> tuple[int, str]:
     try:
         import curl_cffi
     except ImportError as exc:  # pragma: no cover - exercised only on the live path
@@ -393,8 +394,8 @@ def load_proxybonanza_pool(
     api_key: str,
     pkg: str,
     *,
-    transport: Optional[PoolTransport] = None,
-) -> "list[str]":
+    transport: PoolTransport | None = None,
+) -> list[str]:
     """Resolve a ProxyBonanza package into a list of ``http://login:pass@ip:port`` URLs.
 
     Graduated from ``dev/ncaa_proxy.py``'s ``load_proxy_pool`` -- same
@@ -513,7 +514,7 @@ def _is_not_found(text: str) -> bool:
     return bool(text) and len(text) < 200 and _NOT_FOUND_RE.match(text) is not None
 
 
-def _answer_error(url: str, text: str) -> "NotAvailableYetError | NoDataError | None":
+def _answer_error(url: str, text: str) -> NotAvailableYetError | NoDataError | None:
     """The error a 200 *text* that is a definite "nothing here" answer means, else ``None``.
 
     Not played / not posted is :class:`NotAvailableYetError` (retry another night); a deleted
@@ -595,7 +596,7 @@ def _normalize_path(path_or_url: str) -> str:
 _QUERY_SAFE_RE = re.compile(r"[^A-Za-z0-9=&_.-]")
 
 
-def cached_path(path: str, *, cache_dir: Optional[Path] = None) -> Path:
+def cached_path(path: str, *, cache_dir: Path | None = None) -> Path:
     """Return the on-disk cache file path for *path*, without touching it.
 
     Layout: ``{cache_dir}/stats.ncaa.org/{dirs...}/{last}.html``, where the
@@ -631,7 +632,7 @@ def cached_path(path: str, *, cache_dir: Optional[Path] = None) -> Path:
     return Path(root, NCAA_HOST, *segments)
 
 
-def is_cached(path: str, *, cache_dir: Optional[Path] = None) -> bool:
+def is_cached(path: str, *, cache_dir: Path | None = None) -> bool:
     """Return whether *path* already has a cache file on disk.
 
     Args:
@@ -778,7 +779,7 @@ def _close_resource(resource: object) -> None:
         logger.debug("Could not close %s (%s)", type(resource).__name__, type(exc).__name__)
 
 
-def _fetch_in_page(page: Any, url: str) -> "tuple[int, str]":
+def _fetch_in_page(page: Any, url: str) -> tuple[int, str]:
     try:
         result = page.evaluate(_RAW_FETCH_JS, url)
     except Exception as exc:  # only a dropped request is retried
@@ -791,7 +792,7 @@ def _fetch_in_page(page: Any, url: str) -> "tuple[int, str]":
     return _response(result.get("status"), result.get("text"), url)
 
 
-def _raw_fetch(page: Any, url: str, nav_timeout_ms: int) -> "tuple[int, str]":
+def _raw_fetch(page: Any, url: str, nav_timeout_ms: int) -> tuple[int, str]:
     """In-page ``fetch(url)`` for the browser transports.
 
     When stats.ncaa.org answers with its Terms gate (since 2026-09-22), accept it
@@ -870,7 +871,7 @@ class _PlaywrightTransport:
         headless_new: bool = True,
         challenge_wait_ms: int = 8000,
         nav_timeout_ms: int = 45000,
-        user_agent: Optional[str] = None,
+        user_agent: str | None = None,
         solve_attempts: int = 3,
         relaunch_backoff: float = 2.0,
     ) -> None:
@@ -908,9 +909,9 @@ class _PlaywrightTransport:
         self._challenge_solved = False
         # The proxy this browser was LAUNCHED with. Playwright binds the proxy at
         # launch, so honoring a rotation means relaunching -- see _ensure_page.
-        self._current_proxy: Optional[str] = None
+        self._current_proxy: str | None = None
 
-    def _ensure_page(self, proxies: "dict[str, str]") -> None:
+    def _ensure_page(self, proxies: dict[str, str]) -> None:
         proxy = proxies.get("http") or proxies.get("https") or None
         if self._page is not None:
             if proxy == self._current_proxy:
@@ -957,7 +958,7 @@ class _PlaywrightTransport:
         self._temp_dir = tempfile.TemporaryDirectory(prefix=_PROFILE_PREFIX)
         Path(self._temp_dir.name, _OWNER_FILE).write_text(str(os.getpid()))
         _seed_shared_files(self._temp_dir.name)
-        launch_kwargs: "dict[str, object]" = {
+        launch_kwargs: dict[str, object] = {
             "user_data_dir": self._temp_dir.name,
             "user_agent": self.user_agent,
             "no_viewport": True,
@@ -1013,7 +1014,7 @@ class _PlaywrightTransport:
             if "bm-verify" not in page.content():
                 break  # interstitial cleared
 
-    def __call__(self, url: str, proxies: "dict[str, str]", headers: "dict[str, str]") -> "tuple[int, str]":
+    def __call__(self, url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
         self._ensure_page(proxies)
         status, text = 0, ""
         for attempt in range(1, self.solve_attempts + 1):
@@ -1075,7 +1076,7 @@ class _PlaywrightTransport:
             logger.debug("Could not close playwright (%s)", type(exc).__name__)
         self._pw = None
 
-    def __enter__(self) -> "_PlaywrightTransport":
+    def __enter__(self) -> _PlaywrightTransport:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -1087,10 +1088,10 @@ def playwright_transport(
     headless_new: bool = True,
     challenge_wait_ms: int = 8000,
     nav_timeout_ms: int = 45000,
-    user_agent: Optional[str] = None,
+    user_agent: str | None = None,
     solve_attempts: int = 3,
     relaunch_backoff: float = 2.0,
-) -> "_PlaywrightTransport":
+) -> _PlaywrightTransport:
     """Build the **suggested** stats.ncaa.org game-detail scraping transport.
 
     Drives a real Chromium via Playwright in Chrome's new-headless mode
@@ -1162,13 +1163,13 @@ class NcaaFetcher:
 
     def __init__(
         self,
-        config: Optional[NcaaFetchConfig] = None,
+        config: NcaaFetchConfig | None = None,
         *,
-        proxy_pool: Optional["list[str]"] = None,
+        proxy_pool: list[str] | None = None,
     ) -> None:
         self.config = config or get_config()
         if proxy_pool is not None:
-            self._pool: "list[str]" = list(proxy_pool)
+            self._pool: list[str] = list(proxy_pool)
         elif self.config.proxy_url:
             self._pool = [self.config.proxy_url]
         elif self.config.proxybonanza_key and self.config.proxybonanza_pkg:
@@ -1179,13 +1180,13 @@ class NcaaFetcher:
         # Step size after an Akamai session denial (see _rotate). Its own instance so tests can seed it.
         self._rng = random.Random()
         # Proxies handed out during the current _get_with_rotation call; _pick_proxy prefers the others.
-        self._tried: "set[str]" = set()
+        self._tried: set[str] = set()
         # Successful fetches on the CURRENT proxy (drives config.rotate_every).
         self._since_rotate = 0
         # Proxies that returned a ban this session. stats.ncaa.org's per-IP bans
         # are permanent, so a burned proxy must never be handed out again --
         # otherwise rotation cycles straight back into a known-dead IP.
-        self._dead: "set[str]" = set()
+        self._dead: set[str] = set()
         # Proxies rotated away from, for any reason (denial, timeout, rotate_every). Not dead, but not
         # used again until every other live proxy has had its turn.
         self._used: set[str] = set()
@@ -1194,11 +1195,11 @@ class NcaaFetcher:
     @classmethod
     def with_browser(
         cls,
-        config: Optional[NcaaFetchConfig] = None,
+        config: NcaaFetchConfig | None = None,
         *,
-        proxy_pool: Optional["list[str]"] = None,
+        proxy_pool: list[str] | None = None,
         **browser_opts: object,
-    ) -> "NcaaFetcher":
+    ) -> NcaaFetcher:
         """Build a fetcher wired to the **suggested** browser transport.
 
         The go-to constructor for scraping game-detail pages
@@ -1215,7 +1216,7 @@ class NcaaFetcher:
         cfg = replace(base, transport=playwright_transport(**browser_opts))  # type: ignore[arg-type]
         return cls(cfg, proxy_pool=proxy_pool)
 
-    def __enter__(self) -> "NcaaFetcher":
+    def __enter__(self) -> NcaaFetcher:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -1224,7 +1225,7 @@ class NcaaFetcher:
         _close_resource(self._session)
         self._session = None
 
-    def _default_transport(self, url: str, proxies: "dict[str, str]", headers: "dict[str, str]") -> "tuple[int, str]":
+    def _default_transport(self, url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
         try:
             import curl_cffi
         except ImportError as exc:  # pragma: no cover - exercised only on the live path
@@ -1392,7 +1393,7 @@ class NcaaFetcher:
         self._since_rotate = 0
         logger.debug("rotating proxy: %s%s", why, " (session denied: random jump)" if jump else "")
 
-    def _pick_proxy(self, pool: "list[str]") -> Optional[str]:
+    def _pick_proxy(self, pool: list[str]) -> str | None:
         """Next non-dead proxy in ring order, or ``None`` when every proxy is burned.
 
         Within one fetch, a proxy not tried yet comes first, so a mix of denial jumps and +1 steps cannot use

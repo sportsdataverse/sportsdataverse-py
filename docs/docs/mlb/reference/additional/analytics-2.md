@@ -8,7 +8,7 @@ description: "MLB — additional Python functions — Analytics: mlb_player–x_
 
 ### mlb_player_value_parts {#mlb_player_value_parts}
 
-`mlb_player_value_parts(pbp: 'pl.DataFrame', runners: 'pl.DataFrame', schedule: 'pl.DataFrame', *, pitches: 'Optional[pl.DataFrame]' = None, expected_era: 'Optional[pl.DataFrame]' = None, leverage: 'Optional[pl.DataFrame]' = None, fielding_time: 'Optional[pl.DataFrame]' = None, min_fit: 'int' = 50, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_player_value_parts(pbp: 'pl.DataFrame', runners: 'pl.DataFrame', schedule: 'pl.DataFrame', *, pitches: 'pl.DataFrame | None' = None, expected_era: 'pl.DataFrame | None' = None, leverage: 'pl.DataFrame | None' = None, fielding_time: 'pl.DataFrame | None' = None, min_fit: 'int' = 50, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 One season's value parts, in runs against the league average, by player and game.
 
@@ -22,10 +22,10 @@ pitchers get runs allowed only, park adjusted.
 | `pbp` | `DataFrame` |  | One season of `load_mlb_pbp`. |
 | `runners` | `DataFrame` |  | The same season of `load_mlb_runners`, in its own order: a runner's moves within a plate appearance have no number, so their row order is the order they happened. |
 | `schedule` | `DataFrame` |  | `load_mlb_schedule` for the season, and the two before it for park factors. |
-| `pitches` | `Optional[DataFrame]` | `None` | The season's pitches (`load_mlb_statcast`). Needs `expected_era` and `leverage`. |
-| `expected_era` | `Optional[DataFrame]` | `None` | The season's `load_mlb_xera`. |
-| `leverage` | `Optional[DataFrame]` | `None` | The season's `load_mlb_leverage_index`. |
-| `fielding_time` | `Optional[DataFrame]` | `None` | Output of `retrosheet_fielding_time`, for `position` without `pitches`. |
+| `pitches` | `DataFrame \| None` | `None` | The season's pitches (`load_mlb_statcast`). Needs `expected_era` and `leverage`. |
+| `expected_era` | `DataFrame \| None` | `None` | The season's `load_mlb_xera`. |
+| `leverage` | `DataFrame \| None` | `None` | The season's `load_mlb_leverage_index`. |
+| `fielding_time` | `DataFrame \| None` | `None` | Output of `retrosheet_fielding_time`, for `position` without `pitches`. |
 | `min_fit` | `int` | `50` | Fewest balls in play the range model is fitted on, as in `mlb_fielding_oaa`. |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
@@ -60,7 +60,7 @@ parts = mlb.mlb_player_value_parts(
 
 ### mlb_runs_per_win {#mlb_runs_per_win}
 
-`mlb_runs_per_win(schedule: 'pl.DataFrame', *, exponent: 'float' = 0.275, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_runs_per_win(schedule: 'pl.DataFrame', *, exponent: 'float' = 0.275, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Runs that buy one win at each season's scoring level.
 
@@ -274,7 +274,7 @@ prob = mlb_umpire_called_strike_prob(pitches)
 
 ### pitch_features {#pitch_features}
 
-`pitch_features(pitches: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`pitch_features(pitches: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Build the per-pitch feature substrate every pitching model consumes.
 
@@ -429,7 +429,7 @@ preds = predict_sb_success(upcoming, history, cutoff_date=dt.date(2024, 6, 15))
 
 ### retrosheet_fielding_time {#retrosheet_fielding_time}
 
-`retrosheet_fielding_time(fielding: 'pl.DataFrame', register: 'pl.DataFrame', pbp: 'pl.DataFrame', schedule: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`retrosheet_fielding_time(fielding: 'pl.DataFrame', register: 'pl.DataFrame', pbp: 'pl.DataFrame', schedule: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Time at each position by game from Retrosheet, for seasons before Statcast names the fielders.
 
@@ -603,7 +603,7 @@ surface = sb_success_surface(sb_attempts, sprint_speed, poptime)
 
 ### siera_like {#siera_like}
 
-`siera_like(pitches: 'pl.DataFrame', season: 'int', *, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`siera_like(pitches: 'pl.DataFrame', season: 'int', *, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**).
 
@@ -693,7 +693,7 @@ print(out.sort("times_through_order"))
 
 ### x_era {#x_era}
 
-`x_era(pitches: 'pl.DataFrame', season: 'int', *, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`x_era(pitches: 'pl.DataFrame', season: 'int', *, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Parametric xERA from Statcast expected wOBA allowed.
 

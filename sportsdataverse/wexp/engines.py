@@ -19,7 +19,6 @@ margins).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 import numpy as np
 import polars as pl
@@ -66,8 +65,8 @@ def ridge_margin_vintages(
     *,
     lam: float,
     resp_col: str = "home_margin",
-    cap: Optional[float] = None,
-    close_filter: Optional[float] = None,
+    cap: float | None = None,
+    close_filter: float | None = None,
     history_seasons: int = 0,
     season_decay: float = 0.5,
 ) -> pl.DataFrame:
@@ -334,7 +333,7 @@ def response_ridge_vintages(
     oracle: pl.DataFrame,
     *,
     lam: float,
-    close_filter: Optional[float] = None,
+    close_filter: float | None = None,
     resp_col: str = "resp",
 ) -> pl.DataFrame:
     """Weekly opponent-adjusted ridge on per-team-game responses (off + def).
@@ -506,9 +505,9 @@ def ratings_predictor(
     wp_map: str = "margin_normal",
     sigma: float = 13.45,
     iso_min_fit: int = 100,
-    lam: Optional[float] = None,
-    cap: Optional[float] = None,
-    close_filter: Optional[float] = None,
+    lam: float | None = None,
+    cap: float | None = None,
+    close_filter: float | None = None,
     join_on: tuple[str, str] = ("home_team", "away_team"),
 ) -> WeekPredictor:
     """Wrap a registered ratings vintage table as a week predictor.
@@ -574,7 +573,7 @@ def ratings_predictor(
             __exp_margin=pl.col("rt_home_off_coef") + pl.col("rt_away_def_coef") + pl.col("rt_home_intercept") + hfa
         )
 
-    def predict(history: pl.DataFrame, slate: pl.DataFrame, store: Optional[VintageStore]) -> pl.Series:
+    def predict(history: pl.DataFrame, slate: pl.DataFrame, store: VintageStore | None) -> pl.Series:
         if store is None:
             raise ValueError("ratings_predictor requires a VintageStore")
         tbl = store.table(table)
@@ -645,8 +644,8 @@ class GSConfig:
 
 def glickman_stern_predictor(
     config: GSConfig = GSConfig(),
-    season_priors: Optional[pl.DataFrame] = None,
-    variance_events: Optional[pl.DataFrame] = None,
+    season_priors: pl.DataFrame | None = None,
+    variance_events: pl.DataFrame | None = None,
 ) -> WeekPredictor:
     """Wrap the Glickman-Stern (1998) Kalman filter as a week predictor.
 
@@ -708,7 +707,7 @@ def glickman_stern_predictor(
             for r in variance_events.iter_rows(named=True)
         }
 
-    def predict(history: pl.DataFrame, slate: pl.DataFrame, store: Optional[VintageStore]) -> pl.Series:
+    def predict(history: pl.DataFrame, slate: pl.DataFrame, store: VintageStore | None) -> pl.Series:
         from scipy.stats import norm
 
         teams = sorted(
@@ -729,7 +728,7 @@ def glickman_stern_predictor(
             )
         x = np.zeros(n)
         p_cov = np.eye(n) * config.init_sd**2
-        cur: Optional[tuple[int, int]] = None
+        cur: tuple[int, int] | None = None
 
         def shift_vec(season: int) -> np.ndarray:
             v = np.zeros(n)
@@ -1013,8 +1012,8 @@ def build_predictor(
     *,
     table: str = "ridge",
     sigma: float = 13.45,
-    season_priors: Optional[pl.DataFrame] = None,
-    variance_events: Optional[pl.DataFrame] = None,
+    season_priors: pl.DataFrame | None = None,
+    variance_events: pl.DataFrame | None = None,
 ) -> WeekPredictor:
     """Dispatch a variant config to its implemented week predictor.
 
@@ -1082,7 +1081,7 @@ def build_predictor(
     ):
         if config.prior == "carryover_continuity" and season_priors is None:
             raise ValueError("prior='carryover_continuity' requires a season_priors table (cfb_continuity_shifts)")
-        hfa_map: Optional[dict[int, float]] = None
+        hfa_map: dict[int, float] | None = None
         if config.hfa == "per_era":
             # minimal era split: the no-fans COVID season gets its own HFA
             if "hfa_covid" not in params:

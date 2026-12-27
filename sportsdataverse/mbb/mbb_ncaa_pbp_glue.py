@@ -135,7 +135,8 @@ See Also:
 
 from __future__ import annotations
 
-from typing import Callable, Generic, Iterable, Iterator, Optional, TypeVar
+from typing import Generic, TypeVar
+from collections.abc import Callable, Iterable, Iterator
 
 from sportsdataverse.mbb.mbb_ncaa_events import (
     parse_any_play,
@@ -205,7 +206,7 @@ class PeekableIterator(Generic[_T]):
     def __init__(self, iterable: Iterable[_T]) -> None:
         self._it: Iterator[_T] = iter(iterable)
         self._has_buffer = False
-        self._buffer: Optional[_T] = None
+        self._buffer: _T | None = None
 
     def has_next(self) -> bool:
         """Whether another element is available, without consuming it
@@ -219,7 +220,7 @@ class PeekableIterator(Generic[_T]):
         self._has_buffer = True
         return True
 
-    def __iter__(self) -> "PeekableIterator[_T]":
+    def __iter__(self) -> PeekableIterator[_T]:
         return self
 
     def __next__(self) -> _T:
@@ -233,7 +234,7 @@ class PeekableIterator(Generic[_T]):
             return val
         return next(self._it)
 
-    def find(self, pred: Callable[[_T], bool]) -> Optional[_T]:
+    def find(self, pred: Callable[[_T], bool]) -> _T | None:
         """First element satisfying ``pred``, consuming up to and including
         it (or exhausting the iterator and returning ``None``) -- Scala
         ``Iterator.find``."""
@@ -289,7 +290,7 @@ def shot_value(event_str: str) -> int:
     return -1
 
 
-def _shot_or_assist_finder(ev: PlayByPlayEvent) -> Optional[MiscGameEvent]:
+def _shot_or_assist_finder(ev: PlayByPlayEvent) -> MiscGameEvent | None:
     """Return ``ev`` iff it is a shot/assist :data:`~sportsdataverse.mbb
     .mbb_ncaa_stints.MiscGameEvent`, else ``None``
     (``ShotEnrichmentUtils.ShotOrAssistFinder.unapply``)."""
@@ -300,7 +301,7 @@ def _shot_or_assist_finder(ev: PlayByPlayEvent) -> Optional[MiscGameEvent]:
     return None
 
 
-def _pbp_clump_matcher(pbp_it: "PeekableIterator[PlayByPlayEvent]", shot_time: float) -> Optional[MiscGameEvent]:
+def _pbp_clump_matcher(pbp_it: PeekableIterator[PlayByPlayEvent], shot_time: float) -> MiscGameEvent | None:
     """Advance ``pbp_it`` to the next shot/assist event at or after
     ``shot_time`` (``ShotEnrichmentUtils.pbp_clump_matcher``). Returns ``None`` when the iterator is
     exhausted without a match."""
@@ -319,10 +320,10 @@ def _pbp_clump_matcher(pbp_it: "PeekableIterator[PlayByPlayEvent]", shot_time: f
 
 def find_pbp_clump(
     shot_time: float,
-    pbp_it: "PeekableIterator[PlayByPlayEvent]",
+    pbp_it: PeekableIterator[PlayByPlayEvent],
     curr_pbp_clump: list[MiscGameEvent],
-    maybe_next_pbp_event: Optional[MiscGameEvent],
-) -> tuple[list[MiscGameEvent], Optional[MiscGameEvent]]:
+    maybe_next_pbp_event: MiscGameEvent | None,
+) -> tuple[list[MiscGameEvent], MiscGameEvent | None]:
     """Gather every play-by-play shot/assist event sharing ``shot_time``
     (``ShotEnrichmentUtils.find_pbp_clump``).
 
@@ -356,8 +357,8 @@ def find_pbp_clump(
 
     def recurse(
         tmp_curr_pbp_clump: list[MiscGameEvent],
-        tmp_maybe_next_pbp_event: Optional[MiscGameEvent],
-    ) -> tuple[list[MiscGameEvent], Optional[MiscGameEvent]]:
+        tmp_maybe_next_pbp_event: MiscGameEvent | None,
+    ) -> tuple[list[MiscGameEvent], MiscGameEvent | None]:
         while True:
             if tmp_maybe_next_pbp_event is None and pbp_it.has_next():
                 # get next pbp event
@@ -389,7 +390,7 @@ def extract_player_from_ev(
     shot: ShotEvent,
     pbp_event: MiscGameEvent,
     tidy_ctx: TidyPlayerContext,
-) -> Optional[PlayerCodeId]:
+) -> PlayerCodeId | None:
     """Resolve the player named in ``pbp_event`` to a
     :class:`~sportsdataverse.mbb.mbb_ncaa_models.PlayerCodeId`
     (``ShotEnrichmentUtils.extract_player_from_ev``).
@@ -501,10 +502,10 @@ def right_kind_of_shot(shot: ShotEvent, pbp_event: MiscGameEvent, strict: bool) 
 
 def find_lineup(
     shot: ShotEvent,
-    curr_pbp: Optional[MiscGameEvent],
+    curr_pbp: MiscGameEvent | None,
     curr_lineups: list[LineupEvent],
-    lineup_it: "PeekableIterator[LineupEvent]",
-) -> tuple[Optional[LineupEvent], list[LineupEvent]]:
+    lineup_it: PeekableIterator[LineupEvent],
+) -> tuple[LineupEvent | None, list[LineupEvent]]:
     """Find the lineup (stint) event on the floor for ``shot``
     (``ShotEnrichmentUtils.find_lineup``).
 
@@ -558,15 +559,15 @@ def find_lineup(
         return out
 
     def find_lineup_recurse(
-        curr_lineup: Optional[LineupEvent],
+        curr_lineup: LineupEvent | None,
         fallback_lineups: list[LineupEvent],
         stashed_lineups: list[LineupEvent],
-    ) -> tuple[Optional[LineupEvent], list[LineupEvent], list[LineupEvent]]:
+    ) -> tuple[LineupEvent | None, list[LineupEvent], list[LineupEvent]]:
         while True:
             # Step 1: get a lineup that matches the time
             stashed_it: PeekableIterator[LineupEvent] = PeekableIterator(stashed_lineups)
             if curr_lineup is not None and lineup_matcher(curr_lineup, shot.min):
-                maybe_matching_lineup: Optional[LineupEvent] = curr_lineup
+                maybe_matching_lineup: LineupEvent | None = curr_lineup
             else:
                 # Check stash then back to main list looking for candidate lineups
                 maybe_matching_lineup = stashed_it.find(lambda lu: shot.min <= lu.end_min)
@@ -603,7 +604,7 @@ def find_lineup(
     # Top-level logic
     if curr_lineups and curr_lineups[0].start_min > shot.min:
         # Special case: we've gone past the lineup, wait for the shot to catch up
-        post_curr_lineup: Optional[LineupEvent] = None
+        post_curr_lineup: LineupEvent | None = None
         post_fallback_lineups: list[LineupEvent] = []
         post_stashed_lineups: list[LineupEvent] = curr_lineups
     else:
@@ -680,7 +681,7 @@ def enrich_shot_events_with_pbp(
 
     enriched_shot_events: list[ShotEvent] = []
     curr_pbp_clump: list[MiscGameEvent] = []
-    maybe_next_pbp_event: Optional[MiscGameEvent] = None
+    maybe_next_pbp_event: MiscGameEvent | None = None
     curr_lineups: list[LineupEvent] = []
 
     for shot in sorted_shot_events:
@@ -694,7 +695,7 @@ def enrich_shot_events_with_pbp(
             or (isinstance(ev, OtherOpponentEvent) and not shot.is_off)
         ]
 
-        maybe_enriched_shot: Optional[ShotEvent] = None
+        maybe_enriched_shot: ShotEvent | None = None
         remaining_pbp_events: list[MiscGameEvent] = pbp_clump
         saved_lineups: list[LineupEvent] = curr_lineups
 
@@ -711,7 +712,7 @@ def enrich_shot_events_with_pbp(
                 if lineup_result[0] is None:
                     # Try with bad lineups (rare; don't care that this re-scans)
                     curr_bad_lineup, _ = find_lineup(shot, maybe_selected_pbp, [], PeekableIterator(bad_lineup_events))
-                    curr_lineup: Optional[LineupEvent] = curr_bad_lineup
+                    curr_lineup: LineupEvent | None = curr_bad_lineup
                     stashed_lineups = lineup_result[1]
                     used_bad_lineup = True
                 else:
@@ -722,7 +723,7 @@ def enrich_shot_events_with_pbp(
                 if curr_lineup is not None:
                     lineup = curr_lineup
                     # Look for assists (can't assist a missed shot, can't self-assist):
-                    maybe_assist_pbp: Optional[MiscGameEvent] = None
+                    maybe_assist_pbp: MiscGameEvent | None = None
                     if shot.pts > 0:
                         for ev in pbp_assists:
                             if not matching_player(shot, ev, tidy_ctx, code_match=True):
@@ -779,7 +780,7 @@ def _select_pbp_shot(
     shot: ShotEvent,
     pbp_shots: list[MiscGameEvent],
     tidy_ctx: TidyPlayerContext,
-) -> Optional[MiscGameEvent]:
+) -> MiscGameEvent | None:
     """The strict -> loose -> first-of-N shot-selection cascade.
 
     Extracted from :func:`enrich_shot_events_with_pbp`'s fold body for
@@ -821,15 +822,15 @@ def _select_pbp_shot(
 def _copy_shot(
     shot: ShotEvent,
     *,
-    player: Optional[PlayerCodeId],
-    lineup_id: Optional[LineupId],
-    raw_event: Optional[str],
+    player: PlayerCodeId | None,
+    lineup_id: LineupId | None,
+    raw_event: str | None,
     players: list[PlayerCodeId],
     pts: int,
     value: int,
-    is_ast: Optional[bool],
-    ast_by: Optional[PlayerCodeId],
-    is_trans: Optional[bool],
+    is_ast: bool | None,
+    ast_by: PlayerCodeId | None,
+    is_trans: bool | None,
 ) -> ShotEvent:
     """Build the enriched ``ShotEvent`` copy (Scala ``shot.copy(...)``). All non-overridden fields carry over
     from ``shot``."""

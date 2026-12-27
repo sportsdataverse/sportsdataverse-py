@@ -25,7 +25,7 @@ convention already used in this port).
 
 ### NoSurnameMatch {#NoSurnameMatch}
 
-`NoSurnameMatch(box_name: 'str', exact_first_name: 'Optional[str]', near_first_name: 'Optional[str]', err: 'str') -> None`
+`NoSurnameMatch(box_name: 'str', exact_first_name: 'str | None', near_first_name: 'str | None', err: 'str') -> None`
 
 No candidate surname fragment scored well enough
 
@@ -36,8 +36,8 @@ No candidate surname fragment scored well enough
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `box_name` | `str` |  | The box-score name compared against. |
-| `exact_first_name` | `Optional[str]` |  | A first-name fragment shared verbatim between candidate and box name, if any. |
-| `near_first_name` | `Optional[str]` |  | A first-name fragment fuzzy-matching the box name's first name, if any (only computed when `exact_first_name` is absent). |
+| `exact_first_name` | `str \| None` |  | A first-name fragment shared verbatim between candidate and box name, if any. |
+| `near_first_name` | `str \| None` |  | A first-name fragment fuzzy-matching the box name's first name, if any (only computed when `exact_first_name` is absent). |
 | `err` | `str` |  | Human-readable diagnostic (debug-only; see the module docstring's fuzzy-match-parity note for why its embedded score may not byte-match the upstream Java oracle). |
 
 ### StrongSurnameMatch {#StrongSurnameMatch}
@@ -148,7 +148,7 @@ ctx = build_tidy_player_context(box_lineup)
 
 ### code_from_box {#code_from_box}
 
-`code_from_box(name: 'str', box_lineup: 'LineupEvent', team: 'Optional[TeamId]' = None) -> 'PlayerCodeId'`
+`code_from_box(name: 'str', box_lineup: 'LineupEvent', team: 'TeamId | None' = None) -> 'PlayerCodeId'`
 
 Resolve a tidied player NAME to the box roster's own `PlayerCodeId`.
 
@@ -175,7 +175,7 @@ for a name must call this, never** `build_player_code`.
 |---|---|---|---|
 | `name` | `str` |  | The tidied player name, as produced by `tidy_player`. |
 | `box_lineup` | `LineupEvent` |  | The team's box-score `~sportsdataverse.mbb.mbb_ncaa_models.LineupEvent`, whose `players` carry the (possibly widened) codes. |
-| `team` | `Optional[TeamId]` | `None` | Team context for the fallback `build_player_code` call, used only when `name` is not on the roster. |
+| `team` | `TeamId \| None` | `None` | Team context for the fallback `build_player_code` call, used only when `name` is not on the roster. |
 
 **Returns**
 
@@ -196,7 +196,7 @@ code_from_box("Morris, Markieff", box_lineup, team).code  # "MarkieffMorris"
 
 ### convert_from_digits {#convert_from_digits}
 
-`convert_from_digits(name: 'str', player_numbers: 'list[PlayerCodeId]') -> 'Optional[str]'`
+`convert_from_digits(name: 'str', player_numbers: 'list[PlayerCodeId]') -> 'str | None'`
 
 Resolve a jersey-number-only name to its box-score player
 
@@ -224,7 +224,7 @@ convert_from_digits("1000", codes)  # "name1"
 
 ### convert_from_initials {#convert_from_initials}
 
-`convert_from_initials(name: 'str', codes_to_names: 'dict[str, str]') -> 'Optional[str]'`
+`convert_from_initials(name: 'str', codes_to_names: 'dict[str, str]') -> 'str | None'`
 
 Resolve a 2-initial name (`"A B"` / `"B, A"`) to the single
 
@@ -251,7 +251,7 @@ convert_from_initials("A B", {"AoBo": "name1"})  # "name1"
 
 ### display_name_to_roster_key {#display_name_to_roster_key}
 
-`display_name_to_roster_key(name: 'Optional[str]') -> 'str'`
+`display_name_to_roster_key(name: 'str | None') -> 'str'`
 
 `"Ballisager Webb, Jermaine"` -> `"JERMAINE.BALLISAGER.WEBB"`.
 
@@ -264,7 +264,7 @@ Joining the two needs one canonical direction, and this is it.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `name` | `Optional[str]` |  | The display name (`"Surname, First"`), or `None`. |
+| `name` | `str \| None` |  | The display name (`"Surname, First"`), or `None`. |
 
 **Returns**
 
@@ -282,7 +282,7 @@ display_name_to_roster_key('"TJ" Madlock, Antonio')   # "ANTONIO.MADLOCK"
 
 ### fuzzy_box_match {#fuzzy_box_match}
 
-`fuzzy_box_match(candidate: 'str', unassigned_box_names: 'list[str]', team_context: 'str') -> 'Union[str, FuzzyMatchError]'`
+`fuzzy_box_match(candidate: 'str', unassigned_box_names: 'list[str]', team_context: 'str') -> 'str | FuzzyMatchError'`
 
 Pick the single unassigned box-score name a mis-spelled play-by-play
 
@@ -656,7 +656,7 @@ df.filter(pl.col("espn_team_id").is_null())["odds_team"].to_list()
 
 ### resolve_ncaa_team_id {#resolve_ncaa_team_id}
 
-`resolve_ncaa_team_id(team: 'str', season: 'str', league: 'str' = 'mbb') -> 'Optional[int]'`
+`resolve_ncaa_team_id(team: 'str', season: 'str', league: 'str' = 'mbb') -> 'int | None'`
 
 Resolve a school name + season to its stats.ncaa.org team id.
 
@@ -729,7 +729,7 @@ resolved_name, ctx = tidy_player("MITCHELL,M", ctx)
 
 ### wbb_player_crosswalk {#wbb_player_crosswalk}
 
-`wbb_player_crosswalk(season: 'Optional[int]' = None, min_confidence: 'float' = 0.92, *, return_as_pandas: 'bool' = False, strict: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`wbb_player_crosswalk(season: 'int | None' = None, min_confidence: 'float' = 0.92, *, return_as_pandas: 'bool' = False, strict: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Build the WBB cross-source player crosswalk (ESPN / Fox).
 
@@ -742,7 +742,7 @@ for WBB, so it is not joined; Yahoo columns are null placeholders.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season year (e.g. `2026`). Defaults to the most recent WBB season. |
+| `season` | `int \| None` | `None` | Season year (e.g. `2026`). Defaults to the most recent WBB season. |
 | `min_confidence` | `float` | `0.92` | Jaro-Winkler floor for fuzzy matches (R default 0.92). |
 | `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
 | `strict` | `bool` | `False` | Raise on the first failed per-team ESPN or Fox roster fetch (a 404 is still skipped) instead of skipping isolated failures. Default `False` matches the R producers; a provider whose every item failed raises either way. An item the host *answered* -- including a 404 -- counts as answered. |
@@ -777,7 +777,7 @@ df.filter(pl.col("match_method") == "fuzzy_jw").head()
 
 ### wbb_schedule_crosswalk {#wbb_schedule_crosswalk}
 
-`wbb_schedule_crosswalk(season: 'Optional[int]' = None, *, return_as_pandas: 'bool' = False, strict: 'bool' = False, fox: 'bool' = False, yahoo: 'bool' = False, bart: 'Optional[pl.DataFrame]' = None, bart_games: 'Optional[pl.DataFrame]' = None, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`wbb_schedule_crosswalk(season: 'int | None' = None, *, return_as_pandas: 'bool' = False, strict: 'bool' = False, fox: 'bool' = False, yahoo: 'bool' = False, bart: 'pl.DataFrame | None' = None, bart_games: 'pl.DataFrame | None' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Build the WBB cross-source schedule crosswalk (ESPN / Torvik / Fox / Yahoo).
 
@@ -790,13 +790,13 @@ games whose teams cannot be resolved to ESPN ids survive as `bart_only`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season year (e.g. `2026`). Defaults to the most recent WBB season. |
+| `season` | `int \| None` | `None` | Season year (e.g. `2026`). Defaults to the most recent WBB season. |
 | `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
 | `strict` | `bool` | `False` | Raise on the first failed per-date ESPN scoreboard fetch (a 404 is still skipped) instead of skipping isolated failures. Default `False` matches the R producers; a provider whose every item failed raises either way. An item the host *answered* -- including a 404 -- counts as answered. |
 | `fox` | `bool` | `False` | Fill `fox_game_id` from Fox's Division I scoreboard, one Fox call per game date. A Fox game matches the row on the same US-Eastern date holding every Fox team that resolves to ESPN (by name, through `FOX_DISPLAY_ALIAS`), in either home/away order. A failed Fox fetch logs a warning and leaves the column null. |
 | `yahoo` | `bool` | `False` | Fill `yahoo_game_id` = `ncaaw.g.{YYYYMMDD ET}{home Yahoo id, 4 digits}`, checked against the ids Yahoo lists for the season's dates so a neutral-site game takes Yahoo's home side and a game Yahoo does not list (a non-Division-I home team) stays null. A failed Yahoo fetch logs a warning; without the team listing the ids stay null, without the id list the unverified home-side id is kept. |
-| `bart` | `Optional[DataFrame]` | `None` | Pre-fetched Torvik `team` / `conf` frame for the team crosswalk this joins through (see `wbb_team_crosswalk`). `None` fetches it live. |
-| `bart_games` | `Optional[DataFrame]` | `None` | Pre-parsed Torvik super schedule (the `~sportsdataverse._crosswalk_basketball_sources.bart_super_sked` frame). `None` fetches it live. barttorvik.com answers 403 to datacenter IPs, so a producer there passes both from a snapshot. |
+| `bart` | `DataFrame \| None` | `None` | Pre-fetched Torvik `team` / `conf` frame for the team crosswalk this joins through (see `wbb_team_crosswalk`). `None` fetches it live. |
+| `bart_games` | `DataFrame \| None` | `None` | Pre-parsed Torvik super schedule (the `~sportsdataverse._crosswalk_basketball_sources.bart_super_sked` frame). `None` fetches it live. barttorvik.com answers 403 to datacenter IPs, so a producer there passes both from a snapshot. |
 
 **Returns**
 
@@ -825,7 +825,7 @@ df.filter(pl.col("match_method") == "both").select("espn_game_id", "bart_muid").
 
 ### wbb_team_crosswalk {#wbb_team_crosswalk}
 
-`wbb_team_crosswalk(season: 'Optional[int]' = None, *, fox: 'Optional[pl.DataFrame]' = None, bart: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, strict: 'bool' = False, yahoo: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`wbb_team_crosswalk(season: 'int | None' = None, *, fox: 'pl.DataFrame | None' = None, bart: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, strict: 'bool' = False, yahoo: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Build the WBB cross-source team crosswalk (ESPN / Fox / Torvik / Yahoo).
 
@@ -838,9 +838,9 @@ bridge); Torvik on the normalized school name after the
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season year (e.g. `2026`). Defaults to the most recent WBB season. |
-| `fox` | `Optional[DataFrame]` | `None` | Pre-fetched frame with `fox_team_id` / `fox_team_name` / `fox_section`. `None` fetches *season*'s conference standings live (`~sportsdataverse._crosswalk_basketball_sources.fox_season_teams`); Fox has none before 2018-19, so earlier seasons get null `fox_*`. Pass an empty frame to skip Fox entirely. |
-| `bart` | `Optional[DataFrame]` | `None` | Pre-fetched `bart_wbb_ratings()` frame. `None` fetches live; women's Torvik starts in 2021, so earlier seasons get null `bart_*`. |
+| `season` | `int \| None` | `None` | Season year (e.g. `2026`). Defaults to the most recent WBB season. |
+| `fox` | `DataFrame \| None` | `None` | Pre-fetched frame with `fox_team_id` / `fox_team_name` / `fox_section`. `None` fetches *season*'s conference standings live (`~sportsdataverse._crosswalk_basketball_sources.fox_season_teams`); Fox has none before 2018-19, so earlier seasons get null `fox_*`. Pass an empty frame to skip Fox entirely. |
+| `bart` | `DataFrame \| None` | `None` | Pre-fetched `bart_wbb_ratings()` frame. `None` fetches live; women's Torvik starts in 2021, so earlier seasons get null `bart_*`. |
 | `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
 | `strict` | `bool` | `False` | Accepted for parity with the schedule and player crosswalks, which forward it; the team build has no per-item fetch loop to relax, so every source failure raises. |
 | `yahoo` | `bool` | `False` | Fill `yahoo_team_id` / `yahoo_team_name` from Yahoo's Division I listing (one call), joined on the full name, then the school, then the nickname. A failed Yahoo fetch logs a warning and leaves them null; Yahoo teams no ESPN team took are logged. |

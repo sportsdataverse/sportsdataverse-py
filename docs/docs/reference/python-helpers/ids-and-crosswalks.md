@@ -8,7 +8,7 @@ description: "Package — additional Python functions — IDs and crosswalks —
 
 ### find_athlete {#find_athlete}
 
-`find_athlete(name: 'str', league: 'str', *, team: 'Optional[str]' = None, multi: 'bool' = False) -> 'Union[Optional[Dict[str, Any]], List[Dict[str, Any]]]'`
+`find_athlete(name: 'str', league: 'str', *, team: 'str | None' = None, multi: 'bool' = False) -> 'dict[str, Any] | None | list[dict[str, Any]]'`
 
 Resolve an athlete name to ESPN athlete metadata.
 
@@ -22,7 +22,7 @@ every team in the league and search their rosters (slower).
 |---|---|---|---|
 | `name` | `str` |  | Athlete identifier — full or partial name. |
 | `league` | `str` |  | League slug. |
-| `team` | `Optional[str]` | `None` | Optional team filter (passed through to `find_team`). Strongly recommended for performance. |
+| `team` | `str \| None` | `None` | Optional team filter (passed through to `find_team`). Strongly recommended for performance. |
 | `multi` | `bool` | `False` | If `True`, return all matches. |
 
 **Returns**
@@ -51,7 +51,7 @@ find_athlete("smith", league="wnba", multi=True)
 
 ### find_event {#find_event}
 
-`find_event(date: 'str', league: 'str', *, home: 'Optional[str]' = None, away: 'Optional[str]' = None, multi: 'bool' = False) -> 'Union[Optional[Dict[str, Any]], List[Dict[str, Any]]]'`
+`find_event(date: 'str', league: 'str', *, home: 'str | None' = None, away: 'str | None' = None, multi: 'bool' = False) -> 'dict[str, Any] | None | list[dict[str, Any]]'`
 
 Resolve a game to its ESPN event ID via the scoreboard endpoint.
 
@@ -61,8 +61,8 @@ Resolve a game to its ESPN event ID via the scoreboard endpoint.
 |---|---|---|---|
 | `date` | `str` |  | YYYYMMDD (e.g. `"20240617"`) or YYYY-MM-DD (e.g. `"2024-06-17"`) — the latter is auto-normalized. |
 | `league` | `str` |  | League slug. |
-| `home` | `Optional[str]` | `None` | Optional home-team filter (partial name OK). |
-| `away` | `Optional[str]` | `None` | Optional away-team filter (partial name OK). |
+| `home` | `str \| None` | `None` | Optional home-team filter (partial name OK). |
+| `away` | `str \| None` | `None` | Optional away-team filter (partial name OK). |
 | `multi` | `bool` | `False` | If `True`, return every event on that date matching the filters (useful for double-headers / Game 1 vs Game 2). |
 
 **Returns**
@@ -91,7 +91,7 @@ find_event("20240601", league="mlb", multi=True)
 
 ### find_team {#find_team}
 
-`find_team(name: 'str', league: 'str', *, multi: 'bool' = False) -> 'Union[Optional[Dict[str, Any]], List[Dict[str, Any]]]'`
+`find_team(name: 'str', league: 'str', *, multi: 'bool' = False) -> 'dict[str, Any] | None | list[dict[str, Any]]'`
 
 Resolve a team name to ESPN team metadata.
 

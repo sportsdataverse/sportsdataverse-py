@@ -34,7 +34,7 @@ __all__ = [
 ]
 
 # the one shot schema every downstream shot-quality model consumes
-CANONICAL_SHOT_SCHEMA: "dict[str, pl.DataType]" = {
+CANONICAL_SHOT_SCHEMA: dict[str, pl.DataType] = {
     "game_id": pl.Utf8,
     "season": pl.Int64,
     "team_id": pl.Utf8,
@@ -109,7 +109,7 @@ def classify_zone_geometry(dist_ft: float, x: float, y: float, *, league: str, s
 _RIM_WORDS = ("dunk", "layup", "lay up", "tip", "close", "putback")
 
 
-def classify_zone_type(type_text: "str | None") -> "str | None":
+def classify_zone_type(type_text: str | None) -> str | None:
     """Collapse a source shot-type label to ``rim | arc3 | jump``.
 
     Note: the 2025+ ESPN shots release carries NO three-point marker in
@@ -142,7 +142,7 @@ def classify_zone_type(type_text: "str | None") -> "str | None":
     return None
 
 
-def period_and_sec_left(minute: float, *, league: str, season: int) -> "tuple[int | None, float | None]":
+def period_and_sec_left(minute: float, *, league: str, season: int) -> tuple[int | None, float | None]:
     """Derive ``(period, sec_left)`` from a shot's ascending game-clock minute.
 
     ``ShotEvent.min`` is ascending ELAPSED minutes for the whole game, so the
@@ -296,7 +296,7 @@ _COORD_SENTINEL = 1_000.0  # |coordinate| beyond this is int32-sentinel garbage
 _FALLBACK_FEET_PER_UNIT = 1.0  # raw grid is ~feet (court width 0-50)
 
 
-def fit_espn_court_scale(espn: pl.DataFrame, *, league: str, season: int) -> "tuple[float, float, float]":
+def fit_espn_court_scale(espn: pl.DataFrame, *, league: str, season: int) -> tuple[float, float, float]:
     """Fit the ESPN raw-coordinate court scale: ``(origin_x, origin_y, feet_per_unit)``.
 
     The release's ``coordinate_{x,y}_raw`` grid is basket-anchored half-court
@@ -350,7 +350,7 @@ def espn_shots_to_canonical(
     *,
     league: str,
     season: int,
-    scale: "tuple[float, float, float] | None" = None,
+    scale: tuple[float, float, float] | None = None,
 ) -> pl.DataFrame:
     """ESPN ``load_mbb_shots`` frame -> the canonical shot frame.
 
@@ -447,12 +447,12 @@ def espn_shots_to_canonical(
 
 
 def mbb_shot_data(
-    seasons: "int | list[int]",
+    seasons: int | list[int],
     *,
     source: str = "espn",
     league: str = "mens",
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Season(s) of shots in the canonical frame (the spine's data entry point).
 
     ``source="espn"`` loads the sportsdataverse-data shots release

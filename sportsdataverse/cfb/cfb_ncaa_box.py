@@ -24,7 +24,7 @@ is parsed separately by :func:`sportsdataverse.cfb.cfb_ncaa_pbp.parse_cfb_ncaa_p
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, Union
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 from bs4 import BeautifulSoup
@@ -65,7 +65,7 @@ _QUARTER_RE = re.compile(rf"^(?:(\d+)(?:st|nd|rd|th)\s+Quarter|{_OT_LABEL})$", r
 _OT_PERIOD_RE = re.compile(r"^(?:(\d+)(?:st|nd|rd|th)?\s*OT|OT\s*(\d*))$", re.I)
 
 
-def _linescore_table(soup: "BeautifulSoup") -> "Any":
+def _linescore_table(soup: BeautifulSoup) -> Any:
     """The 6-row linescore table (header ``['', '1', '2', ...,'S']`` + team rows)."""
     for t in soup.find_all("table"):
         trs = t.find_all("tr")
@@ -77,7 +77,7 @@ def _linescore_table(soup: "BeautifulSoup") -> "Any":
     return None
 
 
-def _teams(soup: "BeautifulSoup") -> "tuple[str | None, str | None]":
+def _teams(soup: BeautifulSoup) -> tuple[str | None, str | None]:
     """(away, home) team names -- the first two team rows of the linescore."""
     t = _linescore_table(soup)
     if t is None:
@@ -91,7 +91,7 @@ def _teams(soup: "BeautifulSoup") -> "tuple[str | None, str | None]":
 
 # --- drives ---------------------------------------------------------------
 
-DRIVES_SCHEMA: "dict[str, pl.DataType]" = {
+DRIVES_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "drive_number": pl.Int64,
     "quarter": pl.Int64,
@@ -110,7 +110,7 @@ DRIVES_SCHEMA: "dict[str, pl.DataType]" = {
 }
 
 
-def _period_num(v: "str | None") -> "int | None":
+def _period_num(v: str | None) -> int | None:
     """``"3"`` -> 3, ``"1OT"``/``"OT"`` -> 5, ``"2OT"``/``"OT2"`` -> 6 (OT periods continue
     after the 4th; case-insensitive, an unnumbered ``OT`` is the first one)."""
     if not v:
@@ -124,8 +124,8 @@ def _period_num(v: "str | None") -> "int | None":
 
 
 def parse_cfb_ncaa_drives(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``/contests/{id}/drives`` page -> one row per drive.
 
     Columns: ``drive_number``, ``quarter``, ``period``, ``team``,
@@ -141,7 +141,7 @@ def parse_cfb_ncaa_drives(
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
     table = soup.find("table", id="public_game_drives_data_table")
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     if table is not None:
         for r in _rows(table)[1:]:
             if len(r) < 11 or not (r[0] or "").isdigit():
@@ -170,7 +170,7 @@ def parse_cfb_ncaa_drives(
 
 # --- scoring summary ------------------------------------------------------
 
-SCORING_SUMMARY_SCHEMA: "dict[str, pl.DataType]" = {
+SCORING_SUMMARY_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "period": pl.Int64,
     "clock": pl.Utf8,
@@ -185,8 +185,8 @@ SCORING_SUMMARY_SCHEMA: "dict[str, pl.DataType]" = {
 
 
 def parse_cfb_ncaa_scoring_summary(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``/contests/{id}/box_score`` scoring-summary table -> one row per score.
 
     The ``scoring_summary_table`` ``tr`` elements concatenate logical rows, so the
@@ -228,7 +228,7 @@ def parse_cfb_ncaa_scoring_summary(
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
     table = soup.find("table", id="scoring_summary_table")
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     if table is not None:
         # "Has Ball" is a bare team logo: the name is only in <img alt>, so text first, alt second.
         cells = [
@@ -264,7 +264,7 @@ def parse_cfb_ncaa_scoring_summary(
 
 # --- officials ------------------------------------------------------------
 
-OFFICIALS_SCHEMA: "dict[str, pl.DataType]" = {
+OFFICIALS_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "role": pl.Utf8,
     "official": pl.Utf8,
@@ -272,8 +272,8 @@ OFFICIALS_SCHEMA: "dict[str, pl.DataType]" = {
 
 
 def parse_cfb_ncaa_officials(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``/contests/{id}/officials`` page -> one row per official.
 
     ``role`` is populated when the crew is listed with positions (Referee, Umpire,
@@ -281,7 +281,7 @@ def parse_cfb_ncaa_officials(
     """
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     for t in soup.find_all("table"):
         trs = t.find_all("tr")
         if not trs:
@@ -305,7 +305,7 @@ def parse_cfb_ncaa_officials(
 
 # --- team stats (by period) ----------------------------------------------
 
-TEAM_STATS_SCHEMA: "dict[str, pl.DataType]" = {
+TEAM_STATS_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "category": pl.Utf8,
     "stat": pl.Utf8,
@@ -318,8 +318,8 @@ TEAM_STATS_SCHEMA: "dict[str, pl.DataType]" = {
 
 
 def parse_cfb_ncaa_team_stats(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``/contests/{id}/team_stats`` page -> one row per category/stat/period.
 
     ``period`` is ``"total"`` for the game total and ``"1st Quarter"`` / … / ``"OT"``
@@ -328,7 +328,7 @@ def parse_cfb_ncaa_team_stats(
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
     table = soup.find("table", id="rankings_table")
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     if table is not None:
         away_team, home_team = None, None
         category, stat = None, None
@@ -379,7 +379,7 @@ _CATEGORY_HINTS = [
 ]
 
 
-def _category_of(header: "list[str]") -> str:
+def _category_of(header: list[str]) -> str:
     hset = set(header)
     for name, hints in _CATEGORY_HINTS:
         if any(h in hset for h in hints):
@@ -392,8 +392,8 @@ def _stat_name(label: str) -> str:
 
 
 def parse_cfb_ncaa_player_stats(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "dict[str, Union[pl.DataFrame, pd.DataFrame]]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse the ``/contests/{id}/individual_stats`` page.
 
     Returns a ``dict`` keyed by stat category (``"rushing"``, ``"passing"``,
@@ -410,7 +410,7 @@ def parse_cfb_ncaa_player_stats(
 
 # --- linescore + game info ------------------------------------------------
 
-LINESCORE_SCHEMA: "dict[str, pl.DataType]" = {
+LINESCORE_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "team": pl.Utf8,
     "home_away": pl.Utf8,
@@ -424,8 +424,8 @@ LINESCORE_SCHEMA: "dict[str, pl.DataType]" = {
 
 
 def parse_cfb_ncaa_linescore(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the shared linescore + game-info block -> one row per team/period.
 
     ``period`` is the quarter label (``"1"``..``"4"``, plus ``"OT"`` variants when
@@ -435,7 +435,7 @@ def parse_cfb_ncaa_linescore(
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
     table = _linescore_table(soup)
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     if table is not None:
         all_rows = _rows(table)
         header = all_rows[0]  # ['', '1', '2', '3', '4', 'S']

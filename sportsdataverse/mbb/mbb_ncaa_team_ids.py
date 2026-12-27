@@ -26,7 +26,8 @@ import re
 import urllib.parse
 from importlib import resources
 from pathlib import Path
-from typing import TYPE_CHECKING, Dict, Iterable, Optional, Sequence, Union
+from typing import TYPE_CHECKING
+from collections.abc import Iterable, Sequence
 
 import polars as pl
 
@@ -37,8 +38,8 @@ if TYPE_CHECKING:  # pragma: no cover
 
     from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
 
-_LEAGUE_PKG: Dict[str, str] = {"mbb": "sportsdataverse.mbb", "wbb": "sportsdataverse.wbb"}
-_CACHE: Dict[str, pl.DataFrame] = {}
+_LEAGUE_PKG: dict[str, str] = {"mbb": "sportsdataverse.mbb", "wbb": "sportsdataverse.wbb"}
+_CACHE: dict[str, pl.DataFrame] = {}
 
 #: update_team_ids.R team-text cleanup: leading spaces + " (W-L)" record tag.
 _LEADING_WS_RE = re.compile(r"^ +")
@@ -75,7 +76,7 @@ def _ncaa_bb_team_ids(league: str) -> pl.DataFrame:
     return _CACHE[league]
 
 
-def ncaa_mbb_team_ids(*, return_as_pandas: bool = False) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def ncaa_mbb_team_ids(*, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Men's-basketball ``(team, season) -> stats.ncaa.org id`` crosswalk.
 
     Port of bigballR's bundled ``teamids`` data asset (one row per team per
@@ -109,7 +110,7 @@ def ncaa_mbb_team_ids(*, return_as_pandas: bool = False) -> Union[pl.DataFrame, 
     return _as_pandas(df) if return_as_pandas else df
 
 
-def resolve_ncaa_team_id(team: str, season: str, league: str = "mbb") -> Optional[int]:
+def resolve_ncaa_team_id(team: str, season: str, league: str = "mbb") -> int | None:
     """Resolve a school name + season to its stats.ncaa.org team id.
 
     Exact ``(team, season)`` match first (bigballR semantics), then a
@@ -151,10 +152,10 @@ def refresh_ncaa_team_ids(
     dates: Sequence[str],
     *,
     league: str = "mbb",
-    fetcher: Optional["NcaaFetcher"] = None,
-    prior_season: Optional[str] = None,
-    conference_overrides: Optional[Dict[str, str]] = None,
-    extra_teams: Optional[Iterable[Dict[str, object]]] = None,
+    fetcher: NcaaFetcher | None = None,
+    prior_season: str | None = None,
+    conference_overrides: dict[str, str] | None = None,
+    extra_teams: Iterable[dict[str, object]] | None = None,
 ) -> pl.DataFrame:
     """Extend the bundled crosswalk with a new season (update_team_ids recipe).
 
@@ -214,7 +215,7 @@ def refresh_ncaa_team_ids(
     prior_teams = set(prior_rows.get_column("team").to_list())
 
     # 1-2. sweep the scoreboard dates, harvest <a href="/teams/{id}">Team</a>.
-    pairs: "list[tuple[str, str]]" = []
+    pairs: list[tuple[str, str]] = []
     for date in dates:
         path = (
             f"season_divisions/{season_division_id}/scoreboards?utf8=%E2%9C%93"

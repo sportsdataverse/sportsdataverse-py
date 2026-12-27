@@ -106,7 +106,7 @@ See Also:
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Callable, Optional, Union
+from collections.abc import Callable
 
 from bs4 import BeautifulSoup
 from bs4.element import Tag
@@ -132,16 +132,16 @@ _LOCATION_PARSE_PLAYER = "ncaa.parse_player"
 class _RosterBuilders:
     """One version-era's HTML finder functions (``RosterParser.base_builders``)."""
 
-    coach_finder: Callable[[BeautifulSoup], Optional[str]]
+    coach_finder: Callable[[BeautifulSoup], str | None]
     player_info_finder: Callable[[BeautifulSoup], list[Tag]]
-    name_finder: Callable[[Tag], Optional[str]]
-    number_finder: Callable[[Tag], Optional[str]]
-    ncaa_id_finder: Callable[[Tag], Optional[str]]
-    pos_finder: Callable[[Tag], Optional[str]]
-    height_finder: Callable[[Tag], Optional[str]]
-    class_finder: Callable[[Tag], Optional[str]]
-    games_played_finder: Callable[[Tag], Optional[str]]
-    origin_finder: Callable[[Tag], Optional[str]]
+    name_finder: Callable[[Tag], str | None]
+    number_finder: Callable[[Tag], str | None]
+    ncaa_id_finder: Callable[[Tag], str | None]
+    pos_finder: Callable[[Tag], str | None]
+    height_finder: Callable[[Tag], str | None]
+    class_finder: Callable[[Tag], str | None]
+    games_played_finder: Callable[[Tag], str | None]
+    origin_finder: Callable[[Tag], str | None]
 
 
 # ---------------------------------------------------------------------------
@@ -149,7 +149,7 @@ class _RosterBuilders:
 # ---------------------------------------------------------------------------
 
 
-def _v0_coach_finder(doc: BeautifulSoup) -> Optional[str]:
+def _v0_coach_finder(doc: BeautifulSoup) -> str | None:
     el = doc.select_one("div#head_coaches_div a[href]")
     return jsoup_text(el) if el is not None else None
 
@@ -158,12 +158,12 @@ def _v0_player_info_finder(doc: BeautifulSoup) -> list[Tag]:
     return doc.select("table#stat_grid tbody tr")
 
 
-def _v0_name_finder(row: Tag) -> Optional[str]:
+def _v0_name_finder(row: Tag) -> str | None:
     td = td_at(row, 1)
     return jsoup_text(td) if td is not None else None
 
 
-def _v0_ncaa_id_finder(row: Tag) -> Optional[str]:
+def _v0_ncaa_id_finder(row: Tag) -> str | None:
     td = td_at(row, 1)
     if td is None:
         return None
@@ -176,32 +176,32 @@ def _v0_ncaa_id_finder(row: Tag) -> Optional[str]:
     return str(href).split("stats_player_seq=")[-1]
 
 
-def _v0_number_finder(row: Tag) -> Optional[str]:
+def _v0_number_finder(row: Tag) -> str | None:
     td = td_at(row, 0)
     return jsoup_text(td) if td is not None else None
 
 
-def _v0_pos_finder(row: Tag) -> Optional[str]:
+def _v0_pos_finder(row: Tag) -> str | None:
     td = td_at(row, 2)
     return jsoup_text(td) if td is not None else None
 
 
-def _v0_height_finder(row: Tag) -> Optional[str]:
+def _v0_height_finder(row: Tag) -> str | None:
     td = td_at(row, 3)
     return jsoup_text(td) if td is not None else None
 
 
-def _v0_class_finder(row: Tag) -> Optional[str]:
+def _v0_class_finder(row: Tag) -> str | None:
     td = td_at(row, 4)
     return jsoup_text(td) if td is not None else None
 
 
-def _v0_games_played_finder(row: Tag) -> Optional[str]:
+def _v0_games_played_finder(row: Tag) -> str | None:
     td = td_at(row, 5)
     return jsoup_text(td) if td is not None else None
 
 
-def _v0_origin_finder(row: Tag) -> Optional[str]:
+def _v0_origin_finder(row: Tag) -> str | None:
     return None  # not supported in v0
 
 
@@ -224,7 +224,7 @@ _BUILDERS_V0 = _RosterBuilders(
 # ---------------------------------------------------------------------------
 
 
-def _v1_coach_finder(doc: BeautifulSoup) -> Optional[str]:
+def _v1_coach_finder(doc: BeautifulSoup) -> str | None:
     # ":-soup-contains" is soupsieve's non-deprecated spelling of JSoup's
     # ":contains()" -- functionally identical, avoids a FutureWarning.
     el = doc.select_one("div.card-header:-soup-contains(Coach) + div.card-body a[href]")
@@ -235,12 +235,12 @@ def _v1_player_info_finder(doc: BeautifulSoup) -> list[Tag]:
     return doc.select("table.dataTable tbody tr")
 
 
-def _v1_name_finder(row: Tag) -> Optional[str]:
+def _v1_name_finder(row: Tag) -> str | None:
     td = td_at(row, 3)
     return jsoup_text(td) if td is not None else None
 
 
-def _v1_ncaa_id_finder(row: Tag) -> Optional[str]:
+def _v1_ncaa_id_finder(row: Tag) -> str | None:
     td = td_at(row, 3)
     if td is None:
         return None
@@ -253,32 +253,32 @@ def _v1_ncaa_id_finder(row: Tag) -> Optional[str]:
     return str(href).split("/")[-1]
 
 
-def _v1_number_finder(row: Tag) -> Optional[str]:
+def _v1_number_finder(row: Tag) -> str | None:
     td = td_at(row, 2)
     return jsoup_text(td) if td is not None else None
 
 
-def _v1_pos_finder(row: Tag) -> Optional[str]:
+def _v1_pos_finder(row: Tag) -> str | None:
     td = td_at(row, 5)
     return jsoup_text(td) if td is not None else None
 
 
-def _v1_height_finder(row: Tag) -> Optional[str]:
+def _v1_height_finder(row: Tag) -> str | None:
     td = td_at(row, 6)
     return jsoup_text(td) if td is not None else None
 
 
-def _v1_class_finder(row: Tag) -> Optional[str]:
+def _v1_class_finder(row: Tag) -> str | None:
     td = td_at(row, 4)
     return jsoup_text(td).replace(".", "") if td is not None else None  # strip trailing "."
 
 
-def _v1_games_played_finder(row: Tag) -> Optional[str]:
+def _v1_games_played_finder(row: Tag) -> str | None:
     td = td_at(row, 0)
     return jsoup_text(td) if td is not None else None
 
 
-def _v1_origin_finder(row: Tag) -> Optional[str]:
+def _v1_origin_finder(row: Tag) -> str | None:
     td = td_at(row, 7)
     return jsoup_text(td) if td is not None else None
 
@@ -443,7 +443,7 @@ def _new_roster_entry(
     height: str,
     year_class: str,
     gp: int,
-    origin: Optional[str],
+    origin: str | None,
 ) -> RosterEntry:
     m = RosterEntry.height_regex.fullmatch(height)
     height_in = int(m.group(1)) * 12 + int(m.group(2)) if m is not None else None
@@ -456,7 +456,7 @@ def parse_roster(
     team_id: TeamId,
     version_format: int,
     include_coach: bool = False,
-) -> Union[list[RosterEntry], list[ParseError]]:
+) -> list[RosterEntry] | list[ParseError]:
     """Parses a saved NCAA team-roster page (``RosterParser.parse_roster``).
 
     Args:
@@ -502,7 +502,7 @@ def parse_roster(
 
     builders = _BUILDERS[version_format]
 
-    coach: Optional[RosterEntry] = None
+    coach: RosterEntry | None = None
     if include_coach:
         coach_name = builders.coach_finder(soup)
         if coach_name is not None:
@@ -574,7 +574,7 @@ def parse_roster(
     return players + ([coach] if coach is not None else [])
 
 
-def get_unified_ncaa_id(filename: str, in_html: str) -> Union[Optional[str], list[ParseError]]:
+def get_unified_ncaa_id(filename: str, in_html: str) -> str | None | list[ParseError]:
     """Gets a player's lowest cross-season NCAA id from a saved player page
     (``RosterParser.get_unified_ncaa_id``).
 

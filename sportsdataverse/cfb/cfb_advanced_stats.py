@@ -14,7 +14,7 @@ validate on seasons <= 2021.
 from __future__ import annotations
 
 import datetime
-from typing import TYPE_CHECKING, Literal, Optional, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
@@ -93,11 +93,11 @@ def _team_season_raw(long: pl.DataFrame) -> pl.DataFrame:
     return off.join(dfn, on=["season", "team_id"], how="full", coalesce=True)
 
 
-def _adjusted(long: pl.DataFrame, config: Optional[AdjustConfig]) -> pl.DataFrame:
+def _adjusted(long: pl.DataFrame, config: AdjustConfig | None) -> pl.DataFrame:
     """Opponent-adjust each metric per season; one row per (season, team_id)."""
     frames: list[pl.DataFrame] = []
     for (season,), season_long in long.group_by(["season"], maintain_order=True):
-        out: Optional[pl.DataFrame] = None
+        out: pl.DataFrame | None = None
         for value_col, stem in _ADJUSTED_METRICS.items():
             adj = opponent_adjust(season_long, value_col=value_col, config=config)
             if stem == "havoc":
@@ -120,37 +120,37 @@ def _adjusted(long: pl.DataFrame, config: Optional[AdjustConfig]) -> pl.DataFram
 
 @overload
 def cfb_advanced_stats(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     adjust: bool = ...,
     exclude_garbage: bool = ...,
-    as_of_date: Optional[datetime.date] = ...,
-    config: Optional[AdjustConfig] = ...,
+    as_of_date: datetime.date | None = ...,
+    config: AdjustConfig | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
 
 @overload
 def cfb_advanced_stats(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     adjust: bool = ...,
     exclude_garbage: bool = ...,
-    as_of_date: Optional[datetime.date] = ...,
-    config: Optional[AdjustConfig] = ...,
+    as_of_date: datetime.date | None = ...,
+    config: AdjustConfig | None = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
 
 def cfb_advanced_stats(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     adjust: bool = True,
     exclude_garbage: bool = True,
-    as_of_date: Optional[datetime.date] = None,
-    config: Optional[AdjustConfig] = None,
+    as_of_date: datetime.date | None = None,
+    config: AdjustConfig | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Team-season CFB advanced stats: efficiency, explosiveness, havoc.
 
     Loads play-by-play via ``load_cfb_pbp``, builds the garbage-filtered

@@ -8,7 +8,7 @@ description: "College football — additional Python functions — Fox Sports AP
 
 ### fox_cfb_boxscore {#fox_cfb_boxscore}
 
-`fox_cfb_boxscore(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_cfb_boxscore(game_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Fox Sports CFB boxscore (long: one row per player-stat).
 
@@ -19,7 +19,7 @@ Endpoint: `GET https://api.foxsports.com/bifrost/v1/cfb/event/{game_id}/data`
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `Union[int, str]` |  | Fox Bifrost event id (e.g. `"41616"`). |
+| `game_id` | `int \| str` |  | Fox Bifrost event id (e.g. `"41616"`). |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the per-team stat tables to long form; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -166,7 +166,7 @@ df = fox_cfb_league_header()
 
 ### fox_cfb_league_leaders {#fox_cfb_league_leaders}
 
-`fox_cfb_league_leaders(category: 'str' = 'passing', who: 'str' = 'player', page: 'int' = 0, group_id: 'Union[int, str]' = '2', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_cfb_league_leaders(category: 'str' = 'passing', who: 'str' = 'player', page: 'int' = 0, group_id: 'int | str' = '2', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Fox Sports CFB statistical leaders (one row per player/team and leaderboard).
 
@@ -182,7 +182,7 @@ by. A stat is filled only on the boards that show it, so filter to one board bef
 | `category` | `str` | `'passing'` | Stat category -- passing, rushing, receiving, defense, kicking, returning, scoring, yardage (team adds downs, turnovers). Defaults to `"passing"`. |
 | `who` | `str` | `'player'` | `"player"` or `"team"`. Defaults to `"player"`. |
 | `page` | `int` | `0` | 0-based group of leaderboards, not a further page of the same one. Defaults to `0`. The category's other stats are on `1` and up. |
-| `group_id` | `Union[int, str]` | `'2'` | Conference/group filter. Defaults to `"2"`. |
+| `group_id` | `int \| str` | `'2'` | Conference/group filter. Defaults to `"2"`. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the leader tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -414,7 +414,7 @@ df = fox_cfb_league_stat_leaders()
 
 ### fox_cfb_odds {#fox_cfb_odds}
 
-`fox_cfb_odds(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_cfb_odds(game_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Fox Sports CFB game odds six-pack (spread / to win / total per team).
 
@@ -424,7 +424,7 @@ Endpoint: `GET https://api.foxsports.com/bifrost/v1/cfb/event/{game_id}/odds`
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `Union[int, str]` |  | Fox Bifrost event id (e.g. `"41616"`). |
+| `game_id` | `int \| str` |  | Fox Bifrost event id (e.g. `"41616"`). |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the six-pack market to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -449,7 +449,7 @@ df = fox_cfb_odds("41616")
 
 ### fox_cfb_pbp {#fox_cfb_pbp}
 
-`fox_cfb_pbp(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_cfb_pbp(game_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Fox Sports CFB play-by-play (one row per play, oldest first, live or final).
 
@@ -459,7 +459,7 @@ Endpoint: `GET https://api.foxsports.com/bifrost/v1/cfb/event/{game_id}/data`
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `Union[int, str]` |  | Fox Bifrost event id (e.g. `"41616"`) -- not the ESPN id. |
+| `game_id` | `int \| str` |  | Fox Bifrost event id (e.g. `"41616"`) -- not the ESPN id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the pbp layout to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -492,7 +492,7 @@ df = fox_cfb_pbp("41616")
 
 ### fox_cfb_play_process {#fox_cfb_play_process}
 
-`fox_cfb_play_process(event_id: 'str | int', odds_override: 'Optional[Dict[str, Any]]' = None, process: 'bool' = True, raw: 'bool' = False, **kwargs: 'Any') -> 'Dict[str, Any]'`
+`fox_cfb_play_process(event_id: 'str | int', odds_override: 'dict[str, Any] | None' = None, process: 'bool' = True, raw: 'bool' = False, **kwargs: 'Any') -> 'dict[str, Any]'`
 
 Build a *processed* CFB play-by-play game from FoxSports as a backup to ESPN.
 
@@ -510,7 +510,7 @@ text-derived columns are lower fidelity than the ESPN path).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `event_id` | `str \| int` |  | FoxSports CFB event id (e.g. `41616`). |
-| `odds_override` | `Optional[Dict[str, Any]]` | `None` | Optional `{gameSpread, overUnder, homeFavorite, gameSpreadAvailable, overUnderAvailable}` dict. Fox does not expose a clean pre-game spread, so when omitted a neutral pick'em line is used (EPA is unaffected; only the WP model's spread term is neutralized). |
+| `odds_override` | `dict[str, Any] \| None` | `None` | Optional `{gameSpread, overUnder, homeFavorite, gameSpreadAvailable, overUnderAvailable}` dict. Fox does not expose a clean pre-game spread, so when omitted a neutral pick'em line is used (EPA is unaffected; only the WP model's spread term is neutralized). |
 | `process` | `bool` | `True` | If `True` (default) run the full `~sportsdataverse.cfb.cfb_pbp.CFBPlayProcess.run_processing_pipeline` (EPA/WPA/box). If `False` run the lighter `~sportsdataverse.cfb.cfb_pbp.CFBPlayProcess.run_cleaning_pipeline`. |
 | `raw` | `bool` | `False` | If `True` skip the processor entirely and return the adapted ESPN-summary dict (the input the processor would consume). |
 
@@ -534,7 +534,7 @@ print(len(game["plays"]), game["source"])
 
 ### fox_cfb_schedule {#fox_cfb_schedule}
 
-`fox_cfb_schedule(season: 'Optional[int]' = None, *, segment_id: 'Optional[str]' = None, group_id: 'Union[int, str]' = '2', return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_cfb_schedule(season: 'int | None' = None, *, segment_id: 'str | None' = None, group_id: 'int | str' = '2', return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Fox Sports CFB full-season schedule (one row per game).
 
@@ -560,9 +560,9 @@ own (`segment_id="2025-bowls-2"`) it labels all of them `"Bowls"`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season year -> scrape the full season. Ignored when `segment_id` is given; if both are `None` the current segment is returned. |
-| `segment_id` | `Optional[str]` | `None` | Explicit Fox segment id (e.g. `"2025-5-1"`, `"2025-cfp-2"`) -> fetch just that segment. |
-| `group_id` | `Union[int, str]` | `'2'` | Conference/division group filter. Defaults to `"2"` (FBS). The playoff segment is asked for under Fox's `cfp` group when this is `"2"`. |
+| `season` | `int \| None` | `None` | Season year -> scrape the full season. Ignored when `segment_id` is given; if both are `None` the current segment is returned. |
+| `segment_id` | `str \| None` | `None` | Explicit Fox segment id (e.g. `"2025-5-1"`, `"2025-cfp-2"`) -> fetch just that segment. |
+| `group_id` | `int \| str` | `'2'` | Conference/division group filter. Defaults to `"2"` (FBS). The playoff segment is asked for under Fox's `cfp` group when this is `"2"`. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten to a DataFrame; if `False` return the raw JSON (a single segment's `dict`, or a `{segment_id: dict}` map in full-season mode). |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -664,7 +664,7 @@ df = fox_cfb_scores_segment("...")
 
 ### fox_cfb_standings {#fox_cfb_standings}
 
-`fox_cfb_standings(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_cfb_standings(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Fox Sports CFB conference standings for a team's conference.
 
@@ -676,7 +676,7 @@ standings are keyed by team).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id (e.g. `"11"` = Miami (FL)). |
+| `team_id` | `int \| str` |  | Fox Bifrost team id (e.g. `"11"` = Miami (FL)). |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the standings tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -708,7 +708,7 @@ df = fox_cfb_standings("11")
 
 ### fox_cfb_team_gamelog {#fox_cfb_team_gamelog}
 
-`fox_cfb_team_gamelog(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_cfb_team_gamelog(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Fox Sports CFB team game log -- tidy long: one row per (game, stat).
 
@@ -721,7 +721,7 @@ defense, ...) and season-type split; this flattens to columns
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id (e.g. `"11"` = Miami (FL)). |
+| `team_id` | `int \| str` |  | Fox Bifrost team id (e.g. `"11"` = Miami (FL)). |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten to long form; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -768,7 +768,7 @@ df = fox_cfb_team_header("...")
 
 ### fox_cfb_team_roster {#fox_cfb_team_roster}
 
-`fox_cfb_team_roster(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_cfb_team_roster(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Fox Sports CFB team roster (one row per player).
 
@@ -778,7 +778,7 @@ Endpoint: `GET https://api.foxsports.com/bifrost/v1/cfb/team/{team_id}/roster`
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id (e.g. `"11"` = Miami (FL)); discover via the league team directory (`cfb/league/teamnav`). |
+| `team_id` | `int \| str` |  | Fox Bifrost team id (e.g. `"11"` = Miami (FL)); discover via the league team directory (`cfb/league/teamnav`). |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the position-group tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -806,7 +806,7 @@ df = fox_cfb_team_roster("11")
 
 ### fox_cfb_team_stats {#fox_cfb_team_stats}
 
-`fox_cfb_team_stats(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_cfb_team_stats(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Fox Sports CFB team stat leaders (one row per category leader).
 
@@ -816,7 +816,7 @@ Endpoint: `GET https://api.foxsports.com/bifrost/v1/cfb/team/{team_id}/stats`
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id (e.g. `"11"` = Miami (FL)). |
+| `team_id` | `int \| str` |  | Fox Bifrost team id (e.g. `"11"` = Miami (FL)). |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the leader sections to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -873,7 +873,7 @@ df = fox_cfb_teamnav()
 
 ### fox_cfb_teams {#fox_cfb_teams}
 
-`fox_cfb_teams(*, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_cfb_teams(*, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 Fox Sports CFB team directory (one row per team).
 
@@ -915,7 +915,7 @@ fox_id = dict(zip(teams["abbreviation"], teams["fox_team_id"]))
 
 ### fox_to_espn_summary {#fox_to_espn_summary}
 
-`fox_to_espn_summary(fox_data: 'Dict[str, Any]') -> 'Dict[str, Any]'`
+`fox_to_espn_summary(fox_data: 'dict[str, Any]') -> 'dict[str, Any]'`
 
 Adapt a Fox `cfb/event/{id}/data` payload into the ESPN-summary shape.
 
@@ -923,7 +923,7 @@ Adapt a Fox `cfb/event/{id}/data` payload into the ESPN-summary shape.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fox_data` | `Dict[str, Any]` |  | Parsed JSON from `api.foxsports.com/bifrost/v1/cfb/event/{id}/data`. |
+| `fox_data` | `dict[str, Any]` |  | Parsed JSON from `api.foxsports.com/bifrost/v1/cfb/event/{id}/data`. |
 
 **Returns**
 

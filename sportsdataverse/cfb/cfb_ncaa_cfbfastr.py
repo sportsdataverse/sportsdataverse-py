@@ -31,7 +31,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Optional, Union
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -140,7 +140,7 @@ _OT_END_HOW_LABEL = {
 #: columns; the trailing window/lag columns (from ``lag_pos_team`` on) are
 #: polars ops appended after frame construction. Dtypes were frozen from the
 #: mapper's output on the committed real-game fixture corpus.
-CFBFASTR_SCHEMA: "dict[str, pl.DataType]" = {
+CFBFASTR_SCHEMA: dict[str, pl.DataType] = {
     # ids / context
     "game_id": pl.Int64,
     "id_play": pl.Int64,
@@ -311,10 +311,10 @@ _WINDOW_COLS = (
     "n_plays_in_game",
 )
 
-_ROW_SCHEMA: "dict[str, pl.DataType]" = {k: t for k, t in CFBFASTR_SCHEMA.items() if k not in _WINDOW_COLS}
+_ROW_SCHEMA: dict[str, pl.DataType] = {k: t for k, t in CFBFASTR_SCHEMA.items() if k not in _WINDOW_COLS}
 
 
-def _clock_secs(clock: "str | None") -> "int | None":
+def _clock_secs(clock: str | None) -> int | None:
     if not clock or ":" not in clock:
         return None
     mm, ss = clock.split(":", 1)
@@ -324,9 +324,7 @@ def _clock_secs(clock: "str | None") -> "int | None":
         return None
 
 
-def _split_end_yard_line(
-    token: "str | None", codes: "list[str]", aliases: "dict[str, str]"
-) -> "tuple[str | None, int] | None":
+def _split_end_yard_line(token: str | None, codes: list[str], aliases: dict[str, str]) -> tuple[str | None, int] | None:
     """(game side code, yard) of a play-text end yard line: the game's codes, then a learned
     alias, then the shared rule's prefix match.
 
@@ -343,12 +341,12 @@ def _split_end_yard_line(
 
 
 def _penalty_end_ytg(
-    text: "Optional[str]",
-    offense: "Optional[str]",
-    own_side: "dict[str, str]",
-    codes: "list[str]",
-    aliases: "dict[str, str]",
-) -> "Optional[int]":
+    text: str | None,
+    offense: str | None,
+    own_side: dict[str, str],
+    codes: list[str],
+    aliases: dict[str, str],
+) -> int | None:
     """``yards_to_goal`` of the spot a penalty enforced on this row walks the ball to.
 
     Measured in the CURRENT offense's frame, exactly like the row's own ``end_ytg``, so
@@ -372,7 +370,7 @@ def _penalty_end_ytg(
     return 100 - end_num if end_side is not None and own_side[offense] == end_side else end_num
 
 
-def _recovering_team(text: str, own_side: "dict[str, str]", aliases: "dict[str, str]") -> "Optional[str]":
+def _recovering_team(text: str, own_side: dict[str, str], aliases: dict[str, str]) -> str | None:
     """The team named by the play's last "recovered by <code>", or None when the code
     cannot be placed (the game's codes, then a learned alias, then a unique prefix)."""
     recov = _RECOVERED_BY_RE.findall(_REVIEW_RE.split(text, 1)[0])
@@ -384,7 +382,7 @@ def _recovering_team(text: str, own_side: "dict[str, str]", aliases: "dict[str, 
 
 
 def _td_by_defense(
-    r: "dict[str, Any]", offense: "Optional[str]", own_side: "dict[str, str]", end: Any, recovered: "Optional[str]"
+    r: dict[str, Any], offense: str | None, own_side: dict[str, str], end: Any, recovered: str | None
 ) -> bool:
     """Whether a TOUCHDOWN row was scored by its drive's DEFENSE (a return touchdown).
 
@@ -455,7 +453,7 @@ _NO_PLAY_NULL = (
 )
 
 
-def _play_type_label(r: "dict[str, Any]", return_td: bool = False) -> str:
+def _play_type_label(r: dict[str, Any], return_td: bool = False) -> str:
     """Map the NCAA structural play_type to the cfbfastR play_type vocabulary.
 
     ``return_td``: a touchdown scored by the team NOT in possession at the snap
@@ -1086,15 +1084,15 @@ def _project_frame(rows: list[_Row], game_completed: bool) -> pl.DataFrame:
 def to_cfbfastr(
     pbp: pl.DataFrame,
     *,
-    season: "Optional[int]" = None,
-    week: "Optional[int]" = None,
-    drives: "Optional[pl.DataFrame]" = None,
-    linescore: "Optional[pl.DataFrame]" = None,
-    drive_titles: "Optional[pl.DataFrame]" = None,
-    ot_drives: "Optional[pl.DataFrame]" = None,
-    scoring_summary: "Optional[pl.DataFrame]" = None,
+    season: int | None = None,
+    week: int | None = None,
+    drives: pl.DataFrame | None = None,
+    linescore: pl.DataFrame | None = None,
+    drive_titles: pl.DataFrame | None = None,
+    ot_drives: pl.DataFrame | None = None,
+    scoring_summary: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """cfbfastR-named play frame from the NCAA structural pbp frame.
 
     Args:

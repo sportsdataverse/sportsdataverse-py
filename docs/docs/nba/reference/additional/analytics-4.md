@@ -470,7 +470,7 @@ refs.sort("fouls_per_game", descending=True).select("official_name", "games", "f
 
 ### nba_play_context {#nba_play_context}
 
-`nba_play_context(game_id: 'str', league_id: 'str' = '00', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_play_context(game_id: 'str', league_id: 'str' = '00', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch one game and return its possessions with the full CTG play-context surface.
 

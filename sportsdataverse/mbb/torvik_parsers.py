@@ -14,7 +14,7 @@ import csv
 import io
 import json
 import re
-from typing import TYPE_CHECKING, Any, Dict, List, Union
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -47,9 +47,9 @@ def _clean_col(name: str) -> str:
     return s
 
 
-def _clean_cols(names: List[str]) -> List[str]:
+def _clean_cols(names: list[str]) -> list[str]:
     """Clean a header row and de-duplicate repeats with ``_2``/``_3`` suffixes."""
-    out: List[str] = []
+    out: list[str] = []
     seen: dict = {}
     for n in names:
         c = _clean_col(n)
@@ -58,7 +58,7 @@ def _clean_cols(names: List[str]) -> List[str]:
     return out
 
 
-def parse_torvik_csv(payload: object, return_as_pandas: bool = False) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def parse_torvik_csv(payload: object, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Torvik CSV-with-header payload into a tidy frame.
 
     Args:
@@ -185,9 +185,9 @@ def _reject_html(text: str, what: str) -> None:
         )
 
 
-def _positional_frame(rows: List[list], cols: List[str], strs: set, ints: set) -> pl.DataFrame:
+def _positional_frame(rows: list[list], cols: list[str], strs: set, ints: set) -> pl.DataFrame:
     """Build a typed frame from positional rows; extra cells keep ``field_<n>`` names."""
-    schema: Dict[str, Any] = {c: pl.Utf8 if c in strs else pl.Int64 if c in ints else pl.Float64 for c in cols}
+    schema: dict[str, Any] = {c: pl.Utf8 if c in strs else pl.Int64 if c in ints else pl.Float64 for c in cols}
     width = max([len(r) for r in rows], default=0)
     for i in range(len(cols), width):
         schema[f"field_{i}"] = pl.Utf8
@@ -201,11 +201,11 @@ def _positional_frame(rows: List[list], cols: List[str], strs: set, ints: set) -
     return pl.DataFrame(data, schema=schema)
 
 
-def _out(df: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def _out(df: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     return _as_pandas(df) if return_as_pandas else df
 
 
-def parse_torvik_game_stats(payload: Any, return_as_pandas: bool = False) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def parse_torvik_game_stats(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``getgamestats.php?year=&json=1`` into one row per team-game.
 
     The payload is a headerless JSON array of 31-element arrays, so the column
@@ -254,7 +254,7 @@ def parse_torvik_game_stats(payload: Any, return_as_pandas: bool = False) -> Uni
     return _out(df, return_as_pandas)
 
 
-def parse_torvik_player_stats(payload: Any, return_as_pandas: bool = False) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def parse_torvik_player_stats(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``getadvstats.php?year=&csv=1`` into one row per player.
 
     The payload is a headerless 67-column CSV, so the column names are
@@ -295,7 +295,7 @@ def parse_torvik_player_stats(payload: Any, return_as_pandas: bool = False) -> U
     return _out(_positional_frame(rows, PLAYER_STATS_COLS, _PLAYER_STATS_STR, _PLAYER_STATS_INT), return_as_pandas)
 
 
-def parse_torvik_game_schedule(payload: Any, return_as_pandas: bool = False) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def parse_torvik_game_schedule(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``{year}_super_sked.json`` into one row per scheduled/played game.
 
     Public wrapper over the crosswalk's private

@@ -97,7 +97,6 @@ See Also:
 from __future__ import annotations
 
 import re
-from typing import Optional
 
 from bs4 import BeautifulSoup
 from bs4.element import Tag
@@ -137,7 +136,7 @@ def parse_html(html: str) -> BeautifulSoup:
     return BeautifulSoup(html if isinstance(html, (str, bytes)) else "", "lxml")
 
 
-def jsoup_text(el: Optional[Tag]) -> str:
+def jsoup_text(el: Tag | None) -> str:
     """JSoup ``Element.text()``: all descendant text, whitespace-collapsed.
 
     JSoup's ``.text()`` joins every text node under ``el`` (including
@@ -164,7 +163,7 @@ def jsoup_text(el: Optional[Tag]) -> str:
     return " ".join(el.get_text().split())
 
 
-def td_at(row: Tag, n: int) -> Optional[Tag]:
+def td_at(row: Tag, n: int) -> Tag | None:
     """JSoup ``row >?> element("td:eq(n)")``: the ``n``-th ``<td>`` child.
 
     Soupsieve has no ``:eq()`` positional pseudo-class (unlike JSoup), so
@@ -401,7 +400,7 @@ def current_ncaa_team_alts(doc: Tag) -> list[str]:
     return out
 
 
-def _extract_tables(html: str) -> "list[list[list[str]]]":
+def _extract_tables(html: str) -> list[list[list[str]]]:
     """All ``<table>`` elements as rows of end-trimmed cell text.
 
     Mirrors ``rvest::html_table(html, header=TRUE)`` closely enough for this
@@ -410,9 +409,9 @@ def _extract_tables(html: str) -> "list[list[list[str]]]":
     table's first row is its header.
     """
     soup = parse_html(html)
-    tables: "list[list[list[str]]]" = []
+    tables: list[list[list[str]]] = []
     for tbl in soup.find_all("table"):
-        rows: "list[list[str]]" = []
+        rows: list[list[str]] = []
         for tr in tbl.find_all("tr"):
             cells = [c.get_text().strip() for c in tr.find_all(["th", "td"])]
             if cells:
@@ -421,7 +420,7 @@ def _extract_tables(html: str) -> "list[list[list[str]]]":
     return tables
 
 
-def _unsupported_layout(tables: "list[list[list[str]]]", n_reg: int) -> Optional[str]:
+def _unsupported_layout(tables: list[list[list[str]]], n_reg: int) -> str | None:
     """The page's format when the guard rejects it (tables, but no line score in the second), else None."""
     if len(tables) < 3 + n_reg or tables[1]:
         return None

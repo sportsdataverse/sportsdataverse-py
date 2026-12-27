@@ -8,7 +8,7 @@ description: "MLB — additional Python functions — Analytics: add_sequence–
 
 ### add_sequence_features {#add_sequence_features}
 
-`add_sequence_features(feats: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`add_sequence_features(feats: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Add within-game sequence, times-through-order, and workload features.
 
@@ -618,7 +618,7 @@ throwing = mlb_catcher_throwing(sb_attempts)
 
 ### mlb_event_run_values {#mlb_event_run_values}
 
-`mlb_event_run_values(pbp: 'pl.DataFrame', runners: 'pl.DataFrame', schedule: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_event_run_values(pbp: 'pl.DataFrame', runners: 'pl.DataFrame', schedule: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Average run value of each way a plate appearance can end, in one season's own play.
 
@@ -890,7 +890,7 @@ print(out.sort("injury_risk_index", descending=True).head())
 
 ### mlb_park_run_factors {#mlb_park_run_factors}
 
-`mlb_park_run_factors(schedule: 'pl.DataFrame', *, seasons_back: 'int' = 3, prior_games: 'float' = 80.0, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_park_run_factors(schedule: 'pl.DataFrame', *, seasons_back: 'int' = 3, prior_games: 'float' = 80.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Runs scored in each park against its clubs' road games, pulled toward 1.
 
@@ -923,7 +923,7 @@ mlb_park_run_factors(load_mlb_schedule([2022, 2023, 2024]))
 
 ### mlb_pitch_era {#mlb_pitch_era}
 
-`mlb_pitch_era(pitches: 'pl.DataFrame', seasons: 'int', *, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_pitch_era(pitches: 'pl.DataFrame', seasons: 'int', *, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Combined xERA + SIERA-like estimator (model ③).
 
@@ -1005,7 +1005,7 @@ print(out.select("tunnel_ratio").describe())
 
 ### mlb_player_value {#mlb_player_value}
 
-`mlb_player_value(parts: 'pl.DataFrame', schedule: 'pl.DataFrame', *, earlier: 'Optional[pl.DataFrame]' = None, parts_in_total: 'Optional[Sequence[str]]' = None, by_team: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_player_value(parts: 'pl.DataFrame', schedule: 'pl.DataFrame', *, earlier: 'pl.DataFrame | None' = None, parts_in_total: 'Sequence[str] | None' = None, by_team: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Runs above average, runs and wins above replacement, and an 80% range, by player and season.
 
@@ -1021,8 +1021,8 @@ give; it does not cover the fitted constants or the fielding model.
 |---|---|---|---|
 | `parts` | `DataFrame` |  | One or more seasons of `mlb_player_value_parts`, all with `pitches` or all without. |
 | `schedule` | `DataFrame` |  | `load_mlb_schedule` for the same seasons. |
-| `earlier` | `Optional[DataFrame]` | `None` | Parts of the two seasons before the first one, read for playing time alone. A season without two seasons before it has null replacement columns until a pooled one covers it. |
-| `parts_in_total` | `Optional[Sequence[str]]` | `None` | Parts to add up. The default leaves out `PARTS_LEFT_OUT` where there is fielding, and adds every part where there is none. |
+| `earlier` | `DataFrame \| None` | `None` | Parts of the two seasons before the first one, read for playing time alone. A season without two seasons before it has null replacement columns until a pooled one covers it. |
+| `parts_in_total` | `Sequence[str] \| None` | `None` | Parts to add up. The default leaves out `PARTS_LEFT_OUT` where there is fielding, and adds every part where there is none. |
 | `by_team` | `bool` | `True` | One row per club a player had that season; `False` gives one row per player. |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 

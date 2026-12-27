@@ -13,7 +13,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 ### elh_game_ids {#elh_game_ids}
 
-`elh_game_ids(season: 'int', *, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`elh_game_ids(season: 'int', *, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Every hokej.cz game id with a play-by-play file in a season, paging the S3 listing.
 

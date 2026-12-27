@@ -118,7 +118,7 @@ import math
 import re
 from dataclasses import dataclass, replace
 from itertools import takewhile
-from typing import Callable, Optional, Union
+from collections.abc import Callable
 
 from bs4 import BeautifulSoup
 from bs4.element import Tag
@@ -200,15 +200,15 @@ class ShotEventBuilders:
 
     team_finder: Callable[[BeautifulSoup], list[str]]
     shot_event_finder: Callable[[BeautifulSoup], list[Tag]]
-    script_extractor: Callable[[str], Optional[str]]
-    title_extractor: Callable[[Tag], Optional[str]]
-    event_period_finder: Callable[[Tag], Optional[int]]
-    event_time_finder: Callable[[Tag], Optional[float]]
-    event_player_finder: Callable[[Tag], Optional[str]]
-    shot_location_finder: Callable[[Tag], Optional[tuple[float, float]]]
-    event_score_finder: Callable[[Tag], Optional[Score]]
-    shot_result_finder: Callable[[Tag], Optional[bool]]
-    shot_taking_team_finder: Callable[[Tag], Optional[str]]
+    script_extractor: Callable[[str], str | None]
+    title_extractor: Callable[[Tag], str | None]
+    event_period_finder: Callable[[Tag], int | None]
+    event_time_finder: Callable[[Tag], float | None]
+    event_player_finder: Callable[[Tag], str | None]
+    shot_location_finder: Callable[[Tag], tuple[float, float] | None]
+    event_score_finder: Callable[[Tag], Score | None]
+    shot_result_finder: Callable[[Tag], bool | None]
+    shot_taking_team_finder: Callable[[Tag], str | None]
 
 
 def _v1_team_finder(doc: BeautifulSoup) -> list[str]:
@@ -232,7 +232,7 @@ def _v1_shot_event_finder(doc: BeautifulSoup) -> list[Tag]:
 _SCRIPT_BLOCK_RE = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.DOTALL | re.IGNORECASE)
 
 
-def _v1_script_extractor(raw_html: str) -> Optional[str]:
+def _v1_script_extractor(raw_html: str) -> str | None:
     """Every ``<script>`` block (wrapper included, matching JSoup
     ``outerHtml``) whose first 128 chars contain ``"addShot("``, joined with
     ``"\\n"``. Operates on the raw HTML string -- see
@@ -241,7 +241,7 @@ def _v1_script_extractor(raw_html: str) -> Optional[str]:
     return joined if joined else None
 
 
-def _v1_title_extractor(event: Tag) -> Optional[str]:
+def _v1_title_extractor(event: Tag) -> str | None:
     """First ``<title>`` descendant's text."""
     titles = event.select("title")
     return jsoup_text(titles[0]) if titles else None
@@ -264,7 +264,7 @@ _SCORE_RE = re.compile(r".* ([0-9]+)[-]([0-9]+)$")
 _MADE_OR_MISSED_RE = re.compile(r".*?: (made|missed) by.*")
 
 
-def _v1_event_period_finder(event: Tag) -> Optional[int]:
+def _v1_event_period_finder(event: Tag) -> int | None:
     """``:80-84``."""
     title = _v1_title_extractor(event)
     if title is None:
@@ -273,7 +273,7 @@ def _v1_event_period_finder(event: Tag) -> Optional[int]:
     return int(m.group(1)) if m is not None else None
 
 
-def _v1_event_time_finder(event: Tag) -> Optional[float]:
+def _v1_event_time_finder(event: Tag) -> float | None:
     """``:86-96``. The third (centisecond-ish) group divides by ``6000.0``,
     verbatim -- not ``100.0``; ported exactly as the Scala computes it."""
     title = _v1_title_extractor(event)
@@ -288,7 +288,7 @@ def _v1_event_time_finder(event: Tag) -> Optional[float]:
     return minutes + seconds / 60.0 + centis / 6000.0
 
 
-def _resolve_team_name(name_and_team: str) -> Optional[tuple[str, str]]:
+def _resolve_team_name(name_and_team: str) -> tuple[str, str] | None:
     """Splits ``"NAME(TEAM)"`` into ``(name, team)``, handling a team name
     that itself contains balanced parens (e.g. ``"St. Francis (PA)"``)
     (``ShotEventParser.resolve_team_name``).
@@ -337,7 +337,7 @@ def _resolve_team_name(name_and_team: str) -> Optional[tuple[str, str]]:
     return (name_and_team[: len(name_and_team) - (len(team) + 2)], team)
 
 
-def _v1_event_player_finder(event: Tag) -> Optional[str]:
+def _v1_event_player_finder(event: Tag) -> str | None:
     """``:124-137``."""
     title = _v1_title_extractor(event)
     if title is None:
@@ -352,7 +352,7 @@ def _v1_event_player_finder(event: Tag) -> Optional[str]:
     return name if name else None
 
 
-def _v1_shot_location_finder(event: Tag) -> Optional[tuple[float, float]]:
+def _v1_shot_location_finder(event: Tag) -> tuple[float, float] | None:
     """``cx``/``cy`` attributes, parsed as floats."""
     x_str, y_str = event.get("cx"), event.get("cy")
     if x_str is None or y_str is None:
@@ -363,7 +363,7 @@ def _v1_shot_location_finder(event: Tag) -> Optional[tuple[float, float]]:
         return None
 
 
-def _v1_event_score_finder(event: Tag) -> Optional[Score]:
+def _v1_event_score_finder(event: Tag) -> Score | None:
     """``:147-153``."""
     title = _v1_title_extractor(event)
     if title is None:
@@ -372,7 +372,7 @@ def _v1_event_score_finder(event: Tag) -> Optional[Score]:
     return Score(int(m.group(1)), int(m.group(2))) if m is not None else None
 
 
-def _v1_shot_result_finder(event: Tag) -> Optional[bool]:
+def _v1_shot_result_finder(event: Tag) -> bool | None:
     """``:155-161``."""
     title = _v1_title_extractor(event)
     if title is None:
@@ -381,7 +381,7 @@ def _v1_shot_result_finder(event: Tag) -> Optional[bool]:
     return (m.group(1) == "made") if m is not None else None
 
 
-def _v1_shot_taking_team_finder(event: Tag) -> Optional[str]:
+def _v1_shot_taking_team_finder(event: Tag) -> str | None:
     """``:163-171``."""
     title = _v1_title_extractor(event)
     if title is None:
@@ -435,7 +435,7 @@ def create_shot_event_data(
     filename: str,
     in_html: str,
     box_lineup: LineupEvent,
-) -> Union[list[ShotEvent], list[ParseError]]:
+) -> list[ShotEvent] | list[ParseError]:
     """Parses a game page's SVG shot map into a list of :class:`~sportsdataverse
     .mbb.mbb_ncaa_models.ShotEvent` (``ShotEventParser.create_shot_event_data``).
 
@@ -608,7 +608,7 @@ def parse_shot_html(
     builders: ShotEventBuilders,
     tidy_ctx: TidyPlayerContext,
     target_team_first: bool,
-) -> Union[tuple[int, ShotEvent], list[ParseError]]:
+) -> tuple[int, ShotEvent] | list[ParseError]:
     """An initial parse of one shot ``<circle>`` based solely on the element
     itself -- some fields cannot be filled in until the full collection of
     events provides context (``ShotEventParser.parse_shot_html``).
@@ -860,7 +860,7 @@ def transform_shot_location(
 
 def phase1_shot_event_enrichment(
     sorted_very_raw_events: list[tuple[int, ShotEvent]],
-    second_half_override: Optional[set[int]] = None,
+    second_half_override: set[int] | None = None,
 ) -> list[ShotEvent]:
     """The court-geometry enrichment pass: ascending time, coordinate
     transform + geo synthesis, and the self-correcting side-flip re-run

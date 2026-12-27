@@ -18,7 +18,7 @@ Champions League season has 281 matches and 82 teams but more than 500 players
 from __future__ import annotations
 
 import warnings
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 from sportsdataverse._codegen_runtime import _CHROME_UA, _json_body, _transport_errors
 from sportsdataverse.dl_utils import download
@@ -28,14 +28,14 @@ __all__ = ["UEFA_HEADERS", "_get"]
 # The default ``limit`` in ``tools/codegen/endpoints/uefa.yaml``.
 _DEFAULT_LIMIT = 500
 
-UEFA_HEADERS: Dict[str, str] = {
+UEFA_HEADERS: dict[str, str] = {
     "User-Agent": _CHROME_UA,
     "Accept": "application/json",
     "Origin": "https://www.uefa.com",
 }
 
 
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict[str, Any], List[Any]]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any] | list[Any]:
     """GET ``url`` as JSON with the browser headers the UEFA edge requires.
 
     Args:

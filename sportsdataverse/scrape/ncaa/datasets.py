@@ -59,7 +59,7 @@ import json
 import logging
 from functools import lru_cache
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Union
+from collections.abc import Callable
 
 import polars as pl
 
@@ -77,7 +77,7 @@ logger = logging.getLogger(__name__)
 #: league -> bundled ``(team, season) -> id`` crosswalk getter. Two entries, and
 #: the leaf module owns it so ncaa_discover/ncaa_rosters can import it without a
 #: cycle. ponytail: a dict, not a plugin registry.
-TEAM_ID_CROSSWALKS: Dict[str, Callable[[], pl.DataFrame]] = {
+TEAM_ID_CROSSWALKS: dict[str, Callable[[], pl.DataFrame]] = {
     "mbb": ncaa_mbb_team_ids,
     "wbb": ncaa_wbb_team_ids,
 }
@@ -104,7 +104,7 @@ def _is_per_team(kind: str, fmt: str) -> bool:
     return kind != "teams" and fmt != "parquet"
 
 
-SCHEDULE_COLUMNS: List[str] = [
+SCHEDULE_COLUMNS: list[str] = [
     "season",
     "league",
     "team_id",
@@ -124,7 +124,7 @@ SCHEDULE_COLUMNS: List[str] = [
     "attendance",
 ]
 
-ROSTER_COLUMNS: List[str] = [
+ROSTER_COLUMNS: list[str] = [
     "season",
     "league",
     "team_id",
@@ -144,7 +144,7 @@ ROSTER_COLUMNS: List[str] = [
     "gs",
 ]
 
-TEAMS_COLUMNS: List[str] = [
+TEAMS_COLUMNS: list[str] = [
     "season",
     "season_ncaa",
     "league",
@@ -159,7 +159,7 @@ TEAMS_COLUMNS: List[str] = [
 
 #: ESPN identifiers are filled from sdv-py's ``ncaa_espn_team_crosswalk``, which
 #: may not be published yet; absent it, these ship as all-null Utf8 columns.
-_ESPN_COLUMNS: List[str] = ["espn_team_id", "espn_display_name", "espn_mascot"]
+_ESPN_COLUMNS: list[str] = ["espn_team_id", "espn_display_name", "espn_mascot"]
 #: That loader's join keys: ``ncaa_team_id`` is Int64 (ours is Utf8 -- cast at
 #: the boundary) and ``season`` is the NCAA ``"YYYY-YY"`` form, so it joins to
 #: our ``season_ncaa``, NOT to our ending-year ``season``.
@@ -190,12 +190,12 @@ def season_ncaa(season: int) -> str:
 
 
 def dataset_path(
-    root: Union[str, Path],
+    root: str | Path,
     league: str,
     kind: str,
     fmt: str,
     season: int,
-    team_id: Optional[Union[int, str]] = None,
+    team_id: int | str | None = None,
 ) -> Path:
     """Canonical path for one dataset artifact.
 
@@ -221,7 +221,7 @@ def dataset_path(
     return base / str(season) / f"{team_id}.{ext}"
 
 
-def read_html(root: Union[str, Path], league: str, kind: str, season: int, team_id: Union[int, str]) -> Optional[str]:
+def read_html(root: str | Path, league: str, kind: str, season: int, team_id: int | str) -> str | None:
     """The committed HTML for one team, or ``None`` when it was never captured.
 
     The sweeps call this BEFORE fetching: a hit means the page is already in the
@@ -279,7 +279,7 @@ def _teams_with_espn(league: str, season: int) -> pl.DataFrame:
     return _with_espn(season_teams(league, season), league, season)
 
 
-def _team_identity(league: str, season: int, team_id: Union[int, str]) -> Dict[str, Optional[str]]:
+def _team_identity(league: str, season: int, team_id: int | str) -> dict[str, str | None]:
     """``{"team": name, "espn_team_id": id}`` for one team; nulls when unknown."""
     teams = _teams_with_espn(league, season)
     hit = teams.filter(pl.col("ncaa_team_id") == str(team_id))
@@ -288,20 +288,20 @@ def _team_identity(league: str, season: int, team_id: Union[int, str]) -> Dict[s
     return {"team": hit.get_column("team")[0], "espn_team_id": hit.get_column("espn_team_id")[0]}
 
 
-def _empty(columns: List[str], schema: Dict[str, pl.DataType]) -> pl.DataFrame:
+def _empty(columns: list[str], schema: dict[str, pl.DataType]) -> pl.DataFrame:
     return pl.DataFrame(schema={c: schema.get(c, pl.Utf8) for c in columns})
 
 
-_SCHEDULE_TYPES: Dict[str, pl.DataType] = {
+_SCHEDULE_TYPES: dict[str, pl.DataType] = {
     "home_score": pl.Int64,
     "away_score": pl.Int64,
     "attendance": pl.Int64,
     "is_neutral": pl.Boolean,
 }
-_ROSTER_TYPES: Dict[str, pl.DataType] = {"ht_inches": pl.Int64}
+_ROSTER_TYPES: dict[str, pl.DataType] = {"ht_inches": pl.Int64}
 
 
-def _conform(df: pl.DataFrame, columns: List[str], types: Dict[str, pl.DataType]) -> pl.DataFrame:
+def _conform(df: pl.DataFrame, columns: list[str], types: dict[str, pl.DataType]) -> pl.DataFrame:
     """Project onto the documented column set and pin every dtype.
 
     A source frame can legitimately be missing a column (a season whose roster
@@ -315,7 +315,7 @@ def _conform(df: pl.DataFrame, columns: List[str], types: Dict[str, pl.DataType]
     ).cast(types)
 
 
-def _enrich_schedule(df: pl.DataFrame, team_id: Union[int, str], season: int, league: str) -> pl.DataFrame:
+def _enrich_schedule(df: pl.DataFrame, team_id: int | str, season: int, league: str) -> pl.DataFrame:
     """Stamp identity columns and derive ``opponent`` / ``opponent_id``.
 
     ``parse_ncaa_bb_team_schedule`` already emits both sides by NAME (``home`` /
@@ -370,7 +370,7 @@ def _enrich_schedule(df: pl.DataFrame, team_id: Union[int, str], season: int, le
     return _conform(out, SCHEDULE_COLUMNS, _SCHEDULE_TYPES)
 
 
-def _enrich_roster(df: pl.DataFrame, team_id: Union[int, str], season: int, league: str) -> pl.DataFrame:
+def _enrich_roster(df: pl.DataFrame, team_id: int | str, season: int, league: str) -> pl.DataFrame:
     """Stamp identity columns onto a parsed roster frame.
 
     The parser's ``name`` column is byte-identical to ``clean_name``; only
@@ -411,11 +411,11 @@ def _write_parquet(df: pl.DataFrame, path: Path) -> None:
 def _persist(
     kind: str,
     df: pl.DataFrame,
-    raw_html: Optional[str],
-    team_id: Union[int, str],
+    raw_html: str | None,
+    team_id: int | str,
     season: int,
     league: str,
-    root: Union[str, Path],
+    root: str | Path,
     overwrite: bool,
 ) -> pl.DataFrame:
     html_path = dataset_path(root, league, kind, "html", season, team_id)
@@ -432,11 +432,11 @@ def _persist(
 
 def persist_schedule(
     raw_html: str,
-    team_id: Union[int, str],
+    team_id: int | str,
     season: int,
     *,
     league: str,
-    root: Union[str, Path],
+    root: str | Path,
     overwrite: bool = False,
 ) -> pl.DataFrame:
     """Parse one team-page HTML and write html + json + parquet.
@@ -451,11 +451,11 @@ def persist_schedule(
 
 def persist_roster(
     raw_html: str,
-    team_id: Union[int, str],
+    team_id: int | str,
     season: int,
     *,
     league: str,
-    root: Union[str, Path],
+    root: str | Path,
     overwrite: bool = False,
 ) -> pl.DataFrame:
     """Parse one roster-page HTML and write html + json + parquet."""
@@ -466,7 +466,7 @@ def persist_roster(
 _PERSISTERS = {"schedules": persist_schedule, "rosters": persist_roster}
 
 
-def _backfill_rosters_from_legacy(season: int, league: str, root: Union[str, Path], overwrite: bool) -> int:
+def _backfill_rosters_from_legacy(season: int, league: str, root: str | Path, overwrite: bool) -> int:
     """Seed the rosters tree from the pre-existing ``team_rosters/`` JSON.
 
     ``ncaa_rosters`` has always written ``{lg}/team_rosters/{season}/{team_id}.
@@ -494,7 +494,7 @@ def _backfill_rosters_from_legacy(season: int, league: str, root: Union[str, Pat
     return count
 
 
-def rebuild_missing(kind: str, season: int, *, league: str, root: Union[str, Path], overwrite: bool = False) -> int:
+def rebuild_missing(kind: str, season: int, *, league: str, root: str | Path, overwrite: bool = False) -> int:
     """Re-derive the per-team json from committed HTML. Fully offline.
 
     Every page this repo holds can be re-parsed without the network, so a parser
@@ -527,7 +527,7 @@ def rebuild_missing(kind: str, season: int, *, league: str, root: Union[str, Pat
     return count
 
 
-def build_season_aggregate(kind: str, season: int, *, league: str, root: Union[str, Path]) -> pl.DataFrame:
+def build_season_aggregate(kind: str, season: int, *, league: str, root: str | Path) -> pl.DataFrame:
     """Compile every per-team json into the ONE season parquet.
 
     Run this as a SEPARATE non-sharded pass. A ``--shard i/N`` worker sees only
@@ -555,7 +555,7 @@ def build_season_aggregate(kind: str, season: int, *, league: str, root: Union[s
     return combined
 
 
-def _espn_crosswalk(league: str) -> Optional[pl.DataFrame]:
+def _espn_crosswalk(league: str) -> pl.DataFrame | None:
     """The sdv-py NCAA<->ESPN crosswalk, or ``None`` when it isn't published.
 
     Built in parallel as an sdv-py data asset + loader; the teams tree must not
@@ -642,7 +642,7 @@ def _teams_html(df: pl.DataFrame, league: str, season: int) -> str:
     )
 
 
-def build_teams(season: int, *, league: str, root: Union[str, Path], overwrite: bool = True) -> pl.DataFrame:
+def build_teams(season: int, *, league: str, root: str | Path, overwrite: bool = True) -> pl.DataFrame:
     """Build ``{lg}/teams/{html,json,parquet}/{season}.*``. Fully offline.
 
     One row per team per season: the NCAA id + NCAA name + conference +
@@ -688,7 +688,7 @@ def _main(default_league: str, default_root: str) -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-    summary: Dict[str, int] = {}
+    summary: dict[str, int] = {}
     for kind in ("schedules", "rosters"):
         if args.what in ("all", kind):
             rebuild_missing(kind, args.season, league=args.league, root=args.root, overwrite=args.overwrite)

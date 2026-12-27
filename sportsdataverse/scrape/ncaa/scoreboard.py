@@ -15,7 +15,8 @@ from __future__ import annotations
 import logging
 import re
 from datetime import date, datetime, timedelta
-from typing import TYPE_CHECKING, Callable, Iterable, Optional, Union
+from typing import TYPE_CHECKING, Union
+from collections.abc import Callable, Iterable
 
 import polars as pl
 
@@ -29,7 +30,7 @@ __all__ = ["SCOREBOARD_CONTESTS_SCHEMA", "ncaa_scoreboard_contests", "parse_ncaa
 
 logger = logging.getLogger(__name__)
 
-SCOREBOARD_CONTESTS_SCHEMA: "dict[str, pl.DataType]" = {
+SCOREBOARD_CONTESTS_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "game_date": pl.Date,
     "sport_code": pl.Utf8,
@@ -58,10 +59,10 @@ def parse_ncaa_scoreboard_contests(
     html: str,
     game_date: DateLike,
     *,
-    sport_code: Optional[str] = None,
-    season_division_id: Optional[int] = None,
+    sport_code: str | None = None,
+    season_division_id: int | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a scoreboard page into one row per contest it links.
 
     Returns zero rows when the page shows a different date than *game_date* (the site falls back
@@ -93,7 +94,7 @@ def parse_ncaa_scoreboard_contests(
     """
     d = _as_date(game_date)
     shown = _SHOWN_DATE_RE.search(html or "")
-    ids: "list[str]" = []
+    ids: list[str] = []
     if shown is None or datetime.strptime(shown.group(1), "%m/%d/%Y").date() == d:
         ids = list(dict.fromkeys(_CONTEST_RE.findall(html or "")))
     else:
@@ -119,13 +120,13 @@ def _scoreboard_path(season_division_id: int, d: date) -> str:
 
 def ncaa_scoreboard_contests(
     sport: str,
-    dates: "Union[DateLike, Iterable[DateLike], None]" = None,
-    division: "Union[int, str, None]" = None,
+    dates: DateLike | Iterable[DateLike] | None = None,
+    division: int | str | None = None,
     *,
     lookback_days: int = 0,
-    fetch_html: "Optional[Callable[[str], str]]" = None,
+    fetch_html: Callable[[str], str] | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Contest ids for a sport on one or more dates, one scoreboard page per date.
 
     The season and division ids are resolved for you (see

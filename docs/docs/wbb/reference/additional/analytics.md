@@ -41,7 +41,7 @@ Running state threaded through `calculate_possessions_by_event`
 
 #### PossState.init
 
-`PossState.init() -> "'PossState'"`
+`PossState.init() -> 'PossState'`
 
 A fresh starting state (`PossState.init`) -- builds
 
@@ -1157,7 +1157,7 @@ report = lineup_to_team_report(
 
 ### ncaa_wbb_lineups {#ncaa_wbb_lineups}
 
-`ncaa_wbb_lineups(pbp: 'pl.DataFrame', *, include_transition: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_lineups(pbp: 'pl.DataFrame', *, include_transition: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Aggregate WBB play-by-play into per-lineup stats (wbigballR `get_lineups`).
 

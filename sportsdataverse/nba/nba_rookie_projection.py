@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 from importlib import resources
-from typing import Literal, Optional, overload
+from typing import Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -64,34 +64,34 @@ def _score(board: pl.DataFrame, art: dict) -> pl.DataFrame:
 
 @overload
 def nba_rookie_projection(
-    draft_year: "int | list[int]",
+    draft_year: int | list[int],
     *,
     league: str = "nba",
     pre_draft_features: bool = False,
-    college_prior: "Optional[pl.DataFrame]" = None,
+    college_prior: pl.DataFrame | None = None,
     return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 
 
 @overload
 def nba_rookie_projection(
-    draft_year: "int | list[int]",
+    draft_year: int | list[int],
     *,
     league: str = "nba",
     pre_draft_features: bool = False,
-    college_prior: "Optional[pl.DataFrame]" = None,
+    college_prior: pl.DataFrame | None = None,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
 
 def nba_rookie_projection(
-    draft_year: "int | list[int]",
+    draft_year: int | list[int],
     *,
     league: str = "nba",
     pre_draft_features: bool = False,
-    college_prior: "Optional[pl.DataFrame]" = None,
+    college_prior: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Project each pick's rookie and second-season value and rookie minutes from his pick.
 
     Three pick curves (``tools/models/nba_draft/fit_pick_curve.py``, fit on

@@ -27,7 +27,8 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import warnings
-from typing import Dict, Iterable, List, Literal, Optional, Sequence, Tuple, Union, overload
+from typing import Literal, Union, overload
+from collections.abc import Iterable, Sequence
 
 import pandas as pd
 import polars as pl
@@ -65,7 +66,7 @@ __all__ = [
 #: combination, so its column set is family-specific -- ``lineups_*`` key on
 #: ``group_id``, ``player_*`` on ``player_id``, ``team_*`` / ``standings`` on
 #: ``team_id`` (all ``Int64``).
-NBA_STATS_LEAGUEDASH_FAMILIES: Tuple[str, ...] = (
+NBA_STATS_LEAGUEDASH_FAMILIES: tuple[str, ...] = (
     "lineups_advanced",
     "lineups_base",
     "lineups_fourfactors",
@@ -269,14 +270,14 @@ def load_nba_stats_leaguedash(
 # Multi-asset nba_stats tags: several files per season, discriminated by name.
 # --------------------------------------------------------------------------
 
-_SEASON_TYPES: Tuple[str, ...] = ("regular-season", "playoffs")
-_PER_MODES: Tuple[str, ...] = ("pergame", "totals")
+_SEASON_TYPES: tuple[str, ...] = ("regular-season", "playoffs")
+_PER_MODES: tuple[str, ...] = ("pergame", "totals")
 
 #: The Synergy play types published on ``nba_stats_synergy``, by type grouping
 #: (verified against the live asset listing on 2026-10-11: 72 assets per season =
 #: 2 season types x (11 offensive + 7 defensive) x 2 per modes). Cut, misc,
 #: offensive rebound and transition have no defensive split on stats.nba.com.
-NBA_STATS_SYNERGY_PLAY_TYPES: Dict[str, Tuple[str, ...]] = {
+NBA_STATS_SYNERGY_PLAY_TYPES: dict[str, tuple[str, ...]] = {
     "offensive": (
         "cut",
         "handoff",
@@ -294,10 +295,10 @@ NBA_STATS_SYNERGY_PLAY_TYPES: Dict[str, Tuple[str, ...]] = {
 }
 
 _Choice = Union[str, Iterable[str], None]
-_Asset = Tuple[str, Dict[str, str]]
+_Asset = tuple[str, dict[str, str]]
 
 
-def _pick(name: str, value: _Choice, valid: Sequence[str]) -> Tuple[str, ...]:
+def _pick(name: str, value: _Choice, valid: Sequence[str]) -> tuple[str, ...]:
     """``None`` -> every valid value; a str or iterable -> those values, validated."""
     if value is None:
         return tuple(valid)
@@ -339,7 +340,7 @@ def _load_season_assets(
     offset = 0 if league == "wnba" else 1
     jobs = [(int(s), stem, stamps) for s in season_list for stem, stamps in assets]
 
-    def read(job: Tuple[int, str, Dict[str, str]]) -> Optional[pl.DataFrame]:
+    def read(job: tuple[int, str, dict[str, str]]) -> pl.DataFrame | None:
         season, stem, stamps = job
         df = _read_release_parquet(f"{SDVRELEASES}{tag}/{stem}_{season + offset}.parquet")
         if df is None:
@@ -357,7 +358,7 @@ def _load_season_assets(
     missing = [s for s in season_list if int(s) not in found]
     if missing:
         cli_warn(f"{fn_name}: no data for season(s) {missing} (skipped)")
-    frames: List[pl.DataFrame] = [df for df in results if df is not None]
+    frames: list[pl.DataFrame] = [df for df in results if df is not None]
     # diagonal_relaxed: per-season (and per-mode) column sets and dtypes drift --
     # union columns, null-fill gaps, widen to the common supertype.
     out = pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
@@ -449,7 +450,7 @@ def load_nba_stats_synergy(
     groupings = _pick("type_grouping", type_grouping, tuple(NBA_STATS_SYNERGY_PLAY_TYPES))
     every_play_type = sorted({p for ps in NBA_STATS_SYNERGY_PLAY_TYPES.values() for p in ps})
     play_types = _pick("play_type", play_type, every_play_type)
-    assets: List[_Asset] = [
+    assets: list[_Asset] = [
         (f"{st}_{pt}_{tg}_{pm}", {"season_type": st, "per_mode": pm})
         for st in season_types
         for tg in groupings
@@ -475,7 +476,7 @@ def load_nba_stats_synergy(
 def _hustle(
     entity: str, seasons: int | Iterable[int], season_type: _Choice, per_mode: _Choice, return_as_pandas: bool
 ) -> pl.DataFrame | pd.DataFrame:
-    assets: List[_Asset] = [
+    assets: list[_Asset] = [
         (f"leaguehustlestats{entity}_{st}_{pm}", {"season_type": st, "per_mode": pm})
         for st in _pick("season_type", season_type, _SEASON_TYPES)
         for pm in _pick("per_mode", per_mode, _PER_MODES)
@@ -659,7 +660,7 @@ def load_nba_stats_matchups(
             * `hoopR <https://hoopR.sportsdataverse.org>`_ -- R sister package for the same release
             * `nba_api <https://github.com/swar/nba_api>`_ -- the underlying stats.nba.com leagueseasonmatchups endpoint
     """
-    assets: List[_Asset] = [
+    assets: list[_Asset] = [
         (f"leagueseasonmatchups_{st}_{pm}", {"season_type": st, "per_mode": pm})
         for st in _pick("season_type", season_type, _SEASON_TYPES)
         for pm in _pick("per_mode", per_mode, _PER_MODES)
@@ -722,7 +723,7 @@ def load_nba_stats_matchups_rollup(
             * `hoopR <https://hoopR.sportsdataverse.org>`_ -- R sister package for the same release
             * `nba_api <https://github.com/swar/nba_api>`_ -- the underlying stats.nba.com matchupsrollup endpoint
     """
-    assets: List[_Asset] = [
+    assets: list[_Asset] = [
         (f"matchupsrollup_{st}_{pm}", {"season_type": st, "per_mode": pm})
         for st in _pick("season_type", season_type, _SEASON_TYPES)
         for pm in _pick("per_mode", per_mode, _PER_MODES)
@@ -985,7 +986,7 @@ def load_nba_stats_draft_combine_nonstationary_shooting(
 #: The tables on ``nba_stats_shooting`` and the START year of each one's first
 #: season: shot locations go back to 1996-97, tracked shots and shot defense to
 #: 2013-14 (checked against the published files on 2026-12-25).
-NBA_STATS_SHOOTING_TABLES: Dict[str, int] = {
+NBA_STATS_SHOOTING_TABLES: dict[str, int] = {
     "player_shot_locations": 1996,
     "team_shot_locations": 1996,
     "player_opp_shot_locations": 1996,

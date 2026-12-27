@@ -139,7 +139,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from typing import Optional, Union
+from typing import Union
 
 from rapidfuzz import fuzz, utils
 
@@ -202,7 +202,7 @@ def _roster_key_token(tok: str) -> str:
     return re.sub(r"[^A-Za-z]", "", tok).upper()
 
 
-def display_name_to_roster_key(name: Optional[str]) -> str:
+def display_name_to_roster_key(name: str | None) -> str:
     """``"Ballisager Webb, Jermaine"`` -> ``"JERMAINE.BALLISAGER.WEBB"``.
 
     Box-score and shot-chart pages render a player as ``"Surname, First"``,
@@ -251,7 +251,7 @@ def display_name_to_roster_key(name: Optional[str]) -> str:
         return ""
     first, last = parts[-1], " ".join(parts[:-1])
 
-    def _tokens(field: str) -> "list[str]":
+    def _tokens(field: str) -> list[str]:
         out = [_roster_key_token(t) for t in field.split()]
         return [t for t in out if t and not _ROSTER_KEY_SUFFIX.fullmatch(t)]
 
@@ -280,7 +280,7 @@ def _truncate_code_2(code: str) -> str:
     return code if m is None else m.group(1) + m.group(2)
 
 
-def name_is_initials(name: str) -> Optional[tuple[str, str]]:
+def name_is_initials(name: str) -> tuple[str, str] | None:
     """Detect a 2-initial name shorthand, e.g. ``"A B"`` or ``"B, A"``
     (``ExtractorUtils.name_is_initials``).
     Ported here (rather than into ``mbb_ncaa_stints.py``) since
@@ -373,7 +373,7 @@ def build_tidy_player_context(box_lineup: LineupEvent) -> TidyPlayerContext:
     return TidyPlayerContext(box_lineup, all_players_map, alt_all_players_map)
 
 
-def convert_from_initials(name: str, codes_to_names: dict[str, str]) -> Optional[str]:
+def convert_from_initials(name: str, codes_to_names: dict[str, str]) -> str | None:
     """Resolve a 2-initial name (``"A B"`` / ``"B, A"``) to the single
     box-score player whose code starts with those initials
     (``LineupErrorAnalysisUtils.convert_from_initials``).
@@ -405,7 +405,7 @@ def convert_from_initials(name: str, codes_to_names: dict[str, str]) -> Optional
     return None
 
 
-def convert_from_digits(name: str, player_numbers: list[PlayerCodeId]) -> Optional[str]:
+def convert_from_digits(name: str, player_numbers: list[PlayerCodeId]) -> str | None:
     """Resolve a jersey-number-only name to its box-score player
     (``LineupErrorAnalysisUtils.convert_from_digits``).
 
@@ -485,7 +485,7 @@ def tidy_player(p_in: str, ctx: TidyPlayerContext) -> tuple[str, TidyPlayerConte
             resolution_cache={**ctx.resolution_cache, p: resolved_p},
         )
 
-    resolved: Optional[str] = ctx.all_players_map.get(player_id.code)
+    resolved: str | None = ctx.all_players_map.get(player_id.code)
 
     if resolved is None:
         alt = ctx.alt_all_players_map.get(player_id.code)
@@ -542,8 +542,8 @@ class NoSurnameMatch:
     """
 
     box_name: str
-    exact_first_name: Optional[str]
-    near_first_name: Optional[str]
+    exact_first_name: str | None
+    near_first_name: str | None
     err: str
 
 
@@ -630,20 +630,20 @@ def box_aware_compare(candidate_in: str, box_name_in: str) -> MatchResult:
 
     candidate_frags = [f for f in re.split(r"[, ]+", candidate) if _remove_jr(f)]
 
-    def decompose_first_names(ignore: Optional[str] = None) -> tuple[Optional[str], Optional[str]]:
+    def decompose_first_names(ignore: str | None = None) -> tuple[str | None, str | None]:
         filtered_frags = [f for f in candidate_frags if f != ignore]
         candidate_frag_set = set(filtered_frags)
-        box_first_names: Optional[list[str]] = None
+        box_first_names: list[str] | None = None
         if len(box_name_decomp) > 1:
             box_first_names = [f for f in re.split(r"[, ]+", box_name_decomp[1]) if _remove_jr(f)]
 
-        exact_first_name: Optional[str] = None
+        exact_first_name: str | None = None
         if box_first_names is not None and len(box_first_names) == 1:
             single = box_first_names[0]
             if len(single) >= MIN_USEFUL_FIRST_NAME_LEN and single in candidate_frag_set:
                 exact_first_name = single
 
-        near_first_name: Optional[str] = None
+        near_first_name: str | None = None
         if exact_first_name is None and box_first_names is not None and len(box_first_names) == 1:
             single = box_first_names[0]
             if len(single) >= MIN_USEFUL_FIRST_NAME_LEN:
@@ -705,7 +705,7 @@ class FuzzyMatchError:
     message: str
 
 
-def fuzzy_box_match(candidate: str, unassigned_box_names: list[str], team_context: str) -> Union[str, FuzzyMatchError]:
+def fuzzy_box_match(candidate: str, unassigned_box_names: list[str], team_context: str) -> str | FuzzyMatchError:
     """Pick the single unassigned box-score name a mis-spelled play-by-play
     name most likely refers to (``NameFixer.fuzzy_box_match``).
 
@@ -826,7 +826,7 @@ def _name_key(name: str) -> str:
     return re.sub(r"\s+", "", name).casefold()
 
 
-def code_from_box(name: str, box_lineup: LineupEvent, team: Optional[TeamId] = None) -> PlayerCodeId:
+def code_from_box(name: str, box_lineup: LineupEvent, team: TeamId | None = None) -> PlayerCodeId:
     """Resolve a tidied player NAME to the box roster's own ``PlayerCodeId``.
 
     :func:`~sportsdataverse.mbb.mbb_ncaa_stints.build_player_code` is a

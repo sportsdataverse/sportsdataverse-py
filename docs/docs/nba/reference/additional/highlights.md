@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Highlights — function re
 
 ### bref_players_stats {#bref_players_stats}
 
-`bref_players_stats(season: 'Optional[int]' = None, table: 'str' = 'per_game', league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`bref_players_stats(season: 'int | None' = None, table: 'str' = 'per_game', league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Player season statistics for an entire league season.
 
@@ -20,7 +20,7 @@ by Basketball-Reference `data-stat` keys.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season in 4-digit ending-year format (`2024` = 2023-24). The WNBA season is a plain calendar year. Defaults to the current season. |
+| `season` | `int \| None` | `None` | Season in 4-digit ending-year format (`2024` = 2023-24). The WNBA season is a plain calendar year. Defaults to the current season. |
 | `table` | `str` | `'per_game'` | Which stat table. NBA accepts `per_game` (default), `totals`, `advanced`, `per_minute` (per 36) and `per_poss` (per 100 possessions); WNBA accepts `per_game`, `totals` and `advanced`. |
 | `league` | `str` | `'nba'` | `"nba"` (default) or `"wnba"`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
@@ -94,7 +94,7 @@ adv.filter(pl.col("vorp") > 3.0).sort("vorp", descending=True).head()
 
 ### bref_standings {#bref_standings}
 
-`bref_standings(season: 'Optional[int]' = None, league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`bref_standings(season: 'int | None' = None, league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Conference standings for a season, both conferences stacked.
 
@@ -105,7 +105,7 @@ Port of hoopR's `bref_standings()` (NBA) and wehoop's
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season in 4-digit ending-year format. Defaults to the current season. |
+| `season` | `int \| None` | `None` | Season in 4-digit ending-year format. Defaults to the current season. |
 | `league` | `str` | `'nba'` | `"nba"` (default) or `"wnba"`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 | `proxy` | `Any` | `None` | Proxy configuration in the `requests` `proxies=` shape. |
@@ -155,7 +155,7 @@ df.filter(pl.col("playoffs") == True).sort("srs", descending=True).head()
 
 ### bref_teams_stats {#bref_teams_stats}
 
-`bref_teams_stats(season: 'Optional[int]' = None, table: 'str' = 'per_game', league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`bref_teams_stats(season: 'int | None' = None, table: 'str' = 'per_game', league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Team season statistics from the league season page.
 
@@ -168,7 +168,7 @@ selection in `_bref_table` matters here.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season in 4-digit ending-year format (`2024` = 2023-24). Defaults to the current season. |
+| `season` | `int \| None` | `None` | Season in 4-digit ending-year format (`2024` = 2023-24). Defaults to the current season. |
 | `table` | `str` | `'per_game'` | NBA accepts `per_game` (default), `totals`, `per_poss`, `advanced` and `opponent` (opponent per-game); WNBA accepts the same set minus `opponent`. |
 | `league` | `str` | `'nba'` | `"nba"` (default) or `"wnba"`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
