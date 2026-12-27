@@ -138,6 +138,15 @@ _RATINGS_SCHEMA: dict[str, pl.PolarsDataType] = {
     "net_z": pl.Float64,
 }
 
+# The league wrote the team's name without its accent in 2023-24 only; the team id never changed.
+_TEAM_SPELLINGS = {"Montreal": "Montréal"}
+
+
+def _one_spelling(frame: pl.DataFrame, *columns: str) -> pl.DataFrame:
+    """Write each team in the text columns named (those that `frame` has) as the league spells it now."""
+    names = [c for c in columns if frame.schema.get(c) == pl.String]
+    return frame.with_columns(pl.col(names).replace(_TEAM_SPELLINGS)) if names else frame
+
 
 def _quality_tier_expr() -> pl.Expr:
     """Collapse the 4 raw ``shot_quality`` values into a 2-tier signal (Utf8, nullable)."""
@@ -1028,6 +1037,8 @@ def pwhl_ratings_from_proxy(
     Returns:
         A polars (or pandas) DataFrame, one row per (season, team). Same
         shape as :func:`sportsdataverse.nhl.nhl_team_ratings.nhl_team_ratings`.
+        ``team`` is ``"Montréal"`` in every season; the 2023-24 schedule spells
+        it ``"Montreal"``.
         Empty input seasons return a zero-row frame with the documented schema.
 
         |col_name   |type   |
@@ -1119,7 +1130,7 @@ def pwhl_ratings_from_proxy(
         ).rename({"adj_for": "adj_xgf", "adj_against": "adj_xga", "adj_net": "adj_xg_net"})
         out_frames.append(season_out)
 
-    out = pl.concat(out_frames, how="vertical_relaxed")
+    out = _one_spelling(pl.concat(out_frames, how="vertical_relaxed"), "team")
     net_mean = out["adj_xg_net"].mean()
     net_std = out["adj_xg_net"].std()
     out = out.with_columns(

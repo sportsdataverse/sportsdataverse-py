@@ -250,7 +250,7 @@ Delegates to `sportsdataverse.nhl.nhl_market.nhl_predict_games` with
 
 **Returns**
 
-The NHL core's per-game prediction frame, computed with PWHL constants.
+The NHL core's per-game prediction frame, computed with PWHL constants. A game whose schedule spells `"Montreal"` finds the ratings of `"Montréal"` and comes back with that name.
 
 **Example**
 

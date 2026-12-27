@@ -7,6 +7,9 @@
   - [`shots_train_2024_2025.parquet`](#shots_train_2024_2025parquet)
   - [`game_rates_heldout_2026.parquet`](#game_rates_heldout_2026parquet)
   - [`backtest_heldout_2026.parquet`](#backtest_heldout_2026parquet)
+  - [`in_game_wp_holdout_plays.parquet`](#in_game_wp_holdout_playsparquet)
+  - [`season_levels_2024_2026.parquet`](#season_levels_2024_2026parquet)
+  - [`montreal_2024_{schedule,pbp,game_info,skater_box}.parquet`](#montreal_2024_schedulepbpgame_infoskater_boxparquet)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -138,3 +141,18 @@ The other frames carry `Utf8` `game_id` (cast from the raw Int64/Int32, never a
 float) and `team`/`opp_team`/`home_team`/`away_team` as the schedule's clean
 city names (NOT pbp's own `"PWHL "`-prefixed names) per the ID/join-key
 discipline in `CLAUDE.md`.
+
+## `season_levels_2024_2026.parquet`
+
+- **Source:** `tools/fit_pwhl_pregame_levels.py`, which writes it: `load_pwhl_schedules` and `load_pwhl_pbp` for
+  2023-24, 2024-25 and 2025-26, read 2026-12-27.
+- **Rows:** the 282 finished regular-season games (72, 90, 120). `total_goals` is the schedule's final score, where a
+  shootout counts one goal; `ev_xg` is both teams' even-strength xG under the season's own fitted model.
+- Its season means average to `avg_xgf` and `avg_total_goals` in `LEAGUE_CONSTANTS["pwhl"]`
+  (`tests/pwhl/test_pwhl_pregame_levels.py`).
+
+## `montreal_2024_{schedule,pbp,game_info,skater_box}.parquet`
+
+- **Source:** `load_pwhl_schedules`, `load_pwhl_pbp`, `load_pwhl_game_info` and `load_pwhl_skater_boxscores` for
+  2023-24, read 2026-12-27, cut to Montréal's first four games (3, 6, 9 and 11) and to the columns that hold a value.
+- The 2023-24 schedule is the only one that writes the team's name without its accent.
