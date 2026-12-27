@@ -9,6 +9,7 @@ import random
 import re
 import time
 from collections.abc import Callable as _Callable, Container as _Container, Iterator as _Iterator, Mapping as _Mapping
+from contextlib import suppress as _suppress
 from datetime import datetime, timedelta as _timedelta, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote, urlsplit, urlunsplit
@@ -546,10 +547,8 @@ def _cache_json(
 
     payload = _cache_payload(response, url)
     if payload is not None:
-        try:
+        with _suppress(ValueError, OSError):
             cache_set(url, params, payload, ttl=ttl)
-        except (ValueError, OSError):
-            pass
 
 
 class _Session(_Protocol):
