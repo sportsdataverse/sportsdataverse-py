@@ -65,10 +65,11 @@ documented dtypes, which come from full bodies). A column holding any other stri
 minutes, ``"30-76"`` made-attempted) stays ``Utf8``.
 Empty strings (the box score's blank cells on team rows) are read as null.
 
-**Personal data.** Birth dates (of every person: the academy squads hold minors), e-mail
-addresses, phone numbers, addresses and contact blocks never leave the parsers (``_scrub``);
-the runtime applies it to every body before it is parsed, as the reference capture does. A
-player's height, weight, nationality, jersey number and age in years are kept.
+**Personal data.** A player's birth date is kept: ``birth_date`` / ``info_birth_date``, a ``Date``
+(the wire spells it ``birthDate`` or ``dateOfBirth``), null when the site has none or a value that is
+no date. Anybody else's birth date (coaches, staff), e-mail addresses, phone numbers, addresses and
+contact blocks never leave the parsers (``_scrub``); the runtime applies it to every body before it is
+parsed.
 
 When the generated wrapper passes ``columns=``, the frame is conformed to that endpoint's
 returns schema (:data:`~sportsdataverse.basketball.dbl.sportality_dtypes.SCHEMAS`): documented
@@ -79,6 +80,7 @@ dtypes with zero rows, so a frame from an empty body concatenates with a populat
 
 from __future__ import annotations
 
+import datetime
 import functools
 import json
 import re
@@ -123,14 +125,24 @@ _BOX_SIDES = (("homeTeamValue", "home"), ("awayTeamValue", "away"))
 _SCHEDULE_KEYS = ("gameInfo", "games", "playedGames", "upcomingGames")
 _TEAM_PREFIX = {"homeTeamInfo": "homeTeam", "awayTeamInfo": "awayTeam", "venueInfo": "venue", "seriesInfo": "series"}
 _BOX_LABELS = {"sports.stats.team_coach": "team_coach", "sports.stats.team_totals": "team_totals"}
-# Keys whose value is personal data, dropped whatever the value type (mirrors the refs capture's PERSONAL_KEYS).
+# Keys whose value is personal data, dropped whatever the value type. The one exception is a player's _BIRTH_DATE.
 _PERSONAL = re.compile(r"(birth|^dob$|e_?mail|phone|mobile|^tel$|address|^contact)", re.I)
+_BIRTH_DATE = frozenset({"birthDate", "dateOfBirth"})
+# Keys only a player's record has, for the routes that send no ``type``.
+_PLAYER_KEYS = frozenset({"shoots", "jerseyNumber", "isInSquad", "matchStats"})
+# Coaches and staff: a key they sit below, and a role, position or title (English and Danish).
+_STAFF = re.compile(r"coach|staff|official|referee|manager", re.I)
+_STAFF_ROLE = re.compile(_STAFF.pattern + r"|tr(æ|ae)ner|trainer|leder|dommer|physio|fysio|assist|^HC$", re.I)
+# ``2001-05-03``, alone or as midnight of that day in the zone it names; a later time of day could be another day in Denmark, and a
+# year before 1900 is filler.
+_ISO_DAY = re.compile(r"((?:19|20)\d{2}-\d{2}-\d{2})(?:[T ]00:00(?::00(?:\.0+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?")
 # sportality_dtypes dtype codes -> polars dtypes.
 _SCHEMA_DTYPES: Dict[str, pl.DataType] = {
     "str": pl.Utf8(),
     "int": pl.Int64(),
     "float": pl.Float64(),
     "bool": pl.Boolean(),
+    "date": pl.Date(),
     "list[int]": pl.List(pl.Int64),
 }
 # A wrapper's documented column list -> that endpoint's {column: dtype} (lists are unique per endpoint).
@@ -139,36 +151,61 @@ _BY_COLUMNS: Dict[tuple, Dict[str, pl.DataType]] = {
 }
 
 
-def _scrub(obj: Any) -> Any:
-    """``obj`` without personal data: birth dates, e-mail, phone, address and contact keys, at any depth.
+def _is_player(rec: Mapping[str, Any]) -> bool:
+    """Whether ``rec`` is a player's own record.
+
+    ``type`` / ``playerType`` say athlete or, with neither, it has a player's fields. The fields may be null: the
+    site leaves ``shoots`` empty for most players.
+    """
+    kinds = [rec[k] for k in ("type", "playerType") if k in rec]
+    return all(k == "athlete" for k in kinds) if kinds else not _PLAYER_KEYS.isdisjoint(rec)
+
+
+def _is_staff(rec: Mapping[str, Any]) -> bool:
+    """Whether ``rec`` names a coach's or staff role: such a person, or a group of them."""
+    return any(_STAFF_ROLE.search(str(rec.get(k))) for k in ("role", "position", "title"))
+
+
+def _scrub(obj: Any, staff: bool = False) -> Any:
+    """``obj`` without personal data, except the birth dates of players.
 
     A key matching ``birth``, ``dob``, ``email``, ``phone``, ``mobile``, ``tel``, ``address`` or
-    ``contact`` is removed wherever it sits, whatever its value; the rest of the body is
-    returned as a copy. The runtime runs it on every body, and every parser runs it again, so a
-    body fed straight to a parser is just as clean.
+    ``contact`` is removed at any depth, whatever its value; only ``birthDate`` / ``dateOfBirth`` stay,
+    and only in a player's own record (:func:`_is_player`) that is not below a coach or staff
+    key or group. The rest of the body is returned as a copy.
+    The runtime runs it on every body, and every parser runs it again, so a body fed straight to a
+    parser is just as clean.
 
     Args:
         obj (Any): a decoded JSON body.
+        staff (bool): ``obj`` sits below a coach or staff key or group, so nobody in it is a player.
 
     Returns:
         Any: the same structure without the personal keys.
 
     Example:
-        Drop a birth date::
+        Keep a player's birth date and drop the e-mail address::
 
             from sportsdataverse.basketball.dbl.sportality_parsers import _scrub
-            _scrub({"firstName": "Luka", "birthDate": "2007-01-01"})   # {"firstName": "Luka"}
+            _scrub({"type": "athlete", "birthDate": "2001-01-01", "email": "a@b.c"})
+            # {"type": "athlete", "birthDate": "2001-01-01"}
     """
     if isinstance(obj, dict):
-        return {k: _scrub(v) for k, v in obj.items() if not _PERSONAL.search(str(k))}
+        staff = staff or _is_staff(obj)
+        kept = _BIRTH_DATE if not staff and _is_player(obj) else ()
+        return {
+            k: _scrub(v, staff or bool(_STAFF.search(str(k))))
+            for k, v in obj.items()
+            if k in kept or not _PERSONAL.search(str(k))
+        }
     if isinstance(obj, list):
-        return [_scrub(v) for v in obj]
+        return [_scrub(v, staff) for v in obj]
     return obj
 
 
 def _column(key: str) -> str:
-    """Wire key -> snake_case column (``FG%`` -> ``fg_perc``, ``+/-`` -> ``plus_minus``)."""
-    key = key.replace("+/-", "PlusMinus").replace("%", "Perc")
+    """Wire key -> snake_case column (``FG%`` -> ``fg_perc``, ``+/-`` -> ``plus_minus``, ``dateOfBirth`` -> ``birth_date``)."""
+    key = key.replace("+/-", "PlusMinus").replace("%", "Perc").replace("dateOfBirth", "birthDate")
     return re.sub(r"[^0-9a-z_]+", "_", underscore(key)).strip("_")
 
 
@@ -239,6 +276,15 @@ def _text(v: Any) -> Optional[str]:
     return str(v)
 
 
+def _as_day(v: Any) -> Optional[datetime.date]:
+    """An ISO day (``"2001-05-03"``, or midnight of it) as a date; ``None`` for anything else."""
+    day = _ISO_DAY.fullmatch(v.strip()) if isinstance(v, str) else None
+    try:
+        return datetime.date.fromisoformat(day[1]) if day else None
+    except ValueError:  # 2001-02-30
+        return None
+
+
 def _blank(v: Any) -> Any:
     """``''`` -> ``None`` (the box score fills team-row cells with empty strings)."""
     return None if isinstance(v, str) and v == "" else v
@@ -278,6 +324,11 @@ def _frame(rows: Iterable[Mapping[str, Any]], stat_keys: Iterable[str] = ()) -> 
         if any(isinstance(v, list) and v and all(_is_number(x) for x in v) for v in values) and name.endswith("_ids"):
             cols[name] = pl.Series(name, values, dtype=pl.List(pl.Int64))
             continue
+        if name.endswith("birth_date"):
+            same = [x for x in keys if _column(x) == name]  # both spellings of the key
+            days = [next((d for d in (_as_day(r.get(x)) for x in same) if d), None) for r in rows]
+            cols[name] = pl.Series(name, days, dtype=pl.Date)
+            continue
         cols[name] = _series(name, values, k in stats or name.endswith("_perc"))
     return _cast_ids(pl.DataFrame(list(cols.values())))
 
@@ -293,6 +344,8 @@ def _dtype(column: str) -> pl.DataType:
         return pl.Int64()
     if column.endswith("_ids"):
         return pl.List(pl.Int64)
+    if column.endswith("birth_date"):
+        return pl.Date()
     return pl.Utf8()
 
 
@@ -344,6 +397,7 @@ def parse_sportality(raw: Any, *, return_as_pandas: bool = False, columns: Optio
             from sportsdataverse.basketball.dbl.sportality_parsers import parse_sportality
             parse_sportality("genius-basketball")
     """
+    raw = _scrub(raw)
     rows: List[Any] = []
     if isinstance(raw, str) and re.fullmatch(r"[a-z_-]{1,40}", raw.strip()):
         rows = [{"provider": raw.strip()}]
@@ -352,7 +406,7 @@ def parse_sportality(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     elif isinstance(raw, dict) and raw:
         lists = [v for v in raw.values() if isinstance(v, list)]
         rows = lists[0] if len(lists) == 1 else [raw]
-    flat = [_flatten(_scrub(r)) for r in rows if isinstance(r, dict)]
+    flat = [_flatten(r) for r in rows if isinstance(r, dict)]
     return _finish(_frame(flat), columns, return_as_pandas)
 
 
@@ -393,7 +447,7 @@ def parse_sportality_athlete(
     ``athlete_uuid`` is the platform uuid; ``player_id`` is the Genius person id read from the
     ``playerExtIds`` entry of type ``genius-basketball`` (``Int64``, null when the player has
     none): the key every gameday route and stats table uses, and the join to ``genius``.
-    Birth date and contact data are dropped.
+    ``birth_date`` is a ``Date``; contact data is dropped.
 
     Args:
         raw (Any): the decoded JSON body (``{"athleteData": {...}}``).
@@ -545,7 +599,7 @@ def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
         if not isinstance(ev, dict):
             continue
         row: Dict[str, Any] = {}
-        for k, v in ev.items():
+        for k, v in _scrub(ev).items():
             if k in ("homeTeam", "awayTeam", "eventTeam") and isinstance(v, dict):
                 prefix = k[: -len("Team")]
                 row.update(_flatten({f: v[f] for f in _PBP_TEAM_KEYS if f in v}, prefix))
@@ -659,7 +713,7 @@ def parse_sportality_team_stats(
     """
     rows: List[Dict[str, Any]] = []
     stat_keys: List[str] = []
-    body = _dict(raw)
+    body = _scrub(_dict(raw))
     for side in ("home", "away"):
         team = body.get(side)
         if not isinstance(team, dict):
@@ -705,7 +759,7 @@ def parse_sportality_standings(
             parse_sportality_standings({"leagueStandings": [{"Rank": 1, "GP": 4, "W": 4, "L": 0,
                 "info": {"teamId": 22255}}]})
     """
-    body = _dict(raw)
+    body = _scrub(_dict(raw))
     rows = []
     for rec in _list(body.get("leagueStandings")):
         if not isinstance(rec, dict):
@@ -772,8 +826,8 @@ def parse_sportality_stats_info(
     ``games_games`` carries ``info_game_id`` (the Genius match id), ``info_home_team_id`` and
     ``info_away_team_id`` and splits ``GameScore`` into ``home_score`` / ``away_score`` /
     ``decided_in``. The placeholder cells ``Rank`` (``standings_standings`` excepted), ``Player``
-    and ``Team`` are dropped. Birth dates are dropped. A player without a club has null
-    ``info_team_*`` columns. A row the site repeats cell for cell comes once, except in a career log.
+    and ``Team`` are dropped. ``info_birth_date`` (player modules) is a ``Date``. A player without a
+    club has null ``info_team_*`` columns. A row the site repeats cell for cell comes once, except in a career log.
 
     Args:
         raw (Any): the decoded JSON body (a one-item list).
@@ -837,8 +891,8 @@ def parse_sportality_player_crosswalk(
 
     ``player_id`` is the Genius person id (the map key, ``Int64``), ``athlete_uuid`` the platform
     athlete uuid (null where the map has none, common before about 2005), plus the name,
-    nationality, gender, position, jersey number, height (cm) and weight (kg) the map carries.
-    Birth dates are dropped.
+    nationality, gender, position, jersey number, height (cm), weight (kg) and ``birth_date`` (a
+    ``Date``) the map carries.
 
     Args:
         raw (Any): the decoded stats-info JSON body (a one-item list).
@@ -972,7 +1026,8 @@ def parse_sportality_roster(
     ``position`` / ``position_code`` come from the group the player is listed under (Guards,
     G, ...); ``uuid`` is the athlete uuid (NOT the Genius person id: use
     :func:`~sportsdataverse.basketball.dbl.sportality.sportality_athlete_details`);
-    ``portrait_url`` is the latest rendered portrait. Birth dates and contact data are dropped.
+    ``portrait_url`` is the latest rendered portrait. The route has no birth dates (the
+    athlete details do); contact data is dropped.
 
     Args:
         raw (Any): the decoded JSON body (a list of position groups).
@@ -990,13 +1045,12 @@ def parse_sportality_roster(
             parse_sportality_roster([{"positionCode": "G", "players": [{"uuid": "cj81dc09w3"}]}])
     """
     rows = []
-    for group in raw if isinstance(raw, list) else []:
+    for group in _scrub(raw) if isinstance(raw, list) else []:
         if not isinstance(group, dict):
             continue
         for p in _list(group.get("players")):
             if not isinstance(p, dict):
                 continue
-            p = _scrub(p)
             portrait = _dict(p.get("renderedLatestPortrait"))
             rec = {
                 k: v
@@ -1019,7 +1073,7 @@ def parse_sportality_h2h(raw: Any, *, return_as_pandas: bool = False, columns: O
 
     ``uuid`` is the athlete uuid; ``match_stats_*`` the player's stats in the matchup. The API
     answers for the CURRENT season whatever ssgt the path names (``effective_ssgt_uuid``, kept
-    on every row, shows which). Birth dates are dropped.
+    on every row, shows which). ``birth_date`` is a ``Date``.
 
     Args:
         raw (Any): the decoded JSON body.

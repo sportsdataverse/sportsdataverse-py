@@ -12,6 +12,9 @@ columns:
   name: full_name
   type: character
 - description: ''
+  name: birth_date
+  type: date
+- description: ''
   name: nationality
   type: character
 - description: ''

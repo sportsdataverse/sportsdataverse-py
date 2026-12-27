@@ -106,6 +106,7 @@ Player head-to-head of a matchup with per-game and season lines.
 | `first_name` | String | Given (first) name(s) of the player. |
 | `last_name` | String | Family name (surname) of the player. |
 | `full_name` | String | Full display name of the player. |
+| `birth_date` | Date | Player's date of birth (Date); null when the site has none or sends no valid date. |
 | `nationality` | String | ISO 3166-1 alpha-2 country code. |
 | `gender` | String | Gender of the person as recorded by the site (male in every row seen). |
 | `jersey_number` | Int64 | Jersey (shirt) number of the player. |
