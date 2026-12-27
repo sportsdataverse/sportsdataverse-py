@@ -173,8 +173,17 @@ repos:
         pass_filenames: false
         stages: [pre-push]
       - id: codegen-drift-prepush
-        name: codegen drift check (pre-push)
-        entry: uv run python tools/codegen/generate.py --check
+        name: codegen drift and public return coverage (pre-push)
+        # Use the real drift test so stale generated pages cannot hide missing tables.
+        entry: >-
+          uv run --frozen python -m pytest -q --tb=short
+          tests/codegen/test_check.py::test_codegen_drift_clean
+          tests/codegen/test_autodoc_schema_coverage.py::test_every_dataframe_autodoc_function_has_a_schema
+          tests/codegen/test_autodoc_schema_coverage.py::test_every_dataframe_autodoc_function_has_example_args_or_takes_none
+          tests/codegen/test_manual_descriptions.py
+          tests/test_no_private_references.py
+          tests/test_docstring_sections.py
+          tests/hockeytech/test_parsers.py::test_every_hockeytech_returns_table_documents_its_ids_as_integer
         language: system
         # sportsdataverse/: the reference pages render the package's docstrings and __all__. changelog.d/: the
         # leak gate scans the fragments (pre-push only, so a fragment commit does not pay for --check).
