@@ -423,6 +423,7 @@ from sportsdataverse.nhl import nhl_penalty_value as nhl_penalty_value  # noqa: 
 from sportsdataverse.nhl import nhl_player_projection as nhl_player_projection  # noqa: F401
 from sportsdataverse.nhl import nhl_player_props as nhl_player_props  # noqa: F401
 from sportsdataverse.nhl import nhl_predict_games as nhl_predict_games  # noqa: F401
+from sportsdataverse.nhl import nhl_projected_starters as nhl_projected_starters  # noqa: F401
 from sportsdataverse.nhl import nhl_records_coach_milestone_wins as nhl_records_coach_milestone_wins  # noqa: F401
 from sportsdataverse.nhl import nhl_records_comeback_wins as nhl_records_comeback_wins  # noqa: F401
 from sportsdataverse.nhl import nhl_records_consecutive_goal_seasons as nhl_records_consecutive_goal_seasons  # noqa: F401
@@ -820,6 +821,7 @@ __all__ = [
     "nhl_ppt_replay",
     "nhl_ppt_replay_goal",
     "nhl_predict_games",
+    "nhl_projected_starters",
     "nhl_records_all_time_record_vs_franchise",
     "nhl_records_allstar_coach_career",
     "nhl_records_allstar_goalie_career",
