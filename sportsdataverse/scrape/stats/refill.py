@@ -16,8 +16,8 @@ deletes them and refetches exactly those ``(endpoint, season, variant)`` tuples.
 Safety
 ------
 * Only files holding <= 2 bytes (once decompressed, for a ``.json.gz``) are
-  touched. That is exactly ``{}`` / ``[]``. It is NOT "small": a valid 201-byte envelope whose entity list is
-  legitimately empty must survive.
+  touched. That is exactly ``{}`` / ``[]``. It is NOT "small": a valid
+  201-byte envelope whose entity list is legitimately empty must survive.
 * The deleted files are tracked in git in the owning repo, so
   ``git checkout -- <store>/`` restores them if a run goes wrong.
 * Nothing is deleted until its replacement is about to be fetched, and a fetch
@@ -85,7 +85,8 @@ def find_empty(root: Path) -> "dict[int, set[tuple[str, Optional[str]]]]":
             if not fn.endswith((".json", ".json.gz")):
                 continue
             fp = Path(dirpath) / fn
-            if not _is_contentless_file(fp):
+            # An empty plain file beside a real ``.json.gz`` is never read, and refilling it would replace the real one.
+            if raw_source.stored_path(fp) != fp or not _is_contentless_file(fp):
                 continue
             rel = fp.with_name(fn.removesuffix(".gz")).relative_to(root).parts
             # <endpoint>/<season>/<variant>.json  or  <endpoint>/<season>.json

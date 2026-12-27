@@ -274,6 +274,7 @@ def test_refill_finds_and_replaces_compressed_empty_captures(tmp_path, monkeypat
     again.write_bytes(gzip.compress(b"{}"))
     gone.write_bytes(gzip.compress(b"{}"))
     (season / "real.json.gz").write_bytes(gzip.compress(b'{"resultSets": []}'))
+    (season / "real.json").write_text("{}")  # never read beside its .gz, so not a gap
     (season / "damaged.json.gz").write_bytes(gzip.compress(b"{}")[:12])
     assert refill.find_empty(tmp_path) == {2026: {("leagueleaders", "again"), ("leagueleaders", "gone")}}
 
@@ -287,7 +288,7 @@ def test_refill_finds_and_replaces_compressed_empty_captures(tmp_path, monkeypat
     assert refill.main(league_config.NBA, ["--allow-direct"], default_root=tmp_path) == 0
     assert json.loads(gzip.decompress(again.read_bytes())) == payload
     assert not gone.exists(), "still empty: no file, so the next sweep asks again"
-    assert sorted(f.name for f in season.iterdir()) == ["again.json.gz", "damaged.json.gz", "real.json.gz"]
+    assert sorted(f.name for f in season.iterdir()) == ["again.json.gz", "damaged.json.gz", "real.json", "real.json.gz"]
 
 
 def test_store_root_env_override(tmp_path, monkeypatch) -> None:
