@@ -740,12 +740,96 @@ def build_exp_3p(info: OffLuckShotTypeAndAdj3P) -> float:
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    return (
+    expected: float = (
         info["shot_info_ast_3pm"] * info["assisted3P"]
         + info["shot_info_unast_3pm"] * info["unassisted3P"]
         + (info["shot_info_early_3pa"] + info["shot_info_scramble_3pa"] + info["shot_info_unknown_3pM"])
         * info["base3P"]
     )
+    return expected
+
+
+def _lineup_shots(sample_team: LineupStatSet) -> dict[str, Any]:
+    """Decode five-player shot categories once per lineup."""
+    # If we don't have roster but we do have lineup shot info, use that
+    # instead (bit-packed 10-bit-per-slot aggregate fields -- see the
+    # module docstring's bit-packing note; unexercised by this task's
+    # vendored oracle):
+    player_shot_info: dict[str, Any] = {"hasLineupInfo": False, "total": [0, 0, 0, 0, 0]}
+    for field_name in _LINEUP_AGGREGATED_SHOT_INFO_FIELDS:
+        raw = sample_team.get(field_name)
+        if raw is not None:
+            decoded = _deserialize_lineup_sum(raw)
+            player_shot_info[field_name] = decoded
+            player_shot_info["total"] = [a + b for a, b in zip(decoded, player_shot_info["total"], strict=True)]
+            player_shot_info["hasLineupInfo"] = player_shot_info["hasLineupInfo"] or (_field_val(raw, "value", 0.0) > 0)
+    return player_shot_info
+
+
+def _build_shot_lineup_info(
+    base_player_stats: LineupStatSet, index: int, base_shot_info: OffLuckShotInfo3P, player_shot_info: dict[str, Any]
+) -> OffLuckShotTypeAndAdj3P:
+    """Combine decoded lineup attempts with the player's baseline three-point rates."""
+    acc: dict[str, Any] = {
+        "shot_info_total_3p": (player_shot_info["total"][index] if index < len(player_shot_info["total"]) else 0) or 0,
+        **build_adjusted_3p(base_player_stats, base_shot_info),
+    }
+    for field_name in _LINEUP_AGGREGATED_SHOT_INFO_FIELDS:
+        values = player_shot_info.get(field_name)
+        acc[field_name] = (values[index] if isinstance(values, list) and index < len(values) else None) or 0
+    return acc
+
+
+def _expected_team_threes(
+    sample_players: list[LineupStatSet],
+    base_players_map: dict[str, LineupStatSet],
+    player_shot_info: dict[str, Any],
+    manual_3p_pct: dict[str, float],
+) -> tuple[dict[str, OffLuckShotTypeAndAdj3P], float]:
+    """Compute the attempt-weighted baseline and order shooters by attempts, preserving ties."""
+    var_total_3pa = 0.0
+    var_total_3p = 0.0
+    player_entries: list[tuple[str, OffLuckShotTypeAndAdj3P]] = []
+
+    for index, player in enumerate(sample_players):
+        # (JS `basePlayersMap[player.key] || player` / `basePlayerStats ||
+        # {}` are object-selection, not numeric fallbacks -- see module
+        # docstring's landmine note; ported as explicit `is not None`.)
+        base_player_stats = base_players_map.get(player["key"])
+        base_shot_info = build_3p_shot_info(base_player_stats if base_player_stats is not None else player)
+
+        if index < 5 and player_shot_info["hasLineupInfo"] and base_player_stats is not None:
+            player_info = _build_shot_lineup_info(base_player_stats, index, base_shot_info, player_shot_info)
+        else:
+            player_info = {
+                **build_3p_shot_info(player),
+                **build_adjusted_3p(base_player_stats if base_player_stats is not None else {}, base_shot_info),
+            }
+
+        var_total_3pa += player_info["shot_info_total_3p"]
+
+        manual_3p_over = manual_3p_pct.get(player["key"])
+        if manual_3p_over is None:
+            total_times_3p = build_exp_3p(player_info)
+            player_info["expected3P"] = total_times_3p / (player_info["shot_info_total_3p"] or 1.0)
+            var_total_3p += total_times_3p
+        else:
+            # (use the manual override, e.g. player's career stats as their
+            # expected shooting %):
+            player_info["expected3P"] = manual_3p_over
+            var_total_3p += player_info["shot_info_total_3p"] * manual_3p_over
+
+        if player_info["shot_info_total_3p"] > 0:
+            # (don't bother with players who didn't take a 3P shot)
+            player_entries.append((player["key"], player_info))
+
+    # lodash `.sortBy` is a stable ascending sort; `-1 * (x || 0)` ascending
+    # == descending by shot_info_total_3p:
+    player_entries.sort(key=lambda kv: -(kv[1]["shot_info_total_3p"] or 0))
+    player_3p_info: dict[str, OffLuckShotTypeAndAdj3P] = dict(player_entries)
+
+    sample_base_3p = var_total_3p / (var_total_3pa or 1.0)
+    return player_3p_info, sample_base_3p
 
 
 def calc_off_team_luck_adj(
@@ -847,82 +931,9 @@ def calc_off_team_luck_adj(
     )
     base_3pa = _luck_get(base_team.get("total_off_3p_attempts"), 0.0)
 
-    # If we don't have roster but we do have lineup shot info, use that
-    # instead (bit-packed 10-bit-per-slot aggregate fields -- see the
-    # module docstring's bit-packing note; unexercised by this task's
-    # vendored oracle):
-    player_shot_info: dict[str, Any] = {"hasLineupInfo": False, "total": [0, 0, 0, 0, 0]}
-    for field_name in _LINEUP_AGGREGATED_SHOT_INFO_FIELDS:
-        raw = sample_team.get(field_name)
-        if raw is not None:
-            decoded = _deserialize_lineup_sum(raw)
-            player_shot_info[field_name] = decoded
-            player_shot_info["total"] = [a + b for a, b in zip(decoded, player_shot_info["total"])]
-            player_shot_info["hasLineupInfo"] = player_shot_info["hasLineupInfo"] or (_field_val(raw, "value", 0.0) > 0)
-
-    def _build_shot_lineup_info(
-        base_player_stats: LineupStatSet,
-        index: int,
-        base_shot_info: OffLuckShotInfo3P,
-    ) -> OffLuckShotTypeAndAdj3P:
-        """Port of the ``calcOffTeamLuckAdj``-local ``buildShotLineupInfo``
-        closure (``LuckUtils.ts:248-263``)."""
-        acc: dict[str, Any] = {
-            "shot_info_total_3p": (player_shot_info["total"][index] if index < len(player_shot_info["total"]) else 0)
-            or 0,
-            **build_adjusted_3p(base_player_stats, base_shot_info),
-        }
-        for field_name in _LINEUP_AGGREGATED_SHOT_INFO_FIELDS:
-            values = player_shot_info.get(field_name)
-            acc[field_name] = (values[index] if isinstance(values, list) and index < len(values) else None) or 0
-        return acc
-
-    var_total_3pa = 0.0
-    var_total_3p = 0.0
-    player_entries: list[tuple[str, OffLuckShotTypeAndAdj3P]] = []
-
-    for index, player in enumerate(sample_players):
-        # (JS `basePlayersMap[player.key] || player` / `basePlayerStats ||
-        # {}` are object-selection, not numeric fallbacks -- see module
-        # docstring's landmine note; ported as explicit `is not None`.)
-        base_player_stats = base_players_map.get(player["key"])
-        base_shot_info = build_3p_shot_info(base_player_stats if base_player_stats is not None else player)
-
-        if index < 5 and player_shot_info["hasLineupInfo"] and base_player_stats is not None:
-            player_info = _build_shot_lineup_info(base_player_stats, index, base_shot_info)
-        else:
-            player_info = {
-                **build_3p_shot_info(player),
-                **build_adjusted_3p(base_player_stats if base_player_stats is not None else {}, base_shot_info),
-            }
-
-        # NOTE: the TS `if (playerInfo) {...} else {return []}` else-branch
-        # is unreachable dead code -- `playerInfo` is unconditionally an
-        # object from the ternary above, so the "player not in this lineup"
-        # branch never fires. Not ported (same style as the # `samplePlayerNeedingOverride` dead-code finding).
-        var_total_3pa += player_info["shot_info_total_3p"]
-
-        manual_3p_over = manual_3p_pct.get(player["key"])
-        if manual_3p_over is None:
-            total_times_3p = build_exp_3p(player_info)
-            player_info["expected3P"] = total_times_3p / (player_info["shot_info_total_3p"] or 1.0)
-            var_total_3p += total_times_3p
-        else:
-            # (use the manual override, e.g. player's career stats as their
-            # expected shooting %):
-            player_info["expected3P"] = manual_3p_over
-            var_total_3p += player_info["shot_info_total_3p"] * manual_3p_over
-
-        if player_info["shot_info_total_3p"] > 0:
-            # (don't bother with players who didn't take a 3P shot)
-            player_entries.append((player["key"], player_info))
-
-    # lodash `.sortBy` is a stable ascending sort; `-1 * (x || 0)` ascending
-    # == descending by shot_info_total_3p:
-    player_entries.sort(key=lambda kv: -(kv[1]["shot_info_total_3p"] or 0))
-    player_3p_info: dict[str, OffLuckShotTypeAndAdj3P] = dict(player_entries)
-
-    sample_base_3p = var_total_3p / (var_total_3pa or 1.0)
+    player_3p_info, sample_base_3p = _expected_team_threes(
+        sample_players, base_players_map, _lineup_shots(sample_team), manual_3p_pct
+    )
 
     total_3pa = (sample_3pa + base_3pa) or 1.0
     regress_3p = (sample_base_3p * base_3pa + sample_3p * sample_3pa) / total_3pa

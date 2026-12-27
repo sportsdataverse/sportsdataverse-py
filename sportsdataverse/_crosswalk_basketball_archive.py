@@ -133,28 +133,48 @@ def _text(value: Any) -> str | None:
     return text or None
 
 
-def read_stats_archive(stats_dir: str | Path, league: str, season: int) -> dict[str, pl.DataFrame]:
-    """Read one season of the local stats JSON archive into frames.
+def _summary_dates(root: Path, season: int) -> tuple[dict[str, str | None], dict[str, str | None]]:
+    """Keep the summary date and code even for games rescheduled later."""
+    # Game code: boxscoresummaryv2. Game date: the team game log, boxscoresummaryv2 for the rest
+    # (it keeps a rescheduled game's first date: 11 regular-season NBA games in 2025-26).
+    summary_dates: dict[str, str | None] = {}
+    codes: dict[str, str | None] = {}
+    for path in sorted((root / "boxscoresummaryv2" / str(season)).glob("*.json")):
+        try:
+            rows = _result_rows(_load_json(path), "GameSummary")
+        except (OSError, ValueError):
+            continue
+        for row in rows[:1]:
+            sid = _text(row.get("GAME_ID"))
+            if sid is not None:
+                summary_dates[sid] = (_text(row.get("GAME_DATE_EST")) or "")[:10] or None
+                codes[sid] = _text(row.get("GAMECODE"))
+    return summary_dates, codes
 
-    Args:
-        stats_dir: The archive's ``json`` root, e.g.
-            ``hoopR-nba-stats-raw/nba_stats/json``. Season directories use the
-            season's ENDING year (``2025`` = 2024-25 for the NBA).
-        league: ``"nba"`` or ``"wnba"`` -- the column prefix.
-        season: Season (ending year).
 
-    Returns:
-        ``{"games", "players", "teams"}``. ``games`` has ``{p}_game_id``,
-        ``{p}_game_code``, ``game_date`` (``pl.Date``, US-Eastern: the game log's, else the
-        summary's), ``summary_date`` (``pl.Date``, ``boxscoresummaryv2``'s own), ``season_type``,
-        ``{p}_home_team_id``, ``{p}_away_team_id``. ``players`` has one row per
-        player per box score: ``{p}_game_id``, ``{p}_team_id``, ``{p}_player_id``,
-        ``{p}_player_name``, ``{p}_jersey_num``, ``{p}_position``. ``teams`` has
-        ``{p}_team_id``, ``tricode``, ``city``, ``name``, ``slug``. Every id is
-        ``Utf8``. A season with no box scores returns empty typed frames.
-    """
+def _game_log_dates(root: Path, season: int) -> dict[str, str | None]:
+    """Prefer the first dated regular-season or playoff log over the original schedule."""
+    log_dates: dict[str, str | None] = {}
+    for name in ("regular-season.json", "playoffs.json"):
+        path = root / "leaguegamelog" / str(season) / name
+        if not path.exists():
+            continue
+        try:
+            rows = _result_rows(_load_json(path), "LeagueGameLog")
+        except (OSError, ValueError):
+            continue
+        for row in rows:
+            lid = _text(row.get("GAME_ID"))
+            if lid is not None and log_dates.get(lid) is None:
+                log_dates[lid] = (_text(row.get("GAME_DATE")) or "")[:10] or None
+    return log_dates
+
+
+def _read_boxscores(
+    root: Path, league: str, season: int
+) -> tuple[list[dict[str, str | None]], list[dict[str, str | None]], dict[str, dict[str, str | None]]]:
+    """Collect game, player and team identities from readable traditional boxes."""
     p = league
-    root = Path(stats_dir)
     games: list[dict[str, str | None]] = []
     players: list[dict[str, str | None]] = []
     teams: dict[str, dict[str, str | None]] = {}
@@ -199,34 +219,35 @@ def read_stats_archive(stats_dir: str | Path, league: str, season: int) -> dict[
                 )
     if unreadable:
         log.warning("%s %s: %d unreadable box score files skipped", league, season, unreadable)
+    return games, players, teams
 
-    # Game code: boxscoresummaryv2. Game date: the team game log, boxscoresummaryv2 for the rest
-    # (it keeps a rescheduled game's first date: 11 regular-season NBA games in 2025-26).
-    summary_dates: dict[str, str | None] = {}
-    log_dates: dict[str, str | None] = {}
-    codes: dict[str, str | None] = {}
-    for path in sorted((root / "boxscoresummaryv2" / str(season)).glob("*.json")):
-        try:
-            rows = _result_rows(_load_json(path), "GameSummary")
-        except (OSError, ValueError):
-            continue
-        for row in rows[:1]:
-            sid = _text(row.get("GAME_ID"))
-            if sid is not None:
-                summary_dates[sid] = (_text(row.get("GAME_DATE_EST")) or "")[:10] or None
-                codes[sid] = _text(row.get("GAMECODE"))
-    for name in ("regular-season.json", "playoffs.json"):
-        path = root / "leaguegamelog" / str(season) / name
-        if not path.exists():
-            continue
-        try:
-            rows = _result_rows(_load_json(path), "LeagueGameLog")
-        except (OSError, ValueError):
-            continue
-        for row in rows:
-            lid = _text(row.get("GAME_ID"))
-            if lid is not None and log_dates.get(lid) is None:
-                log_dates[lid] = (_text(row.get("GAME_DATE")) or "")[:10] or None
+
+def read_stats_archive(stats_dir: str | Path, league: str, season: int) -> dict[str, pl.DataFrame]:
+    """Read one season of the local stats JSON archive into frames.
+
+    Args:
+        stats_dir: The archive's ``json`` root, e.g.
+            ``hoopR-nba-stats-raw/nba_stats/json``. Season directories use the
+            season's ENDING year (``2025`` = 2024-25 for the NBA).
+        league: ``"nba"`` or ``"wnba"`` -- the column prefix.
+        season: Season (ending year).
+
+    Returns:
+        ``{"games", "players", "teams"}``. ``games`` has ``{p}_game_id``,
+        ``{p}_game_code``, ``game_date`` (``pl.Date``, US-Eastern: the game log's, else the
+        summary's), ``summary_date`` (``pl.Date``, ``boxscoresummaryv2``'s own), ``season_type``,
+        ``{p}_home_team_id``, ``{p}_away_team_id``. ``players`` has one row per
+        player per box score: ``{p}_game_id``, ``{p}_team_id``, ``{p}_player_id``,
+        ``{p}_player_name``, ``{p}_jersey_num``, ``{p}_position``. ``teams`` has
+        ``{p}_team_id``, ``tricode``, ``city``, ``name``, ``slug``. Every id is
+        ``Utf8``. A season with no box scores returns empty typed frames.
+    """
+    p = league
+    root = Path(stats_dir)
+    games, players, teams = _read_boxscores(root, league, season)
+
+    summary_dates, codes = _summary_dates(root, season)
+    log_dates = _game_log_dates(root, season)
 
     cup = _CUP_LABEL.get(league)
     game_schema = {

@@ -645,6 +645,138 @@ def _build_possession_groups(
 # ---------------------------------------------------------------------------
 
 
+def _group_clock_counts(
+    events: list[dict],
+    rows: list[dict],
+    period_end_index: dict[int, int],
+    cur_period: int,
+    prev_group_period: int | None,
+    prev_end_row: dict | None,
+) -> bool:
+    """Limit the salvage scan to this period and measure from the previous change of possession."""
+    end_ev = events[-1]
+    end_seconds = float(end_ev.get("seconds_remaining") or 0.0)
+    end_idx = int(end_ev.get("order_index") or 0)
+    period_last_idx = period_end_index.get(cur_period, end_idx)
+    rows_after_in_period = rows[end_idx + 1 : period_last_idx + 1]
+    # pbpstats-faithful count_as_possession start reference: the moment the
+    # ball changed hands = the PREVIOUS possession-ending event's clock, not
+    # this possession's own first-event clock. The first possession of a
+    # period (no same-period predecessor) started at the period tip → a
+    # large sentinel so it always counts (end_seconds > 2 dominates anyway).
+    if prev_end_row is not None and prev_group_period == cur_period:
+        prev_poss_end_seconds = float(prev_end_row.get("seconds_remaining") or 0.0)
+    else:
+        prev_poss_end_seconds = 720.0
+    return _count_as_possession(prev_poss_end_seconds, end_seconds, events, rows_after_in_period)
+
+
+def _possession_records(rows: list[dict], game_id: str, home_id: int, away_id: int) -> tuple[list[dict], list[dict]]:
+    """Track raw group chronology separately from the numbering of emitted possessions."""
+    groups = _build_possession_groups(rows, home_id, away_id)
+
+    # Per-period last-row index, for count_as_possession's period-scoped salvage scan.
+    # rows[i]["order_index"] == i (the frame is sorted by order_index before to_dicts()),
+    # so this can be sliced by plain list index.
+    period_end_index: dict[int, int] = {}
+    for idx, r in enumerate(rows):
+        period_end_index[int(r.get("period") or 0)] = idx
+
+    # Build output rows with score-delta points
+    prev_home = 0
+    prev_away = 0
+    records: list[dict] = []
+    shooting: list[dict] = []
+    poss_num = 0
+
+    # possession_start_type context: tracked across EVERY group (including ones
+    # dropped for lacking an attributable offense) so a timeout/turnover inside
+    # a dropped group still informs the next emitted possession's start type —
+    # this reflects true event chronology, not output chronology.
+    prev_end_row: dict | None = None
+    prev_group_rows: list[dict] | None = None
+    prev_group_period: int | None = None
+    # number_in_period resets on the period of the last EMITTED record (dropped
+    # groups don't consume a slot in the per-period possession count).
+    prev_record_period: int | None = None
+    number_in_period = 0
+    # (record index, defense team, defense score delta, defense shot counts): see credit_defense_scoring
+    carries: list[tuple[int, int, int, dict[str, int]]] = []
+
+    for events, is_sc, offense in groups:
+        end_home: int = events[-1]["_home"]
+        end_away: int = events[-1]["_away"]
+        # the row that ended the possession, for the next one's start type: a putback, not the
+        # rebound the pbp logs after it
+        ender = events[-2] if events[-1].get("_putback_rebound") else events[-1]
+        cur_period = int(events[0].get("period") or 0)
+
+        if prev_group_period is not None and cur_period != prev_group_period:
+            start_type = "OffDeadball"
+        else:
+            start_type = _possession_start_type(prev_end_row, prev_group_rows, events)
+        previous_period, previous_end = prev_group_period, prev_end_row
+        home_delta, away_delta = end_home - prev_home, end_away - prev_away
+        prev_home, prev_away = end_home, end_away
+        prev_end_row, prev_group_rows, prev_group_period = ender, events, cur_period
+
+        # Even an unattributed group advances the clock. A score change must survive.
+        if offense == 0:
+            if home_delta <= 0 and away_delta <= 0:
+                continue
+            offense = home_id if home_delta > 0 else away_id
+        defense = away_id if offense == home_id else home_id
+        start_ev, end_ev = events[0], events[-1]
+        pts = home_delta if offense == home_id else away_delta
+        poss_num += 1
+        number_in_period = number_in_period + 1 if prev_record_period == cur_period else 1
+        prev_record_period = cur_period
+        start_seconds = float(start_ev.get("seconds_remaining") or 0.0)
+        end_seconds = float(end_ev.get("seconds_remaining") or 0.0)
+        count_flag = _group_clock_counts(events, rows, period_end_index, cur_period, previous_period, previous_end)
+        detail = _event_detail(events, int(offense), home_id, away_id)
+        records.append(
+            {
+                "game_id": game_id,
+                "period": int(start_ev.get("period") or 0),
+                "possession_number": poss_num,
+                "offense_team_id": int(offense),
+                "defense_team_id": int(defense),
+                "start_order_index": int(start_ev.get("order_index") or 0),
+                "end_order_index": int(end_ev.get("order_index") or 0),
+                "start_seconds_remaining": start_seconds,
+                "end_seconds_remaining": end_seconds,
+                "points": int(pts),
+                "is_second_chance": bool(is_sc),
+                "number_in_period": number_in_period,
+                "possession_start_type": start_type,
+                "count_as_possession": count_flag,
+                **detail,
+            }
+        )
+        shooting.extend(_shooting_rows(events, game_id, poss_num, home_id, away_id))
+        def_pts = home_delta if defense == home_id else away_delta
+        def_shots = {k: v for k, v in _event_detail(events, defense, home_id, away_id).items() if k in SHOT_KEYS}
+        if def_pts != 0 or any(def_shots.values()):
+            carries.append((len(records) - 1, defense, def_pts, def_shots))
+
+    if records:
+        credit_defense_scoring(records, carries)
+    return records, shooting
+
+
+def _quarter_lineup(
+    enh: pl.DataFrame, pb: dict[int, dict], raw_box: dict, home: int, away: int
+) -> tuple[pl.DataFrame, str]:
+    """Require a usable quarter-box frame before accepting the fallback."""
+    from sportsdataverse.nba.nba_lineups import players_on_court_from_quarter_boxscores
+
+    oc = players_on_court_from_quarter_boxscores(enh, pb, raw_box, home_team_id=home, away_team_id=away)
+    if oc.is_empty():
+        raise ValueError("quarter_box produced empty on-court frame")
+    return oc, "quarter_box"
+
+
 def _assemble(enhanced_pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Shared possession-construction pass: build both companion frames in one traversal.
 
@@ -691,131 +823,9 @@ def _assemble(enhanced_pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     pbp = enhanced_pbp.with_columns(pl.lit(None, dtype=pl.Utf8).alias(c) for c in blank).sort("order_index")
     rows = _with_running_score(pbp).to_dicts()
 
-    groups = _build_possession_groups(rows, home_id, away_id)
-
-    # Per-period last-row index, for count_as_possession's period-scoped salvage scan.
-    # rows[i]["order_index"] == i (the frame is sorted by order_index before to_dicts()),
-    # so this can be sliced by plain list index.
-    period_end_index: dict[int, int] = {}
-    for idx, r in enumerate(rows):
-        period_end_index[int(r.get("period") or 0)] = idx
-
-    # Build output rows with score-delta points
-    prev_home = 0
-    prev_away = 0
-    records: list[dict] = []
-    shooting: list[dict] = []
-    poss_num = 0
-
-    # possession_start_type context: tracked across EVERY group (including ones
-    # dropped for lacking an attributable offense) so a timeout/turnover inside
-    # a dropped group still informs the next emitted possession's start type —
-    # this reflects true event chronology, not output chronology.
-    prev_end_row: dict | None = None
-    prev_group_rows: list[dict] | None = None
-    prev_group_period: int | None = None
-    # number_in_period resets on the period of the last EMITTED record (dropped
-    # groups don't consume a slot in the per-period possession count).
-    prev_record_period: int | None = None
-    number_in_period = 0
-    # (record index, defense team, defense score delta, defense shot counts): see credit_defense_scoring
-    carries: list[tuple[int, int, int, dict[str, int]]] = []
-
-    for events, is_sc, offense in groups:
-        end_home: int = events[-1]["_home"]
-        end_away: int = events[-1]["_away"]
-        # the row that ended the possession, for the next one's start type: a putback, not the
-        # rebound the pbp logs after it
-        ender = events[-2] if events[-1].get("_putback_rebound") else events[-1]
-        cur_period = int(events[0].get("period") or 0)
-
-        if prev_group_period is not None and cur_period != prev_group_period:
-            start_type = "OffDeadball"
-        else:
-            start_type = _possession_start_type(prev_end_row, prev_group_rows, events)
-
-        if offense == 0:
-            # Unattributable group (no scoring/shooting/rebound/turnover event
-            # to assign offense from — e.g. a standalone technical FT or an
-            # opening tip-off group).  Never silently drop a score delta: if
-            # the score moved inside this group, attribute the points to the
-            # team whose score actually increased (delta direction), so total
-            # points still reconcile.  If no score change, dropping it is fine.
-            home_delta = end_home - prev_home
-            away_delta = end_away - prev_away
-            if home_delta <= 0 and away_delta <= 0:
-                prev_home = end_home
-                prev_away = end_away
-                prev_end_row = ender
-                prev_group_rows = events
-                prev_group_period = cur_period
-                continue
-            offense = home_id if home_delta > 0 else away_id
-
-        defense = away_id if offense == home_id else home_id
-        start_ev = events[0]
-        end_ev = events[-1]
-
-        pts = (end_home - prev_home) if offense == home_id else (end_away - prev_away)
-
-        poss_num += 1
-        if prev_record_period is None or cur_period != prev_record_period:
-            number_in_period = 1
-        else:
-            number_in_period += 1
-        prev_record_period = cur_period
-
-        start_seconds = float(start_ev.get("seconds_remaining") or 0.0)
-        end_seconds = float(end_ev.get("seconds_remaining") or 0.0)
-        end_idx = int(end_ev.get("order_index") or 0)
-        period_last_idx = period_end_index.get(cur_period, end_idx)
-        rows_after_in_period = rows[end_idx + 1 : period_last_idx + 1]
-        # pbpstats-faithful count_as_possession start reference: the moment the
-        # ball changed hands = the PREVIOUS possession-ending event's clock, not
-        # this possession's own first-event clock. The first possession of a
-        # period (no same-period predecessor) started at the period tip → a
-        # large sentinel so it always counts (end_seconds > 2 dominates anyway).
-        if prev_end_row is not None and prev_group_period == cur_period:
-            prev_poss_end_seconds = float(prev_end_row.get("seconds_remaining") or 0.0)
-        else:
-            prev_poss_end_seconds = 720.0
-        count_flag = _count_as_possession(prev_poss_end_seconds, end_seconds, events, rows_after_in_period)
-
-        detail = _event_detail(events, int(offense), home_id, away_id)
-        records.append(
-            {
-                "game_id": game_id,
-                "period": int(start_ev.get("period") or 0),
-                "possession_number": poss_num,
-                "offense_team_id": int(offense),
-                "defense_team_id": int(defense),
-                "start_order_index": int(start_ev.get("order_index") or 0),
-                "end_order_index": int(end_ev.get("order_index") or 0),
-                "start_seconds_remaining": start_seconds,
-                "end_seconds_remaining": end_seconds,
-                "points": int(pts),
-                "is_second_chance": bool(is_sc),
-                "number_in_period": number_in_period,
-                "possession_start_type": start_type,
-                "count_as_possession": count_flag,
-                **detail,
-            }
-        )
-        shooting.extend(_shooting_rows(events, game_id, poss_num, home_id, away_id))
-        def_pts = (end_home - prev_home) if defense == home_id else (end_away - prev_away)
-        def_shots = {k: v for k, v in _event_detail(events, defense, home_id, away_id).items() if k in SHOT_KEYS}
-        if def_pts != 0 or any(def_shots.values()):
-            carries.append((len(records) - 1, defense, def_pts, def_shots))
-
-        prev_home = end_home
-        prev_away = end_away
-        prev_end_row = ender
-        prev_group_rows = events
-        prev_group_period = cur_period
-
+    records, shooting = _possession_records(rows, game_id, home_id, away_id)
     if not records:
         return empty_poss, empty_shooting
-    credit_defense_scoring(records, carries)
 
     return (
         pl.DataFrame(records, schema=POSSESSIONS_SCHEMA),
@@ -994,7 +1004,7 @@ def _lineup_actions(possessions: pl.DataFrame, enhanced_pbp: pl.DataFrame) -> li
     live = pbp.filter(~pl.col("event_type").is_in(_BEFORE_LIVE_EVENTS)).select(
         pl.col("order_index").alias("_live"), pl.col("action_number").alias("_live_action")
     )
-    return (
+    actions: list[int | None] = (
         span.join(
             pbp.select("order_index", "action_number").unique("order_index", keep="last"),
             left_on="start_order_index",
@@ -1012,6 +1022,7 @@ def _lineup_actions(possessions: pl.DataFrame, enhanced_pbp: pl.DataFrame) -> li
         .to_series()
         .to_list()
     )
+    return actions
 
 
 def attach_possession_lineups(
@@ -1122,7 +1133,7 @@ def attach_possession_lineups(
     home_cols = [f"home_player_{i}" for i in range(1, 6)]
     away_cols = [f"away_player_{i}" for i in range(1, 6)]
     action_to_lineup: dict[int, dict] = {
-        int(r["action_number"]): r for r in oncourt.select(["action_number"] + home_cols + away_cols).to_dicts()
+        int(r["action_number"]): r for r in oncourt.select(["action_number", *home_cols, *away_cols]).to_dicts()
     }
 
     # ----------------------------------------------------------------------
@@ -1751,6 +1762,47 @@ _FULL_SCHEMA: dict[str, pl.DataType] = {
 }
 
 
+def _validate_rotation(oc: pl.DataFrame) -> None:
+    """Reject empty or incomplete rotations before choosing them over reconstructed lineups."""
+    if oc.is_empty():
+        raise ValueError("rotation produced empty (or rejected malformed) on-court frame")
+    # Coverage guard: a partially-degraded rotation payload (e.g. one side missing
+    # stints) yields a non-empty frame with null player slots. Treat that as a
+    # failure so "auto" falls back to the complete pbp reconstruction.
+    _slot_cols = [f"home_player_{i}" for i in range(1, 6)] + [f"away_player_{i}" for i in range(1, 6)]
+    _null_row_frac = oc.select((pl.sum_horizontal([pl.col(c).is_null() for c in _slot_cols]) > 0).mean().alias("f"))[
+        "f"
+    ][0]
+    if _null_row_frac is not None and _null_row_frac > _ROTATION_NULL_TOLERANCE:
+        raise ValueError(f"rotation on-court frame has {_null_row_frac:.1%} rows with null slots")
+
+
+def _resolve_lineup_source(
+    game_id: str,
+    lineup_source: str,
+    rotation: Callable[[], tuple[pl.DataFrame, str]],
+    quarter_box: Callable[[], tuple[pl.DataFrame, str]],
+    pbp: Callable[[], tuple[pl.DataFrame, str]],
+) -> tuple[pl.DataFrame, str]:
+    """Honor explicit sources. Only automatic selection may recover from failed providers."""
+
+    if lineup_source == "pbp":
+        return pbp()
+    if lineup_source == "rotation":
+        return rotation()
+    if lineup_source == "quarter_box":
+        return quarter_box()
+    try:
+        return rotation()
+    except Exception as exc:  # noqa: BLE001 - fall back on any rotation failure
+        logger.warning("nba_possessions(%s): rotation failed (%s) -> quarter_box fallback", game_id, exc)
+    try:
+        return quarter_box()
+    except Exception as exc:  # noqa: BLE001 - fall back on any quarter_box failure
+        logger.warning("nba_possessions(%s): quarter_box failed (%s) -> pbp fallback", game_id, exc)
+    return pbp()
+
+
 def nba_possessions(
     game_id: str,
     league_id: str = "00",
@@ -1898,7 +1950,6 @@ def nba_possessions(
         boxscore_home_away,
         parse_rotation_resultsets,
         players_on_court_from_pbp,
-        players_on_court_from_quarter_boxscores,
         players_on_court_from_rotation,
     )
 
@@ -1924,17 +1975,7 @@ def nba_possessions(
         rot = parse_rotation_resultsets(raw_rot)
         # A malformed rotation (stints off five players' game time) comes back empty too.
         oc = players_on_court_from_rotation(enh, rot, home_team_id=home, away_team_id=away, league_id=league_id)
-        if oc.is_empty():
-            raise ValueError("rotation produced empty (or rejected malformed) on-court frame")
-        # Coverage guard: a partially-degraded rotation payload (e.g. one side missing
-        # stints) yields a non-empty frame with null player slots. Treat that as a
-        # failure so "auto" falls back to the complete pbp reconstruction.
-        _slot_cols = [f"home_player_{i}" for i in range(1, 6)] + [f"away_player_{i}" for i in range(1, 6)]
-        _null_row_frac = oc.select(
-            (pl.sum_horizontal([pl.col(c).is_null() for c in _slot_cols]) > 0).mean().alias("f")
-        )["f"][0]
-        if _null_row_frac is not None and _null_row_frac > _ROTATION_NULL_TOLERANCE:
-            raise ValueError(f"rotation on-court frame has {_null_row_frac:.1%} rows with null slots")
+        _validate_rotation(oc)
         return oc, "rotation"
 
     def _from_quarter_box() -> tuple[pl.DataFrame, str]:
@@ -1949,27 +1990,9 @@ def nba_possessions(
                 raw_store_dir=raw_store_dir,
                 raw_store_readonly=raw_store_readonly,
             )
-        oc = players_on_court_from_quarter_boxscores(enh, pb, raw_box, home_team_id=home, away_team_id=away)
-        if oc.is_empty():
-            raise ValueError("quarter_box produced empty on-court frame")
-        return oc, "quarter_box"
+        return _quarter_lineup(enh, pb, raw_box, home, away)
 
-    if lineup_source == "pbp":
-        oc, used = _from_pbp()
-    elif lineup_source == "rotation":
-        oc, used = _from_rotation()
-    elif lineup_source == "quarter_box":
-        oc, used = _from_quarter_box()
-    else:  # auto: rotation primary, quarter_box secondary, pbp final fallback
-        try:
-            oc, used = _from_rotation()
-        except Exception as exc:  # noqa: BLE001 - fall back on any rotation failure
-            logger.warning("nba_possessions(%s): rotation failed (%s) -> quarter_box fallback", game_id, exc)
-            try:
-                oc, used = _from_quarter_box()
-            except Exception as exc2:  # noqa: BLE001 - fall back on any quarter_box failure
-                logger.warning("nba_possessions(%s): quarter_box failed (%s) -> pbp fallback", game_id, exc2)
-                oc, used = _from_pbp()
+    oc, used = _resolve_lineup_source(game_id, lineup_source, _from_rotation, _from_quarter_box, _from_pbp)
 
     poss = build_possessions(enh)
     df = attach_possession_lineups(poss, oc, enh, home_team_id=home).with_columns(pl.lit(used).alias("lineup_source"))

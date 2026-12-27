@@ -268,23 +268,17 @@ def _map_query(route: str, params: dict[str, Any]) -> tuple[dict[str, Any], str 
 # --------------------------------------------------------------------------- answer checks
 
 
-def _check(url: str, route: str | None, raw: Any, query: dict[str, Any], ssgt: str | None) -> None:
-    where = _rt._where(url)
-    if isinstance(raw, dict) and raw and set(raw) <= _ERROR_KEYS:
-        raise AssetFetchError(f"{where} answered an error envelope {sorted(raw)}")
-    if raw in ({}, [], None, ""):
-        raise NoDataError(f"{where} answered an empty body")
-    if route is None:
-        return
-    rows = _pluck(raw, _ROWS[route])
-    if not any(isinstance(r, dict) and r for r in rows):
-        raise NoDataError(f"{where} answered no rows at {_ROWS[route]!r}")
-    if route == r"/statistics-v2/stats-info/[^/]+":
-        if len(rows) >= STATS_COUNT:
-            raise AssetFetchError(f"{where} answered {len(rows)} rows = count={STATS_COUNT}: the table may be cut")
-        total = next(iter(_pluck(raw, "[].totalCount")), None)
-        if isinstance(total, int) and not isinstance(total, bool) and len(rows) < total:
-            raise AssetFetchError(f"{where} answered {len(rows)} of totalCount={total} rows: the table was cut")
+def _check_stats_count(raw: Any, rows: list[Any], where: str) -> None:
+    """Detect server truncation even when the response contains valid rows."""
+    if len(rows) >= STATS_COUNT:
+        raise AssetFetchError(f"{where} answered {len(rows)} rows = count={STATS_COUNT}: the table may be cut")
+    total = next(iter(_pluck(raw, "[].totalCount")), None)
+    if isinstance(total, int) and not isinstance(total, bool) and len(rows) < total:
+        raise AssetFetchError(f"{where} answered {len(rows)} of totalCount={total} rows: the table was cut")
+
+
+def _check_scope(url: str, route: str, raw: Any, query: dict[str, Any], ssgt: str | None, where: str) -> None:
+    """Compare the served identifiers with those requested in the path or query."""
     scope = _SCOPE.get(route)
     if scope is None:
         return
@@ -302,6 +296,22 @@ def _check(url: str, route: str | None, raw: Any, query: dict[str, Any], ssgt: s
     wrong = [v for v in values if v != expected]
     if wrong:
         raise AssetFetchError(f"{where} answered {field}={wrong[0]!r} for {expected!r}: not the data asked for")
+
+
+def _check(url: str, route: str | None, raw: Any, query: dict[str, Any], ssgt: str | None) -> None:
+    where = _rt._where(url)
+    if isinstance(raw, dict) and raw and set(raw) <= _ERROR_KEYS:
+        raise AssetFetchError(f"{where} answered an error envelope {sorted(raw)}")
+    if raw in ({}, [], None, ""):
+        raise NoDataError(f"{where} answered an empty body")
+    if route is None:
+        return
+    rows = _pluck(raw, _ROWS[route])
+    if not any(isinstance(r, dict) and r for r in rows):
+        raise NoDataError(f"{where} answered no rows at {_ROWS[route]!r}")
+    if route == r"/statistics-v2/stats-info/[^/]+":
+        _check_stats_count(raw, rows, where)
+    _check_scope(url, route, raw, query, ssgt, where)
 
 
 @_rt._no_content_is_empty

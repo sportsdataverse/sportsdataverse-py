@@ -89,6 +89,71 @@ def _even_fives(stints: pl.DataFrame) -> list[tuple[list[int], float]]:
     return [(ids or [], float(seconds)) for ids, seconds in pl.concat(sides).iter_rows()]
 
 
+def _aggregate_units(
+    stints: pl.DataFrame, team_labels: dict[int, tuple[str, str]], place: dict[int, str] | None, size: int, want: str
+) -> dict[tuple[str, tuple[int, ...]], dict[str, float]]:
+    """Accumulate each side once per stint and divide credit among its valid combinations."""
+    agg: dict[tuple[str, tuple[int, ...]], dict[str, float]] = {}
+    for rec in stints.to_dicts():
+        home_abbr, away_abbr = team_labels.get(rec["game_id"], ("home", "away"))
+        duration = rec["duration"]
+        if duration <= 0:
+            continue
+        for side_ids_col, xgf_key, xga_key, team_label in (
+            ("home_ids", "xgf_home", "xgf_away", home_abbr),
+            ("away_ids", "xgf_away", "xgf_home", away_abbr),
+        ):
+            ids = sorted(rec[side_ids_col] or [])
+            if place is not None:  # exactly three forwards, or two defencemen: four forwards are no line
+                ids = [i for i in ids if place[i] == want]
+                if len(ids) > size:
+                    continue
+            if len(ids) < size:
+                continue
+            xgf = float(rec[xgf_key] or 0.0)
+            xga = float(rec[xga_key] or 0.0)
+            n_combos = comb(len(ids), size)
+            for combo in combinations(ids, size):
+                key = (team_label, combo)
+                slot = agg.setdefault(key, {"toi": 0.0, "xgf": 0.0, "xga": 0.0})
+                # Without positions, split credit evenly across every combo active in the same stint so
+                # a 5-skater group's xG isn't multiply-counted across its C(5,size) subsets.
+                slot["toi"] += duration
+                slot["xgf"] += xgf / n_combos
+                slot["xga"] += xga / n_combos
+    return agg
+
+
+def _unit_rows(
+    agg: dict[tuple[str, tuple[int, ...]], dict[str, float]],
+    names: dict[int, str],
+    rapm_map: dict[int, float],
+    min_toi: float,
+) -> list[dict[str, object]]:
+    """Report each qualifying combination using all of its accumulated minutes."""
+    rows = []
+    for (team, combo), slot in agg.items():
+        toi_minutes = slot["toi"] / 60.0
+        if toi_minutes < min_toi:
+            continue
+        summed_rapm = sum(rapm_map.get(pid, 0.0) for pid in combo)
+        denom = slot["xgf"] + slot["xga"]
+        xgf_pct = slot["xgf"] / denom if denom > 0 else 0.5
+        rows.append(
+            {
+                "team": team,
+                "unit_ids": "-".join(str(p) for p in combo),
+                "unit_players": "-".join(names.get(p, str(p)) for p in combo),
+                "toi_minutes": toi_minutes,
+                "on_ice_xgf": slot["xgf"],
+                "on_ice_xga": slot["xga"],
+                "on_ice_xgf_pct": xgf_pct,
+                "summed_rapm": summed_rapm,
+            }
+        )
+    return rows
+
+
 def nhl_unit_ratings(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
@@ -182,59 +247,9 @@ def nhl_unit_ratings(
 
     rapm_map = dict(zip(rapm["player_id"].to_list(), rapm["xg_rapm"].to_list(), strict=True))
 
-    agg: dict[tuple[str, tuple[int, ...]], dict[str, float]] = {}
-    for rec in stints.to_dicts():
-        home_abbr, away_abbr = team_labels.get(rec["game_id"], ("home", "away"))
-        duration = rec["duration"]
-        if duration <= 0:
-            continue
-        for side_ids_col, xgf_key, xga_key, team_label in (
-            ("home_ids", "xgf_home", "xgf_away", home_abbr),
-            ("away_ids", "xgf_away", "xgf_home", away_abbr),
-        ):
-            ids = sorted(rec[side_ids_col] or [])
-            if place is not None:  # exactly three forwards, or two defencemen: four forwards are no line
-                ids = [i for i in ids if place[i] == want]
-                if len(ids) > size:
-                    continue
-            if len(ids) < size:
-                continue
-            xgf = float(rec[xgf_key] or 0.0)
-            xga = float(rec[xga_key] or 0.0)
-            n_combos = comb(len(ids), size)
-            for combo in combinations(ids, size):
-                key = (team_label, combo)
-                slot = agg.setdefault(key, {"toi": 0.0, "xgf": 0.0, "xga": 0.0})
-                # Without positions, split credit evenly across every combo active in the same stint so
-                # a 5-skater group's xG isn't multiply-counted across its C(5,size) subsets.
-                slot["toi"] += duration
-                slot["xgf"] += xgf / n_combos
-                slot["xga"] += xga / n_combos
+    agg = _aggregate_units(stints, team_labels, place, size, want)
 
-    if not agg:
-        return pl.DataFrame(schema=_UNIT_SCHEMA)
-
-    rows = []
-    for (team, combo), slot in agg.items():
-        toi_minutes = slot["toi"] / 60.0
-        if toi_minutes < min_toi:
-            continue
-        summed_rapm = sum(rapm_map.get(pid, 0.0) for pid in combo)
-        denom = slot["xgf"] + slot["xga"]
-        xgf_pct = slot["xgf"] / denom if denom > 0 else 0.5
-        rows.append(
-            {
-                "team": team,
-                "unit_ids": "-".join(str(p) for p in combo),
-                "unit_players": "-".join(names.get(p, str(p)) for p in combo),
-                "toi_minutes": toi_minutes,
-                "on_ice_xgf": slot["xgf"],
-                "on_ice_xga": slot["xga"],
-                "on_ice_xgf_pct": xgf_pct,
-                "summed_rapm": summed_rapm,
-            }
-        )
-
+    rows = _unit_rows(agg, names, rapm_map, min_toi)
     if not rows:
         return pl.DataFrame(schema=_UNIT_SCHEMA)
 

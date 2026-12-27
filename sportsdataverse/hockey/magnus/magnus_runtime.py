@@ -183,23 +183,8 @@ def _is_no_data_message(data: Any) -> bool:
     return isinstance(data, str) and _NO_DATA_MESSAGE in _fold(data)
 
 
-def _check_ajax(url: str, body: Any, params: Mapping[str, Any]) -> Any:
-    """Return ``body`` when it is a complete, in-scope admin-ajax answer; raise otherwise."""
-    where, action = _rt._where(url), params.get("action")
-    if not isinstance(body, dict) or not isinstance(body.get("success"), bool):
-        raise AssetFetchError(f"{where} ({action}): the body is not a {{success, data}} envelope")
-    data = body.get("data")
-    if body["success"] is not True:
-        detail = _rt._excerpt(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
-        if _is_no_data_message(data):
-            raise NoDataError(f"{where} ({action}) answered success=false: {detail}")
-        raise AssetFetchError(f"{where} ({action}) answered success=false with an unknown message: {detail}")
-    if data in ("", None, [], {}):
-        raise NoDataError(f"{where} ({action}) answered an empty data stub (a required parameter missing or unknown)")
-    if isinstance(data, dict) and set(data) <= set(params) and all(isinstance(v, list) for v in data.values()):
-        raise ValueError(
-            f"{where} ({action}) rejected the request: {_rt._excerpt(json.dumps(data, ensure_ascii=False))}"
-        )
+def _scoped_rows(action: Any, data: Any, params: Mapping[str, Any], where: str) -> list[dict[str, Any]]:
+    """Validate row shape and reject records outside the requested filters."""
     rows = _rows(action, data)
     if not isinstance(rows, list):
         raise AssetFetchError(f"{where} ({action}): the body carries no row list")
@@ -214,6 +199,11 @@ def _check_ajax(url: str, body: Any, params: Mapping[str, Any]) -> Any:
         bad = [r.get("id") for r in rows if _int(get(r)) is None or _int(get(r)) != want]
         if bad:
             raise AssetFetchError(f"{where} ({action}): {len(bad)} of {len(rows)} rows are outside {param}={want}")
+    return rows
+
+
+def _check_schedule(action: Any, data: Any, params: Mapping[str, Any], rows: list[dict[str, Any]], where: str) -> None:
+    """Verify the requested round and the completeness of paginated results."""
     if action == "get_rencontrestours":
         rnd = _at(data, "data")
         got = (_int(_at(rnd, "phase_id")), _int(_at(rnd, "tour")))
@@ -231,6 +221,27 @@ def _check_ajax(url: str, body: Any, params: Mapping[str, Any]) -> Any:
                 f"{where} ({action}): page {meta.get('current_page')}/{meta.get('last_page')} of "
                 f"{meta.get('total')} games served {len(rows)}; a partial schedule is not returned as a whole one"
             )
+
+
+def _check_ajax(url: str, body: Any, params: Mapping[str, Any]) -> Any:
+    """Return ``body`` when it is a complete, in-scope admin-ajax answer; raise otherwise."""
+    where, action = _rt._where(url), params.get("action")
+    if not isinstance(body, dict) or not isinstance(body.get("success"), bool):
+        raise AssetFetchError(f"{where} ({action}): the body is not a {{success, data}} envelope")
+    data = body.get("data")
+    if body["success"] is not True:
+        detail = _rt._excerpt(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
+        if _is_no_data_message(data):
+            raise NoDataError(f"{where} ({action}) answered success=false: {detail}")
+        raise AssetFetchError(f"{where} ({action}) answered success=false with an unknown message: {detail}")
+    if data in ("", None, [], {}):
+        raise NoDataError(f"{where} ({action}) answered an empty data stub (a required parameter missing or unknown)")
+    if isinstance(data, dict) and set(data) <= set(params) and all(isinstance(v, list) for v in data.values()):
+        raise ValueError(
+            f"{where} ({action}) rejected the request: {_rt._excerpt(json.dumps(data, ensure_ascii=False))}"
+        )
+    rows = _scoped_rows(action, data, params, where)
+    _check_schedule(action, data, params, rows, where)
     return body
 
 

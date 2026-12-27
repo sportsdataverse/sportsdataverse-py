@@ -49,6 +49,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from typing import NamedTuple
 from datetime import date, datetime, timezone
 
 import polars as pl
@@ -225,6 +226,25 @@ def to_eastern(value: str | date | datetime | None) -> date | None:
     return dt.astimezone(_EASTERN).date()
 
 
+def _matching_characters(left: str, right: str) -> tuple[list[bool], list[bool], int]:
+    """Greedily claim each character once inside the Jaro matching window."""
+    n1, n2 = len(left), len(right)
+    window = max(max(n1, n2) // 2 - 1, 0)
+    match1 = [False] * n1
+    match2 = [False] * n2
+    matches = 0
+    for i, ch in enumerate(left):
+        lo = max(0, i - window)
+        hi = min(n2, i + window + 1)
+        for j in range(lo, hi):
+            if not match2[j] and right[j] == ch:
+                match1[i] = True
+                match2[j] = True
+                matches += 1
+                break
+    return match1, match2, matches
+
+
 def jaro_winkler(left: str, right: str, p: float = 0.1) -> float:
     """Jaro-Winkler similarity matching R ``stringdist::stringsim(method="jw")``.
 
@@ -253,19 +273,7 @@ def jaro_winkler(left: str, right: str, p: float = 0.1) -> float:
     n1, n2 = len(left), len(right)
     if n1 == 0 or n2 == 0:
         return 0.0
-    window = max(max(n1, n2) // 2 - 1, 0)
-    match1 = [False] * n1
-    match2 = [False] * n2
-    matches = 0
-    for i, ch in enumerate(left):
-        lo = max(0, i - window)
-        hi = min(n2, i + window + 1)
-        for j in range(lo, hi):
-            if not match2[j] and right[j] == ch:
-                match1[i] = True
-                match2[j] = True
-                matches += 1
-                break
+    match1, match2, matches = _matching_characters(left, right)
     if matches == 0:
         return 0.0
     transpositions = 0
@@ -301,6 +309,74 @@ _MATCH_SCHEMA = {
 
 def _column(df: pl.DataFrame, name: str) -> list[str | None]:
     return [None if v is None else str(v) for v in df[name].to_list()]
+
+
+class _Entry(NamedTuple):
+    identifier: str | None
+    key: str
+    jersey: str | None
+    dob: str | None
+
+
+def _match_blocks(frame: pl.DataFrame, optional: set[str]) -> dict[str | None, list[_Entry]]:
+    """Group in input order, including the null block, without rescanning either frame per block."""
+    jersey = _column(frame, "jersey") if "jersey" in optional else [None] * frame.height
+    dob = _column(frame, "dob") if "dob" in optional else [None] * frame.height
+    blocks: dict[str | None, list[_Entry]] = {}
+    for b, identifier, key, num, birth in zip(
+        _column(frame, "block"), _column(frame, "id"), _column(frame, "name_key"), jersey, dob, strict=True
+    ):
+        blocks.setdefault(b, []).append(_Entry(identifier, key or "", num, birth))
+    return blocks
+
+
+def _break_tie(entry: _Entry, candidates: list[int], right: list[_Entry]) -> int:
+    """Narrow on jersey then birth date, retaining all candidates when no evidence agrees."""
+    if len(candidates) > 1 and entry.jersey is not None:
+        candidates = [k for k in candidates if right[k].jersey == entry.jersey] or candidates
+    if len(candidates) > 1 and entry.dob is not None:
+        candidates = [k for k in candidates if right[k].dob == entry.dob] or candidates
+    return candidates[0]
+
+
+def _match_block(
+    block: str | None, left: list[_Entry], right: list[_Entry], min_confidence: float, exact_tiebreak: bool
+) -> list[dict]:
+    """Reserve exact names before fuzzy matches and always emit in left-side order."""
+    rows: list[dict] = [
+        {
+            "block": block,
+            "left_id": e.identifier,
+            "right_id": None,
+            "match_method": "unmatched",
+            "match_confidence": None,
+        }
+        for e in left
+    ]
+    available = dict.fromkeys(range(len(right)))
+    pending = []
+    for i, entry in enumerate(left):
+        if not entry.key:
+            continue
+        hits = [k for k in available if right[k].key == entry.key]
+        if not hits:
+            pending.append(i)
+            continue
+        k = _break_tie(entry, hits, right) if exact_tiebreak else hits[0]
+        del available[k]
+        rows[i].update(right_id=right[k].identifier, match_method="exact_name", match_confidence=1.0)
+
+    for i in pending:
+        if available:
+            entry = left[i]
+            scores = {k: jaro_winkler(entry.key, right[k].key) for k in available}
+            best = max(scores.values())
+            rows[i]["match_confidence"] = best
+            if best >= min_confidence:
+                k = _break_tie(entry, [j for j, score in scores.items() if score >= best - 1e-9], right)
+                del available[k]
+                rows[i].update(right_id=right[k].identifier, match_method="fuzzy_jw")
+    return rows
 
 
 def fuzzy_match(
@@ -353,118 +429,14 @@ def fuzzy_match(
         missing = [c for c in required if c not in frame.columns]
         if missing:
             raise ValueError(f"fuzzy_match: {side} frame missing columns {missing}")
-    has_jersey = "jersey" in left.columns and "jersey" in right.columns
-    has_dob = "dob" in left.columns and "dob" in right.columns
-
     if left.height == 0:
         return pl.DataFrame(schema=_MATCH_SCHEMA)
 
-    l_block = _column(left, "block")
-    l_id = _column(left, "id")
-    l_key = _column(left, "name_key")
-    l_jersey = _column(left, "jersey") if has_jersey else []
-    l_dob = _column(left, "dob") if has_dob else []
-    r_block = _column(right, "block")
-    r_id = _column(right, "id")
-    r_key = _column(right, "name_key")
-    r_jersey = _column(right, "jersey") if has_jersey else []
-    r_dob = _column(right, "dob") if has_dob else []
-
+    optional = set(left.columns) & set(right.columns)
+    candidates = _match_blocks(right, optional)
     rows: list[dict] = []
-
-    # unique() in R preserves first-appearance order.
-    seen: set = set()
-    blocks: list[str | None] = []
-    for b in l_block:
-        if b not in seen:
-            seen.add(b)
-            blocks.append(b)
-
-    def unmatched_row(index: int, conf: float | None = None) -> dict:
-        return {
-            "block": l_block[index],
-            "left_id": l_id[index],
-            "right_id": None,
-            "match_method": "unmatched",
-            "match_confidence": conf,
-        }
-
-    for b in blocks:
-        l_idx = [i for i, v in enumerate(l_block) if v == b]
-        r_idx = [j for j, v in enumerate(r_block) if v == b]
-        r_used = [False] * len(r_idx)
-        block_rows: list[dict | None] = [None] * len(l_idx)
-        pending: list[int] = []
-
-        for pos, i in enumerate(l_idx):
-            key = l_key[i] or ""
-            if not key:
-                block_rows[pos] = unmatched_row(l_idx[pos])
-                continue
-            hits = [k for k, j in enumerate(r_idx) if not r_used[k] and (r_key[j] or "") == key]
-            if hits:
-                if exact_tiebreak and len(hits) > 1 and has_jersey and l_jersey[i] is not None:
-                    jt = [k for k in hits if r_jersey[r_idx[k]] is not None and r_jersey[r_idx[k]] == l_jersey[i]]
-                    if jt:
-                        hits = jt
-                if exact_tiebreak and len(hits) > 1 and has_dob and l_dob[i] is not None:
-                    dt = [k for k in hits if r_dob[r_idx[k]] is not None and r_dob[r_idx[k]] == l_dob[i]]
-                    if dt:
-                        hits = dt
-                k = hits[0]
-                r_used[k] = True
-                block_rows[pos] = {
-                    "block": b,
-                    "left_id": l_id[i],
-                    "right_id": r_id[r_idx[k]],
-                    "match_method": "exact_name",
-                    "match_confidence": 1.0,
-                }
-            else:
-                pending.append(pos)
-
-        for pos in pending:
-            i = l_idx[pos]
-            avail = [k for k in range(len(r_idx)) if not r_used[k]]
-            if not avail:
-                block_rows[pos] = unmatched_row(l_idx[pos])
-                continue
-            sims = [jaro_winkler(l_key[i] or "", r_key[r_idx[k]] or "") for k in avail]
-            best = max(sims)
-            if best >= min_confidence:
-                cands = [avail[m] for m, s in enumerate(sims) if s >= best - 1e-9]
-                if len(cands) > 1 and has_jersey:
-                    jt = [
-                        k
-                        for k in cands
-                        if r_jersey[r_idx[k]] is not None
-                        and l_jersey[i] is not None
-                        and r_jersey[r_idx[k]] == l_jersey[i]
-                    ]
-                    if jt:
-                        cands = jt
-                if len(cands) > 1 and has_dob:
-                    dt = [
-                        k
-                        for k in cands
-                        if r_dob[r_idx[k]] is not None and l_dob[i] is not None and r_dob[r_idx[k]] == l_dob[i]
-                    ]
-                    if dt:
-                        cands = dt
-                k = cands[0]
-                r_used[k] = True
-                block_rows[pos] = {
-                    "block": b,
-                    "left_id": l_id[i],
-                    "right_id": r_id[r_idx[k]],
-                    "match_method": "fuzzy_jw",
-                    "match_confidence": best,
-                }
-            else:
-                block_rows[pos] = unmatched_row(l_idx[pos], best)
-
-        rows.extend(r for r in block_rows if r is not None)
-
+    for block, entries in _match_blocks(left, optional).items():
+        rows.extend(_match_block(block, entries, candidates.get(block, []), min_confidence, exact_tiebreak))
     return pl.DataFrame(rows, schema=_MATCH_SCHEMA)
 
 

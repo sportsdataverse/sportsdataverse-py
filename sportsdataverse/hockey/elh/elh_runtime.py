@@ -103,6 +103,37 @@ def _rows(obj: Any) -> list[Any]:
     return obj if isinstance(obj, list) else []
 
 
+def _has_objects(rows: Any) -> bool:
+    """Require a nonempty list of nonempty records."""
+    return isinstance(rows, list) and bool(rows) and all(isinstance(r, dict) and bool(r) for r in rows)
+
+
+def _check_scoreboard(raw: Any, day: str, where: str) -> None:
+    """Reject a different match day or a schedule without this league."""
+    leagues = raw if isinstance(raw, dict) else {}
+    dates = {g.get("date") for lg in leagues.values() for g in _rows(_dig(lg, "matches")) if isinstance(g, dict)}
+    if dates and dates != {day}:
+        raise AssetFetchError(f"{where}: answered games dated {sorted(map(str, dates))} for {day}")
+    if not _rows(_dig(leagues, str(ELH_LEAGUE_ID), "matches")):
+        raise NoDataError(f"{where}: no Extraliga (league {ELH_LEAGUE_ID}) game that day")
+
+
+def _check_shots(raw: Any, game_id: str, where: str) -> None:
+    shots = _dig(raw, "match", "shots")
+    if not _has_objects(shots):
+        raise NoDataError(f"{where}: the shot file holds no shots")
+    got = _dig(raw, "match", "id")
+    if str(got) != game_id:
+        raise AssetFetchError(f"{where}: answered game {got!r} for game {game_id}")
+
+
+def _check_minutes(raw: Any, where: str) -> None:
+    for side in ("home", "visitor"):
+        minutes = _dig(raw, side, "shots")
+        if not (isinstance(minutes, dict) and minutes):
+            raise NoDataError(f"{where}: the per-minute file holds no {side} minutes")
+
+
 def _check_json(url: str, raw: Any) -> None:
     """Raise unless a JSON body is a real, in-scope answer for ``url`` (see the module docstring)."""
     where = _rt._where(url)
@@ -111,32 +142,19 @@ def _check_json(url: str, raw: Any) -> None:
     path = urlsplit(url).path
     if _PBP.search(path):
         rows = _rows(_dig(raw, "comments", "comment"))
-        if not rows or not all(isinstance(r, dict) and r for r in rows):
+        if not _has_objects(rows):
             raise NoDataError(f"{where}: the play-by-play holds no comments")
     elif _MOBILE.search(path):
         rows = _dig(raw, "commentEvents")
-        if not (isinstance(rows, list) and rows and all(isinstance(r, dict) and r for r in rows)):
+        if not _has_objects(rows):
             raise NoDataError(f"{where}: the mobile play-by-play holds no comments")
     elif m := _SHOTS.search(path):
-        shots = _dig(raw, "match", "shots")
-        if not (isinstance(shots, list) and shots and all(isinstance(r, dict) and r for r in shots)):
-            raise NoDataError(f"{where}: the shot file holds no shots")
-        got = _dig(raw, "match", "id")
-        if str(got) != m.group(1):
-            raise AssetFetchError(f"{where}: answered game {got!r} for game {m.group(1)}")
+        _check_shots(raw, m.group(1), where)
     elif _EVENTS.search(path):
-        for side in ("home", "visitor"):
-            minutes = _dig(raw, side, "shots")
-            if not (isinstance(minutes, dict) and minutes):
-                raise NoDataError(f"{where}: the per-minute file holds no {side} minutes")
+        _check_minutes(raw, where)
     elif m := _SCOREBOARD.search(path):
         day = f"{m.group(3)}-{m.group(2)}-{m.group(1)}"  # the body dates games DD-MM-YYYY
-        leagues = raw if isinstance(raw, dict) else {}
-        dates = {g.get("date") for lg in leagues.values() for g in _rows(_dig(lg, "matches")) if isinstance(g, dict)}
-        if dates and dates != {day}:
-            raise AssetFetchError(f"{where}: answered games dated {sorted(map(str, dates))} for {day}")
-        if not _rows(_dig(leagues, str(ELH_LEAGUE_ID), "matches")):
-            raise NoDataError(f"{where}: no Extraliga (league {ELH_LEAGUE_ID}) game that day")
+        _check_scoreboard(raw, day, where)
 
 
 def _listing_root(url: str, text: str) -> Any:
