@@ -11,11 +11,8 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb import CFBPlayProcess
+from tests.cfb._captured_odds import captured_odds
 from sportsdataverse.errors import PlayOrderWarning
-
-pytestmark = pytest.mark.filterwarnings(
-    "ignore:CFB game [0-9]+.*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
-)
 
 
 def _process(game):
@@ -23,7 +20,9 @@ def _process(game):
         summary = json.load(f)
     proc = CFBPlayProcess(gameId=game, join_participants=False)
     proc.espn_cfb_pbp(summary=summary)
-    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    # Check the exact odds message covered by test_default_odds_warn.
+    with captured_odds(game):
+        proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
     return proc.plays_frame.sort("game_play_number")
 
 

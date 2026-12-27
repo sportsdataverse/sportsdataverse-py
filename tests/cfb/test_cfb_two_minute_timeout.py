@@ -19,6 +19,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb import CFBPlayProcess
+from tests.cfb._captured_odds import captured_odds
 from sportsdataverse.cfb.cfb_pbp import _team_timeout_windows
 
 FIX = Path(__file__).parent / "fixtures"
@@ -34,15 +35,12 @@ def _run(game_id: int) -> CFBPlayProcess:
         else gzip.decompress((FIX / f"summary_{game_id}_trimmed.json.gz").read_bytes())
     )
     proc.espn_cfb_pbp(summary=json.loads(payload))
-    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    # Check the exact odds message covered by test_default_odds_warn.
+    with captured_odds(game_id, has_market=game_id in {401856682, 401858426, 401856742}):
+        proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
     return proc
 
 
-# Processing a default-odds capture warns DefaultOddsWarning incidentally;
-# tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it.
-@pytest.mark.filterwarnings(
-    "ignore:CFB game [0-9]+.*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
-)
 @pytest.mark.parametrize(
     ("game_id", "rows"),
     [
@@ -63,24 +61,15 @@ def test_the_two_minute_timeout_charges_nobody(game_id: int, rows: list[int]) ->
     assert not charged & set(rows)
 
 
-@pytest.mark.filterwarnings(
-    "ignore:CFB game [0-9]+.*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
-)
 def test_a_real_third_timeout_after_it_counts_again() -> None:
     """Texas's last timeout of 401856682 was dropped: the two-minute row had used up its third."""
     assert _run(401856682).json["timeouts"][251]["2"] == [401856682479, 401856682733, 401856682847]
 
 
-@pytest.mark.filterwarnings(
-    "ignore:CFB game [0-9]+.*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
-)
 def test_no_logged_row_no_change() -> None:
     assert _run(401628334).json["timeouts"][30]["2"] == [401628334104907401, 401628334104915401]
 
 
-@pytest.mark.filterwarnings(
-    "ignore:CFB game [0-9]+.*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
-)
 @pytest.mark.parametrize(
     ("game", "timeout"),
     [
