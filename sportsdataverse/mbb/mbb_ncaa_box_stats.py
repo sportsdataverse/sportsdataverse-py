@@ -39,7 +39,8 @@ import math
 import re
 import warnings
 from fractions import Fraction
-from typing import TYPE_CHECKING, Iterable, Literal, Optional, Protocol, Union, overload
+from typing import TYPE_CHECKING, Literal, Protocol, overload
+from collections.abc import Iterable
 
 import polars as pl
 from bs4 import Tag
@@ -72,7 +73,7 @@ _SUFFIX_RE_I = re.compile(_SUFFIX_PATTERN, re.IGNORECASE)
 #: generations (ORebs/DRebs vs OffReb/DefReb/Min). ``PF`` is a port
 #: extension: the women's individual_stats page ships ``PF`` where the
 #: men's ships ``Fouls``.
-_HEADER_RENAME: "dict[str, str]" = {
+_HEADER_RENAME: dict[str, str] = {
     "3FG": "TPM",
     "3FGA": "TPA",
     "FT": "FTM",
@@ -103,7 +104,7 @@ _SELECT_ORDER = (
 )  # fmt: skip
 
 #: R contract name -> sdv-py snake_case contract.
-_TO_SNAKE: "dict[str, str]" = {
+_TO_SNAKE: dict[str, str] = {
     "Game_ID": "game_id",
     "Box_ID": "box_id",
     "Player": "player",
@@ -139,7 +140,7 @@ _TO_SNAKE: "dict[str, str]" = {
 _PCT_COLS = ("fg_pct", "tp_pct", "ft_pct", "ts_pct", "efg_pct")
 
 #: Documented empty-frame schema (fixture-era markup: no Pos / G columns).
-_EMPTY_SCHEMA: "dict[str, pl.DataType]" = {
+_EMPTY_SCHEMA: dict[str, pl.DataType] = {
     _TO_SNAKE[c]: (pl.Utf8 if c in ("Game_ID", "Box_ID", "Player", "CleanName", "Team") else pl.Float64)
     for c in _SELECT_ORDER
     if c not in ("Pos", "G")
@@ -190,7 +191,7 @@ def _r_round1(x: float) -> float:
     return lo if lo_i % 2 == 0 else hi
 
 
-def _mp_minutes(mp: str) -> Optional[float]:
+def _mp_minutes(mp: str) -> float | None:
     """``MM:SS`` -> decimal minutes at 1 dp (all_functions.R:3642).
 
     R: ``round(as.numeric(gsub(":(.*)", "", MP)) + as.numeric(gsub("(.*):",
@@ -207,9 +208,9 @@ def _mp_minutes(mp: str) -> Optional[float]:
     return _r_round1(value)
 
 
-def _table_rows(table: Tag) -> "list[list[str]]":
+def _table_rows(table: Tag) -> list[list[str]]:
     """All ``tr`` rows of a table as trimmed cell-text lists (XML::readHTMLTable semantics)."""
-    rows: "list[list[str]]" = []
+    rows: list[list[str]] = []
     for tr in table.find_all("tr"):
         cells = tr.find_all(["th", "td"], recursive=False)
         if cells:
@@ -226,12 +227,12 @@ def _side_frame(table: Tag, team: str) -> pl.DataFrame:
     rows = _table_rows(table)
     header, data = rows[0], rows[1:]
     ncol = len(header)
-    padded: "list[list[Optional[str]]]" = [[*row, *([None] * (ncol - len(row)))][:ncol] for row in data]
+    padded: list[list[str | None]] = [[*row, *([None] * (ncol - len(row)))][:ncol] for row in data]
     name_idx = header.index("Name")
     team_rows = [i for i, row in enumerate(padded) if row[name_idx] == "TEAM"]
     end = team_rows[0] if len(team_rows) == 1 else len(padded) - 2
     padded = padded[:end]
-    cols: "dict[str, list[Optional[str]]]" = {h: [row[i] for row in padded] for i, h in enumerate(header) if h != "Avg"}
+    cols: dict[str, list[str | None]] = {h: [row[i] for row in padded] for i, h in enumerate(header) if h != "Avg"}
     cols["Team"] = [team] * len(padded)
     return pl.DataFrame(cols, schema_overrides={c: pl.Utf8 for c in cols})
 
@@ -380,8 +381,8 @@ def _aggregate_multi_games(df: pl.DataFrame) -> pl.DataFrame:
 
 
 def _scrape_many(
-    game_ids: "list[str]", fetcher: _SupportsFetchIndividualStats, errors: str = "raise"
-) -> "list[pl.DataFrame]":
+    game_ids: list[str], fetcher: _SupportsFetchIndividualStats, errors: str = "raise"
+) -> list[pl.DataFrame]:
     """Per-game loop with R's error isolation (all_functions.R:3614-3634).
 
     A failed fetch (``AssetFetchError``) raises unless ``errors="skip"``: swallowing it
@@ -389,8 +390,8 @@ def _scrape_many(
     reported and skipped (R tryCatch). With ``errors="skip"`` every frame carries a
     ``scrape_status`` column and each skipped game adds one row saying why.
     """
-    frames: "list[pl.DataFrame]" = []
-    removed: "list[str]" = []
+    frames: list[pl.DataFrame] = []
+    removed: list[str] = []
     for gid in game_ids:
         html = None
         try:
@@ -430,10 +431,10 @@ def _scrape_many(
 
 @overload
 def ncaa_mbb_box_scores(
-    game_ids: Union[str, int, Iterable[Union[str, int]]],
+    game_ids: str | int | Iterable[str | int],
     *,
     multi_games: bool = ...,
-    fetcher: Optional[_SupportsFetchIndividualStats] = ...,
+    fetcher: _SupportsFetchIndividualStats | None = ...,
     return_as_pandas: Literal[False] = ...,
     errors: Literal["raise", "skip"] = ...,
 ) -> pl.DataFrame: ...
@@ -441,32 +442,32 @@ def ncaa_mbb_box_scores(
 
 @overload
 def ncaa_mbb_box_scores(
-    game_ids: Union[str, int, Iterable[Union[str, int]]],
+    game_ids: str | int | Iterable[str | int],
     *,
     multi_games: bool = ...,
-    fetcher: Optional[_SupportsFetchIndividualStats] = ...,
+    fetcher: _SupportsFetchIndividualStats | None = ...,
     return_as_pandas: Literal[True],
     errors: Literal["raise", "skip"] = ...,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 
 
 @overload
 def ncaa_mbb_box_scores(
-    game_ids: Union[str, int, Iterable[Union[str, int]]],
+    game_ids: str | int | Iterable[str | int],
     *,
     multi_games: bool = False,
-    fetcher: Optional[_SupportsFetchIndividualStats] = None,
+    fetcher: _SupportsFetchIndividualStats | None = None,
     return_as_pandas: bool = False,
     errors: Literal["raise", "skip"] = "raise",
-) -> "Union[pl.DataFrame, pd.DataFrame]": ...
+) -> pl.DataFrame | pd.DataFrame: ...
 def ncaa_mbb_box_scores(
-    game_ids: Union[str, int, Iterable[Union[str, int]]],
+    game_ids: str | int | Iterable[str | int],
     *,
     multi_games: bool = False,
-    fetcher: Optional[_SupportsFetchIndividualStats] = None,
+    fetcher: _SupportsFetchIndividualStats | None = None,
     return_as_pandas: bool = False,
     errors: Literal["raise", "skip"] = "raise",
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Box scores for one or more NCAA games (bigballR ``get_box_scores`` port).
 
     Multi-game driver over :func:`parse_ncaa_bb_box`

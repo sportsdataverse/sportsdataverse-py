@@ -257,7 +257,7 @@ One row per `(season, team_id)`; `team_id` is the stats.nba.com team id (Int64).
 
 ### wnba_tracking_drive_value {#wnba_tracking_drive_value}
 
-`wnba_tracking_drive_value(seasons: "'int | str | list'", *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_tracking_drive_value(seasons: 'int | str | list', *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA drive value + rim-pressure (`league_id="10"` by-reference shim).
 
@@ -272,9 +272,9 @@ for the full recipe.
 | `league_id` | `str` | `'10'` | Defaults to `"10"` (WNBA); pass `"20"` here for G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
 
 **Returns**
 
@@ -292,7 +292,7 @@ print(df.sort("drive_pts_oe", descending=True).head())
 
 ### wnba_tracking_pass_value {#wnba_tracking_pass_value}
 
-`wnba_tracking_pass_value(seasons: "'int | str | list'", *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, fetch_potential_assists: 'bool' = False, max_players: 'int' = 0, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None, _pass_get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_tracking_pass_value(seasons: 'int | str | list', *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, fetch_potential_assists: 'bool' = False, max_players: 'int' = 0, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None, _pass_get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA expected-assists / passer value (`league_id="10"` by-reference shim).
 
@@ -308,12 +308,12 @@ enrichment).
 | `league_id` | `str` | `'10'` | Defaults to `"10"` (WNBA); pass `"20"` here for G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `fetch_potential_assists` | `bool` | `False` | Enrich the top passers with `playerdashptpass` potential-assist counts. |
 | `max_players` | `int` | `0` | Cap on per-player enrichment fetches; `0` disables enrichment regardless of `fetch_potential_assists`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
-| `_pass_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_playerdashptpass`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_pass_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_playerdashptpass`. |
 
 **Returns**
 
@@ -331,7 +331,7 @@ print(df.sort("ast_oe", descending=True).head())
 
 ### wnba_tracking_reb_oe {#wnba_tracking_reb_oe}
 
-`wnba_tracking_reb_oe(seasons: "'int | str | list'", *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_tracking_reb_oe(seasons: 'int | str | list', *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA rebounding-over-expected (`league_id="10"` by-reference shim).
 
@@ -347,9 +347,9 @@ role-bucket baseline).
 | `league_id` | `str` | `'10'` | Defaults to `"10"` (WNBA); pass `"20"` here for G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
 
 **Returns**
 
@@ -367,7 +367,7 @@ print(df.sort("reb_oe", descending=True).head())
 
 ### wnba_tracking_rim_protect_value {#wnba_tracking_rim_protect_value}
 
-`wnba_tracking_rim_protect_value(seasons: "'int | str | list'", *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, source: 'str' = 'leaguedash', max_players: 'int' = 0, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None, _defend_get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_tracking_rim_protect_value(seasons: 'int | str | list', *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, source: 'str' = 'leaguedash', max_players: 'int' = 0, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None, _defend_get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA rim-protection / shot-defend points-saved (`league_id="10"`
 
@@ -385,12 +385,12 @@ for the full recipe (bucket-mean defended-rate baseline; optional
 | `league_id` | `str` | `'10'` | Defaults to `"10"` (WNBA); pass `"20"` here for G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `source` | `str` | `'leaguedash'` | `"leaguedash"` (default) or `"shotdefend"`. |
 | `max_players` | `int` | `0` | Cap on per-player `shotdefend` enrichment fetches; ignored unless `source="shotdefend"`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
-| `_defend_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_playerdashptshotdefend`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_defend_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_playerdashptshotdefend`. |
 
 **Returns**
 
@@ -408,7 +408,7 @@ print(df.sort("rim_protect_pts_saved", descending=True).head())
 
 ### wnba_tracking_shot_diet_value {#wnba_tracking_shot_diet_value}
 
-`wnba_tracking_shot_diet_value(seasons: "'int | str | list'", *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_tracking_shot_diet_value(seasons: 'int | str | list', *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA catch-&-shoot vs pull-up points-over-expected (`league_id="10"`
 
@@ -425,9 +425,9 @@ for the full recipe.
 | `league_id` | `str` | `'10'` | Defaults to `"10"` (WNBA); pass `"20"` here for G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to each fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute each measure's baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
 
 **Returns**
 
@@ -445,7 +445,7 @@ print(df.sort("cs_pts_oe", descending=True).head())
 
 ### wnba_tracking_touch_value {#wnba_tracking_touch_value}
 
-`wnba_tracking_touch_value(seasons: "'int | str | list'", *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_tracking_touch_value(seasons: 'int | str | list', *, league_id: 'str' = '10', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA touch / possession-time value (`league_id="10"` by-reference shim).
 
@@ -460,9 +460,9 @@ for the full recipe.
 | `league_id` | `str` | `'10'` | Defaults to `"10"` (WNBA); pass `"20"` here for G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
 
 **Returns**
 

@@ -122,6 +122,9 @@ jobs:
           uv run --frozen pytest -q tests/contracts/test_mypy_inventory.py
           tests/football/test_provider_id_missing.py tests/contracts/test_root_exports.py
           tests/mbb/test_exports.py tests/tools/test_nba_history.py
+          tests/common/test_canon_espn_football.py::test_a_touchdown_and_its_try_are_two_events
+          tests/f1/test_f1.py::test_package_keeps_its_name_and_exports_only_the_public_surface
+          tests/tools/test_live_status.py tests/tools/test_notebook_schedule.py
       - name: Verify the proposed merge against the event
         id: verify-merge-inputs
         if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}

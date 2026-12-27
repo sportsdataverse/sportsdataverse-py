@@ -36,7 +36,7 @@ malformed payload.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -50,7 +50,7 @@ __all__ = ["ID_KEY", "parse_uefa"]
 ID_KEY = "id"
 
 
-def _as_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
+def _as_rows(raw: dict[str, Any] | list[Any] | None) -> list[Any]:
     """Normalize a UEFA body to a row list (``[]`` for anything unusable)."""
     if isinstance(raw, list):
         return raw
@@ -66,10 +66,10 @@ def _as_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
 
 @_data_only
 def parse_uefa(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a UEFA front-end API body into a tidy frame.
 
     Covers every ``uefa`` route: ``competitions``, ``teams``, ``players``,

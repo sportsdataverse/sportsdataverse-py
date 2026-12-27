@@ -406,7 +406,7 @@ oracle = build_nfl_market_oracle(list(range(2009, 2026)))
 
 ### build_predictor {#build_predictor}
 
-`build_predictor(config: 'VariantConfig', *, table: 'str' = 'ridge', sigma: 'float' = 13.45, season_priors: 'Optional[pl.DataFrame]' = None, variance_events: 'Optional[pl.DataFrame]' = None) -> 'WeekPredictor'`
+`build_predictor(config: 'VariantConfig', *, table: 'str' = 'ridge', sigma: 'float' = 13.45, season_priors: 'pl.DataFrame | None' = None, variance_events: 'pl.DataFrame | None' = None) -> 'WeekPredictor'`
 
 Dispatch a variant config to its implemented week predictor.
 
@@ -426,8 +426,8 @@ fallback to a different model.
 | `config` | `VariantConfig` |  | The variant to build. |
 | `table` | `str` | `'ridge'` | Ratings vintage table name (EPA-family cores). |
 | `sigma` | `float` | `13.45` | Default margin SD for the normal link (`sigma` in `config.params` wins). |
-| `season_priors` | `Optional[DataFrame]` | `None` | Continuity-prior table (from `cfb_continuity_shifts`); REQUIRED when `prior="carryover_continuity"` and ignored otherwise. |
-| `variance_events` | `Optional[DataFrame]` | `None` |  |
+| `season_priors` | `DataFrame \| None` | `None` | Continuity-prior table (from `cfb_continuity_shifts`); REQUIRED when `prior="carryover_continuity"` and ignored otherwise. |
+| `variance_events` | `DataFrame \| None` | `None` |  |
 
 **Returns**
 
@@ -1074,7 +1074,7 @@ favorite_bucket_table(np.array([1, 0]), np.array([0.75, 0.4]))
 
 ### glickman_stern_predictor {#glickman_stern_predictor}
 
-`glickman_stern_predictor(config: 'GSConfig' = GSConfig(sigma_w=0.9, sigma_s=2.35, season_shrink=0.82, sigma_y=13.45, hfa=2.3, init_sd=5.0), season_priors: 'Optional[pl.DataFrame]' = None, variance_events: 'Optional[pl.DataFrame]' = None) -> 'WeekPredictor'`
+`glickman_stern_predictor(config: 'GSConfig' = GSConfig(sigma_w=0.9, sigma_s=2.35, season_shrink=0.82, sigma_y=13.45, hfa=2.3, init_sd=5.0), season_priors: 'pl.DataFrame | None' = None, variance_events: 'pl.DataFrame | None' = None) -> 'WeekPredictor'`
 
 Wrap the Glickman-Stern (1998) Kalman filter as a week predictor.
 
@@ -1092,8 +1092,8 @@ margin_normal map with a per-game predictive SD.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `config` | `GSConfig` | `GSConfig(sigma_w=0.9, sigma_s=2.35, season_shrink=0.82, sigma_y=13.45, hfa=2.3, init_sd=5.0)` | Tunable parameters. |
-| `season_priors` | `Optional[DataFrame]` | `None` | Optional continuity table `(season, team, prior_shift)` in MARGIN points (Axis D3 composed into A6): each team's shift is added to its state mean at season entry — the start season at filter init, then every boundary after the AR shrink. Preseason knowledge only; never derive shifts from the season they apply to. |
-| `variance_events` | `Optional[DataFrame]` | `None` | Optional `(season, week, team, extra_var)` table of state-uncertainty events in squared margin points — e.g. a starting-QB change known at kickoff. The team's state VARIANCE is inflated by `extra_var` when the filter arrives at that week, widening the update gate without moving the mean. Events must be pre-game knowledge for their week. |
+| `season_priors` | `DataFrame \| None` | `None` | Optional continuity table `(season, team, prior_shift)` in MARGIN points (Axis D3 composed into A6): each team's shift is added to its state mean at season entry — the start season at filter init, then every boundary after the AR shrink. Preseason knowledge only; never derive shifts from the season they apply to. |
+| `variance_events` | `DataFrame \| None` | `None` | Optional `(season, week, team, extra_var)` table of state-uncertainty events in squared margin points — e.g. a starting-QB change known at kickoff. The team's state VARIANCE is inflated by `extra_var` when the filter arrives at that week, widening the update gate without moving the mean. Events must be pre-game knowledge for their week. |
 
 **Returns**
 
@@ -1429,7 +1429,7 @@ prob_from_decimal(2.0)  # 0.5
 
 ### ratings_predictor {#ratings_predictor}
 
-`ratings_predictor(table: 'str', *, wp_map: 'str' = 'margin_normal', sigma: 'float' = 13.45, iso_min_fit: 'int' = 100, lam: 'Optional[float]' = None, cap: 'Optional[float]' = None, close_filter: 'Optional[float]' = None, join_on: 'tuple[str, str]' = ('home_team', 'away_team')) -> 'WeekPredictor'`
+`ratings_predictor(table: 'str', *, wp_map: 'str' = 'margin_normal', sigma: 'float' = 13.45, iso_min_fit: 'int' = 100, lam: 'float | None' = None, cap: 'float | None' = None, close_filter: 'float | None' = None, join_on: 'tuple[str, str]' = ('home_team', 'away_team')) -> 'WeekPredictor'`
 
 Wrap a registered ratings vintage table as a week predictor.
 
@@ -1447,9 +1447,9 @@ imputed).
 | `wp_map` | `str` | `'margin_normal'` | `"margin_normal"` (E2) or `"isotonic"` (E3, walk-forward refit on history each week). |
 | `sigma` | `float` | `13.45` | Margin SD for the normal link. |
 | `iso_min_fit` | `int` | `100` | Minimum history games with a rated margin before the isotonic map will fit; below it the week predicts null. |
-| `lam` | `Optional[float]` | `None` | The ridge penalty the variant hash claims. When given, the predictor refuses (ValueError) a table stamped with a different `lam` — a store/variant mismatch must error, not write mislabeled leaderboard rows. |
-| `cap` | `Optional[float]` | `None` | The Axis B2 response cap the variant claims (`None` = raw response). Checked BIDIRECTIONALLY against the table's `cap` stamp when present — a raw variant served from a capped table is just as mislabeled as the reverse. |
-| `close_filter` | `Optional[float]` | `None` | The Axis B4 close-game fit filter the variant claims (`None` = unfiltered). Same bidirectional stamp check as `cap`. |
+| `lam` | `float \| None` | `None` | The ridge penalty the variant hash claims. When given, the predictor refuses (ValueError) a table stamped with a different `lam` — a store/variant mismatch must error, not write mislabeled leaderboard rows. |
+| `cap` | `float \| None` | `None` | The Axis B2 response cap the variant claims (`None` = raw response). Checked BIDIRECTIONALLY against the table's `cap` stamp when present — a raw variant served from a capped table is just as mislabeled as the reverse. |
+| `close_filter` | `float \| None` | `None` | The Axis B4 close-game fit filter the variant claims (`None` = unfiltered). Same bidirectional stamp check as `cap`. |
 | `join_on` | `tuple[str, str]` | `('home_team', 'away_team')` | The (home, away) oracle columns matched against the table's `team_id`. Default team-NAME columns fit tables keyed by name (ridge_margin_vintages; NFL, where the abbr IS the id). Tables keyed by provider id (CFB ratings vintages) need `("home_team_id", "away_team_id")` — same dtype either way, so a wrong choice fails as zero matches, which the driver refuses loudly. |
 
 **Returns**

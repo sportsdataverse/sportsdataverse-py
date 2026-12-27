@@ -105,12 +105,15 @@ def test_the_raw_payload_holds_the_details_too(espn):
 
 
 @pytest.mark.parametrize("status", [404, 403])
-def test_a_link_that_fails_keeps_its_row_and_warns(espn, status):
+@pytest.mark.parametrize("pandas", [False, True])
+def test_a_link_that_fails_keeps_its_row_and_warns(espn, status, pandas):
     capture = json.loads((FIXTURES / "nba_venues.json").read_text(encoding="utf-8"))
     broken = capture["list"]["items"][1]["$ref"]
     espn("nba_venues", {broken: status})
     with pytest.warns(UserWarning, match=f"1 of 3 links could not be read.*{status}"):
-        df = nba_espn_ext.espn_nba_venues(follow_links=True)
+        df = nba_espn_ext.espn_nba_venues(follow_links=True, return_as_pandas=pandas)
+    if pandas:
+        df = pl.from_pandas(df)
     assert df["$ref"].to_list() == [i["$ref"] for i in capture["list"]["items"]]
     assert [v is None for v in df["full_name"].to_list()] == [False, True, False]
 

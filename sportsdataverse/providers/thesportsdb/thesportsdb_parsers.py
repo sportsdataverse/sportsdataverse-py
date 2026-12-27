@@ -15,7 +15,7 @@ malformed payload, snake_cased columns, ids pinned to ``Utf8``.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -34,7 +34,7 @@ __all__ = ["parse_thesportsdb"]
 _ID = re.compile(r"(^|_)(id|code)(_|$)")
 
 
-def _as_rows(raw: Any) -> List[Dict[str, Any]]:
+def _as_rows(raw: Any) -> list[dict[str, Any]]:
     """Rows from the single-key envelope; ``[]`` for anything unusable."""
     if isinstance(raw, list):
         return [r for r in raw if isinstance(r, dict)]
@@ -53,16 +53,16 @@ def _as_rows(raw: Any) -> List[Dict[str, Any]]:
     return []
 
 
-def _to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
+def _to_frame(rows: list[dict[str, Any]]) -> pl.DataFrame:
     return _normalize_rows(rows, text_ids=_ID)
 
 
 @_data_only
 def parse_thesportsdb(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse any TheSportsDB v1 body into a tidy frame.
 
     Args:

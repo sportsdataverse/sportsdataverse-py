@@ -15,7 +15,10 @@ Usage (per-league __init__.py)::
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Literal, Optional, Protocol, cast, overload
+
+import pandas as pd
+import polars as pl
 
 from sportsdataverse._codegen_runtime import _pandas_ids
 from sportsdataverse.hockeytech import hockeytech_api, resolve_season_id
@@ -27,6 +30,36 @@ from sportsdataverse.hockeytech._analytics import (
     enrich_pbp,
     player_toi,
 )
+
+if TYPE_CHECKING:
+    # League modules install their functions with globals().update(). Give type
+    # checkers the same public call signatures without a second runtime binding.
+    class _SeasonReader(Protocol):
+        @overload
+        def __call__(self, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+        @overload
+        def __call__(self, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+        @overload
+        def __call__(self, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+    class _StandingsReader(Protocol):
+        @overload
+        def __call__(
+            self, season: int | None = None, season_id: int | None = None, return_as_pandas: Literal[False] = False
+        ) -> pl.DataFrame: ...
+        @overload
+        def __call__(
+            self, season: int | None = None, season_id: int | None = None, *, return_as_pandas: Literal[True]
+        ) -> pd.DataFrame: ...
+        @overload
+        def __call__(
+            self, season: int | None, season_id: int | None, return_as_pandas: Literal[True]
+        ) -> pd.DataFrame: ...
+        @overload
+        def __call__(
+            self, season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
+        ) -> pl.DataFrame | pd.DataFrame: ...
+
 
 # Shared docstring tails for the minted callables (every one goes through hockeytech_api).
 _RAISES = (
@@ -341,7 +374,7 @@ def build_family(league: str) -> dict[str, Any]:
     # Season helpers
     # ------------------------------------------------------------------
 
-    def _season_id(return_as_pandas: bool = False) -> Any:
+    def _season_id(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
         """All seasons with end-year + game-type labels."""
         return P.parse_seasons(hockeytech_api(lg, "modulekit", "seasons", {}), return_as_pandas)
 
@@ -359,7 +392,7 @@ def build_family(league: str) -> dict[str, Any]:
 
     def _most_recent_season() -> int:
         """Newest regular season as an end-year integer."""
-        return most_recent_season_yr(_season_id(), lg)
+        return most_recent_season_yr(cast(pl.DataFrame, _season_id()), lg)
 
     _most_recent_season.__name__ = f"most_recent_{lg}_season"
     _most_recent_season.__qualname__ = f"most_recent_{lg}_season"
@@ -391,7 +424,7 @@ def build_family(league: str) -> dict[str, Any]:
         season: Optional[int] = None,
         season_id: Optional[int] = None,
         return_as_pandas: bool = False,
-    ) -> Any:
+    ) -> pl.DataFrame | pd.DataFrame:
         """Standings — one row per team."""
         sid = _sid(season, season_id)
         payload = hockeytech_api(

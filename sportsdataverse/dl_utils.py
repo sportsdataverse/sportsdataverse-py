@@ -468,6 +468,30 @@ def _env_int(name: str, default: int) -> int:
     return value if value > 0 else default
 
 
+def _cache_decision(
+    url: str,
+    params: _Mapping[str, object],
+    ttl: _timedelta | float | None,
+    *,
+    enabled: bool,
+    credentialed: bool,
+    has_body: bool,
+) -> tuple[bool, dict[str, object]]:
+    """Return eligibility and the same normalized parameters for reads and writes."""
+    from sportsdataverse.cache import _resolve_ttl
+
+    # Requests omits None-valued parameters. Neither credentials nor a body
+    # are part of the cache key, so their responses must never be shared.
+    cache_params = {k: v for k, v in params.items() if v is not None}
+    cacheable = (
+        enabled
+        and not credentialed
+        and not has_body
+        and _resolve_ttl(url, ttl, params=cache_params).total_seconds() > 0
+    )
+    return cacheable, cache_params
+
+
 def _cache_json(
     response: requests.Response, url: str, params: dict[str, object], ttl: _timedelta | float | None
 ) -> None:
@@ -723,32 +747,14 @@ def download(
     credentialed = _carries_credential(headers, session)
     session, params, logger = init_request_settings(params, session, logger)
 
-    # Cache lookup (mode=off → no-op; LIVE-tier URLs → no-op).
-    # On hit we return a CachedResponse shim that quacks like requests.Response
-    # (.json() / .status_code / .text / .url / .headers) so every wrapper
-    # downstream works unchanged.
-    from sportsdataverse.cache import (
-        CachedResponse,
-        _resolve_ttl,
-        cache_get,
-        get_cache_mode,
-    )
+    from sportsdataverse.cache import CachedResponse, cache_get, get_cache_mode
 
-    # A POST body is not part of the cache key, so a body request is never cached.
     body = {k: v for k, v in (("data", data), ("json", json_body)) if v is not None}
-    # Decided once: a body is decoded for the cache only when it could be stored -- a cache mode
-    # is on, the request sends no body, the URL's TTL (or ``cache_ttl``) is not zero, and the
-    # request carries no credential. Otherwise every 2xx body (a multi-MB binary asset included)
-    # was JSON-decoded for nothing.
-    _cache_params = {k: v for k, v in (params or {}).items() if v is not None}
-    cacheable = (
-        get_cache_mode() != "off"
-        and not credentialed
-        and not body
-        and _resolve_ttl(url, cache_ttl, params=_cache_params).total_seconds() > 0
+    cacheable, cache_params = _cache_decision(
+        url, params, cache_ttl, enabled=get_cache_mode() != "off", credentialed=credentialed, has_body=bool(body)
     )
     if cacheable:
-        cached = cache_get(url, _cache_params, ttl=cache_ttl)
+        cached = cache_get(url, cache_params, ttl=cache_ttl)
         if cached is not None:
             return CachedResponse(cached, url=url, status_code=200, from_cache=True)
 
@@ -849,7 +855,7 @@ def download(
                 )
             # Only cacheable 2xx JSON candidates need decoding. Table readers consume the original bytes.
             if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
-                _cache_json(response, url, _cache_params, cache_ttl)
+                _cache_json(response, url, cache_params, cache_ttl)
             return response
         except NoDataError:
             # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"

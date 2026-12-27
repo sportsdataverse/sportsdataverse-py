@@ -689,7 +689,7 @@ rows.sort('xg', descending=True).head()
 
 ### ohl_standings {#ohl_standings}
 
-`ohl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ohl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 OHL standings — one row per team.
 
@@ -913,7 +913,7 @@ The newest regular season's END year (2026 = the 2025-26 season).
 
 ### ohl_season_id {#ohl_season_id}
 
-`ohl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`ohl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All OHL seasons with end-year + game-type labels.
 

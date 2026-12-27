@@ -558,7 +558,7 @@ rows.sort('xg', descending=True).head()
 
 ### ahl_standings {#ahl_standings}
 
-`ahl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ahl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 AHL standings — one row per team.
 
@@ -761,7 +761,7 @@ One row per team: `team_id`, `team_name`, `team_code`, `team_nickname`, `team_la
 
 ### ahl_season_id {#ahl_season_id}
 
-`ahl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`ahl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All AHL seasons with end-year + game-type labels.
 

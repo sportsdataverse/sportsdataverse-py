@@ -8,7 +8,7 @@ description: "College football — additional Python functions — On3 Recruit D
 
 ### on3_industry_player_rankings {#on3_industry_player_rankings}
 
-`on3_industry_player_rankings(year: 'Union[int, str]', sport_slug: 'str' = 'football', page: 'Any' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`on3_industry_player_rankings(year: 'int | str', sport_slug: 'str' = 'football', page: 'Any' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict'`
 
 On3 Industry Comparison player rankings (**deprecated** `_next/data` scrape).
 
@@ -16,7 +16,7 @@ On3 Industry Comparison player rankings (**deprecated** `_next/data` scrape).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `year` | `Union[int, str]` |  | recruiting class year (e.g. `2026`). |
+| `year` | `int \| str` |  | recruiting class year (e.g. `2026`). |
 | `sport_slug` | `str` | `'football'` | On3 sport slug (default `"football"`). |
 | `page` | `Any` | `None` | 1-based page number, or `None` for the first page. |
 | `return_parsed` | `bool` | `True` | return a tidy frame (default); `False` returns the raw dict. |
@@ -237,7 +237,7 @@ print(df.shape)
 
 ### on3_industry_team_rankings {#on3_industry_team_rankings}
 
-`on3_industry_team_rankings(year: 'Union[int, str]', sport_slug: 'str' = 'football', page: 'Any' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`on3_industry_team_rankings(year: 'int | str', sport_slug: 'str' = 'football', page: 'Any' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict'`
 
 On3 Industry Comparison team rankings (**deprecated** `_next/data` scrape).
 
@@ -245,7 +245,7 @@ On3 Industry Comparison team rankings (**deprecated** `_next/data` scrape).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `year` | `Union[int, str]` |  | recruiting class year (e.g. `2026`). |
+| `year` | `int \| str` |  | recruiting class year (e.g. `2026`). |
 | `sport_slug` | `str` | `'football'` | On3 sport slug (default `"football"`). |
 | `page` | `Any` | `None` | 1-based page number, or `None` for the first page. |
 | `return_parsed` | `bool` | `True` | return a tidy frame (default); `False` returns the raw dict. |
@@ -330,7 +330,7 @@ print(df.shape)
 
 ### on3_player_rankings {#on3_player_rankings}
 
-`on3_player_rankings(year: 'Union[int, str]', sport_slug: 'str' = 'football', page: 'Any' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`on3_player_rankings(year: 'int | str', sport_slug: 'str' = 'football', page: 'Any' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict'`
 
 On3 player rankings for a class year (**deprecated** `_next/data` scrape).
 
@@ -338,7 +338,7 @@ On3 player rankings for a class year (**deprecated** `_next/data` scrape).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `year` | `Union[int, str]` |  | recruiting class year (e.g. `2026`). |
+| `year` | `int \| str` |  | recruiting class year (e.g. `2026`). |
 | `sport_slug` | `str` | `'football'` | On3 sport slug (default `"football"`). |
 | `page` | `Any` | `None` | 1-based page number, or `None` for the first page. |
 | `return_parsed` | `bool` | `True` | return a tidy frame (default); `False` returns the raw dict. |
@@ -560,7 +560,7 @@ print(df.shape)
 
 ### on3_team_rankings {#on3_team_rankings}
 
-`on3_team_rankings(year: 'Union[int, str]', sport_slug: 'str' = 'football', page: 'Any' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`on3_team_rankings(year: 'int | str', sport_slug: 'str' = 'football', page: 'Any' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict'`
 
 On3 team recruiting-class rankings (**deprecated** `_next/data` scrape).
 
@@ -568,7 +568,7 @@ On3 team recruiting-class rankings (**deprecated** `_next/data` scrape).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `year` | `Union[int, str]` |  | recruiting class year (e.g. `2026`). |
+| `year` | `int \| str` |  | recruiting class year (e.g. `2026`). |
 | `sport_slug` | `str` | `'football'` | On3 sport slug (default `"football"`). |
 | `page` | `Any` | `None` | 1-based page number, or `None` for the first page. |
 | `return_parsed` | `bool` | `True` | return a tidy frame (default); `False` returns the raw dict. |

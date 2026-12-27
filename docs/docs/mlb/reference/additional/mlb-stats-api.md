@@ -8,7 +8,7 @@ description: "MLB — additional Python functions — MLB Stats API — function
 
 ### mlb_attendance {#mlb_attendance}
 
-`mlb_attendance(team_id: 'Optional[int]' = None, league_id: 'Optional[Union[int, str]]' = None, season: 'Optional[Union[int, str]]' = None, league_list_id: 'Optional[str]' = None, game_type: 'Optional[str]' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_attendance(team_id: 'int | None' = None, league_id: 'int | str | None' = None, season: 'int | str | None' = None, league_list_id: 'str | None' = None, game_type: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/attendance — game attendance figures.
 
@@ -16,11 +16,11 @@ GET /api/v1/attendance — game attendance figures.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Optional[int]` | `None` |  |
-| `league_id` | `Optional[Union[int, str]]` | `None` |  |
-| `season` | `Optional[Union[int, str]]` | `None` |  |
-| `league_list_id` | `Optional[str]` | `None` |  |
-| `game_type` | `Optional[str]` | `None` |  |
+| `team_id` | `int \| None` | `None` |  |
+| `league_id` | `int \| str \| None` | `None` |  |
+| `season` | `int \| str \| None` | `None` |  |
+| `league_list_id` | `str \| None` | `None` |  |
+| `game_type` | `str \| None` | `None` |  |
 
 **Returns**
 
@@ -91,7 +91,7 @@ df.filter(pl.col("batting_position_num") > 0).select("team", "batting_order", "f
 
 ### mlb_divisions {#mlb_divisions}
 
-`mlb_divisions(sport_id: 'int' = 1, league_id: 'Optional[Union[int, str]]' = None, division_id: 'Optional[int]' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_divisions(sport_id: 'int' = 1, league_id: 'int | str | None' = None, division_id: 'int | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/divisions — list divisions.
 
@@ -100,8 +100,8 @@ GET /api/v1/divisions — list divisions.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `sport_id` | `int` | `1` |  |
-| `league_id` | `Optional[Union[int, str]]` | `None` |  |
-| `division_id` | `Optional[int]` | `None` |  |
+| `league_id` | `int \| str \| None` | `None` |  |
+| `division_id` | `int \| None` | `None` |  |
 
 **Returns**
 
@@ -117,7 +117,7 @@ The StatsAPI JSON body, unparsed: `copyright` and `divisions` (one dict per divi
 
 ### mlb_draft_prospects {#mlb_draft_prospects}
 
-`mlb_draft_prospects(year: 'Union[int, str]', scouting_report: 'Optional[bool]' = None, limit: 'int' = 100, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_draft_prospects(year: 'int | str', scouting_report: 'bool | None' = None, limit: 'int' = 100, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/draft/prospects/{year} — draft prospect list for a year.
 
@@ -125,8 +125,8 @@ GET /api/v1/draft/prospects/{year} — draft prospect list for a year.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `year` | `Union[int, str]` |  |  |
-| `scouting_report` | `Optional[bool]` | `None` |  |
+| `year` | `int \| str` |  |  |
+| `scouting_report` | `bool \| None` | `None` |  |
 | `limit` | `int` | `100` |  |
 
 **Returns**
@@ -196,7 +196,7 @@ print(df.select("venue_name", "temperature", "wind", "attendance"))
 
 ### mlb_game_officials {#mlb_game_officials}
 
-`mlb_game_officials(game_pk: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: '_Unpack[_DownloadOptionsWithParams]') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`mlb_game_officials(game_pk: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: '_Unpack[_DownloadOptionsWithParams]') -> 'pl.DataFrame | pd.DataFrame | dict'`
 
 GET /api/v1/game/{gamePk}/boxscore — the umpires who worked one game.
 
@@ -320,7 +320,7 @@ pbp = mlb_pbp(game_pk=games["game_pk"][0])
 
 ### mlb_pbp_diff {#mlb_pbp_diff}
 
-`mlb_pbp_diff(game_pk: 'int', start_timecode: 'str', end_timecode: 'Optional[str]' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_pbp_diff(game_pk: 'int', start_timecode: 'str', end_timecode: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/game/{gamePk}/feed/live/diffPatch — JSON-patch diff of the live feed.
 
@@ -332,7 +332,7 @@ Replays of in-game state for low-bandwidth clients.
 |---|---|---|---|
 | `game_pk` | `int` |  |  |
 | `start_timecode` | `str` |  |  |
-| `end_timecode` | `Optional[str]` | `None` |  |
+| `end_timecode` | `str \| None` | `None` |  |
 
 **Returns**
 
@@ -348,7 +348,7 @@ dict | list: The parsed JSON body of the diff, unparsed (no committed capture pi
 
 ### mlb_pbp_live {#mlb_pbp_live}
 
-`mlb_pbp_live(game_pk: 'int', language: 'Optional[str]' = None, timecode: 'Optional[str]' = None, hydrate: 'Optional[str]' = None, fields: 'Optional[str]' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_pbp_live(game_pk: 'int', language: 'str | None' = None, timecode: 'str | None' = None, hydrate: 'str | None' = None, fields: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1.1/game/{gamePk}/feed/live — live firehose (v1.1).
 
@@ -361,10 +361,10 @@ Includes Statcast metrics where available. The historical name
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_pk` | `int` |  |  |
-| `language` | `Optional[str]` | `None` |  |
-| `timecode` | `Optional[str]` | `None` |  |
-| `hydrate` | `Optional[str]` | `None` |  |
-| `fields` | `Optional[str]` | `None` |  |
+| `language` | `str \| None` | `None` |  |
+| `timecode` | `str \| None` | `None` |  |
+| `hydrate` | `str \| None` | `None` |  |
+| `fields` | `str \| None` | `None` |  |
 
 **Returns**
 
@@ -380,7 +380,7 @@ The StatsAPI JSON body, unparsed: `copyright`, `gamePk`, `link`, `metaData`, `ga
 
 ### mlb_person_stats {#mlb_person_stats}
 
-`mlb_person_stats(person_id: 'int', stats: 'str', group: 'str' = 'hitting', season: 'Optional[Union[int, str]]' = None, season_type: 'Optional[str]' = None, sport_ids: 'Optional[Union[int, List[int]]]' = None, game_type: 'Optional[str]' = None, fields: 'Optional[str]' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_person_stats(person_id: 'int', stats: 'str', group: 'str' = 'hitting', season: 'int | str | None' = None, season_type: 'str | None' = None, sport_ids: 'int | list[int] | None' = None, game_type: 'str | None' = None, fields: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/people/{personId}/stats — player aggregate stats.
 
@@ -394,11 +394,11 @@ GET /api/v1/people/{personId}/stats — player aggregate stats.
 | `person_id` | `int` |  |  |
 | `stats` | `str` |  |  |
 | `group` | `str` | `'hitting'` |  |
-| `season` | `Optional[Union[int, str]]` | `None` |  |
-| `season_type` | `Optional[str]` | `None` |  |
-| `sport_ids` | `Optional[Union[int, List[int]]]` | `None` |  |
-| `game_type` | `Optional[str]` | `None` |  |
-| `fields` | `Optional[str]` | `None` |  |
+| `season` | `int \| str \| None` | `None` |  |
+| `season_type` | `str \| None` | `None` |  |
+| `sport_ids` | `int \| list[int] \| None` | `None` |  |
+| `game_type` | `str \| None` | `None` |  |
+| `fields` | `str \| None` | `None` |  |
 
 **Returns**
 
@@ -465,7 +465,7 @@ starters, lineups, info = mlb_probables(feed=feed), mlb_batting_orders(feed=feed
 
 ### mlb_schedule {#mlb_schedule}
 
-`mlb_schedule(date: 'Optional[str]' = None, start_date: 'Optional[str]' = None, end_date: 'Optional[str]' = None, team_id: 'Optional[int]' = None, opponent_id: 'Optional[int]' = None, season: 'Optional[Union[int, str]]' = None, sport_id: 'int | str | None' = 1, game_type: 'Optional[str]' = None, league_id: 'Optional[Union[int, str]]' = None, hydrate: 'Optional[str]' = None, fields: 'Optional[str]' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_schedule(date: 'str | None' = None, start_date: 'str | None' = None, end_date: 'str | None' = None, team_id: 'int | None' = None, opponent_id: 'int | None' = None, season: 'int | str | None' = None, sport_id: 'int | str | None' = 1, game_type: 'str | None' = None, league_id: 'int | str | None' = None, hydrate: 'str | None' = None, fields: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/schedule — schedule of games for a date, range, team, or season.
 
@@ -477,17 +477,17 @@ Response: `dates[].games[]`. `sport_id` is the level, or several separated by co
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `date` | `Optional[str]` | `None` |  |
-| `start_date` | `Optional[str]` | `None` |  |
-| `end_date` | `Optional[str]` | `None` |  |
-| `team_id` | `Optional[int]` | `None` |  |
-| `opponent_id` | `Optional[int]` | `None` |  |
-| `season` | `Optional[Union[int, str]]` | `None` |  |
+| `date` | `str \| None` | `None` |  |
+| `start_date` | `str \| None` | `None` |  |
+| `end_date` | `str \| None` | `None` |  |
+| `team_id` | `int \| None` | `None` |  |
+| `opponent_id` | `int \| None` | `None` |  |
+| `season` | `int \| str \| None` | `None` |  |
 | `sport_id` | `int \| str \| None` | `1` |  |
-| `game_type` | `Optional[str]` | `None` |  |
-| `league_id` | `Optional[Union[int, str]]` | `None` |  |
-| `hydrate` | `Optional[str]` | `None` |  |
-| `fields` | `Optional[str]` | `None` |  |
+| `game_type` | `str \| None` | `None` |  |
+| `league_id` | `int \| str \| None` | `None` |  |
+| `hydrate` | `str \| None` | `None` |  |
+| `fields` | `str \| None` | `None` |  |
 
 **Returns**
 
@@ -503,7 +503,7 @@ The StatsAPI JSON body, unparsed: `copyright`, the `totalItems` / `totalGames` /
 
 ### mlb_seasons {#mlb_seasons}
 
-`mlb_seasons(sport_id: 'int' = 1, season: 'Optional[Union[int, str]]' = None, all_seasons: 'bool' = False, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_seasons(sport_id: 'int' = 1, season: 'int | str | None' = None, all_seasons: 'bool' = False, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/seasons — list of seasons for a sport.
 
@@ -512,7 +512,7 @@ GET /api/v1/seasons — list of seasons for a sport.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `sport_id` | `int` | `1` |  |
-| `season` | `Optional[Union[int, str]]` | `None` |  |
+| `season` | `int \| str \| None` | `None` |  |
 | `all_seasons` | `bool` | `False` |  |
 
 **Returns**
@@ -529,7 +529,7 @@ The StatsAPI JSON body, unparsed: `copyright` and `seasons` (one dict per season
 
 ### mlb_standings {#mlb_standings}
 
-`mlb_standings(league_id: 'Union[int, str, List[int]]' = '103,104', season: 'Optional[Union[int, str]]' = None, date: 'Optional[str]' = None, standings_types: 'Optional[str]' = None, hydrate: 'Optional[str]' = None, fields: 'Optional[str]' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_standings(league_id: 'int | str | list[int]' = '103,104', season: 'int | str | None' = None, date: 'str | None' = None, standings_types: 'str | None' = None, hydrate: 'str | None' = None, fields: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/standings — league standings.
 
@@ -540,12 +540,12 @@ GET /api/v1/standings — league standings.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `league_id` | `Union[int, str, List[int]]` | `'103,104'` |  |
-| `season` | `Optional[Union[int, str]]` | `None` |  |
-| `date` | `Optional[str]` | `None` |  |
-| `standings_types` | `Optional[str]` | `None` |  |
-| `hydrate` | `Optional[str]` | `None` |  |
-| `fields` | `Optional[str]` | `None` |  |
+| `league_id` | `int \| str \| list[int]` | `'103,104'` |  |
+| `season` | `int \| str \| None` | `None` |  |
+| `date` | `str \| None` | `None` |  |
+| `standings_types` | `str \| None` | `None` |  |
+| `hydrate` | `str \| None` | `None` |  |
+| `fields` | `str \| None` | `None` |  |
 
 **Returns**
 
@@ -561,7 +561,7 @@ The StatsAPI JSON body, unparsed: `copyright` and `records` -- one dict per divi
 
 ### mlb_stats {#mlb_stats}
 
-`mlb_stats(stats: 'str', group: 'str', season: 'Optional[Union[int, str]]' = None, sport_id: 'int' = 1, league_id: 'Optional[Union[int, str]]' = None, team_id: 'Optional[int]' = None, player_pool: 'Optional[str]' = None, game_type: 'Optional[str]' = None, limit: 'int' = 50, offset: 'int' = 0, fields: 'Optional[str]' = None, position: 'str | None' = None, sort_stat: 'str | None' = None, order: 'str | None' = None, sit_codes: 'str | None' = None, start_date: 'str | None' = None, end_date: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_stats(stats: 'str', group: 'str', season: 'int | str | None' = None, sport_id: 'int' = 1, league_id: 'int | str | None' = None, team_id: 'int | None' = None, player_pool: 'str | None' = None, game_type: 'str | None' = None, limit: 'int' = 50, offset: 'int' = 0, fields: 'str | None' = None, position: 'str | None' = None, sort_stat: 'str | None' = None, order: 'str | None' = None, sit_codes: 'str | None' = None, start_date: 'str | None' = None, end_date: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/stats — generic stats query.
 
@@ -581,15 +581,15 @@ is `ALL` or the answer is sorted.
 |---|---|---|---|
 | `stats` | `str` |  |  |
 | `group` | `str` |  |  |
-| `season` | `Optional[Union[int, str]]` | `None` |  |
+| `season` | `int \| str \| None` | `None` |  |
 | `sport_id` | `int` | `1` |  |
-| `league_id` | `Optional[Union[int, str]]` | `None` |  |
-| `team_id` | `Optional[int]` | `None` |  |
-| `player_pool` | `Optional[str]` | `None` |  |
-| `game_type` | `Optional[str]` | `None` |  |
+| `league_id` | `int \| str \| None` | `None` |  |
+| `team_id` | `int \| None` | `None` |  |
+| `player_pool` | `str \| None` | `None` |  |
+| `game_type` | `str \| None` | `None` |  |
 | `limit` | `int` | `50` |  |
 | `offset` | `int` | `0` |  |
-| `fields` | `Optional[str]` | `None` |  |
+| `fields` | `str \| None` | `None` |  |
 | `position` | `str \| None` | `None` |  |
 | `sort_stat` | `str \| None` | `None` |  |
 | `order` | `str \| None` | `None` |  |
@@ -611,7 +611,7 @@ The StatsAPI JSON body for this endpoint, unparsed (no committed capture pins it
 
 ### mlb_stats_leaders {#mlb_stats_leaders}
 
-`mlb_stats_leaders(leader_categories: 'str', season: 'Optional[Union[int, str]]' = None, leader_game_types: 'Optional[str]' = None, stat_group: 'Optional[str]' = None, league_id: 'Optional[Union[int, str]]' = None, sport_id: 'int' = 1, limit: 'int' = 10, player_pool: 'str | None' = None, position: 'str | None' = None, stat_type: 'str | None' = None, sit_codes: 'str | None' = None, start_date: 'str | None' = None, end_date: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_stats_leaders(leader_categories: 'str', season: 'int | str | None' = None, leader_game_types: 'str | None' = None, stat_group: 'str | None' = None, league_id: 'int | str | None' = None, sport_id: 'int' = 1, limit: 'int' = 10, player_pool: 'str | None' = None, position: 'str | None' = None, stat_type: 'str | None' = None, sit_codes: 'str | None' = None, start_date: 'str | None' = None, end_date: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/stats/leaders — top-N leaders for a stat category.
 
@@ -625,10 +625,10 @@ is `qualified`, `all` or `rookies`, and `position` keeps one position (`SS`). ML
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `leader_categories` | `str` |  |  |
-| `season` | `Optional[Union[int, str]]` | `None` |  |
-| `leader_game_types` | `Optional[str]` | `None` |  |
-| `stat_group` | `Optional[str]` | `None` |  |
-| `league_id` | `Optional[Union[int, str]]` | `None` |  |
+| `season` | `int \| str \| None` | `None` |  |
+| `leader_game_types` | `str \| None` | `None` |  |
+| `stat_group` | `str \| None` | `None` |  |
+| `league_id` | `int \| str \| None` | `None` |  |
 | `sport_id` | `int` | `1` |  |
 | `limit` | `int` | `10` |  |
 | `player_pool` | `str \| None` | `None` |  |
@@ -652,7 +652,7 @@ The StatsAPI JSON body for this endpoint, unparsed (no committed capture pins it
 
 ### mlb_stats_streaks {#mlb_stats_streaks}
 
-`mlb_stats_streaks(streak_type: 'str', streak_threshold: 'int' = 1, season: 'Optional[Union[int, str]]' = None, stat_group: 'Optional[str]' = None, active_streak: 'Optional[bool]' = None, sport_id: 'int' = 1, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_stats_streaks(streak_type: 'str', streak_threshold: 'int' = 1, season: 'int | str | None' = None, stat_group: 'str | None' = None, active_streak: 'bool | None' = None, sport_id: 'int' = 1, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/stats/streaks — active or historical streaks.
 
@@ -664,9 +664,9 @@ GET /api/v1/stats/streaks — active or historical streaks.
 |---|---|---|---|
 | `streak_type` | `str` |  |  |
 | `streak_threshold` | `int` | `1` |  |
-| `season` | `Optional[Union[int, str]]` | `None` |  |
-| `stat_group` | `Optional[str]` | `None` |  |
-| `active_streak` | `Optional[bool]` | `None` |  |
+| `season` | `int \| str \| None` | `None` |  |
+| `stat_group` | `str \| None` | `None` |  |
+| `active_streak` | `bool \| None` | `None` |  |
 | `sport_id` | `int` | `1` |  |
 
 **Returns**
@@ -683,7 +683,7 @@ The StatsAPI JSON body for this endpoint, unparsed (no committed capture pins it
 
 ### mlb_team_leaders {#mlb_team_leaders}
 
-`mlb_team_leaders(team_id: 'int', leader_categories: 'str', season: 'Optional[Union[int, str]]' = None, leader_game_types: 'Optional[str]' = None, limit: 'int' = 10, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_team_leaders(team_id: 'int', leader_categories: 'str', season: 'int | str | None' = None, leader_game_types: 'str | None' = None, limit: 'int' = 10, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/teams/{teamId}/leaders — team leaders.
 
@@ -696,8 +696,8 @@ GET /api/v1/teams/{teamId}/leaders — team leaders.
 |---|---|---|---|
 | `team_id` | `int` |  |  |
 | `leader_categories` | `str` |  |  |
-| `season` | `Optional[Union[int, str]]` | `None` |  |
-| `leader_game_types` | `Optional[str]` | `None` |  |
+| `season` | `int \| str \| None` | `None` |  |
+| `leader_game_types` | `str \| None` | `None` |  |
 | `limit` | `int` | `10` |  |
 
 **Returns**
@@ -714,7 +714,7 @@ The StatsAPI JSON body for this endpoint, unparsed (no committed capture pins it
 
 ### mlb_team_stats {#mlb_team_stats}
 
-`mlb_team_stats(team_id: 'int', season: 'Union[int, str]', stats: 'str' = 'season', group: 'str' = 'hitting', sport_ids: 'Optional[Union[int, List[int]]]' = None, game_type: 'Optional[str]' = None, fields: 'Optional[str]' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_team_stats(team_id: 'int', season: 'int | str', stats: 'str' = 'season', group: 'str' = 'hitting', sport_ids: 'int | list[int] | None' = None, game_type: 'str | None' = None, fields: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/teams/{teamId}/stats — team-level stats.
 
@@ -726,12 +726,12 @@ GET /api/v1/teams/{teamId}/stats — team-level stats.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `team_id` | `int` |  |  |
-| `season` | `Union[int, str]` |  |  |
+| `season` | `int \| str` |  |  |
 | `stats` | `str` | `'season'` |  |
 | `group` | `str` | `'hitting'` |  |
-| `sport_ids` | `Optional[Union[int, List[int]]]` | `None` |  |
-| `game_type` | `Optional[str]` | `None` |  |
-| `fields` | `Optional[str]` | `None` |  |
+| `sport_ids` | `int \| list[int] \| None` | `None` |  |
+| `game_type` | `str \| None` | `None` |  |
+| `fields` | `str \| None` | `None` |  |
 
 **Returns**
 
@@ -747,7 +747,7 @@ The StatsAPI JSON body for this endpoint, unparsed (no committed capture pins it
 
 ### mlb_teams {#mlb_teams}
 
-`mlb_teams(season: 'Optional[Union[int, str]]' = None, sport_id: 'int' = 1, league_ids: 'Optional[Union[int, List[int], str]]' = None, active_status: 'Optional[str]' = None, all_star_statuses: 'Optional[str]' = None, hydrate: 'Optional[str]' = None, fields: 'Optional[str]' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'Dict'`
+`mlb_teams(season: 'int | str | None' = None, sport_id: 'int' = 1, league_ids: 'int | list[int] | str | None' = None, active_status: 'str | None' = None, all_star_statuses: 'str | None' = None, hydrate: 'str | None' = None, fields: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
 
 GET /api/v1/teams — list teams. `sport_id=1` = MLB.
 
@@ -755,13 +755,13 @@ GET /api/v1/teams — list teams. `sport_id=1` = MLB.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[Union[int, str]]` | `None` |  |
+| `season` | `int \| str \| None` | `None` |  |
 | `sport_id` | `int` | `1` |  |
-| `league_ids` | `Optional[Union[int, List[int], str]]` | `None` |  |
-| `active_status` | `Optional[str]` | `None` |  |
-| `all_star_statuses` | `Optional[str]` | `None` |  |
-| `hydrate` | `Optional[str]` | `None` |  |
-| `fields` | `Optional[str]` | `None` |  |
+| `league_ids` | `int \| list[int] \| str \| None` | `None` |  |
+| `active_status` | `str \| None` | `None` |  |
+| `all_star_statuses` | `str \| None` | `None` |  |
+| `hydrate` | `str \| None` | `None` |  |
+| `fields` | `str \| None` | `None` |  |
 
 **Returns**
 

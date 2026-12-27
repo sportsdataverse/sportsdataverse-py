@@ -423,7 +423,7 @@ print(shots.shape)
 
 ### ncaa_wbb_team_roster {#ncaa_wbb_team_roster}
 
-`ncaa_wbb_team_roster(team_id: 'Optional[int]' = None, *, team: 'Optional[str]' = None, season: 'Optional[str]' = None, fetcher: "Optional['NcaaFetcher']" = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_team_roster(team_id: 'int | None' = None, *, team: 'str | None' = None, season: 'str | None' = None, fetcher: 'NcaaFetcher | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape a women's team roster from stats.ncaa.org.
 
@@ -436,10 +436,10 @@ league-agnostic; algorithm detail:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Optional[int]` | `None` | stats.ncaa.org team id (changes every season). |
-| `team` | `Optional[str]` | `None` | School name, e.g. `"South Carolina"`. |
-| `season` | `Optional[str]` | `None` | Season string, e.g. `"2024-25"`; required with `team`. |
-| `fetcher` | `Optional['NcaaFetcher']` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher. |
+| `team_id` | `int \| None` | `None` | stats.ncaa.org team id (changes every season). |
+| `team` | `str \| None` | `None` | School name, e.g. `"South Carolina"`. |
+| `season` | `str \| None` | `None` | Season string, e.g. `"2024-25"`; required with `team`. |
+| `fetcher` | `NcaaFetcher \| None` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -478,7 +478,7 @@ print(df.select("jersey", "player", "ht_inches").head())
 
 ### ncaa_wbb_team_schedule {#ncaa_wbb_team_schedule}
 
-`ncaa_wbb_team_schedule(team_id: 'Optional[int]' = None, *, team: 'Optional[str]' = None, season: 'Optional[str]' = None, fetcher: "Optional['NcaaFetcher']" = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_team_schedule(team_id: 'int | None' = None, *, team: 'str | None' = None, season: 'str | None' = None, fetcher: 'NcaaFetcher | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape a women's team's season schedule from stats.ncaa.org.
 
@@ -490,10 +490,10 @@ WBB crosswalk (see the module docstring). Algorithm detail:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Optional[int]` | `None` | stats.ncaa.org team id (changes every season). |
-| `team` | `Optional[str]` | `None` | School name, e.g. `"South Carolina"`. |
-| `season` | `Optional[str]` | `None` | Season string, e.g. `"2024-25"`; required with `team`. |
-| `fetcher` | `Optional['NcaaFetcher']` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher. |
+| `team_id` | `int \| None` | `None` | stats.ncaa.org team id (changes every season). |
+| `team` | `str \| None` | `None` | School name, e.g. `"South Carolina"`. |
+| `season` | `str \| None` | `None` | Season string, e.g. `"2024-25"`; required with `team`. |
+| `fetcher` | `NcaaFetcher \| None` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -636,7 +636,7 @@ print(team.shape)
 
 ### phase1_shot_event_enrichment {#phase1_shot_event_enrichment}
 
-`phase1_shot_event_enrichment(sorted_very_raw_events: 'list[tuple[int, ShotEvent]]', second_half_override: 'Optional[set[int]]' = None) -> 'list[ShotEvent]'`
+`phase1_shot_event_enrichment(sorted_very_raw_events: 'list[tuple[int, ShotEvent]]', second_half_override: 'set[int] | None' = None) -> 'list[ShotEvent]'`
 
 The court-geometry enrichment pass: ascending time, coordinate
 
@@ -664,7 +664,7 @@ non-`None` set on the one allowed retry, preventing infinite recursion.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `sorted_very_raw_events` | `list[tuple[int, ShotEvent]]` |  | The chronologically-sorted (period, shot) pairs from `parse_shot_html`, pre-geometry-transform. |
-| `second_half_override` | `Optional[set[int]]` | `None` | The set of periods whose `second_half_switch` orientation should be inverted (the self-correction re-run's input); `None` on the first call. |
+| `second_half_override` | `set[int] \| None` | `None` | The set of periods whose `second_half_switch` orientation should be inverted (the self-correction re-run's input); `None` on the first call. |
 
 **Returns**
 
@@ -679,7 +679,7 @@ shots = phase1_shot_event_enrichment([(1, very_raw_shot)])
 
 ### playwright_transport {#playwright_transport}
 
-`playwright_transport(*, headless_new: 'bool' = True, challenge_wait_ms: 'int' = 8000, nav_timeout_ms: 'int' = 45000, user_agent: 'Optional[str]' = None, solve_attempts: 'int' = 3, relaunch_backoff: 'float' = 2.0) -> "'_PlaywrightTransport'"`
+`playwright_transport(*, headless_new: 'bool' = True, challenge_wait_ms: 'int' = 8000, nav_timeout_ms: 'int' = 45000, user_agent: 'str | None' = None, solve_attempts: 'int' = 3, relaunch_backoff: 'float' = 2.0) -> '_PlaywrightTransport'`
 
 Build the **suggested** stats.ncaa.org game-detail scraping transport.
 
@@ -696,7 +696,7 @@ Playwright is a **lazy optional import** (not a hard dependency); a clear
 | `headless_new` | `bool` | `True` | Use `--headless=new` (real-GPU render, no window) -- the default and the proven-working mode. `False` runs old headless (`headless_shell`), which Akamai flags -- avoid. |
 | `challenge_wait_ms` | `int` | `8000` | Milliseconds to let the bm-verify sensor run after the first navigation. |
 | `nav_timeout_ms` | `int` | `45000` | Per-navigation timeout. |
-| `user_agent` | `Optional[str]` | `None` | Override the Chrome UA string. |
+| `user_agent` | `str \| None` | `None` | Override the Chrome UA string. |
 | `solve_attempts` | `int` | `3` |  |
 | `relaunch_backoff` | `float` | `2.0` |  |
 

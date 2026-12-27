@@ -469,6 +469,28 @@ def _count_gets(monkeypatch, body):
     return calls
 
 
+@pytest.mark.parametrize("mode", ["memory", "filesystem"])
+def test_download_cache_key_omits_none_and_expires(mode, monkeypatch, tmp_cache_dir, reset_cache, cache_clock):
+    from tests.conftest import load_fixture
+
+    from sportsdataverse import cache
+    from sportsdataverse.dl_utils import download
+
+    cache.set_cache_mode(mode)
+    body = load_fixture("espn", "position_nba")
+    url = body["$ref"].split("?")[0]
+    calls = _count_gets(monkeypatch, body)
+    params = {"lang": "en", "region": "us"}
+    ttl = timedelta(minutes=1)
+    assert download(url, params={**params, "limit": None}, cache_ttl=ttl).json() == body
+    cache_clock[0] += timedelta(seconds=59)
+    assert download(url, params=params, cache_ttl=ttl).from_cache
+    assert len(calls) == 1
+    cache_clock[0] += timedelta(seconds=2)
+    assert download(url, params=params, cache_ttl=ttl).json() == body
+    assert len(calls) == 2
+
+
 def test_redact_keyed_thesportsdb_entry_never_reaches_disk(monkeypatch, tmp_cache_dir, reset_cache):
     """A-N1 / A-L66: the premium key rides in the URL path; the filesystem entry holds none of it."""
     from sportsdataverse import cache

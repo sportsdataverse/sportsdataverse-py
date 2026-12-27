@@ -41,7 +41,7 @@ import re
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 import requests
 
@@ -112,18 +112,18 @@ class SubscriptionSite:
     login_url: str
     user_field: str
     password_field: str
-    email_env: Tuple[str, ...]
-    password_env: Tuple[str, ...]
+    email_env: tuple[str, ...]
+    password_env: tuple[str, ...]
     proxy_env: str
-    extra_form: Dict[str, str] = field(default_factory=dict)
-    csrf_field: Optional[str] = None
-    default_action: Optional[str] = None
+    extra_form: dict[str, str] = field(default_factory=dict)
+    csrf_field: str | None = None
+    default_action: str | None = None
     signup_url: str = ""
-    free_tier_marker: Optional[str] = None
-    lapsed_marker: Optional[str] = None
+    free_tier_marker: str | None = None
+    lapsed_marker: str | None = None
 
 
-def _env_first(names: Tuple[str, ...]) -> Optional[str]:
+def _env_first(names: tuple[str, ...]) -> str | None:
     """First non-empty environment value among ``names``, else ``None``."""
     for name in names:
         value = os.environ.get(name)
@@ -132,7 +132,7 @@ def _env_first(names: Tuple[str, ...]) -> Optional[str]:
     return None
 
 
-def resolve_proxy(site: SubscriptionSite, proxy: Any = None) -> Optional[Dict[str, str]]:
+def resolve_proxy(site: SubscriptionSite, proxy: Any = None) -> dict[str, str] | None:
     """Resolve the proxy to use, in the ``requests`` ``proxies=`` shape.
 
     Precedence is **explicit argument > site env var > package env var > none**.
@@ -167,9 +167,9 @@ def resolve_proxy(site: SubscriptionSite, proxy: Any = None) -> Optional[Dict[st
 
 def resolve_credentials(
     site: SubscriptionSite,
-    email: Optional[str] = None,
-    password: Optional[str] = None,
-) -> Tuple[str, str]:
+    email: str | None = None,
+    password: str | None = None,
+) -> tuple[str, str]:
     """Resolve subscription credentials, or raise with instructions.
 
     Precedence is **explicit arguments > environment variables**. Values are
@@ -242,7 +242,7 @@ def _form_action(html: str, site: SubscriptionSite) -> str:
     return f"{site.base_url}/{action.lstrip('/')}"
 
 
-def _hidden_value(html: str, name: str) -> Optional[str]:
+def _hidden_value(html: str, name: str) -> str | None:
     """Value of a hidden ``<input name=...>`` (e.g. a Django CSRF token)."""
     pattern = rf"""<input[^>]*\bname=["']{re.escape(name)}["'][^>]*\bvalue=["']([^"']*)["']"""
     match = re.search(pattern, html, re.IGNORECASE)
@@ -277,11 +277,11 @@ def _looks_logged_out(html: str, site: SubscriptionSite) -> bool:
 
 def login(
     site: SubscriptionSite,
-    email: Optional[str] = None,
-    password: Optional[str] = None,
+    email: str | None = None,
+    password: str | None = None,
     *,
     proxy: Any = None,
-    session: Optional[requests.Session] = None,
+    session: requests.Session | None = None,
     use_cache: bool = True,
     timeout: float = 30.0,
 ) -> requests.Session:
@@ -410,13 +410,13 @@ def clear_session_cache() -> None:
 def get_html(
     site: SubscriptionSite,
     url: str,
-    params: Optional[Dict[str, Any]] = None,
+    params: dict[str, Any] | None = None,
     *,
-    email: Optional[str] = None,
-    password: Optional[str] = None,
+    email: str | None = None,
+    password: str | None = None,
     proxy: Any = None,
-    session: Optional[requests.Session] = None,
-    headers: Optional[Dict[str, str]] = None,
+    session: requests.Session | None = None,
+    headers: dict[str, str] | None = None,
     **kwargs: Any,
 ) -> str:
     """GET an authenticated page from ``site`` and return its HTML body.

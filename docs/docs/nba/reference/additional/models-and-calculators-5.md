@@ -163,7 +163,7 @@ feats = box_prior_features(logs_p, logs_t, possessions, bio, line=line)
 
 ### team_game_rates {#team_game_rates}
 
-`team_game_rates(team_box: 'pl.DataFrame', *, periods: 'Optional[int]' = None, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, regulation_periods: 'Optional[int]' = None) -> 'pl.DataFrame'`
+`team_game_rates(team_box: 'pl.DataFrame', *, periods: 'int | None' = None, league_id: 'str | None' = None, league: 'str | None' = None, regulation_periods: 'int | None' = None) -> 'pl.DataFrame'`
 
 Four factors, possessions, ratings and pace for both teams of one game.
 
@@ -191,10 +191,10 @@ players' sums, and `orb_pct` uses only them.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `team_box` | `DataFrame` |  | Exactly two rows (one per team) of one game in the `load_nba_team_boxscore` schema. |
-| `periods` | `Optional[int]` | `None` | Highest period played (default: the regulation periods), for the pace denominator. |
-| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA (48-minute regulation) / `"10"` WNBA (40). |
-| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA); overtime is 5 minutes in all four. |
-| `regulation_periods` | `Optional[int]` | `None` | The game's regulation periods (2 or 4); default `game_regulation_periods` for the league and the box's `season`. |
+| `periods` | `int \| None` | `None` | Highest period played (default: the regulation periods), for the pace denominator. |
+| `league_id` | `str \| None` | `None` | Legacy alias: `"00"` NBA (48-minute regulation) / `"10"` WNBA (40). |
+| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA); overtime is 5 minutes in all four. |
+| `regulation_periods` | `int \| None` | `None` | The game's regulation periods (2 or 4); default `game_regulation_periods` for the league and the box's `season`. |
 
 **Returns**
 

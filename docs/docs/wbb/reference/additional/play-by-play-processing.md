@@ -78,7 +78,7 @@ classify_zone_geometry(2.0, 0.0, 2.0, league="mens", season=2020)
 
 ### classify_zone_type {#classify_zone_type}
 
-`classify_zone_type(type_text: "'str | None'") -> "'str | None'"`
+`classify_zone_type(type_text: 'str | None') -> 'str | None'`
 
 Collapse a source shot-type label to `rim | arc3 | jump`.
 
@@ -106,7 +106,7 @@ classify_zone_type("DunkShot")
 
 ### espn_shots_to_canonical {#espn_shots_to_canonical}
 
-`espn_shots_to_canonical(espn: 'pl.DataFrame', *, league: 'str', season: 'int', scale: "'tuple[float, float, float] | None'" = None) -> 'pl.DataFrame'`
+`espn_shots_to_canonical(espn: 'pl.DataFrame', *, league: 'str', season: 'int', scale: 'tuple[float, float, float] | None' = None) -> 'pl.DataFrame'`
 
 ESPN `load_mbb_shots` frame -> the canonical shot frame.
 
@@ -159,7 +159,7 @@ df = espn_shots_to_canonical(load_mbb_shots([2025]), league="mens", season=2025)
 
 ### fit_espn_court_scale {#fit_espn_court_scale}
 
-`fit_espn_court_scale(espn: 'pl.DataFrame', *, league: 'str', season: 'int') -> "'tuple[float, float, float]'"`
+`fit_espn_court_scale(espn: 'pl.DataFrame', *, league: 'str', season: 'int') -> 'tuple[float, float, float]'`
 
 Fit the ESPN raw-coordinate court scale: `(origin_x, origin_y, feet_per_unit)`.
 

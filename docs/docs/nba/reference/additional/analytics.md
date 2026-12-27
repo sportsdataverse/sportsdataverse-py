@@ -141,7 +141,7 @@ print(pbp.filter(pl.col("ctg_shot_zone").is_not_null())["ctg_shot_zone"].value_c
 
 ### add_play_context {#add_play_context}
 
-`add_play_context(enhanced_pbp: 'pl.DataFrame', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', starters_on_court: 'Optional[dict[int, int]]' = None, corner_min_abs_x: 'float' = 220.0) -> 'pl.DataFrame'`
+`add_play_context(enhanced_pbp: 'pl.DataFrame', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', starters_on_court: 'dict[int, int] | None' = None, corner_min_abs_x: 'float' = 220.0) -> 'pl.DataFrame'`
 
 Build possessions and enrich them with the full CTG play-context surface.
 
@@ -158,7 +158,7 @@ The CTG filter columns are **flags, not filters** — nothing is dropped. Apply
 | `enhanced_pbp` | `DataFrame` |  | Frame from `~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`. |
 | `transition_seconds` | `float` | `6.0` | Transition initial-play cutoff (default 6.0). |
 | `transition_variant` | `str` | `'hoop_math'` | See `add_transition`. |
-| `starters_on_court` | `Optional[dict[int, int]]` | `None` | Optional starters-on-floor counts; see `flag_garbage_time`. |
+| `starters_on_court` | `dict[int, int] \| None` | `None` | Optional starters-on-floor counts; see `flag_garbage_time`. |
 | `corner_min_abs_x` | `float` | `220.0` | See `add_ctg_shot_zones`. |
 
 **Returns**

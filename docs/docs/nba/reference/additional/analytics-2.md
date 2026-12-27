@@ -134,7 +134,7 @@ d = clutch_delta(clutch_frame, baseline_frame)
 
 ### flag_garbage_time {#flag_garbage_time}
 
-`flag_garbage_time(possessions: 'pl.DataFrame', enhanced_pbp: 'pl.DataFrame', *, starters_on_court: 'Optional[dict[int, int]]' = None) -> 'pl.DataFrame'`
+`flag_garbage_time(possessions: 'pl.DataFrame', enhanced_pbp: 'pl.DataFrame', *, starters_on_court: 'dict[int, int] | None' = None) -> 'pl.DataFrame'`
 
 Flag CTG garbage time (excluded from CTG stats by default).
 
@@ -165,7 +165,7 @@ CTG-exact.
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Frame with `period`, `start_seconds_remaining` and `start_order_index`. |
 | `enhanced_pbp` | `DataFrame` |  | The game's enhanced PBP frame (supplies the running score, as in `~sportsdataverse.nba.nba_possession_flags.add_possession_flags`). |
-| `starters_on_court` | `Optional[dict[int, int]]` | `None` | Optional map `possession_number -> number of starters on the floor across BOTH teams`. When given, a possession is garbage time only if that count is <= `~nba_play_context_constants.GARBAGE_TIME_MAX_STARTERS`. |
+| `starters_on_court` | `dict[int, int] \| None` | `None` | Optional map `possession_number -> number of starters on the floor across BOTH teams`. When given, a possession is garbage time only if that count is <= `~nba_play_context_constants.GARBAGE_TIME_MAX_STARTERS`. |
 
 **Returns**
 
@@ -314,7 +314,7 @@ grade = grade_projected_box(nba_projected_box(2027), load_nba_stats_player_game_
 
 ### hoopshype_salaries {#hoopshype_salaries}
 
-`hoopshype_salaries(*, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`hoopshype_salaries(*, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 League-wide NBA player salaries from HoopsHype.
 
@@ -386,7 +386,7 @@ salaries.filter(pl.col("season") == 2026).sort("salary", descending=True).head()
 
 ### lineup_play_context {#lineup_play_context}
 
-`lineup_play_context(possessions: 'pl.DataFrame', *, min_poss: 'int' = 0, league_non_transition_ppp: 'Optional[float]' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`lineup_play_context(possessions: 'pl.DataFrame', *, min_poss: 'int' = 0, league_non_transition_ppp: 'float | None' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Roll possessions up into a per-5-man-lineup Play-Context table.
 
@@ -406,7 +406,7 @@ order).
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Frame from `add_play_context` **with lineups attached**. |
 | `min_poss` | `int` | `0` | Drop lineups below this possession count (CTG's tables carry a minimum; 0 keeps everything, which is what the partition identity needs). |
-| `league_non_transition_ppp` | `Optional[float]` | `None` | Pts+/Poss baseline; see `team_play_context`. |
+| `league_non_transition_ppp` | `float \| None` | `None` | Pts+/Poss baseline; see `team_play_context`. |
 | `apply_ctg_filters` | `bool` | `True` | Drop garbage-time / heave / non-counting possessions first. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 

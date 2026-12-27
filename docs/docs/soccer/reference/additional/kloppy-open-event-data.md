@@ -160,7 +160,7 @@ print(model.xT.shape, model.meta["matches"])
 
 ### soccer_events_to_frame {#soccer_events_to_frame}
 
-`soccer_events_to_frame(dataset: 'Any', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`soccer_events_to_frame(dataset: 'Any', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Turn a kloppy dataset (any provider, any file) into a tidy frame.
 
@@ -285,7 +285,7 @@ print(measures.select("team_id", "field_tilt", "ppda", "high_turnovers"))
 
 ### soccer_open_dataset {#soccer_open_dataset}
 
-`soccer_open_dataset(provider: 'str', match_id: 'Union[int, str]', **kwargs: 'Any') -> 'Any'`
+`soccer_open_dataset(provider: 'str', match_id: 'int | str', **kwargs: 'Any') -> 'Any'`
 
 Load one match of a provider's free open event data as a kloppy `EventDataset`.
 
@@ -300,7 +300,7 @@ anything built on it. This is the input `soccer_spadl` expects;
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `provider` | `str` |  | Open-data provider key; currently `"statsbomb"`. |
-| `match_id` | `Union[int, str]` |  | The provider's match id (StatsBomb: e.g. `8658` -- France v Croatia, 2018 World Cup final). |
+| `match_id` | `int \| str` |  | The provider's match id (StatsBomb: e.g. `8658` -- France v Croatia, 2018 World Cup final). |
 
 **Returns**
 
@@ -328,7 +328,7 @@ frame = dataset.to_df(engine="polars")
 
 ### soccer_open_events {#soccer_open_events}
 
-`soccer_open_events(provider: 'str', match_id: 'Union[int, str]', *, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`soccer_open_events(provider: 'str', match_id: 'int | str', *, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Load one match of a provider's free open event data as a tidy frame.
 
@@ -343,7 +343,7 @@ shape and are added on request.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `provider` | `str` |  | Open-data provider key; currently `"statsbomb"`. |
-| `match_id` | `Union[int, str]` |  | The provider's match id (StatsBomb: e.g. `8658` -- France v Croatia, 2018 World Cup final). |
+| `match_id` | `int \| str` |  | The provider's match id (StatsBomb: e.g. `8658` -- France v Croatia, 2018 World Cup final). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

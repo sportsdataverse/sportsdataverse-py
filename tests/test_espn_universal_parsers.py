@@ -2342,6 +2342,35 @@ def test_parse_leaders_skips_malformed_entries():
     assert parse_leaders({"athletes": "oops"}).height == 0
 
 
+@pytest.mark.parametrize("pandas", [False, True])
+def test_fpi_short_category_does_not_shift_later_values(pandas):
+    from sportsdataverse._common_espn_parsers import parse_fpi
+
+    payload = _load("fpi_nba")
+    full = parse_fpi(payload, return_as_pandas=pandas)
+    # Remove only the final BPI value on the last team. Projections follow it.
+    payload["teams"][-1]["categories"][0]["values"].pop()
+    partial = parse_fpi(payload, return_as_pandas=pandas)
+    if not pandas:
+        full, partial = full.to_pandas(), partial.to_pandas()
+    assert pd.notna(full.iloc[-1]["numlosses"])
+    full.loc[full.index[-1], "numlosses"] = pd.NA
+    pd.testing.assert_frame_equal(partial, full)
+
+
+@pytest.mark.parametrize("pandas", [False, True])
+def test_boxscore_keeps_dnp_rows_without_positional_stats(pandas):
+    from sportsdataverse._common_espn_parsers import parse_summary_boxscore_player
+
+    frame = parse_summary_boxscore_player(_load("summary_nba"), return_as_pandas=pandas)
+    if not pandas:
+        frame = frame.to_pandas()
+    assert len(frame) == 27
+    dnp = frame.loc[frame["did_not_play"]]
+    assert dnp["athlete_id"].tolist() == [4023]
+    assert dnp[["minutes", "points", "plus_minus"]].isna().all().all()
+
+
 def test_fpi_joins_weekly_powerindex_on_team_id():
     """A-M15: ``parse_fpi`` emitted ``team_id`` String and ``parse_weekly_powerindex`` Int64, so the join raised."""
     from sportsdataverse._common_espn_parsers import parse_fpi, parse_weekly_powerindex

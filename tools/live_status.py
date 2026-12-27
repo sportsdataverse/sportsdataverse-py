@@ -68,17 +68,31 @@ def notebook_result(run, audit):
         return {"unverified": str(exc)}
 
 
+def _job_evidence(rows, step_name):
+    """Only a unique job with a unique test step can attest to a scheduled result."""
+    if len(rows) != 1:
+        return None
+    job = rows[0]
+    steps = [step for step in job.get("steps", []) if step["name"] == step_name]
+    return {
+        "id": job.get("id"),
+        "attempt": job["run_attempt"],
+        "job": job["conclusion"],
+        "step": steps[0]["conclusion"] if len(steps) == 1 else None,
+    }
+
+
 def live_report(run, jobs, notebook):
     if run["path"] != ".github/workflows/live-tests-cron.yml":
         raise ValueError("unexpected live workflow")
     jobs = attempt_jobs(run, jobs)
     matching = [job for job in jobs if job["name"].startswith("pytest --live (")]
     result = scheduled_result(run, matching)
-    steps = [s for job in matching for s in job["steps"] if s["name"] == "Run remaining live tests"]
-    live = steps[0]["conclusion"] if len(steps) == 1 else None
-    # The live job skips tests/mlb since the MLB job runs it, so a run without that job verified no MLB test.
-    mlb_jobs = [job for job in jobs if job["name"] == "MLB live tests"]
-    mlb = mlb_jobs[0]["conclusion"] if len(mlb_jobs) == 1 else None
+    live_job = _job_evidence(matching, "Run remaining live tests")
+    live = live_job["step"] if live_job else None
+    # The live job excludes tests/mlb. A green setup or artifact upload cannot vouch for pytest.
+    mlb_job = _job_evidence([job for job in jobs if job["name"] == "MLB live tests"], "Run MLB live tests")
+    mlb = mlb_job["job"] if mlb_job else None
     separate = [job for job in jobs if job["name"] == "example notebooks"]
     # Older schedules ran nbmake inside the live job.
     owners = separate or matching
@@ -100,6 +114,7 @@ def live_report(run, jobs, notebook):
         and result["torvik"] == "passed"
         and live == "success"
         and mlb == "success"
+        and mlb_job["step"] == "success"
         and notebook.get("passed") is True
         and notebook_status == "success"
         and owners[0]["conclusion"] == "success"
@@ -113,6 +128,8 @@ def live_report(run, jobs, notebook):
         wbb_export=export,
         live=live,
         mlb=mlb,
+        live_job=live_job,
+        mlb_job=mlb_job,
         notebook=notebook,
         notebook_step=notebook_status,
         job_seconds=elapsed,

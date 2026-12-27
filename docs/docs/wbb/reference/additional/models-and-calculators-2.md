@@ -743,7 +743,7 @@ inject_rapm_into_players(
 
 ### kmeans_fit {#kmeans_fit}
 
-`kmeans_fit(X: 'np.ndarray', k: 'int', seed: 'int', n_init: 'int' = 10, max_iter: 'int' = 100) -> "'tuple[np.ndarray, np.ndarray]'"`
+`kmeans_fit(X: 'np.ndarray', k: 'int', seed: 'int', n_init: 'int' = 10, max_iter: 'int' = 100) -> 'tuple[np.ndarray, np.ndarray]'`
 
 Seeded Lloyd's KMeans, best-of-`n_init` by inertia.
 
@@ -1169,7 +1169,7 @@ eff = raw_game_efficiency(load_mbb_schedule([2024]), load_mbb_team_boxscore([202
 
 ### ridge_cv_lambda {#ridge_cv_lambda}
 
-`ridge_cv_lambda(X: 'np.ndarray', y: 'np.ndarray', groups: 'np.ndarray', lams: "'list[float]'") -> 'float'`
+`ridge_cv_lambda(X: 'np.ndarray', y: 'np.ndarray', groups: 'np.ndarray', lams: 'list[float]') -> 'float'`
 
 Pick lambda by leave-one-group-out CV (groups = seasons/classes).
 

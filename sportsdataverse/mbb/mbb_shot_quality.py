@@ -11,7 +11,7 @@ empirical-Bayes shrinkage -- methodology only, no ported code.
 
 from __future__ import annotations
 
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -54,7 +54,7 @@ def mbb_shot_quality_model(
     *,
     league: str = "mens",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Empirical-Bayes ``zone x type`` make-rate / xPoints table.
 
     Each cell's raw make rate is shrunk toward its PARENT-ZONE mean by
@@ -117,7 +117,7 @@ def mbb_shot_quality_model(
 def mbb_shot_quality(
     shots: pl.DataFrame,
     *,
-    model: "pl.DataFrame | None" = None,
+    model: pl.DataFrame | None = None,
     league: str = "mens",
     return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
@@ -127,7 +127,7 @@ def mbb_shot_quality(
 def mbb_shot_quality(
     shots: pl.DataFrame,
     *,
-    model: "pl.DataFrame | None" = None,
+    model: pl.DataFrame | None = None,
     league: str = "mens",
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
@@ -136,10 +136,10 @@ def mbb_shot_quality(
 def mbb_shot_quality(
     shots: pl.DataFrame,
     *,
-    model: "pl.DataFrame | None" = None,
+    model: pl.DataFrame | None = None,
     league: str = "mens",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Score each shot with ``xmake`` / ``xpoints`` from the cell table.
 
     Args:

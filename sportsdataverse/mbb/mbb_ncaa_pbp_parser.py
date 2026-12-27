@@ -149,7 +149,8 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, replace
-from typing import Callable, Optional, Union, cast
+from typing import cast
+from collections.abc import Callable
 
 from bs4 import BeautifulSoup
 from bs4.element import Tag
@@ -219,11 +220,11 @@ class PbpBuilders:
 
     team_finder: Callable[[BeautifulSoup], list[str]]
     event_finder: Callable[[BeautifulSoup], list[Tag]]
-    event_time_finder: Callable[[Tag], Optional[str]]
-    event_score_finder: Callable[[Tag], Optional[str]]
-    game_event_finder: Callable[[Tag], Optional[str]]
-    event_team_finder: Callable[[Tag, bool], Optional[str]]
-    event_opponent_finder: Callable[[Tag, bool], Optional[str]]
+    event_time_finder: Callable[[Tag], str | None]
+    event_score_finder: Callable[[Tag], str | None]
+    game_event_finder: Callable[[Tag], str | None]
+    event_team_finder: Callable[[Tag, bool], str | None]
+    event_opponent_finder: Callable[[Tag, bool], str | None]
 
 
 def _column_index(is_team: bool, want_team_first: bool) -> int:
@@ -256,7 +257,7 @@ def _v0_event_finder(doc: BeautifulSoup) -> list[Tag]:
     return doc.select("table.mytable tr:has(td.smtext)")
 
 
-def _smtext_at(event: Tag, n: int) -> Optional[Tag]:
+def _smtext_at(event: Tag, n: int) -> Tag | None:
     """``td.smtext:eq(n)`` -- soupsieve has no ``:eq()``, so this is a
     guarded 0-indexed lookup into ``event.select("td.smtext")`` (a
     ``v0_builders``-specific variant of
@@ -269,31 +270,31 @@ def _smtext_at(event: Tag, n: int) -> Optional[Tag]:
         return None
 
 
-def _v0_event_time_finder(event: Tag) -> Optional[str]:
+def _v0_event_time_finder(event: Tag) -> str | None:
     """``td.smtext:eq(0)``."""
     text = jsoup_text(_smtext_at(event, 0))
     return text if text else None
 
 
-def _v0_event_score_finder(event: Tag) -> Optional[str]:
+def _v0_event_score_finder(event: Tag) -> str | None:
     """``td.smtext:eq(2)``."""
     text = jsoup_text(_smtext_at(event, 2))
     return text if text else None
 
 
-def _v0_game_event_finder(event: Tag) -> Optional[str]:
+def _v0_game_event_finder(event: Tag) -> str | None:
     """``td.boldtext:not(.smtext)`` -- ``:not()`` is plain CSS."""
     text = jsoup_text(event.select_one("td.boldtext:not(.smtext)"))
     return text if text else None
 
 
-def _v0_event_team_finder(event: Tag, target_team_first: bool) -> Optional[str]:
+def _v0_event_team_finder(event: Tag, target_team_first: bool) -> str | None:
     """``td.smtext:eq(index(true, target_team_first))``."""
     text = jsoup_text(_smtext_at(event, _column_index(True, target_team_first)))
     return text if text else None
 
 
-def _v0_event_opponent_finder(event: Tag, target_team_first: bool) -> Optional[str]:
+def _v0_event_opponent_finder(event: Tag, target_team_first: bool) -> str | None:
     """``td.smtext:eq(index(false, target_team_first))``."""
     text = jsoup_text(_smtext_at(event, _column_index(False, target_team_first)))
     return text if text else None
@@ -330,31 +331,31 @@ def _v1_event_finder(doc: BeautifulSoup) -> list[Tag]:
     return select_matching(doc, "div.card-body > table.table > tbody tr", r"[0-9]+:[0-9]+(:[0-9]+)?")
 
 
-def _v1_event_time_finder(event: Tag) -> Optional[str]:
+def _v1_event_time_finder(event: Tag) -> str | None:
     """``td:eq(0)``."""
     text = jsoup_text(td_at(event, 0))
     return text if text else None
 
 
-def _v1_event_score_finder(event: Tag) -> Optional[str]:
+def _v1_event_score_finder(event: Tag) -> str | None:
     """``td:eq(2)``."""
     text = jsoup_text(td_at(event, 2))
     return text if text else None
 
 
-def _v1_game_event_finder(event: Tag) -> Optional[str]:
+def _v1_game_event_finder(event: Tag) -> str | None:
     """``td.boldtext``."""
     text = jsoup_text(event.select_one("td.boldtext"))
     return text if text else None
 
 
-def _v1_event_team_finder(event: Tag, target_team_first: bool) -> Optional[str]:
+def _v1_event_team_finder(event: Tag, target_team_first: bool) -> str | None:
     """``td:eq(index(true, target_team_first))``."""
     text = jsoup_text(td_at(event, _column_index(True, target_team_first)))
     return text if text else None
 
 
-def _v1_event_opponent_finder(event: Tag, target_team_first: bool) -> Optional[str]:
+def _v1_event_opponent_finder(event: Tag, target_team_first: bool) -> str | None:
     """``td:eq(index(false, target_team_first))``."""
     text = jsoup_text(td_at(event, _column_index(False, target_team_first)))
     return text if text else None
@@ -381,7 +382,7 @@ _BUILDERS_FROM_VERSION = (v0_builders, v1_builders)
 # ---------------------------------------------------------------------------
 
 
-def parse_game_score(el: Tag, builders: PbpBuilders) -> Union[tuple[str, Score], ParseError]:
+def parse_game_score(el: Tag, builders: PbpBuilders) -> tuple[str, Score] | ParseError:
     """Parses the ``NN-MM`` score string off one play-by-play row
     (``PlayByPlayParser.parse_game_score``).
 
@@ -417,7 +418,7 @@ def parse_game_score(el: Tag, builders: PbpBuilders) -> Union[tuple[str, Score],
     return build_sub_error("game_score", error=f"Could not find parse score [A-B] from [{raw}] in [{el}]")
 
 
-def parse_desc_game_time(el: Tag, builders: PbpBuilders) -> Union[tuple[str, float], ParseError]:
+def parse_desc_game_time(el: Tag, builders: PbpBuilders) -> tuple[str, float] | ParseError:
     """Parses a DESCENDING ``NN:MM`` (or ``NN:MM:SS``) time string off one
     play-by-play row (``PlayByPlayParser.parse_desc_game_time``).
     The value still descends here; :func:`enrich_and_reverse_game_events`
@@ -457,7 +458,7 @@ def parse_desc_game_time(el: Tag, builders: PbpBuilders) -> Union[tuple[str, flo
 
 def parse_game_event(
     el: Tag, target_team_first: bool, builders: PbpBuilders
-) -> Union[list[PlayByPlayEvent], list[ParseError]]:
+) -> list[PlayByPlayEvent] | list[ParseError]:
     """Turns one play-by-play row into 0 or 1 :data:`~sportsdataverse.mbb
     .mbb_ncaa_stints.PlayByPlayEvent`\\ s (``PlayByPlayParser.parse_game_event``).
 
@@ -613,7 +614,7 @@ def enrich_and_reverse_game_events(in_events: list[PlayByPlayEvent]) -> list[Pla
         return ev.with_min(total_duration - ev.min)
 
     period = 1
-    last: Optional[PlayByPlayEvent] = None
+    last: PlayByPlayEvent | None = None
     game_events: list[PlayByPlayEvent] = []
 
     for event in in_events:
@@ -659,9 +660,9 @@ def parse_game_events(
     year: Year,
     builders: PbpBuilders,
     enrich: bool = True,
-    home_team: Optional[str] = None,
-    away_team: Optional[str] = None,
-) -> Union[list[PlayByPlayEvent], list[ParseError]]:
+    home_team: str | None = None,
+    away_team: str | None = None,
+) -> list[PlayByPlayEvent] | list[ParseError]:
     """Creates a list of raw play-by-play events from the HTML, fixes the
     dates, and injects game breaks (``PlayByPlayParser.parse_game_events``). The returned list is reversed (latest to earliest) when
     ``enrich`` is ``True``.
@@ -735,7 +736,7 @@ def get_sorted_pbp_events(
     in_html: str,
     box_lineup: LineupEvent,
     format_version: int,
-) -> Union[list[PlayByPlayEvent], list[ParseError]]:
+) -> list[PlayByPlayEvent] | list[ParseError]:
     """Handy util to return the play-by-play events in chronological order,
     used in a few other places (``PlayByPlayParser.get_sorted_pbp_events``).
 
@@ -796,7 +797,7 @@ def create_lineup_data(
     in_html: str,
     box_lineup: LineupEvent,
     format_version: int,
-) -> Union[tuple[list[LineupEvent], list[LineupEvent]], list[ParseError]]:
+) -> tuple[list[LineupEvent], list[LineupEvent]] | list[ParseError]:
     """Combines the different methods to build a set of lineup events
     (``PlayByPlayParser.create_lineup_data``) -- the
     orchestrator that chains the whole ported parsing surface:
@@ -889,8 +890,8 @@ def create_lineup_data(
 
     # Get good and bad lineups (together with context). Use the context to
     # fix the bad lineups if possible.
-    next_events: list[Optional[LineupEvent]] = list(lineups_with_poss[1:]) + [None]
-    zip_lineups: list[tuple[LineupEvent, Optional[LineupEvent]]] = list(zip(lineups_with_poss, next_events))
+    next_events: list[LineupEvent | None] = list(lineups_with_poss[1:]) + [None]
+    zip_lineups: list[tuple[LineupEvent, LineupEvent | None]] = list(zip(lineups_with_poss, next_events))
 
     good_pairs = [pair for pair in zip_lineups if not validate_lineup(pair[0], box_lineup, player_codes)]
     bad_pairs = [pair for pair in zip_lineups if validate_lineup(pair[0], box_lineup, player_codes)]

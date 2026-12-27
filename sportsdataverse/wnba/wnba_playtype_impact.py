@@ -15,7 +15,7 @@ the upstream fetch is empty (never raises).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
 from sportsdataverse.nba.nba_expected_turnovers import nba_expected_turnovers as _tov
 from sportsdataverse.nba.nba_foul_drawing import nba_foul_drawing as _foul
@@ -38,11 +38,11 @@ __all__ = [
 def wnba_playtype_ratings(
     season: str,
     *,
-    off_team: "Optional[pl.DataFrame]" = None,
-    def_team: "Optional[pl.DataFrame]" = None,
-    schedule: "Optional[pl.DataFrame]" = None,
+    off_team: pl.DataFrame | None = None,
+    def_team: pl.DataFrame | None = None,
+    schedule: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA Synergy play-type-adjusted offense/defense (``league_id="10"``).
 
     Thin wrapper binding
@@ -85,10 +85,10 @@ def wnba_playtype_ratings(
 def wnba_matchup_drapm(
     season: str,
     *,
-    matchups: "Optional[pl.DataFrame]" = None,
-    config: "Optional[PlaytypeConfig]" = None,
+    matchups: pl.DataFrame | None = None,
+    config: PlaytypeConfig | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA matchup defensive RAPM (``league_id="10"``).
 
     Thin wrapper binding
@@ -122,11 +122,11 @@ def wnba_matchup_drapm(
 def wnba_foul_drawing(
     season: str,
     *,
-    base: "Optional[pl.DataFrame]" = None,
-    advanced: "Optional[pl.DataFrame]" = None,
-    player_mix: "Optional[pl.DataFrame]" = None,
+    base: pl.DataFrame | None = None,
+    advanced: pl.DataFrame | None = None,
+    player_mix: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA foul-drawing / FT-generation (``league_id="10"``).
 
     Thin wrapper binding
@@ -163,10 +163,10 @@ def wnba_foul_drawing(
 def wnba_expected_turnovers(
     season: str,
     *,
-    base: "Optional[pl.DataFrame]" = None,
-    player_mix: "Optional[pl.DataFrame]" = None,
+    base: pl.DataFrame | None = None,
+    player_mix: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA expected turnovers / ball-security skill (``league_id="10"``).
 
     Thin wrapper binding

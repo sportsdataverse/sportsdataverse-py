@@ -8,7 +8,7 @@ default; raw ``Dict`` when ``return_parsed=False``).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Dict, Literal, Union, overload
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -48,27 +48,27 @@ _SPORT = "wnba"
 
 @overload
 def fox_wnba_pbp(
-    game_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    game_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_wnba_pbp(
-    game_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    game_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_wnba_pbp(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_wnba_pbp(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """WNBA play-by-play (one row per play; period-based).
 
     In 80 games checked, 10 a season from 2019 to 2026, at least 98% of team totals match the WNBA's box score.
@@ -112,27 +112,27 @@ def fox_wnba_pbp(
 
 @overload
 def fox_wnba_boxscore(
-    game_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    game_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_wnba_boxscore(
-    game_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    game_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_wnba_boxscore(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_wnba_boxscore(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """WNBA boxscore (long: one row per player-stat).
 
     Args:
@@ -174,27 +174,27 @@ def fox_wnba_boxscore(
 
 @overload
 def fox_wnba_odds(
-    game_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    game_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_wnba_odds(
-    game_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    game_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_wnba_odds(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_wnba_odds(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """WNBA game odds six-pack (spread / to-win / total per team).
 
     Args:
@@ -236,27 +236,27 @@ def fox_wnba_odds(
 
 @overload
 def fox_wnba_team_roster(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_wnba_team_roster(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_wnba_team_roster(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_wnba_team_roster(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """WNBA team roster (one row per player).
 
     Args:
@@ -298,27 +298,27 @@ def fox_wnba_team_roster(
 
 @overload
 def fox_wnba_team_stats(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_wnba_team_stats(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_wnba_team_stats(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_wnba_team_stats(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """WNBA team stat leaders by category.
 
     Args:
@@ -360,27 +360,27 @@ def fox_wnba_team_stats(
 
 @overload
 def fox_wnba_team_gamelog(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_wnba_team_gamelog(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_wnba_team_gamelog(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_wnba_team_gamelog(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """WNBA team game log (long: one row per game-stat).
 
     Args:
@@ -422,27 +422,27 @@ def fox_wnba_team_gamelog(
 
 @overload
 def fox_wnba_standings(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_wnba_standings(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_wnba_standings(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_wnba_standings(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """WNBA standings for a team's conference/division.
 
     Args:
@@ -491,7 +491,7 @@ def fox_wnba_league_leaders(
     return_parsed: Literal[False],
     return_as_pandas: bool = ...,
     **kwargs: Any,
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def fox_wnba_league_leaders(
     category: str = ...,
@@ -501,7 +501,7 @@ def fox_wnba_league_leaders(
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def fox_wnba_league_leaders(
     category: str = ...,
@@ -520,7 +520,7 @@ def fox_wnba_league_leaders(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """WNBA statistical leaders (``stats-con``); who=player|team.
 
     One page stacks several top-25 leaderboards, and ``leaderboard`` names the stat each row is ranked
@@ -575,31 +575,31 @@ _TEAMS_SCHEMA = {"fox_team_id": pl.Utf8, "fox_team_name": pl.Utf8, "fox_section"
 
 @overload
 def fox_wnba_teams(
-    team_id: Union[int, str] = ..., *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str = ..., *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_wnba_teams(
-    team_id: Union[int, str] = ...,
+    team_id: int | str = ...,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def fox_wnba_teams(
-    team_id: Union[int, str] = ...,
+    team_id: int | str = ...,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_wnba_teams(
-    team_id: Union[int, str] = "3",
+    team_id: int | str = "3",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """WNBA team directory (``fox_team_id`` / ``fox_team_name`` / ``fox_section``).
 
     Derived from the standings endpoint (one league-wide payload), this is the

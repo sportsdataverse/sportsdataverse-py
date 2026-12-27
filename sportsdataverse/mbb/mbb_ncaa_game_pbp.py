@@ -469,6 +469,68 @@ def _real(starters: "list[Optional[str]]") -> "list[str]":
     return [x for x in starters if x is not None and x != _SENTINEL]
 
 
+class _PeriodLineups(NamedTuple):
+    """One team's five per event and the fallback for the next period."""
+
+    fives: list[list[str | None]]
+    carry: list[str | None]
+
+
+def _paired_fives(
+    rows: list[dict[str, Any]], team: str, starters: list[str | None], leaving: list[str], entering: list[str]
+) -> list[list[str | None]]:
+    """Pair the i-th exit with the i-th entry, at the exit's row (bigballR :874-965)."""
+    leaving = leaving or [_SENTINEL]
+    entering = entering or [_SENTINEL]
+    five = starters
+    fives = []
+    for row in rows:
+        if (
+            row["event_type"] == "Leaves Game"
+            and row["event_team"] == team
+            and row["player_1"] == leaving[0]
+            and row["clock"] != "00:00"
+        ):
+            # Consume the pair even if the incoming player is already on court.
+            if entering[0] not in five:
+                five = [entering[0] if x == leaving[0] else x for x in five]
+            entering = _pop_queue(entering)
+            leaving = _pop_queue(leaving)
+        fives.append(five)
+    return fives
+
+
+def _period_lineups(
+    rows: list[dict[str, Any]],
+    all_rows: list[dict[str, Any]],
+    team: str,
+    previous: list[str | None],
+    start_clock: str,
+    period: int,
+    n_ot: int,
+    *,
+    home: bool,
+    event_lineups: bool,
+    placeholder: Callable[[str | None], bool],
+) -> _PeriodLineups:
+    """Infer starters, then walk one side before garbage time or possession scoring."""
+    events = [r for r in rows if r["event_team"] == team and r["clock"] != start_clock]
+    leaving = [r["player_1"] for r in events if r["event_type"] == "Leaves Game" and r["clock"] != "00:00"]
+    # bigballR allows 00:00 entries only for the visitors (all_functions.R:596-602).
+    entering = [
+        r["player_1"] for r in events if r["event_type"] == "Enters Game" and (not home or r["clock"] != "00:00")
+    ]
+    starters = _infer_starters(
+        rows, all_rows, team, leaving, entering, previous, start_clock, period, n_ot, dedup_leaving=home
+    )
+    if not event_lineups:
+        # bigballR carries the starters. Event mode carries the last five instead.
+        return _PeriodLineups(_paired_fives(rows, team, starters, leaving, entering), starters)
+    real = [name for name in _real(starters) if not placeholder(name)]
+    fives, end = _event_walk(rows, team, real, lambda row: placeholder(row["player_1"]))
+    return _PeriodLineups(fives, list(end))
+
+
 def _assemble(
     rows: "list[dict[str, Any]]",
     game_id: str,
@@ -941,138 +1003,28 @@ def parse_ncaa_bb_game_pbp(
         status = "SUB_MISTAKE"
 
     # -- starter inference + lineup walk-forward per period (R :560-972) --------
-    reg_start = _mmss(reg_len)
-    ot_start = _mmss(ot_len)
-    home_prev: "list[Optional[str]]" = []
-    away_prev: "list[Optional[str]]" = []
-    for i in range(1, n_reg + n_ot + 1):
-        prs = [r for r in rows if r["period"] == i]
-        if not prs:
+    previous: dict[str, list[str | None]] = {"home": [], "away": []}
+    for period in range(1, n_reg + n_ot + 1):
+        period_rows = [r for r in rows if r["period"] == period]
+        if not period_rows:
             continue
-        start_clock = reg_start if i <= n_reg else ot_start
-        home_leaving = [
-            r["player_1"]
-            for r in prs
-            if r["event_team"] == home_team
-            and r["event_type"] == "Leaves Game"
-            and r["clock"] != "00:00"
-            and r["clock"] != start_clock
-        ]
-        home_entering = [
-            r["player_1"]
-            for r in prs
-            if r["event_team"] == home_team
-            and r["event_type"] == "Enters Game"
-            and r["clock"] != "00:00"
-            and r["clock"] != start_clock
-        ]
-        away_leaving = [
-            r["player_1"]
-            for r in prs
-            if r["event_team"] == away_team
-            and r["event_type"] == "Leaves Game"
-            and r["clock"] != "00:00"
-            and r["clock"] != start_clock
-        ]
-        # ponytail: away entering omits the 00:00 guard — verbatim R asymmetry
-        # (all_functions.R:596-602).
-        away_entering = [
-            r["player_1"]
-            for r in prs
-            if r["event_team"] == away_team and r["event_type"] == "Enters Game" and r["clock"] != start_clock
-        ]
-
-        home_starters = _infer_starters(
-            prs,
-            rows,
-            home_team,
-            home_leaving,
-            home_entering,
-            home_prev,
-            start_clock,
-            i,
-            n_ot,
-            dedup_leaving=True,
-        )
-        away_starters = _infer_starters(
-            prs,
-            rows,
-            away_team,
-            away_leaving,
-            away_entering,
-            away_prev,
-            start_clock,
-            i,
-            n_ot,
-            dedup_leaving=False,
-        )
-        home_prev, away_prev = home_starters, away_starters
-
-        if event_lineups:
-            skip = lambda r: placeholder(r["player_1"])  # noqa: E731
-            home_real = [x for x in _real(home_starters) if not placeholder(x)]
-            away_real = [x for x in _real(away_starters) if not placeholder(x)]
-            home_fives, home_end = _event_walk(prs, home_team, home_real, skip)
-            away_fives, away_end = _event_walk(prs, away_team, away_real, skip)
-            for r, h, a in zip(prs, home_fives, away_fives, strict=True):
-                r["home_lineup"], r["away_lineup"] = h, a
-            # the next period's starter inference falls back to this period's last five
-            home_prev, away_prev = list(home_end), list(away_end)
-            continue
-
-        # walk-forward (R :874-965)
-        home_exit = list(home_leaving) if home_leaving else [_SENTINEL]
-        home_enter = list(home_entering) if home_entering else [_SENTINEL]
-        away_exit = list(away_leaving) if away_leaving else [_SENTINEL]
-        away_enter = list(away_entering) if away_entering else [_SENTINEL]
-        cur_home: "list[Optional[str]]" = list(home_starters)
-        cur_away: "list[Optional[str]]" = list(away_starters)
-        for r in prs:
-            et = r["event_type"]
-            tm = r["event_team"]
-            p1 = r["player_1"]
-            not_zero = r["clock"] != "00:00"
-            if (
-                et == "Leaves Game"
-                and tm == home_team
-                and p1 == home_exit[0]
-                and home_enter[0] not in cur_home
-                and not_zero
-            ):
-                cur_home = [home_enter[0] if x == home_exit[0] else x for x in cur_home]
-                home_enter = _pop_queue(home_enter)
-                home_exit = _pop_queue(home_exit)
-            elif (
-                et == "Leaves Game"
-                and tm == away_team
-                and p1 == away_exit[0]
-                and away_enter[0] not in cur_away
-                and not_zero
-            ):
-                cur_away = [away_enter[0] if x == away_exit[0] else x for x in cur_away]
-                away_enter = _pop_queue(away_enter)
-                away_exit = _pop_queue(away_exit)
-            elif (
-                et == "Leaves Game"
-                and tm == away_team
-                and p1 == away_exit[0]
-                and away_enter[0] in cur_away
-                and not_zero
-            ):
-                # entering player already on court — ignore the sub (R :934-944)
-                away_enter = _pop_queue(away_enter)
-                away_exit = _pop_queue(away_exit)
-            elif (
-                et == "Leaves Game"
-                and tm == home_team
-                and p1 == home_exit[0]
-                and home_enter[0] in cur_home
-                and not_zero
-            ):
-                home_enter = _pop_queue(home_enter)
-                home_exit = _pop_queue(home_exit)
-            r["home_lineup"] = cur_home
-            r["away_lineup"] = cur_away
+        start_clock = _mmss(reg_len if period <= n_reg else ot_len)
+        for side, team in (("home", home_team), ("away", away_team)):
+            walk = _period_lineups(
+                period_rows,
+                rows,
+                team,
+                previous[side],
+                start_clock,
+                period,
+                n_ot,
+                home=side == "home",
+                event_lineups=event_lineups,
+                placeholder=placeholder,
+            )
+            previous[side] = walk.carry
+            for row, five in zip(period_rows, walk.fives, strict=True):
+                row[f"{side}_lineup"] = five
 
     # -- garbage time (R :1016-1034), on the pre-freeze lineups -----------------
     game_home_starters = rows[0]["home_lineup"]

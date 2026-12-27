@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -42,7 +42,7 @@ _ID = re.compile(r"(^|_)(id|code)$")
 _TEXT_ID = re.compile(r"^now_id$|(^|_)code$")
 
 
-def _as_rows(raw: Any) -> List[Dict[str, Any]]:
+def _as_rows(raw: Any) -> list[dict[str, Any]]:
     if isinstance(raw, list):
         return [r for r in raw if isinstance(r, dict)]
     if not isinstance(raw, dict):
@@ -57,7 +57,7 @@ def _encode(value: Any) -> Any:
     return json.dumps(value, default=str) if isinstance(value, (list, dict)) else value
 
 
-def _to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
+def _to_frame(rows: list[dict[str, Any]]) -> pl.DataFrame:
     if not rows:
         return pl.DataFrame()
     pdf = _json_normalize(rows, sep="_")
@@ -92,10 +92,10 @@ def _to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
 
 @_data_only
 def parse_espn_content(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse an ESPN content.core v1 body into a tidy headlines frame.
 
     Args:

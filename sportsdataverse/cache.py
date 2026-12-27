@@ -71,7 +71,7 @@ import re
 import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 from requests import Request
 from requests.structures import CaseInsensitiveDict
@@ -119,7 +119,7 @@ _TIER_RULES = [
 ]
 
 
-def pick_ttl(url: str, today: Optional[datetime] = None) -> timedelta:
+def pick_ttl(url: str, today: datetime | None = None) -> timedelta:
     """Inspect a URL and return the appropriate cache TTL.
 
     Args:
@@ -170,8 +170,8 @@ def pick_ttl(url: str, today: Optional[datetime] = None) -> timedelta:
 
 _VALID_MODES = ("off", "memory", "filesystem")
 _MODE: str = "off"
-_MEMORY_CACHE: Dict[str, Dict[str, Any]] = {}
-_DEFAULT_TTL_OVERRIDE: Optional[timedelta] = None
+_MEMORY_CACHE: dict[str, dict[str, Any]] = {}
+_DEFAULT_TTL_OVERRIDE: timedelta | None = None
 
 
 def set_cache_mode(mode: str) -> None:
@@ -224,7 +224,7 @@ def _resolve_ttl(
     url: str,
     override: timedelta | float | None = None,
     *,
-    params: Optional[Dict[str, Any]] = None,
+    params: dict[str, Any] | None = None,
 ) -> timedelta:
     """Apply override → default-override → tier-rule fallback chain.
 
@@ -278,7 +278,7 @@ def _cache_dir() -> Path:
     return Path.home() / ".cache" / "sportsdataverse"
 
 
-def _cache_key(url: str, params: Optional[Dict[str, Any]] = None) -> str:
+def _cache_key(url: str, params: dict[str, Any] | None = None) -> str:
     """Stable filename-safe hash of (url, sorted-params)."""
     payload = url
     if params:
@@ -342,10 +342,10 @@ class CachedResponse:
 
 def cache_get(
     url: str,
-    params: Optional[Dict[str, Any]] = None,
+    params: dict[str, Any] | None = None,
     *,
     ttl: timedelta | float | None = None,
-) -> Optional[Dict[str, Any]]:
+) -> dict[str, Any] | None:
     """Fetch a cached body. Returns ``None`` on miss / expiry / mode=off."""
     if _MODE == "off":
         return None
@@ -381,7 +381,7 @@ def cache_get(
     return copy.deepcopy(entry.get("body")) if _MODE == "memory" else entry.get("body")
 
 
-def _scrub_body(node: Any, secrets: "list[str]") -> Any:
+def _scrub_body(node: Any, secrets: list[str]) -> Any:
     """Copy of ``node`` with the request's own credentials removed (the live response is untouched).
 
     Every string leaf has each collected credential value (:func:`_request_secrets`) replaced
@@ -401,7 +401,7 @@ def _scrub_body(node: Any, secrets: "list[str]") -> Any:
     return node
 
 
-def _request_secrets(url: str, params: Optional[Dict[str, Any]] = None) -> "list[str]":
+def _request_secrets(url: str, params: dict[str, Any] | None = None) -> list[str]:
     """The credential values a request carried: URL query pairs, key-as-path-segment, and
     ``params`` entries whose NAME ends in a credential name (``apiKey``, ``api_token``,
     ``user_key``, ...)."""
@@ -423,7 +423,7 @@ def _request_secrets(url: str, params: Optional[Dict[str, Any]] = None) -> "list
 
 def cache_set(
     url: str,
-    params: Optional[Dict[str, Any]],
+    params: dict[str, Any] | None,
     body: Any,
     *,
     ttl: timedelta | float | None = None,
@@ -461,9 +461,9 @@ def cache_set(
 
 def clear_cache(
     *,
-    url: Optional[str] = None,
-    params: Optional[Dict[str, Any]] = None,
-    pattern: Optional[str] = None,
+    url: str | None = None,
+    params: dict[str, Any] | None = None,
+    pattern: str | None = None,
 ) -> int:
     """Invalidate cached entries.
 
@@ -537,7 +537,7 @@ def _drop_matching(glob: str) -> int:
     return 0
 
 
-def cache_stats() -> Dict[str, Any]:
+def cache_stats() -> dict[str, Any]:
     """Return a snapshot of the cache for debugging / inspection.
 
     Cheap — doesn't read the cached bodies, just counts + sizes.
@@ -547,7 +547,7 @@ def cache_stats() -> Dict[str, Any]:
             entries, or cache files in filesystem mode) and ``disk_bytes`` (total size of those files;
             0 unless the mode is ``"filesystem"``).
     """
-    out: Dict[str, Any] = {"mode": _MODE, "entries": 0, "disk_bytes": 0}
+    out: dict[str, Any] = {"mode": _MODE, "entries": 0, "disk_bytes": 0}
     if _MODE == "memory":
         out["entries"] = len(_MEMORY_CACHE)
     elif _MODE == "filesystem":

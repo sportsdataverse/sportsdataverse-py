@@ -13,12 +13,12 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 314,
+      "value": 312,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
     "functions_over_200_lines": {
-      "value": 56,
+      "value": 42,
       "better": "lower",
       "label": "Functions over 200 lines"
     },
@@ -33,12 +33,12 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1384,
+      "value": 1385,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
     "lint_outdated_syntax": {
-      "value": 10826,
+      "value": 6707,
       "better": "lower",
       "label": "Outdated syntax a newer Python spells shorter (ruff UP)"
     },
@@ -78,7 +78,7 @@
       "label": "Ruff-specific correctness and style rules (ruff RUF, without RUF100)"
     },
     "lint_stale_noqa_comments": {
-      "value": 4,
+      "value": 3,
       "better": "lower",
       "label": "noqa comments naming an enabled rule that never fires (ruff RUF100)"
     },
@@ -98,22 +98,22 @@
       "label": "Local variables assigned but never used (ruff F841)"
     },
     "lint_too_complex_functions": {
-      "value": 223,
+      "value": 221,
       "better": "lower",
       "label": "Functions over complexity 10 (ruff C901)"
     },
     "lint_too_many_branches": {
-      "value": 123,
+      "value": 118,
       "better": "lower",
       "label": "Functions with over 12 branches (ruff PLR0912)"
     },
     "lint_too_many_statements": {
-      "value": 68,
+      "value": 66,
       "better": "lower",
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1318,
+      "value": 1319,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -950,6 +950,7 @@
       "sportsdataverse/mbb/__init__.py",
       "sportsdataverse/mbb/_exports.py",
       "sportsdataverse/mbb/_ncaa_browser_profiles.py",
+      "sportsdataverse/mbb/_ncaa_transport.py",
       "sportsdataverse/mbb/_offensive_shooting.py",
       "sportsdataverse/mbb/kenpom_runtime.py",
       "sportsdataverse/mbb/mbb_adjusted_breakdowns.py",
@@ -1772,7 +1773,6 @@
       "tools/quality_scoreboard.py",
       "tools/validation/box_audit.py",
       "tools/validation/box_audit_summary.py",
-      "tools/validation/release_check.py",
       "tools/validation/cfb_ratings_conformal.py",
       "tools/validation/checks/boundary_leakage.py",
       "tools/validation/checks/constant_column.py",
@@ -1787,9 +1787,10 @@
       "tools/validation/lint/leakage_r.py",
       "tools/validation/nfl_rebuild.py",
       "tools/validation/oracles.py",
-      "tools/validation/registry.py"
+      "tools/validation/registry.py",
+      "tools/validation/release_check.py"
     ],
-    "mypy_provenance": "Protect all 1,383 explicit mypy targets, including 1,318 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,385 explicit mypy targets, including 1,319 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

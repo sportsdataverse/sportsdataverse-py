@@ -35,7 +35,7 @@ malformed payload, snake_cased columns.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -56,9 +56,9 @@ _BOOK_KEY = "orderbook_fp"
 _BOOK_SIDES = {"yes_dollars": "yes", "no_dollars": "no"}
 
 
-def _book_rows(book: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _book_rows(book: dict[str, Any]) -> list[dict[str, Any]]:
     """One row per price level: side, price, size -- prices stay strings."""
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for key, side in _BOOK_SIDES.items():
         for level in book.get(key) or []:
             if isinstance(level, (list, tuple)) and len(level) >= 2:
@@ -66,7 +66,7 @@ def _book_rows(book: Dict[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
-def _as_rows(raw: Any) -> List[Dict[str, Any]]:
+def _as_rows(raw: Any) -> list[dict[str, Any]]:
     """Apply the module row rule; ``[]`` for anything unusable."""
     if isinstance(raw, list):
         return [r for r in raw if isinstance(r, dict)]
@@ -89,16 +89,16 @@ def _as_rows(raw: Any) -> List[Dict[str, Any]]:
     return []
 
 
-def _to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
+def _to_frame(rows: list[dict[str, Any]]) -> pl.DataFrame:
     return _normalize_rows(rows, text_ids=_ID)
 
 
 @_data_only
 def parse_kalshi(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse any Kalshi market-data body into a tidy frame.
 
     Args:

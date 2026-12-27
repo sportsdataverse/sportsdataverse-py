@@ -116,7 +116,7 @@ df = fox_mlb_league_header()
 
 ### fox_mlb_league_leaders {#fox_mlb_league_leaders}
 
-`fox_mlb_league_leaders(category: 'str' = 'batting', who: 'str' = 'player', page: 'int' = 0, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mlb_league_leaders(category: 'str' = 'batting', who: 'str' = 'player', page: 'int' = 0, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MLB statistical leaders (`stats-con`); who=player|team.
 
@@ -375,7 +375,7 @@ df = fox_mlb_league_stat_leaders()
 
 ### fox_mlb_odds {#fox_mlb_odds}
 
-`fox_mlb_odds(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mlb_odds(game_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MLB game odds six-pack (run line / to-win / total per team).
 
@@ -383,7 +383,7 @@ MLB game odds six-pack (run line / to-win / total per team).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `Union[int, str]` |  | Fox Bifrost event id. |
+| `game_id` | `int \| str` |  | Fox Bifrost event id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the six-pack market to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -476,7 +476,7 @@ df = fox_mlb_scores_segment("...")
 
 ### fox_mlb_standings {#fox_mlb_standings}
 
-`fox_mlb_standings(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mlb_standings(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MLB standings for a team's division/league.
 
@@ -484,7 +484,7 @@ MLB standings for a team's division/league.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the standings tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -528,7 +528,7 @@ df = fox_mlb_standings("...")
 
 ### fox_mlb_team_gamelog {#fox_mlb_team_gamelog}
 
-`fox_mlb_team_gamelog(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mlb_team_gamelog(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MLB team game log (long: one row per game-stat).
 
@@ -536,7 +536,7 @@ MLB team game log (long: one row per game-stat).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten to long form; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -583,7 +583,7 @@ df = fox_mlb_team_header("...")
 
 ### fox_mlb_team_roster {#fox_mlb_team_roster}
 
-`fox_mlb_team_roster(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mlb_team_roster(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MLB team roster (one row per player).
 
@@ -591,7 +591,7 @@ MLB team roster (one row per player).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the position-group tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -620,7 +620,7 @@ df = fox_mlb_team_roster("...")
 
 ### fox_mlb_team_stats {#fox_mlb_team_stats}
 
-`fox_mlb_team_stats(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_mlb_team_stats(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 MLB team stat leaders by category.
 
@@ -628,7 +628,7 @@ MLB team stat leaders by category.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the leader sections to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 

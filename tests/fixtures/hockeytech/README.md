@@ -56,3 +56,10 @@ to pin `hockeytech_api`'s error vocabulary:
 
 Refresh: re-run `tests/fixtures/hockeytech/_capture.py` (committed in task A1.3)
 against a completed game.
+
+The 2025-26 regular season standings were fetched on 2026-12-27 through the
+league readers from HockeyTech `statviewfeed/teams` (overall, by division,
+sorted by points). The untrimmed responses, with JSONP removed, are
+`ahl_standings_90.json`, `echl_standings_73.json`, `ohl_standings_83.json`
+and `qmjhl_standings_211.json`. The season IDs come from each league's
+`modulekit/seasons` capture.

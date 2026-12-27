@@ -590,9 +590,8 @@ def parse_fpi(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | p
 
     The per-team ``categories`` blocks carry ``values`` as POSITIONAL arrays and
     leave ``names`` null, so the labels are taken from the TOP-LEVEL ``categories``
-    metadata and zipped by index. Zipping is length-guarded: ESPN has shipped a
-    category whose value array is shorter than its name list, and a naive
-    ``zip`` would silently shift every subsequent field onto the wrong label.
+    metadata. Pair only the shared prefix within each category. ESPN can send
+    fewer values than names, and the next category must restart at index zero.
 
     ``fpirank`` appears in both the ``fpi`` and ``resume`` categories; the second
     occurrence is suffixed rather than overwriting the first, so neither is lost.
@@ -619,8 +618,7 @@ def parse_fpi(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | p
         for cat in entry.get("categories") or []:
             names = cat.get("names") or names_by_cat.get(cat.get("name")) or []
             values = cat.get("values") or []
-            # length-guard: never let a short value array shift labels
-            for name, value in zip(names, values):
+            for name, value in zip(names, values, strict=False):
                 key = underscore(str(name))
                 if key in row:
                     key = f"{key}_{underscore(str(cat.get('name') or 'x'))}"
@@ -2572,7 +2570,8 @@ def parse_summary_boxscore_player(payload: Dict, return_as_pandas: bool = False)
                     },
                 )
                 stats = athlete_row.get("stats") or []
-                for k, v in zip(keys, stats):
+                # Keep partial or DNP rows even if a player lacks trailing stats.
+                for k, v in zip(keys, stats, strict=False):
                     row[k] = v
                 row.update(_athlete_named_stats(athlete_row))
                 rows.append(row)

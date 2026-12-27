@@ -33,7 +33,7 @@ from __future__ import annotations
 import functools
 import logging
 import os
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.dl_utils import download
@@ -66,7 +66,7 @@ def _strip(obj: Any) -> Any:
     return obj
 
 
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Any:
+def _fetch(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> Any:
     """One GET on the throttled :data:`SESSION` (every retry waits too), through ``$KHL_WEBCASTER_PROXY`` when set."""
     kwargs.setdefault("session", SESSION)
     proxy = os.environ.get(PROXY_ENV, "").strip()
@@ -84,7 +84,7 @@ def _fetch(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> 
 
 @functools.lru_cache(maxsize=1)
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-1)
-def season_table() -> Tuple[Dict[str, Any], ...]:
+def season_table() -> tuple[dict[str, Any], ...]:
     """Every regular-season and playoff stage, from ``data.json`` ``stages_v2`` (cached in-process).
 
     Returns:
@@ -109,7 +109,7 @@ def season_table() -> Tuple[Dict[str, Any], ...]:
     return tuple(rows)
 
 
-def stage_for(season: Any, stage: Optional[str] = "regular") -> Dict[str, Any]:
+def stage_for(season: Any, stage: str | None = "regular") -> dict[str, Any]:
     """The stage of a season: its webcaster ``stage_id`` and khl.ru ``tournament_id``.
 
     Args:
@@ -146,7 +146,7 @@ def stage_for(season: Any, stage: Optional[str] = "regular") -> Dict[str, Any]:
     )
 
 
-def _check(url: str, raw: Any, params: Dict[str, Any]) -> None:
+def _check(url: str, raw: Any, params: dict[str, Any]) -> None:
     """Raise on an error envelope or on a body scoped to something other than the request."""
     where = _rt._where(url)
     if isinstance(raw, dict) and raw and set(raw) <= _ERROR_KEYS and "error" in raw:
@@ -179,7 +179,7 @@ def _check(url: str, raw: Any, params: Dict[str, Any]) -> None:
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a webcaster route as JSON (``season`` / ``stage`` resolved to ``stage_id``), then verify it.
 
     Args:

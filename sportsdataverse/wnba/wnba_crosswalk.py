@@ -14,7 +14,7 @@ Public surface:
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -93,8 +93,8 @@ _STATS_SCHEMA = {
 
 def _assemble_team_crosswalk(
     espn: pl.DataFrame,
-    stats: Optional[pl.DataFrame],
-    fox: Optional[pl.DataFrame],
+    stats: pl.DataFrame | None,
+    fox: pl.DataFrame | None,
     season: int,
 ) -> pl.DataFrame:
     """Pure assembler behind :func:`wnba_team_crosswalk` (no network).
@@ -186,7 +186,7 @@ def _assemble_schedule_crosswalk(
     Returns:
         ``pl.DataFrame`` with :data:`SCHEDULE_COLUMNS`.
     """
-    resolve: Dict[str, int] = {}
+    resolve: dict[str, int] = {}
     for stats_id, espn_id in zip(
         team_xwalk.select(str_id(team_xwalk, "wnba_team_id")).to_series().to_list(),
         team_xwalk["espn_team_id"].to_list(),
@@ -242,14 +242,14 @@ def _assemble_schedule_crosswalk(
 
 
 def wnba_team_crosswalk(
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
-    stats: Optional[pl.DataFrame] = None,
-    fox: Optional[pl.DataFrame] = None,
+    stats: pl.DataFrame | None = None,
+    fox: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
     yahoo: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Build the WNBA cross-source team crosswalk (ESPN / WNBA Stats / Fox / Yahoo).
 
     One row per ESPN team, keyed on ``espn_team_id``. The Stats side is
@@ -328,15 +328,15 @@ def wnba_team_crosswalk(
 
 
 def wnba_schedule_crosswalk(
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
-    stats_games: Optional[pl.DataFrame] = None,
+    stats_games: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
     strict: bool = False,
     fox: bool = False,
     yahoo: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Build the WNBA cross-source schedule crosswalk (ESPN / WNBA Stats / Fox / Yahoo).
 
     One row per game, joined on ``(game_date, home_espn_team_id,
@@ -410,13 +410,13 @@ def wnba_schedule_crosswalk(
 
 
 def wnba_player_crosswalk(
-    season: Optional[int] = None,
+    season: int | None = None,
     min_confidence: float = 0.92,
     *,
     return_as_pandas: bool = False,
     strict: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Build the WNBA cross-source player crosswalk (ESPN / WNBA Stats / Fox).
 
     One row per ESPN athlete per team. ``match_method`` / ``match_confidence``
@@ -477,7 +477,7 @@ def wnba_player_crosswalk(
 
     season = int(season) if season is not None else most_recent_wnba_season()
     team_xwalk = wnba_team_crosswalk(season=season, **kwargs)
-    frames: List[pl.DataFrame] = []
+    frames: list[pl.DataFrame] = []
     espn_tally = FetchTally("espn_wnba_team_roster", strict=strict)
     fox_tally = FetchTally("fox_wnba_team_roster", strict=strict)
     for row in team_xwalk.iter_rows(named=True):
@@ -517,14 +517,14 @@ def wnba_crosswalks_from_archive(
     season: int,
     espn_schedule: pl.DataFrame,
     espn_game_rosters: pl.DataFrame,
-    stats_dir: Union[str, Path],
+    stats_dir: str | Path,
     min_confidence: float = 0.92,
     *,
     fox: bool = False,
     fox_games: bool = False,
     yahoo: bool = False,
-    alt_root: Optional[Union[str, Path]] = None,
-) -> Dict[str, pl.DataFrame]:
+    alt_root: str | Path | None = None,
+) -> dict[str, pl.DataFrame]:
     """Build the WNBA team, schedule and player crosswalks for a past season, offline.
 
     The live builders read current-season endpoints, so they cannot produce

@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Basketball-Reference — f
 
 ### bref_awards {#bref_awards}
 
-`bref_awards(season: 'Optional[int]' = None, *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`bref_awards(season: 'int | None' = None, *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 End-of-season award voting, all awards stacked into one frame.
 
@@ -19,7 +19,7 @@ page, so none is guessed at here.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season in 4-digit ending-year format. Defaults to the current NBA season. |
+| `season` | `int \| None` | `None` | Season in 4-digit ending-year format. Defaults to the current NBA season. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 | `proxy` | `Any` | `None` | Proxy configuration in the `requests` `proxies=` shape. |
 
@@ -65,7 +65,7 @@ df.filter(pl.col("award") == "mvp").sort("award_share", descending=True).head()
 
 ### bref_draft {#bref_draft}
 
-`bref_draft(season: 'Optional[int]' = None, *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`bref_draft(season: 'int | None' = None, *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 NBA draft results with each pick's career totals and advanced metrics.
 
@@ -75,7 +75,7 @@ Port of hoopR's `bref_draft()`. NBA only.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Draft year (e.g. `2024`). Defaults to the current NBA season. |
+| `season` | `int \| None` | `None` | Draft year (e.g. `2024`). Defaults to the current NBA season. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 | `proxy` | `Any` | `None` | Proxy configuration in the `requests` `proxies=` shape. |
 
@@ -244,7 +244,7 @@ df.filter(pl.col("year_max") >= 2024).select(["player", "player_id"]).head()
 
 ### bref_player_game_log {#bref_player_game_log}
 
-`bref_player_game_log(player_id: 'str', season: 'Optional[int]' = None, *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`bref_player_game_log(player_id: 'str', season: 'int | None' = None, *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 A player's regular-season game-by-game log.
 
@@ -256,7 +256,7 @@ same page (`player_game_log_post`) is not wrapped, matching the R surface.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `player_id` | `str` |  | Basketball-Reference player id slug -- the id in the player's URL, e.g. `jokicni01` from `/players/j/jokicni01.html`. Use `bref_player_bios` as the id dictionary. |
-| `season` | `Optional[int]` | `None` | Season in 4-digit ending-year format. Defaults to the current NBA season. |
+| `season` | `int \| None` | `None` | Season in 4-digit ending-year format. Defaults to the current NBA season. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 | `proxy` | `Any` | `None` | Proxy configuration in the `requests` `proxies=` shape. |
 
@@ -328,7 +328,7 @@ df.select(["date", "opp", "pts", "trb", "ast"]).head()
 
 ### bref_team_roster {#bref_team_roster}
 
-`bref_team_roster(team: 'str', season: 'Optional[int]' = None, *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`bref_team_roster(team: 'str', season: 'int | None' = None, *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 A team's roster for one season.
 
@@ -339,7 +339,7 @@ Port of hoopR's `bref_team_roster()`. NBA only.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `team` | `str` |  | Basketball-Reference team abbreviation (`BOS`, `LAL`, `GSW`). Historical franchises use their era code (`NJN`, `SEA`). |
-| `season` | `Optional[int]` | `None` | Season in 4-digit ending-year format. Defaults to the current NBA season. |
+| `season` | `int \| None` | `None` | Season in 4-digit ending-year format. Defaults to the current NBA season. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 | `proxy` | `Any` | `None` | Proxy configuration in the `requests` `proxies=` shape. |
 

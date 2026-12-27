@@ -294,7 +294,7 @@ rows = ncaa_lineup_count_rows(load_ncaa_mbb_pbp(2025))
 
 ### ncaa_mbb_lineups {#ncaa_mbb_lineups}
 
-`ncaa_mbb_lineups(pbp: 'pl.DataFrame', *, include_transition: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`ncaa_mbb_lineups(pbp: 'pl.DataFrame', *, include_transition: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Aggregate bigballR-contract play-by-play into per-lineup stats.
 
@@ -414,7 +414,7 @@ lineups.filter(pl.col("mins") > 10).sort("netrtg", descending=True).head()
 
 ### ncaa_mbb_on_off {#ncaa_mbb_on_off}
 
-`ncaa_mbb_on_off(players: 'Union[str, Sequence[str]]', lineups: 'pl.DataFrame', *, included: 'Union[str, Sequence[str], None]' = None, excluded: 'Union[str, Sequence[str], None]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`ncaa_mbb_on_off(players: 'str | Sequence[str]', lineups: 'pl.DataFrame', *, included: 'str | Sequence[str] | None' = None, excluded: 'str | Sequence[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Team stats for every on/off combination of the given players.
 
@@ -435,10 +435,10 @@ included player on another team would leak that team's lineups in.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `players` | `Union[str, Sequence[str]]` |  | Player name(s) to split on (the `Status` axis). |
+| `players` | `str \| Sequence[str]` |  | Player name(s) to split on (the `Status` axis). |
 | `lineups` | `DataFrame` |  | Lineups frame from `ncaa_mbb_lineups`. |
-| `included` | `Union[str, Sequence[str], None]` | `None` | Optional membership filter forwarded to `ncaa_mbb_player_lineups` (replaces the team filter). |
-| `excluded` | `Union[str, Sequence[str], None]` | `None` | Optional membership filter forwarded to `ncaa_mbb_player_lineups` (replaces the team filter). |
+| `included` | `str \| Sequence[str] \| None` | `None` | Optional membership filter forwarded to `ncaa_mbb_player_lineups` (replaces the team filter). |
+| `excluded` | `str \| Sequence[str] \| None` | `None` | Optional membership filter forwarded to `ncaa_mbb_player_lineups` (replaces the team filter). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -542,7 +542,7 @@ split.select("status", "netrtg")
 
 ### ncaa_mbb_player_combos {#ncaa_mbb_player_combos}
 
-`ncaa_mbb_player_combos(lineups: 'pl.DataFrame', *, n: 'int' = 2, min_mins: 'float' = 0, included: 'Union[str, Sequence[str], None]' = None, excluded: 'Union[str, Sequence[str], None]' = None, include_transition: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`ncaa_mbb_player_combos(lineups: 'pl.DataFrame', *, n: 'int' = 2, min_mins: 'float' = 0, included: 'str | Sequence[str] | None' = None, excluded: 'str | Sequence[str] | None' = None, include_transition: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Team stats for every n-player combination on the court together.
 
@@ -567,8 +567,8 @@ which is the only R-reachable behavior.
 | `lineups` | `DataFrame` |  | Lineups frame from `ncaa_mbb_lineups`. |
 | `n` | `int` | `2` | Combination size, 1-5. |
 | `min_mins` | `float` | `0` | Keep combos with total on-court minutes strictly greater than this (summed over the rounded per-lineup `mins`). |
-| `included` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must be on the court in every lineup considered. |
-| `excluded` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must be off the court in every lineup considered. |
+| `included` | `str \| Sequence[str] \| None` | `None` | Player name(s) that must be on the court in every lineup considered. |
+| `excluded` | `str \| Sequence[str] \| None` | `None` | Player name(s) that must be off the court in every lineup considered. |
 | `include_transition` | `bool` | `False` | Re-derive the `_trans`/`_half` ratio surface (requires a transition lineups frame; forced `False` otherwise). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
@@ -675,7 +675,7 @@ duos.sort("netrtg", descending=True).head()
 
 ### ncaa_mbb_player_lineups {#ncaa_mbb_player_lineups}
 
-`ncaa_mbb_player_lineups(lineups: 'pl.DataFrame', *, included: 'Union[str, Sequence[str], None]' = None, excluded: 'Union[str, Sequence[str], None]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`ncaa_mbb_player_lineups(lineups: 'pl.DataFrame', *, included: 'str | Sequence[str] | None' = None, excluded: 'str | Sequence[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Filter a lineups frame by on-court player membership.
 
@@ -691,8 +691,8 @@ first five columns); row order is preserved.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `lineups` | `DataFrame` |  | Lineups frame from `ncaa_mbb_lineups` (any frame with `p1..p5` works). |
-| `included` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must ALL be on the court. |
-| `excluded` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must NONE be on the court. |
+| `included` | `str \| Sequence[str] \| None` | `None` | Player name(s) that must ALL be on the court. |
+| `excluded` | `str \| Sequence[str] \| None` | `None` | Player name(s) that must NONE be on the court. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**

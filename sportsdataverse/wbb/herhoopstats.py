@@ -27,7 +27,7 @@ player names.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Dict, Optional
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -83,8 +83,8 @@ _ROSTER_SCHEMA = {
 
 
 def herhoopstats_login(
-    email: Optional[str] = None,
-    password: Optional[str] = None,
+    email: str | None = None,
+    password: str | None = None,
     *,
     proxy: Any = None,
 ) -> requests.Session:
@@ -136,12 +136,12 @@ def has_herhoopstats_login() -> bool:
     return has_credentials(HERHOOPSTATS)
 
 
-def _page(path: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> str:
+def _page(path: str, params: dict[str, Any] | None = None, **kwargs: Any) -> str:
     """GET one authenticated Her Hoop Stats page and return its HTML."""
     return get_html(HERHOOPSTATS, path, params, **kwargs)
 
 
-def _largest(tables: Dict[str, Any]) -> Any:
+def _largest(tables: dict[str, Any]) -> Any:
     """The table with the most rows, or an empty frame when there are none.
 
     Her Hoop Stats member pages render several tables (nav, summary, the data);
@@ -152,7 +152,7 @@ def _largest(tables: Dict[str, Any]) -> Any:
     return max(tables.values(), key=len)
 
 
-def _team_links(html: str, n_rows: int) -> Optional[list[Optional[str]]]:
+def _team_links(html: str, n_rows: int) -> list[str | None] | None:
     """Per-row team-page hrefs from the research table, or ``None`` if unusable.
 
     Team pages are reachable ONLY through these links -- there is no id scheme to
@@ -180,7 +180,7 @@ def _team_links(html: str, n_rows: int) -> Optional[list[Optional[str]]]:
     if table is None:
         return None
     body = table.find("tbody") or table
-    links: list[Optional[str]] = []
+    links: list[str | None] = []
     for row in body.find_all("tr"):
         href = next(
             (a.get("href") for a in row.find_all("a") if "/team/" in (a.get("href") or "")),
@@ -192,11 +192,11 @@ def _team_links(html: str, n_rows: int) -> Optional[list[Optional[str]]]:
 
 def herhoopstats_teams(
     min_season: int,
-    max_season: Optional[int] = None,
+    max_season: int | None = None,
     division: int = 1,
     *,
-    email: Optional[str] = None,
-    password: Optional[str] = None,
+    email: str | None = None,
+    password: str | None = None,
     return_as_pandas: bool = False,
     **kwargs: Any,
 ) -> pl.DataFrame | pd.DataFrame:
@@ -269,11 +269,11 @@ def herhoopstats_teams(
 def herhoopstats_team_stats(
     team_link: str,
     *,
-    email: Optional[str] = None,
-    password: Optional[str] = None,
+    email: str | None = None,
+    password: str | None = None,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Dict[str, pl.DataFrame | pd.DataFrame]:
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Every table on one Her Hoop Stats team page.
 
     Port of wehoop's ``hhs_team_stats()``, which keeps only the tallest table.
@@ -311,8 +311,8 @@ def herhoopstats_team_stats(
 def herhoopstats_team_roster(
     team_link: str,
     *,
-    email: Optional[str] = None,
-    password: Optional[str] = None,
+    email: str | None = None,
+    password: str | None = None,
     return_as_pandas: bool = False,
     **kwargs: Any,
 ) -> pl.DataFrame | pd.DataFrame:

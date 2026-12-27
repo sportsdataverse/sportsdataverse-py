@@ -65,7 +65,6 @@ import logging
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List, Union
 
 import polars as pl
 
@@ -103,7 +102,7 @@ _PAIR_KEYS = ["game_date", "team_lo", "team_hi"]
 _SINGLE_KEYS = ["game_date", "espn_team_id"]
 
 
-def xwalk_path(root: Union[str, Path], league: str, season: int) -> Path:
+def xwalk_path(root: str | Path, league: str, season: int) -> Path:
     """``{root}/{league}/xwalk/espn_game_id/{season}.json``."""
     return Path(root) / league / "xwalk" / "espn_game_id" / f"{season}.json"
 
@@ -113,7 +112,7 @@ def _utf8_id(column: str) -> pl.Expr:
     return pl.col(column).cast(pl.Int64).cast(pl.Utf8)
 
 
-def _pair_bounds() -> "tuple[pl.Expr, pl.Expr]":
+def _pair_bounds() -> tuple[pl.Expr, pl.Expr]:
     return (
         pl.min_horizontal("home_espn_team_id", "away_espn_team_id").alias("team_lo"),
         pl.max_horizontal("home_espn_team_id", "away_espn_team_id").alias("team_hi"),
@@ -128,7 +127,7 @@ def _scores(frame: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def ncaa_schedule_side(root: Union[str, Path], league: str, season: int) -> pl.DataFrame:
+def ncaa_schedule_side(root: str | Path, league: str, season: int) -> pl.DataFrame:
     """One row per contest: ``contest_id``, ``game_date``, both ESPN team ids, both scores.
 
     Empty frame (documented schema) when the season's schedules tree was never
@@ -304,7 +303,7 @@ def espn_schedule_side(league: str, season: int) -> pl.DataFrame:
     )
 
 
-def _unambiguous(frame: pl.DataFrame, keys: List[str]) -> pl.DataFrame:
+def _unambiguous(frame: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
     """``keys -> espn_game_id``, keeping only keys that resolve to exactly one game."""
     return (
         frame.group_by(keys)
@@ -318,8 +317,8 @@ def _unambiguous(frame: pl.DataFrame, keys: List[str]) -> pl.DataFrame:
 
 
 def _apply_tier(
-    pending: pl.DataFrame, lookup: pl.DataFrame, keys: List[str], method: str
-) -> "tuple[pl.DataFrame, pl.DataFrame]":
+    pending: pl.DataFrame, lookup: pl.DataFrame, keys: list[str], method: str
+) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Left-join *pending* against *lookup*; return ``(matched, still_pending)``."""
     for k in keys:  # CLAUDE.md id discipline: a dtype mismatch here would match nothing, silently
         assert pending.schema[k] == lookup.schema[k], f"{k}: {pending.schema[k]} vs {lookup.schema[k]}"
@@ -387,7 +386,7 @@ def _match_finals(ncaa: pl.DataFrame, espn: pl.DataFrame, result: pl.DataFrame) 
     )
 
 
-def build_season_xwalk(root: Union[str, Path], league: str, season: int) -> pl.DataFrame:
+def build_season_xwalk(root: str | Path, league: str, season: int) -> pl.DataFrame:
     """``contest_id -> espn_game_id`` for one season, with the tier that matched it.
 
     Returns:
@@ -450,7 +449,7 @@ def build_season_xwalk(root: Union[str, Path], league: str, season: int) -> pl.D
     )
 
     pending = ncaa
-    matched: List[pl.DataFrame] = []
+    matched: list[pl.DataFrame] = []
     for method, keys, lookup_fn, extra in tiers:
         if pending.height == 0:
             break
@@ -492,7 +491,7 @@ def build_season_xwalk(root: Union[str, Path], league: str, season: int) -> pl.D
     return result.sort("contest_id")
 
 
-def write_season_xwalk(root: Union[str, Path], league: str, season: int, frame: pl.DataFrame) -> Path:
+def write_season_xwalk(root: str | Path, league: str, season: int, frame: pl.DataFrame) -> Path:
     """Write *frame* to :func:`xwalk_path` as plain utf-8 JSON (atomic)."""
     path = xwalk_path(root, league, season)
     with staged_file(path) as tmp:
@@ -507,7 +506,7 @@ def write_season_xwalk(root: Union[str, Path], league: str, season: int, frame: 
 
 
 @lru_cache(maxsize=8)
-def load_espn_game_index(root: str, league: str, season: int) -> Dict[str, str]:
+def load_espn_game_index(root: str, league: str, season: int) -> dict[str, str]:
     """``{contest_id: espn_game_id}`` for one season -- offline, cached.
 
     Unmatched contests are omitted (the caller emits NULL for them), and a
@@ -605,7 +604,7 @@ def stamp_parsed(root: str | Path, league: str, season: int) -> int:
     return stamped
 
 
-def summarize(frame: pl.DataFrame) -> Dict[str, int]:
+def summarize(frame: pl.DataFrame) -> dict[str, int]:
     """Per-tier hit counts + the unmatched residue, for the build log."""
     counts = {m: 0 for m in MATCH_METHODS}
     if frame.height:

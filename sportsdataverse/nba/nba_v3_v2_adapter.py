@@ -663,9 +663,8 @@ def _secondary_fields(
 
     Returns:
         ``(id_str, name, team_id_str, team_city, team_nickname,
-        team_tricode)``. All ``None`` when there is no secondary player for
-        this action/slot, or when the id has no roster entry (only
-        ``id_str`` is then populated).
+        team_tricode)``. An absent participant yields all nulls. An id
+        missing from the roster still populates ``id_str`` alone.
     """
     if action_number is None:
         return (None, None, None, None, None, None)
@@ -679,6 +678,18 @@ def _secondary_fields(
     team_id = info.get("team_id")
     team_id_str = str(int(team_id)) if team_id is not None else None
     return (id_str, info.get("full_name"), team_id_str, info.get("city"), info.get("nickname"), info.get("tricode"))
+
+
+def _secondary_columns(kept: List[dict], secondary: Dict[int, dict], roster: Dict[int, dict]) -> List[pl.Series]:
+    """Map each retained action to both secondary slots in event order, including team-only rows."""
+    suffixes = ("id", "name", "team_id", "team_city", "team_nickname", "team_abbreviation")
+    columns = []
+    for slot in ("player2", "player3"):
+        key = f"{slot}_id"
+        schema = {f"{slot}_{suffix}": pl.Utf8 for suffix in suffixes}
+        rows = [_secondary_fields(action.get("actionNumber"), key, secondary, roster) for action in kept]
+        columns.extend(pl.DataFrame(rows, schema=schema, orient="row").get_columns())
+    return columns
 
 
 def _empty_v2_frame() -> pl.DataFrame:
@@ -870,51 +881,7 @@ def nba_v3_to_v2_pbp(
         pl.lit(None, dtype=pl.Utf8).alias("person3type"),
     )
 
-    # player2 / player3: id straight from Task 2's extraction, enriched via
-    # roster BY ID -- never re-resolved by name (the deliberate divergence).
-    p2_id: List[Optional[str]] = []
-    p2_name: List[Optional[str]] = []
-    p2_team_id: List[Optional[str]] = []
-    p2_city: List[Optional[str]] = []
-    p2_nick: List[Optional[str]] = []
-    p2_abbr: List[Optional[str]] = []
-    p3_id: List[Optional[str]] = []
-    p3_name: List[Optional[str]] = []
-    p3_team_id: List[Optional[str]] = []
-    p3_city: List[Optional[str]] = []
-    p3_nick: List[Optional[str]] = []
-    p3_abbr: List[Optional[str]] = []
-    for action in kept:
-        action_number = action.get("actionNumber")
-        i2, n2, t2, c2, k2, a2 = _secondary_fields(action_number, "player2_id", secondary, roster)
-        p2_id.append(i2)
-        p2_name.append(n2)
-        p2_team_id.append(t2)
-        p2_city.append(c2)
-        p2_nick.append(k2)
-        p2_abbr.append(a2)
-        i3, n3, t3, c3, k3, a3 = _secondary_fields(action_number, "player3_id", secondary, roster)
-        p3_id.append(i3)
-        p3_name.append(n3)
-        p3_team_id.append(t3)
-        p3_city.append(c3)
-        p3_nick.append(k3)
-        p3_abbr.append(a3)
-
-    df = df.with_columns(
-        pl.Series("player2_id", p2_id, dtype=pl.Utf8),
-        pl.Series("player2_name", p2_name, dtype=pl.Utf8),
-        pl.Series("player2_team_id", p2_team_id, dtype=pl.Utf8),
-        pl.Series("player2_team_city", p2_city, dtype=pl.Utf8),
-        pl.Series("player2_team_nickname", p2_nick, dtype=pl.Utf8),
-        pl.Series("player2_team_abbreviation", p2_abbr, dtype=pl.Utf8),
-        pl.Series("player3_id", p3_id, dtype=pl.Utf8),
-        pl.Series("player3_name", p3_name, dtype=pl.Utf8),
-        pl.Series("player3_team_id", p3_team_id, dtype=pl.Utf8),
-        pl.Series("player3_team_city", p3_city, dtype=pl.Utf8),
-        pl.Series("player3_team_nickname", p3_nick, dtype=pl.Utf8),
-        pl.Series("player3_team_abbreviation", p3_abbr, dtype=pl.Utf8),
-    )
+    df = df.with_columns(_secondary_columns(kept, secondary, roster))
 
     # video_available_flag = str(video_available).
     df = df.with_columns(pl.col("video_available").cast(pl.Utf8).alias("video_available_flag"))

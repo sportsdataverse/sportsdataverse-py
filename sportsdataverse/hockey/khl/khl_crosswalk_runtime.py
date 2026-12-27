@@ -9,7 +9,7 @@ from those and nothing is guessed: a team-season id that maps to two clubs raise
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Set, Union
+from typing import Any, Union
 
 import pandas as pd
 import polars as pl
@@ -58,7 +58,7 @@ def khl_club_crosswalk_from_frames(*frames: Any, return_as_pandas: bool = False)
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    rows: Set[tuple] = set()
+    rows: set[tuple] = set()
     for frame in frames:
         df = pl.from_pandas(frame) if isinstance(frame, pd.DataFrame) else frame
         if not isinstance(df, pl.DataFrame) or "tournament_id" not in df.columns:
@@ -67,8 +67,8 @@ def khl_club_crosswalk_from_frames(*frames: Any, return_as_pandas: bool = False)
             if club in df.columns and season_id in df.columns:
                 sub = df.select("tournament_id", club, season_id).drop_nulls()
                 rows.update((int(t), int(c), int(s)) for t, c, s in sub.iter_rows())
-    by_season: Dict[tuple, int] = {}
-    by_club: Dict[tuple, int] = {}
+    by_season: dict[tuple, int] = {}
+    by_club: dict[tuple, int] = {}
     for t, c, s in rows:
         if by_season.setdefault((t, s), c) != c or by_club.setdefault((t, c), s) != s:
             raise ValueError(f"khl crosswalk: tournament {t} club {c} / team-season {s} conflicts with another source")
@@ -76,10 +76,10 @@ def khl_club_crosswalk_from_frames(*frames: Any, return_as_pandas: bool = False)
     return out.to_pandas() if return_as_pandas else out
 
 
-def _cover(schedule: pl.DataFrame) -> List[int]:
+def _cover(schedule: pl.DataFrame) -> list[int]:
     """Game ids that together touch every club (played games first, then the rest)."""
-    seen: Set[int] = set()
-    picks: List[int] = []
+    seen: set[int] = set()
+    picks: list[int] = []
     for df in (schedule.filter(pl.col("home_score").is_not_null()), schedule.filter(pl.col("home_score").is_null())):
         for gid, home, away in df.select("game_id", "home_club_id", "away_club_id").iter_rows():
             if ({home, away} - {None}) - seen:
@@ -89,10 +89,10 @@ def _cover(schedule: pl.DataFrame) -> List[int]:
 
 
 def khl_club_crosswalk(
-    season: Optional[int] = None,
-    stage: Optional[str] = "regular",
+    season: int | None = None,
+    stage: str | None = "regular",
     *,
-    tournament_id: Optional[int] = None,
+    tournament_id: int | None = None,
     return_as_pandas: bool = False,
     **kwargs: Any,
 ) -> Frame:

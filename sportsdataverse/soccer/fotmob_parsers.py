@@ -38,7 +38,7 @@ integers on the wire and pinned to ``Utf8`` by :mod:`sportsdataverse.soccer._fra
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -52,7 +52,7 @@ __all__ = ["parse_fotmob"]
 ID_KEY = "id"
 
 
-def _is_id_map(raw: Dict[str, Any]) -> bool:
+def _is_id_map(raw: dict[str, Any]) -> bool:
     """True for ``{"<id>": record-or-records, ...}``: 2+ keys, all dict values or numeric keys over lists."""
     if len(raw) < 2:
         return False
@@ -62,7 +62,7 @@ def _is_id_map(raw: Dict[str, Any]) -> bool:
     return all(k.isdigit() for k in raw) and all(isinstance(v, list) for v in values)
 
 
-def _one_level(page: Dict[str, Any]) -> Dict[str, Any]:
+def _one_level(page: dict[str, Any]) -> dict[str, Any]:
     """JSON-encode every container below the first level so the page flattens one level deep."""
     return {
         key: {k: json.dumps(v) if isinstance(v, (dict, list)) else v for k, v in value.items()}
@@ -72,14 +72,14 @@ def _one_level(page: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _as_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
+def _as_rows(raw: dict[str, Any] | list[Any] | None) -> list[Any]:
     """Apply the shape rule from the module docstring (``[]`` for anything unusable)."""
     if isinstance(raw, list):
         return raw
     if not isinstance(raw, dict) or not raw:
         return []
     if _is_id_map(raw):
-        rows: List[Dict[str, Any]] = []
+        rows: list[dict[str, Any]] = []
         for key, value in raw.items():
             items = value if isinstance(value, list) else [value]
             rows.extend({ID_KEY: key, **item} for item in items if isinstance(item, dict))
@@ -92,10 +92,10 @@ def _as_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
 
 @_data_only
 def parse_fotmob(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse any FotMob body into a tidy frame by its shape (see the module docstring).
 
     Args:

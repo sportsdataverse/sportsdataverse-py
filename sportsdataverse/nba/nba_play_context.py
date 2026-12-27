@@ -38,7 +38,7 @@ putback is classified as part of the overall transition event").
 
 from __future__ import annotations
 
-from typing import Any, Optional, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -88,9 +88,7 @@ PLAY_CONTEXT_POSSESSIONS_SCHEMA: dict[str, pl.DataType] = {
 _CTG_ALIASES: dict[str, str] = {"is_transition_ctg": "is_transition", "is_garbage_time_ctg": "is_garbage_time"}
 
 
-def _ctg_alias(
-    possessions: pl.DataFrame, new: str, values: Union[pl.Series, pl.Expr]
-) -> list[Union[pl.Series, pl.Expr]]:
+def _ctg_alias(possessions: pl.DataFrame, new: str, values: pl.Series | pl.Expr) -> list[pl.Series | pl.Expr]:
     """The deprecated plain-name copy of ``new``, unless the input already has that column.
 
     A frame that already carries the plain name (BB-D7's possessions flag) keeps it: the copy never
@@ -289,7 +287,7 @@ def _is_blocked(pbp_rows: list[dict], miss_pos: int, stop_pos: int) -> bool:
     return False
 
 
-def _rebounded_shot_pos(pbp_rows: list[dict], rebound_pos: int) -> Optional[int]:
+def _rebounded_shot_pos(pbp_rows: list[dict], rebound_pos: int) -> int | None:
     """Index of the missed shot / missed FT that the rebound at ``rebound_pos`` collected."""
     for pos in range(rebound_pos - 1, -1, -1):
         et = pbp_rows[pos].get("event_type") or ""
@@ -302,7 +300,7 @@ def _rebounded_shot_pos(pbp_rows: list[dict], rebound_pos: int) -> Optional[int]
 
 def _start_type_detail(
     coarse: str,
-    prev_end_row: Optional[dict],
+    prev_end_row: dict | None,
     pbp_rows: list[dict],
     pos_by_order: dict[int, int],
 ) -> tuple[str, str]:
@@ -537,9 +535,9 @@ def add_transition(
         "off_deadball": "deadball",
     }
 
-    secs: list[Optional[float]] = []
+    secs: list[float | None] = []
     trans: list[bool] = []
-    source: list[Optional[str]] = []
+    source: list[str | None] = []
     context: list[str] = []
 
     # The possession's START is the moment the ball changed hands -- i.e. the clock
@@ -641,7 +639,7 @@ def flag_garbage_time(
     possessions: pl.DataFrame,
     enhanced_pbp: pl.DataFrame,
     *,
-    starters_on_court: Optional[dict[int, int]] = None,
+    starters_on_court: dict[int, int] | None = None,
 ) -> pl.DataFrame:
     """Flag CTG garbage time (excluded from CTG stats by default).
 
@@ -787,7 +785,7 @@ def build_play_context_shots(
         if r.get("start_order_index") is not None and r.get("end_order_index") is not None
     ]
 
-    def _poss_of(order_index: int) -> tuple[Optional[int], Optional[int]]:
+    def _poss_of(order_index: int) -> tuple[int | None, int | None]:
         for lo, hi, num, off in windows:
             if lo <= order_index <= hi:
                 return num, off
@@ -880,7 +878,7 @@ def add_play_context(
     *,
     transition_seconds: float = C.DEFAULT_TRANSITION_SECONDS,
     transition_variant: str = C.DEFAULT_TRANSITION_VARIANT,
-    starters_on_court: Optional[dict[int, int]] = None,
+    starters_on_court: dict[int, int] | None = None,
     corner_min_abs_x: float = C.CORNER_THREE_ABS_X,
 ) -> pl.DataFrame:
     """Build possessions and enrich them with the full CTG play-context surface.
@@ -933,10 +931,10 @@ def add_play_context(
 def team_play_context(
     possessions: pl.DataFrame,
     *,
-    league_non_transition_ppp: Optional[float] = None,
+    league_non_transition_ppp: float | None = None,
     apply_ctg_filters: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Roll possessions up into CTG's team Play-Context table.
 
     Reproduces the offensive half of CTG's ``/stats/league/context`` page.
@@ -1007,7 +1005,7 @@ def _ctg_filtered(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _league_non_transition_ppp(df: pl.DataFrame, supplied: Optional[float]) -> float:
+def _league_non_transition_ppp(df: pl.DataFrame, supplied: float | None) -> float:
     """The Pts+/Poss baseline: league-average PPP on non-transition-start possessions.
 
     Computed from the frame when not supplied — only meaningful on a season-wide
@@ -1179,10 +1177,10 @@ def lineup_play_context(
     possessions: pl.DataFrame,
     *,
     min_poss: int = 0,
-    league_non_transition_ppp: Optional[float] = None,
+    league_non_transition_ppp: float | None = None,
     apply_ctg_filters: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Roll possessions up into a per-5-man-lineup Play-Context table.
 
     The lineup analogue of :func:`team_play_context`: same metric columns, grouped
@@ -1247,10 +1245,10 @@ def lineup_play_context(
 def player_play_context(
     possessions: pl.DataFrame,
     *,
-    league_non_transition_ppp: Optional[float] = None,
+    league_non_transition_ppp: float | None = None,
     apply_ctg_filters: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-player offensive On/Off Play-Context table (CTG's On/Off page, offense half).
 
     For each player: their team's offensive play-context **with them on the floor**
@@ -1375,7 +1373,7 @@ def nba_play_context(
     transition_seconds: float = C.DEFAULT_TRANSITION_SECONDS,
     transition_variant: str = C.DEFAULT_TRANSITION_VARIANT,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch one game and return its possessions with the full CTG play-context surface.
 
     Single live call to ``nba_stats_playbyplayv3``, then

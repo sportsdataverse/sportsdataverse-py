@@ -260,7 +260,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### nojhl_standings {#nojhl_standings}
 
-`nojhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`nojhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NOJHL standings — one row per team.
 
@@ -384,7 +384,7 @@ The newest regular season's END year (2026 = the 2025-26 season).
 
 ### nojhl_season_id {#nojhl_season_id}
 
-`nojhl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`nojhl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All NOJHL seasons with end-year + game-type labels.
 

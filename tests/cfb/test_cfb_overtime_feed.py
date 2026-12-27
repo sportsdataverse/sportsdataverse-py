@@ -47,11 +47,13 @@ from sportsdataverse.cfb.cfb_pbp import (
     _anchored_possession,
     _drop_overtime_refilings,
     _linescore_overtimes,
+    _lone_ot_touchdown,
     _ot_possession_periods,
     _ot_try_team,
     _OvertimeRows,
     _shootout_slot_periods,
 )
+from sportsdataverse.cfb.cfb_wp_overtime import ot_first_team
 from sportsdataverse.football.fixed_drives import add_fixed_drives_series
 
 # The injected line is no market's, so processing warns DefaultOddsWarning incidentally;
@@ -85,6 +87,80 @@ def _run(game_id: int) -> tuple[CFBPlayProcess, dict]:
 
 def _plays(game_id: int) -> pl.DataFrame:
     return _run(game_id)[0].plays_frame.sort("game_play_number")
+
+
+@pytest.mark.parametrize(
+    ("game", "timeouts", "raw_team", "first_id", "drive", "offense", "tied"),
+    [
+        (401426590, [401426590105000011], 2348, 401426590105282351, 40142659028, 242, 35),
+        (401634106, [401634106105000009], 2692, 401634106105272694, 40163410625, 16, 41),
+        (
+            401677087,
+            [401677087105000011, 401677087105000012, 401677087105000013],
+            23,
+            401677087105272401,
+            40167708727,
+            58,
+            27,
+        ),
+        # Controls: later timeout in OT2 and no timeout at all.
+        (401641021, [], None, 401641021105342583, 40164102131, 338, 28),
+        (401426542, [], None, 401426542105000000, 40142654224, 248, 24),
+    ],
+)
+def test_first_overtime_offense_ignores_misfiled_timeouts(game, timeouts, raw_team, first_id, drive, offense, tied):
+    """#633: a timeout filed ahead of the drives is not the first snap.
+
+    In 401634106 the touchdown summaries precede the rest of the series.
+    The scoring ledger independently places Sacramento State's touchdown first.
+    """
+    summary = _summary(game)
+    provider = {
+        int(play["id"]): (int(series["id"]), play)
+        for series in summary["drives"]["previous"]
+        for play in series.get("plays", [])
+    }
+    for event in timeouts:
+        series, timeout = provider[event]
+        assert series != drive and timeout["type"]["text"] == "Timeout"
+        assert int(timeout["start"]["team"]["id"]) == raw_team != offense
+    series, snap = provider[first_id]
+    assert series == drive and int(snap["start"]["team"]["id"]) == offense
+    if game == 401634106:
+        opening = next(score for score in summary["scoringPlays"] if score["period"]["number"] == 5)
+        assert int(opening["id"]) == first_id
+    ot = _plays(game).filter(pl.col("period") == 5)
+    start = ot.head(len(timeouts) + 1)
+    assert start["id"].to_list() == [*timeouts, first_id]
+    assert start["type.text"].to_list() == ["Timeout"] * len(timeouts) + [snap["type"]["text"]]
+    assert int(start["drive.id"][-1]) == drive
+    assert start["clock.displayValue"][-1] == snap["clock"]["displayValue"] == "0:00"
+    assert start["start.homeScore"][-1] == start["start.awayScore"][-1] == tied
+    assert start["start.pos_team.id"].to_list() == [offense] * start.height
+    assert ot.select(ot_first_team(ot.columns)).to_series().unique().to_list() == [offense]
+
+
+def test_single_captured_touchdown_belongs_to_the_second_overtime():
+    # Missouri at Auburn. Neither side scored in OT1. The only captured OT
+    # snap is Missouri's six points in OT2. Keep its original play label.
+    plays = _plays(401752740)
+    overtime = plays.filter(pl.col("period.number") >= 5)
+    assert overtime.select(
+        "id",
+        "period.number",
+        "period",
+        "start.pos_team.id",
+        "start.homeScore",
+        "start.awayScore",
+        "homeScore",
+        "awayScore",
+    ).rows() == [(401752740105000002, 5, 6, 142, 17, 17, 17, 23)]
+    # Neither the header nor an OT2 drive alone is sufficient evidence.
+    assert _lone_ot_touchdown(plays, None) is None
+    incomplete = _summary(401752740)["header"]
+    incomplete["competitions"][0]["competitors"][0]["linescores"][5] = None
+    assert _lone_ot_touchdown(plays, incomplete) is None
+    assert _lone_ot_touchdown(plays.drop("drive.start.period.number"), _summary(401752740)["header"]) is None
 
 
 def _rows(game_id: int, tails: list[str]) -> pl.DataFrame:
@@ -1038,3 +1114,15 @@ def test_no_shootout_attempt_goes_before_the_seasons_first_shootout_period():
     # nor does a header that lists fewer overtimes than that
     capped = _ot_possession_periods(_ot_frame(tie + shootout, season=2024), overtimes=2)
     assert capped is not None and capped.to_list()[-4:] == [7, 7, 8, 8]
+
+
+def test_captured_timeouts_are_not_replies():
+    from tools.validation.cfb_overtime_possessions import _snaps
+
+    audit = pl.read_csv(FIX / "wp_overtime" / "ot2_2022_2025.csv")
+    for game in (401641021, 401752740):
+        record = audit.filter(pl.col("game") == game).row(0, named=True)
+        snaps = _snaps(_plays(game))
+        for side in ("home", "away"):
+            ids = snaps.filter(pl.col("start.pos_team.id") == record[side])["id"]
+            assert record[f"{side}_opening_id"] == (ids[0] if len(ids) else None)

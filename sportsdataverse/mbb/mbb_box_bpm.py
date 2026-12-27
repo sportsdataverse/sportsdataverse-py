@@ -13,7 +13,7 @@ Methodology: Box Plus/Minus 2.0 -- methodology only, no ported code.
 
 from __future__ import annotations
 
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -43,7 +43,7 @@ _SCHEMA = {
 
 @overload
 def mbb_box_bpm(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: Literal[False] = False,
@@ -52,7 +52,7 @@ def mbb_box_bpm(
 
 @overload
 def mbb_box_bpm(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: Literal[True],
@@ -60,11 +60,11 @@ def mbb_box_bpm(
 
 
 def mbb_box_bpm(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-player-season box Plus/Minus (offense, defense, total).
 
     Aggregates the season's player boxscores, scores the per-100 features
