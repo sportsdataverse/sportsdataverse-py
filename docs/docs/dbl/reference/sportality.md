@@ -17,7 +17,7 @@ toc_max_heading_level: 2
 
 > **Note:** Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
 
-> **Note:** Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+> **Note:** Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
 
 > **Note:** No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
 

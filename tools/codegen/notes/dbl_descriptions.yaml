@@ -12,6 +12,8 @@ sportality_athlete_career:
   gps: Games started (0 on every row seen).
   info_age_format: 'Unit of the value (years). Values: `years` = years.'
   info_age_value: Age in whole years.
+  info_birth_date: Player's date of birth (Date); null when the site has none or sends
+    no valid date.
   info_career_stats: Career totals (always empty here).
   info_first_name: Given (first) name(s) of the player.
   info_full_name: Full display name of the player.
@@ -51,6 +53,8 @@ sportality_athlete_career:
 sportality_athlete_details:
   athlete_uuid: Platform athlete uuid (rosters and athlete routes key on it); not
     the Genius person id; null where the site has none.
+  birth_date: Player's date of birth (Date); null when the site has none or sends
+    no valid date.
   created_at: Creation timestamp.
   created_by: Creating site instance.
   creator_site: 'Unobserved: null in every sample and every full body. When filled:
@@ -71,6 +75,8 @@ sportality_athlete_details:
 sportality_athlete_profile:
   age_format: 'Unit of the value (years). Values: `years` = years.'
   age_value: Age in whole years.
+  birth_date: Player's date of birth (Date); null when the site has none or sends
+    no valid date.
   career_stats: The player's career totals as field/value pairs.
   first_name: Given (first) name(s) of the player.
   full_name: Full display name of the player.
@@ -196,8 +202,8 @@ sportality_game_header:
   series_uuid: Series uuid (platform key space; Basketligaen = m1ay3mpa4t, the only
     series on this host).
   ssgt_uuid: 'ssgt uuid (platform key space: one season + series + game type); joins
-    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every route
-    keyed by ssgt.'
+    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every
+    route keyed by ssgt.'
 sportality_game_overview:
   away_goals: Points scored by the away team.
   away_team_game_id: Genius match id (Genius key space; the same number as gameSourceId).
@@ -285,8 +291,8 @@ sportality_last_game_day:
   shootout: 'Unobserved: null in every sample and every full body. When filled: Whether
     the game was decided by a shootout (null on every game seen; basketball has none).'
   ssgt_uuid: 'ssgt uuid (platform key space: one season + series + game type); joins
-    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every route
-    keyed by ssgt.'
+    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every
+    route keyed by ssgt.'
   start_date_time: Scheduled start. On the schedule route this is the LOCAL (Europe/Copenhagen)
     wall time 'YYYY-MM-DD HH:MM:SS' with no zone; on the other routes it is ISO 8601
     UTC with milliseconds (compare rawStartDateTime).
@@ -307,8 +313,8 @@ sportality_layout_info:
   series_code: Series code (DBL = Basketligaen).
   series_uuid: Series uuid (platform key space).
   ssgt_uuid: 'ssgt uuid (platform key space: one season + series + game type); joins
-    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every route
-    keyed by ssgt.'
+    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every
+    route keyed by ssgt.'
   state: 'Game state. Schedule and day views: pre-game or post-game (hyphen). sports-v2
     game-info: post_game (underscore). Gameday overview: GameEnded. Values: `active`
     = current ssgt; `closed` = past ssgt.'
@@ -355,8 +361,8 @@ sportality_next_game_day:
   shootout: 'Unobserved: null in every sample and every full body. When filled: Whether
     the game was decided by a shootout (null on every game seen; basketball has none).'
   ssgt_uuid: 'ssgt uuid (platform key space: one season + series + game type); joins
-    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every route
-    keyed by ssgt.'
+    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every
+    route keyed by ssgt.'
   start_date_time: Scheduled start. On the schedule route this is the LOCAL (Europe/Copenhagen)
     wall time 'YYYY-MM-DD HH:MM:SS' with no zone; on the other routes it is ISO 8601
     UTC with milliseconds (compare rawStartDateTime).
@@ -505,6 +511,8 @@ sportality_player_box:
 sportality_player_h2h:
   age_format: 'Unit of the value (years). Values: `years` = years.'
   age_value: Age in whole years.
+  birth_date: Player's date of birth (Date); null when the site has none or sends
+    no valid date.
   career_stats: Career totals as field/value pairs (absent for some players).
   effective_ssgt_uuid: 'The ssgt the head-to-head was computed for: the CURRENT season,
     whatever the path asked.'
@@ -638,8 +646,8 @@ sportality_schedule:
   shootout: 'Unobserved: null in every sample and every full body. When filled: Whether
     the game was decided by a shootout (null on every game seen; basketball has none).'
   ssgt_uuid: 'ssgt uuid (platform key space: one season + series + game type); joins
-    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every route
-    keyed by ssgt.'
+    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every
+    route keyed by ssgt.'
   start_date_time: Scheduled start. On the schedule route this is the LOCAL (Europe/Copenhagen)
     wall time 'YYYY-MM-DD HH:MM:SS' with no zone; on the other routes it is ISO 8601
     UTC with milliseconds (compare rawStartDateTime).
@@ -773,6 +781,8 @@ sportality_stats_info:
   home_score: Points scored by the home team (games_games; Int64 on the wire).
   home_team: Name of the home team.
   info_away_team_id: Genius team id of the away team (Genius key space).
+  info_birth_date: Player's date of birth (Date); null when the site has none or sends
+    no valid date, and on team and game rows.
   info_first_name: Given (first) name(s) of the player.
   info_full_name: Full display name of the player.
   info_game_id: Genius match id of the row (Genius key space).
@@ -934,8 +944,8 @@ sportality_team_played_games:
   shootout: 'Unobserved: null in every sample and every full body. When filled: Whether
     the game was decided by a shootout (null on every game seen; basketball has none).'
   ssgt_uuid: 'ssgt uuid (platform key space: one season + series + game type); joins
-    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every route
-    keyed by ssgt.'
+    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every
+    route keyed by ssgt.'
   start_date_time: Scheduled start. On the schedule route this is the LOCAL (Europe/Copenhagen)
     wall time 'YYYY-MM-DD HH:MM:SS' with no zone; on the other routes it is ISO 8601
     UTC with milliseconds (compare rawStartDateTime).
@@ -1013,8 +1023,8 @@ sportality_team_upcoming_games:
   shootout: 'Unobserved: null in every sample and every full body. When filled: Whether
     the game was decided by a shootout (null on every game seen; basketball has none).'
   ssgt_uuid: 'ssgt uuid (platform key space: one season + series + game type); joins
-    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every route
-    keyed by ssgt.'
+    /statistics-v2/layout-info originalSeasonSeriesGameTypeTeams[].ssgtUuid and every
+    route keyed by ssgt.'
   start_date_time: Scheduled start. On the schedule route this is the LOCAL (Europe/Copenhagen)
     wall time 'YYYY-MM-DD HH:MM:SS' with no zone; on the other routes it is ISO 8601
     UTC with milliseconds (compare rawStartDateTime).
