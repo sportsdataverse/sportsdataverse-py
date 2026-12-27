@@ -1,0 +1,218 @@
+{
+ "source": "nflverse-data release pbp and sportsdataverse-data release espn_nfl_pbp, read December 26, 2026 (ET)",
+ "sha256": {
+  "nflverse": {
+   "play_by_play_2006.parquet": "78a1f320575b8a8f5678f50a4d57e2fc847ac2bdcc180202b4ebb2dc92202928",
+   "play_by_play_2007.parquet": "44b1ae45868d6e86ee41abcebc60c4a2574817a60e2b6f1a84065c18d9f98cfb",
+   "play_by_play_2008.parquet": "ec3bf1fd5d7ba77be313635568c55981dd7ce68cdfce3ae3fbc59cdf7a73d547",
+   "play_by_play_2009.parquet": "2cd62a5e629219fad7fdcec125126051e370b08894792250fa3612f38f51bac0",
+   "play_by_play_2010.parquet": "3cde8e856a5b26652cd8419e35476f9e68139f0bca65e2f05c1087f778366ea0",
+   "play_by_play_2011.parquet": "cf8385a1c160b5b4148a73adb4b1898300119b1fdec5346d874c55801364df6d",
+   "play_by_play_2012.parquet": "5ef7dfde98d5f14131d42ee8d161bd69616694952f93c577ed074d5974684988",
+   "play_by_play_2013.parquet": "4fb81b357bc309385fd816139f3c60c1d98fd689a57684430bd02c3beac5a7dc",
+   "play_by_play_2014.parquet": "27f73b65f29256b9ba030035407fa9b7b9539d7656f257ab13417288fb800f1f",
+   "play_by_play_2015.parquet": "88e7e4aa8284ce74bcd7dac513ea1f6cfcd37c5dbe70597328ebc5006f7c86b7",
+   "play_by_play_2016.parquet": "38d95978904775106a5687e35595049da688df73b820c7f654631aacc28edf2a",
+   "play_by_play_2017.parquet": "0d7f3508ce655da12672c92341159e058640f80b3d8f0c8b1b649b77e4b520e2",
+   "play_by_play_2018.parquet": "f7094b6b7e823a7fbd77702200a96596ca8ae838764eb43237df2b4f2f3006dc",
+   "play_by_play_2019.parquet": "c336c366cdbc64eed18ada671a8dbe916051ea975f87ca2c454827633ed5353d",
+   "play_by_play_2020.parquet": "05542194fdf3eed4b99d52847bba784bea3bea77448efa3b3acd6b640b5ab554",
+   "play_by_play_2021.parquet": "4fa691f7e5db3c4ddb61b244f221e993779380166ed6cd20da7673a5bf3cc176",
+   "play_by_play_2022.parquet": "0016adff5a7aa07463042cabea026fd2e002d2fa013f54ee7a4650b90181e59f",
+   "play_by_play_2023.parquet": "9e829a9dc15d240de5254e4c1dc965507a980bc30db59ec80293505c09c0005f",
+   "play_by_play_2024.parquet": "21965d501d33380e2f20a0b3330be18317c0111eb22e0b58e06f58c8dbc628d9",
+   "play_by_play_2025.parquet": "2630195f81ef6ddbcc163fd9167eff2ea7a6a0a2bfc38fefbaaa59e7f5897321",
+   "play_by_play_2026.parquet": "489555f5fd236ccc67f1fdb2c42fe6b89a3ac1ca2287f8e46f1b86280646badc"
+  },
+  "ours": {
+   "play_by_play_2023.parquet": "5c2f08fadb66ef7654f11be9f39c9192c6845432f85de9d027018e99f89fc1cb",
+   "play_by_play_2024.parquet": "639b93d531a260b1721e61e18656b3fed4d9e0adedd4b9fb6ce2e3bc4638bec8",
+   "play_by_play_2025.parquet": "c843d6647e5ecda7d7ba42d9a6f6d23d4629a1e6b84ce9db2adb50491e6c936b",
+   "play_by_play_2026.parquet": "72e87ce7e844a99c542193ea84add55b2f686eef6d2f8fdde619239b742adf28"
+  }
+ },
+ "games_dropped": {
+  "only_nflverse": [],
+  "only_ours": [
+   "2026_PRE0_CAR_ARI",
+   "2026_PRE1_ARI_LV",
+   "2026_PRE1_CAR_BUF",
+   "2026_PRE1_CLE_CHI",
+   "2026_PRE1_DAL_SEA",
+   "2026_PRE1_DEN_ATL",
+   "2026_PRE1_DET_CIN",
+   "2026_PRE1_GB_PIT",
+   "2026_PRE1_IND_NE",
+   "2026_PRE1_JAX_NO",
+   "2026_PRE1_LAC_HOU",
+   "2026_PRE1_LA_KC",
+   "2026_PRE1_MIA_WAS",
+   "2026_PRE1_MIN_NYG",
+   "2026_PRE1_PHI_BAL",
+   "2026_PRE1_TB_NYJ",
+   "2026_PRE1_TEN_SF",
+   "2026_PRE2_ATL_IND",
+   "2026_PRE2_BAL_MIN",
+   "2026_PRE2_BUF_CLE",
+   "2026_PRE2_CAR_JAX",
+   "2026_PRE2_CHI_CIN",
+   "2026_PRE2_DAL_ARI",
+   "2026_PRE2_GB_DEN",
+   "2026_PRE2_KC_TB",
+   "2026_PRE2_LV_HOU",
+   "2026_PRE2_NO_LA",
+   "2026_PRE2_NYG_MIA",
+   "2026_PRE2_NYJ_PIT",
+   "2026_PRE2_PHI_NE",
+   "2026_PRE2_SEA_TEN",
+   "2026_PRE2_SF_LAC",
+   "2026_PRE2_WAS_DET",
+   "2026_PRE3_ARI_GB",
+   "2026_PRE3_ATL_MIA",
+   "2026_PRE3_CHI_TEN",
+   "2026_PRE3_CIN_PHI",
+   "2026_PRE3_DET_IND",
+   "2026_PRE3_HOU_CAR",
+   "2026_PRE3_LA_LAC",
+   "2026_PRE3_MIN_DEN",
+   "2026_PRE3_NE_CLE",
+   "2026_PRE3_NO_DAL",
+   "2026_PRE3_NYG_NYJ",
+   "2026_PRE3_PIT_BUF",
+   "2026_PRE3_SEA_KC",
+   "2026_PRE3_SF_LV",
+   "2026_PRE3_TB_JAX",
+   "2026_PRE3_WAS_BAL"
+  ],
+  "our_throws_without_game": 0
+ },
+ "seasons": {
+  "2023": {
+   "games": 285,
+   "throws": 19185,
+   "found": 0.9956215793588741,
+   "extra": 0.0003140210394096954,
+   "same": {
+    "completion": 1.0,
+    "deep": 0.9923564211297837,
+    "middle": 0.9918852416103869,
+    "hit": 0.9983246950421444
+   },
+   "same_situation": {
+    "down": 1.0,
+    "distance": 1.0,
+    "yards_to_goal": 0.9992670540809382,
+    "score_diff": 1.0,
+    "seconds_remaining": 0.8483849013140673,
+    "is_home": 1.0,
+    "period": 1.0,
+    "passing_down": 1.0
+   },
+   "chance_mean_gap": 0.0016203503069855906,
+   "chance_near": 0.9898434636930004
+  },
+  "2024": {
+   "games": 285,
+   "throws": 18505,
+   "found": 0.9948662523642259,
+   "extra": 0.0008141112618724744,
+   "same": {
+    "completion": 1.0,
+    "deep": 0.996523628462792,
+    "middle": 0.9958174904942966,
+    "hit": 0.9991852254209669
+   },
+   "same_situation": {
+    "down": 1.0,
+    "distance": 0.9998370450841934,
+    "yards_to_goal": 0.998696360673547,
+    "score_diff": 1.0,
+    "seconds_remaining": 0.8862031504617056,
+    "is_home": 1.0,
+    "period": 1.0,
+    "passing_down": 1.0
+   },
+   "chance_mean_gap": 0.0007311484044430892,
+   "chance_near": 0.9948940793047257
+  },
+  "2025": {
+   "games": 285,
+   "throws": 18287,
+   "found": 0.9950237873899491,
+   "extra": 5.495411331535305e-05,
+   "same": {
+    "completion": 0.999945042866564,
+    "deep": 0.9990107715981534,
+    "middle": 0.9991756429984612,
+    "hit": 0.9989008573312816
+   },
+   "same_situation": {
+    "down": 1.0,
+    "distance": 0.999945042866564,
+    "yards_to_goal": 0.9990107715981534,
+    "score_diff": 1.0,
+    "seconds_remaining": 0.9546054077819301,
+    "is_home": 1.0,
+    "period": 1.0,
+    "passing_down": 1.0
+   },
+   "chance_mean_gap": 0.00044301699598848647,
+   "chance_near": 0.9974170147285117
+  },
+  "2026": {
+   "games": 228,
+   "throws": 14783,
+   "found": 0.9949942501522019,
+   "extra": 0.0003398124235421962,
+   "same": {
+    "completion": 1.0,
+    "deep": 0.9988442450200558,
+    "middle": 0.9985723026718336,
+    "hit": 0.9995241008906112
+   },
+   "same_situation": {
+    "down": 1.0,
+    "distance": 0.9989802161941669,
+    "yards_to_goal": 0.998504317084778,
+    "score_diff": 1.0,
+    "seconds_remaining": 0.9562172819362296,
+    "is_home": 1.0,
+    "period": 1.0,
+    "passing_down": 0.9997960432388334
+   },
+   "chance_mean_gap": 0.0002831890738401855,
+   "chance_near": 0.9974845332789448
+  }
+ },
+ "passer_games": {
+  "count": 2166,
+  "unmatched": 0,
+  "cpoe": {
+   "corr": 0.9966894934190664,
+   "near": 0.8781163434903048,
+   "largest_gap": 0.06234942529512488
+  },
+  "cpoe_table": {
+   "corr": 0.9956746326563019,
+   "near": 0.8490304709141274,
+   "largest_gap": 0.055303381031442264
+  }
+ },
+ "agreement_with_depth": {
+  "count": 459,
+  "completion": 0.8788143056614711,
+  "completion_ours": 0.8759922650244629,
+  "cpoe": 0.9202402058501664,
+  "cpoe_ours": 0.918081728616356,
+  "cpoe_table": 0.9187272509366347,
+  "cpoe_table_ours": 0.9160689428893851
+ },
+ "rule": {
+  "same_throws": false,
+  "same_facts": false,
+  "same_chance": false,
+  "same_passer_games": false,
+  "earns_its_place": true
+ },
+ "verdict": "fail"
+}
