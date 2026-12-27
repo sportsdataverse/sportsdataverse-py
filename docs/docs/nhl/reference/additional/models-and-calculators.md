@@ -16,7 +16,7 @@ League-specific constants consumed by every player-impact engine function.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `goals_per_win` | `float` |  | goals-per-win denominator for GAR->WAR (a seeded value until it is fitted from NHL team wins vs goal differential). |
+| `goals_per_win` | `float` |  | goals-per-win denominator for GAR->WAR (NHL: fitted from team wins vs goal differential, see the note above `LEAGUE_CONSTANTS`; PWHL: seeded). |
 | `replacement_ev_off` | `float` |  | EV xGF/60 of a unit of five replacement-level skaters (a TEAM on-ice rate, not a RAPM coefficient; see `replacement_rapm`). |
 | `replacement_ev_def` | `float` |  | EV xGA/60 allowed by a unit of five replacement-level skaters. |
 | `league_xg_rate_ev` | `float` |  | league-average even-strength xG rate (per 60), the level the two replacement rates are measured against. |

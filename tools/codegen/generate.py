@@ -52,6 +52,7 @@ from tools.codegen import loader_render, native_schema_modules, output_plan  # n
 from tools.codegen.endpoint_docs import (  # noqa: E402
     _GETTER_RAISES,
     _VOCAB_GETTERS,
+    FOLLOW_LINKS_DOC,
     EndpointDocs,
     _choices_note,
     _humanize_slug as _humanize_slug,
@@ -991,6 +992,15 @@ def _schema_file(path: Path) -> dict:
     return _yaml_file(path)
 
 
+def _links_only(ep: spec.Endpoint, league_key: str) -> bool:
+    """True when ESPN answers ``ep`` with a list of ``{"$ref": url}`` links and nothing else, so its wrapper takes
+    ``follow_links``: the documented table is the link column, with or without the page counts."""
+    if ep.parser not in ("parse_items", "parse_coaches"):
+        return False
+    columns = {c["name"] for c in reference_schema(ep.returns_schema, league_key).get("columns") or []}
+    return "$ref" in columns and columns <= {"$ref", "count", "page_count"}
+
+
 def _documented_table(ep: spec.Endpoint, league_key: str) -> str:
     """The returns table an empty parse of ``ep`` carries in ``league_key``'s wrapper (task 5.1, R978-1).
 
@@ -1254,6 +1264,7 @@ class _EndpointView:
             curl_example=self.curl_example,
             league_doc=league_doc,
             see_also_fns=see_also_fns,
+            links_only=not flat and _links_only(ep, schema_key),
         )
 
         # ---- docs-rendering fields (consumed by _reference_block.jinja) ----
@@ -1283,6 +1294,8 @@ class _EndpointView:
         schema_doc = reference_schema(ep.returns_schema, schema_key)
         self.return_frames = schema_doc.get("kind") == "frames"
         self.documented_table = "" if flat else _documented_table(ep, schema_key)
+        self.links_only = not flat and _links_only(ep, schema_key)
+        self.follow_links_doc = FOLLOW_LINKS_DOC
         self.returns_dict = _returns_dict(schema_doc)
         # The parsed return the signature names follows the docstring: a dict of frames when the
         # docstring says one (a ``parsed_doc`` or a dict-of-frames schema), else one frame (R858-4).
@@ -1671,7 +1684,8 @@ def _league_module_source(league: spec.League, apis: list[spec.EspnApi], hosts: 
             if p.transform:
                 transforms.add(p.transform)  # a bare ``offset:`` has no name, so imports nothing
     uses_path_seg = any("_path_seg(" in f"{v.url_literal}{v.path_build_expr}" for v in views)
-    runtime_imports = ["_check_kwargs", "_get"] + (["_path_seg"] if uses_path_seg else []) + sorted(transforms)
+    runtime_imports = ["_check_kwargs"] + (["_follow_links"] if any(v.links_only for v in views) else []) + ["_get"]
+    runtime_imports += (["_path_seg"] if uses_path_seg else []) + sorted(transforms)
     template = render.ENV.get_template("espn_league_module.py.jinja")
     return template.render(
         prefix=league.prefix,
@@ -3017,7 +3031,9 @@ _CONTAINER_HANDWRITTEN: dict[str, list[str]] = {
     "soccer": [
         "soccer_events",
         "spadl",
+        "spadl_wyscout",
         "xthreat",
+        "vaep",
         "match_measures",
         "team_xg",
         "soccer_reep_crosswalk",

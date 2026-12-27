@@ -1,0 +1,125 @@
+{
+ "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/coaches?limit=500",
+ "list": {
+  "count": 30,
+  "pageIndex": 1,
+  "pageSize": 500,
+  "pageCount": 1,
+  "items": [
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/coaches/52120?lang=en&region=us"
+   },
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/coaches/2232684?lang=en&region=us"
+   },
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/coaches/2529241?lang=en&region=us"
+   }
+  ]
+ },
+ "links": {
+  "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/coaches/52120?lang=en&region=us": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/coaches/52120?lang=en&region=us",
+   "id": "52120",
+   "uid": "s:40~l:46~co:52120",
+   "firstName": "Quin",
+   "lastName": "Snyder",
+   "college": {
+    "$ref": "http://sports.core.api.espn.com/v2/colleges/2000?lang=en&region=us"
+   },
+   "person": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/coaches/52120?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/teams/1?lang=en&region=us"
+   },
+   "experience": 12,
+   "records": [
+    {
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/teams/1?lang=en&region=us"
+     },
+     "record": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/types/2/coaches/52120/record?lang=en&region=us"
+     }
+    }
+   ]
+  },
+  "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/coaches/2232684?lang=en&region=us": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/coaches/2232684?lang=en&region=us",
+   "id": "2232684",
+   "uid": "s:40~l:46~co:2232684",
+   "firstName": "Joe",
+   "lastName": "Mazzulla",
+   "birthPlace": {
+    "city": "Johnston",
+    "state": "RI",
+    "country": "USA"
+   },
+   "college": {
+    "$ref": "http://sports.core.api.espn.com/v2/colleges/277?lang=en&region=us"
+   },
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/nba/coaches/65/2232684.jpg",
+    "alt": "Joe Mazzulla"
+   },
+   "person": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/coaches/2232684?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/teams/2?lang=en&region=us"
+   },
+   "experience": 4,
+   "records": [
+    {
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/teams/2?lang=en&region=us"
+     },
+     "record": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/types/2/coaches/2232684/record?lang=en&region=us"
+     }
+    },
+    {
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/teams/2?lang=en&region=us"
+     },
+     "record": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/types/3/coaches/2232684/record?lang=en&region=us"
+     }
+    }
+   ]
+  },
+  "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/coaches/2529241?lang=en&region=us": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/coaches/2529241?lang=en&region=us",
+   "id": "2529241",
+   "uid": "s:40~l:46~co:2529241",
+   "firstName": "Jamahl",
+   "lastName": "Mosley",
+   "person": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/coaches/2529241?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/teams/19?lang=en&region=us"
+   },
+   "experience": 5,
+   "records": [
+    {
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/teams/19?lang=en&region=us"
+     },
+     "record": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/types/2/coaches/2529241/record?lang=en&region=us"
+     }
+    },
+    {
+     "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/teams/19?lang=en&region=us"
+     },
+     "record": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/types/3/coaches/2529241/record?lang=en&region=us"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,5 +1,5 @@
 {
- "_doc": "Scraping-domain (-raw repo) sources for tools/validation/checks/raw_capture.py. Adding a source is one entry here plus a baseline refresh (python -m tools.validation.checks.raw_capture --refresh <source>). Each checkout resolves under $SDV_VALIDATION_RAW_ROOT. A family 'dir' may hold {season} for season-partitioned layouts. 'schedule_id' picks the schedule column a family's filenames key on (default: the schedule's id); 'inner_id_column' compares the id inside the file to that schedule column instead of the filename id; 'final' ({path, in}) names the game state inside a capture and its finished values, so a completed game saved before it ended is an ERROR. Spec: tools/validation/specs/2026-12-15-raw-captures-design.md.",
+ "_doc": "Scraping-domain (-raw repo) sources for tools/validation/checks/raw_capture.py. Adding a source is one entry here plus a baseline refresh (python -m tools.validation.checks.raw_capture --refresh <source>). Each checkout resolves under $SDV_VALIDATION_RAW_ROOT. A family 'dir' may hold {season} for season-partitioned layouts. 'schedule_id' picks the schedule column a family's filenames key on (default: the schedule's id); 'inner_id_column' compares the id inside the file to that schedule column instead of the filename id; 'final' ({path, in}) names the game state inside a capture and its finished values, so a completed game saved before it ended is an ERROR; 'link' in a schedule names a second source here whose schedule dates this one's games and shows the ones it lacks, up to a 'max_unlinked' share; 'known_missing' maps a completed game that can never be captured to the reason. Spec: tools/validation/specs/2026-12-15-raw-captures-design.md.",
  "defaults": {
   "scan_seasons": 2,
   "sample_newest": 20,
@@ -9,7 +9,7 @@
   "grace_days": 1,
   "missing_sample": 10
  },
- "_max_offseason_days": "Longest run of days with no completed game that still counts as the off-season; raw_freshness ERRORs past it. Set above the longest normal gap between consecutive completed-game dates in each repo's own schedule, 2015-2026 (measured 2026-12-15), COVID-2020 restarts excluded: NBA 133 (June Finals to late-October opener) -> 150; NHL 121 (June Cup Final to October opener) -> 150; MBB 220 and WBB 222 (early-April Final Four to November opener) -> 240; WNBA 253 (October Finals to May opener) -> 270; CFB 228 (January title game to late-August Week 0) -> 245; NFL 222 (February Super Bowl to September opener; the crosswalk has little preseason) -> 240. Measured 2026-12-22: PWHL 199 (May 20 Walter Cup Final to the December 5, 2026 opener) -> 220; MLB 156 (early-November World Series to the April opener, 2021 and 2022; the 2020 restart of 267 excluded) -> 175. The NBA and WNBA stats repos use their leagues' values.",
+ "_max_offseason_days": "Longest run of days with no completed game that still counts as the off-season; raw_freshness ERRORs past it. Set above the longest normal gap between consecutive completed-game dates in each repo's own schedule, 2015-2026 (measured 2026-12-15), COVID-2020 restarts excluded: NBA 133 (June Finals to late-October opener) -> 150; NHL 121 (June Cup Final to October opener) -> 150; MBB 220 and WBB 222 (early-April Final Four to November opener) -> 240; WNBA 253 (October Finals to May opener) -> 270; CFB 228 (January title game to late-August Week 0) -> 245; NFL 222 (February Super Bowl to September opener; the crosswalk has little preseason) -> 240. Measured 2026-12-22: PWHL 199 (May 20 Walter Cup Final to the December 5, 2026 opener) -> 220; MLB 156 (early-November World Series to the April opener, 2021 and 2022; the 2020 restart of 267 excluded) -> 175. The NBA and WNBA stats repos and the NCAA repos use their leagues' values.",
  "sources": {
   "nba_raw": {
    "max_offseason_days": 150,
@@ -137,6 +137,46 @@
     "boxscoretraditionalv3": {"dir": "wnba_stats/json/boxscoretraditionalv3/{season}", "suffix": ".json", "ids": "^10[24]", "id_paths": [["boxScoreTraditional", "gameId"]]},
     "boxscoretraditionalv3_period": {"dir": "wnba_stats/json/boxscoretraditionalv3_period/{season}", "suffix": ".json", "ids": "^10[24]", "id_paths": [["1", "boxScoreTraditional", "gameId"]]},
     "boxscoresummaryv2": {"dir": "wnba_stats/json/boxscoresummaryv2/{season}", "suffix": ".json", "ids": "^10[24]", "id_paths": [["parameters", "GameID"]]}
+   }
+  },
+  "ncaa_mbb_raw": {
+   "max_offseason_days": 240,
+   "repo": "sportsdataverse/ncaa-mbb-hoops-raw",
+   "checkout": "hoopR-dev/ncaa-mbb-hoops-raw",
+   "league": "mbb",
+   "freshness_days": 5,
+   "max_unlinked": 0.01,
+   "known_missing": {"6460633": "stats.ncaa.org serves a page without a box score; every try in July and August 2026 failed the scraper's content check", "6481323": "stats.ncaa.org serves a page without a box score; every try in July and August 2026 failed the scraper's content check", "6484874": "stats.ncaa.org serves a page without a box score; every try in July and August 2026 failed the scraper's content check"},
+   "schedule": {"path": "mbb/xwalk/espn_game_id/{season}.json", "format": "crosswalk", "id": "contest_id", "season": "season", "date": "date", "completed": {"column": "completed", "in": [true]}, "link": {"source": "mbb_raw", "column": "espn_game_id"}},
+   "families": {
+    "raw": {"dir": "mbb/raw/{season}", "suffix": ".json.gz", "id_paths": [["contest_id"]]},
+    "json": {"dir": "mbb/json", "suffix": ".json.gz", "id_paths": [["contest_id"]]}
+   }
+  },
+  "ncaa_wbb_raw": {
+   "max_offseason_days": 240,
+   "repo": "sportsdataverse/ncaa-wbb-hoops-raw",
+   "checkout": "wehoop-dev/ncaa-wbb-hoops-raw",
+   "league": "wbb",
+   "freshness_days": 5,
+   "max_unlinked": 0.01,
+   "schedule": {"path": "wbb/xwalk/espn_game_id/{season}.json", "format": "crosswalk", "id": "contest_id", "season": "season", "date": "date", "completed": {"column": "completed", "in": [true]}, "link": {"source": "wbb_raw", "column": "espn_game_id"}},
+   "families": {
+    "raw": {"dir": "wbb/raw/{season}", "suffix": ".json.gz", "id_paths": [["contest_id"]]},
+    "json": {"dir": "wbb/json", "suffix": ".json.gz", "id_paths": [["contest_id"]]}
+   }
+  },
+  "ncaa_mfb_raw": {
+   "max_offseason_days": 245,
+   "repo": "sportsdataverse/ncaa-mfb-football-raw",
+   "checkout": "cfbfastR-dev/ncaa-mfb-football-raw",
+   "league": "cfb",
+   "freshness_days": 8,
+   "max_unlinked": 0.04,
+   "schedule": {"path": "mfb/schedules/parquet/{season}.parquet", "id": "contest_id", "season": "academic_year", "date": "date", "date_format": "%m/%d/%Y", "completed": {"column": "outcome", "in": ["W", "L", "T"]}, "link": {"source": "cfb_raw", "column": "espn_game_id", "season_shift": 1}},
+   "families": {
+    "raw": {"dir": "mfb/raw/{season}", "suffix": ".json.gz", "id_paths": [["contest_id"]]},
+    "json": {"dir": "mfb/json", "suffix": ".json.gz", "id_paths": [["contest_id"]]}
    }
   }
  }

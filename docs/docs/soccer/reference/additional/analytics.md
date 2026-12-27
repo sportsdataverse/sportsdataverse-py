@@ -1,10 +1,283 @@
 ---
 title: "Soccer (all) — additional Python functions — Analytics"
 sidebar_label: "Analytics"
-sidebar_position: 4
+sidebar_position: 5
 description: "Soccer (all) — additional Python functions — Analytics — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Soccer (all) — additional Python functions — Analytics
+
+### SoccerVAEP {#SoccerVAEP}
+
+`SoccerVAEP(*, atomic: 'bool' = False) -> 'None'`
+
+Value every action by how much it changes the chance to score and to concede in the next ten actions.
+
+With `atomic=False` the input is SPADL (VAEP), with `atomic=True` atomic SPADL (Atomic-VAEP). No fitted
+model comes with the package. Fit one on matches of the provider you will use it on: a model fitted on Wyscout data
+estimated 45% too many goals on StatsBomb data.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `atomic` | `bool` | `False` | Whether the actions are atomic (`soccer_atomic_spadl`). |
+
+**Example**
+
+```python
+from sportsdataverse.soccer import SoccerVAEP
+model = SoccerVAEP().fit(actions, validation=more_actions)
+valued = model.rate(new_actions)
+
+# Keep it for later
+
+model.save("my_vaep")
+model = SoccerVAEP.load("my_vaep")
+```
+
+**Methods**
+
+#### SoccerVAEP.features
+
+`SoccerVAEP.features(actions: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+The model's inputs, one row per action.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `actions` | `DataFrame` |  | Actions of any number of matches, each in order. |
+
+**Returns**
+
+A frame of numbers under socceraction's feature names.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | The actions are of the other kind, are out of order, or hold a penalty shoot-out. |
+
+**Example**
+
+```python
+SoccerVAEP().features(actions).columns
+```
+
+#### SoccerVAEP.fit
+
+`SoccerVAEP.fit(actions: 'pl.DataFrame', *, validation: 'Optional[pl.DataFrame]' = None, max_depth: 'int' = 3, learning_rate: 'float' = 0.1, rounds: 'Union[int, dict[str, int]]' = 100, patience: 'int' = 25) -> 'SoccerVAEP'`
+
+Fit both models.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `actions` | `DataFrame` |  | Actions to fit on; 1,000 matches fit in a few minutes. |
+| `validation` | `Optional[DataFrame]` | `None` | Actions of other matches. With them, a model stops growing once `patience` rounds in a row bring no better log loss there, and keeps its best round. |
+| `max_depth` | `int` | `3` | Depth of a tree. |
+| `learning_rate` | `float` | `0.1` | Weight of a tree. |
+| `rounds` | `Union[int, dict[str, int]]` | `100` | Number of trees, or the most there can be with `validation`; one number, or one for each of `scores` and `concedes`. |
+| `patience` | `int` | `25` | Rounds without improvement before it stops. |
+
+**Returns**
+
+The model itself.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | The actions are of the other kind, are out of order, or hold a penalty shoot-out. |
+
+**Example**
+
+```python
+model = SoccerVAEP(atomic=True).fit(atomic, validation=other_atomic, max_depth=5, rounds=500)
+```
+
+#### SoccerVAEP.labels
+
+`SoccerVAEP.labels(actions: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Whether the team of each action scores (`scores`) and concedes (`concedes`) within ten actions.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `actions` | `DataFrame` |  | Actions of any number of matches, each in order. |
+
+**Returns**
+
+Two boolean columns, one row per action.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | The actions are of the other kind, are out of order, or hold a penalty shoot-out. |
+
+**Example**
+
+```python
+SoccerVAEP().labels(actions).mean()
+```
+
+#### SoccerVAEP.load
+
+`SoccerVAEP.load(path: 'Union[str, Path]') -> 'SoccerVAEP'`
+
+Read a model that `save` wrote.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `path` | `Union[str, Path]` |  | The directory. |
+
+**Returns**
+
+The fitted model.
+
+**Example**
+
+```python
+model = SoccerVAEP.load("my_vaep")
+```
+
+#### SoccerVAEP.probabilities
+
+`SoccerVAEP.probabilities(actions: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+The chance that the team of each action scores (`p_scores`) and concedes (`p_concedes`) soon.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `actions` | `DataFrame` |  | Actions of any number of matches, each in order. |
+
+**Returns**
+
+Two columns, one row per action.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NotFittedError` | The model is not fitted. |
+| `ValueError` | The actions are of the other kind, are out of order, or hold a penalty shoot-out. |
+
+**Example**
+
+```python
+actions.hstack(model.probabilities(actions))
+```
+
+#### SoccerVAEP.rate
+
+`SoccerVAEP.rate(actions: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Value each action.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `actions` | `DataFrame` |  | Actions of any number of matches, each in order. |
+
+**Returns**
+
+`actions` with `p_scores`, `p_concedes`, `offensive_value`, `defensive_value` and their sum `vaep_value`, in goals.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NotFittedError` | The model is not fitted. |
+| `ValueError` | The actions are of the other kind, are out of order, or hold a penalty shoot-out. |
+
+**Example**
+
+```python
+model.rate(actions).sort("vaep_value", descending=True).head()
+```
+
+#### SoccerVAEP.save
+
+`SoccerVAEP.save(path: 'Union[str, Path]') -> 'None'`
+
+Write the fitted model to a directory.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `path` | `Union[str, Path]` |  | The directory; made if it is not there. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NotFittedError` | The model is not fitted. |
+
+**Example**
+
+```python
+model.save("my_vaep")
+```
+
+### soccer_atomic_spadl {#soccer_atomic_spadl}
+
+`soccer_atomic_spadl(actions: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Split SPADL actions into atomic actions, which have a place and a direction but no result.
+
+A pass becomes the pass and what came of it: a `receival`, an `interception`, or the ball `out`. A shot that
+scores is followed by a `goal`, and so on.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `actions` | `DataFrame` |  | SPADL actions of any number of matches from `soccer_spadl` or `soccer_wyscout_spadl`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per atomic action, sorted by match and time. `x` and `y` are where it starts and `dx` and `dy` how far the ball goes, in meters. Its team always attacks left to right. No actions give a zero-row frame.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Match id, as text, from the actions given. |
+| `original_event_id` | String | Provider id of the event the action comes from. An action that ends another one, such as a receival, carries the id of that one. Null for an added dribble. |
+| `action_id` | Int64 | Number of the atomic action within its match, from 0. |
+| `period_id` | Int64 | Period of the match: 1 and 2 for the halves, 3 and 4 for extra time, 5 for a penalty shoot-out. |
+| `time_seconds` | Float64 | Seconds since the period began. A receival is put halfway between the pass and the next action. |
+| `team_id` | String | Provider id of the team of the action, as text. |
+| `player_id` | String | Provider id of the player, as text. For a receival or an interception, the player who takes the ball. |
+| `x` | Float64 | Where the action starts along the pitch, in meters from the goal line of its own team (0 to 105). |
+| `y` | Float64 | Where the action starts across the pitch, in meters (0 to 68), with its team attacking to the right. |
+| `dx` | Float64 | How far the ball goes along the pitch, in meters, positive toward the goal of the opponent. |
+| `dy` | Float64 | How far the ball goes across the pitch, in meters. |
+| `type_id` | Int64 | Number of the action type in the atomic SPADL list, ATOMIC_ACTIONTYPES. |
+| `bodypart_id` | Int64 | Number of the body part in the SPADL list. |
+| `type_name` | String | Type of the atomic action, such as pass, receival, out or goal. |
+| `bodypart_name` | String | Body part, such as foot or head. |
+
+**Example**
+
+```python
+from sportsdataverse.soccer import soccer_atomic_spadl, soccer_open_dataset, soccer_spadl
+atomic = soccer_atomic_spadl(soccer_spadl(soccer_open_dataset("statsbomb", 8658)))
+
+# Pipeline next step (one line)
+
+atomic.group_by("type_name").len().sort("len", descending=True)
+```
 
 ### soccer_game_story {#soccer_game_story}
 
@@ -125,6 +398,52 @@ from sportsdataverse.soccer.soccer_espn_ext import espn_soccer_scoreboard
 day = espn_soccer_scoreboard("eng.1", dates="20250525", return_parsed=False)
 ids = [e["id"] for e in day["events"]]
 soccer_game_story([espn_soccer_summary("eng.1", event_id=i, return_parsed=False) for i in ids])
+```
+
+### soccer_player_rating {#soccer_player_rating}
+
+`soccer_player_rating(values: 'pl.DataFrame', minutes: 'pl.DataFrame', *, min_minutes: 'float' = 0, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Add up what each player's actions were worth, per 90 minutes.
+
+Read it with care. On the 2017-18 season of five leagues this rating repeated less well than goals and assists, and
+said less about the second half of the season (`docs/docs/architecture/soccer-player-rating.md`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `values` | `DataFrame` |  | Valued actions from `SoccerVAEP.rate`, of any number of matches. |
+| `minutes` | `DataFrame` |  | Minutes played: `game_id`, `player_id` and `minutes_played`, one row per player and match (for the open Wyscout data, `soccer_wyscout_minutes`). Only matches that both frames hold are counted. |
+| `min_minutes` | `float` | `0` | Leave out players with fewer minutes. Ratings of a few hundred minutes are mostly chance. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per player, best first: `player_id`, `matches`, `minutes`, `actions`, the sums `offensive_value`, `defensive_value` and `vaep_value`, and each of the three `_per_90`. A player who played and has no action gets zeros.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | String | Provider id of the player, as text. |
+| `matches` | Int64 | Matches the player played in. |
+| `minutes` | Float64 | Minutes the player played in those matches. |
+| `actions` | Int64 | Actions of the player that were valued. |
+| `offensive_value` | Float64 | Goals the actions of the player added to the chance of their team to score, summed. |
+| `defensive_value` | Float64 | Goals the actions of the player took from the chance of their team to concede, summed. |
+| `vaep_value` | Float64 | Offensive and defensive value together, in goals. |
+| `offensive_value_per_90` | Float64 | Offensive value per 90 minutes. |
+| `defensive_value_per_90` | Float64 | Defensive value per 90 minutes. |
+| `vaep_value_per_90` | Float64 | Offensive and defensive value together per 90 minutes: the rating. |
+
+**Example**
+
+```python
+from sportsdataverse.soccer import soccer_player_rating
+ratings = soccer_player_rating(model.rate(actions), minutes, min_minutes=900)
+
+# Pipeline next step (one line)
+
+ratings.select("player_id", "vaep_value_per_90").head(10)
 ```
 
 ### soccer_team_xg {#soccer_team_xg}

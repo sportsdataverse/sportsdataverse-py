@@ -1,7 +1,7 @@
 ---
 title: "Soccer (all) — additional Python functions — reep football id register"
 sidebar_label: "reep football id register"
-sidebar_position: 2
+sidebar_position: 3
 description: "Soccer (all) — additional Python functions — reep football id register — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Soccer (all) — additional Python functions — reep football id register

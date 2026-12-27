@@ -144,6 +144,26 @@ raw = espn_nba_venues(limit=10, return_parsed=False)
 df  = parse_items(raw)                       # works on any {items: [...]} payload
 ```
 
+### Lists that hold only links
+
+Core v2 answers many lists (venues, coaches, players, seasons, positions, teams, awards and more) with one link per
+item and nothing else, so the frame has a `$ref` column and no names. Those wrappers take `follow_links=True`, which
+fetches what each link points to and returns its fields as columns beside the link:
+
+```python
+from sportsdataverse.nba import espn_nba_season_coaches, espn_nba_venues
+
+venues  = espn_nba_venues(follow_links=True)                      # id, full_name, address_city, indoor, ...
+coaches = espn_nba_season_coaches(season=2025, follow_links=True)  # id, first_name, last_name, team_id, ...
+```
+
+- It makes one more request per row, ten at a time: the NBA's 648 venues take about 3 seconds. It is off by default.
+- A link inside a detail gets the id it names: a coach's `team` link gives `team_id`.
+- A link that cannot be read leaves its row with the link alone and warns. When none can be read, it raises
+  `AssetFetchError`.
+- A paged list is followed one page at a time: pass `limit=` and `page=` as before.
+- A player's `team_id` is ESPN's latest team for that player, which may not be the team of the season asked for.
+
 ## Function-name discoverability
 
 Each wrapper is a concrete, generated function, so IDE auto-complete,
