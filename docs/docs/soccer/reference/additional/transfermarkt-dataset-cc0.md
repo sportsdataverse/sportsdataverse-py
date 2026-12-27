@@ -1,7 +1,7 @@
 ---
 title: "Soccer (all) — additional Python functions — Transfermarkt dataset (CC0)"
 sidebar_label: "Transfermarkt dataset (CC0)"
-sidebar_position: 3
+sidebar_position: 4
 description: "Soccer (all) — additional Python functions — Transfermarkt dataset (CC0) — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Soccer (all) — additional Python functions — Transfermarkt dataset (CC0)

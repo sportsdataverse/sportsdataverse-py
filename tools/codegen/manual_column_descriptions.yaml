@@ -115374,6 +115374,57 @@ soccer_spadl:
   time_seconds: Seconds elapsed since the start of the period. Synthetic dribbles use the midpoint between the surrounding actions.
   type_id: Integer code of the SPADL action type; type_name holds the label.
   type_name: SPADL action type label (e.g., "pass", "shot", "clearance", "dribble").
+soccer_atomic_spadl:
+  action_id: Number of the atomic action within its match, from 0.
+  bodypart_id: Number of the body part in the SPADL list.
+  bodypart_name: Body part, such as foot or head.
+  dx: How far the ball goes along the pitch, in meters, positive toward the goal of the opponent.
+  dy: How far the ball goes across the pitch, in meters.
+  game_id: Match id, as text, from the actions given.
+  original_event_id: Provider id of the event the action comes from. An action that ends another one, such as a receival, carries the id of that one. Null for an added dribble.
+  period_id: "Period of the match: 1 and 2 for the halves, 3 and 4 for extra time, 5 for a penalty shoot-out."
+  player_id: Provider id of the player, as text. For a receival or an interception, the player who takes the ball.
+  team_id: Provider id of the team of the action, as text.
+  time_seconds: Seconds since the period began. A receival is put halfway between the pass and the next action.
+  type_id: Number of the action type in the atomic SPADL list, ATOMIC_ACTIONTYPES.
+  type_name: Type of the atomic action, such as pass, receival, out or goal.
+  x: Where the action starts along the pitch, in meters from the goal line of its own team (0 to 105).
+  y: Where the action starts across the pitch, in meters (0 to 68), with its team attacking to the right.
+soccer_player_rating:
+  actions: Actions of the player that were valued.
+  defensive_value: Goals the actions of the player took from the chance of their team to concede, summed.
+  defensive_value_per_90: Defensive value per 90 minutes.
+  matches: Matches the player played in.
+  minutes: Minutes the player played in those matches.
+  offensive_value: Goals the actions of the player added to the chance of their team to score, summed.
+  offensive_value_per_90: Offensive value per 90 minutes.
+  player_id: Provider id of the player, as text.
+  vaep_value: Offensive and defensive value together, in goals.
+  vaep_value_per_90: "Offensive and defensive value together per 90 minutes: the rating."
+soccer_wyscout_minutes:
+  game_id: Wyscout match id, as text.
+  is_starter: Whether the player was in the starting eleven.
+  minutes_played: Minutes the player was on the pitch, stoppage time included. A player sent off stops at the red card.
+  player_id: Wyscout player id, as text.
+  team_id: Wyscout team id, as text.
+soccer_wyscout_spadl:
+  action_id: Number of the action within its match, from 0.
+  bodypart_id: Number of the body part in the SPADL list.
+  bodypart_name: Body part, such as foot_left or head.
+  end_x: Where the action ends along the pitch, in meters from the goal line of its own team (0 to 105).
+  end_y: Where the action ends across the pitch, in meters (0 to 68), with its team attacking to the right and 0 at the bottom.
+  game_id: Wyscout match id, as text.
+  original_event_id: Wyscout id of the event the action comes from. Null for a dribble added between two actions.
+  period_id: "Period of the match: 1 and 2 for the halves, 3 and 4 for extra time, 5 for a penalty shoot-out."
+  player_id: Wyscout id of the player, as text. Null when Wyscout names nobody.
+  result_id: Number of the result in the SPADL list.
+  result_name: Result of the action, such as success, fail, offside or owngoal.
+  start_x: Where the action starts along the pitch, in meters from the goal line of its own team (0 to 105).
+  start_y: Where the action starts across the pitch, in meters (0 to 68), with its team attacking to the right and 0 at the bottom.
+  team_id: Wyscout id of the team of the action, as text.
+  time_seconds: Seconds since the period began.
+  type_id: Number of the action type in the SPADL list.
+  type_name: Type of the action, such as pass, take_on or shot.
 soccer_xthreat_rate:
   action_id: Sequential index of the SPADL action within its match.
   bodypart_id: Numeric SPADL code for the body part used to perform the action.

@@ -1,0 +1,49 @@
+schema: soccer_atomic_spadl
+hand_authored: true
+kind: dataframe
+columns:
+- name: game_id
+  type: character
+  description: ''
+- name: original_event_id
+  type: character
+  description: ''
+- name: action_id
+  type: integer
+  description: ''
+- name: period_id
+  type: integer
+  description: ''
+- name: time_seconds
+  type: double
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: x
+  type: double
+  description: ''
+- name: y
+  type: double
+  description: ''
+- name: dx
+  type: double
+  description: ''
+- name: dy
+  type: double
+  description: ''
+- name: type_id
+  type: integer
+  description: ''
+- name: bodypart_id
+  type: integer
+  description: ''
+- name: type_name
+  type: character
+  description: ''
+- name: bodypart_name
+  type: character
+  description: ''
