@@ -92,6 +92,7 @@ def test_the_feeds_clock_is_used_where_the_text_has_none():
         (4, "15:00"),  # would start the play before the row above it
         (3, "00:30"),  # another quarter's clock
         (4, "00:20"),  # later than ESPN's end of the play
+        (4, "00:30x"),  # an unparseable stamp with a plausible prefix
         (4, None),
     ],
 )

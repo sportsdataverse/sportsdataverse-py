@@ -17810,7 +17810,7 @@
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'pl.when(whole | threw)'
+  snippet: 'pl.when(whole | threw | caught)'
   mutant: 'pl.when(whole)'
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "overturned"
   expected: kill

@@ -1,0 +1,26 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [ESPN drive starts and replay](#espn-drive-starts-and-replay)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+# ESPN drive starts and replay
+
+These are ESPN Site v2 game summaries from the sportsdataverse/nfl-raw archive at
+`nfl/espn/raw/{season}/{event_id}.json.gz`, read December 27, 2026. The archive supplies
+no fetch date. The files keep the unmodified header, drives, boxscore, gameInfo, pickcenter
+and scoringPlays keys where present, following the trimming instructions in ../README.md.
+
+| Season | ESPN event | NFL game | NFL plays |
+| --- | --- | --- | --- |
+| 2012 | 320920029 | 2012_03_NYG_CAR | 2116, 2675 |
+| 2012 | 320923007 | 2012_03_HOU_DEN | 3738 |
+| 2012 | 321007028 | 2012_05_ATL_WAS | 2080 |
+| 2013 | 330915034 | 2013_02_TEN_HOU | 4034 |
+
+The assertions in `test_nfl_legacy_spots.py` use nflverse yardline_100, yards_gained,
+complete_pass and receiving_yards from those plays in the published nfl-data model_pbp
+files. The 2012 ESPN sequence numbers differ from NFL play IDs. The first Tolbert catch
+at CAR 34 is stamped 12:15 by ESPN and 12:49 by the NFL feed.

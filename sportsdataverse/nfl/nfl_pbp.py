@@ -370,6 +370,7 @@ _NFL_NOT_A_RUN_RE = r"(?i)\bpass (?:complete|incomplete|short|deep|to|intended|i
 _NFL_AFTER_TD_RE = r"(?s)\bTOUCHDOWN\b.*$"
 # ESPN typed every 2009-13 pass "Pass", completed or not: a completion is a pass to a receiver for a gain
 # (or no gain), and the text names an incompletion, interception, spike or sack when it is not one.
+_NFL_CATCH_AT_SIDELINE_RE = r"\bpass (?:short|deep) (?:left|right) to .+ pushed ob at [A-Z]{2,3} \d{1,2}$"
 _NFL_PASS_TYPE_COMPLETE_RE = r"(?i)\bpass\b.* to .*\bfor (?:-?\d+ yards?|no gain)"
 _NFL_PASS_TYPE_NOT_COMPLETE_RE = r"(?i)incomplete|intercepted|spiked|sacked"
 # "Lateral to K.Shakir pushed ob at HST 23 for 10 yards": the lateral recipient's
@@ -2040,7 +2041,10 @@ def _play_text(text: pl.Expr) -> pl.Expr:
     told = r"(?i)\bfor (?:no gain|-?\d+ y)|incomplete|intercepted|fumbles|sacked|spiked|punts|kicks|field goal|no play"
     whole = ruling.str.contains(told) & ruling.str.contains(r"[.)]$")
     threw = ruling.str.contains(r"\bpass (?:incomplete\b|.* to .*\bfor (?:no gain|-?\d+ yards?)\b)")
-    return pl.when(whole | threw).then(ruling).otherwise(text.fill_null(""))
+    # ESPN's 256-character cutoff can fall just after the receiver went out of bounds,
+    # before the yards (3309150344034). The initial incomplete ruling no longer stands.
+    caught = ruling.str.contains(_NFL_CATCH_AT_SIDELINE_RE)
+    return pl.when(whole | threw | caught).then(ruling).otherwise(text.fill_null(""))
 
 
 def _from_the_throw(text: pl.Expr) -> pl.Expr:
@@ -2880,17 +2884,19 @@ def _scoring_snap_clock(
     feed_df = pl.DataFrame(feed, schema={"id": pl.Int64, "_feed_qtr": pl.Int32, "_feed": pl.String}, orient="row")
 
     def secs(clock: pl.Expr) -> pl.Expr:
-        part = clock.str.extract_groups(r"^\(?(\d{0,2}):(\d\d)\)?").struct
+        # ESPN sometimes omits the leading zero minutes ("(:49)"). Reject malformed feed
+        # times before comparing them to the play above, even if they normalize to a plausible time.
+        part = clock.str.extract_groups(r"^([0-9]{0,2}):([0-5][0-9])$").struct
         return part[0].replace("", "0").cast(pl.Int32) * 60 + part[1].cast(pl.Int32)
 
     own = 60 * pl.col("clock.minutes") + pl.col("clock.seconds")
     same_period = pl.col("period.number") == pl.col("period.number").shift(1)
     above = pl.when(same_period).then(own.shift(1)).fill_null(900)
-    in_text = secs(pl.col("text").str.extract(r"^(\(\d{0,2}:\d\d\))"))
+    in_text = secs(pl.col("text").str.extract(r"^\((\d{0,2}:\d\d)\)"))
     return (
         plays.join(feed_df, on="id", how="left", maintain_order="left")
         .with_columns(
-            _snap=pl.when(in_text > own)
+            _snap=pl.when((in_text > own) & (in_text <= above))
             .then(in_text)
             .when(pl.col("_feed_qtr") == pl.col("period.number"))
             .then(secs(pl.col("_feed"))),
@@ -3134,6 +3140,73 @@ def _end_clock_and_timeouts(plays: pl.DataFrame, opening_kicker: int | None) -> 
         .otherwise(pl.col("start.yardLine"))
         .alias("start.yard"),
     )
+
+
+def _repair_legacy_drive_starts(plays: pl.DataFrame) -> pl.DataFrame:
+    """Recover the 2012 drive openers filed at the opponent's zero (not midfield).
+
+    After a touchback the next snap corroborates the spot. Where ESPN omits the kickoff after
+    a made field goal, require the catch's written gain to take the offense from its 20 to that
+    next snap. The Washington run says "32 yards to the WASHINGTON32" but from its own 20 it
+    gained 12, as in nflverse. A timeout between those snaps is at the new spot.
+    """
+    if plays["season"][0] != 2012 or not {"drive.id", "start.possessionText"} <= set(plays.columns):
+        return plays
+
+    team = pl.col("start.team.id")
+    spot = pl.col("start.yardsToEndzone")
+    kind = pl.col("type.text")
+    text = pl.col("text")
+    blank = (spot == 0) & pl.col("start.possessionText").cast(pl.String).str.ends_with(" 0")
+    timeout = (kind == "Timeout") & blank
+    following = (
+        pl.when(~timeout).then(pl.struct("drive.id", "start.team.id", "start.yardsToEndzone")).backward_fill().shift(-1)
+    )
+    plays = plays.with_columns(_following=following)
+    nxt = pl.col("_following").struct
+    end = nxt.field("start.yardsToEndzone")
+    written = text.str.extract(r"\bcomplete to .+ for (\d+) yards\b", 1).cast(pl.Int32, strict=False)
+    after_fg = (kind.shift(1) == "Field Goal Good") & (written == 80 - end)
+    after_tb = (
+        (kind.shift(1) == "Kickoff")
+        & text.shift(1).str.contains(r"(?i)\btouchback\b")
+        & (
+            (text.str.contains(r"\bpass .+ incomplete to\b") & (end == 80))
+            | (
+                (kind == "Rush")
+                & (text.str.extract(r"to the [A-Z]+(\d+)\b", 1).cast(pl.Int32, strict=False) == 100 - end)
+            )
+        )
+    )
+    repair = (
+        blank
+        & (pl.col("start.down") == 1)
+        & (pl.col("start.distance") == 10)
+        & (pl.col("drive.id") != pl.col("drive.id").shift(1))
+        & (pl.col("drive.id") == nxt.field("drive.id"))
+        & (team == nxt.field("start.team.id"))
+        & end.is_between(51, 80)
+        & (after_fg | after_tb)
+    )
+    plays = plays.with_columns(_repair=repair.fill_null(False))
+    snap = pl.col("_repair")
+    stop = timeout & snap.shift(1) & (team == team.shift(1)) & (pl.col("drive.id") == pl.col("drive.id").shift(1))
+    home = team.cast(pl.Int32) == pl.col("homeTeamId").cast(pl.Int32)
+    start = pl.when(snap).then(80).otherwise(end)
+    return plays.with_columns(
+        pl.when(snap | stop).then(start).otherwise(spot).alias("start.yardsToEndzone"),
+        pl.when(snap | stop)
+        .then(pl.when(home).then(100 - start).otherwise(start))
+        .otherwise(pl.col("start.yardLine"))
+        .alias("start.yardLine"),
+        pl.when(snap | stop).then(end).otherwise(pl.col("end.yardsToEndzone")).alias("end.yardsToEndzone"),
+        pl.when(snap | stop)
+        .then(pl.when(home).then(100 - end).otherwise(end))
+        .otherwise(pl.col("end.yardLine"))
+        .alias("end.yardLine"),
+        pl.when(snap).then(team).otherwise(pl.col("end.team.id")).alias("end.team.id"),
+        pl.when(snap).then(80 - end).otherwise(pl.col("statYardage")).alias("statYardage"),
+    ).drop("_repair", "_following")
 
 
 def _fill_midfield_spot(plays: pl.DataFrame) -> pl.DataFrame:
@@ -4406,6 +4479,7 @@ class NFLPlayProcess:
         plays = _deduplicate_drive_plays(plays)
         if getattr(self, "source", "espn") == "espn":
             plays = _scoring_snap_clock(plays, self.gameId, self.snap_clocks)
+            plays = _repair_legacy_drive_starts(plays)
         pbp_txt["drives"] = _repair_drive_payload(pbp_txt["drives"], plays)
 
         plays = _fill_midfield_spot(plays)
@@ -5417,7 +5491,10 @@ class NFLPlayProcess:
                 # Replay turned 69 incompletions into catches and two catches into incompletions, 2005-13: the ruling
                 # that stands says which it was (2811130170131, 3110020063094)
                 ##-- first one looks for complete pass
-                pl.when((pl.col("type.text") == "Pass").and_(ruling.str.contains("(?i)pass complete")))
+                pl.when(
+                    (pl.col("type.text") == "Pass")
+                    & (ruling.str.contains("(?i)pass complete") | ruling.str.contains(_NFL_CATCH_AT_SIDELINE_RE))
+                )
                 .then(pl.lit("Pass Completion"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
