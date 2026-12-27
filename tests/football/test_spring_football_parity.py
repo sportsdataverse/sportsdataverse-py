@@ -60,11 +60,14 @@ _NFL_PARITY_FIXTURE = "nfl_parity_2023_game.parquet"
 #   changing the observed value, not a loosened gate -- the ceiling stays
 #   observed + ~0.02 = 0.11. NEVER relax any of these to pass -- a
 #   regression here means debug the model/build pipeline, not the assert.
+# EPA re-observation, 2026-12-26: mean EPA = -0.1079 on the same n = 445 once a
+#   touchdown, field goal and first half's last play earn their real value (they
+#   were scored as the next possession). The tolerance came down from 0.5 to 0.25.
 # Corpus caveat: N = 442 plays from 3 correlated games is too small for a
 # per-decile calibration table -- revisit (add one) at ~10 captured games.
 _NAIVE_BRIER = 0.25
 _WP_BRIER_CEILING = 0.11
-_EPA_MEAN_TOLERANCE = 0.5
+_EPA_MEAN_TOLERANCE = 0.25
 _MIN_VALID_WP_ROWS = 442
 _MIN_EPA_ROWS = 445
 

@@ -209,6 +209,111 @@ df = enrich_pbp(parse_pbp(raw, pbp_style="hockeytech_a", game_id=2), "pwhl", 2)
 df.select("event", "shot_distance", "shot_angle").head()
 ```
 
+### hockey_league_overlap {#hockey_league_overlap}
+
+`hockey_league_overlap(crosswalk: 'pl.DataFrame', *, min_games: 'int' = 1, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Count the players each pair of leagues shares, and how many moved between them a season apart.
+
+A league translation is fitted on players who played in both leagues close together, so `linked` says which pairs
+can be compared directly and which need a league between them.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `crosswalk` | `DataFrame` |  | What `hockey_player_crosswalk` returned, as polars. |
+| `min_games` | `int` | `1` | Count a player's season in a league only from this many games. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per pair of leagues with a player in common, most `linked` first.
+
+| col_name | type | description |
+|---|---|---|
+| `league_a` | String | The pair's first league code, in alphabetical order. |
+| `league_b` | String | The pair's second league code. |
+| `players` | Int64 | Players found in both leagues, however many seasons apart. |
+| `same_season` | Int64 | Players with a season in both leagues at once. |
+| `a_then_b` | Int64 | Players in league_a one season and in league_b the next. |
+| `b_then_a` | Int64 | Players in league_b one season and in league_a the next. |
+| `linked` | Int64 | Players counted in same_season, a_then_b or b_then_a, once each: those a league translation can use. |
+
+**Example**
+
+```python
+from sportsdataverse.hockeytech import hockey_league_overlap, hockey_player_crosswalk
+players = hockey_player_crosswalk([2025, 2026], leagues=["ahl", "echl", "sphl"])
+print(hockey_league_overlap(players, min_games=10))
+```
+
+### hockey_player_crosswalk {#hockey_player_crosswalk}
+
+`hockey_player_crosswalk(seasons: 'int | Iterable[int]', leagues: 'Iterable[str] | None' = None, *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Match hockey players across the NHL and the HockeyTech leagues, by name, birth date and season.
+
+Everyone who played a regular season of the leagues asked for is read and matched: first on the same name and birth
+date; then on the same birth date with a nickname or a spelling slip in one of the names; then on the same name with
+a birth date that looks mistyped, when position, shooting side and seasons agree. The looser steps join two people
+only when neither has another candidate and they never played one season of one league under two ids. Someone with
+no birth date in a feed is not matched.
+
+Many of these players are minors. Birth dates are used while the function runs and are not returned.
+
+The HockeyTech feeds take one request a league and season, the NHL about twelve a season. Ask for all the seasons
+you need at once: `hockey_id` depends on the leagues and seasons read, so two calls can name a person differently.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| Iterable[int]` |  | Season or seasons to read, as the year they end in (2026 is 2025-26). |
+| `leagues` | `Iterable[str] \| None` | `None` | League codes: `"nhl"` and the codes of `hockeytech.LEAGUES` (`"ahl"`, `"ohl"`, ...). All of them when not given. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per league, season and player.
+
+| col_name | type | description |
+|---|---|---|
+| `hockey_id` | String | The person across leagues: the NHL id when there is one (e.g. "nhl:8478402"), else the id of the first of the person's leagues in the order of hockeytech.LEAGUES. It depends on the leagues and seasons read. |
+| `league` | String | League code: nhl, or a code of hockeytech.LEAGUES (ahl, ohl, ...). |
+| `season` | Int64 | Season, as the year it ends in (2026 for 2025-26). |
+| `player_id` | Int64 | Player id in that league's own feed. |
+| `player_name` | String | Name as that league's feed spells it. |
+| `position` | String | Position as that league's feed writes it: the NHL has C, L, R, D and G, the HockeyTech feeds also F, LW, RW, LD and RD. |
+| `team` | String | Team in the HockeyTech feed, the latest that season; null for the NHL, whose report has none. |
+| `games` | Int64 | Regular-season games played in that league and season. |
+| `goals` | Int64 | Regular-season goals in that league and season; null for NHL goalies. |
+| `assists` | Int64 | Regular-season assists in that league and season; null for NHL goalies. |
+| `leagues` | Int64 | Number of the leagues read that this person was found in. |
+| `matched_on` | String | The step that matched this id to the person's others: name and birth date, first name differs, last name differs or birth date differs. Null when there is no other id. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | A league code is unknown, or no season was asked for. |
+| `AssetFetchError` | A feed failed. Nothing is returned, because a missing league would look like no overlap. |
+| `NoDataError` | A feed answered 404. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.hockeytech import hockey_player_crosswalk
+players = hockey_player_crosswalk(range(2024, 2027), leagues=["nhl", "ahl", "echl"])
+print(players.filter(pl.col("leagues") == 3).head())
+
+# Players two leagues share
+
+from sportsdataverse.hockeytech import hockey_league_overlap
+hockey_league_overlap(players)
+```
+
 ### hockeytech_api {#hockeytech_api}
 
 `hockeytech_api(league: 'str', feed: 'str', view: 'str', params: 'Optional[Dict[str, Any]]' = None, *, timeout: 'int' = 30, max_retries: 'int' = 3, **kwargs: 'object') -> 'Union[Dict[str, Any], list]'`
