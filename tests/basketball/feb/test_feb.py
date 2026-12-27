@@ -653,7 +653,7 @@ def test_the_season_end_year_is_mapped_to_the_sites_start_year(site, waits):
 
 
 def test_an_older_standings_table_with_league_points(site):
-    """Primera FEB 2019-20 prints PT where later seasons print DIF and %."""
+    """Primera FEB 2019-20 prints PT where the season in progress prints DIF and %."""
     site(_page_site(_html("resultados_g1_t2019.html"), "https://baloncestoenvivo.feb.es/resultados/1/2019"))
     top = feb_pkg.feb_standings(group=1, season=2020).row(0, named=True)
     assert (top["team"], top["won"], top["lost"], top["league_points"]) == ("CARRAMIMBRE CBC VALLADOLID", 18, 6, 42)

@@ -859,7 +859,10 @@ def _career(root: Any, ctx: Row, whole: bool) -> list[Row]:
     rows: list[Row] = []
     tabs = set(root.xpath("//*[starts-with(@id, 'tab-')]/@id"))
     box = _by_class(root, "player-tabs")
-    if whole and not tabs and (not len(box[0]) if box else not root.xpath("//table")):
+    gone = not len(box[0]) if box else not root.xpath("//table")
+    # what a career table in another form still has: its first heading (not the word in a headline) or its cells' classes
+    left = f"//*[normalize-space()='{_CAREER_HEAD[0]}' or @class='season-col' or @class='mode-sum']"
+    if whole and not tabs and gone and not root.xpath(left):
         return rows
     _need(
         "tab-summary" in tabs and len(tabs) > 1 and tabs <= {*_CAREER_TABS, "tab-summary"},

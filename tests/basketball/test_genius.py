@@ -16,6 +16,7 @@ from typing import Any, Dict
 import polars as pl
 import pytest
 import yaml
+from bs4.builder import ParserRejectedMarkup
 
 from sportsdataverse.basketball import basketball_runtime as bb
 from sportsdataverse.basketball.genius import genius_parsers as P
@@ -677,6 +678,79 @@ def test_comments_cannot_identify_or_contradict_a_schedule(answer):
     assert len(rt._get(LKL_URL)["matches"]) == 3
     answer(200, json.dumps({**page, "html": page["html"].replace(field, f"<!-- {field} -->")}))
     with pytest.raises(AssetFetchError, match="names a competition"):
+        rt._get(LKL_URL)
+
+
+def test_a_page_that_comments_out_a_game_is_refused_and_never_read_in_part(answer):
+    page = json.loads(_html("embednf_LKL_28293_first3.json"))
+    start = '<div class="match-wrap '
+    head, *games = page["html"].split(start)
+    one, two, three = (start + g for g in games)
+    script = '<script>var a = "<!--";</script>'
+    inside = '<div class="home-team">'
+    assert three.count(inside) == 1
+    for html in (
+        f"{head}<!-- {one} -->{two}{three}",
+        f"{head}<!-- {one}{two}{three} -->",
+        f"{head}{one}<!-- {two}{three}",
+        f"{head}{one}{script}{two}<!-- end -->{three}",
+        f"{head}{one}{two}{three.replace(inside, script + inside)}",
+    ):
+        answer(200, json.dumps({**page, "html": html}))
+        with pytest.raises(AssetFetchError, match="a comment on the page"):
+            rt._get(LKL_URL)
+    answer(200, json.dumps({**page, "html": page["html"] + script}))
+    assert len(rt._get(LKL_URL)["matches"]) == 3
+
+
+def test_a_link_that_is_commented_out_proves_nothing(answer):
+    page = json.loads(_html("embednf_LKL_28293_first3.json"))
+    link = '<!-- <a href="/LKL/en/competition/28293/team/1"> -->'
+    bare = page["html"].replace("competitionId", "other").replace("</div>", "</div>" + link)
+    answer(200, json.dumps({**page, "html": bare}))
+    with pytest.raises(AssetFetchError, match="a comment on the page"):
+        rt._get(LKL_URL)
+
+
+def test_an_empty_schedule_of_another_competition_is_not_no_games(answer):
+    page = json.loads(_html("embednf_LKL_28293_first3.json"))
+    empty = page["html"].split('<div class="match-wrap ')[0] + '<input id="competitionId" value="28293">'
+    answer(200, json.dumps({**page, "html": empty}))
+    with pytest.raises(NoDataError, match="no matches"):
+        rt._get(LKL_URL)
+    with pytest.raises(AssetFetchError, match="not the competition asked for"):
+        rt._get(LKL_URL.replace("28293", "28294"))
+    for body in ({**page, "html": ""}, {**page, "html": "<p>maintenance</p>"}):
+        answer(200, json.dumps(body))
+        with pytest.raises(AssetFetchError, match="names a competition"):
+            rt._get(LKL_URL)
+    real = _html("hosted_ESAKE_28567_schedule.html")
+    for path, what in (("FRB/en/competition/28567", "org"), ("ESAKE/en/competition/28568", "competition")):
+        answer(200, real)
+        with pytest.raises(AssetFetchError, match=f"not the {what} asked for"):
+            rt._get(f"https://{rt.HOSTED}/{path}/schedule")
+
+
+def test_a_schedule_page_that_cannot_be_read_is_refused(answer, monkeypatch):
+    page = json.loads(_html("embednf_LKL_28293_first3.json"))
+    wrap = 'class="match-wrap STATUS_'
+    for old, new in (("extfix_", "other_"), (wrap, 'class="live match-wrap STATUS_'), (wrap, 'class="match-wrap" x="')):
+        for count in (1, -1):
+            changed = page["html"].replace(old, new, count)
+            assert changed != page["html"]
+            answer(200, json.dumps({**page, "html": changed}))
+            with pytest.raises(AssetFetchError, match="game block"):
+                rt._get(LKL_URL)
+    answer(200, json.dumps({**page, "html": page["html"] + f'<input id="competitionId" value="{"9" * 5000}">'}))
+    with pytest.raises(AssetFetchError, match="cannot be read"):
+        rt._get(LKL_URL)
+
+    def rejects(*args, **kwargs):
+        raise ParserRejectedMarkup("what is rejected depends on the Python version")
+
+    answer(200, json.dumps(page))
+    monkeypatch.setattr("bs4.BeautifulSoup", rejects)
+    with pytest.raises(AssetFetchError, match="cannot be read"):
         rt._get(LKL_URL)
 
 

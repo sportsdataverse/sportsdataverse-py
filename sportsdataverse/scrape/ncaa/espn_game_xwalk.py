@@ -42,8 +42,9 @@ ambiguous contest lands on NULL rather than a guess:
 
 Then the finals are compared (``score``, :func:`_match_finals`): a contest whose
 tiers found no game, or one with another final, takes the only ESPN game with
-the same final and the same teams, or one of them within a day. A final alone
-never drops a match, because ESPN's own is sometimes a typo.
+the same final and the same teams or, unless tiers 1-3 matched it, one of them
+within a day. A final alone never drops a match, because ESPN's own is sometimes
+a typo.
 
 A contest that survives all of it keeps a NULL ``espn_game_id``. Rows are never
 dropped for failing to match, and an ESPN game id claimed by two different
@@ -355,12 +356,16 @@ def _match_finals(ncaa: pl.DataFrame, espn: pl.DataFrame, result: pl.DataFrame) 
     and when no other single game fits: ESPN's final is sometimes a typo, and a
     game in progress has none. Where only one team is the same (the opponent is
     not in Division I, or ESPN files it under a second id) the game must also be
-    within a day, because one team can win by the same score twice.
+    within a day, because one team can win by the same score twice, and such a
+    one-team match never replaces a game the tiers matched on both teams (another
+    game between the same two teams still can).
     """
     same = _team_finals(ncaa, "contest_id").join(
         _team_finals(espn, "espn_game_id"), on=["team", "points", "other_points"], suffix="_espn"
     )
     near = (pl.col("game_date") - pl.col("game_date_espn")).abs() <= pl.duration(days=1)
+    paired = result.filter(pl.col("match_method").is_in(["exact", "date_window", "unordered_pair"]))["contest_id"]
+    near = near & pl.col("contest_id").is_in(paired.to_list()).not_()
     same = (
         same.filter(near | (pl.col("other") == pl.col("other_espn")))
         .select("contest_id", pl.col("espn_game_id").alias("same_final"))

@@ -794,7 +794,7 @@ df.filter(pl.col("season") == "2025-26").select("ncaa_team_id", "espn_team_id")
 Men's-basketball `(team, season) -> stats.ncaa.org id` crosswalk.
 
 Port of bigballR's bundled `teamids` data asset (one row per team per
-season, 2009-10 through 2025-26).
+season, 2009-10 through 2026-27).
 
 **Parameters**
 

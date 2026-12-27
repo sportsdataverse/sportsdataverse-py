@@ -39,6 +39,7 @@ their end-of-game row ("End Game" or "End Period" in `type_text`). Without that 
 `build_wnba_season_wp`, `build_mbb_season_wp` and `build_wbb_season_wp` score a whole season and work out the pregame
 number themselves. The WNBA one counts every overtime play as no time left. For a college season, pass
 `pregame="projection"`: the default number uses this season's games alone and is far too sure of itself in the first weeks.
+Women's seasons through 2008 use the default either way.
 The college team rating rows below are for that default. The projection isn't scored on this page.
 
 ## What goes in
