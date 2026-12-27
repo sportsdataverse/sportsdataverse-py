@@ -121,7 +121,7 @@ jobs:
         run: >-
           uv run --frozen pytest -q tests/contracts/test_mypy_inventory.py
           tests/football/test_provider_id_missing.py tests/contracts/test_root_exports.py
-          tests/mbb/test_exports.py
+          tests/mbb/test_exports.py tests/tools/test_nba_history.py
       - name: Verify the proposed merge against the event
         id: verify-merge-inputs
         if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}

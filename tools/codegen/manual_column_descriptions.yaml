@@ -133117,3 +133117,65 @@ world_aquatics_swimming_records:
   competition: Name of the competition.
   city: City of the competition.
   host_country_code: Three-letter code of the host country.
+espn_coaches_snapshot:
+  as_of_date: Date assigned to this snapshot. Defaults to the UTC date of collection.
+  league: League slug used to select the ESPN feed.
+  season: Season year requested for the coaching roster.
+  coach_id: ESPN identifier for the coach.
+  first_name: Coach’s given name.
+  last_name: Coach’s family name.
+  team_id: ESPN team identifier from the coach’s team reference.
+  experience: Years of experience reported by ESPN for the coach.
+espn_event_odds_snapshot:
+  as_of_date: Date assigned to this snapshot. Defaults to the UTC date of collection.
+  league: League slug used to select the ESPN feed.
+  event_id: ESPN identifier for the game.
+  event_date: Scheduled game time in UTC.
+  status_state: ESPN game state at collection, such as pre, in or post.
+  provider_id: ESPN identifier for the sportsbook quoting this price.
+  provider_name: Sportsbook name as displayed by ESPN.
+  details: Provider’s short description of the betting line.
+  spread: Spread from the provider’s summary line, with a pick’em recorded as zero.
+  over_under: Provider’s summary line for the combined score.
+  home_team_id: ESPN identifier for the home team on the odds record.
+  away_team_id: ESPN identifier for the away team on the odds record.
+  home_favorite: Whether the provider flags the home team as favored. Null when the flag is absent.
+  away_favorite: Whether the provider flags the away team as favored. Null when the flag is absent.
+  home_moneyline_open: Opening American price for the home team to win outright.
+  home_moneyline_close: Closing American price for the home team to win outright.
+  away_moneyline_open: Opening American price for the away team to win outright.
+  away_moneyline_close: Closing American price for the away team to win outright.
+  home_spread_open: Opening handicap for the home team, in scoring units.
+  home_spread_close: Closing handicap for the home team, in scoring units.
+  home_spread_odds_open: Opening American price for the home team to cover the spread.
+  home_spread_odds_close: Closing American price for the home team to cover the spread.
+  away_spread_odds_open: Opening American price for the away team to cover the spread.
+  away_spread_odds_close: Closing American price for the away team to cover the spread.
+  total_open: Opening combined score line quoted on the over side of the market.
+  total_close: Closing combined score line quoted on the over side of the market.
+  over_odds_open: Opening American price for the combined score to finish over the total.
+  over_odds_close: Closing American price for the combined score to finish over the total.
+  under_odds_open: Opening American price for the combined score to finish under the total.
+  under_odds_close: Closing American price for the combined score to finish under the total.
+espn_futures_snapshot:
+  as_of_date: Date assigned to this snapshot. Defaults to the UTC date of collection.
+  league: League slug used to select the ESPN feed.
+  season: Season year requested for the futures market.
+  future_id: ESPN identifier for the futures market.
+  future_name: Market title, such as the name of a championship winner market.
+  provider_id: ESPN identifier for the sportsbook quoting this price.
+  provider_name: Sportsbook name as displayed by ESPN.
+  athlete_id: ESPN athlete identifier for a player selection, when supplied.
+  team_id: ESPN team identifier for a team selection, when supplied.
+  value: Original sportsbook quote retained as text, including prices that cannot be parsed.
+  odds_american: Signed American price parsed from the quote. Even money is 100 and an invalid price is null.
+espn_transactions_snapshot:
+  as_of_date: Date assigned to this snapshot. Defaults to the UTC date of collection.
+  league: League slug used to select the ESPN feed.
+  season: Season year on the ESPN transactions feed.
+  transaction_date: Time of the reported move in UTC.
+  team_id: ESPN identifier for the team making the move.
+  team_abbreviation: Short code for the team in the transaction report.
+  team_display_name: Full team name shown on the transaction.
+  description: ESPN’s text describing the roster move.
+  transaction_key: Deduplication key based on the reported timestamp and team ID, with a team tag when the ID is missing.
