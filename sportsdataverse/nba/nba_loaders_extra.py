@@ -316,12 +316,14 @@ def _load_season_assets(
     seasons: int | Iterable[int],
     min_season: int,
     return_as_pandas: bool,
+    league: str = "nba",
 ) -> pl.DataFrame | pd.DataFrame:
     """Read every ``{tag}/{stem}_{END year}.parquet`` asset of each season and union them.
 
     ``seasons`` are START years (``2024`` = 2024-25), like the generated
     ``load_nba_stats_*`` loaders; the asset is keyed by the END year, so the
-    translation is ``season + 1``. Each asset's ``stamps`` (the discriminators its
+    translation is ``season + 1``. A WNBA season (``league="wnba"``) is one calendar
+    year, so its asset is keyed by the season itself. Each asset's ``stamps`` (the discriminators its
     file name carries) are added as columns only when the file's rows lack them,
     and ``season`` is stamped with the END year on the same rule -- so the frame
     always says which file a row came from, in the publisher's own vocabulary.
@@ -334,16 +336,17 @@ def _load_season_assets(
     for season in season_list:
         if int(season) < min_season:
             raise SeasonNotFoundError(f"season cannot be less than {min_season}")
+    offset = 0 if league == "wnba" else 1
     jobs = [(int(s), stem, stamps) for s in season_list for stem, stamps in assets]
 
     def read(job: Tuple[int, str, Dict[str, str]]) -> Optional[pl.DataFrame]:
         season, stem, stamps = job
-        df = _read_release_parquet(f"{SDVRELEASES}{tag}/{stem}_{season + 1}.parquet")
+        df = _read_release_parquet(f"{SDVRELEASES}{tag}/{stem}_{season + offset}.parquet")
         if df is None:
             return None
         add = [pl.lit(v, dtype=pl.String).alias(k) for k, v in stamps.items() if k not in df.columns]
         if "season" not in df.columns:
-            add.append(pl.lit(season + 1, dtype=pl.Int64).alias("season"))
+            add.append(pl.lit(season + offset, dtype=pl.Int64).alias("season"))
         return df.with_columns(add) if add else df
 
     # ponytail: fixed 8-thread fan-out (I/O bound, ~0.3 s per asset; a synergy
@@ -363,7 +366,7 @@ def _load_season_assets(
     # columns last, as hoopR's loaders do.
     from sportsdataverse._returns_schemas import SCHEMAS
 
-    documented = [c for c in SCHEMAS.get(f"autodoc/nba/{fn_name}", {}) if c in out.columns]
+    documented = [c for c in SCHEMAS.get(f"autodoc/{league}/{fn_name}", {}) if c in out.columns]
     if documented:
         out = out.select(documented + [c for c in out.columns if c not in documented])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

@@ -49,6 +49,11 @@ FAMILIES = (
     "champion_data",
     "afl",
     "squiggle",
+    "openf1",
+    "sumo",
+    "ufa",
+    "mfl",
+    "fleaflicker",
     "fivb",
     "ncaa_gql",
     # SIHF (data.sihf.ch)
@@ -79,6 +84,7 @@ FAMILIES = (
     "acb",
     "ibba",
     "ibba_segev",
+    "kls",
     "kzs",
     "lkl",
     "aba",
@@ -95,6 +101,12 @@ FAMILIES = (
     "pleague",
     "pleague_preciser",
     "cebl",
+    "cibacopa",
+    "plk",
+    "hunbasket",
+    "proa",
+    "lnp",
+    "laliganacional",
     "easl",
 )
 

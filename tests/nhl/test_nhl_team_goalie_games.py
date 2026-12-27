@@ -193,9 +193,15 @@ def test_starters_and_relief(goalies: pl.DataFrame) -> None:
 
 def test_goals_saved_is_expected_less_allowed(goalies: pl.DataFrame, shots: pl.DataFrame) -> None:
     whole = goalies.filter(pl.col("situation") == "all")
-    assert (whole["goals_saved_above_expected"] - whole["xg"] + whole["goals"]).abs().max() < 1e-9
     faced = shots.filter(pl.col("is_unblocked") & pl.col("goalie_id").is_not_null())
     assert whole["xg"].sum() == pytest.approx(faced["xg"].sum())
+    # one goal of these games has no xG: its goalie allowed it, but it is not held against what he was expected to save
+    unrated = faced.filter(pl.col("is_goal") & pl.col("xg").is_null())
+    assert unrated.height == 1
+    his = (whole["game_id"] == unrated["game_id"][0]) & (whole["player_id"] == unrated["goalie_id"][0])
+    allowed = whole["goals"] - his.cast(pl.Int64)
+    assert allowed.sum() == whole["goals"].sum() - 1
+    assert (whole["goals_saved_above_expected"] - whole["xg"] + allowed).abs().max() < 1e-9
 
 
 SHIFT_DIFFERENCES = {

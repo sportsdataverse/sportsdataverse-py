@@ -243,6 +243,38 @@ def test_parse_shifts_one_row_per_stint():
     assert (df["game_id"] == 42).all()
 
 
+def test_parse_shifts_leaves_a_shift_the_league_never_closed_open():
+    """The league rewrote six unclosed shifts of game 339 to end at 00:00, so each player stayed on the ice to the
+    period's end. They read as they did before the rewrite: no end, no length."""
+    from sportsdataverse.hockeytech._parsers import parse_shifts
+
+    raw = _load("pwhl_gameshifts_339_dec2026")
+    df = parse_shifts(raw, game_id=339)
+    unclosed = df.filter((pl.col("start_s") > 0) & pl.col("end_s").is_null())
+    assert unclosed.select("player_id", "period", "start_time", "end_time", "length").rows() == [
+        (16, 1, "17:28", "", "00:00"),
+        (97, 1, "18:31", "", "00:00"),
+        (243, 1, "18:31", "", "00:00"),
+        (243, 3, "16:35", "", "00:00"),
+        (256, 3, "16:35", "", "00:00"),
+        (217, 2, "12:19", "", "00:00"),
+    ]
+    # every other shift is as the league sent it, a player's last one of the period included
+    sides = raw["SiteKit"]["Gameshifts"]
+    sent = [s["end_time"] for side in ("home", "visitor") for p in sides[side] for s in p["shifts"]]
+    assert sum(a != b for a, b in zip(sent, df["end_time"], strict=True)) == 6
+
+
+def test_parse_shifts_keeps_a_goalie_who_played_the_whole_period():
+    """Game 4, third period: goalie 6 is charted 20:00 to 00:00 with a stray second entry, and skater 23 is charted
+    19:30 to 00:00 with eleven more shifts after it. Only the skater's is a shift that was never closed."""
+    from sportsdataverse.hockeytech._parsers import parse_shifts
+
+    df = parse_shifts(_load("pwhl_gameshifts_4_trimmed"), game_id=4).filter(pl.col("period") == 3)
+    first = df.filter(pl.col("start_time").is_in(["20:00", "19:30"]))
+    assert first.select("player_id", "start_s", "end_s").rows() == [(6, 1200, 0), (23, 1170, None)]
+
+
 def test_mmss_to_seconds_roundtrip():
     from sportsdataverse.hockeytech._parsers import mmss_to_seconds
 

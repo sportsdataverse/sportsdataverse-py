@@ -1,0 +1,444 @@
+{
+ "players": [
+  {
+   "proPlayer": {
+    "id": 13761,
+    "nameFull": "Josh Allen",
+    "proTeamAbbreviation": "BUF",
+    "position": "QB",
+    "nflByeWeek": 7,
+    "hasLockedPremiumContent": true,
+    "positionEligibility": [
+     "QB"
+    ],
+    "percentOwnedRatio": 0.99
+   },
+   "requestedGames": [
+    {
+     "pointsActual": {
+      "value": 34.08,
+      "formatted": "34.08"
+     },
+     "pointsProjected": {
+      "value": 26.17,
+      "formatted": "26.17"
+     }
+    }
+   ],
+   "viewingActualPoints": {
+    "value": 34.08,
+    "formatted": "34.08"
+   },
+   "viewingProjectedPoints": {
+    "value": 26.17,
+    "formatted": "26.17"
+   },
+   "owner": {
+    "id": 1374252,
+    "name": "Team 1374252"
+   },
+   "isKeeper": true
+  },
+  {
+   "proPlayer": {
+    "id": 14719,
+    "nameFull": "Zach Allen",
+    "proTeamAbbreviation": "DEN",
+    "position": "IL",
+    "nflByeWeek": 10,
+    "positionEligibility": [
+     "DE",
+     "IL"
+    ],
+    "percentOwnedRatio": 0.64
+   },
+   "requestedGames": [
+    {
+     "pointsActual": {
+      "value": 17.5,
+      "formatted": "17.5"
+     },
+     "pointsProjected": {
+      "value": 4.48,
+      "formatted": "4.48"
+     }
+    }
+   ],
+   "viewingActualPoints": {
+    "value": 17.5,
+    "formatted": "17.5"
+   },
+   "viewingProjectedPoints": {
+    "value": 4.48,
+    "formatted": "4.48"
+   }
+  },
+  {
+   "proPlayer": {
+    "id": 12897,
+    "nameFull": "Jonathan Allen",
+    "proTeamAbbreviation": "CIN",
+    "position": "IL",
+    "nflByeWeek": 6,
+    "positionEligibility": [
+     "IL",
+     "DT"
+    ],
+    "percentOwnedRatio": 0.47
+   },
+   "requestedGames": [
+    {
+     "pointsActual": {
+      "value": 0.5,
+      "formatted": "0.5"
+     },
+     "pointsProjected": {
+      "value": 4.160001,
+      "formatted": "4.16"
+     }
+    }
+   ],
+   "viewingActualPoints": {
+    "value": 0.5,
+    "formatted": "0.5"
+   },
+   "viewingProjectedPoints": {
+    "value": 4.160001,
+    "formatted": "4.16"
+   },
+   "owner": {
+    "id": 1373480,
+    "name": "Team 1373480"
+   },
+   "isKeeper": true
+  },
+  {
+   "proPlayer": {
+    "id": 20322,
+    "nameFull": "Marcus Allen",
+    "proTeamAbbreviation": "FA",
+    "position": "CB",
+    "isRookie": true,
+    "positionEligibility": [
+     "CB"
+    ]
+   }
+  },
+  {
+   "proPlayer": {
+    "id": 20225,
+    "nameFull": "Kaytron Allen",
+    "proTeamAbbreviation": "MIA",
+    "position": "RB",
+    "nflByeWeek": 6,
+    "isRookie": true,
+    "positionEligibility": [
+     "RB"
+    ],
+    "percentOwnedRatio": 0.25
+   },
+   "requestedGames": [
+    {
+     "pointsProjected": {
+      "value": 2.68,
+      "formatted": "2.68"
+     }
+    }
+   ],
+   "viewingProjectedPoints": {
+    "value": 2.68,
+    "formatted": "2.68"
+   }
+  },
+  {
+   "proPlayer": {
+    "id": 20199,
+    "nameFull": "Cyrus Allen",
+    "proTeamAbbreviation": "KC",
+    "position": "WR",
+    "nflByeWeek": 5,
+    "isRookie": true,
+    "positionEligibility": [
+     "WR"
+    ],
+    "percentOwnedRatio": 0.23
+   },
+   "requestedGames": [
+    {
+     "pointsProjected": {
+      "value": 4.0799994,
+      "formatted": "4.08"
+     }
+    }
+   ],
+   "viewingProjectedPoints": {
+    "value": 4.0799994,
+    "formatted": "4.08"
+   }
+  },
+  {
+   "proPlayer": {
+    "id": 20079,
+    "nameFull": "CJ Allen",
+    "proTeamAbbreviation": "IND",
+    "position": "LB",
+    "nflByeWeek": 13,
+    "injury": {
+     "typeAbbreviaition": "IR",
+     "description": "Hamstring",
+     "severity": "OUT",
+     "typeFull": "Injured Reserve"
+    },
+    "isRookie": true,
+    "positionEligibility": [
+     "LB",
+     "LB"
+    ],
+    "percentOwnedRatio": 0.56
+   },
+   "requestedGames": [
+    {
+     "pointsProjected": {
+      "value": 2.95,
+      "formatted": "2.95"
+     }
+    }
+   ],
+   "viewingProjectedPoints": {
+    "value": 2.95,
+    "formatted": "2.95"
+   }
+  },
+  {
+   "proPlayer": {
+    "id": 19471,
+    "nameFull": "LeQuint Allen",
+    "proTeamAbbreviation": "JAC",
+    "position": "RB",
+    "nflByeWeek": 7,
+    "injury": {
+     "typeAbbreviaition": "OUT",
+     "description": "Shoulder",
+     "severity": "OUT",
+     "typeFull": "Out"
+    },
+    "positionEligibility": [
+     "RB"
+    ],
+    "percentOwnedRatio": 0.07
+   },
+   "requestedGames": [
+    {
+     "pointsProjected": {
+      "formatted": "0"
+     }
+    }
+   ],
+   "viewingProjectedPoints": {
+    "formatted": "0"
+   }
+  },
+  {
+   "proPlayer": {
+    "id": 18456,
+    "nameFull": "Braelon Allen",
+    "proTeamAbbreviation": "NYJ",
+    "position": "RB",
+    "nflByeWeek": 13,
+    "hasLockedPremiumContent": true,
+    "positionEligibility": [
+     "RB"
+    ],
+    "percentOwnedRatio": 0.8
+   },
+   "requestedGames": [
+    {
+     "pointsProjected": {
+      "value": 10.55,
+      "formatted": "10.55"
+     }
+    }
+   ],
+   "viewingProjectedPoints": {
+    "value": 10.55,
+    "formatted": "10.55"
+   }
+  },
+  {
+   "proPlayer": {
+    "id": 17778,
+    "nameFull": "Davis Allen",
+    "proTeamAbbreviation": "LAR",
+    "position": "TE",
+    "nflByeWeek": 11,
+    "injury": {
+     "typeAbbreviaition": "IR",
+     "description": "Ankle",
+     "severity": "OUT",
+     "typeFull": "Injured Reserve"
+    },
+    "positionEligibility": [
+     "TE"
+    ],
+    "percentOwnedRatio": 0.04
+   },
+   "requestedGames": [
+    {
+     "pointsActual": {
+      "formatted": "—"
+     },
+     "pointsProjected": {
+      "formatted": "0"
+     }
+    }
+   ],
+   "viewingActualPoints": {
+    "formatted": "—"
+   },
+   "viewingProjectedPoints": {
+    "formatted": "0"
+   }
+  },
+  {
+   "proPlayer": {
+    "id": 14685,
+    "nameFull": "Josh Hines-Allen",
+    "proTeamAbbreviation": "JAC",
+    "position": "EDR",
+    "nflByeWeek": 7,
+    "hasLockedPremiumContent": true,
+    "positionEligibility": [
+     "EDR",
+     "DE"
+    ],
+    "percentOwnedRatio": 0.74
+   },
+   "requestedGames": [
+    {
+     "pointsProjected": {
+      "value": 5.89,
+      "formatted": "5.89"
+     }
+    }
+   ],
+   "viewingProjectedPoints": {
+    "value": 5.89,
+    "formatted": "5.89"
+   },
+   "owner": {
+    "id": 1373991,
+    "name": "Team 1373991"
+   },
+   "isKeeper": true
+  },
+  {
+   "proPlayer": {
+    "id": 14621,
+    "nameFull": "Allenzae Staggers",
+    "proTeamAbbreviation": "FA",
+    "position": "WR",
+    "positionEligibility": [
+     "WR"
+    ]
+   }
+  }
+ ],
+ "hasRookies": true,
+ "lastXShortDuration": 3,
+ "lastXLongDuration": 5,
+ "sort": "SORT_SCORING_PERIOD",
+ "filter": {
+  "position": {
+   "label": "ALL",
+   "group": "START",
+   "eligibility": [
+    "QB",
+    "RB",
+    "WR",
+    "TE",
+    "K",
+    "CB",
+    "S",
+    "EDR",
+    "IL",
+    "LB"
+   ]
+  },
+  "query": "Allen",
+  "positionEligibility": [
+   "QB",
+   "RB",
+   "WR",
+   "TE",
+   "K",
+   "CB",
+   "S",
+   "EDR",
+   "IL",
+   "LB"
+  ]
+ },
+ "resultTotal": 20,
+ "sortPeriods": {
+  "eligibleValues": [
+   {
+    "ordinal": 1,
+    "startEpochMilli": "1788861600000"
+   },
+   {
+    "ordinal": 2,
+    "startEpochMilli": "1789466400000"
+   },
+   {
+    "ordinal": 3,
+    "startEpochMilli": "1790071200000"
+   },
+   {
+    "ordinal": 4,
+    "startEpochMilli": "1790676000000"
+   },
+   {
+    "ordinal": 5,
+    "startEpochMilli": "1791280800000"
+   },
+   {
+    "ordinal": 6,
+    "startEpochMilli": "1791885600000"
+   },
+   {
+    "ordinal": 7,
+    "startEpochMilli": "1792490400000"
+   },
+   {
+    "ordinal": 8,
+    "startEpochMilli": "1793095200000"
+   },
+   {
+    "ordinal": 9,
+    "startEpochMilli": "1793703600000"
+   },
+   {
+    "ordinal": 10,
+    "startEpochMilli": "1794308400000"
+   },
+   {
+    "ordinal": 11,
+    "startEpochMilli": "1794913200000"
+   },
+   {
+    "ordinal": 12,
+    "startEpochMilli": "1795518000000"
+   }
+  ],
+  "selectedValue": {
+   "ordinal": 16,
+   "startEpochMilli": "1797937200000",
+   "isNow": true
+  }
+ },
+ "_request": {
+  "league_id": "206154",
+  "sport": "NFL",
+  "filter.query": "Allen"
+ }
+}

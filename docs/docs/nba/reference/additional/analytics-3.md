@@ -949,7 +949,8 @@ Map the stats.nba.com releases onto the game-impact row frame.
 One row per play-by-play action (its clock and points, on the lineup at that action; a free
 throw on the lineup at its own foul (the latest, or the one logged after it at the same clock reading; not an earlier period's once clock has run)) and one per possession (its lineup and which side had
 the ball). Games not in `schedule` are dropped, and so are the possessions of a game with
-no play-by-play actions and those whose offense is neither team.
+no play-by-play actions and those whose offense is neither team. A period the feed only starts or
+ends, and a row filed under period 0, is left out: nobody played it.
 
 The rows are checked with `nba_lineup_totals_check`; a team-game whose five-man units
 do not add up to its final score, possessions and game length is named in a

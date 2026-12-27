@@ -1,0 +1,221 @@
+api: kls
+docstring:
+  example_import: true
+  notes:
+  - 'Unofficial and unsupported: these are the pages kss-live.com serves to the league''s
+    own site, kls.rs. The robots.txt of kss-live.com asks automated clients to stay
+    out. ``kls_runtime`` spaces requests at least 1 s apart. Payloads are not redistributed
+    as release assets.'
+  - '``game_id`` is unique over all seasons. ``team_id`` and ``player_id`` are not:
+    the site numbers teams and players anew in each season and in each phase, so join
+    them on ``season`` and ``phase`` too. Only names carry a player or a team from
+    one season or phase to the next, and team names change with their sponsors.'
+  - 'A team''s or a player''s page has the name but not the id asked for, so ``kls_team_games``,
+    ``kls_player_season_stats`` and ``kls_player_games`` cannot check that it is the
+    right one: compare the name.'
+  - Seasons 2024 (2023-24) on. Five or six clubs a season, Partizan among them, are
+    in the playoffs only.
+  - 'The site has no list of the playoff games: ``kls_schedule`` opens their box score
+    pages one after the other, so a whole season takes two requests plus one a playoff
+    game (12 to 15 so far) plus two. The site gives no date for them.'
+  - The plays have no clock, only the minute of the game each play falls in. There
+    are no shot coordinates, only the number of the court zone.
+  - '``kls_pbp`` takes two requests, because only the box score has the players''
+    ids. Fetch it once with ``return_parsed=False`` and hand the record to the parsers
+    of kls_game, kls_periods, kls_box_players, kls_box_teams and kls_pbp. In the same
+    way one team page feeds kls_team_games and kls_player_season_stats.'
+  - 'The site shows no 2026 (2025-26) table: that address holds the next season''s
+    teams, so ``kls_standings`` raises ``AssetFetchError`` (seen on 2026-12-26).'
+  raises:
+  - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP
+    404, a game the season does not have, a game that has not been played).'
+  - 'sportsdataverse.errors.AssetFetchError: the fetch failed, the page is not the
+    one asked for, or the game has not ended.'
+  - 'ValueError: a season, phase or id that is not one, or a request the site rejects
+    (HTTP 400 or 422).'
+  raw_doc: 'the raw record (``dict``): ``{''rows'': <rows, or a page''s parts>, ''_request'':
+    {...}}``'
+  see_also:
+  - name: Košarkaška liga Srbije
+    note: the league's own site
+    url: https://kls.rs
+  - name: hoopR
+    note: SportsDataverse men's basketball (R)
+    url: https://hoopR.sportsdataverse.org
+endpoints:
+- example_args:
+    season: 2026
+  parser: parse_kls_schedule
+  path: /{season}/rezultati.php
+  path_params:
+  - description: Season END year (2026 = 2025-26). The first season on the site is
+      2024.
+    name: season
+    required: true
+    type: int
+  returns_schema: native/kls/schedule
+  short: schedule
+  summary: 'Every game of a season, played or not: regular season and playoffs.'
+- example_args:
+    game_id: 2026-2-10
+  parser: parse_kls_game
+  path: /{game_id}/box.php
+  path_params:
+  - description: '``game_id`` of ``kls_schedule``: END year, phase and game number,
+      e.g. ``2026-2-10``.'
+    name: game_id
+    required: true
+    type: str
+  returns_schema: native/kls/game
+  short: game
+  summary: 'One game: teams, final score, attendance and officials.'
+- example_args:
+    game_id: 2026-2-10
+  parser: parse_kls_periods
+  path: /{game_id}/box.php
+  path_params:
+  - description: '``game_id`` of ``kls_schedule``: END year, phase and game number,
+      e.g. ``2026-2-10``.'
+    name: game_id
+    required: true
+    type: str
+  returns_schema: native/kls/periods
+  short: periods
+  summary: Points by period of one game.
+- example_args:
+    game_id: 2026-2-10
+  parser: parse_kls_box_players
+  path: /{game_id}/box.php
+  path_params:
+  - description: '``game_id`` of ``kls_schedule``: END year, phase and game number,
+      e.g. ``2026-2-10``.'
+    name: game_id
+    required: true
+    type: str
+  returns_schema: native/kls/box_players
+  short: box_players
+  summary: Box score of one game by player.
+- example_args:
+    game_id: 2026-2-10
+  parser: parse_kls_box_teams
+  path: /{game_id}/box.php
+  path_params:
+  - description: '``game_id`` of ``kls_schedule``: END year, phase and game number,
+      e.g. ``2026-2-10``.'
+    name: game_id
+    required: true
+    type: str
+  returns_schema: native/kls/box_teams
+  short: box_teams
+  summary: Box score of one game by team.
+- example_args:
+    game_id: 2026-2-10
+  parser: parse_kls_pbp
+  path: /{game_id}/play_by_play.php
+  path_params:
+  - description: '``game_id`` of ``kls_schedule``: END year, phase and game number,
+      e.g. ``2026-2-10``.'
+    name: game_id
+    required: true
+    type: str
+  returns_schema: native/kls/pbp
+  short: pbp
+  summary: Play-by-play of one game, with players and the court zone of each shot.
+- example_args:
+    season: 2027
+  parser: parse_kls_standings
+  path: /{season}/tabela.php
+  path_params:
+  - description: Season END year (2026 = 2025-26). The first season on the site is
+      2024.
+    name: season
+    required: true
+    type: int
+  returns_schema: native/kls/standings
+  short: standings
+  summary: The regular season's table.
+- example_args:
+    phase: 2
+    season: 2026
+    team_id: 5
+  parser: parse_kls_team_games
+  path: /{season}/{phase}/{team_id}/tim_podaci.php
+  path_params:
+  - description: Season END year (2026 = 2025-26). The first season on the site is
+      2024.
+    name: season
+    required: true
+    type: int
+  - choices: &id001
+    - 1
+    - 2
+    default: 1
+    description: '``1`` for the regular season, ``2`` for the playoffs.'
+    name: phase
+    type: int
+  - description: The team's id in that season and phase.
+    name: team_id
+    required: true
+    type: int
+  returns_schema: native/kls/team_games
+  short: team_games
+  summary: One team's totals in each game of a season's phase.
+- example_args:
+    phase: 2
+    season: 2026
+    team_id: 5
+  parser: parse_kls_player_season_stats
+  path: /{season}/{phase}/{team_id}/tim_podaci.php
+  path_params:
+  - description: Season END year (2026 = 2025-26). The first season on the site is
+      2024.
+    name: season
+    required: true
+    type: int
+  - choices: *id001
+    default: 1
+    description: '``1`` for the regular season, ``2`` for the playoffs.'
+    name: phase
+    type: int
+  - description: The team's id in that season and phase.
+    name: team_id
+    required: true
+    type: int
+  returns_schema: native/kls/player_season_stats
+  short: player_season_stats
+  summary: Season totals of one team's players in a season's phase.
+- example_args:
+    phase: 2
+    player_id: 25
+    season: 2026
+  parser: parse_kls_player_games
+  path: /{season}/{phase}/{player_id}/igrac_stat.php
+  path_params:
+  - description: Season END year (2026 = 2025-26). The first season on the site is
+      2024.
+    name: season
+    required: true
+    type: int
+  - choices: *id001
+    default: 1
+    description: '``1`` for the regular season, ``2`` for the playoffs.'
+    name: phase
+    type: int
+  - description: The player's id in that season and phase.
+    name: player_id
+    required: true
+    type: int
+  returns_schema: native/kls/player_games
+  short: player_games
+  summary: One player's line in each game of a season's phase.
+getter_module: sportsdataverse.basketball.kls.kls_runtime
+host: https://kss-live.com
+module: kls
+name_pattern: kls_{short}
+parser_columns: false
+parser_module: basketball.kls.kls_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: kls_

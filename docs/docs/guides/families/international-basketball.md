@@ -36,6 +36,7 @@ are separate, in the ESPN league modules (`fiba`, `olympics_mbk`, `olympics_wbk`
 | `lkl` | LKL | the Lithuanian league | `lkl_*` |
 | `tbf` | Turkish federation (TBF) | the Turkish leagues | `tbf_*` |
 | `cebl` | CEBL Stats Hub | the Canadian Elite Basketball League | `cebl_*` |
+| `proa` | 2. Basketball Bundesliga | ProA, the German second division | `proa_*` |
 | `aba` | ABA League | the Adriatic league | `aba_*` |
 | `easl` | EASL, through an unofficial proxy | the East Asia Super League | `easl_*` |
 | `bnxt` | Sportpress | the BNXT League | `sportpress_*` |

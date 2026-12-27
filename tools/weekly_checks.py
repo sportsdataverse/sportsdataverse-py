@@ -20,9 +20,9 @@ from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 
 if __package__:
-    from .main_checks import REQUIRED, history, jobs, timestamp
+    from .main_checks import REQUIRED, attempt_jobs, has_attempt, history, jobs, latest_attempts, timestamp
 else:
-    from main_checks import REQUIRED, history, jobs, timestamp
+    from main_checks import REQUIRED, attempt_jobs, has_attempt, history, jobs, latest_attempts, timestamp
 
 
 WBB_EXPORT_REPAIR = "ab7d6cb96f5c"
@@ -30,17 +30,14 @@ WBB_EXPORT_REPAIR = "ab7d6cb96f5c"
 
 def scheduled_exports(run, jobs, legacy):
     """Read the independent check or the embedded step from an older schedule."""
-    standalone = [
-        job
-        for job in jobs
-        if job["name"] == "WBB export contract"
-        and (job["run_id"], job["run_attempt"], job["head_sha"]) == (run["id"], run["run_attempt"], run["head_sha"])
-    ]
+    if not attempt_jobs(run, jobs):
+        return None
+    standalone = [job for job in jobs if job["name"] == "WBB export contract"]
     if standalone:
         if len(standalone) != 1 or standalone[0]["conclusion"] != "success":
             return standalone[0]["conclusion"] if len(standalone) == 1 else None
         return wbb_export_status(standalone)
-    return wbb_export_status(legacy)
+    return wbb_export_status(attempt_jobs(run, legacy))
 
 
 def wbb_export_status(jobs):
@@ -87,12 +84,10 @@ class Audit:
         total = response.get("total_count")
         if type(total) is not int or total < 0 or len(rows) != max(0, min(100, total - (page - 1) * 100)):
             raise ValueError("incomplete job page")
-        if not isinstance(rows, list) or any(
-            not isinstance(job, dict)
-            or job.get("head_sha") != run["head_sha"]
-            or job.get("run_id") != run["id"]
-            or job.get("run_attempt") != run["run_attempt"]
-            or (job.get("conclusion") == "success" and not job.get("completed_at"))
+        if not isinstance(rows, list) or len(attempt_jobs(run, rows)) != len(rows):
+            raise ValueError("invalid job identity")
+        if any(
+            (job.get("conclusion") == "success" and not job.get("completed_at"))
             or not isinstance(job.get("name"), str)
             or "conclusion" not in job
             for job in rows
@@ -130,6 +125,9 @@ class Audit:
         return rows
 
     def jobs(self, run):
+        if not has_attempt(run):
+            self.errors.append("incomplete workflow run identity")
+            return []
         prefix = f"runs/{int(run['id'])}/attempts/{int(run['run_attempt'])}/jobs"
         rows = []
         for page in range(1, 11):
@@ -160,6 +158,9 @@ def pages(path, key, audit):
             if not isinstance(rows, list):
                 raise ValueError("expected list")
         except (KeyError, TypeError, ValueError):
+            audit.errors.append(endpoint)
+            return
+        if key == "workflow_runs" and not all(map(has_attempt, rows)):
             audit.errors.append(endpoint)
             return
         yield from rows
@@ -235,6 +236,8 @@ def coverage(runs, reports, fetch_jobs):
         checkouts.setdefault(run["id"], {})[run["artifact"]] = run.get("checkout")
         observed.setdefault(run["id"], {})[run["artifact"]] = dict(Counter(row["status"] for row in rows))
     for run in runs.values():
+        if not has_attempt(run):
+            continue
         event = run["event"]
         if event not in {"pull_request", "merge_group", "schedule"}:
             continue
@@ -243,7 +246,7 @@ def coverage(runs, reports, fetch_jobs):
         if event == "schedule":
             totals = {
                 int(match[1])
-                for job in fetch_jobs(run)
+                for job in attempt_jobs(run, fetch_jobs(run))
                 if (match := re.fullmatch(r"mutation registry \([0-9]+/([0-9]+)\)", job["name"]))
             }
             expected = set()
@@ -299,11 +302,11 @@ def queue(runs, commits, fetch_jobs=jobs):
     positions = {sha: index for index, sha in enumerate(commits)}
     verified = {}
     result = []
-    for run in sorted(runs, key=lambda r: r["id"], reverse=True):
+    for run in latest_attempts(runs):
         sha = run["head_sha"]
         start = timestamp(run["created_at"])
-        attempt = fetch_jobs(run)
-        required = [job for job in attempt if job["name"] in REQUIRED and job["head_sha"] == sha]
+        attempt = attempt_jobs(run, fetch_jobs(run))
+        required = [job for job in attempt if job["name"] in REQUIRED]
         started = [timestamp(j["started_at"]) for j in required if j.get("started_at") and j["conclusion"] != "skipped"]
         if sha in positions and run["conclusion"] == "success":
             if next(history([sha], [run], lambda _: attempt))[2] == "verified":
@@ -320,7 +323,11 @@ def queue(runs, commits, fetch_jobs=jobs):
                 "job_wait_seconds": {
                     j["name"]: (timestamp(j["started_at"]) - timestamp(j["created_at"])).total_seconds()
                     for j in required
-                    if j.get("started_at") and j.get("created_at") and j["conclusion"] != "skipped"
+                    if j.get("started_at")
+                    and j.get("created_at")
+                    and j["conclusion"] != "skipped"
+                    # GitHub can carry forward earlier successes on a failed-job rerun.
+                    and timestamp(j["started_at"]) >= timestamp(j["created_at"])
                 },
                 "missing_jobs": sorted(
                     REQUIRED - {j["name"] for j in required if j.get("started_at") and j["conclusion"] != "skipped"}

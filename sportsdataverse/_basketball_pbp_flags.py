@@ -244,6 +244,8 @@ def _is_timeout(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
 
 #: ESPN calling a field goal a three.
 SAYS_THREE = r"(?i)(?:three|\b3)[- ]point"
+#: A heave, as a whole word: a shooter named "Heaven" takes real attempts.
+HEAVE = r"(?i)\bheave\b"
 
 
 def says_two(text: pl.Expr) -> pl.Expr:

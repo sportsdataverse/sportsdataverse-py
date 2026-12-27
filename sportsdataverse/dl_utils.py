@@ -368,6 +368,19 @@ def _retry_delay(
     return delay
 
 
+def _retryable_status(status: int | None, retry_statuses: _Container[int], permanent_403: bool) -> bool:
+    """A permanent refusal rules out only a 403, even on a host that also throttles."""
+    return status in retry_statuses and not (status == 403 and permanent_403)
+
+
+def _retry_wait(response: object, attempt: int, *, remaining: int, waited: float, max_wait: float) -> float | None:
+    """Apply the shared time budget to a status or transport retry. Zero means retry immediately."""
+    delay = _retry_delay(response, attempt)
+    if remaining > 0 and waited + delay <= max_wait:
+        return delay
+    return None
+
+
 def _wait(delay: float, url: str, logger: logging.Logger) -> float:
     """Sleep ``delay`` seconds before a retry (at WARNING when it is long); returns ``delay``."""
     if delay > _LONG_RETRY_WAIT:
@@ -784,15 +797,18 @@ def download(
                     response, status = alt, alt.status_code
                 else:
                     proxy = None  # a sticky leg that answered 403 must not carry this call's retries
-            retryable = status in retry_statuses and not (status == 403 and permanent_403)
-            # `attempt < attempts - 1` is load-bearing, not redundant with the
-            # budget: when status_budget == attempts-1 (small num_retries) a
-            # status retry could otherwise `continue` on the FINAL iteration,
-            # exhausting the loop into the post-loop `raise last_exc` — which
-            # would raise a STALE connection exception from an earlier attempt
-            # instead of returning this response. Never retry on the last attempt.
-            delay = _retry_delay(response, attempt) if retryable else 0.0
-            if retryable and status_retries < status_budget and attempt < attempts - 1 and waited + delay <= max_wait:
+            retryable = _retryable_status(status, retry_statuses, permanent_403)
+            delay = None
+            if retryable:
+                # A transport failure can spend the final attempt before the status budget runs out.
+                delay = _retry_wait(
+                    response,
+                    attempt,
+                    remaining=min(attempts - attempt - 1, status_budget - status_retries),
+                    waited=waited,
+                    max_wait=max_wait,
+                )
+            if delay is not None:
                 status_retries += 1
                 logger.warning(
                     "retryable status %s - %s for url (%s) [status retry %d/%d]",
@@ -861,8 +877,8 @@ def download(
             if getattr(e, "code", None) == 404:
                 logger.error(_redact_secrets(f"404: {url} \nparams: {params}"))
 
-            delay = _retry_delay(response, attempt)
-            if remaining <= 0 or waited + delay > max_wait:
+            delay = _retry_wait(response, attempt, remaining=remaining, waited=waited, max_wait=max_wait)
+            if delay is None:
                 logger.error(_redact_secrets(f"Retry Limit Exceeded: {url} \nparams: {params}\n {e}"))
                 break
 

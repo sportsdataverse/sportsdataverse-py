@@ -1,0 +1,580 @@
+{
+ "trades": [
+  {
+   "id": 6182361,
+   "teams": [
+    {
+     "team": {
+      "id": 1373970,
+      "name": "Team 1373970"
+     },
+     "playersObtained": [
+      {
+       "proPlayer": {
+        "id": 12890,
+        "nameFull": "Mike Williams",
+        "proTeamAbbreviation": "FA",
+        "position": "WR",
+        "positionEligibility": [
+         "WR"
+        ],
+        "percentOwnedRatio": 0.01
+       },
+       "owner": {
+        "id": 1373970,
+        "name": "Team 1373970"
+       }
+      }
+     ]
+    },
+    {
+     "team": {
+      "id": 1374315,
+      "name": "Team 1374315"
+     },
+     "playersObtained": [
+      {
+       "proPlayer": {
+        "id": 15603,
+        "nameFull": "Michael Pittman",
+        "proTeamAbbreviation": "PIT",
+        "position": "WR",
+        "nflByeWeek": 9,
+        "positionEligibility": [
+         "WR"
+        ],
+        "percentOwnedRatio": 0.51
+       },
+       "requestedGames": [
+        {
+         "pointsProjected": {
+          "value": 3.15,
+          "formatted": "3.15"
+         }
+        }
+       ],
+       "viewingProjectedPoints": {
+        "value": 3.15,
+        "formatted": "3.15"
+       },
+       "owner": {
+        "id": 1374315,
+        "name": "Team 1374315"
+       }
+      }
+     ],
+     "picksObtained": [
+      {
+       "slot": {
+        "round": 4
+       },
+       "season": 2021
+      }
+     ]
+    }
+   ],
+   "description": "Williams for Pittman and 1 Pick",
+   "status": "TRADE_STATUS_EXECUTED",
+   "proposedOn": "1605193771000",
+   "approvedOn": "1605237938000",
+   "numVetoesRequired": 7
+  },
+  {
+   "id": 6031577,
+   "teams": [
+    {
+     "team": {
+      "id": 1371776,
+      "name": "Team 1371776"
+     },
+     "playersObtained": [
+      {
+       "proPlayer": {
+        "id": 15528,
+        "nameFull": "Jalen Reagor",
+        "proTeamAbbreviation": "MIA",
+        "position": "WR",
+        "nflByeWeek": 6,
+        "injury": {
+         "typeAbbreviaition": "OUT",
+         "description": "Groin",
+         "severity": "OUT",
+         "typeFull": "Out"
+        },
+        "positionEligibility": [
+         "WR"
+        ]
+       },
+       "requestedGames": [
+        {
+         "pointsProjected": {
+          "formatted": "0"
+         }
+        }
+       ],
+       "viewingProjectedPoints": {
+        "formatted": "0"
+       },
+       "owner": {
+        "id": 1371776,
+        "name": "Team 1371776"
+       }
+      }
+     ]
+    },
+    {
+     "team": {
+      "id": 1373993,
+      "name": "Team 1373993"
+     },
+     "playersObtained": [
+      {
+       "proPlayer": {
+        "id": 7404,
+        "nameFull": "Andy Dalton",
+        "proTeamAbbreviation": "ATL",
+        "position": "QB",
+        "nflByeWeek": 11,
+        "positionEligibility": [
+         "QB"
+        ],
+        "percentOwnedRatio": 0.13
+       },
+       "requestedGames": [
+        {
+         "pointsProjected": {
+          "value": -5.33,
+          "formatted": "-5.33"
+         }
+        }
+       ],
+       "viewingProjectedPoints": {
+        "value": -5.33,
+        "formatted": "-5.33"
+       },
+       "owner": {
+        "id": 1373993,
+        "name": "Team 1373993"
+       }
+      }
+     ],
+     "picksObtained": [
+      {
+       "slot": {
+        "round": 2
+       },
+       "season": 2021
+      }
+     ],
+     "playersReleased": [
+      {
+       "proPlayer": {
+        "id": 14660,
+        "nameFull": "L.J. Collier",
+        "proTeamAbbreviation": "ARI",
+        "position": "IL",
+        "nflByeWeek": 14,
+        "injury": {
+         "typeAbbreviaition": "IR",
+         "description": "Knee",
+         "severity": "OUT",
+         "typeFull": "Injured Reserve"
+        },
+        "positionEligibility": [
+         "IL",
+         "DT"
+        ],
+        "percentOwnedRatio": 0.01
+       },
+       "requestedGames": [
+        {
+         "pointsProjected": {
+          "formatted": "0"
+         }
+        }
+       ],
+       "viewingProjectedPoints": {
+        "formatted": "0"
+       }
+      }
+     ]
+    }
+   ],
+   "description": "Reagor for Dalton and 1 Pick",
+   "status": "TRADE_STATUS_EXECUTED",
+   "proposedOn": "1602902972000",
+   "approvedOn": "1602903368000",
+   "numVetoesRequired": 7
+  },
+  {
+   "id": 5979150,
+   "teams": [
+    {
+     "team": {
+      "id": 1371776,
+      "name": "Team 1371776"
+     },
+     "picksObtained": [
+      {
+       "slot": {
+        "round": 2
+       },
+       "season": 2021
+      }
+     ]
+    },
+    {
+     "team": {
+      "id": 1374255,
+      "name": "Team 1374255"
+     },
+     "playersObtained": [
+      {
+       "proPlayer": {
+        "id": 4893,
+        "nameFull": "Adrian Peterson",
+        "proTeamAbbreviation": "FA",
+        "position": "RB",
+        "positionEligibility": [
+         "RB"
+        ]
+       },
+       "owner": {
+        "id": 1374255,
+        "name": "Team 1374255"
+       }
+      },
+      {
+       "proPlayer": {
+        "id": 13072,
+        "nameFull": "Nate Gerry",
+        "proTeamAbbreviation": "FA",
+        "position": "LB",
+        "positionEligibility": [
+         "LB",
+         "LB"
+        ]
+       },
+       "owner": {
+        "id": 1374255,
+        "name": "Team 1374255"
+       }
+      }
+     ],
+     "playersReleased": [
+      {
+       "proPlayer": {
+        "id": 13665,
+        "nameFull": "Dan Arnold",
+        "proTeamAbbreviation": "FA",
+        "position": "TE",
+        "positionEligibility": [
+         "TE"
+        ]
+       },
+       "owner": {
+        "id": 1373988,
+        "name": "Team 1373988"
+       },
+       "isKeeper": true
+      },
+      {
+       "proPlayer": {
+        "id": 8432,
+        "nameFull": "Mohamed Sanu",
+        "proTeamAbbreviation": "FA",
+        "position": "WR",
+        "positionEligibility": [
+         "WR"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "description": "1 Pick for Peterson and Gerry",
+   "status": "TRADE_STATUS_EXECUTED",
+   "proposedOn": "1602171045000",
+   "approvedOn": "1602276383000",
+   "numVetoesRequired": 7
+  },
+  {
+   "id": 5953643,
+   "teams": [
+    {
+     "team": {
+      "id": 1373393,
+      "name": "Team 1373393"
+     },
+     "playersObtained": [
+      {
+       "proPlayer": {
+        "id": 14679,
+        "nameFull": "Devin White",
+        "proTeamAbbreviation": "DET",
+        "position": "LB",
+        "nflByeWeek": 6,
+        "positionEligibility": [
+         "LB",
+         "LB"
+        ],
+        "percentOwnedRatio": 0.44
+       },
+       "requestedGames": [
+        {
+         "pointsProjected": {
+          "value": 6.48,
+          "formatted": "6.48"
+         }
+        }
+       ],
+       "viewingProjectedPoints": {
+        "value": 6.48,
+        "formatted": "6.48"
+       },
+       "owner": {
+        "id": 1373393,
+        "name": "Team 1373393"
+       }
+      }
+     ]
+    },
+    {
+     "team": {
+      "id": 1373988,
+      "name": "Team 1373988"
+     },
+     "playersObtained": [
+      {
+       "proPlayer": {
+        "id": 14702,
+        "nameFull": "Deebo Samuel",
+        "proTeamAbbreviation": "SF",
+        "position": "WR",
+        "nflByeWeek": 8,
+        "injury": {
+         "typeAbbreviaition": "OUT",
+         "description": "Shoulder",
+         "severity": "OUT",
+         "typeFull": "Out"
+        },
+        "hasLockedPremiumContent": true,
+        "positionEligibility": [
+         "WR"
+        ],
+        "percentOwnedRatio": 0.88
+       },
+       "requestedGames": [
+        {
+         "pointsProjected": {
+          "formatted": "0"
+         }
+        }
+       ],
+       "viewingProjectedPoints": {
+        "formatted": "0"
+       },
+       "owner": {
+        "id": 1373988,
+        "name": "Team 1373988"
+       },
+       "isKeeper": true
+      }
+     ]
+    }
+   ],
+   "description": "White for Samuel",
+   "status": "TRADE_STATUS_EXECUTED",
+   "proposedOn": "1601825376000",
+   "approvedOn": "1601828894000",
+   "numVetoesRequired": 7
+  },
+  {
+   "id": 5936117,
+   "teams": [
+    {
+     "team": {
+      "id": 1371776,
+      "name": "Team 1371776"
+     },
+     "picksObtained": [
+      {
+       "slot": {
+        "round": 3
+       },
+       "season": 2021
+      }
+     ]
+    },
+    {
+     "team": {
+      "id": 1373501,
+      "name": "Team 1373501"
+     },
+     "playersObtained": [
+      {
+       "proPlayer": {
+        "id": 13853,
+        "nameFull": "Dalton Schultz",
+        "proTeamAbbreviation": "HOU",
+        "position": "TE",
+        "nflByeWeek": 8,
+        "positionEligibility": [
+         "TE"
+        ],
+        "percentOwnedRatio": 0.52
+       },
+       "requestedGames": [
+        {
+         "pointsActual": {
+          "formatted": "0"
+         },
+         "pointsProjected": {
+          "value": 6.7399993,
+          "formatted": "6.74"
+         }
+        }
+       ],
+       "viewingActualPoints": {
+        "formatted": "0"
+       },
+       "viewingProjectedPoints": {
+        "value": 6.7399993,
+        "formatted": "6.74"
+       },
+       "owner": {
+        "id": 1373501,
+        "name": "Team 1373501"
+       }
+      }
+     ]
+    }
+   ],
+   "description": "1 Pick for Schultz",
+   "status": "TRADE_STATUS_EXECUTED",
+   "proposedOn": "1601493198000",
+   "approvedOn": "1601574635000",
+   "numVetoesRequired": 7
+  },
+  {
+   "id": 5934691,
+   "teams": [
+    {
+     "team": {
+      "id": 1373475,
+      "name": "Team 1373475"
+     },
+     "playersObtained": [
+      {
+       "proPlayer": {
+        "id": 12042,
+        "nameFull": "Derrick Henry",
+        "proTeamAbbreviation": "BAL",
+        "position": "RB",
+        "nflByeWeek": 13,
+        "hasLockedPremiumContent": true,
+        "positionEligibility": [
+         "RB"
+        ],
+        "percentOwnedRatio": 0.98
+       },
+       "requestedGames": [
+        {
+         "pointsProjected": {
+          "value": 14.33,
+          "formatted": "14.33"
+         }
+        }
+       ],
+       "viewingProjectedPoints": {
+        "value": 14.33,
+        "formatted": "14.33"
+       },
+       "owner": {
+        "id": 1373475,
+        "name": "Team 1373475"
+       }
+      }
+     ]
+    },
+    {
+     "team": {
+      "id": 1373988,
+      "name": "Team 1373988"
+     },
+     "playersObtained": [
+      {
+       "proPlayer": {
+        "id": 13790,
+        "nameFull": "DJ Chark",
+        "proTeamAbbreviation": "FA",
+        "position": "WR",
+        "positionEligibility": [
+         "WR"
+        ],
+        "percentOwnedRatio": 0.01
+       },
+       "owner": {
+        "id": 1373988,
+        "name": "Team 1373988"
+       },
+       "isKeeper": true
+      },
+      {
+       "proPlayer": {
+        "id": 14717,
+        "nameFull": "Andy Isabella",
+        "proTeamAbbreviation": "FA",
+        "position": "WR",
+        "positionEligibility": [
+         "WR"
+        ]
+       },
+       "owner": {
+        "id": 1373988,
+        "name": "Team 1373988"
+       },
+       "isKeeper": true
+      }
+     ],
+     "picksObtained": [
+      {
+       "slot": {
+        "round": 1
+       },
+       "season": 2021
+      }
+     ],
+     "playersReleased": [
+      {
+       "proPlayer": {
+        "id": 15580,
+        "nameFull": "Davion Taylor",
+        "proTeamAbbreviation": "FA",
+        "position": "LB",
+        "positionEligibility": [
+         "LB",
+         "LB"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "description": "Henry for Chark, Isabella and 1 Pick",
+   "status": "TRADE_STATUS_EXECUTED",
+   "proposedOn": "1601482078000",
+   "approvedOn": "1601821275000",
+   "numVetoesRequired": 7
+  }
+ ],
+ "filter": "TRADES_COMPLETED",
+ "resultOffsetNext": 10,
+ "resultTotal": 1300,
+ "deadlinePassed": true,
+ "_request": {
+  "league_id": "206154",
+  "sport": "NFL",
+  "filter": "TRADES_COMPLETED"
+ }
+}

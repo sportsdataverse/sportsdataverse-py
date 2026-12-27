@@ -117,8 +117,11 @@ LISTING = ("PlayerNumber", "DisplayNumber", "PosID")
 
 
 def same_player(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
-    """Whether two box-score entries of a player agree on everything but the shirt number and the position."""
-    return all(a.get(k) == b.get(k) for k in {*a, *b}.difference(LISTING))
+    """Whether two box-score entries of one player agree on everything but the shirt number and the position.
+
+    The caller has matched the player, whose id one entry may spell as text.
+    """
+    return all(a.get(k) == b.get(k) for k in {*a, *b}.difference(LISTING, {"PersonID"}))
 
 
 def request(raw: Any) -> Mapping[str, Any]:

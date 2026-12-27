@@ -1,7 +1,7 @@
 ---
 title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: oly_medal–module_game"
 sidebar_label: "Other: oly_medal–module_game"
-sidebar_position: 9
+sidebar_position: 10
 description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: oly_medal–module_game — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -173,7 +173,7 @@ Yahoo shangrila persisted query `articleListCardPlayers` -> one row per `players
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_lang` | String | Language/locale tag attached to the entity's Yahoo alias (e.g., "en-US"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
-| `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
+| `alias_domain` | String | Site the Yahoo page belongs to, `https://sports.yahoo.com`. |
 | `player_cutout_width` | Int64 | Width in pixels of the player's cutout photo. |
 | `player_cutout_image_type` | String | Yahoo's image type of the player's cutout photo. |
 | `player_cutout_url` | String | URL of the player's cutout photo. |
@@ -244,7 +244,7 @@ Yahoo shangrila persisted query `articleListCardTeams` -> one row per `teams` en
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_lang` | String | Language/locale tag attached to the entity's Yahoo alias (e.g., "en-US"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
-| `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
+| `alias_domain` | String | Site the Yahoo page belongs to, `https://sports.yahoo.com`. |
 | `team_logo_white_width` | Int64 | Pixel width of the team's white knockout logo image. |
 | `team_logo_white_last_updated` | String | Timestamp at which the team's white knockout logo asset was last refreshed. |
 | `team_logo_white_image_type` | String | Yahoo's image type of the team's white logo, `TEAM_LOGO_WHITE`. |
@@ -432,7 +432,7 @@ yahoo_combat_schedule()
 
 ## yahoo_common_pills
 
-Yahoo shangrila persisted query `common/pills` (response body not captured; shape unknown)
+Deprecated, removed in 0.4.0. Yahoo shangrila persisted query `common/pills` (response body not captured; shape unknown)
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/common/pills`
 
@@ -465,7 +465,7 @@ yahoo_common_pills()
 
 ## yahoo_consensus_rankings_php
 
-Yahoo shangrila persisted query `consensus-rankings.php` (response body not captured; shape unknown)
+Deprecated, removed in 0.4.0. Yahoo shangrila persisted query `consensus-rankings.php` (response body not captured; shape unknown)
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/consensus-rankings.php`
 
@@ -702,7 +702,7 @@ Yahoo shangrila persisted query `featuredGameIds` -> one row per `featuredGames`
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Yahoo game id, such as `nfl.g.20261224021`. |
-| `season_phase` | String | Phase of the season the game falls in (e.g., "season.phase.season"). |
+| `season_phase` | String | Phase of the season the game is in, such as `REGULAR_SEASON` or `POSTSEASON`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -979,7 +979,7 @@ Yahoo shangrila persisted query `moduleGame` -> one row per `games` entry
 | `if_necessary` | Boolean | True for a playoff game that is played only if the series needs it. |
 | `status` | String | Status, such as `PREGAME` or `FINAL`. |
 | `status_display_name` | String | Short game or event status as shown on the scoreboard (e.g., "Final", "12:00 pm ET"). |
-| `season_phase` | String | Phase of the season the game falls in (e.g., "season.phase.season"). |
+| `season_phase` | String | Phase of the season the game is in, such as `REGULAR_SEASON` or `POSTSEASON`. |
 | `time_left` | String | Time left in the period in progress; null once the game is final. |
 | `tournament_id` | String | Yahoo's number for the tournament the game belongs to; null outside a tournament. |
 | `gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the event or team. |

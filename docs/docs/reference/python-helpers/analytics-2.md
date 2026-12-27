@@ -1,7 +1,7 @@
 ---
 title: "Package — additional Python functions — Analytics: shot_attempts–sleeper_fantasy"
 sidebar_label: "Analytics: shot_attempts–sleeper_fantasy"
-sidebar_position: 14
+sidebar_position: 15
 description: "Package — additional Python functions — Analytics: shot_attempts–sleeper_fantasy — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Package — additional Python functions — Analytics: shot_attempts–sleeper_fantasy

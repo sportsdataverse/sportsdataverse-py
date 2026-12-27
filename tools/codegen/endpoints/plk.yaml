@@ -1,0 +1,158 @@
+api: plk
+docstring:
+  example_import: true
+  notes:
+  - 'Unofficial and unsupported: these are the pages and the game route of the league''s
+    own site, plk.pl. The site has no robots.txt. ``plk_runtime`` spaces requests
+    at least 1 s apart. Payloads are not redistributed as release assets.'
+  - 'Coverage by season (END year): schedules, box scores and players from 2004; play-by-play
+    from 2006, with quarter and clock from 2011; shot positions from 2013. Shots of
+    2013 to 2017 games are missing for the fourth quarter, or for every overtime when
+    there is one, because the site files each period''s shots one period late.'
+  - 'The site''s own play lists miss baskets in most games of 2006 and 2007 and in
+    about one in twenty of 2008: there the points of plk_pbp add up to less than the
+    final score. About one game in twenty is a few points off in 2011 and 2012 as
+    well.'
+  - Before 2013 players can appear in the plays under another id than in the box score,
+    without a name, or without an id. Team sums hold; sums by player can fall short.
+  - 'One game body feeds plk_game, plk_box_players, plk_box_teams, plk_pbp and plk_shots:
+    fetch it once with ``return_parsed=False`` and hand it to the five parsers.'
+  - Club and arena phone numbers, e-mail and street addresses and the teams' hotel
+    are dropped from every body.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP
+    404, a season before 2003-04, a page that lists nothing).'
+  - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not
+    the one asked for (a page for another season, another game, a game that is not
+    finished, an unreadable body).'
+  - 'ValueError: a season or game id that is not an integer.'
+  raw_doc: 'the raw record (``dict``): ``{''rows'': <games, table rows, players or
+    the game object>, ''_request'': {...}}``'
+  see_also:
+  - name: PLK
+    note: the league site these wrappers read
+    url: https://plk.pl
+  - name: hoopR
+    note: SportsDataverse men's basketball (R)
+    url: https://hoopR.sportsdataverse.org
+endpoints:
+- example_args:
+    season: 2026
+  parser: parse_plk_games
+  path: /archiwum/{season}/terminarz
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site lists 2004 (2003-04)
+      on; an earlier year raises NoDataError. ``plk_runtime`` sends the site's own
+      season id, so the example URL shows the year.
+    name: season
+    required: true
+    type: int
+  returns_schema: native/plk/games
+  short: games
+  summary: 'A season''s schedule and results: every league, Polish Cup and Supercup
+    game, playoffs included (2003-04 on).'
+- example_args:
+    season: 2026
+  parser: parse_plk_standings
+  path: /archiwum/{season}/tabele
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site lists 2004 (2003-04)
+      on; an earlier year raises NoDataError. ``plk_runtime`` sends the site's own
+      season id, so the example URL shows the year.
+    name: season
+    required: true
+    type: int
+  returns_schema: native/plk/standings
+  short: standings
+  summary: A season's league table (2004-05 on).
+- example_args:
+    season: 2026
+  parser: parse_plk_players
+  path: /archiwum/{season}/zawodnicy
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site lists 2004 (2003-04)
+      on; an earlier year raises NoDataError. ``plk_runtime`` sends the site's own
+      season id, so the example URL shows the year.
+    name: season
+    required: true
+    type: int
+  returns_schema: native/plk/players
+  short: players
+  summary: A season's players with club, birth date, height, nationality and positions
+    (2003-04 on).
+- example_args:
+    game_id: 200474
+  parser: parse_plk_game
+  path: /api/webpage/game/{game_id}
+  path_params:
+  - description: Required. The site's game id (``game_id`` in plk_games), e.g. 200474.
+      The game must be finished.
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/plk/game
+  short: game
+  summary: 'One game''s header: teams, score, attendance, arena, coaches and referees.'
+- example_args:
+    game_id: 200474
+  parser: parse_plk_box_players
+  path: /api/webpage/game/{game_id}
+  path_params:
+  - description: Required. The site's game id (``game_id`` in plk_games), e.g. 200474.
+      The game must be finished.
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/plk/box_players
+  short: box_players
+  summary: One game's player box score (2003-04 on).
+- example_args:
+    game_id: 200474
+  parser: parse_plk_box_teams
+  path: /api/webpage/game/{game_id}
+  path_params:
+  - description: Required. The site's game id (``game_id`` in plk_games), e.g. 200474.
+      The game must be finished.
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/plk/box_teams
+  short: box_teams
+  summary: One game's team box score, with points by source from the end of 2019-20.
+- example_args:
+    game_id: 200474
+  parser: parse_plk_pbp
+  path: /api/webpage/game/{game_id}
+  path_params:
+  - description: Required. The site's game id (``game_id`` in plk_games), e.g. 200474.
+      The game must be finished.
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/plk/pbp
+  short: pbp
+  summary: One game's play-by-play, one row per event (2005-06 on).
+- example_args:
+    game_id: 200474
+  parser: parse_plk_shots
+  path: /api/webpage/game/{game_id}
+  path_params:
+  - description: Required. The site's game id (``game_id`` in plk_games), e.g. 200474.
+      The game must be finished.
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/plk/shots
+  short: shots
+  summary: One game's field-goal attempts with court position (2012-13 on).
+getter_module: sportsdataverse.basketball.plk.plk_runtime
+host: https://plk.pl
+module: plk
+name_pattern: plk_{short}
+parser_columns: false
+parser_module: basketball.plk.plk_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: plk_

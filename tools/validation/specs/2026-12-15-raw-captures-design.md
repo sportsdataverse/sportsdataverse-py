@@ -57,6 +57,56 @@ Added on 2026-12-22:
 | pwhl_raw | fastRhockey-pwhl-raw | `pwhl/pwhl_schedule_master.parquet`; `game_date` has no year (`"Wed, Nov 26"`), so `yearless_date_start_month` takes it from the END-year season and checks the weekday | final, raw |
 | mlb_raw | baseballr-mlb-raw | `mlb/raw/manifest/{season}.csv`, one file per season; `keep` drops the game types the scraper never captures (spring training, exhibitions, All-Star) | `mlb/raw/statsapi/{season}/*.json.gz` |
 
+Added on 2026-12-26 (ACC-2026-0416):
+
+| source | repo | schedule | families |
+|---|---|---|---|
+| nba_stats_raw | hoopR-nba-stats-raw | `nba_stats/json/scheduleleaguev2/{season}.json`, regular season, playoffs, play-in and NBA Cup final | `playbyplayv3`, `boxscoretraditionalv3`, `boxscoretraditionalv3_period`, `boxscoresummaryv2`, `gamerotation`, `hustlestatsboxscore`, each `nba_stats/json/{endpoint}/{season}` |
+| wnba_stats_raw | wehoop-wnba-stats-raw | `wnba_stats/json/scheduleleaguev2/{season}.json`, regular season and playoffs | the first four of those |
+
+- The repos' own `*_stats_schedule_master.parquet` is not used: it is built from the game log, so it
+  holds played games only, and a scraper that stopped would read as the off-season.
+- A family's `ids` pattern leaves out captures of the game types `keep` drops. NBA preseason and
+  All-Star games are saved in some seasons only (none of 2026-27's 67 preseason games).
+- The WNBA's `gamerotation` (68 games of 2025 and 2026) and `hustlestatsboxscore` (310) have real gaps,
+  so a completeness check would fail every week; neither is registered. Nor is the Commissioner's Cup
+  final (`105...`), which the scraper has never saved.
+
+Added on 2026-12-27:
+
+| source | repo | schedule | families |
+|---|---|---|---|
+| ncaa_mbb_raw | ncaa-mbb-hoops-raw | `mbb/xwalk/espn_game_id/{season}.json` (contest ids and their ESPN game ids), linked to `mbb_raw` | `mbb/raw/{season}` (page bundles), `mbb/json` (parsed games) |
+| ncaa_wbb_raw | ncaa-wbb-hoops-raw | the same under `wbb/`, linked to `wbb_raw` | the same under `wbb/` |
+| ncaa_mfb_raw | ncaa-mfb-football-raw | `mfb/schedules/parquet/{season}.parquet`, linked to `cfb_raw` (`season_shift` 1: stats.ncaa.org calls the 2026 season 2027) | `mfb/raw/{season}`, `mfb/json` |
+
+- **Why a second source.** The basketball repos refresh a season's schedule files before it starts, so during the
+  season those hold neither contest ids nor results; the list that is current (`schedule_master.parquet`) has no
+  dates, and is written by the scraper itself. A scraper that stopped would read as the off-season. A schedule's
+  `link` takes dates and results from the ESPN schedule of a source registered here, by ESPN game id, and
+  adds that schedule's games with no contest as rows without an id. Freshness then compares captures with games
+  ESPN says were played. A `link` reads the other source's checkout, so the cron must have cloned it.
+- **Games ESPN has and the store does not** (`raw_completeness`, kind `unlinked`), older than `freshness_days`.
+  In season the basketball crosswalk is built from the parsed games, so a game the scraper never reached is
+  usually not in it and the per-family completeness check cannot see it; this check can. ERROR for a lost day
+  (a date with 5 or more games, half or more of them missing) and for a season total above `max_unlinked`
+  (never below `UNLINKED_FLOOR`, 15 games); anything less is a WARN, because a few games never match between
+  two sources. Season totals measured on 2026-12-27: men's 0 of 6,300 in 2025-26 and 8 of 2,757 in 2026-27,
+  women's 12 of 6,030 and 0 of 2,622 (limit 1%; 0% to 0.55% in every season since 2009-10 but one), football
+  26 of 958 and 4 of 939 (limit 4%; the ones looked up are crosswalk misses: the store holds the game without an ESPN id).
+  The exception is real: 340 women's contests of 2024-25 have no ESPN id (5.8%). Football's schedule files carry
+  no ESPN ids before 2025-26, so an `--as-of` before August 2026 reports that season as unlinked.
+- **`known_missing`** names the completed games that can never be captured, each with its reason. Three men's
+  games of 2025-26 have pages without a box score, which the scraper rightly refuses.
+- `freshness_days` is 5 for basketball: between November 20 and December 23, 2026 the men's scraper took up to 4
+  days to reach a game (one took 6), because each night has a cap.
+- Until a season's first capture, `raw_freshness` counts the lag from that season's first game instead of last
+  season's final, for every source: football's scraper can take three or four days to reach a game, so the Monday
+  after Week 0 would otherwise report a lag of over 200 days.
+- Known WARN: women's 2009-10 has no crosswalk, so its 5,399 parsed games read as not in the schedule.
+- Not registered: `raw_tabs/` (its backfill is still running), `ncaa-softball-raw` (first capture under way, no
+  game list yet), and the empty hockey and soccer repos.
+
 ## Checks (Tier 1, deterministic; `tools/validation/checks/raw_capture.py`)
 
 Scope: the `scan_seasons` (2) latest seasons with a completed game on or before
@@ -241,7 +291,7 @@ types as 2026 in every shared column, and none lost values to the change.
 
 - The `final` config is set for PWHL and MLB only; the other sources need their
   state path and finished values measured first.
-- hoopR-nba-stats-raw and the `ncaa-*` and `pff-*` repos are config entries once
-  their schedule or manifest is mapped.
+- `raw_tabs/` in the NCAA basketball repos and `ncaa-softball-raw`: register them once their first capture is done.
+- The `pff-*` repos are config entries once their manifest is mapped.
 - A Tier-2 reviewer for the needs-judgment WARNs (orphans, scattered drift)
   could reuse `sdv-harness-triage`.

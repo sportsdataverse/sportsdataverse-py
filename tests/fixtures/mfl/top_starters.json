@@ -1,0 +1,38 @@
+{
+ "version": "1.0",
+ "topStarters": {
+  "player": [
+   {
+    "percent": "99.79",
+    "id": "16185"
+   },
+   {
+    "percent": "99.67",
+    "id": "15281"
+   },
+   {
+    "id": "16162",
+    "percent": "99.65"
+   },
+   {
+    "id": "13130",
+    "percent": "99.41"
+   },
+   {
+    "percent": "99.31",
+    "id": "15261"
+   },
+   {
+    "id": "15715",
+    "percent": "99.20"
+   }
+  ]
+ },
+ "encoding": "utf-8",
+ "_request": {
+  "season": "2026",
+  "COUNT": "5",
+  "TYPE": "topStarters",
+  "JSON": "1"
+ }
+}

@@ -1,0 +1,12 @@
+columns:
+- description: ''
+  name: league
+  type: character
+- description: ''
+  name: phase_id
+  type: integer
+- description: ''
+  name: phase
+  type: character
+kind: dataframe
+schema: laliganacional_phases

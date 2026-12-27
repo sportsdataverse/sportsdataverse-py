@@ -292,7 +292,7 @@ def main() -> None:
             "(the method and game id sent)",
             "raises": [
                 "sportsdataverse.errors.NoDataError: Segev has nothing for the request (HTTP 404, 'game not found', "
-                "a finished game with no actions).",
+                "a game with no actions).",
                 "sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not the one asked for "
                 "(a non-200, an error or changed envelope, a body for another game, a game that is not final).",
             ],

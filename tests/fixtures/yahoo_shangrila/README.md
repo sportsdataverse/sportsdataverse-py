@@ -2,15 +2,17 @@
 
 Older Yahoo captures are in `../yahoo/`.
 
-## Live parser captures (2026-12-23)
+## Live parser captures (2026-12-23 and 2026-12-26)
 
-One real response per endpoint, saved on 2026-12-23 (UTC) from the call in the table with `return_parsed=False`.
+One real response per endpoint, saved from the call in the table with `return_parsed=False`: on 2026-12-26 for the rows
+marked so, on 2026-12-23 (UTC) for the rest.
 Rows are cut to the few that between them hold every column and type the full response has, and arrays inside a row to
 their first entries; every value kept is as the call returned it.
 Each parses to the same columns and types as the full response. Do not hand-edit.
 
 `tools/codegen/gen_yahoo.py` builds each query's returns table from its file here, so a new or replaced file means
-re-running it. `season_team_stats_football_punting` has no file: Yahoo returned no teams for it that day.
+re-running it. `playbook_league_odds_ncaaf.json` is a second league for the parser test, not for a table.
+`common_pills` and `consensus_rankings_php` have no file: Yahoo no longer serves either query.
 
 | File | Call |
 |---|---|
@@ -36,8 +38,11 @@ re-running it. `season_team_stats_football_punting` has no file: Yahoo returned 
 | `league_conferences.json` | `yahoo_league_conferences(league='ncaaf')` |
 | `league_filters_data.json` | `yahoo_league_filters_data(league='nfl', season='2025')` |
 | `league_future_odds.json` | `yahoo_league_future_odds()` |
+| `league_game_ids.json` | `yahoo_league_game_ids(league='nfl', count='20')` (2026-12-26) |
+| `league_game_ids_by_date.json` | `yahoo_league_game_ids_by_date(leagues='nfl', dates='2026-12-24')` (2026-12-26) |
 | `league_games_by_round.json` | `yahoo_league_games_by_round(league='ncaab', season='2025')` |
 | `league_info.json` | `yahoo_league_info(league='nfl')` |
+| `league_injuries.json` | `yahoo_league_injuries(league_id='nfl')` (2026-12-26) |
 | `league_names.json` | `yahoo_league_names(leagues='nfl')` |
 | `league_prop_odds.json` | `yahoo_league_prop_odds()` |
 | `league_standings.json` | `yahoo_league_standings(league='nfl', season='2025', season_phase='REGULAR_SEASON')` |
@@ -54,12 +59,15 @@ re-running it. `season_team_stats_football_punting` has no file: Yahoo returned 
 | `oly_medal_count.json` | `yahoo_oly_medal_count(season='2024')` |
 | `oly_seasons.json` | `yahoo_oly_seasons(seasons='2024')` |
 | `pick_distribution.json` | `yahoo_pick_distribution()` |
+| `playbook_boxscore.json` | `yahoo_playbook_boxscore(game_id='nfl.g.20261224021', is_football='true')` (2026-12-26) |
 | `playbook_boxscore_poll.json` | `yahoo_playbook_boxscore_poll()` |
 | `playbook_boxscore_social_share.json` | `yahoo_playbook_boxscore_social_share()` |
 | `playbook_combat_match.json` | `yahoo_playbook_combat_match(game_id='combat.g.13587134')` |
 | `playbook_game.json` | `yahoo_playbook_game()` |
 | `playbook_game_odds_poll.json` | `yahoo_playbook_game_odds_poll(game_id='nfl.g.20261224021')` |
 | `playbook_golf_tournament.json` | `yahoo_playbook_golf_tournament(game_id='golf.e.792', season='2027', count='10')` |
+| `playbook_league_odds.json` | `yahoo_playbook_league_odds(league='nfl')` (2026-12-26) |
+| `playbook_league_odds_ncaaf.json` | `yahoo_playbook_league_odds(league='ncaaf')` (2026-12-26) |
 | `playbook_player.json` | `yahoo_playbook_player(player_id='mlb.p.10215')` |
 | `playbook_player_social_share.json` | `yahoo_playbook_player_social_share()` |
 | `playbook_race.json` | `yahoo_playbook_race()` |
@@ -77,8 +85,10 @@ re-running it. `season_team_stats_football_punting` has no file: Yahoo returned 
 | `playoff_series_game.json` | `yahoo_playoff_series_game()` |
 | `polymarket_game.json` | `yahoo_polymarket_game()` |
 | `racing_schedule.json` | `yahoo_racing_schedule(league='nascar', season='2026')` |
+| `scoreboard_game.json` | `yahoo_scoreboard_game(game_id='nfl.g.20261224021')` (2026-12-26) |
 | `season_stats_football_defense_ncaaf.json` | `yahoo_season_stats_football_defense_ncaaf(season='2025', league='ncaaf', league_structure='ncaaf.struct.div.1', count='25', sort_stat_id='SACKS')` |
 | `season_stats_football_kicking_ncaaf.json` | `yahoo_season_stats_football_kicking_ncaaf(season='2025', league='ncaaf', league_structure='ncaaf.struct.div.1', count='25', sort_stat_id='FIELD_GOALS_MADE')` |
+| `season_stats_football_passing_ncaaf.json` | `yahoo_season_stats_football_passing_ncaaf(season=2025, league='ncaaf', league_structure='ncaaf.struct.div.1', count=25, sort_stat_id='PASSING_YARDS')` (2026-12-26) |
 | `season_stats_football_punting_ncaaf.json` | `yahoo_season_stats_football_punting_ncaaf(season='2025', league='ncaaf', league_structure='ncaaf.struct.div.1', count='25', sort_stat_id='PUNTS')` |
 | `season_stats_football_receiving_ncaaf.json` | `yahoo_season_stats_football_receiving_ncaaf(season='2025', league='ncaaf', league_structure='ncaaf.struct.div.1', count='25', sort_stat_id='RECEIVING_YARDS')` |
 | `season_stats_football_returns_ncaaf.json` | `yahoo_season_stats_football_returns_ncaaf(season='2025', league='ncaaf', league_structure='ncaaf.struct.div.1', count='25', sort_stat_id='KICKOFF_RETURN_YARDS')` |
@@ -89,6 +99,7 @@ re-running it. `season_team_stats_football_punting` has no file: Yahoo returned 
 | `season_team_stats_football_offense.json` | `yahoo_season_team_stats_football_offense(season='2025', league='nfl', count='32', sort_stat_id='PASSING_YARDS')` |
 | `season_team_stats_football_passing.json` | `yahoo_season_team_stats_football_passing(season='2025', league='nfl', count='32', sort_stat_id='PASSING_YARDS')` |
 | `season_team_stats_football_passing_defense.json` | `yahoo_season_team_stats_football_passing_defense(season='2025', league='nfl', count='32', sort_stat_id='PASSING_YARDS_ALLOWED')` |
+| `season_team_stats_football_punting.json` | `yahoo_season_team_stats_football_punting(season=2025, league='ncaaf', league_structure='ncaaf.struct.div.1', count=25, sort_stat_id='PUNTS')` (2026-12-26) |
 | `season_team_stats_football_receiving.json` | `yahoo_season_team_stats_football_receiving(season='2025', league='nfl', count='32', sort_stat_id='RECEIVING_YARDS')` |
 | `season_team_stats_football_receiving_defense.json` | `yahoo_season_team_stats_football_receiving_defense(season='2025', league='nfl', count='32', sort_stat_id='RECEIVING_YARDS_ALLOWED')` |
 | `season_team_stats_football_returns.json` | `yahoo_season_team_stats_football_returns(season='2025', league='nfl', count='32', sort_stat_id='KICKOFF_RETURN_YARDS')` |
@@ -96,9 +107,11 @@ re-running it. `season_team_stats_football_punting` has no file: Yahoo returned 
 | `season_team_stats_football_rushing_defense.json` | `yahoo_season_team_stats_football_rushing_defense(season='2025', league='nfl', count='32', sort_stat_id='RUSHING_YARDS_ALLOWED')` |
 | `team_injuries.json` | `yahoo_team_injuries(team_id='nfl.t.21')` |
 | `team_playoff_series.json` | `yahoo_team_playoff_series(team_id='nba.t.28', season='2025')` |
+| `team_roster.json` | `yahoo_team_roster(team_id='nfl.t.21')` (2026-12-26) |
 | `team_schedule_by_season.json` | `yahoo_team_schedule_by_season(season='2025', team_id='nfl.t.21')` |
 | `team_search.json` | `yahoo_team_search(name='Eagles')` |
 | `team_stats_leaders_v2.json` | `yahoo_team_stats_leaders_v2(league='nfl', team_id='nfl.t.21', count='5', season='2025')` |
+| `team_transactions.json` | `yahoo_team_transactions(team_id='nfl.t.21')` (2026-12-26) |
 | `teams_basic.json` | `yahoo_teams_basic(team_ids='nfl.t.21')` |
 | `tennis_matches_by_date.json` | `yahoo_tennis_matches_by_date(tournament_id='65', season='2026', date='2026-07-01')` |
 | `tennis_tournament.json` | `yahoo_tennis_tournament(tournament_id='65', season='2026')` |

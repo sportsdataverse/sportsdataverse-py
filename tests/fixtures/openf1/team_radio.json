@@ -1,0 +1,77 @@
+{
+ "items": [
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 63,
+   "date": "2025-12-07T12:24:28.178000+00:00",
+   "recording_url": "https://livetiming.formula1.com/static/2025/2025-12-07_Abu_Dhabi_Grand_Prix/2025-12-07_Race/TeamRadio/GEORUS01_63_20251207_162402.mp3"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 5,
+   "date": "2025-12-07T12:55:26.617000+00:00",
+   "recording_url": "https://livetiming.formula1.com/static/2025/2025-12-07_Abu_Dhabi_Grand_Prix/2025-12-07_Race/TeamRadio/GABBOR01_5_20251207_165505.mp3"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 4,
+   "date": "2025-12-07T13:09:39.067000+00:00",
+   "recording_url": "https://livetiming.formula1.com/static/2025/2025-12-07_Abu_Dhabi_Grand_Prix/2025-12-07_Race/TeamRadio/LANNOR01_4_20251207_170931.mp3"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 1,
+   "date": "2025-12-07T13:12:42.442000+00:00",
+   "recording_url": "https://livetiming.formula1.com/static/2025/2025-12-07_Abu_Dhabi_Grand_Prix/2025-12-07_Race/TeamRadio/MAXVER01_1_20251207_171228.mp3"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 81,
+   "date": "2025-12-07T13:14:47.816000+00:00",
+   "recording_url": "https://livetiming.formula1.com/static/2025/2025-12-07_Abu_Dhabi_Grand_Prix/2025-12-07_Race/TeamRadio/OSCPIA01_81_20251207_171436.mp3"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 4,
+   "date": "2025-12-07T13:27:00.276000+00:00",
+   "recording_url": "https://livetiming.formula1.com/static/2025/2025-12-07_Abu_Dhabi_Grand_Prix/2025-12-07_Race/TeamRadio/LANNOR01_4_20251207_172651.mp3"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 81,
+   "date": "2025-12-07T13:28:31.934000+00:00",
+   "recording_url": "https://livetiming.formula1.com/static/2025/2025-12-07_Abu_Dhabi_Grand_Prix/2025-12-07_Race/TeamRadio/OSCPIA01_81_20251207_172810.mp3"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 63,
+   "date": "2025-12-07T13:30:05.796000+00:00",
+   "recording_url": "https://livetiming.formula1.com/static/2025/2025-12-07_Abu_Dhabi_Grand_Prix/2025-12-07_Race/TeamRadio/GEORUS01_63_20251207_172929.mp3"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 22,
+   "date": "2025-12-07T13:34:38.492000+00:00",
+   "recording_url": "https://livetiming.formula1.com/static/2025/2025-12-07_Abu_Dhabi_Grand_Prix/2025-12-07_Race/TeamRadio/YUKTSU01_22_20251207_173426.mp3"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "driver_number": 81,
+   "date": "2025-12-07T13:38:42.949000+00:00",
+   "recording_url": "https://livetiming.formula1.com/static/2025/2025-12-07_Abu_Dhabi_Grand_Prix/2025-12-07_Race/TeamRadio/OSCPIA01_81_20251207_173821.mp3"
+  }
+ ],
+ "_request": {
+  "session_key": "9839"
+ }
+}

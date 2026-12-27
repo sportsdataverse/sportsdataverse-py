@@ -249,7 +249,7 @@ and why the triggering possession can qualify on its own basket.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Every possession of each game it holds (the previous possession's clock and the first possession's starters are read from it, so do not filter it to `count_as_possession` or to one team first). Needs `game_id`, `period`, `possession_number`, `number_in_period`, `start_order_index`, `end_order_index`, `start_seconds_remaining`, `end_seconds_remaining`, `possession_start_type` and `off_player_1..5` / `def_player_1..5`. |
-| `pbp` | `DataFrame` |  | The play-by-play of those games. Needs `game_id`, `order_index`, `event_type`, `seconds_remaining`, `score_home` and `score_away` (Utf8 or integer; the margin is the running score after each event). |
+| `pbp` | `DataFrame` |  | The play-by-play of those games. Needs `game_id`, `order_index`, `event_type`, `seconds_remaining`, `score_home` and `score_away` (Utf8 or integer). `location`, `shot_value` and `sub_type` keep wrong posted scores out of the margin. |
 | `transition_seconds` | `float` | `8.0` | The transition window in seconds. Default 8.0 (`TRANSITION_SECONDS`). |
 
 **Returns**
@@ -621,7 +621,7 @@ in the period; **sequence_net** (Int64), the difference. All four are null outsi
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Every possession of each game (the previous possession's clock and the rest of the period are read from it; do not filter it first). Needs `game_id`, `period`, `possession_number`, `number_in_period`, `start_order_index`, `end_order_index`, `start_seconds_remaining`, `end_seconds_remaining`, `offense_team_id`, `defense_team_id` and `points`. |
-| `pbp` | `DataFrame` |  | The play-by-play of those games. Needs `game_id`, `order_index`, `event_type`, `seconds_remaining`, `score_home` and `score_away`. |
+| `pbp` | `DataFrame` |  | The play-by-play of those games, with the columns `add_possession_flags` reads (`location`, `shot_value` and `sub_type` optional there too). |
 | `window` | `tuple[float, float]` | `(33.0, 46.0)` | `(lo, hi]` on the change clock for `rules="sdv"`. Default `TWO_FOR_ONE_WINDOW`. |
 | `go_floor` | `float` | `27.0` | The first-shot clock at or above which a possession went 2-for-1, for `rules="sdv"`. Default `TWO_FOR_ONE_GO_FLOOR`. |
 | `rules` | `str` | `'sdv'` | `"sdv"` (default, the calibrated window and floor) or `"strict_window"` (the fixed 34-40 s, 7-second variant above). |
@@ -870,6 +870,9 @@ players and both teams.
 counts in `technical_fouls` but not in `games`.
 
 All-Star games are left out. The NBA Cup final, which the league keeps out of its own totals, is counted.
+
+A missed heave at the end of a period is no one's attempt, as in the box score since 2025-26.
+A basket the feed calls a three counts as a two when the score rose by two.
 
 **Parameters**
 

@@ -135,7 +135,7 @@ def _sched_fields() -> Dict[str, Any]:
                 "query_key": "event",
                 "type": "int",
                 "required": False,
-                "description": "Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).",
+                "description": "Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).",
             },
         ],
         "example_args": {"season": 2026, "tab": 1, "month": 10, "day": 4},
@@ -280,6 +280,10 @@ KEYS = (
     "B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every "
     "season). The {schedule_key} every game wrapper takes and the schedule page's list-item id."
 )
+NO_TEAM_ID = (
+    "Null for an All-Star weekend team, a team not known yet and a club that the page does not list (a guest from "
+    "abroad, or the other division's in a promotion game). "
+)
 TEAM_ID = (
     "B.LEAGUE TeamID as text (key space: B.LEAGUE clubs, stable across seasons AND club renames: 703 = Tochigi Brex "
     "in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text "
@@ -383,7 +387,7 @@ def _game_info() -> Dict[str, str]:
         "year": "Season START year as the site stores it (2025 = 2025-26); season is the END year.",
         "code": "Feed/organization code repeated on every row: 546 on v2, 6 on v1; meaning unverified.",
         "event": "Competition type (v1 header only): 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, "
-        "5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs; null on v2.",
+        "5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs; null on v2.",
         "convention_key": "ConventionKey as text (key space: competition-seasons, 大会): v2 '514' = B1 2025-26, v1 102 = "
         "B3 2025-26. Key on (feed, convention_key); the feeds may number independently.",
         "convention_class": "Competition class code (1 on every sample); meaning unverified.",
@@ -563,17 +567,15 @@ PERIOD: Dict[str, str] = {
 SCHED: Dict[str, str] = {
     "tab": "Division tab: 1 = B1, 2 = B2, 3 = B3.",
     "event": "Competition type of the page: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, "
-    "7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs.",
+    "7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs.",
     "date": "Local game date, derived from the requested month and day (September to June; months 7-12 fall in the "
     "season's START year).",
     "round_label": "Round label as printed, 第N節 (round N); playoffs print other labels.",
     "round": "Round number parsed from round_label; null when the label is not 第N節.",
-    "home_team_id": "Home club TeamID as text, mapped from the page's club filter. Null for an All-Star weekend team. "
-    + TEAM_ID,
+    "home_team_id": "Home club TeamID as text, mapped from the page's club filter. " + NO_TEAM_ID + TEAM_ID,
     "home_team": "Home club short name in Japanese as the page prints it (大阪 = Osaka).",
     "home_score": "Home final score; null for a game without one.",
-    "away_team_id": "Away club TeamID as text, mapped from the page's club filter. Null for an All-Star weekend team. "
-    + TEAM_ID,
+    "away_team_id": "Away club TeamID as text, mapped from the page's club filter. " + NO_TEAM_ID + TEAM_ID,
     "away_team": "Away club short name in Japanese as the page prints it (三遠 = San-en).",
     "away_score": "Away final score; null for a game without one.",
     "prefecture": "Prefecture of the venue in Japanese (大阪府 = Osaka Prefecture); null when the page gives none.",

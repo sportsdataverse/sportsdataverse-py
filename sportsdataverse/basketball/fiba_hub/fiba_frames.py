@@ -152,13 +152,15 @@ def _finish(
             if allnull:
                 casts.append(pl.col(col).cast(want))
                 continue
+            if code == "i" and series.dtype == pl.String:  # "12.0" is the number 12
+                series = series.str.replace(r"^\s*([+-]?\d+)\.0+\s*$", "${1}")
             try:
                 ok = series.cast(want, strict=True)
             except Exception:  # noqa: BLE001 -- keep the column as parsed rather than null the values
                 continue
             if code == "i" and not series.dtype.is_integer() and not ok.cast(series.dtype, strict=False).equals(series):
                 continue  # a fractional number is not an id
-            casts.append(pl.col(col).cast(want, strict=True))
+            casts.append(pl.lit(ok).alias(col))
         if casts:
             df = df.with_columns(casts)
         missing = [

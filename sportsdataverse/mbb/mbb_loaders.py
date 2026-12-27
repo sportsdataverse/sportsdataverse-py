@@ -49,6 +49,9 @@ __all__ = [
     "load_ncaa_mbb_team_ids",
     "load_ncaa_mbb_possessions",
     "load_ncaa_mbb_blended_rating",
+    "load_ncaa_mbb_linescore",
+    "load_ncaa_mbb_officials",
+    "load_ncaa_mbb_team_stats",
     "load_ncaa_mbb_lineups",
     "load_ncaa_mbb_matchup_stints",
     "load_ncaa_mbb_metric_curves",
@@ -65,6 +68,9 @@ __all__ = [
     "load_mbb_official_seasons",
     "load_mbb_game_team_splits",
     "load_mbb_game_player_splits",
+    "load_mbb_coaches",
+    "load_mbb_futures",
+    "load_mbb_event_odds",
 ]
 
 
@@ -2821,6 +2827,199 @@ def load_ncaa_mbb_blended_rating(seasons, return_as_pandas: bool = False):
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
+def load_ncaa_mbb_linescore(seasons, return_as_pandas: bool = False):
+    """Load ncaa_mbb_linescore (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_linescore
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type   |
+        |:-----------------|:------|
+        |contest_id        |String |
+        |team              |String |
+        |home_away         |String |
+        |period            |String |
+        |points            |Int64  |
+        |final             |Int64  |
+        |game_date         |String |
+        |venue             |String |
+        |attendance        |Int64  |
+        |team_ncaa_team_id |String |
+        |team_espn_team_id |Int32  |
+        |espn_game_id      |Int32  |
+        |season            |Int64  |
+
+    Note:
+        Points by period from the stats.ncaa.org box score of each men's college basketball game: one row per game, team and period. final, game_date, venue and attendance repeat on every row of the game, so take one row per team before adding them up. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_ncaa_mbb_linescore(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_linescore/ncaa_mbb_linescore_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_ncaa_mbb_linescore: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_mbb_linescore")
+    )
+    # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
+    # shots) ships them as, so a join on them is schema-equal; a String key raises.
+    out = _cast_ids_int32(out, ["team_espn_team_id", "espn_game_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_mbb_officials(seasons, return_as_pandas: bool = False):
+    """Load ncaa_mbb_officials (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_officials
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name     |type   |
+        |:------------|:------|
+        |contest_id   |String |
+        |role         |String |
+        |official     |String |
+        |espn_game_id |Int32  |
+        |season       |Int64  |
+
+    Note:
+        The officials who worked each men's college basketball game, from the stats.ncaa.org officials page: one row per game and official. load_mbb_officials reads ESPN's list, which goes back further and has ESPN's own official ids. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_ncaa_mbb_officials(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_officials/ncaa_mbb_officials_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_ncaa_mbb_officials: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_mbb_officials")
+    )
+    # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
+    # shots) ships them as, so a join on them is schema-equal; a String key raises.
+    out = _cast_ids_int32(out, ["espn_game_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_mbb_team_stats(seasons, return_as_pandas: bool = False):
+    """Load ncaa_mbb_team_stats (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_team_stats
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type   |
+        |:----------------------|:------|
+        |contest_id             |String |
+        |stat                   |String |
+        |period                 |String |
+        |away_team              |String |
+        |away_value             |String |
+        |home_team              |String |
+        |home_value             |String |
+        |away_team_ncaa_team_id |String |
+        |away_team_espn_team_id |Int32  |
+        |home_team_ncaa_team_id |String |
+        |home_team_espn_team_id |Int32  |
+        |espn_game_id           |Int32  |
+        |season                 |Int64  |
+
+    Note:
+        Team statistics from the stats.ncaa.org team stats page of each men's college basketball game: one row per game, statistic and period, with both teams' values as text. The period "total" is the whole game, so filter period before adding up. Games parsed before December 26, 2026 carry their overtime rows with the overtime label ("1stOT") in stat and "total" in period, so the stat name is missing there: drop rows whose stat ends in OT until the file is rebuilt. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_ncaa_mbb_team_stats(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_team_stats/ncaa_mbb_team_stats_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_ncaa_mbb_team_stats: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_mbb_team_stats")
+    )
+    # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
+    # shots) ships them as, so a join on them is schema-equal; a String key raises.
+    out = _cast_ids_int32(out, ["away_team_espn_team_id", "home_team_espn_team_id", "espn_game_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
 def load_ncaa_mbb_lineups(seasons, return_as_pandas: bool = False):
     """Load ncaa_mbb_lineups (sportsdataverse-data release).
 
@@ -3914,5 +4113,199 @@ def load_mbb_game_player_splits(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_mbb_game_player_splits")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_coaches(seasons, return_as_pandas: bool = False):
+    """Load espn_mbb_coaches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_coaches
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |as_of_date |Date   |
+        |league     |String |
+        |season     |Int64  |
+        |coach_id   |Int64  |
+        |first_name |String |
+        |last_name  |String |
+        |team_id    |Int64  |
+        |experience |Int64  |
+
+    Note:
+        ESPN's men's college basketball head coaches as captured daily: one row per (snapshot day, coach), about 380 a day. A school can have more than one row on a day, and ESPN repeats a coach now and then, so count teams on team_id. Published from the December 21, 2026 snapshot on. Snapshots are only added to; ESPN serves no history. season is the END year like the other MBB loaders, so 2027 is the 2026-27 season and the first one published.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_mbb_coaches(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_coaches/coaches_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mbb_coaches: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mbb_coaches")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_futures(seasons, return_as_pandas: bool = False):
+    """Load espn_mbb_futures (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_futures
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type   |
+        |:-------------|:------|
+        |as_of_date    |Date   |
+        |league        |String |
+        |season        |Int64  |
+        |future_id     |Int64  |
+        |future_name   |String |
+        |provider_id   |Int64  |
+        |provider_name |String |
+        |athlete_id    |Int64  |
+        |team_id       |Int64  |
+        |value         |String |
+        |odds_american |Int64  |
+
+    Note:
+        ESPN's men's college basketball futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Team markets and player awards, priced by DraftKings. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other MBB loaders, so 2027 is the 2026-27 season and the first one published.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_mbb_futures(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_futures/futures_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mbb_futures: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mbb_futures")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_event_odds(seasons, return_as_pandas: bool = False):
+    """Load espn_mbb_event_odds (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_event_odds
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type                                      |
+        |:----------------------|:-----------------------------------------|
+        |as_of_date             |Date                                      |
+        |league                 |String                                    |
+        |event_id               |Int64                                     |
+        |event_date             |Datetime(time_unit='us', time_zone='UTC') |
+        |status_state           |String                                    |
+        |provider_id            |Int64                                     |
+        |provider_name          |String                                    |
+        |details                |String                                    |
+        |spread                 |Float64                                   |
+        |over_under             |Float64                                   |
+        |home_team_id           |Int64                                     |
+        |away_team_id           |Int64                                     |
+        |home_favorite          |Boolean                                   |
+        |away_favorite          |Boolean                                   |
+        |home_moneyline_open    |Int64                                     |
+        |home_moneyline_close   |Int64                                     |
+        |away_moneyline_open    |Int64                                     |
+        |away_moneyline_close   |Int64                                     |
+        |home_spread_open       |Float64                                   |
+        |home_spread_close      |Float64                                   |
+        |home_spread_odds_open  |Int64                                     |
+        |home_spread_odds_close |Int64                                     |
+        |away_spread_odds_open  |Int64                                     |
+        |away_spread_odds_close |Int64                                     |
+        |total_open             |Float64                                   |
+        |total_close            |Float64                                   |
+        |over_odds_open         |Int64                                     |
+        |over_odds_close        |Int64                                     |
+        |under_odds_open        |Int64                                     |
+        |under_odds_close       |Int64                                     |
+
+    Note:
+        ESPN's men's college basketball pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings'. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the END year, so 2027 is the 2026-27 season and the first one published; the file has no season column.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_mbb_event_odds(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_event_odds/event_odds_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mbb_event_odds: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mbb_event_odds")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

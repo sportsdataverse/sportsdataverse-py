@@ -120,6 +120,9 @@ __all__ = [
     "load_cfb_paper_index_games",
     "load_cfb_matchup_features",
     "load_cfb_matchup_line",
+    "load_cfb_coaches",
+    "load_cfb_futures",
+    "load_cfb_event_odds",
 ]
 
 
@@ -12747,5 +12750,199 @@ def load_cfb_matchup_line(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_matchup_line")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_coaches(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_coaches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_coaches
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |as_of_date |Date   |
+        |league     |String |
+        |season     |Int64  |
+        |coach_id   |Int64  |
+        |first_name |String |
+        |last_name  |String |
+        |team_id    |Int64  |
+        |experience |Int64  |
+
+    Note:
+        ESPN's college football head coaches as captured daily: one row per (snapshot day, coach), about 270 a day. A school can have more than one row on a day, so count teams on team_id. Published from the December 21, 2026 snapshot on. Snapshots are only added to; ESPN serves no history. season is the starting calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_cfb_coaches(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_coaches/coaches_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_coaches: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_coaches")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_futures(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_futures (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_futures
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type   |
+        |:-------------|:------|
+        |as_of_date    |Date   |
+        |league        |String |
+        |season        |Int64  |
+        |future_id     |Int64  |
+        |future_name   |String |
+        |provider_id   |Int64  |
+        |provider_name |String |
+        |athlete_id    |Int64  |
+        |team_id       |Int64  |
+        |value         |String |
+        |odds_american |Int64  |
+
+    Note:
+        ESPN's college football futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Every market so far is a team market, priced by DraftKings. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the starting calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_cfb_futures(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_futures/futures_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_futures: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_futures")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_event_odds(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_event_odds (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_event_odds
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type                                      |
+        |:----------------------|:-----------------------------------------|
+        |as_of_date             |Date                                      |
+        |league                 |String                                    |
+        |event_id               |Int64                                     |
+        |event_date             |Datetime(time_unit='us', time_zone='UTC') |
+        |status_state           |String                                    |
+        |provider_id            |Int64                                     |
+        |provider_name          |String                                    |
+        |details                |String                                    |
+        |spread                 |Float64                                   |
+        |over_under             |Float64                                   |
+        |home_team_id           |Int64                                     |
+        |away_team_id           |Int64                                     |
+        |home_favorite          |Boolean                                   |
+        |away_favorite          |Boolean                                   |
+        |home_moneyline_open    |Int64                                     |
+        |home_moneyline_close   |Int64                                     |
+        |away_moneyline_open    |Int64                                     |
+        |away_moneyline_close   |Int64                                     |
+        |home_spread_open       |Float64                                   |
+        |home_spread_close      |Float64                                   |
+        |home_spread_odds_open  |Int64                                     |
+        |home_spread_odds_close |Int64                                     |
+        |away_spread_odds_open  |Int64                                     |
+        |away_spread_odds_close |Int64                                     |
+        |total_open             |Float64                                   |
+        |total_close            |Float64                                   |
+        |over_odds_open         |Int64                                     |
+        |over_odds_close        |Int64                                     |
+        |under_odds_open        |Int64                                     |
+        |under_odds_close       |Int64                                     |
+
+    Note:
+        ESPN's college football pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings'. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the starting calendar year; the file has no season column.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_cfb_event_odds(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_event_odds/event_odds_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_event_odds: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_event_odds")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

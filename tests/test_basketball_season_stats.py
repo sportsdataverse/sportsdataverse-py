@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
 import sportsdataverse as sdv
 
@@ -22,6 +23,10 @@ STATS = [
     *("defensive_rebounds", "assists", "steals", "blocks", "turnovers", "fouls"),
 ]
 ALL_STAR, PLAY_IN, PLAYOFF = 401752957, 401766462, 401768037
+#: Atlanta at Phoenix, November 2025: three missed heaves, one of Jordan Goodwin's.
+HEAVES, GOODWIN = 401810094, 4278402
+#: Two men's games, each with a made "Three Point Jumper" worth 3 that put 2 on the score: game -> shooter.
+CHANGED_TO_TWO = {401573407: 4897852, 401602633: 5175170}
 STEPHEN_CRUZ = 5247650
 #: Mount St. Mary's at George Washington, November 2007: the feed has no turnovers or blocks and only some assists and steals.
 EARLY_COLLEGE = 273140045
@@ -175,7 +180,7 @@ def test_season_type_picks_the_games() -> None:
         frame = sdv.nba.calculate_nba_team_stats(_plays("nba"), summary_level="game", season_type=season_type)
         return set(frame["game_id"].to_list())
 
-    regular = {401071007, 401070747, 401705385, 401705470, 401705718}
+    regular = {401071007, 401070747, 401705385, 401705470, 401705718, HEAVES}
     assert games("regular") == regular
     assert games("postseason") == {PLAYOFF}
     assert games("both") == regular | {PLAY_IN, PLAYOFF}
@@ -230,6 +235,39 @@ def test_rates_of_one_team_game() -> None:
         assert ours["offensive_rebound_pct"] == pytest.approx(row["offensive_rebounds"] / rebounds)
         assert ours["offensive_rating"] == pytest.approx(100 * row["points"] / ours["possessions"])
         assert ours["net_rating"] == pytest.approx(ours["offensive_rating"] - ours["defensive_rating"])
+
+
+def test_a_missed_heave_is_no_ones_attempt_and_its_shooter_still_played() -> None:
+    plays = _plays("nba").filter(pl.col("game_id") == HEAVES)
+    heave = pl.col("text").str.contains("(?i)heave")
+    shots, columns = plays.filter(heave), ["field_goals_attempted", "three_point_field_goals_attempted"]
+    assert shots["is_made_shot"].to_list() == [False] * 3
+    stats = sdv.nba.calculate_nba_team_stats
+    assert_frame_equal(
+        stats(plays, summary_level="game").select("team_id", *columns).sort("team_id"),
+        stats(plays.filter(~heave), summary_level="game").select("team_id", *columns).sort("team_id"),
+    )
+    only = sdv.nba.calculate_nba_player_stats(shots, summary_level="game").filter(pl.col("player_id") == GOODWIN)
+    assert only.select(*columns).row(0) == (0, 0)
+
+
+@pytest.mark.parametrize("game", CHANGED_TO_TWO)
+def test_a_three_that_put_two_on_the_score_is_a_two(game: int) -> None:
+    plays = _plays("mbb").filter(pl.col("game_id") == game)
+    column = "three_point_field_goals_made"
+
+    def threes(frame: pl.DataFrame) -> int:
+        ours = sdv.mbb.calculate_mbb_player_stats(frame, summary_level="game")
+        return ours.filter(pl.col("player_id") == CHANGED_TO_TWO[game])[column].item()
+
+    box = (
+        _box("player", "mbb")
+        .filter((pl.col("game_id") == game) & (pl.col("athlete_id") == CHANGED_TO_TWO[game]))[column]
+        .item()
+    )
+    assert threes(plays) == box
+    # without the running score there is only the value and the text to go by
+    assert threes(plays.drop("home_score", "away_score")) == box + 1
 
 
 @pytest.mark.parametrize("league", LEAGUES)

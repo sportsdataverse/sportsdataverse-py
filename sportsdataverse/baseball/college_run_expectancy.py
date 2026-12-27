@@ -12,7 +12,9 @@ fed by a college-specific base-out-state substrate built from ESPN's Core v2
 reconstruction):** ESPN's play-by-play ships ``participants[]`` as a
 variable-length list of ``{athlete, type}`` dicts (``type`` in
 ``{pitcher, batter, onFirst, onSecond, onThird}``) on each ``"Play Result"``
-row -- the post-play base occupancy. The project's generic cross-league
+row -- the base occupancy, and ``outs`` beside it. Which side of the play they describe
+depends on the game: after it in NCAA tournament games, before it in nearly every other
+one (:func:`_state_is_before_play`). The project's generic cross-league
 parser stringifies list-valued cells so a heterogeneous-length list survives
 a polars frame; that would destroy the onFirst/onSecond/onThird structure
 this reconstruction needs. :func:`college_baseball_state` therefore consumes
@@ -122,20 +124,41 @@ def run_value(
     return _mlb_run_value(before_state, before_outs, after_state, after_outs, runs_on_play, matrix)
 
 
+def _state_is_before_play(result_rows: List[Dict[str, Any]]) -> bool:
+    """Whether a game's "Play Result" rows give the outs and bases before the play, not after it.
+
+    ESPN uses both layouts. Its NCAA tournament games carry the state after the play, so the play that ends
+    a half says 3 outs. Its regular-season games carry the state before it, so no row ever says 3 outs. In
+    156 games of 2023 to 2026 that rule split 74 of 74 regular-season games from 80 of 82 tournament ones, and
+    the other two tournament games do use the first layout (a leadoff out reads 0 outs in them).
+
+    The rule needs one finished half: while the first half is still being played the state reads as after.
+    """
+    if any(int(row.get("outs") or 0) >= 3 for row in result_rows):
+        return False
+    halves = {((row.get("period") or {}).get("number"), (row.get("period") or {}).get("type")) for row in result_rows}
+    return len(halves) > 1
+
+
 def college_baseball_state(plays: Dict[str, Any], *, league: str) -> pl.DataFrame:
     """Reconstruct pre-play base-out state from an ESPN college game_plays payload.
 
-    Within each ``(game_id, inning, half)`` half-inning, ordered by numeric
-    ``atBatId`` (assumed monotone in true game order, as observed in the
-    ESPN captures): ``base_state``/``outs`` before PA *i* are the
+    Within each ``(game_id, inning, half)`` half-inning, in the payload's own order
+    (``atBatId`` is not one: in regular-season games its batter number wraps
+    to 00 after the 99th): where the game's rows give the state after each play (NCAA
+    tournament games), ``base_state``/``outs`` before PA *i* are the
     post-occupancy / out-count of PA *i-1* (empty/0 outs at the half's first
-    PA). ``runs_before``/``runs_after`` are the game's cumulative (both
+    PA). Where they give the state before it (regular-season games), they are
+    the row's own, a runner placed on second in extra innings included; those
+    games list a steal or wild pitch between pitches as a row of its own, and
+    their substitution rows are dropped. ``runs_before``/``runs_after`` are the game's cumulative (both
     teams) run total immediately before/after the PA -- the score carries
     across half-inning boundaries even though outs/bases do not, same as
     MLB's ``pbp_base_out_states``. Some ``atBatId`` groups carry more than
     one ``"Play Result"`` row (e.g. a caught-stealing sub-event split from
     the batter's own result); the row with the highest ``(outs,
-    sequenceNumber)`` is taken as that PA's authoritative terminal state.
+    sequenceNumber)`` is taken as that PA's authoritative terminal state (the
+    lowest for the state before the play).
 
     Args:
         league: ``"college_baseball"`` or ``"college_softball"`` (validates
@@ -145,7 +168,7 @@ def college_baseball_state(plays: Dict[str, Any], *, league: str) -> pl.DataFram
             -- **not** a pre-parsed DataFrame; see the module docstring for why.
 
     Returns:
-        pl.DataFrame: one row per plate appearance.
+        pl.DataFrame: one row per plate appearance (per play in regular-season games).
 
         | Column | Type | Description |
         |---|---|---|
@@ -174,7 +197,13 @@ def college_baseball_state(plays: Dict[str, Any], *, league: str) -> pl.DataFram
         return pl.DataFrame(schema=_STATE_SCHEMA)
 
     game_id = _extract_game_id(plays)
+    before = _state_is_before_play(result_rows)
+    if before:  # a substitution's row has no "Start Batter/Pitcher" row and is not a play
+        started = {it.get("atBatId") for it in items if (it.get("type") or {}).get("text") == "Start Batter/Pitcher"}
+        result_rows = [row for row in result_rows if not started or row.get("atBatId") in started]
 
+    first: Dict[str, Dict[str, Any]] = {}
+    first_key: Dict[str, tuple] = {}
     terminal: Dict[str, Dict[str, Any]] = {}
     terminal_key: Dict[str, tuple] = {}
     for row in result_rows:
@@ -185,22 +214,25 @@ def college_baseball_state(plays: Dict[str, Any], *, league: str) -> pl.DataFram
         if ab not in terminal_key or key > terminal_key[ab]:
             terminal_key[ab] = key
             terminal[ab] = row
+        if ab not in first_key or key < first_key[ab]:
+            first_key[ab] = key
+            first[ab] = row
 
     recs = []
-    for ab, row in terminal.items():
+    for ab, row in terminal.items():  # insertion order: the payload's
         period = row.get("period") or {}
         ptype = period.get("type")
         half = "top" if ptype == "Top" else "bottom" if ptype == "Bottom" else None
         if half is None:
             continue
-        p_types = {p.get("type") for p in row.get("participants") or []}
+        state_row = first[ab] if before else row
+        p_types = {p.get("type") for p in state_row.get("participants") or []}
         team_id_match = _TEAM_ID_RE.search(((row.get("team") or {}).get("$ref")) or "")
         recs.append(
             {
-                "atbat_seq": int(ab),
                 "inning": int(period.get("number") or 0),
                 "half": half,
-                "outs_after": int(row.get("outs") or 0),
+                "row_outs": int(state_row.get("outs") or 0),
                 "on_first": "onFirst" in p_types,
                 "on_second": "onSecond" in p_types,
                 "on_third": "onThird" in p_types,
@@ -212,13 +244,15 @@ def college_baseball_state(plays: Dict[str, Any], *, league: str) -> pl.DataFram
     if not recs:
         return pl.DataFrame(schema=_STATE_SCHEMA)
 
-    df = pl.DataFrame(recs).sort("atbat_seq").with_row_index("play_seq")
+    df = pl.DataFrame(recs).with_row_index("play_seq")
     half_grp = ["inning", "half"]
     df = df.with_columns(
-        pl.col("outs_after").shift(1, fill_value=0).over(half_grp).alias("outs"),
-        pl.col("on_first").cast(pl.Int8).shift(1, fill_value=0).over(half_grp).alias("pre_1"),
-        pl.col("on_second").cast(pl.Int8).shift(1, fill_value=0).over(half_grp).alias("pre_2"),
-        pl.col("on_third").cast(pl.Int8).shift(1, fill_value=0).over(half_grp).alias("pre_3"),
+        *(
+            (
+                pl.col(c).cast(pl.Int64) if before else pl.col(c).cast(pl.Int64).shift(1, fill_value=0).over(half_grp)
+            ).alias(a)
+            for c, a in (("row_outs", "outs"), ("on_first", "pre_1"), ("on_second", "pre_2"), ("on_third", "pre_3"))
+        ),
         (pl.col("away_score") + pl.col("home_score")).alias("runs_after"),
         (pl.col("home_score").shift(1, fill_value=0) - pl.col("away_score").shift(1, fill_value=0)).alias("score_diff"),
     )

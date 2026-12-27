@@ -1,0 +1,60 @@
+api: cibacopa
+docstring:
+  example_import: true
+  notes:
+  - 'Unofficial and unsupported: these are the JSON routes the league''s own site,
+    cibacopa.mx, calls. ``cibacopa_runtime`` spaces requests at least 1 s apart. Payloads
+    are not redistributed as release assets.'
+  - The site lists games from the 2026 season on (first game 2026-02-14).
+  - '``game_id`` is the Genius Sports match id: pass it as ``match_id`` to genius_player_box,
+    genius_team_box, genius_pbp and genius_shots for the box score, plays and shots.'
+  - The site asks for all games at once and cuts the list to 100 without a limit;
+    ``cibacopa_runtime`` sends one and refuses a list that reaches it.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP
+    404, an empty list).'
+  - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not
+    the one asked for (an unreadable body, a cut-off game list).'
+  raw_doc: 'the raw record (``dict``): ``{''rows'': <the list the route answers, or
+    the standings object>}``'
+  see_also:
+  - name: CIBACOPA
+    note: the league site these wrappers read
+    url: https://cibacopa.mx
+  - name: hoopR
+    note: SportsDataverse men's basketball (R)
+    url: https://hoopR.sportsdataverse.org
+endpoints:
+- parser: parse_cibacopa_games
+  path: /api/public/games
+  returns_schema: native/cibacopa/games
+  short: games
+  summary: Every game the site lists, with its Genius Sports match id (2026 season
+    on).
+- parser: parse_cibacopa_teams
+  path: /api/public/teams
+  returns_schema: native/cibacopa/teams
+  short: teams
+  summary: The league's teams, academy teams included.
+- parser: parse_cibacopa_standings
+  path: /api/public/standings
+  returns_schema: native/cibacopa/standings
+  short: standings
+  summary: The current standings.
+- parser: parse_cibacopa_players
+  path: /api/public/players
+  returns_schema: native/cibacopa/players
+  short: players
+  summary: Every player the site lists, with club, size, nationality and per-game
+    averages.
+getter_module: sportsdataverse.basketball.cibacopa.cibacopa_runtime
+host: https://cibacopa.mx
+module: cibacopa
+name_pattern: cibacopa_{short}
+parser_columns: false
+parser_module: basketball.cibacopa.cibacopa_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: cibacopa_

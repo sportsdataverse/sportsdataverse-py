@@ -251,6 +251,33 @@ def test_free_throws_a_college_feed_marks_as_no_shot_name_the_offense() -> None:
         assert 0.95 <= splits.filter(pl.col("team_id") == tid)["possessions"][0] / est <= 1.05, tid
 
 
+@pytest.mark.parametrize(
+    ("lg", "gid", "offense", "free_throws", "box"),
+    [
+        # UC Davis's layup after an offensive rebound at 7:42, then four technical free throws at 7:03
+        ("mbb", 280040302, 302, [206, 207, 208, 209], {27: 12, 302: 13}),
+        # Connecticut's three after an offensive rebound at 3:13, then two technical free throws at 2:44
+        ("wbb", 290170041, 41, [120, 121], {41: 28, 183: 8}),
+    ],
+)
+def test_free_throws_of_a_technical_called_after_the_basket_are_no_second_chance(
+    lg: str, gid: int, offense: int, free_throws: list[int], box: dict[int, int]
+) -> None:
+    """NM-0873: the rebound's chance ended with the basket. ``box`` is both sides' points, counted by eye."""
+    pbp = pl.read_parquet(FIX / "second_chance" / f"{lg}_{gid}_pbp.parquet")
+    plays = second_chance_plays(pbp, league=lg)
+    shots = plays.filter(pl.col("game_play_number").is_in(free_throws))
+    assert shots["offense_team_id"].unique().to_list() == [offense]
+    assert (shots["chance_number"] == 2).all()
+    assert shots["is_second_chance_play"].to_list() == [False] * len(free_throws)
+    assert shots["sc_play_pts"].to_list() == [0] * len(free_throws)
+    basket = plays.filter(
+        (pl.col("possession_number") == shots["possession_number"][0]) & (pl.col("scoring_play") == True)
+    ).filter(pl.col("game_play_number") < free_throws[0])
+    assert basket["is_second_chance_play"].to_list() == [True]
+    assert dict(team_second_chance_box(pbp, league=lg).select("team_id", "sc_pts").iter_rows()) == box
+
+
 def test_a_possession_ends_with_its_period() -> None:
     """NBA 401810108 (2025-26): the Lakers' second quarter ends on an offensive rebound (play 254).
 

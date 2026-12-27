@@ -85,6 +85,10 @@ def test_templates_reproduce_the_shipped_split_text(manual):
             "tie is not a win).",
         ),
         (
+            "ties_home",
+            "Of games_home, the home games that ended level; losses are games_home - wins_home - ties_home.",
+        ),
+        (
             "win_rate_after_bye",
             "wins_after_bye / games_after_bye: win rate in the team's games played 13 or more "
             "days after the team's previous game. Null when the denominator is 0.",

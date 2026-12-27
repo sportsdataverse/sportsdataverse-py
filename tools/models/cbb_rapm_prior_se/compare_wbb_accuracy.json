@@ -1,0 +1,67 @@
+{
+  "season": 2013,
+  "n_games": 5108,
+  "box_model_seasons": [
+    2011,
+    2012
+  ],
+  "versions": {
+    "flat": {
+      "mae": 9.63092788438239,
+      "next_season_spearman": 0.4610653979175716,
+      "next_season_n": 2501,
+      "torvik_spearman": null
+    },
+    "spm": {
+      "mae": 9.426622260386004,
+      "next_season_spearman": 0.49593866817781285,
+      "next_season_n": 2501,
+      "torvik_spearman": null
+    },
+    "pooled": {
+      "mae": 9.406538115152285,
+      "next_season_spearman": 0.47967447380759937,
+      "next_season_n": 2501,
+      "torvik_spearman": null
+    },
+    "pooled_spm": {
+      "mae": 9.283641737542364,
+      "next_season_spearman": 0.5066037500587296,
+      "next_season_n": 2501,
+      "torvik_spearman": null
+    }
+  },
+  "pooled_spm_vs_pooled": {
+    "mean": -0.1228963776099196,
+    "ci": [
+      -0.16786318819492332,
+      -0.07773520376522308
+    ]
+  },
+  "pooled_spm_vs_flat": {
+    "mean": -0.3472861468400237,
+    "ci": [
+      -0.4217619589685361,
+      -0.271267461618509
+    ]
+  },
+  "spm_vs_flat": {
+    "mean": -0.20430562399638497,
+    "ci": [
+      -0.256682611974025,
+      -0.15186754667706248
+    ]
+  },
+  "pooled_vs_flat": {
+    "mean": -0.22438976923010412,
+    "ci": [
+      -0.28071675136359714,
+      -0.17018751483134675
+    ]
+  },
+  "checks": {
+    "error_lower": true,
+    "next_season_not_lower": true
+  },
+  "pass": true
+}

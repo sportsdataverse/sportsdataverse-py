@@ -2484,7 +2484,7 @@ def acb_competition_editions(
     Example URL: https://api2.acb.com/api/matchdata/Menu/competition-data
 
     Args:
-        competition_ids: Competition id (1, 2, 3, 10) or a list of ids for several. Omitted = the API's default competition.
+        competition_ids: Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10) or a list of ids for several. Omitted = 1, because the API sends an empty list without an id.
         return_parsed: parse the payload through parse_acb_competition_editions -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the route's JSON plus ``_request`` (the ids asked for, in snake_case, with ``season`` the END year).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -2548,7 +2548,7 @@ def acb_competition_rounds(
     Example URL: https://api2.acb.com/api/matchdata/Menu/competition-data
 
     Args:
-        competition_ids: Competition id (1, 2, 3, 10) or a list of ids for several. Omitted = the API's default competition.
+        competition_ids: Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10) or a list of ids for several. Omitted = 1, because the API sends an empty list without an id.
         return_parsed: parse the payload through parse_acb_competition_rounds -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the route's JSON plus ``_request`` (the ids asked for, in snake_case, with ``season`` the END year).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -2612,7 +2612,7 @@ def acb_competition_weeks(
     Example URL: https://api2.acb.com/api/matchdata/Menu/competition-data
 
     Args:
-        competition_ids: Competition id (1, 2, 3, 10) or a list of ids for several. Omitted = the API's default competition.
+        competition_ids: Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10) or a list of ids for several. Omitted = 1, because the API sends an empty list without an id.
         return_parsed: parse the payload through parse_acb_competition_weeks -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the route's JSON plus ``_request`` (the ids asked for, in snake_case, with ``season`` the END year).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -2676,7 +2676,7 @@ def acb_competition_current(
     Example URL: https://api2.acb.com/api/matchdata/Menu/competition-data
 
     Args:
-        competition_ids: Competition id (1, 2, 3, 10) or a list of ids for several. Omitted = the API's default competition.
+        competition_ids: Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10) or a list of ids for several. Omitted = 1, because the API sends an empty list without an id.
         return_parsed: parse the payload through parse_acb_competition_current -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the route's JSON plus ``_request`` (the ids asked for, in snake_case, with ``season`` the END year).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.

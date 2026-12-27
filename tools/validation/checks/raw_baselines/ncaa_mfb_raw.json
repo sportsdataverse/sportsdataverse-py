@@ -1,0 +1,1370 @@
+{
+ "commit": "2b6a5d41f280698aaa19047c6bf1ce04092ccaba",
+ "families": {
+  "json": {
+   "n_files": 150,
+   "second": {
+    "drive_titles[]": {
+     "keys": {
+      "contest_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0
+       }
+      },
+      "drive_number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "n_plays": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "result": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.06,
+        "string": 1.0
+       }
+      },
+      "score_away": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "score_home": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start_clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "start_yard_line": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "top": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "drives[]": {
+     "keys": {
+      "contest_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "drive_number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end_clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.06,
+        "string": 1.0
+       }
+      },
+      "end_how": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.06,
+        "string": 1.0
+       }
+      },
+      "end_period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0333,
+        "number": 1.0
+       }
+      },
+      "end_yard_line": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "n_plays": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "quarter": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0333,
+        "number": 1.0
+       }
+      },
+      "start_clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0067,
+        "string": 1.0
+       }
+      },
+      "start_how": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0067,
+        "string": 1.0
+       }
+      },
+      "start_period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0333,
+        "number": 1.0
+       }
+      },
+      "start_yard_line": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "linescore[]": {
+     "keys": {
+      "attendance": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "contest_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "final": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "game_date": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "home_away": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "points": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "officials[]": {
+     "keys": {
+      "contest_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "official": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "role": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0
+       }
+      }
+     },
+     "n_files": 149
+    },
+    "pbp[]": {
+     "keys": {
+      "air_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "broken_up_by": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.72
+       }
+      },
+      "contest_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "distance": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.04,
+        "number": 1.0
+       }
+      },
+      "down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.04,
+        "number": 1.0
+       }
+      },
+      "drive_number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "drive_result": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.06,
+        "string": 1.0
+       }
+      },
+      "drive_scored": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "end_yard_line": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "fair_catch": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "fg_distance": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.94
+       }
+      },
+      "fg_made": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 0.94,
+        "null": 1.0
+       }
+      },
+      "forced_by": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.6667
+       }
+      },
+      "formation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "fumble_recovered_by": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.8867
+       }
+      },
+      "fumble_recovery_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.84
+       }
+      },
+      "holder": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "hurrier_1": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9533
+       }
+      },
+      "hurrier_2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.2467
+       }
+      },
+      "is_first_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "is_fumble": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "is_safety": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "is_touchdown": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "is_turnover": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 0.9933,
+        "null": 1.0
+       }
+      },
+      "kick_block_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.24
+       }
+      },
+      "kick_blocked": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "kick_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "kicker": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "kickoff_onside": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "lateral": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "long_snapper": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "muffed": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "muffed_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.2067
+       }
+      },
+      "no_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "offense": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "out_of_bounds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "pass_breakup": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pass_complete": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "pass_depth": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "pass_direction": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "passer": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "penalty_declined": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "penalty_flag": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "penalty_offset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "penalty_player": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.98
+       }
+      },
+      "penalty_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "penalty_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "penalty_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "play_number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "play_text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "play_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "punt_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "punter": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "qb_hurry": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "qb_scramble": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "qb_spike": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "receiver": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "replay_or_challenge": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "replay_or_challenge_result": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.5133
+       }
+      },
+      "return_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9867
+       }
+      },
+      "returner": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "run_direction": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "rusher": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "tackler_1": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "tackler_2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "targeting": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "timeout_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "touchback": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "turnover_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "yard_line": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.04,
+        "string": 1.0
+       }
+      },
+      "yard_line_number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.04,
+        "number": 1.0
+       }
+      },
+      "yard_line_side": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.04,
+        "string": 1.0
+       }
+      },
+      "yards_gained": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "player_defense[]": {
+     "keys": {
+      "assist_tfl": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "contest_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "forced_fumbles": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "fumble_recoveries": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pass_breakups": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "player": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "qb_hurries": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "sack_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "sacks": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "solo_tfl": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "tfl": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "tfl_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "player_stats": {
+     "keys": {
+      "defense": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "kicking": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "other": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "passing": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "punt_returns": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "receiving": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "rushing": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "scoring_summary[]": {
+     "keys": {
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0067,
+        "string": 1.0
+       }
+      },
+      "contest_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "n_plays": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "play_text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0333,
+        "string": 1.0
+       }
+      },
+      "score_away": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "score_home": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "top": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "team_stats[]": {
+     "keys": {
+      "away_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "away_value": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "category": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "contest_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "home_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "home_value": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "stat": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "teams[]": {
+     "keys": {
+      "espn_game_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0067,
+        "string": 0.9933
+       }
+      },
+      "espn_team_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0267,
+        "string": 1.0
+       }
+      },
+      "final": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home_away": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "ncaa_team_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0133,
+        "string": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    }
+   },
+   "top": {
+    "academic_year": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "contest_id": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "drive_titles": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "drives": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "espn_game_id": {
+     "present": 1.0,
+     "types": {
+      "null": 0.0067,
+      "string": 0.9933
+     }
+    },
+    "linescore": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "officials": {
+     "present": 1.0,
+     "types": {
+      "array": 0.9933,
+      "empty": 0.0067
+     }
+    },
+    "pbp": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "player_defense": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "player_stats": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "scoring_summary": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "season": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "team_stats": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "teams": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    }
+   }
+  },
+  "raw": {
+   "n_files": 150,
+   "second": {},
+   "top": {
+    "box_score": {
+     "present": 1.0,
+     "types": {
+      "null": 0.0067,
+      "string": 0.9933
+     }
+    },
+    "captured_at": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "contest_id": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "drives": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "individual_stats": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "officials": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "play_by_play": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "team_stats": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    }
+   }
+  }
+ },
+ "repo": "sportsdataverse/ncaa-mfb-football-raw",
+ "seasons": [
+  2026,
+  2027
+ ],
+ "source": "ncaa_mfb_raw"
+}

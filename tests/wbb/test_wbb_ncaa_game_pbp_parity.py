@@ -70,6 +70,7 @@ def _parse(game_id: str) -> pl.DataFrame:
         fix_assists=False,
         fix_ft_trips=False,
         fix_own_goals=False,
+        fix_score_order=False,
     )
 
 

@@ -113,6 +113,7 @@ _DROP_KEYS = frozenset(
 _ID_COL = re.compile(r"(^|_)(id|external_media_id)$")
 #: ``action_id`` is an event number within a match, not an id key.
 _ACTION_ID = "action_id"
+_GAME_ID = "^(match_id|game_id|game_cms_id)$"  # the columns that _page_of looks for
 _FLOAT_COL = re.compile(r"percentage|_average$|(^|_)minutes$|(^|_)(x|y)$|latitude|longitude|(^|_)(height|weight)$")
 _INT_COL = re.compile(
     r"(^|_)(points|rebounds|assists|blocks|steals|turnovers|fouls|games|wins|losses|won|lost|played|streak|"
@@ -162,11 +163,16 @@ def _minutes(expr: pl.Expr) -> pl.Expr:
     )
 
 
-def _action_ids(ids: pl.Series, page: str = "") -> pl.Series:
-    """``5``, ``5.0``, ``"5"`` and ``"5.0"`` -> 5; anything else is null, with a warning."""
-    number = ids.cast(pl.Float64, strict=False)
+def _whole(values: pl.Series) -> pl.Series:
+    """``5``, ``5.0``, ``"5"`` and ``"5.0"`` -> 5; anything else is null."""
+    number = values.cast(pl.Float64, strict=False)
     whole = number.cast(pl.Int64, strict=False).set(number != number.round(), None)
-    out = whole if ids.dtype.is_float() else ids.cast(pl.Int64, strict=False).fill_null(whole)
+    return whole if values.dtype.is_float() else values.cast(pl.Int64, strict=False).fill_null(whole)
+
+
+def _action_ids(ids: pl.Series, page: str = "") -> pl.Series:
+    """:func:`_whole`, with a warning when a value is lost."""
+    out = _whole(ids)
     if lost := out.null_count() - ids.null_count():
         warnings.warn(f"{page}{lost} {_ACTION_ID} value(s) are not a whole number and are null", stacklevel=2)
     return out
@@ -180,7 +186,7 @@ def _typed(df: pl.DataFrame) -> pl.DataFrame:
             casts.append(pl.col(col).cast(_dtype_for(col)))
         elif col == _ACTION_ID:
             if dtype != pl.Int64:
-                casts.append(pl.lit(_action_ids(df[col], _page_of(df.head(1).to_dicts()))).alias(col))
+                casts.append(pl.lit(_action_ids(df[col], _page_of(df.select(pl.col(_GAME_ID)).to_dicts()))).alias(col))
         elif _ID_COL.search(col):
             if dtype != pl.String:
                 expr = pl.col(col).cast(pl.Int64, strict=False) if dtype.is_float() else pl.col(col)
@@ -193,7 +199,7 @@ def _typed(df: pl.DataFrame) -> pl.DataFrame:
             elif dtype.is_numeric() and dtype != pl.Float64:
                 casts.append(pl.col(col).cast(pl.Float64))
         elif _INT_COL.search(col) and dtype == pl.String:
-            casts.append(pl.col(col).cast(pl.Int64, strict=False))
+            casts.append(pl.lit(_whole(df[col])).alias(col))
         elif col.endswith("jersey_number") and dtype != pl.String:
             casts.append(pl.col(col).cast(pl.String))
     return df.with_columns(casts) if casts else df
@@ -952,15 +958,20 @@ def _is_datacore(uid: str) -> bool:
 
 def _is_home(team: Mapping[str, Any], match: Mapping[str, Any]) -> Optional[bool]:
     """Whether ``team`` is the home team; null when the match body does not tell."""
-    mine = [i for i in (team.get("external_id"), team.get("id")) if i]
-    home, away = match.get("home_team"), match.get("away_team")
-    if not isinstance(home, str):
-        home = _dict(home).get("external_id") or _dict(home).get("id")
-        return (mine[0] == home) if mine and home else None
-    if home in mine:  # not expanded: the id alone
+
+    def ids(side: Any) -> List[str]:
+        """Every id of a team: a match sends one or two of them, or (not expanded) one of the two alone."""
+        found = [side] if isinstance(side, str) else [_dict(side).get("external_id"), _dict(side).get("id")]
+        return [str(i) for i in found if i and not isinstance(i, (dict, list))]
+
+    mine, home = ids(team), ids(match.get("home_team"))
+    if not mine or not home:
+        return None
+    if any(i in mine for i in home):
         return True
-    others = [away] if isinstance(away, str) else [_dict(away).get("external_id"), _dict(away).get("id")]
-    return False if any(i in mine for i in others) else None
+    if not isinstance(match.get("home_team"), str) or any(i in mine for i in ids(match.get("away_team"))):
+        return False
+    return None  # the bare id may be this team's other one
 
 
 def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:

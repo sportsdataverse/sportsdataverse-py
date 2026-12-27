@@ -11,7 +11,8 @@ measured on 2014-2026 participants against ESPN box scores:
   ``assist_tackle_1/2`` and ``tackle_for_loss_1/2``;
 * at most one ``penalized`` per play, so ``penalty`` is a single slot;
 * the PAT rides on the touchdown row: the XP kicker and the two-point rusher / receiver are ``patScorer``, the
-  two-point passer ``patPasser``.
+  two-point passer ``patPasser``. A ``patScorer`` who is the other team's kicker gives way to the kicker the text
+  names (:func:`_other_teams_xp_kickers`).
 
 Where ESPN names no one, the play text fills the name and the id stays null (``cfb_text_features``): the penalized
 player from ``text_penalty_player_name``, and, on a play with no tackle participant, the tackle slots from
@@ -34,6 +35,7 @@ import polars as pl
 from sportsdataverse.cfb._yardage import ball_yards
 from sportsdataverse.football.play_participants import _LATERAL_RE
 from sportsdataverse.football.player_slots import _player_slots, _role_count, _role_id, _role_lists
+from sportsdataverse.football.usage_box import xp_kick_team
 
 
 #: The slots CFB gets ``{slot}_player_id`` and ``{slot}_player_name`` for (``xp_kicker`` gets the id only).
@@ -186,6 +188,69 @@ def _text_names(df: pl.DataFrame) -> dict[str, pl.Expr]:
     return out
 
 
+def _initial(name: pl.Expr) -> pl.Expr:
+    """The first letter of a name, lower case."""
+    return name.str.slice(0, 1).str.to_lowercase()
+
+
+def _other_teams_xp_kickers(plays: pl.DataFrame, parts: pl.DataFrame, names: dict[str, str]) -> dict[int, str | None]:
+    """Play id -> the right XP kicker id, for the tries whose ``patScorer`` is the other team's kicker.
+
+    ESPN's 2026 feed files a few tries under the opponent's kicker: "Ty Clark III run for 6 yds, for a TD
+    (C. Calvert KICK) (C. Hilbert KICK)" is Wake Forest's and carries Louisville's Hilbert. That is 10 of the 73,366
+    tries of 2014-2026 with a ``patScorer``, all in 2026, and ESPN's own box score credits the kicker the text names.
+
+    A name that differs from the text's is not enough. On 20 other tries the text has a teammate, a garbled name or
+    the wrong team's kicker, and ESPN's id is kept. So an id is replaced only where the text names someone else AND
+    the game's other tries, those where text and id agree, put ESPN's kicker on the other team only.
+
+    Args:
+        plays: The plays, with ESPN's id in ``_s_xp_kicker`` and the text's name in ``xp_kicker_player_name``.
+        parts: The game's wide participants frame (list form).
+        names: ESPN athlete id -> display name (:func:`_id_names`).
+
+    Returns:
+        The replacements only: the one kicker of the game with the text's initial and surname, or None (the id is
+        then null) where no kicker or more than one has them.
+    """
+    need = {"xp_kicker_player_name", "type.text", "touchdown", "defense_score_play", "pos_score_pts"}
+    if not (need | {"pos_team", "def_pos_team"}) <= set(plays.columns):
+        return {}
+    text = pl.col("xp_kicker_player_name")
+    espn = pl.col("_s_xp_kicker").replace_strict(names, default=None, return_dtype=pl.Utf8)
+    tries = (
+        plays.filter(pl.col("_s_xp_kicker").is_not_null())
+        .select(
+            "id",
+            pl.col("_s_xp_kicker").alias("kicker"),
+            xp_kick_team().alias("team"),
+            _initial(text).alias("initial"),
+            _surname(text).alias("text"),
+            _surname(espn).alias("espn"),
+        )
+        .drop_nulls()
+    )
+    teams = dict(tries.filter(pl.col("text") == pl.col("espn")).group_by("kicker").agg("team").iter_rows())
+    wrong = [
+        r
+        for r in tries.filter(pl.col("text") != pl.col("espn")).to_dicts()
+        if r["kicker"] in teams and r["team"] not in teams[r["kicker"]]
+    ]
+    roles = [c for c in ("kicker_player_ids", "pat_scorer_player_ids") if c in parts.columns]
+    if not wrong or not roles:
+        return {}
+    ids = pl.concat([parts[c].cast(pl.List(pl.Utf8)).explode(empty_as_null=False).rename("i") for c in roles])
+    kickers = pl.DataFrame({"i": ids.drop_nulls().unique()}).with_columns(
+        n=pl.col("i").replace_strict(names, default=None, return_dtype=pl.Utf8)
+    )
+    kickers = kickers.select("i", _initial(pl.col("n")).alias("initial"), _surname(pl.col("n")))
+    named: dict[tuple[str, str], list[str]] = {}
+    for i, initial, last in kickers.drop_nulls().iter_rows():
+        named.setdefault((initial, last), []).append(i)
+    matches = {r["id"]: named.get((r["initial"], r["text"]), []) for r in wrong}
+    return {pid: m[0] if len(m) == 1 else None for pid, m in matches.items()}
+
+
 def _add_cfb_player_slots(play_df: pl.DataFrame, parts: Optional[pl.DataFrame] = None) -> pl.DataFrame:
     """Add the CFB player slots (``{slot}_player_id`` Int64, ``{slot}_player_name``) to a processed plays frame.
 
@@ -221,6 +286,14 @@ def _add_cfb_player_slots(play_df: pl.DataFrame, parts: Optional[pl.DataFrame] =
         ids = {s: e for s, e in _player_slots(view, _cfb_rules(view)).items() if s in CFB_SLOTS}
         names = _id_names(parts)
     out = view.with_columns(ids[s].alias(f"_s_{s}") for s in CFB_SLOTS)
+    if names and parts is not None and (moved := _other_teams_xp_kickers(out, parts, names)):
+        kicker = pl.col("id").replace_strict(moved, default=None, return_dtype=pl.Utf8)
+        out = out.with_columns(
+            pl.when(pl.col("id").is_in(list(moved)))
+            .then(kicker)
+            .otherwise(pl.col("_s_xp_kicker"))
+            .alias("_s_xp_kicker")
+        )
     name_of = {s: pl.col(f"_s_{s}").replace_strict(names, default=None, return_dtype=pl.Utf8) for s in slots}
     for s, text in _text_names(out).items():  # participants first: the text fills only a slot they left empty
         name_of[s] = pl.coalesce(name_of[s], text)

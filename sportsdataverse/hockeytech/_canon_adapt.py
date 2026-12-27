@@ -3,8 +3,8 @@
 The map is data: ``_common/data/canon/map_hockey_hockeytech.yaml`` says what each event, shot type and penalty is called in the
 record, and where each column goes or why it has no place. :func:`hockeytech_record` applies it to what
 ``{league}_pbp`` and ``{league}_game_shifts`` return, and to the published PWHL files. Pass its tables to
-:func:`sportsdataverse._common.canon_record.make_record` for a full hockey record. No other hockey source is mapped yet,
-so the hockey tables can still change.
+:func:`sportsdataverse._common.canon_record.make_record` for a full hockey record. The NHL's own feed goes into the same
+tables through ``sportsdataverse/nhl/_canon_adapt.py``.
 """
 
 from __future__ import annotations

@@ -586,6 +586,88 @@ One blended rating for every men's college basketball player by season: points p
 load_ncaa_mbb_blended_rating(seasons=2026)
 ```
 
+## load_ncaa_mbb_linescore
+
+Release: [ncaa_mbb_linescore](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_linescore) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_linescore/ncaa_mbb_linescore_{season}.parquet`
+
+:::caution[Coverage]
+Points by period from the stats.ncaa.org box score of each men's college basketball game: one row per game, team and period. final, game_date, venue and attendance repeat on every row of the game, so take one row per team before adding them up. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box.
+:::
+
+### Returns {#load_ncaa_mbb_linescore-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `contest_id` | String | stats.ncaa.org contest (game) id, stored as text (e.g., "6607169"). |
+| `team` | String | Team name, as stats.ncaa.org writes it. |
+| `home_away` | String | "home" or "away"; at a neutral site, the side the stats.ncaa.org page lists. |
+| `period` | String | Period of play, as text: 1 and 2 are the halves, then `1OT`, `2OT` and so on. |
+| `points` | Int64 | Points the team scored in the period; null when the page leaves it blank. |
+| `final` | Int64 | Team's final score, repeated on each of its rows. |
+| `game_date` | String | Date and start time as the page prints them, as text ("MM/DD/YYYY HH:MM AM"). |
+| `venue` | String | Arena and city, as the page prints them. |
+| `attendance` | Int64 | Attendance as the page prints it; 0 where the page prints 0. |
+| `team_ncaa_team_id` | String | stats.ncaa.org team id, new every season; null for a team outside Division I. |
+| `team_espn_team_id` | Int32 | ESPN team id, cast to Int32; null when the team has no match. |
+| `espn_game_id` | Int32 | ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched. |
+| `season` | Int64 | Season, as the year it ends in (2027 is 2026-27). |
+
+```python
+load_ncaa_mbb_linescore(seasons=2027)
+```
+
+## load_ncaa_mbb_officials
+
+Release: [ncaa_mbb_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_officials) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_officials/ncaa_mbb_officials_{season}.parquet`
+
+:::caution[Coverage]
+The officials who worked each men's college basketball game, from the stats.ncaa.org officials page: one row per game and official. load_mbb_officials reads ESPN's list, which goes back further and has ESPN's own official ids. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box.
+:::
+
+### Returns {#load_ncaa_mbb_officials-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `contest_id` | String | stats.ncaa.org contest (game) id, stored as text (e.g., "6607169"). |
+| `role` | String | The official's role in the crew; null on every row of the first season, because the page gives none. |
+| `official` | String | Official's name, as the page prints it. |
+| `espn_game_id` | Int32 | ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched. |
+| `season` | Int64 | Season, as the year it ends in (2027 is 2026-27). |
+
+```python
+load_ncaa_mbb_officials(seasons=2027)
+```
+
+## load_ncaa_mbb_team_stats
+
+Release: [ncaa_mbb_team_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_team_stats) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_team_stats/ncaa_mbb_team_stats_{season}.parquet`
+
+:::caution[Coverage]
+Team statistics from the stats.ncaa.org team stats page of each men's college basketball game: one row per game, statistic and period, with both teams' values as text. The period "total" is the whole game, so filter period before adding up. Games parsed before December 26, 2026 carry their overtime rows with the overtime label ("1stOT") in stat and "total" in period, so the stat name is missing there: drop rows whose stat ends in OT until the file is rebuilt. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box.
+:::
+
+### Returns {#load_ncaa_mbb_team_stats-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `contest_id` | String | stats.ncaa.org contest (game) id, stored as text (e.g., "6607169"). |
+| `stat` | String | Name of the statistic as the page prints it; two pages can name the same one differently ("Fouls" and "PF", "FB pts" and "Fastbreak Pts"). |
+| `period` | String | Period the values cover: "total" for the whole game, "1st Half" and "2nd Half", then "1stOT", "2ndOT" and so on. |
+| `away_team` | String | Away team's name. |
+| `away_value` | String | Away team's value as printed, as text: a count, a percentage ("52.83") or minutes ("200:00"). |
+| `home_team` | String | Home team's name. |
+| `home_value` | String | Home team's value as printed, as text; see away_value. |
+| `away_team_ncaa_team_id` | String | stats.ncaa.org team id of the away team, new every season; null for a team outside Division I. |
+| `away_team_espn_team_id` | Int32 | ESPN team id of the away team, cast to Int32; null when the team has no match. |
+| `home_team_ncaa_team_id` | String | stats.ncaa.org team id of the home team, new every season; null for a team outside Division I. |
+| `home_team_espn_team_id` | Int32 | ESPN team id of the home team, cast to Int32; null when the team has no match. |
+| `espn_game_id` | Int32 | ESPN game id matched to the contest, cast to Int32; null when no ESPN game was matched. |
+| `season` | Int64 | Season, as the year it ends in (2027 is 2026-27). |
+
+```python
+load_ncaa_mbb_team_stats(seasons=2027)
+```
+
 ## load_ncaa_mbb_lineups
 
 Release: [ncaa_mbb_lineups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_lineups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_lineups/ncaa_mbb_lineups_{season}.parquet`
@@ -673,111 +755,4 @@ Release: [ncaa_mbb_lineups](https://github.com/sportsdataverse/sportsdataverse-d
 
 ```python
 load_ncaa_mbb_lineups(seasons=2024)
-```
-
-## load_ncaa_mbb_matchup_stints
-
-Release: [ncaa_mbb_matchup_stints](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_matchup_stints) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_matchup_stints/ncaa_mbb_matchup_stints_{season}.parquet`
-### Returns {#load_ncaa_mbb_matchup_stints-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `contest_id` | String | Identifier of the game (contest) the stint belongs to, stored as a numeric string (e.g., "3727922"). |
-| `season` | Int64 | Season year. |
-| `game_date` | String | Game date (YYYY-MM-DD). |
-| `home` | String | Home. |
-| `away` | String | Away record. |
-| `game_stint_num` | Int64 | Sequential stint number within the game, incremented at every substitution by either team. |
-| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `start_seconds` | Int64 | Elapsed game seconds at which the stint began. |
-| `end_seconds` | Int64 | Elapsed game seconds at which the stint ended. |
-| `duration_seconds` | Int64 | Duration of the lineup stint in seconds. |
-| `matchup_key` | String | Combined home-plus-away lineup key identifying the ten-player matchup on the floor. |
-| `home_lineup_key` | String | Sorted player-code key for the home five on the floor. |
-| `away_lineup_key` | String | Sorted player-code key for the away five on the floor. |
-| `home_lineup` | String | Delimited names of the home five on the floor during the stint. |
-| `away_lineup` | String | Delimited names of the away five on the floor during the stint. |
-| `end_home_score` | Int64 | Home team score when the stint ended. |
-| `end_away_score` | Int64 | Away team score when the stint ended. |
-| `n_events` | Int64 | Number of play-by-play events falling within the stint. |
-| `n_possessions` | Int64 | Number of possessions falling within the stint. |
-| `start_home_score` | Int64 | Home team score when the stint began. |
-| `start_away_score` | Int64 | Away team score when the stint began. |
-| `home_pts` | Int64 | Points scored by the home team during the stint. |
-| `away_pts` | Int64 | Points scored by the away team during the stint. |
-| `home_1` | String | Name of the home team's on-floor player in lineup slot 1 for the stint. |
-| `home_2` | String | Name of the home team's on-floor player in lineup slot 2 for the stint. |
-| `home_3` | String | Name of the home team's on-floor player in lineup slot 3 for the stint. |
-| `home_4` | String | Name of the home team's on-floor player in lineup slot 4 for the stint. |
-| `home_5` | String | Name of the home team's on-floor player in lineup slot 5 for the stint. |
-| `away_1` | String | Name of the away team's on-floor player in lineup slot 1 for the stint. |
-| `away_2` | String | Name of the away team's on-floor player in lineup slot 2 for the stint. |
-| `away_3` | String | Name of the away team's on-floor player in lineup slot 3 for the stint. |
-| `away_4` | String | Name of the away team's on-floor player in lineup slot 4 for the stint. |
-| `away_5` | String | Name of the away team's on-floor player in lineup slot 5 for the stint. |
-
-```python
-load_ncaa_mbb_matchup_stints(seasons=2024)
-```
-
-## load_ncaa_mbb_metric_curves
-
-Release: [ncaa_mbb_metric_curves](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_metric_curves) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_metric_curves/metric_curves_{season}.parquet`
-
-:::caution[Coverage]
-Field-goal percentage by shot distance in men's college basketball: one row per (league, team or player; distance bucket), built by sportsdataverse.analytics.metric_curves.metric_curves from the stats.ncaa.org shot charts (load_ncaa_mbb_shots). A team row's entity_id and a player row's team_id are ESPN team ids. A player row's entity_id is the stats.ncaa.org player id, which is new every season: ncaa_player_id in load_mbb_player_crosswalk maps it to ESPN. All ids are cast to Int64. Season is the ending year, so 2026 is 2025-26.
-:::
-
-### Returns {#load_ncaa_mbb_metric_curves-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season of the shot charts, as the year it ends in (2026 = 2025-26). |
-| `entity_type` | String | Which aggregate the row is: "league", "team" or "player". |
-| `entity_id` | Int64 | ESPN team id on a team row, the stats.ncaa.org player id on a player row (a new one every season), both Int64; null on the league row. |
-| `entity_name` | String | NCAA team name on a team row, the shooter's name on a player row, null on the league row. |
-| `team_id` | Int64 | ESPN team id (Int64) of the player's team; null on league and team rows (a team row's id is entity_id). |
-| `id_source` | String | Whose player ids entity_id holds: always "ncaa" (stats.ncaa.org). |
-| `metric` | String | Always "fg_pct_by_shot_distance". |
-| `down` | Int64 | Null on every row; only the football curves of the shared contract use it. |
-| `x_lo` | Float64 | Lower edge of the shot-distance bucket in feet, inclusive. |
-| `x_hi` | Float64 | Upper edge of the shot-distance bucket in feet, exclusive. |
-| `attempts` | Int64 | Field-goal attempts in the bucket. An empty bucket has no row. |
-| `successes` | Int64 | Made field goals in the bucket. |
-| `rate` | Float64 | Field-goal percentage in the bucket as a fraction, successes / attempts, with no smoothing. |
-| `epa_per_att` | Float64 | Null on every row; only the football curves of the shared contract use it. |
-
-```python
-load_ncaa_mbb_metric_curves(seasons=2026)
-```
-
-## load_ncaa_mbb_shots
-
-Release: [ncaa_mbb_shots](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_shots) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_shots/ncaa_mbb_shots_{season}.parquet`
-### Returns {#load_ncaa_mbb_shots-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season year. |
-| `team_id` | String | Unique team identifier. |
-| `shooter_id` | String | Unique identifier for shooter. |
-| `shot_x` | Float64 | Court x-coordinate of the attempt in feet, decoded from the stats.ncaa.org shot-chart map. |
-| `shot_y` | Float64 | Court y-coordinate of the attempt in feet, decoded from the stats.ncaa.org shot-chart map. |
-| `dist_ft` | Float64 | Shot distance from the basket in feet. |
-| `shot_zone` | String | Labeled zone of the attempt (rim, mid-range, or three-point). |
-| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
-| `made` | Boolean | Whether the shot was made. |
-| `point_value` | Int64 | Point value of the attempt (2 or 3). |
-| `period` | Null | Period of the game (1-4 quarters; 5+ for OT). |
-| `sec_left` | Null | Seconds remaining in the period when the shot was taken (all-null in current captures). |
-| `source` | String | Provider tag naming where the shot record came from (e.g., "ncaa"). |
-| `contest_id` | String | Identifier of the contest (game) the shot was taken in, stored as a numeric string (e.g., "3727922"). |
-| `ncaa_team_id` | String | stats.ncaa.org team identifier of the shooting team. |
-| `espn_team_id` | Int32 | ESPN team id (canonical key). |
-| `shooter_player_id` | String | stats.ncaa.org player identifier of the shooter. |
-| `shooter_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the shooter. |
-| `espn_game_id` | Int32 | ESPN game id (NA for bart-only rows). |
-
-```python
-load_ncaa_mbb_shots(seasons=2024)
 ```

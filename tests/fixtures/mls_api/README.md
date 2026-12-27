@@ -39,6 +39,9 @@ Each parses to the same columns and types as the full response. Do not hand-edit
 |---|---|
 | `content_season.json` | `mls_content_season(slug='mls-regular-season-2026')` |
 | `match_commentary.json` | `mls_match_commentary(match_id='MLS-MAT-0009HM')`, saved 2026-12-26 and kept whole (87 items) |
+| `match_report_match.json` | `mls_match(match_id='MLS-MAT-0009HM')`, saved 2026-12-26 and kept whole: the match of `match_events.json` |
+| `match_report_shootout_events.json` | `mls_match_events(match_id='MLS-MAT-0009Z0')`, saved 2026-12-26 and kept whole: an MLS NEXT Pro match with a penalty shootout and no xG |
+| `match_report_shootout_match.json` | `mls_match(match_id='MLS-MAT-0009Z0')`, saved 2026-12-26 and kept whole |
 | `match_events.json` | `mls_match_events(match_id='MLS-MAT-0009HM')`, saved 2026-12-25 and kept whole (84 events) |
 | `sportapi_clubs_by_sportec_ids.json` | `mls_sportapi_clubs_by_sportec_ids(ids='MLS-CLU-000001')` |
 | `sportapi_matches_by_sportec_ids.json` | `mls_sportapi_matches_by_sportec_ids(ids='MLS-MAT-0009H8')` |

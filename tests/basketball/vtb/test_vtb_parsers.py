@@ -17,6 +17,7 @@ from sportsdataverse.basketball import vtb
 from sportsdataverse.basketball.vtb import vtb_frames as F
 from sportsdataverse.basketball.vtb.vtb_dtypes import DTYPES
 from tests.basketball.vtb._fx import CASES, ROOT, body
+from tests.basketball.vtb._fx import raw as raw_fixture
 
 SCHEMAS = ROOT / "tools" / "codegen" / "schemas" / "native"
 _PL = {"i": pl.Int64, "f": pl.Float64, "b": pl.Boolean, "s": pl.String}
@@ -220,7 +221,8 @@ def test_pbp_overtime_ends_after_its_own_length():
 
 def test_ids_and_periods_of_a_wrong_type_do_not_raise():
     players = [{"PersonID": [1], "Points": 2}, {"PersonID": [1], "Points": 2}]
-    box = PARSERS["vtb_infobasket_box_score"]({"GameTeams": [{"TeamID": 1, "TeamNumber": 1, "Players": players}]})
+    with pytest.warns(UserWarning, match="person_id"):
+        box = PARSERS["vtb_infobasket_box_score"]({"GameTeams": [{"TeamID": 1, "TeamNumber": 1, "Players": players}]})
     assert box["points"].to_list() == [2, 2]  # without a usable id nothing is joined
     plays = [{"PlayID": 1, "PlayPeriod": [1], "PlaySecond": 6010, "PlayTypeID": 2}]
     with pytest.warns(UserWarning, match="play_period"):
@@ -240,6 +242,17 @@ def test_box_score_player_listed_under_two_numbers_is_one_row():
     )  # the page does not say which is right
     assert (row["last_name_en"], row["seconds"], row["points"]) == ("Fedorov", 0, 0)
     assert box.filter(pl.col("person_id") != 43443)["display_number"].null_count() == 0
+
+
+def test_box_score_person_ids_are_integers_however_the_feed_spells_one():
+    raw = body("vtb_infobasket", "trimmed/online_647293.json.gz", {"game_id": 647293})
+    want = PARSERS["vtb_infobasket_box_score"](raw)
+    assert want["person_id"].dtype == pl.Int64
+    first, *rest = raw["GameTeams"][0]["Players"]
+    text = {**first, "PersonID": f"{first['PersonID']}.0"}
+    for entries in ([text], [first, text], [text, first]):
+        raw["GameTeams"][0]["Players"] = [*entries, *rest]
+        assert PARSERS["vtb_infobasket_box_score"](raw).equals(want)
 
 
 def test_pbp_gives_coach_and_bench_fouls_their_team():
@@ -447,3 +460,39 @@ def test_a_list_for_a_team_number_costs_that_team_not_the_staff():
     got = PARSERS["vtb_infobasket_game_staff"](raw)
     assert got.height == want.height
     assert got["team_id"].to_list() == [None if n == 1 else t for n, t in zip(want["team_number"], want["team_id"])]
+
+
+def test_a_season_name_sent_in_both_languages_is_its_english_text():
+    """Seen live 2026-12-26: seasonName and seasonAbbrev came as ``{"ru": ..., "en": ...}``."""
+    raw = raw_fixture("vtb_league", "captures/v2__leagues__league__seasons__vtb.json")
+    want = vtb.parse_vtb_league_seasons(raw)
+    assert want["season_name"][0].startswith("Season ")
+    for row in raw["data"]:
+        for key in ("seasonName", "seasonAbbrev"):
+            row[key] = {"ru": "\u0421\u0435\u0437\u043e\u043d", "en": row[key]}
+    assert vtb.parse_vtb_league_seasons(raw).equals(want)
+    raw["data"][0]["seasonName"].pop("en")
+    assert vtb.parse_vtb_league_seasons(raw)["season_name"][0] == "\u0421\u0435\u0437\u043e\u043d"
+
+
+@pytest.mark.parametrize("nobody", ["", 0, "0", False, None])
+def test_a_slot_whose_person_id_means_nobody_has_no_player(nobody):
+    raw, *_ = _trimmed_plays()
+    want = PARSERS["vtb_infobasket_pbp"](raw)
+    person = want["person_id"].drop_nulls()[0]
+    lost = {s["StartID"] for s in raw["OnlineStarts"] if s["PersonID"] == person}
+    for s in raw["OnlineStarts"]:
+        s["PersonID"] = nobody if s["PersonID"] == person else s["PersonID"]
+    got = PARSERS["vtb_infobasket_pbp"](raw)
+    assert got.schema == want.schema
+    assert got["person_id"].to_list() == [None if s in lost else p for s, p in zip(want["start_id"], want["person_id"])]
+
+
+def test_a_game_log_finds_the_team_by_a_readable_number_only():
+    raw = body("vtb_infobasket", "full/player_game_log_423011_50714.json.gz", {"person_id": 423011, "team_id": 2650})
+    want = PARSERS["vtb_infobasket_player_game_log"](raw)["team_id"].to_list()
+    first, second = raw["GameStats"][:2]
+    first["TeamNumber"] = None
+    first["Game"]["GameTeams"].append({**first["Game"]["GameTeams"][0], "GameTeamNumber": "?"})
+    second["TeamNumber"] = f"{second['TeamNumber']}.0"
+    assert PARSERS["vtb_infobasket_player_game_log"](raw)["team_id"].to_list() == [None, *want[1:]]

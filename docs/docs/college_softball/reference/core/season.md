@@ -1,11 +1,11 @@
 ---
-title: "College softball — ESPN core API (v2) — Season: pointer–freeagents"
-sidebar_label: "Season: pointer–freeagents"
-sidebar_position: 5
-description: "College softball — ESPN core API (v2) — Season: pointer–freeagents — function reference in sdv-py, the SportsDataverse Python package."
+title: "College softball — ESPN core API (v2) — Season: pointer–futures"
+sidebar_label: "Season: pointer–futures"
+sidebar_position: 6
+description: "College softball — ESPN core API (v2) — Season: pointer–futures — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# College softball — ESPN core API (v2) — Season: pointer–freeagents
+# College softball — ESPN core API (v2) — Season: pointer–futures
 
 ## espn_college_softball_season_pointer
 
@@ -163,6 +163,8 @@ Season types.
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
+**`follow_links=True`** — ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#espn_college_softball_season_types-raises}
@@ -305,6 +307,8 @@ Season groups.
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
+**`follow_links=True`** — ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#espn_college_softball_season_groups-raises}
@@ -346,6 +350,8 @@ Season group teams.
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
+**`follow_links=True`** — ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#espn_college_softball_season_group_teams-raises}
@@ -386,6 +392,8 @@ Season group children.
 | `$ref` | String | URL of the ESPN Core API season group resource (a child group of the parent season group, such as a conference or division within a season) that this row links to. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
+
+**`follow_links=True`** — ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -527,6 +535,8 @@ Season weeks.
 | `$ref` | String | URL of the ESPN Core API season-week resource for this row, i.e. one week (or phase window) within a season, e.g. "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024/types/2/weeks/1". |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
+
+**`follow_links=True`** — ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -687,6 +697,8 @@ Season week events.
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
+**`follow_links=True`** — ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#espn_college_softball_season_week_games-raises}
@@ -726,6 +738,8 @@ Season teams.
 | `$ref` | String | URL of the ESPN Core API season-team resource the row links to, i.e. one team's entry within the season (e.g., "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024/teams/1"). |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
+
+**`follow_links=True`** — ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -843,6 +857,8 @@ Season athletes.
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
+**`follow_links=True`** — ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#espn_college_softball_season_players-raises}
@@ -879,6 +895,8 @@ Season coaches.
 | col_name | type | description |
 |---|---|---|
 | `$ref` | String | URL of the ESPN Core API coach resource for a head coach in the given season, nested under the season's coaches listing (e.g., .../leagues/nba/seasons/2024/coaches/...). |
+
+**`follow_links=True`** — ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1068,41 +1086,3 @@ Season futures.
 ```python
 espn_college_softball_season_futures(season=2024)
 ```
-
-## espn_college_softball_season_freeagents
-
-Deprecated, removed in 0.4.0; use `espn_college_softball_transactions` instead. ESPN answers this season route with no free agents.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/seasons/{season}/freeagents`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/seasons/2024/freeagents](https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/seasons/2024/freeagents)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `season` | `season` |  | `Y` |  | season path parameter. |
-
-### Returns {#espn_college_softball_season_freeagents-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: deprecated: zero items in nfl, cfb, mlb, nhl (seasons 2025-2027) and HTTP 400 FreeAgent not supported in nba, wnba, mbb, wbb (2026-12-15); no rows to capture.
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_college_softball_season_freeagents-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_college_softball_season_freeagents-example}
-
-```python
-espn_college_softball_season_freeagents(season=2024)
-```
-
-### See Also {#espn_college_softball_season_freeagents-see-also}
-
-- [`espn_college_softball_transactions`](../site/other.md#espn_college_softball_transactions) — its replacement; this wrapper is deprecated.

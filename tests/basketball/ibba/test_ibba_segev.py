@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict
 
@@ -388,7 +389,6 @@ def _with(body, path, value):
         (_serve(_with(ACTIONS, ["result", "success"], False)), AssetFetchError, "success is not true"),
         (_serve(_with(ACTIONS, ["result", "gameInfo", "gameId"], "51")), AssetFetchError, "out of scope: gameId='51'"),
         (_serve(_with(ACTIONS, ["result", "gameInfo", "gameId"], 50)), AssetFetchError, "out of scope"),
-        (_serve(_with(ACTIONS, ["result", "gameInfo", "gameFinished"], False)), AssetFetchError, "not final"),
         (_serve(_with(ACTIONS, ["result", "actions"], [])), NoDataError, "no actions"),
         (_serve(_with(ACTIONS, ["result", "gameInfo"], None)), AssetFetchError, "no gameInfo"),
         (_serve(b"", 500), AssetFetchError, "HTTP 500"),
@@ -399,6 +399,80 @@ def test_refusals(site, handler, exc, match):
     site(handler)
     with pytest.raises(exc, match=match):
         ibba_pkg.ibba_segev_pbp(game_id=50, return_parsed=False)
+
+
+def _whole_game(periods: int = 4) -> list:
+    """A shot a minute, an operator's clock row between two, and the row that ends each period."""
+    shot = next(a for a in ACTIONS["result"]["actions"] if a.get("score") and a["type"] == "shot")
+    rows = []
+    for quarter in range(1, periods + 1):
+        for minute in reversed(range(10 if quarter <= 4 else 5)):
+            row = {**shot, "quarter": quarter, "score": f"{len(rows)}-0", "quarterTime": f"{minute:02}:30"}
+            rows += [row, {**row, "type": "clock", "score": None, "quarterTime": f"{minute:02}:00"}]
+        rows.append({**rows[-1], "type": "quarter", "parameters": {"type": "end-of-quarter"}})
+    return rows
+
+
+def test_the_plays_of_a_whole_game_are_final_without_the_flag(site):
+    """The scorer sometimes never sets ``gameFinished``; the plays then decide."""
+    unset = _with(ACTIONS, ["result", "gameInfo", "gameFinished"], False)
+
+    def served(plays, periods=4, began="2025-10-05T19:30:00"):
+        body = _with(unset, ["result", "gameInfo", "numberOfQuarters"], periods)
+        body = _with(body, ["result", "gameInfo", "time"], began)
+        site(_serve(_with(body, ["result", "actions"], plays)))
+        return ibba_pkg.ibba_segev_pbp(game_id=50, return_parsed=False)["result"]["actions"]
+
+    whole = _whole_game()
+    assert served(whole) == whole and len(served(_whole_game(5))) == 95
+    end, shot = whole[-1], whole[-3]
+
+    def without(*clocks):
+        return [a for a in whole if a["quarter"] < 4 or a["quarterTime"] not in clocks]
+
+    quiet = without("05:30", "04:30", "03:30")  # 240 seconds without a play
+    assert served(quiet) == quiet
+    corrected = [*whole, {**end, "quarterTime": "05:00"}]  # the scorer's correction, after the buzzer
+    assert served(corrected) == corrected
+    overtime = _whole_game(5)
+    late = {**end, "quarter": 4, "quarterTime": "02:00"}  # one of the fourth quarter, after overtime
+    assert served([*overtime, late]) == [*overtime, late]
+    running = without("00:00")
+    fourth = next(i for i, a in enumerate(running) if a["quarter"] == 4)
+    refused = {
+        "time is left": [*running, {**end, "quarterTime": "00:03"}],
+        "the last period only opens with 0:00": [*running[:fourth], end, *running[fourth:]],
+        "it opens at 10:00 and then has a stale 0:00": [
+            *running[:fourth],
+            {**end, "quarterTime": "10:00"},
+            end,
+            *running[fourth:],
+        ],
+        "cut off in overtime, with a correction of the fourth": [*overtime[:-4], late],
+        "the last plays are missing": without("02:30", "01:30", "00:30"),
+        "the third period": _whole_game(3),
+        "level": [*whole[:-1], {**shot, "quarterTime": "00:01", "score": "80-80"}, end],
+        "a later period has begun": [*whole, {**end, "type": "substitution", "quarter": 5, "quarterTime": "05:00"}],
+        "no points": [{**a, "score": None} for a in whole],
+        "no points in the second period": [{**a, "score": None} if a["quarter"] == 2 else a for a in whole],
+        "clock rows alone": [a for a in whole if a["quarter"] < 4 or a["type"] != "shot"],
+        "four minutes missing": without("06:30", "05:30", "04:30", "03:30"),
+        "no row is an object": ["x"],
+    }
+    for why, plays in refused.items():
+        with pytest.raises(AssetFetchError, match="not final"):
+            served(plays)
+            pytest.fail(why)
+    for plays, periods in ((whole, 5), (_whole_game(3), 3)):  # nobody plays three quarters
+        with pytest.raises(AssetFetchError, match="not final"):
+            served(plays, periods=periods)
+    now = datetime.now()
+    assert served(whole, began=(now - timedelta(hours=25)).isoformat(timespec="seconds"))
+    for began in ((now - timedelta(hours=2)).isoformat(timespec="seconds"), None, "soon", "2025-10-05T19:30:00+03:00"):
+        with pytest.raises(AssetFetchError, match="not final"):  # free throws may still come
+            served(whole, began=began)
+    with pytest.raises(NoDataError, match="no actions"):
+        served([])
 
 
 def test_box_score_refusals(site):

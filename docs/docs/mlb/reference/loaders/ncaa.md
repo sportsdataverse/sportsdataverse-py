@@ -618,3 +618,55 @@ One row per team, id space and season: the SDV subdivision, conference and divis
 ```python
 load_ncaa_softball_team_group_seasons(seasons=2026)
 ```
+
+## load_ncaa_baseball_espn_team_crosswalk
+
+Release: [ncaa_baseball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_crosswalk/ncaa_baseball_espn_team_crosswalk.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per stats.ncaa.org D-I baseball team-season (unique season, ncaa_team_id), 2010-2026, each mapped to ESPN's college-baseball team id, a separate ESPN id system (Alabama: 148 in baseball, 560 in softball, 333 in football and basketball). espn_team_id is published as a numeric string and cast to Int64.
+:::
+
+### Returns {#load_ncaa_baseball_espn_team_crosswalk-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the team-season (the spring year, Int64), 2010-2026. |
+| `ncaa_team_id` | Int64 | stats.ncaa.org org id of the school (Int64), stable across seasons (not the per-season team id). |
+| `ncaa_season_team_id` | Int64 | stats.ncaa.org per-season team id (Int64), the one in its team page links; null on 14 rows. |
+| `ncaa_team` | String | stats.ncaa.org's name for the school (e.g. 'A&M-Corpus Christi'). |
+| `ncaa_conference` | String | Conference of the team that season, as stats.ncaa.org names it. |
+| `conference_id` | String | SDV group id of the team's conference that season (e.g. 'ncaa_baseball:sec'), mapped from ncaa_conference; null on 7 rows, all independents. |
+| `espn_team_id` | Int64 | ESPN college-baseball team id (Int64, cast from the published numeric string), e.g. 148 for Alabama; one ESPN id per school across seasons. |
+| `espn_display_name` | String | ESPN's display name for the team (e.g. 'Akron Zips'): today's name, not the season's. |
+| `espn_location` | String | ESPN's location name for the team (e.g. 'Akron'): today's name, not the season's. |
+| `espn_mascot` | String | ESPN's team name field, the mascot (e.g. 'Zips'): today's name, not the season's. |
+| `espn_abbreviation` | String | ESPN's abbreviation for the team (e.g. 'AKR'): today's, not the season's. |
+| `match_method` | String | How espn_team_id was found: 'exact' (the normalized stats.ncaa.org name matches one ESPN baseball team), 'school_hint' (the school's ESPN basketball name matches one) or 'alias' (checked by hand). |
+
+```python
+load_ncaa_baseball_espn_team_crosswalk()
+```
+
+## load_ncaa_baseball_espn_schools
+
+Release: [ncaa_baseball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_crosswalk/ncaa_baseball_espn_schools.parquet`
+
+:::caution[Coverage]
+One row per NCAA school (ncaa_team_id) that played D-I baseball in 2010-2026 (323 schools): its latest stats.ncaa.org name, first and last D-I season, and its one ESPN college-baseball team id, the school-level roll-up of load_ncaa_baseball_espn_team_crosswalk. espn_team_id is published as a numeric string and cast to Int64.
+:::
+
+### Returns {#load_ncaa_baseball_espn_schools-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `ncaa_team_id` | Int64 | stats.ncaa.org org id of the school (Int64), stable across seasons; one row per id. |
+| `ncaa_team` | String | stats.ncaa.org's name for the school in its latest D-I season (e.g. 'Abilene Christian'). |
+| `first_season` | Int64 | First D-I baseball season of the school in the crosswalk (spring year, Int64), 2010 at the earliest; a school can have gaps between first_season and last_season. |
+| `last_season` | Int64 | Last D-I baseball season of the school in the crosswalk (spring year, Int64); 2026 for a current D-I program. |
+| `espn_team_id` | Int64 | The school's ESPN college-baseball team id (Int64, cast from the published numeric string), e.g. 148 for Alabama. |
+| `espn_display_name` | String | ESPN's display name for that team (e.g. 'Abilene Christian Wildcats'). |
+
+```python
+load_ncaa_baseball_espn_schools()
+```

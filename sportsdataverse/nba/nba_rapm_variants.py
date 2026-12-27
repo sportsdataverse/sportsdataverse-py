@@ -2,18 +2,23 @@
 
 All three variants reuse :func:`sportsdataverse.nba.nba_rapm.build_rapm_design`
 unchanged and differ only in the response vector and/or per-possession sample
-weights. :mod:`sportsdataverse.nba.nba_rapm` is intentionally left untouched.
+weights.
 
 **Ridge-schedule divergence from** ``nba_rapm`` **(binding, 2026-07-03 WP2 plan
-ruling, decision #8):** the RAPM *variants* (luck-adjusted / four-factor /
-time-decay, added in later tasks of this module) fit against the **oracle**
-regularization schedule — Ryan Davis's reference RAPM implementation's 3-point
-lambda grid ``[0.01, 0.05, 0.1]`` converted to sklearn ``alpha`` via
+ruling, decision #8):** two RAPM *variants* (luck-adjusted and four-factor)
+fit against the **oracle** regularization schedule — Ryan Davis's reference RAPM
+implementation's 3-point lambda grid ``[0.01, 0.05, 0.1]`` converted to sklearn ``alpha`` via
 ``alpha = lambda * n_samples / 2`` (see :func:`oracle_rapm_alphas`), combined
 with explicit 5-fold cross-validation (``cv=5``, see :data:`ORACLE_RAPM_CV`) —
 **not** :data:`sportsdataverse.nba.nba_rapm.DEFAULT_RAPM_ALPHAS`'s 8-point
 ``logspace(2, 5)`` grid with sklearn's default efficient LOOCV (``cv=None``).
 Plain ``nba_rapm`` keeps its own settled convention unchanged.
+
+**Time-decay left that schedule in December 2026.** The oracle penalty grows with
+the number of possessions, so a dated multi-season fit shrank players harder the
+more history it was given. :func:`nba_decay_rapm` now fits at plain RAPM's fixed
+league penalty (:func:`~sportsdataverse.nba.nba_rapm.rapm_penalty`), with or
+without ``asof``. The held-out comparison is in ``tools/gate_decay_rapm_penalty.py``.
 
 **``n_samples`` is the design-matrix row count (possessions), NOT the player
 count** — verified against the oracle source
@@ -28,8 +33,8 @@ knob so a **single** fitting routine serves both conventions: its defaults
 (``alphas=None``, i.e. plain RAPM's fixed NBA penalty ``RAPM_PENALTY["00"]``, ``cv=None``) intentionally
 reproduce ``nba_rapm`` byte-for-byte (see ``test_fit_weighted_equals_plain_rapm_on_points``
 in the test module — a scaffold-only invariant, since plain RAPM has no
-weights or alternate response to justify diverging from it); the variant
-functions added on top of this scaffold pass ``alphas=oracle_rapm_alphas(n)``
+weights or alternate response to justify diverging from it); the luck-adjusted
+and four-factor functions added on top of this scaffold pass ``alphas=oracle_rapm_alphas(n)``
 (``n`` = possession count) and ``cv=ORACLE_RAPM_CV`` explicitly, per the
 ruling above.
 """
@@ -217,7 +222,7 @@ def _fit_weighted(
     alphas: np.ndarray | None = None,
     cv: int | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Fit a (optionally weighted) RidgeCV and return per-100 offense/defense + poss counts.
+    """Fit an (optionally weighted) ridge and return per-100 offense/defense + poss counts.
 
     Sign convention matches :func:`~sportsdataverse.nba.nba_rapm.nba_rapm`:
     ``d`` is the NEGATED raw defense coefficient x 100 (positive = good defender).
@@ -225,8 +230,8 @@ def _fit_weighted(
     This is the **shared** fitting engine for every RAPM variant in this module.
     Its defaults (``alphas=None``, the one-point grid of plain RAPM's fixed NBA
     penalty, and ``cv=None``) intentionally reproduce plain ``nba_rapm``'s own fit
-    when called unweighted with no overrides. RAPM variants call this with
-    ``alphas=oracle_rapm_alphas(n_samples)`` (``n_samples`` = possession /
+    when called unweighted with no overrides. The luck-adjusted and four-factor
+    variants call this with ``alphas=oracle_rapm_alphas(n_samples)`` (``n_samples`` = possession /
     design-row count, NOT player count) and ``cv=ORACLE_RAPM_CV`` per the
     binding oracle-ridge-schedule ruling documented in the module docstring.
 
@@ -235,23 +240,29 @@ def _fit_weighted(
         y: Row-aligned response ``(n,)``.
         weights: Optional per-possession sample weights ``(n,)``.
         alphas: RidgeCV alpha grid; ``None`` is ``[RAPM_PENALTY["00"]]``, plain RAPM's NBA penalty.
+            One value with ``cv=None`` leaves nothing to choose, so it is solved exactly
+            (:func:`~sportsdataverse.nba.nba_rapm.ridge_rapm_coef`): scikit-learn's leave-one-out
+            pass holds a dense rows-by-columns array, 20 GB for five NBA seasons.
         cv: Cross-validation fold count forwarded to ``RidgeCV(cv=...)``.
             ``None`` (default) uses sklearn's efficient LOOCV -- the plain-
             ``nba_rapm`` convention. Pass :data:`ORACLE_RAPM_CV` (``5``) for
-            the oracle schedule used by the RAPM variants.
+            the oracle schedule used by the luck-adjusted and four-factor variants.
 
     Returns:
         ``(o_per100, d_per100, off_poss, def_poss)`` each shape ``(P,)``.
     """
     P = X.shape[1] // 2
     grid = np.asarray([RAPM_PENALTY["00"]]) if alphas is None else alphas
-    model = RidgeCV(alphas=grid, fit_intercept=True, cv=cv)
-    # RidgeCV.fit accepts sample_weight with a sparse csr design under the default
-    # ("auto") solver; verified by test_fit_weighted_honors_weights. If a future
-    # sklearn drops sparse+weight support, fall back to Ridge + an explicit KFold
-    # alpha loop (see spec Sec5 caveat) -- the public surface is unchanged.
-    model.fit(X, y, sample_weight=weights)
-    coef = np.asarray(model.coef_, dtype=np.float64)
+    if cv is None and len(grid) == 1:
+        coef = ridge_rapm_coef(X, y, float(grid[0]), sample_weight=weights)
+    else:
+        model = RidgeCV(alphas=grid, fit_intercept=True, cv=cv)
+        # RidgeCV.fit accepts sample_weight with a sparse csr design under the default
+        # ("auto") solver; verified by test_decay_rapm_explicit_grid_is_cross_validated. If a
+        # future sklearn drops sparse+weight support, fall back to Ridge + an explicit KFold
+        # alpha loop (see spec Sec5 caveat) -- the public surface is unchanged.
+        model.fit(X, y, sample_weight=weights)
+        coef = np.asarray(model.coef_, dtype=np.float64)
     o = coef[:P] * 100.0
     d = -coef[P:] * 100.0
     col_sums = np.asarray(X.sum(axis=0), dtype=np.float64).ravel()
@@ -285,39 +296,31 @@ def nba_decay_rapm(
 ) -> pl.DataFrame | pd.DataFrame:
     """Time-decay RAPM: ridge weighted by ``0.5 ** (days_ago / half_life_days)``.
 
-    ``asof=None`` disables decay: every possession is weighted ``1.0`` and the
-    fit uses **exactly** plain :func:`~sportsdataverse.nba.nba_rapm.nba_rapm`'s
-    own penalty (:func:`~sportsdataverse.nba.nba_rapm.rapm_penalty`, the league's
-    fixed value) so the two agree byte-for-byte (see
-    ``test_decay_rapm_asof_none_equals_plain_rapm``). When ``asof`` is set,
-    possessions dated after ``asof`` are dropped, the remainder is
-    exponentially down-weighted by age, and the fit switches to the
-    **oracle** regularization schedule (:func:`oracle_rapm_alphas` evaluated
-    at the post-filter possession count, ``cv=`` :data:`ORACLE_RAPM_CV`) per
-    the binding WP2 ridge-schedule ruling documented in the module docstring.
+    The fit uses plain :func:`~sportsdataverse.nba.nba_rapm.nba_rapm`'s own penalty
+    (:func:`~sportsdataverse.nba.nba_rapm.rapm_penalty`, the league's fixed value).
+    ``asof=None`` disables decay: every possession is weighted ``1.0``, so the ratings
+    equal plain RAPM's. When ``asof`` is set, possessions dated after ``asof`` are
+    dropped and the rest are down-weighted exponentially by age.
 
     .. note::
-        **Deviation from the task interface sketch**: the brief's draft
-        signature defaulted ``alphas=DEFAULT_RAPM_ALPHAS`` unconditionally,
-        which is exactly the schedule that :func:`_fit_weighted` already uses
-        when nothing is overridden -- fine for the ``asof=None`` branch, but
-        it would silently skip the oracle schedule the binding ruling
-        requires for the decay-weighted branch. This function instead
-        defaults ``alphas=None`` and auto-selects the schedule per branch
-        (described above); passing an explicit ``alphas`` array overrides
-        the auto-selection in either branch.
+        Dated fits used to cross-validate :func:`oracle_rapm_alphas`, a grid that grows
+        with the possession count and shrank multi-season ratings too much. Over the
+        last three complete seasons (to 2025-26) the fixed penalty predicted next-season
+        NBA games better at every half-life tested; for the WNBA neither was shown to be
+        better (``tools/gate_decay_rapm_penalty.py``). Pass
+        ``alphas=oracle_rapm_alphas(n_possessions)`` for the old behavior, where
+        ``n_possessions`` counts the rows on or before ``asof`` that have all ten players.
 
     Args:
         possessions: Multi-season possession+lineup frame. Must carry a
             ``game_date`` (``pl.Date``) column when ``asof`` is not ``None``.
         asof: Reference date; ``None`` -> unweighted, plain-RAPM-equivalent fit.
         half_life_days: Weight half-life in days (default 180).
-        alphas: Optional RidgeCV alpha grid override. ``None`` (default)
-            auto-selects plain RAPM's league penalty
-            (:func:`~sportsdataverse.nba.nba_rapm.rapm_penalty`) when ``asof is None`` or :func:`oracle_rapm_alphas` (evaluated at
-            the possession count) when ``asof`` is set.
-        league_id: ``"00"`` / ``"10"`` / ``"20"``, the league whose plain-RAPM penalty the
-            ``asof=None`` branch fits at; ``None`` reads it from the ``game_id`` prefix
+        alphas: Optional RidgeCV alpha grid override. ``None`` (default) is the league's
+            fixed penalty. A grid is cross-validated: 5 folds (:data:`ORACLE_RAPM_CV`)
+            when ``asof`` is set, sklearn's leave-one-out otherwise.
+        league_id: ``"00"`` / ``"10"`` / ``"20"``, the league whose penalty the fit uses;
+            ``None`` reads it from the ``game_id`` prefix
             (:func:`~sportsdataverse.nba.nba_rapm.rapm_penalty`).
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
@@ -327,7 +330,8 @@ def nba_decay_rapm(
 
     Raises:
         ValueError: ``asof`` is not ``None`` but *possessions* lacks a
-            ``game_date`` column.
+            ``game_date`` column; or, without ``alphas``, the possessions span more
+            than one league or belong to another league than ``league_id``.
 
     Example:
         Recency-weighted ratings as of a date::
@@ -343,7 +347,7 @@ def nba_decay_rapm(
             df = nba_decay_rapm(season_poss)  # asof=None
 
         See Also:
-            * `NBA_Tutorials (Ryan Davis)`_ — the oracle ridge-schedule this variant fits against
+            * `NBA_Tutorials (Ryan Davis)`_ — a reference RAPM implementation
             * `nba_api`_ — upstream play-by-play source
 
         .. _NBA_Tutorials (Ryan Davis): https://github.com/rd11490/NBA_Tutorials
@@ -371,15 +375,13 @@ def nba_decay_rapm(
         out = _empty(DECAY_RAPM_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    if asof is None:
-        # Plain-RAPM-equivalent branch: reproduce nba_rapm's own schedule exactly.
-        fit_alphas = alphas if alphas is not None else np.asarray([rapm_penalty(frame, league_id)])
+    # The league's fixed penalty has nothing to cross-validate; an explicit grid does.
+    if alphas is None:
+        fit_alphas = np.asarray([rapm_penalty(frame, league_id)])
         fit_cv: int | None = None
     else:
-        # Decay-weighted branch: oracle regularization schedule (binding WP2 ruling),
-        # evaluated at the post-filter possession count (X.shape[0]), NOT player count.
-        fit_alphas = alphas if alphas is not None else oracle_rapm_alphas(X.shape[0])
-        fit_cv = ORACLE_RAPM_CV
+        fit_alphas = alphas
+        fit_cv = None if asof is None else ORACLE_RAPM_CV
 
     o, d, off_poss, def_poss = _fit_weighted(X, y, weights=wv, alphas=fit_alphas, cv=fit_cv)
     out = pl.DataFrame(

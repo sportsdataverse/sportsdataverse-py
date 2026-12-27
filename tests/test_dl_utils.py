@@ -723,6 +723,36 @@ def test_max_wait_env_shrinks_the_retry_wait_budget(monkeypatch):
     assert sleeps == [] and len(calls) == 1
 
 
+@pytest.mark.parametrize("fixture", ["athlete_bio_nba.json", "error_404_body.json"])
+def test_zero_wait_retry_preserves_the_final_espn_answer(monkeypatch, fixture):
+    """Zero seconds is an immediate retry, even when no wait budget remains."""
+    payload = (Path(__file__).parent / "fixtures/espn" / fixture).read_bytes()
+    waits = []
+    monkeypatch.setenv("SDV_PY_HTTP_MAX_WAIT", "0")
+    monkeypatch.setattr("sportsdataverse.cache.get_cache_mode", lambda: "off")
+    monkeypatch.setattr("sportsdataverse.dl_utils.time.sleep", waits.append)
+    url = "https://site.api.espn.com/x"
+    calls = []
+
+    def get(self, url, **kwargs):
+        calls.append(url)
+        response = requests.Response()
+        response.url = url
+        response.status_code = 429 if len(calls) == 1 else 200
+        response.headers["Retry-After"] = "0"
+        response._content = b"" if len(calls) == 1 else payload
+        return response
+
+    monkeypatch.setattr(requests.Session, "get", get)
+    if fixture == "error_404_body.json":
+        with pytest.raises(NoDataError):
+            download(url, num_retries=2)
+    else:
+        assert download(url, num_retries=2).content == payload
+    assert calls == [url, url]
+    assert waits == [0.0]
+
+
 def test_a_connection_error_does_not_reuse_the_previous_retry_after(monkeypatch):
     """After a 429 with Retry-After: 120, a connection error backs off normally (it re-read the stale
     header, proposed 120 s again, crossed the wait budget and gave up with retries left)."""

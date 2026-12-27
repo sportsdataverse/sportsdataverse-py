@@ -1,0 +1,496 @@
+{
+ "commit": "c9542ad1746ab120f5dee55bb8fe99d6a31ea606",
+ "families": {
+  "boxscoresummaryv2": {
+   "n_files": 150,
+   "second": {
+    "parameters": {
+     "keys": {
+      "GameID": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "resultSets[]": {
+     "keys": {
+      "headers": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "rowSet": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0,
+        "empty": 0.6533
+       }
+      }
+     },
+     "n_files": 150
+    }
+   },
+   "top": {
+    "parameters": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "resource": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "resultSets": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    }
+   }
+  },
+  "boxscoretraditionalv3": {
+   "n_files": 150,
+   "second": {
+    "boxScoreTraditional": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "awayTeamId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "gameId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "homeTeamId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "meta": {
+     "keys": {
+      "request": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "time": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "version": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    }
+   },
+   "top": {
+    "boxScoreTraditional": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "meta": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    }
+   }
+  },
+  "boxscoretraditionalv3_period": {
+   "n_files": 150,
+   "second": {
+    "1": {
+     "keys": {
+      "boxScoreTraditional": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "meta": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "2": {
+     "keys": {
+      "boxScoreTraditional": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "meta": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "3": {
+     "keys": {
+      "boxScoreTraditional": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "meta": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "4": {
+     "keys": {
+      "boxScoreTraditional": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "meta": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "5": {
+     "keys": {
+      "boxScoreTraditional": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "meta": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 6
+    }
+   },
+   "top": {
+    "1": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "2": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "3": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "4": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "5": {
+     "present": 0.04,
+     "types": {
+      "object": 0.04
+     }
+    }
+   }
+  },
+  "gamerotation": {
+   "n_files": 150,
+   "second": {
+    "parameters": {
+     "keys": {
+      "GameID": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "LeagueID": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "resultSets[]": {
+     "keys": {
+      "headers": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "rowSet": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    }
+   },
+   "top": {
+    "parameters": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "resource": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "resultSets": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    }
+   }
+  },
+  "hustlestatsboxscore": {
+   "n_files": 150,
+   "second": {
+    "parameters": {
+     "keys": {
+      "GameID": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "resultSets[]": {
+     "keys": {
+      "headers": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "rowSet": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    }
+   },
+   "top": {
+    "parameters": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "resource": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "resultSets": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    }
+   }
+  },
+  "playbyplayv3": {
+   "n_files": 150,
+   "second": {
+    "game": {
+     "keys": {
+      "actions": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "gameId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "videoAvailable": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "meta": {
+     "keys": {
+      "request": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "time": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "version": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    }
+   },
+   "top": {
+    "game": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "meta": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    }
+   }
+  }
+ },
+ "repo": "sportsdataverse/hoopR-nba-stats-raw",
+ "seasons": [
+  2026,
+  2027
+ ],
+ "source": "nba_stats_raw"
+}

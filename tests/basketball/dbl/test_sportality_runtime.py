@@ -15,9 +15,10 @@ from urllib.parse import urlsplit
 import polars as pl
 import pytest
 
+from sportsdataverse.basketball import dbl
 from sportsdataverse.basketball.dbl import sportality_parsers as sp
 from sportsdataverse.basketball.dbl import sportality_runtime as rt
-from sportsdataverse.basketball.dbl.sportality_parsers import parse_sportality_schedule
+from sportsdataverse.basketball.dbl.sportality_parsers import parse_sportality_schedule, parse_sportality_stats_info
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 FIXTURES = Path(__file__).parents[2] / "fixtures" / "sportality"
@@ -194,6 +195,26 @@ def test_a_short_layout_directory_is_refused(served):
         rt.sportality_ssgt_uuid(2026)
 
 
+@pytest.mark.parametrize("field", ["season", "gameType", "series", "teams"])
+def test_a_directory_row_with_a_wrong_typed_field_does_not_raise(served, field):
+    """A text or number where an object belongs loses that row at most, never the lookup of another season."""
+    routes, _, _ = served
+    odd = copy.deepcopy(LAYOUT)
+    rows = odd[0]["originalSeasonSeriesGameTypeTeams"]
+    row = next(r for r in rows if r["ssgtUuid"] != "xs07bd3fmp")
+    rows.append({**row, field: 7})
+    routes["/statistics-v2/layout-info"] = _Resp(odd)
+    assert rt.sportality_ssgt_uuid(2027) == "xs07bd3fmp"
+
+
+def test_layout_rows_outside_the_first_item_do_not_count(served):
+    """The parser reads the first item, so a directory in a later one is refused, not a zero-row table."""
+    routes, _, _ = served
+    routes["/statistics-v2/layout-info"] = _Resp([{**LAYOUT[0], "originalSeasonSeriesGameTypeTeams": []}, LAYOUT[0]])
+    with pytest.raises(NoDataError, match="no rows"):
+        dbl.sportality_layout_info()
+
+
 # --------------------------------------------------------------------------- stats-info refusals
 
 
@@ -251,6 +272,51 @@ def test_table_of_teams_outside_the_ssgt_is_refused(served):
     )
     with pytest.raises(AssetFetchError, match="not teams of the ssgt"):
         rt._get(f"{B}/statistics-v2/stats-info/teams_summary", {"season": 2027})  # a different ssgt, other team set
+
+
+def test_a_player_without_a_club_is_read_and_has_no_team(served):
+    """The site lists such a player under a blank team "0": the table still belongs to the ssgt asked for."""
+    routes, _, _ = served
+    body = copy.deepcopy(_full("statistics-v2__stats-info__players_summary__qzw34da6jg.json"))
+    body[0]["teams"]["0"] = {"type": "team", "id": 0, "uuid": 0, "teamNames": {"code": 0}, "teamMedia": ""}
+    info = body[0]["stats"][0]["info"]
+    info["team"] = {"uuid": 0, "name": "", "code": 0, "media": "", "siteDisplayName": ""}
+    info["teamCode"] = info["teamId"] = 0
+    body[0]["stats"].append(copy.deepcopy(body[0]["stats"][0]))  # the site lists such a player twice
+    if "totalCount" in body[0]:
+        body[0]["totalCount"] += 1
+    routes["/statistics-v2/stats-info/players_summary"] = _Resp(body)
+    raw = rt._get(f"{B}/statistics-v2/stats-info/players_summary", {"season": 2026})
+    table = parse_sportality_stats_info(raw)
+    team = [c for c in table.columns if c.startswith("info_team")]
+    assert {"info_team_id", "info_team_uuid", "info_team_code", "info_team_name"} <= set(team)
+    assert table.select(team).row(0) == (None,) * len(team)
+    assert table.height == 206  # as without the repeat
+    assert table["info_full_name"][0] == info["fullName"]
+    assert table["info_team_id"].dtype == pl.Int64 and table["info_team_id"].null_count() == 1
+
+    with pytest.raises(AssetFetchError, match="not teams of the ssgt"):
+        rt._get(f"{B}/statistics-v2/stats-info/players_summary", {"season": 2027})
+
+    body[0]["teams"] = {"0": body[0]["teams"]["0"]}
+    routes["/statistics-v2/stats-info/players_summary"] = _Resp(body)
+    with pytest.raises(AssetFetchError, match="names no team"):
+        rt._get(f"{B}/statistics-v2/stats-info/players_summary", {"season": 2026})
+
+
+def test_two_equal_lines_of_a_career_log_stay_two():
+    line = {"GP": 1, "PPG": "2.0", "info": {"uuid": "u1"}}
+    assert parse_sportality_stats_info([{"type": "athlete_single", "stats": [line, dict(line)]}]).height == 2
+    assert parse_sportality_stats_info([{"stats": [line, dict(line)]}]).height == 1
+
+
+def test_a_blank_team_in_a_team_table_is_refused(served):
+    routes, _, _ = served
+    body = copy.deepcopy(_full("statistics-v2__stats-info__teams_summary__qzw34da6jg.json"))
+    body[0]["teams"]["0"] = {"type": "team", "id": 0, "uuid": 0}
+    routes["/statistics-v2/stats-info/teams_summary"] = _Resp(body)
+    with pytest.raises(AssetFetchError, match="not teams of the ssgt"):
+        rt._get(f"{B}/statistics-v2/stats-info/teams_summary", {"season": 2026})
 
 
 def test_player_crosswalk_is_one_stats_info_call(served):
@@ -641,3 +707,14 @@ def test_the_attempt_budget_is_three(wire):
     with pytest.raises(AssetFetchError):
         rt._get(f"{B}/sports-v2/teams/rfo82vr830")
     assert len(waits) == rt.ATTEMPTS + 1 or len(waits) == rt.ATTEMPTS
+
+
+def test_the_layout_table_reads_the_old_key_and_skips_an_empty_new_one(served):
+    routes, _, _ = served
+    routes["/statistics-v2/layout-info"] = _Resp(LAYOUT)
+    want = dbl.sportality_layout_info()
+    old = copy.deepcopy(LAYOUT)
+    old[0]["seasonSeriesGameTypeTeams"] = old[0].pop("originalSeasonSeriesGameTypeTeams")
+    for body in (old, [{**old[0], "originalSeasonSeriesGameTypeTeams": []}]):
+        routes["/statistics-v2/layout-info"] = _Resp(body)
+        assert want.height > 0 and dbl.sportality_layout_info().equals(want)

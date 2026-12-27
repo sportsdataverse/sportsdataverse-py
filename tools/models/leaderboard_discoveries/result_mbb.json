@@ -1,0 +1,145 @@
+{
+ "summary": {
+  "offense": {
+   "players": 2850,
+   "found": 18,
+   "top_found": 18,
+   "top_chance_above_average": 0.9932475273388928,
+   "top_chance_matters": 0.9807242993948306,
+   "needs_a_caution": false
+  },
+  "defense": {
+   "players": 2850,
+   "found": 2,
+   "top_found": 2,
+   "top_chance_above_average": 0.9864461965190819,
+   "top_chance_matters": 0.9662263987512782,
+   "needs_a_caution": true
+  },
+  "net": {
+   "players": 2850,
+   "found": 75,
+   "top_found": 25,
+   "top_chance_above_average": 0.9948787660961609,
+   "top_chance_matters": 0.9888763714294235,
+   "needs_a_caution": false
+  }
+ },
+ "seasons": {
+  "2022": {
+   "offense": {
+    "players": 2818,
+    "found": 10,
+    "top_found": 10,
+    "top_chance_above_average": 0.9901865723130717,
+    "top_chance_matters": 0.9741166998602215
+   },
+   "defense": {
+    "players": 2818,
+    "found": 0,
+    "top_found": 0,
+    "top_chance_above_average": 0.9838300781139362,
+    "top_chance_matters": 0.9592954983409283
+   },
+   "net": {
+    "players": 2818,
+    "found": 75,
+    "top_found": 25,
+    "top_chance_above_average": 0.9948787660961609,
+    "top_chance_matters": 0.9888763714294235
+   }
+  },
+  "2023": {
+   "offense": {
+    "players": 2850,
+    "found": 11,
+    "top_found": 11,
+    "top_chance_above_average": 0.9914021935904248,
+    "top_chance_matters": 0.9748343045258437
+   },
+   "defense": {
+    "players": 2850,
+    "found": 2,
+    "top_found": 2,
+    "top_chance_above_average": 0.9838608906933175,
+    "top_chance_matters": 0.9602302841156269
+   },
+   "net": {
+    "players": 2850,
+    "found": 48,
+    "top_found": 25,
+    "top_chance_above_average": 0.9942032220543556,
+    "top_chance_matters": 0.9871155014140911
+   }
+  },
+  "2024": {
+   "offense": {
+    "players": 2866,
+    "found": 18,
+    "top_found": 18,
+    "top_chance_above_average": 0.9952390162405729,
+    "top_chance_matters": 0.9854944592042594
+   },
+   "defense": {
+    "players": 2866,
+    "found": 1,
+    "top_found": 1,
+    "top_chance_above_average": 0.9864461965190819,
+    "top_chance_matters": 0.9662263987512782
+   },
+   "net": {
+    "players": 2866,
+    "found": 69,
+    "top_found": 25,
+    "top_chance_above_average": 0.9948559409193337,
+    "top_chance_matters": 0.9887508904809559
+   }
+  },
+  "2025": {
+   "offense": {
+    "players": 2815,
+    "found": 35,
+    "top_found": 25,
+    "top_chance_above_average": 0.9932475273388928,
+    "top_chance_matters": 0.9807242993948306
+   },
+   "defense": {
+    "players": 2815,
+    "found": 5,
+    "top_found": 5,
+    "top_chance_above_average": 0.9898733858261909,
+    "top_chance_matters": 0.9722991753537542
+   },
+   "net": {
+    "players": 2815,
+    "found": 78,
+    "top_found": 25,
+    "top_chance_above_average": 0.9965273093216492,
+    "top_chance_matters": 0.9925130614321903
+   }
+  },
+  "2026": {
+   "offense": {
+    "players": 3039,
+    "found": 22,
+    "top_found": 22,
+    "top_chance_above_average": 0.9937762027134837,
+    "top_chance_matters": 0.9836740864340043
+   },
+   "defense": {
+    "players": 3039,
+    "found": 2,
+    "top_found": 2,
+    "top_chance_above_average": 0.9894332127600155,
+    "top_chance_matters": 0.9721939657128962
+   },
+   "net": {
+    "players": 3039,
+    "found": 80,
+    "top_found": 25,
+    "top_chance_above_average": 0.9981424999693862,
+    "top_chance_matters": 0.9952741089454382
+   }
+  }
+ }
+}

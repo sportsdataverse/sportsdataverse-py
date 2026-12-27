@@ -1,0 +1,59 @@
+{
+ "absenceByDivision": {
+  "Jonidan": 0,
+  "Jonokuchi": 0,
+  "Juryo": 0,
+  "Makushita": 0,
+  "Makuuchi": 49,
+  "Sandanme": 0
+ },
+ "basho": 53,
+ "bashoByDivision": {
+  "Jonidan": 1,
+  "Jonokuchi": 1,
+  "Juryo": 4,
+  "Makushita": 7,
+  "Makuuchi": 39,
+  "Sandanme": 1
+ },
+ "lossByDivision": {
+  "Jonidan": 0,
+  "Jonokuchi": 1,
+  "Juryo": 27,
+  "Makushita": 19,
+  "Makuuchi": 193,
+  "Sandanme": 1
+ },
+ "sansho": {
+  "Gino-sho": 2,
+  "Kanto-sho": 1
+ },
+ "totalAbsences": 49,
+ "totalByDivision": {
+  "Jonidan": 7,
+  "Jonokuchi": 7,
+  "Juryo": 60,
+  "Makushita": 49,
+  "Makuuchi": 521,
+  "Sandanme": 7
+ },
+ "totalLosses": 241,
+ "totalMatches": 651,
+ "totalWins": 410,
+ "winsByDivision": {
+  "Jonidan": 7,
+  "Jonokuchi": 6,
+  "Juryo": 33,
+  "Makushita": 30,
+  "Makuuchi": 328,
+  "Sandanme": 6
+ },
+ "yusho": 3,
+ "yushoByDivision": {
+  "Jonidan": 1,
+  "Makuuchi": 2
+ },
+ "_request": {
+  "rikishi_id": "19"
+ }
+}

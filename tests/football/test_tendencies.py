@@ -368,6 +368,52 @@ def test_game_context_splits(plays):
     assert two["games_home"] == 2 and two["wins_home"] == 2 and two["win_rate_home"] == 1.0
 
 
+def _sides(plays: pl.DataFrame, tie: bool = True) -> pl.DataFrame:
+    """Home / away, one-score, win and tie context from the game's own final score."""
+    home, away = pl.col("homeScore").max().over("game_id"), pl.col("awayScore").max().over("game_id")
+    out = plays
+    for prefix, team in (("ctx_", "pos_team"), ("def_ctx_", "def_pos_team")):
+        at_home = pl.col(team) == pl.col("homeTeamId")
+        out = out.with_columns(
+            (at_home).alias(f"{prefix}home"),
+            (~at_home).alias(f"{prefix}away"),
+            ((home - away).abs() <= 8).alias(f"{prefix}one_score_game"),
+            pl.when(at_home).then(home > away).otherwise(away > home).alias(f"{prefix}win"),
+        )
+        if tie:
+            out = out.with_columns((home == away).alias(f"{prefix}tie"))
+    return out
+
+
+def test_a_tied_game_is_counted_as_a_tie_not_a_loss():
+    """Packers 40, Cowboys 40 (2025-09-28), nfl/espn_pbp rows: 0 wins, 0 losses, 1 tie for both."""
+    plays = pl.read_parquet(Path(__file__).parent / "fixtures" / "nfl_tie_401772921.parquet")
+    assert plays["homeScore"].max() == plays["awayScore"].max() == 40
+    t = tendencies(_sides(plays), league="nfl")
+    dallas, green_bay = (t.filter(pl.col("pos_team") == k).row(0, named=True) for k in (6, 9))
+    for row, side, other in ((dallas, "home", "away"), (green_bay, "away", "home")):
+        for c in (side, "one_score_game"):
+            for d in ("", "def_"):
+                assert [row[f"{d}{k}_{c}"] for k in ("games", "wins", "ties")] == [1, 0, 1], (d, c)
+        assert row[f"games_{other}"] == row[f"ties_{other}"] == 0
+        assert row[f"win_rate_{side}"] == 0.0  # wins over games, unchanged
+    # careers sum the ties
+    two = aggregate_tendencies([t, t], keys=("pos_team",))
+    assert two["ties_one_score_game"].to_list() == [2, 2] and two["def_ties_one_score_game"].to_list() == [2, 2]
+    # no tie column: no ties counts, and everything else is what it was
+    base = tendencies(_sides(plays, tie=False), league="nfl")
+    assert not [c for c in base.columns if c.startswith(("ties_", "def_ties_"))]
+    assert t.select(base.columns).equals(base)
+    # a career with a season whose ties were never counted has unknown ties, not one too few
+    mixed = aggregate_tendencies([t, base], keys=("pos_team",))
+    assert mixed["ties_one_score_game"].to_list() == [None, None] and mixed["games_one_score_game"].to_list() == [2, 2]
+
+
+def test_a_decided_game_has_no_ties(plays):
+    t = tendencies(_with_context(plays).with_columns(ctx_tie=False, def_ctx_tie=False), league="nfl")
+    assert t["wins_home"].sum() == 1 and t["ties_home"].sum() == t["ties_away"].sum() == t["def_ties_home"].sum() == 0
+
+
 def test_no_context_columns_emit_nothing_and_change_nothing(plays):
     base = tendencies(plays, league="nfl")
     assert not [c for c in base.columns if c.startswith(("games_", "wins_", "def_games_", "def_wins_"))]
@@ -399,7 +445,7 @@ def test_an_all_null_boolean_context_is_allowed_a_null_dtype_is_not(plays):
         tendencies(plays.with_columns(ctx_home=pl.lit(None)), league="nfl")
 
 
-@pytest.mark.parametrize("col", ["ctx_home", "def_ctx_win"])
+@pytest.mark.parametrize("col", ["ctx_home", "def_ctx_win", "ctx_tie"])
 def test_a_non_boolean_context_column_raises(plays, col):
     with pytest.raises(TypeError, match=col):
         tendencies(plays.with_columns(pl.lit("true").alias(col)), league="nfl")

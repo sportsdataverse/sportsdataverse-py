@@ -1,0 +1,183 @@
+{
+ "encoding": "utf-8",
+ "version": "1.0",
+ "leagueStandings": {
+  "franchise": [
+   {
+    "h2hpct": ".769",
+    "bbidbalance": "$81.00",
+    "all_play_pct": ".725",
+    "pf": "2063.46",
+    "pa": "1862.09",
+    "avgpa": "143.2",
+    "id": "0009",
+    "avgpf": "158.7",
+    "h2hwlt": "10-3-0",
+    "fname": "(omitted)"
+   },
+   {
+    "avgpa": "131.2",
+    "avgpf": "150.4",
+    "id": "0010",
+    "h2hwlt": "9-4-0",
+    "fname": "(omitted)",
+    "h2hpct": ".692",
+    "bbidbalance": "$0.00",
+    "all_play_pct": ".650",
+    "pf": "1955.70",
+    "pa": "1705.53"
+   },
+   {
+    "pa": "1882.33",
+    "pf": "2085.70",
+    "all_play_pct": ".720",
+    "h2hpct": ".769",
+    "bbidbalance": "$0.00",
+    "fname": "(omitted)",
+    "h2hwlt": "10-3-0",
+    "id": "0014",
+    "avgpf": "160.4",
+    "avgpa": "144.8"
+   },
+   {
+    "pa": "1957.19",
+    "pf": "1937.28",
+    "all_play_pct": ".615",
+    "bbidbalance": "$50.00",
+    "h2hpct": ".462",
+    "fname": "(omitted)",
+    "h2hwlt": "6-7-0",
+    "avgpf": "149.0",
+    "avgpa": "150.6",
+    "id": "0003"
+   },
+   {
+    "h2hpct": ".615",
+    "bbidbalance": "$87.00",
+    "all_play_pct": ".680",
+    "pf": "2137.54",
+    "pa": "1863.93",
+    "h2hwlt": "8-5-0",
+    "id": "0006",
+    "avgpf": "164.4",
+    "avgpa": "143.4",
+    "fname": "(omitted)"
+   },
+   {
+    "h2hpct": ".615",
+    "bbidbalance": "$173.00",
+    "all_play_pct": ".560",
+    "pf": "1927.14",
+    "pa": "1785.84",
+    "avgpf": "148.2",
+    "avgpa": "137.4",
+    "id": "0011",
+    "h2hwlt": "8-5-0",
+    "fname": "(omitted)"
+   },
+   {
+    "h2hwlt": "7-6-0",
+    "avgpa": "143.2",
+    "avgpf": "140.0",
+    "id": "0008",
+    "fname": "(omitted)",
+    "all_play_pct": ".462",
+    "bbidbalance": "$0.00",
+    "h2hpct": ".538",
+    "pa": "1860.97",
+    "pf": "1820.18"
+   },
+   {
+    "bbidbalance": "$40.00",
+    "h2hpct": ".538",
+    "all_play_pct": ".545",
+    "pf": "1828.93",
+    "pa": "1800.03",
+    "h2hwlt": "7-6-0",
+    "id": "0007",
+    "avgpf": "140.7",
+    "avgpa": "138.5",
+    "fname": "(omitted)"
+   },
+   {
+    "h2hpct": ".462",
+    "bbidbalance": "$99.00",
+    "all_play_pct": ".328",
+    "pf": "1622.88",
+    "pa": "1719.26",
+    "avgpf": "124.8",
+    "id": "0002",
+    "avgpa": "132.3",
+    "h2hwlt": "6-7-0",
+    "fname": "(omitted)"
+   },
+   {
+    "pa": "1823.39",
+    "pf": "1852.32",
+    "all_play_pct": ".495",
+    "h2hpct": ".385",
+    "bbidbalance": "$0.00",
+    "fname": "(omitted)",
+    "id": "0004",
+    "avgpa": "140.3",
+    "avgpf": "142.5",
+    "h2hwlt": "5-8-0"
+   },
+   {
+    "all_play_pct": ".368",
+    "h2hpct": ".385",
+    "bbidbalance": "$84.00",
+    "pa": "1874.40",
+    "pf": "1698.33",
+    "h2hwlt": "5-8-0",
+    "avgpf": "130.6",
+    "avgpa": "144.2",
+    "id": "0005",
+    "fname": "(omitted)"
+   },
+   {
+    "fname": "(omitted)",
+    "avgpa": "140.6",
+    "avgpf": "119.4",
+    "id": "0013",
+    "h2hwlt": "3-10-0",
+    "pf": "1552.68",
+    "pa": "1827.72",
+    "h2hpct": ".231",
+    "bbidbalance": "$0.00",
+    "all_play_pct": ".260"
+   },
+   {
+    "pf": "1708.31",
+    "pa": "1865.31",
+    "h2hpct": ".308",
+    "bbidbalance": "$0.00",
+    "all_play_pct": ".396",
+    "fname": "(omitted)",
+    "avgpa": "143.5",
+    "avgpf": "131.4",
+    "id": "0012",
+    "h2hwlt": "4-9-0"
+   },
+   {
+    "pf": "1458.93",
+    "pa": "1821.39",
+    "bbidbalance": "$159.00",
+    "h2hpct": ".231",
+    "all_play_pct": ".151",
+    "fname": "(omitted)",
+    "id": "0001",
+    "avgpa": "140.1",
+    "avgpf": "112.2",
+    "h2hwlt": "3-10-0"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "TYPE": "leagueStandings",
+  "JSON": "1",
+  "ALL": "1"
+ }
+}

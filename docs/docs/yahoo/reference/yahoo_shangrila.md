@@ -29,7 +29,7 @@ toc_max_heading_level: 2
 | [yahoo_league_filters_data](yahoo_shangrila/league.md#yahoo_league_filters_data) | Yahoo shangrila persisted query `leagueFiltersData` -> one row per `leagues` entry |
 | [yahoo_league_future_odds](yahoo_shangrila/league.md#yahoo_league_future_odds) | Yahoo shangrila persisted query `leagueFutureOdds` -> one row per `leagues` entry |
 | [yahoo_league_game_ids](yahoo_shangrila/league.md#yahoo_league_game_ids) | Yahoo shangrila persisted query `leagueGameIds` -> one row per `leagues` entry |
-| [yahoo_league_game_ids_by_date](yahoo_shangrila/league.md#yahoo_league_game_ids_by_date) | Yahoo shangrila persisted query `leagueGameIdsByDate` -> one row per `leagues` entry |
+| [yahoo_league_game_ids_by_date](yahoo_shangrila/league.md#yahoo_league_game_ids_by_date) | Yahoo shangrila persisted query `leagueGameIdsByDate` -> one row per game |
 | [yahoo_league_games_by_round](yahoo_shangrila/league.md#yahoo_league_games_by_round) | Yahoo shangrila persisted query `leagueGamesByRound` -> one row per `leagues` entry |
 | [yahoo_league_info](yahoo_shangrila/league.md#yahoo_league_info) | Yahoo shangrila persisted query `leagueInfo` -> one row per `leagues` entry |
 | [yahoo_league_injuries](yahoo_shangrila/league.md#yahoo_league_injuries) | Yahoo shangrila persisted query `leagueInjuries` -> one row per `leagues.teams` entry |
@@ -55,14 +55,14 @@ toc_max_heading_level: 2
 | [yahoo_playbook_game](yahoo_shangrila/playbook-2.md#yahoo_playbook_game) | Yahoo shangrila persisted query `playbookGame` -> one row per `games` entry |
 | [yahoo_playbook_game_odds_poll](yahoo_shangrila/playbook-2.md#yahoo_playbook_game_odds_poll) | Yahoo shangrila persisted query `playbookGameOddsPoll` -> one row per `games` entry |
 | [yahoo_playbook_golf_tournament](yahoo_shangrila/playbook-2.md#yahoo_playbook_golf_tournament) | Yahoo shangrila persisted query `playbookGolfTournament` -> tables: stat_types, events |
-| [yahoo_playbook_league_odds](yahoo_shangrila/playbook-2.md#yahoo_playbook_league_odds) | Yahoo shangrila persisted query `playbookLeagueOdds` -> one row per `leagues` entry |
+| [yahoo_playbook_league_odds](yahoo_shangrila/playbook-2.md#yahoo_playbook_league_odds) | Yahoo shangrila persisted query `playbookLeagueOdds` -> one row per game, its bets as JSON |
 | [yahoo_playbook_player](yahoo_shangrila/playbook-2.md#yahoo_playbook_player) | Yahoo shangrila persisted query `playbookPlayer` -> one row per `players` entry |
 | [yahoo_playbook_player_social_share](yahoo_shangrila/playbook-2.md#yahoo_playbook_player_social_share) | Yahoo shangrila persisted query `playbookPlayerSocialShare` -> one row per `players` entry |
 | [yahoo_playbook_race](yahoo_shangrila/playbook-2.md#yahoo_playbook_race) | Yahoo shangrila persisted query `playbookRace` -> one row per `games` entry |
 | [yahoo_playbook_team](yahoo_shangrila/playbook-2.md#yahoo_playbook_team) | Yahoo shangrila persisted query `playbookTeam` -> tables: teams, leagues |
 | [yahoo_playbook_team_basic](yahoo_shangrila/playbook-2.md#yahoo_playbook_team_basic) | Yahoo shangrila persisted query `playbookTeamBasic` -> one row per `teams` entry |
-| [yahoo_playbook_team_social_share](yahoo_shangrila/playbook-2.md#yahoo_playbook_team_social_share) | Yahoo shangrila persisted query `playbookTeamSocialShare` -> one row per `teams` entry |
-| [yahoo_playbook_tennis_match](yahoo_shangrila/playbook-2.md#yahoo_playbook_tennis_match) | One tennis match: players, seeds, set scores, round, venue and surface -> one row. Yahoo sends no point-by-point and no match statistics |
+| [yahoo_playbook_team_social_share](yahoo_shangrila/playbook-3.md#yahoo_playbook_team_social_share) | Yahoo shangrila persisted query `playbookTeamSocialShare` -> one row per `teams` entry |
+| [yahoo_playbook_tennis_match](yahoo_shangrila/playbook-3.md#yahoo_playbook_tennis_match) | One tennis match: players, seeds, set scores, round, venue and surface -> one row. Yahoo sends no point-by-point and no match statistics |
 
 ## Player
 
@@ -134,8 +134,8 @@ toc_max_heading_level: 2
 | [yahoo_betting_disclaimer](yahoo_shangrila/other.md#yahoo_betting_disclaimer) | Yahoo shangrila persisted query `bettingDisclaimer` -> one row per `bettingDisclaimers` entry |
 | [yahoo_combat_event_fights](yahoo_shangrila/other.md#yahoo_combat_event_fights) | Yahoo shangrila persisted query `combatEventFights` -> one row per `leagues` entry |
 | [yahoo_combat_schedule](yahoo_shangrila/other.md#yahoo_combat_schedule) | Yahoo shangrila persisted query `combatSchedule` -> one row per `leagues` entry |
-| [yahoo_common_pills](yahoo_shangrila/other.md#yahoo_common_pills) | Yahoo shangrila persisted query `common/pills` (response body not captured; shape unknown) |
-| [yahoo_consensus_rankings_php](yahoo_shangrila/other.md#yahoo_consensus_rankings_php) | Yahoo shangrila persisted query `consensus-rankings.php` (response body not captured; shape unknown) |
+| [yahoo_common_pills](yahoo_shangrila/other.md#yahoo_common_pills) | Deprecated, removed in 0.4.0. Yahoo shangrila persisted query `common/pills` (response body not captured; shape unknown) |
+| [yahoo_consensus_rankings_php](yahoo_shangrila/other.md#yahoo_consensus_rankings_php) | Deprecated, removed in 0.4.0. Yahoo shangrila persisted query `consensus-rankings.php` (response body not captured; shape unknown) |
 | [yahoo_draft](yahoo_shangrila/other.md#yahoo_draft) | Yahoo shangrila persisted query `draft` -> one row per `leagues` entry |
 | [yahoo_draft_prospects](yahoo_shangrila/other.md#yahoo_draft_prospects) | Yahoo shangrila persisted query `draftProspects` -> one row per `leagues` entry |
 | [yahoo_driver_results](yahoo_shangrila/other.md#yahoo_driver_results) | Yahoo shangrila persisted query `driverResults` -> one row per `players` entry |

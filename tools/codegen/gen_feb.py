@@ -82,6 +82,15 @@ GROUP = (
     "LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an "
     "unknown group raises NoDataError."
 )
+MENUS = {
+    "phase_id": "One phase of the season (integer): a ``phase_id`` of the page's phase menu, which the raw record lists "
+    "under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises "
+    "NoDataError. No column names the phase: add it before you stack several. Take the id from the same function's "
+    "record: the calendar (``feb_schedule``) lists the groups of the regular season only, playoffs and cups are in "
+    "``feb_results``. The ``final`` table of ``feb_standings`` is the same in every phase.",
+    "round_id": "One round of that phase (integer): a ``round_id`` of ``rounds`` in the raw record. Omitted, the round "
+    "the site shows. A round the menu lacks raises NoDataError.",
+}
 GAME = "Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview."
 
 
@@ -92,12 +101,13 @@ def _game_path() -> Dict[str, Any]:
     }
 
 
-def _page_fields() -> Dict[str, Any]:
+def _page_fields(*menus: str) -> Dict[str, Any]:
     return {
         "host": SITE,
         "extra_params": [
             {"name": "group", "query_key": "group", "type": "int", "required": True, "description": GROUP},
             {"name": "season", "query_key": "season", "type": "int", "required": True, "description": SEASON},
+            *({"name": m, "query_key": m, "type": "int", "required": False, "description": MENUS[m]} for m in menus),
         ],
         "example_args": {"group": 1, "season": 2027},
     }
@@ -205,7 +215,7 @@ ENDPOINTS: Dict[str, Entry] = {
         lambda: _capture("calendario"),
         (("calendario", "games.[]."), ("calendario", "")),
         "Full schedule of one group (phase) of a competition season: every round, game, result and team-season id.",
-        _page_fields(),
+        _page_fields("phase_id"),
     ),
     "results": (
         "/resultados.aspx",
@@ -213,8 +223,8 @@ ENDPOINTS: Dict[str, Entry] = {
         P.parse_feb_results,
         lambda: _capture("resultados"),
         (("resultados", "results.[]."), ("resultados", "next_round.[]."), ("resultados", "")),
-        "Latest round's results and the next round's fixtures of a competition season.",
-        _page_fields(),
+        "One round's results (the latest unless you pick another) and the next round's fixtures of a season.",
+        _page_fields("phase_id", "round_id"),
     ),
     "standings": (
         "/resultados.aspx",
@@ -223,7 +233,7 @@ ENDPOINTS: Dict[str, Entry] = {
         lambda: _capture("resultados"),
         (("resultados", "standings.[]."), ("resultados", "final_standings.[]."), ("resultados", "")),
         "League table of a competition season (live standings, or the final classification once it is over).",
-        _page_fields(),
+        _page_fields("phase_id"),
     ),
 }
 
@@ -529,7 +539,7 @@ def main() -> None:
         "docstring": {
             "example_import": True,
             "raw_doc": "the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) "
-            "or the schedule page record, plus ``_request`` (the game id, or group and season asked for)",
+            "or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for)",
             "raises": [
                 "sportsdataverse.errors.NoDataError: the FEB has nothing for the request (a game the API does not "
                 "serve, an unknown group, a schedule page with no games, an empty overview window).",

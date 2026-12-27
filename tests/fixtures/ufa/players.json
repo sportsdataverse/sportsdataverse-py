@@ -1,0 +1,165 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "playerID": "arosentha",
+   "firstName": "Aaron",
+   "lastName": "Rosenthal",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "1"
+    }
+   ]
+  },
+  {
+   "playerID": "dritthale",
+   "firstName": "Daniel",
+   "lastName": "Ritthaler",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "7"
+    }
+   ]
+  },
+  {
+   "playerID": "dclyburn",
+   "firstName": "Dexter",
+   "lastName": "Clyburn",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "14"
+    }
+   ]
+  },
+  {
+   "playerID": "clankford",
+   "firstName": "Carter",
+   "lastName": "Lankford",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "24"
+    }
+   ]
+  },
+  {
+   "playerID": "rvickersb",
+   "firstName": "Robin",
+   "lastName": "Vickers Batzdorf",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "2"
+    }
+   ]
+  },
+  {
+   "playerID": "dwhited",
+   "firstName": "Dillon",
+   "lastName": "Whited",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "8"
+    }
+   ]
+  },
+  {
+   "playerID": "cboydflie",
+   "firstName": "Chander",
+   "lastName": "Boyd-Fliegel",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "15"
+    }
+   ]
+  },
+  {
+   "playerID": "wfrankenb",
+   "firstName": "Walker",
+   "lastName": "Frankenberg",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "4"
+    }
+   ]
+  },
+  {
+   "playerID": "smccall1",
+   "firstName": "Stefan",
+   "lastName": "McCall",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "9"
+    }
+   ]
+  },
+  {
+   "playerID": "msommer",
+   "firstName": "Morgan",
+   "lastName": "Sommer",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "65"
+    }
+   ]
+  },
+  {
+   "playerID": "ichang",
+   "firstName": "Itay",
+   "lastName": "Chang",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "5"
+    }
+   ]
+  },
+  {
+   "playerID": "cbernard",
+   "firstName": "Christopher",
+   "lastName": "Bernard",
+   "teams": [
+    {
+     "teamID": "spiders",
+     "active": true,
+     "year": 2026,
+     "jerseyNumber": "12"
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "years": "2026",
+  "teamIDs": "spiders"
+ }
+}

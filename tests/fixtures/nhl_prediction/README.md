@@ -27,6 +27,7 @@ MoneyPuck data (`moneypuck_teams_2023.parquet`): Data: MoneyPuck.com. Its terms 
 |---|---|---:|---|
 | `moneypuck_teams_2023.parquet` | MoneyPuck `teams.csv`, `situation=="5on5"`, `season=2022` (2022-23) | 32 | Per-game normalized (`xgf = xGoalsFor / games_played`, etc). `team: Utf8` abbreviation, matches sdv-py's own NHL abbreviations exactly (`ARI`, not `UTA` -- pre-relocation season). |
 | `results_2023.parquet` | `load_nhl_schedules([2023])` for game_id/date/teams; `home_goals`/`away_goals` **the settled score from `load_nhl_pbp_full`'s own GOAL events** (a shootout counts one goal to its winner; relabelled 2026-11-25, 59 shootout games changed, no winner did), not the schedule's score columns (see gap #4 below) | 1312 | `game_id: Utf8`, `date: Date`, `home_team`/`away_team: Utf8`, `home_goals`/`away_goals: Int64`, `neutral_site` hardcoded `False` (not tracked upstream; NHL had no true neutral-site games in 2022-23). |
+| `early_season_game_rates.parquet` | `team_game_xg_rates` on the `nhl_pbp_full` and `nhl_schedules` releases, read 2026-12-26 | 876 | Even-strength xG and goals per (game, team): the first 20 game days of 2020-21, when no team left its division, and the first 45 of 2024-25, which New Jersey and Buffalo opened with two games against each other. |
 | `espn_power_2023.parquet` | `espn_nhl_season_powerindex_leaders` | **0** | **Confirmed genuinely empty at the ESPN API** -- `count: 0` for every season tried 2021-2026 directly against `sports.core.api.espn.com/.../powerindex/leaders`. ESPN has not populated this endpoint for the NHL league. Dropped as a Phase-1 secondary oracle; the tertiary raw-vs-adjusted-xG sanity check stands in its place. |
 | `espn_predictor_sample.parquet` | `espn_nhl_game_predictor` | **0** | **Confirmed permanently unsupported** -- every call returns HTTP 400 `"Predictor is not supported for [hockey/nhl]"`. ESPN does not run a win-probability predictor model for hockey. Task 2.3's win-prob gate is adapted to compare against a documented naive baseline instead of an ESPN-predictor Brier score. |
 | `espn_odds_sample.parquet` | `espn_nhl_game_odds`, sampled across 7 dates spanning the season | 20 | `game_id: Utf8` (crosswalked from ESPN's own `event_id` via `(date, home_team, away_team)` after normalizing ESPN's 4 divergent abbreviations: `LA->LAK`, `NJ->NJD`, `SJ->SJS`, `TB->TBL`). `close_puck_line_home`/`close_total` taken from the flat top-level `spread`/`over_under` fields of the first odds-provider row (see gap #5 below); not necessarily identical across games/providers -- documented limitation, not a correctness issue since MAE floors are set from these same observed values. |
@@ -248,7 +249,8 @@ by-reference shims over the NHL core with a women's-league constants row
   documented placeholder awaiting the fit below.
   **Superseded (T5.3/T5.3b)** for `margin_sd` + the shot-quality-proxy /
   coordinate-xG prediction gate — see `tests/fixtures/pwhl_prediction/README.md`;
-  only the NHL-contract (model ①) gate below remains deferred.
+  only the NHL-contract (model ①) gate below remains deferred. The live win probability
+  has its own held-out gate since 2026-12-26 (`tests/pwhl/test_pwhl_in_game_wp.py`).
 - **Capture contract to close the gate (when PWHL xG lands):**
   1. Add a numeric `xg` column + the four even-strength state columns to the
      `pwhl_pbp` release (or a sibling `pwhl_pbp_full`), matching the NHL

@@ -35,6 +35,8 @@ CASES = [
     ("load_nba_stats_game_lineups", "nba", 1996, "nba_lineups_1997.parquet"),
     ("load_nba_stats_game_lineups", "nba", 2025, "nba_lineups_2026.parquet"),
     ("load_nba_stats_draft", "nba", 2025, "draft_2026.parquet"),
+    ("load_nba_stats_game_rotations", "nba", 2025, "game_rotations_2026.parquet"),
+    ("load_nba_stats_game_hustle", "nba", 2025, "game_hustle_2026.parquet"),
     ("load_wnba_stats_schedules", "wnba", 1997, "wnba_schedule_1997.parquet"),
     ("load_wnba_stats_schedules", "wnba", 2025, "wnba_schedule_2025.parquet"),
     ("load_wnba_stats_pbp", "wnba", 1997, "wnba_play_by_play_1997.parquet"),
@@ -153,6 +155,8 @@ def test_only_nba_stats_families_carry_the_end_year_offset():
         "load_nba_stats_zone_defense",
         "load_nba_stats_gravity",
         "load_nba_stats_leverage",
+        "load_nba_stats_game_hustle",
+        "load_nba_stats_game_rotations",
         # Yahoo's NBA lines are not an nba_stats family, but their assets are END-year named too (odds_2027 is 2026-27).
         "load_nba_odds",
     }

@@ -103,8 +103,9 @@ def infer_zone_transitions(
 ) -> pl.DataFrame:
     """Infer zone entries/exits from the pbp possession-event sequence.
 
-    Groups possession events per game+team in event order; an entry is a
-    ``zone_code`` flip ``N``/``D`` -> ``O`` (exit is ``D`` -> ``N``).
+    Groups possession events per game, period and team in event order; an entry
+    is a ``zone_code`` flip ``N``/``D`` -> ``O`` (exit is ``D`` -> ``N``). A team's
+    first event of a period has no zone before it, so it is neither.
     ``controlled`` is the heuristic "same team's next possession event within
     ``controlled_window_s`` seconds" (from ``get_constants(league)``), unless
     overridden by ``tags``.
@@ -145,15 +146,16 @@ def infer_zone_transitions(
     if poss.height == 0:
         return pl.DataFrame(schema=TRANSITION_SCHEMA)
 
-    # Sort per game by event order; prior zone is computed per (game, team) so
-    # entry/exit detection never leaks across games or teams. The controlled
+    # Sort per game by event order; prior zone is computed per (game, period, team) so
+    # entry/exit detection never leaks across games, periods or teams: a period opens
+    # with a faceoff at center ice, whatever zone the team ended the last one in. The controlled
     # signal, by contrast, needs the WHOLE-GAME event order (any team) -- see
     # the module docstring's "event-sequence-aware" note: possession retention
     # means the entering team wins the very next possession event overall, not
     # just some later event of its own with an opponent touch in between.
     poss = poss.sort(["_game", "event_idx"])
     poss = poss.with_columns(
-        pl.col("zone_code").shift(1).over(["_game", "_team"]).alias("_prev_zone"),
+        pl.col("zone_code").shift(1).over(["_game", "period", "_team"]).alias("_prev_zone"),
         pl.col("_team").shift(-1).over("_game").alias("_next_event_team"),
         pl.col("_secs").shift(-1).over("_game").alias("_next_event_secs"),
     )

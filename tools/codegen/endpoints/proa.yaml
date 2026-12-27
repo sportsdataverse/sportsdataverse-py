@@ -1,0 +1,245 @@
+api: proa
+docstring:
+  example_import: true
+  notes:
+  - The site's schedules, box scores, plays and shots go back to 2014-15.
+  - A game wrapper reads one game with six requests, at least 2 seconds apart on each
+    host. To get several frames of one game, call one wrapper with ``return_parsed=False``
+    and give the raw game to the other ``parse_proa_*`` functions.
+  - '``proa_roster`` and ``proa_team_players`` read the same page, and so do ``proa_player``
+    and ``proa_player_games``.'
+  - The game wrappers also take a ProB game id; the ProB schedule and standings are
+    not covered.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (an
+    unknown id, a season it does not offer, a game without live data, a team without
+    a roster that season).'
+  - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not
+    the one asked for (another game, season, team or player, an unfinished game, a
+    history cut short, layout drift).'
+  raw_doc: 'the raw record (``dict``): for a game ``{''game_id'', ''init'', ''info'',
+    ''history''}``, the site''s two JSON answers and its list of event arrays; for
+    a page its rows as text and numbers'
+  see_also:
+  - name: BARMER 2. Basketball Bundesliga
+    note: the league site these wrappers read
+    url: https://www.2basketballbundesliga.de
+  - name: hoopR
+    note: SportsDataverse men's basketball (R)
+    url: https://hoopR.sportsdataverse.org
+endpoints:
+- example_args:
+    game_id: 2005820
+  host: https://live.2basketballbundesliga.de
+  parser: parse_proa_game
+  path: /init/{game_id}
+  path_params:
+  - description: 'Required. The site''s game id, e.g. 2005820: ``game_id`` in proa_schedule.'
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/proa/game
+  short: game
+  summary: 'The header of one finished ProA game: teams, final score, date, coaches,
+    venue.'
+- example_args:
+    game_id: 2005820
+  host: https://live.2basketballbundesliga.de
+  parser: parse_proa_periods
+  path: /init/{game_id}
+  path_params:
+  - description: 'Required. The site''s game id, e.g. 2005820: ``game_id`` in proa_schedule.'
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/proa/periods
+  short: periods
+  summary: Points per period of one finished ProA game.
+- example_args:
+    game_id: 2005820
+  host: https://live.2basketballbundesliga.de
+  parser: parse_proa_box_players
+  path: /init/{game_id}
+  path_params:
+  - description: 'Required. The site''s game id, e.g. 2005820: ``game_id`` in proa_schedule.'
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/proa/box_players
+  short: box_players
+  summary: The player box score of one finished ProA game.
+- example_args:
+    game_id: 2005820
+  host: https://live.2basketballbundesliga.de
+  parser: parse_proa_box_teams
+  path: /init/{game_id}
+  path_params:
+  - description: 'Required. The site''s game id, e.g. 2005820: ``game_id`` in proa_schedule.'
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/proa/box_teams
+  short: box_teams
+  summary: The team box score of one finished ProA game.
+- example_args:
+    game_id: 2005820
+  host: https://live.2basketballbundesliga.de
+  parser: parse_proa_pbp
+  path: /init/{game_id}
+  path_params:
+  - description: 'Required. The site''s game id, e.g. 2005820: ``game_id`` in proa_schedule.'
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/proa/pbp
+  short: pbp
+  summary: The play-by-play of one finished ProA game, with the points of every play.
+- example_args:
+    game_id: 2005820
+  host: https://live.2basketballbundesliga.de
+  parser: parse_proa_shots
+  path: /init/{game_id}
+  path_params:
+  - description: 'Required. The site''s game id, e.g. 2005820: ``game_id`` in proa_schedule.'
+    name: game_id
+    required: true
+    type: int
+  returns_schema: native/proa/shots
+  short: shots
+  summary: Every field-goal attempt of one finished ProA game with its position.
+- body: form
+  example_args:
+    season: 2027
+  extra_params:
+  - description: Required. Season END year (2027 = 2026-27). The site's first season
+      is 2014-15 (``season=2015``).
+    name: season
+    query_key: season
+    required: true
+    type: int
+  method: post
+  parser: parse_proa_schedule
+  path: /spielplan/
+  returns_schema: native/proa/schedule
+  short: schedule
+  summary: The games the site lists for one ProA season with ids and scores, playoffs
+    and BBL-Pokal games included. A game that was awarded or never played can be missing.
+- body: form
+  example_args:
+    season: 2027
+  extra_params:
+  - description: Required. Season END year (2027 = 2026-27). The site's first season
+      is 2014-15 (``season=2015``).
+    name: season
+    query_key: season
+    required: true
+    type: int
+  method: post
+  parser: parse_proa_standings
+  path: /tabelle-proa/
+  returns_schema: native/proa/standings
+  short: standings
+  summary: The ProA standings of one season.
+- body: form
+  example_args:
+    season: 2027
+    team_id: 421
+  extra_params:
+  - description: Required. Season END year (2027 = 2026-27). The site's first season
+      is 2014-15 (``season=2015``).
+    name: season
+    query_key: season
+    required: true
+    type: int
+  method: post
+  parser: parse_proa_roster
+  path: /teams/kader/{team_id}/
+  path_params:
+  - description: 'Required. The site''s team id, e.g. 421 (GIESSEN 46ers): a team
+      id in proa_schedule or proa_standings.'
+    name: team_id
+    required: true
+    type: int
+  returns_schema: native/proa/roster
+  short: roster
+  summary: The players and coaches of one ProA team in one season.
+- body: form
+  example_args:
+    season: 2027
+    team_id: 421
+  extra_params:
+  - description: Required. Season END year (2027 = 2026-27). The site's first season
+      is 2014-15 (``season=2015``).
+    name: season
+    query_key: season
+    required: true
+    type: int
+  method: post
+  parser: parse_proa_team_players
+  path: /teams/kader/{team_id}/
+  path_params:
+  - description: 'Required. The site''s team id, e.g. 421 (GIESSEN 46ers): a team
+      id in proa_schedule or proa_standings.'
+    name: team_id
+    required: true
+    type: int
+  returns_schema: native/proa/team_players
+  short: team_players
+  summary: Season totals of one ProA team's players (regular season).
+- body: form
+  example_args:
+    player_id: 57676
+    season: 2026
+  extra_params:
+  - description: Required. Season END year (2027 = 2026-27). The site's first season
+      is 2014-15 (``season=2015``).
+    name: season
+    query_key: season
+    required: true
+    type: int
+  method: post
+  parser: parse_proa_player
+  path: /teams/kader/spieler/{player_id}/
+  path_params:
+  - description: 'Required. The site''s player id, e.g. 57676: ``player_id`` in proa_roster
+      or proa_box_players.'
+    name: player_id
+    required: true
+    type: int
+  returns_schema: native/proa/player
+  short: player
+  summary: The profile of one ProA player, with the clubs of the career.
+- body: form
+  example_args:
+    player_id: 57676
+    season: 2026
+  extra_params:
+  - description: Required. Season END year (2027 = 2026-27). The site's first season
+      is 2014-15 (``season=2015``).
+    name: season
+    query_key: season
+    required: true
+    type: int
+  method: post
+  parser: parse_proa_player_games
+  path: /teams/kader/spieler/{player_id}/
+  path_params:
+  - description: 'Required. The site''s player id, e.g. 57676: ``player_id`` in proa_roster
+      or proa_box_players.'
+    name: player_id
+    required: true
+    type: int
+  returns_schema: native/proa/player_games
+  short: player_games
+  summary: The game log of one ProA player for one season.
+getter_module: sportsdataverse.basketball.proa.proa_runtime
+host: https://www.2basketballbundesliga.de
+module: proa
+name_pattern: proa_{short}
+parser_columns: true
+parser_module: basketball.proa.proa_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: proa_

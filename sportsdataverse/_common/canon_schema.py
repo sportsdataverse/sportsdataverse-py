@@ -302,8 +302,10 @@ _BASEBALL_LINEUP_STINTS: Columns = {
 }
 
 #: One frame for every place: feet from center ice, the home team attacking +x. Distance and angle are to the net the
-#: event's team attacks. ``skaters_*`` count an extra attacker. A null goalie key is an empty net, by the source's goalie
-#: changes; ``empty_net`` is what the source says of a goal, and the two can differ where a change is missing.
+#: event's team attacks. ``skaters_*`` count an extra attacker, and are 1 and 0 on a penalty shot where the source counts it.
+#: A null goalie key is an empty net or, where the source has no goalie changes, one whose goalie it does not settle.
+#: ``empty_net`` is what the source says of a shot, and the two can differ where a change is missing. ``reason`` is the
+#: source's own word for where a shot missed, who blocked it or why play stopped, and ``reason_detail`` its second one.
 _HOCKEY_EVENTS: Columns = {
     **_columns(_S, "game_key event_key"),
     **_columns(_I, "skaters_home skaters_away"),
@@ -313,6 +315,7 @@ _HOCKEY_EVENTS: Columns = {
     **_columns(_F, "x_ft y_ft shot_distance_ft shot_angle_deg"),
     **_columns(_S, "coord_source_frame shot_quality"),
     "empty_net": _B,
+    **_columns(_S, "reason reason_detail"),
     "shootout_round": _I,
     "penalty_name": _S,
     "penalty_minutes": _F,

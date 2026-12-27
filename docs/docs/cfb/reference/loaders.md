@@ -114,6 +114,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_cfb_paper_index_games` | [cfb_paper_index_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_paper_index_games) | — |
 | `load_cfb_matchup_features` | [cfb_matchup_features](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_matchup_features) | — |
 | `load_cfb_matchup_line` | [cfb_matchup_line](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_matchup_line) | — |
+| `load_cfb_coaches` | [espn_cfb_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_coaches) | — |
+| `load_cfb_futures` | [espn_cfb_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_futures) | — |
+| `load_cfb_event_odds` | [espn_cfb_event_odds](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_event_odds) | — |
 
 ## Advanced stats
 
@@ -270,3 +273,6 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_cfb_poll_week_summary](loaders/other-3.md#load_cfb_poll_week_summary) | Release: cfb_poll_week_summary · asset … |
 | [load_cfb_rolling_windows](loaders/other-3.md#load_cfb_rolling_windows) | Release: cfb_rolling_windows · asset … |
 | [load_cfb_paper_index_games](loaders/other-3.md#load_cfb_paper_index_games) | Release: cfb_paper_index_games · asset … |
+| [load_cfb_coaches](loaders/other-3.md#load_cfb_coaches) | Release: espn_cfb_coaches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_coaches/coaches_{season}.parquet` |
+| [load_cfb_futures](loaders/other-4.md#load_cfb_futures) | Release: espn_cfb_futures · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_futures/futures_{season}.parquet` |
+| [load_cfb_event_odds](loaders/other-4.md#load_cfb_event_odds) | Release: espn_cfb_event_odds · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_event_odds/event_odds_{season}.parquet` |

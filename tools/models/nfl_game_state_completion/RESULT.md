@@ -1,0 +1,55 @@
+# Expected completions for the NFL box: the situation alone fails, the play text passes
+
+December 26, 2026. Rules: `PLAN.md` and `PLAN_PLAY_TEXT.md`, each committed before its scores. Read: nflverse's published
+plays, 2006 to 2026 (sha256 in the result files). Nothing is shipped, refitted or changed.
+
+## The game situation alone: fails
+
+Tested on 2023 to 2025: 55,977 passes in 855 games. Chosen: the eight inputs with the season groups, 800 trees.
+
+| Part of the rule | Result | |
+|---|---|---|
+| Beats last season's completion percentage, and a table by down and distance | log loss 0.6396 against 0.6484 and 0.6439 | yes |
+| Honest in every slice within 2.5 points | overtime is 4.8 points low (300 passes); the next largest gap is 1.5 | no |
+| Each season within 2 points | largest 1.1 | yes |
+| Says more than plain completion percentage | agrees with nflverse's CPOE at 0.877 against 0.875; the difference, 0.002, could be zero (-0.002 to 0.005) | no |
+
+The last line decides it. Between passers, the percentage this model expects differs by 1.3 points a game and 0.4 points a
+season, so subtracting it changes almost nothing. The college box's CPOE comes from the same kind of model. We haven't
+tested it here, but the same doubt applies.
+
+## With the words of the play text: passes
+
+The text says short or deep, the side, and who hit the passer, on caught and missed throws alike. Tested on 2026 through
+December 25: 14,783 passes in 228 games. Chosen: with the hit, 800 trees (the largest number tried).
+
+| Part of the rule | Result | |
+|---|---|---|
+| Beats all three rivals | log loss 0.6067 against 0.6524 (last season's percentage), 0.6453 (the first model) and 0.6150 (a table of the same words); every range below zero | yes |
+| Honest in every slice of 1,000 passes within 2.5 points, 2023 to 2026 | largest 1.2; overall 0.3 low | yes |
+| Each season within 2 points | largest 1.1 | yes |
+| Agrees with nflverse's CPOE by 0.02 more than completion percentage | 0.921 against 0.879: 0.042 more (0.028 to 0.057), 459 passer games | yes |
+
+## Read it with care
+
+- **The words do most of the work.** CPOE from the table of eight percentages agrees with nflverse's nearly as well, 0.919 against
+  0.921. The model is clearly better at the chance of a single pass, not at grading a game.
+- **It isn't nflverse's CPOE.** Short covers everything up to 15 yards. Over a season the two agree at 0.86 (completion
+  percentage: 0.82).
+- **It describes a game, it doesn't forecast.** From one season to the next it repeats at 0.24, below completion percentage
+  (0.30) and nflverse's CPOE (0.38). Few pairs (79), so don't lean on the order.
+- **Overtime is still 4.1 points low** on 424 passes, too few to count under the second rule. That floor of 1,000 passes was
+  added after the first part's overtime miss, and before these scores.
+- **A hit isn't only bad luck.** Counting it means a passer isn't marked down for throws made under a hit, even when holding the ball
+  caused it. nflverse's CPOE counts hits too.
+- 2023 to 2025 were already seen by the first part. The two parts of the rule that use them (honest, steady) also hold on 2026 alone
+  for the season as a whole: 0.2 points.
+
+## Before it could ship
+
+1. Compare with our own ESPN plays once the rebuilt NFL files are checked: same throws, same words, same hits.
+2. Saiem's yes: a new bundled model, and a box column that is empty today.
+
+ESPN's text has these words from week 8 of 2008 on. Earlier games would stay empty.
+
+Used up for this question: 2023 to 2026 through December 25.

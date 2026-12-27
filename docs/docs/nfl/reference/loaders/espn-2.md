@@ -344,8 +344,8 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
 | `lateral_player_name` | String | After a completed pass, the player the ball was lateraled to ("Lateral to ..."); null otherwise. |
 | `yds_lateral` | Int64 | After a completed pass, the yards gained by the player the ball was lateraled to; null otherwise. |
-| `yards_after_catch` | Int64 | Yards the receiver gained after the catch, from ESPN; null before 2025, when ESPN states none. |
-| `air_yards` | Int64 | Yards the pass traveled past the line of scrimmage, from ESPN; null before 2025, when ESPN states none. |
+| `yards_after_catch` | Int64 | Yards the receiver gained after the catch. From the NFL's own charting since 2006 (air_yards_source nfl), otherwise from ESPN's yardsAfterCatch on completions since 2025 (air_yards_source espn). A completion the NFL left uncharted keeps ESPN's value with a null air_yards_source. Files without air_yards_source hold only ESPN's. |
+| `air_yards` | Int64 | Yards the pass traveled past the line of scrimmage, negative behind it. From the NFL's own charting on every throw since 2006 (air_yards_source nfl), otherwise from ESPN's yardsAfterCatch on completions since 2025 (air_yards_source espn). Null on a throw the NFL left uncharted. Files without air_yards_source hold only the second. |
 | `air_yardsToEndzone` | Int64 | Yards from the catch spot or target to the end zone: start.yardsToEndzone less the air yards; null without air yards. |
 | `new_down` | Int64 | Down after the play, including any penalty enforcement. |
 | `new_distance` | Int64 | Distance to go after the play, including any penalty enforcement. |

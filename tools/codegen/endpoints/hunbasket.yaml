@@ -1,0 +1,352 @@
+api: hunbasket
+docstring:
+  example_import: true
+  notes:
+  - 'Source: the Hungarian federation''s league site, ``hunbasket.hu`` (HTML pages
+    and its own shot-chart call).'
+  - The addresses shown here carry the END-year season; the reader turns them into
+    the site's own, e.g. ``/merkozes/x2526/hun/hun_123069``.
+  - Schedules, standings and box scores reach back to 2008-09, plays to 2017-18, shot
+    positions to 2021-22. A recent game can be on the site without its plays or shots;
+    those calls raise ``NoDataError``.
+  - The plays log fouls by the player who drew them, never by the player who committed
+    them. In 2017-18, 2018-19 and 2020-21 a blocked shot appears only as ``blocked``,
+    without a missed-shot row; in every season many games have no ``blocked`` rows
+    although the box score counts blocks.
+  - The site prints wrong periods when its clock runs on past the end of one. The
+    reader sets the real period and checks it against the period scores; where they
+    still differ ``period`` is null and a warning names the periods.
+  - When the plays name a player by a stand-in id (``SPIh3``) or lack the end mark,
+    the match page is read too and the player gets the box score's id. In a few games
+    the site has one player under two ordinary ids; the plays then keep their own
+    id, unless the match page was read for one of those two reasons.
+  - The score on a ``period_end`` row can be behind hunbasket_periods when a late
+    free throw is listed further down.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (an
+    unknown game, club, player or season, a stage without a table, a game without
+    plays or shots).'
+  - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not
+    the one asked for (a page of another game, season or stage, an unfinished game,
+    layout drift).'
+  raw_doc: 'the page record (``dict``): one list of rows per frame the page feeds,
+    plus ``_request`` (kind, season, league and the stage, game, club or player asked
+    for)'
+  see_also:
+  - name: Hunbasket
+    note: the league site whose pages these wrappers read
+    url: https://hunbasket.hu
+  - name: hoopR
+    note: SportsDataverse men's basketball (R)
+    url: https://hoopR.sportsdataverse.org
+  - name: wehoop
+    note: SportsDataverse women's basketball (R)
+    url: https://wehoop.sportsdataverse.org
+endpoints:
+- example_args:
+    season: 2026
+  extra_params:
+  - choices:
+    - hun
+    - whun
+    default: hun
+    description: 'League: ``hun`` (men''s NB I/A) or ``whun`` (women''s NB I/A).'
+    name: league
+    query_key: league
+    type: str
+  parser: parse_hunbasket_stages
+  path: /menetrend/{season}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  returns_schema: native/hunbasket/stages
+  short: stages
+  summary: 'Stages the site lists for one season: regular season, second phase, playoffs,
+    relegation round, cups.'
+- example_args:
+    season: 2026
+  extra_params:
+  - choices:
+    - hun
+    - whun
+    default: hun
+    description: 'League: ``hun`` (men''s NB I/A) or ``whun`` (women''s NB I/A).'
+    name: league
+    query_key: league
+    type: str
+  - description: 'Stage code from hunbasket_stages, e.g. ``hun_ply`` (playoffs). Default:
+      every league stage, one request each plus one for the list.'
+    name: stage
+    query_key: stage
+    type: str
+  parser: parse_hunbasket_schedule
+  path: /menetrend-teljes/{season}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  returns_schema: native/hunbasket/schedule
+  short: schedule
+  summary: Every game of one season, played and unplayed, with clubs, score, arena
+    and officials.
+- example_args:
+    season: 2026
+  extra_params:
+  - choices:
+    - hun
+    - whun
+    default: hun
+    description: 'League: ``hun`` (men''s NB I/A) or ``whun`` (women''s NB I/A).'
+    name: league
+    query_key: league
+    type: str
+  - description: 'Stage code from hunbasket_stages, e.g. ``hun_ply`` (playoffs). Default:
+      the regular season.'
+    name: stage
+    query_key: stage
+    type: str
+  parser: parse_hunbasket_standings
+  path: /tabella/{season}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  returns_schema: native/hunbasket/standings
+  short: standings
+  summary: Standings table of one stage of one season.
+- example_args:
+    game_code: hun_123069
+    season: 2026
+  extra_params: []
+  parser: parse_hunbasket_game
+  path: /merkozes/{season}/{game_code}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
+      no ``league`` argument is needed. In older seasons the number restarts every
+      season, so pass the game's own ``season``.
+    name: game_code
+    required: true
+    type: str
+  returns_schema: native/hunbasket/game
+  short: game
+  summary: 'Header of one finished game: round, date, clubs, final score, arena and
+    officials.'
+- example_args:
+    game_code: hun_123069
+    season: 2026
+  extra_params: []
+  parser: parse_hunbasket_periods
+  path: /merkozes/{season}/{game_code}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
+      no ``league`` argument is needed. In older seasons the number restarts every
+      season, so pass the game's own ``season``.
+    name: game_code
+    required: true
+    type: str
+  returns_schema: native/hunbasket/periods
+  short: periods
+  summary: Points of each quarter and overtime of one finished game.
+- example_args:
+    game_code: hun_123069
+    season: 2026
+  extra_params: []
+  parser: parse_hunbasket_box_players
+  path: /merkozes/{season}/{game_code}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
+      no ``league`` argument is needed. In older seasons the number restarts every
+      season, so pass the game's own ``season``.
+    name: game_code
+    required: true
+    type: str
+  returns_schema: native/hunbasket/box_players
+  short: box_players
+  summary: Player box score of one finished game.
+- example_args:
+    game_code: hun_123069
+    season: 2026
+  extra_params: []
+  parser: parse_hunbasket_box_teams
+  path: /merkozes/{season}/{game_code}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
+      no ``league`` argument is needed. In older seasons the number restarts every
+      season, so pass the game's own ``season``.
+    name: game_code
+    required: true
+    type: str
+  returns_schema: native/hunbasket/box_teams
+  short: box_teams
+  summary: Team totals of one finished game.
+- example_args:
+    game_code: hun_123069
+    season: 2026
+  extra_params: []
+  parser: parse_hunbasket_pbp
+  path: /merkozes-esemenylista/{season}/{game_code}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
+      no ``league`` argument is needed. In older seasons the number restarts every
+      season, so pass the game's own ``season``.
+    name: game_code
+    required: true
+    type: str
+  returns_schema: native/hunbasket/pbp
+  short: pbp
+  summary: Play-by-play of one finished game with the running score (2017-18 onward).
+- example_args:
+    game_code: hun_123069
+    season: 2026
+  extra_params: []
+  parser: parse_hunbasket_shots
+  path: /dobasterkep/{season}/{game_code}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
+      no ``league`` argument is needed. In older seasons the number restarts every
+      season, so pass the game's own ``season``.
+    name: game_code
+    required: true
+    type: str
+  returns_schema: native/hunbasket/shots
+  short: shots
+  summary: Field-goal attempts of one finished game with court positions (2021-22
+    onward).
+- example_args:
+    season: 2026
+    team_id: 9003
+  extra_params:
+  - choices:
+    - hun
+    - whun
+    default: hun
+    description: 'League: ``hun`` (men''s NB I/A) or ``whun`` (women''s NB I/A).'
+    name: league
+    query_key: league
+    type: str
+  parser: parse_hunbasket_roster
+  path: /csapat/{season}/{team_id}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's club id, e.g. 9003 (Körmend); ``home_team_id``
+      in hunbasket_schedule.
+    name: team_id
+    required: true
+    type: int
+  returns_schema: native/hunbasket/roster
+  short: roster
+  summary: Roster of one club in one season.
+- example_args:
+    player_id: A53266
+    season: 2026
+  extra_params:
+  - choices:
+    - hun
+    - whun
+    default: hun
+    description: 'League: ``hun`` (men''s NB I/A) or ``whun`` (women''s NB I/A).'
+    name: league
+    query_key: league
+    type: str
+  parser: parse_hunbasket_player
+  path: /jatekos/{season}/{player_id}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's player id, a letter and digits, e.g. ``A53266``;
+      in hunbasket_box_players.
+    name: player_id
+    required: true
+    type: str
+  returns_schema: native/hunbasket/player
+  short: player
+  summary: 'Profile of one player: club, position, height, birth year and nationality.'
+- example_args:
+    player_id: A53266
+    season: 2026
+  extra_params:
+  - choices:
+    - hun
+    - whun
+    default: hun
+    description: 'League: ``hun`` (men''s NB I/A) or ``whun`` (women''s NB I/A).'
+    name: league
+    query_key: league
+    type: str
+  parser: parse_hunbasket_player_career
+  path: /jatekos/{season}/{player_id}
+  path_params:
+  - description: Required. Season END year (2026 = 2025-26). The site's first season
+      is 2008-09 (``season=2009``).
+    name: season
+    required: true
+    type: int
+  - description: Required. The site's player id, a letter and digits, e.g. ``A53266``;
+      in hunbasket_box_players.
+    name: player_id
+    required: true
+    type: str
+  returns_schema: native/hunbasket/player_career
+  short: player_career
+  summary: Season-by-season totals of one player, by club and part of the season.
+getter_module: sportsdataverse.basketball.hunbasket.hunbasket_runtime
+host: https://hunbasket.hu
+module: hunbasket
+name_pattern: hunbasket_{short}
+parser_columns: true
+parser_module: basketball.hunbasket.hunbasket_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: hunbasket_

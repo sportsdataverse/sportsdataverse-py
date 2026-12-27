@@ -103,6 +103,10 @@ if _TYPE_CHECKING:
     from sportsdataverse.pwhl import (
         pwhl_player_game_log as pwhl_player_game_log,
         pwhl_player_stats as pwhl_player_stats,
+        pwhl_schedule as pwhl_schedule,
+        pwhl_standings as pwhl_standings,
+        pwhl_team_roster as pwhl_team_roster,
+        pwhl_teams as pwhl_teams,
         pwhl_transactions as pwhl_transactions,
     )
     from sportsdataverse.wbb import (
@@ -165,6 +169,8 @@ from sportsdataverse.f1 import (  # noqa: F401,E402
     f1_season_results,
     parse_f1_mrdata,
 )
+from sportsdataverse.f1.openf1 import *
+from sportsdataverse.f1.openf1_parsers import *
 
 # --- ESPN additional leagues — sport param-families stay top-level; minor/alias
 #     leagues are nested under sport-group packages (0.0.65+). ---
@@ -180,6 +186,8 @@ from sportsdataverse.tennis import *
 from sportsdataverse.racing import *
 from sportsdataverse.mma import *
 from sportsdataverse.boxing import *
+from sportsdataverse.sumo import *
+from sportsdataverse.ultimate import *
 from sportsdataverse.rugby import *
 from sportsdataverse.rugby_league import *
 from sportsdataverse.australian_football import *
@@ -256,6 +264,13 @@ from sportsdataverse.basketball.kzs import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.lkl import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.tbf import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.cebl import *  # noqa: F401,F403,E402
+from sportsdataverse.basketball.cibacopa import *
+from sportsdataverse.basketball.plk import *
+from sportsdataverse.basketball.hunbasket import *
+from sportsdataverse.basketball.proa import *
+from sportsdataverse.basketball.lnp import *
+from sportsdataverse.basketball.laliganacional import *
+from sportsdataverse.basketball.kls import *
 from sportsdataverse.basketball.aba import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.easl import *  # noqa: F401,F403,E402
 from sportsdataverse.basketball.bnxt import *  # noqa: F401,F403,E402

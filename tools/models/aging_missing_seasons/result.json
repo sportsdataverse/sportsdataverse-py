@@ -1,0 +1,366 @@
+{
+ "files": {
+  "nba_stats_player_season_stats/player_season_stats_1997.parquet": "225e8cfd50340b736842add7951ee54c2ac3e310c7659a247769cf264936c743",
+  "nba_stats_player_season_stats/player_season_stats_1998.parquet": "bbedd42f77f0d9578c5cd95780f5d1e41406f2a3e83eed4fbe0d1ca6e04c22cc",
+  "nba_stats_player_season_stats/player_season_stats_1999.parquet": "59cef7fe736e6689400c12d6463162c9ad1c1f109b66944466d15e8a3e6ded23",
+  "nba_stats_player_season_stats/player_season_stats_2000.parquet": "f7713cc4e80d3e519e3e1ec3b83b4e9174c9cbde908aa7bbba181d49d3ad5c84",
+  "nba_stats_player_season_stats/player_season_stats_2001.parquet": "4f6e753e45c1cb44153b11db418ef74078353b1e90920342477a8787d080aa30",
+  "nba_stats_player_season_stats/player_season_stats_2002.parquet": "5013cd460376ed62776912aef83d304b632257686ec260facf7daf092ad4c35d",
+  "nba_stats_player_season_stats/player_season_stats_2003.parquet": "f12a6370463c3d15bbad8223c6736e2833c4585cbf540be50d47356c8c3180ee",
+  "nba_stats_player_season_stats/player_season_stats_2004.parquet": "ce629020f8c9ea9dd63e0539a0fe319b4380ece2673e4f78f97229846a63f7ee",
+  "nba_stats_player_season_stats/player_season_stats_2005.parquet": "48efce8aadace4176b4c8be63172d8653e112bf04f273cd3c7b67fd199159336",
+  "nba_stats_player_season_stats/player_season_stats_2006.parquet": "47580086449bb15dc309d16a71823b26b1142cf072c3eb5355db3d4b70991c67",
+  "nba_stats_player_season_stats/player_season_stats_2007.parquet": "db40158a5eedad65ba74e963e9b177ee4d3fda51af7a0d91cbedf1542584041b",
+  "nba_stats_player_season_stats/player_season_stats_2008.parquet": "3f9efa03a4087c65ccaed7b122942c868f081d87b5678d2bfa9693506f6685bf",
+  "nba_stats_player_season_stats/player_season_stats_2009.parquet": "88a3cc533e46d2e9e6c09f86b90d6c7a9b37d5b7225a3d6dbcf8677446a5157e",
+  "nba_stats_player_season_stats/player_season_stats_2010.parquet": "f4394471bfb7c458e9d4413a647fe444a39f6e11131ee64eb0d4525daeb45ca4",
+  "nba_stats_player_season_stats/player_season_stats_2011.parquet": "77a064ae4a38bb5bcb91d1444d32043dd9763c21db2e28bc48514e38738de7ce",
+  "nba_stats_player_season_stats/player_season_stats_2012.parquet": "4ba5fbf85ee549700adedc6886a7337f31a5e51fe670af85df858349522c3ad1",
+  "nba_stats_player_season_stats/player_season_stats_2013.parquet": "5c2827a4dc9dde6388adf60daebe5d3d35f4a30f30e73441b8090202a8cd2c5a",
+  "nba_stats_player_season_stats/player_season_stats_2014.parquet": "bc189d8823b783ad6ae6067f890c405432e614385f633a3da16bd72bfcffd8d2",
+  "nba_stats_player_season_stats/player_season_stats_2015.parquet": "9b74333381482599f931a03a1f4213389cb37b3af4cf3455a9e8cc38c099040d",
+  "nba_stats_player_season_stats/player_season_stats_2016.parquet": "1bd1c268a0343daa328c16c7651361e5c88e78183b35a1cce459036f3ffa7308",
+  "nba_stats_player_season_stats/player_season_stats_2017.parquet": "94f5d704fc18977600030260831f9b0f3ad8a79cb2d198906c6fd09149796f9e",
+  "nba_stats_player_season_stats/player_season_stats_2018.parquet": "2e70ccf09e4ffbe71b03ebbc832fbd91a14818adb3289973a8a22fee26e96813",
+  "nba_stats_player_season_stats/player_season_stats_2019.parquet": "bc1cf37d09d69c796220badcdfa0914a85d71c120bf8c7cdb7b088be68c57c25",
+  "nba_stats_player_season_stats/player_season_stats_2020.parquet": "92029c2259f23459d4862280b04de1ad1057596bdff154dafff77a701f79914e",
+  "nba_stats_player_season_stats/player_season_stats_2021.parquet": "112fe9d7e6cafc78c8e0a2492dc54315497c3a63d7ceb7ed2b085b9a3012cdff",
+  "nba_stats_player_season_stats/player_season_stats_2022.parquet": "8009764d6bba3edb6ba3a14bce7848242290ca58a9a8b5a48fdac1a0fadf7006",
+  "nba_stats_player_season_stats/player_season_stats_2023.parquet": "b20b6e4b384df0251964d9e930151ec9248da7f24f93f61d802473bb7c3c582c",
+  "nba_stats_player_season_stats/player_season_stats_2024.parquet": "d361b108035de50a45ea72f73065f13182976522596b80ecd9dfe9f040ab6f87",
+  "nba_stats_player_season_stats/player_season_stats_2025.parquet": "06badb896d5feb784918738f9292e9a8c1124c100c35a1d72f104cc423340a36",
+  "nba_stats_player_season_stats/player_season_stats_2026.parquet": "ba4bbe3256f19c752dc5bb40ddd8b2dc82bba4492b03708196a168a4fc696354"
+ },
+ "player_seasons": 11305,
+ "hidden_seasons": {
+  "players": 131,
+  "share_gone": {
+   "real": 0.7544378698224852,
+   "drawn": 0.7574300254452926
+  },
+  "leaving_model": {
+   "constant": 11.056037741222625,
+   "value": -0.035719947906288955,
+   "log_minutes": -1.8236274454986148,
+   "age": 0.6305255967848438,
+   "age_squared": 0.3381419383253857
+  },
+  "miss": {
+   "today": {
+    "value": 1.701322990382922,
+    "range": [
+     0.5671182336245578,
+     2.8407294168050155
+    ]
+   },
+   "today, unweighted": {
+    "value": 2.0439239614569558,
+    "range": [
+     1.0087364035727382,
+     3.2869817938278736
+    ]
+   },
+   "filled in": {
+    "value": 0.8098050163929184,
+    "range": [
+     0.28941297258271864,
+     1.634389484221855
+    ]
+   },
+   "filled in, with a slope": {
+    "value": 1.0007744875240727,
+    "range": [
+     0.34791509757564104,
+     2.0526144393914536
+    ]
+   },
+   "those still playing": {
+    "value": 2.2743990840627943,
+    "range": [
+     1.09982835638713,
+     3.761456482697027
+    ]
+   }
+  },
+  "error_at_34": {
+   "today": {
+    "value": -2.757856870210133,
+    "range": [
+     -5.432777966782717,
+     -0.15846116842155283
+    ]
+   },
+   "today, unweighted": {
+    "value": -3.3861253466175376,
+    "range": [
+     -6.2665648533742075,
+     -0.7752986386658309
+    ]
+   },
+   "filled in": {
+    "value": -0.7705225962155974,
+    "range": [
+     -3.2349844231916705,
+     1.3826449290896445
+    ]
+   },
+   "filled in, with a slope": {
+    "value": -1.5445071144731777,
+    "range": [
+     -3.992688022736068,
+     0.716427460106656
+    ]
+   },
+   "those still playing": {
+    "value": 4.0095887966524115,
+    "range": [
+     1.0250501813746942,
+     7.136342717300628
+    ]
+   }
+  },
+  "smaller_miss_than": {
+   "today": {
+    "value": 0.8915179739900035,
+    "range": [
+     -0.02929914908522739,
+     1.7668446981114772
+    ]
+   },
+   "today, unweighted": {
+    "value": 1.2341189450640377,
+    "range": [
+     0.3255914841132244,
+     2.041109464181183
+    ]
+   }
+  },
+  "pass": false
+ },
+ "harder_case": {
+  "players": 131,
+  "share_gone": {
+   "real": 0.7544378698224852,
+   "drawn": 0.7572010178117048
+  },
+  "leaving_model": {
+   "constant": 11.056037741222625,
+   "value": -0.035719947906288955,
+   "log_minutes": -1.8236274454986148,
+   "age": 0.6305255967848438,
+   "age_squared": 0.3381419383253857
+  },
+  "miss": {
+   "today": {
+    "value": 1.2620306919883328,
+    "range": [
+     0.46864992563114116,
+     2.415283404923787
+    ]
+   },
+   "today, unweighted": {
+    "value": 1.2767326294193233,
+    "range": [
+     0.45418755743794237,
+     2.3767230231101086
+    ]
+   },
+   "filled in": {
+    "value": 0.6493058497256627,
+    "range": [
+     0.2797338064794143,
+     1.2741369177977673
+    ]
+   },
+   "filled in, with a slope": {
+    "value": 0.7097770787501393,
+    "range": [
+     0.31167240858180517,
+     1.4263728672406073
+    ]
+   },
+   "those still playing": {
+    "value": 2.4405644005016494,
+    "range": [
+     1.223928476457117,
+     3.820040146326727
+    ]
+   }
+  },
+  "error_at_34": {
+   "today": {
+    "value": -1.8049275883956353,
+    "range": [
+     -4.730522188320687,
+     0.6651947136267624
+    ]
+   },
+   "today, unweighted": {
+    "value": -1.8534540051910025,
+    "range": [
+     -4.452065976408143,
+     0.8276215871244701
+    ]
+   },
+   "filled in": {
+    "value": -0.09842295138912753,
+    "range": [
+     -2.400837179619066,
+     1.946468752641807
+    ]
+   },
+   "filled in, with a slope": {
+    "value": -0.6130707335397791,
+    "range": [
+     -2.944221290731564,
+     1.6137776448076981
+    ]
+   },
+   "those still playing": {
+    "value": 4.30651955380406,
+    "range": [
+     1.5508766669920315,
+     7.369391143200096
+    ]
+   }
+  },
+  "smaller_miss_than": {
+   "today": {
+    "value": 0.6127248422626699,
+    "range": [
+     -0.25122266415248157,
+     1.5773629549200598
+    ]
+   },
+   "today, unweighted": {
+    "value": 0.6274267796936605,
+    "range": [
+     -0.3404131230112443,
+     1.4574015128485025
+    ]
+   }
+  },
+  "pass": false
+ },
+ "all_players": {
+  "players": 2014,
+  "ages": [
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38
+  ],
+  "today": {
+   "peak_age": 26.0,
+   "loss_27_to_34": 7.646223234498409,
+   "curve": [
+    -10.427348336759433,
+    -6.508966026814274,
+    -3.6735086248838016,
+    -1.5381747731505904,
+    -0.7007749622110744,
+    -0.24408111255393194,
+    0.12921202863253356,
+    0.0,
+    -0.30841403469151984,
+    -1.036662827906353,
+    -1.817773825422293,
+    -3.277106819532663,
+    -4.298997919108382,
+    -5.604114602693833,
+    -7.646223234498409,
+    -9.363121119999038,
+    -9.919477686653671,
+    -12.362792807443139,
+    -16.183316607586274
+   ],
+   "ranges": {
+    "peak_age": [
+     25.0,
+     27.0
+    ],
+    "loss_27_to_34": [
+     6.461306710674926,
+     8.888552084830776
+    ]
+   }
+  },
+  "filled in": {
+   "peak_age": 27.0,
+   "loss_27_to_34": 4.384506171710793,
+   "curve": [
+    -5.608249296815615,
+    -3.3473882615480695,
+    -2.029645465262455,
+    -1.3264427595381139,
+    -1.0547593733510268,
+    -0.4809590094698488,
+    -0.005557523263114206,
+    0.0,
+    -0.30636793138115204,
+    -0.7040691091419569,
+    -1.1946461673346565,
+    -2.12664914762045,
+    -2.6171347527568325,
+    -3.4908852292818513,
+    -4.384506171710793,
+    -5.29727239633988,
+    -6.121073286525046,
+    -7.115465305391853,
+    -7.8997953532570495
+   ],
+   "ranges": {
+    "loss_27_to_34": [
+     3.615638110110299,
+     5.153374233311287
+    ]
+   }
+  },
+  "filled in, with a slope": {
+   "peak_age": 26.0,
+   "loss_27_to_34": 6.7246645646463845,
+   "curve": [
+    -5.748042405622809,
+    -3.4919937282879756,
+    -2.1097950757747563,
+    -1.4285310390887043,
+    -1.0522917773933171,
+    -0.4922115643251308,
+    0.11652920386132859,
+    0.0,
+    -0.31123903913504236,
+    -0.8902666223764149,
+    -1.5857138155024701,
+    -2.8003923771349495,
+    -3.7626531254751114,
+    -5.157157820561413,
+    -6.7246645646463845,
+    -8.502994400571318,
+    -10.233261654042444,
+    -12.325703756491581,
+    -14.38417649553286
+   ],
+   "ranges": {
+    "loss_27_to_34": [
+     5.8136097243015,
+     7.635719404991269
+    ]
+   }
+  }
+ }
+}

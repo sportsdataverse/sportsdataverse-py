@@ -58,6 +58,8 @@ def calculate_wnba_player_stats(
 
     All-Star games are left out. The Commissioner's Cup final, which the league keeps out of its own totals, is counted.
 
+    A basket the feed calls a three counts as a two when the score rose by two.
+
     Args:
         pbp: Plays from :func:`sportsdataverse.wnba.load_wnba_pbp`, each game's in the order they came. The published
             plays are already cleaned, so nothing has to run first.
@@ -134,6 +136,8 @@ def calculate_wnba_team_stats(
     Ratings are points per 100 possessions, counted from the feed's ``possession_number``.
 
     All-Star games are left out. The Commissioner's Cup final, which the league keeps out of its own totals, is counted.
+
+    A basket the feed calls a three counts as a two when the score rose by two.
 
     Args:
         pbp: Plays from :func:`sportsdataverse.wnba.load_wnba_pbp`, each game's in the order they came. The published

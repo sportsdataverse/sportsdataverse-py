@@ -102,8 +102,8 @@ WNBA_STAT_MEMORY: dict[str, StatMemory] = {
 }
 
 #: The rating filter's shock and drift SDs when its prior is built on :data:`WNBA_STAT_MEMORY` lines, fitted on
-#: 2007-2013 as ``tools/fit_current_impact.py`` fits the published ones. Not used by the published rating, and not
-#: scored on any season after 2013.
+#: 2007-2013 as ``tools/fit_current_impact.py`` fits the published ones. Not used by the published rating: scored once
+#: on 2014-2026, its gain over that rating was not certain (0.73 bp of squared error, 95% -0.25 to 1.70).
 WNBA_STAT_MEMORY_PARAMS: CurrentImpactParams = CurrentImpactParams(
     entry_sd=1.5818981656162834,
     season_sd=0.513058324378779,

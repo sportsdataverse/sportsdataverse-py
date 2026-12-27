@@ -12,7 +12,9 @@ import pandas as pd  # noqa: F401
 import polars as pl  # noqa: F401
 
 from sportsdataverse.providers.yahoo.yahoo_shangrila_runtime import _get
+from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse.providers.yahoo.yahoo_shangrila_parsers import (
+    parse_yahoo_league_odds,
     parse_yahoo_shangrila,
     parse_yahoo_shangrila_tables,
     parse_yahoo_tennis_matches,
@@ -634,7 +636,7 @@ def yahoo_common_pills(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `common/pills` (response body not captured; shape unknown)
+    """Deprecated, removed in 0.4.0. Yahoo shangrila persisted query `common/pills` (response body not captured; shape unknown)
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/common/pills``
     Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/common/pills
@@ -667,7 +669,16 @@ def yahoo_common_pills(
 
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
         .. _Yahoo Sports: https://sports.yahoo.com
+
+    Notes:
+        * Deprecated: removed in 0.4.0. Yahoo answers HTTP 404 for ``common/pills`` (2026-12-23 and 2026-12-26).
     """
+    warn_deprecated(
+        "yahoo_common_pills",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="Yahoo answers HTTP 404 for common/pills (2026-12-23 and 2026-12-26).",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "addTeamLogos": add_team_logos,
@@ -697,7 +708,7 @@ def yahoo_consensus_rankings_php(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `consensus-rankings.php` (response body not captured; shape unknown)
+    """Deprecated, removed in 0.4.0. Yahoo shangrila persisted query `consensus-rankings.php` (response body not captured; shape unknown)
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/consensus-rankings.php``
     Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/consensus-rankings.php
@@ -733,7 +744,16 @@ def yahoo_consensus_rankings_php(
 
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
         .. _Yahoo Sports: https://sports.yahoo.com
+
+    Notes:
+        * Deprecated: removed in 0.4.0. Yahoo answers HTTP 400, ``Unknown Query: consensus-rankings.php`` (2026-12-23 and 2026-12-26).
     """
+    warn_deprecated(
+        "yahoo_consensus_rankings_php",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="Yahoo answers HTTP 400, Unknown Query: consensus-rankings.php (2026-12-23 and 2026-12-26).",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "sport": sport,
@@ -2092,7 +2112,7 @@ def yahoo_league_game_ids(
     """Yahoo shangrila persisted query `leagueGameIds` -> one row per `leagues` entry
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIds``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIds
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIds?count=20&league=nfl
 
     Args:
         count: count query parameter.
@@ -2123,7 +2143,7 @@ def yahoo_league_game_ids(
         Quick start::
 
             from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_league_game_ids
-            yahoo_league_game_ids()
+            yahoo_league_game_ids(count='20', league='nfl')
 
         See Also:
             * `cfbfastR`_ - R sister package for college football
@@ -2176,15 +2196,15 @@ def yahoo_league_game_ids_by_date(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `leagueGameIdsByDate` -> one row per `leagues` entry
+    """Yahoo shangrila persisted query `leagueGameIdsByDate` -> one row per game
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIdsByDate``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIdsByDate
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueGameIdsByDate?leagues=nfl&dates=2026-12-24
 
     Args:
         leagues: leagues query parameter.
         week: week query parameter.
-        dates: dates query parameter.
+        dates: Date (YYYY-MM-DD).
         start_range: startRange query parameter.
         end_range: endRange query parameter.
         season: season query parameter.
@@ -2209,15 +2229,10 @@ def yahoo_league_game_ids_by_date(
     Example:
         Quick start::
 
-            from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_league_game_ids_by_date
-            yahoo_league_game_ids_by_date()
+            yahoo_league_game_ids_by_date(dates='2026-12-24', leagues='nfl')
 
-        See Also:
-            * `cfbfastR`_ - R sister package for college football
-            * `Yahoo Sports`_ - data origin (unofficial, undocumented endpoints)
-
-        .. _cfbfastR: https://cfbfastR.sportsdataverse.org
-        .. _Yahoo Sports: https://sports.yahoo.com
+    Notes:
+        * A call by ``season`` and ``week`` (college football, 2026-12-26) had ``playoff_series`` in place of ``season_phase``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2369,7 +2384,7 @@ def yahoo_league_injuries(
     """Yahoo shangrila persisted query `leagueInjuries` -> one row per `leagues.teams` entry
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueInjuries``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueInjuries
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueInjuries?leagueId=nfl
 
     Args:
         league_id: leagueId query parameter.
@@ -2389,7 +2404,7 @@ def yahoo_league_injuries(
         Quick start::
 
             from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_league_injuries
-            yahoo_league_injuries()
+            yahoo_league_injuries(league_id='nfl')
 
         See Also:
             * `cfbfastR`_ - R sister package for college football
@@ -3380,7 +3395,7 @@ def yahoo_playbook_boxscore(
     """Yahoo shangrila persisted query `playbookBoxscore` -> tables: football_positions, football_stat_types, games
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookBoxscore``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookBoxscore
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookBoxscore?gameId=nfl.g.20261224021&isFootball=true
 
     Args:
         game_id: gameId query parameter.
@@ -3409,7 +3424,10 @@ def yahoo_playbook_boxscore(
     Example:
         Quick start::
 
-            yahoo_playbook_boxscore()
+            yahoo_playbook_boxscore(game_id='nfl.g.20261224021', is_football='true')
+
+    Notes:
+        * The columns and the two lookup tables depend on the sport. The ones below are from a football response (2026-12-26, ``is_football='true'``); an NBA one (``is_pro_basketball='true'``) had ``pro_basketball_positions`` and ``basketball_stat_types`` instead, and in ``games`` other columns, among them ``home_bonus`` and ``away_bonus``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3811,10 +3829,10 @@ def yahoo_playbook_league_odds(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `playbookLeagueOdds` -> one row per `leagues` entry
+    """Yahoo shangrila persisted query `playbookLeagueOdds` -> one row per game, its bets as JSON
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookLeagueOdds``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookLeagueOdds
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookLeagueOdds?league=nfl
 
     Args:
         league: league query parameter.
@@ -3823,7 +3841,7 @@ def yahoo_playbook_league_odds(
         start_time_filter: startTimeFilter query parameter.
         range_start_date: rangeStartDate query parameter.
         range_end_date: rangeEndDate query parameter.
-        return_parsed: parse the payload through parse_yahoo_shangrila -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_yahoo_league_odds -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -3838,15 +3856,10 @@ def yahoo_playbook_league_odds(
     Example:
         Quick start::
 
-            from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_playbook_league_odds
-            yahoo_playbook_league_odds()
+            yahoo_playbook_league_odds(league='nfl')
 
-        See Also:
-            * `cfbfastR`_ - R sister package for college football
-            * `Yahoo Sports`_ - data origin (unofficial, undocumented endpoints)
-
-        .. _cfbfastR: https://cfbfastR.sportsdataverse.org
-        .. _Yahoo Sports: https://sports.yahoo.com
+    Notes:
+        * The columns depend on the league. The table below is from an NFL response (2026-12-26); an NBA one had no ``rank_polls`` columns, and a college football one no standings records. College football also sends its list of conferences, which is not in the table: ``return_parsed=False`` has it.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3864,7 +3877,7 @@ def yahoo_playbook_league_odds(
         **kwargs,
     )
     if return_parsed:
-        return parse_yahoo_shangrila(raw, return_as_pandas=return_as_pandas)
+        return parse_yahoo_league_odds(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -4933,7 +4946,7 @@ def yahoo_scoreboard_game(
     """Yahoo shangrila persisted query `scoreboardGame` -> one row per `games` entry
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/scoreboardGame``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/scoreboardGame
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/scoreboardGame?gameId=nfl.g.20261224021
 
     Args:
         game_id: gameId query parameter.
@@ -4957,15 +4970,10 @@ def yahoo_scoreboard_game(
     Example:
         Quick start::
 
-            from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_scoreboard_game
-            yahoo_scoreboard_game()
+            yahoo_scoreboard_game(game_id='nfl.g.20261224021')
 
-        See Also:
-            * `cfbfastR`_ - R sister package for college football
-            * `Yahoo Sports`_ - data origin (unofficial, undocumented endpoints)
-
-        .. _cfbfastR: https://cfbfastR.sportsdataverse.org
-        .. _Yahoo Sports: https://sports.yahoo.com
+    Notes:
+        * The columns depend on the sport. The table below is from an NFL response (2026-12-26); an NBA one also had ``is_ist``, and no ``week``, ``weather_temperature``, ``rank_polls`` or tie columns.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -5117,7 +5125,7 @@ def yahoo_season_stats_football_passing_ncaaf(
     """Legacy player season Passing leaders (NCAAF)
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonStatsFootballPassingNcaaf``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonStatsFootballPassingNcaaf
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonStatsFootballPassingNcaaf?season=2025&league=ncaaf&leagueStructure=ncaaf.struct.div.1&count=25&sortStatId=PASSING_YARDS
 
     Args:
         season: season query parameter.
@@ -5140,7 +5148,7 @@ def yahoo_season_stats_football_passing_ncaaf(
     Example:
         Quick start::
 
-            yahoo_season_stats_football_passing_ncaaf()
+            yahoo_season_stats_football_passing_ncaaf(count=25, league='ncaaf', league_structure='ncaaf.struct.div.1', season=2025, sort_stat_id='PASSING_YARDS')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -5755,7 +5763,7 @@ def yahoo_season_team_stats_football_punting(
     """Legacy team season Punting (NCAAF)
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonTeamStatsFootballPunting``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonTeamStatsFootballPunting
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonTeamStatsFootballPunting?season=2025&league=ncaaf&leagueStructure=ncaaf.struct.div.1&count=25&sortStatId=PUNTS
 
     Args:
         season: season query parameter.
@@ -5778,10 +5786,10 @@ def yahoo_season_team_stats_football_punting(
     Example:
         Quick start::
 
-            yahoo_season_team_stats_football_punting()
+            yahoo_season_team_stats_football_punting(count=25, league='ncaaf', league_structure='ncaaf.struct.div.1', season=2025, sort_stat_id='PUNTS')
 
     Notes:
-        * Yahoo returned no teams for this query on 2026-12-23 (NFL, 2025 season), so the ``leagues`` columns below are those of the kicking, kickoff and return queries, which have the same form.
+        * Yahoo names nine statistics here and fills one, games played: on 2026-12-26 punts, yards per punt and the other six were null for all 136 college teams of 2025. For the NFL it listed no teams (2025 and 2026 seasons).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -6215,7 +6223,7 @@ def yahoo_team_roster(
     """Yahoo shangrila persisted query `teamRoster` -> one row per `teams` entry
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamRoster``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamRoster
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamRoster?teamId=nfl.t.21
 
     Args:
         team_id: teamId query parameter.
@@ -6237,7 +6245,7 @@ def yahoo_team_roster(
         Quick start::
 
             from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_team_roster
-            yahoo_team_roster()
+            yahoo_team_roster(team_id='nfl.t.21')
 
         See Also:
             * `cfbfastR`_ - R sister package for college football
@@ -6463,7 +6471,7 @@ def yahoo_team_transactions(
     """Yahoo shangrila persisted query `teamTransactions` -> one row per `teams` entry
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamTransactions``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamTransactions
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamTransactions?teamId=nfl.t.21
 
     Args:
         team_id: teamId query parameter.
@@ -6483,7 +6491,7 @@ def yahoo_team_transactions(
         Quick start::
 
             from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_team_transactions
-            yahoo_team_transactions()
+            yahoo_team_transactions(team_id='nfl.t.21')
 
         See Also:
             * `cfbfastR`_ - R sister package for college football

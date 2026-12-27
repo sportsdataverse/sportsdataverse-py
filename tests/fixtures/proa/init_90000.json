@@ -1,0 +1,184 @@
+{
+  "teamA": {
+    "id": "446",
+    "letter": "CRA",
+    "caption": "HAKRO Merlins Crailsheim",
+    "coach": "2000335"
+  },
+  "teamB": {
+    "id": "551",
+    "letter": "HRO",
+    "caption": "ROSTOCK SEAWOLVES",
+    "coach": "2000834"
+  },
+  "player": {
+    "0": {
+      "sname": "unbekannt",
+      "name": "unbekannt",
+      "num": "0"
+    },
+    "56405": {
+      "name": "Robin Amaize",
+      "sname": "Amaize",
+      "num": "15"
+    },
+    "56539": {
+      "name": "Sid-Marlon Theis",
+      "sname": "Theis",
+      "num": "19"
+    },
+    "56540": {
+      "name": "Till Gloger",
+      "sname": "Gloger",
+      "num": "18"
+    },
+    "56554": {
+      "name": "Tom Schmidt",
+      "sname": "Schmidt",
+      "num": "0"
+    },
+    "56575": {
+      "name": "Tyler Nelson",
+      "sname": "Nelson",
+      "num": "2"
+    },
+    "56591": {
+      "name": "Maurice Stuckey",
+      "sname": "Stuckey",
+      "num": "3"
+    },
+    "57292": {
+      "name": "Oshane Drews",
+      "sname": "Drews",
+      "num": "22"
+    },
+    "57612": {
+      "name": "Darren Aidenojie",
+      "sname": "Aidenojie",
+      "num": "6"
+    },
+    "1000838": {
+      "name": "Dominic Lockhart",
+      "sname": "Lockhart",
+      "num": "3"
+    },
+    "1000839": {
+      "name": "Elias Baggette",
+      "sname": "Baggette",
+      "num": "4"
+    },
+    "1000841": {
+      "name": "Aigars Skele",
+      "sname": "Skele",
+      "num": "21"
+    },
+    "2000335": {
+      "name": "David McCray",
+      "sname": "McCray",
+      "num": "0"
+    },
+    "2000338": {
+      "name": "Tyreese Blunt",
+      "sname": "Blunt",
+      "num": "0"
+    },
+    "2000341": {
+      "name": "Jose Gabriel de Oliveira Neto",
+      "sname": "de Oliveira Neto",
+      "num": "1"
+    },
+    "2000342": {
+      "name": "Daniel Keppeler",
+      "sname": "Keppeler",
+      "num": "31"
+    },
+    "2000343": {
+      "name": "Anthony Malik Gaines",
+      "sname": "Gaines",
+      "num": "9"
+    },
+    "2000344": {
+      "name": "LaDarien Dante Griffin",
+      "sname": "Griffin",
+      "num": "22"
+    },
+    "2000345": {
+      "name": "Nico Santana Mojica",
+      "sname": "Santana Mojica",
+      "num": "7"
+    },
+    "2000395": {
+      "name": "Jordi Salto Sabate",
+      "sname": "Salto Sabate",
+      "num": "0"
+    },
+    "2000402": {
+      "name": "Vincent Malik Shahid",
+      "sname": "Shahid",
+      "num": "00"
+    },
+    "2000497": {
+      "name": "Devon Goodman",
+      "sname": "Goodman",
+      "num": "5"
+    },
+    "2000509": {
+      "name": "Jaden Brown",
+      "sname": "Brown",
+      "num": "19"
+    },
+    "2000537": {
+      "name": "David Engelhart",
+      "sname": "Engelhart",
+      "num": "18"
+    },
+    "2000591": {
+      "name": "Mohamed Sillah",
+      "sname": "Sillah",
+      "num": "15"
+    },
+    "2000644": {
+      "name": "Callum Reese Lawson",
+      "sname": "Lawson",
+      "num": "21"
+    },
+    "2000825": {
+      "name": "D'Shawn Schwartz",
+      "sname": "Schwartz",
+      "num": "5"
+    },
+    "2000828": {
+      "name": "Bryce Hamilton",
+      "sname": "Hamilton",
+      "num": "13"
+    },
+    "2000831": {
+      "name": "Godwin Omenaka",
+      "sname": "Omenaka",
+      "num": "23"
+    },
+    "2000834": {
+      "name": "Przemyslaw Frasunkiewicz",
+      "sname": "Frasunkiewicz",
+      "num": "0"
+    },
+    "2000836": {
+      "name": "Piotr Blechacz",
+      "sname": "Blechacz",
+      "num": "0"
+    },
+    "2000839": {
+      "name": "Clint Hamann",
+      "sname": "Hamann",
+      "num": "14"
+    },
+    "2001132": {
+      "name": "Philipp Hartwich",
+      "sname": "Hartwich",
+      "num": "7"
+    }
+  },
+  "game": {
+    "season": "2024/2025"
+  }
+}

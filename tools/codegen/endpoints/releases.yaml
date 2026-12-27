@@ -2953,6 +2953,36 @@ loaders:
   notes: "One blended rating for every men's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season, with about 2 in 100 links missed; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_mbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily."
   example_args:
     seasons: 2026
+- fn: load_ncaa_mbb_linescore
+  league: mbb
+  base: sdv_releases
+  url: ncaa_mbb_linescore/ncaa_mbb_linescore_{season}.parquet
+  tag: ncaa_mbb_linescore
+  id_int32: [team_espn_team_id, espn_game_id]
+  min_season: 2027
+  notes: "Points by period from the stats.ncaa.org box score of each men's college basketball game: one row per game, team and period. final, game_date, venue and attendance repeat on every row of the game, so take one row per team before adding them up. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box."
+  example_args:
+    seasons: 2027
+- fn: load_ncaa_mbb_officials
+  league: mbb
+  base: sdv_releases
+  url: ncaa_mbb_officials/ncaa_mbb_officials_{season}.parquet
+  tag: ncaa_mbb_officials
+  id_int32: [espn_game_id]
+  min_season: 2027
+  notes: "The officials who worked each men's college basketball game, from the stats.ncaa.org officials page: one row per game and official. load_mbb_officials reads ESPN's list, which goes back further and has ESPN's own official ids. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box."
+  example_args:
+    seasons: 2027
+- fn: load_ncaa_mbb_team_stats
+  league: mbb
+  base: sdv_releases
+  url: ncaa_mbb_team_stats/ncaa_mbb_team_stats_{season}.parquet
+  tag: ncaa_mbb_team_stats
+  id_int32: [away_team_espn_team_id, home_team_espn_team_id, espn_game_id]
+  min_season: 2027
+  notes: "Team statistics from the stats.ncaa.org team stats page of each men's college basketball game: one row per game, statistic and period, with both teams' values as text. The period \"total\" is the whole game, so filter period before adding up. Games parsed before December 26, 2026 carry their overtime rows with the overtime label (\"1stOT\") in stat and \"total\" in period, so the stat name is missing there: drop rows whose stat ends in OT until the file is rebuilt. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box."
+  example_args:
+    seasons: 2027
 - fn: load_ncaa_mbb_lineups
   league: mbb
   base: sdv_releases
@@ -3181,6 +3211,36 @@ loaders:
   notes: "One blended rating for every women's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season, with about 2 in 100 links missed; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_wbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily."
   example_args:
     seasons: 2026
+- fn: load_ncaa_wbb_linescore
+  league: wbb
+  base: sdv_releases
+  url: ncaa_wbb_linescore/ncaa_wbb_linescore_{season}.parquet
+  tag: ncaa_wbb_linescore
+  id_int32: [team_espn_team_id, espn_game_id]
+  min_season: 2027
+  notes: "Points by period from the stats.ncaa.org box score of each women's college basketball game: one row per game, team and period. final, game_date, venue and attendance repeat on every row of the game, so take one row per team before adding them up. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box."
+  example_args:
+    seasons: 2027
+- fn: load_ncaa_wbb_officials
+  league: wbb
+  base: sdv_releases
+  url: ncaa_wbb_officials/ncaa_wbb_officials_{season}.parquet
+  tag: ncaa_wbb_officials
+  id_int32: [espn_game_id]
+  min_season: 2027
+  notes: "The officials who worked each women's college basketball game, from the stats.ncaa.org officials page: one row per game and official. load_wbb_officials reads ESPN's list, which goes back further and has ESPN's own official ids. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box."
+  example_args:
+    seasons: 2027
+- fn: load_ncaa_wbb_team_stats
+  league: wbb
+  base: sdv_releases
+  url: ncaa_wbb_team_stats/ncaa_wbb_team_stats_{season}.parquet
+  tag: ncaa_wbb_team_stats
+  id_int32: [away_team_espn_team_id, home_team_espn_team_id, espn_game_id]
+  min_season: 2027
+  notes: "Team statistics from the stats.ncaa.org team stats page of each women's college basketball game: one row per game, statistic and period, with both teams' values as text. The period \"total\" is the whole game, so filter period before adding up. Games parsed before December 26, 2026 carry their overtime rows with the overtime label (\"1stOT\") in stat and \"total\" in period, so the stat name is missing there: drop rows whose stat ends in OT until the file is rebuilt. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box."
+  example_args:
+    seasons: 2027
 - fn: load_ncaa_wbb_lineups
   league: wbb
   base: sdv_releases
@@ -3569,7 +3629,13 @@ loaders:
   base: sdv_releases
   url: mlb_parks/mlb_park_dimensions.parquet
   tag: mlb_parks
-  notes: "One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows."
+  notes: "One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (such as Camden Yards, Kauffman Stadium, Petco Park, T-Mobile Park, Comerica Park and Citizens Bank Park), and lidar readings of which way Target Field and Truist Park face and of where Sutter Health Park is, are applied and described in notes, which is null on uncorrected rows."
+- fn: load_mlb_park_outlines
+  league: mlb
+  base: sdv_releases
+  url: mlb_parks/mlb_park_outlines.parquet
+  tag: mlb_parks
+  notes: "One season-less file: the shape of the outfield wall in fair territory at 21 MLB parks, one row per half degree from the left-field line (-45) to the right-field line (45), measured in USGS 3DEP airborne lidar (public domain). An outline is one survey, and holds for the seasons around it in which the park's posted distances did not change, valid_from to valid_to; a park whose wall moved can have two (Camden Yards, Oracle Park), and parks or seasons with no usable survey are absent. To pick one, filter venue_id and valid_from <= season <= valid_to. Good to about 3 ft; no wall heights, no foul territory. x_ft and y_ft are feet from home plate, y toward second base, ready to draw under a spray chart. venue_id joins load_mlb_park_dimensions and load_mlb_schedule."
 # --- venues: every ESPN venue with a location, elevation and time zone (sportsdataverse/sdv-reference-data). One
 # season-less, cross-league table, so it lives in the ``venues`` package, not in a league's. ---
 - fn: load_espn_venues
@@ -3852,7 +3918,8 @@ loaders:
     seasons: 2026
   notes: >-
     Each row covers one passer for one offense in one game. Sacks count as plays. A passer with only sacks has zero attempts.
-    ESPN provides air yards only on completions from 2025. Check the columns of each season file before combining seasons.
+    Air yards cover incompletions too, from 2006, in games with the NFL's own charting; preseason games and older files have ESPN's completions only, from 2025.
+    Check the columns of each season file before combining seasons.
     Files without CPOE_att have incomplete completion probabilities. Ignore their CPOE values.
     In files with CPOE_att, nfl-data matches attempts to nfl_model_pbp at build time and counts those with a usable probability.
     Estimates require at least one scored attempt and 70% coverage. These model fields are null before 2006, in preseason games and in Pro Bowls.
@@ -3905,7 +3972,7 @@ loaders:
   example_args:
     seasons: 2026
   notes: 'One row per (game, offense, receiver name): the receiver section of sdv-py''s NFLPlayProcess.create_box_score over scrimmage pass plays, plus, when the team had such plays, one row per team with
-    a null receiver_player_name that collects its pass plays naming no receiver (sacks, throwaways, unattributed targets). The air-yards columns are null before 2025. Published 2002-2026 (2005 included:
+    a null receiver_player_name that collects its pass plays naming no receiver (sacks, throwaways, unattributed targets). Air yards cover incompletions too, from 2006, in games with the NFL''s own charting; preseason games and older files have ESPN''s completions only, from 2025. Published 2002-2026 (2005 included:
     the producer fills ESPN''s text-less 2005-2008 plays from the NFL''s GSIS feed (266 games in 2005); Fum and Fum_Lost are 0 in 2002-2004); a season with no asset raises NoDataError.'
 - fn: load_nfl_adv_rushing
   league: nfl
@@ -5053,3 +5120,563 @@ loaders:
   notes: "One row per player and women's college game, built from ESPN's play-by-play by sportsdataverse.nba.player_game_splits: shots by zone, how many were assisted, second-chance and transition scoring, and rates per 100 possessions. A game without plays or without a box score has no row, and seasons before 2012 are not published because their plays miss too much of the scoring. 2015 is left out too, for the same reason, and before 2020 ESPN has plays for under a third of the games. Season is the ending year, so 2026 is 2025-26."
   example_args:
     seasons: 2026
+- fn: load_cfb_coaches
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_coaches/coaches_{season}.parquet
+  tag: espn_cfb_coaches
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s college football head coaches as captured daily: one row per (snapshot day, coach), about 270 a day. A school can have more than one row on a day, so count teams on team_id. Published from the December 21, 2026 snapshot on. Snapshots are only added to; ESPN serves no history. season is the starting calendar year.'
+- fn: load_mbb_coaches
+  league: mbb
+  base: sdv_releases
+  url: espn_mbb_coaches/coaches_{season}.parquet
+  tag: espn_mbb_coaches
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s men''s college basketball head coaches as captured daily: one row per (snapshot day, coach), about 380 a day. A school can have more than one row on a day, and ESPN repeats a coach now and then, so count teams on team_id. Published from the December 21, 2026 snapshot on. Snapshots are only added to; ESPN serves no history. season is the END year like the other MBB loaders, so 2027 is the 2026-27 season and the first one published.'
+- fn: load_wbb_coaches
+  league: wbb
+  base: sdv_releases
+  url: espn_wbb_coaches/coaches_{season}.parquet
+  tag: espn_wbb_coaches
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s women''s college basketball head coaches as captured daily: one row per (snapshot day, coach), about 380 a day. A school can have more than one row on a day, and ESPN repeats a coach now and then, so count teams on team_id. Published from the December 21, 2026 snapshot on. Snapshots are only added to; ESPN serves no history. season is the END year like the other WBB loaders, so 2027 is the 2026-27 season and the first one published.'
+- fn: load_nba_coaches
+  league: nba
+  base: sdv_releases
+  url: espn_nba_coaches/coaches_{season}.parquet
+  tag: espn_nba_coaches
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s NBA head coaches as captured daily: one row per (snapshot day, team), 30 a day. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.'
+- fn: load_wnba_coaches
+  league: wnba
+  base: sdv_releases
+  url: espn_wnba_coaches/coaches_{season}.parquet
+  tag: espn_wnba_coaches
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s WNBA head coaches as captured daily: one row per (snapshot day, coach), 13 a day. team_id is null on every row so far, because ESPN''s coach record for this league names no team. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the calendar year.'
+- fn: load_nhl_coaches
+  league: nhl
+  base: sdv_releases
+  url: espn_nhl_coaches/coaches_{season}.parquet
+  tag: espn_nhl_coaches
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s NHL head coaches as captured daily: one row per (snapshot day, coach), 32 a day. team_id is null on every row so far, because ESPN''s coach record for this league names no team. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other NHL loaders, so 2027 is the 2026-27 season and the first one published.'
+- fn: load_mlb_coaches
+  league: mlb
+  base: sdv_releases
+  url: espn_mlb_coaches/coaches_{season}.parquet
+  tag: espn_mlb_coaches
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s MLB managers as captured daily: one row per (snapshot day, manager), 30 a day. ESPN names no team for one manager a day so far, so team_id is null there. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the calendar year.'
+- fn: load_cfb_futures
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_futures/futures_{season}.parquet
+  tag: espn_cfb_futures
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s college football futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Every market so far is a team market, priced by DraftKings. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the starting calendar year.'
+- fn: load_mbb_futures
+  league: mbb
+  base: sdv_releases
+  url: espn_mbb_futures/futures_{season}.parquet
+  tag: espn_mbb_futures
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s men''s college basketball futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Team markets and player awards, priced by DraftKings. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other MBB loaders, so 2027 is the 2026-27 season and the first one published.'
+- fn: load_nba_futures
+  league: nba
+  base: sdv_releases
+  url: espn_nba_futures/futures_{season}.parquet
+  tag: espn_nba_futures
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s NBA futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Team markets, awards and season leaders. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.'
+- fn: load_wnba_futures
+  league: wnba
+  base: sdv_releases
+  url: espn_wnba_futures/futures_{season}.parquet
+  tag: espn_wnba_futures
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s WNBA futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). The only market so far is the league title, priced by ESPN BET. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the calendar year.'
+- fn: load_mlb_futures
+  league: mlb
+  base: sdv_releases
+  url: espn_mlb_futures/futures_{season}.parquet
+  tag: espn_mlb_futures
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s MLB futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Every market so far is a team market, priced by ESPN BET. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the calendar year.'
+- fn: load_cfb_event_odds
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_event_odds/event_odds_{season}.parquet
+  tag: espn_cfb_event_odds
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s college football pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings''. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the starting calendar year; the file has no season column.'
+- fn: load_mbb_event_odds
+  league: mbb
+  base: sdv_releases
+  url: espn_mbb_event_odds/event_odds_{season}.parquet
+  tag: espn_mbb_event_odds
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s men''s college basketball pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings''. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the END year, so 2027 is the 2026-27 season and the first one published; the file has no season column.'
+- fn: load_wbb_event_odds
+  league: wbb
+  base: sdv_releases
+  url: espn_wbb_event_odds/event_odds_{season}.parquet
+  tag: espn_wbb_event_odds
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s women''s college basketball pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings''. A game still to be played repeats on every as_of_date. Only 11 games are published so far, all on December 16. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the END year, so 2027 is the 2026-27 season and the first one published; the file has no season column.'
+- fn: load_nba_event_odds
+  league: nba
+  base: sdv_releases
+  url: espn_nba_event_odds/event_odds_{season}.parquet
+  tag: espn_nba_event_odds
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s NBA pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings''. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the END year, so 2027 is the 2026-27 season and the first one published; the file has no season column.'
+- fn: load_nfl_event_odds
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_event_odds/event_odds_{season}.parquet
+  tag: espn_nfl_event_odds
+  on_missing: raise
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s NFL pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings''. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the starting calendar year; the file has no season column.'
+- fn: load_nhl_event_odds
+  league: nhl
+  base: sdv_releases
+  url: espn_nhl_event_odds/event_odds_{season}.parquet
+  tag: espn_nhl_event_odds
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s NHL pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, puck line and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings''. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the END year, so 2027 is the 2026-27 season and the first one published; the file has no season column.'
+- fn: load_nba_injuries
+  league: nba
+  base: sdv_releases
+  url: espn_nba_injuries/injuries_{season}.parquet
+  tag: espn_nba_injuries
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s NBA injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.'
+- fn: load_wnba_injuries
+  league: wnba
+  base: sdv_releases
+  url: espn_wnba_injuries/injuries_{season}.parquet
+  tag: espn_wnba_injuries
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s WNBA injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the calendar year.'
+- fn: load_nhl_injuries
+  league: nhl
+  base: sdv_releases
+  url: espn_nhl_injuries/injuries_{season}.parquet
+  tag: espn_nhl_injuries
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s NHL injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the END year like the other NHL loaders; the 2026 file holds only the September 8 to 14, 2026 snapshots, taken before ESPN moved to the new season, and 2027 starts on September 15.'
+- fn: load_mlb_injuries
+  league: mlb
+  base: sdv_releases
+  url: espn_mlb_injuries/injuries_{season}.parquet
+  tag: espn_mlb_injuries
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s MLB injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the calendar year.'
+- fn: load_nfl_espn_injuries
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_injuries/injuries_{season}.parquet
+  tag: espn_nfl_injuries
+  on_missing: raise
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s NFL injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the starting calendar year. load_nfl_injuries is the official game-status report from nflverse, a different source.'
+- fn: load_nba_transactions
+  league: nba
+  base: sdv_releases
+  url: espn_nba_transactions/transactions_{season}.parquet
+  tag: espn_nba_transactions
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s NBA transactions feed as captured daily since December 26, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN''s feed reached back to the start of January 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date. The file is named by the season''s END year (2027 is 2026-27).'
+- fn: load_wnba_transactions
+  league: wnba
+  base: sdv_releases
+  url: espn_wnba_transactions/transactions_{season}.parquet
+  tag: espn_wnba_transactions
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s WNBA transactions feed as captured daily since December 26, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN''s feed reached back to early April 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date.'
+- fn: load_nhl_transactions
+  league: nhl
+  base: sdv_releases
+  url: espn_nhl_transactions/transactions_{season}.parquet
+  tag: espn_nhl_transactions
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'ESPN''s NHL transactions feed as captured daily since December 16, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN''s feed reached back to the start of January 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date. The file is named by the season''s END year (2027 is 2026-27).'
+- fn: load_mlb_transactions
+  league: mlb
+  base: sdv_releases
+  url: espn_mlb_transactions/transactions_{season}.parquet
+  tag: espn_mlb_transactions
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s MLB transactions feed as captured daily since December 16, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN''s feed reached back to the start of January 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date.'
+- fn: load_nfl_espn_transactions
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_transactions/transactions_{season}.parquet
+  tag: espn_nfl_transactions
+  on_missing: raise
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'ESPN''s NFL transactions feed as captured daily since December 16, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN''s feed reached back to the start of January 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date. load_nfl_transactions reads Yahoo''s feed, a different source.'
+- fn: load_nhl_unit_ratings
+  league: nhl
+  base: sdv_releases
+  url: nhl_unit_ratings/nhl_unit_ratings_{season}.parquet
+  tag: nhl_unit_ratings
+  min_season: 2010
+  example_args:
+    seasons: 2026
+  notes: 'One row per forward line or defense pair, team and season with at least 20 minutes together at 5v5: ice time, expected goals for and against, and a rating shrunk toward the team''s average. Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
+- fn: load_nhl_total_goals_distribution
+  league: nhl
+  base: sdv_releases
+  url: nhl_total_goals_distribution/nhl_total_goals_distribution_{season}.parquet
+  tag: nhl_total_goals_distribution
+  min_season: 2010
+  example_args:
+    seasons: 2026
+  notes: 'One row per game and total of goals: the probability that the final score adds up to it, from the pregame expected goals. A game''s rows sum to 1. Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
+- fn: load_nhl_team_ratings
+  league: nhl
+  base: sdv_releases
+  url: nhl_team_ratings/nhl_team_ratings_{season}.parquet
+  tag: nhl_team_ratings
+  min_season: 2010
+  example_args:
+    seasons: 2026
+  notes: 'One row per team and game date: opponent-adjusted expected goals and goals for and against, from the games played before that day, with ranks. Filter to one as_of_date for a table of the league. Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
+- fn: load_nhl_special_teams_value
+  league: nhl
+  base: sdv_releases
+  url: nhl_special_teams_value/nhl_special_teams_value_{season}.parquet
+  tag: nhl_special_teams_value
+  min_season: 2010
+  example_args:
+    seasons: 2026
+  notes: 'One row per skater and season with ice time on the power play or penalty kill: minutes and goals above average in each. Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
+- fn: load_nhl_skater_war
+  league: nhl
+  base: sdv_releases
+  url: nhl_skater_war/nhl_skater_war_{season}.parquet
+  tag: nhl_skater_war
+  min_season: 2010
+  example_args:
+    seasons: 2026
+  notes: 'One row per skater and season: goals and wins above replacement, split into even-strength offense and defense, power play, penalty kill, penalties and faceoffs. Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
+- fn: load_nhl_skater_rapm
+  league: nhl
+  base: sdv_releases
+  url: nhl_skater_rapm/nhl_skater_rapm_{season}.parquet
+  tag: nhl_skater_rapm
+  min_season: 2010
+  example_args:
+    seasons: 2026
+  notes: 'One row per skater and season: the regularized adjusted plus-minus in expected goals per 60 minutes at 5v5, offense and defense. Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
+- fn: load_nhl_score_distribution
+  league: nhl
+  base: sdv_releases
+  url: nhl_score_distribution/nhl_score_distribution_{season}.parquet
+  tag: nhl_score_distribution
+  min_season: 2010
+  example_args:
+    seasons: 2026
+  notes: 'One row per game and final score: the probability of each of the game''s ten most likely scores, from the pregame expected goals. Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
+- fn: load_nhl_player_props
+  league: nhl
+  base: sdv_releases
+  url: nhl_player_props/nhl_player_props_{season}.parquet
+  tag: nhl_player_props
+  min_season: 2010
+  example_args:
+    seasons: 2026
+  notes: 'One row per player, game and statistic: the pregame projection of shots on goal and of points, with its standard deviation. No market line is attached, so line and p_over are null. Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
+- fn: load_nhl_goalie_gsax
+  league: nhl
+  base: sdv_releases
+  url: nhl_goalie_gsax/nhl_goalie_gsax_{season}.parquet
+  tag: nhl_goalie_gsax
+  min_season: 2010
+  example_args:
+    seasons: 2026
+  notes: 'One row per goalie and season: unblocked shots faced, expected goals against, goals allowed and goals saved above expected. Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
+- fn: load_nhl_game_predictions
+  league: nhl
+  base: sdv_releases
+  url: nhl_game_predictions/nhl_game_predictions_{season}.parquet
+  tag: nhl_game_predictions
+  min_season: 2010
+  example_args:
+    seasons: 2026
+  notes: 'One row per game: pregame expected goals, win and regulation-tie probabilities from the two teams'' ratings on that day. The first games of a season, before a team has a rating, are null. Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
+- fn: load_nba_stats_game_rotations
+  league: nba
+  base: sdv_releases
+  url: nba_stats_game_rotations/game_rotations_{season + 1}.parquet
+  tag: nba_stats_game_rotations
+  min_season: 2015
+  example_args:
+    seasons: 2025
+  notes: 'One row per stint of a player in a game, from stats.nba.com''s gamerotation: when the player came in and went out, points and scoring margin. Times are tenths of a second of game time since the tip. The league''s feed lacks stints in about one team game in 220; rotation_complete is False there. Files carry the season''s END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data.'
+- fn: load_nba_stats_game_hustle
+  league: nba
+  base: sdv_releases
+  url: nba_stats_game_hustle/game_hustle_{season + 1}.parquet
+  tag: nba_stats_game_hustle
+  min_season: 2015
+  example_args:
+    seasons: 2025
+  notes: 'One row per player and game from stats.nba.com''s hustle box score: contested shots, deflections, screen assists, loose balls and box outs. 2015-16 is published for the playoffs only, when tracking began, and box outs start in 2017-18. Files carry the season''s END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data.'
+- fn: load_nba_timeout_habits_team
+  league: nba
+  base: sdv_releases
+  url: nba_timeout_habits/nba_timeout_habits_team.parquet
+  tag: nba_timeout_habits
+  notes: 'One season-less file: one row per NBA team and regular season with how it used its timeouts: how many, how early, after how large a run and how many were left late. How a team spends its timeouts depends on its games too, so these are habits, not grades. season is the END year, 1997 on. Built by hoopR-nba-stats-data from the league''s play-by-play.'
+- fn: load_nba_timeout_habits_coach
+  league: nba
+  base: sdv_releases
+  url: nba_timeout_habits/nba_timeout_habits_coach.parquet
+  tag: nba_timeout_habits
+  notes: 'One season-less file: one row per NBA head coach, team and regular season with how they used timeouts: how many, how early, after how large a run and how many were left late. How a team spends its timeouts depends on its games too, so these are habits, not grades. season is the END year, 1997 on. Built by hoopR-nba-stats-data from the league''s play-by-play. The coach of each game comes from Wikipedia''s lists of coaching changes, so this table is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/): credit Wikipedia, and share anything you adapt from it under the same license.'
+- fn: load_wnba_game_stints
+  league: wnba
+  base: sdv_releases
+  url: wnba_game_stints/wnba_game_stints_{season}.parquet
+  tag: wnba_game_stints
+  min_season: 1997
+  example_args:
+    seasons: 2026
+  notes: 'One row per player stint, a stretch of one period with the player on the floor: the clock at both ends, points and possessions of each side, and the player''s own box score in it. Built from stats.wnba.com''s play-by-play by wehoop-wnba-stats-data. season is the calendar year.'
+- fn: load_wnba_game_units
+  league: wnba
+  base: sdv_releases
+  url: wnba_game_units/wnba_game_units_{season}.parquet
+  tag: wnba_game_units
+  min_season: 1997
+  example_args:
+    seasons: 2026
+  notes: 'One row per game, team and unit of one to five players (n_players): its minutes, possessions and points for and against in that game, with shooting and four-factor rates. Keep n_players 5 for full lineups. Built from stats.wnba.com''s play-by-play by wehoop-wnba-stats-data. season is the calendar year.'
+- fn: load_wnba_game_on_off
+  league: wnba
+  base: sdv_releases
+  url: wnba_game_on_off/wnba_game_on_off_{season}.parquet
+  tag: wnba_game_on_off
+  min_season: 1997
+  example_args:
+    seasons: 2026
+  notes: 'One row per player and game: the team''s points and possessions with the player on the floor and off it. Built from stats.wnba.com''s play-by-play by wehoop-wnba-stats-data. season is the calendar year.'
+- fn: load_ncaa_baseball_espn_team_crosswalk
+  league: mlb
+  base: sdv_releases
+  url: ncaa_baseball_crosswalk/ncaa_baseball_espn_team_crosswalk.parquet
+  tag: ncaa_baseball_crosswalk
+  notes: 'One season-less file: one row per stats.ncaa.org D-I baseball team-season (unique season, ncaa_team_id), 2010-2026, each mapped to ESPN''s college-baseball team id, a separate ESPN id system (Alabama: 148 in baseball, 560 in softball, 333 in football and basketball). espn_team_id is published as a numeric string and cast to Int64.'
+  id_int64:
+  - espn_team_id
+- fn: load_ncaa_baseball_espn_schools
+  league: mlb
+  base: sdv_releases
+  url: ncaa_baseball_crosswalk/ncaa_baseball_espn_schools.parquet
+  tag: ncaa_baseball_crosswalk
+  notes: 'One row per NCAA school (ncaa_team_id) that played D-I baseball in 2010-2026 (323 schools): its latest stats.ncaa.org name, first and last D-I season, and its one ESPN college-baseball team id, the school-level roll-up of load_ncaa_baseball_espn_team_crosswalk. espn_team_id is published as a numeric string and cast to Int64.'
+  id_int64:
+  - espn_team_id
+- fn: load_nfl_player_war
+  league: nfl
+  base: sdv_releases
+  url: nfl_player_war/nfl_player_war_{season}.parquet
+  tag: nfl_player_war
+  on_missing: raise
+  min_season: 2006
+  example_args:
+    seasons: 2026
+  notes: 'One row per player and regular season: wins above replacement for quarterbacks, runners and receivers by the method of the nflWAR paper, split into its passing and rushing parts. season is the starting calendar year.'
+- fn: load_nfl_adjusted_breakdowns
+  league: nfl
+  base: sdv_releases
+  url: nfl_adjusted_breakdowns/adjusted_breakdowns_{season}.parquet
+  tag: nfl_adjusted_breakdowns
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per team and regular season: EPA per play and success rate by down group and play type on offense and defense, raw and shrunk toward the league mean. The opponent-adjusted columns are null: no NFL breakdown passed the reliability rule. Built by nfl-data from ESPN''s play-by-play; 1999 to 2002 come largely from nflverse-data plays (CC BY 4.0). season is the starting calendar year.'
+- fn: load_nfl_special_teams_phase
+  league: nfl
+  base: sdv_releases
+  url: nfl_special_teams_phase/special_teams_phase_{season}.parquet
+  tag: nfl_special_teams_phase
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per team and regular season: EPA by special-teams phase (field goals, punts, kickoffs and their returns) with ranks. Built by nfl-data from ESPN''s play-by-play; 1999 to 2002 come largely from nflverse-data plays (CC BY 4.0). season is the starting calendar year.'
+- fn: load_nfl_team_week_profile
+  league: nfl
+  base: sdv_releases
+  url: nfl_team_week_profile/team_week_profile_{season}.parquet
+  tag: nfl_team_week_profile
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per team, game and side of the ball (off, def): the game''s EPA, success rate and explosiveness, with the team''s running form before and after it. Built by nfl-data from ESPN''s play-by-play; 1999 to 2002 come largely from nflverse-data plays (CC BY 4.0). season is the starting calendar year.'
+- fn: load_nfl_team_summaries
+  league: nfl
+  base: sdv_releases
+  url: nfl_team_summaries/team_summaries_{season}.parquet
+  tag: nfl_team_summaries
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per team and regular season with 858 columns: every efficiency, tempo, situational and luck metric on offense and defense, each with its sample size, league rank and conference percentile. Pick the columns you need. Built by nfl-data from ESPN''s play-by-play; 1999 to 2002 come largely from nflverse-data plays (CC BY 4.0). season is the starting calendar year.'
+- fn: load_nfl_passing
+  league: nfl
+  base: sdv_releases
+  url: nfl_passing/passing_{season}.parquet
+  tag: nfl_passing
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per passer and regular season: EPA per play, success rate, CPOE, sacks and the EPA and CPOE composite, with ranks and percentiles among passers with at least 14 dropbacks per team game. Built by nfl-data from ESPN''s play-by-play; 1999 to 2002 come largely from nflverse-data plays (CC BY 4.0). season is the starting calendar year.'
+- fn: load_nfl_play_participants
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_play_participants/play_participants_{season}.parquet
+  tag: espn_nfl_play_participants
+  on_missing: raise
+  id_int64:
+  - kicker_player_id
+  - returner_player_id
+  - tackler_player_id
+  - rusher_player_id
+  - assisted_by_player_id
+  - passer_player_id
+  - receiver_player_id
+  - penalized_player_id
+  - sacked_by_player_id
+  - punter_player_id
+  - other_player_id
+  - pass_defender_player_id
+  - scorer_player_id
+  - pat_scorer_player_id
+  - snapper_player_id
+  - holder_player_id
+  - kicker_position_id
+  - returner_position_id
+  - tackler_position_id
+  - rusher_position_id
+  - assisted_by_position_id
+  - passer_position_id
+  - receiver_position_id
+  - penalized_position_id
+  - sacked_by_position_id
+  - punter_position_id
+  - other_position_id
+  - pass_defender_position_id
+  - scorer_position_id
+  - pat_scorer_position_id
+  - snapper_position_id
+  - holder_position_id
+  - recoverer_player_id
+  - fumbler_player_id
+  - forced_by_player_id
+  - recoverer_position_id
+  - fumbler_position_id
+  - forced_by_position_id
+  - pat_passer_player_id
+  - pat_passer_position_id
+  - blocker_player_id
+  - blocker_position_id
+  - pat_rusher_player_id
+  - pat_rusher_position_id
+  min_season: 2014
+  example_args:
+    seasons: 2026
+  notes: 'One row per play (unique game_id, play_id) with the players ESPN credits in each role: the first player of a role, and every player of it as a JSON list in text. Seasons 2014 to 2024 also carry five downed_by_* columns ESPN no longer sends (as published, ids as text), and earlier files lack the roles ESPN added later. Built by nfl-data. season is the starting calendar year.'
+- fn: load_nba_game_stints
+  league: nba
+  base: sdv_releases
+  url: nba_game_stints/nba_game_stints_{season}.parquet
+  tag: nba_game_stints
+  min_season: 1997
+  example_args:
+    seasons: 2026
+  notes: 'One row per player stint, a stretch of one period with the player on the floor: the clock at both ends, points and possessions of each side, and the player''s own box score in it. Built from stats.nba.com''s play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.'
+- fn: load_nba_game_units
+  league: nba
+  base: sdv_releases
+  url: nba_game_units/nba_game_units_{season}.parquet
+  tag: nba_game_units
+  min_season: 1997
+  example_args:
+    seasons: 2026
+  notes: 'One row per game, team and unit of one to five players (n_players): its minutes, possessions and points for and against in that game, with shooting and four-factor rates. Keep n_players 5 for full lineups. Built from stats.nba.com''s play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.'
+- fn: load_nba_game_on_off
+  league: nba
+  base: sdv_releases
+  url: nba_game_on_off/nba_game_on_off_{season}.parquet
+  tag: nba_game_on_off
+  min_season: 1997
+  example_args:
+    seasons: 2026
+  notes: 'One row per player and game: the team''s points and possessions with the player on the floor and off it. Built from stats.nba.com''s play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.'

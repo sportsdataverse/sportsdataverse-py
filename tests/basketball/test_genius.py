@@ -223,6 +223,26 @@ def test_season_end_rules(label, year, span, want):
     assert P.season_end(label, year, span) == want
 
 
+def test_seasons_follow_the_games_where_label_and_year_do_not():
+    """MPBL labels a March to December 2025 season "2025-2026"; IBL's 2020 season (January to March) has Genius year 2019."""
+    orgs = _capture("choosers_MPBL_IBL_SBF_KKI.json")
+    rows = {
+        r["comp_id"]: (r["season"], r["season_rule"])
+        for org in ("MPBL", "IBL", "SBF")
+        for r in P.parse_genius_competitions({**orgs[org], "_request": {"org": org}}).to_dicts()
+    }
+    assert rows[40730] == (2025, "genius year (calendar)") and rows[48602] == (2026, "genius year (calendar)")
+    assert rows[21236] == (2019, "label span") and rows[35610] == (2023, "genius year (calendar)")
+    assert rows[25806] == (2020, "label year (calendar)")
+    assert rows[41539] == (2026, "genius year + 1 (split)")
+
+
+def test_a_2015_16_shell_names_its_match_and_competition():
+    rec = P._page_record("u", _html("u_IBL_253240_head.html"))
+    assert (rec["match_id"], rec["comp_id"]) == (253240, 7913)
+    assert rec["competition_name"] == "IBL REGULAR SEASON 2015 - 2016"
+
+
 def test_competitions_map_start_year_orgs_up_and_calendar_orgs_straight():
     split = P.parse_genius_competitions({**_capture("hosted_schedule_ESAKE.json"), "_request": {"org": "ESAKE"}})
     assert split.select((pl.col("season") == pl.col("year") + 1).all())[0, 0]  # ESAKE labels carry no span here

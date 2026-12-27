@@ -124,7 +124,17 @@ every season's as-of walk. The de-leaked split:
     6-team league with a strong shrinkage prior. A powered magnitude gate
     needs more PWHL seasons; never add a gate that cannot fail.
 
-All frames carry `Utf8` `game_id` (cast from the raw Int64/Int32, never a
+## `in_game_wp_holdout_plays.parquet`
+
+- **Source:** the `pwhl_pbp`, `pwhl_schedules` and `pwhl_game_info` release files read on 2026-12-26, through
+  `tools/models/pwhl_prediction/train_pwhl_in_game_wp.py --holdout`.
+- **Rows:** 28,458 plays of 162 games (2025-26, and 2026-27 to December 23, 2026, playoffs included). Goal rows that
+  repeat a scoring shot and finished plays are left out.
+- **Columns:** the output of `pwhl_game_state`, `season`, `home_win` (a shootout win counts) and `pregame` (the as-of
+  rating's home win probability; 0.550, home ice alone, in a season's first 10 dates).
+- `tests/pwhl/test_pwhl_in_game_wp.py` scores it again with the shipped function. `game_id` is `Int64` here.
+
+The other frames carry `Utf8` `game_id` (cast from the raw Int64/Int32, never a
 float) and `team`/`opp_team`/`home_team`/`away_team` as the schedule's clean
 city names (NOT pbp's own `"PWHL "`-prefixed names) per the ID/join-key
 discipline in `CLAUDE.md`.

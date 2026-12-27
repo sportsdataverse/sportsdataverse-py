@@ -1,11 +1,11 @@
 ---
-title: "NBA dataset loaders — Stats: team–leverage"
-sidebar_label: "Stats: team–leverage"
+title: "NBA dataset loaders — Stats: team–game"
+sidebar_label: "Stats: team–game"
 sidebar_position: 9
-description: "NBA dataset loaders — Stats: team–leverage — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA dataset loaders — Stats: team–game — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Stats: team–leverage
+# NBA dataset loaders — Stats: team–game
 
 ## load_nba_stats_team_strength
 
@@ -250,4 +250,81 @@ One row per qualified player per season type from stats.nba.com's leverageleader
 
 ```python
 load_nba_stats_leverage(seasons=2026)
+```
+
+## load_nba_stats_game_rotations
+
+Release: [nba_stats_game_rotations](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_rotations) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_game_rotations/game_rotations_{season + 1}.parquet`
+
+:::caution[Coverage]
+One row per stint of a player in a game, from stats.nba.com's gamerotation: when the player came in and went out, points and scoring margin. Times are tenths of a second of game time since the tip. The league's feed lacks stints in about one team game in 220; rotation_complete is False there. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data.
+:::
+
+### Returns {#load_nba_stats_game_rotations-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | NBA Stats game id (String, 10 characters, e.g. 0022500001). |
+| `team_id` | Int64 | NBA Stats team id (Int64). |
+| `team_city` | String | City in the team's name. |
+| `team_name` | String | Nickname of the team. |
+| `person_id` | Int64 | NBA Stats player id (Int64); joins player_id in the other NBA Stats datasets. |
+| `player_first` | String | Player's first name. |
+| `player_last` | String | Player's last name. |
+| `in_time_real` | Int64 | Game clock when the player came in, in tenths of a second of game time since the tip: a quarter is 7,200, regulation ends at 28,800 and each overtime adds 3,000. |
+| `out_time_real` | Int64 | Game clock when the player went out, on the same scale as in_time_real; the stint lasts (out_time_real - in_time_real) / 600 minutes. |
+| `player_pts` | Int64 | Points the player scored in the stint. |
+| `pt_diff` | Int64 | Team's scoring margin during the stint: its points less the opponent's. |
+| `usg_pct` | Float64 | Player's usage share in the stint, as a fraction (0.3 is 30%). |
+| `season` | Int32 | Season (Int32), keyed by its END year (2026 for 2025-26). |
+| `season_type_id` | String | NBA Stats season type code (String): "2" regular season, "4" playoffs, "5" play-in, "6" NBA Cup final. |
+| `side` | String | "home" or "away". |
+| `rotation_complete` | Boolean | Whether the team's stints cover the whole game with five players on the floor. False for about one team game in 220, where the league's feed lacks stints: filter on it before adding up minutes. |
+
+```python
+load_nba_stats_game_rotations(seasons=2025)
+```
+
+## load_nba_stats_game_hustle
+
+Release: [nba_stats_game_hustle](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_hustle) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_game_hustle/game_hustle_{season + 1}.parquet`
+
+:::caution[Coverage]
+One row per player and game from stats.nba.com's hustle box score: contested shots, deflections, screen assists, loose balls and box outs. 2015-16 is published for the playoffs only, when tracking began, and box outs start in 2017-18. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data.
+:::
+
+### Returns {#load_nba_stats_game_hustle-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | NBA Stats game id (String, 10 characters, e.g. 0022500001). |
+| `team_id` | Int64 | NBA Stats team id (Int64). |
+| `team_abbreviation` | String | Team abbreviation. |
+| `team_city` | String | City in the team's name. |
+| `player_id` | Int64 | NBA Stats player id (Int64). |
+| `player_name` | String | Player's full name. |
+| `start_position` | String | Starting position (G, F or C); an empty string for a player who came off the bench. |
+| `comment` | String | NBA Stats' note on a player; an empty string on every row so far. |
+| `minutes` | String | Minutes played as a "MM:SS" string. |
+| `pts` | Int64 | Points the player scored. |
+| `contested_shots` | Int64 | Opponent shots the player contested: contested_shots_2_pt + contested_shots_3_pt. |
+| `contested_shots_2_pt` | Int64 | Opponent two-point shots the player contested. |
+| `contested_shots_3_pt` | Int64 | Opponent three-point shots the player contested. |
+| `deflections` | Int64 | Times the player got a hand on the ball on defense on a play that was not a shot attempt. |
+| `charges_drawn` | Int64 | Offensive fouls drawn by taking a charge. |
+| `screen_assists` | Int64 | Screens that led directly to a teammate's made basket. |
+| `screen_ast_pts` | Int64 | Points teammates scored on the player's screen assists. |
+| `off_loose_balls_recovered` | Int64 | Loose balls recovered on offense; null before 2017-18, when it was not tracked. |
+| `def_loose_balls_recovered` | Int64 | Loose balls recovered on defense; null before 2017-18, when it was not tracked. |
+| `loose_balls_recovered` | Int64 | Loose balls recovered, both ends. |
+| `off_boxouts` | Int64 | Box outs on the offensive glass; null before 2017-18, when it was not tracked. |
+| `def_boxouts` | Int64 | Box outs on the defensive glass; null before 2017-18, when it was not tracked. |
+| `box_out_player_team_rebs` | Int64 | Box outs after which the player's team got the rebound; null before 2017-18, when it was not tracked. |
+| `box_out_player_rebs` | Int64 | Box outs after which the player got the rebound; null before 2017-18, when it was not tracked. |
+| `box_outs` | Int64 | Box outs, both ends; null before 2017-18, when it was not tracked. |
+| `season` | Int32 | Season (Int32), keyed by its END year (2026 for 2025-26). |
+| `season_type_id` | String | NBA Stats season type code (String): "2" regular season, "4" playoffs, "5" play-in, "6" NBA Cup final. |
+
+```python
+load_nba_stats_game_hustle(seasons=2025)
 ```

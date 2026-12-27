@@ -1,7 +1,7 @@
 ---
 title: "NFL dataset loaders — Other: model_pbp–percentiles"
 sidebar_label: "Other: model_pbp–percentiles"
-sidebar_position: 13
+sidebar_position: 15
 description: "NFL dataset loaders — Other: model_pbp–percentiles — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

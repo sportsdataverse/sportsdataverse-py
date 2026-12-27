@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, List, Optional, Tuple, Union
 import numpy as np
 import polars as pl
 
+from sportsdataverse._common import BoosterPredictor as _BoosterPredictor
 from sportsdataverse.nfl.nfl_scheme_constants import PLAYCALL_ARTIFACT
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -162,7 +163,7 @@ def playcall_features(pbp: pl.DataFrame, participation: Optional[pl.DataFrame] =
     return df.select(*_KEY_COLS, *PLAYCALL_FEATURE_ORDER, "family", "is_pass")
 
 
-def _load_playcall_booster(models_dir: Optional[str] = None):  # type: ignore[no-untyped-def]
+def _load_playcall_booster(models_dir: Optional[str] = None) -> _BoosterPredictor:
     """Load the bundled play-call booster (or from ``models_dir``)."""
     from xgboost import Booster
 

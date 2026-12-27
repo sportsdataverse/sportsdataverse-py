@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Literal, Union, overload
 import numpy as np
 import polars as pl
 
+from sportsdataverse._common import SeasonListLoader as _SeasonListLoader
 from sportsdataverse._temporal import as_date
 
 from sportsdataverse._common.league_context import MIN_COHORT_TEAMS, attach_ranks, attach_sample_sizes
@@ -379,7 +380,7 @@ _RATINGS_SCHEMA |= {f"{m}_pct": pl.Float64 for m in _RANKED_SAMPLES}
 _RATINGS_SCHEMA |= {f"{m}_n": pl.Int64 for m in _RANKED_SAMPLES}
 
 
-def _league_loaders(league_id: str):  # type: ignore[no-untyped-def]
+def _league_loaders(league_id: str) -> tuple[_SeasonListLoader, _SeasonListLoader]:
     """(schedule, team_box) loaders for a ``league_id``.
 
     ``"00"`` NBA / ``"20"`` G-League use the module-level ``load_nba_*`` (so

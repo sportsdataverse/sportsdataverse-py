@@ -37,7 +37,7 @@ Game header: competition, round, venue, officials, tip-off, both teams and the s
 | `feed` | String | Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes. |
 | `year` | Int64 | Season START year as the site stores it (2025 = 2025-26); season is the END year. |
 | `code` | Int64 | Feed/organization code repeated on every row: 546 on v2, 6 on v1; meaning unverified. |
-| `event` | Int64 | Competition type (v1 header only): 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs; null on v2. |
+| `event` | Int64 | Competition type (v1 header only): 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs; null on v2. |
 | `convention_key` | String | ConventionKey as text (key space: competition-seasons, 大会): v2 '514' = B1 2025-26, v1 102 = B3 2025-26. Key on (feed, convention_key); the feeds may number independently. |
 | `convention_class` | Int64 | Competition class code (1 on every sample); meaning unverified. |
 | `round` | Int64 | Round (節, Setu) within the competition-season; playoffs use 100+ (101). Integer. |

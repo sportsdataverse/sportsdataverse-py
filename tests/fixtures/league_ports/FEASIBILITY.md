@@ -66,6 +66,21 @@ row floors from observed values, documented in that file).
 The three `xfl_summary*.json` fixtures below average ~150 plays/game and
 drive the contract, calibration, and shim tests.
 
+## Finding 4: three XFL games with play-by-play went to overtime
+
+All 179 XFL (2020, 2023) and UFL (2024-2026) events in ESPN's event lists were
+checked on 2026-12-26. 31 XFL 2023 games carry plays; none of the 15 XFL 2020
+games or the 121 UFL games does (Finding 1 still holds for 2026). Three of the 31
+went to overtime, and none of the 2020 games did. Overtime is a shootout of
+attempts from the 5, and ESPN's rows for it are irregular:
+
+- `401517782` and `401517784`: attempts sit in the game's first drive, with no
+  spot. The four of `401517782` have no play type and no offense or defense.
+- `401517784`: ESPN has one attempt, Houston's winning one, typed
+  "Defensive 2pt Conversion" with San Antonio on offense.
+- `401517788`: all five attempts, typed "Two Point Pass", in drives of their own.
+- `end.team` is the attempting team and the clock is 0:00 on every row.
+
 ## Fixture provenance
 
 Summary capture URL shape:
@@ -79,6 +94,13 @@ Captured **2026-07-12**.
 | `xfl_summary_2.json` | xfl | 401517747 | 2023-03-12 | Orlando Guardians 16, Houston Roughnecks 44 | 140 |
 | `xfl_summary_3.json` | xfl | 401517746 | 2023-03-12 | Seattle Sea Dragons 15, San Antonio Brahmas 6 | 152 |
 | `ufl_summary.json` | ufl | 401638335 | 2024-06-01 | Birmingham Stallions 20, Michigan Panthers 19 | 0 (Finding 1) |
+| `xfl_overtime_401517782.json` | xfl | 401517782 | 2023-04-08 | St. Louis Battlehawks 21, Vegas Vipers 17 (OT) | 160 |
+| `xfl_overtime_401517784.json` | xfl | 401517784 | 2023-04-09 | Houston Roughnecks 17, San Antonio Brahmas 15 (OT) | 164 |
+| `xfl_overtime_401517788.json` | xfl | 401517788 | 2023-04-16 | DC Defenders 28, Arlington Renegades 26 (OT) | 165 |
+| `xfl_end_of_half_401517751.json` | xfl | 401517751 | 2023-04-29 | Houston Roughnecks 11, Arlington Renegades 26 | 155 |
+
+The last four files were captured **2026-12-26** and cut to
+`header` and `drives`.
 
 `nfl_parity_2023_game.parquet` — one real NFL game (`2023_01_ARI_WAS`,
 168 plays x 111 cols) in nflverse shape for the gate-(a) byte-for-byte
