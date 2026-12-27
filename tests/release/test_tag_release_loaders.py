@@ -1,4 +1,4 @@
-"""Contract tests for the loaders over the 181 release tags that had none (ACC-2026-0286, ACC-2026-0365,
+"""Contract tests for the loaders over the 187 release tags that had none (ACC-2026-0286, ACC-2026-0365,
 ACC-2026-0258, ACC-2026-0262).
 
 Covers the per-game ESPN advanced box (``load_cfb_adv_*`` / ``load_nfl_adv_*``), the NFL ESPN drives, player box
@@ -6,7 +6,7 @@ and depth charts, the CFB / NFL reference tables, the nba.com Inside the Game ta
 shot curves, the basketball percentiles, officials by season, game splits and shot lineups, the MLB depth charts, the
 college hockey group tables, the college softball ESPN crosswalk and conference tables, the CFB matchup features and line,
 the CFB / NFL Paper Index, the NFL team boxes, the NBA / WNBA gravity and leverage boards, the daily ESPN futures and
-coaches, the daily Yahoo odds, injuries and transactions, the NCAA tournament games, the NBA best stretches and
+coaches, the college adjusted breakdowns and head and assistant coaches, the daily Yahoo odds, injuries and transactions, the NCAA tournament games, the NBA best stretches and
 college-to-pro tables, the NHL EDGE season tables, the daily ESPN betting lines, injuries and transactions, the NHL
 rating and pregame tables, the NBA rotations, hustle and timeout habits, the NBA and WNBA stints, lineup units and on/off, the
 college baseball crosswalk, and the NFL season tables (wins above replacement, summaries, passing, play participants).
@@ -45,7 +45,7 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every loader under test: 181 tags (one or more loaders per tag).
+# Every loader under test: 187 tags (one or more loaders per tag).
 _TAGS = {
     "cfb": [
         "cfb_defense_vs_position",
@@ -185,6 +185,7 @@ _TAGS = {
     "mbb": [
         "espn_mbb_team_power_index",
         "mbb_team_adjustment_ledger",
+        *(f"mbb_{s}" for s in ("adjusted_breakdowns", "assistant_coaches", "head_coaches")),
         "espn_mens_college_basketball_rolling_windows",
         "espn_mens_college_basketball_percentiles",
         "espn_mens_college_basketball_official_seasons",
@@ -198,6 +199,7 @@ _TAGS = {
     ],
     "wbb": [
         "wbb_team_adjustment_ledger",
+        *(f"wbb_{s}" for s in ("adjusted_breakdowns", "assistant_coaches", "head_coaches")),
         "espn_womens_college_basketball_rolling_windows",
         "espn_womens_college_basketball_percentiles",
         "espn_womens_college_basketball_official_seasons",
@@ -307,10 +309,10 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUES) == 181
+    assert len(_TAG_LEAGUES) == 187
     for tag, leagues in _TAG_LEAGUES.items():
         assert {e["league"] for e in _NEW.values() if e["tag"] == tag} == leagues, tag
-    assert len(_FNS) == 195
+    assert len(_FNS) == 201
 
 
 @pytest.mark.parametrize("fn", _FNS)
