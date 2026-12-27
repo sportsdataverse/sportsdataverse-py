@@ -13,7 +13,9 @@ import pytest
 from sportsdataverse.cfb import CFBPlayProcess
 from sportsdataverse.errors import PlayOrderWarning
 
-pytestmark = pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+pytestmark = pytest.mark.filterwarnings(
+    "ignore:CFB game [0-9]+.*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+)
 
 
 def _process(game):
@@ -70,11 +72,23 @@ def test_no_snap_is_created_from_a_drive_result():
 
 @pytest.mark.parametrize("game", [401525495, 401525905])
 def test_early_end_marker_does_not_move_the_winning_points_onto_the_tying_score(game):
-    ot = _process(game).filter((pl.col("period") >= 5) & pl.col("scoringPlay"))
+    plays = _process(game).filter(pl.col("period") >= 5)
+    ot = plays.filter(pl.col("scoringPlay"))
     assert ot["period"].to_list() == [5, 5, 6]
     assert ot["start.homeScore"].to_list() == [27, 27, 34]
     assert ot["end.homeScore"].to_list() == [27, 34, 40]
     assert ot["end.awayScore"].to_list() == [34, 34, 34]
     for suffix in ("", "_naive"):
-        assert ot["home_wp_after" + suffix][1] == pytest.approx(ot["home_wp_before" + suffix][2])
+        if game == 401525905:
+            assert plays["period"].to_list() == [5, 5, 6, 6]
+            assert plays["period.number"].to_list() == [5, 5, 5, 6]
+            assert plays["id"][2] == 401525905105000000
+            assert plays["start.homeScore"][2] == plays["start.awayScore"][2] == 34
+            before = plays["home_wp_before" + suffix]
+            after = plays["home_wp_after" + suffix]
+            assert after[1] == pytest.approx(before[2])
+            assert before[2] < after[2]
+            assert after[2] == pytest.approx(before[3])
+        else:
+            assert ot["home_wp_after" + suffix][1] == pytest.approx(ot["home_wp_before" + suffix][2])
         assert ot["home_wp_after" + suffix][2] == 1.0

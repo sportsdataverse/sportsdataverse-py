@@ -4847,6 +4847,37 @@ def _ot_reply_offenses(df: pl.DataFrame, groups: list[list[int]], events: list[i
     return [first, second]
 
 
+def _restore_ot_penalty(
+    df: pl.DataFrame, summary: list, ot: list[int], drive: list, scoring: list
+) -> tuple[pl.DataFrame, pl.Series | None]:
+    """Return a penalty to the winning drive when both drive boundaries and the tied score agree.
+
+    In 401525905 the foul at the BYU 11 has the first overtime ID, yet its
+    drive starts and ends in OT2 and the tied board already includes both OT1 scores.
+    """
+    if not {"drive.start.period.number", "drive.end.period.number", "start.pos_team.id"} <= set(df.columns):
+        return df, None
+    foul, first, tying, winner = ot
+    if ot != list(range(df.height - 4, df.height)) or df["type.text"][foul] != "Penalty":
+        return df, None
+    d = drive[first]
+    if d is None or [drive[i] for i in ot] != [d + 2, d, d + 1, d + 2]:
+        return df, None
+    if any(df[f"drive.{edge}.period.number"][foul] != 6 for edge in ("start", "end")):
+        return df, None
+    team = df["start.pos_team.id"].to_list()
+    if team[foul] != team[tying] or team[winner] != team[tying]:
+        return df, None
+    tie = df["homeScore"][tying]
+    if tie is None or any(df[key][i] != tie for i in (foul, tying) for key in ("homeScore", "awayScore")):
+        return df, None
+    order = [*range(foul), first, tying, foul, winner]
+    if not _verified_ot_ledger(df, summary, order, scoring, [team[first], team[tying]], ot_scores=3):
+        return df, None
+    labels = df["period.number"]
+    return df[order], pl.Series("period", [*labels.head(foul), 5, 5, 6, 6], dtype=labels.dtype)
+
+
 def _restore_ot_reply(df: pl.DataFrame, summary: list | None) -> tuple[pl.DataFrame, pl.Series | None]:
     """Recover a second overtime when the only OT2 label is the opening team's late-filed score.
 
@@ -4866,6 +4897,8 @@ def _restore_ot_reply(df: pl.DataFrame, summary: list | None) -> tuple[pl.DataFr
     if sum(labels[i] > 5 for i in ot) != 1:
         return df, None
     drive = df["drive.id"].cast(pl.Int64, strict=False).to_list()
+    if len(ot) == 4 and ot[1:] == events:
+        return _restore_ot_penalty(df, summary, ot, drive, scoring)
     ids = list(dict.fromkeys(drive[i] for i in ot))
     if len(ids) != 4 or None in ids or ids != list(range(ids[0], ids[0] + 4)):
         return df, None
@@ -5937,9 +5970,18 @@ def _team_timeout_windows(plays: pl.DataFrame, season: int, init: dict) -> tuple
     ot_window = pl.min_horizontal(ot_period, pl.lit(shared_from_period)) if season >= shared_from_season else ot_period
     window = pl.when(period <= 2).then(1).when(period <= 4).then(2).otherwise(ot_window)
     allotted = pl.when(period <= 4).then(3).otherwise(1)
-    repeat = (pl.col("text") == pl.col("text").shift(1)).fill_null(False)
     automatic = _two_minute_timeout(season)
+    repeated = (pl.col("text") == pl.col("text").shift(1)).fill_null(False)
+    if season >= TWO_MINUTE_TIMEOUT_FROM and "wallclock" in plays.columns:
+        # ESPN can name the same team on the media break and its subsequent timeout.
+        # Require at least two real minutes between records (Florida 401856759,
+        # UAB 401862776). Short, missing and reversed timestamps remain duplicates.
+        wall = pl.col("wallclock").cast(pl.Utf8).str.to_datetime("%Y-%m-%dT%H:%M:%S%.f%#z", strict=False)
+        separate = (wall.diff().dt.total_seconds() >= 120) & (period == period.shift(1))
+        repeated = repeated & ~(automatic.shift(1) & separate).fill_null(False)
+    repeat = pl.col("_repeat_timeout")
     plays = plays.with_columns(
+        repeated.alias("_repeat_timeout"),
         (pl.col("homeTimeoutCalled") & (automatic == False)).alias("homeTimeoutCalled"),
         (pl.col("awayTimeoutCalled") & (automatic == False)).alias("awayTimeoutCalled"),
     )
@@ -5965,7 +6007,7 @@ def _team_timeout_windows(plays: pl.DataFrame, season: int, init: dict) -> tuple
         (allotted - (home_used.cum_sum() - home_used).over(window)).clip(lower_bound=0).alias("start.homeTeamTimeouts"),
         (allotted - (away_used.cum_sum() - away_used).over(window)).clip(lower_bound=0).alias("start.awayTeamTimeouts"),
     )
-    return timed, timeouts
+    return timed.drop("_repeat_timeout"), timeouts
 
 
 def _play_clock_and_possession(plays: pl.DataFrame, init: dict) -> tuple[pl.DataFrame, int | None]:

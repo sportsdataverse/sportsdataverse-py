@@ -19,6 +19,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb import CFBPlayProcess
+from sportsdataverse.cfb.cfb_pbp import _team_timeout_windows
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -39,7 +40,9 @@ def _run(game_id: int) -> CFBPlayProcess:
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
 # tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it.
-@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+@pytest.mark.filterwarnings(
+    "ignore:CFB game [0-9]+.*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+)
 @pytest.mark.parametrize(
     ("game_id", "rows"),
     [
@@ -60,18 +63,24 @@ def test_the_two_minute_timeout_charges_nobody(game_id: int, rows: list[int]) ->
     assert not charged & set(rows)
 
 
-@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+@pytest.mark.filterwarnings(
+    "ignore:CFB game [0-9]+.*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+)
 def test_a_real_third_timeout_after_it_counts_again() -> None:
     """Texas's last timeout of 401856682 was dropped: the two-minute row had used up its third."""
     assert _run(401856682).json["timeouts"][251]["2"] == [401856682479, 401856682733, 401856682847]
 
 
-@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+@pytest.mark.filterwarnings(
+    "ignore:CFB game [0-9]+.*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+)
 def test_no_logged_row_no_change() -> None:
     assert _run(401628334).json["timeouts"][30]["2"] == [401628334104907401, 401628334104915401]
 
 
-@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+@pytest.mark.filterwarnings(
+    "ignore:CFB game [0-9]+.*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+)
 @pytest.mark.parametrize(
     ("game", "timeout"),
     [
@@ -88,3 +97,23 @@ def test_a_real_team_timeout_is_still_charged(game, timeout):
     assert row["homeTimeoutCalled"] != row["awayTimeoutCalled"]
     side = "home" if row["homeTimeoutCalled"] else "away"
     assert row[f"start.{side}TeamTimeouts"] == row[f"end.{side}TeamTimeouts"] + 1
+
+
+@pytest.mark.parametrize(
+    ("game", "side", "charged"),
+    [
+        ("401856759", "away", [401856759729]),  # Florida after 243 seconds
+        ("401862776", "away", [401862776789]),  # UAB after 204 seconds
+        ("401866408", "home", []),  # same Eastern Michigan record again after 12 seconds
+    ],
+)
+def test_team_can_call_timeout_after_identically_named_break(game, side, charged):
+    pair = json.loads((FIX / "timeout_pairs.json").read_bytes())[game]
+    plays = pl.DataFrame(pair["plays"])
+    init = pair["init"]
+    timed, timeouts = _team_timeout_windows(plays, pair["season"], init)
+    assert timeouts[init[f"{side}TeamId"]]["2"] == charged
+    assert timed[f"end.{side}TeamTimeouts"].to_list() == [3, 3 - len(charged)]
+    # Without elapsed-time evidence, keep the original repeat guard.
+    _, unknown = _team_timeout_windows(plays.drop("wallclock"), pair["season"], init)
+    assert unknown[init[f"{side}TeamId"]]["2"] == []

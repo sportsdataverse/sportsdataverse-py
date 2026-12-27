@@ -438,3 +438,9 @@ shows a touchdown's score on the 23 plays before it.
   The published def_pos_team_id is named def_pos_team inside the parser.
   These are the solo and shared tackles, participant control and repeated
   carries used by the tests. Pass complete game frames in production.
+
+- `timeout_pairs.json` retains consecutive timeout inputs to
+  `_team_timeout_windows` from cfbfastR-cfb-raw at `e0ad1de26566`,
+  games 401856759, 401862776 and 401866408. The NCAA fourth-quarter
+  play records at ncaa-mfb-football-data `e95e035c0e9e` name Florida
+  and UAB at the break. The Eastern Michigan control lists only Other.

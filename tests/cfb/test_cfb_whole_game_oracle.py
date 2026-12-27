@@ -459,18 +459,18 @@ def test_first_half_kickoff_team_received_the_second_half_kickoff(game_id):
 
 
 def test_the_second_half_oracle_covers_the_fallback_captures():
-    """Guard the guard: 124 captures checked, 36 of them without an opening kickoff in period 1."""
-    assert len(_RECEIVER_DEFINED) == 124
+    """Guard the guard: 130 captures checked, 36 of them without an opening kickoff in period 1."""
+    assert len(_RECEIVER_DEFINED) == 130
     fallback = [FEEDS[g] for g in _RECEIVER_DEFINED if g not in _KICKOFF_DEFINED]
     assert len(fallback) == 36
     assert {f.second_half_receiver == f.home_id for f in fallback} == {True, False}
 
 
 def test_the_kickoff_oracle_covers_the_captures_it_should():
-    """Guard the guard: the feed names the opening kicker on 90 of the 133 captures, 44 of them home."""
+    """Guard the guard: the feed names the opening kicker on 96 of the 139 captures, 47 of them home."""
     kicked = [FEEDS[g] for g in _KICKOFF_DEFINED]
-    assert len(kicked) == 90
-    assert sum(1 for f in kicked if f.opening_kicker == f.home_id) == 44
+    assert len(kicked) == 96
+    assert sum(1 for f in kicked if f.opening_kicker == f.home_id) == 47
     # 400547866 (Kansas @ West Virginia, 2014): the away team kicks, the home team receives
     assert FEEDS[400547866].opening_kicker == 2305
     # 400559176 (West Alabama @ Jacksonville State, 2014): ESPN files the kickoff under the receiver,

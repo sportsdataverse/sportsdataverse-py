@@ -12,7 +12,9 @@ import pytest
 from sportsdataverse.cfb import CFBPlayProcess
 
 
-@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+@pytest.mark.filterwarnings(
+    "ignore:CFB game [0-9]+.*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+)
 def test_made_field_goal_hands_off_to_the_penalty_before_enforcement():
     with gzip.open(Path(__file__).parent / "fixtures/summary_401762792.json.gz", "rt", encoding="utf8") as f:
         proc = CFBPlayProcess(gameId=401762792, join_participants=False)
