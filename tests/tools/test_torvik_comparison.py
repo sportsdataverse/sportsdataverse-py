@@ -13,6 +13,7 @@ import numpy as np
 import polars as pl
 import pytest
 
+from sportsdataverse.mbb.mbb_college_season import college_teams
 from sportsdataverse.mbb.torvik_timemachine import _read_bundle
 from tools.models.mbb_prediction import torvik_comparison as tc
 
@@ -112,11 +113,38 @@ def test_an_old_row_is_not_used(daily: pl.DataFrame) -> None:
     assert used == {1: True, 2: True, 3: True, 4: False}
 
 
-def test_games_finished_before_the_date(seasons: dict[int, pl.DataFrame]) -> None:
-    g = tc.played_before(pl.read_parquet(FIX / "bb_college_season" / "mbb_schedule_2025.parquet").filter("completed"))
-    duke = g.filter((pl.col("home_team_id") == DUKE) | (pl.col("away_team_id") == DUKE)).sort("date")
-    n = [h if t == DUKE else a for t, h, a in duke.select("home_team_id", "home_before", "away_before").iter_rows()]
-    assert n == list(range(duke.height)) and duke.height == 39
+def _finished(year: int) -> pl.DataFrame:
+    return pl.read_parquet(FIX / "bb_college_season" / f"mbb_schedule_{year}.parquet").filter("completed")
+
+
+def test_every_finished_game_counts_as_t_ranks_record_does(daily: pl.DataFrame) -> None:
+    """T-Rank's records on real days equal our counts, and a game against a team outside Division I counts.
+
+    Observed: Auburn, Duke and Houston on January 31, 2025, 20 games each. On opening day 2024-25 T-Rank has 314 teams with one
+    game (``torvik_ratings_daily``'s docstring); our schedule has 314 Division I teams playing, 232 of them each other.
+    """
+    finished = _finished(2025)
+    feb1 = finished.filter(pl.col("date") == datetime.date(2025, 2, 1))
+    at = tc.played_before(feb1, finished)
+    ours = dict(
+        [*at.select("home_team_id", "home_before").iter_rows(), *at.select("away_team_id", "away_before").iter_rows()]
+    )
+    rows = daily.filter(pl.col("rated_on") == datetime.date(2025, 1, 31)).select("team_id", "counted")
+    assert rows.height == 3
+    for team, counted in rows.iter_rows():
+        assert ours[team] == counted, team
+
+    d1 = set(college_teams(finished)["team_id"].to_list())
+    first = finished.filter(pl.col("date") == finished["date"].min())
+    playing = [t for s in ("home", "away") for t in first[f"{s}_team_id"].to_list() if t in d1]
+    second = finished.filter(pl.col("date") > finished["date"].min())
+    after = tc.played_before(second, finished)
+    once: dict[str, int] = {}
+    for s in ("home", "away"):
+        for team, date, n in after.sort("date").select(f"{s}_team_id", "date", f"{s}_before").iter_rows():
+            once[team] = min(once.get(team, 99), n)
+    assert len(set(playing)) == 314
+    assert all(once[t] == 1 for t in playing if t in once)
 
 
 def test_the_comparison_is_fair_to_both_sides(seasons: dict[int, pl.DataFrame]) -> None:
@@ -141,6 +169,50 @@ def test_the_comparison_is_fair_to_both_sides(seasons: dict[int, pl.DataFrame]) 
     # T-Rank stands in for itself: no difference, and a mix adds nothing
     same = tc.compare(*(g.with_columns(pl.col("today").alias("torvik")) for g in (fit, test)))
     assert same["ours_minus_other"]["change"] == 0 and same["ours_minus_other"]["verdict"] == "no clear difference"
+
+
+def test_the_range_treats_a_day_as_one_unit(seasons: dict[int, pl.DataFrame]) -> None:
+    fit, test = seasons[2024], seasons[2025]
+    at_home = (~test["neutral_site"].to_numpy()).astype(float)
+    won = test["margin"].to_numpy() > 0
+    loss = {}
+    for c in ("today", "torvik"):
+        p = tc.fit_scale(fit, (c,)).prob(test.select(c).to_numpy(), at_home)
+        loss[c] = -np.log(np.where(won, p, 1 - p))
+    d = loss["today"] - loss["torvik"]
+    off = (
+        pl.DataFrame({"date": test["date"], "d": d - d.mean()}).group_by("date").agg(pl.col("d").sum())["d"].to_numpy()
+    )
+    se = np.sqrt(len(off) / (len(off) - 1) * (off**2).sum()) / len(d)
+    low, high = tc.compare(fit, test)["ours_minus_other"]["range"]
+    assert high - low == pytest.approx(2 * 1.959964 * se, abs=2e-5)
+    assert high - low != pytest.approx(2 * 1.959964 * d.std() / np.sqrt(len(d)), abs=2e-5)
+
+
+def test_the_report_counts_rows_that_know_more_or_less(
+    seasons: dict[int, pl.DataFrame], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real 2024 and 2025 games with day-before rows, then three groups moved: a game ahead, a game behind and an old row."""
+    monkeypatch.setattr(tc, "FIT", 2024)
+    monkeypatch.setattr(tc, "TEST", (2025,))
+    frames = {}
+    for year, g in seasons.items():
+        g = tc.played_before(g, _finished(year)).with_row_index("i")
+        i = pl.col("i")
+        frames[year] = g.with_columns(
+            (pl.col("home_before") + i.is_between(0, 9)).alias("home_counted"),
+            (pl.col("away_before") - i.is_between(10, 29)).alias("away_counted"),
+            (pl.col("date") - pl.duration(days=1)).cast(pl.Date).alias("home_rated_on"),
+            (pl.col("date") - pl.when(i.is_between(30, 34)).then(3).otherwise(1) * pl.duration(days=1))
+            .cast(pl.Date)
+            .alias("away_rated_on"),
+        )
+    out = tc.run(frames)
+    for row, year in zip(out["coverage"], (2024, 2025), strict=True):
+        assert row["games"] == row["with_torvik"] == frames[year].height
+        assert (row["ahead"], row["behind"], row["old_row"]) == (10, 20, 5)
+    assert out["result"]["ours_minus_other"]["games"] == frames[2025].height
+    assert out["same_games"]["ours_minus_other"]["games"] == frames[2025].height - 35
 
 
 def test_the_result_stays_out_of_the_repository(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

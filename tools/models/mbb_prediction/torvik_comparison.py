@@ -7,7 +7,8 @@ A comparison only: it changes no rating and sets no gate. Written down before th
   day's games, so the row of the game day itself is never read.
 * **Games.** The same finished Division I games for both, 2023 to 2026.
 * **Scale.** Each rating's points of margin per point of gap, its home edge and its win probability spread are fitted the
-  same way on 2022 alone, so neither side gains from constants fitted on a scored season (ours were fitted on 2024).
+  same way on 2022 alone, not taken from the shipped ones, which were fitted on 2024. Two things inside our rating were still
+  chosen with scored seasons in view: its home edge (2024) and the prior's conference target (2023 to 2026).
 * **Measure.** Log loss of the home win probability, ours minus Torvik's, with a 95% range clustered by date. "Better" or
   "worse" needs the whole range on one side of zero. Margin error, each season and each part of the season are reported beside it,
   and so is a mix of both ratings, whose gain over ours alone says how much Torvik's knows that ours does not.
@@ -170,14 +171,19 @@ def compare(fit: pl.DataFrame, test: pl.DataFrame, ours: str = "today", other: s
     }
 
 
-def played_before(games: pl.DataFrame) -> pl.DataFrame:
-    """``games`` plus ``home_before`` and ``away_before``: the games of this frame each side finished before the date."""
-    sides = pl.concat(games.select("date", pl.col(f"{s}_team_id").alias("team_id")) for s in ("home", "away"))
+def played_before(games: pl.DataFrame, finished: pl.DataFrame) -> pl.DataFrame:
+    """``games`` plus ``home_before`` and ``away_before``: how many of ``finished`` each side played before the date.
+
+    ``finished`` holds every finished game, those against teams outside Division I too: T-Rank's records count them.
+    """
+    sides = pl.concat(finished.select("date", pl.col(f"{s}_team_id").alias("team_id")) for s in ("home", "away"))
     day = sides.group_by("team_id", "date").len().sort("team_id", "date")
-    count = day.with_columns((pl.col("len").cum_sum().over("team_id") - pl.col("len")).cast(pl.Int64).alias("n"))
+    count = day.select(
+        "team_id", "date", (pl.col("len").cum_sum().over("team_id") - pl.col("len")).cast(pl.Int64).alias("n")
+    )
     for side in ("home", "away"):
         names = {"team_id": f"{side}_team_id", "n": f"{side}_before"}
-        games = games.join(count.drop("len").rename(names), on=[f"{side}_team_id", "date"], how="left", validate="m:1")
+        games = games.join(count.rename(names), on=[f"{side}_team_id", "date"], how="left", validate="m:1")
     return games
 
 
@@ -186,34 +192,46 @@ def season_games(season: int, bundles: Path, cache: Path) -> pl.DataFrame:
     from sportsdataverse.mbb.mbb_loaders import load_mbb_team_crosswalk
 
     rated = rate_season("mbb", season, (), 1.0, cache)
-    ids = load_season("mbb", season, cache).schedule.select("game_id", "home_team_id", "away_team_id")
-    games = played_before(rated.join(ids, on="game_id", how="left", validate="1:1"))
+    schedule = load_season("mbb", season, cache).schedule
+    ids = schedule.select("game_id", "home_team_id", "away_team_id")
+    finished = schedule.filter(pl.col("completed") == True)  # noqa: E712
+    games = played_before(rated.join(ids, on="game_id", how="left", validate="1:1"), finished)
     daily = daily_ratings(bundles / f"{season}_team_results_daily.zip", load_mbb_team_crosswalk([season]))
     return before_game(games, daily)
 
 
 def run(frames: dict[int, pl.DataFrame]) -> dict[str, object]:
-    """The comparison, its coverage, and the same comparison on the games where Torvik's record had not run ahead of ours.
+    """The comparison, each season's coverage, and the comparison again on the games both ratings knew equally well.
 
-    A record ahead of our count on the day before a game would mean the row already holds the game, or one we lack.
+    ``ahead`` counts games where a side's T-Rank record held more games than it had finished before the date, which would mean
+    the row knows the game itself or one our schedule lacks; ``behind`` those where it held fewer, and ``old_row`` those read
+    from a row more than a day old. ``same_games`` keeps the games with equal counts on both sides and rows of the day before.
     """
     every = pl.concat(frames.values())
-    both = every.drop_nulls(["today", "torvik"])
-    level = both.filter(
-        (pl.col("home_counted") <= pl.col("home_before")) & (pl.col("away_counted") <= pl.col("away_before"))
+    more = [pl.col(f"{s}_counted") > pl.col(f"{s}_before") for s in ("home", "away")]
+    fewer = [pl.col(f"{s}_counted") < pl.col(f"{s}_before") for s in ("home", "away")]
+    old = [(pl.col("date") - pl.col(f"{s}_rated_on")).dt.total_days() > 1 for s in ("home", "away")]
+    both = every.drop_nulls(["today", "torvik"]).with_columns(
+        pl.any_horizontal(more).alias("ahead"),
+        pl.any_horizontal(fewer).alias("behind"),
+        pl.any_horizontal(old).alias("old_row"),
     )
+    level = both.filter(~pl.any_horizontal("ahead", "behind", "old_row"))
 
     def split(g: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         return g.filter(pl.col("season") == FIT), g.filter(pl.col("season").is_in(TEST))
 
-    count = every.group_by("season").agg(pl.len().alias("games"), pl.col("torvik").count().alias("with_torvik"))
-    ahead = both.join(level, on="game_id", how="anti").group_by("season").len()
-    count = count.join(ahead, on="season", how="left").with_columns(pl.col("len").fill_null(0).alias("record_ahead"))
+    count = every.group_by("season").agg(pl.len().alias("games"))
+    seen = both.group_by("season").agg(
+        pl.len().alias("with_torvik"),
+        pl.min_horizontal("home_rated_on", "away_rated_on").min().cast(pl.Utf8).alias("first_row_used"),
+        *(pl.col(c).sum() for c in ("ahead", "behind", "old_row")),
+    )
     return {
         "fit_season": FIT,
-        "coverage": count.drop("len").sort("season").to_dicts(),
+        "coverage": count.join(seen, on="season", how="left").sort("season").to_dicts(),
         "result": compare(*split(both)),
-        "record_not_ahead": compare(*split(level)),
+        "same_games": {"games": level.height, **compare(*split(level))},
     }
 
 
@@ -225,6 +243,7 @@ def main() -> None:
     args = ap.parse_args()
     if args.out.resolve().is_relative_to(REPO):
         sys.exit("--out must be outside this repository: T-Rank results are not published")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
     result = run({s: season_games(s, args.bundles, args.dir) for s in (FIT, *TEST)})
     args.out.write_text(json.dumps(result, indent=1) + "\n")
     print(args.out)
