@@ -7,6 +7,7 @@ published its overtime line changes, so its five overtime minutes are missing fr
 
 from __future__ import annotations
 
+import importlib
 from pathlib import Path
 
 import polars as pl
@@ -145,6 +146,27 @@ def test_shots_after_a_shift_match_a_recount(pbp: pl.DataFrame, shots: pl.DataFr
                     want[int(i)][0 if home == side[int(i)] else 1] += 1
     assert {i: tuple(v) for i, v in want.items()} == got
     assert sum(v[0] + v[1] for v in want.values()) > 20
+
+
+def test_a_shift_that_ends_on_a_periods_last_second_belongs_to_that_period(shots: pl.DataFrame) -> None:
+    """Off at 1200, the last second of the first period and the time of the second one's first play."""
+    module = importlib.import_module("sportsdataverse.nhl.nhl_on_ice")
+    game = shots["game_id"][0]
+    plays = pl.DataFrame({"game_id": [game] * 3, "period": [1, 2, 2], "game_seconds": [0, 1200, 1203]})
+    shot = shots.filter("is_home")[0].with_columns(
+        period=pl.lit(2, dtype=pl.Int64),
+        game_seconds=pl.lit(1203, dtype=pl.Int64),
+        sit_for=pl.lit("5v5"),
+        sit_against=pl.lit("5v5"),
+    )
+
+    def after(t: int) -> pl.DataFrame:
+        fly = module._ZONES.index("fly")
+        shift = pl.DataFrame({"game_id": [game], "player_id": [9], "home": [True], "t1": [t], "z1": [fly]})
+        return module._after_shifts(shift, plays, shot)
+
+    assert after(1200).height == 0
+    assert after(1201).filter(pl.col("situation") == "all")["after_shift_for_shot_attempts"].to_list() == [1]
 
 
 def test_a_delayed_penalty_is_filed_under_the_play_it_was_called_on(games: pl.DataFrame) -> None:

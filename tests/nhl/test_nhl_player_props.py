@@ -6,6 +6,7 @@ import importlib
 
 import numpy as np
 import polars as pl
+from polars.testing import assert_frame_equal
 
 from sportsdataverse.nhl.nhl_player_props import _eb_shrink, _p_over, nhl_player_props
 
@@ -164,3 +165,20 @@ def test_props_join_the_nhl_parser_frames_on_player_id(monkeypatch):
     assert props.schema["game_id"] == pl.Int64
     joined = props.join(box.select("player_id", "sog"), on="player_id", how="inner")
     assert joined.height == props.height == box.height
+
+
+def test_each_game_reads_its_own_seasons_ratings(monkeypatch):
+    """The PWHL's ratings hold a row per team and season: the last season asked for used to win for every game."""
+    monkeypatch.setattr(_props_mod, "load_nhl_skater_boxscores", lambda seasons: _mini_boxscores())
+    now = _mini_ratings(2024)
+    other = now.with_columns(season=pl.lit(2025, dtype=pl.Int64), adj_xga=pl.col("adj_xga").reverse() + 1)
+    monkeypatch.setattr(_props_mod, "nhl_team_ratings", lambda seasons, **kw: now)
+    want = nhl_player_props(2024, stats=("shots",))
+    monkeypatch.setattr(_props_mod, "nhl_team_ratings", lambda seasons, **kw: pl.concat([now, other]))
+    assert_frame_equal(nhl_player_props([2024, 2025], stats=("shots",)), want)
+    # the NHL's boxes write the season with both years, its ratings with the ending one
+    both_years = _mini_boxscores().with_columns(season=pl.lit(20232024, dtype=pl.Int64))
+    monkeypatch.setattr(_props_mod, "load_nhl_skater_boxscores", lambda seasons: both_years)
+    got = nhl_player_props([2024, 2025], stats=("shots",))
+    assert got["season"].unique().to_list() == [20232024]
+    assert_frame_equal(got.drop("season"), want.drop("season"))
