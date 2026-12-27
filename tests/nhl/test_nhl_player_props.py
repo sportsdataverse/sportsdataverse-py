@@ -176,3 +176,9 @@ def test_each_game_reads_its_own_seasons_ratings(monkeypatch):
     want = nhl_player_props(2024, stats=("shots",))
     monkeypatch.setattr(_props_mod, "nhl_team_ratings", lambda seasons, **kw: pl.concat([now, other]))
     assert_frame_equal(nhl_player_props([2024, 2025], stats=("shots",)), want)
+    # the NHL's boxes write the season with both years, its ratings with the ending one
+    both_years = _mini_boxscores().with_columns(season=pl.lit(20232024, dtype=pl.Int64))
+    monkeypatch.setattr(_props_mod, "load_nhl_skater_boxscores", lambda seasons: both_years)
+    got = nhl_player_props([2024, 2025], stats=("shots",))
+    assert got["season"].unique().to_list() == [20232024]
+    assert_frame_equal(got.drop("season"), want.drop("season"))
