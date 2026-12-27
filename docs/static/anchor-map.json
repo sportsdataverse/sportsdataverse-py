@@ -10346,6 +10346,7 @@
   "nhl_player_projection": "analytics",
   "nhl_player_props": "analytics",
   "nhl_predict_games": "analytics",
+  "nhl_projected_starters": "analytics",
   "nhl_records_coach_milestone_wins": "nhl-records",
   "nhl_records_comeback_wins": "nhl-records",
   "nhl_records_consecutive_goal_seasons": "nhl-records",

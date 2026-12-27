@@ -98258,6 +98258,17 @@ nhl_player_projection:
   shots_on_goal_per_60: Shots on goal projected per 60 minutes of his ice time.
   hits_per_60: Hits projected per 60 minutes of his ice time.
   blocked_shots_per_60: Blocked shots projected per 60 minutes of his ice time.
+nhl_projected_starters:
+  season: Season's end year (2027 for 2026-27).
+  game_id: NHL game id (e.g. 2026020001).
+  game_date: Date of the game.
+  team: Abbreviation of the team whose goalie this is (e.g. "NJD").
+  opp_team: Abbreviation of the opponent (e.g. "BUF").
+  is_home: True when the goalie's team is the home team.
+  player_id: NHL player id of the candidate goalie.
+  player_name: The goalie's name as the boxscores print it (e.g. "J. Markstrom").
+  start_prob: Original model probability for the selected player.
+  starter_source: ESPN report status (Confirmed or Expected) or model for the first choice without a report.
 nhl_starting_goalies:
   season: Season's end year (2027 for 2026-27).
   game_id: NHL game id (e.g. 2026020001).

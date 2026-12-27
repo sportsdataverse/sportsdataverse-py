@@ -16,7 +16,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from sportsdataverse.nhl.nhl_player_props import nhl_goalie_saves
+from sportsdataverse.nhl import nhl_goalie_saves, nhl_projected_starters
 from sportsdataverse.nhl.nhl_starting_goalies import (
     _SCHEMA,
     FEATURE_NAMES,
@@ -199,3 +199,94 @@ def test_card_describes_the_shipped_booster():
     assert card["sha256"] == hashlib.sha256(raw).hexdigest()
     assert tuple(card["features"]) == FEATURE_NAMES
     assert card["training_seasons"][1] < card["gate_holdout_seasons"][1]
+
+
+@pytest.fixture(scope="module")
+def snapshots():
+    return pl.read_parquet(FIXTURES.parent / "nhl_pregame" / "nhl_pregame_snapshots_2027.parquet")
+
+
+@pytest.fixture(scope="module")
+def slate(goalies, snapshots):
+    return goalies.filter(pl.col("game_id").is_in(snapshots["game_id"].unique().to_list()))
+
+
+def test_pregame_reports_select_a_pair_and_flow_through_saves(slate, snapshots, box):
+    # The four Confirmed goalies and two Expected goalies still visible an hour out
+    # started all three games in the released boxes. Colorado and Anaheim differ
+    # from the choice model. Earlier puck drops have no report yet at that lead.
+    hour = pl.col("start_time_utc") - pl.duration(hours=1)
+    picks = nhl_projected_starters(slate.drop("started"), snapshots, as_of=hour)
+    assert picks.height == 28 and "started" not in picks.columns
+    confirmed = picks.filter(pl.col("starter_source") == "Confirmed")
+    assert set(confirmed.select("team", "player_id").rows()) == {
+        ("MTL", 8484170),
+        ("COL", 8478406),
+        ("ANA", 8476316),
+        ("SJS", 8477968),
+    }
+    model = nhl_projected_starters(slate, snapshots, as_of=pl.col("start_time_utc") - pl.duration(hours=3))
+    assert model["starter_source"].unique().to_list() == ["model"]
+    assert model.filter(pl.col("team") == "COL")["player_id"].item() == 8475809
+    assert model.filter(pl.col("team") == "ANA")["player_id"].item() == 8478024
+    assert picks.filter(pl.col("starter_source") == "model").equals(
+        model.join(confirmed, on=SIDE, how="anti").sort("game_date", "game_id", "is_home")
+    )
+    assert picks.join(slate, on=[*SIDE, "player_id", "start_prob"], how="anti").is_empty()
+    all_picks = nhl_projected_starters(slate, snapshots, as_of=hour, include_expected=True)
+    named = all_picks.filter(pl.col("starter_source") != "model")
+    assert named.height == 6
+    assert named.join(slate.filter("started"), on=[*SIDE, "player_id"], how="anti").is_empty()
+
+    saves = nhl_goalie_saves(2027, starters=picks, load_goalie_boxscores=lambda _: box)
+    assert saves.height == 28
+    # For the reported four this is the same set of goalies and the same saves
+    # forecast as projecting from all observed starters, without using the result.
+    official = nhl_goalie_saves(2027, load_goalie_boxscores=lambda _: box)
+    for df in (saves, official):
+        assert df.join(confirmed, on=[*SIDE, "player_id"], how="semi").height == 4
+    assert (
+        saves.join(confirmed, on=SIDE, how="semi")
+        .sort(SIDE)
+        .equals(official.join(confirmed, on=SIDE, how="semi").sort(SIDE))
+    )
+
+
+def test_reports_must_be_known_before_puck_drop(slate, snapshots):
+    first = dt.datetime(2026, 11, 26, 0, 10, 47, tzinfo=dt.timezone.utc)
+    previous = nhl_projected_starters(slate, snapshots, as_of=first - dt.timedelta(seconds=1))
+    assert previous["starter_source"].unique().to_list() == ["model"]
+    picks = nhl_projected_starters(slate, snapshots, as_of=first)
+    assert picks.filter(pl.col("team") == "MIN")["starter_source"].item() == "Confirmed"
+    # Winnipeg's confirmation appeared only after the game began.
+    assert picks.filter(pl.col("team") == "WPG")["player_id"].item() == 8479973
+    at_start = nhl_projected_starters(slate, snapshots, as_of=pl.col("start_time_utc"))
+    assert at_start.equals(previous)
+    with pytest.raises(ValueError, match="timezone-aware"):
+        nhl_projected_starters(slate, snapshots, as_of=first.replace(tzinfo=None))
+
+
+def test_reports_require_a_candidate_and_both_sides(slate, snapshots):
+    # No Colorado candidate with the reported id. Seattle has no opponent forecast.
+    partial = slate.filter(pl.col("player_id") != 8478406, pl.col("team") != "CHI")
+    hour = pl.col("start_time_utc") - pl.duration(hours=1)
+    picks = nhl_projected_starters(partial, snapshots, as_of=hour)
+    assert "SEA" not in picks["team"].to_list()
+    assert picks.filter(pl.col("team") == "COL").select("player_id", "starter_source").rows() == [(8475809, "model")]
+    assert nhl_projected_starters(slate.clear(), snapshots, as_of=hour).schema == picks.schema
+
+
+def test_report_changes_and_conflicting_selections(goalies):
+    snapshots = pl.read_parquet(FIXTURES.parent / "nhl_pregame" / "goalies_2026020403.parquet")
+    game = goalies.filter(pl.col("game_id") == 2026020403)
+    change = dt.datetime(2026, 11, 27, 18, 0, 10, tzinfo=dt.timezone.utc)
+    early = nhl_projected_starters(game, snapshots, as_of=change - dt.timedelta(seconds=1), include_expected=True)
+    late = nhl_projected_starters(game, snapshots, as_of=change, include_expected=True)
+    assert early.filter(pl.col("team") == "DAL").select("player_id", "starter_source").rows() == [(8479979, "Expected")]
+    assert late.filter(pl.col("team") == "DAL").select("player_id", "starter_source").rows() == [(8479193, "Confirmed")]
+    # Selecting each interval at its own start includes two Dallas ids. Neither
+    # may override the forecast when the observations disagree.
+    conflict = nhl_projected_starters(game, snapshots, as_of=pl.col("valid_from"))
+    baseline = nhl_projected_starters(game, snapshots.clear(), as_of=change)
+    assert baseline.height == 2 and baseline["starter_source"].unique().to_list() == ["model"]
+    assert conflict.equals(baseline)
