@@ -14886,6 +14886,8 @@ load_mlb_leverage_index:
   type: Int64
 - name: score_diff_bucket
   type: Int64
+- name: scheduled_innings
+  type: Int64
 - name: leverage_index
   type: Float64
 - name: n
@@ -15494,6 +15496,8 @@ load_mlb_we_table:
 - name: outs_start
   type: Int64
 - name: score_diff_bucket
+  type: Int64
+- name: scheduled_innings
   type: Int64
 - name: home_win_exp
   type: Float64

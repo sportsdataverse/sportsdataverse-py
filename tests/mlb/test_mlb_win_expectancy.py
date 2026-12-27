@@ -4,7 +4,12 @@ import polars as pl
 import pytest
 
 from sportsdataverse.mlb.mlb_run_expectancy import pbp_base_out_states
-from sportsdataverse.mlb.mlb_win_expectancy import build_we_table, mlb_win_expectancy, mlb_win_probability_added
+from sportsdataverse.mlb.mlb_win_expectancy import (
+    build_we_table,
+    leverage_index,
+    mlb_win_expectancy,
+    mlb_win_probability_added,
+)
 
 
 def _blowout_pbp():
@@ -57,6 +62,7 @@ def test_we_table_and_lopsided_state_near_extremes():
         "base_state",
         "outs_start",
         "score_diff_bucket",
+        "scheduled_innings",
         "home_win_exp",
         "n",
     }
@@ -105,3 +111,70 @@ def test_win_expectancy_is_null_for_a_pa_with_no_score_or_state():
     we = add_home_win_exp(states)["home_win_exp"]
     assert abs(we[0] - 0.5) < 1e-12
     assert we[1:].to_list() == [None, None, None]
+
+
+FIX = "tests/fixtures/mlb_game_state"
+
+
+def _states_and_results(name: str, *extra: str) -> tuple[pl.DataFrame, pl.DataFrame]:
+    pbp = pl.read_parquet(f"{FIX}/{name}.parquet")
+    last = pbp.sort("game_id", "about_at_bat_index").group_by("game_id", maintain_order=True).last()
+    results = last.select(
+        "game_id",
+        pl.col("result_home_score").alias("home_score"),
+        pl.col("result_away_score").alias("away_score"),
+        *extra,
+    )
+    return pbp_base_out_states(pbp), results
+
+
+def test_extra_innings_have_their_own_cells():
+    # 718735 went 10 innings and 718511 went 11 (2023)
+    states, results = _states_and_results("pbp_extra_innings_2023")
+    table = build_we_table(states, results)
+    for inning in (9, 10):
+        played = states.filter(pl.col("inning") == 9) if inning == 9 else states.filter(pl.col("inning") > 9)
+        assert table.filter(pl.col("inning_capped") == inning)["n"].sum() == played.height > 0
+    assert table["scheduled_innings"].unique().to_list() == [9]
+
+
+def test_a_seven_inning_game_ends_in_the_seventh():
+    # doubleheader games scheduled for seven: 631674 went 9 innings (2020), 632822 went 10 (2021)
+    states, results = _states_and_results("pbp_seven_inning_extras_2020_2021", "scheduled_innings")
+    table = build_we_table(states, results)
+    assert table["scheduled_innings"].unique().to_list() == [7]
+    assert sorted(table["inning_capped"].unique()) == [1, 2, 3, 4, 5, 6, 7, 10]
+    extra = table.filter(pl.col("inning_capped") == 10)
+    assert extra["n"].sum() == states.filter(pl.col("inning") > 7).height
+    assert table["n"].sum() == states.height
+    # without the length nobody can tell: every game counts as nine innings
+    nine = build_we_table(states, results.drop("scheduled_innings"))
+    assert nine["scheduled_innings"].unique().to_list() == [9]
+    assert nine.filter(pl.col("inning_capped") == 10)["n"].sum() == states.filter(pl.col("inning") > 9).height
+
+
+def test_leverage_reads_a_seven_inning_game_by_the_innings_left():
+    states, results = _states_and_results("pbp_seven_inning_extras_2020_2021", "scheduled_innings")
+    corpus = pl.read_parquet(f"{FIX}/pbp_corpus.parquet")
+    nine = build_we_table(pbp_base_out_states(corpus), pl.read_parquet(f"{FIX}/results_corpus.parquet"))
+    li = leverage_index(states, nine, results=results)
+    assert set(li["scheduled_innings"]) == {7}
+
+    # the same plays, told as the last seven innings of nine-inning games
+    later = states.with_columns(pl.col("inning") + 2)
+    as_nine = leverage_index(later, nine)
+    key = ["half", "base_state", "outs_start", "score_diff_bucket"]
+    both = li.with_columns(
+        pl.when(pl.col("inning_capped") == 10).then(10).otherwise(pl.col("inning_capped") + 2).alias("inning_capped")
+    ).join(as_nine, on=["inning_capped", *key], suffix="_nine")
+    assert both.height == li.height == as_nine.height
+    assert (both["leverage_index"] - both["leverage_index_nine"]).abs().max() < 1e-12
+
+
+def test_leverage_refuses_a_table_it_would_misread():
+    states, results = _states_and_results("pbp_seven_inning_extras_2020_2021", "scheduled_innings")
+    table = build_we_table(states, results)
+    with pytest.raises(ValueError, match="pass results"):
+        leverage_index(states, table)
+    with pytest.raises(ValueError, match="scheduled_innings"):
+        leverage_index(states, table.drop("scheduled_innings"), results=results)
