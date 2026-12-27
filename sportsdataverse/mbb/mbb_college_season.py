@@ -71,8 +71,8 @@ from sportsdataverse.mbb.mbb_ncaa_tournament import (
     _bracket_order,
     _ncaa_tournament_started,
     _round_columns,
-    _seed_field,
-    _seed_units,
+    _select_field,
+    _tally_seeds,
     _tournament_rounds,
     tournament_field_size,
 )
@@ -1185,20 +1185,6 @@ def _conference_bids(
     return auto
 
 
-def _select_field(
-    score: np.ndarray, auto: np.ndarray, eligible: np.ndarray, field_size: int
-) -> tuple[np.ndarray, np.ndarray]:
-    """At-large bids and the field, per sim: the best eligible résumés after the auto-bids."""
-    b, n = score.shape
-    al_score = np.where(auto | ~eligible[None, :], -np.inf, score)
-    order_al = np.argsort(-al_score, axis=1, kind="stable")
-    al_rank = np.empty_like(order_al)
-    al_rank[np.arange(b)[:, None], order_al] = np.arange(n)[None, :]
-    n_auto = auto.sum(axis=1)
-    at_large = (~auto) & eligible[None, :] & (al_rank < (field_size - n_auto)[:, None])
-    return at_large, auto | at_large
-
-
 def _zscore(x: np.ndarray, pop: np.ndarray) -> np.ndarray:
     """``x`` standardized on the team mask ``pop``, as ``project_bracket`` does; preseason, on every team."""
     if pop.sum() < 2:
@@ -1348,9 +1334,7 @@ def simulate_season(
         auto = _conference_bids(rng, cpct, status, idx, t, acc, league)
         score = _selection_score(base, t, em + shift * noise["moved"][None, :] if rating_noise else None)
         at_large, bid = _select_field(score, auto, t["eligible"], size)
-        units = [_seed_units(score[s], bid[s], auto[s]) for s in range(b)]
-        for s in range(b):
-            seed_counts[np.arange(n), _seed_field(score[s], bid[s], auto[s], units[s])] += 1
+        units = _tally_seeds(score, bid, auto, seed_counts)
         if tourney:
             n_played += _tournament_rounds(units, t["ems"], game_sd, league, t_rng, acc)
         acc["auto"] += auto.sum(axis=0)

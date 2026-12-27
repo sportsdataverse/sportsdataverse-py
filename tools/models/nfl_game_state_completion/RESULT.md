@@ -47,9 +47,31 @@ December 25: 14,783 passes in 228 games. Chosen: with the hit, 800 trees (the la
 
 ## Before it could ship
 
-1. Compare with our own ESPN plays once the rebuilt NFL files are checked: same throws, same words, same hits.
-2. Saiem's yes: a new bundled model, and a box column that is empty today.
+1. Compare with our own ESPN plays: done, it fails and is no longer needed (last section).
+2. Saiem's yes: a new bundled model.
 
 ESPN's text has these words from week 8 of 2008 on. Earlier games would stay empty.
 
 Used up for this question: 2023 to 2026 through December 25.
+
+## On our own ESPN plays: fails, and the box no longer needs it
+
+Rule: `PLAN_OWN_PLAYS.md`, written before any score. Numbers: `result_own_plays.json`, and `result_own_plays_first_run.json`
+for the run before a fault in the script was corrected. Plays: `espn_nfl_pbp` as rebuilt December 26, 2026.
+
+| Part of the rule | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|
+| nflverse's throws found in ours (99.5%) | 99.98% | 99.94% | 99.97% | 99.96% |
+| Same length, deep or not (99.5%) | **99.11%** | 99.62% | 99.90% | 99.88% |
+| Same side, middle or not (99.5%) | **99.07%** | 99.55% | 99.92% | 99.86% |
+| Chance within 2 points (99%) | **98.86%** | 99.45% | 99.73% | 99.75% |
+
+- **Verdict: fail, on 2023 alone.** ESPN wrote 151 of that season's throws, 133 of them touchdowns, in its own words
+  ("Harrison Bryant Pass From Deshaun Watson for 3 Yds"), without length or side. 2024 has 69, 2025 15 and 2026 17.
+- The other parts pass: passer-game CPOE from the two sources correlates at 0.999, 98.3% of games are within 1 point, and
+  on 2026 it agrees with nflverse's CPOE at 0.920 (completion percentage 0.879, the table 0.919).
+- **The reason to ship it is gone.** The study began because our passing box had no CPOE. Since December 19 the published
+  `espn_nfl_adv_passing` takes each throw's chance, with air yards, from our own play-by-play. On 15-throw passer games
+  it agrees with nflverse's CPOE at 0.994 to 0.995 in 2023 to 2026 and is filled in every one; from 2006 to 2022 it is
+  filled in 95% to 100%.
+- **Recommendation: bundle nothing.** What is left for this model is a game in progress, before its air yards arrive.
