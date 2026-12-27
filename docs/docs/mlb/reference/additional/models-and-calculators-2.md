@@ -1,10 +1,36 @@
 ---
-title: "MLB — additional Python functions — Models and calculators: run_value–spearman_corr"
-sidebar_label: "Models and calculators: run_value–spearman_corr"
+title: "MLB — additional Python functions — Models and calculators: prop_over–spearman_corr"
+sidebar_label: "Models and calculators: prop_over–spearman_corr"
 sidebar_position: 13
-description: "MLB — additional Python functions — Models and calculators: run_value–spearman_corr — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — additional Python functions — Models and calculators: prop_over–spearman_corr — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — Models and calculators: run_value–spearman_corr
+# MLB — additional Python functions — Models and calculators: prop_over–spearman_corr
+
+### prop_over_prob {#prop_over_prob}
+
+`prop_over_prob(line: 'float', expected: 'float') -> 'float'`
+
+P(realized count > line) under a Poisson(expected) model.
+
+`1 - poisson.cdf(floor(line), expected)`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `line` | `float` |  | The prop betting line (e.g. 8.5 runs). |
+| `expected` | `float` |  | The Poisson mean (expected runs/strikeouts/etc.). |
+
+**Returns**
+
+P(over), in `[0, 1]`.
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_prop_projection import prop_over_prob
+prop_over_prob(3.5, 4.5)
+```
 
 ### run_value {#run_value}
 

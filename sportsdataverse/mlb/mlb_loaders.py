@@ -178,13 +178,14 @@ def load_mlb_we_table(seasons, return_as_pandas: bool = False):
         |base_state        |String  |
         |outs_start        |Int64   |
         |score_diff_bucket |Int64   |
+        |scheduled_innings |Int64   |
         |home_win_exp      |Float64 |
         |n                 |UInt32  |
         |thin              |Boolean |
         |season            |Int64   |
 
     Note:
-        One row per observed state bucket (inning capped at 9, half, base state, outs, score difference clipped to +-6); a bucket no plate appearance reached has no row (2026: 4,970 of 5,616). sdv-py's WE lookup (mlb_win_expectancy, leverage_index) scores a bucket missing from the table it is given with a logistic prior in the score difference, not null.
+        One row per observed state bucket (inning, half, base state, outs, score difference clipped to +-6, scheduled innings); a bucket no plate appearance reached has no row (2026: 5,194 of 6,240). inning_capped 10 holds every inning past the scheduled ones, and the seven-inning doubleheader games of 2020 and 2021 have rows of their own. In files from before the December 2026 rebuild inning_capped stops at 9, which mixes the 9th with extra innings, and there is no scheduled_innings: download them again. sdv-py's WE lookup (mlb_win_expectancy, leverage_index) scores a bucket missing from the table it is given with a logistic prior in the score difference, not null.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -287,13 +288,14 @@ def load_mlb_leverage_index(seasons, return_as_pandas: bool = False):
         |base_state        |String  |
         |outs_start        |Int64   |
         |score_diff_bucket |Int64   |
+        |scheduled_innings |Int64   |
         |leverage_index    |Float64 |
         |n                 |UInt32  |
         |thin              |Boolean |
         |season            |Int64   |
 
     Note:
-        Published 2015-2026, one row per load_mlb_we_table state bucket; extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons and averaged over the season's own PAs (rebuilt 2026-11-27).
+        Published 2015-2026, one row per load_mlb_we_table state bucket; from 2020 on extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons (extra innings over the seasons with the same rule for them) and averaged over the season's own PAs. A seven-inning game is read as the nine-inning one with as many innings left.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.

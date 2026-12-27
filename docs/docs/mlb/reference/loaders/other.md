@@ -34,18 +34,19 @@ load_mlb_re24_matrix(seasons=2024)
 Release: [mlb_game_state](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_game_state) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_game_state/mlb_we_table_{season}.parquet`
 
 :::caution[Coverage]
-One row per observed state bucket (inning capped at 9, half, base state, outs, score difference clipped to +-6); a bucket no plate appearance reached has no row (2026: 4,970 of 5,616). sdv-py's WE lookup (mlb_win_expectancy, leverage_index) scores a bucket missing from the table it is given with a logistic prior in the score difference, not null.
+One row per observed state bucket (inning, half, base state, outs, score difference clipped to +-6, scheduled innings); a bucket no plate appearance reached has no row (2026: 5,194 of 6,240). inning_capped 10 holds every inning past the scheduled ones, and the seven-inning doubleheader games of 2020 and 2021 have rows of their own. In files from before the December 2026 rebuild inning_capped stops at 9, which mixes the 9th with extra innings, and there is no scheduled_innings: download them again. sdv-py's WE lookup (mlb_win_expectancy, leverage_index) scores a bucket missing from the table it is given with a logistic prior in the score difference, not null.
 :::
 
 ### Returns {#load_mlb_we_table-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `inning_capped` | Int64 | Inning number with the ninth and every extra inning collapsed into 9, so extras share the ninth-inning win-expectancy cells. |
+| `inning_capped` | Int64 | Inning number, with every inning past the scheduled ones as 10. Until December 2026 it stopped at 9 and mixed the ninth with extra innings. |
 | `half` | String | Half of the inning in which the plate appearance occurred, either "top" (away team batting) or "bottom" (home team batting). |
 | `base_state` | String | Three-character pre-play base occupancy where each slot carries its base number when occupied and an underscore when empty, so ___ is bases empty and 123 is bases loaded. |
 | `outs_start` | Int64 | Outs already recorded when the plate appearance began, normally 0 through 2, though a handful of published rows carry a stale 3 that the RE24 matrix filters out but this table does not. |
 | `score_diff_bucket` | Int64 | Home score minus away score before the play, clipped to the range -6 through +6 so blowouts collapse into the end buckets. |
+| `scheduled_innings` | Int64 | Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9. |
 | `home_win_exp` | Float64 | Home team win expectancy before the play. |
 | `n` | UInt32 | Plate appearances observed in this state bucket, the sample size behind the Laplace-smoothed home_win_exp. |
 | `thin` | Boolean | Whether the win-expectancy cell was estimated from a thin sample of historical games. |
@@ -81,18 +82,19 @@ load_mlb_wpa(seasons=2024)
 Release: [mlb_game_state](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_game_state) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_game_state/mlb_leverage_index_{season}.parquet`
 
 :::caution[Coverage]
-Published 2015-2026, one row per load_mlb_we_table state bucket; extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons and averaged over the season's own PAs (rebuilt 2026-11-27).
+Published 2015-2026, one row per load_mlb_we_table state bucket; from 2020 on extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons (extra innings over the seasons with the same rule for them) and averaged over the season's own PAs. A seven-inning game is read as the nine-inning one with as many innings left.
 :::
 
 ### Returns {#load_mlb_leverage_index-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `inning_capped` | Int64 | Inning number with the ninth and every extra inning collapsed into 9, the same buckets as load_mlb_we_table. |
+| `inning_capped` | Int64 | Inning number, with every inning past the scheduled ones as 10, the same buckets as load_mlb_we_table. |
 | `half` | String | Half-inning, top (away team batting) or bottom (home team batting). |
 | `base_state` | String | Three-character pre-play base occupancy where each slot carries its base number when occupied and an underscore when empty, so ___ is bases empty and _2_ is a runner on second only. |
 | `outs_start` | Int64 | Outs already recorded when the plate appearance began (0-2). |
 | `score_diff_bucket` | Int64 | Home score minus away score before the play, clipped to the range -6 through +6. |
+| `scheduled_innings` | Int64 | Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9. |
 | `leverage_index` | Float64 | Expected absolute change in home win expectancy that a plate appearance starting in this state causes (WE read from one table pooled over the 2015-2026 regular seasons; the game's result after its last PA), divided by the season's plate-appearance-weighted average of that quantity, so 1.0 is an average situation and 2.0 twice as pivotal. |
 | `n` | UInt32 | Plate appearances observed in this state bucket that season, the sample behind leverage_index. |
 | `thin` | Boolean | True when n is below 50, a small-sample flag; larger buckets also vary noticeably from one season to the next. |

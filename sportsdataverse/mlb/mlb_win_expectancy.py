@@ -7,9 +7,10 @@ Built on the same base-out-state substrate as RE24
   how many runs a half-inning still yields from its base-out state, played out to the end of the game
   between two equal teams.
 * :func:`build_we_table` is the observed win rate by
-  ``(inning_capped, half, base_state, outs_start, score_diff_bucket)``, and :func:`leverage_index` the
-  empirical (Tango) leverage index on it. Most cells of a one-season table hold a handful of plate
-  appearances: read ``n`` beside the rate, and don't difference two cells for a play's value.
+  ``(inning_capped, half, base_state, outs_start, score_diff_bucket, scheduled_innings)``, and
+  :func:`leverage_index` the empirical (Tango) leverage index on it. Extra innings (``inning_capped`` 10) and
+  the seven-inning games of 2020 and 2021 have cells of their own. Most cells of a one-season table hold a
+  handful of plate appearances: read ``n`` beside the rate, and don't difference two cells for a play's value.
 
 See Also:
     * `baseballr`_ -- R sibling package for MLB sabermetrics.
@@ -21,7 +22,7 @@ See Also:
 
 from __future__ import annotations
 
-from typing import Union
+from typing import Optional, Union
 
 import pandas as pd
 import polars as pl
@@ -29,13 +30,18 @@ import polars as pl
 from sportsdataverse.mlb._win_expectancy_model import MLB_PRIOR_WEIGHT, add_home_win_exp
 from sportsdataverse.mlb.mlb_run_expectancy import pbp_base_out_states
 
-_WE_KEY = ["inning_capped", "half", "base_state", "outs_start", "score_diff_bucket"]
+_WE_KEY = ["inning_capped", "half", "base_state", "outs_start", "score_diff_bucket", "scheduled_innings"]
+#: Innings a game is scheduled for when its results don't say.
+_REGULATION = 9
+#: ``inning_capped`` of every inning past the scheduled ones, whatever the game's length.
+_EXTRA = _REGULATION + 1
 _WE_TABLE_SCHEMA = {
     "inning_capped": pl.Int64,
     "half": pl.Utf8,
     "base_state": pl.Utf8,
     "outs_start": pl.Int64,
     "score_diff_bucket": pl.Int64,
+    "scheduled_innings": pl.Int64,
     "home_win_exp": pl.Float64,
     "n": pl.Int64,
 }
@@ -44,11 +50,33 @@ _WPA_SCHEMA = {"game_id": pl.Utf8, "at_bat_index": pl.Int64, "wpa": pl.Float64}
 _LI_SCHEMA = {**{k: v for k, v in _WE_TABLE_SCHEMA.items() if k != "home_win_exp"}, "leverage_index": pl.Float64}
 
 
-def _bucket(states: pl.DataFrame) -> pl.DataFrame:
-    return states.with_columns(
-        pl.col("inning").clip(upper_bound=9).alias("inning_capped"),
-        pl.col("score_diff").clip(-6, 6).alias("score_diff_bucket"),
-    )
+def _inning_capped() -> pl.Expr:
+    """The inning, or ``_EXTRA`` for one past the game's ``scheduled_innings``."""
+    extra = pl.col("inning") > pl.col("scheduled_innings")
+    return pl.when(extra).then(_EXTRA).otherwise(pl.col("inning")).cast(pl.Int64).alias("inning_capped")
+
+
+def _bucket(states: pl.DataFrame, scheduled: Optional[pl.DataFrame] = None) -> pl.DataFrame:
+    """``states`` with the :func:`build_we_table` key. ``scheduled`` is :func:`_scheduled` of the results."""
+    if scheduled is None:
+        states = states.with_columns(pl.lit(_REGULATION, dtype=pl.Int64).alias("scheduled_innings"))
+    else:
+        assert states.schema["game_id"] == scheduled.schema["game_id"], (
+            f"game_id dtype mismatch: states={states.schema['game_id']} results={scheduled.schema['game_id']}"
+        )
+        states = states.join(
+            scheduled.select("game_id", pl.col("scheduled_innings").cast(pl.Int64)),
+            on="game_id",
+            how="left",
+            maintain_order="left",
+        ).with_columns(pl.col("scheduled_innings").fill_null(_REGULATION))
+    return states.with_columns(_inning_capped(), pl.col("score_diff").clip(-6, 6).alias("score_diff_bucket"))
+
+
+def _innings_left() -> pl.Expr:
+    """The inning of a nine-inning game with as many innings left: the 7th of seven is the 9th of nine."""
+    shifted = pl.col("inning_capped") + _REGULATION - pl.col("scheduled_innings")
+    return pl.when(pl.col("inning_capped") == _EXTRA).then(_EXTRA).otherwise(shifted).alias("inning_left")
 
 
 def _one_result_per_game(results: pl.DataFrame) -> pl.DataFrame:
@@ -73,7 +101,9 @@ def build_we_table(states: pl.DataFrame, results: pl.DataFrame, *, laplace: floa
     Args:
         states: Output of :func:`pbp_base_out_states`.
         results: Game-level results with ``game_id`` (same dtype as
-            ``states``), ``home_score``, ``away_score``.
+            ``states``), ``home_score``, ``away_score``. Optional
+            ``scheduled_innings``: 7 for most doubleheader games of 2020
+            and 2021; 9 where null or absent.
         laplace: Additive smoothing constant (default 1.0).
 
     Returns:
@@ -84,11 +114,12 @@ def build_we_table(states: pl.DataFrame, results: pl.DataFrame, *, laplace: floa
 
         | Column | Type | Description |
         |---|---|---|
-        | inning_capped | Int64 | Inning, capped at 9 |
+        | inning_capped | Int64 | Inning; 10 is every inning past ``scheduled_innings`` |
         | half | Utf8 | ``"top"`` or ``"bottom"`` |
         | base_state | Utf8 | 3-char base occupancy |
         | outs_start | Int64 | Outs before the play (0-2) |
         | score_diff_bucket | Int64 | home - away score, clipped to [-6, 6] |
+        | scheduled_innings | Int64 | Innings the game was scheduled for: 9, or 7 |
         | home_win_exp | Float64 | Laplace-smoothed P(home wins \\| state) |
         | n | Int64 | Plate appearances observed in this bucket |
 
@@ -111,7 +142,7 @@ def build_we_table(states: pl.DataFrame, results: pl.DataFrame, *, laplace: floa
     )
     results = _one_result_per_game(results)
     home_won = results.select("game_id", (pl.col("home_score") > pl.col("away_score")).cast(pl.Int64).alias("home_won"))
-    joined = _bucket(states).join(home_won, on="game_id", how="inner")
+    joined = _bucket(states, _scheduled(results)).join(home_won, on="game_id", how="inner")
     assert joined.height > 0, "no states matched a result row -- check game_id join key"
     return (
         joined.group_by(_WE_KEY)
@@ -126,13 +157,26 @@ def _sparse_fallback(score_diff_bucket: pl.Expr) -> pl.Expr:
     return (0.5 + 0.5 * (score_diff_bucket.cast(pl.Float64) * 0.4).tanh()).clip(0.0, 1.0)
 
 
-def _lookup_we(states: pl.DataFrame, we_table: pl.DataFrame) -> pl.DataFrame:
-    """Left-join each play's state onto ``we_table``, falling back to the sparse-cell prior."""
-    assert states.schema["base_state"] == we_table.schema["base_state"], (
-        f"base_state dtype mismatch: states={states.schema['base_state']} we_table={we_table.schema['base_state']}"
+def _lookup_we(bucketed: pl.DataFrame, we_table: pl.DataFrame) -> pl.DataFrame:
+    """Each :func:`_bucket` state's ``home_win_exp`` in ``we_table``, or the sparse-cell prior.
+
+    A seven-inning game is read as the nine-inning one with as many innings left, both ways: two short seasons
+    of doubleheaders are too few games to difference cell by cell.
+    """
+    missing = [c for c in _WE_KEY if c not in we_table.columns]
+    if missing:
+        raise ValueError(f"we_table has no {missing}: build it again with build_we_table")
+    for c in _WE_KEY:
+        assert bucketed.schema[c] == we_table.schema[c], (
+            f"{c} dtype mismatch: states={bucketed.schema[c]} we_table={we_table.schema[c]}"
+        )
+    key = ["inning_left", "half", "base_state", "outs_start", "score_diff_bucket"]
+    by_innings_left = (
+        we_table.with_columns(_innings_left())
+        .group_by(key)
+        .agg(((pl.col("home_win_exp") * pl.col("n")).sum() / pl.col("n").sum()).alias("home_win_exp"))
     )
-    bucketed = _bucket(states)
-    joined = bucketed.join(we_table.select(*_WE_KEY, "home_win_exp"), on=_WE_KEY, how="left")
+    joined = bucketed.with_columns(_innings_left()).join(by_innings_left, on=key, how="left").drop("inning_left")
     return joined.with_columns(
         pl.when(pl.col("home_win_exp").is_null())
         .then(_sparse_fallback(pl.col("score_diff_bucket")))
@@ -289,6 +333,7 @@ def leverage_index(
     states: pl.DataFrame,
     we_table: pl.DataFrame,
     *,
+    results: Optional[pl.DataFrame] = None,
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, "pd.DataFrame"]:
     """Empirical (Tango) leverage index per base-out-score-inning state bucket.
@@ -309,7 +354,10 @@ def leverage_index(
             published ``mlb_leverage_index`` tables pass one pooled across the 2015-2026
             regular seasons, while the swings are still averaged over the season's own PAs.
             A bucket missing from this table is scored with the logistic prior
-            :func:`build_we_table` describes, not null.
+            :func:`build_we_table` describes, not null. A seven-inning game reads the cell of a
+            nine-inning game with as many innings left.
+        results: The game-level results :func:`build_we_table` took, for their ``scheduled_innings``.
+            Every game counts as nine innings without them.
         return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
 
     Returns:
@@ -317,23 +365,34 @@ def leverage_index(
 
         | Column | Type | Description |
         |---|---|---|
-        | inning_capped | Int64 | Inning, capped at 9 |
+        | inning_capped | Int64 | Inning; 10 is every inning past ``scheduled_innings`` |
         | half | Utf8 | ``"top"`` or ``"bottom"`` |
         | base_state | Utf8 | 3-char base occupancy |
         | outs_start | Int64 | Outs before the play (0-2) |
         | score_diff_bucket | Int64 | home - away score, clipped to [-6, 6] |
+        | scheduled_innings | Int64 | Innings the game was scheduled for: 9, or 7 |
         | leverage_index | Float64 | Mean \\|delta WE\\| from this state, normalized to a 1.0 league average |
+
+    Raises:
+        ValueError: ``we_table`` lacks ``scheduled_innings`` (built before extra innings had their
+            own cells), or holds seven-inning games and ``results`` is not given.
 
     Example:
         Quick start::
 
             from sportsdataverse.mlb.mlb_win_expectancy import build_we_table, leverage_index
             table = build_we_table(states, results)
-            li = leverage_index(states, table)
+            li = leverage_index(states, table, results=results)
     """
     if states.height == 0 or we_table.height == 0:
         return pl.DataFrame(schema=_LI_SCHEMA)
-    looked = _lookup_we(states, we_table).sort(["game_id", "at_bat_index"])
+    if (
+        results is None
+        and (we_table.get_column("scheduled_innings", default=pl.Series([_REGULATION])) != _REGULATION).any()
+    ):
+        raise ValueError("we_table holds games not scheduled for nine innings: pass results")
+    bucketed = _bucket(states, None if results is None else _scheduled(results))
+    looked = _lookup_we(bucketed, we_table).sort(["game_id", "at_bat_index"])
     # The swing of a PA is the WE change it CAUSES: from its own start-of-PA WE to the next PA's
     # (the next half's first PA across a half-inning boundary). After a game's last PA the game is
     # decided, so the next WE is the result: home - away after that PA = start-of-PA score_diff plus
