@@ -22,6 +22,7 @@ down/dist/yardline + ``<span>`` play text. ``scoring_play`` class = drive scored
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 from typing import TYPE_CHECKING
 
 import polars as pl
@@ -500,7 +501,7 @@ def _is_one_name(name: str) -> bool:
     if _LAST_TWO_FIRST_RE.match(name):
         # with a second name in it there is a space to spare: "Drew OBryanHicks,Austin", "BUIRGE, AdamJONES-DAVIS A"
         last = re.sub(rf"{_ANY_SUFFIX}$", "", name.split(",")[0])
-        spare = _joins(name, 3) and " " in name.replace(", ", ",") or _joins(last, 2) and " " in last
+        spare = (_joins(name, 3) and " " in name.replace(", ", ",")) or (_joins(last, 2) and " " in last)
         return not spare and not _FIRST_AND_NEXT_RE.search(name)
     if _FIRST_LAST_RE.match(name):
         return not _RUN_TOGETHER_RE.match(name)
@@ -516,7 +517,7 @@ def _cut_at_joins(names: str) -> list[str]:
     for opening in (2, 3):
         joins = _joins(names, opening)
         cuts = [0, *joins, len(names)]
-        pieces = [names[a:b].strip() for a, b in zip(cuts, cuts[1:])]
+        pieces = [names[a:b].strip() for a, b in pairwise(cuts)]
         if len(pieces) == 1 or not all(re.search(r"[ ,]\s?\S", n) and _is_one_name(n) for n in pieces):
             continue
         # "Dan DelGrosso Carter Raleigh" is not Dan Del and Grosso Carter Raleigh
