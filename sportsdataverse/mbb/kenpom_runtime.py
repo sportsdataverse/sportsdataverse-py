@@ -580,8 +580,18 @@ def _schedule_markers_as_text(key: str, frame: pl.DataFrame) -> pl.DataFrame:
     """A schedule whose empty marker columns are text, so one team's games stack with another's."""
     if not key.startswith("schedule_table"):
         return frame
-    empty = [c for c in frame.columns if c in _SCHEDULE_TEXT and frame[c].null_count() == frame.height]
-    return frame.with_columns(pl.col(empty).cast(pl.Utf8)) if empty else frame
+    # Some HTML parsers retain the bare entity in captured overtime cells.
+    # Do not change team names or interpret a real overtime marker as missing.
+    markers = [
+        c
+        for c in frame.columns
+        if c in _SCHEDULE_TEXT and (frame.schema[c] == pl.String or frame[c].null_count() == frame.height)
+    ]
+    return (
+        frame.with_columns(pl.col(c).cast(pl.String).replace(["&nbsp", "&nbsp;"], None) for c in markers)
+        if markers
+        else frame
+    )
 
 
 def parse_kenpom_page(

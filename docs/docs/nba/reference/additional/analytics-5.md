@@ -408,7 +408,7 @@ styles.group_by("off_archetype").len()
 
 ### nba_player_positions {#nba_player_positions}
 
-`nba_player_positions(season: 'str', *, league_id: 'str' = '00', fetch: 'Optional[Callable[..., pl.DataFrame]]' = None) -> 'pl.DataFrame'`
+`nba_player_positions(season: 'str', *, league_id: 'str' = '00', fetch: 'Callable[..., pl.DataFrame] | None' = None) -> 'pl.DataFrame'`
 
 Fetch league-wide listed positions for a season as numeric 1-5.
 
@@ -418,7 +418,7 @@ Fetch league-wide listed positions for a season as numeric 1-5.
 |---|---|---|---|
 | `season` | `str` |  | NBA season, e.g. `"2023-24"`. |
 | `league_id` | `str` | `'00'` | LeagueID (`"00"` NBA, `"10"` WNBA, `"20"` G-League). |
-| `fetch` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable `nba_stats_playerindex` replacement for offline tests. |
+| `fetch` | `Callable[..., DataFrame] \| None` | `None` | Injectable `nba_stats_playerindex` replacement for offline tests. |
 
 **Returns**
 

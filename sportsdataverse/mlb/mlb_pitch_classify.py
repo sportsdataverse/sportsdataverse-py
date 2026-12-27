@@ -8,7 +8,7 @@ fills gaps without a trained global classifier.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import numpy as np
 import polars as pl
@@ -111,7 +111,7 @@ def _cluster_one_pitcher(group: pl.DataFrame, *, max_components: int, seed: int)
 
 def mlb_pitch_classify(
     pitches: pl.DataFrame, *, max_components: int = 6, seed: int = 0, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-pitcher Gaussian-mixture pitch reclassification.
 
     Args:

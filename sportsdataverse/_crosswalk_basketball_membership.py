@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import functools
 import re
-from typing import Any, Callable, Dict, List
+from collections.abc import Callable
+from typing import Any
 
 import polars as pl
 
@@ -34,7 +35,7 @@ _SCHEDULE_FIELDS = {
 }
 
 
-def core_index_ids(label: str, fetch: Callable[[Dict[str, Any]], Any], kind: str) -> List[str]:
+def core_index_ids(label: str, fetch: Callable[[dict[str, Any]], Any], kind: str) -> list[str]:
     """Every ``{kind}/{id}`` id of a paged Core v2 ``{items: [{$ref}]}`` index.
 
     Args:
@@ -52,7 +53,7 @@ def core_index_ids(label: str, fetch: Callable[[Dict[str, Any]], Any], kind: str
     """
     pattern = re.compile(rf"/{kind}/(\d+)")
 
-    def _page(params: Dict[str, Any]) -> tuple[Dict[str, Any], List[Any]]:
+    def _page(params: dict[str, Any]) -> tuple[dict[str, Any], list[Any]]:
         try:
             raw = fetch(params)
         except Exception as exc:
@@ -75,7 +76,7 @@ def core_index_ids(label: str, fetch: Callable[[Dict[str, Any]], Any], kind: str
         items.extend(more)
     if len(items) < count:
         raise src.CrosswalkSourceError(f"{label}: read {len(items)} of {count} items across {pages} pages")
-    ids: List[str] = []
+    ids: list[str] = []
     for item in items:
         match = pattern.search(str(item.get("$ref") or "")) if isinstance(item, dict) else None
         if match is None:
@@ -134,7 +135,7 @@ def _schedule_teams(league: str, season: int) -> pl.DataFrame:
     return pl.concat(sides).filter(pl.col("team_id").is_not_null())
 
 
-def _profile_row(league: str, season: int, team_id: str, **kwargs: Any) -> Dict[str, Any]:
+def _profile_row(league: str, season: int, team_id: str, **kwargs: Any) -> dict[str, Any]:
     """Names of a listed team with no schedule row, from its Core v2 season profile."""
     profile = src.require_source(
         f"espn_{league}_season_team({season}, {team_id})",
@@ -195,7 +196,7 @@ def ncaa_season_directory(league: str, season: int, **kwargs: Any) -> pl.DataFra
         raise ValueError(f"no NCAA group tree for league {league!r}")
     root = src._NCAA_ROOT_GROUP
 
-    def _index(key: str) -> Callable[[Dict[str, Any]], Any]:
+    def _index(key: str) -> Callable[[dict[str, Any]], Any]:
         accessor = accessors[key]
         return lambda params: accessor(season, 2, root, limit=1000, return_parsed=False, params=params, **kwargs)
 
@@ -209,7 +210,7 @@ def ncaa_season_directory(league: str, season: int, **kwargs: Any) -> pl.DataFra
     teams = _schedule_teams(league, season)
     played = teams.filter(pl.col("game_id").is_not_null())
 
-    def _busy(games: pl.DataFrame) -> List[str]:
+    def _busy(games: pl.DataFrame) -> list[str]:
         # Filter first, then count distinct games: a game listed twice counts once.
         per_team = games.unique(subset=["team_id", "game_id"]).group_by("team_id").len()
         return per_team.filter(pl.col("len") >= MIN_CONFERENCE_GAMES)["team_id"].to_list()

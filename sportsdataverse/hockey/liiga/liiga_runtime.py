@@ -38,7 +38,8 @@ the parsers turn it into ``season`` / ``game_id`` / ``player_id`` columns. The r
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Mapping, Optional, Tuple
+from collections.abc import Mapping
+from typing import Any
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -60,7 +61,7 @@ REQUEST_KEY = "_request"
 _ERROR_KEYS = frozenset({"error", "errors", "message", "code", "detail", "status"})
 _ERROR_WORD = re.compile(r"(?i)\berror\b")
 #: Path -> the names of its numeric segments, in order.
-_STAMPED: Tuple[Tuple["re.Pattern[str]", Tuple[str, ...]], ...] = (
+_STAMPED: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
     (re.compile(r"/games/stats/(\d+)/(\d+)/?$"), ("season", "game_id")),
     (re.compile(r"/games/(\d+)/(\d+)/?$"), ("season", "game_id")),
     (re.compile(r"/shotmap/(\d+)/(\d+)/?$"), ("season", "game_id")),
@@ -80,7 +81,7 @@ def _is(value: Any, want: int) -> bool:
     return type(value) is int and value == want
 
 
-def _request_of(url: str, params: Optional[Mapping[str, Any]]) -> Dict[str, int]:
+def _request_of(url: str, params: Mapping[str, Any] | None) -> dict[str, int]:
     """The ids the request names: path segments, plus the ``season`` query of ``/standings/``."""
     path = _path(url)
     for pattern, names in _STAMPED:
@@ -93,7 +94,7 @@ def _request_of(url: str, params: Optional[Mapping[str, Any]]) -> Dict[str, int]
     return {}
 
 
-def _stamp(url: str, params: Optional[Mapping[str, Any]], body: Any) -> Any:
+def _stamp(url: str, params: Mapping[str, Any] | None, body: Any) -> Any:
     """Add the request's ids under :data:`REQUEST_KEY` (on each row of a list body)."""
     req = _request_of(url, params)
     if not req:
@@ -137,7 +138,7 @@ def _is_empty(body: Any) -> bool:
     return bool(lists) and not any(lists)
 
 
-def _scope(url: str, params: Optional[Mapping[str, Any]], body: Any) -> None:
+def _scope(url: str, params: Mapping[str, Any] | None, body: Any) -> None:
     """Raise :class:`AssetFetchError` unless a body that names its scope answers the request."""
     where = _rt._where(url)
     path = _path(url)
@@ -170,7 +171,7 @@ def _scope(url: str, params: Optional[Mapping[str, Any]], body: Any) -> None:
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a Liiga route as JSON, refuse the error / empty / out-of-scope answers, stamp the request.
 
     Args:

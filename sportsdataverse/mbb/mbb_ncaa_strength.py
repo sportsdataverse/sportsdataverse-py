@@ -77,8 +77,9 @@ full accounting):
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, NamedTuple, Optional, Sequence
+from typing import Any, NamedTuple
 
 __all__ = [
     "STRENGTH_ADJUSTED_FIELDS",
@@ -227,7 +228,7 @@ def _opponents(team: TeamDetail) -> list[OpponentGame]:
     return list(opps) if opps is not None else []
 
 
-def _adj_side(field_map: Optional[FieldSideMap], field: str, side: str) -> Optional[float]:
+def _adj_side(field_map: FieldSideMap | None, field: str, side: str) -> float | None:
     """Optional-chain ``oppAdj?.[field]?.[side]`` -> the float, or ``None``.
 
     Returns ``None`` if the adj map is absent or lacks the field/side entry
@@ -269,7 +270,7 @@ def field_keys(field: str) -> dict[str, str]:
     return {"off": f"off_{field}", "def": f"def_{field}"}
 
 
-def get_per_game_raw(opp: OpponentGame, field: str, side: str) -> Optional[float]:
+def get_per_game_raw(opp: OpponentGame, field: str, side: str) -> float | None:
     """Per-game raw shooting rate from one opponent row (``getPerGameRaw``, ``ts:82-116``).
 
     ``efg`` is ``(2pmid_made + 2prim_made + 1.5 * 3p_made) / (2pmid_att +

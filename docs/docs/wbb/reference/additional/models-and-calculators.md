@@ -681,7 +681,7 @@ already flattened out of `LineupEvent`'s companion the same way).
 
 ### ShotQualityConstants {#ShotQualityConstants}
 
-`ShotQualityConstants(arc_radius_by_season: "'dict[tuple[int, int], float]'" = <factory>, paint_radius_ft: 'float' = 15.0, rim_radius_ft: 'float' = 4.0, corner_x_ft: 'float' = 21.0, corner_y_ft: 'float' = 9.0, shrink_k_zone: 'float' = 100.0, shrink_k_talent: 'float' = 0.0) -> None`
+`ShotQualityConstants(arc_radius_by_season: 'dict[tuple[int, int], float]' = <factory>, paint_radius_ft: 'float' = 15.0, rim_radius_ft: 'float' = 4.0, corner_x_ft: 'float' = 21.0, corner_y_ft: 'float' = 9.0, shrink_k_zone: 'float' = 100.0, shrink_k_talent: 'float' = 0.0) -> None`
 
 Per-league rule + fitted constants for the shot-quality spine.
 

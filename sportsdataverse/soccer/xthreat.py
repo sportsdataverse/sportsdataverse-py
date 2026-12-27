@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional, Union
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import polars as pl
@@ -241,13 +241,13 @@ class XThreat:
 
     def __init__(
         self,
-        grid: Optional[np.ndarray] = None,
+        grid: np.ndarray | None = None,
         *,
         l: int = GRID_L,  # noqa: E741
         w: int = GRID_W,
         eps: float = 1e-5,
         max_iter: int = 1000,
-        meta: Optional[dict[str, Any]] = None,
+        meta: dict[str, Any] | None = None,
     ) -> None:
         self.l, self.w, self.eps, self.max_iter = l, w, eps, max_iter
         self.xT: np.ndarray = np.zeros((w, l)) if grid is None else np.asarray(grid, dtype=np.float64)
@@ -329,7 +329,7 @@ class XThreat:
             values[ok] = out
         return pl.Series("xt_value", values, dtype=pl.Float64).fill_nan(None)
 
-    def to_json(self, path: Union[str, Path]) -> None:
+    def to_json(self, path: str | Path) -> None:
         """Write ``{"xT": grid, "w": .., "l": .., "meta": {..}}`` (readable by ``from_json``).
 
         Args:
@@ -346,7 +346,7 @@ class XThreat:
         )
 
     @classmethod
-    def from_json(cls, path: Union[str, Path]) -> XThreat:
+    def from_json(cls, path: str | Path) -> XThreat:
         """Read this module's format or socceraction's bare nested list.
 
         Args:
@@ -397,8 +397,8 @@ def load_xthreat_model() -> XThreat:
 
 
 def soccer_xthreat_rate(
-    actions: pl.DataFrame, model: Optional[XThreat] = None, *, return_as_pandas: bool = False
-) -> Union[pl.DataFrame, pd.DataFrame]:
+    actions: pl.DataFrame, model: XThreat | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Append ``xt_value`` (Expected Threat added by each successful pass, dribble or cross) to a SPADL frame.
 
     Args:

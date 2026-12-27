@@ -18,7 +18,7 @@ from sportsdataverse.nba.nba_aging_curve import build_aging_deltas, nba_aging_cu
 __all__ = ["build_aging_deltas", "wnba_aging_curve", "wnba_career_trajectory"]
 
 
-def wnba_aging_curve(*, return_as_pandas: bool = False) -> "pl.DataFrame | pd.DataFrame":
+def wnba_aging_curve(*, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """WNBA aging curve -- the NBA core bound to ``league="wnba"``.
 
     See :func:`sportsdataverse.nba.nba_aging_curve.nba_aging_curve` for the
@@ -39,7 +39,7 @@ def wnba_aging_curve(*, return_as_pandas: bool = False) -> "pl.DataFrame | pd.Da
 
 def wnba_career_trajectory(
     player_values: pl.DataFrame, *, return_as_pandas: bool = False
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA career trajectory -- the NBA core bound to ``league="wnba"``.
 
     See :func:`sportsdataverse.nba.nba_aging_curve.nba_career_trajectory` for

@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Optional
 
 import polars as pl
 
@@ -81,9 +80,9 @@ class EloConfig:
     init: float = 1500.0
     carryover: float = 0.67
     mov_mult: bool = True
-    season_start_group: Optional[str] = None
+    season_start_group: str | None = None
     min_group_size: int = MIN_GROUP_SIZE
-    fallback_group: Optional[str] = None
+    fallback_group: str | None = None
 
     def __post_init__(self) -> None:
         if self.min_group_size < 1:
@@ -112,8 +111,8 @@ def _home_gain(diff: float, p_home: float, margin: float, config: EloConfig) -> 
 def elo_ratings(
     games: pl.DataFrame,
     config: EloConfig = EloConfig(),
-    season_priors: Optional[pl.DataFrame] = None,
-    hfa_by_season: Optional[dict[int, float]] = None,
+    season_priors: pl.DataFrame | None = None,
+    hfa_by_season: dict[int, float] | None = None,
 ) -> pl.DataFrame:
     """Walk games chronologically and emit pre-game Elo ratings + P(home).
 

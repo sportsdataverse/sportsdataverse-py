@@ -45,7 +45,8 @@ Faithful quirks / deliberate deviations (documented, semantics preserved):
 from __future__ import annotations
 
 import math
-from typing import Literal, Sequence, Union, overload
+from collections.abc import Sequence
+from typing import Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -525,7 +526,7 @@ def ncaa_mbb_player_stats(
     simple: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]: ...
+) -> pl.DataFrame | pd.DataFrame: ...
 def ncaa_mbb_player_stats(
     pbp: pl.DataFrame,
     *,
@@ -533,7 +534,7 @@ def ncaa_mbb_player_stats(
     simple: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate bigballR-contract play-by-play into per-player box stats.
 
     Port of bigballR ``get_player_stats`` (``all_functions.R:2810-3177``) +
@@ -726,14 +727,14 @@ def ncaa_mbb_team_stats(
     include_transition: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]: ...
+) -> pl.DataFrame | pd.DataFrame: ...
 def ncaa_mbb_team_stats(
     pbp: pl.DataFrame,
     *,
     include_transition: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate bigballR-contract play-by-play into per-team game stats.
 
     Port of bigballR ``get_team_stats`` (``all_functions.R:2530-2538``): the

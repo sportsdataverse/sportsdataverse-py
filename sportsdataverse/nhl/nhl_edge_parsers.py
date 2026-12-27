@@ -63,7 +63,7 @@ Usage
 from __future__ import annotations
 
 from collections.abc import Callable as _Callable
-from typing import Any, Dict, Optional
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -118,7 +118,7 @@ _TOP10_LIST_KEYS = (
 )
 
 
-def parse_edge_top10(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_edge_top10(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an EDGE leaderboard (``*_top_10``) response into a tidy frame.
 
     Tries a sequence of likely top-level keys (``"top10"``, ``"leaderboard"``,
@@ -141,7 +141,7 @@ def parse_edge_top10(payload: Dict, return_as_pandas: bool = False) -> pl.DataFr
         payload = {"items": payload}
     if not payload or not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
-    rows: Optional[list] = None
+    rows: list | None = None
     for key in _TOP10_LIST_KEYS:
         candidate = payload.get(key)
         if isinstance(candidate, list) and candidate:
@@ -171,7 +171,7 @@ def parse_edge_top10(payload: Dict, return_as_pandas: bool = False) -> pl.DataFr
 # ---------------------------------------------------------------------------
 
 
-def parse_edge_detail(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_edge_detail(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an EDGE detail / comparison payload into a single-row frame.
 
     Flattens the entire payload one level deep via
@@ -233,7 +233,7 @@ _SHOT_LOCATION_KEYS = (
 )
 
 
-def parse_edge_shot_location(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_edge_shot_location(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an EDGE shot-location heat map into long-form rows.
 
     Picks the most granular zone list available in the payload, in the
@@ -329,7 +329,7 @@ _ZONE_TIME_KEYS = (
 )
 
 
-def parse_edge_zone_time(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_edge_zone_time(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an EDGE zone-time payload into long-form rows.
 
     Each zone (offensive / defensive / neutral) or strength-state row
@@ -381,7 +381,7 @@ def parse_edge_zone_time(payload: Dict, return_as_pandas: bool = False) -> pl.Da
 # unroll them into long-form frames.
 
 
-def parse_edge_sog_details(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_edge_sog_details(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract the 17-cell shots-on-goal heat map from a detail payload.
 
     Looks for ``sogDetails`` (skater-detail, team-detail) or
@@ -413,7 +413,7 @@ def parse_edge_sog_details(payload: Dict, return_as_pandas: bool = False) -> pl.
     return _empty_frame(return_as_pandas)
 
 
-def parse_edge_sog_summary(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_edge_sog_summary(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract the 4-row shots-on-goal location aggregate from a detail payload.
 
     Looks for ``sogSummary`` (skater-detail, team-detail),
@@ -444,7 +444,7 @@ def parse_edge_sog_summary(payload: Dict, return_as_pandas: bool = False) -> pl.
     return _empty_frame(return_as_pandas)
 
 
-def parse_edge_hardest_shots(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_edge_hardest_shots(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract the hardest-shots list from ``skater-shot-speed-detail``.
 
     The endpoint ships ``hardestShots: list[10]`` with per-shot metadata
@@ -478,7 +478,7 @@ def parse_edge_hardest_shots(payload: Dict, return_as_pandas: bool = False) -> p
 # ---------------------------------------------------------------------------
 
 
-def parse_edge_payload(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_edge_payload(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Generic best-effort flatten for any EDGE payload shape.
 
     Picks the largest list of dicts inside the payload (most likely to be

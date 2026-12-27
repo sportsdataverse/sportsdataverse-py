@@ -332,7 +332,7 @@ surface = catch_prob_surface(bip, alpha=2.0)
 
 ### fit_zone_model {#fit_zone_model}
 
-`fit_zone_model(pitches: 'pl.DataFrame') -> 'Dict[str, Any]'`
+`fit_zone_model(pitches: 'pl.DataFrame') -> 'dict[str, Any]'`
 
 Fit a logistic P(called strike | zone coordinates) on called pitches.
 
@@ -364,7 +364,7 @@ model = fit_zone_model(pitches)
 
 ### mlb_baserunning_value {#mlb_baserunning_value}
 
-`mlb_baserunning_value(events: 'Union[pl.DataFrame, pd.DataFrame]', sprint_speed: 'Optional[Union[pl.DataFrame, pd.DataFrame]]' = None, *, speed_bin: 'float' = 1.0, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mlb_baserunning_value(events: 'pl.DataFrame | pd.DataFrame', sprint_speed: 'pl.DataFrame | pd.DataFrame | None' = None, *, speed_bin: 'float' = 1.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-runner baserunning runs from extra bases taken above expected.
 
@@ -383,8 +383,8 @@ Stolen bases are not included, and Savant's `runner_runs_tot` does include them.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `events` | `Union[DataFrame, DataFrame]` |  | Pitch-level frame passed to `advancement_opportunities`. MiLB feeds run through the same function; Savant has no MiLB sprint-speed board, so leave `sprint_speed` out. |
-| `sprint_speed` | `Optional[Union[DataFrame, DataFrame]]` | `None` | Leave out to compare with an average runner. To compare with runners of the same speed, a `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame as returned, polars or pandas: its `player_id` (integer or text) is the runner's MLBAM id; a `runner_id` column, if present, is used instead. Either way the ids are normalized to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id are dropped). Plus `sprint_speed` (ft/sec). A runner who is not on the board is scored against a flat 0.5; when that is every runner (an empty board, or one from the wrong season) the call warns. |
+| `events` | `DataFrame \| DataFrame` |  | Pitch-level frame passed to `advancement_opportunities`. MiLB feeds run through the same function; Savant has no MiLB sprint-speed board, so leave `sprint_speed` out. |
+| `sprint_speed` | `DataFrame \| DataFrame \| None` | `None` | Leave out to compare with an average runner. To compare with runners of the same speed, a `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame as returned, polars or pandas: its `player_id` (integer or text) is the runner's MLBAM id; a `runner_id` column, if present, is used instead. Either way the ids are normalized to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id are dropped). Plus `sprint_speed` (ft/sec). A runner who is not on the board is scored against a flat 0.5; when that is every runner (an empty board, or one from the wrong season) the call warns. |
 | `speed_bin` | `float` | `1.0` | Bin width (ft/sec) for the sprint-speed bucket. Defaults to `1.0`. Only used with `sprint_speed`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -419,7 +419,7 @@ judgement = mlb_baserunning_value(pitches, sprint_speed)
 
 ### mlb_catcher_blocking {#mlb_catcher_blocking}
 
-`mlb_catcher_blocking(pitches: "'pl.DataFrame'", runners: "'Optional[pl.DataFrame]'" = None, *, dirt_bin_width: 'float' = 0.2, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_catcher_blocking(pitches: 'pl.DataFrame', runners: 'pl.DataFrame | None' = None, *, dirt_bin_width: 'float' = 0.2, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-catcher blocking runs: wild pitches and passed balls against the number expected.
 
@@ -440,7 +440,7 @@ blocks_above_expected * RUN_VALUES["wp_pb"]` (the documented fallback constant -
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pitches` | `DataFrame` |  | Pitch-level frame with `plate_z`/`sz_top`/`sz_bot`, `fielder_2`, `des` (or `events` as a fallback), and (if present) `on_1b`/`on_2b`/`on_3b`. MiLB feeds (e.g. `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search_minors`) run through the same function -- there is no Savant blocking leaderboard oracle for MiLB. With `runners` it also needs `game_pk`, `at_bat_number`, `pitch_number`, `description` and all three `on_*` columns. |
-| `runners` | `Optional[DataFrame]` | `None` | All runner movements of the same games, from `sportsdataverse.mlb.load_mlb_runners`: `game_pk`, `at_bat_index`, `runner_id`, `origin_base`, `event_type`. Don't filter it to the wild pitches: a game with no rows is left out, with a warning. |
+| `runners` | `DataFrame \| None` | `None` | All runner movements of the same games, from `sportsdataverse.mlb.load_mlb_runners`: `game_pk`, `at_bat_index`, `runner_id`, `origin_base`, `event_type`. Don't filter it to the wild pitches: a game with no rows is left out, with a warning. |
 | `dirt_bin_width` | `float` | `0.2` | Bin width of the pitch-height bucket. Defaults to `0.2` (zone-normalized units). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -476,7 +476,7 @@ blocking.filter(pl.col("block_opps") >= 1000).sort("blocking_runs", descending=T
 
 ### mlb_catcher_framing {#mlb_catcher_framing}
 
-`mlb_catcher_framing(pitches: 'pl.DataFrame', *, shadow_lo: 'float' = 0.1, shadow_hi: 'float' = 0.9, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mlb_catcher_framing(pitches: 'pl.DataFrame', *, shadow_lo: 'float' = 0.1, shadow_hi: 'float' = 0.9, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-catcher framing runs from a smooth called-strike logistic (Savant method).
 
@@ -568,7 +568,7 @@ framing.filter(pl.col("takes") >= 500).sort("framing_runs", descending=True)
 
 ### mlb_catcher_throwing {#mlb_catcher_throwing}
 
-`mlb_catcher_throwing(sb_attempts: "'pl.DataFrame'", poptime: "'Optional[pl.DataFrame]'" = None, *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_catcher_throwing(sb_attempts: 'pl.DataFrame', poptime: 'pl.DataFrame | None' = None, *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-catcher caught-stealing (throwing) value = caught-stealing above average.
 
@@ -595,7 +595,7 @@ the bundled primary batter outcome it is narrated alongside).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `sb_attempts` | `DataFrame` |  | One row per stolen-base attempt: for a season, the `catcher_throw` rows of `sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_statsapi` (`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_pitches` sees only about 1 attempt in 10), with `catcher_id` (Utf8), `outcome` (`"success"` \\| `"caught"`) and (for the difficulty baseline) `base`. MiLB feeds run through the same function -- there is no Savant throwing leaderboard oracle for MiLB. |
-| `poptime` | `Optional[DataFrame]` | `None` | Accepted for call-site compatibility and **not used** -- pop time is the catcher's own skill (the mechanism producing above-average CS), so it must never enter the *expected* CS model. |
+| `poptime` | `DataFrame \| None` | `None` | Accepted for call-site compatibility and **not used** -- pop time is the catcher's own skill (the mechanism producing above-average CS), so it must never enter the *expected* CS model. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -655,7 +655,7 @@ values = mlb_event_run_values(load_mlb_pbp([2024]), load_mlb_runners([2024]), lo
 
 ### mlb_fielding_oaa {#mlb_fielding_oaa}
 
-`mlb_fielding_oaa(bip: 'pl.DataFrame', *, l2: 'float' = 0.0001, min_fit: 'int' = 50, by_direction: 'bool' = False, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mlb_fielding_oaa(bip: 'pl.DataFrame', *, l2: 'float' = 0.0001, min_fit: 'int' = 50, by_direction: 'bool' = False, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-fielder outs above average from a per-position catch-probability logistic.
 
@@ -856,7 +856,7 @@ story["moment"].filter(pl.col("winner_wpa") > 0.4)
 
 ### mlb_injury_risk {#mlb_injury_risk}
 
-`mlb_injury_risk(pitches: 'pl.DataFrame', *, as_of_date: 'Optional[dt.date]' = None, window: 'int' = 5, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_injury_risk(pitches: 'pl.DataFrame', *, as_of_date: 'dt.date | None' = None, window: 'int' = 5, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Composite pitcher injury-risk index from leakage-safe trailing trends.
 
@@ -865,7 +865,7 @@ Composite pitcher injury-risk index from leakage-safe trailing trends.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pitches` | `DataFrame` |  | Raw pitch frame (from `sportsdataverse.mlb.mlb_statcast_search`). |
-| `as_of_date` | `Optional[date]` | `None` | When given, restricts input to `game_date < as_of_date` via `sportsdataverse.mlb.mlb_pitching_constants.as_of_split` before computing trends (an additional leakage boundary on top of the per-appearance trailing-window logic). |
+| `as_of_date` | `date \| None` | `None` | When given, restricts input to `game_date < as_of_date` via `sportsdataverse.mlb.mlb_pitching_constants.as_of_split` before computing trends (an additional leakage boundary on top of the per-appearance trailing-window logic). |
 | `window` | `int` | `5` | Trailing-window size passed to `pitcher_appearance_trends`. |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
 
@@ -967,7 +967,7 @@ print(out.select("pitcher", "x_era", "siera_like").head())
 
 ### mlb_pitch_tunneling {#mlb_pitch_tunneling}
 
-`mlb_pitch_tunneling(pitches: 'pl.DataFrame', *, eps: 'float' = 0.01, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_pitch_tunneling(pitches: 'pl.DataFrame', *, eps: 'float' = 0.01, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-pitch release/plate distance from the previous pitch + tunnel ratio.
 

@@ -41,7 +41,7 @@ from __future__ import annotations
 
 import datetime as _dt
 from collections.abc import Iterable
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -345,11 +345,11 @@ _HISTORY_SCHEMA: dict[str, pl.PolarsDataType] = {
 }
 
 
-def _season_list(seasons: Union[int, Iterable[int]]) -> list[int]:
+def _season_list(seasons: int | Iterable[int]) -> list[int]:
     return [int(seasons)] if isinstance(seasons, int) else [int(s) for s in seasons]
 
 
-def _as_polars(frame: Union[pl.DataFrame, pd.DataFrame]) -> pl.DataFrame:
+def _as_polars(frame: pl.DataFrame | pd.DataFrame) -> pl.DataFrame:
     return pl.from_pandas(frame) if isinstance(frame, pd.DataFrame) else frame
 
 
@@ -431,8 +431,8 @@ def _ratings_from_game_rates(game_rates: pl.DataFrame, league: str) -> pl.DataFr
 
 def _load_inputs(
     seasons: list[int],
-    pbp: Union[pl.DataFrame, pd.DataFrame, None],
-    schedule: Union[pl.DataFrame, pd.DataFrame, None],
+    pbp: pl.DataFrame | pd.DataFrame | None,
+    schedule: pl.DataFrame | pd.DataFrame | None,
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Return (pbp, schedule), loading from the release only what was not passed in."""
     from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full
@@ -445,37 +445,37 @@ def _load_inputs(
 
 @overload
 def nhl_team_ratings(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league: str = ...,
     as_of_date: _dt.date | None = ...,
-    pbp: Union[pl.DataFrame, pd.DataFrame, None] = ...,
-    schedule: Union[pl.DataFrame, pd.DataFrame, None] = ...,
+    pbp: pl.DataFrame | pd.DataFrame | None = ...,
+    schedule: pl.DataFrame | pd.DataFrame | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
 
 @overload
 def nhl_team_ratings(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league: str = ...,
     as_of_date: _dt.date | None = ...,
-    pbp: Union[pl.DataFrame, pd.DataFrame, None] = ...,
-    schedule: Union[pl.DataFrame, pd.DataFrame, None] = ...,
+    pbp: pl.DataFrame | pd.DataFrame | None = ...,
+    schedule: pl.DataFrame | pd.DataFrame | None = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
 
 def nhl_team_ratings(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league: str = "nhl",
     as_of_date: _dt.date | None = None,
-    pbp: Union[pl.DataFrame, pd.DataFrame, None] = None,
-    schedule: Union[pl.DataFrame, pd.DataFrame, None] = None,
+    pbp: pl.DataFrame | pd.DataFrame | None = None,
+    schedule: pl.DataFrame | pd.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Opponent-adjusted, shrunk even-strength xG (+ goal) team ratings.
 
     Loads pbp + schedule for ``seasons`` (or takes them preloaded), restricts
@@ -568,37 +568,37 @@ def nhl_team_ratings(
 
 @overload
 def nhl_team_ratings_history(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league: str = ...,
     as_of_dates: Iterable[_dt.date] | None = ...,
-    pbp: Union[pl.DataFrame, pd.DataFrame, None] = ...,
-    schedule: Union[pl.DataFrame, pd.DataFrame, None] = ...,
+    pbp: pl.DataFrame | pd.DataFrame | None = ...,
+    schedule: pl.DataFrame | pd.DataFrame | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
 
 @overload
 def nhl_team_ratings_history(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league: str = ...,
     as_of_dates: Iterable[_dt.date] | None = ...,
-    pbp: Union[pl.DataFrame, pd.DataFrame, None] = ...,
-    schedule: Union[pl.DataFrame, pd.DataFrame, None] = ...,
+    pbp: pl.DataFrame | pd.DataFrame | None = ...,
+    schedule: pl.DataFrame | pd.DataFrame | None = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
 
 def nhl_team_ratings_history(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league: str = "nhl",
     as_of_dates: Iterable[_dt.date] | None = None,
-    pbp: Union[pl.DataFrame, pd.DataFrame, None] = None,
-    schedule: Union[pl.DataFrame, pd.DataFrame, None] = None,
+    pbp: pl.DataFrame | pd.DataFrame | None = None,
+    schedule: pl.DataFrame | pd.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """The as-of team ratings for every game date of a season, from one load.
 
     For each season and each as-of date ``d``, the rows are exactly
@@ -697,6 +697,6 @@ def _default_dates(schedule: pl.DataFrame, season: int, game_rates: pl.DataFrame
     return [d for d in scheduled if d <= last_played] + upcoming[:1]
 
 
-def _empty_ratings(return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:
+def _empty_ratings(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     out = pl.DataFrame(schema=_RATINGS_SCHEMA)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

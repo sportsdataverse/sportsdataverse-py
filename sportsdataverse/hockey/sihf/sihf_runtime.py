@@ -72,16 +72,16 @@ second after the host's last answer finished (:func:`~sportsdataverse.hockey.eur
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.hockey import euro_hockey_runtime as _eh
 
-__all__: List[str] = []
+__all__: list[str] = []
 
 #: The filters folded into ``filterBy`` / ``filterQuery``, in this order.
-FILTER_KEYS: Tuple[str, ...] = ("Season", "Phase", "Date", "ContentType")
+FILTER_KEYS: tuple[str, ...] = ("Season", "Phase", "Date", "ContentType")
 
 
 def _season_date_range(season: Any) -> str:
@@ -90,7 +90,7 @@ def _season_date_range(season: Any) -> str:
     return f"01.07.{end - 1}-30.06.{end}"
 
 
-def _build_query(params: Optional[Dict[str, Any]]) -> Tuple[Dict[str, Any], List[Tuple[str, str]]]:
+def _build_query(params: dict[str, Any] | None) -> tuple[dict[str, Any], list[tuple[str, str]]]:
     """The query to send and the ``(name, value)`` filters folded into it (see the module docstring)."""
     clean = {k: v for k, v in (params or {}).items() if v is not None}
     league = clean.pop("League", None)
@@ -105,7 +105,7 @@ def _build_query(params: Optional[Dict[str, Any]]) -> Tuple[Dict[str, Any], List
     return clean, filters
 
 
-def _check_table(url: str, raw: Any, filters: List[Tuple[str, str]]) -> None:
+def _check_table(url: str, raw: Any, filters: list[tuple[str, str]]) -> None:
     """Raise unless the table body serves exactly what was asked (see the module docstring)."""
     if not filters:
         return
@@ -169,7 +169,7 @@ def _check_complete(url: str, raw: Any) -> None:
             )
 
 
-def _check_body(url: str, raw: Any, query: Dict[str, Any]) -> None:
+def _check_body(url: str, raw: Any, query: dict[str, Any]) -> None:
     """Raise on a 200 that is not the requested answer: a stub, a redirect, or another game."""
     if isinstance(raw, dict) and raw.get("stub") is True:
         raise AssetFetchError(f"{_rt._where(url)}: SIHF answered a stub body (an unknown alias)")
@@ -184,7 +184,7 @@ def _check_body(url: str, raw: Any, query: Dict[str, Any]) -> None:
             )
 
 
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a SIHF route as JSON: build the scoped query, fetch, then verify a table answer.
 
     Raises:

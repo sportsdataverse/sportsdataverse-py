@@ -8,7 +8,7 @@ description: "Men's college basketball — additional Python functions — stats
 
 ### BadLineupClump {#BadLineupClump}
 
-`BadLineupClump(evs: 'list[LineupEvent]', next_good: 'Optional[LineupEvent]' = None) -> None`
+`BadLineupClump(evs: 'list[LineupEvent]', next_good: 'LineupEvent | None' = None) -> None`
 
 A run of consecutive bad :class:`~sportsdataverse.mbb.mbb_ncaa_models
 
@@ -26,7 +26,7 @@ leading underscore.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `evs` | `list[LineupEvent]` |  | The clumped lineup events, in chronological order. |
-| `next_good` | `Optional[LineupEvent]` | `None` | The first known-good lineup event following the clump, if any -- used by the lineup fixers to reason about a player who should have subbed back in. |
+| `next_good` | `LineupEvent \| None` | `None` | The first known-good lineup event following the clump, if any -- used by the lineup fixers to reason about a player who should have subbed back in. |
 
 ### FieldAverage {#FieldAverage}
 
@@ -1513,7 +1513,7 @@ categorize_bad_lineups([bad_ev])  # {5: (1, bad_ev.team_stats.num_possessions)}
 
 ### clump_bad_lineups {#clump_bad_lineups}
 
-`clump_bad_lineups(lineup_events: 'list[tuple[LineupEvent, Optional[LineupEvent]]]') -> 'list[BadLineupClump]'`
+`clump_bad_lineups(lineup_events: 'list[tuple[LineupEvent, LineupEvent | None]]') -> 'list[BadLineupClump]'`
 
 Groups consecutive bad lineup events into `BadLineupClump`\ s
 
@@ -1567,7 +1567,7 @@ here with this comment in place of an unreachable branch.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `lineup_events` | `list[tuple[LineupEvent, Optional[LineupEvent]]]` |  | `(lineup_event, next_good_or_None)` pairs, in chronological order. |
+| `lineup_events` | `list[tuple[LineupEvent, LineupEvent \| None]]` |  | `(lineup_event, next_good_or_None)` pairs, in chronological order. |
 
 **Returns**
 

@@ -8,12 +8,11 @@ official.nba.com is S3 behind Akamai Bot Manager: a browser User-Agent is requir
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING as _TYPE_CHECKING
-
 import datetime as _dt
 import json as _json
 import re
-from typing import Any, Literal, Union, overload
+from typing import TYPE_CHECKING as _TYPE_CHECKING
+from typing import Any, Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -22,7 +21,6 @@ import requests
 from sportsdataverse._codegen_runtime import _as_pandas, _check_status, _json_body, _where
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
-
 
 if _TYPE_CHECKING:
     from sportsdataverse.cache import CachedResponse as _CachedResponse
@@ -517,7 +515,7 @@ def nba_l2m(
 
 def parse_nba_l2m_games(
     html: str | bytes | None, season: int, *, return_as_pandas: bool = False
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse an NBA season's Last Two Minute games listing from the HTML index page.
 
     Extracts game IDs and matchup labels from the L2M season index page
@@ -585,7 +583,7 @@ def nba_l2m_games(season: int | str, *, return_as_pandas: Literal[True], proxy: 
 
 def nba_l2m_games(
     season: int | str, *, return_as_pandas: bool = False, proxy: dict | None = None
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch the list of games with Last Two Minute reports for an NBA season.
 
     Retrieves and parses the L2M season index page from official.nba.com,

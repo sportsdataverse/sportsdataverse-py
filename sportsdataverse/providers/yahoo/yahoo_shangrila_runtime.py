@@ -23,7 +23,7 @@ module-level ``download`` name to run entirely offline.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 from sportsdataverse._codegen_runtime import _CHROME_UA, _download_json, _where
 from sportsdataverse.dl_utils import download
@@ -42,7 +42,7 @@ _HEADERS = {
 _LOCALE = {"lang": "en-US", "region": "US", "tz": "America/Chicago"}
 
 
-def _get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict:
+def _get(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> dict:
     """GET a Yahoo Sports JSON route and return its parsed body.
 
     Args:

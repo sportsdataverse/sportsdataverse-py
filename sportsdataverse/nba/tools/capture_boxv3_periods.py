@@ -20,7 +20,6 @@ import json
 import pathlib
 import sys
 import time
-from typing import Dict, Optional
 
 from sportsdataverse.nba.nba_stats import nba_stats_boxscoretraditionalv3
 
@@ -54,7 +53,7 @@ def capture(
     game_id: str,
     n_periods: int,
     out: pathlib.Path,
-    proxy_url: Optional[str] = None,
+    proxy_url: str | None = None,
 ) -> None:
     """Capture one ``boxscoretraditionalv3`` payload per period and write JSON.
 
@@ -75,7 +74,7 @@ def capture(
             capture("0022300001", 4, pathlib.Path("out/boxv3_periods.json"))
     """
     out.parent.mkdir(parents=True, exist_ok=True)
-    payloads: Dict[str, dict] = {}
+    payloads: dict[str, dict] = {}
     for period in range(1, n_periods + 1):
         t = _period_start_tenths(period)
         raw = nba_stats_boxscoretraditionalv3(

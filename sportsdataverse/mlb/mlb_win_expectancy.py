@@ -22,8 +22,6 @@ See Also:
 
 from __future__ import annotations
 
-from typing import Optional, Union
-
 import pandas as pd
 import polars as pl
 
@@ -56,7 +54,7 @@ def _inning_capped() -> pl.Expr:
     return pl.when(extra).then(_EXTRA).otherwise(pl.col("inning")).cast(pl.Int64).alias("inning_capped")
 
 
-def _bucket(states: pl.DataFrame, scheduled: Optional[pl.DataFrame] = None) -> pl.DataFrame:
+def _bucket(states: pl.DataFrame, scheduled: pl.DataFrame | None = None) -> pl.DataFrame:
     """``states`` with the :func:`build_we_table` key. ``scheduled`` is :func:`_scheduled` of the results."""
     if scheduled is None:
         states = states.with_columns(pl.lit(_REGULATION, dtype=pl.Int64).alias("scheduled_innings"))
@@ -204,7 +202,7 @@ def mlb_win_expectancy(
     *,
     prior_weight: float = MLB_PRIOR_WEIGHT,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Home win expectancy before each plate appearance, between two equal teams.
 
     From the base-out state, the runs the half-inning still yields follow the distribution seen in ``pbp``
@@ -280,7 +278,7 @@ def mlb_win_probability_added(
     *,
     perspective: str = "home",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-play win-probability-added from a :func:`mlb_win_expectancy` frame.
 
     ``wpa_i = home_win_exp_{i+1} - home_win_exp_i`` within each game: the
@@ -333,9 +331,9 @@ def leverage_index(
     states: pl.DataFrame,
     we_table: pl.DataFrame,
     *,
-    results: Optional[pl.DataFrame] = None,
+    results: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Empirical (Tango) leverage index per base-out-score-inning state bucket.
 
     ``leverage_index(s) = E[|delta WE|] over the empirical next-state

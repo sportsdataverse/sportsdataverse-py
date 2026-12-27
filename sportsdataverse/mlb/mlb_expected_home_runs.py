@@ -9,12 +9,12 @@ xHR is used only as a concurrent-validity oracle, never as a model input.
 from __future__ import annotations
 
 import warnings
-from typing import TYPE_CHECKING, Callable, Literal, Optional, Union, overload
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
 from sportsdataverse._temporal import as_date
-
 from sportsdataverse.mlb.mlb_hitting_constants import (
     GRID,
     MLB_TEAM_ID_BY_ABBREV,
@@ -182,7 +182,7 @@ def park_adjust(batted_balls_with_phr: pl.DataFrame, park_factors: pl.DataFrame)
     ).drop("_team_id")
 
 
-def _empty_expected_hr(return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def _empty_expected_hr(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     empty = pl.DataFrame(schema=_EXPECTED_HR_SCHEMA)
     return empty.to_pandas() if return_as_pandas else empty
 
@@ -192,8 +192,8 @@ def mlb_expected_home_runs(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = ...,
-    park_factors: Optional[pl.DataFrame] = ...,
+    puller: Callable[..., pl.DataFrame] | None = ...,
+    park_factors: pl.DataFrame | None = ...,
     season_type: str = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
@@ -202,20 +202,20 @@ def mlb_expected_home_runs(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = ...,
-    park_factors: Optional[pl.DataFrame] = ...,
+    puller: Callable[..., pl.DataFrame] | None = ...,
+    park_factors: pl.DataFrame | None = ...,
     season_type: str = ...,
     return_as_pandas: Literal[True],
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 def mlb_expected_home_runs(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = None,
-    park_factors: Optional[pl.DataFrame] = None,
+    puller: Callable[..., pl.DataFrame] | None = None,
+    park_factors: pl.DataFrame | None = None,
     season_type: str = "regular",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per player-season park-neutral xHR, park-adjusted xHR, and HR-above-expected.
 
     Pulls batted balls via ``puller(start_dt, end_dt, player_type="batter")``,

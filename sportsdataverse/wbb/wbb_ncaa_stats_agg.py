@@ -8,7 +8,7 @@ the canonical ``ncaa_wbb_*`` names.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -30,7 +30,7 @@ def ncaa_wbb_player_stats(
     simple: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate WBB play-by-play into per-player box stats (wbigballR ``get_player_stats``).
 
     Pure delegation to
@@ -73,7 +73,7 @@ def ncaa_wbb_team_stats(
     include_transition: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate WBB play-by-play into per-team game stats (wbigballR ``get_team_stats``).
 
     Pure delegation to

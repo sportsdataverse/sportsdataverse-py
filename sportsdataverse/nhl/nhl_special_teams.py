@@ -106,14 +106,14 @@ def nhl_special_teams_value(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
     *,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     league: str = "nhl",
     return_as_pandas: bool = False,
     xg_scored: bool = False,
     xg_model: str | None = None,
     players: pl.DataFrame | None = None,
     _stints: pl.DataFrame | None = None,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-skater share of power-play/penalty-kill value (goals) above/below the league rate.
 
     Args:

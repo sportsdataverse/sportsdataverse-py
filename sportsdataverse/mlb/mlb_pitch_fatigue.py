@@ -10,7 +10,7 @@ as a per-pitch ``fatigue_rv_adj`` column.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -37,7 +37,7 @@ _TTO_OUTPUT_SCHEMA: dict = {
 }
 
 
-def tto_penalty_table(feats: pl.DataFrame, *, return_as_pandas: bool = False) -> "Union[pl.DataFrame, pd.DataFrame]":
+def tto_penalty_table(feats: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Observed mean run value by times-through-order, with the penalty vs TTO=1.
 
     Args:
@@ -113,7 +113,7 @@ def add_velo_drop_from_start(feats: pl.DataFrame) -> pl.DataFrame:
 
 def mlb_times_through_order(
     pitches: pl.DataFrame, *, season: int = 2024, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-pitch fitted times-through-order fatigue adjustment.
 
     Args:

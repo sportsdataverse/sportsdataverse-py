@@ -24,10 +24,11 @@ The softball twin re-exports these (identical page layout) -- see
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 from bs4 import BeautifulSoup
+from bs4 import Tag as _Tag
 
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.scrape.ncaa._box_html import (  # B-L28: one body each
@@ -62,7 +63,7 @@ def _snake(c: str) -> str:
 
 # --- linescore ------------------------------------------------------------
 
-LINESCORE_SCHEMA: "dict[str, pl.DataType]" = {
+LINESCORE_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "team": pl.Utf8,
     "home_away": pl.Utf8,
@@ -77,7 +78,7 @@ LINESCORE_SCHEMA: "dict[str, pl.DataType]" = {
 }
 
 
-def _linescore_table(soup: "BeautifulSoup") -> "Any":
+def _linescore_table(soup: BeautifulSoup) -> _Tag | None:
     for t in soup.find_all("table"):
         trs = t.find_all("tr")
         if not trs:
@@ -89,8 +90,8 @@ def _linescore_table(soup: "BeautifulSoup") -> "Any":
 
 
 def parse_college_baseball_ncaa_linescore(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``/box_score`` linescore + game info -> one row per team/inning.
 
     ``inning`` is the inning label (``"1"``..``"9"`` and beyond for extras);
@@ -100,7 +101,7 @@ def parse_college_baseball_ncaa_linescore(
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
     table = _linescore_table(soup)
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     if table is not None:
         all_rows = _rows(table)
         header = all_rows[0]  # ['', '1', ... , 'R', 'H', 'E']
@@ -127,28 +128,28 @@ def parse_college_baseball_ncaa_linescore(
             r_tot = _int(tr[rhe[0]]) if rhe else None
             h_tot = _int(tr[rhe[1]]) if len(rhe) > 1 else None
             e_tot = _int(tr[rhe[2]]) if len(rhe) > 2 else None
-            for ii in innings_idx:
-                rows.append(
-                    {
-                        "contest_id": cid,
-                        "team": team,
-                        "home_away": "away" if idx == 0 else "home",
-                        "inning": header[ii],
-                        "runs": _int(tr[ii]) if ii < len(tr) else None,
-                        "runs_total": r_tot,
-                        "hits": h_tot,
-                        "errors": e_tot,
-                        "game_date": game_date,
-                        "venue": venue,
-                        "attendance": attendance,
-                    }
-                )
+            rows.extend(
+                {
+                    "contest_id": cid,
+                    "team": team,
+                    "home_away": "away" if idx == 0 else "home",
+                    "inning": header[ii],
+                    "runs": _int(tr[ii]) if ii < len(tr) else None,
+                    "runs_total": r_tot,
+                    "hits": h_tot,
+                    "errors": e_tot,
+                    "game_date": game_date,
+                    "venue": venue,
+                    "attendance": attendance,
+                }
+                for ii in innings_idx
+            )
     return _finish(rows, LINESCORE_SCHEMA, return_as_pandas)
 
 
 # --- team stats (by inning) ----------------------------------------------
 
-TEAM_STATS_SCHEMA: "dict[str, pl.DataType]" = {
+TEAM_STATS_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "category": pl.Utf8,
     "stat": pl.Utf8,
@@ -161,8 +162,8 @@ TEAM_STATS_SCHEMA: "dict[str, pl.DataType]" = {
 
 
 def parse_college_baseball_ncaa_team_stats(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``/team_stats`` page -> one row per category/stat/period.
 
     ``period`` is ``"total"`` for the game total and ``"1st Inning"`` / … for the
@@ -171,7 +172,7 @@ def parse_college_baseball_ncaa_team_stats(
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
     table = soup.find("table", id="rankings_table")
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     if table is not None:
         away_team, home_team = None, None
         category, stat = None, None
@@ -217,7 +218,7 @@ _PLAYER_CATEGORY_HINTS = [
 ]
 
 
-def _player_category(header: "list[str]") -> str:
+def _player_category(header: list[str]) -> str:
     hset = set(header)
     for name, hints in _PLAYER_CATEGORY_HINTS:
         if all(h in hset for h in hints):
@@ -226,8 +227,8 @@ def _player_category(header: "list[str]") -> str:
 
 
 def parse_college_baseball_ncaa_player_stats(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "dict[str, Union[pl.DataFrame, pd.DataFrame]]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse the ``/individual_stats`` page.
 
     Returns a ``dict`` keyed by ``"batting"`` / ``"pitching"`` / ``"fielding"`` ->
@@ -245,8 +246,8 @@ def parse_college_baseball_ncaa_player_stats(
 
 
 def parse_college_baseball_ncaa_situational_stats(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "dict[str, Union[pl.DataFrame, pd.DataFrame]]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse the ``/situational_stats`` page.
 
     Returns a ``dict`` keyed ``"batting"`` / ``"pitching"`` -> a frame of per-player
@@ -256,8 +257,8 @@ def parse_college_baseball_ncaa_situational_stats(
     """
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
-    buckets: "dict[str, list[dict]]" = {}
-    seq: "dict[str, int]" = {}
+    buckets: dict[str, list[dict]] = {}
+    seq: dict[str, int] = {}
     for t in soup.find_all("table"):
         trs = t.find_all("tr")
         if not trs:
@@ -286,10 +287,10 @@ def parse_college_baseball_ncaa_situational_stats(
                 "player": r[0] or None,
                 "position": r[1] or None,
             }
-            for col, val in zip(split_cols, r[2:]):
+            for col, val in zip(split_cols, r[2:], strict=False):
                 row[col] = val or None
             buckets.setdefault(kind, []).append(row)
-    out: "dict" = {}
+    out: dict = {}
     for kind, rows in buckets.items():
         df = pl.DataFrame(rows, infer_schema_length=None)
         out[kind] = _as_pandas(df) if return_as_pandas else df

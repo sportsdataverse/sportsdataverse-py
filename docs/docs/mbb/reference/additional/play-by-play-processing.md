@@ -292,7 +292,7 @@ shots.group_by("shot_zone").agg(pl.col("made").mean()).sort("shot_zone")
 
 ### ncaa_mbb_game_pbp {#ncaa_mbb_game_pbp}
 
-`ncaa_mbb_game_pbp(game_id: 'object', *, fetcher: 'Optional[_SupportsFetchGamePbp]' = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, Any]'"`
+`ncaa_mbb_game_pbp(game_id: 'object', *, fetcher: '_SupportsFetchGamePbp | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`
 
 Scrape one MBB game's play-by-play (bigballR `scrape_game`).
 
@@ -305,7 +305,7 @@ through `parse_ncaa_bb_game_pbp` with the MBB period model
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_id` | `object` |  | NCAA contest id (e.g. `"6470186"`). |
-| `fetcher` | `Optional[_SupportsFetchGamePbp]` | `None` | Optional injected fetcher exposing `fetch_game_pbp` (for tests/offline use). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
+| `fetcher` | `_SupportsFetchGamePbp \| None` | `None` | Optional injected fetcher exposing `fetch_game_pbp` (for tests/offline use). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

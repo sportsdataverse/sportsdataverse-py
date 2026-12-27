@@ -41,19 +41,19 @@ the raw body nor a frame ever carries it.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 from urllib.parse import urlsplit
 
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.hockey import euro_hockey_runtime as _euro
 from sportsdataverse.hockey.nl.nationalleague_parsers import _scrub
 
-__all__: List[str] = []
+__all__: list[str] = []
 
 _ERROR_KEYS = frozenset({"error", "errors", "message", "code", "detail", "status"})
 
 # (path under /api, scope); named groups are the ids the body must echo. Most specific first.
-_ROUTES: List[Tuple["re.Pattern[str]", str]] = [
+_ROUTES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"/games/(?:playoffs|playouts)$"), "bracket"),
     (re.compile(r"/games/current$"), "games"),
     (re.compile(r"/games/team/(?P<team>[^/]+)$"), "team_games"),
@@ -68,14 +68,14 @@ _ROUTES: List[Tuple["re.Pattern[str]", str]] = [
 ]
 
 
-def _is_id(value: Any, want: Optional[str] = None) -> bool:
+def _is_id(value: Any, want: str | None = None) -> bool:
     """A non-empty digit string (equal to ``want`` when given); an integer is refused."""
     return isinstance(value, str) and value.isdigit() and (want is None or value == want)
 
 
-def _games_of(url: str, body: List[Any]) -> List[Dict[str, Any]]:
+def _games_of(url: str, body: list[Any]) -> list[dict[str, Any]]:
     """Every game in a games list or a rounds -> series -> games tree."""
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for item in body:
         if not isinstance(item, dict):
             raise AssetFetchError(f"{url}: a {type(item).__name__} where a game, round or series belongs")
@@ -86,7 +86,7 @@ def _games_of(url: str, body: List[Any]) -> List[Dict[str, Any]]:
     return out
 
 
-def _check(url: str, params: Optional[dict], body: Any) -> None:
+def _check(url: str, params: dict | None, body: Any) -> None:
     """Raise unless ``body`` is a real answer to ``url`` + ``params`` (see the module docstring)."""
     path = urlsplit(url).path
     path = path[path.find("/api") + 4 :] if "/api" in path else path
@@ -136,7 +136,7 @@ def _check(url: str, params: Optional[dict], body: Any) -> None:
             raise AssetFetchError(f"{url}: asked {asked}, served {got}")
 
 
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a National League API route as JSON: throttled, checked, api keys dropped.
 
     Args:

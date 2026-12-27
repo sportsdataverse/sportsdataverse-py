@@ -67,7 +67,7 @@ SoccerVAEP().features(actions).columns
 
 #### SoccerVAEP.fit
 
-`SoccerVAEP.fit(actions: 'pl.DataFrame', *, validation: 'Optional[pl.DataFrame]' = None, max_depth: 'int' = 3, learning_rate: 'float' = 0.1, rounds: 'Union[int, dict[str, int]]' = 100, patience: 'int' = 25) -> 'SoccerVAEP'`
+`SoccerVAEP.fit(actions: 'pl.DataFrame', *, validation: 'pl.DataFrame | None' = None, max_depth: 'int' = 3, learning_rate: 'float' = 0.1, rounds: 'int | dict[str, int]' = 100, patience: 'int' = 25) -> 'SoccerVAEP'`
 
 Fit both models.
 
@@ -76,10 +76,10 @@ Fit both models.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `actions` | `DataFrame` |  | Actions to fit on; 1,000 matches fit in a few minutes. |
-| `validation` | `Optional[DataFrame]` | `None` | Actions of other matches. With them, a model stops growing once `patience` rounds in a row bring no better log loss there, and keeps its best round. |
+| `validation` | `DataFrame \| None` | `None` | Actions of other matches. With them, a model stops growing once `patience` rounds in a row bring no better log loss there, and keeps its best round. |
 | `max_depth` | `int` | `3` | Depth of a tree. |
 | `learning_rate` | `float` | `0.1` | Weight of a tree. |
-| `rounds` | `Union[int, dict[str, int]]` | `100` | Number of trees, or the most there can be with `validation`; one number, or one for each of `scores` and `concedes`. |
+| `rounds` | `int \| dict[str, int]` | `100` | Number of trees, or the most there can be with `validation`; one number, or one for each of `scores` and `concedes`. |
 | `patience` | `int` | `25` | Rounds without improvement before it stops. |
 
 **Returns**
@@ -128,7 +128,7 @@ SoccerVAEP().labels(actions).mean()
 
 #### SoccerVAEP.load
 
-`SoccerVAEP.load(path: 'Union[str, Path]') -> 'SoccerVAEP'`
+`SoccerVAEP.load(path: 'str | Path') -> 'SoccerVAEP'`
 
 Read a model that `save` wrote.
 
@@ -136,7 +136,7 @@ Read a model that `save` wrote.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | `Union[str, Path]` |  | The directory. |
+| `path` | `str \| Path` |  | The directory. |
 
 **Returns**
 
@@ -208,7 +208,7 @@ model.rate(actions).sort("vaep_value", descending=True).head()
 
 #### SoccerVAEP.save
 
-`SoccerVAEP.save(path: 'Union[str, Path]') -> 'None'`
+`SoccerVAEP.save(path: 'str | Path') -> 'None'`
 
 Write the fitted model to a directory.
 
@@ -216,7 +216,7 @@ Write the fitted model to a directory.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `path` | `Union[str, Path]` |  | The directory; made if it is not there. |
+| `path` | `str \| Path` |  | The directory; made if it is not there. |
 
 **Raises**
 
@@ -232,7 +232,7 @@ model.save("my_vaep")
 
 ### soccer_atomic_spadl {#soccer_atomic_spadl}
 
-`soccer_atomic_spadl(actions: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`soccer_atomic_spadl(actions: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Split SPADL actions into atomic actions, which have a place and a direction but no result.
 
@@ -402,7 +402,7 @@ soccer_game_story([espn_soccer_summary("eng.1", event_id=i, return_parsed=False)
 
 ### soccer_player_rating {#soccer_player_rating}
 
-`soccer_player_rating(values: 'pl.DataFrame', minutes: 'pl.DataFrame', *, min_minutes: 'float' = 0, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`soccer_player_rating(values: 'pl.DataFrame', minutes: 'pl.DataFrame', *, min_minutes: 'float' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Add up what each player's actions were worth, per 90 minutes.
 

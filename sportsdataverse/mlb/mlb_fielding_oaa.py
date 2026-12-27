@@ -30,7 +30,7 @@ See Also:
 from __future__ import annotations
 
 import warnings
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import numpy as np
 import polars as pl
@@ -335,7 +335,7 @@ def mlb_fielding_oaa(
     by_direction: bool = False,
     season_type: str = "regular",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-fielder outs above average from a per-position catch-probability logistic.
 
     ``oaa = sum(is_out - p_catch)`` per ``(fielder_id, position)``, where

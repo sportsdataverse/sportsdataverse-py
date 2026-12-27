@@ -30,7 +30,8 @@ which the stats schedule does not list. The holdout's match counts are pinned in
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Callable, Literal, overload
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 from scipy.stats import norm

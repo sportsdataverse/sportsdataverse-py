@@ -8,7 +8,7 @@ description: "MLB — additional Python functions — Baseball Savant (Statcast)
 
 ### mlb_statcast_player {#mlb_statcast_player}
 
-`mlb_statcast_player(player_id: 'int', stats: 'Optional[str]' = None, *, section: 'str' = 'statcast', raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "'Union[pl.DataFrame, pd.DataFrame, str]'"`
+`mlb_statcast_player(player_id: 'int', stats: 'str | None' = None, *, section: 'str' = 'statcast', raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | str'`
 
 GET /savant-player/{player_id} and parse one embedded table into a tidy frame.
 
@@ -23,7 +23,7 @@ other tables you can mine yourself, or feed to
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `player_id` | `int` |  | MLBAM player id (shared with the Stats API `personId`). |
-| `stats` | `Optional[str]` | `None` | optional `stats` query value to scope the embedded payload. |
+| `stats` | `str \| None` | `None` | optional `stats` query value to scope the embedded payload. |
 | `section` | `str` | `'statcast'` | which embedded `serverVals` table to flatten (default `"statcast"`, the seasonal aggregate; e.g. `"statcastGameLogs"`). |
 | `raw` | `bool` | `False` | return the raw page HTML string instead of a parsed frame. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
@@ -311,7 +311,7 @@ html = mlb_statcast_player(592450, raw=True)
 
 ### mlb_statcast_search {#mlb_statcast_search}
 
-`mlb_statcast_search(start_dt: 'str', end_dt: 'str', *, player_type: 'str' = 'batter', chunk_days: 'int' = 7, return_as_pandas: 'bool' = False, **filters: 'Any') -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_statcast_search(start_dt: 'str', end_dt: 'str', *, player_type: 'str' = 'batter', chunk_days: 'int' = 7, return_as_pandas: 'bool' = False, **filters: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Pitch-by-pitch MLB Statcast search (`/statcast_search/csv`), date-chunked.
 
@@ -475,7 +475,7 @@ df = mlb_statcast_search("2024-06-15", "2024-06-16", batters_lookup=592450)
 
 ### mlb_statcast_search_minors {#mlb_statcast_search_minors}
 
-`mlb_statcast_search_minors(start_dt: 'str', end_dt: 'str', *, player_type: 'str' = 'batter', chunk_days: 'int' = 7, return_as_pandas: 'bool' = False, **filters: 'Any') -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_statcast_search_minors(start_dt: 'str', end_dt: 'str', *, player_type: 'str' = 'batter', chunk_days: 'int' = 7, return_as_pandas: 'bool' = False, **filters: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Minor-league Statcast search (`/statcast-search-minors/csv`), date-chunked.
 
@@ -637,7 +637,7 @@ df = mlb_statcast_search_minors("2024-06-01", "2024-06-02")
 
 ### mlb_statcast_search_wbc {#mlb_statcast_search_wbc}
 
-`mlb_statcast_search_wbc(start_dt: 'str', end_dt: 'str', *, player_type: 'str' = 'batter', chunk_days: 'int' = 7, return_as_pandas: 'bool' = False, **filters: 'Any') -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_statcast_search_wbc(start_dt: 'str', end_dt: 'str', *, player_type: 'str' = 'batter', chunk_days: 'int' = 7, return_as_pandas: 'bool' = False, **filters: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 World Baseball Classic Statcast search (`/statcast-search-world-baseball-classic/csv`).
 

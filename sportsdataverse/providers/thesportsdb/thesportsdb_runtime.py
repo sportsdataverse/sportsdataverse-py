@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import os
 import warnings
-from typing import Any, Dict, Optional
+from typing import Any
 
 from sportsdataverse import _codegen_runtime as _rt
 
@@ -49,7 +49,7 @@ _FREE_KEY_CAPS = {
 }
 
 
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list:
     """GET ``url`` with ``{key}`` replaced by the caller's TheSportsDB key.
 
     Args:
@@ -58,7 +58,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict:
         **kwargs: Forwarded to :func:`sportsdataverse._codegen_runtime._get`.
 
     Returns:
-        The decoded JSON body.
+        The decoded JSON object or array.
 
     Raises:
         NoDataError: TheSportsDB answered 404.

@@ -15,7 +15,7 @@ always searched the men's table.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -31,7 +31,7 @@ __all__ = [
 ]
 
 
-def ncaa_wbb_team_ids(*, return_as_pandas: bool = False) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def ncaa_wbb_team_ids(*, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Women's-basketball ``(team, season) -> stats.ncaa.org id`` crosswalk.
 
     Port of wbigballR's bundled ``teamids`` data asset (one row per team per

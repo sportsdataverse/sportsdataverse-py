@@ -32,14 +32,15 @@ never fails the build.
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping, Sequence
 from datetime import date, timedelta
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Set
+from typing import Any
 
 import polars as pl
 
 from sportsdataverse._common_crosswalk_basketball import normalize_college_team, normalize_team, str_id, to_eastern
-from sportsdataverse._temporal import as_date
 from sportsdataverse._crosswalk_basketball_sources import CrosswalkSourceError, FetchTally, require_source
+from sportsdataverse._temporal import as_date
 
 logger = logging.getLogger(__name__)
 
@@ -91,11 +92,11 @@ def fox_scoreboard_games(league: str, dates: Sequence[date], **kwargs: Any) -> p
     sport = _FOX_SPORT[league]
     params = {"groupId": _FOX_D1_GROUP} if league in ("mbb", "wbb") else None
     tally = FetchTally(f"fox_{league}_scores_segment")
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for day in dates:
         seg = day.strftime("%Y%m%d")
 
-        def _day(s: str = seg) -> Dict[str, Any]:
+        def _day(s: str = seg) -> dict[str, Any]:
             return fox_get(f"{sport}/league/scores-segment/{s}", params, **kwargs)
 
         rows += parse_segment_events(tally.fetch(f"segment_id={seg}", _day) or {}, seg)
@@ -118,8 +119,8 @@ def fox_scoreboard_games(league: str, dates: Sequence[date], **kwargs: Any) -> p
 
 
 def fox_team_map(
-    team_xwalk: pl.DataFrame, fox_games: pl.DataFrame, alias: Optional[Mapping[str, str]] = None
-) -> Dict[str, int]:
+    team_xwalk: pl.DataFrame, fox_games: pl.DataFrame, alias: Mapping[str, str] | None = None
+) -> dict[str, int]:
     """Fox team id -> ESPN team id, from the team crosswalk then the team name.
 
     Args:
@@ -135,19 +136,21 @@ def fox_team_map(
         lands on an ESPN team the crosswalk already gave another Fox id.
     """
     alias = alias or {}
-    out: Dict[str, int] = {}
+    out: dict[str, int] = {}
     if "fox_team_id" in team_xwalk.columns:
         ids = team_xwalk.select(str_id(team_xwalk, "fox_team_id")).to_series().to_list()
-        for fox_id, espn_id in zip(ids, team_xwalk["espn_team_id"].to_list()):
+        for fox_id, espn_id in zip(ids, team_xwalk["espn_team_id"].to_list(), strict=True):
             if fox_id is not None and espn_id is not None:
                 out.setdefault(fox_id, int(espn_id))
-    by_name: Dict[str, Optional[int]] = {}
-    for name, espn_id in zip(team_xwalk["espn_display_name"].to_list(), team_xwalk["espn_team_id"].to_list()):
+    by_name: dict[str, int | None] = {}
+    for name, espn_id in zip(
+        team_xwalk["espn_display_name"].to_list(), team_xwalk["espn_team_id"].to_list(), strict=True
+    ):
         key = normalize_team(name)
         if key and espn_id is not None:
             by_name[key] = None if key in by_name else int(espn_id)
     claimed = set(out.values())
-    named: Dict[str, int] = {}
+    named: dict[str, int] = {}
     for side in ("home", "away"):
         for fox_id, name in fox_games.select(f"fox_{side}_team_id", f"fox_{side}_team").iter_rows():
             if fox_id is None or fox_id in out:
@@ -156,7 +159,7 @@ def fox_team_map(
             espn_id = by_name.get(alias.get(key, key))
             if espn_id is not None and espn_id not in claimed:
                 named[fox_id] = espn_id
-    counts: Dict[int, int] = {}
+    counts: dict[int, int] = {}
     for espn_id in named.values():
         counts[espn_id] = counts.get(espn_id, 0) + 1
     out.update({fox_id: espn_id for fox_id, espn_id in named.items() if counts[espn_id] == 1})
@@ -252,7 +255,7 @@ def with_fox_games(
     schedule: pl.DataFrame,
     team_xwalk: pl.DataFrame,
     *,
-    alias: Optional[Mapping[str, str]] = None,
+    alias: Mapping[str, str] | None = None,
     **kwargs: Any,
 ) -> pl.DataFrame:
     """Fetch Fox's slate for every schedule date and fill the Fox game columns, fail-soft.
@@ -299,7 +302,7 @@ def yahoo_teams(league: str, **kwargs: Any) -> pl.DataFrame:
 
         extra = {"division_ids": "1", "get_teams_by_division": "true"} if league in ("mbb", "wbb") else {}
         raw = yahoo_league_teams(league=slug, return_parsed=False, **extra, **kwargs)
-        teams: List[Dict[str, Any]] = []
+        teams: list[dict[str, Any]] = []
         for lg in (raw.get("data") or {}).get("leagues") or []:
             teams += lg.get("teams") or []
             for div in lg.get("divisions") or []:
@@ -331,7 +334,7 @@ _GENERIC_WORDS = {
 }  # fmt: skip
 
 
-def _same_school(espn_location: Optional[str], yahoo: Mapping[str, Any]) -> bool:
+def _same_school(espn_location: str | None, yahoo: Mapping[str, Any]) -> bool:
     """Whether ESPN's school name and Yahoo's (short name, full name minus nickname) agree.
 
     They agree on a shared non-generic word (one a prefix of the other, or the
@@ -386,6 +389,7 @@ def match_yahoo_teams(team_xwalk: pl.DataFrame, yahoo: pl.DataFrame) -> pl.DataF
             team_xwalk["espn_display_name"].to_list(),
             team_xwalk["espn_location"].to_list(),
             team_xwalk["espn_mascot"].to_list(),
+            strict=True,
         )
     )
     ys = yahoo.to_dicts()
@@ -395,8 +399,8 @@ def match_yahoo_teams(team_xwalk: pl.DataFrame, yahoo: pl.DataFrame) -> pl.DataF
         ("nickname", lambda e: normalize_team(e[3]), lambda y: normalize_team(y["yahoo_nickname"])),
     ]
     guard = {"nickname": lambda e, y: _same_school(e[2], y)}
-    matched: Dict[int, Dict[str, Any]] = {}
-    used: Set[str] = set()
+    matched: dict[int, dict[str, Any]] = {}
+    used: set[str] = set()
     for method, espn_key, yahoo_key in tiers:
         rest_e = [e for e in espn if e[0] is not None and int(e[0]) not in matched]
         rest_y = [y for y in ys if y["yahoo_team_id"] not in used]
@@ -455,7 +459,7 @@ def with_yahoo_teams(league: str, team_xwalk: pl.DataFrame, **kwargs: Any) -> pl
     )
 
 
-def yahoo_game_ids(league: str, season: int, dates: Sequence[date], **kwargs: Any) -> Set[str]:
+def yahoo_game_ids(league: str, season: int, dates: Sequence[date], **kwargs: Any) -> set[str]:
     """Every game id Yahoo lists between the first and last of ``dates``.
 
     Args:
@@ -476,7 +480,7 @@ def yahoo_game_ids(league: str, season: int, dates: Sequence[date], **kwargs: An
     slug, _ = _YAHOO[league]
     # Yahoo keys a college season by its starting year; without season= a past season returns nothing.
     yahoo_season = season if league == "wnba" else season - 1
-    out: Set[str] = set()
+    out: set[str] = set()
     if not dates:
         return out
     start, last = min(dates), max(dates)
@@ -504,7 +508,7 @@ def yahoo_game_ids(league: str, season: int, dates: Sequence[date], **kwargs: An
 
 
 def assign_yahoo_game_ids(
-    league: str, schedule: pl.DataFrame, team_xwalk: pl.DataFrame, known: Optional[Set[str]]
+    league: str, schedule: pl.DataFrame, team_xwalk: pl.DataFrame, known: set[str] | None
 ) -> pl.DataFrame:
     """Fill ``yahoo_game_id`` from the ET date and the Yahoo id of the home team.
 
@@ -562,7 +566,7 @@ def with_yahoo_games(
     """
     try:
         dates = schedule.select(as_date(pl.col("game_date"))).to_series().drop_nulls().unique().sort().to_list()
-        known: Optional[Set[str]]
+        known: set[str] | None
         try:
             known = yahoo_game_ids(league, season, dates, **kwargs)
         except CrosswalkSourceError as exc:

@@ -19,8 +19,6 @@ See Also:
 
 from __future__ import annotations
 
-from typing import Union
-
 import pandas as pd
 import polars as pl
 
@@ -40,10 +38,10 @@ __all__ = [
 
 
 def wbb_team_ratings(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Women's opponent-adjusted team ratings (AdjO/AdjD/AdjEM/AdjTempo).
 
     Delegates to :func:`sportsdataverse.mbb.mbb_team_ratings.mbb_team_ratings`

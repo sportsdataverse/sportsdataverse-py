@@ -759,7 +759,7 @@ out["teams"].sort("proj_draft_picks", descending=True).head(10)
 
 ### cfb_field_position {#cfb_field_position}
 
-`cfb_field_position(seasons: 'Union[int, list[int]]', *, exclude_garbage: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`cfb_field_position(seasons: 'int | list[int]', *, exclude_garbage: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Team-season field-position value: avg start, drive EP, margin, pts/drive.
 
@@ -776,7 +776,7 @@ TDs are floored to 0 before averaging).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | season or list of seasons (hosted pbp covers 2002-2021). |
+| `seasons` | `int \| list[int]` |  | season or list of seasons (hosted pbp covers 2002-2021). |
 | `exclude_garbage` | `bool` | `True` | drop drives that start in Connelly garbage time. |
 | `return_as_pandas` | `bool` | `False` | return a pandas `DataFrame` instead of polars. |
 

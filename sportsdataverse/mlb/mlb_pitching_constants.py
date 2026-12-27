@@ -15,17 +15,20 @@ The values below come from the fitting scripts in ``tools/models/mlb_pitching``
 
 from __future__ import annotations
 
-import warnings
-
 import datetime as dt
+import warnings
 from dataclasses import dataclass
-from typing import Dict, List
 
 import numpy as np
 import polars as pl
+
 from sportsdataverse._common.metrics import (
     calibration_table as calibration_table,
+)
+from sportsdataverse._common.metrics import (
     mae as mae,
+)
+from sportsdataverse._common.metrics import (
     spearman_corr as spearman_corr,
 )
 
@@ -135,8 +138,8 @@ class PitchingConstants:
     woba_scale: float
     league_era: float
     pa_per_9: float
-    siera_coef: List[float]
-    tto_penalty: List[float]
+    siera_coef: list[float]
+    tto_penalty: list[float]
 
 
 #: Task 5.2 fitting output (``tools/models/mlb_pitching/fit_fatigue.py``, OLS on the
@@ -153,19 +156,19 @@ class PitchingConstants:
 #: ``tests/mlb/test_mlb_pitch_fatigue.py``) validates the raw table's
 #: monotonicity/magnitude directly against its own observed values, per the
 #: plan's Task 5.1/5.2 split.
-TTO_PENALTY_FITTED: List[float] = [0.0, 0.024451416002495174, 0.0436238547119437]
+TTO_PENALTY_FITTED: list[float] = [0.0, 0.024451416002495174, 0.0436238547119437]
 
 #: ``siera_like``'s coefficients, fitted by ``tools/models/mlb_pitching/fit_era_siera.py`` (2026-12-27): OLS of a
 #: pitcher's next-season ERA on this season's K%, BB% and GB%, 1,584 pairs of seasons into 2016-2023 with 200
 #: batters faced in both. On the 679 pairs into 2024-2026, none in the fit, it misses by 1.07 runs (RMSE), where the
 #: average ERA misses by 1.16 and the seeds it replaced, [6, -12, 8, -3, 2, 1], by 1.39 (0.86 runs low on average).
-SIERA_COEF_FITTED: List[float] = [5.2285, -10.5617, 0.966, 6.431, -10.4591, 4.8734]
+SIERA_COEF_FITTED: list[float] = [5.2285, -10.5617, 0.966, 6.431, -10.4591, 4.8734]
 
 #: The four league baselines are seeds from published league references (2024 MLB context); ``siera_coef`` and
 #: ``tto_penalty`` are the fitted values above. ``tools/models/mlb_pitching/fit_era_siera.py`` fits the baselines too
 #: (not adopted): ``league_era`` is within 0.01 of the real one except 2024 (4.15 for 4.08), and at the
 #: league-average expected wOBA ``x_era`` reads 0.07 to 0.24 above the league ERA.
-LEAGUE_BASELINES: Dict[int, PitchingConstants] = {
+LEAGUE_BASELINES: dict[int, PitchingConstants] = {
     2021: PitchingConstants(
         league_woba=0.312,
         woba_scale=1.25,

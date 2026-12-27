@@ -15,7 +15,7 @@ import json
 import warnings
 from functools import lru_cache
 from importlib.resources import files
-from typing import Any, Literal, Union, overload
+from typing import Any, Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -223,7 +223,7 @@ def mbb_in_game_win_prob(
     *,
     league: str = "mens",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-play home win probability from the bundled in-game model.
 
     Scores :func:`in_game_features` through the committed artifact
@@ -403,7 +403,7 @@ def mbb_predict_games(
     *,
     league: str = "mens",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Vectorized pregame predictions for a schedule of games.
 
     Joins the ratings frame twice (home / away) and applies the closed-form

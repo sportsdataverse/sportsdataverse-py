@@ -47,7 +47,7 @@ from __future__ import annotations
 import datetime as _dt
 import math
 from collections.abc import Callable
-from typing import Any, Literal, Union, overload
+from typing import Any, Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -128,7 +128,7 @@ def _ending_year(season: Any) -> Any:
 
 @overload
 def nhl_player_props(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league: str = ...,
     as_of_date: _dt.date | None = ...,
@@ -141,7 +141,7 @@ def nhl_player_props(
 
 @overload
 def nhl_player_props(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league: str = ...,
     as_of_date: _dt.date | None = ...,
@@ -153,7 +153,7 @@ def nhl_player_props(
 
 
 def nhl_player_props(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     league: str = "nhl",
     as_of_date: _dt.date | None = None,
@@ -161,7 +161,7 @@ def nhl_player_props(
     load_skater_boxscores: Callable[[Any], pl.DataFrame] | None = None,
     team_ratings: Callable[..., pl.DataFrame] | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Empirical-Bayes shots/points player-prop projections.
 
     For every player-game in ``load_nhl_skater_boxscores``, projects that
@@ -358,7 +358,7 @@ def nhl_game_total(
     *,
     league: str = "nhl",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-game expected total goals -- a thin re-export of model ②'s expected-goals helper.
 
     Satisfies the "props + total" grouping of model ③ (the brief's player-prop
@@ -394,7 +394,7 @@ def nhl_game_total(
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def _empty_props(return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:
+def _empty_props(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     out = pl.DataFrame(schema=_PROPS_SCHEMA)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 

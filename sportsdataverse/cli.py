@@ -43,7 +43,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from typing import Any, Optional
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # Formatting helpers
@@ -71,13 +71,13 @@ def _print_pretty(obj: Any) -> None:
     print(obj)
 
 
-def _print_two_col(rows: list[tuple[str, str]], header: Optional[tuple[str, str]] = None) -> None:
+def _print_two_col(rows: list[tuple[str, str]], header: tuple[str, str] | None = None) -> None:
     """Aligned two-column table for things like function_count output."""
     if header:
         rows = [header] + rows
     widths = [max(len(str(r[0])) for r in rows), max(len(str(r[1])) for r in rows)]
     for r in rows:
-        print(f"  {str(r[0]):<{widths[0]}}  {str(r[1]):>{widths[1]}}")
+        print(f"  {r[0]!s:<{widths[0]}}  {r[1]!s:>{widths[1]}}")
 
 
 # ---------------------------------------------------------------------------
@@ -286,7 +286,7 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """Run the ``sdv`` command line; returns the process exit code.
 
     Exit codes: 0 the command succeeded (for ``find-*``, a match was found); 1 a

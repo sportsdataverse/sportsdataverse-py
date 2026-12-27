@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import datetime as dt
 from dataclasses import dataclass, replace
-from typing import Optional
 
 import numpy as np
 
@@ -193,7 +192,7 @@ REGIME_CONSTANTS: dict[str, dict[str, float]] = {
 }
 
 
-def cricket_regime(fmt: str, match_date: Optional[dt.date]) -> str:
+def cricket_regime(fmt: str, match_date: dt.date | None) -> str:
     """The fielding-restriction regime a match was played under.
 
     Args:
@@ -225,7 +224,7 @@ def cricket_regime(fmt: str, match_date: Optional[dt.date]) -> str:
     return regime
 
 
-def get_format(fmt: str, regime: Optional[str] = None) -> FormatConstants:
+def get_format(fmt: str, regime: str | None = None) -> FormatConstants:
     """Resolve a format slug to its :class:`FormatConstants`.
 
     Args:
