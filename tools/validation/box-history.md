@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [Weekly box-score evidence](#weekly-box-score-evidence)
+  - [Find discrepancies after a scrape](#find-discrepancies-after-a-scrape)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -22,3 +23,17 @@ The following is a **single** local observation from December 23, 2026, replayed
 | ESPN NFL | 2026 | 273 | Game 401872657, player 4696044, rushing yards 65 → 66 |
 
 These observations do not establish causes. Repeated weekly misses can include the same game. Four consecutive weekly reports with comparable graded levels and statistics qualify a source for **manual stability review**. Inspect the distribution of misses and the games missing from each side before proposing any floor. An incomplete report, unreadable input, stalled feed, absent week or season change interrupts the series. No threshold changes here.
+
+## Find discrepancies after a scrape
+
+The Monday validation job stores a separate `box-audit-<run id>-<attempt>` artifact for 90 days. Download it and start with the level that triggered the warning. The Parquet rows identify the game, team, player when applicable, field and both values. A row-level finding has no field. Missing, ambiguous and unreported values are distinct from observed zeros. Duplicate keys are excluded from the comparison. A difference needs investigation and can reflect a feed delay, a definition mismatch, or a parser error.
+
+The report covers the six sources above plus ESPN NBA, WNBA, MBB and WBB at their existing sample rates and play date cutoff. NFL players have separate passing, receiving and rushing lines. A category the player does not have can legitimately have no values. A present category with missing fields needs inspection. These diagnostics run before the existing rate calculations collapse repeated keys or score missing counts as zero. The weekly audit emits warnings. It preserves the existing gates. A missing diagnostic is reported as unvalidated.
+
+For an individual producer, pass aligned local Parquet files after compilation and before publication. Use the same statistic definitions on each side. Include one unique game_id per expected final from an independent schedule to find games absent from both sides. The weekly two-file comparisons alone cannot detect those games.
+
+```sh
+python -m tools.validation.box_audit --rebuilt computed.parquet --official team_box.parquet --expected finals.parquet --stats points fgm fga --out team-findings.parquet
+```
+
+Supply `game_id` and `team_id` on both sides, plus `player_id` with `--player`. Use matching key types and integer counting stats. Filter to the same finals, participants and season before comparing. Run once per partition with a fresh output path. Exit 0 means no findings on the supplied data, 1 indicates findings, and 2 indicates unusable input or output. Keep the original files for diagnosis. Never publish an inferred replacement from this comparison alone.

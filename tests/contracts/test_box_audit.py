@@ -1,0 +1,213 @@
+"""Regression evidence from published 2026 basketball games, see fixtures/bball_box_parity."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import polars as pl
+import pytest
+from polars.testing import assert_frame_equal
+
+from tools.validation import box_audit as qa
+from tools.validation import box_report
+from tools.validation.box_audit_summary import summarize
+from tools.validation.checks import boxscore_parity_bball as bb
+
+FIX = Path(__file__).parent / "fixtures/bball_box_parity"
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_detail_keeps_existing_rates(league, tmp_path, monkeypatch):
+    monkeypatch.setenv("SDV_VALIDATION_BBALL_DATA_ROOT", str(tmp_path))
+    monkeypatch.delenv("SDV_BOX_AUDIT_DIR", raising=False)
+    for t in ("team_box", "player_box"):
+        path = tmp_path / league / t
+        path.mkdir(parents=True)
+        shutil.copy(FIX / f"{league}_{t}.parquet", path / f"{t}_2026.parquet")
+    plays = pl.read_parquet(FIX / f"{league}_pbp.parquet").select(bb.pbp_columns(league))
+    baseline = bb.measure_frame(plays, league)
+    monkeypatch.setenv("SDV_BOX_AUDIT_DIR", str(tmp_path))
+    assert_frame_equal(bb.measure_frame(plays, league), baseline)
+    team = pl.read_parquet(tmp_path / f"ESPN {league}-team.parquet")
+    player = pl.read_parquet(tmp_path / f"ESPN {league}-player.parquet")
+    assert team.height and "player_id" in player
+    inactive = pl.read_parquet(FIX / f"{league}_player_box.parquet").filter(pl.col("did_not_play"))
+    keys = ["game_id", "team_id", "player_id"]
+    assert player.join(inactive.rename({"athlete_id": "player_id"}), on=keys).is_empty()
+    monkeypatch.setattr(bb, "read_box", lambda *_: None)
+    bb.measure_frame(plays, league)
+    assert not list(tmp_path.glob(f"ESPN {league}-*"))
+    if league == "wbb":
+        assert set(
+            team.filter((pl.col("game_id") == 401806600) & (pl.col("stat") == "fgm"))
+            .select("official", "rebuilt")
+            .rows()
+        ) == {("25", "33"), ("20", "25")}
+    if league == "mbb":
+        assert player.filter((pl.col("game_id") == 401823340) & (pl.col("team_id") == 3155)).height
+
+
+def test_partial_and_duplicate_rows_never_pass_as_zero(tmp_path, capsys):
+    data = pl.read_parquet(FIX / "mbb_team_box.parquet").select("game_id", "team_id", "team_score")
+    one = data.head(1)
+    stats = ["team_score"]
+    assert qa.audit(data, data, stats).is_empty()
+    assert qa.audit(data.clear(), data, stats)["kind"].to_list() == ["missing_rebuilt_row"] * data.height
+    problems = qa.audit(pl.concat([data, one]), data, stats)
+    assert problems["kind"].to_list() == ["duplicate_rebuilt_key"]
+    assert qa.audit(data, pl.concat([data, one]), stats)["kind"].to_list() == ["duplicate_official_key"]
+    assert (
+        "invalid_rebuilt_key"
+        in qa.audit(data.with_columns(team_id=pl.lit(None, dtype=data.schema["team_id"])), data, stats)["kind"]
+    )
+    with pytest.raises(ValueError):
+        qa.audit(data.clear(), data.clear(), stats)
+    for key in ("team_score", "team_id"):
+        with pytest.raises(pl.exceptions.PolarsError):
+            qa.audit(data.drop(key), data, stats)
+    qa.review(tmp_path, "ESPN mbb", "team", data, data.drop("team_score"), stats)
+    assert "Not validated" in "\n".join(summarize(tmp_path))
+    assert "ESPN mbb-team was not validated" in capsys.readouterr().out
+
+
+def test_missing_from_both_and_unusable_counts(tmp_path):
+    df = pl.read_parquet(FIX / "wbb_team_box.parquet").select("game_id", "team_id", "team_score")
+    game = df.filter(pl.col("game_id") == 401806600)
+    schedule = df.select("game_id").unique()
+    for name, frame in [("box", game), ("schedule", schedule)]:
+        frame.write_parquet(tmp_path / f"{name}.parquet")
+    out = tmp_path / "issues.parquet"
+    args = [
+        "--official",
+        str(tmp_path / "box.parquet"),
+        "--rebuilt",
+        str(tmp_path / "box.parquet"),
+        "--expected",
+        str(tmp_path / "schedule.parquet"),
+        "--stats",
+        "team_score",
+        "--out",
+        str(out),
+    ]
+    assert qa.main(args) == 1
+    rows = pl.read_parquet(out)
+    assert set(rows["game_id"]) == {401805000}
+    assert set(rows["kind"]) == {"missing_rebuilt_game", "missing_official_game"}
+    with pytest.raises(SystemExit):
+        qa.main(args)
+    with pytest.raises(ValueError):
+        qa.audit(df, df, ["team_score"], expected=df)
+    for value, kind in [
+        (None, "unreported_rebuilt"),
+        (float("nan"), "invalid_count"),
+        (float("inf"), "invalid_count"),
+        ("", "invalid_count"),
+    ]:
+        bad = game.with_columns(team_score=pl.lit(value))
+        assert (
+            qa.audit(bad, df, ["team_score"]).filter(pl.col("game_id") == 401806600)["kind"].to_list()
+            == [kind] * game.height
+        )
+
+
+def test_real_zero_with_no_player_row_is_not_graded_as_an_observation(tmp_path):
+    df = (
+        pl.read_parquet(FIX / "nba_player_box.parquet")
+        .filter((pl.col("points").cast(pl.Int64) == 0) & ~pl.col("did_not_play"))
+        .rename({"athlete_id": "player_id"})
+    )
+    assert df.height
+    qa.review(tmp_path, "ESPN nba", "player", df.clear(), df, ["points"])
+    report = json.loads((tmp_path / "ESPN nba-player.json").read_text())
+    assert report["counts"] == {"missing_rebuilt_row": df.height}
+
+
+def test_broken_detail_does_not_suppress_the_remaining_sources(tmp_path, capsys):
+    data = pl.read_parquet(FIX / "nba_team_box.parquet")
+    bad = tmp_path / "bad"
+    bad.touch()
+    with qa.optional_detail("ESPN nba", "team"):
+        qa.review(bad, "ESPN nba", "team", data, data, ["team_score"])
+    qa.review(tmp_path, "NBA.com", "team", data, data.clear(), ["team_score"])
+    assert pl.read_parquet(tmp_path / "NBA.com-team.parquet")["kind"].unique().to_list() == ["missing_official_row"]
+    (tmp_path / "NBA.com-team.json").write_text(json.dumps({"counts": None}))
+    wbb = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    qa.review(tmp_path, "ESPN wbb", "team", wbb, wbb, ["team_score"])
+    assert any("ESPN wbb | team | 4 | 4 | 0" in line for line in summarize(tmp_path))
+    assert "NBA.com-team was not validated" in capsys.readouterr().out
+
+
+def test_weekly_nfl_partial_passing_line(tmp_path, monkeypatch):
+    # 2026 public ESPN player_box b6a23850f7e0 and play_by_play bf7eff5b499d.
+    # Preserve category absence separately from a present line with generic stat_1..7.
+    capture = json.loads((FIX.parent / "nfl_box_audit.json").read_text())
+    lines = pl.DataFrame(capture["raw"], schema_overrides={"completions/passingAttempts": pl.String})
+    rebuilt = pl.DataFrame(capture["rebuilt"])
+    monkeypatch.setattr(box_report.src, "espn_nfl_box", lambda _: (None, rebuilt))
+    name = "ESPN NFL players"
+    monkeypatch.setattr(box_report, "SOURCES", {name: box_report.SOURCES[name]})
+    monkeypatch.setattr(box_report, "_load", lambda *_: (2026, [None, lines], 2026))
+    assert box_report.main(["--out", str(tmp_path / "summary.json"), "--audit-dir", str(tmp_path)]) == 0
+    assert "levels" in json.loads((tmp_path / "summary.json").read_text())["sources"][name]
+    rows = pl.read_parquet(tmp_path / f"{name}-player.parquet")
+    missing = rows.filter(pl.col("kind") == "unreported_official")
+    assert set(missing["player_id"]) == {3044720}
+    assert set(missing["stat"]) == {"completions", "pass_attempts", "pass_yards", "pass_tds", "interceptions"}
+    rush = rows.filter((pl.col("stat") == "rush_yards") & (pl.col("player_id") == 4696044))
+    assert rush.select("official", "rebuilt").rows() == [("65", "66")]
+    lines = lines.with_columns(rushingYards=pl.lit("??"))
+    box_report.main(["--out", str(tmp_path / "summary.json"), "--audit-dir", str(tmp_path)])
+    rows = pl.read_parquet(tmp_path / f"{name}-player.parquet")
+    assert rows.filter(kind="invalid_count", official="??").height
+    assert "error" in json.loads((tmp_path / "summary.json").read_text())["sources"][name]
+
+    def failed(*args):
+        raise OSError
+
+    monkeypatch.setattr(box_report, "_load", failed)
+    box_report.main(["--out", str(tmp_path / "summary.json"), "--audit-dir", str(tmp_path)])
+    assert not list(tmp_path.glob(f"{name}-*"))
+
+
+def test_whole_key_missing_and_no_games_on_either_side():
+    box = pl.read_parquet(FIX / "mbb_team_box.parquet")
+    finals = box.select("game_id").unique()
+    for key in ["game_id", "team_id"]:
+        broken = box.with_columns(pl.lit(None).alias(key))
+        report = qa.audit(broken, box, ["team_score"], expected=finals)
+        assert report.filter(pl.col("kind") == "invalid_rebuilt_key").height == box.height
+        assert "invalid_official_key" in qa.audit(box, broken, ["team_score"])["kind"]
+    rows = qa.audit(box.clear(), box.clear(), ["team_score"], expected=finals)
+    assert rows.height == 2 * finals.height
+    assert set(rows["kind"]) == {"missing_rebuilt_game", "missing_official_game"}
+
+
+def test_present_game_with_unusable_keys_and_one_sided_counts():
+    df = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    finals = df.select("game_id").unique()
+    for bad in (pl.concat([df, df]), df.with_columns(team_id=pl.lit(None))):
+        findings = qa.audit(bad, df, ["team_score"], expected=finals)
+        assert findings.height and "missing_rebuilt_game" not in findings["kind"]
+    bad = df.with_columns(team_score=pl.lit("??"))
+    for left, right in [(bad, df.clear()), (df.clear(), bad)]:
+        issues = qa.audit(left, right, ["team_score"])
+        assert issues.filter(kind="invalid_count").height == df.height
+
+
+def test_ids_preserve_type_and_summary_identifies_attempt(tmp_path, monkeypatch):
+    df = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    text = df.with_columns(game_id=pl.col("game_id").cast(pl.String))
+    with pytest.raises(TypeError, match="game_id types differ"):
+        qa.audit(df, text, ["team_score"])
+    with pytest.raises(TypeError, match="schedule game_id"):
+        qa.audit(df, df, ["team_score"], expected=text.select("game_id").unique())
+    monkeypatch.setenv("GITHUB_RUN_ID", "52108383619")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")
+    monkeypatch.setenv("SDV_BOX_DELIVERED", "true")
+    assert "box-audit-52108383619-2" in "\n".join(summarize(tmp_path))
+    monkeypatch.setenv("SDV_BOX_DELIVERED", "false")
+    undelivered = "\n".join(summarize(tmp_path))
+    assert "No detail upload confirmed" in undelivered
+    assert "box-audit-52108383619-2" not in undelivered

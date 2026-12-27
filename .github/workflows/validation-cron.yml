@@ -436,6 +436,7 @@ jobs:
       - name: Run validation — basketball box parity
         if: always()
         env:
+          SDV_BOX_AUDIT_DIR: box-audit
           NBA_AVAILABLE: ${{ steps.dl_bball.outputs.nba }}
           WNBA_AVAILABLE: ${{ steps.dl_bball.outputs.wnba }}
           MBB_AVAILABLE: ${{ steps.dl_bball.outputs.mbb }}
@@ -788,13 +789,31 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 20
-        run: uv run --frozen python -m tools.validation.box_report --out box_report.json
+        run: uv run --frozen python -m tools.validation.box_report --out box_report.json --audit-dir box-audit
 
       # Its own step: the table is rewritten after each source, so the time limit above keeps what was done.
       - name: Show the box-score report
         if: always()
         continue-on-error: true
         run: cat box_report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload detailed discrepancies
+        id: box_detail
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: box-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: box-audit/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Flag incomplete and inconsistent boxes
+        if: always()
+        continue-on-error: true
+        env:
+          SDV_BOX_DELIVERED: ${{ steps.box_detail.outcome == 'success' && steps.box_detail.outputs.artifact-id != '' }}
+        run: uv run --frozen python -m tools.validation.box_audit_summary box-audit
 
       - name: Upload the box-score report
         if: always()
