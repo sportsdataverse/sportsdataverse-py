@@ -146,6 +146,7 @@ _SEASON_ROUTES: Dict[str, Tuple[set, bool]] = {  # path -> (wire params replaced
     "/sports-v2/next-game-day": ({"seasonSeriesGameType"}, False),
 }
 
+_BIRTH_DATE = "Player's date of birth (Date); null when the site has none or sends no valid date."
 # Descriptions for columns the dedicated shapers make (no refs table names them).
 _EXTRA = {
     "player_id": "Genius person id (Int64). A string key in the players maps, an integer in play-by-play and "
@@ -176,8 +177,8 @@ _EXTRA = {
     "coordinates_y": "Shot or event y coordinate in Genius court units (Float64); origin and orientation unverified.",
     "period": "Period: 0 = the whole game, 1-4 the quarters, 5 and up overtime.",
     "assist_player_id": "Genius person id of the assisting player.",
-    "birth_date": "Player's date of birth (Date); null when the site has none.",
-    "info_birth_date": "Player's date of birth (Date); null when the site has none and on team and game rows.",
+    "birth_date": _BIRTH_DATE,
+    "info_birth_date": _BIRTH_DATE,
 }
 
 _BOX_PERIOD = {"period": "Period of the line: 0 = the whole game (the only value seen)."}
@@ -190,6 +191,7 @@ _EXTRA_BY_SHORT = {
     "player_box": _BOX_PERIOD,
     "stats_info": {
         **_STATS_INFO_WTL,
+        "info_birth_date": f"{_BIRTH_DATE[:-1]}, and on team and game rows.",
         "home_score": "Points scored by the home team (games_games; Int64, a numeric string on the wire).",
         "away_score": "Points scored by the away team (games_games; Int64, a numeric string on the wire).",
         "decided_in": "How the game was decided: null after regulation, otherwise the extra period (OT = overtime).",

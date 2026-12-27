@@ -105,7 +105,9 @@ def test_scrub_drops_personal_keys_at_every_depth():
     assert P._scrub([body]) == [{"a": {"keep": 1}}]
 
 
-@pytest.mark.parametrize("mark", [{"type": "athlete"}, {"shoots": None}, {"jerseyNumber": "7"}, {"matchStats": []}])
+@pytest.mark.parametrize(
+    "mark", [{"type": "athlete"}, {"shoots": None}, {"jerseyNumber": "7"}, {"matchStats": []}, {"isInSquad": True}]
+)
 def test_scrub_keeps_only_the_birth_date_of_a_player(mark):
     rec = {**mark, "birthDate": "2001-05-03", "dateOfBirth": "2001-05-03", "birthPlace": "x", "dob": "y", **_CONTACT}
     assert P._scrub({"p": [rec]}) == {"p": [{**mark, "birthDate": "2001-05-03", "dateOfBirth": "2001-05-03"}]}
@@ -133,6 +135,27 @@ def test_scrub_drops_the_birth_date_of_anyone_else(rec):
         "type": "athlete",
         "coach": rec,
     }
+
+
+@pytest.mark.parametrize("key", ["headCoach", "staff", "gameOfficials", "referees", "teamManager"])
+def test_every_staff_key_closes_what_sits_below_it(key):
+    assert P._scrub({key: [{"p": {"shoots": "", "birthDate": "1971-05-03"}}]}) == {key: [{"p": {"shoots": ""}}]}
+
+
+@pytest.mark.parametrize("key", ["role", "position", "title"])
+@pytest.mark.parametrize(
+    "word",
+    ["Coach", "Staff", "Official", "Referee", "Team Manager", "Træner", "Traener", "Trainer", "Holdleder", "Dommer"]
+    + ["Physio", "Fysioterapeut", "Assistant", "HC"],
+)
+def test_every_staff_word_marks_a_person_who_is_no_player(key, word):
+    assert P._scrub({key: word, "shoots": None, "birthDate": "1971-05-03"}) == {key: word, "shoots": None}
+
+
+@pytest.mark.parametrize("position", ["Guards", "Forwards", "Centers", "G", "PG", "F", "C", None, ""])
+def test_a_playing_position_is_no_staff_word(position):
+    rec = {"position": position, "shoots": None, "birthDate": "2001-05-03"}
+    assert P._scrub(rec) == rec
 
 
 def test_nobody_below_a_coach_or_staff_key_is_a_player():
@@ -224,6 +247,8 @@ def test_an_empty_body_has_the_same_date_column():
     empty = P.parse_sportality_athlete({}, columns=columns)
     full = P.parse_sportality_athlete({"athleteData": {"uuid": "u1", "shoots": None}}, columns=columns)
     assert empty.schema == full.schema and full.schema["birth_date"] == pl.Date
+    own_list = P.parse_sportality_athlete({}, columns=["athlete_uuid", "birth_date"])  # no endpoint's list
+    assert own_list.schema == {"athlete_uuid": pl.Utf8, "birth_date": pl.Date}
 
 
 def test_personal_data_never_reaches_a_frame_even_when_the_body_is_not_scrubbed():

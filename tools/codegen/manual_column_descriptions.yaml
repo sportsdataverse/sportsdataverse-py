@@ -40509,7 +40509,7 @@ sportality_athlete_career:
   gps: Games started (0 on every row seen).
   info_age_format: 'Unit of the value (years). Values: `years` = years.'
   info_age_value: Age in whole years.
-  info_birth_date: Player's date of birth (Date); null when the site has none and on team and game rows.
+  info_birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   info_career_stats: Career totals (always empty here).
   info_first_name: Given (first) name(s) of the player.
   info_full_name: Full display name of the player.
@@ -40546,7 +40546,7 @@ sportality_athlete_career:
 sportality_athlete_details:
   athlete_uuid: Platform athlete uuid (rosters and athlete routes key on it); not the Genius person id; null where the site
     has none.
-  birth_date: Player's date of birth (Date); null when the site has none.
+  birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   created_at: Creation timestamp.
   created_by: Creating site instance.
   creator_site: 'Unobserved: null in every sample and every full body. When filled: Creating site (null).'
@@ -40565,7 +40565,7 @@ sportality_athlete_details:
 sportality_athlete_profile:
   age_format: 'Unit of the value (years). Values: `years` = years.'
   age_value: Age in whole years.
-  birth_date: Player's date of birth (Date); null when the site has none.
+  birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   career_stats: The player's career totals as field/value pairs.
   first_name: Given (first) name(s) of the player.
   full_name: Full display name of the player.
@@ -40946,7 +40946,7 @@ sportality_player_box:
 sportality_player_h2h:
   age_format: 'Unit of the value (years). Values: `years` = years.'
   age_value: Age in whole years.
-  birth_date: Player's date of birth (Date); null when the site has none.
+  birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   career_stats: Career totals as field/value pairs (absent for some players).
   effective_ssgt_uuid: 'The ssgt the head-to-head was computed for: the CURRENT season, whatever the path asked.'
   first_name: Given (first) name(s) of the player.
@@ -41196,7 +41196,8 @@ sportality_stats_info:
   home_score: Points scored by the home team (games_games; Int64 on the wire).
   home_team: Name of the home team.
   info_away_team_id: Genius team id of the away team (Genius key space).
-  info_birth_date: Player's date of birth (Date); null when the site has none and on team and game rows.
+  info_birth_date: Player's date of birth (Date); null when the site has none or sends no valid date, and on team and
+    game rows.
   info_first_name: Given (first) name(s) of the player.
   info_full_name: Full display name of the player.
   info_game_id: Genius match id of the row (Genius key space).
