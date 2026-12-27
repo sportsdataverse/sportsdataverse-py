@@ -5610,7 +5610,7 @@ def _resolve_play_teams(plays: pl.DataFrame, init: dict, scoring_plays: list[dic
         .with_columns(
             # Leave start.team.id and the caller in the text intact for timeout accounting.
             pl.coalesce(_opening_ot_offense(), pl.col("start.pos_team.id")).alias("start.pos_team.id"),
-            pl.coalesce(_opening_ot_offense(), pl.col("end.team.id")).alias("_ot_end"),
+            pl.coalesce(_opening_ot_offense().cast(pl.Int32), pl.col("end.team.id")).alias("_ot_end"),
         )
         .with_columns(
             pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
