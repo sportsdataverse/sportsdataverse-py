@@ -271,9 +271,8 @@ proa_team_players:
   games: Number of games played.
   jersey: Jersey number, as the site lists it.
   minutes: Playing time over the season, mm:ss.
-  player_id: The site's player id, the same in every season and on every page. Null
-    when the site credits no player.
-  player_name: Player's full name.
+  player_id: The site's player id; null where the totals do not link the player.
+  player_name: Player's full name; null where the site leaves it out.
   plus_minus: Point difference while on court (the site's +/- column).
   points: Points scored over the season.
   reb_def: Defensive rebounds; null where the site has no split (2014-15).
