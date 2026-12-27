@@ -4,7 +4,7 @@ Reads two folders of already downloaded files and stops if one is missing. The m
 
 Usage::
 
-    uv run python tools/models/nfl_game_state_completion/own_plays.py --plays <nflverse dir> --ours <espn_nfl_pbp dir>
+    uv run python -m tools.models.nfl_game_state_completion.own_plays --plays <nflverse dir> --ours <espn_nfl_pbp dir>
 """
 
 from __future__ import annotations
@@ -16,7 +16,8 @@ from pathlib import Path
 from typing import Any
 
 import polars as pl
-import study
+
+from tools.models.nfl_game_state_completion import study
 
 SEASONS = (2023, 2024, 2025, 2026)
 KEY = ["game_id", "play_id"]
