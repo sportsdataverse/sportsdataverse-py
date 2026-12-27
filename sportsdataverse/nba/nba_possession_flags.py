@@ -172,10 +172,8 @@ def add_possession_flags(
             ``end_order_index``, ``start_seconds_remaining``, ``end_seconds_remaining``,
             ``possession_start_type`` and ``off_player_1..5`` / ``def_player_1..5``.
         pbp: The play-by-play of those games. Needs ``game_id``, ``order_index``,
-            ``event_type``, ``seconds_remaining``, ``score_home`` and ``score_away`` (Utf8 or
-            integer; the margin is the running score after each event). With ``location``,
-            ``shot_value`` and ``sub_type`` too, that score is summed from the plays, which
-            leaves out the wrong scores the feed posts on some of them.
+            ``event_type``, ``seconds_remaining``, ``score_home`` and ``score_away`` (Utf8 or integer).
+            ``location``, ``shot_value`` and ``sub_type`` keep wrong posted scores out of the margin.
         transition_seconds: The transition window in seconds. Default 8.0 (:data:`TRANSITION_SECONDS`).
 
     Returns:
@@ -546,9 +544,8 @@ def add_two_for_one_flags(
             ``period``, ``possession_number``, ``number_in_period``, ``start_order_index``,
             ``end_order_index``, ``start_seconds_remaining``, ``end_seconds_remaining``,
             ``offense_team_id``, ``defense_team_id`` and ``points``.
-        pbp: The play-by-play of those games. Needs ``game_id``, ``order_index``,
-            ``event_type``, ``seconds_remaining``, ``score_home`` and ``score_away``; ``location``,
-            ``shot_value`` and ``sub_type`` are read when present, as in :func:`add_possession_flags`.
+        pbp: The play-by-play of those games, with the columns :func:`add_possession_flags` reads
+            (``location``, ``shot_value`` and ``sub_type`` optional there too).
         window: ``(lo, hi]`` on the change clock for ``rules="sdv"``. Default
             :data:`TWO_FOR_ONE_WINDOW`.
         go_floor: The first-shot clock at or above which a possession went 2-for-1, for
