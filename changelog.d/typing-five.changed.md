@@ -1,1 +1,0 @@
-- **Typing:** Check five more modules with mypy and protect the improved quality metrics. (#1752)

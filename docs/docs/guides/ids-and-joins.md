@@ -144,21 +144,15 @@ team_id = int(lakers["id"])
 game_id = int(event["id"])
 ```
 
-### Soccer and cricket ESPN wrappers are still String
+### Soccer, cricket and golf ids changed in 0.3.0
 
-Not yet covered by the Int64 rule: the soccer leagues' `scoreboard`, `standings`,
-`summary`, `teams_site` and `team_roster` wrappers, and the cricket leagues'
-`scoreboard`, `standings` and `summary` wrappers. Codegen routes those to the soccer
-and cricket parsers, which do not cast, so their ids are String. The same leagues'
-other wrappers (`news`, `injuries`, ...) go through the common ESPN parsers and are
-Int64.
+The ESPN soccer and cricket wrappers, and `espn_golf_leaderboard` and `espn_golf_scoreboard`, returned String ids
+through 0.2.0. From 0.3.0 they are `Int64` like the rest, so cast ids you stored with an older version before you join:
 
 ```python
-from sportsdataverse.soccer.epl import espn_epl_scoreboard
+import polars as pl
 
-epl = espn_epl_scoreboard(dates="20241026")
-print({c: str(epl.schema[c]) for c in ("event_id", "home_team_id", "away_team_id")})
-# {'event_id': 'String', 'home_team_id': 'String', 'away_team_id': 'String'}
+saved = saved.with_columns(pl.col("event_id", "home_team_id", "away_team_id").cast(pl.Int64))
 ```
 
 ### Raw payloads are whatever the provider sent

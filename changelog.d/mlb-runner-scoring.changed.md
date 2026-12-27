@@ -1,1 +1,0 @@
-- **MLB** Stolen-base values now reuse the same runner and catcher groups for success rates and scoring. (#1766)

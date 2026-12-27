@@ -1,1 +1,0 @@
-- **CFB:** Credit successful bundled two-point conversions before kickoff. (#1728)

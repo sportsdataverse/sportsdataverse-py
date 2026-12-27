@@ -1,1 +1,0 @@
-- **Tooling** Check 1,000 handwritten modules with mypy and expose four football loader names to type checkers. (#1708)

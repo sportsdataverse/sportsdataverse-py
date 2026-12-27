@@ -1,1 +1,0 @@
-- **Football:** Separate NFL box tables and the NFL and CFB player credit calculations. (#1856)

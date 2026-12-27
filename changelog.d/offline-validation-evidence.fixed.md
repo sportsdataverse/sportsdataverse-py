@@ -1,1 +1,0 @@
-- **Validation:** Keep shot-game checks separate by capture and require weekly job provenance. (#2071)

@@ -1,1 +1,0 @@
-- **Quality** Run documentation and API count checks before push and on pull requests. (#1718)

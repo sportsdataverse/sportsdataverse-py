@@ -1,1 +1,0 @@
-- **Validation:** Check NCAA win probability and WPA and explain unavailable ESPN checks. (#1733)

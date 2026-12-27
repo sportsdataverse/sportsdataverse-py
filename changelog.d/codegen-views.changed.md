@@ -1,1 +1,0 @@
-- **Codegen** Share resolved wrapper metadata between the renderer and docs index. (#1696)

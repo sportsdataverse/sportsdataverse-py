@@ -1,1 +1,0 @@
-- **NFL:** Type both pandas and Polars returns for 33 advanced and reference loaders. (#1850)

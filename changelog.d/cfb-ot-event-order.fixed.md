@@ -1,1 +1,0 @@
-- **CFB:** Rejoin detached overtime scoring drives when the complete scoring sequence confirms their order. (#1737)
