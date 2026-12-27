@@ -124,3 +124,22 @@ def test_nhl_goal_on_a_change_second_credits_the_pre_change_line():
     )
     assert at_end.height == 51
     assert at_end.filter(pl.col("strength_state").ne_missing(pl.col("end_event_state"))).is_empty()
+
+
+def test_cutoff_at_a_captured_goal_on_a_change_second():
+    root = FIX / "nhl_player_impact"
+    scored = nhl_xg(pl.read_parquet(root / "pbp_sample.parquet"), model_dir=str(root / "xg_models"))
+    shifts = pl.read_parquet(root / "shifts_sample.parquet")
+    goal = scored.filter(pl.col("event_type") == "GOAL").row(0, named=True)
+    second = goal["game_seconds"]
+    game = pl.col("game_id") == goal["game_id"]
+    events = scored.filter(game)
+    chart = shifts.filter(game)
+    assert second in chart["game_seconds"]
+    assert goal["xg"] > 0
+
+    before = build_stints(chart, events, as_of=second)
+    after = build_stints(chart, events, as_of=second + 1)
+    assert after["duration"].sum() == before["duration"].sum() + 1
+    side = "xgf_home" if goal["event_team_abbr"] == goal["home_abbr"] else "xgf_away"
+    assert after[side].sum() - before[side].sum() == pytest.approx(goal["xg"])

@@ -314,6 +314,111 @@ def _pop_queue(queue: list[str]) -> list[str]:
     return queue[1:] if len(queue) > 1 else queue
 
 
+def _first_appearances(split_rows: list[dict[str, Any]], starters: list[str | None]) -> list[str]:
+    """Keep the first game second per player, even if event order is repaired later."""
+    first_leave = next((r["game_seconds"] for r in split_rows if r["event_type"] == "Leaves Game"), None)
+    if first_leave is None:
+        return []
+    first_gs: dict[str, int] = {}
+    for row in split_rows:
+        first_gs.setdefault(row["player_1"], row["game_seconds"])
+    return [name for name, second in first_gs.items() if second < first_leave and name not in starters]
+
+
+def _starter_candidates(
+    period_rows: list[dict[str, Any]],
+    side_team: str,
+    starters: list[str | None],
+    leaving: list[str],
+    entering: list[str],
+    true_nonstarters: list[str],
+) -> list[str | None]:
+    split_rows = [
+        r for r in period_rows if r["event_team"] == side_team and r["player_1"] not in _TEAM_PLAYER_SENTINELS
+    ]
+    # Self-subbed starters (:660-671) — ons that are also offs at the same
+    # second, excluding the final 60 seconds of the period.
+    error_catch: list[str] = []
+    if split_rows:
+        max_gs = max(r["game_seconds"] for r in split_rows)
+        for t in _unique([r["game_seconds"] for r in split_rows]):
+            if t >= max_gs - 60:
+                continue
+            at_t = [r for r in split_rows if r["game_seconds"] == t]
+            ons = [r["player_1"] for r in at_t if r["event_type"] == "Enters Game"]
+            offs = [r["player_1"] for r in at_t if r["event_type"] == "Leaves Game"]
+            error_catch.extend(p for p in ons if p in offs)
+    error_catch = [p for p in error_catch if p not in starters]
+
+    # Players with events who never sub (:674-675).
+    excluded = set(leaving) | set(entering) | set(starters) | set(true_nonstarters)
+    non_subs = _unique([r["player_1"] for r in split_rows if r["player_1"] not in excluded])
+
+    play_before_sub = _first_appearances(split_rows, starters)
+    all_starters = _unique(list(starters) + non_subs + play_before_sub + error_catch)
+    if len(all_starters) >= 5:
+        starters = all_starters[:5]
+    else:
+        # Pad with the first distinct event-recording players (:708-724);
+        # R's `[1:(5-length(...))]` NA-pads when the pool runs short.
+        pool = _unique(
+            [
+                r["player_1"]
+                for r in period_rows
+                if r["event_team"] == side_team
+                and r["event_type"] not in _SUB_TYPES
+                and r["player_1"] != "TEAM"
+                and r["player_1"] not in all_starters
+            ]
+        )
+        # Preserve unresolved slots when the pool runs short.
+        starters = list(all_starters) + pool[: 5 - len(all_starters)]
+    return starters
+
+
+def _backfill_starters(
+    all_rows: list[dict[str, Any]],
+    side_team: str,
+    starters: list[str | None],
+    leaving: list[str],
+    entering: list[str],
+    period: int,
+    n_ot: int,
+) -> list[str | None]:
+    # NA backfill from other periods (:732-747 home / :857-872 away). The home
+    # branch's `home_enter_players` reference is an R bug (used before defined
+    # on period 1); the spec-directed fix is `entering`, matching the away arm.
+    if any(s is None for s in starters):
+        numb = sum(1 for s in starters if s is None)
+        if period == 1:
+            half_using = [2, 1] if n_ot == 0 else list(range(2, n_ot + 2))
+        else:
+            half_using = list(range(1, period + 1))
+        banned = {s for s in starters if s is not None} | set(entering) | set(leaving) | {"TEAM"}
+        prior = [
+            r
+            for r in all_rows
+            if r["period"] in half_using
+            and r["event_team"] == side_team
+            and r["player_1"] not in banned
+            and r["event_type"] != "Enters Game"
+        ]
+        # R `unique(x, fromLast=T)` — dedup keeping the LAST occurrence,
+        # ordered by that occurrence's position.
+        last_pos: dict[str, int] = {}
+        for idx, r in enumerate(prior):
+            last_pos[r["player_1"]] = idx
+        ordered = sorted(last_pos, key=lambda p: last_pos[p])
+        fill: list[str | None] = []
+        fill.extend(ordered[:numb] if period == 1 else list(reversed(ordered))[:numb])
+        while len(fill) < numb:
+            fill.append(None)
+        fill_iter = iter(fill)
+        starters = [s if s is not None else next(fill_iter) for s in starters]
+        logger.info("5 starters not found for period %s; using estimate", period)
+    return starters
+
+
 def _infer_starters(
     period_rows: list[dict[str, Any]],
     all_rows: list[dict[str, Any]],
@@ -371,97 +476,9 @@ def _infer_starters(
     starters = starters + true_starters
 
     if len(starters) < 5:
-        split_rows = [
-            r for r in period_rows if r["event_team"] == side_team and r["player_1"] not in _TEAM_PLAYER_SENTINELS
-        ]
-        # Self-subbed starters (:660-671) — ons that are also offs at the same
-        # second, excluding the final 60 seconds of the period.
-        error_catch: list[str] = []
-        if split_rows:
-            max_gs = max(r["game_seconds"] for r in split_rows)
-            for t in _unique([r["game_seconds"] for r in split_rows]):
-                if t >= max_gs - 60:
-                    continue
-                at_t = [r for r in split_rows if r["game_seconds"] == t]
-                ons = [r["player_1"] for r in at_t if r["event_type"] == "Enters Game"]
-                offs = [r["player_1"] for r in at_t if r["event_type"] == "Leaves Game"]
-                error_catch.extend(p for p in ons if p in offs)
-        error_catch = [p for p in error_catch if p not in starters]
-
-        # Players with events who never sub (:674-675).
-        excluded = set(leaving) | set(entering) | set(starters) | set(true_nonstarters)
-        non_subs = _unique([r["player_1"] for r in split_rows if r["player_1"] not in excluded])
-
-        # Players who record an event before the team's first sub-out (:678-683).
-        play_before_sub: list[str] = []
-        leave_secs = [r["game_seconds"] for r in split_rows if r["event_type"] == "Leaves Game"]
-        if leave_secs:
-            first_leave = leave_secs[0]
-            first_gs: dict[str, int] = {}
-            order: list[str] = []
-            for r in split_rows:
-                if r["player_1"] not in first_gs:
-                    first_gs[r["player_1"]] = r["game_seconds"]
-                    order.append(r["player_1"])
-            play_before_sub = [p for p in order if first_gs[p] < first_leave and p not in starters]
-
-        all_starters = _unique(list(starters) + non_subs + play_before_sub + error_catch)
-        if len(all_starters) >= 5:
-            starters = all_starters[:5]
-        else:
-            # Pad with the first distinct event-recording players (:708-724);
-            # R's `[1:(5-length(...))]` NA-pads when the pool runs short.
-            pool = _unique(
-                [
-                    r["player_1"]
-                    for r in period_rows
-                    if r["event_team"] == side_team
-                    and r["event_type"] not in _SUB_TYPES
-                    and r["player_1"] != "TEAM"
-                    and r["player_1"] not in all_starters
-                ]
-            )
-            need = 5 - len(all_starters)
-            pad: list[str | None] = list(pool[:need])
-            while len(pad) < need:
-                pad.append(None)
-            starters = list(all_starters) + pad
-    else:
-        starters = starters[:5]
+        starters = _starter_candidates(period_rows, side_team, starters, leaving, entering, true_nonstarters)
     starters = (list(starters) + [None] * 5)[:5]
-
-    # NA backfill from other periods (:732-747 home / :857-872 away). The home
-    # branch's `home_enter_players` reference is an R bug (used before defined
-    # on period 1); the spec-directed fix is `entering`, matching the away arm.
-    if any(s is None for s in starters):
-        numb = sum(1 for s in starters if s is None)
-        if period == 1:
-            half_using = [2, 1] if n_ot == 0 else list(range(2, n_ot + 2))
-        else:
-            half_using = list(range(1, period + 1))
-        banned = {s for s in starters if s is not None} | set(entering) | set(leaving) | {"TEAM"}
-        prior = [
-            r
-            for r in all_rows
-            if r["period"] in half_using
-            and r["event_team"] == side_team
-            and r["player_1"] not in banned
-            and r["event_type"] != "Enters Game"
-        ]
-        # R `unique(x, fromLast=T)` — dedup keeping the LAST occurrence,
-        # ordered by that occurrence's position.
-        last_pos: dict[str, int] = {}
-        for idx, r in enumerate(prior):
-            last_pos[r["player_1"]] = idx
-        ordered = sorted(last_pos, key=lambda p: last_pos[p])
-        fill: list[str | None] = []
-        fill.extend(ordered[:numb] if period == 1 else list(reversed(ordered))[:numb])
-        while len(fill) < numb:
-            fill.append(None)
-        fill_iter = iter(fill)
-        starters = [s if s is not None else next(fill_iter) for s in starters]
-        logger.info("5 starters not found for period %s; using estimate", period)
-    return starters
+    return _backfill_starters(all_rows, side_team, starters, leaving, entering, period, n_ot)
 
 
 def _real(starters: list[str | None]) -> list[str]:
@@ -812,6 +829,105 @@ def _mark_transitions(rows: list[dict[str, Any]], *, fix_transition: bool) -> No
         r["is_transition"] = bool(first["poss_length"] <= 10 and head and valid_flag[r["poss_num"]])
 
 
+def _sub_status(rows: list[dict[str, Any]], n_reg: int, reg_len: int) -> str:
+    # -- substitution-parity check (R :539-558) ---------------------------------
+    status = "CLEAN"
+    # R: Game_Seconds != 1200 (:541) — generalized to the interior regulation
+    # period boundaries ({1200} for MBB halves; {600, 1200, 1800} for quarters).
+    boundaries = {reg_len * k for k in range(1, n_reg)}
+    sec_counts: dict[int, int] = {}
+    for r in rows:
+        if r["event_type"] in _SUB_TYPES and r["game_seconds"] not in boundaries:
+            sec_counts[r["game_seconds"]] = sec_counts.get(r["game_seconds"], 0) + 1
+    if any(c % 2 != 0 for c in sec_counts.values()):
+        status = "SUB_MISTAKE"
+    return status
+
+
+def _walk_game_lineups(
+    rows: list[dict[str, Any]],
+    page: _PeriodPage,
+    period_model: tuple[int, int, int],
+    event_lineups: bool,
+    placeholder: Callable[[str | None], bool],
+) -> None:
+    n_reg, reg_len, ot_len = period_model
+    home_team, away_team, n_ot = page.home_team, page.away_team, page.n_ot
+    # -- starter inference + lineup walk-forward per period (R :560-972) --------
+    previous: dict[str, list[str | None]] = {"home": [], "away": []}
+    for period in range(1, n_reg + n_ot + 1):
+        period_rows = [r for r in rows if r["period"] == period]
+        if not period_rows:
+            continue
+        start_clock = _mmss(reg_len if period <= n_reg else ot_len)
+        for side, team in (("home", home_team), ("away", away_team)):
+            walk = _period_lineups(
+                period_rows,
+                rows,
+                team,
+                previous[side],
+                start_clock,
+                period,
+                n_ot,
+                home=side == "home",
+                event_lineups=event_lineups,
+                placeholder=placeholder,
+            )
+            previous[side] = walk.carry
+            for row, five in zip(period_rows, walk.fives, strict=True):
+                row[f"{side}_lineup"] = five
+
+
+def _mark_garbage_time(rows: list[dict[str, Any]], total_reg: int) -> None:
+    # -- garbage time (R :1016-1034), on the pre-freeze lineups -----------------
+    game_home_starters = rows[0]["home_lineup"]
+    game_away_starters = rows[0]["away_lineup"]
+    garbage_thresholds = (
+        (25, total_reg - 600),
+        (20, total_reg - 300),
+        (15, total_reg - 120),
+    )
+    cum_garbage = 0
+    for r in rows:
+        hs, aw = r["home_score"], r["away_score"]
+        if hs is None or aw is None:
+            margin_ok = False
+        else:
+            margin_ok = any(
+                abs(hs - aw) >= margin and r["game_seconds"] >= floor for margin, floor in garbage_thresholds
+            )
+        n_starters_on = sum(1 for x in r["home_lineup"] if x in game_home_starters) + sum(
+            1 for x in r["away_lineup"] if x in game_away_starters
+        )
+        if margin_ok and n_starters_on <= 3:
+            cum_garbage += 1
+        r["is_garbage_time"] = cum_garbage >= 1
+
+
+def _lineup_deviations(rows: list[dict[str, Any]], event_lineups: bool) -> int:
+    # -- possession-lineup freeze (R :1037-1049) ---------------------------------
+    poss_lineups: dict[int, tuple[list[str | None], list[str | None]]] = {}
+    for r in [] if event_lineups else rows:
+        p = r["poss_num"]
+        if p not in poss_lineups:
+            poss_lineups[p] = (r["home_lineup"], r["away_lineup"])
+        r["home_lineup"], r["away_lineup"] = poss_lineups[p]
+
+    # -- deviations (R :1055-1076) ------------------------------------------------
+    n_mistakes = 0
+    for r in rows:
+        on_court = list(r["home_lineup"]) + list(r["away_lineup"])
+        n_match = sum(1 for p in (r["player_1"], r["player_2"]) if p in on_court)
+        if (
+            n_match == 0
+            and r["event_type"] not in ("Leaves Game", "Enters Game", "Free Throw")
+            and r["player_1"] is not None
+            and r["player_1"] != "TEAM"
+        ):
+            n_mistakes += 1
+    return n_mistakes
+
+
 def parse_ncaa_bb_game_pbp(
     html: str,
     game_id: str,
@@ -934,11 +1050,11 @@ def parse_ncaa_bb_game_pbp(
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    n_reg, reg_len, ot_len = period_model
+    n_reg, reg_len, _ = period_model
     page = _period_page(html, game_id, n_reg, reg_len)
     if page is None:
         return _empty_pbp(order_repairs)
-    home_team, away_team, n_ot = page.home_team, page.away_team, page.n_ot
+    home_team, away_team = page.home_team, page.away_team
     game_date, final = page.game_date, page.final
     rows = _event_rows(page, period_model, fix_own_goals=fix_own_goals)
     if fix_score_order:
@@ -989,87 +1105,10 @@ def parse_ncaa_bb_game_pbp(
             final=final,
         )
 
-    # -- substitution-parity check (R :539-558) ---------------------------------
-    status = "CLEAN"
-    # R: Game_Seconds != 1200 (:541) — generalized to the interior regulation
-    # period boundaries ({1200} for MBB halves; {600, 1200, 1800} for quarters).
-    boundaries = {reg_len * k for k in range(1, n_reg)}
-    sec_counts: dict[int, int] = {}
-    for r in rows:
-        if r["event_type"] in _SUB_TYPES and r["game_seconds"] not in boundaries:
-            sec_counts[r["game_seconds"]] = sec_counts.get(r["game_seconds"], 0) + 1
-    if any(c % 2 != 0 for c in sec_counts.values()):
-        status = "SUB_MISTAKE"
-
-    # -- starter inference + lineup walk-forward per period (R :560-972) --------
-    previous: dict[str, list[str | None]] = {"home": [], "away": []}
-    for period in range(1, n_reg + n_ot + 1):
-        period_rows = [r for r in rows if r["period"] == period]
-        if not period_rows:
-            continue
-        start_clock = _mmss(reg_len if period <= n_reg else ot_len)
-        for side, team in (("home", home_team), ("away", away_team)):
-            walk = _period_lineups(
-                period_rows,
-                rows,
-                team,
-                previous[side],
-                start_clock,
-                period,
-                n_ot,
-                home=side == "home",
-                event_lineups=event_lineups,
-                placeholder=placeholder,
-            )
-            previous[side] = walk.carry
-            for row, five in zip(period_rows, walk.fives, strict=True):
-                row[f"{side}_lineup"] = five
-
-    # -- garbage time (R :1016-1034), on the pre-freeze lineups -----------------
-    game_home_starters = rows[0]["home_lineup"]
-    game_away_starters = rows[0]["away_lineup"]
-    total_reg = n_reg * reg_len
-    garbage_thresholds = (
-        (25, total_reg - 600),
-        (20, total_reg - 300),
-        (15, total_reg - 120),
-    )
-    cum_garbage = 0
-    for r in rows:
-        hs, aw = r["home_score"], r["away_score"]
-        if hs is None or aw is None:
-            margin_ok = False
-        else:
-            margin_ok = any(
-                abs(hs - aw) >= margin and r["game_seconds"] >= floor for margin, floor in garbage_thresholds
-            )
-        n_starters_on = sum(1 for x in r["home_lineup"] if x in game_home_starters) + sum(
-            1 for x in r["away_lineup"] if x in game_away_starters
-        )
-        if margin_ok and n_starters_on <= 3:
-            cum_garbage += 1
-        r["is_garbage_time"] = cum_garbage >= 1
-
-    # -- possession-lineup freeze (R :1037-1049) ---------------------------------
-    poss_lineups: dict[int, tuple[list[str | None], list[str | None]]] = {}
-    for r in [] if event_lineups else rows:
-        p = r["poss_num"]
-        if p not in poss_lineups:
-            poss_lineups[p] = (r["home_lineup"], r["away_lineup"])
-        r["home_lineup"], r["away_lineup"] = poss_lineups[p]
-
-    # -- deviations (R :1055-1076) ------------------------------------------------
-    n_mistakes = 0
-    for r in rows:
-        on_court = list(r["home_lineup"]) + list(r["away_lineup"])
-        n_match = sum(1 for p in (r["player_1"], r["player_2"]) if p in on_court)
-        if (
-            n_match == 0
-            and r["event_type"] not in ("Leaves Game", "Enters Game", "Free Throw")
-            and r["player_1"] is not None
-            and r["player_1"] != "TEAM"
-        ):
-            n_mistakes += 1
+    status = _sub_status(rows, n_reg, reg_len)
+    _walk_game_lineups(rows, page, period_model, event_lineups, placeholder)
+    _mark_garbage_time(rows, n_reg * reg_len)
+    n_mistakes = _lineup_deviations(rows, event_lineups)
 
     return _assemble(
         rows,

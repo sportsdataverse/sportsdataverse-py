@@ -855,3 +855,16 @@ def test_build_predictor_conference_prior_matches_direct():
     # without the group columns the rule refuses rather than silently using the league mean
     with pytest.raises(ValueError, match="home_conference"):
         run_backtest(_cfb_oracle_with_groups(), build_predictor(conf), model_id="e", variant=conf)
+
+
+def test_glickman_stern_predicts_before_observing_this_week(nfl_oracle):
+    from sportsdataverse.wexp.engines import glickman_stern_predictor
+
+    season = nfl_oracle["season"].max()
+    history = nfl_oracle.filter(pl.col("season") < season)
+    slate = nfl_oracle.filter(pl.col("season") == season)
+    slate = slate.filter(pl.col("week") == slate["week"].min())
+    predict = glickman_stern_predictor()
+    expected = predict(history, slate, None)
+    assert len(expected) == slate.height > 0
+    assert predict(history, slate.drop("home_margin"), None).equals(expected)

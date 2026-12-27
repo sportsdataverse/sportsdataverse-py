@@ -127,6 +127,14 @@ def test_rapm_uses_each_sides_captured_possessions() -> None:
     off, defense = calc_player_weights(ctx)
     assert (off.shape, defense.shape) == ((18, 8), (19, 8))
     offense_result, defense_result = pick_ridge_regression(off, defense, ctx, None, False)
+    # The diagnostic search also visits three lower penalties on each side.
+    # They must not replace the selected fit on this captured game.
+    diag_off, diag_def = pick_ridge_regression(off, defense, ctx, None, True)
+    for short, full, attempts in ((offense_result, diag_off, 16), (defense_result, diag_def, 15)):
+        assert len(full["prev_attempts"]) == attempts
+        assert short["prev_attempts"] == full["prev_attempts"][3:]
+        assert short["ridge_lambda"] == full["ridge_lambda"]
+        assert short["rapm_adj_ppp"] == full["rapm_adj_ppp"]
     by_id = {p["playerId"]: p["on"] for p in players}
     for key, total, result in (("off_poss", 67, offense_result), ("def_poss", 68, defense_result)):
         expected = [by_id[pid][key]["value"] / total for pid in ctx["col_to_player"]]
