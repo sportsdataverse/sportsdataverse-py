@@ -441,7 +441,8 @@ _PAGE_LOCAL = {
     "win_pct": "Win percentage, 0-100 (the page's '100,0%', decimal comma converted); null on a table that prints PT "
     "instead.",
     "league_points": "Classification points (PT), on the past seasons whose table prints them (2019-20, for one); null "
-    "elsewhere.",
+    "elsewhere. A sanctioned club's points already include the deduction, so they can be lower than its wins and losses "
+    "give; the table's mark for such a club is not returned.",
     "streak": "Current streak as a signed integer: +3 = three wins in a row, -2 = two losses.",
     "streak_text": "The streak cell verbatim ('+3').",
     "comp_id": "Competition id (CompID) read from the page; ties the site group to the API (group 1 -> 115, 2 -> 118, "

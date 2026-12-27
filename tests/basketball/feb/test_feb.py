@@ -661,6 +661,30 @@ def test_an_older_standings_table_with_league_points(site):
     assert top["win_pct"] is None and top["streak"] == -1
 
 
+def _with_last_column(page: str, mark: str, title: str = "&nbsp;") -> str:
+    """The page with one more column in its standings: ``title`` above it, ``mark`` at the first club."""
+    start = page.rindex("<table", 0, page.index("_clasificacionDataGrid"))
+    end = page.index("</table>", start)
+    head, first, *others = page[start:end].split("</tr>")
+    rows = [f"{head}<th>{title}</th>", f"{first}<td> <span>{mark}</span> </td>"]
+    rows += [f"{row}<td> </td>" if "<td" in row else row for row in others]
+    return page[:start] + "</tr>".join(rows) + page[end:]
+
+
+def test_a_standings_table_that_marks_a_sanctioned_club(site):
+    """Segunda FEB and LF2 2020-21 have such a page each: an "S" in a column without a name, and PT one point lower."""
+    url, page = "https://baloncestoenvivo.feb.es/resultados/1/2019", _html("resultados_g1_t2019.html")
+    site(_page_site(page, url))
+    plain = feb_pkg.feb_standings(group=1, season=2020)
+    for mark in ("S", ""):
+        site(_page_site(_with_last_column(page, mark), url))
+        assert feb_pkg.feb_standings(group=1, season=2020).equals(plain)
+    for mark, title in (("X", "&nbsp;"), ("S", "New")):  # what we don't know is refused
+        site(_page_site(_with_last_column(page, mark, title), url))
+        with pytest.raises(AssetFetchError):
+            feb_pkg.feb_standings(group=1, season=2020)
+
+
 def test_point_diff_is_the_same_number_on_both_standings_tables(site):
     site(_page_site(_html("resultados_g1_t2026.html"), "https://baloncestoenvivo.feb.es/resultados/1/2026"))
     df = feb_pkg.feb_standings(group=1, season=2027)

@@ -578,6 +578,8 @@ def test_arguments():
         pkg.lnp_schedule(season=2001)
     with pytest.raises(TypeError):
         pkg.lnp_player(player_id="A1", foo=1)
+    with pytest.raises(TypeError, match="page"):  # no route takes a query, so one is refused, not dropped
+        pkg.lnp_player(player_id="A1", params={"page": 2})
 
 
 def test_roster_and_player_pages_for_someone_else(site):

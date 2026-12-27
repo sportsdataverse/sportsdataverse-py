@@ -37,6 +37,8 @@ club pages also lack their contact section (`team-info`: office, phone, staff na
 | `game_x2526_hun_999999` | `/merkozes/x2526/hun/hun_999999` | What the site answers for a game that does not exist |
 | `stages_x2526_hun`, `stages_x1314_whun` | `/menetrend/ferfi/x2526/hun`, `/menetrend/noi/x1314/whun` | Stage menus; the second lists `whun` twice |
 | `schedule_x2627_hun`, `schedule_x2526_hun_ply`, `schedule_x1314_whun` | `/menetrend-teljes/{ferfi,noi}/{season}/{stage}` | A season in progress, a playoff, an old season without rounds |
+| `stages_x1213_whun`, `schedule_x1213_whun*` | `/menetrend/noi/x1213/whun`, `/menetrend-teljes/noi/x1213/{stage}` | A whole season; `whun_2phl` repeats 30 games of the regular season without their date, `whun_2ph` is empty |
+| `stages_x0910_hun`, `schedule_x0910_hun*` | `/menetrend/ferfi/x0910/hun`, `/menetrend-teljes/ferfi/x0910/{stage}` | A whole season; `hun_ply` has 12 playoff games under a regular-season number |
 | `standings_x2526_hun`, `standings_x2526_hun_ply` | `/tabella/ferfi/x2526/{stage}` | A table, and the answer for a stage without one |
 | `team_x2627_9003`, `team_x0809_9003`, `team_x2526_99999` | `/csapat/{season}/hun/{team_id}/-` | Rosters, and the answer for a club that does not exist |
 | `player_x2627_A441088`, `player_x1718_A53266` | `/jatekos/{season}/hun/{player_id}/-` | Player pages |

@@ -39,8 +39,9 @@ GAME = {
     "required": True,
     "description": (
         "Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. "
-        "It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number "
-        "restarts every season, so pass the game's own ``season``."
+        "It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in "
+        "another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of "
+        "2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them."
     ),
 }
 TEAM = {
@@ -93,7 +94,8 @@ ENDPOINTS: Dict[str, Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], Dict
         [SEASON],
         [LEAGUE, _stage(_EVERY)],
         _S26,
-        "Every game of one season, played and unplayed, with clubs, score, arena and officials.",
+        "Every game of one season, played and unplayed, with clubs, score, arena and officials. Without ``stage``, a "
+        "game that a later stage lists again comes once, with the stage that has its date.",
     ),
     "standings": (
         "/tabella/{season}",
@@ -163,7 +165,7 @@ ENDPOINTS: Dict[str, Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], Dict
         [SEASON, PLAYER],
         [LEAGUE],
         _P26,
-        "Season-by-season totals of one player, by club and part of the season.",
+        "Season-by-season totals of one player, by club and part of the season. Empty for a player without statistics.",
     ),
 }
 
@@ -174,9 +176,9 @@ COLUMNS: Dict[str, str] = {
     "league": "League asked for: hun (men's NB I/A) or whun (women's NB I/A).",
     "stage": "Stage code: hun / whun is the regular season; a suffix names the part (_ply playoffs, _plo relegation).",
     "game_code": "The site's game key, e.g. hun_123069; unique together with season.",
-    "game_no": "Number inside game_code. In older seasons it restarts in every season and stage.",
+    "game_no": "Number inside game_code. In older seasons a number can come back in another season or stage.",
     "round": "Round number, or the playoff round in Hungarian (Negyeddöntő, Elődöntő, Döntő). Null when not printed.",
-    "date": "Date of the game in Hungary.",
+    "date": "Date of the game in Hungary. Null when the site has none, as for some games between 2008-09 and 2012-13.",
     "time": "Tip-off as HH:MM, local time in Hungary.",
     "home_team_id": "Club id of the home club, the same in every season.",
     "home_team": "Name of the home club as this page prints it; join on the id, the schedule and the game page can differ.",
@@ -313,8 +315,9 @@ COLUMNS_BY: Dict[str, Dict[str, str]] = {
         "chart_player_id": "Player id in the chart; in some games another id of the same player.",
     },
     "player": {
-        "team_id": "Club id of the player in the season asked for.",
-        "team": "Club of the player in the season asked for.",
+        "team_id": "Club id of the player in the season asked for. Null when the page's header names no club; "
+        "hunbasket_player_career can still have it.",
+        "team": "Club of the player in the season asked for. Null when the page's header names no club.",
     },
     "player_career": {
         "season": "Season END year of the row (2026 = 2025-26).",

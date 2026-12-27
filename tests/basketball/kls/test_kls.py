@@ -321,7 +321,8 @@ def test_an_unplayed_game_raises():
 def test_unfinished_plays_raise():
     game = R.box_page(_page("s2526_box_2_10"), _asked("2026-2-10"))
     body = _page("s2526_play_by_play_2_10")
-    assert R.plays_page(body, game)[-1]["event_type"] == "game_end"
+    last = R.plays_page(body, game)[-1]
+    assert (last["event_type"], last["period"]) == ("game_end", 4)
     for old, new in (("kraj utakmice", "minut: 40"), ("asistencija", "nešto novo"), ("Mijailovic Uros", "Niko Nikic")):
         assert old in body
         with pytest.raises(AssetFetchError):
@@ -384,4 +385,6 @@ def test_bad_arguments_never_reach_the_site(site):
         pkg.kls_team_games(season=2026, phase=2, team_id=0)
     with pytest.raises(TypeError):
         R._get(R.HOST + "/2026/rezultati.php", page=2)
+    with pytest.raises(TypeError, match="page"):  # a query is refused, not dropped
+        R._get(R.HOST + "/2026/rezultati.php", {"page": 2})
     assert not site.sent

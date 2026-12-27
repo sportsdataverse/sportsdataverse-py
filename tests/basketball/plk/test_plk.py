@@ -478,6 +478,13 @@ def test_http_errors(site, status, error):
         assert status == 500 or len(adapter.urls) == 1  # a refusal is never retried
 
 
+def test_a_query_is_refused_not_dropped(site):
+    adapter = site(200, "{}")
+    with pytest.raises(TypeError, match="page"):
+        plk_pkg.plk_game(game_id=5, params={"page": 2})
+    assert adapter.urls == []
+
+
 def test_fixtures_hold_no_contact_details():
     for path in gen_plk.FIXTURES.glob("*.json.gz"):
         raw = gen_plk.fixture(path.name[: -len(".json.gz")])

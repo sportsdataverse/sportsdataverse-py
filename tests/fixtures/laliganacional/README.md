@@ -20,4 +20,5 @@ broadcasters' logos, the league office's phone number and, on pages without shot
 | `game_unplayed` | a game that has not started |
 | `phases_lfb`, `groups_lfb` | the women's phases and one phase's three conferences |
 | `standings_laliga` | the men's table |
+| `standings_lfb_bracket` | the women's final four, a bracket where other phases have a table |
 | `roster_laliga` | Ferro's players |
