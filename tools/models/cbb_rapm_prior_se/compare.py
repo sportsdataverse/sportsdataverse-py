@@ -37,6 +37,12 @@ flag, and pass all five correct fits. Otherwise **keep the season's**. The limit
 then applied, unchanged, to the women's ``pooled`` fits of 2013 to 2026 and to ``pooled_spm``. (The gate compares a
 fit with its own data, never with a game, so reading it on 2023 to 2026 uses up nothing.)
 
+*Added after a review of the rule and before any output was opened.* The broken errors are read against the possessions
+of the right three seasons. A gate that took them from whatever design was solved would shrink with a lost season and
+see nothing, so the fit's possessions may be used only when they are counted from the three seasons the estimator is
+meant to have. ``one_season`` follows the season's possessions by construction, so the season's reading cannot be
+expected to catch it: that blindness is the question being asked, and the cases cannot show the opposite one.
+
 **2. Accuracy, 2013.** Hold out a quarter of the games (``contest_id % 4``), fit on the rest plus the two earlier
 seasons, predict each held-out game's margin from who was on the floor; repeat for all four quarters, so every game is
 predicted once. The box prior reads the fitted games only. ``pooled_spm`` passes in a league if
@@ -47,7 +53,9 @@ predicted once. The box prior reads the fitted games only. ``pooled_spm`` passes
 * men only: team strength still agrees with Torvik at 0.93 or better (Torvik has no women's ratings before 2021).
 
 **3. Standard errors.** ``pooled_spm`` with ``prior_variance=True``: sampling-SE coverage of offense, defense and net
-all inside [0.92, 0.98] in every season listed, the producers' gate 5(d) unchanged; and gate 5(b) as decided in part 1.
+all inside [0.92, 0.98] in every season listed and posterior coverage of net at least 0.95, the producers' gate 5(d)
+unchanged; and gate 5(b) as decided in part 1. Both halves share one box model, so its own error is not seen here.
+A build would still run every gate on every season it publishes, 2023 to 2026 included.
 
 **Verdict, per league.** The box prior is *ready to propose* only if 2 and 3 both pass. Whatever the result, no default,
 producer gate or published file changes here: that is a republish and the owner's decision. ``sigma2`` is reported so a
@@ -322,6 +330,21 @@ def coverage(p: Panel, season: int) -> dict[str, Any]:
     }
 
 
+def verdict(gate: dict, acc: dict, cov: list[dict], ceiling: float, posterior_floor: float) -> dict[str, Any]:
+    """The rule's verdict for one league from the three saved parts; ``gate`` is the men's file."""
+    read = gate["decision"]["read"]
+    out = {
+        "gate_5b_reads": read,
+        "accuracy": acc["pass"],
+        "coverage_misses": [
+            r["season"] for r in cov if not (r["coverage_pass"] and r["posterior_coverage_net"] >= posterior_floor)
+        ],
+        "gate_5b_misses": [r["season"] for r in cov if not r["gate_5b"][read] <= ceiling],
+    }
+    out["ready_to_propose"] = bool(acc["pass"] and not out["coverage_misses"] and not out["gate_5b_misses"])
+    return out
+
+
 def _save(lg: str, part: str, rows: Any) -> None:
     path = HERE / f"compare_{lg}_{part}.json"
     path.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -331,9 +354,20 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Gate 5(b) and the box prior on the three-season college RAPM")
     ap.add_argument("--league", choices=tuple(COVERAGE_SEASONS), required=True)
     ap.add_argument("--producer", type=Path, required=True, help="checkout of ncaa-{mbb,wbb}-hoops-data")
-    ap.add_argument("--part", choices=("gate", "accuracy", "coverage"), required=True)
+    ap.add_argument("--part", choices=("gate", "accuracy", "coverage", "verdict"), required=True)
     a = ap.parse_args()
     p = Panel(a.league, a.producer.resolve())
+    if a.part == "verdict":
+        saved = [
+            json.loads((HERE / f"compare_{n}.json").read_text(encoding="utf-8"))
+            for n in ("mbb_gate", f"{a.league}_accuracy", f"{a.league}_coverage")
+        ]
+        if tuple(r["season"] for r in saved[2]) != COVERAGE_SEASONS[a.league]:
+            raise SystemExit("the coverage file does not hold the rule's seasons")
+        res = verdict(*saved, p.brl.SE_SPEARMAN_CEILING, p.brl.SE_POSTERIOR_COVERAGE_FLOOR)
+        _save(a.league, a.part, res)
+        print(json.dumps(res, indent=1))
+        return 0
     if a.part == "accuracy":
         res = accuracy(p, ACCURACY_SEASON)
         _save(a.league, a.part, res)

@@ -4,7 +4,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.mbb.mbb_ncaa_rapm_league import STINT_SCHEMA, stack_seasons, stint_exposure
-from tools.models.cbb_rapm_prior_se.compare import decide_gate, fit_exposure, gate_5b
+from tools.models.cbb_rapm_prior_se.compare import decide_gate, fit_exposure, gate_5b, verdict
 
 
 def _stints(*rows):
@@ -68,3 +68,20 @@ def _case(correct_fit, **faults):
 )
 def test_the_reading_changes_only_when_it_catches_more_and_misses_nothing(case, read):
     assert decide_gate([case], -0.80)["read"] == read
+
+
+def _cov(season, ok=True, posterior=0.99, by_season=-0.9, by_fit=-0.9):
+    gate = {"season": by_season, "fit": by_fit}
+    return {"season": season, "coverage_pass": ok, "posterior_coverage_net": posterior, "gate_5b": gate}
+
+
+def test_the_verdict_needs_every_part_and_reads_the_decided_possessions():
+    gate = {"decision": {"read": "fit"}}
+    good = [_cov(2013), _cov(2014, by_season=-0.79)]
+    assert verdict(gate, {"pass": True}, good, -0.80, 0.95)["ready_to_propose"]
+    assert not verdict({"decision": {"read": "season"}}, {"pass": True}, good, -0.80, 0.95)["ready_to_propose"]
+    assert not verdict(gate, {"pass": False}, good, -0.80, 0.95)["ready_to_propose"]
+    for bad in (_cov(2015, ok=False), _cov(2015, posterior=0.94), _cov(2015, by_fit=float("nan"))):
+        got = verdict(gate, {"pass": True}, [*good, bad], -0.80, 0.95)
+        assert not got["ready_to_propose"]
+        assert 2015 in got["coverage_misses"] + got["gate_5b_misses"]
