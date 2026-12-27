@@ -36,7 +36,7 @@ def _seconds(time_in_period: str) -> int:
 
 def main() -> None:
     pbp_path = os.path.join(
-        os.path.dirname(__file__), "..", "..", "tests", "fixtures", "nhl_microstat", "pbp_2024_slice.parquet"
+        os.path.dirname(__file__), "..", "..", "..", "tests", "fixtures", "nhl_microstat", "pbp_2024_slice.parquet"
     )
     pbp = pl.read_parquet(pbp_path)
     pbp = pbp.with_columns(pl.col("time_in_period").map_elements(_seconds, return_dtype=pl.Int64).alias("_secs"))
