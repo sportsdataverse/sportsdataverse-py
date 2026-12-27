@@ -11,7 +11,7 @@ from __future__ import annotations
 import copy
 import datetime
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Optional, Protocol, Tuple, TypeAlias, Union
+from typing import Callable, Dict, Protocol, Tuple, TypeAlias, Union
 
 import numpy as np
 import polars as pl
@@ -21,8 +21,8 @@ from sklearn.linear_model import RidgeCV
 from .nba_oracle_data import normalize_player_name
 from .nba_rapm import DEFAULT_RAPM_ALPHAS, build_rapm_design
 
-_OFF: List[str] = [f"off_player_{i}" for i in range(1, 6)]
-_DEF: List[str] = [f"def_player_{i}" for i in range(1, 6)]
+_OFF: list[str] = [f"off_player_{i}" for i in range(1, 6)]
+_DEF: list[str] = [f"def_player_{i}" for i in range(1, 6)]
 
 
 @dataclass(frozen=True)
@@ -39,7 +39,7 @@ class FitResult:
 
     coef: np.ndarray
     intercept: float
-    posterior: Optional[np.ndarray] = None
+    posterior: np.ndarray | None = None
 
 
 class RapmModel(Protocol):
@@ -59,9 +59,9 @@ class RatingsFit:
         posterior: Optional posterior samples; only models emitting one populate it.
     """
 
-    o_ratings: Dict[int, float]
-    d_ratings: Dict[int, float]
-    posterior: Optional[np.ndarray] = None
+    o_ratings: dict[int, float]
+    d_ratings: dict[int, float]
+    posterior: np.ndarray | None = None
 
 
 class RatingsModel(Protocol):
@@ -81,7 +81,7 @@ class PriorModel(Protocol):
     onto the 2P design columns and passes ``prior_mean`` (per-possession) to ``fit_with_prior``.
     """
 
-    prior: Dict[int, Tuple[float, float]]
+    prior: dict[int, tuple[float, float]]
 
     def fit_with_prior(self, X: csr_matrix, y: np.ndarray, prior_mean: np.ndarray) -> FitResult: ...
 
@@ -93,7 +93,7 @@ AnyModel: TypeAlias = Union[RapmModel, RatingsModel, PriorModel]
 PriorBuilder: TypeAlias = Callable[[pl.DataFrame], Dict[int, Tuple[float, float]]]
 
 
-def _fit_on(model: object, possessions: pl.DataFrame) -> Tuple[FitResult, List[int]]:
+def _fit_on(model: object, possessions: pl.DataFrame) -> tuple[FitResult, list[int]]:
     """Fit any harness model on ``possessions`` and return ``(FitResult, player_ids)``.
 
     Routes by model kind: a ``PriorModel`` (has ``fit_with_prior``) has its
@@ -191,10 +191,10 @@ class RidgeRapmModel:
 
 def _design_with_ids(
     possessions: pl.DataFrame,
-    player_ids: List[int],
+    player_ids: list[int],
     *,
     unknown_player_rating: float = 0.0,  # v1: unknown players contribute 0 (league-average); reserved for a future non-zero prior
-) -> Tuple[csr_matrix, np.ndarray]:
+) -> tuple[csr_matrix, np.ndarray]:
     """Build a design matrix against a FIXED ``player_ids`` column map.
 
     Used to score a held-out split with the training fit: a player absent from
@@ -223,8 +223,8 @@ def _design_with_ids(
     off = possessions.select(_OFF).to_numpy().astype(np.int64)
     deff = possessions.select(_DEF).to_numpy().astype(np.int64)
     n = possessions.height
-    rows: List[int] = []
-    cols: List[int] = []
+    rows: list[int] = []
+    cols: list[int] = []
     for r in range(n):
         for p in off[r]:
             c = idx.get(int(p))
@@ -256,7 +256,8 @@ def predict_points(X: csr_matrix, fit: FitResult) -> np.ndarray:
     # the observed 1-D points into an n-by-n residual matrix.
     if fit.coef.shape != (X.shape[1],):
         raise ValueError(f"Expected one coefficient per design column ({X.shape[1]},), got {fit.coef.shape}")
-    return np.asarray(X @ fit.coef, dtype=np.float64) + fit.intercept
+    predictions: np.ndarray = np.asarray(X @ fit.coef, dtype=np.float64) + fit.intercept
+    return predictions
 
 
 @dataclass(frozen=True)
@@ -287,7 +288,7 @@ class RetrodictionResult:
 def _team_game_margins(
     possessions: pl.DataFrame,
     pred_points: np.ndarray,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """Aggregate per-possession predicted vs actual points to per-(game, team) margins.
 
     A team's margin = (points it scored on its offensive possessions) minus
@@ -375,11 +376,11 @@ def retrodiction(
     rng.shuffle(games)
     folds = np.array_split(np.array(games, dtype=object), min(k_folds, len(games)))
 
-    pred_m: List[np.ndarray] = []
-    act_m: List[np.ndarray] = []
-    base_m: List[np.ndarray] = []
-    poss_pred: List[np.ndarray] = []
-    poss_act: List[np.ndarray] = []
+    pred_m: list[np.ndarray] = []
+    act_m: list[np.ndarray] = []
+    base_m: list[np.ndarray] = []
+    poss_pred: list[np.ndarray] = []
+    poss_act: list[np.ndarray] = []
     evaluated_games: set = set()
 
     for fold in folds:
@@ -438,7 +439,7 @@ class ReliabilityResult:
     n_shared_players: int
 
 
-def _fit_ratings(model: AnyModel, possessions: pl.DataFrame) -> Dict[int, float]:
+def _fit_ratings(model: AnyModel, possessions: pl.DataFrame) -> dict[int, float]:
     """Fit the model on ``possessions`` and return player_id -> total rating (o - d_raw).
 
     Args:
@@ -457,7 +458,7 @@ def _fit_ratings(model: AnyModel, possessions: pl.DataFrame) -> Dict[int, float]
     return {int(p): float(total[k]) for k, p in enumerate(pids)}
 
 
-def _with_half_prior(model: AnyModel, half: pl.DataFrame, prior_for: Optional[PriorBuilder]) -> AnyModel:
+def _with_half_prior(model: AnyModel, half: pl.DataFrame, prior_for: PriorBuilder | None) -> AnyModel:
     """``model`` itself, or with ``prior_for`` a copy of it whose prior comes from ``half`` alone."""
     if prior_for is None:
         return model
@@ -471,7 +472,7 @@ def reliability(
     possessions: pl.DataFrame,
     *,
     seed: int = 0,
-    prior_for: Optional[PriorBuilder] = None,
+    prior_for: PriorBuilder | None = None,
 ) -> ReliabilityResult:
     """Oracle ②: split-half reliability of the per-player rating across two game halves.
 
@@ -569,7 +570,7 @@ class CrossSeasonResult:
 
 def cross_season(
     model: AnyModel,
-    season_frames: List[pl.DataFrame],
+    season_frames: list[pl.DataFrame],
     *,
     unknown_player_rating: float = 0.0,
 ) -> CrossSeasonResult:
@@ -595,11 +596,11 @@ def cross_season(
     """
     if len(season_frames) < 2:
         return CrossSeasonResult(float("nan"), float("nan"), float("nan"), float("nan"), 0)
-    out_corrs: List[float] = []
-    out_rmses: List[float] = []
-    rate_corrs: List[float] = []
-    covs: List[float] = []
-    shared_counts: List[int] = []
+    out_corrs: list[float] = []
+    out_rmses: list[float] = []
+    rate_corrs: list[float] = []
+    covs: list[float] = []
+    shared_counts: list[int] = []
     for n, np1 in zip(season_frames, season_frames[1:], strict=False):
         fit_n, pids_n = _fit_on(model, n)
         if not pids_n:
@@ -627,7 +628,7 @@ def cross_season(
         np1_ids = np1_valid.select(_OFF + _DEF).to_numpy().ravel()
         covs.append(100.0 * np.mean([int(x) in seen for x in np1_ids]) if np1_ids.size else 0.0)
 
-    def _mean(xs: List[float]) -> float:
+    def _mean(xs: list[float]) -> float:
         return float(np.mean(xs)) if xs else float("nan")
 
     return CrossSeasonResult(
@@ -651,8 +652,8 @@ class CalibrationResult:
             for coverage computation).
     """
 
-    levels: List[float]
-    coverage: List[float]
+    levels: list[float]
+    coverage: list[float]
     n_players: int
 
 
@@ -660,9 +661,9 @@ def calibration(
     model: AnyModel,
     possessions: pl.DataFrame,
     *,
-    levels: Tuple[float, ...] = (0.5, 0.8, 0.9, 0.95),
+    levels: tuple[float, ...] = (0.5, 0.8, 0.9, 0.95),
     seed: int = 0,
-) -> Optional[CalibrationResult]:
+) -> CalibrationResult | None:
     """Oracle ④ (forward-looking hook): empirical coverage of the model's intervals.
 
     Fits the full frame; if the fit has no ``posterior`` (point model) returns
@@ -708,7 +709,7 @@ def calibration(
     shared = [(k, p) for k, p in enumerate(pids_a) if p in truth_b]
     if len(shared) < 3:
         return None
-    cover: List[float] = []
+    cover: list[float] = []
     for lvl in levels:
         lo_q, hi_q = (1 - lvl) / 2, 1 - (1 - lvl) / 2
         hits = 0
@@ -861,15 +862,15 @@ _TEAM_A, _TEAM_B = 100, 200
 
 
 def _synthetic_possessions(
-    o_ratings: Dict[int, float],
-    d_ratings: Dict[int, float],
+    o_ratings: dict[int, float],
+    d_ratings: dict[int, float],
     *,
     n_games: int,
     poss_per_game: int,
     noise_sd: float,
     seed: int,
     base_points: float = 1.0,
-    start_date: Optional[datetime.date] = None,
+    start_date: datetime.date | None = None,
 ) -> pl.DataFrame:
     """Generate possessions from KNOWN player ratings (the meta-oracle ground truth).
 
@@ -902,8 +903,8 @@ def _synthetic_possessions(
     rng = np.random.default_rng(seed)
     ids = sorted(o_ratings)
     half = len(ids) // 2
-    team_players: Dict[int, List[int]] = {_TEAM_A: ids[:half], _TEAM_B: ids[half:]}
-    rows: List[dict] = []
+    team_players: dict[int, list[int]] = {_TEAM_A: ids[:half], _TEAM_B: ids[half:]}
+    rows: list[dict] = []
     for g in range(n_games):
         gid = f"SYN{g:05d}"
         for off_team, def_team in ((_TEAM_A, _TEAM_B), (_TEAM_B, _TEAM_A)):
@@ -917,7 +918,7 @@ def _synthetic_possessions(
                     row[f"off_player_{i + 1}"] = int(off5[i])
                     row[f"def_player_{i + 1}"] = int(def5[i])
                 rows.append(row)
-    schema: Dict[str, pl.DataType] = {
+    schema: dict[str, pl.DataType] = {
         "game_id": pl.Utf8,
         "offense_team_id": pl.Int64,
         "points": pl.Int64,
@@ -960,14 +961,14 @@ class WalkForwardResult:
 
 def _default_checkpoints(
     possessions: pl.DataFrame, *, horizon_days: int, min_games_before_first: int
-) -> List[datetime.date]:
+) -> list[datetime.date]:
     """Derive a checkpoint-date grid: every ``horizon_days`` starting at the
     ``min_games_before_first``-th distinct game_date (spec default: ~game 15)."""
-    dates: List[datetime.date] = sorted(possessions.select("game_date").unique()["game_date"].to_list())
+    dates: list[datetime.date] = sorted(possessions.select("game_date").unique()["game_date"].to_list())
     if len(dates) <= min_games_before_first:
         return []
     start, end = dates[min_games_before_first], dates[-1]
-    checkpoints: List[datetime.date] = []
+    checkpoints: list[datetime.date] = []
     d = start
     while d <= end:
         checkpoints.append(d)
@@ -979,7 +980,7 @@ def walk_forward(
     model: AnyModel,
     possessions: pl.DataFrame,
     *,
-    checkpoint_dates: Optional[List[datetime.date]] = None,
+    checkpoint_dates: list[datetime.date] | None = None,
     horizon_days: int = 14,
     min_games_before_first_checkpoint: int = 15,
 ) -> WalkForwardResult:
@@ -1031,13 +1032,13 @@ def walk_forward(
     if not dates:
         return WalkForwardResult(float("nan"), float("nan"), float("nan"), float("nan"), 0, 0)
 
-    pred_m: List[np.ndarray] = []
-    act_m: List[np.ndarray] = []
-    cf_pred: List[np.ndarray] = []
-    cf_act: List[np.ndarray] = []
+    pred_m: list[np.ndarray] = []
+    act_m: list[np.ndarray] = []
+    cf_pred: list[np.ndarray] = []
+    cf_act: list[np.ndarray] = []
     evaluated_games: set = set()
-    prior_fit: Optional[FitResult] = None
-    prior_pids: Optional[List[int]] = None
+    prior_fit: FitResult | None = None
+    prior_pids: list[int] | None = None
 
     for D in dates:
         train = possessions.filter(pl.col("game_date") <= D)
@@ -1128,29 +1129,29 @@ class ValidationReport:
 
     model_name: str
     n_seasons: int
-    retrodiction: Optional[RetrodictionResult] = None
-    reliability: Optional[ReliabilityResult] = None
-    cross_season: Optional[CrossSeasonResult] = None
-    calibration: Optional[CalibrationResult] = None
-    external: Optional[ExternalValidityResult] = None
-    walk_forward: Optional[WalkForwardResult] = None
+    retrodiction: RetrodictionResult | None = None
+    reliability: ReliabilityResult | None = None
+    cross_season: CrossSeasonResult | None = None
+    calibration: CalibrationResult | None = None
+    external: ExternalValidityResult | None = None
+    walk_forward: WalkForwardResult | None = None
 
 
 def validate_model(
     model: AnyModel,
-    season_frames: List[pl.DataFrame],
+    season_frames: list[pl.DataFrame],
     *,
     model_name: str = "model",
-    oracles: Tuple[str, ...] = ("retrodiction", "reliability", "cross_season", "calibration"),
+    oracles: tuple[str, ...] = ("retrodiction", "reliability", "cross_season", "calibration"),
     seed: int = 0,
-    external_ratings: Optional[pl.DataFrame] = None,
-    external_oracle: Optional[pl.DataFrame] = None,
+    external_ratings: pl.DataFrame | None = None,
+    external_oracle: pl.DataFrame | None = None,
     external_rating_col: str = "rating",
     external_oracle_col: str = "oracle_value",
     external_join: str = "id",
     walk_forward_horizon_days: int = 14,
     walk_forward_min_games: int = 15,
-    reliability_prior_for: Optional[PriorBuilder] = None,
+    reliability_prior_for: PriorBuilder | None = None,
 ) -> ValidationReport:
     """Run the selected oracles and assemble a ``ValidationReport``.
 
@@ -1212,7 +1213,7 @@ def validate_model(
     pooled = (
         pl.concat(season_frames, how="diagonal_relaxed") if season_frames else pl.DataFrame(schema={"game_id": pl.Utf8})
     )
-    external_result: Optional[ExternalValidityResult] = None
+    external_result: ExternalValidityResult | None = None
     if "external" in oracles:
         if external_ratings is None or external_oracle is None:
             raise ValueError("oracles includes 'external' but external_ratings/external_oracle were not provided")
@@ -1224,7 +1225,7 @@ def validate_model(
             join=external_join,
             seed=seed,
         )
-    walk_forward_result: Optional[WalkForwardResult] = None
+    walk_forward_result: WalkForwardResult | None = None
     if "walk_forward" in oracles:
         walk_forward_result = walk_forward(
             model,
@@ -1273,7 +1274,7 @@ def render_report(report: ValidationReport) -> str:
             with open("validation_card.md", "w") as f:
                 f.write(render_report(rep))
     """
-    L: List[str] = [
+    L: list[str] = [
         f"# Validation report — `{report.model_name}`",
         f"\n_{report.n_seasons} season(s)_\n",
     ]
