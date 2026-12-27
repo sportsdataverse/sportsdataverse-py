@@ -317,6 +317,7 @@ def main() -> None:
                 "page for another game or season, a game that is not finished, a changed layout, plays or box score "
                 "that do not add up to the final score).",
                 "ValueError: a season or id of the wrong form.",
+                "TypeError: a query in ``params``.",
             ],
             "notes": NOTES_TEXT,
             "see_also": [

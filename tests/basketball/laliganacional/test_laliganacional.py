@@ -349,8 +349,8 @@ def test_a_phase_that_is_a_bracket_has_no_table(site):
     adapter = site(200, _page("standings_lfb_bracket"))
     with pytest.raises(NoDataError, match="bracket"):
         pkg.laliganacional_standings(league="lfb", phase_id=24240, group_id=44190)
-    adapter.body = "<html><body><div>Hola</div></body></html>"  # neither: not the page asked for
-    with pytest.raises(AssetFetchError, match="columns"):
+    adapter.body = "<html><body><div>El enfrentamiento no existe</div></body></html>"  # neither of the two
+    with pytest.raises(AssetFetchError, match="not the page asked for"):
         pkg.laliganacional_standings(league="lfb", phase_id=24240, group_id=44190)
 
 

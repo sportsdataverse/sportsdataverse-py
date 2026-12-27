@@ -2,7 +2,7 @@
 
 The data comes from the Hungarian federation's league site, ``hunbasket.hu``: keyless HTML pages. ``league`` picks the
 men's (``"hun"``, the default) or the women's league (``"whun"``); seasons are END years (2026 = 2025-26). A game is
-keyed by (``season``, ``game_code``), and the code carries the league and the stage. ``team_id`` and ``player_id`` are
+keyed by (``season``, ``game_code``), and the code carries the league. ``team_id`` and ``player_id`` are
 the same in every season; join on them, not on names (club names change with the sponsor).
 
 Schedules, standings and box scores reach back to 2008-09, the play-by-play to 2017-18 and shot positions to 2021-22.

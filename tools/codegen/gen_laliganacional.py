@@ -305,10 +305,11 @@ def main() -> None:
             "example_import": True,
             "raw_doc": "the raw record (``dict``): ``{'rows': <rows, or a game's parts>, '_request': {...}}``",
             "raises": [
-                "sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP 404, an empty list, a "
-                "game that is not finished).",
+                "sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP 404, an empty list, "
+                "a phase that is a bracket, a game that is not finished).",
                 "sportsdataverse.errors.AssetFetchError: the fetch failed or the page is not the one asked for.",
                 "ValueError: an unknown league, an id that is not an integer, or a malformed token.",
+                "TypeError: a query in ``params``.",
             ],
             "notes": NOTES_TEXT,
             "see_also": [

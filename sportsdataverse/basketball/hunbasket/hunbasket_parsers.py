@@ -17,8 +17,8 @@ JSON helper (the shot chart). Two layers live here:
 
 **Id key spaces.**
 
-* ``game_code`` (text, ``hun_ply_134707``) is the site's game key; ``game_no`` is its number. In older seasons the
-  number restarts in every season and stage, so a game's key is (``season``, ``game_code``).
+* ``game_code`` (text, ``hun_ply_134707``) is the site's game key; ``game_no`` is its number. In older seasons a
+  number can come back in another season or stage, so a game's key is (``season``, ``game_code``).
 * ``team_id`` (``Int64``) is the club, the same in every season. Club names change with the sponsor.
 * ``player_id`` is text by design: the site's ids carry a letter (``A53266`` men, ``B12522`` women).
 """
@@ -804,7 +804,7 @@ def _roster_record(html: str, want: Row) -> dict[str, Any]:
                 "player_name": " ".join((name[0] if name else c[1]).split()),
                 "jersey": c[0] or None,
                 "nationality": _country(tr),
-                "birth_year": _cell(c[3], _int, "birth_year"),
+                "birth_year": _cell(c[3], _int, "birth_year") or None,  # -000: not known
                 "position": c[4] if c[4] not in ("", "-") else None,
                 "height_cm": _cell(c[5].replace("cm", ""), _int, "height"),
             }
@@ -856,6 +856,10 @@ _CAREER_GROUPS = ["", "", "2 pontos", "3 pontos", "Büntető", "Lepattanó", "La
 def _career(root: Any, ctx: Row) -> list[Row]:
     rows: list[Row] = []
     tabs = set(root.xpath("//*[starts-with(@id, 'tab-')]/@id"))
+    if not tabs and not root.xpath("//table//*[normalize-space() = 'Liga']"):
+        # a player without statistics: no table at all, or only the season's, with "no data to show" in it
+        if not root.xpath("//table") or "Nincs Megjeleníthető adat" in _text(root):
+            return rows
     _need(
         "tab-summary" in tabs and len(tabs) > 1 and tabs <= {*_CAREER_TABS, "tab-summary"},
         f"the career tabs changed: {sorted(tabs)}",
@@ -897,15 +901,18 @@ def _player_record(html: str, want: Row) -> dict[str, Any]:
         _text(m.xpath("./span")[0]): _text(m.xpath("./strong")[0]) for m in _by_class(root, "player-header-meta-item")
     }
     club = _by_class(root, "player-header-team")
+    # the site links to /csapat/x0809/hun// for a player it has no club for
+    link = next(iter(club[0].xpath(".//a/@href")), "") if club else ""
+    has_club = link and not re.search(r"/csapat/x\d{4}/\w+//$", link)
     ids = {"player_id": want["player_id"], "player_name": parts[0]}
     bio = {
         **_season_ctx(want),
         **ids,
         "jersey": parts[1] or None if len(parts) > 1 else None,
-        "team_id": _team_id(club[0]) if club and club[0].xpath(".//a") else None,
-        "team": next(iter(club[0].xpath(".//a/@title")), None) if club else None,
+        "team_id": _team_id(club[0]) if has_club else None,
+        "team": next(iter(club[0].xpath(".//a/@title")), None) if has_club else None,
         "nationality": _country(head),
-        "birth_year": _cell(meta.get("Születési év"), _int, "birth_year"),
+        "birth_year": _cell(meta.get("Születési év"), _int, "birth_year") or None,
         "position": meta.get("Poszt") if meta.get("Poszt") not in ("", "-") else None,
         "height_cm": _cell((meta.get("Magasság") or "").replace("cm", ""), _int, "height"),
     }

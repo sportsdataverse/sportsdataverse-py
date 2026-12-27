@@ -337,7 +337,8 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         ``rows`` is a list of rows, or for a game the object of :func:`game_page`.
 
     Raises:
-        NoDataError: HTTP 404, a page or list with nothing in it, or a game that is not finished.
+        NoDataError: HTTP 404, a page or list with nothing in it, a phase that is a bracket, or a game that
+            is not finished.
         ValueError: a league other than ``laliga`` and ``lfb``, an id that is not an integer, or a malformed token.
         AssetFetchError: any other failed or wrong answer.
         TypeError: a query, or an unsupported keyword argument.
@@ -360,9 +361,11 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         rows = _phases(_html(url, None, where, "select-fase"))
     elif kind == "standings":
         send = {"handler": "Clasificacion", "faseId": ids["phase_id"], "grupoId": ids["group_id"]}
-        page = _html(f"{HOST}/{ids['league']}", send, where, "<div")
-        if "<table" not in page and "enfrentamiento" in page:
-            raise NoDataError(f"{where}: the phase is a bracket, without a table")
+        page = _html(f"{HOST}/{ids['league']}", send, where, "")
+        if "<table" not in page:
+            if 'class="enfrentamiento ' in page:
+                raise NoDataError(f"{where}: the phase is a bracket, without a table")
+            raise AssetFetchError(f"{where}: the answer is not the page asked for")
         rows = _standings(page, ids["league"], where)
     elif kind == "roster":  # the site's links name the club before the last part; any text opens the page
         page = _html(f"{url.removesuffix('/roster')}/x/roster", None, where, "Roster")

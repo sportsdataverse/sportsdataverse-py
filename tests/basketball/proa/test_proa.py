@@ -51,7 +51,8 @@ class Site:
         path = url.split(".de", 1)[1]
         last = path.strip("/").split("/")[-1]
         if path == "/socket.io/" and data is None and "sid" in params:
-            return self.pages.get("history", None) or _text(f"history_{params['game']}.txt")
+            page = self.pages.get("history", None) or _text(f"history_{params['game']}.txt")
+            return page.pop(0) if isinstance(page, list) else page
         if path in self.pages:
             return self.pages[path]
         if path == "/socket.io/":
@@ -324,6 +325,9 @@ def test_the_updates_of_a_live_game_are_not_part_of_the_history(site):
     first, rest = body.split("\x1e", 1)
     site.pages["history"] = "\x1e".join([live[0], first, *live[1:], rest, live[1]])
     assert proa.proa_pbp(game_id=2005820, return_parsed=False) == alone
+    # each update can also be an answer of its own, more often than a history is read
+    site.pages["history"] = ["40\x1e" + live[0], *live * 2, body]
+    assert proa.proa_pbp(game_id=2005820, return_parsed=False) == alone
 
 
 @pytest.mark.parametrize("short", GAME_WRAPPERS)
@@ -387,7 +391,8 @@ def test_a_game_that_is_not_whole_is_refused(change, match):
         ("/socket.io/", "<html>", AssetFetchError, "no socket.io handshake"),
         ("history", "\x1e".join(['42["2005820",[20]]'] * 7), NoDataError, "no live data"),
         ("history", '42["2005820",[20]]', AssetFetchError, "no end marks after 3 reads"),
-        ("history", "\x1e".join(['42["90000",[20]]'] * 7), AssetFetchError, "no end marks after 3 reads"),
+        ("history", "2", AssetFetchError, "no end marks after 3 reads"),
+        ("history", "\x1e".join(['42["90000",[20]]'] * 7), AssetFetchError, "no end marks after 10 reads"),
         ("history", '42["news",[20]]', AssetFetchError, "not of game 2005820"),
         ("history", "41", AssetFetchError, "unknown socket.io packet"),
     ],

@@ -93,7 +93,8 @@ endpoints:
   returns_schema: native/hunbasket/schedule
   short: schedule
   summary: Every game of one season, played and unplayed, with clubs, score, arena
-    and officials.
+    and officials. A game that a later stage lists again comes once, with the stage
+    that has its date.
 - example_args:
     season: 2026
   extra_params:
@@ -133,10 +134,12 @@ endpoints:
     name: season
     required: true
     type: int
-  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
-      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
-      no ``league`` argument is needed. In older seasons the number restarts every
-      season, so pass the game's own ``season``.
+  - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
+      argument is needed. In older seasons the number restarts every season, so pass
+      the game''s own ``season``. The site has no box score for the 12 playoff games
+      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
+      has them.'
     name: game_code
     required: true
     type: str
@@ -156,10 +159,12 @@ endpoints:
     name: season
     required: true
     type: int
-  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
-      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
-      no ``league`` argument is needed. In older seasons the number restarts every
-      season, so pass the game's own ``season``.
+  - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
+      argument is needed. In older seasons the number restarts every season, so pass
+      the game''s own ``season``. The site has no box score for the 12 playoff games
+      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
+      has them.'
     name: game_code
     required: true
     type: str
@@ -178,10 +183,12 @@ endpoints:
     name: season
     required: true
     type: int
-  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
-      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
-      no ``league`` argument is needed. In older seasons the number restarts every
-      season, so pass the game's own ``season``.
+  - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
+      argument is needed. In older seasons the number restarts every season, so pass
+      the game''s own ``season``. The site has no box score for the 12 playoff games
+      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
+      has them.'
     name: game_code
     required: true
     type: str
@@ -200,10 +207,12 @@ endpoints:
     name: season
     required: true
     type: int
-  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
-      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
-      no ``league`` argument is needed. In older seasons the number restarts every
-      season, so pass the game's own ``season``.
+  - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
+      argument is needed. In older seasons the number restarts every season, so pass
+      the game''s own ``season``. The site has no box score for the 12 playoff games
+      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
+      has them.'
     name: game_code
     required: true
     type: str
@@ -222,10 +231,12 @@ endpoints:
     name: season
     required: true
     type: int
-  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
-      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
-      no ``league`` argument is needed. In older seasons the number restarts every
-      season, so pass the game's own ``season``.
+  - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
+      argument is needed. In older seasons the number restarts every season, so pass
+      the game''s own ``season``. The site has no box score for the 12 playoff games
+      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
+      has them.'
     name: game_code
     required: true
     type: str
@@ -244,10 +255,12 @@ endpoints:
     name: season
     required: true
     type: int
-  - description: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``;
-      ``game_code`` in hunbasket_schedule. It carries the league and the stage, so
-      no ``league`` argument is needed. In older seasons the number restarts every
-      season, so pass the game's own ``season``.
+  - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
+      ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
+      argument is needed. In older seasons the number restarts every season, so pass
+      the game''s own ``season``. The site has no box score for the 12 playoff games
+      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
+      has them.'
     name: game_code
     required: true
     type: str

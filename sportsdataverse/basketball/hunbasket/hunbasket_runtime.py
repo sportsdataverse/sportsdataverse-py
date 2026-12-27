@@ -212,11 +212,14 @@ def _whole_season(want: dict[str, Any], key: str) -> dict[str, Any]:
                 raise AssetFetchError(f"{_rt._where(HOST + path)}: the site lists this stage, but: {exc}") from None
             for row in rows:  # a second phase repeats the regular-season games whose results count in it
                 first = games.setdefault(row["game_code"], row)
-                if any(first[c] != row[c] for c in ("home_team_id", "away_team_id", "home_score", "away_score")):
+                same = ["home_team_id", "away_team_id", "home_score", "away_score"]
+                if first["date"] and row["date"]:
+                    same.append("date")
+                if any(first[c] != row[c] for c in same):
                     raise AssetFetchError(
                         f"{_rt._where(HOST + path)}: {row['game_code']} differs from the one in {first['stage']}"
                     )
-                if first["date"] is None:
+                if row["date"] and not first["date"]:
                     games[row["game_code"]] = row
     if not games:
         raise NoDataError(f"the site lists no games for {want['league']} {want['season']}")

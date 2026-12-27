@@ -260,6 +260,12 @@ def test_game_header(site):
     row = hb.hunbasket_game(**_args("x2526_hun_ply_134707")).row(0, named=True)
     assert (row["stage"], row["game_no"], row["home_score"], row["away_score"]) == ("hun_ply", 134707, 82, 113)
     assert row["round"] and row["date"].year == 2026 and row["venue"] and row["referees"].count(";") == 2
+    page, n = re.subn(
+        r"2026\. 05\. 27", "-0001. 11. 30", _text("game_x2526_hun_ply_134707.html")
+    )  # a day the site lacks
+    assert n > 0
+    site.pages["/merkozes/x2526/hun_ply/hun_ply_134707"] = page
+    assert hb.hunbasket_game(**_args("x2526_hun_ply_134707"))["date"].to_list() == [None]
 
 
 # ------------------------------------------------------------------------- season, clubs and players
@@ -284,17 +290,27 @@ def test_a_second_phase_repeats_regular_season_games_which_count_once(site):
     again = hb.hunbasket_schedule(season=2013, league="whun", stage="whun_2phl")
     repeats = again.filter(pl.col("game_code").str.contains(r"^whun_\d+$"))
     assert (again.height, repeats.height, repeats["date"].null_count()) == (60, 30, 30)
-    # the list keeps the row that has the date; only games of the second phase itself can lack one
+    # only games of the second phases themselves lack a date
     assert Counter(games.filter(pl.col("date").is_null())["stage"]) == {"whun_2phu": 13, "whun_2phl": 11}
     assert games["date"].drop_nulls().dt.year().is_between(2012, 2013).all()
+    # the row with the date is kept, whichever stage the site lists first
+    menu = _text("stages_x1213_whun.html")
+    first = re.search(r'<option[^>]*value="whun"[^>]*>.*?</option>', menu, re.S)[0]
+    site.pages["/menetrend/noi/x1213/whun"] = menu.replace(first, "").replace("</select>", first + "</select>")
+    turned = hb.hunbasket_schedule(season=2013, league="whun")
+    assert turned["stage"][0] != "whun" and turned.sort("game_code").equals(games.sort("game_code"))
 
 
-def test_a_repeated_game_with_another_score_is_refused(site):
-    path = "/menetrend-teljes/noi/x1213/whun_2phl"
-    page, n = re.subn(r'(whun_789"[^>]*>\s*)72', r"\g<1>74", _text("schedule_x1213_whun_2phl.html"))
+@pytest.mark.parametrize("what", ["score", "date"])
+def test_a_repeated_game_that_differs_is_refused(site, what):
+    page = _text("schedule_x1213_whun_2phl.html")
+    if what == "score":
+        page, n = re.subn(r'(whun_789"[^>]*>\s*)72', r"\g<1>74", page)
+    else:  # a day it did not have, and not the one in the other list
+        page, n = page.replace("-0001. 11. 30.", "2012. 11. 30."), page.count("-0001. 11. 30.")
     assert n > 0
-    site.pages[path] = page
-    with pytest.raises(AssetFetchError, match="whun_789 differs from the one in whun"):
+    site.pages["/menetrend-teljes/noi/x1213/whun_2phl"] = page
+    with pytest.raises(AssetFetchError, match=r"whun_\d+ differs from the one in whun"):
         hb.hunbasket_schedule(season=2013, league="whun")
 
 
@@ -302,6 +318,9 @@ def test_a_playoff_game_can_have_a_regular_season_number(site):
     games = hb.hunbasket_schedule(season=2010, stage="hun_ply")
     assert Counter(c.rsplit("_", 1)[0] for c in games["game_code"]) == {"hun": 12, "hun_ply": 4}
     assert set(games["stage"]) == {"hun_ply"} and games["date"].null_count() == 0
+    season = hb.hunbasket_schedule(season=2010)
+    assert Counter(season["stage"]) == {"hun": 182, "hun_ply": 16, "hun_plya": 10}
+    assert season["game_code"].n_unique() == season.height == 208
 
 
 def test_schedule_with_games_to_come(site):
@@ -380,6 +399,37 @@ def test_roster_and_player(site):
     assert set(career["part"]) <= {"regular", "second_phase", "playoff", "cup"}
     made = pl.col("fg2_made") * 2 + pl.col("fg3_made") * 3 + pl.col("ft_made")
     assert career.filter(made != pl.col("points")).is_empty()
+
+
+def test_a_player_page_without_a_club_or_a_career(site):
+    """The site links such a player to ``/csapat/x1718/hun//``, and has no career tabs for one without statistics."""
+    path, args = "/jatekos/x1718/hun/A53266/-", {"season": 2018, "player_id": "A53266"}
+    page, career = _text("player_x1718_A53266.html"), hb.hunbasket_player_career(**args)
+    no_club, n = re.subn(r'(player-header-team">\s*<a href="[^"]*/hun/)[^"]*" title="[^"]*"', r'\1/" title=""', page)
+    no_club, m = re.subn(r"<strong>1995</strong>", "<strong>-000</strong>", no_club)
+    assert (n, m) == (1, 1)
+    site.pages[path] = no_club
+    bio = hb.hunbasket_player(**args).row(0, named=True)
+    assert (bio["team_id"], bio["team"], bio["birth_year"], bio["height_cm"]) == (None, None, None, 195)
+    assert hb.hunbasket_player_career(**args).equals(career)
+    bare = re.sub(r"<table.*</table>", "", no_club, flags=re.S)
+    bare = re.sub(r'id="tab-', 'id="', bare)
+    for body in (bare, bare.replace("</body>", "<table><tr><td>Nincs Megjeleníthető adat</td></tr></table></body>")):
+        site.pages[path] = body
+        assert hb.hunbasket_player(**args).height == 1
+        assert hb.hunbasket_player_career(**args).is_empty()
+    # tables that are not empty, or a career table without its tabs: the page changed
+    for body in (
+        bare.replace("</body>", "<table><tr><td>1</td></tr></table></body>"),
+        re.sub('id="tab-', 'id="', page),
+    ):
+        site.pages[path] = body
+        with pytest.raises(AssetFetchError, match="career tabs changed"):
+            hb.hunbasket_player_career(**args)
+    row = re.search(r"<td>\s*2017/2018.*?</tr>", page, re.S)[0]
+    site.pages[path] = page.replace(row, re.sub(r"(/hun/|x1718-)9002", r"\1", row))
+    with pytest.raises(AssetFetchError, match="no club id"):  # a career row always has its club
+        hb.hunbasket_player_career(**args)
 
 
 # ------------------------------------------------------------------------------------- wrong answers
@@ -604,7 +654,7 @@ def test_a_season_out_of_range_asks_nothing(site):
         with pytest.raises(ValueError):
             hb.hunbasket_schedule(season=season)
     with pytest.raises(NoDataError, match="2008-09"):
-        hb.hunbasket_schedule(season=1999)
+        hb.hunbasket_schedule(season=R.FIRST_SEASON - 1)
     assert site.asked == []
 
 

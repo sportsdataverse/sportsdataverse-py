@@ -26,6 +26,7 @@ docstring:
     the one asked for (a page for another season, another game, a game that is not
     finished, an unreadable body).'
   - 'ValueError: a season or game id that is not an integer.'
+  - 'TypeError: a query in ``params``.'
   raw_doc: 'the raw record (``dict``): ``{''rows'': <games, table rows, players or
     the game object>, ''_request'': {...}}``'
   see_also:

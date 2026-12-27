@@ -277,6 +277,7 @@ def main() -> None:
                 "sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not the one asked for (a "
                 "page for another season, another game, a game that is not finished, an unreadable body).",
                 "ValueError: a season or game id that is not an integer.",
+                "TypeError: a query in ``params``.",
             ],
             "notes": NOTES_TEXT,
             "see_also": [
