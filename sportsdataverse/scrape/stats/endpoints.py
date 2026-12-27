@@ -143,12 +143,17 @@ def measure_types_for(fn_name: str, param: str, default: tuple[str, ...]) -> tup
 #: that same payload under every season -- which is exactly the state
 #: wehoop-wnba-stats-raw is in (30 byte-identical drafthistory/{season}.json,
 #: all md5 b682aa93cc, "Season": null in each one's echoed parameters).
+#:
+#: ``season_id`` (playoffpicture alone) is the prefixed spelling, ``"2"`` + START
+#: year. Unlisted, the call kept the wrapper's default ("22022"), so all 31 NBA
+#: store years hold the 2022-23 playoff picture.
 _SEASON_PARAMS = (
     "season",
     "season_nullable",
     "season_year",
     "season_year_nullable",
     "season_all_time",
+    "season_id",
 )
 _LEAGUE_PARAMS = ("league_id", "league_id_nullable")
 
@@ -257,6 +262,37 @@ def season_string(season: int) -> str:
     return f"{season}-{str(season + 1)[-2:]}"
 
 
+def season_value(param: str, season: int, league_id: str) -> str:
+    """``season`` as the endpoint parameter ``param`` spells it."""
+    if param == "season_id":
+        return f"2{season}"
+    if league_id == LEAGUE_NBA and param in _SPAN_SEASON_PARAMS:
+        return season_string(season)
+    return str(season)
+
+
+def _season_key(value: Any) -> str:
+    """A season spelling reduced to what identifies it: "2023-24" and "2023" agree."""
+    return str(value if value is not None else "").partition("-")[0]
+
+
+def answers_other_season(payload: Any, kwargs: dict[str, Any]) -> bool:
+    """True when ``payload`` says it answers another season than ``kwargs`` asked for.
+
+    The stats hosts echo the request under ``parameters``, and a season they did not
+    read comes back null: leaguegamefinder with ``"Season": null`` is the newest 30,000
+    team games of all time, whatever store year it is filed under. A payload that
+    echoes no season (the v3 envelopes, leaguedashoppptshot), or a call that sent none,
+    says nothing either way and is accepted.
+    """
+    sent = next((p for p in _SEASON_PARAMS if p in kwargs), None)
+    parameters = payload.get("parameters") if isinstance(payload, dict) else None
+    if sent is None or not isinstance(parameters, dict):
+        return False
+    echo = "SeasonID" if sent == "season_id" else "Season"
+    return echo in parameters and _season_key(parameters[echo]) != _season_key(kwargs[sent])
+
+
 def _params(fn: Callable[..., Any]) -> set[str]:
     try:
         return set(inspect.signature(fn).parameters)
@@ -330,9 +366,7 @@ def season_variants(fn: Callable[..., Any], season: int, league_id: str) -> Iter
         # byte-identical rows (checked against leaguedashteamstats), so the
         # API already reads a bare year as the START year. This only makes
         # that explicit.
-        base[season_param] = (
-            season_string(season) if league_id == LEAGUE_NBA and season_param in _SPAN_SEASON_PARAMS else str(season)
-        )
+        base[season_param] = season_value(season_param, season, league_id)
     league_param = next((p for p in _LEAGUE_PARAMS if p in params), None)
     if league_param:
         base[league_param] = league_id
