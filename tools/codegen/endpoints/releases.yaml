@@ -1441,6 +1441,7 @@ loaders:
   url: nba_stats_coaches/coaches_{season + 1}.parquet
   tag: nba_stats_coaches
   min_season: 1996
+  notes: "Each file is the staff list stats.nba.com gave when the season was captured. For a finished season that is usually after it ended, so the list can hold the next season's hires and leave out a coach replaced during the season: ``load_nba_stats_coaches(2020)`` lists Ime Udoka at Boston, who took over for 2021-22. Don't use it to say who coached a season's games; ``nba_coach_seasons`` works that out."
   example_args:
     seasons: 2025
 - fn: load_nba_stats_draft
@@ -2455,7 +2456,7 @@ loaders:
   url: wnba_stats_coaches/coaches_{season}.parquet
   tag: wnba_stats_coaches
   min_season: 1997
-  notes: "Published seasons: every season from the floor except 2019, which the release has no asset for; a request for one is skipped with a warning."
+  notes: "Published seasons: every season from the floor except 2019, which the release has no asset for; a request for one is skipped with a warning. Each file is the staff list stats.wnba.com gave when the season was captured. For a finished season that is usually after it ended, so the list can hold the next season's hires and leave out a coach replaced during the season: 2021 lists Becky Hammon at Las Vegas, who took over for 2022. Don't use it to say who coached a season's games; ``wnba_coach_seasons`` works that out."
   example_args:
     seasons: 2026
 - fn: load_wnba_stats_draft

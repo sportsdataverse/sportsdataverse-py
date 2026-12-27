@@ -43,7 +43,7 @@ Release: [espn_mens_college_basketball_player_boxscores](https://github.com/spor
 | `points` | Int32 | Points scored. |
 | `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
 | `ejected` | Boolean | TRUE if the player was ejected from the game. |
-| `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
+| `did_not_play` | Boolean | True when ESPN lists the player and they did not play; such a row has no minutes. To find who played, check minutes too: 700 to 1,400 rows in most seasons are false with no minutes. |
 | `athlete_jersey` | String | Athlete jersey number. |
 | `athlete_short_name` | String | Athlete short display name. |
 | `athlete_headshot_href` | String | Athlete headshot image URL. |
@@ -68,7 +68,7 @@ Release: [espn_mens_college_basketball_player_boxscores](https://github.com/spor
 | `opponent_team_color` | String | Opponent team primary color (hex). |
 | `opponent_team_alternate_color` | String | Opponent team alternate color (hex). |
 | `opponent_team_score` | Int32 | Opponent team's score. |
-| `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
+| `active` | Boolean | From 2026, true for the players ESPN has on the floor when the game ended, normally five a team; a player who finished on the bench is false. It does not mean active for the game. Not usable before 2026: only part of the games are marked before 2014, 2014 to 2024 are false on every row and 2025 is almost all null. |
 | `sc_fga` | Int64 | Second-chance field-goal attempts: the offense's attempts after its first offensive rebound of the possession (a missed end-of-period heave left out, as the box leaves it out). |
 | `sc_fgm` | Int64 | Second-chance field goals made. |
 | `sc_fg3a` | Int64 | Second-chance three-point attempts. |

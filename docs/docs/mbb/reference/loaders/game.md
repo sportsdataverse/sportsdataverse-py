@@ -32,10 +32,10 @@ Release: [espn_mens_college_basketball_game_rosters](https://github.com/sportsda
 | `athlete_position` | String | Listed position of the player. |
 | `athlete_headshot` | String | URL of the player's ESPN headshot image, whose filename is the athlete_id (verified equal for all 190,365 non-null rows in 2025); null when ESPN publishes no photo for that player. |
 | `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
-| `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
-| `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
+| `did_not_play` | Boolean | True when ESPN lists the player and they did not play. Some rows are false for a player with no minutes; the player box score has the minutes. Not usable in 2002 to 2004, when it is true on nearly every row; in later seasons it is also true for many players in games ESPN has no box score for. |
+| `active` | Boolean | From 2026, true for the players ESPN has on the floor when the game ended, normally five a team; a player who finished on the bench is false. It does not mean active for the game. Not usable before 2026: only part of the games are marked before 2014, 2014 to 2024 are false on every row and 2025 is almost all null. |
 | `ejected` | Boolean | TRUE if the player was ejected from the game. |
-| `reason` | String | ESPN's reason a player did not play, for example "COACH'S DECISION". |
+| `reason` | String | Empty in every season: ESPN gives no reason in men's college games. |
 
 ```python
 load_mbb_game_rosters(seasons=2025)

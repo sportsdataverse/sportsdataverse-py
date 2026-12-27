@@ -32,10 +32,10 @@ Release: [espn_nba_game_rosters](https://github.com/sportsdataverse/sportsdatave
 | `athlete_position` | String | Athlete position. |
 | `athlete_headshot` | String | URL of the player's headshot image. |
 | `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
-| `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
-| `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
+| `did_not_play` | Boolean | True when ESPN lists the player and they did not play. Some rows are false for a player with no minutes; the player box score has the minutes. |
+| `active` | Boolean | True for the players ESPN has on the floor when the game ended, normally five a team. It does not mean active for the game: a player who finished on the bench is false. Nobody is marked before 2002, nor in more than half of the 2002 team-games. |
 | `ejected` | Boolean | TRUE if the player was ejected from the game. |
-| `reason` | String | Reason. |
+| `reason` | String | ESPN's reason for not playing, such as an injury. Read it only when did_not_play is true: ESPN writes COACH'S DECISION for nearly every player who did play. Empty before 2013. |
 
 ```python
 load_nba_game_rosters(seasons=2002)
