@@ -14,8 +14,8 @@ This page has two parts: what your [code has to change](#code-that-has-to-change
 [defaults that move numbers](#defaults-that-move-numbers) without an error. The full list is in the
 [0.3.0 release notes](https://py.sportsdataverse.org/CHANGELOG), which are the source of record.
 
-Comparing the eight largest leagues' namespaces with 0.2.0, no public function is gone and one family of functions
-changed its arguments (`espn_*_game_propbets`, below). The other breaks are in what functions return.
+Comparing the eight largest leagues' namespaces with 0.2.0, no public function is gone, and one family of functions needs
+its calls rewritten (`espn_*_game_propbets`, below). The other breaks are in what functions return.
 
 In the snippets, `# 0.2.0` marks the old code and `# 0.3.0` its replacement.
 
@@ -112,23 +112,42 @@ outs included, and `sb_runs_above_expected` compares that with the odds.
 
 ### One constant is gone
 
-`mbb_college_season.FIELD_SIZE` (68) is removed, because the size of the NCAA tournament field depends on the season. Call
-`tournament_field_size(season, league)`. ([#2138](https://github.com/sportsdataverse/sportsdataverse-py/pull/2138))
+`mbb_college_season.FIELD_SIZE` (68) is removed, because the size of the NCAA tournament field depends on the season.
+([#2138](https://github.com/sportsdataverse/sportsdataverse-py/pull/2138))
+
+```python
+from sportsdataverse.mbb.mbb_college_season import tournament_field_size
+
+tournament_field_size(2027, "mens")   # or "womens"
+```
+
+### Saved win expectancy tables have to be rebuilt
+
+`leverage_index()` and the other readers of a `build_we_table()` table raise `ValueError` on one saved with 0.2.0, because
+the table now keeps seven-inning games and extra innings apart. Build it again. For a season with seven-inning games, pass
+`results=` to `leverage_index()` too. ([#2154](https://github.com/sportsdataverse/sportsdataverse-py/pull/2154))
 
 ## Defaults that move numbers
 
-Nothing here raises. Compare or store these numbers only with others from the same version.
+These change values without asking you to change code. Compare or store the numbers only with others from the same version.
 
 **Hockey**
 
 - **Shot model:** the RAPM, WAR, special-teams, unit-rating and goals-saved functions and `nhl_shot_value()` score shots
-  with `nhl_shot_quality()`. Pass `xg_model="v1"` for `nhl_xg()`. The PWHL doesn't change. (#2070)
+  with `nhl_shot_quality()`. Pass `xg_model="v1"` for `nhl_xg()`. The new model needs more play-by-play columns and names any that are
+  missing. The PWHL doesn't change. (#2070)
 - **Goals per win:** `nhl_skater_war()` divides by 6.081, not 6.596, so every `war` is 8.5% larger. (#2133)
+- **Pregame tables:** the settings behind `nhl_predict_games()` are refitted, and `nhl_player_projection()` now reads age.
+  (#2125, #2132)
+- **HockeyTech clocks** (PWHL, AHL and the others): `clock` was a minute low on whole minutes, and `sec_from_start` started
+  over at the third overtime. Frames you saved won't match new ones. (#1929)
 - **Lines and pairs:** `nhl_unit_ratings()` and `pwhl_unit_ratings()` count 5-on-5 only. `strength_states=None` counts
   every situation. (#1929)
 
 **Basketball**
 
+- **NCAA tournament field:** `project_bracket()` and `season_bracketology()` use the season's own field size, 76 teams in
+  2027, not always 68. Pass `field_size=68` for the old one. (#2138)
 - **College season win probability:** `build_mbb_season_wp()` and `build_wbb_season_wp()` start from the prior-blended
   projection. `pregame="weekly"` keeps the old number. (#2167)
 - **Tempo and pace:** college `adj_tempo` is per 40 minutes, and NBA and WNBA `adj_pace` per regulation game: overtime is
@@ -137,6 +156,8 @@ Nothing here raises. Compare or store these numbers only with others from the sa
   not all known, with nulls. `drop_unknown_players=True` drops it. (#1783)
 - **Dated ratings:** `nba_decay_rapm(asof=...)` fits at the league's fixed penalty.
   `alphas=oracle_rapm_alphas(n)`, from `sportsdataverse.nba.nba_rapm_variants`, restores the grid. (#2109)
+- **Player value:** college player WAR no longer counts overtime minutes twice, and `proj_soph_value` in
+  `nba_rookie_projection()` is 4.68% higher for every pick. (#1677, #1676)
 - **Point spread:** `game_spread` is ESPN's home line in every season, negative when the home team is favored. Newer
   seasons had stored it without a sign. (#1675)
 
@@ -144,6 +165,12 @@ Nothing here raises. Compare or store these numbers only with others from the sa
 
 - **First downs:** `first_down_created` marks the play that gained the first down, as ESPN's box score counts it. It used
   to mean that the next snap was a first down, so it missed touchdowns. (#1681)
+- **Third downs:** the curves behind `third_down_expected` are refitted. An NFL third and one is now expected to convert
+  69% of the time, not 63%. (#1681)
+- **NFL passing box:** `xComp`, `xCompPct` and `CPOE` are null when the feed gives air yards on completions only, as ESPN's
+  does. (#1677)
+- **College résumé:** `cfb_resume()` prices its reference teams with a margin width of 15.11 points, not 17.04, which moves
+  `wins_above_bubble`, `win_quality`, `loss_quality`, `sos_*` and `record_difficulty_*`. (#1984)
 - **Wins above a fixed rating:** `cfb_resume()` returns it as `wins_above_fixed_rating`. The old name, `wab`, is a copy
   that the next release drops. (#1675)
 - **NFL punts:** the fourth-down punt table is fitted on 2010 to 2025, so punting looks slightly better, and every
@@ -152,7 +179,7 @@ Nothing here raises. Compare or store these numbers only with others from the sa
 **Baseball**
 
 - **Win probability:** `mlb_win_expectancy()` starts every game at 0.5, and in `mlb_win_probability_added()` a game's last
-  row is null. `leverage_index()` needs `results=` when the table holds extra innings or seven-inning games. (#1796, #2154)
+  row is null. (#1796)
 - **Postseason:** `load_mlb_wpa()` returns the postseason too, in every version of the package. Join `load_mlb_pbp()`'s
   `game_type` to tell the games apart. (#2142)
 - **SIERA:** `siera_like` uses fitted coefficients; the old ones ran 0.86 runs low. (#2133)
