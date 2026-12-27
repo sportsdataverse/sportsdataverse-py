@@ -36,7 +36,8 @@ failure, which means the answer is unknown, not empty:
   link names another match, a widget whose games belong to another webcast ORG. A schedule page is checked by its
   hidden ``competitionId`` field too: the blocks of some ORGs' pages (LKL) link no team, match or competition.
   Such a page is refused when its other links name another ORG; LKL's ``embednf`` pages have none, so there no link
-  confirms the ORG. A page that has a game inside an HTML comment is refused, not read in part;
+  confirms the ORG. A page is read in full or refused: one whose HTML comments hold any part of a
+  game, or with a game block that cannot be read, is refused. One without games has to name its competition;
 * an unfinished game: ``data.json`` is final once its play-by-play holds the ``game`` / ``end`` row, or its newest row
   ends the last regulation period or an overtime with the score not tied. Anything else is refused, so a half-played
   box score is never read as the result. A game that has just ended reads the same until its scorer closes it: the
@@ -195,11 +196,30 @@ def _page(kind: str, url: str, text: str) -> Dict[str, Any]:
 def _schedule_competitions(kind: str, text: str) -> set[int]:
     """Only active inputs identify a page. The embed envelope was validated by _page."""
     from bs4 import BeautifulSoup
+    from bs4.builder import ParserRejectedMarkup
 
     html = json.loads(text)["html"] if kind == "embednf" else text
-    page = BeautifulSoup(html, "html.parser")
-    values = (field.get("value") for field in page.find_all("input", id="competitionId"))
-    return {int(value) for value in values if isinstance(value, str) and value.isdecimal()}
+    try:
+        page = BeautifulSoup(html, "html.parser")
+        values = (field.get("value") for field in page.find_all("input", id="competitionId"))
+        return {int(value) for value in values if isinstance(value, str) and value.isdecimal()}
+    except (ParserRejectedMarkup, ValueError):
+        raise AssetFetchError("the Genius schedule page cannot be read as HTML with a competition number") from None
+
+
+def _check_page(kind: str, url: str, text: str, org: str, comp_id: int, *, alone: bool) -> None:
+    """Refuse a schedule page of another competition. ``alone``: no game names one, so the page itself has to."""
+    named = _schedule_competitions(kind, text)
+    if named - {comp_id}:
+        raise _wrong(url, "competition", sorted(named), comp_id)
+    if alone:
+        if not named:
+            raise AssetFetchError(
+                f"{_rt._where(url)}: neither the page nor a block names a competition, so it cannot be checked"
+            )
+        orgs = set(_PAGE_ORG.findall(text))
+        if orgs - {org}:
+            raise _wrong(url, "org", sorted(orgs), org)
 
 
 def _finished(body: Dict[str, Any]) -> bool:
@@ -292,9 +312,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
         rec = _page("chooser" if kind == "chooser" else kind, url, text)
     except NoDataError:  # "no matches" is an answer only for the competition asked for
         if kind in ("schedule", "embednf") and text.strip():
-            other = _schedule_competitions(kind, text) - {int(ids[1])}
-            if other:
-                raise _wrong(url, "competition", sorted(other), int(ids[1])) from None
+            _check_page(kind, url, text, ids[0], int(ids[1]), alone=True)
         raise
     if kind == "u":
         org, match_id = ids[0], int(ids[1])
@@ -309,20 +327,10 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
         rec["_request"] = {"org": org}
     else:  # schedule / embednf
         org, comp_id = ids[0], int(ids[1])
-        named = _schedule_competitions(kind, text)
-        if named - {comp_id}:
-            raise _wrong(url, "competition", sorted(named), comp_id)
         # A "To be determined" slot (an unfilled play-off game: FFBB 21849) has no team or match link, so it names
         # no scope. It takes the one the page or its other blocks prove; without either the page is refused.
         empty = [m for m in rec["matches"] if m.get("comp_id") is None and m.get("org") is None]
-        if len(empty) == len(rec["matches"]):
-            if not named:
-                raise AssetFetchError(
-                    f"{_rt._where(url)}: neither the page nor a block names a competition, so it cannot be checked"
-                )
-            orgs = set(_PAGE_ORG.findall(text))
-            if orgs - {org}:
-                raise _wrong(url, "org", sorted(orgs), org)
+        _check_page(kind, url, text, org, comp_id, alone=len(empty) == len(rec["matches"]))
         for m in empty:
             m["comp_id"], m["org"] = comp_id, org
         for m in rec["matches"]:

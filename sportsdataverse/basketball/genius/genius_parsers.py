@@ -868,23 +868,20 @@ def _team(block: str, side: str) -> Dict[str, Any]:
     }
 
 
-def _uncommented(page: str) -> str:
-    """The page without its HTML comments; a page where one holds a game is refused, never read in part.
-
-    A ``<!--`` in a script or an attribute starts no comment but looks like one here: it can only refuse a page.
-    """
-    comments = r"<!--.*?(?:-->|\Z)"
-    if any('<div class="match-wrap ' in c for c in re.findall(comments, page, re.S)):
-        raise _NotParsed("a game on the page is commented out")
-    return re.sub(comments, "", page, flags=re.S)
-
-
 def _parse_schedule(page: str) -> Dict[str, Any]:
+    """The games of a page, refused when its HTML comments (or what looks like one) hold any part of a game."""
+    matches = _schedule_blocks(page)
+    if _schedule_blocks(re.sub(r"<!--.*?(?:-->|\Z)", "", page, flags=re.S)) != matches:
+        raise _NotParsed("a game on the page is commented out, wholly or in part")
+    return {"matches": matches}
+
+
+def _schedule_blocks(page: str) -> List[Dict[str, Any]]:
     matches = []
-    for b in re.split(r'(?=<div class="match-wrap )', _uncommented(page))[1:]:
+    for b in re.split(r'(?=<div class="match-wrap )', page)[1:]:
         head = re.match(r'<div class="match-wrap STATUS_(\w+)"\s+id\s*=\s*"extfix_(\d+)"', b)
         if not head:
-            continue
+            raise _NotParsed("a game block without a status and a match id")
         link = re.search(r"/([A-Za-z0-9]+)/en/competition/(\d+)/match/(\d+)/", b)
         ctx = link or re.search(r"/([A-Za-z0-9]+)/en/competition/(\d+)/team/\d+", b)
         when = re.search(r'class="match-time">.*?<span>([^<]*)</span>', b, re.S)
@@ -904,7 +901,7 @@ def _parse_schedule(page: str) -> Dict[str, Any]:
                 **{f"away_{k}": v for k, v in away.items()},
             }
         )
-    return {"matches": matches}
+    return matches
 
 
 def _parse_embednf(text: str) -> Dict[str, Any]:

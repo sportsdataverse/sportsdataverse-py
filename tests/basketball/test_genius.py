@@ -686,11 +686,14 @@ def test_a_page_that_comments_out_a_game_is_refused_and_never_read_in_part(answe
     head, *games = page["html"].split(start)
     one, two, three = (start + g for g in games)
     script = '<script>var a = "<!--";</script>'
+    inside = '<div class="home-team">'
+    assert three.count(inside) == 1
     for html in (
         f"{head}<!-- {one} -->{two}{three}",
         f"{head}<!-- {one}{two}{three} -->",
         f"{head}{one}<!-- {two}{three}",
         f"{head}{one}{script}{two}<!-- end -->{three}",
+        f"{head}{one}{two}{three.replace(inside, script + inside)}",
     ):
         answer(200, json.dumps({**page, "html": html}))
         with pytest.raises(AssetFetchError, match="commented out"):
@@ -704,7 +707,7 @@ def test_a_link_that_is_commented_out_proves_nothing(answer):
     link = '<!-- <a href="/LKL/en/competition/28293/team/1"> -->'
     bare = page["html"].replace("competitionId", "other").replace("</div>", "</div>" + link)
     answer(200, json.dumps({**page, "html": bare}))
-    with pytest.raises(AssetFetchError, match="names a competition"):
+    with pytest.raises(AssetFetchError, match="commented out"):
         rt._get(LKL_URL)
 
 
@@ -716,6 +719,27 @@ def test_an_empty_schedule_of_another_competition_is_not_no_games(answer):
         rt._get(LKL_URL)
     with pytest.raises(AssetFetchError, match="not the competition asked for"):
         rt._get(LKL_URL.replace("28293", "28294"))
+    for body in ({**page, "html": ""}, {**page, "html": "<p>maintenance</p>"}):
+        answer(200, json.dumps(body))
+        with pytest.raises(AssetFetchError, match="names a competition"):
+            rt._get(LKL_URL)
+    real = _html("hosted_ESAKE_28567_schedule.html")
+    for path, what in (("FRB/en/competition/28567", "org"), ("ESAKE/en/competition/28568", "competition")):
+        answer(200, real)
+        with pytest.raises(AssetFetchError, match=f"not the {what} asked for"):
+            rt._get(f"https://{rt.HOSTED}/{path}/schedule")
+
+
+def test_a_schedule_page_that_cannot_be_read_is_refused(answer):
+    page = json.loads(_html("embednf_LKL_28293_first3.json"))
+    field = '<input type="hidden" id="competitionId" value="{}">'
+    for extra in ("<![foo bar", field.format("9" * 5000)):
+        answer(200, json.dumps({**page, "html": page["html"] + extra}))
+        with pytest.raises(AssetFetchError, match="cannot be read"):
+            rt._get(LKL_URL)
+    answer(200, json.dumps({**page, "html": page["html"].replace("extfix_", "other_", 1)}))
+    with pytest.raises(AssetFetchError, match="game block"):
+        rt._get(LKL_URL)
 
 
 def test_a_page_that_names_another_competition_is_refused_whatever_its_blocks_say(answer):
