@@ -5,7 +5,8 @@ record and refuse one that is not what was asked for. The public ``parse_proa_*`
 default, pandas with ``return_as_pandas=True``; an empty or missing record gives zero rows with the same columns.
 
 **The game's history** is a list of arrays whose first element is the kind: 0 score, 1 play, 2 team totals, 3 period
-mark, 4 player box line, 7 five on court at a period start, 20 end mark, ``"99"`` notice. The names of the codes below are
+mark, 4 player box line, 7 five on court at a period start, 8 a team's players or the id of
+a player line taken back (both only in a few games of 2014-15), 20 end mark, ``"99"`` notice. The names of the codes below are
 the ones the live page's own script prints, in English. Read from the data instead: foul codes 1 and 7, which that script
 does not name (:data:`FOULS`), and a shot without a result, which a block follows every time.
 
@@ -50,8 +51,17 @@ INT, F, S, B, D = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date
 
 #: History kind -> the array lengths it comes in. A player line has no rebound split (25 values) in 2014-15 and 2015-16.
 #: The five on court (7) can list fewer than five. Kinds 5, 6 and 8 take back a score, a play or a player while a game is
-#: live; a finished game's history has none.
-KINDS: dict[int, tuple[int, ...]] = {0: (6,), 1: (18,), 2: (21,), 3: (7,), 4: (25, 28), 7: (3, 4, 5, 6, 7, 8), 20: (1,)}
+#: live; a finished game's history has none, but for an 8 in seven games of 2014-15.
+KINDS: dict[int, tuple[int, ...]] = {
+    0: (6,),
+    1: (18,),
+    2: (21,),
+    3: (7,),
+    4: (25, 28),
+    7: (3, 4, 5, 6, 7, 8),
+    8: tuple(range(2, 24)),
+    20: (1,),
+}
 #: End marks (kind 20) in one whole history.
 END_MARKS = 7
 PERIOD_MARKS = {0: "period_start", 1: "period_end", 2: "game_end"}
@@ -164,8 +174,9 @@ def packets(body: str, game_id: int) -> list[list[Any]]:
         event, *data = json.loads(packet[2:])
         if str(event).startswith("forecastTable"):  # the current standings, sent to every visitor
             continue
-        # a live game's update, sent to every visitor; any other spelling of an id is refused below
-        if isinstance(event, str) and event != str(game_id) and re.fullmatch(r"[1-9][0-9]*", event):
+        # a live game's update, sent to every visitor, its id as text or as a number (2022-23); any other spelling of an
+        # id is refused below, and so is the number of the game asked for
+        if type(event) in (str, int) and str(event) != str(game_id) and re.fullmatch(r"[1-9][0-9]*", str(event)):
             continue
         _need(event == str(game_id), f"a packet of {event!r}, not of game {game_id}")
         _need(len(data) == 1, f"a packet with {len(data)} values")
@@ -192,6 +203,59 @@ def is_complete(rows: list[list[Any]]) -> bool:
             is_complete([[20]] * 7)
     """
     return sum(r == [20] for r in rows) >= END_MARKS
+
+
+def _known(rows: list[list[Any]]) -> None:
+    for r in rows:
+        _need(r[0] in KINDS and len(r) in KINDS[r[0]], f"unknown history row {r[:4]} with {len(r)} values")
+
+
+def first_copy(rows: list[list[Any]]) -> list[list[Any]]:
+    """A history without the plays that the site sends a second time after the final whistle.
+
+    About one game in six of 2015-16 is like that: after the whistle come the last plays, or all of them, once more under
+    new ids, up to a second whistle. The two copies differ only in the score of the period marks.
+
+    Args:
+        rows: the whole history, from :func:`packets`.
+
+    Returns:
+        The rows without the plays and period marks after the first final whistle; the same rows for any other game.
+
+    Raises:
+        _NotParsed: the plays up to the first whistle do not add up to the box score. The runtime raises it as
+            ``AssetFetchError``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.proa.proa_parsers import first_copy
+
+            first_copy([[3, 9, 4, 0, 2, 20, 18]])
+    """
+    _known(rows)
+    ends = [i for i, r in enumerate(rows) if r[0] == 3 and r[4] == 2]
+    if len(ends) < 2:
+        return rows
+    rows = [r for i, r in enumerate(rows) if i <= ends[0] or r[0] not in (1, 3)]
+    made = Counter({1: 0, 2: 0})
+    for r in rows:
+        if r[0] == 1 and r[9] in POINTS and r[13] == 1:
+            made[r[3]] += POINTS[r[9]]
+    box = _final({"history": rows})
+    _need((made[1], made[2]) == box, f"{len(ends)} final whistles, and {dict(made)} points up to the first, not {box}")
+    return rows
+
+
+def _over(raw: Any) -> bool:
+    """One final whistle, or, in a few old games, an end of the last period in its place, and no tie."""
+    marks = _kind(raw, 3)
+    if ends := sum(r[4] == 2 for r in marks):
+        return ends == 1
+    home, away = _final(raw)
+    day = _de_date(raw["info"].get("date"))
+    past = day is not None and day < date.today()  # tonight's whistle can still come
+    return past and home != away and bool(marks) and marks[-1][2] >= 4 and marks[-1][3:5] == [0, 1]
 
 
 def _kind(raw: Any, kind: int) -> list[list[Any]]:
@@ -237,15 +301,19 @@ def check_game(raw: dict[str, Any]) -> None:
     _need(len(seasons) == 1 and re.fullmatch(r"\d{4}/\d{4}", min(seasons)), f"no single season: {sorted(seasons)}")
     rows = [r for r in raw["history"] if r != [20]]
     _need(rows, "the game has no live data", empty=True)
-    for r in rows:
-        _need(r[0] in KINDS and len(r) in KINDS[r[0]], f"unknown history row {r[:4]} with {len(r)} values")
+    _known(rows)
     for r in _kind(raw, 1):
-        _need(r[9] in EVENTS and r[3] in (1, 2), f"unknown play {r}")
+        # a turnover, foul or jump ball can be of no team; a shot cannot
+        _need(r[9] in EVENTS and (r[3] in (1, 2) or (not r[3] and r[9] not in POINTS)), f"unknown play {r}")
         _need(r[9] not in POINTS or r[13] in (0, 1, 2, None), f"unknown shot result {r}")
-    _need(sum(r[4] == 2 for r in _kind(raw, 3)) == 1, "the game is not finished (no final whistle)")
     _need(sorted((r[2] for r in _kind(raw, 2)), key=str) == [1, 2] and _kind(raw, 4), "no box score, or a team's twice")
+    _need(_over(raw), "the game is not finished (no final whistle)")
+    _need(all(len(r) == 2 or r[1] in (1, 2) for r in _kind(raw, 8)), "a list of players of no team")
+    back = {r[1] for r in _kind(raw, 8) if len(r) == 2} & {r[1] for r in _kind(raw, 4)}
+    _need(not back, f"player lines that the site took back: {sorted(back)}")
     for what, ids in (
-        ("play", [r[1] for r in rows if r[0] in (1, 3)]),
+        ("play", [r[1] for r in _kind(raw, 1)]),
+        ("period mark", [r[1] for r in _kind(raw, 3)]),  # in a few games a mark has the id of a play
         ("box score player", [r[3] for r in _kind(raw, 4)]),
     ):
         twice = sorted((i for i, n in Counter(ids).items() if n > 1), key=str)
@@ -634,6 +702,8 @@ def parse_proa_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequenc
         assists), the player coming in on a substitution, and at times a teammate on a jump ball won. A lineup change
         between two periods is not a play: the site only lists the five on court at a period start (kind 7 of the raw
         game's ``history``), and not in every game. ``seconds_left`` counts down from 600 (300 in overtime).
+        A few turnovers, fouls and jump balls are of no team: ``side`` and ``team_id`` are null.
+
         The running score is the site's, carried forward from the last made shot; the site can print a few out of order. Plays the site took back are not in its history, so
         ``play_id`` has gaps. A ``UserWarning`` says when the points of the plays do not add up to the box score.
         Zero rows for an empty or missing record.
@@ -661,8 +731,8 @@ def parse_proa_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequenc
             row |= {**g.ctx, "event": PERIOD_MARKS.get(r[4]), "points": 0}
         else:
             event, qualifier, points = _event(r)
-            made[r[3]] += points
             if points:
+                made[r[3]] += points
                 score = (r[14], r[15])
             row |= {**g.side(r[3]), "event": event, "qualifier": qualifier, "points": points}
             row |= {"player_id": _id(r[4]), "player_name": g.name(r[4])}

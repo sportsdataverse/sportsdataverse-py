@@ -11,7 +11,8 @@ Three hosts, all keyless, all asked by the public pages for every visitor (measu
 * ``api``: ``/lt/info/{game_id}`` (season, league, round, date, time).
 
 One game is six requests, more while another game is played: ``init``, ``info`` and four of the socket. The raw game is
-``{"game_id": ..., "init": ..., "info": ..., "history": [[kind, ...], ...]}``, the arrays exactly as sent.
+``{"game_id": ..., "init": ..., "info": ..., "history": [[kind, ...], ...]}``, the arrays exactly as sent; plays that the
+site sends a second time after the final whistle (2015-16) are left out.
 
 **Refused** (``AssetFetchError``): a page for another season, team or player; a history of another game; an answer cut
 short; an unfinished game; a kind or code of play the site's own script does not have; a last score that differs from
@@ -182,7 +183,7 @@ def _get(url: str, params: dict | None = None, data: dict | None = None, **kwarg
                 "game_id": game_id,
                 "init": _json(f"{LIVE}/init/{game_id}"),
                 "info": _json(f"{API}/lt/info/{game_id}"),
-                "history": _history(game_id),
+                "history": P.first_copy(_history(game_id)),
             }
             P.check_game(raw)
             return raw

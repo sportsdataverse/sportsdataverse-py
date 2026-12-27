@@ -27,6 +27,8 @@ What the live API does (probed 2026-10-12):
   (KST), both teams have points, **and** its text-cast reached the end of the last period (a game-end row, ``a`` =
   ``009``). Anything else is ``AssetFetchError``. The first call for a game fetches its header (and, for a game whose
   ``isEnded`` is not 1, its text-cast) once; the answer is cached for the process (:func:`clear_cache`).
+  About 150 games before 2006-07 (all of 1997) have an empty or partial text-cast. Their box routes are served all the
+  same when the points add up to the header's; their header, text-cast and match chart stay refused.
 * **Scope.** A body must be the one asked for, else ``AssetFetchError`` (never an empty frame): header ``gmkey``;
   text-cast teams, the periods the header played and a game-end row; box points that add up to the header's; team
   totals; shot teams (every shooter gets the club that the box score has him in, one more request: the chart can file
@@ -56,6 +58,8 @@ __all__: list = []
 
 BASE = "https://api.kbl.or.kr"
 
+#: ``isEnded`` is 0 on every game before the 2006-07 season, however long ago it ended.
+_FLAG_FROM = "20060701"
 #: The two headers the API insists on (any value); ``Accept`` is courtesy.
 HEADERS = {"Channel": "WEB", "TeamCode": "XX", "Accept": "application/json"}
 
@@ -226,10 +230,11 @@ def _check_text_cast(where: str, ctx: Mapping[str, Any], body: Any) -> List[Mapp
     for row in rows:
         if not isinstance(row, dict):
             raise AssetFetchError(f"{where}: a text-cast row is not an object")
-        if row.get("t") not in teams | {"", " "}:  # team-less events: '' (later seasons) or ' ' (1997-98)
-            raise AssetFetchError(f"{where}: text-cast team {row.get('t')!r} is not in {sorted(map(str, teams))}")
+        team = row.get("t")
+        if team not in teams and (not isinstance(team, str) or team.strip()):  # team-less events: '', ' ' or '  '
+            raise AssetFetchError(f"{where}: text-cast team {team!r} is not in {sorted(map(str, teams))}")
         seen.add(row.get("q"))
-        acted.add(row.get("t"))
+        acted.add(team)
         ended = ended or (row.get("a") == "009" and row.get("q") == last)
     if seen != want:
         raise AssetFetchError(
@@ -247,6 +252,9 @@ def _game(gmkey: str, **kw: Any) -> Tuple[Dict[str, Any], Any, Any]:
 
     The header is fetched once per process; a game whose ``isEnded`` is not 1 is proven final by its text-cast, which
     is returned so the text-cast route need not fetch it again. A cached game returns ``(context, None, None)``.
+
+    Some games before ``_FLAG_FROM`` have an empty or partial text-cast, but a full box score. For those the context keeps
+    the text-cast's fault as ``unproven``: the caller must not use the game without another proof.
     """
     key = ("game", gmkey)
     if key in _CACHE:
@@ -263,7 +271,12 @@ def _game(gmkey: str, **kw: Any) -> Tuple[Dict[str, Any], Any, Any]:
             )
         with _rt._no_content_unknown(f"{where}/text-cast (the final-game proof)"):  # a lookup, even for the header
             text = _fetch(f"/match/{gmkey}/text-cast", {"quarterList": QUARTERS}, **kw)
-        _check_text_cast(where, ctx, text)  # raises unless it reached the end of the last period
+        try:
+            _check_text_cast(where, ctx, text)  # raises unless it reached the end of the last period
+        except AssetFetchError as exc:
+            if ctx["date"] >= _FLAG_FROM:
+                raise
+            ctx = {**ctx, "unproven": str(exc)}
     _CACHE[key] = ctx
     return ctx, header, text
 
@@ -342,6 +355,8 @@ def _game_route(name: str, gmkey: str, shooters: bool = True, **kw: Any) -> Any:
     else:
         with _rt._no_content_unknown(f"{where} (the final-game check)"):
             ctx, header, text = _game(gmkey, **kw)
+    if "unproven" in ctx and name not in ("player_stat", "team_record"):  # these two must add up to the header's points
+        raise AssetFetchError(ctx["unproven"])
     if name == "header":
         if header is None:
             header = _fetch(f"/match/{gmkey}", None, **kw)

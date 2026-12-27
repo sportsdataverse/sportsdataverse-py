@@ -313,6 +313,69 @@ def test_one_game_is_six_requests(site):
     assert P.parse_proa_pbp(raw).equals(proa.proa_pbp(game_id=2005820))
 
 
+def test_an_old_game_without_a_whistle_is_over_at_the_end_of_its_last_period():
+    """Two games of 2014-15 are like that: their last mark is a period's end (1), not the game's (2)."""
+    raw = copy.deepcopy(_raw(2005820))
+    next(x for x in raw["history"] if x[0] == 3 and x[4] == 2)[4] = 1
+    P.check_game(raw)
+    tonight = copy.deepcopy(raw)
+    tonight["info"]["date"] = f"{date.today():%d.%m.%Y}"
+    with pytest.raises(P._NotParsed, match="not finished"):
+        P.check_game(tonight)
+    tied = copy.deepcopy(raw)
+    home, away = (next(x for x in tied["history"] if x[0] == 2 and x[2] == n) for n in (1, 2))
+    away[3:12] = home[3:12]
+    [x for x in tied["history"] if x[0] == 0][-1][5] = [x for x in tied["history"] if x[0] == 0][-1][4]
+    with pytest.raises(P._NotParsed, match="not finished"):
+        P.check_game(tied)
+
+
+def _packets(rows: List[Any]) -> str:
+    return "\x1e".join(f'42["2005820",{json.dumps(r)}]' for r in rows)
+
+
+def test_plays_sent_again_after_the_whistle_are_left_out(site):
+    """In 45 games of 2015-16 the last plays, or all, come once more under new ids, up to a second whistle."""
+    alone = proa.proa_pbp(game_id=2005820, return_parsed=False)
+    rows = P.packets(_text("history_2005820.txt"), 2005820)
+    plays = [r for r in rows if r[0] in (1, 3)]
+    again = [[r[0], r[1] + 10**6, *r[2:]] for r in plays[-200:]]
+    whistle = next(i for i, r in enumerate(rows) if r[0] == 3 and r[4] == 2)
+    site.pages["history"] = _packets([*rows[: whistle + 1], *again, *rows[whistle + 1 :]])
+    assert proa.proa_pbp(game_id=2005820, return_parsed=False) == alone
+    # a first whistle in the middle of the game: the plays up to it are not the whole game
+    site.pages["history"] = _packets([*rows[: whistle - 50], [3, 1, 4, 0, 2, 0, 0], *rows[whistle - 50 :]])
+    with pytest.raises(AssetFetchError, match="2 final whistles"):
+        proa.proa_pbp(game_id=2005820)
+
+
+def test_a_turnover_of_no_team_is_kept():
+    raw = copy.deepcopy(_raw(2005820))
+    play = next(x for x in raw["history"] if x[0] == 1)
+    play[3:6], play[9:11] = [0, 0, 0], [15, 18]  # as in 1 to 3 games of most seasons
+    P.check_game(raw)
+    row = proa.parse_proa_pbp(raw).filter(pl.col("play_id") == play[1]).to_dicts()[0]
+    assert (row["event"], row["qualifier"], row["side"], row["team_id"], row["points"]) == (
+        "turnover",
+        "shot_clock",
+        None,
+        None,
+        0,
+    )
+
+
+def test_a_period_mark_can_have_the_id_of_a_play():
+    raw = copy.deepcopy(_raw(2005820))
+    next(x for x in raw["history"] if x[0] == 3)[1] = next(x[1] for x in raw["history"] if x[0] == 1)
+    P.check_game(raw)
+
+
+def test_player_lists_of_2014_15_are_accepted():
+    raw = copy.deepcopy(_raw(2005820))
+    raw["history"][5:5] = [[8, 1, *range(11)], [8, 2, *range(9)], [8, 7]]
+    P.check_game(raw)
+
+
 def test_the_updates_of_a_live_game_are_not_part_of_the_history(site):
     """While a game is played, the server sends its updates to every visitor, in the middle of the history asked for."""
     alone = proa.proa_pbp(game_id=2005820, return_parsed=False)
@@ -321,6 +384,7 @@ def test_the_updates_of_a_live_game_are_not_part_of_the_history(site):
         '42["2005955",[8,8151296]]',
         '42["2005955",[1,10841853,1,1,2004481,0,2,24,0,9,11,0,0,0,0,0,0,0]]',
         '42["2005955",[20]]',
+        "42[2005955,[4,8151306,2,2003184,1,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]",  # 33 games of 2022-23
     ]
     first, rest = body.split("\x1e", 1)
     site.pages["history"] = "\x1e".join([live[0], first, *live[1:], rest, live[1]])
@@ -359,6 +423,10 @@ def _drop(raw: Dict[str, Any], gone: Any) -> None:
     "change, match",
     [
         (lambda r: _drop(r, lambda x: x[0] == 3 and x[4] == 2), "not finished"),
+        (lambda r: r["history"].insert(5, [8, 3, 77, 78]), "players of no team"),
+        (lambda r: r["history"].append([8, next(x[1] for x in r["history"] if x[0] == 4)]), "took back"),
+        (lambda r: next(x for x in r["history"] if x[0] == 1 and x[9] in (3, 4)).__setitem__(3, 0), "unknown play"),
+        (lambda r: next(x for x in r["history"] if x[0] == 1).__setitem__(3, 44), "unknown play"),
         (lambda r: _drop(r, lambda x: x[0] == 2 and x[2] == 1), "no box score"),
         (lambda r: _drop(r, lambda x: x[0] == 4), "no box score"),
         (lambda r: _drop(r, lambda x: x[0] == 0), "last score None"),

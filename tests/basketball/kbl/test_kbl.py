@@ -282,6 +282,50 @@ def test_past_game_without_end_row_is_refused(transport):
         rt._get(f"{API}/match/{GM}/text-cast")
 
 
+def _old_game(date: str = "20060219", cast: Any = ()) -> Dict[str, Any]:
+    hdr = _load("full/match__gmkey__S47G01N49.json")
+    hdr["game"].update(isEnded=0, gameDate=date)
+    return _game_routes(**{f"/match/{GM}": _resp(body=hdr), f"/match/{GM}/text-cast": _resp(body=list(cast))})
+
+
+@pytest.mark.parametrize("first", ["player-stat", "team-record"])
+def test_old_box_score_needs_no_text_cast(transport, first):
+    """In about 150 games before 2006-07 the text-cast is empty or partial, but the box score adds up."""
+    part = [r for r in _load("full/match__gmkey__text-cast__S47G01N49.json") if r["q"] == "Q1"]
+    for cast, why in (([], "empty"), (part, "periods")):
+        transport(_old_game(cast=cast))
+        rt.clear_cache()
+        for route in (first, "player-stat", "team-record"):
+            assert rt._get(f"{API}/match/{GM}/{route}")["items"]
+        for route in ("text-cast", "match-chart", "text-cast"):  # also once the game is in the cache
+            with pytest.raises(AssetFetchError, match=why):
+                rt._get(f"{API}/match/{GM}/{route}")
+        with pytest.raises(AssetFetchError, match=why):
+            rt._get(f"{API}/match/{GM}")
+
+
+def test_old_box_score_must_still_add_up(transport):
+    routes = _old_game()
+    box = _load("full/match__gmkey__player-stat__S47G01N49.json")
+    box[0]["records"]["score"] += 1
+    transport({**routes, f"/match/{GM}/player-stat": _resp(body=box)})
+    with pytest.raises(AssetFetchError, match="player points"):
+        rt._get(f"{API}/match/{GM}/player-stat")
+
+
+def test_a_later_game_needs_its_text_cast_for_the_box_score_too(transport):
+    transport(_old_game(date="20060701"))
+    with pytest.raises(AssetFetchError, match="empty"):
+        rt._get(f"{API}/match/{GM}/player-stat")
+
+
+def test_text_cast_rows_of_no_team(transport):
+    cast = _load("full/match__gmkey__text-cast__S47G01N49.json")
+    cast[-1]["t"] = "  "  # one game of 2000-01 has two spaces
+    transport(_game_routes(**{f"/match/{GM}/text-cast": _resp(body=cast)}))
+    assert rt._get(f"{API}/match/{GM}/text-cast")["items"]
+
+
 def test_truncated_text_cast_is_refused(transport):
     cast = [r for r in _load("full/match__gmkey__text-cast__S47G01N49.json") if r["q"] == "Q4"]
     transport(_game_routes(**{f"/match/{GM}/text-cast": _resp(body=cast)}))
