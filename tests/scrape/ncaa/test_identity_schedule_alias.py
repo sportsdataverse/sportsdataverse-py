@@ -85,7 +85,7 @@ def test_a_shot_that_names_the_school_otherwise_than_the_header(tmp_path: Path) 
     # Real case, contest 2153398 (2022): header "Ball St." vs "NIU", 47 shots filed under "Northern Ill.".
     (tmp_path / "mbb" / "teams" / "json").mkdir(parents=True)
     rows = [
-        {"team": "Ball St.", "ncaa_team_id": "527471", "espn_team_id": "2050"},
+        {"team": "Ball St.", "ncaa_team_id": "527503", "espn_team_id": "2050"},
         {"team": "NIU", "ncaa_team_id": "527686", "espn_team_id": "2459"},
     ]
     (tmp_path / "mbb" / "teams" / "json" / "2022.json").write_text(json.dumps(rows))
