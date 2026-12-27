@@ -94,7 +94,15 @@ ORG_SPAN: Dict[str, str] = {
     "FUBB": "split",
     "NBL": "split",
     "SPB": "calendar",
+    "MPBL": "calendar",
+    "IBL": "calendar",
+    "SBF": "split",
+    "KKI": "split",
 }
+
+#: Seasons of competitions whose label spells a two-year span the games contradict: MPBL played "2025-2026" from
+#: March to December 2025 and "2026-27 Tournament" from April to December 2026 (schedules read 2026-12-27).
+SEASON_BY_COMP: Dict[int, int] = {40730: 2025, 48602: 2026}
 
 # ------------------------------------------------------------------------------ schemas
 INT, FLT, STR = pl.Int64, pl.Float64, pl.String
@@ -797,15 +805,18 @@ def _text(fragment: str) -> str:
 
 
 def _parse_u(page: str) -> Dict[str, Any]:
-    mid = re.search(r'id\s*=\s*"matchId"\s+value\s*=\s*"(\d+)"', page)
-    cid = re.search(r'id\s*=\s*"compId"\s+value\s*=\s*"(\d+)"', page)
+    # Shells of 2015-16 games have no such inputs: the data path, the page class and og:description name them.
+    mid = re.search(r'id\s*=\s*"matchId"\s+value\s*=\s*"(\d+)"', page) or re.search(
+        r'id\s*=\s*"datapath"\s+value\s*=\s*"/data/(\d+)/"', page
+    )
+    cid = re.search(r'id\s*=\s*"compId"\s+value\s*=\s*"(\d+)"', page) or re.search(r"\bpage_comp_id_(\d+)\b", page)
     name = re.search(r'id="competitionName"[^>]*>([^<]*)<', page)
     desc = re.search(r'og:description"\s+content\s*=\s*"([^"]*)"', page)
     parts = [p.strip() for p in htmllib.unescape(desc.group(1)).split(",")] if desc else []
     return {
         "match_id": int(mid.group(1)) if mid else None,
         "comp_id": int(cid.group(1)) if cid else None,
-        "competition_name": _text(name.group(1)) if name else None,
+        "competition_name": _text(name.group(1)) if name else (", ".join(parts[1:-1]) or None),
         "org_label": parts[0] if parts else None,
         "og_description": htmllib.unescape(desc.group(1)).strip() if desc else None,
     }
@@ -1004,8 +1015,9 @@ def season_end(label: Optional[str], year: Optional[int], span: Optional[str]) -
     """The sdv END-year season of a competition, and the rule that produced it.
 
     1. A two-year span in the label (``"2019 - 20"``, ``"2023-2024"``, ``"26-27"``) gives its second year.
-    2. Else the Genius year: START year plus one for a ``split`` org, the year itself for a ``calendar`` org.
-    3. Else a lone four-digit year in the label of a ``calendar`` org.
+    2. Else, for a ``calendar`` org, a lone four-digit year in the label that differs from the Genius year (Indonesia's
+       "IBL Pertamax 2020" has Genius year 2019 and was played from January to March 2020).
+    3. Else the Genius year: START year plus one for a ``split`` org, the year itself for a ``calendar`` org.
 
     Args:
         label: the competition label as the org typed it.
@@ -1031,11 +1043,11 @@ def season_end(label: Optional[str], year: Optional[int], span: Optional[str]) -
             end += 100
         if end == start + 1:
             return end, "label span"
+    m = re.search(r"(?<!\d)((?:19|20)\d{2})(?!\d)", label or "")
+    if m and span == "calendar" and int(m.group(1)) != year:
+        return int(m.group(1)), "label year (calendar)"
     if year and span:
         return (year + 1, "genius year + 1 (split)") if span == "split" else (year, "genius year (calendar)")
-    m = re.search(r"(?<!\d)((?:19|20)\d{2})(?!\d)", label or "")
-    if m and span == "calendar":
-        return int(m.group(1)), "label year (calendar)"
     return None, "unknown"
 
 
@@ -1052,7 +1064,8 @@ def parse_genius_competitions(
     Returns:
         One row per competition-season. ``comp_id`` is the key of the other hosted routes. ``year`` is the
         Genius year (START year for a two-year org, the year itself for a calendar org) and ``season`` the sdv
-        END year (see :func:`season_end`; ``season_rule`` says which rule produced it, null season when none).
+        END year (see :func:`season_end`; ``season_rule`` says which rule produced it, null season when none; "game
+        dates" marks a competition whose label spells a span its games contradict).
         ``selected`` marks the competition the chooser pre-selects (the org default, not always the newest).
         The maintainers' org registry also reads game dates to fix a season the label leaves ambiguous; this
         frame uses the label and the year only.
@@ -1072,6 +1085,8 @@ def parse_genius_competitions(
             continue
         span = ORG_SPAN.get(str(c.get("org") or org or "").upper())
         season, rule = season_end(c.get("label"), c.get("year"), span)
+        if c.get("comp_id") in SEASON_BY_COMP:
+            season, rule = SEASON_BY_COMP[c["comp_id"]], "game dates"
         rows.append(
             {
                 "org": c.get("org") or org,

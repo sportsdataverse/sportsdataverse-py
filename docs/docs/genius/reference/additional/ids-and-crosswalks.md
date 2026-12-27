@@ -1,7 +1,7 @@
 ---
 title: "Genius Sports LiveStats — additional Python functions — IDs and crosswalks"
 sidebar_label: "IDs and crosswalks"
-sidebar_position: 7
+sidebar_position: 10
 description: "Genius Sports LiveStats — additional Python functions — IDs and crosswalks — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Genius Sports LiveStats — additional Python functions — IDs and crosswalks
