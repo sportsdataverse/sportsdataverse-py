@@ -81,7 +81,7 @@ _FT_PCT_RE: Final[re.Pattern[str]] = re.compile(r"^(.+)_ft_pct$")
 
 def _is_numeric(dtype: pl.DataType) -> bool:
     """Return True when *dtype* is any numeric polars type."""
-    return dtype.is_numeric()
+    return bool(dtype.is_numeric())
 
 
 def _null_safe_divide(
@@ -163,6 +163,35 @@ def _classify_columns(
 # ---------------------------------------------------------------------------
 
 
+def _percentage_pairs(
+    schema: pl.Schema, pct_cols: list[str]
+) -> tuple[dict[str, tuple[str, str]], dict[str, tuple[str, str]]]:
+    """Keep field goals before free throws and require both component columns."""
+    # Identify recomputable pct columns and their component pair names
+    fg_pct_cols: dict[str, tuple[str, str]] = {}  # pct_col → (fgm_col, fga_col)
+    ft_pct_cols: dict[str, tuple[str, str]] = {}  # pct_col → (ftm_col, fta_col)
+
+    for pct_col in pct_cols:
+        m_fg = _FG_PCT_RE.match(pct_col)
+        if m_fg:
+            prefix = m_fg.group(1)
+            fgm_col = f"{prefix}_fgm"
+            fga_col = f"{prefix}_fga"
+            if fgm_col in schema and fga_col in schema:
+                fg_pct_cols[pct_col] = (fgm_col, fga_col)
+            continue
+
+        m_ft = _FT_PCT_RE.match(pct_col)
+        if m_ft:
+            prefix = m_ft.group(1)
+            ftm_col = f"{prefix}_ftm"
+            fta_col = f"{prefix}_fta"
+            if ftm_col in schema and fta_col in schema:
+                ft_pct_cols[pct_col] = (ftm_col, fta_col)
+
+    return fg_pct_cols, ft_pct_cols
+
+
 def aggregate_tracking_frames(
     frames: list[pl.DataFrame],
     *,
@@ -224,27 +253,7 @@ def aggregate_tracking_frames(
     schema = combined.schema
     additive_cols, identity_cols, pct_cols = _classify_columns(schema, entity_key)
 
-    # Identify recomputable pct columns and their component pair names
-    fg_pct_cols: dict[str, tuple[str, str]] = {}  # pct_col → (fgm_col, fga_col)
-    ft_pct_cols: dict[str, tuple[str, str]] = {}  # pct_col → (ftm_col, fta_col)
-
-    for pct_col in pct_cols:
-        m_fg = _FG_PCT_RE.match(pct_col)
-        if m_fg:
-            prefix = m_fg.group(1)
-            fgm_col = f"{prefix}_fgm"
-            fga_col = f"{prefix}_fga"
-            if fgm_col in schema and fga_col in schema:
-                fg_pct_cols[pct_col] = (fgm_col, fga_col)
-            continue
-
-        m_ft = _FT_PCT_RE.match(pct_col)
-        if m_ft:
-            prefix = m_ft.group(1)
-            ftm_col = f"{prefix}_ftm"
-            fta_col = f"{prefix}_fta"
-            if ftm_col in schema and fta_col in schema:
-                ft_pct_cols[pct_col] = (ftm_col, fta_col)
+    fg_pct_cols, ft_pct_cols = _percentage_pairs(schema, pct_cols)
 
     # Build the group_by aggregation expressions
     agg_exprs: list[pl.Expr] = []

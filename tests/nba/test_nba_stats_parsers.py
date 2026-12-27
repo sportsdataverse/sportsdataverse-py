@@ -18,6 +18,15 @@ def test_parse_single_result_set_to_polars():
     assert "player_id" in df.columns and "player_name" in df.columns
 
 
+def test_explicit_result_sets_win_over_alternative_envelopes():
+    """A response with more than one recognized shape must not replace the requested table."""
+    raw = _load("cap_leaguedashplayerstats_nba.json")
+    career = _load("cap_playercareerstats_nba.json")
+    result = parse_nba_stats_result_sets({**raw, "resultSet": career["resultSets"]})
+    expected = parse_nba_stats_result_sets(raw)
+    assert result.equals(expected)
+
+
 def test_parse_all_result_sets_returns_dict():
     raw = _load("cap_playercareerstats_nba.json")
     out = parse_nba_stats_result_sets(raw)

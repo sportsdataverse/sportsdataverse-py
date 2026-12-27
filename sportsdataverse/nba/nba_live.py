@@ -356,6 +356,25 @@ def _fetch_live(
     )
 
 
+def _live_payload(status: int, text: str, required: tuple[str, type]) -> dict[str, Any] | None:
+    """Reject error envelopes and invalid JSON even on a successful status."""
+    if status != 200 or not text:
+        return None
+    try:
+        payload = _json.loads(text)
+    except _json.JSONDecodeError:
+        return None
+    key, key_type = required
+    if isinstance(payload, dict) and isinstance(payload.get(key), key_type):
+        return payload
+    return None
+
+
+def _cdn_missing(status: int, text: str) -> bool:
+    """No content and the CDN's absent-object response are both definitive misses."""
+    return status in (204, 205, 404) or (status == 403 and "<Code>AccessDenied</Code>" in text[:500])
+
+
 def _fetch_cdn(
     path: str,
     what: str,
@@ -404,12 +423,8 @@ def _fetch_cdn(
         is_last = attempt == retries
         try:
             status, text = _transport(url, {}, headers, proxy_url)
-        except ImportError:
-            # A missing curl_cffi must surface as-is (repo contract: `pip install
-            # curl_cffi` or `sportsdataverse[all]`), never retried or reclassified.
-            raise
-        except (NoDataError, AssetFetchError):
-            # Already-classified, definitive outcomes -- never retried.
+        except (ImportError, NoDataError, AssetFetchError):
+            # Missing curl_cffi and already-classified outcomes must surface unchanged.
             raise
         except Exception as exc:
             if not is_last:
@@ -418,18 +433,11 @@ def _fetch_cdn(
             raise AssetFetchError(f"{host} {what} fetch failed (transport error){where}: {exc}") from exc
 
         # 204/205 is "no content": nothing there, like a 404 (a liveData answer needs a `game`).
-        if status in (204, 205, 404) or (status == 403 and "<Code>AccessDenied</Code>" in text[:500]):
+        if _cdn_missing(status, text):
             raise NoDataError(f"{host} has no {what}{where}")
 
-        payload = None
-        if status == 200 and text:
-            try:
-                payload = _json.loads(text)
-            except _json.JSONDecodeError:
-                payload = None
-        # Every real body carries *required* (`game` for one game); a 200 without it is an error
-        # envelope or a changed schema, never an empty game (checked for raw=True too).
-        if status == 200 and isinstance(payload, dict) and isinstance(payload.get(key), key_type):
+        payload = _live_payload(status, text, required)
+        if payload is not None:
             return payload
 
         # "fetch failed" marks a failed fetch: the live tests skip on it, never on drift.

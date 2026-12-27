@@ -42,6 +42,7 @@ pbpstats' own ``live`` provider on the same game.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable as _Callable
 from typing import Any
 
 import pandas as pd
@@ -357,16 +358,15 @@ def _lookup_player(name: str | None, roster: dict[int, dict]) -> int | None:
         return None
     target_lower = target.lower()
 
-    # Tier 1: exact family-name match.
-    for person_id, info in roster.items():
-        if (info.get("family") or "").strip().lower() == target_lower:
-            return person_id
+    # Earlier tiers always win, even if a weaker match occurs earlier in the roster.
+    for field in ("family", "name_i"):
+        for person_id, info in roster.items():
+            if (info.get(field) or "").strip().lower() == target_lower:
+                return person_id
+    return _lookup_abbreviation_or_substring(target_lower, roster)
 
-    # Tier 2: exact name_i match (e.g. "E. Mobley").
-    for person_id, info in roster.items():
-        if (info.get("name_i") or "").strip().lower() == target_lower:
-            return person_id
 
+def _lookup_abbreviation_or_substring(target_lower: str, roster: dict[int, dict]) -> int | None:
     # Tier 3: "F. Family" abbreviation (first-initial + ". " + family).
     for person_id, info in roster.items():
         first = (info.get("first") or "").strip()
@@ -387,6 +387,69 @@ def _lookup_player(name: str | None, roster: dict[int, dict]) -> int | None:
     return None
 
 
+def _matching_action(actions: list[dict], index: int, target: str) -> dict | None:
+    """Return the first matching row in feed order, preserving ties at the same clock."""
+    action = actions[index]
+    lo = max(0, index - _BLOCK_STEAL_WINDOW)
+    hi = min(len(actions), index + _BLOCK_STEAL_WINDOW + 1)
+    for j in range(lo, hi):
+        candidate = actions[j]
+        if (
+            candidate.get("actionType") == target
+            and candidate.get("period") == action.get("period")
+            and candidate.get("clock") == action.get("clock")
+        ):
+            return candidate
+    return None
+
+
+def _record_defensive_players(actions: list[dict], record: _Callable[[int | None, str, int | None], None]) -> None:
+    # 2. Block -> player3_id / Steal -> player2_id: standalone rows carry
+    # personId directly, associated to the first matching Missed Shot / Turnover
+    # at the same (period, clock) within +/- _BLOCK_STEAL_WINDOW rows.
+    for i, action in enumerate(actions):
+        if (action.get("actionType") or "") != "":
+            continue
+        description = action.get("description") or ""
+        if "BLOCK" in description:
+            target_action_type, target_key = "Missed Shot", "player3_id"
+        elif "STEAL" in description:
+            target_action_type, target_key = "Turnover", "player2_id"
+        else:
+            continue
+        person_id = action.get("personId")
+        if person_id is None:
+            continue
+        target = _matching_action(actions, i, target_action_type)
+        if target is not None:
+            record(target.get("actionNumber"), target_key, int(person_id))
+
+
+def _record_subs_and_jumps(
+    actions: list[dict], roster: dict[int, dict], record: _Callable[[int | None, str, int | None], None]
+) -> None:
+    # 3. Sub-in -> player2_id.
+    for action in actions:
+        if action.get("actionType") != "Substitution":
+            continue
+        match = _SUB_IN_RE.search(action.get("description") or "")
+        if match:
+            record(action.get("actionNumber"), "player2_id", _lookup_player(match.group(1), roster))
+
+    # 4. Jump ball -> player2_id (vs.) + player3_id (tip-to, optional).
+    for action in actions:
+        if action.get("actionType") != "Jump Ball":
+            continue
+        match = _JUMP_BALL_RE.search(action.get("description") or "")
+        if not match:
+            continue
+        action_number = action.get("actionNumber")
+        record(action_number, "player2_id", _lookup_player(match.group(1), roster))
+        tip_to = match.group(2)
+        if tip_to:
+            record(action_number, "player3_id", _lookup_player(tip_to, roster))
+
+
 def _extract_secondary_players(actions: list[dict], roster: dict[int, dict]) -> dict[int, dict]:
     """Recover v2 ``player2_id``/``player3_id`` from v3 ``playbyplayv3`` actions.
 
@@ -405,7 +468,7 @@ def _extract_secondary_players(actions: list[dict], roster: dict[int, dict]) -> 
     2. **Block -> player3_id** / **Steal -> player2_id**: a standalone row
        (``actionType == ""`` with ``"BLOCK"``/``"STEAL"`` in ``description``)
        carries the blocker/stealer as ``personId`` directly (no name
-       resolution -- never ``None``). It is associated with the nearest
+       resolution -- never ``None``). It is associated with the first matching
        ``Missed Shot`` (block) / ``Turnover`` (steal) at the same
        ``(period, clock)``, searching rows ``[i-6, i+6]`` around the
        standalone row. The standalone rows themselves are never emitted as
@@ -455,57 +518,9 @@ def _extract_secondary_players(actions: list[dict], roster: dict[int, dict]) -> 
         if match:
             _record(action.get("actionNumber"), "player2_id", _lookup_player(match.group(1), roster))
 
-    # 2. Block -> player3_id / Steal -> player2_id: standalone rows carry
-    # personId directly, associated to the nearest Missed Shot / Turnover
-    # at the same (period, clock) within +/- _BLOCK_STEAL_WINDOW rows.
-    n = len(actions)
-    for i, action in enumerate(actions):
-        if (action.get("actionType") or "") != "":
-            continue
-        description = action.get("description") or ""
-        if "BLOCK" in description:
-            target_action_type, target_key = "Missed Shot", "player3_id"
-        elif "STEAL" in description:
-            target_action_type, target_key = "Turnover", "player2_id"
-        else:
-            continue
-        person_id = action.get("personId")
-        if person_id is None:
-            continue
-        period = action.get("period")
-        clock = action.get("clock")
-        lo = max(0, i - _BLOCK_STEAL_WINDOW)
-        hi = min(n, i + _BLOCK_STEAL_WINDOW + 1)
-        for j in range(lo, hi):
-            candidate = actions[j]
-            if (
-                candidate.get("actionType") == target_action_type
-                and candidate.get("period") == period
-                and candidate.get("clock") == clock
-            ):
-                _record(candidate.get("actionNumber"), target_key, int(person_id))
-                break
+    _record_defensive_players(actions, _record)
 
-    # 3. Sub-in -> player2_id.
-    for action in actions:
-        if action.get("actionType") != "Substitution":
-            continue
-        match = _SUB_IN_RE.search(action.get("description") or "")
-        if match:
-            _record(action.get("actionNumber"), "player2_id", _lookup_player(match.group(1), roster))
-
-    # 4. Jump ball -> player2_id (vs.) + player3_id (tip-to, optional).
-    for action in actions:
-        if action.get("actionType") != "Jump Ball":
-            continue
-        match = _JUMP_BALL_RE.search(action.get("description") or "")
-        if not match:
-            continue
-        action_number = action.get("actionNumber")
-        _record(action_number, "player2_id", _lookup_player(match.group(1), roster))
-        tip_to = match.group(2)
-        if tip_to:
-            _record(action_number, "player3_id", _lookup_player(tip_to, roster))
+    _record_subs_and_jumps(actions, roster, _record)
 
     return result
 
