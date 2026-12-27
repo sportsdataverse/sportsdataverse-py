@@ -162,9 +162,10 @@ def slope(y: np.ndarray, p: np.ndarray) -> float:
 def cell(actions: pl.DataFrame) -> np.ndarray:
     """The cell of the grid the ball is in after each action."""
     if "dx" in actions.columns:
-        x, y = (actions["x"] + actions["dx"]).to_numpy(), (actions["y"] + actions["dy"]).to_numpy()
+        place = actions.select(x=pl.col("x") + pl.col("dx"), y=pl.col("y") + pl.col("dy"))
     else:
-        x, y = actions["end_x"].to_numpy(), actions["end_y"].to_numpy()
+        place = actions.select(x="end_x", y="end_y")
+    x, y = place["x"].fill_null(52.5).to_numpy(), place["y"].fill_null(34.0).to_numpy()  # 9 of StatsBomb's have none
     col = np.clip((x / 105 * GRID[0]).astype(int), 0, GRID[0] - 1)
     return col * GRID[1] + np.clip((y / 68 * GRID[1]).astype(int), 0, GRID[1] - 1)
 

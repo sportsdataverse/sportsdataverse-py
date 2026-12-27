@@ -352,7 +352,7 @@ def soccer_wyscout_spadl(
     if df.is_empty():
         out = _empty()
         return out.to_pandas() if return_as_pandas else out
-    # matches keep the order they came in, and each match its own rows together
+    # one match after the other, by id, and the events of each in the order they came in
     df = df.with_columns(_game=pl.col("game_id").rank("dense")).sort("_game", maintain_order=True)
     df = _simulations(_touches(_offsides(_interceptions(_duels(_shot_ends(df))))))
     df = (

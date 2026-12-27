@@ -101,8 +101,10 @@ actions:
 | Calibration slope | 1.012 | 0.995 | 0.9 to 1.1 |
 | Estimated over what happened | 1.058 | 1.027 | 0.9 to 1.1 |
 
-After ± is one standard error. The location is where the ball is after the action, which the rule did not spell out; it is
-the harder of the two readings to beat. The SPADL model, which the rating uses, passes the same test (slopes 1.006 and
+After ± is one standard error. The location is where the ball is after the action, which the rule did not spell out. It is
+harder to beat than where the action starts (0.04420 and 0.01217). A location can't know that a goal was just scored,
+and the model can, so the last comparison was also made without the goals themselves: the model is still better, by
+0.00197 ± 0.00011 and 0.00153 ± 0.00010. The SPADL model, which the rating uses, passes the same test (slopes 1.006 and
 1.023, totals 1.053 and 1.039).
 
 ### Player rating
@@ -117,16 +119,21 @@ The reported comparison: the clubs' own first-half goal difference does better t
 a gap of 0.158 ± 0.054).
 
 The list looks right at the top: Messi, Neymar, Salah, Coutinho and Bale lead among players with 1,500 minutes. That is
-not enough. A few actions decide a player's sum: a shot moves it by 0.29 goals on average (one standard deviation), a
-pass by 0.015. So most of the rating is who scored, with more noise added than goals and assists have. Looked at
+not enough. A few actions decide a player's sum: the value of a shot has a standard deviation of 0.29 goals, that of a
+pass 0.015. So most of the rating is who scored, with more noise added than goals and assists have. Looked at
 afterwards, and so not a test, the attacking part alone repeats at 0.41, no better than goals and assists.
 
 ### Another provider
 
 On StatsBomb's 380 matches both models fail. Their estimates of scoring add up to 45% (atomic) and 44% (SPADL) more than
 what happened, and those of conceding to 3.9 and 6.6 times as much. For scoring, the log loss still beats the location
-alone, so the order of the actions is partly right and the level is wrong. StatsBomb records 57% more SPADL actions per
-match than Wyscout's England, most of them dribbles, so ten actions are a shorter stretch of play.
+alone, so the order of the actions is partly right and the level is wrong.
+
+Two differences between the providers explain much of it, looked at afterwards. In Wyscout's actions a "bad touch" is always
+an own goal, so the model learned that a bad touch means a goal against. StatsBomb writes one for every ball a player
+fails to control: 10,824 of them, 38 own goals. Without them the estimates of conceding are still 2.1 and 2.3 times too
+high. And StatsBomb records 57% more SPADL actions per match, nearly all of them dribbles, so ten actions are a shorter
+stretch of play.
 
 ## What to know before using it
 
@@ -142,7 +149,8 @@ Wyscout events: Pappalardo, L., Cintia, P., Rossi, A. and others, "A public data
 soccer competitions", Scientific Data 6, 236 (2019), CC BY 4.0. Method: Decroos and others, "Actions Speak Louder than
 Goals", KDD 2019, and socceraction (MIT). The ported code gives socceraction's own actions on all 144 matches compared
 (183,676 actions), and its inputs, targets and values wherever the port does not differ on purpose; the module lists
-where it does. `tools/fit_soccer_vaep.py` repeats everything on this page.
+where it does. `tools/fit_soccer_vaep.py` repeats the fit, the choice and the test; what the page says was looked at
+afterwards is not in it.
 
 One test uses data from StatsBomb:
 

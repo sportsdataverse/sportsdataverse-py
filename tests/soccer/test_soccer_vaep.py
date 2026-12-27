@@ -166,6 +166,20 @@ def test_an_own_goal_counts_for_the_other_team(actions: pl.DataFrame) -> None:
     assert row == {"scores": False, "concedes": True}
 
 
+def test_a_missing_place_stays_missing_and_is_not_borrowed(actions: pl.DataFrame) -> None:
+    lost = actions.with_columns(start_x=pl.when(pl.col("action_id") == 500).then(None).otherwise("start_x"))
+    out = SoccerVAEP().features(lost)
+    where = [out[f"start_x_a{i}"].is_null().arg_true().to_list() for i in range(3)]
+    assert where == [[500], [501], [502]]
+
+
+def test_the_order_of_the_rows(actions: pl.DataFrame, atomic: pl.DataFrame) -> None:
+    mixed = actions.sample(fraction=1, shuffle=True, seed=1)
+    assert soccer_atomic_spadl(mixed).equals(atomic)
+    with pytest.raises(ValueError, match="out of order"):
+        SoccerVAEP().features(mixed)
+
+
 def test_a_shoot_out_and_the_wrong_kind_are_refused(actions: pl.DataFrame, atomic: pl.DataFrame) -> None:
     with pytest.raises(ValueError, match="shoot-out"):
         SoccerVAEP().features(actions.with_columns(period_id=pl.lit(5, pl.Int64)))
@@ -218,6 +232,8 @@ def test_a_rating_is_the_sum_per_90_minutes(actions: pl.DataFrame) -> None:
     assert soccer_player_rating(rated, minutes, min_minutes=60)["minutes"].min() >= 60
     unseen = soccer_player_rating(rated.filter(pl.col("player_id") != top["player_id"]), minutes)
     assert unseen.filter(pl.col("player_id") == top["player_id"])["vaep_value_per_90"].to_list() == [0.0]
+    second = pl.concat([rated, rated.with_columns(game_id=pl.lit("1"))])  # a match without minutes adds nothing
+    assert soccer_player_rating(second, minutes).equals(out)
     with pytest.raises(ValueError, match="more than one row"):
         soccer_player_rating(rated, pl.concat([minutes, minutes]))
     with pytest.raises(ValueError, match="same type"):

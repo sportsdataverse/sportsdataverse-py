@@ -180,7 +180,7 @@ def soccer_atomic_spadl(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        One row per atomic action. ``x`` and ``y`` are where it starts and ``dx`` and ``dy`` how far the ball goes,
+        One row per atomic action, sorted by match and time. ``x`` and ``y`` are where it starts and ``dx`` and ``dy`` how far the ball goes,
         in meters. Its team always attacks left to right. No actions give a zero-row frame.
 
     Example:
@@ -200,7 +200,7 @@ def soccer_atomic_spadl(
     """
     number = pl.int_range(pl.len()).over("game_id").cast(pl.Int64)
     keep = [c for c in actions.columns if not c.endswith("_name")]
-    df = _receptions(actions.select(keep))
+    df = _receptions(actions.select(keep).sort("game_id", "period_id", "action_id"))
     df = _add_dribbles(df).select(keep).with_columns(action_id=number)
     df = _cards(_shot_ends(df))
     kind = pl.col("type_id")
@@ -300,11 +300,14 @@ def _features(actions: pl.DataFrame, atomic: bool) -> pl.DataFrame:
     if not atomic:
         spots = {"start_x": FIELD_LENGTH, "start_y": FIELD_WIDTH, "end_x": FIELD_LENGTH, "end_y": FIELD_WIDTH}
     plain = ["type_id", "bodypart_id", "time_seconds", "team_id", *([] if atomic else ["result_id"])]
+    place = pl.int_range(pl.len()).over(_PART)
     back: list[pl.Expr] = []
     for i in range(STATES):
         # before the first action of a period there is only that action
         def at(name: str, i: int = i) -> pl.Expr:
-            return pl.col(name).shift(i).over(_PART).fill_null(pl.col(name).first().over(_PART))
+            return (
+                pl.when(place < i).then(pl.col(name).first().over(_PART)).otherwise(pl.col(name).shift(i).over(_PART))
+            )
 
         other = at("team_id") != pl.col("team_id")
         back += [at(c).alias(f"_{c}_{i}") for c in plain]
@@ -420,6 +423,11 @@ class SoccerVAEP:
             )
         if (actions["period_id"] > 4).any():
             raise ValueError("leave the penalty shoot-out out: filter period_id < 5")
+        steps = actions.select(
+            pl.col("action_id").diff().over("game_id") <= 0, pl.col("period_id").diff().over("game_id") < 0
+        )
+        if any(steps[c].any() for c in steps.columns):
+            raise ValueError("the actions of a match are out of order: sort by period_id and action_id")
         return actions
 
     def features(self, actions: pl.DataFrame) -> pl.DataFrame:
@@ -432,7 +440,7 @@ class SoccerVAEP:
             A frame of numbers under socceraction's feature names.
 
         Raises:
-            ValueError: The actions are of the other kind, or hold a penalty shoot-out.
+            ValueError: The actions are of the other kind, are out of order, or hold a penalty shoot-out.
 
         Example:
             Look at the inputs::
@@ -451,7 +459,7 @@ class SoccerVAEP:
             Two boolean columns, one row per action.
 
         Raises:
-            ValueError: The actions are of the other kind, or hold a penalty shoot-out.
+            ValueError: The actions are of the other kind, are out of order, or hold a penalty shoot-out.
 
         Example:
             How often a goal follows::
@@ -486,7 +494,7 @@ class SoccerVAEP:
             The model itself.
 
         Raises:
-            ValueError: The actions are of the other kind, or hold a penalty shoot-out.
+            ValueError: The actions are of the other kind, are out of order, or hold a penalty shoot-out.
 
         Example:
             Fit::
@@ -527,7 +535,7 @@ class SoccerVAEP:
 
         Raises:
             NotFittedError: The model is not fitted.
-            ValueError: The actions are of the other kind, or hold a penalty shoot-out.
+            ValueError: The actions are of the other kind, are out of order, or hold a penalty shoot-out.
 
         Example:
             Chances after each action::
@@ -555,7 +563,7 @@ class SoccerVAEP:
 
         Raises:
             NotFittedError: The model is not fitted.
-            ValueError: The actions are of the other kind, or hold a penalty shoot-out.
+            ValueError: The actions are of the other kind, are out of order, or hold a penalty shoot-out.
 
         Example:
             The most valuable actions::
@@ -623,7 +631,7 @@ def soccer_player_rating(
     Args:
         values: Valued actions from :meth:`SoccerVAEP.rate`, of any number of matches.
         minutes: Minutes played: ``game_id``, ``player_id`` and ``minutes_played``, one row per player and match (for the
-            open Wyscout data, :func:`soccer_wyscout_minutes`). Only matches that ``values`` holds are counted.
+            open Wyscout data, :func:`soccer_wyscout_minutes`). Only matches that both frames hold are counted.
         min_minutes: Leave out players with fewer minutes. Ratings of a few hundred minutes are mostly chance.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
@@ -655,13 +663,15 @@ def soccer_player_rating(
         raise ValueError("game_id and player_id must have the same type in values and minutes")
     if minutes.select("game_id", "player_id").is_duplicated().any():
         raise ValueError("minutes has more than one row for a player and match")
-    played = (
-        minutes.filter(pl.col("minutes_played") > 0)
-        .join(values.select("game_id").unique(), on="game_id", how="semi")
-        .group_by("player_id")
-        .agg(matches=pl.len().cast(pl.Int64), minutes=pl.col("minutes_played").sum().cast(pl.Float64))
+    on = minutes.filter(pl.col("minutes_played") > 0).join(values.select("game_id").unique(), on="game_id", how="semi")
+    played = on.group_by("player_id").agg(
+        matches=pl.len().cast(pl.Int64), minutes=pl.col("minutes_played").sum().cast(pl.Float64)
     )
-    done = values.group_by("player_id").agg(actions=pl.len().cast(pl.Int64), *[pl.col(c).sum() for c in parts])
+    done = (
+        values.join(on, on=["game_id", "player_id"], how="semi")
+        .group_by("player_id")
+        .agg(actions=pl.len().cast(pl.Int64), *[pl.col(c).sum() for c in parts])
+    )
     out = (
         played.filter(pl.col("minutes") >= min_minutes)
         .join(done, on="player_id", how="left")
