@@ -307,7 +307,7 @@ story["periods"].filter(pl.col("period_label") == "SO")
 
 ### nhl_game_total {#nhl_game_total}
 
-`nhl_game_total(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nhl_game_total(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-game expected total goals -- a thin re-export of model ②'s expected-goals helper.
 
@@ -398,7 +398,7 @@ saves.select("game_id", "player_id", "exp_saves", "saves_lo", "saves_hi").head()
 
 ### nhl_in_game_win_prob {#nhl_in_game_win_prob}
 
-`nhl_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nhl_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-play live home win probability from the bundled in-game logistic.
 
@@ -577,7 +577,7 @@ projection.filter(pl.col("prior_toi") > 40).sort("shots_on_goal_per_60", descend
 
 ### nhl_player_props {#nhl_player_props}
 
-`nhl_player_props(seasons: 'Union[int, list[int]]', *, league: 'str' = 'nhl', as_of_date: '_dt.date | None' = None, stats: 'tuple[str, ...]' = ('shots', 'points'), load_skater_boxscores: 'Callable[[Any], pl.DataFrame] | None' = None, team_ratings: 'Callable[..., pl.DataFrame] | None' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nhl_player_props(seasons: 'int | list[int]', *, league: 'str' = 'nhl', as_of_date: '_dt.date | None' = None, stats: 'tuple[str, ...]' = ('shots', 'points'), load_skater_boxscores: 'Callable[[Any], pl.DataFrame] | None' = None, team_ratings: 'Callable[..., pl.DataFrame] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Empirical-Bayes shots/points player-prop projections.
 
@@ -595,7 +595,7 @@ per-projected-game ratings.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons, each named by the year it ends (`load_nhl_skater_boxscores` publishes 2010 onward). |
+| `seasons` | `int \| list[int]` |  | an int or iterable of seasons, each named by the year it ends (`load_nhl_skater_boxscores` publishes 2010 onward). |
 | `league` | `str` | `'nhl'` | resolves `prop_kappa`/`pos_priors`/`prop_team_volume_slope` via `get_constants`. |
 | `as_of_date` | `date \| None` | `None` | if given, only games strictly before this date are projected AND the matchup/game-script ratings snapshot is computed as-of this cutoff. NOTE: the per-player usage rate is strictly-prior regardless of this arg (it never needed a cutoff); this arg tightens *which* games are projected and the *single* ratings snapshot, but does not make the ratings per-projected-game as-of (a documented approximation -- see the module docstring). |
 | `stats` | `tuple[str, ...]` | `('shots', 'points')` | which stat families to project (`"shots"`, `"points"`). |
@@ -635,7 +635,7 @@ props.filter(pl.col("player_id") == 8478402)
 
 ### nhl_predict_games {#nhl_predict_games}
 
-`nhl_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'nhl', odds: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nhl_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'nhl', odds: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Vectorized pregame margin/win-prob/total (+ market edge) over a schedule.
 
@@ -646,7 +646,7 @@ Vectorized pregame margin/win-prob/total (+ market edge) over a schedule.
 | `games` | `DataFrame` |  | a schedule-shaped frame with `game_id`, `home_team`, `away_team`, `neutral_site` (`home_team`/`away_team` must share `nhl_team_ratings`'s `team` dtype -- asserted below). |
 | `ratings` | `DataFrame` |  | the output of `sportsdataverse.nhl.nhl_team_ratings.nhl_team_ratings` (`team`, `adj_xgf`, `adj_xga`). |
 | `league` | `str` | `'nhl'` | resolves HFA/sigma via `get_constants`. |
-| `odds` | `Optional[DataFrame]` | `None` | optional frame with `game_id`, `close_puck_line_home`; when supplied, `market_edge = exp_margin - close_puck_line_home`. |
+| `odds` | `DataFrame \| None` | `None` | optional frame with `game_id`, `close_puck_line_home`; when supplied, `market_edge = exp_margin - close_puck_line_home`. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -763,7 +763,7 @@ nhl_score_distribution(preds, top_n=5)
 
 ### nhl_special_teams_value {#nhl_special_teams_value}
 
-`nhl_special_teams_value(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_special_teams_value(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-skater share of power-play/penalty-kill value (goals) above/below the league rate.
 

@@ -583,7 +583,7 @@ One row per `(season, team_id)` that played: `conference` / `division` (NBA; the
 
 ### wnba_shot_value {#wnba_shot_value}
 
-`wnba_shot_value(player_ids: "'list[int]'", season: 'str', *, include_context: 'bool' = False, return_as_pandas: 'bool' = False) -> "'dict[str, Union[pl.DataFrame, pd.DataFrame]]'"`
+`wnba_shot_value(player_ids: 'list[int]', season: 'str', *, include_context: 'bool' = False, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | pd.DataFrame]'`
 
 WNBA one-call shot-value spine (`league_id="10"`).
 

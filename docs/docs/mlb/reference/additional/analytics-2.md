@@ -91,7 +91,7 @@ mlb_runs_per_win(load_mlb_schedule([2023, 2024]))
 
 ### mlb_sequence_run_value {#mlb_sequence_run_value}
 
-`mlb_sequence_run_value(pitches: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_sequence_run_value(pitches: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Mean run value grouped by the ordered `(prev_pitch_type, pitch_type)` sequence.
 
@@ -123,7 +123,7 @@ print(out.sort("mean_run_value").head())
 
 ### mlb_stolen_base_value {#mlb_stolen_base_value}
 
-`mlb_stolen_base_value(sb_attempts: 'pl.DataFrame', sprint_speed: 'pl.DataFrame', poptime: 'pl.DataFrame', *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mlb_stolen_base_value(sb_attempts: 'pl.DataFrame', sprint_speed: 'pl.DataFrame', poptime: 'pl.DataFrame', *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-runner stolen-base run value, from what each attempt came to.
 
@@ -173,7 +173,7 @@ sb_value = mlb_stolen_base_value(sb_attempts, sprint_speed, poptime)
 
 ### mlb_times_through_order {#mlb_times_through_order}
 
-`mlb_times_through_order(pitches: 'pl.DataFrame', *, season: 'int' = 2024, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_times_through_order(pitches: 'pl.DataFrame', *, season: 'int' = 2024, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-pitch fitted times-through-order fatigue adjustment.
 
@@ -210,7 +210,7 @@ print(out.select("times_through_order", "fatigue_rv_adj").unique())
 
 ### mlb_umpire_bias {#mlb_umpire_bias}
 
-`mlb_umpire_bias(pitches: 'pl.DataFrame', *, model: 'Optional[Dict[str, Any]]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_umpire_bias(pitches: 'pl.DataFrame', *, model: 'dict[str, Any] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-umpire called-strike bias residual (observed minus expected).
 
@@ -219,7 +219,7 @@ Per-umpire called-strike bias residual (observed minus expected).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pitches` | `DataFrame` |  | Called pitches with `umpire_id`, `description`, `plate_x`, `plate_z`, `sz_top`, `sz_bot`. |
-| `model` | `Optional[Dict[str, Any]]` | `None` | Pre-fit model dict from `fit_zone_model`; fits on `pitches` itself when `None`. |
+| `model` | `dict[str, Any] \| None` | `None` | Pre-fit model dict from `fit_zone_model`; fits on `pitches` itself when `None`. |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -244,7 +244,7 @@ bias = mlb_umpire_bias(pitches)
 
 ### mlb_umpire_called_strike_prob {#mlb_umpire_called_strike_prob}
 
-`mlb_umpire_called_strike_prob(pitches: 'pl.DataFrame', *, model: 'Optional[Dict[str, Any]]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_umpire_called_strike_prob(pitches: 'pl.DataFrame', *, model: 'dict[str, Any] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 P(called strike) per pitch from the zone logistic.
 
@@ -253,7 +253,7 @@ P(called strike) per pitch from the zone logistic.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pitches` | `DataFrame` |  | Frame with `plate_x`, `plate_z`, `sz_top`, `sz_bot` (one row per pitch, not required to be called pitches only). |
-| `model` | `Optional[Dict[str, Any]]` | `None` | Pre-fit model dict from `fit_zone_model`; fits on `pitches` itself when `None` (using only its called pitches). |
+| `model` | `dict[str, Any] \| None` | `None` | Pre-fit model dict from `fit_zone_model`; fits on `pitches` itself when `None` (using only its called pitches). |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -346,7 +346,7 @@ feats.filter(pl.col("in_zone") == 1).group_by("pitch_type").agg(pl.col("run_valu
 
 ### pitcher_appearance_trends {#pitcher_appearance_trends}
 
-`pitcher_appearance_trends(pitches: 'pl.DataFrame', *, window: 'int' = 5, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`pitcher_appearance_trends(pitches: 'pl.DataFrame', *, window: 'int' = 5, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Leakage-safe per-appearance trailing velocity/workload trends.
 
@@ -384,7 +384,7 @@ print(out.select("game_date", "velo_drop", "days_rest").tail())
 
 ### predict_sb_success {#predict_sb_success}
 
-`predict_sb_success(upcoming: 'pl.DataFrame', history: 'pl.DataFrame', cutoff_date: 'Any', *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`predict_sb_success(upcoming: 'pl.DataFrame', history: 'pl.DataFrame', cutoff_date: 'Any', *, speed_bin: 'float' = 0.5, pop_bin: 'float' = 0.05, pop_col: 'str' = 'pop_2b_sba', alpha: 'float' = 2.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 As-of-date predictive P(success): the surface is fit on history strictly before `cutoff_date`.
 
@@ -659,7 +659,7 @@ print(out.sort("siera_like").head())
 
 ### tto_penalty_table {#tto_penalty_table}
 
-`tto_penalty_table(feats: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`tto_penalty_table(feats: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Observed mean run value by times-through-order, with the penalty vs TTO=1.
 

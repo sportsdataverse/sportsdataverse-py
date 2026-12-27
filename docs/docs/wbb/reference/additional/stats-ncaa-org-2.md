@@ -542,7 +542,7 @@ team, neutral_dates = result
 
 ### get_per_game_raw {#get_per_game_raw}
 
-`get_per_game_raw(opp: 'OpponentGame', field: 'str', side: 'str') -> 'Optional[float]'`
+`get_per_game_raw(opp: 'OpponentGame', field: 'str', side: 'str') -> 'float | None'`
 
 Per-game raw shooting rate from one opponent row (`getPerGameRaw`, `ts:82-116`).
 
@@ -1207,7 +1207,7 @@ print(box.shape)
 
 ### ncaa_wbb_date_games {#ncaa_wbb_date_games}
 
-`ncaa_wbb_date_games(date: 'Optional[str]' = None, *, conference: 'str' = 'All', conference_id: 'Optional[int]' = None, fetcher: "Optional['NcaaFetcher']" = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_date_games(date: 'str | None' = None, *, conference: 'str' = 'All', conference_id: 'int | None' = None, fetcher: 'NcaaFetcher | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Discover every NCAA WBB game played on a date (wbigballR `get_date_games`).
 
@@ -1220,10 +1220,10 @@ the 2010-11..2025-26 coverage caveat).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `date` | `Optional[str]` | `None` | `"MM/DD/YYYY"`. Defaults to yesterday (R default). |
+| `date` | `str \| None` | `None` | `"MM/DD/YYYY"`. Defaults to yesterday (R default). |
 | `conference` | `str` | `'All'` | Conference name filter (e.g. `"SEC"`, `"Summit League"`); case/punctuation-insensitive. Default `"All"` (every conference). Unknown names raise. |
-| `conference_id` | `Optional[int]` | `None` | Explicit stats.ncaa.org conference id; overrides *conference* when given. |
-| `fetcher` | `Optional['NcaaFetcher']` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher` (tests pass an offline fake). `None` uses `NcaaFetcher.with_browser()`. |
+| `conference_id` | `int \| None` | `None` | Explicit stats.ncaa.org conference id; overrides *conference* when given. |
+| `fetcher` | `NcaaFetcher \| None` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher` (tests pass an offline fake). `None` uses `NcaaFetcher.with_browser()`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

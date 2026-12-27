@@ -552,7 +552,7 @@ joint = make_prob_joint(t["defender"], t["shot_clock"], 0.47)
 
 ### nba_availability {#nba_availability}
 
-`nba_availability(seasons: "'int | list[int]'", *, league: 'str' = 'nba', gleague_bridge: 'bool' = False, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nba_availability(seasons: 'int | list[int]', *, league: 'str' = 'nba', gleague_bridge: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Project games-available % for a season (or seasons) from career GP history.
 
@@ -639,7 +639,7 @@ nba_box_events(L.load_nba_stats_pbp(2025), L.load_nba_stats_schedules(2025)).hea
 
 ### nba_box_logs {#nba_box_logs}
 
-`nba_box_logs(season: 'str', *, league_id: 'str' = '00', season_type: 'str' = 'Regular Season', fetch: 'Optional[Callable[..., pl.DataFrame]]' = None) -> 'Dict[str, pl.DataFrame]'`
+`nba_box_logs(season: 'str', *, league_id: 'str' = '00', season_type: 'str' = 'Regular Season', fetch: 'Callable[..., pl.DataFrame] | None' = None) -> 'dict[str, pl.DataFrame]'`
 
 Fetch per-player and per-team game logs for a season (bulk, one call each).
 
@@ -650,7 +650,7 @@ Fetch per-player and per-team game logs for a season (bulk, one call each).
 | `season` | `str` |  | NBA season in `"2023-24"` form. |
 | `league_id` | `str` | `'00'` | LeagueID (`"00"` NBA). |
 | `season_type` | `str` | `'Regular Season'` | SeasonType (`"Regular Season"`). |
-| `fetch` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable `nba_stats_leaguegamelog` replacement for offline tests. |
+| `fetch` | `Callable[..., DataFrame] \| None` | `None` | Injectable `nba_stats_leaguegamelog` replacement for offline tests. |
 
 **Returns**
 

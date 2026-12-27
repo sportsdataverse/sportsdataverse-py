@@ -722,7 +722,7 @@ team, neutral_dates = result
 
 ### get_per_game_raw {#get_per_game_raw}
 
-`get_per_game_raw(opp: 'OpponentGame', field: 'str', side: 'str') -> 'Optional[float]'`
+`get_per_game_raw(opp: 'OpponentGame', field: 'str', side: 'str') -> 'float | None'`
 
 Per-game raw shooting rate from one opponent row (`getPerGameRaw`, `ts:82-116`).
 
@@ -1217,7 +1217,7 @@ jsoup_text(soup.find("td"))  # "Akin, Daniel"
 
 ### lineup_stats_bucket {#lineup_stats_bucket}
 
-`lineup_stats_bucket(ev: 'LineupEvent', *, avg_eff: 'float' = 100.0, opponent_baselines: 'Optional[dict[str, float]]' = None, doc_count: 'int' = 1) -> 'LineupStatSet'`
+`lineup_stats_bucket(ev: 'LineupEvent', *, avg_eff: 'float' = 100.0, opponent_baselines: 'dict[str, float] | None' = None, doc_count: 'int' = 1) -> 'LineupStatSet'`
 
 Assemble one lineup's full 254-field `{value}` bucket.
 
@@ -1235,7 +1235,7 @@ module docstring) -- the faithful composition of this module's factories in the 
 |---|---|---|---|
 | `ev` | `LineupEvent` |  | One already-summed lineup event (`team_stats`/`opponent_stats` populated by stage 1, `~sportsdataverse.mbb.mbb_ncaa_lineup_enrich.enrich_lineup`). |
 | `avg_eff` | `float` | `100.0` | League-average efficiency passed through to `_adj_fields`. |
-| `opponent_baselines` | `Optional[dict[str, float]]` | `None` | SOS baseline lookup passed through to `_adj_fields`; only `None` (no baselines) is implemented. |
+| `opponent_baselines` | `dict[str, float] \| None` | `None` | SOS baseline lookup passed through to `_adj_fields`; only `None` (no baselines) is implemented. |
 | `doc_count` | `int` | `1` | The ES `doc_count` for this bucket (number of raw events folded in). |
 
 **Returns**
@@ -1253,7 +1253,7 @@ bucket["off_ppp"]["value"]
 
 ### lineup_stats_buckets {#lineup_stats_buckets}
 
-`lineup_stats_buckets(evs: 'list[LineupEvent]', *, avg_eff: 'float' = 100.0, opponent_baselines: 'Optional[dict[str, float]]' = None) -> 'list[LineupStatSet]'`
+`lineup_stats_buckets(evs: 'list[LineupEvent]', *, avg_eff: 'float' = 100.0, opponent_baselines: 'dict[str, float] | None' = None) -> 'list[LineupStatSet]'`
 
 Group events by lineup, fold each group's stats, and mint one bucket per lineup.
 
@@ -1270,7 +1270,7 @@ read from; `lineup_stats_bucket` handles a single already-folded event.
 |---|---|---|---|
 | `evs` | `list[LineupEvent]` |  | Raw per-possession-chunk lineup events (`team_stats`/`opponent_stats` populated by stage 1, `~sportsdataverse.mbb.mbb_ncaa_lineup_enrich .enrich_lineup`), one lineup's floor time possibly split across many events. |
 | `avg_eff` | `float` | `100.0` | League-average efficiency passed through to each bucket. |
-| `opponent_baselines` | `Optional[dict[str, float]]` | `None` | SOS baseline lookup passed through to each bucket; only `None` (no baselines) is implemented (see `_adj_fields`). |
+| `opponent_baselines` | `dict[str, float] \| None` | `None` | SOS baseline lookup passed through to each bucket; only `None` (no baselines) is implemented (see `_adj_fields`). |
 
 **Returns**
 

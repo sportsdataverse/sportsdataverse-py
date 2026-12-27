@@ -564,7 +564,7 @@ df.filter(pl.col("season") == "2025-26").select("ncaa_team_id", "espn_team_id")
 
 ### ncaa_wbb_team_ids {#ncaa_wbb_team_ids}
 
-`ncaa_wbb_team_ids(*, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_team_ids(*, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Women's-basketball `(team, season) -> stats.ncaa.org id` crosswalk.
 

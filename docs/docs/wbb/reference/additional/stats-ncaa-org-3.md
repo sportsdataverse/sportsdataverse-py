@@ -8,7 +8,7 @@ description: "Women's college basketball — additional Python functions — sta
 
 ### ncaa_wbb_join_pbp_shots {#ncaa_wbb_join_pbp_shots}
 
-`ncaa_wbb_join_pbp_shots(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_join_pbp_shots(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Attach WBB chart shots onto the pbp frame (pure delegation).
 
@@ -154,7 +154,7 @@ print(joined.shape)
 
 ### ncaa_wbb_player_stats {#ncaa_wbb_player_stats}
 
-`ncaa_wbb_player_stats(pbp: 'pl.DataFrame', *, multi_games: 'bool' = False, simple: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_player_stats(pbp: 'pl.DataFrame', *, multi_games: 'bool' = False, simple: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Aggregate WBB play-by-play into per-player box stats (wbigballR `get_player_stats`).
 
@@ -304,7 +304,7 @@ print(stats.shape)
 
 ### ncaa_wbb_possessions {#ncaa_wbb_possessions}
 
-`ncaa_wbb_possessions(pbp: 'pl.DataFrame', *, simple: 'bool' = False, fix_cross_game_leak: 'bool' = True, drop_unknown_players: 'bool' = False, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_possessions(pbp: 'pl.DataFrame', *, simple: 'bool' = False, fix_cross_game_leak: 'bool' = True, drop_unknown_players: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Aggregate WBB play-by-play into one row per possession (wbigballR `get_possessions`).
 
@@ -372,7 +372,7 @@ poss = ncaa_wbb_possessions(pbp, fix_cross_game_leak=False)
 
 ### ncaa_wbb_shot_locations {#ncaa_wbb_shot_locations}
 
-`ncaa_wbb_shot_locations(game_ids: 'Sequence[object]', *, season: 'Optional[object]' = None, fetcher: 'Optional[Any]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_shot_locations(game_ids: 'Sequence[object]', *, season: 'object | None' = None, fetcher: 'Any | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape WBB shot locations for one or more games.
 
@@ -392,8 +392,8 @@ there is no page inference; `season` resolves the model through
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_ids` | `Sequence[object]` |  | NCAA contest ids; `None`/NaN entries are dropped. |
-| `season` | `Optional[object]` | `None` | Season as an ending year (`2015`) or span (`"2014-15"`); applies to every game in `game_ids`. `None` binds quarters. |
-| `fetcher` | `Optional[Any]` | `None` | Optional injected fetcher exposing `fetch_game_box` (tests/offline). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
+| `season` | `object \| None` | `None` | Season as an ending year (`2015`) or span (`"2014-15"`); applies to every game in `game_ids`. `None` binds quarters. |
+| `fetcher` | `Any \| None` | `None` | Optional injected fetcher exposing `fetch_game_box` (tests/offline). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -529,7 +529,7 @@ print(df.shape)
 
 ### ncaa_wbb_team_stats {#ncaa_wbb_team_stats}
 
-`ncaa_wbb_team_stats(pbp: 'pl.DataFrame', *, include_transition: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_team_stats(pbp: 'pl.DataFrame', *, include_transition: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Aggregate WBB play-by-play into per-team game stats (wbigballR `get_team_stats`).
 

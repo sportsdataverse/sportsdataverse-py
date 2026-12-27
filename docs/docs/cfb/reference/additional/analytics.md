@@ -547,7 +547,7 @@ out.group_by("play_type_family").agg(pl.len())
 
 ### calculate_cfb_player_stats {#calculate_cfb_player_stats}
 
-`calculate_cfb_player_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`calculate_cfb_player_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Add up passing, rushing and receiving stats for each college football player from play-by-play.
 
