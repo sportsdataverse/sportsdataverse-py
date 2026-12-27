@@ -348,14 +348,14 @@ def _view(d: pl.DataFrame) -> dict[str, Any]:
 def home_edge_left(d: pl.DataFrame, regulation: int) -> list[dict[str, Any]]:
     """How much more often the home side wins than today's live number says, at set times, with standard errors by date.
 
-    One row per game and time: the last play with at least that much regulation left.
+    One row per game and time: its first play with that much regulation left or less (2400 is the opening play).
     """
     rows = []
     for mark in MARKS:
         at = (
-            d.filter((pl.col("sec_left") >= mark) & (pl.col("period_number") <= regulation))
+            d.filter((pl.col("sec_left") <= mark) & (pl.col("period_number") <= regulation))
             .group_by("game_id", maintain_order=True)
-            .last()
+            .first()
         )
         for name, part in (
             ("home", at.filter(~pl.col("neutral_site"))),
