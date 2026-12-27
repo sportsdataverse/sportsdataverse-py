@@ -50614,6 +50614,25 @@ load_mlb_park_dimensions:
   longitude: Longitude of the venue in decimal degrees.
   notes: Null unless a curated correction applies to the row; then which columns changed, from what to what, why, and the
     citation.
+load_mlb_park_outlines:
+  league: League code of the table ("mlb").
+  venue_id: MLB Stats API venue id (venue.id in MLB game feeds and schedules); joins load_mlb_park_dimensions.
+  valid_from: First season the outline holds for.
+  valid_to: Last season the outline holds for; it grows each year while the park's posted distances stay the same.
+  bearing_deg: Degrees from the line through home plate and second base, -45 (left-field line) to 45 (right-field line),
+    every half degree.
+  distance_ft: Level distance in feet from the back tip of home plate to the wall at this bearing. At -45 and 45 it is the
+    foul pole's, where the survey shows the pole.
+  x_ft: Feet to the right of the line from home plate to second base (negative toward left field).
+  y_ft: Feet from home plate along the line to second base.
+  returns: Laser returns on the wall within a degree of the bearing; 0 where the wall is drawn straight across a gap.
+  survey: Name of the USGS lidar survey the outline was measured in.
+  surveyed_on: Day the survey was flown; null for older surveys whose files carry no date.
+  left_pole_ft: Distance in feet from home plate to the left-field foul pole; null where the survey does not show it.
+  right_pole_ft: Distance in feet from home plate to the right-field foul pole; null where the survey does not show it.
+  home_latitude: Latitude of home plate in decimal degrees, from the same survey.
+  home_longitude: Longitude of home plate in decimal degrees, from the same survey.
+  azimuth_deg: Degrees clockwise from north of the line from home plate to second base.
 load_mlb_pbp:
   game_pk: statsapi game identifier; the join key to every other MLB release.
   at_bat_index: Zero-based index of the plate appearance within the game; joins to mlb_pitches and mlb_runners.

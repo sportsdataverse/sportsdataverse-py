@@ -1,11 +1,11 @@
 ---
-title: "MLB dataset loaders — Other"
-sidebar_label: "Other"
+title: "MLB dataset loaders — Other: re24_matrix–futures"
+sidebar_label: "Other: re24_matrix–futures"
 sidebar_position: 3
-description: "MLB dataset loaders — Other — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB dataset loaders — Other: re24_matrix–futures — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# MLB dataset loaders — Other
+# MLB dataset loaders — Other: re24_matrix–futures
 
 ## load_mlb_re24_matrix
 
@@ -725,7 +725,7 @@ load_mlb_team_aliases()
 Release: [mlb_parks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_parks) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_parks/mlb_park_dimensions.parquet`
 
 :::caution[Coverage]
-One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows.
+One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (such as Camden Yards, Kauffman Stadium, Petco Park, T-Mobile Park, Comerica Park and Citizens Bank Park) are applied and described in notes, which is null on uncorrected rows.
 :::
 
 ### Returns {#load_mlb_park_dimensions-returns}
@@ -755,6 +755,39 @@ One season-less file, seasons 2001 on: one row per MLB venue per season (regular
 
 ```python
 load_mlb_park_dimensions()
+```
+
+## load_mlb_park_outlines
+
+Release: [mlb_parks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_parks) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_parks/mlb_park_outlines.parquet`
+
+:::caution[Coverage]
+One season-less file: the shape of the outfield wall in fair territory at 21 MLB parks, one row per half degree from the left-field line (-45) to the right-field line (45), measured in USGS 3DEP airborne lidar (public domain). An outline holds for the seasons valid_from to valid_to; a park whose wall moved can have two (Camden Yards, Oracle Park), and parks or seasons with no usable survey are absent. To pick one, filter venue_id and valid_from <= season <= valid_to. Good to about 3 ft; no wall heights, no foul territory. x_ft and y_ft are feet from home plate, y toward second base, ready to draw under a spray chart. venue_id joins load_mlb_park_dimensions and load_mlb_schedule.
+:::
+
+### Returns {#load_mlb_park_outlines-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | League code of the table ("mlb"). |
+| `venue_id` | Int64 | MLB Stats API venue id (venue.id in MLB game feeds and schedules); joins load_mlb_park_dimensions. |
+| `valid_from` | Int32 | First season the outline holds for. |
+| `valid_to` | Int32 | Last season the outline holds for; it grows each year while the park's posted distances stay the same. |
+| `bearing_deg` | Float64 | Degrees from the line through home plate and second base, -45 (left-field line) to 45 (right-field line), every half degree. |
+| `distance_ft` | Float64 | Level distance in feet from the back tip of home plate to the wall at this bearing. At -45 and 45 it is the foul pole's, where the survey shows the pole. |
+| `x_ft` | Float64 | Feet to the right of the line from home plate to second base (negative toward left field). |
+| `y_ft` | Float64 | Feet from home plate along the line to second base. |
+| `returns` | Int32 | Laser returns on the wall within a degree of the bearing; 0 where the wall is drawn straight across a gap. |
+| `survey` | String | Name of the USGS lidar survey the outline was measured in. |
+| `surveyed_on` | Date | Day the survey was flown; null for older surveys whose files carry no date. |
+| `left_pole_ft` | Float64 | Distance in feet from home plate to the left-field foul pole; null where the survey does not show it. |
+| `right_pole_ft` | Float64 | Distance in feet from home plate to the right-field foul pole; null where the survey does not show it. |
+| `home_latitude` | Float64 | Latitude of home plate in decimal degrees, from the same survey. |
+| `home_longitude` | Float64 | Longitude of home plate in decimal degrees, from the same survey. |
+| `azimuth_deg` | Float64 | Degrees clockwise from north of the line from home plate to second base. |
+
+```python
+load_mlb_park_outlines()
 ```
 
 ## load_mlb_depth_charts
@@ -843,74 +876,4 @@ ESPN's MLB futures board as captured daily: one row per (snapshot day, market, s
 
 ```python
 load_mlb_futures(seasons=2026)
-```
-
-## load_mlb_injuries
-
-Release: [espn_mlb_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_injuries) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_injuries/injuries_{season}.parquet`
-
-:::caution[Coverage]
-ESPN's MLB injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the calendar year.
-:::
-
-### Returns {#load_mlb_injuries-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `as_of_date` | Date | UTC date the snapshot was taken. ESPN reports current state only, so the file stacks one snapshot per day (a rerun replaces that day's rows). |
-| `league` | String | League code ("mlb" on every row). |
-| `season` | Int64 | Season ESPN's injuries payload reports (Int64), the calendar year. |
-| `team_id` | Int64 | ESPN team id (Int64; joins to the ESPN roster and schedule assets). |
-| `team_display_name` | String | Team's full display name on ESPN (e.g. Minnesota Twins). |
-| `injury_id` | Int64 | ESPN identifier of the injury record. |
-| `athlete_id` | Int64 | ESPN athlete id (Int64), recovered from the player-card link (or the headshot URL) because ESPN omits athlete.id on this endpoint. |
-| `athlete_display_name` | String | Athlete's full name on ESPN. |
-| `athlete_short_name` | String | Athlete's short name on ESPN (e.g. R. Helsley). |
-| `athlete_position` | String | Position abbreviation (e.g. RP, CF). |
-| `athlete_position_name` | String | Position name (e.g. Relief Pitcher). |
-| `status` | String | Injury status as displayed (e.g. 15-Day-IL, Out). |
-| `injury_date` | String | Date and time ESPN gives the injury record, ISO 8601 in UTC (e.g. 2026-09-08T20:42Z); can be long before as_of_date. |
-| `type_id` | Int64 | ESPN identifier of the injury status type. |
-| `type_name` | String | ESPN constant naming the injury status (e.g. INJURY_STATUS_OUT). |
-| `type_abbreviation` | String | Injury status abbreviation (e.g. IL15, O). |
-| `type_description` | String | Injury status in words (e.g. out, 15-day IL). |
-| `detail_type` | String | Body part or kind of injury from ESPN's details object (e.g. Knee, Ankle). |
-| `detail_location` | String | Body region of the injury; null in every MLB row published so far. |
-| `detail_detail` | String | Finer detail of the injury (e.g. Surgery, Strain); null when not given. |
-| `detail_side` | String | Side of the body injured (Left, Right or Not Specified); null when not given. |
-| `detail_return_date` | String | Expected return date as ESPN lists it, a YYYY-MM-DD string. |
-| `detail_fantasy_status` | String | Fantasy-game status label (e.g. 15-Day IL, OUT). |
-| `short_comment` | String | Short news note on the injury. |
-| `long_comment` | String | Longer news note on the injury. |
-| `source_id` | Int64 | ESPN identifier of the injury record's source. |
-| `source_description` | String | Where ESPN's injury record came from (e.g. basic/manual). |
-
-```python
-load_mlb_injuries(seasons=2026)
-```
-
-## load_mlb_transactions
-
-Release: [espn_mlb_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_transactions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_transactions/transactions_{season}.parquet`
-
-:::caution[Coverage]
-ESPN's MLB transactions feed as captured daily since December 16, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN's feed reached back to the start of January 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date.
-:::
-
-### Returns {#load_mlb_transactions-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `as_of_date` | Date | Day the transaction was first captured (Date, UTC), not the day it happened; see transaction_date. |
-| `league` | String | League code ("mlb" on every row). |
-| `season` | Int64 | Season ESPN's transactions feed reported at capture (Int64), the calendar year. It is the same on every row of the file, so moves made before that season began carry it too. |
-| `transaction_date` | Datetime(time_unit='us', time_zone='UTC') | Day ESPN dates the transaction, stored as midnight Pacific time in UTC (07:00 or 08:00 UTC). |
-| `team_id` | Int64 | ESPN team id of the team that made the move (Int64); joins to the ESPN MLB teams and schedule datasets. |
-| `team_abbreviation` | String | ESPN abbreviation of the team that made the move. |
-| `team_display_name` | String | Team's full display name on ESPN (e.g. Minnesota Twins). |
-| `description` | String | ESPN's text of the team's moves that day; one row can describe several moves and several players. |
-| `transaction_key` | String | SHA-1 key of the row, unique in the file: it is how a move already captured is not added twice. |
-
-```python
-load_mlb_transactions(seasons=2026)
 ```
