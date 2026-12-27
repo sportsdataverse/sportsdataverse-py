@@ -498,7 +498,8 @@ def _match_record(html: str, want: Row) -> dict[str, Any]:
     when = _text(_one(root, "schedule-main-info-date", "date"))
     clubs = _by_class(root, "main-info-team", "a")
     # an unknown game renders an empty page dated 1970-01-01
-    _need(not when.startswith("1970") and len(clubs) == 2, f"the site has no game {want['game_code']}", empty=True)
+    no_page = f"the site has no page for game {want['game_code']} in stage {ctx['stage']}"
+    _need(not when.startswith("1970") and len(clubs) == 2, no_page, empty=True)
     teams = [{"team_id": _team_id(a), "team": _text(_one(a, "main-info-team-name", "club name"))} for a in clubs]
     score = re.fullmatch(r"(\d+)\s*-\s*(\d+)", _text(_one(root, "main-info-res", "result")))
     quarters = _by_class(root, "main-info-quarters")

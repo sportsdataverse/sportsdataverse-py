@@ -261,6 +261,10 @@ def game_page(text: str, where: str = "game page") -> dict[str, Any]:
 
 def _standings(text: str, league: str, where: str) -> list[dict[str, Any]]:
     """The rows of a league's table, keyed by the header's text. The page does not name the phase or the group."""
+    if "<table" not in text:
+        if 'class="enfrentamiento ' in text:
+            raise NoDataError(f"{where}: the phase is a bracket, without a table")
+        raise AssetFetchError(f"{where}: the answer is not the page asked for")
     doc = lxml_html.fromstring(text)
     heads = [_text(th) for th in doc.xpath("//table//th")]
     if not set(heads) >= _TABLE:
@@ -361,12 +365,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         rows = _phases(_html(url, None, where, "select-fase"))
     elif kind == "standings":
         send = {"handler": "Clasificacion", "faseId": ids["phase_id"], "grupoId": ids["group_id"]}
-        page = _html(f"{HOST}/{ids['league']}", send, where, "")
-        if "<table" not in page:
-            if 'class="enfrentamiento ' in page:
-                raise NoDataError(f"{where}: the phase is a bracket, without a table")
-            raise AssetFetchError(f"{where}: the answer is not the page asked for")
-        rows = _standings(page, ids["league"], where)
+        rows = _standings(_html(f"{HOST}/{ids['league']}", send, where, ""), ids["league"], where)
     elif kind == "roster":  # the site's links name the club before the last part; any text opens the page
         page = _html(f"{url.removesuffix('/roster')}/x/roster", None, where, "Roster")
         rows = _roster(page, (ids["league"], ids["club_id"], ids["team_id"]), where)

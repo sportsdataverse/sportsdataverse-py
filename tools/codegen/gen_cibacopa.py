@@ -110,7 +110,7 @@ def main() -> None:
                 "sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP 404, an empty list).",
                 "sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not the one asked for (an "
                 "unreadable body, a cut-off game list).",
-                "TypeError: a query in ``params``.",
+                "TypeError: a query in ``params``, or an unsupported keyword argument.",
             ],
             "notes": NOTES_TEXT,
             "see_also": [

@@ -165,7 +165,7 @@ ENDPOINTS: Dict[str, Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], Dict
         [SEASON, PLAYER],
         [LEAGUE],
         _P26,
-        "Season-by-season totals of one player, by club and part of the season.",
+        "Season-by-season totals of one player, by club and part of the season. Empty for a player without statistics.",
     ),
 }
 

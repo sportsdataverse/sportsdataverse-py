@@ -10,7 +10,7 @@ Three hosts, all keyless, all asked by the public pages for every visitor (measu
   ``history``, read. No websocket. The two messages must be two POSTs (sent as one, the server ignores the second).
 * ``api``: ``/lt/info/{game_id}`` (season, league, round, date, time).
 
-One game is six requests: ``init``, ``info`` and four of the socket. The raw game is
+One game is six requests, more while another game is played: ``init``, ``info`` and four of the socket. The raw game is
 ``{"game_id": ..., "init": ..., "info": ..., "history": [[kind, ...], ...]}``, the arrays exactly as sent.
 
 **Refused** (``AssetFetchError``): a page for another season, team or player; a history of another game; an answer cut

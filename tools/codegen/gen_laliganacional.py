@@ -309,7 +309,7 @@ def main() -> None:
                 "a phase that is a bracket, a game that is not finished).",
                 "sportsdataverse.errors.AssetFetchError: the fetch failed or the page is not the one asked for.",
                 "ValueError: an unknown league, an id that is not an integer, or a malformed token.",
-                "TypeError: a query in ``params``.",
+                "TypeError: a query in ``params``, or an unsupported keyword argument.",
             ],
             "notes": NOTES_TEXT,
             "see_also": [
