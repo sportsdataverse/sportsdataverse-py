@@ -4827,6 +4827,26 @@ def _place_opening_flags(rows: _OvertimeRows, snaps: list[int], derived: dict[in
             derived[j] = max(derived[j], derived[i])
 
 
+def _ot_reply_offenses(df: pl.DataFrame, groups: list[list[int]], events: list[int], summary: list) -> list | None:
+    """Require alternating opening offenses and a tie before the second overtime."""
+    teams = df["start.pos_team.id"].to_list()
+    types = df["type.text"].to_list()
+    first, second = (teams[i] for i in events[:2])
+    if first == second or None in (first, second):
+        return None
+    for index, (group, team) in enumerate(zip(groups, (first, second, second, first), strict=True)):
+        snaps = [i for i in group if types[i] is not None and types[i] not in _OT_NOT_A_SNAP]
+        if not snaps or any(teams[i] != team for i in snaps):
+            return None
+        if index >= 2 and (df["start.down"][snaps[0]], df["start.yardsToEndzone"][snaps[0]]) != (1, 25):
+            return None
+    if [str((event.get("team") or {}).get("id")) for event in summary[-3:]] != [str(first), str(second), str(second)]:
+        return None
+    if summary[-2].get("homeScore") != summary[-2].get("awayScore"):
+        return None
+    return [first, second]
+
+
 def _restore_ot_reply(df: pl.DataFrame, summary: list | None) -> tuple[pl.DataFrame, pl.Series | None]:
     """Recover a second overtime when the only OT2 label is the opening team's late-filed score.
 
@@ -4853,23 +4873,11 @@ def _restore_ot_reply(df: pl.DataFrame, summary: list | None) -> tuple[pl.DataFr
     # Only move the trailing score. Interleaved drives require independent evidence.
     if [group[-1] for group in groups[:3]] != events or groups[0] + groups[1] + groups[2][:-1] + groups[3] != ot[:-1]:
         return df, None
-    teams = df["start.pos_team.id"].to_list()
-    types = df["type.text"].to_list()
-    first, second = (teams[i] for i in events[:2])
-    if first == second or None in (first, second):
-        return df, None
-    for index, (group, team) in enumerate(zip(groups, (first, second, second, first), strict=True)):
-        snaps = [i for i in group if types[i] is not None and types[i] not in _OT_NOT_A_SNAP]
-        if not snaps or any(teams[i] != team for i in snaps):
-            return df, None
-        if index >= 2 and (df["start.down"][snaps[0]], df["start.yardsToEndzone"][snaps[0]]) != (1, 25):
-            return df, None
-    if [str((event.get("team") or {}).get("id")) for event in summary[-3:]] != [str(first), str(second), str(second)]:
-        return df, None
-    if summary[-2].get("homeScore") != summary[-2].get("awayScore"):
+    offenses = _ot_reply_offenses(df, groups, events, summary)
+    if offenses is None:
         return df, None
     order = list(range(ot[0])) + [i for group in groups for i in group]
-    if len(order) != df.height or not _verified_ot_ledger(df, summary, order, scoring, [first, second], ot_scores=3):
+    if len(order) != df.height or not _verified_ot_ledger(df, summary, order, scoring, offenses, ot_scores=3):
         return df, None
     # Carry the validated final board onto the reply without touching any regulation score.
     ordered = df[order].with_columns(
@@ -5507,6 +5515,28 @@ def _repair_play_teams(plays: pl.DataFrame, try_team: pl.Expr) -> pl.DataFrame:
                 _own_fumble_touchdown_misfiled().alias("_own_fumble_td"),
             ]
         )
+    )
+
+
+def _timeout_start_state(play_df: pl.DataFrame) -> pl.DataFrame:
+    # ACC-0348 (R905-4): a Timeout row is the state between two snaps, but ESPN files the caller's stale
+    # start on it (401864518 "Timeout UNLV": 1st & 10 at the 66 after NDSU's 2nd & 7 at the 31). Once
+    # R834-13 made such a row the offense's, the stale down read as a skip inside the drive (down_skips
+    # 2026: 353 rows in a 120-game sample, 16 after). When the next real snap (in the final order: tries
+    # and late inserts are placed by now) is the same team's in the same half, the row takes its start,
+    # which wp_before also reads.
+    return play_df.with_columns(
+        pl.when(
+            (pl.col("type.text") == "Timeout")
+            & (_next_real_play("start.pos_team.id") == pl.col("start.pos_team.id"))
+            & _next_real_play("start.down").is_between(1, 4)
+            & (_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE) == False)  # noqa: E712
+            & _in_same_half(_next_real_play)
+        )
+        .then(_next_real_play(c))
+        .otherwise(pl.col(c))
+        .alias(c)
+        for c in _TIMEOUT_START_STATE
     )
 
 
@@ -8467,25 +8497,7 @@ class CFBPlayProcess:
             play_df, ot_periods = _restore_ot_reply(play_df, (self.json or {}).get("scoringPlays"))
         _warn_period_steps_back(play_df, self.gameId)
         play_df = _restore_confirmed_first_downs(play_df)
-        # ACC-0348 (R905-4): a Timeout row is the state between two snaps, but ESPN files the caller's stale
-        # start on it (401864518 "Timeout UNLV": 1st & 10 at the 66 after NDSU's 2nd & 7 at the 31). Once
-        # R834-13 made such a row the offense's, the stale down read as a skip inside the drive (down_skips
-        # 2026: 353 rows in a 120-game sample, 16 after). When the next real snap (in the final order: tries
-        # and late inserts are placed by now) is the same team's in the same half, the row takes its start,
-        # which wp_before also reads.
-        play_df = play_df.with_columns(
-            pl.when(
-                (pl.col("type.text") == "Timeout")
-                & (_next_real_play("start.pos_team.id") == pl.col("start.pos_team.id"))
-                & _next_real_play("start.down").is_between(1, 4)
-                & (_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE) == False)  # noqa: E712
-                & _in_same_half(_next_real_play)
-            )
-            .then(_next_real_play(c))
-            .otherwise(pl.col(c))
-            .alias(c)
-            for c in _TIMEOUT_START_STATE
-        )
+        play_df = _timeout_start_state(play_df)
         # A half or game that ends on a Timeout row ends on the play before it (C-NF-12): end_of_half
         # reads the next row that is not a Timeout, and a Timeout row never takes it.
         half_play = pl.col("type.text").fill_null("") != "Timeout"

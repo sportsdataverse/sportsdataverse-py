@@ -103,6 +103,40 @@ def _unique(rows: list[_Row], espn: bool) -> dict[tuple, int]:
     return {key: ids[0] for key, ids in indexes.items() if len(ids) == 1}
 
 
+def _tackle_credit(
+    e: _Row, n: _Row, credit: list[str], roster: dict[tuple[str, str], set[int]], normalize: Callable[[Any], str]
+) -> dict[str, Any]:
+    """Return slot values only if the complete NCAA credit can be assigned to unique defenders."""
+    if any(e[c] for c in (*credit, "sack", "penalty_flag", "penalty_no_play", "td_play", "fumble_vec")):
+        return {}
+    if any(n[c] for c in ("no_play", "penalty_flag", "is_fumble", "is_turnover", "is_touchdown")):
+        return {}
+    if not _matching_clock(n["clock"], e["clock.displayValue"]):
+        return {}
+    names = [_display(n["tackler_1"])]
+    if n["tackler_2"]:
+        names.append(_display(n["tackler_2"]))
+    if not all(names):
+        return {}
+    ids = [roster[(str(e["def_pos_team"]), normalize(name))] for name in names]
+    if any(len(s) != 1 for s in ids) or len(set.union(*ids)) != len(names):
+        return {}
+    return _tackle_slots(names, ids, e["rush"] and e["statYardage"] < 0)
+
+
+def _tackle_slots(names: list[str | None], ids: list[set[int]], run_loss: bool) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for j, (name, athletes) in enumerate(zip(names, ids, strict=True), 1):
+        slots = ["solo_tackle_1" if len(names) == 1 else f"assist_tackle_{j}"]
+        if run_loss:
+            slots.append(f"tackle_for_loss_{j}")
+        for slot in slots:
+            for field, value in (("name", name), ("id", next(iter(athletes)))):
+                col = f"{slot}_player_{field}"
+                result[col] = value
+    return result
+
+
 def _supplement_tackles(
     plays: pl.DataFrame,
     ncaa: pl.DataFrame,
@@ -141,28 +175,8 @@ def _supplement_tackles(
         if key not in lookup:
             continue
         e, n = es[i], ns[lookup[key]]
-        if any(e[c] for c in (*credit, "sack", "penalty_flag", "penalty_no_play", "td_play", "fumble_vec")):
-            continue
-        if any(n[c] for c in ("no_play", "penalty_flag", "is_fumble", "is_turnover", "is_touchdown")):
-            continue
-        if not _matching_clock(n["clock"], e["clock.displayValue"]):
-            continue
-        names = [_display(n["tackler_1"])]
-        if n["tackler_2"]:
-            names.append(_display(n["tackler_2"]))
-        if not all(names):
-            continue
-        ids = [roster[(str(e["def_pos_team"]), normalize(name))] for name in names]
-        if any(len(s) != 1 for s in ids) or len(set.union(*ids)) != len(names):
-            continue
-        for j, (name, athletes) in enumerate(zip(names, ids), 1):
-            slots = ["solo_tackle_1" if len(names) == 1 else f"assist_tackle_{j}"]
-            if e["rush"] and e["statYardage"] < 0:
-                slots.append(f"tackle_for_loss_{j}")
-            for slot in slots:
-                for field, value in (("name", name), ("id", next(iter(athletes)))):
-                    col = f"{slot}_player_{field}"
-                    if col not in edits:
-                        edits[col] = plays[col].to_list()
-                    edits[col][i] = value
+        for col, value in _tackle_credit(e, n, credit, roster, normalize).items():
+            if col not in edits:
+                edits[col] = plays[col].to_list()
+            edits[col][i] = value
     return plays.with_columns([pl.Series(k, v, dtype=plays.schema[k]) for k, v in edits.items()])
