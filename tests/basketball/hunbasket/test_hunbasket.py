@@ -432,11 +432,11 @@ def test_a_player_page_without_a_club_or_a_career(site):
         with pytest.raises(AssetFetchError, match="career tabs changed"):
             hb.hunbasket_player_career(**args)
     # a career in another form is a changed page, not a player without a career
-    site.pages[path] = re.sub(
-        r"<(/?)(?:table|tr|td|th)\b", r"<\1div", page.replace("player-tabs", "x").replace('"tab-', '"x-')
-    )
-    with pytest.raises(AssetFetchError, match="career tabs changed"):
-        hb.hunbasket_player_career(**args)
+    other = re.sub(r"<(/?)(?:table|tr|td|th)\b", r"<\1div", page.replace("player-tabs", "x").replace('"tab-', '"x-'))
+    for body in (other, other.replace("Szezon", "Idény"), re.sub("season-col|mode-sum", "y", other)):
+        site.pages[path] = body
+        with pytest.raises(AssetFetchError, match="career tabs changed"):
+            hb.hunbasket_player_career(**args)
     row = re.search(r"<td>\s*2017/2018.*?</tr>", page, re.S)[0]
     site.pages[path] = page.replace(row, re.sub(r"(/hun/|x1718-)9002", r"\1", row))
     with pytest.raises(AssetFetchError, match="no club id"):  # a career row always has its club

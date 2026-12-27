@@ -627,7 +627,7 @@ League table of a competition season (live standings, or the final classificatio
 | `points_against` | Int64 | Points conceded (PC); null in the final classification. |
 | `point_diff` | Int64 | Point difference (DIF), signed; points_for minus points_against on a table that prints PT instead; null in the final classification. |
 | `win_pct` | Float64 | Win percentage, 0-100 (the page's '100,0%', decimal comma converted); null on a table that prints PT instead. |
-| `league_points` | Int64 | Classification points (PT), on the past seasons whose table prints them (2019-20, for one); null elsewhere. A sanctioned club's points already include the deduction, so they can be lower than its wins and losses give; the table's mark for such a club is not returned. |
+| `league_points` | Int64 | Classification points (PT), which finished seasons (seen since 2019-20) print instead of a win percentage; null in the season in progress and in the final classification. A sanctioned club's points already include the deduction, so they can be lower than its wins and losses give; the table's mark for such a club is not returned. |
 | `streak` | Int64 | Current streak as a signed integer: +3 = three wins in a row, -2 = two losses. |
 | `streak_text` | String | The streak cell verbatim ('+3'). |
 
