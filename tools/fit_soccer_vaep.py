@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 import zipfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -89,7 +90,8 @@ def _statsbomb_match(match_id: int) -> pl.DataFrame:
 def collect_statsbomb(data: Path) -> None:
     listed = requests.get(STATSBOMB, timeout=90)
     listed.raise_for_status()
-    with ProcessPoolExecutor(4) as pool:
+    # polars is running already, so a forked worker would hang
+    with ProcessPoolExecutor(4, mp_context=multiprocessing.get_context("spawn")) as pool:
         frames = list(pool.map(_statsbomb_match, [m["match_id"] for m in listed.json()]))
     actions = pl.concat(frames)
     actions.write_parquet(data / "spadl_statsbomb.parquet")

@@ -1449,6 +1449,8 @@ files = [
     "sportsdataverse/registry/__main__.py",
     "sportsdataverse/soccer/soccer_events.py",
     "sportsdataverse/soccer/spadl.py",
+    "sportsdataverse/soccer/spadl_wyscout.py",
+    "sportsdataverse/soccer/vaep.py",
     "sportsdataverse/soccer/xthreat.py",
     "sportsdataverse/soccer/match_measures.py",
     "sportsdataverse/soccer/team_xg.py",
