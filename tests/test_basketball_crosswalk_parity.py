@@ -688,3 +688,24 @@ def test_kp_alias_extends_bart_alias() -> None:
     }
     shared = {k: v for k, v in mbb_crosswalk.KP_ALIAS.items() if k in mbb_crosswalk.BART_ALIAS}
     assert shared == mbb_crosswalk.BART_ALIAS
+
+
+def test_mbb_schedule_requires_one_normalized_key_per_team(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A lost Torvik key must not shift or silently discard the matching ESPN ids."""
+    teams = pl.read_parquet(FIXTURES / "mbb_team_crosswalk_assembled_2026.parquet")
+    games = pl.read_parquet(FIXTURES.parent / "basketball_release_ids/mbb_schedule_crosswalk_2026.parquet")
+    torvik = games.select(
+        "game_date",
+        muid="bart_muid",
+        team1="bart_team1",
+        team2="bart_team2",
+        winner="bart_winner",
+    )
+    result = mbb_crosswalk._assemble_schedule_crosswalk(games, torvik, teams, SEASON)
+    keys = ["espn_game_id", "bart_muid", "match_method"]
+    assert_frame_equal(result.select(keys).sort(keys), games.select(keys).sort(keys))
+
+    normalize = mbb_crosswalk._bart_keys
+    monkeypatch.setattr(mbb_crosswalk, "_bart_keys", lambda values: normalize(values)[:-1])
+    with pytest.raises(ValueError, match="zip"):
+        mbb_crosswalk._assemble_schedule_crosswalk(games, torvik, teams, SEASON)
