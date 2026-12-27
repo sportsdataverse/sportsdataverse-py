@@ -64,13 +64,15 @@ Documented divergences from a real ESPN summary:
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from dataclasses import dataclass
+from typing import Any, Mapping, Sequence
 
 from sportsdataverse._codegen_runtime import _id_text
+from sportsdataverse.football._fox_header import _competitor, _hex_colour, _season_from, _status
 from sportsdataverse.football.drive_start import _drive_start_yard_line
 
 #: Fox section / ``periodOfPlay`` labels -> period number.
-_PERIODS: Dict[str, int] = {
+_PERIODS: dict[str, int] = {
     "1ST": 1,
     "2ND": 2,
     "3RD": 3,
@@ -148,7 +150,7 @@ _TITLE_DOWN_RE = re.compile(r"(?i)\s*(\d)(?:st|nd|rd|th)\s*&\s*(\d+|goal)")
 _TITLE_SPOT_RE = re.compile(r"^([A-Z&.\s]{2,12})?\s*(\d{1,2})$")
 
 
-def _clock(value: Optional[str]) -> str:
+def _clock(value: str | None) -> str:
     """Fox ``"07:12"`` -> ESPN ``"7:12"``; anything unparseable becomes ``"0:00"``.
 
     The contract rejects a summary whose ``clock.displayValue`` is not ``MM:SS``, and the
@@ -158,7 +160,7 @@ def _clock(value: Optional[str]) -> str:
     return f"{int(match.group(1))}:{match.group(2)}" if match else "0:00"
 
 
-def _text(raw: Optional[str], fixes: Mapping[str, str]) -> str:
+def _text(raw: str | None, fixes: Mapping[str, str]) -> str:
     """One line of play text with Fox's club codes rewritten to the emitted abbreviations.
 
     Fox's NFL text is Stats Perform's (``JAC``, ``CLE``) while its own header says ``JAX``;
@@ -172,7 +174,7 @@ def _text(raw: Optional[str], fixes: Mapping[str, str]) -> str:
     return re.sub(r"\b(" + "|".join(re.escape(k) for k in fixes) + r")\b", lambda m: fixes[m.group(1)], flat)
 
 
-def _fox_team_id(entity: Any) -> Optional[str]:
+def _fox_team_id(entity: Any) -> str | None:
     """The Fox team id out of a ``.../teams/{id}`` uri on a header team or a drive's entityLink."""
     if not isinstance(entity, Mapping):
         return None
@@ -201,21 +203,21 @@ def _has_pbp(fox: Any) -> bool:
     return any((g or {}).get("plays") for s in sections if isinstance(s, Mapping) for g in (s.get("groups") or []))
 
 
-def _fox_event_data(sport: str, fox_event_id: Any, **kwargs: Any) -> Dict[str, Any]:
+def _fox_event_data(sport: str, fox_event_id: Any, **kwargs: Any) -> dict[str, Any]:
     """``GET bifrost/v1/{sport}/event/{id}/data`` -- the whole game payload."""
     from sportsdataverse._fox_layout import fox_get
 
     return fox_get(f"{sport}/event/{fox_event_id}/data", **kwargs)
 
 
-def _fox_event_odds(sport: str, fox_event_id: Any, **kwargs: Any) -> Dict[str, Any]:
+def _fox_event_odds(sport: str, fox_event_id: Any, **kwargs: Any) -> dict[str, Any]:
     """``GET bifrost/v1/{sport}/event/{id}/odds`` -- the six-pack, including the closing line."""
     from sportsdataverse._fox_layout import fox_get
 
     return fox_get(f"{sport}/event/{fox_event_id}/odds", **kwargs)
 
 
-def _fox_odds_override(odds: Any, home_full_name: Optional[str]) -> Optional[Dict[str, Any]]:
+def _fox_odds_override(odds: Any, home_full_name: str | None) -> dict[str, Any] | None:
     """Fox's **closing** six-pack line -> the processor's ``odds_override``, or None.
 
     Fox is the only alternate football source that ships a closing line with the game, which is
@@ -230,9 +232,9 @@ def _fox_odds_override(odds: Any, home_full_name: Optional[str]) -> Optional[Dic
     from sportsdataverse._fox_layout import six_pack_odds
 
     rows = (six_pack_odds(odds) or {}).get("rows") or []
-    spread: Optional[float] = None
-    total: Optional[float] = None
-    home_favourite: Optional[bool] = None
+    spread: float | None = None
+    total: float | None = None
+    home_favourite: bool | None = None
     for row in rows:
         # values[0] spread, [1] moneyline, [2] total. The six-pack carries one row per team and no
         # ``id`` key, so there is no "closing" row to select (gap-B-139: live probe of event 11133).
@@ -259,7 +261,7 @@ def _fox_odds_override(odds: Any, home_full_name: Optional[str]) -> Optional[Dic
     }
 
 
-def _pickcenter(odds: Optional[Mapping[str, Any]]) -> List[Dict[str, Any]]:
+def _pickcenter(odds: Mapping[str, Any] | None) -> list[dict[str, Any]]:
     """The resolved line as a one-provider ``pickcenter`` array (the offline odds path)."""
     if not odds or odds.get("gameSpread") is None or odds.get("overUnder") is None:
         return []
@@ -274,7 +276,7 @@ def _pickcenter(odds: Optional[Mapping[str, Any]]) -> List[Dict[str, Any]]:
     ]
 
 
-def _events(play: Mapping[str, Any]) -> List[Mapping[str, Any]]:
+def _events(play: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     """``modalPlay.play.events[]`` -- the typed segments of one play, or ``[]`` on an admin row."""
     modal = play.get("modalPlay") if isinstance(play.get("modalPlay"), Mapping) else {}
     inner = (modal or {}).get("play") if isinstance((modal or {}).get("play"), Mapping) else {}
@@ -282,7 +284,7 @@ def _events(play: Mapping[str, Any]) -> List[Mapping[str, Any]]:
     return [e for e in events or [] if isinstance(e, Mapping)]
 
 
-def _pos(value: Any) -> Optional[int]:
+def _pos(value: Any) -> int | None:
     """One ``yardStart`` / ``yardEnd`` clamped into the 0-100 field (the end zones are -5/105)."""
     if value is None:
         return None
@@ -292,7 +294,7 @@ def _pos(value: Any) -> Optional[int]:
         return None
 
 
-def _parse_title(title: Optional[str]) -> Dict[str, Any]:
+def _parse_title(title: str | None) -> dict[str, Any]:
     """``"1st & 10 · CLE 40"`` -> down / distance / field-position side + yard line.
 
     The title is the only place Fox states down and distance. ``"4th & 6 ·  50"`` (midfield)
@@ -313,7 +315,7 @@ def _parse_title(title: Optional[str]) -> Dict[str, Any]:
     }
 
 
-def _period_of(play: Mapping[str, Any], previous: Optional[int], section_period: Optional[int]) -> Optional[int]:
+def _period_of(play: Mapping[str, Any], previous: int | None, section_period: int | None) -> int | None:
     """The period of one row, working around Fox's two period defects.
 
     A drive group is filed under the quarter it **ends** in and admin rows carry no
@@ -333,7 +335,7 @@ def _period_of(play: Mapping[str, Any], previous: Optional[int], section_period:
     return previous if previous is not None else section_period
 
 
-def _flatten(fox: Mapping[str, Any]) -> List[Dict[str, Any]]:
+def _flatten(fox: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Every play in chronological order, each carrying its drive group and repaired period.
 
     **Sorted on Fox's own play id**, which is one ascending 1..N sequence over the game. That
@@ -344,7 +346,7 @@ def _flatten(fox: Mapping[str, Any]) -> List[Dict[str, Any]]:
     and final paths are the same code (measured over 291 live snapshots plus the final of
     DET @ BUF: ids ``193...1`` live, ``1...194`` at FINAL).
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for section in (fox.get("pbp") or {}).get("sections") or []:
         if not isinstance(section, Mapping):
             continue
@@ -361,16 +363,16 @@ def _flatten(fox: Mapping[str, Any]) -> List[Dict[str, Any]]:
                     continue
                 rows.append({"order": order, "play": play, "group": group, "section_period": section_period})
     rows.sort(key=lambda r: r["order"])
-    previous: Optional[int] = None
+    previous: int | None = None
     for row in rows:
         previous = _period_of(row["play"], previous, row["section_period"])
         row["period"] = previous
     return rows
 
 
-def _drive_order(rows: Sequence[Mapping[str, Any]]) -> List[Any]:
+def _drive_order(rows: Sequence[Mapping[str, Any]]) -> list[Any]:
     """Drive group ids in chronological order (first appearance in the sorted play list)."""
-    order: List[Any] = []
+    order: list[Any] = []
     for row in rows:
         gid = row["group"].get("id")
         if gid not in order:
@@ -378,7 +380,7 @@ def _drive_order(rows: Sequence[Mapping[str, Any]]) -> List[Any]:
     return order
 
 
-def _overturned(description: str, league: str) -> Tuple[str, str, str]:
+def _overturned(description: str, league: str) -> tuple[str, str, str]:
     """``(ruling, text, call)`` for a Fox row: the play as it stands, its text in the league's ESPN form, and the
     call the replay overturned (``""`` when none).
 
@@ -412,7 +414,7 @@ _RULED_YARDS_RE = re.compile(r"(?i)\bfor (-?\d+) yards?\b")
 _RULED_SCRIMMAGE = frozenset({"3", "24", "5", "7"})
 
 
-def _ruled_play(ruling: str, type_id: str, stat_yardage: int) -> Tuple[str, int]:
+def _ruled_play(ruling: str, type_id: str, stat_yardage: int) -> tuple[str, int]:
     """A reversed scrimmage play's type and yards, read from the ruling.
 
     Fox's event on a reversed play is sometimes the CALL's (2026 game 43663: an ``INC`` event on a
@@ -440,54 +442,32 @@ _PICKED_RE = re.compile(r"\bincomplete\b.*\bintercepted by\b")
 _RAN_RE = re.compile(r"^\S+(?: \S+)? (?:rushed|scrambles) (?:to|for)\b")
 
 
-def _classify(
-    play: Mapping[str, Any],
-    events: Sequence[Mapping[str, Any]],
-    offence: Optional[str],
-    side_of: Mapping[str, str],
-    period: Optional[int],
-) -> Tuple[str, Optional[str]]:
-    """``(ESPN type id, scoring side)`` for one Fox row.
+_Classification = tuple[str, str | None]
 
-    The scoring side is **not** always the offense: a pick six, a punt or kickoff return
-    touchdown and a fumble return touchdown are scored by the other club, and typing them off
-    possession would flip their end state a hundred yards (the same defect the #540 review
-    found on a strip-sack touchdown).
-    """
-    title = str(play.get("title") or "").strip().lower()
-    description = str(play.get("playDescription") or "")
-    low = description.lower()
-    other = None if offence is None else ("home" if offence == "away" else "away")
-    if not events:
-        if "period end" in title or "end of period" in title:
-            if period == 2:
-                return "65", None
-            return ("66", None) if "end game" in low or "end of game" in low else ("2", None)
-        if "game end" in title or "end game" in low:
-            return "66", None
-        if "two minute" in title:
-            return "75", None
-        if "tv timeout" in title or "official timeout" in title:
-            return "74", None
-        if "timeout" in title:
-            return "21", None
-        if "penalty" in low:
-            # a pre-snap flag ("Delay of Game ... No Play") carries no event; ESPN types it 8
-            return "8", None
-        # a spike Fox sent without its PASS event ("GT spikes the ball.", 2026 game 42925) is still a spike
-        return ("3", None) if "spikes the ball" in low else ("2", None)
 
-    codes = {str(e.get("text") or "").upper() for e in events}
-    # Fox does NOT always emit a ``TD`` event code: 15 of the 98 touchdowns across the captured
-    # games carry only ``KICK``/``RET`` and say TOUCHDOWN in the text alone (every kickoff-return
-    # and muffed-kick score). Typing those off the codes leaves the return score as a plain
-    # Kickoff -- no ``scoringPlay``, no end state at the goal line, and the scoreboard steps on
-    # the wrong row.
-    touchdown = "TD" in codes or ("TOUCHDOWN" in description.upper() and not _NULLIFIED_RE.search(low))
-    recovered = _RECOVERED_RE.findall(description)
-    recovering = side_of.get(recovered[-1].upper()) if recovered else None
-    fumble = "fumble" in low and recovered and "overturned" not in low
+def _classify_stoppage(title: str, low: str, period: int | None) -> _Classification:
+    if "period end" in title or "end of period" in title:
+        if period == 2:
+            return "65", None
+        return ("66", None) if "end game" in low or "end of game" in low else ("2", None)
+    if "game end" in title or "end game" in low:
+        return "66", None
+    if "two minute" in title:
+        return "75", None
+    if "tv timeout" in title or "official timeout" in title:
+        return "74", None
+    if "timeout" in title:
+        return "21", None
+    if "penalty" in low:
+        # a pre-snap flag ("Delay of Game ... No Play") carries no event; ESPN types it 8
+        return "8", None
+    # a spike Fox sent without its PASS event ("GT spikes the ball.", 2026 game 42925) is still a spike
+    return ("3", None) if "spikes the ball" in low else ("2", None)
 
+
+def _classify_kick(
+    codes: set[str], low: str, touchdown: bool, offence: str | None, other: str | None
+) -> _Classification | None:
     if any(c.startswith("PAT") or "2-PT" in c or c == "2PT" for c in codes) or "two-point conversion attempt" in low:
         return "PAT", None
     if "KICK" in codes:
@@ -505,6 +485,21 @@ def _classify(
         if touchdown:
             return "38", other
         return ("18", None) if "blocked" in low else ("60", None)
+    return None
+
+
+def _classify_turnover(
+    codes: set[str],
+    description: str,
+    touchdown: bool,
+    offence: str | None,
+    other: str | None,
+    side_of: Mapping[str, str],
+) -> _Classification | None:
+    low = description.lower()
+    recovered = _RECOVERED_RE.findall(description)
+    recovering = side_of.get(recovered[-1].upper()) if recovered else None
+    fumble = "fumble" in low and recovered and "overturned" not in low
     # 2017-20 codes some picks an incompletion: "N.Tronti incomplete. INTERCEPTED by T.Pickens at MEM 1."
     # A foul on the try after a pick-six ("Conversion is good.") says "No Play" of the try, not of the pick.
     called_back = "no play" in (low.split("touchdown")[0] if "conversion is" in low else low) or "overturned" in low
@@ -514,28 +509,29 @@ def _classify(
         return "39", recovering
     if fumble:
         return ("9", None) if recovering == offence else ("29", None)
-    # before SACK: a sack in the end zone is a safety, scored by the defense
-    if "safety" in low:
-        return "20", other
-    if "SACK" in codes:
-        return "7", None
-    if "PEN" in codes and not (codes & {"RUSH", "PASS", "INC", "SACK"}):
-        # A flag on a play that still happened keeps the PLAY's ESPN type, not "Penalty":
-        # ESPN types "... rush left for 2 yards ... PENALTY on OKLA, Personal Foul, 15 yards"
-        # a Rush, and typing it Penalty drops it out of ``scrimmage_play``. Fox collapses such
-        # a row to a single ``PEN`` event and states the action only in the text, so the action
-        # is read back from there.
-        #
-        # A **wiped** play ("- No Play") stays a Penalty even though ESPN's NFL feed types it
-        # by the action: on the wiped rows Fox states only the ENFORCEMENT geometry, so taking
-        # ESPN's type means booking the enforcement as a rush gain or zeroing an incompletion
-        # that ESPN books at the penalty's yards. Measured over the 18-game NFL gate, typing
-        # them by the action cost EPA r .9738 -> .9562 (statYardage .972 -> .957); the type
-        # string agrees more often and the numbers agree less, so the numbers win.
-        from_text = None if "no play" in low else _action_from_text(low)
-        if from_text is None:
-            return "8", None
-        return (from_text, offence) if from_text == "59" else (from_text, None)
+    return None
+
+
+def _classify_penalty(low: str, offence: str | None) -> _Classification:
+    # A flag on a play that still happened keeps the PLAY's ESPN type, not "Penalty":
+    # ESPN types "... rush left for 2 yards ... PENALTY on OKLA, Personal Foul, 15 yards"
+    # a Rush, and typing it Penalty drops it out of ``scrimmage_play``. Fox collapses such
+    # a row to a single ``PEN`` event and states the action only in the text, so the action
+    # is read back from there.
+    #
+    # A **wiped** play ("- No Play") stays a Penalty even though ESPN's NFL feed types it
+    # by the action: on the wiped rows Fox states only the ENFORCEMENT geometry, so taking
+    # ESPN's type means booking the enforcement as a rush gain or zeroing an incompletion
+    # that ESPN books at the penalty's yards. Measured over the 18-game NFL gate, typing
+    # them by the action cost EPA r .9738 -> .9562 (statYardage .972 -> .957); the type
+    # string agrees more often and the numbers agree less, so the numbers win.
+    from_text = None if "no play" in low else _action_from_text(low)
+    if from_text is None:
+        return "8", None
+    return (from_text, offence) if from_text == "59" else (from_text, None)
+
+
+def _classify_scrimmage(codes: set[str], low: str, touchdown: bool, offence: str | None) -> _Classification:
     if touchdown:
         # 2017-18 has "B.Wimbush complete to N.Weishar. N.Weishar runs 12 yards for a touchdown."
         # Only up to the score: "T.McGowan runs 2 yards for a touchdown. D.Mack complete to O.Anderson." throws the try
@@ -554,9 +550,54 @@ def _classify(
     return "8", None
 
 
+def _classify(
+    play: Mapping[str, Any],
+    events: Sequence[Mapping[str, Any]],
+    offence: str | None,
+    side_of: Mapping[str, str],
+    period: int | None,
+) -> tuple[str, str | None]:
+    """``(ESPN type id, scoring side)`` for one Fox row.
+
+    The scoring side is **not** always the offense: a pick six, a punt or kickoff return
+    touchdown and a fumble return touchdown are scored by the other club, and typing them off
+    possession would flip their end state a hundred yards (the same defect the #540 review
+    found on a strip-sack touchdown).
+    """
+    title = str(play.get("title") or "").strip().lower()
+    description = str(play.get("playDescription") or "")
+    low = description.lower()
+    other = None if offence is None else ("home" if offence == "away" else "away")
+    if not events:
+        return _classify_stoppage(title, low, period)
+
+    codes = {str(e.get("text") or "").upper() for e in events}
+    # Fox does NOT always emit a ``TD`` event code: 15 of the 98 touchdowns across the captured
+    # games carry only ``KICK``/``RET`` and say TOUCHDOWN in the text alone (every kickoff-return
+    # and muffed-kick score). Typing those off the codes leaves the return score as a plain
+    # Kickoff -- no ``scoringPlay``, no end state at the goal line, and the scoreboard steps on
+    # the wrong row.
+    touchdown = "TD" in codes or ("TOUCHDOWN" in description.upper() and not _NULLIFIED_RE.search(low))
+
+    kick = _classify_kick(codes, low, touchdown, offence, other)
+    if kick is not None:
+        return kick
+    turnover = _classify_turnover(codes, description, touchdown, offence, other, side_of)
+    if turnover is not None:
+        return turnover
+    # before SACK: a sack in the end zone is a safety, scored by the defense
+    if "safety" in low:
+        return "20", other
+    if "SACK" in codes:
+        return "7", None
+    if "PEN" in codes and not (codes & {"RUSH", "PASS", "INC", "SACK"}):
+        return _classify_penalty(low, offence)
+    return _classify_scrimmage(codes, low, touchdown, offence)
+
+
 #: The action a Fox row states only in its text, for rows whose events are a bare ``PEN``.
 #: Ordered: the first pattern that matches wins.
-_TEXT_ACTIONS: Tuple[Tuple[Any, str], ...] = (
+_TEXT_ACTIONS: tuple[tuple[Any, str], ...] = (
     (re.compile(r"(?i)field goal.{0,30}\bis blocked|blocked the kick"), "18"),
     (re.compile(r"(?i)field goal.{0,30}\bis (?:no good|short|wide)"), "60"),
     (re.compile(r"(?i)field goal.{0,30}\bis good"), "59"),
@@ -570,7 +611,7 @@ _TEXT_ACTIONS: Tuple[Tuple[Any, str], ...] = (
 )
 
 
-def _action_from_text(low: str) -> Optional[str]:
+def _action_from_text(low: str) -> str | None:
     """The ESPN type a penalty-only Fox row states in its text, or None when it states none."""
     for pattern, type_id in _TEXT_ACTIONS:
         if pattern.search(low):
@@ -614,7 +655,7 @@ def _stat_yardage(
     return segment(events[0], offence_sign) if events else 0
 
 
-def _penalty(description: str, side_of: Mapping[str, str], team_ids: Mapping[str, str]) -> Optional[Dict[str, Any]]:
+def _penalty(description: str, side_of: Mapping[str, str], team_ids: Mapping[str, str]) -> dict[str, Any] | None:
     """ESPN's ``penalty`` sub-object from Fox's penalty sentence, or None when there is none."""
     match = _PENALTY_RE.search(description)
     if not match:
@@ -628,7 +669,7 @@ def _penalty(description: str, side_of: Mapping[str, str], team_ids: Mapping[str
     }
 
 
-def _down_distance_text(down: Optional[int], distance: Optional[int], spot: Optional[str]) -> Optional[str]:
+def _down_distance_text(down: int | None, distance: int | None, spot: str | None) -> str | None:
     """``"2nd & Goal at UK 3"`` -- the processor reads this only for its goal-to-go test."""
     if not down:
         return None
@@ -659,7 +700,7 @@ def _try_grammar(text: str, good: bool, two_point: bool) -> str:
     return _XP_GOOD_RE.sub("extra point is GOOD", text) if good else text
 
 
-def _fold_target(emitted: List[Dict[str, Any]], last_touchdown: int) -> Dict[str, Any]:
+def _fold_target(emitted: list[dict[str, Any]], last_touchdown: int) -> dict[str, Any]:
     """The row a point-after belongs to: the **newest touchdown**, never simply the row before it.
 
     Fox emits the try as its own row, and it is not always the row after the touchdown -- a
@@ -671,8 +712,8 @@ def _fold_target(emitted: List[Dict[str, Any]], last_touchdown: int) -> Dict[str
 
 
 def _trailing_end(
-    play: Dict[str, Any], team_ids: Mapping[str, str], home_side: str, *, live: bool = False
-) -> Dict[str, Any]:
+    play: dict[str, Any], team_ids: Mapping[str, str], home_side: str, *, live: bool = False
+) -> dict[str, Any]:
     """The end state of the one play the feed states no next snap for, from its own yardage.
 
     Fires on the last row of every final and -- the case that matters -- on the **newest row of
@@ -743,12 +784,12 @@ def _trailing_end(
     }
 
 
-def _kick_end(play: Mapping[str, Any], team_ids: Mapping[str, str], home_side: str) -> Optional[Dict[str, Any]]:
+def _kick_end(play: Mapping[str, Any], team_ids: Mapping[str, str], home_side: str) -> dict[str, Any] | None:
     """The receiving team's end state of a punt, kickoff or missed field goal, or None."""
     type_id, start = play["type"]["id"], play["start"]
     # a muffed kick the KICKING team recovers stays with it ("Fumble RECOVERED by CAR-N.Brooks")
     receiver = play.get("_recovered_by") or ("home" if start["team"]["side"] == "away" else "away")
-    to_endzone: Optional[int] = None
+    to_endzone: int | None = None
     if type_id == "60" and start["yardsToEndzone"] is not None:
         to_endzone = 100 - int(start["yardsToEndzone"])
     elif type_id in ("52", "53") and play.get("_end_pos") is not None:
@@ -766,7 +807,7 @@ def _kick_end(play: Mapping[str, Any], team_ids: Mapping[str, str], home_side: s
 
 
 def _fill_end_state(
-    plays: List[Dict[str, Any]], team_ids: Mapping[str, str], home_side: str, *, live: bool = False
+    plays: list[dict[str, Any]], team_ids: Mapping[str, str], home_side: str, *, live: bool = False
 ) -> None:
     """Fill every play's ``end`` from the **next** snap's start, across drive boundaries.
 
@@ -834,9 +875,9 @@ def _drive(
     event_id: str,
     index: int,
     group: Mapping[str, Any],
-    plays: List[Dict[str, Any]],
+    plays: list[dict[str, Any]],
     team: Mapping[str, Any],
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """One ``drives.previous[]`` / ``drives.current`` entry from a Fox drive group."""
     result = str(group.get("title") or "").strip()
     match = _DRIVE_SUBTITLE_RE.match(re.sub(r"[^\x00-\x7f]", " ", str(group.get("subtitle") or "")))
@@ -873,17 +914,475 @@ def _drive(
     }
 
 
+@dataclass(frozen=True)
+class _FoxTeams:
+    header: Mapping[str, Any]
+    event_id: str
+    espn_ids: dict[str, str]
+    fox_team: dict[str, Mapping[str, Any]]
+    side_by_fox_id: dict[str, str]
+    abbr: dict[str, str]
+    text_fixes: dict[str, str]
+    side_of: dict[str, str]
+
+
+def _team_codes(
+    fox_team: Mapping[str, Mapping[str, Any]], abbr: Mapping[str, str], text_aliases: Mapping[str, str] | None
+) -> tuple[dict[str, str], dict[str, str]]:
+    # Club codes as they appear in Fox's *text*, mapped to the abbreviation actually emitted.
+    text_fixes: dict[str, str] = {}
+    for side in ("away", "home"):
+        fox_abbr = str(fox_team[side].get("name") or "").strip().upper()
+        if fox_abbr and fox_abbr != abbr[side]:
+            text_fixes[fox_abbr] = abbr[side]
+        for alias, target_code in (text_aliases or {}).items():
+            if target_code.upper() == fox_abbr and alias.upper() != abbr[side]:
+                text_fixes[alias.upper()] = abbr[side]
+    # side lookup by every code that can name a club in the text (recovery / penalty sentences)
+    side_of: dict[str, str] = {}
+    for side in ("away", "home"):
+        for code in (str(fox_team[side].get("name") or ""), abbr[side]):
+            if code:
+                side_of[code.upper()] = side
+    for alias, target_code in (text_aliases or {}).items():
+        if target_code.upper() in side_of:
+            side_of.setdefault(alias.upper(), side_of[target_code.upper()])
+    return text_fixes, side_of
+
+
+def _resolve_fox_teams(
+    fox: Mapping[str, Any],
+    idmap_row: Mapping[str, Any],
+    team_meta: Mapping[str, Mapping[str, Any]] | None,
+    text_aliases: Mapping[str, str] | None,
+) -> _FoxTeams:
+    header = fox.get("header") if isinstance(fox.get("header"), Mapping) else None
+    left = (header or {}).get("leftTeam")
+    right = (header or {}).get("rightTeam")
+    if not isinstance(left, Mapping) or not isinstance(right, Mapping):
+        raise ValueError("fox payload carries no header with both teams")
+    event_id = _id_text(idmap_row["espn_event_id"])
+    espn_ids = {
+        "away": _id_text(idmap_row.get("away_espn_team_id")),
+        "home": _id_text(idmap_row.get("home_espn_team_id")),
+    }
+    if not (espn_ids["away"] and espn_ids["home"]):
+        raise ValueError("id-map row states no ESPN team ids: possession cannot be attributed")
+
+    fox_team = {"away": left, "home": right}
+    # Fox's own team ids are how possession is read: the drive group's entityLink points at
+    # ``.../teams/{id}``. Matching on ids rather than names is what survives "WAS" vs "WSH".
+    side_by_fox_id = {}
+    for side, team in fox_team.items():
+        fox_id = _fox_team_id(team)
+        if fox_id:
+            side_by_fox_id[fox_id] = side
+
+    meta = team_meta or {}
+    abbr = {}
+    for side in ("away", "home"):
+        fox_abbr = str(fox_team[side].get("name") or "").strip()
+        espn_abbr = (meta.get(espn_ids[side]) or {}).get("abbreviation")
+        sub = (idmap_row.get(f"{side}_team") or {}) if isinstance(idmap_row.get(f"{side}_team"), Mapping) else {}
+        abbr[side] = str(sub.get("espn_abbr") or espn_abbr or fox_abbr or "").strip() or fox_abbr
+    text_fixes, side_of = _team_codes(fox_team, abbr, text_aliases)
+    return _FoxTeams(header or {}, event_id, espn_ids, fox_team, side_by_fox_id, abbr, text_fixes, side_of)
+
+
+def _drive_scores(
+    rows: list[dict[str, Any]], order: list[Any], side_of: Mapping[str, str]
+) -> dict[Any, dict[str, int]]:
+    # running score: a drive group's ``scores[]`` is the score AFTER that drive, so a row gets
+    # the pre-drive score until the drive's own scoring play, and the post-drive score from it on
+    score_after: dict[Any, dict[str, int]] = {}
+    running = {"away": 0, "home": 0}
+    for gid in order:
+        group = next(r["group"] for r in rows if r["group"].get("id") == gid)
+        post = dict(running)
+        for entry in group.get("scores") or []:
+            score_side = side_of.get(str((entry or {}).get("title") or "").strip().upper())
+            if score_side is not None:
+                try:
+                    post[score_side] = int(entry.get("score"))
+                except (TypeError, ValueError):
+                    pass
+        score_after[gid] = post
+        running = post
+    return score_after
+
+
+def _fold_try(
+    play: Mapping[str, Any],
+    events: Sequence[Mapping[str, Any]],
+    ruling: str,
+    emitted: list[dict[str, Any]],
+    last_touchdown: int | None,
+    notes: list[str],
+) -> None:
+    # ESPN folds the try into its touchdown: same play, one text, one score step. The
+    # try is NOT always the row after the touchdown -- a timeout, a penalty on the try
+    # or a replay review sits between them -- so anchor on the newest touchdown.
+    if last_touchdown is None:
+        notes.append(f"play {play.get('id')}: point-after row with no touchdown to fold into")
+        return
+    target = _fold_target(emitted, last_touchdown)
+    low = ruling.lower()
+    codes = {str(e.get("text") or "").upper() for e in events}
+    # Fox states the outcome in the event code ("PAT - GOOD" / "2-PT CONV - NO GOOD");
+    # the text is the fall-back for the rows that carry no code at all.
+    if any("NO GOOD" in c or "FAILED" in c or "BLOCKED" in c for c in codes):
+        good = False
+    elif any(c.endswith("GOOD") for c in codes):
+        good = True
+    else:
+        good = "is good" in low or "is successful" in low or "converted" in low or "succeeds" in low
+    two = any("2-PT" in c or c == "2PT" for c in codes) or "two-point" in low or "two point" in low
+    try_label = (
+        ("Two Point Conversion Good" if good else "Two Point Attempt Failed")
+        if two
+        else ("Extra Point Good" if good else "Extra Point Missed")
+    )
+    target["pointAfterAttempt"] = {
+        "id": (62 if good else 63) if two else (61 if good else 64),
+        "text": try_label,
+        "abbreviation": try_label,
+        "value": (2 if good else 0) if two else (1 if good else 0),
+    }
+    if ruling and ruling not in target["text"]:
+        target["text"] = f"{target['text']} {_try_grammar(ruling, good, two)}"
+
+
+def _play_start(
+    play: Mapping[str, Any],
+    events: Sequence[Mapping[str, Any]],
+    type_id: str,
+    call: str,
+    offence: str,
+    teams: _FoxTeams,
+) -> dict[str, Any]:
+    side_of, espn_ids = teams.side_of, teams.espn_ids
+    title = _parse_title(play.get("title"))
+    is_kick = type_id in ("53", "32") or (type_id == "8" and bool(_KICK_CALL_RE.search(call)))
+    # ESPN credits a kickoff to the KICKING team (the processor flips it back with
+    # ``kickoff_vec``); Fox's drive group names the RECEIVING team.
+    start_side = ("home" if offence == "away" else "away") if is_kick else offence
+    start_pos = _pos(events[0].get("yardStart")) if events else None
+    to_endzone = None
+    if start_pos is not None:
+        to_endzone = (100 - start_pos) if start_side == "away" else start_pos
+    elif type_id == "8" and title["yard_line"] is not None:
+        # an event-less penalty states its spot only in the title ("4th & 5 · DAL 10")
+        owner = side_of.get(str(title["side"] or "").upper())
+        to_endzone = 100 - title["yard_line"] if owner == start_side else title["yard_line"]
+        start_pos = (100 - to_endzone) if start_side == "away" else to_endzone
+    down = 0 if is_kick else (title["down"] or 0)
+    distance = 0 if is_kick else (title["distance"] if title["distance"] is not None else 0)
+    return {
+        "down": down,
+        "distance": distance,
+        "yardLine": None if start_pos is None else 100 - start_pos,
+        "yardsToEndzone": to_endzone,
+        "downDistanceText": _down_distance_text(down, distance, str(play.get("title") or "").split("·")[-1].strip()),
+        "team": {"id": espn_ids[start_side], "side": start_side},
+    }
+
+
+@dataclass(frozen=True)
+class _FoxCall:
+    events: Sequence[Mapping[str, Any]]
+    offence: str
+    ruling: str
+    description: str
+    call: str
+    type_id: str
+    scoring_side: str | None
+
+
+def _project_fox_play(
+    row: dict[str, Any],
+    decision: _FoxCall,
+    teams: _FoxTeams,
+    play_types: Mapping[str, tuple[str, str | None]],
+    order: list[Any],
+    score_after: dict[Any, dict[str, int]],
+    scored_groups: set,
+) -> tuple[dict[str, Any], str]:
+    play, period, gid = row["play"], row["period"], row["group"].get("id")
+    side_of, espn_ids, event_id = teams.side_of, teams.espn_ids, teams.event_id
+    events, ruling, description, call = decision.events, decision.ruling, decision.description, decision.call
+    type_id, scoring_side = decision.type_id, decision.scoring_side
+    ruled = {**play, "playDescription": ruling}
+    label, abbreviation = play_types[type_id]
+    start = _play_start(play, events, type_id, call, decision.offence, teams)
+    start_side = start["team"]["side"]
+    offence_sign = 1 if start_side == "away" else -1
+    stat_yardage = _stat_yardage(ruled, events, type_id, offence_sign, offence_sign)
+    if call:
+        type_id, stat_yardage = _ruled_play(ruling, type_id, stat_yardage)
+        label, abbreviation = play_types[type_id]
+        scoring_side = scoring_side if type_id not in _RULED_SCRIMMAGE else None
+    if gid in scored_groups or (scoring_side is not None) or type_id == "20":
+        scored_groups.add(gid)
+        score = score_after[gid]
+    else:
+        score = score_after[order[order.index(gid) - 1]] if order.index(gid) else {"away": 0, "home": 0}
+    shown = type_id
+    told = ruling.lower()
+    if (
+        type_id in ("29", "39")
+        and "80" in play_types
+        and "sacked at" in told
+        and "no play" not in told
+        and "safety" not in told
+    ):
+        # ESPN's NFL feed books a sack whose fumble the defense recovers, or returns for a score, as "Sack Opp
+        # Fumble Recovery" (2025-26: all 133); the processor folds it back by possession, like the Shield adapter.
+        # A No Play or a safety is not a recovery the processor can fold by possession, so it keeps its 29.
+        shown = "80"
+        label, abbreviation = play_types[shown]
+    espn_play: dict[str, Any] = {
+        "id": f"{event_id}{row['order']:04d}",
+        "sequenceNumber": str(row["order"]),
+        "type": {"id": shown, "text": label, "abbreviation": abbreviation},
+        "text": description,
+        "awayScore": score["away"],
+        "homeScore": score["home"],
+        "period": {"number": period},
+        "clock": {"displayValue": _clock(play.get("timeOfPlay"))},
+        "scoringPlay": scoring_side is not None,
+        "priority": scoring_side is not None,
+        "statYardage": stat_yardage,
+        "start": start,
+        "end": {},
+        "_scoring_side": scoring_side,
+        "_end_pos": _pos(events[-1].get("yardEnd")) if events else None,
+        "_no_handover": "no play" in told or "safety" in told,
+        "_recovered_by": side_of.get(_RECOVERED_RE.findall(ruling)[-1].upper())
+        if _RECOVERED_RE.search(ruling)
+        else None,
+    }
+    penalty = _penalty(ruling, side_of, espn_ids)
+    if penalty:
+        espn_play["penalty"] = penalty
+    if scoring_side is not None:
+        kind = "Field Goal" if type_id == "59" else ("Safety" if type_id == "20" else "Touchdown")
+        espn_play["scoringType"] = {"displayName": kind, "name": kind.lower().replace(" ", "-")}
+    return espn_play, type_id
+
+
+def _project_fox_rows(
+    rows: list[dict[str, Any]],
+    teams: _FoxTeams,
+    league: str,
+    play_types: Mapping[str, tuple[str, str | None]],
+    order: list[Any],
+    notes: list[str],
+) -> tuple[list[dict[str, Any]], list[Any]]:
+    side_by_fox_id, side_of, text_fixes = teams.side_by_fox_id, teams.side_of, teams.text_fixes
+    score_after = _drive_scores(rows, order, side_of)
+    emitted: list[dict[str, Any]] = []
+    group_of_play: list[Any] = []
+    last_touchdown: int | None = None
+    scored_groups: set = set()
+    driveless_rows = 0
+    regrouped_rows = 0
+    turnover_group: Any = None
+    for row in rows:
+        play, group, period = row["play"], row["group"], row["period"]
+        gid = group.get("id")
+        offence = side_by_fox_id.get(_fox_team_id(group.get("entityLink")) or "")
+        if offence is None:
+            offence = emitted[-1]["start"]["team"]["side"] if emitted else "away"
+            driveless_rows += 1
+        if gid == turnover_group and offence is not None:
+            offence = "home" if offence == "away" else "away"
+            regrouped_rows += 1
+        events = _events(play)
+        ruling, description, call = _overturned(_text(play.get("playDescription"), text_fixes), league)
+        ruled = {**play, "playDescription": ruling}
+        type_id, scoring_side = _classify(ruled, events, offence, side_of, period)
+
+        if type_id == "PAT":
+            _fold_try(play, events, ruling, emitted, last_touchdown, notes)
+            continue
+
+        decision = _FoxCall(events, offence, ruling, description, call, type_id, scoring_side)
+        espn_play, type_id = _project_fox_play(row, decision, teams, play_types, order, score_after, scored_groups)
+        emitted.append(espn_play)
+        group_of_play.append(gid)
+        if type_id in _TOUCHDOWN_TYPES:
+            last_touchdown = len(emitted) - 1
+        if type_id in _CHANGES_POSSESSION and "no play" not in ruling.lower():
+            # a nullified play hands the ball to nobody, so it must not flip the rows Fox filed
+            # after it in the same drive group
+            turnover_group = gid
+
+    if driveless_rows:
+        notes.append(f"{driveless_rows} plays sit in a drive group naming no team: possession carried forward")
+    if regrouped_rows:
+        notes.append(
+            f"{regrouped_rows} plays sit in the drive group of the possession that just ended "
+            "(Fox groups the receiving team's first stoppage there): possession flipped"
+        )
+    return emitted, group_of_play
+
+
+def _complete_fox_plays(emitted: list[dict[str, Any]], teams: _FoxTeams) -> None:
+    header, espn_ids = teams.header, teams.espn_ids
+    # Admin rows carry no state of their own; ESPN gives them the *next* snap's spot. Period-end
+    # rows instead get down/distance 0, exactly as ESPN's own End of Half / End of Game rows do:
+    # copying the previous snap's state makes ``nfl_pbp``'s duplicate-text filter drop that snap.
+    for index, play in enumerate(emitted):
+        if play["type"]["text"] not in _STOPPAGE:
+            continue
+        nxt = next((p for p in emitted[index + 1 :] if p["type"]["text"] not in _STOPPAGE), None)
+        prv = next((p for p in reversed(emitted[:index]) if p["type"]["text"] not in _STOPPAGE), None)
+        source = nxt or prv
+        if source is None:
+            continue
+        period_end = play["type"]["id"] in ("2", "65", "66", "79")
+        play["start"] = {
+            "down": 0 if period_end else source["start"]["down"],
+            "distance": 0 if period_end else source["start"]["distance"],
+            "yardLine": source["start"]["yardLine"],
+            "yardsToEndzone": source["start"]["yardsToEndzone"],
+            "downDistanceText": None if period_end else source["start"]["downDistanceText"],
+            "team": dict(source["start"]["team"]),
+        }
+
+    _fill_end_state(emitted, espn_ids, "home", live=(header or {}).get("eventStatus") in (1, 2))
+    for play in emitted:
+        play["start"]["team"].pop("side", None)
+        play.pop("_scoring_side", None)
+        play.pop("_end_pos", None)
+        play.pop("_no_handover", None)
+        play.pop("_recovered_by", None)
+
+
+def _fox_competitors(
+    teams: _FoxTeams, meta: Mapping[str, Mapping[str, Any]], espn_uid_league: str, final: bool
+) -> list[dict[str, Any]]:
+    header, espn_ids, fox_team, abbr = teams.header, teams.espn_ids, teams.fox_team, teams.abbr
+    colours = {
+        "away": (_hex_colour((header or {}).get("leftColor")), _hex_colour((header or {}).get("alternateLeftColor"))),
+        "home": (_hex_colour((header or {}).get("rightColor")), _hex_colour((header or {}).get("alternateRightColor"))),
+    }
+    return [
+        _competitor(
+            side,
+            order_index,
+            espn_ids[side],
+            fox_team[side],
+            abbr[side],
+            meta.get(espn_ids[side]) or {},
+            espn_uid_league,
+            colours[side],
+            final=final,
+        )
+        for order_index, side in enumerate(("home", "away"))
+    ]
+
+
+def _assemble_drives(
+    rows: list[dict[str, Any]],
+    order: list[Any],
+    emitted: list[dict[str, Any]],
+    group_of_play: list[Any],
+    teams: _FoxTeams,
+    competitors: list[dict[str, Any]],
+    final: bool,
+    notes: list[str],
+) -> dict[str, Any]:
+    side_by_fox_id, event_id = teams.side_by_fox_id, teams.event_id
+    drives: list[dict[str, Any]] = []
+    grouped: dict[Any, list[dict[str, Any]]] = {}
+    for gid, play in zip(group_of_play, emitted):
+        grouped.setdefault(gid, []).append(play)
+    for index, gid in enumerate([g for g in order if grouped.get(g)], start=1):
+        plays = grouped[gid]
+        group = next(r["group"] for r in rows if r["group"].get("id") == gid)
+        side = side_by_fox_id.get(_fox_team_id(group.get("entityLink")) or "") or "away"
+        team = next(c["team"] for c in competitors if c["homeAway"] == side)
+        drives.append(_drive(event_id, index, group, plays, team))
+    current: dict[str, Any] | None = None
+    if drives and not final:
+        # a live payload's last drive is still open. Fox even says so in its title
+        # ("CURRENT - BALL ON DET 22"); it becomes ``drives.current`` so Game on Paper renders
+        # it as the current drive, and it states no outcome whatever the title claims.
+        current = drives.pop()
+        current["result"] = current["shortDisplayResult"] = current["displayResult"] = "In Progress"
+        current["isScore"] = False
+        notes.append("game is not final: the open drive was moved to drives.current")
+    return {"previous": drives, **({"current": current} if current else {})}
+
+
+def _summary_payload(
+    teams: _FoxTeams,
+    espn_uid_league: str,
+    idmap_row: Mapping[str, Any],
+    odds: Mapping[str, Any] | None,
+    competitors: list[dict[str, Any]],
+    drives: dict[str, Any],
+    emitted: list[dict[str, Any]],
+) -> dict[str, Any]:
+    header, event_id = teams.header, teams.event_id
+    return {
+        "boxscore": {"teams": [], "players": []},
+        "format": {"regulation": {"periods": 4}},
+        "gameInfo": {"venue": {}, "attendance": None},
+        "drives": drives,
+        "leaders": [],
+        "broadcasts": [],
+        "predictor": {},
+        "pickcenter": _pickcenter(odds),
+        "againstTheSpread": [],
+        "odds": [],
+        "winprobability": [],
+        "header": {
+            "id": event_id,
+            "uid": f"s:20~l:{espn_uid_league}~e:{event_id}",
+            "season": {
+                "year": idmap_row.get("season") or _season_from(header),
+                "type": idmap_row.get("season_type") or 2,
+            },
+            "week": idmap_row.get("week"),
+            "timeValid": True,
+            "competitions": [
+                {
+                    "id": event_id,
+                    "uid": f"s:20~l:{espn_uid_league}~e:{event_id}~c:{event_id}",
+                    "date": (header or {}).get("eventTime"),
+                    "neutralSite": bool(idmap_row.get("neutral_site") or False),
+                    "conferenceCompetition": False,
+                    "boxscoreAvailable": False,
+                    "commentaryAvailable": False,
+                    "liveAvailable": False,
+                    "onWatchESPN": False,
+                    "recent": False,
+                    "boxscoreSource": "none",
+                    "playByPlaySource": "full",
+                    "status": _status(header or {}, emitted),
+                    "competitors": competitors,
+                }
+            ],
+        },
+        "scoringPlays": [],
+        "videos": [],
+        "standings": {},
+    }
+
+
 def _fox_to_espn_summary(
     fox: Mapping[str, Any],
     idmap_row: Mapping[str, Any],
     *,
     league: str,
-    play_types: Mapping[str, Tuple[str, Optional[str]]],
+    play_types: Mapping[str, tuple[str, str | None]],
     espn_uid_league: str,
-    team_meta: Optional[Mapping[str, Mapping[str, Any]]] = None,
-    text_aliases: Optional[Mapping[str, str]] = None,
-    odds: Optional[Mapping[str, Any]] = None,
-) -> Tuple[Dict[str, Any], List[str]]:
+    team_meta: Mapping[str, Mapping[str, Any]] | None = None,
+    text_aliases: Mapping[str, str] | None = None,
+    odds: Mapping[str, Any] | None = None,
+) -> tuple[dict[str, Any], list[str]]:
     """Project one Fox Bifrost game (final or in progress) onto an ESPN-summary-shaped dict.
 
     Args:
@@ -932,448 +1431,16 @@ def _fox_to_espn_summary(
             row = {"espn_event_id": "401872922", "home_espn_team_id": "30", "away_espn_team_id": "5"}
             summary, notes = _fox_nfl_to_espn_summary(fox, row)
     """
-    header = fox.get("header") if isinstance(fox.get("header"), Mapping) else None
-    left = (header or {}).get("leftTeam")
-    right = (header or {}).get("rightTeam")
-    if not isinstance(left, Mapping) or not isinstance(right, Mapping):
-        raise ValueError("fox payload carries no header with both teams")
-    event_id = _id_text(idmap_row["espn_event_id"])
-    espn_ids = {
-        "away": _id_text(idmap_row.get("away_espn_team_id")),
-        "home": _id_text(idmap_row.get("home_espn_team_id")),
-    }
-    if not (espn_ids["away"] and espn_ids["home"]):
-        raise ValueError("id-map row states no ESPN team ids: possession cannot be attributed")
-    notes: List[str] = []
-
-    fox_team = {"away": left, "home": right}
-    # Fox's own team ids are how possession is read: the drive group's entityLink points at
-    # ``.../teams/{id}``. Matching on ids rather than names is what survives "WAS" vs "WSH".
-    side_by_fox_id = {}
-    for side, team in fox_team.items():
-        fox_id = _fox_team_id(team)
-        if fox_id:
-            side_by_fox_id[fox_id] = side
-
-    meta = team_meta or {}
-    abbr = {}
-    for side in ("away", "home"):
-        fox_abbr = str(fox_team[side].get("name") or "").strip()
-        espn_abbr = (meta.get(espn_ids[side]) or {}).get("abbreviation")
-        sub = (idmap_row.get(f"{side}_team") or {}) if isinstance(idmap_row.get(f"{side}_team"), Mapping) else {}
-        abbr[side] = str(sub.get("espn_abbr") or espn_abbr or fox_abbr or "").strip() or fox_abbr
-    # Club codes as they appear in Fox's *text*, mapped to the abbreviation actually emitted.
-    text_fixes: Dict[str, str] = {}
-    for side in ("away", "home"):
-        fox_abbr = str(fox_team[side].get("name") or "").strip().upper()
-        if fox_abbr and fox_abbr != abbr[side]:
-            text_fixes[fox_abbr] = abbr[side]
-        for alias, target_code in (text_aliases or {}).items():
-            if target_code.upper() == fox_abbr and alias.upper() != abbr[side]:
-                text_fixes[alias.upper()] = abbr[side]
-    # side lookup by every code that can name a club in the text (recovery / penalty sentences)
-    side_of: Dict[str, str] = {}
-    for side in ("away", "home"):
-        for code in (str(fox_team[side].get("name") or ""), abbr[side]):
-            if code:
-                side_of[code.upper()] = side
-    for alias, target_code in (text_aliases or {}).items():
-        if target_code.upper() in side_of:
-            side_of.setdefault(alias.upper(), side_of[target_code.upper()])
-
+    teams = _resolve_fox_teams(fox, idmap_row, team_meta, text_aliases)
+    notes: list[str] = []
     rows = _flatten(fox)
     if not rows:
         raise ValueError("fox payload carries no plays")
-
-    # running score: a drive group's ``scores[]`` is the score AFTER that drive, so a row gets
-    # the pre-drive score until the drive's own scoring play, and the post-drive score from it on
     order = _drive_order(rows)
-    score_after: Dict[Any, Dict[str, int]] = {}
-    running = {"away": 0, "home": 0}
-    for gid in order:
-        group = next(r["group"] for r in rows if r["group"].get("id") == gid)
-        post = dict(running)
-        for entry in group.get("scores") or []:
-            score_side = side_of.get(str((entry or {}).get("title") or "").strip().upper())
-            if score_side is not None:
-                try:
-                    post[score_side] = int(entry.get("score"))
-                except (TypeError, ValueError):
-                    pass
-        score_after[gid] = post
-        running = post
-
-    emitted: List[Dict[str, Any]] = []
-    group_of_play: List[Any] = []
-    last_touchdown: Optional[int] = None
-    scored_groups: set = set()
-    driveless_rows = 0
-    regrouped_rows = 0
-    turnover_group: Any = None
-    for row in rows:
-        play, group, period = row["play"], row["group"], row["period"]
-        gid = group.get("id")
-        offence = side_by_fox_id.get(_fox_team_id(group.get("entityLink")) or "")
-        if offence is None:
-            offence = emitted[-1]["start"]["team"]["side"] if emitted else "away"
-            driveless_rows += 1
-        if gid == turnover_group and offence is not None:
-            offence = "home" if offence == "away" else "away"
-            regrouped_rows += 1
-        events = _events(play)
-        ruling, description, call = _overturned(_text(play.get("playDescription"), text_fixes), league)
-        ruled = {**play, "playDescription": ruling}
-        type_id, scoring_side = _classify(ruled, events, offence, side_of, period)
-
-        if type_id == "PAT":
-            # ESPN folds the try into its touchdown: same play, one text, one score step. The
-            # try is NOT always the row after the touchdown -- a timeout, a penalty on the try
-            # or a replay review sits between them -- so anchor on the newest touchdown.
-            if last_touchdown is None:
-                notes.append(f"play {play.get('id')}: point-after row with no touchdown to fold into")
-                continue
-            target = _fold_target(emitted, last_touchdown)
-            low = ruling.lower()
-            codes = {str(e.get("text") or "").upper() for e in events}
-            # Fox states the outcome in the event code ("PAT - GOOD" / "2-PT CONV - NO GOOD");
-            # the text is the fall-back for the rows that carry no code at all.
-            if any("NO GOOD" in c or "FAILED" in c or "BLOCKED" in c for c in codes):
-                good = False
-            elif any(c.endswith("GOOD") for c in codes):
-                good = True
-            else:
-                good = "is good" in low or "is successful" in low or "converted" in low or "succeeds" in low
-            two = any("2-PT" in c or c == "2PT" for c in codes) or "two-point" in low or "two point" in low
-            try_label = (
-                ("Two Point Conversion Good" if good else "Two Point Attempt Failed")
-                if two
-                else ("Extra Point Good" if good else "Extra Point Missed")
-            )
-            target["pointAfterAttempt"] = {
-                "id": (62 if good else 63) if two else (61 if good else 64),
-                "text": try_label,
-                "abbreviation": try_label,
-                "value": (2 if good else 0) if two else (1 if good else 0),
-            }
-            if ruling and ruling not in target["text"]:
-                target["text"] = f"{target['text']} {_try_grammar(ruling, good, two)}"
-            continue
-
-        label, abbreviation = play_types[type_id]
-        title = _parse_title(play.get("title"))
-        is_kick = type_id in ("53", "32") or (type_id == "8" and bool(_KICK_CALL_RE.search(call)))
-        # ESPN credits a kickoff to the KICKING team (the processor flips it back with
-        # ``kickoff_vec``); Fox's drive group names the RECEIVING team.
-        start_side = ("home" if offence == "away" else "away") if is_kick else offence
-        start_pos = _pos(events[0].get("yardStart")) if events else None
-        to_endzone = None
-        if start_pos is not None:
-            to_endzone = (100 - start_pos) if start_side == "away" else start_pos
-        elif type_id == "8" and title["yard_line"] is not None:
-            # an event-less penalty states its spot only in the title ("4th & 5 · DAL 10")
-            owner = side_of.get(str(title["side"] or "").upper())
-            to_endzone = 100 - title["yard_line"] if owner == start_side else title["yard_line"]
-            start_pos = (100 - to_endzone) if start_side == "away" else to_endzone
-        down = 0 if is_kick else (title["down"] or 0)
-        distance = 0 if is_kick else (title["distance"] if title["distance"] is not None else 0)
-        offence_sign = 1 if start_side == "away" else -1
-        stat_yardage = _stat_yardage(ruled, events, type_id, offence_sign, offence_sign)
-        if call:
-            type_id, stat_yardage = _ruled_play(ruling, type_id, stat_yardage)
-            label, abbreviation = play_types[type_id]
-            scoring_side = scoring_side if type_id not in _RULED_SCRIMMAGE else None
-        if gid in scored_groups or (scoring_side is not None) or type_id == "20":
-            scored_groups.add(gid)
-            score = score_after[gid]
-        else:
-            score = score_after[order[order.index(gid) - 1]] if order.index(gid) else {"away": 0, "home": 0}
-        shown = type_id
-        told = ruling.lower()
-        if (
-            type_id in ("29", "39")
-            and "80" in play_types
-            and "sacked at" in told
-            and "no play" not in told
-            and "safety" not in told
-        ):
-            # ESPN's NFL feed books a sack whose fumble the defense recovers, or returns for a score, as "Sack Opp
-            # Fumble Recovery" (2025-26: all 133); the processor folds it back by possession, like the Shield adapter.
-            # A No Play or a safety is not a recovery the processor can fold by possession, so it keeps its 29.
-            shown = "80"
-            label, abbreviation = play_types[shown]
-        espn_play: Dict[str, Any] = {
-            "id": f"{event_id}{row['order']:04d}",
-            "sequenceNumber": str(row["order"]),
-            "type": {"id": shown, "text": label, "abbreviation": abbreviation},
-            "text": description,
-            "awayScore": score["away"],
-            "homeScore": score["home"],
-            "period": {"number": period},
-            "clock": {"displayValue": _clock(play.get("timeOfPlay"))},
-            "scoringPlay": scoring_side is not None,
-            "priority": scoring_side is not None,
-            "statYardage": stat_yardage,
-            "start": {
-                "down": down,
-                "distance": distance,
-                "yardLine": None if start_pos is None else 100 - start_pos,
-                "yardsToEndzone": to_endzone,
-                "downDistanceText": _down_distance_text(
-                    down, distance, str(play.get("title") or "").split("·")[-1].strip()
-                ),
-                "team": {"id": espn_ids[start_side], "side": start_side},
-            },
-            "end": {},
-            "_scoring_side": scoring_side,
-            "_end_pos": _pos(events[-1].get("yardEnd")) if events else None,
-            "_no_handover": "no play" in told or "safety" in told,
-            "_recovered_by": side_of.get(_RECOVERED_RE.findall(ruling)[-1].upper())
-            if _RECOVERED_RE.search(ruling)
-            else None,
-        }
-        penalty = _penalty(ruling, side_of, espn_ids)
-        if penalty:
-            espn_play["penalty"] = penalty
-        if scoring_side is not None:
-            kind = "Field Goal" if type_id == "59" else ("Safety" if type_id == "20" else "Touchdown")
-            espn_play["scoringType"] = {"displayName": kind, "name": kind.lower().replace(" ", "-")}
-        emitted.append(espn_play)
-        group_of_play.append(gid)
-        if type_id in _TOUCHDOWN_TYPES:
-            last_touchdown = len(emitted) - 1
-        if type_id in _CHANGES_POSSESSION and "no play" not in ruling.lower():
-            # a nullified play hands the ball to nobody, so it must not flip the rows Fox filed
-            # after it in the same drive group
-            turnover_group = gid
-
-    if driveless_rows:
-        notes.append(f"{driveless_rows} plays sit in a drive group naming no team: possession carried forward")
-    if regrouped_rows:
-        notes.append(
-            f"{regrouped_rows} plays sit in the drive group of the possession that just ended "
-            "(Fox groups the receiving team's first stoppage there): possession flipped"
-        )
-
-    # Admin rows carry no state of their own; ESPN gives them the *next* snap's spot. Period-end
-    # rows instead get down/distance 0, exactly as ESPN's own End of Half / End of Game rows do:
-    # copying the previous snap's state makes ``nfl_pbp``'s duplicate-text filter drop that snap.
-    for index, play in enumerate(emitted):
-        if play["type"]["text"] not in _STOPPAGE:
-            continue
-        nxt = next((p for p in emitted[index + 1 :] if p["type"]["text"] not in _STOPPAGE), None)
-        prv = next((p for p in reversed(emitted[:index]) if p["type"]["text"] not in _STOPPAGE), None)
-        source = nxt or prv
-        if source is None:
-            continue
-        period_end = play["type"]["id"] in ("2", "65", "66", "79")
-        play["start"] = {
-            "down": 0 if period_end else source["start"]["down"],
-            "distance": 0 if period_end else source["start"]["distance"],
-            "yardLine": source["start"]["yardLine"],
-            "yardsToEndzone": source["start"]["yardsToEndzone"],
-            "downDistanceText": None if period_end else source["start"]["downDistanceText"],
-            "team": dict(source["start"]["team"]),
-        }
-
-    _fill_end_state(emitted, espn_ids, "home", live=(header or {}).get("eventStatus") in (1, 2))
-    for play in emitted:
-        play["start"]["team"].pop("side", None)
-        play.pop("_scoring_side", None)
-        play.pop("_end_pos", None)
-        play.pop("_no_handover", None)
-        play.pop("_recovered_by", None)
-
-    colours = {
-        "away": (_hex_colour((header or {}).get("leftColor")), _hex_colour((header or {}).get("alternateLeftColor"))),
-        "home": (_hex_colour((header or {}).get("rightColor")), _hex_colour((header or {}).get("alternateRightColor"))),
-    }
-    final = (header or {}).get("eventStatus") == 3
-    competitors = [
-        _competitor(
-            side,
-            order_index,
-            espn_ids[side],
-            fox_team[side],
-            abbr[side],
-            meta.get(espn_ids[side]) or {},
-            espn_uid_league,
-            colours[side],
-            final=final,
-        )
-        for order_index, side in enumerate(("home", "away"))
-    ]
-    drives: List[Dict[str, Any]] = []
-    grouped: Dict[Any, List[Dict[str, Any]]] = {}
-    for gid, play in zip(group_of_play, emitted):
-        grouped.setdefault(gid, []).append(play)
-    for index, gid in enumerate([g for g in order if grouped.get(g)], start=1):
-        plays = grouped[gid]
-        group = next(r["group"] for r in rows if r["group"].get("id") == gid)
-        side = side_by_fox_id.get(_fox_team_id(group.get("entityLink")) or "") or "away"
-        team = next(c["team"] for c in competitors if c["homeAway"] == side)
-        drives.append(_drive(event_id, index, group, plays, team))
-    current: Optional[Dict[str, Any]] = None
-    if drives and not final:
-        # a live payload's last drive is still open. Fox even says so in its title
-        # ("CURRENT - BALL ON DET 22"); it becomes ``drives.current`` so Game on Paper renders
-        # it as the current drive, and it states no outcome whatever the title claims.
-        current = drives.pop()
-        current["result"] = current["shortDisplayResult"] = current["displayResult"] = "In Progress"
-        current["isScore"] = False
-        notes.append("game is not final: the open drive was moved to drives.current")
-
-    summary = {
-        "boxscore": {"teams": [], "players": []},
-        "format": {"regulation": {"periods": 4}},
-        "gameInfo": {"venue": {}, "attendance": None},
-        "drives": {"previous": drives, **({"current": current} if current else {})},
-        "leaders": [],
-        "broadcasts": [],
-        "predictor": {},
-        "pickcenter": _pickcenter(odds),
-        "againstTheSpread": [],
-        "odds": [],
-        "winprobability": [],
-        "header": {
-            "id": event_id,
-            "uid": f"s:20~l:{espn_uid_league}~e:{event_id}",
-            "season": {
-                "year": idmap_row.get("season") or _season_from(header),
-                "type": idmap_row.get("season_type") or 2,
-            },
-            "week": idmap_row.get("week"),
-            "timeValid": True,
-            "competitions": [
-                {
-                    "id": event_id,
-                    "uid": f"s:20~l:{espn_uid_league}~e:{event_id}~c:{event_id}",
-                    "date": (header or {}).get("eventTime"),
-                    "neutralSite": bool(idmap_row.get("neutral_site") or False),
-                    "conferenceCompetition": False,
-                    "boxscoreAvailable": False,
-                    "commentaryAvailable": False,
-                    "liveAvailable": False,
-                    "onWatchESPN": False,
-                    "recent": False,
-                    "boxscoreSource": "none",
-                    "playByPlaySource": "full",
-                    "status": _status(header or {}, emitted),
-                    "competitors": competitors,
-                }
-            ],
-        },
-        "scoringPlays": [],
-        "videos": [],
-        "standings": {},
-    }
+    emitted, group_of_play = _project_fox_rows(rows, teams, league, play_types, order, notes)
+    _complete_fox_plays(emitted, teams)
+    final = teams.header.get("eventStatus") == 3
+    competitors = _fox_competitors(teams, team_meta or {}, espn_uid_league, final)
+    drives = _assemble_drives(rows, order, emitted, group_of_play, teams, competitors, final, notes)
+    summary = _summary_payload(teams, espn_uid_league, idmap_row, odds, competitors, drives, emitted)
     return summary, notes
-
-
-def _season_from(header: Optional[Mapping[str, Any]]) -> Optional[int]:
-    """The season year off ``eventTime`` when the id-map row states none (August rolls forward)."""
-    match = re.match(r"(\d{4})-(\d{2})", str((header or {}).get("eventTime") or ""))
-    if not match:
-        return None
-    year, month = int(match.group(1)), int(match.group(2))
-    return year if month >= 8 else year - 1
-
-
-def _hex_colour(value: Any) -> Optional[str]:
-    """Fox's ``"1, 164, 31, 53"`` (alpha, r, g, b) -> ``"a41f35"``, or None.
-
-    The only color any Fox payload states. It matters for college football, where there is no
-    ESPN franchise table to read one from and Game on Paper styles the header with it.
-    """
-    parts = [part.strip() for part in str(value or "").split(",")]
-    if len(parts) != 4 or not all(part.isdigit() for part in parts):
-        return None
-    red, green, blue = (int(part) for part in parts[1:])
-    return f"{red:02x}{green:02x}{blue:02x}" if max(red, green, blue) <= 255 else None
-
-
-def _competitor(
-    side: str,
-    order: int,
-    espn_team_id: str,
-    fox_team: Mapping[str, Any],
-    abbreviation: str,
-    meta: Mapping[str, Any],
-    espn_uid_league: str,
-    colours: Tuple[Optional[str], Optional[str]] = (None, None),
-    *,
-    final: bool = True,
-) -> Dict[str, Any]:
-    """One ``header.competitions[0].competitors[]`` entry, home first.
-
-    ``team.name`` is the mascot and it must not be empty: the processor charges a ``Timeout``
-    row to whichever club's name parts the text contains, and ``""`` is contained in every
-    string, so an empty mascot charges every timeout to both clubs (and moved WP on 167/185
-    plays when it last happened).
-    """
-    location = str(fox_team.get("stackedNameTop") or "").strip()
-    mascot = str(fox_team.get("stackedNameBottom") or fox_team.get("longName") or "").strip()
-    mascot = mascot or location or abbreviation
-    location = location or mascot
-    try:
-        score = int(fox_team.get("score") or 0)
-    except (TypeError, ValueError):
-        score = 0
-    return {
-        "id": str(espn_team_id),
-        "uid": f"s:20~l:{espn_uid_league}~t:{espn_team_id}",
-        "order": order,
-        "homeAway": side,
-        # Fox reads ``isLoser: false`` for BOTH clubs on every live poll; only a final has a winner
-        "winner": bool(final and fox_team.get("isLoser") is False and fox_team.get("score") is not None),
-        "team": {
-            "id": str(espn_team_id),
-            "uid": f"s:20~l:{espn_uid_league}~t:{espn_team_id}",
-            "location": location,
-            "name": mascot,
-            "nickname": mascot,
-            "abbreviation": abbreviation,
-            "displayName": str(fox_team.get("imageAltText") or f"{location} {mascot}").strip(),
-            "shortDisplayName": mascot,
-            "color": meta.get("color") or colours[0],
-            "alternateColor": meta.get("alternateColor") or colours[1],
-            "logos": [],
-        },
-        "score": str(score),
-        "linescores": [],
-        "record": [],
-    }
-
-
-_STATUS_BY_FOX: dict[int | None, tuple[str, str, str, bool]] = {
-    3: ("3", "STATUS_FINAL", "post", True),
-    2: ("2", "STATUS_IN_PROGRESS", "in", False),
-    1: ("2", "STATUS_IN_PROGRESS", "in", False),
-}
-
-
-def _status(header: Mapping[str, Any], plays: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
-    """``header.competitions[0].status`` from Fox's ``eventStatus`` + ``statusLine``.
-
-    Fox's own ``statusLine`` ("FINAL", "4TH 1:48") is the only human detail it gives, and Game
-    on Paper renders it verbatim. ``eventStatus`` 1 and 2 are both "in progress" -- a scheduled
-    game never reaches here, because it carries no ``pbp``.
-    """
-    status = header.get("eventStatus")
-    type_id, name, state, completed = _STATUS_BY_FOX.get(status, ("2", "STATUS_IN_PROGRESS", "in", False))
-    detail = str(header.get("statusLine") or ("Final" if completed else "In Progress")).strip()
-    last = plays[-1] if plays else {}
-    return {
-        "clock": 0.0,
-        "displayClock": (last.get("clock") or {}).get("displayValue", "0:00"),
-        "period": (last.get("period") or {}).get("number") or 0,
-        "type": {
-            "id": type_id,
-            "name": name,
-            "state": state,
-            "completed": completed,
-            "description": "Final" if completed else "In Progress",
-            "detail": detail,
-            "shortDetail": detail,
-        },
-        "foxEventStatus": status,
-    }

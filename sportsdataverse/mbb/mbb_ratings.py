@@ -127,7 +127,7 @@ Ported behavior (``RatingUtils.ts`` anchors):
   :func:`build_productivity` -- reused, not re-derived, per the surprise #2. Python dict mutation-in-place mirrors the TS's mutation of
   ``mutableORtg`` directly.
 
-**Known unguarded-division landmines (preserved for fidelity).** Several TS
+**Zero denominators.** Several TS
 expressions divide without a ``|| 1`` safety net and rely on JS's
 ``x / 0 -> Infinity`` / ``0 / 0 -> NaN`` semantics rather than raising:
 
@@ -155,17 +155,13 @@ expressions divide without a ``|| 1`` safety net and rely on JS's
    ``avg_efficiency == 0`` (since ``def_adj_opp`` falls back to
    ``avg_efficiency``, never to a literal ``0``, when absent).
 
-Python raises ``ZeroDivisionError`` for a literal ``x / 0.0`` where JS would
-silently produce ``inf``/``nan`` and keep going -- this module does **not**
-add a defensive ``or 1`` to these spots (that would be an unfaithful
-deviation from the TS), so e.g. a caller feeding a stat set with
-``team_total_off_fta == 0`` -- including the degenerate empty-``{}`` stat
-set, which (matching TS ``!statSet`` truthiness: ``{}`` is truthy in JS)
-does NOT short-circuit and instead falls through into landmine 1 -- will
-see an exception where the JS original degrades to NaN propagation (for the
-``{}`` case the upstream NaN is contained to the ``teamProbFtHitOnePlus``
-diagnostic; every downstream use is behind a ``Team_FTA > 0`` guard). None
-of this task's oracle fixtures exercise these edge cases.
+For a team with explicit numeric zeros for both attempts and makes,
+:func:`build_o_rtg` matches ``RatingUtils.ts:627`` and returns NaN for
+``teamProbFtHitOnePlus`` only. Both downstream uses are guarded by
+``Team_FTA > 0``. Substituting a probability of zero would conflate an
+unobserved rate with an observed miss. Missing or malformed zero-attempt
+counters (including an empty stat set) still raise ``ZeroDivisionError``,
+as do the other unguarded divisions when their denominator is zero.
 
 **Contrast: ``build_d_rtg`` (``buildDRtg``) is fully guard-ternary'd.** Every
 division inside ``buildDRtg`` (``RatingUtils.ts:1252-1485``) is written
@@ -562,10 +558,10 @@ def build_o_rtg(
             all-``None`` 5-tuple (``RatingUtils.ts:412-413``'s
             ``if (!statSet)`` -- null/undefined only). An **empty dict does
             NOT short-circuit** (``{}`` is truthy in JS and falls through to
-            compute upstream); in this port it falls into unguarded-division
-            landmine 1 and raises ``ZeroDivisionError`` where the TS
-            degrades to a NaN-laced degenerate result -- see the module
-            docstring's landmine list.
+            compute upstream). Missing team free-throw counters in an empty
+            dict raise ``ZeroDivisionError``. Explicit numeric zero makes and
+            attempts yield NaN only in ``teamProbFtHitOnePlus``. Convert this
+            diagnostic to null before strict JSON serialization.
         roster_stats_by_code: ``{player_code: LineupStatSet}`` for every
             player on the roster -- used for the approximate team-ORB
             apportionment and the per-shot-location assisted-eFG fallback.

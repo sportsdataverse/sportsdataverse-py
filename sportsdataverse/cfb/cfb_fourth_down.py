@@ -257,6 +257,13 @@ _REQUIRED_PBP_COLS = tuple(
 )
 
 
+def _decision_array(value: object) -> np.ndarray:
+    """Keep the model's native precision and reject scalar or frame results."""
+    if not isinstance(value, np.ndarray):
+        raise TypeError(f"expected a fourth-down array, got {type(value).__name__}")
+    return value
+
+
 def _require_season(st: pd.DataFrame, model: str) -> np.ndarray:
     """The season column, or a loud error naming what it feeds.
 
@@ -272,7 +279,7 @@ def _require_season(st: pd.DataFrame, model: str) -> np.ndarray:
             "'season' in the input frame -- see "
             "sportsdataverse.cfb.cfb_fourth_down._PBP_COLS"
         )
-    return st["season"].to_numpy().astype(float)
+    return _decision_array(st["season"].to_numpy().astype(float))
 
 
 def _to_pandas(df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
@@ -306,7 +313,7 @@ def _posteam_total(state: pd.DataFrame) -> np.ndarray:
     is_home = state["is_home"].to_numpy().astype(bool)
     ou = state["overUnder"].to_numpy().astype(float)
     hs = state["homeTeamSpread"].to_numpy().astype(float)
-    return np.where(is_home, (hs + ou) / 2.0, (ou - hs) / 2.0)
+    return _decision_array(np.where(is_home, (hs + ou) / 2.0, (ou - hs) / 2.0))
 
 
 def _era_onehot(season: np.ndarray) -> dict[str, np.ndarray]:
@@ -341,7 +348,7 @@ def _predict_ep(state: pd.DataFrame) -> np.ndarray:
     probs = _ep_model.predict(DMatrix(X))
     if probs.ndim == 1:
         probs = probs.reshape(-1, len(_EP_SCORES))
-    return probs @ _EP_SCORES
+    return _decision_array(probs @ _EP_SCORES)
 
 
 def _predict_wp(state: pd.DataFrame, ep: np.ndarray) -> np.ndarray:
@@ -377,15 +384,17 @@ def _predict_wp(state: pd.DataFrame, ep: np.ndarray) -> np.ndarray:
     # that reached overtime (see cfb_wp_overtime), and a state with no regulation time
     # left after the play is decided outright: a win, a loss, or overtime if level.
     wp = _adjust_wp(_wp_model.predict(DMatrix(X)), X, forced=_ot_forced(state))
-    return _regulation_final_wp(
-        wp, pos_diff, adj, state["period"].to_numpy(), _tie_value(state["pos_team_spread"].to_numpy())
+    return _decision_array(
+        _regulation_final_wp(
+            wp, pos_diff, adj, state["period"].to_numpy(), _tie_value(state["pos_team_spread"].to_numpy())
+        )
     )
 
 
 def _ot_forced(st: pd.DataFrame) -> np.ndarray:
     """Per row: must a touchdown in this period be followed by a two-point try? (season + period)"""
     season = st["season"].to_numpy().astype(float) if "season" in st.columns else np.nan
-    return _ot_forced_two_point(season, st["period"].to_numpy().astype(float))
+    return _decision_array(_ot_forced_two_point(season, st["period"].to_numpy().astype(float)))
 
 
 def _ot_rows(st: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]:
@@ -468,6 +477,209 @@ def _flip_team_state(state: pd.DataFrame) -> pd.DataFrame:
 # --------------------------------------------------------------------------- #
 # GO path (faithful port of cfb4th get_go_wp)
 # --------------------------------------------------------------------------- #
+def _gain_distribution(st: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Combine capped gains before valuing conversions and turnovers."""
+    n_plays = len(st)
+    # step 1: fd_model 76-class yards-gained distribution per play
+    fd_X = pd.DataFrame(
+        {
+            "down": st["down"].to_numpy().astype(float),
+            "distance": st["distance"].to_numpy().astype(float),
+            "yards_to_goal": st["yards_to_goal"].to_numpy().astype(float),
+            "posteam_total": _posteam_total(st),
+            "posteam_spread": st["pos_team_spread"].to_numpy().astype(float),
+            **_era_onehot(_require_season(st, "fd_model")),
+        }
+    )[FD_FEATURES]
+    fd_probs = _load_fd_model().predict(DMatrix(fd_X))
+    if fd_probs.ndim == 1:
+        fd_probs = fd_probs.reshape(n_plays, FD_NUM_CLASS)
+
+    # step 2: expand to long (play x gain)
+    gains: np.ndarray = np.arange(FD_NUM_CLASS) - 10  # -10..65
+    play_idx: np.ndarray = np.repeat(np.arange(n_plays), FD_NUM_CLASS)
+    gain = np.tile(gains, n_plays).astype(np.int64)
+    prob = fd_probs.reshape(-1).astype(np.float64)
+
+    ytg0 = st["yards_to_goal"].to_numpy()[play_idx].astype(np.int64)
+
+    # step 3: cap at TD, floor impossible loss (ball on the 1)
+    gain = np.where(gain > ytg0, ytg0, gain)
+    gain = np.where(ytg0 - gain >= 100, ytg0 - 99, gain)
+
+    # collapse duplicate (play, gain) rows produced by the cap (combine TD prob mass)
+    long = (
+        pd.DataFrame({"play_idx": play_idx, "gain": gain, "prob": prob})
+        .groupby(["play_idx", "gain"], as_index=False)["prob"]
+        .sum()
+    )
+    play_idx = long["play_idx"].to_numpy()
+    gain = long["gain"].to_numpy()
+    prob = long["prob"].to_numpy()
+    return play_idx, gain, prob
+
+
+def _states_after_gain(
+    st: pd.DataFrame, play_idx: np.ndarray, gain: np.ndarray
+) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
+    """Keep the offense after a conversion and hand off possession after a stop or score."""
+    state = st.iloc[play_idx].reset_index(drop=True).copy()
+
+    # step 4: update game situation per outcome
+    ytg = state["yards_to_goal"].to_numpy().astype(np.int64) - gain
+    turnover = (gain < state["distance"].to_numpy().astype(np.int64)).astype(int)
+    state["down"] = 1
+
+    to_mask = turnover == 1
+    ytg = np.where(to_mask, 100 - ytg, ytg)
+
+    pos_to = state["pos_team_timeouts_rem_before"].to_numpy().astype(float)
+    def_to = state["def_pos_team_timeouts_rem_before"].to_numpy().astype(float)
+    new_pos_to = np.where(to_mask, def_to, pos_to)
+    new_def_to = np.where(to_mask, pos_to, def_to)
+
+    period = state["period"].to_numpy().astype(float)
+    recv = state["pos_team_receives_2H_kickoff"].to_numpy().astype(float)
+    # one toggle, as cfb4th's case_when: two sequential np.where calls flip every 0 -> 1 back to 0
+    recv = np.where((period <= 2) & to_mask, 1.0 - recv, recv)
+
+    is_home = state["is_home"].to_numpy().astype(float)
+    is_home = np.where(to_mask, 1.0 - is_home, is_home)
+
+    spread = state["pos_team_spread"].to_numpy().astype(float)
+    spread = np.where(to_mask, -spread, spread)
+    pos_diff = state["pos_score_diff_start"].to_numpy().astype(float)
+    pos_diff = np.where(to_mask, -pos_diff, pos_diff)
+
+    # touchdown: ytg hit 0 (after TD cap). Score offense (+6), other team receives
+    # kickoff touchback (ytg 75 from 2012, 80 before: TOUCHBACK_YARDLINE_BY_SEASON) -- same
+    # possession-flip bookkeeping again.
+    td_mask = ytg == 0
+    pos_diff = np.where(td_mask, -pos_diff - 6.0, pos_diff)
+    ytg = np.where(td_mask, _cfb_touchback_yardline_np(state["season"]), ytg)
+    td_pos_to = np.where(td_mask, new_def_to, new_pos_to)
+    td_def_to = np.where(td_mask, new_pos_to, new_def_to)
+    new_pos_to, new_def_to = td_pos_to, td_def_to
+    # one toggle, as cfb4th's case_when: two sequential np.where calls flip every 0 -> 1 back to 0
+    recv = np.where((period <= 2) & td_mask, 1.0 - recv, recv)
+    is_home = np.where(td_mask, 1.0 - is_home, is_home)
+    spread = np.where(td_mask, -spread, spread)
+
+    tsr = np.maximum(state["TimeSecsRem"].to_numpy().astype(float) - 6.0, 0.0)
+    adj = np.maximum(state["adj_TimeSecsRem"].to_numpy().astype(float) - 6.0, 0.0)
+    distance = np.where(ytg < 10, ytg, 10)
+
+    state["yards_to_goal"] = ytg
+    state["distance"] = distance
+    state["pos_team_timeouts_rem_before"] = new_pos_to
+    state["def_pos_team_timeouts_rem_before"] = new_def_to
+    state["pos_team_receives_2H_kickoff"] = recv
+    state["is_home"] = is_home
+    state["pos_team_spread"] = spread
+    state["pos_score_diff_start"] = pos_diff
+    state["TimeSecsRem"] = tsr
+    state["adj_TimeSecsRem"] = adj
+    return state, turnover, td_mask
+
+
+def _gain_win_probabilities(
+    st: pd.DataFrame, play_idx: np.ndarray, state: pd.DataFrame, turnover: np.ndarray, td_mask: np.ndarray
+) -> np.ndarray:
+    """Restate each resulting board for the team that elected to go."""
+    ytg = state["yards_to_goal"].to_numpy()
+    distance = state["distance"].to_numpy()
+    pos_diff = state["pos_score_diff_start"].to_numpy()
+    adj = state["adj_TimeSecsRem"].to_numpy()
+    new_def_to = state["def_pos_team_timeouts_rem_before"].to_numpy()
+    is_home = state["is_home"].to_numpy()
+    to_mask = turnover == 1
+    # step 5: EP then WP of each resulting state
+    ep = _predict_ep(state)
+    wp = _predict_wp(state, ep)
+
+    orig_is_home = st["is_home"].to_numpy().astype(float)[play_idx]
+    flipped = is_home != orig_is_home
+    wp = np.where(flipped, 1.0 - wp, wp)
+
+    # end_game_fn kneel-out clamps
+    succ_alive = (turnover == 0) & (~td_mask) & (ytg > 0) & (pos_diff > 0)
+    wp = np.where(succ_alive & (adj < 120) & (new_def_to == 0), 1.0, wp)
+    wp = np.where(succ_alive & (adj < 80) & (new_def_to == 1), 1.0, wp)
+    wp = np.where(succ_alive & (adj < 40) & (new_def_to == 2), 1.0, wp)
+    # `pos_diff` here is the POST-turnover value, already negated above, so
+    # `> 0` means the team that just TOOK the ball leads and can kneel it out --
+    # which is why the offense's win probability goes to zero. `< 0` inverted
+    # it and pinned a team that turned the ball over while LEADING to a certain
+    # loss (cfb4th decision_functions.R:365-367, #395).
+    fail_lead = (turnover == 1) & (pos_diff > 0)
+    wp = np.where(fail_lead & (adj < 120) & (new_def_to == 0), 0.0, wp)
+    wp = np.where(fail_lead & (adj < 80) & (new_def_to == 1), 0.0, wp)
+    wp = np.where(fail_lead & (adj < 40) & (new_def_to == 2), 0.0, wp)
+
+    # Overtime has no clock, and a possession that ends -- stopped on downs, or a
+    # touchdown and its try -- hands the other team the ball at the 25 or ends the
+    # period. The regulation states built above (the opponent at the spot) don't exist.
+    ot, margin0, tie0, second0, forced0, scored0 = _ot_rows(st)
+    if ot.any():
+        m, w, sec, fz = margin0[play_idx], tie0[play_idx], second0[play_idx], forced0[play_idx]
+        fs = None if scored0 is None else scored0[play_idx]
+        ot_wp = np.where(
+            to_mask,
+            _ot_possession_over_wp(m, w, sec, fz),
+            np.where(td_mask, _ot_touchdown_wp(m, w, sec, fz), _ot_live_wp(m, 1, distance, ytg, w, sec, fz, fs)),
+        )
+        wp = np.where(ot[play_idx], ot_wp, wp)
+    return _decision_array(wp)
+
+
+def _aggregate_go_wp(
+    base: pd.DataFrame, play_idx: np.ndarray, turnover: np.ndarray, prob: np.ndarray, wp: np.ndarray
+) -> pd.DataFrame:
+    n_plays = len(base)
+    # step 6: aggregate
+    res = pd.DataFrame({"play_idx": play_idx, "turnover": turnover, "prob": prob, "wp": wp})
+    res["wt_wp"] = res["prob"] * res["wp"]
+    go = res.groupby("play_idx").agg(go_wp=("wt_wp", "sum")).reset_index()
+
+    grp = res.groupby(["play_idx", "turnover"])
+    cond = grp.apply(
+        lambda g: pd.Series({"pct": g["prob"].sum(), "wp": (g["prob"] * g["wp"]).sum() / g["prob"].sum()}),
+        include_groups=False,
+    ).reset_index()
+    piv = cond.pivot(index="play_idx", columns="turnover")
+    pct0 = piv["pct"].get(0)
+    wp0 = piv["wp"].get(0)
+    wp1 = piv["wp"].get(1)
+    report = pd.DataFrame({"play_idx": piv.index})
+
+    def _bucket(col: pd.Series | None, fill: float) -> np.ndarray:
+        """A turnover bucket that no outcome landed in, as a full-length column.
+
+        `.to_numpy()` used to be applied to the scalar fallback rather than to
+        the Series, so an absent bucket raised `AttributeError: 'float' object
+        has no attribute 'to_numpy'` instead of filling (#395).
+        """
+        if col is None:
+            return np.full(len(piv.index), fill, dtype=float)
+        return _decision_array(col.to_numpy())
+
+    report["first_down_prob"] = _bucket(pct0, 0.0)
+    report["wp_succeed"] = _bucket(wp0, np.nan)
+    report["wp_fail"] = _bucket(wp1, np.nan)
+
+    merged = (
+        pd.DataFrame({"play_idx": np.arange(n_plays)})
+        .merge(go, on="play_idx", how="left")
+        .merge(report, on="play_idx", how="left")
+    )
+    out = base.copy()
+    out["go_wp"] = merged["go_wp"].to_numpy()
+    out["first_down_prob"] = merged["first_down_prob"].to_numpy()
+    out["wp_succeed"] = merged["wp_succeed"].to_numpy()
+    out["wp_fail"] = merged["wp_fail"].to_numpy()
+    return out
+
+
 def get_go_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
     """Expected win probability of going for it on 4th down (cfb4th ``get_go_wp``).
 
@@ -549,261 +761,17 @@ def get_go_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
             out.loc[ok, c] = part[c].to_numpy()
         return out
 
-    # step 1: fd_model 76-class yards-gained distribution per play
-    fd_X = pd.DataFrame(
-        {
-            "down": st["down"].to_numpy().astype(float),
-            "distance": st["distance"].to_numpy().astype(float),
-            "yards_to_goal": st["yards_to_goal"].to_numpy().astype(float),
-            "posteam_total": _posteam_total(st),
-            "posteam_spread": st["pos_team_spread"].to_numpy().astype(float),
-            **_era_onehot(_require_season(st, "fd_model")),
-        }
-    )[FD_FEATURES]
-    fd_probs = _load_fd_model().predict(DMatrix(fd_X))
-    if fd_probs.ndim == 1:
-        fd_probs = fd_probs.reshape(n_plays, FD_NUM_CLASS)
-
-    # step 2: expand to long (play x gain)
-    gains: np.ndarray = np.arange(FD_NUM_CLASS) - 10  # -10..65
-    play_idx: np.ndarray = np.repeat(np.arange(n_plays), FD_NUM_CLASS)
-    gain = np.tile(gains, n_plays).astype(np.int64)
-    prob = fd_probs.reshape(-1).astype(np.float64)
-
-    ytg0 = st["yards_to_goal"].to_numpy()[play_idx].astype(np.int64)
-
-    # step 3: cap at TD, floor impossible loss (ball on the 1)
-    gain = np.where(gain > ytg0, ytg0, gain)
-    gain = np.where(ytg0 - gain >= 100, ytg0 - 99, gain)
-
-    # collapse duplicate (play, gain) rows produced by the cap (combine TD prob mass)
-    long = (
-        pd.DataFrame({"play_idx": play_idx, "gain": gain, "prob": prob})
-        .groupby(["play_idx", "gain"], as_index=False)["prob"]
-        .sum()
-    )
-    play_idx = long["play_idx"].to_numpy()
-    gain = long["gain"].to_numpy()
-    prob = long["prob"].to_numpy()
-
-    state = st.iloc[play_idx].reset_index(drop=True).copy()
-
-    # step 4: update game situation per outcome
-    ytg = state["yards_to_goal"].to_numpy().astype(np.int64) - gain
-    turnover = (gain < state["distance"].to_numpy().astype(np.int64)).astype(int)
-    state["down"] = 1
-
-    to_mask = turnover == 1
-    ytg = np.where(to_mask, 100 - ytg, ytg)
-
-    pos_to = state["pos_team_timeouts_rem_before"].to_numpy().astype(float)
-    def_to = state["def_pos_team_timeouts_rem_before"].to_numpy().astype(float)
-    new_pos_to = np.where(to_mask, def_to, pos_to)
-    new_def_to = np.where(to_mask, pos_to, def_to)
-
-    period = state["period"].to_numpy().astype(float)
-    recv = state["pos_team_receives_2H_kickoff"].to_numpy().astype(float)
-    # one toggle, as cfb4th's case_when: two sequential np.where calls flip every 0 -> 1 back to 0
-    recv = np.where((period <= 2) & to_mask, 1.0 - recv, recv)
-
-    is_home = state["is_home"].to_numpy().astype(float)
-    is_home = np.where(to_mask, 1.0 - is_home, is_home)
-
-    spread = state["pos_team_spread"].to_numpy().astype(float)
-    spread = np.where(to_mask, -spread, spread)
-    pos_diff = state["pos_score_diff_start"].to_numpy().astype(float)
-    pos_diff = np.where(to_mask, -pos_diff, pos_diff)
-
-    # touchdown: ytg hit 0 (after TD cap). Score offense (+6), other team receives
-    # kickoff touchback (ytg 75 from 2012, 80 before: TOUCHBACK_YARDLINE_BY_SEASON) -- same
-    # possession-flip bookkeeping again.
-    td_mask = ytg == 0
-    pos_diff = np.where(td_mask, -pos_diff - 6.0, pos_diff)
-    ytg = np.where(td_mask, _cfb_touchback_yardline_np(state["season"]), ytg)
-    td_pos_to = np.where(td_mask, new_def_to, new_pos_to)
-    td_def_to = np.where(td_mask, new_pos_to, new_def_to)
-    new_pos_to, new_def_to = td_pos_to, td_def_to
-    # one toggle, as cfb4th's case_when: two sequential np.where calls flip every 0 -> 1 back to 0
-    recv = np.where((period <= 2) & td_mask, 1.0 - recv, recv)
-    is_home = np.where(td_mask, 1.0 - is_home, is_home)
-    spread = np.where(td_mask, -spread, spread)
-
-    tsr = np.maximum(state["TimeSecsRem"].to_numpy().astype(float) - 6.0, 0.0)
-    adj = np.maximum(state["adj_TimeSecsRem"].to_numpy().astype(float) - 6.0, 0.0)
-    distance = np.where(ytg < 10, ytg, 10)
-
-    state["yards_to_goal"] = ytg
-    state["distance"] = distance
-    state["pos_team_timeouts_rem_before"] = new_pos_to
-    state["def_pos_team_timeouts_rem_before"] = new_def_to
-    state["pos_team_receives_2H_kickoff"] = recv
-    state["is_home"] = is_home
-    state["pos_team_spread"] = spread
-    state["pos_score_diff_start"] = pos_diff
-    state["TimeSecsRem"] = tsr
-    state["adj_TimeSecsRem"] = adj
-
-    # step 5: EP then WP of each resulting state
-    ep = _predict_ep(state)
-    wp = _predict_wp(state, ep)
-
-    orig_is_home = st["is_home"].to_numpy().astype(float)[play_idx]
-    flipped = is_home != orig_is_home
-    wp = np.where(flipped, 1.0 - wp, wp)
-
-    # end_game_fn kneel-out clamps
-    succ_alive = (turnover == 0) & (~td_mask) & (ytg > 0) & (pos_diff > 0)
-    wp = np.where(succ_alive & (adj < 120) & (new_def_to == 0), 1.0, wp)
-    wp = np.where(succ_alive & (adj < 80) & (new_def_to == 1), 1.0, wp)
-    wp = np.where(succ_alive & (adj < 40) & (new_def_to == 2), 1.0, wp)
-    # `pos_diff` here is the POST-turnover value, already negated above, so
-    # `> 0` means the team that just TOOK the ball leads and can kneel it out --
-    # which is why the offense's win probability goes to zero. `< 0` inverted
-    # it and pinned a team that turned the ball over while LEADING to a certain
-    # loss (cfb4th decision_functions.R:365-367, #395).
-    fail_lead = (turnover == 1) & (pos_diff > 0)
-    wp = np.where(fail_lead & (adj < 120) & (new_def_to == 0), 0.0, wp)
-    wp = np.where(fail_lead & (adj < 80) & (new_def_to == 1), 0.0, wp)
-    wp = np.where(fail_lead & (adj < 40) & (new_def_to == 2), 0.0, wp)
-
-    # Overtime has no clock, and a possession that ends -- stopped on downs, or a
-    # touchdown and its try -- hands the other team the ball at the 25 or ends the
-    # period. The regulation states built above (the opponent at the spot) don't exist.
-    ot, margin0, tie0, second0, forced0, scored0 = _ot_rows(st)
-    if ot.any():
-        m, w, sec, fz = margin0[play_idx], tie0[play_idx], second0[play_idx], forced0[play_idx]
-        fs = None if scored0 is None else scored0[play_idx]
-        ot_wp = np.where(
-            to_mask,
-            _ot_possession_over_wp(m, w, sec, fz),
-            np.where(td_mask, _ot_touchdown_wp(m, w, sec, fz), _ot_live_wp(m, 1, distance, ytg, w, sec, fz, fs)),
-        )
-        wp = np.where(ot[play_idx], ot_wp, wp)
-
-    # step 6: aggregate
-    res = pd.DataFrame({"play_idx": play_idx, "turnover": turnover, "prob": prob, "wp": wp})
-    res["wt_wp"] = res["prob"] * res["wp"]
-    go = res.groupby("play_idx").agg(go_wp=("wt_wp", "sum")).reset_index()
-
-    grp = res.groupby(["play_idx", "turnover"])
-    cond = grp.apply(
-        lambda g: pd.Series({"pct": g["prob"].sum(), "wp": (g["prob"] * g["wp"]).sum() / g["prob"].sum()}),
-        include_groups=False,
-    ).reset_index()
-    piv = cond.pivot(index="play_idx", columns="turnover")
-    pct0 = piv["pct"].get(0)
-    wp0 = piv["wp"].get(0)
-    wp1 = piv["wp"].get(1)
-    report = pd.DataFrame({"play_idx": piv.index})
-
-    def _bucket(col: pd.Series | None, fill: float) -> np.ndarray:
-        """A turnover bucket that no outcome landed in, as a full-length column.
-
-        `.to_numpy()` used to be applied to the scalar fallback rather than to
-        the Series, so an absent bucket raised `AttributeError: 'float' object
-        has no attribute 'to_numpy'` instead of filling (#395).
-        """
-        if col is None:
-            return np.full(len(piv.index), fill, dtype=float)
-        return col.to_numpy()
-
-    report["first_down_prob"] = _bucket(pct0, 0.0)
-    report["wp_succeed"] = _bucket(wp0, np.nan)
-    report["wp_fail"] = _bucket(wp1, np.nan)
-
-    merged = (
-        pd.DataFrame({"play_idx": np.arange(n_plays)})
-        .merge(go, on="play_idx", how="left")
-        .merge(report, on="play_idx", how="left")
-    )
-    out = base.copy()
-    out["go_wp"] = merged["go_wp"].to_numpy()
-    out["first_down_prob"] = merged["first_down_prob"].to_numpy()
-    out["wp_succeed"] = merged["wp_succeed"].to_numpy()
-    out["wp_fail"] = merged["wp_fail"].to_numpy()
-    return out
+    play_idx, gain, prob = _gain_distribution(st)
+    state, turnover, td_mask = _states_after_gain(st, play_idx, gain)
+    wp = _gain_win_probabilities(st, play_idx, state, turnover, td_mask)
+    return _aggregate_go_wp(base, play_idx, turnover, prob, wp)
 
 
 # --------------------------------------------------------------------------- #
 # PUNT path (faithful port of cfb4th get_punt_wp)
 # --------------------------------------------------------------------------- #
-def get_punt_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
-    """Expected win probability of punting on 4th down (cfb4th ``get_punt_wp``).
-
-    Args:
-        pbp_df: Play-by-play frame (polars or pandas) of fourth-down situations.
-
-    Returns:
-        A pandas copy of ``pbp_df`` plus ``punt_wp`` (prob-weighted WP of punting,
-        from the punting team's perspective). ``punt_wp`` is NaN where the punt
-        end-yardline distribution has no support for the play's ``yards_to_goal``
-        (e.g. inside the 31, where punting is dominated and the cfb4th table is
-        empty -- matching the R reference's left-join NA behavior).
-
-    Raises:
-        KeyError: If ``pbp_df`` is missing a required state column from
-            :data:`_PBP_COLS`. The frame is validated up front rather than
-            substituting ``NaN``, which used to surface far downstream as
-            ``AttributeError: 'float' object has no attribute 'to_numpy'``.
-
-    Example:
-        Quick start::
-
-            from sportsdataverse.cfb.cfb_fourth_down import get_punt_wp
-
-            import polars as pl
-
-            # The `start.*` state contract -- a 4th & 10 from midfield, tied,
-            # early in the 2nd quarter. Every column here is required; a missing
-            # one raises KeyError naming it.
-            fourth_down_rows = pl.DataFrame(
-                [
-                    {
-                        "start.down": 4,
-                        "start.distance": 10,
-                        "start.yardsToEndzone": 50,
-                        "start.pos_team_spread": 3.0,
-                        "pos_score_diff_start": 0,
-                        "start.TimeSecsRem": 900,
-                        "start.adj_TimeSecsRem": 1800,
-                        "start.pos_team_receives_2H_kickoff": 1,
-                        "start.posTeamTimeouts": 3,
-                        "start.defPosTeamTimeouts": 3,
-                        "start.is_home": 1,
-                        "period": 2,
-                        "season": 2023,
-                        "overUnder": 55.5,
-                        "homeTeamSpread": -3.0,
-                    }
-                ]
-            )
-
-            out = get_punt_wp(fourth_down_rows)
-            print(out[["punt_wp"]].head())
-    """
-    n_plays = len(pbp_df)
-    base = (pbp_df.to_pandas() if hasattr(pbp_df, "to_pandas") else pd.DataFrame(pbp_df)).reset_index(drop=True)
-    if n_plays == 0:
-        out = base.copy()
-        out["punt_wp"] = pd.Series([], dtype=float)
-        return out
-
-    st = _to_pandas(pbp_df)
-    st["play_idx"] = np.arange(n_plays)
-
-    pdist = punt_distribution.to_pandas()  # yards_to_goal, yards_to_goal_end, pct
-
-    # join the punt end-yardline distribution per play
-    long = st.merge(pdist, left_on="yards_to_goal", right_on="yards_to_goal", how="left", suffixes=("", "_dist"))
-    has_dist = long["yards_to_goal_end"].notna().to_numpy()
-
-    # plays with no distribution support -> punt_wp NaN (R left-join NA)
-    supported = long[has_dist].reset_index(drop=True)
-    if len(supported) == 0:
-        out = base.copy()
-        out["punt_wp"] = np.nan
-        return out
-
+def _punt_outcomes(supported: pd.DataFrame, st: pd.DataFrame) -> pd.DataFrame:
+    """Weight the receiving team's field position, including possession after a return TD."""
     state = supported.copy()
     ytg_end = supported["yards_to_goal_end"].to_numpy().astype(np.int64)
     pct = supported["pct"].to_numpy().astype(float)
@@ -891,6 +859,87 @@ def get_punt_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
         .sum()
         .rename(columns={"wt_wp": "punt_wp"})
     )
+    return agg
+
+
+def get_punt_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
+    """Expected win probability of punting on 4th down (cfb4th ``get_punt_wp``).
+
+    Args:
+        pbp_df: Play-by-play frame (polars or pandas) of fourth-down situations.
+
+    Returns:
+        A pandas copy of ``pbp_df`` plus ``punt_wp`` (prob-weighted WP of punting,
+        from the punting team's perspective). ``punt_wp`` is NaN where the punt
+        end-yardline distribution has no support for the play's ``yards_to_goal``
+        (e.g. inside the 31, where punting is dominated and the cfb4th table is
+        empty -- matching the R reference's left-join NA behavior).
+
+    Raises:
+        KeyError: If ``pbp_df`` is missing a required state column from
+            :data:`_PBP_COLS`. The frame is validated up front rather than
+            substituting ``NaN``, which used to surface far downstream as
+            ``AttributeError: 'float' object has no attribute 'to_numpy'``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cfb.cfb_fourth_down import get_punt_wp
+
+            import polars as pl
+
+            # The `start.*` state contract -- a 4th & 10 from midfield, tied,
+            # early in the 2nd quarter. Every column here is required; a missing
+            # one raises KeyError naming it.
+            fourth_down_rows = pl.DataFrame(
+                [
+                    {
+                        "start.down": 4,
+                        "start.distance": 10,
+                        "start.yardsToEndzone": 50,
+                        "start.pos_team_spread": 3.0,
+                        "pos_score_diff_start": 0,
+                        "start.TimeSecsRem": 900,
+                        "start.adj_TimeSecsRem": 1800,
+                        "start.pos_team_receives_2H_kickoff": 1,
+                        "start.posTeamTimeouts": 3,
+                        "start.defPosTeamTimeouts": 3,
+                        "start.is_home": 1,
+                        "period": 2,
+                        "season": 2023,
+                        "overUnder": 55.5,
+                        "homeTeamSpread": -3.0,
+                    }
+                ]
+            )
+
+            out = get_punt_wp(fourth_down_rows)
+            print(out[["punt_wp"]].head())
+    """
+    n_plays = len(pbp_df)
+    base = (pbp_df.to_pandas() if hasattr(pbp_df, "to_pandas") else pd.DataFrame(pbp_df)).reset_index(drop=True)
+    if n_plays == 0:
+        out = base.copy()
+        out["punt_wp"] = pd.Series([], dtype=float)
+        return out
+
+    st = _to_pandas(pbp_df)
+    st["play_idx"] = np.arange(n_plays)
+
+    pdist = punt_distribution.to_pandas()  # yards_to_goal, yards_to_goal_end, pct
+
+    # join the punt end-yardline distribution per play
+    long = st.merge(pdist, left_on="yards_to_goal", right_on="yards_to_goal", how="left", suffixes=("", "_dist"))
+    has_dist = long["yards_to_goal_end"].notna().to_numpy()
+
+    # plays with no distribution support -> punt_wp NaN (R left-join NA)
+    supported = long[has_dist].reset_index(drop=True)
+    if len(supported) == 0:
+        out = base.copy()
+        out["punt_wp"] = np.nan
+        return out
+
+    agg = _punt_outcomes(supported, st)
     merged = pd.DataFrame({"play_idx": np.arange(n_plays)}).merge(agg, on="play_idx", how="left")
     out = base.copy()
     out["punt_wp"] = merged["punt_wp"].to_numpy()
@@ -935,7 +984,58 @@ def _fg_make_prob(st: pd.DataFrame) -> np.ndarray:
     prob = fg_model.predict(DMatrix(X[fnames] if set(fnames) <= set(X.columns) else X)).astype(np.float64)
     prob = np.where(ytg > 42, 0.0, prob)
     prob = np.where(ytg >= 35, 0.9 * prob, prob)
-    return prob
+    return _decision_array(prob)
+
+
+def _field_goal_outcomes(st: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """Value a kickoff after a make and the turnover spot following a miss."""
+    orig = st[list(_PBP_COLS.keys())]
+    orig_is_home = orig["is_home"].to_numpy().astype(float)
+
+    # made FG: kicking team kicks off, opponent receives touchback (ytg 75 from 2012, 80 before) and
+    # the kicking team is now +3 (so the receiving team's pos_score_diff -3).
+    make_state = _flip_team_state(orig)
+    make_state["yards_to_goal"] = _cfb_touchback_yardline_np(make_state["season"])
+    make_state["distance"] = 10
+    make_state["pos_score_diff_start"] = make_state["pos_score_diff_start"].to_numpy().astype(float) - 3.0
+    ep_make = _predict_ep(make_state)
+    wp_make = _predict_wp(make_state, ep_make)
+    make_changed = make_state["is_home"].to_numpy().astype(float) != orig_is_home
+    wp_make = np.where(make_changed, 1.0 - wp_make, wp_make)
+    # Read off the RESULTING frame, as cfb4th does -- see _end_game_clamp. The
+    # pre-play columns pinned a team kicking while AHEAD to zero (#395).
+    wp_make = _end_game_clamp(
+        wp_make,
+        make_state["pos_score_diff_start"].to_numpy().astype(float),
+        make_state["adj_TimeSecsRem"].to_numpy().astype(float),
+        make_state["period"].to_numpy().astype(float),
+        make_state["def_pos_team_timeouts_rem_before"].to_numpy().astype(float),
+    )
+
+    # missed FG: opponent takes over at the spot (ytg = 100 - kicking ytg, capped 80).
+    miss_state = _flip_team_state(orig)
+    miss_ytg = 100 - orig["yards_to_goal"].to_numpy().astype(float)
+    miss_ytg = np.where(miss_ytg > 80, 80, miss_ytg)
+    miss_ytg = np.where(miss_ytg < 1, 1, miss_ytg)
+    miss_state["yards_to_goal"] = miss_ytg
+    miss_state["distance"] = np.where(miss_ytg < 10, miss_ytg, 10)
+    ep_miss = _predict_ep(miss_state)
+    wp_miss = _predict_wp(miss_state, ep_miss)
+    miss_changed = miss_state["is_home"].to_numpy().astype(float) != orig_is_home
+    wp_miss = np.where(miss_changed, 1.0 - wp_miss, wp_miss)
+    wp_miss = _end_game_clamp(
+        wp_miss,
+        miss_state["pos_score_diff_start"].to_numpy().astype(float),
+        miss_state["adj_TimeSecsRem"].to_numpy().astype(float),
+        miss_state["period"].to_numpy().astype(float),
+        miss_state["def_pos_team_timeouts_rem_before"].to_numpy().astype(float),
+    )
+
+    # overtime: the kick ends the possession either way (see get_go_wp)
+    ot, margin, tie, second, forced, _ = _ot_rows(st)
+    wp_make = np.where(ot, _ot_possession_over_wp(margin + 3.0, tie, second, forced), wp_make)
+    wp_miss = np.where(ot, _ot_possession_over_wp(margin, tie, second, forced), wp_miss)
+    return wp_make, wp_miss
 
 
 def get_fg_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
@@ -1013,53 +1113,7 @@ def get_fg_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
             out[c] = np.nan
         return out
 
-    orig = st[list(_PBP_COLS.keys())]
-    orig_is_home = orig["is_home"].to_numpy().astype(float)
-
-    # made FG: kicking team kicks off, opponent receives touchback (ytg 75 from 2012, 80 before) and
-    # the kicking team is now +3 (so the receiving team's pos_score_diff -3).
-    make_state = _flip_team_state(orig)
-    make_state["yards_to_goal"] = _cfb_touchback_yardline_np(make_state["season"])
-    make_state["distance"] = 10
-    make_state["pos_score_diff_start"] = make_state["pos_score_diff_start"].to_numpy().astype(float) - 3.0
-    ep_make = _predict_ep(make_state)
-    wp_make = _predict_wp(make_state, ep_make)
-    make_changed = make_state["is_home"].to_numpy().astype(float) != orig_is_home
-    wp_make = np.where(make_changed, 1.0 - wp_make, wp_make)
-    # Read off the RESULTING frame, as cfb4th does -- see _end_game_clamp. The
-    # pre-play columns pinned a team kicking while AHEAD to zero (#395).
-    wp_make = _end_game_clamp(
-        wp_make,
-        make_state["pos_score_diff_start"].to_numpy().astype(float),
-        make_state["adj_TimeSecsRem"].to_numpy().astype(float),
-        make_state["period"].to_numpy().astype(float),
-        make_state["def_pos_team_timeouts_rem_before"].to_numpy().astype(float),
-    )
-
-    # missed FG: opponent takes over at the spot (ytg = 100 - kicking ytg, capped 80).
-    miss_state = _flip_team_state(orig)
-    miss_ytg = 100 - orig["yards_to_goal"].to_numpy().astype(float)
-    miss_ytg = np.where(miss_ytg > 80, 80, miss_ytg)
-    miss_ytg = np.where(miss_ytg < 1, 1, miss_ytg)
-    miss_state["yards_to_goal"] = miss_ytg
-    miss_state["distance"] = np.where(miss_ytg < 10, miss_ytg, 10)
-    ep_miss = _predict_ep(miss_state)
-    wp_miss = _predict_wp(miss_state, ep_miss)
-    miss_changed = miss_state["is_home"].to_numpy().astype(float) != orig_is_home
-    wp_miss = np.where(miss_changed, 1.0 - wp_miss, wp_miss)
-    wp_miss = _end_game_clamp(
-        wp_miss,
-        miss_state["pos_score_diff_start"].to_numpy().astype(float),
-        miss_state["adj_TimeSecsRem"].to_numpy().astype(float),
-        miss_state["period"].to_numpy().astype(float),
-        miss_state["def_pos_team_timeouts_rem_before"].to_numpy().astype(float),
-    )
-
-    # overtime: the kick ends the possession either way (see get_go_wp)
-    ot, margin, tie, second, forced, _ = _ot_rows(st)
-    wp_make = np.where(ot, _ot_possession_over_wp(margin + 3.0, tie, second, forced), wp_make)
-    wp_miss = np.where(ot, _ot_possession_over_wp(margin, tie, second, forced), wp_miss)
-
+    wp_make, wp_miss = _field_goal_outcomes(st)
     fg_wp = make_prob * wp_make + (1.0 - make_prob) * wp_miss
     out = base.copy()
     out["fg_make_prob"] = make_prob
@@ -1072,6 +1126,35 @@ def get_fg_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
 # --------------------------------------------------------------------------- #
 # combiner (faithful port of cfb4th add_4th_probs) + recommendation
 # --------------------------------------------------------------------------- #
+def _recommend_fourth_down(out: pd.DataFrame) -> pd.DataFrame:
+    """Compare available options in the original tie-breaking order."""
+    go_wp = out["go_wp"].to_numpy().astype(float)
+    fg_wp = out["fg_wp"].to_numpy().astype(float)
+    punt_wp = out["punt_wp"].to_numpy().astype(float)
+
+    # cfb4th go_boost: 100 * (go_wp - max(fg_wp, punt_prob)), punt NaN -> 0
+    punt_prob = np.where(np.isnan(punt_wp), 0.0, punt_wp)
+    max_non_go = np.nanmax(np.vstack([fg_wp, punt_prob]), axis=0)
+    out["go_boost"] = 100.0 * (go_wp - max_non_go)
+
+    # recommendation: argmax over available options
+    option_names = np.array(["go", "field_goal", "punt"])
+    stacked = np.vstack([go_wp, fg_wp, punt_wp])  # 3 x n
+    # NaN options can't be chosen
+    stacked_for_argmax = np.where(np.isnan(stacked), -np.inf, stacked)
+    best_idx = np.argmax(stacked_for_argmax, axis=0)
+    best_wp = stacked_for_argmax[best_idx, np.arange(stacked.shape[1])]
+    rec = option_names[best_idx]
+    rec = np.where(np.isneginf(best_wp), None, rec)  # no option available
+    out["fourth_down_recommendation"] = rec
+
+    best_wp_clean = np.where(np.isneginf(best_wp), np.nan, best_wp)
+    out["go_wp_diff"] = go_wp - best_wp_clean
+    out["fg_wp_diff"] = fg_wp - best_wp_clean
+    out["punt_wp_diff"] = punt_wp - best_wp_clean
+    return out
+
+
 def get_4th_down_probs(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
     """Full 4th-down decision surface (cfb4th ``add_4th_probs``) + recommendation.
 
@@ -1193,28 +1276,4 @@ def get_4th_down_probs(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
         for c in ("go_wp", "wp_succeed", "wp_fail", "make_fg_wp", "miss_fg_wp", "fg_wp", "punt_wp"):
             out.loc[impossible, c] = np.nan
 
-    go_wp = out["go_wp"].to_numpy().astype(float)
-    fg_wp = out["fg_wp"].to_numpy().astype(float)
-    punt_wp = out["punt_wp"].to_numpy().astype(float)
-
-    # cfb4th go_boost: 100 * (go_wp - max(fg_wp, punt_prob)), punt NaN -> 0
-    punt_prob = np.where(np.isnan(punt_wp), 0.0, punt_wp)
-    max_non_go = np.nanmax(np.vstack([fg_wp, punt_prob]), axis=0)
-    out["go_boost"] = 100.0 * (go_wp - max_non_go)
-
-    # recommendation: argmax over available options
-    option_names = np.array(["go", "field_goal", "punt"])
-    stacked = np.vstack([go_wp, fg_wp, punt_wp])  # 3 x n
-    # NaN options can't be chosen
-    stacked_for_argmax = np.where(np.isnan(stacked), -np.inf, stacked)
-    best_idx = np.argmax(stacked_for_argmax, axis=0)
-    best_wp = stacked_for_argmax[best_idx, np.arange(stacked.shape[1])]
-    rec = option_names[best_idx]
-    rec = np.where(np.isneginf(best_wp), None, rec)  # no option available
-    out["fourth_down_recommendation"] = rec
-
-    best_wp_clean = np.where(np.isneginf(best_wp), np.nan, best_wp)
-    out["go_wp_diff"] = go_wp - best_wp_clean
-    out["fg_wp_diff"] = fg_wp - best_wp_clean
-    out["punt_wp_diff"] = punt_wp - best_wp_clean
-    return out
+    return _recommend_fourth_down(out)

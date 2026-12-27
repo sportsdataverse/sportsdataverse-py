@@ -45,6 +45,7 @@ def test_the_steps_that_turned_main_red_are_all_there():
         "ruff check --no-fix",
         "ruff format --check",
         "uv run --frozen mypy",
+        "uv run --frozen python -m mypy sportsdataverse/raw_source.py",
         "pytest tests/contracts/",
         "generate.py --check",
         "pytest tests/codegen/",

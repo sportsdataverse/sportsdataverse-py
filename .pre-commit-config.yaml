@@ -179,6 +179,14 @@ repos:
         files: ^sportsdataverse/.*\.py$
         pass_filenames: false
         stages: [pre-push]
+      # Check local league pages before paying for the full drift suite below.
+      - id: changed-league-docs
+        name: generated references for changed league modules
+        entry: uv run --frozen python -m tools.hooks.check_changed_docs --before-full
+        language: system
+        files: ^(sportsdataverse/.*\.py|docs/docs/.*\.md|tools/codegen/.*)$
+        require_serial: true
+        stages: [pre-push]
       - id: codegen-drift-prepush
         name: codegen drift and public return coverage (pre-push)
         # Use the real drift test so stale generated pages cannot hide missing tables.

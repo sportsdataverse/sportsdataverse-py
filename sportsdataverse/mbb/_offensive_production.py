@@ -55,8 +55,9 @@ def _free_throw_credit(
     prob_miss_both_ft = (1 - ftm / fta) ** 2 if fta > 0 else 0.0
     ft_part = (1 - prob_miss_both_ft) * actual_fta_to_poss * fta if fta > 0 else 0.0
 
-    # NOTE: unguarded division (matches upstream) -- see module docstring.
-    team_prob_hit_1plus_ft = 1 - (1 - team_ftm / team_fta) ** 2
+    # RatingUtils.ts:627 yields NaN for observed 0/0. Both scoring formulas
+    # guard on attempts > 0, so only the diagnostic carries this value.
+    team_prob_hit_1plus_ft = float("nan") if team_fta == team_ftm == 0 else 1 - (1 - team_ftm / team_fta) ** 2
     team_scoring_poss = team_fgm + team_prob_hit_1plus_ft * team_fta * actual_fta_to_poss if team_fta > 0 else 0.0
 
     return _FreeThrowCredit(actual_fta_to_poss, prob_miss_both_ft, ft_part, team_prob_hit_1plus_ft, team_scoring_poss)
@@ -193,6 +194,18 @@ class _OffensiveBox(NamedTuple):
     roster_orb: float
 
 
+def _team_free_throw_attempts(stat_set: LineupStatSet) -> float:
+    """Only an observed zero in both counters supports the no-attempt diagnostic."""
+    attempts = _num(stat_set, "team_total_off_fta", 0.0)
+    if attempts == 0:
+        for key in ("team_total_off_fta", "team_total_off_ftm"):
+            field = stat_set.get(key)
+            value = field.get("value") if isinstance(field, dict) else None
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or value != 0:
+                raise ZeroDivisionError("float division by zero")
+    return attempts
+
+
 def _offensive_box(
     stat_set: LineupStatSet,
     roster: dict[str, LineupStatSet],
@@ -227,7 +240,7 @@ def _offensive_box(
         team_fgm=stat_get("team_total_off_fgm"),
         team_fga=_num(stat_set, "team_total_off_fga", 0.0),
         team_ftm=stat_get("team_total_off_ftm"),
-        team_fta=_num(stat_set, "team_total_off_fta", 0.0),
+        team_fta=_team_free_throw_attempts(stat_set),
         team_pts=stat_get("team_total_off_pts"),
         team_tov=stat_get("team_total_off_to"),
         team_3pm=stat_get("team_total_off_3p_made"),

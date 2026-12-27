@@ -13,12 +13,12 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 266,
+      "value": 253,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
     "functions_over_200_lines": {
-      "value": 24,
+      "value": 19,
       "better": "lower",
       "label": "Functions over 200 lines"
     },
@@ -33,12 +33,12 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1392,
+      "value": 1393,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
     "lint_outdated_syntax": {
-      "value": 4452,
+      "value": 4336,
       "better": "lower",
       "label": "Outdated syntax a newer Python spells shorter (ruff UP)"
     },
@@ -48,7 +48,7 @@
       "label": "Loops and calls that should be comprehensions (ruff C4)"
     },
     "lint_simplifiable_code": {
-      "value": 83,
+      "value": 80,
       "better": "lower",
       "label": "Code with a simpler equivalent (ruff SIM)"
     },
@@ -98,22 +98,22 @@
       "label": "Local variables assigned but never used (ruff F841)"
     },
     "lint_too_complex_functions": {
-      "value": 145,
+      "value": 136,
       "better": "lower",
       "label": "Functions over complexity 10 (ruff C901)"
     },
     "lint_too_many_branches": {
-      "value": 63,
+      "value": 55,
       "better": "lower",
       "label": "Functions with over 12 branches (ruff PLR0912)"
     },
     "lint_too_many_statements": {
-      "value": 29,
+      "value": 24,
       "better": "lower",
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1320,
+      "value": 1321,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -807,6 +807,7 @@
       "sportsdataverse/field_hockey/__init__.py",
       "sportsdataverse/find.py",
       "sportsdataverse/football/__init__.py",
+      "sportsdataverse/football/_fox_header.py",
       "sportsdataverse/football/_nfl_usage_yards.py",
       "sportsdataverse/football/_play_categories.py",
       "sportsdataverse/football/_qbr.py",
@@ -1797,7 +1798,7 @@
       "tools/validation/registry.py",
       "tools/validation/release_check.py"
     ],
-    "mypy_provenance": "Protect all 1,392 explicit mypy targets, including 1,320 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,393 explicit mypy targets, including 1,321 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

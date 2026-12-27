@@ -588,6 +588,13 @@ these probes from the original endpoint count. For a generated NBA reader, the r
 the capture, parser and request context only when both revisions ran the shared runtime
 and returned comparable rows. The generated readers receive captured responses offline.
 
+The CFB Fox readers replay the captured CFB box score and shared NFL Bifrost roster, game log
+and odds tables in both backends. Copies lose a middle cell, and indexed rows also exercise
+duplicate and absent indices. Four NCAA men's basketball pages run with event and possession
+lineups. The first differing event uses a one-based row number within the contest, since these
+pages identify players by name. NHL stints use the captured shifts, plays and local xG models.
+The two cutoffs exclude and include the first goal at second 519.
+
 Changes to the download or cache modules also show a separate HTTP comparison. Each revision
 runs 16 real HockeyTech bodies through three cache modes and 12 scripted transport sequences.
 The report distinguishes missing inputs, routing differences, retry counts and response changes.
@@ -599,7 +606,11 @@ compared, the parsers without a capture that the PR removes or repoints, the fil
 output no case checks (a parser file without a case, the `parse*` functions no case calls, any other
 file under `sportsdataverse/`), and a base without a case list of its own (it ran head's). It also
 counts the mapped parsers with no committed capture at the path the case list reads.
-Commit a capture for yours to get it checked.
+Review the active readers first. The full report and the profile manifest's `coverage` field
+list each missing input, reader, registry and parser owner. An exact schema alias reuses a
+capture and function. A different endpoint that merely calls the same function still needs
+its own case. The reviewed source list in `tests/fixtures/replay_sources.json` includes
+secondary inputs such as shift charts and model files.
 
 The check is informational and never fails on a diff; the job fails only when the tool itself breaks,
 no frame's values could be compared, or the comment could not be posted. A fork PR gets the job summary

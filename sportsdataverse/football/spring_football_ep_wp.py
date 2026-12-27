@@ -22,7 +22,7 @@ once/if ESPN backfills UFL play-by-play. See
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -83,9 +83,7 @@ def _empty_sf_frame() -> pl.DataFrame:
     return pl.DataFrame(schema=_SF_CONTRACT_SCHEMA)
 
 
-def _overtime_roles(
-    play: dict, off_id: Union[str, None], def_id: Union[str, None]
-) -> tuple[Union[str, None], Union[str, None]]:
+def _overtime_roles(play: dict, off_id: str | None, def_id: str | None) -> tuple[str | None, str | None]:
     """``(attempting team, other team)`` of an overtime attempt.
 
     Overtime is a shootout of attempts from the 5, and ESPN does not label them like plays: some carry
@@ -100,7 +98,7 @@ def _overtime_roles(
     return str(end_team), next((i for i in ids if i != str(end_team)), def_id)
 
 
-def _play_team_roles(payload: dict) -> dict[str, tuple[Union[str, None], Union[str, None]]]:
+def _play_team_roles(payload: dict) -> dict[str, tuple[str | None, str | None]]:
     """``{play_id: (offense_team_id, defense_team_id)}`` from the raw
     ``drives.previous[].plays[].teamParticipants``.
 
@@ -108,7 +106,7 @@ def _play_team_roles(payload: dict) -> dict[str, tuple[Union[str, None], Union[s
     ``teamParticipants``) so its output frame can't carry this; walked here
     directly off the raw JSON instead.
     """
-    out: dict[str, tuple[Union[str, None], Union[str, None]]] = {}
+    out: dict[str, tuple[str | None, str | None]] = {}
     drives = ((payload or {}).get("drives") or {}).get("previous") or []
     for drive in drives:
         if not isinstance(drive, dict):
@@ -117,8 +115,8 @@ def _play_team_roles(payload: dict) -> dict[str, tuple[Union[str, None], Union[s
             if not isinstance(play, dict):
                 continue
             pid = play.get("id")
-            off_id: Union[str, None] = None
-            def_id: Union[str, None] = None
+            off_id: str | None = None
+            def_id: str | None = None
             for tp in play.get("teamParticipants") or []:
                 if not isinstance(tp, dict):
                     continue
@@ -133,7 +131,7 @@ def _play_team_roles(payload: dict) -> dict[str, tuple[Union[str, None], Union[s
     return out
 
 
-def _half2_receiver(payload: dict, home_id: Union[str, None], away_id: Union[str, None]) -> Union[str, None]:
+def _half2_receiver(payload: dict, home_id: str | None, away_id: str | None) -> str | None:
     """Team id receiving the 2nd-half opening kickoff (the OTHER team from
     whoever received the game-opening kickoff), or ``None`` if undetermined.
     """
@@ -207,6 +205,159 @@ def _score_columns(type_text: pl.Expr, text: pl.Expr) -> list[pl.Expr]:
     ]
 
 
+def _spring_play_type(type_text: pl.Expr) -> pl.Expr:
+    # nflverse `play_type` vocabulary, mapped from ESPN's `type.text` label.
+    # Unmapped labels (markers like "Official Timeout" / "End of Game") stay
+    # null, matching nflverse's own convention for non-play rows.
+    return (
+        pl.when(type_text.is_in(["Rush", "Rushing Touchdown"]))
+        .then(pl.lit("run"))
+        .when(type_text.is_in(["Pass Reception", "Pass Incompletion", "Passing Touchdown", "Interception", "Sack"]))
+        .then(pl.lit("pass"))
+        .when(type_text.is_in(["Punt", "Punt Return"]))
+        .then(pl.lit("punt"))
+        .when(type_text.is_in(["Field Goal Good", "Field Goal Missed"]))
+        .then(pl.lit("field_goal"))
+        .when(type_text.is_in(["Kickoff", "Kickoff Return Touchdown"]))
+        .then(pl.lit("kickoff"))
+        .when(type_text == "Penalty")
+        .then(pl.lit("no_play"))
+        .otherwise(None)
+    )
+
+
+def _normalize_spring_plays(raw: pl.DataFrame, summary: dict) -> pl.DataFrame:
+    roles = _play_team_roles(summary)
+
+    ids = raw["id"].cast(pl.Utf8).to_list()
+    off_ids = [roles.get(i, (None, None))[0] for i in ids]
+    def_ids = [roles.get(i, (None, None))[1] for i in ids]
+
+    df = raw.with_columns(
+        pl.Series("posteam", off_ids, dtype=pl.Utf8),
+        pl.Series("defteam", def_ids, dtype=pl.Utf8),
+    )
+
+    def _col_or(name: str, dtype: pl.PolarsDataType) -> pl.Expr:
+        return pl.col(name) if name in df.columns else pl.lit(None, dtype=dtype)
+
+    # ESPN files some overtime attempts under the game's first drive, which put them before the opening
+    # kickoff with the final score on the board. Overtime goes last, in sequence order.
+    # The "End of Half" note a few games carry is not a play; left in, it hides the half's last play.
+    is_ot = (_col_or("period_number", pl.Int64).cast(pl.Int64, strict=False) > 4).fill_null(False)
+    return (
+        df.filter(_col_or("type_text", pl.Utf8).cast(pl.Utf8).ne_missing("End of Half"))
+        .with_columns(
+            _ot=is_ot,
+            _drive=pl.when(is_ot).then(None).otherwise(pl.col("drive_sequence")),
+            _seq=_col_or("sequence_number", pl.Int64).cast(pl.Int64, strict=False),
+        )
+        .sort("_ot", "_drive", "_seq", maintain_order=True)
+    )
+
+
+def _spring_features(df: pl.DataFrame, game_id: str, season: int | None, home_id: str | None) -> pl.DataFrame:
+    def _col_or(name: str, dtype: pl.PolarsDataType) -> pl.Expr:
+        return pl.col(name) if name in df.columns else pl.lit(None, dtype=dtype)
+
+    # ESPN marks kickoffs / non-play markers with start.down == 0 -- map to
+    # null so `_apply_feature_substitution` / `_is_real_play_expr` in
+    # `enrich_nfl_pbp` (both keyed on `down.is_null()`) fire correctly.
+    down_raw = _col_or("start_down", pl.Int64).cast(pl.Int64, strict=False)
+    period = _col_or("period_number", pl.Int64).cast(pl.Int64, strict=False).fill_null(1)
+    clock_parts = _col_or("clock_display_value", pl.Utf8).cast(pl.Utf8).str.split(":")
+    clock_secs = clock_parts.list.get(0).cast(pl.Int64, strict=False).fill_null(0) * 60 + clock_parts.list.get(1).cast(
+        pl.Int64, strict=False
+    ).fill_null(0)
+    quarters_left = (pl.lit(4) - period).clip(0, 3)
+    home_score_after = _col_or("home_score", pl.Int64).cast(pl.Int64, strict=False).fill_null(0)
+    away_score_after = _col_or("away_score", pl.Int64).cast(pl.Int64, strict=False).fill_null(0)
+    type_text = _col_or("type_text", pl.Utf8).cast(pl.Utf8)
+    return df.with_columns(
+        pl.lit(game_id, dtype=pl.Utf8).alias("game_id"),
+        pl.col("id").cast(pl.Utf8).alias("play_id"),
+        pl.lit(season, dtype=pl.Int64).alias("season"),
+        pl.lit(home_id, dtype=pl.Utf8).alias("home_team"),
+        pl.when(down_raw == 0).then(None).otherwise(down_raw).alias("down"),
+        _spring_play_type(type_text).alias("play_type"),
+        period.alias("qtr"),
+        _col_or("start_distance", pl.Int64).cast(pl.Int64, strict=False).alias("ydstogo"),
+        _col_or("start_yards_to_endzone", pl.Int64).cast(pl.Int64, strict=False).alias("yardline_100"),
+        # Overtime has no clock (ESPN sends 0:00 on every overtime row), so nothing remains.
+        pl.when(period <= 4)
+        .then(clock_secs + quarters_left * 900)
+        .otherwise(0)
+        .cast(pl.Float64)
+        .alias("game_seconds_remaining"),
+        pl.when(period <= 4)
+        .then(clock_secs + pl.when(period.is_in([1, 3])).then(900).otherwise(0))
+        .otherwise(0)
+        .cast(pl.Float64)
+        .alias("half_seconds_remaining"),
+        pl.when(period <= 2)
+        .then(pl.lit("Half1"))
+        .when(period <= 4)
+        .then(pl.lit("Half2"))
+        .otherwise(pl.lit("OT"))
+        .alias("game_half"),
+        pl.lit(3, dtype=pl.Int64).alias("posteam_timeouts_remaining"),
+        pl.lit(3, dtype=pl.Int64).alias("defteam_timeouts_remaining"),
+        pl.lit(None, dtype=pl.Float64).alias("spread_line"),
+        pl.lit(None, dtype=pl.Utf8).alias("roof"),
+        pl.lit(1, dtype=pl.Int8).alias("retractable"),
+        pl.lit(0, dtype=pl.Int8).alias("dome"),
+        pl.lit(0, dtype=pl.Int8).alias("outdoors"),
+        # ESPN's spring-football drive/play object carries no air-yards
+        # annotation -- `calculate_completion_probability` requires the
+        # column to exist (non-optional) but every row being null degrades
+        # gracefully to a null `cp`/`cpoe` for every play (documented
+        # downscope; see module docstring).
+        pl.lit(None, dtype=pl.Float64).alias("air_yards"),
+        (type_text == "Kickoff").fill_null(False).cast(pl.Int8).alias("kickoff_attempt"),
+        home_score_after.alias("_home_score_after"),
+        away_score_after.alias("_away_score_after"),
+        home_score_after.shift(1).fill_null(0).alias("_home_score_before"),
+        away_score_after.shift(1).fill_null(0).alias("_away_score_before"),
+    )
+
+
+def _spring_score_state(df: pl.DataFrame, half2_receiver: str | None, league: str, season: int | None) -> pl.DataFrame:
+    def _col_or(name: str, dtype: pl.PolarsDataType) -> pl.Expr:
+        return pl.col(name) if name in df.columns else pl.lit(None, dtype=dtype)
+
+    type_text = _col_or("type_text", pl.Utf8).cast(pl.Utf8)
+    text = _col_or("text", pl.Utf8).cast(pl.Utf8)
+    df = df.with_columns(
+        pl.when(pl.col("posteam") == pl.col("home_team"))
+        .then(pl.col("_home_score_before"))
+        .otherwise(pl.col("_away_score_before"))
+        .cast(pl.Int64)
+        .alias("posteam_score"),
+        pl.when(pl.col("posteam") == pl.col("home_team"))
+        .then(pl.col("_away_score_before"))
+        .otherwise(pl.col("_home_score_before"))
+        .cast(pl.Int64)
+        .alias("defteam_score"),
+        (pl.col("posteam") == pl.col("home_team")).fill_null(False).cast(pl.Int8).alias("home"),
+        # Mirrors nfl/ep_wp._add_wp_aux's nflfastR convention exactly: 1 only
+        # when the play is in the FIRST half AND the posteam is the team that
+        # receives the 2nd-half kickoff. The `qtr <= 2` clamp is load-bearing
+        # -- the WP models were trained with receive_2h_ko == 0 for every
+        # 2nd-half play, and _add_wp_aux never overrides an existing column.
+        ((pl.col("qtr") <= 2) & (pl.col("posteam") == pl.lit(half2_receiver, dtype=pl.Utf8)))
+        .fill_null(False)
+        .cast(pl.Int8)
+        .alias("receive_2h_ko"),
+    )
+    period = pl.col("qtr")
+    spot = get_sf_constants(league, season=season).overtime_spot
+    return df.with_columns(
+        (pl.col("posteam_score") - pl.col("defteam_score")).alias("score_differential"),
+        *_overtime_columns(type_text, text, period, spot),
+        *_score_columns(type_text, text),
+    )
+
+
 def build_spring_football_pbp(summary: dict, *, league: str) -> pl.DataFrame:
     """Unroll an ESPN spring-football summary into an nflverse-shape pbp frame.
 
@@ -260,151 +411,18 @@ def build_spring_football_pbp(summary: dict, *, league: str) -> pl.DataFrame:
     game_id = str(comp.get("id") or "")
     season = ((summary.get("header") or {}).get("season") or {}).get("year")
 
-    home_id: Union[str, None] = None
-    away_id: Union[str, None] = None
+    home_id: str | None = None
+    away_id: str | None = None
     for c in comp.get("competitors") or []:
         if c.get("homeAway") == "home":
             home_id = str(c.get("id")) if c.get("id") is not None else None
         elif c.get("homeAway") == "away":
             away_id = str(c.get("id")) if c.get("id") is not None else None
 
-    roles = _play_team_roles(summary)
     half2_receiver = _half2_receiver(summary, home_id, away_id)
-
-    ids = raw["id"].cast(pl.Utf8).to_list()
-    off_ids = [roles.get(i, (None, None))[0] for i in ids]
-    def_ids = [roles.get(i, (None, None))[1] for i in ids]
-
-    df = raw.with_columns(
-        pl.Series("posteam", off_ids, dtype=pl.Utf8),
-        pl.Series("defteam", def_ids, dtype=pl.Utf8),
-    )
-
-    def _col_or(name: str, dtype: pl.PolarsDataType) -> pl.Expr:
-        return pl.col(name) if name in df.columns else pl.lit(None, dtype=dtype)
-
-    # ESPN files some overtime attempts under the game's first drive, which put them before the opening
-    # kickoff with the final score on the board. Overtime goes last, in sequence order.
-    # The "End of Half" note a few games carry is not a play; left in, it hides the half's last play.
-    is_ot = (_col_or("period_number", pl.Int64).cast(pl.Int64, strict=False) > 4).fill_null(False)
-    df = (
-        df.filter(_col_or("type_text", pl.Utf8).cast(pl.Utf8).ne_missing("End of Half"))
-        .with_columns(
-            _ot=is_ot,
-            _drive=pl.when(is_ot).then(None).otherwise(pl.col("drive_sequence")),
-            _seq=_col_or("sequence_number", pl.Int64).cast(pl.Int64, strict=False),
-        )
-        .sort("_ot", "_drive", "_seq", maintain_order=True)
-    )
-
-    # ESPN marks kickoffs / non-play markers with start.down == 0 -- map to
-    # null so `_apply_feature_substitution` / `_is_real_play_expr` in
-    # `enrich_nfl_pbp` (both keyed on `down.is_null()`) fire correctly.
-    down_raw = _col_or("start_down", pl.Int64).cast(pl.Int64, strict=False)
-    period = _col_or("period_number", pl.Int64).cast(pl.Int64, strict=False).fill_null(1)
-    clock_parts = _col_or("clock_display_value", pl.Utf8).cast(pl.Utf8).str.split(":")
-    clock_secs = clock_parts.list.get(0).cast(pl.Int64, strict=False).fill_null(0) * 60 + clock_parts.list.get(1).cast(
-        pl.Int64, strict=False
-    ).fill_null(0)
-    quarters_left = (pl.lit(4) - period).clip(0, 3)
-    home_score_after = _col_or("home_score", pl.Int64).cast(pl.Int64, strict=False).fill_null(0)
-    away_score_after = _col_or("away_score", pl.Int64).cast(pl.Int64, strict=False).fill_null(0)
-    type_text = _col_or("type_text", pl.Utf8).cast(pl.Utf8)
-    text = _col_or("text", pl.Utf8).cast(pl.Utf8)
-    # nflverse `play_type` vocabulary, mapped from ESPN's `type.text` label.
-    # Unmapped labels (markers like "Official Timeout" / "End of Game") stay
-    # null, matching nflverse's own convention for non-play rows.
-    play_type = (
-        pl.when(type_text.is_in(["Rush", "Rushing Touchdown"]))
-        .then(pl.lit("run"))
-        .when(type_text.is_in(["Pass Reception", "Pass Incompletion", "Passing Touchdown", "Interception", "Sack"]))
-        .then(pl.lit("pass"))
-        .when(type_text.is_in(["Punt", "Punt Return"]))
-        .then(pl.lit("punt"))
-        .when(type_text.is_in(["Field Goal Good", "Field Goal Missed"]))
-        .then(pl.lit("field_goal"))
-        .when(type_text.is_in(["Kickoff", "Kickoff Return Touchdown"]))
-        .then(pl.lit("kickoff"))
-        .when(type_text == "Penalty")
-        .then(pl.lit("no_play"))
-        .otherwise(None)
-    )
-
-    df = df.with_columns(
-        pl.lit(game_id, dtype=pl.Utf8).alias("game_id"),
-        pl.col("id").cast(pl.Utf8).alias("play_id"),
-        pl.lit(season, dtype=pl.Int64).alias("season"),
-        pl.lit(home_id, dtype=pl.Utf8).alias("home_team"),
-        pl.when(down_raw == 0).then(None).otherwise(down_raw).alias("down"),
-        play_type.alias("play_type"),
-        period.alias("qtr"),
-        _col_or("start_distance", pl.Int64).cast(pl.Int64, strict=False).alias("ydstogo"),
-        _col_or("start_yards_to_endzone", pl.Int64).cast(pl.Int64, strict=False).alias("yardline_100"),
-        # Overtime has no clock (ESPN sends 0:00 on every overtime row), so nothing remains.
-        pl.when(period <= 4)
-        .then(clock_secs + quarters_left * 900)
-        .otherwise(0)
-        .cast(pl.Float64)
-        .alias("game_seconds_remaining"),
-        pl.when(period <= 4)
-        .then(clock_secs + pl.when(period.is_in([1, 3])).then(900).otherwise(0))
-        .otherwise(0)
-        .cast(pl.Float64)
-        .alias("half_seconds_remaining"),
-        pl.when(period <= 2)
-        .then(pl.lit("Half1"))
-        .when(period <= 4)
-        .then(pl.lit("Half2"))
-        .otherwise(pl.lit("OT"))
-        .alias("game_half"),
-        pl.lit(3, dtype=pl.Int64).alias("posteam_timeouts_remaining"),
-        pl.lit(3, dtype=pl.Int64).alias("defteam_timeouts_remaining"),
-        pl.lit(None, dtype=pl.Float64).alias("spread_line"),
-        pl.lit(None, dtype=pl.Utf8).alias("roof"),
-        pl.lit(1, dtype=pl.Int8).alias("retractable"),
-        pl.lit(0, dtype=pl.Int8).alias("dome"),
-        pl.lit(0, dtype=pl.Int8).alias("outdoors"),
-        # ESPN's spring-football drive/play object carries no air-yards
-        # annotation -- `calculate_completion_probability` requires the
-        # column to exist (non-optional) but every row being null degrades
-        # gracefully to a null `cp`/`cpoe` for every play (documented
-        # downscope; see module docstring).
-        pl.lit(None, dtype=pl.Float64).alias("air_yards"),
-        (type_text == "Kickoff").fill_null(False).cast(pl.Int8).alias("kickoff_attempt"),
-        home_score_after.alias("_home_score_after"),
-        away_score_after.alias("_away_score_after"),
-        home_score_after.shift(1).fill_null(0).alias("_home_score_before"),
-        away_score_after.shift(1).fill_null(0).alias("_away_score_before"),
-    )
-
-    df = df.with_columns(
-        pl.when(pl.col("posteam") == pl.col("home_team"))
-        .then(pl.col("_home_score_before"))
-        .otherwise(pl.col("_away_score_before"))
-        .cast(pl.Int64)
-        .alias("posteam_score"),
-        pl.when(pl.col("posteam") == pl.col("home_team"))
-        .then(pl.col("_away_score_before"))
-        .otherwise(pl.col("_home_score_before"))
-        .cast(pl.Int64)
-        .alias("defteam_score"),
-        (pl.col("posteam") == pl.col("home_team")).fill_null(False).cast(pl.Int8).alias("home"),
-        # Mirrors nfl/ep_wp._add_wp_aux's nflfastR convention exactly: 1 only
-        # when the play is in the FIRST half AND the posteam is the team that
-        # receives the 2nd-half kickoff. The `qtr <= 2` clamp is load-bearing
-        # -- the WP models were trained with receive_2h_ko == 0 for every
-        # 2nd-half play, and _add_wp_aux never overrides an existing column.
-        ((pl.col("qtr") <= 2) & (pl.col("posteam") == pl.lit(half2_receiver, dtype=pl.Utf8)))
-        .fill_null(False)
-        .cast(pl.Int8)
-        .alias("receive_2h_ko"),
-    )
-    spot = get_sf_constants(league, season=season).overtime_spot
-    df = df.with_columns(
-        (pl.col("posteam_score") - pl.col("defteam_score")).alias("score_differential"),
-        *_overtime_columns(type_text, text, period, spot),
-        *_score_columns(type_text, text),
-    )
+    df = _normalize_spring_plays(raw, summary)
+    df = _spring_features(df, game_id, season, home_id)
+    df = _spring_score_state(df, half2_receiver, league, season)
 
     # `air_yards` / `kickoff_attempt` / `play_type` / `qtr` and the results aren't part of
     # NFLVERSE_FRAME_CONTRACT (the contract is the documented *minimum*) but
@@ -419,7 +437,7 @@ def enrich_spring_football_pbp(
     *,
     league: str,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | "pd.DataFrame":
     """Score a spring-football pbp frame with the NFL EP/WP/CP/xYAC pipeline.
 
     Calls ``sportsdataverse.nfl.ep_wp.enrich_nfl_pbp`` -- this is the "by

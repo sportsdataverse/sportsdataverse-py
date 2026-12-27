@@ -268,6 +268,22 @@ def _redact_proxy_url(url: str | None) -> str:
     return "<redacted>"
 
 
+def _env_int(key: str, default: int) -> int:
+    try:
+        return int(os.environ[key])
+    except (KeyError, ValueError):
+        return default
+
+
+def _env_backoff(key: str, default: float) -> float:
+    """Ignore non-finite values that would make time.sleep raise on a retry."""
+    try:
+        seconds = float(os.environ[key])
+    except (KeyError, ValueError):
+        return default
+    return seconds if math.isfinite(seconds) else default
+
+
 def _from_env() -> NcaaFetchConfig:
     """Build an ``NcaaFetchConfig`` from ``SDV_PY_NCAA_*`` / ``SDV_PY_PROXYBONANZA_*``.
 
@@ -277,47 +293,17 @@ def _from_env() -> NcaaFetchConfig:
     value.
     """
     cfg = NcaaFetchConfig()
-    if (v := os.environ.get("SDV_PY_NCAA_CACHE_DIR")) is not None:
-        cfg.cache_dir = Path(v).expanduser()
-    if (v := os.environ.get("SDV_PY_NCAA_PROXY_URL")) is not None:
-        cfg.proxy_url = v
-    if (v := os.environ.get("SDV_PY_PROXYBONANZA_KEY")) is not None:
-        cfg.proxybonanza_key = v
-    if (v := os.environ.get("SDV_PY_PROXYBONANZA_PKG")) is not None:
-        cfg.proxybonanza_pkg = v
-    if (v := os.environ.get("SDV_PY_NCAA_TIMEOUT")) is not None:
-        try:
-            cfg.timeout = int(v)
-        except ValueError:
-            pass
-    if (v := os.environ.get("SDV_PY_NCAA_IMPERSONATE")) is not None:
-        cfg.impersonate = v
-    if (v := os.environ.get("SDV_PY_NCAA_ROTATION_BACKOFF")) is not None:
-        try:
-            parsed = float(v)
-        except ValueError:
-            parsed = None
-        # Reject non-finite values (inf/nan): they would reach time.sleep() on
-        # the retry path and raise OverflowError/ValueError.
-        if parsed is not None and math.isfinite(parsed):
-            cfg.rotation_backoff = parsed
-    if (v := os.environ.get("SDV_PY_NCAA_ROTATE_EVERY")) is not None:
-        try:
-            cfg.rotate_every = int(v)
-        except ValueError:
-            pass
-    if (v := os.environ.get("SDV_PY_NCAA_TERMS_BACKOFF")) is not None:
-        try:
-            backoff = float(v)
-        except ValueError:
-            backoff = None
-        if backoff is not None and math.isfinite(backoff):
-            cfg.terms_backoff = backoff
-    if (v := os.environ.get("SDV_PY_NCAA_TERMS_RETRIES")) is not None:
-        try:
-            cfg.terms_retries = int(v)
-        except ValueError:
-            pass
+    if (cache := os.environ.get("SDV_PY_NCAA_CACHE_DIR")) is not None:
+        cfg.cache_dir = Path(cache).expanduser()
+    cfg.proxy_url = os.environ.get("SDV_PY_NCAA_PROXY_URL", cfg.proxy_url)
+    cfg.proxybonanza_key = os.environ.get("SDV_PY_PROXYBONANZA_KEY", cfg.proxybonanza_key)
+    cfg.proxybonanza_pkg = os.environ.get("SDV_PY_PROXYBONANZA_PKG", cfg.proxybonanza_pkg)
+    cfg.impersonate = os.environ.get("SDV_PY_NCAA_IMPERSONATE", cfg.impersonate)
+    cfg.timeout = _env_int("SDV_PY_NCAA_TIMEOUT", cfg.timeout)
+    cfg.rotate_every = _env_int("SDV_PY_NCAA_ROTATE_EVERY", cfg.rotate_every)
+    cfg.terms_retries = _env_int("SDV_PY_NCAA_TERMS_RETRIES", cfg.terms_retries)
+    cfg.rotation_backoff = _env_backoff("SDV_PY_NCAA_ROTATION_BACKOFF", cfg.rotation_backoff)
+    cfg.terms_backoff = _env_backoff("SDV_PY_NCAA_TERMS_BACKOFF", cfg.terms_backoff)
     return cfg
 
 
@@ -1080,6 +1066,16 @@ def playwright_transport(
     )
 
 
+def _transport_response(result: object, url: str) -> tuple[int, str]:
+    """Validate before processing answers. Server errors use the bounded retry policy."""
+    if not isinstance(result, tuple) or len(result) != 2:
+        raise AssetFetchError(f"Malformed NCAA transport result for {urlsplit(url).path}")
+    status, text = _response(*result, url)
+    if _is_server_error(status, text):
+        raise _ServerErrorAnswer(f"stats.ncaa.org answered HTTP {status}: {url}")
+    return status, text
+
+
 class NcaaFetcher:
     """Cache-first stats.ncaa.org fetcher, proxy-bound per the binding directive.
 
@@ -1198,6 +1194,44 @@ class NcaaFetcher:
             raise ConnectionError(f"NCAA transport interrupted for {urlsplit(url).path}") from exc
         return r.status_code, r.text
 
+    def _handle_response(self, url: str, status: int, text: str, proxy: str, pool: list[str]) -> str | None:
+        """Raise a terminal answer, accept the page (None), or return the retry reason."""
+        if _is_terms_gate(text):
+            # Only a browser transport can try the Terms gate (_raw_fetch).
+            # From any other transport the form is neither content nor a ban,
+            # and no proxy rotation gets past it.
+            raise _TermsGateError(f"stats.ncaa.org terms gate needs the browser transport: {url}")
+        if status == 200 and _is_challenge(text):
+            # Third response class: a 200 with no ban marker that is still an
+            # unsolved bm-verify shell. The browser transport already tried a
+            # re-solve, so this IP is not currently clearing the sensor. NOT a
+            # ban -- the IP may be perfectly healthy -- so rotate to a fresh
+            # proxy (which relaunches the browser = a fresh solve) but do NOT
+            # retire it. Returning this shell is what made the fetcher believe
+            # it had succeeded and hammer one IP into a permanent ban.
+            self._rotate("challenge not cleared")
+            return "bm-verify challenge not cleared"
+        if status == 200 and (answer := _answer_error(url, text)) is not None:  # an answer: no rotation
+            self._count_fetch()
+            raise answer
+        marker = _ban_check(text)
+        if status == 404 and marker == "clean" and not _is_challenge(text):
+            # A real "no such page": the host answered, and no other proxy
+            # answers differently -- rotating the whole pool on it reads as a ban.
+            raise NoDataError(f"stats.ncaa.org has no page at {url} (HTTP 404)")
+        if status in (400, 422) and marker == "clean" and not _is_challenge(text):
+            # The request itself is wrong (repo-wide rule): no proxy answers it differently.
+            raise ValueError(f"stats.ncaa.org rejected {url}: HTTP {status}; not retried")
+        if status == 200 and marker == "clean":
+            self._count_fetch()
+            return None
+        last_err = f"status={status} {marker}"
+        if proxy and (status == 403 or marker != "clean"):
+            last_err = f"ban suspected: {last_err}"
+            self._after_ban(proxy, pool, last_err)
+        self._rotate("ban/failed response")
+        return last_err
+
     def _get_with_rotation(self, url: str) -> str:
         transport = self.config.transport or self._default_transport
         headers = {"Referer": NCAA_HOST_URL + "/", "Accept-Language": "en-US,en;q=0.9"}
@@ -1221,12 +1255,7 @@ class NcaaFetcher:
                 )
             proxies = {"http": proxy, "https": proxy} if proxy else {}
             try:
-                result = transport(url, proxies, headers)
-                if not isinstance(result, tuple) or len(result) != 2:
-                    raise AssetFetchError(f"Malformed NCAA transport result for {urlsplit(url).path}")
-                status, text = _response(*result, url)
-                if _is_server_error(status, text):
-                    raise _ServerErrorAnswer(f"stats.ncaa.org answered HTTP {status}: {url}")
+                status, text = _transport_response(transport(url, proxies, headers), url)
             except Exception as exc:
                 if not _retryable_transport_error(exc):
                     # Preserve the original exception and traceback for parser and setup defects.
@@ -1245,41 +1274,10 @@ class NcaaFetcher:
                 if (stop := self._after_transport_error(exc, repeats)) is not None:
                     raise stop from exc
                 continue
-            if _is_terms_gate(text):
-                # Only a browser transport can try the Terms gate (_raw_fetch).
-                # From any other transport the form is neither content nor a ban,
-                # and no proxy rotation gets past it.
-                raise _TermsGateError(f"stats.ncaa.org terms gate needs the browser transport: {url}")
-            if status == 200 and _is_challenge(text):
-                # Third response class: a 200 with no ban marker that is still an
-                # unsolved bm-verify shell. The browser transport already tried a
-                # re-solve, so this IP is not currently clearing the sensor. NOT a
-                # ban -- the IP may be perfectly healthy -- so rotate to a fresh
-                # proxy (which relaunches the browser = a fresh solve) but do NOT
-                # retire it. Returning this shell is what made the fetcher believe
-                # it had succeeded and hammer one IP into a permanent ban.
-                last_err = "bm-verify challenge not cleared"
-                self._rotate("challenge not cleared")
-                continue
-            if status == 200 and (answer := _answer_error(url, text)) is not None:  # an answer: no rotation
-                self._count_fetch()
-                raise answer
-            if status == 404 and _ban_check(text) == "clean" and not _is_challenge(text):
-                # A real "no such page": the host answered, and no other proxy
-                # answers differently -- rotating the whole pool on it reads as a ban.
-                raise NoDataError(f"stats.ncaa.org has no page at {url} (HTTP 404)")
-            if status in (400, 422) and _ban_check(text) == "clean" and not _is_challenge(text):
-                # The request itself is wrong (repo-wide rule): no proxy answers it differently.
-                raise ValueError(f"stats.ncaa.org rejected {url}: HTTP {status}; not retried")
-            if status == 200 and _ban_check(text) == "clean":
-                self._count_fetch()
+            retry = self._handle_response(url, status, text, proxy, pool)
+            if retry is None:
                 return text
-            marker = _ban_check(text)
-            last_err = f"status={status} {marker}"
-            if proxy and (status == 403 or marker != "clean"):
-                last_err = f"ban suspected: {last_err}"
-                self._after_ban(proxy, pool, last_err)
-            self._rotate("ban/failed response")
+            last_err = retry
         raise AssetFetchError(
             f"NCAA fetch failed after rotating proxies (pool exhausted, {attempts} attempts): {url}: {last_err}"
         )
