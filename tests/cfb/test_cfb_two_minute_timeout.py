@@ -77,6 +77,8 @@ def test_no_logged_row_no_change() -> None:
     [
         (272650152, 272650152096),  # before the 2024 rule, NC State at 2:00
         (401856682, 401856682320),  # Texas at 1:54, after Ohio State's automatic row
+        (401856742, 401856742310),  # snap at 1:58 before the Mississippi State timeout at 1:55
+        (401856742, 401856742717),  # same game, fourth quarter snap at 1:59
         (401756930, 401756930760),  # Baylor at 1:51, after an unnamed row at 2:00
         (401677087, 401677087104984801),  # San José State at 1:51, after a rush at 1:56
     ],

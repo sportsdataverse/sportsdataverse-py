@@ -5540,6 +5540,22 @@ def _timeout_start_state(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _stable_play_metadata(plays: pl.DataFrame) -> pl.DataFrame:
+    """Keep optional ESPN metadata nullable instead of changing the schema from game to game."""
+    if "mediaId" not in plays.columns:
+        plays = plays.with_columns(pl.lit(None, dtype=pl.String).alias("mediaId"))
+    participants = plays.schema.get("teamParticipants")
+    if isinstance(participants, pl.List) and isinstance(participants.inner, pl.Struct):
+        # Preserve any additional provider fields. Older seasons omit type,
+        # and ESPN supplies timeout only on some games with a charged timeout.
+        fields = {field.name: field.dtype for field in participants.inner.fields}
+        fields.setdefault("type", pl.String)
+        # A timeout can precede the first typed participant. Always put it last.
+        fields["timeout"] = fields.pop("timeout", pl.Boolean)
+        plays = plays.with_columns(pl.col("teamParticipants").cast(pl.List(pl.Struct(fields)), strict=False))
+    return plays
+
+
 def _opening_ot_offense() -> pl.Expr:
     """An opening overtime timeout belongs to the first offense, even if the defense called it.
 
@@ -5897,7 +5913,14 @@ def _two_minute_timeout(season: int) -> pl.Expr:
     near = (pl.col("period.number").is_in([2, 4]) & left.is_between(110, 120)).fill_null(False)
     at = pl.when(near).then(left)
     first = ((pl.col("type.text") == "Timeout") | named) & (at == at.max().over("period.number"))
-    return (first & (first.cast(pl.Int64).cum_sum().over("period.number") == 1)).fill_null(False)
+    # When the feed omits the break, a snap explicitly starting at or below two
+    # minutes proves it already happened. The play's end clock alone cannot:
+    # the same 1:55 may also be a play from 2:03 crossing the threshold.
+    late_snap = pl.col("text").str.contains(r"^\(0?(?:1:[0-5]\d|2:00)\)").fill_null(False)
+    # A later snap may be filed between the matching play and timeout (401856742).
+    prior = pl.when(late_snap).then(at).cum_max().forward_fill().shift(1).over("period.number")
+    past_break = ((left < 120) & (prior == at)).fill_null(False)
+    return (first & ~past_break & (first.cast(pl.Int64).cum_sum().over("period.number") == 1)).fill_null(False)
 
 
 def _team_timeout_windows(plays: pl.DataFrame, season: int, init: dict) -> tuple[pl.DataFrame, dict]:
@@ -10781,7 +10804,7 @@ class CFBPlayProcess:
         """
         widened = [c for c, dtype in play_df.schema.items() if dtype == pl.Float32]
         self._widened_float32 = tuple(dict.fromkeys((*getattr(self, "_widened_float32", ()), *widened)))
-        return play_df.with_columns(pl.col(pl.Float32).cast(pl.Float64))
+        return _stable_play_metadata(play_df).with_columns(pl.col(pl.Float32).cast(pl.Float64))
 
     def create_box_score(self, play_df: pl.DataFrame) -> dict:
         """Build a per-team and per-player advanced box score from a processed
