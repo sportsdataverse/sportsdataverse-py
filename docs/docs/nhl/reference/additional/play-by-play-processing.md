@@ -10,7 +10,7 @@ description: "NHL — additional Python functions — Play-by-play processing �
 
 `nhl_game_pbp(game_ids: 'int | Iterable[int]', *, include_shifts: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, model_dir: 'str | Path | None' = None, sleep_seconds: 'float' = 0.25, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Fetch NHL games from the league's feed, during or after play, with expected goals on every unblocked shot.
+Fetch NHL games from the league's feed, during or after play, with expected goals on the unblocked shots.
 
 One request a game, then the conversion of `nhl_web_pbp_to_full` and the shot model. The result has the shape
 of `load_nhl_pbp_full`, which has the same plays from the morning after a game. The values do not depend on
@@ -21,8 +21,8 @@ of `load_nhl_pbp_full`, which has the same plays from the morning after a game. 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_ids` | `int \| Iterable[int]` |  | One NHL game id or an iterable of them, such as 2026020001. |
-| `include_shifts` | `bool` | `False` | Add the line changes and the players on the ice. One more request a game, or three where the league's shift chart is empty and its two time-on-ice reports are read instead. fastRhockey's `nhl_game_pbp()` does this unless told not to. |
-| `xg_model` | `str \| None` | `None` | `"v2"` is `nhl_shot_quality`, one model for every strength that also reads the shooter's position and shooting side. `"v1"` is `nhl_xg`, the model of fastRhockey. `None` is the package's default for the NHL, `"v2"`. |
+| `include_shifts` | `bool` | `False` | Add the line changes and the players on the ice. One more request a game, or three where the league's shift chart is empty and its two time-on-ice reports are read instead. In a game in progress they run behind the plays (see `nhl_web_pbp_to_full`). fastRhockey's `nhl_game_pbp()` does this unless told not to. |
+| `xg_model` | `str \| None` | `None` | `"v2"` is `nhl_shot_quality`, one model for every strength that also reads the shooter's position and shooting side. `"v1"` is `nhl_xg`, the model of fastRhockey, which leaves out a shot right after the start of a period or a delayed penalty. `None` is the package's default for the NHL, `"v2"`. |
 | `players` | `DataFrame \| None` | `None` | `player_id`, `position_code` and `shoots_catches` for the second model, such as `load_nhl_rosters`. `None` loads that season's rosters: pass them when you call this over and over during a game. A player they do not list is scored as a shooter whose side is unknown. |
 | `model_dir` | `str \| Path \| None` | `None` | A directory with the model files; `None` reads the `nhl_xg_models` release through its cache. |
 | `sleep_seconds` | `float` | `0.25` | Pause between games, in seconds. |
@@ -47,7 +47,7 @@ The columns of `nhl_web_pbp_to_full` and `xg`. `xg` is null on rows that are not
 | `period_seconds_remaining` | Int64 | Seconds remaining in the period. |
 | `period_time_remaining` | String | Time remaining in the period (MM:SS). |
 | `game_seconds` | Int64 | Elapsed seconds in the game. |
-| `game_seconds_remaining` | Int64 | Seconds left in regulation; in overtime, seconds left in the period. |
+| `game_seconds_remaining` | Int64 | Seconds left in regulation; in overtime, seconds left in the period. A line change in overtime counts on below 0 instead. |
 | `home_score` | Int64 | Home goals after the play. The goal a shootout's winner is credited with in the final is on no row. |
 | `away_score` | Int64 | Away goals after the play. The goal a shootout's winner is credited with in the final is on no row. |
 | `event_player_1_name` | String | Name of the primary event player. |
@@ -101,7 +101,7 @@ The columns of `nhl_web_pbp_to_full` and `xg`. `xg` is null on rows that are not
 | `season_type` | String | R for a regular-season game, P playoffs, PR preseason, A All-Star. |
 | `home_abbr` | String | Home team abbreviation. |
 | `away_abbr` | String | Away team abbreviation. |
-| `event_idx` | Int64 | Number of the row within its game, from 0. It can move while the game is being played. |
+| `event_idx` | Int64 | Number of the row within its game, from 0. It can change while the game is being played. |
 | `event_id` | Int64 | The same number as event_idx, under the name the shot models join on. Not the feed's own event id. |
 | `pptReplayUrl` | String | URL to the play replay, if available. |
 | `away_goalie_in` | Int64 | Whether the away goalie is on the ice (1/0). |
@@ -137,8 +137,8 @@ The columns of `nhl_web_pbp_to_full` and `xg`. `xg` is null on rows that are not
 | `losing_player_id` | Int64 | Player id of the faceoff's loser. |
 | `penalty_type_code` | String | The feed's code of a penalty: MIN, MAJ, BEN, MIS, GAM, MAT or PS. |
 | `shot_type` | String | Type of shot taken (e.g. wrist, snap, backhand). |
-| `sort_order` | Int64 | The feed's own order of its plays. It stays the same while the game goes on; null on a line change. |
-| `xg` | Float64 | Chance the shot scores. Null on rows that are not unblocked shots, in the shootout, and on a shot the feed has no location for yet. |
+| `sort_order` | Int64 | The feed's own order of its plays; null on a line change. The league can number plays anew during a game. |
+| `xg` | Float64 | Chance the shot scores. Null on rows that are not unblocked shots, in the shootout, and on a shot the feed has no location for yet. Model v1 also leaves out a shot right after the start of a period or a delayed penalty. |
 
 **Raises**
 
@@ -277,17 +277,20 @@ play-by-play does. `nhl_game_pbp` fetches a game, converts it with this and adds
 Plays stand in the order of the released files: by the clock, and within a second shots before goals, stoppages,
 penalties, line changes and faceoffs. `sort_order` has the feed's own order.
 
+The league corrects a game while it is played: plays are withdrawn, moved and numbered anew. No column names a play
+for good, so replace the whole game at each read instead of adding the new rows.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `payloads` | `Mapping[str, Any] \| Iterable[Mapping[str, Any]]` |  | One payload of `nhl_web_pbp(game_id, return_parsed=False)`, or an iterable of them. |
-| `shifts` | `Iterable[Mapping[str, Any]] \| None` | `None` | The rows (`"data"`) of the games' shift charts, from `nhl_stats_rest_shiftcharts(cayenneExp="gameId=...", return_parsed=False)`. With them the frame has a `CHANGE` row for each line change and the players on the ice at every play. A shift the chart lists twice counts once. |
+| `shifts` | `Iterable[Mapping[str, Any]] \| None` | `None` | The rows (`"data"`) of the games' shift charts, from `nhl_stats_rest_shiftcharts(cayenneExp="gameId=...", return_parsed=False)`. With them the frame has a `CHANGE` row for each line change and the players on the ice at every play. A shift the chart lists twice counts once. The chart of a game in progress has only the shifts that are over: after the last play it covers, the players on the ice are null and line changes are left out. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-One row per play and line change, with the columns of `load_nhl_pbp_full` except `xg`, `home_win_prob` and `away_win_prob`. `event_idx` and `event_id` number the rows of a game from 0, so in a game still being played they can move: `sort_order` is the key that stays. Games without plays give no rows.
+One row per play and line change, with the columns of `load_nhl_pbp_full` except `xg`, `home_win_prob` and `away_win_prob`. `event_idx` and `event_id` number the rows of a game from 0. Games without plays give no rows, and of two payloads of one game the later one counts.
 
 | col_name | type | description |
 |---|---|---|
@@ -304,7 +307,7 @@ One row per play and line change, with the columns of `load_nhl_pbp_full` except
 | `period_seconds_remaining` | Int64 | Seconds remaining in the period. |
 | `period_time_remaining` | String | Time remaining in the period (MM:SS). |
 | `game_seconds` | Int64 | Elapsed seconds in the game. |
-| `game_seconds_remaining` | Int64 | Seconds left in regulation; in overtime, seconds left in the period. |
+| `game_seconds_remaining` | Int64 | Seconds left in regulation; in overtime, seconds left in the period. A line change in overtime counts on below 0 instead. |
 | `home_score` | Int64 | Home goals after the play. The goal a shootout's winner is credited with in the final is on no row. |
 | `away_score` | Int64 | Away goals after the play. The goal a shootout's winner is credited with in the final is on no row. |
 | `event_player_1_name` | String | Name of the primary event player. |
@@ -358,7 +361,7 @@ One row per play and line change, with the columns of `load_nhl_pbp_full` except
 | `season_type` | String | R for a regular-season game, P playoffs, PR preseason, A All-Star. |
 | `home_abbr` | String | Home team abbreviation. |
 | `away_abbr` | String | Away team abbreviation. |
-| `event_idx` | Int64 | Number of the row within its game, from 0. It can move while the game is being played. |
+| `event_idx` | Int64 | Number of the row within its game, from 0. It can change while the game is being played. |
 | `event_id` | Int64 | The same number as event_idx, under the name the shot models join on. Not the feed's own event id. |
 | `pptReplayUrl` | String | URL to the play replay, if available. |
 | `away_goalie_in` | Int64 | Whether the away goalie is on the ice (1/0). |
@@ -394,7 +397,7 @@ One row per play and line change, with the columns of `load_nhl_pbp_full` except
 | `losing_player_id` | Int64 | Player id of the faceoff's loser. |
 | `penalty_type_code` | String | The feed's code of a penalty: MIN, MAJ, BEN, MIS, GAM, MAT or PS. |
 | `shot_type` | String | Type of shot taken (e.g. wrist, snap, backhand). |
-| `sort_order` | Int64 | The feed's own order of its plays. It stays the same while the game goes on; null on a line change. |
+| `sort_order` | Int64 | The feed's own order of its plays; null on a line change. The league can number plays anew during a game. |
 
 **Example**
 
