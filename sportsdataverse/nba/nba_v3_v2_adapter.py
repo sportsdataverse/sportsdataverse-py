@@ -624,7 +624,7 @@ def _event_action_type(action_type: str, sub_type: str) -> str:
     return _ACTION_TYPE_MAPS[family].get(sub_type, "0")
 
 
-def _classify_events(df: pl.DataFrame, kept: List[dict]) -> pl.DataFrame:
+def _classify_events(df: pl.DataFrame, kept: list[dict]) -> pl.DataFrame:
     """Attach hoopR's event codes in retained action order, independent of player attribution."""
     # event_num / event_type (R 671-676, 713-714)
     df = df.with_columns(
@@ -640,7 +640,7 @@ def _classify_events(df: pl.DataFrame, kept: List[dict]) -> pl.DataFrame:
 
     # event_action_type (R 678-702) -- per-row family+subType lookup, mirroring
     # hoopR's own per-row `vapply` (not a vectorizable dplyr expression).
-    event_action_types: List[str] = [
+    event_action_types: list[str] = [
         _event_action_type((action.get("actionType") or "").strip(), (action.get("subType") or "").strip())
         for action in kept
     ]
