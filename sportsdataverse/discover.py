@@ -120,6 +120,7 @@ _LEAGUES: Dict[str, str] = {
     "college_baseball": "baseball.college_baseball",
     "college_softball": "baseball.college_softball",
     "wpbl": "baseball.wpbl",
+    "ausl": "baseball.ausl",
     "soccer": "soccer",
     "epl": "soccer.epl",
     "laliga": "soccer.laliga",
@@ -160,6 +161,7 @@ _LEAGUES: Dict[str, str] = {
     "fleaflicker": "providers.fleaflicker",
     "sumo": "sumo",
     "ultimate": "ultimate",
+    "aquatics": "aquatics",
 }
 # END generated: league homes
 

@@ -697,6 +697,10 @@ _URL = {
     "ufa_runtime": "https://www.backend.ufastats.com/api/v1/teams",
     "mfl_runtime": "https://api.myfantasyleague.com/2026/export",
     "fleaflicker_runtime": "https://www.fleaflicker.com/api/FetchLeagueStandings",
+    "lovb_runtime": "https://www.lovb.com/2027/schedule",
+    "mlv_runtime": "https://mlvb.com/api/schedules",
+    "ausl_runtime": "https://theausl.com/2026/standings",
+    "world_aquatics_runtime": "https://api.worldaquatics.com/fina/athletes",
 }
 _KWARGS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "kenpom_runtime": lambda: {"session": requests.Session()},  # a session skips the subscription login

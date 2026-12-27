@@ -188,6 +188,7 @@ from sportsdataverse.mma import *
 from sportsdataverse.boxing import *
 from sportsdataverse.sumo import *
 from sportsdataverse.ultimate import *
+from sportsdataverse.aquatics import *
 from sportsdataverse.rugby import *
 from sportsdataverse.rugby_league import *
 from sportsdataverse.australian_football import *

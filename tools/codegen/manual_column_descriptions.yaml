@@ -132240,6 +132240,883 @@ fleaflicker_players:
   injury_status: Status on the injury report, such as Questionable; null for a healthy player.
   injury: What is injured, such as Knee.
   percent_owned: Percentage of Fleaflicker leagues in which a team owns the player.
+lovb_schedule:
+  season: Season, by the year it ends in.
+  match: Text id of the match, as lovb_player_match_stats() takes it.
+  match_id: LOVB id of the match.
+  start_time: Start of the match, UTC.
+  week: Week of the season.
+  match_type: 'Part of the season: regular or postseason.'
+  label: Kind of match as the site tags it, such as Head-to-head or LOVB Playoffs.
+  event: Special event at the match, or a note on it; null where there is none.
+  is_over: Whether the match has been played.
+  home_team: Text id of the home club.
+  home_name: Short name of the home club.
+  home_sets: Sets the home club won, a golden set included.
+  away_team: Text id of the visiting club.
+  away_name: Short name of the visiting club.
+  away_sets: Sets the visiting club won, a golden set included.
+  home_set_1: Points of the home club in set 1; null where it was not played.
+  away_set_1: Points of the visiting club in set 1; null where it was not played.
+  home_set_2: Points of the home club in set 2; null where it was not played.
+  away_set_2: Points of the visiting club in set 2; null where it was not played.
+  home_set_3: Points of the home club in set 3; null where it was not played.
+  away_set_3: Points of the visiting club in set 3; null where it was not played.
+  home_set_4: Points of the home club in set 4; null where it was not played.
+  away_set_4: Points of the visiting club in set 4; null where it was not played.
+  home_set_5: Points of the home club in set 5; null where it was not played.
+  away_set_5: Points of the visiting club in set 5; null where it was not played.
+  home_golden_set: Points of the home club in the golden set, played when a playoff pairing is level after two matches.
+  away_golden_set: Points of the visiting club in the golden set, played when a playoff pairing is level after two matches.
+  venue: Arena of the match.
+  city: City of the match.
+lovb_standings:
+  season: Season, by the year it ends in.
+  table: 'Table the club is in: since 2027, 1 is the Eastern and 2 the Western Conference; before, there is one table.'
+  place: Place in the table.
+  team_id: LOVB id of the club.
+  team: Text id of the club.
+  team_name: Short name of the club.
+  matches_played: Matches the club has played.
+  wins: Matches the club has won.
+  losses: Matches the club has lost.
+  sets_won: Sets the club has won.
+  sets_lost: Sets the club has lost.
+  points_won: Rally points the club has won.
+  points_lost: Rally points the club has lost.
+  wins_in_3: Matches won in three sets.
+  wins_in_4: Matches won in four sets.
+  wins_in_5: Matches won in five sets.
+  losses_in_3: Matches lost in three sets.
+  losses_in_4: Matches lost in four sets.
+  losses_in_5: Matches lost in five sets.
+  home_wins: Matches won at home.
+  home_losses: Matches lost at home.
+  away_wins: Matches won away.
+  away_losses: Matches lost away.
+  neutral_wins: Matches won at a neutral site.
+  neutral_losses: Matches lost at a neutral site.
+lovb_team_stats:
+  season: Season, by the year it ends in.
+  team_id: LOVB id of the club.
+  team: Text id of the club.
+  team_name: Short name of the club.
+  scope: 'What the numbers cover: season-totals, average-per-set, or season-highs, one row for the best match in each statistic.'
+  opponent: Text id of the other club in a season-highs row.
+  match_time: Start of the match of a season-highs row, UTC.
+  points: 'Points scored: kills, aces and blocks.'
+  points_rank: Rank in the league by points; null where the site gives none.
+  point_scoring_percentage: Share of the rallies on its own serve that the club won.
+  point_scoring_percentage_rank: Rank in the league by point_scoring_percentage; null where the site gives none.
+  side_out_percentage: Share of the rallies on the other club's serve that the club won.
+  side_out_percentage_rank: Rank in the league by side_out_percentage; null where the site gives none.
+  kills: Attacks that scored.
+  kills_rank: Rank in the league by kills; null where the site gives none.
+  kill_percentage: Kills as a share of attack attempts.
+  kill_percentage_rank: Rank in the league by kill_percentage; null where the site gives none.
+  attack_efficiency: Kills less attack errors and blocked attacks, per attempt.
+  attack_efficiency_rank: Rank in the league by attack_efficiency; null where the site gives none.
+  transition_efficiency: Attack efficiency in transition, after a dig rather than after a reception.
+  transition_efficiency_rank: Rank in the league by transition_efficiency; null where the site gives none.
+  attack_errors: Attacks out or in the net.
+  attack_errors_rank: Rank in the league by attack_errors; null where the site gives none.
+  assists: Sets that led to a kill.
+  assists_rank: Rank in the league by assists; null where the site gives none.
+  aces: Serves that scored.
+  aces_rank: Rank in the league by aces; null where the site gives none.
+  opponent_in_system_percentage: Share of the serves in play that let the other club run its full offense; lower is better.
+  opponent_in_system_percentage_rank: Rank in the league by opponent_in_system_percentage; null where the site gives none.
+  good_pass_percentage: Share of the receptions the site counts as good passes.
+  good_pass_percentage_rank: Rank in the league by good_pass_percentage; null where the site gives none.
+  pass_efficiency: Efficiency of the reception, as the site works it out.
+  pass_efficiency_rank: Rank in the league by pass_efficiency; null where the site gives none.
+  blocks: Blocks that scored.
+  blocks_rank: Rank in the league by blocks; null where the site gives none.
+  block_percentage: Share of block attempts that scored.
+  block_percentage_rank: Rank in the league by block_percentage; null where the site gives none.
+  good_touch_percentage: Share of block attempts with a useful touch.
+  good_touch_percentage_rank: Rank in the league by good_touch_percentage; null where the site gives none.
+  digs: Attacks dug up.
+  digs_rank: Rank in the league by digs; null where the site gives none.
+  dig_percentage: Digs as a share of dig attempts.
+  dig_percentage_rank: Rank in the league by dig_percentage; null where the site gives none.
+  dig_to_attack_percentage: Share of dig attempts that led to an attack.
+  dig_to_attack_percentage_rank: Rank in the league by dig_to_attack_percentage; null where the site gives none.
+  dig_to_kill_percentage: Share of dig attempts that led to a kill.
+  dig_to_kill_percentage_rank: Rank in the league by dig_to_kill_percentage; null where the site gives none.
+  opponent_points: Points the other club scored.
+  opponent_kills: Kills of the other club.
+  opponent_kill_percentage: Kill percentage of the other club.
+  opponent_attack_efficiency: Attack efficiency of the other club.
+  opponent_blocks: Blocks of the other club.
+  opponent_aces: Aces of the other club.
+  opponent_digs: Digs of the other club.
+  opponent_assists: Assists of the other club.
+  opponent_good_pass_percentage: Share of the other club's receptions the site counts as good passes.
+  opponent_pass_efficiency: Efficiency of the other club's reception.
+  opponent_good_touch_percentage: Share of the other club's block attempts with a useful touch.
+lovb_player_stats:
+  season: Season, by the year it ends in.
+  player_id: LOVB id of the player.
+  player: Text id of the player.
+  player_name: Name of the player.
+  position: Position of the player.
+  team: Text id of the club.
+  team_name: Short name of the club.
+  scope: 'What the numbers cover: season-totals or average-per-set.'
+  points: 'Points scored: kills, aces and blocks.'
+  points_rank: Rank in the league by points; null where the site gives none.
+  kills: Attacks that scored.
+  kills_rank: Rank in the league by kills; null where the site gives none.
+  kill_percentage: Kills as a share of attack attempts.
+  kill_percentage_rank: Rank in the league by kill_percentage; null where the site gives none.
+  assists: Sets that led to a kill.
+  assists_rank: Rank in the league by assists; null where the site gives none.
+  setting_kill_percentage: Assists as a share of set attempts.
+  setting_kill_percentage_rank: Rank in the league by setting_kill_percentage; null where the site gives none.
+  setting_efficiency: setting_net per set attempt.
+  setting_efficiency_rank: Rank in the league by setting_efficiency; null where the site gives none.
+  aces: Serves that scored.
+  aces_rank: Rank in the league by aces; null where the site gives none.
+  opponent_in_system_percentage: Share of the serves in play that let the other club run its full offense; lower is better.
+  opponent_in_system_percentage_rank: Rank in the league by opponent_in_system_percentage; null where the site gives none.
+  good_pass_percentage: Share of the receptions the site counts as good passes.
+  good_pass_percentage_rank: Rank in the league by good_pass_percentage; null where the site gives none.
+  pass_efficiency: Efficiency of the reception, as the site works it out.
+  pass_efficiency_rank: Rank in the league by pass_efficiency; null where the site gives none.
+  blocks: Blocks that scored.
+  blocks_rank: Rank in the league by blocks; null where the site gives none.
+  block_percentage: Share of block attempts that scored.
+  block_percentage_rank: Rank in the league by block_percentage; null where the site gives none.
+  good_touch_percentage: Share of block attempts with a useful touch.
+  good_touch_percentage_rank: Rank in the league by good_touch_percentage; null where the site gives none.
+  digs: Attacks dug up.
+  digs_rank: Rank in the league by digs; null where the site gives none.
+  dig_percentage: Digs as a share of dig attempts.
+  dig_percentage_rank: Rank in the league by dig_percentage; null where the site gives none.
+  dig_to_attack_percentage: Share of dig attempts that led to an attack.
+  dig_to_attack_percentage_rank: Rank in the league by dig_to_attack_percentage; null where the site gives none.
+lovb_player_totals:
+  season: Season, by the year it ends in.
+  stage: 'Part of the season: regular or postseason.'
+  player_id: LOVB id of the player.
+  player: Text id of the player.
+  player_name: Name of the player.
+  position: Position of the player.
+  team: Text id of the club.
+  sets_played: Sets the player played in.
+  points: 'Points scored: kills, aces and blocks.'
+  kills: Attacks that scored.
+  attack_errors: Attacks out or in the net.
+  attacks_blocked: Attacks the other club blocked for a point.
+  attack_attempts: Attacks tried in all.
+  assists: Sets that led to a kill.
+  setting_net: What the player's sets came to, the top half of setting_efficiency; below zero when they led to more errors
+    than kills.
+  set_attempts: Sets to an attacker.
+  aces: Serves that scored.
+  service_errors: Serves that were errors.
+  serves_in_play_returned: Serves the other club passed well enough to run its full offense.
+  serve_attempts: Serves hit by the player.
+  good_receptions: Receptions that let the club run its full offense.
+  reception_errors: Receptions that were errors.
+  reception_attempts: Serves the player received.
+  digs: Attacks dug up.
+  dig_attempts: Attacks the player tried to dig up.
+  digs_to_attack: Digs the club turned into an attack.
+  blocks: Blocks that scored.
+  good_block_touches: Block attempts with a useful touch.
+  block_attempts: Blocks the player tried.
+lovb_player_match_stats:
+  season: Season, by the year it ends in.
+  match: Text id of the match, as lovb_player_match_stats() takes it.
+  match_id: LOVB id of the match.
+  part: 'Part of the match: match, or golden set.'
+  player_id: LOVB id of the player.
+  player: Text id of the player.
+  team: Text id of the club.
+  opponent: Text id of the other club.
+  sets_started: Sets the player started.
+  sets_played: Sets the player played in.
+  points: 'Points scored: kills, aces and blocks.'
+  kills: Attacks that scored.
+  attack_errors: Attacks out or in the net.
+  attacks_blocked: Attacks the other club blocked for a point.
+  attack_attempts: Attacks tried in all.
+  assists: Sets that led to a kill.
+  setting_net: What the player's sets came to, the top half of setting_efficiency; below zero when they led to more errors
+    than kills.
+  set_attempts: Sets to an attacker.
+  aces: Serves that scored.
+  service_errors: Serves that were errors.
+  serves_in_play_returned: Serves the other club passed well enough to run its full offense.
+  serve_attempts: Serves hit by the player.
+  good_receptions: Receptions that let the club run its full offense.
+  reception_errors: Receptions that were errors.
+  reception_attempts: Serves the player received.
+  digs: Attacks dug up.
+  dig_attempts: Attacks the player tried to dig up.
+  digs_to_attack: Digs the club turned into an attack.
+  blocks: Blocks that scored.
+  good_block_touches: Block attempts with a useful touch.
+  block_attempts: Blocks the player tried.
+  kill_percentage: Kills as a share of attack attempts.
+  attack_efficiency: Kills less attack errors and blocked attacks, per attempt.
+  setting_efficiency: setting_net per set attempt.
+  opponent_in_system_percentage: Share of the serves in play that let the other club run its full offense; lower is better.
+  in_system_reception_percentage: good_receptions as a share of reception attempts.
+  dig_percentage: Digs as a share of dig attempts.
+  good_block_touch_percentage: good_block_touches as a share of block attempts.
+lovb_team_match_stats:
+  season: Season, by the year it ends in.
+  match: Text id of the match, as lovb_player_match_stats() takes it.
+  match_id: LOVB id of the match.
+  team_id: LOVB id of the club.
+  team: Text id of the club.
+  team_name: Short name of the club.
+  scope: 'What the numbers cover: this match (match-totals-main-match or its average per set), a golden set, or the season
+    so far.'
+  points: 'Points scored: kills, aces and blocks.'
+  points_rank: Rank in the league by points; null where the site gives none.
+  point_scoring_percentage: Share of the rallies on its own serve that the club won.
+  point_scoring_percentage_rank: Rank in the league by point_scoring_percentage; null where the site gives none.
+  side_out_percentage: Share of the rallies on the other club's serve that the club won.
+  side_out_percentage_rank: Rank in the league by side_out_percentage; null where the site gives none.
+  kills: Attacks that scored.
+  kills_rank: Rank in the league by kills; null where the site gives none.
+  kill_percentage: Kills as a share of attack attempts.
+  kill_percentage_rank: Rank in the league by kill_percentage; null where the site gives none.
+  attack_efficiency: Kills less attack errors and blocked attacks, per attempt.
+  attack_efficiency_rank: Rank in the league by attack_efficiency; null where the site gives none.
+  transition_efficiency: Attack efficiency in transition, after a dig rather than after a reception.
+  transition_efficiency_rank: Rank in the league by transition_efficiency; null where the site gives none.
+  attack_errors: Attacks out or in the net.
+  attack_errors_rank: Rank in the league by attack_errors; null where the site gives none.
+  assists: Sets that led to a kill.
+  assists_rank: Rank in the league by assists; null where the site gives none.
+  aces: Serves that scored.
+  aces_rank: Rank in the league by aces; null where the site gives none.
+  opponent_in_system_percentage: Share of the serves in play that let the other club run its full offense; lower is better.
+  opponent_in_system_percentage_rank: Rank in the league by opponent_in_system_percentage; null where the site gives none.
+  good_pass_percentage: Share of the receptions the site counts as good passes.
+  good_pass_percentage_rank: Rank in the league by good_pass_percentage; null where the site gives none.
+  pass_efficiency: Efficiency of the reception, as the site works it out.
+  pass_efficiency_rank: Rank in the league by pass_efficiency; null where the site gives none.
+  blocks: Blocks that scored.
+  blocks_rank: Rank in the league by blocks; null where the site gives none.
+  block_percentage: Share of block attempts that scored.
+  block_percentage_rank: Rank in the league by block_percentage; null where the site gives none.
+  good_touch_percentage: Share of block attempts with a useful touch.
+  good_touch_percentage_rank: Rank in the league by good_touch_percentage; null where the site gives none.
+  digs: Attacks dug up.
+  digs_rank: Rank in the league by digs; null where the site gives none.
+  dig_percentage: Digs as a share of dig attempts.
+  dig_percentage_rank: Rank in the league by dig_percentage; null where the site gives none.
+  dig_to_attack_percentage: Share of dig attempts that led to an attack.
+  dig_to_attack_percentage_rank: Rank in the league by dig_to_attack_percentage; null where the site gives none.
+  dig_to_kill_percentage: Share of dig attempts that led to a kill.
+  dig_to_kill_percentage_rank: Rank in the league by dig_to_kill_percentage; null where the site gives none.
+  opponent_points: Points the other club scored.
+  opponent_kills: Kills of the other club.
+  opponent_kill_percentage: Kill percentage of the other club.
+  opponent_attack_efficiency: Attack efficiency of the other club.
+  opponent_blocks: Blocks of the other club.
+  opponent_aces: Aces of the other club.
+  opponent_digs: Digs of the other club.
+  opponent_assists: Assists of the other club.
+  opponent_good_pass_percentage: Share of the other club's receptions the site counts as good passes.
+  opponent_pass_efficiency: Efficiency of the other club's reception.
+  opponent_good_touch_percentage: Share of the other club's block attempts with a useful touch.
+lovb_roster:
+  team: Text id of the club.
+  person_id: LOVB id of the player or coach.
+  person: Name of the player or coach.
+  role: Whether the person is a player or a coach.
+  position: Position of the player.
+  jersey_number: Jersey number of the player.
+  height_inches: Height of the player in inches.
+  college: College or earlier club of the player.
+  title: Job of the coach; null for a player.
+mlv_seasons:
+  season: Season, the calendar year it is played in.
+  season_id: Season id, as in mlv_seasons().
+  schedule_id: Schedule id, as in mlv_seasons(); the one mlv_standings() takes.
+mlv_teams:
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club; the site also lists all-star teams, such as Team Collier, and placeholders, such as No. 1
+    seed.
+  abbreviation: Short code of the club.
+  slug: Text id of the club in the site's links.
+  color: Color of the club, as a hex code.
+  text_color: Text color that goes with the club's color, as a hex code.
+  current_roster_id: Roster id of the newest season the site has a roster for; null for a club yet to play and for a placeholder.
+  current_season_id: Season id of the newest season the site has the club in; an older one for a past club, null for a
+    placeholder and most all-star teams.
+mlv_schedule:
+  match_id: Match id, as in mlv_schedule().
+  season_id: Season id, as in mlv_seasons().
+  start_time: Start of the match, UTC.
+  is_time_tba: Whether the start time is still to be announced.
+  status: State of the match, such as scheduled or completed.
+  home_team_id: Club id of the home club.
+  home_team: Name of the home club, without the playoff seed the site puts before it. At a neutral site it is the club the
+    schedule lists as host, which the statistics do not always count as at home.
+  home_sets: Sets the home club won.
+  away_team_id: Club id of the visiting club.
+  away_team: Name of the visiting club, without the playoff seed the site puts before it.
+  away_sets: Sets the visiting club won.
+  is_neutral: Whether the match is at a neutral site.
+  arena: Arena of the match.
+  title: Title of the match on the site.
+  label: Label the site puts on a match, such as Banner Night; null for most.
+  volley_station_match_id: Id of the match at Volley Station, the league's statistics provider.
+mlv_standings:
+  schedule_id: Schedule id, as in mlv_seasons(); the one mlv_standings() takes.
+  place: Place in the table.
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  wins: Matches the club won.
+  losses: Matches the club lost.
+  win_percentage: Share of its matches the club won.
+  standings_points: 'Table points: 3 for a win in three or four sets, 2 for a win in five, 1 for a loss in five.'
+  home_wins: Matches won at home.
+  home_losses: Matches lost at home.
+  away_wins: Matches won away.
+  away_losses: Matches lost away.
+  neutral_wins: Matches won at a neutral site.
+  neutral_losses: Matches lost at a neutral site.
+  wins_3_0: Matches won three sets to none.
+  wins_3_1: Matches won three sets to one.
+  wins_3_2: Matches won three sets to two.
+  losses_2_3: Matches lost two sets to three.
+  sets_won: Sets won in all.
+  sets_lost: Sets lost in all.
+  points_won: Rally points won.
+  points_lost: Rally points lost.
+mlv_rosters:
+  roster_id: Roster id, as in mlv_rosters().
+  season_id: Season id, as in mlv_seasons().
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  roster: Name of the roster on the site.
+mlv_roster:
+  roster_id: Roster id, as in mlv_rosters().
+  player_roster_id: Id of the player on this roster.
+  player_id: Player id, the same in every season.
+  player: Name of the player.
+  jersey_number: Jersey number of the player.
+  position: Position of the player.
+  position_abbreviation: Short code of the position.
+  height_inches: Height of the player in inches.
+  college: College of the player.
+  hometown: Hometown of the player.
+  years_in_league: Seasons the player has been in the league.
+  roster_status: State of the player on the roster, such as current.
+mlv_player_stats:
+  season_id: Season id, as in mlv_seasons().
+  player_id: Player id, the same in every season.
+  player: Name of the player.
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  roster_id: Roster id, as in mlv_rosters().
+  player_roster_id: Id of the player on this roster.
+  matches_played: Matches played in the regular season.
+  matches_won: Of those matches, the ones won.
+  sets_played: Sets played in all.
+  sets_won: Sets won in all.
+  points: 'Points scored: kills, aces and blocks.'
+  side_out_points: Points scored on the other club's serve.
+  break_points: Points scored on the own serve.
+  kills: Attacks that scored.
+  attack_attempts: Attacks tried in all.
+  kill_percentage: Kills as a share of attack attempts.
+  hitting_efficiency: Kills less attack errors, blocked attacks included, per attempt.
+  assists: Sets that led to a kill.
+  aces: Serves that scored.
+  blocks: Blocks that scored.
+  digs: Attacks dug up.
+  side_out_attempts: Rallies on the other club's serve the site counts for the row.
+  break_point_attempts: Rallies on the own serve the site counts for the row.
+mlv_team_stats:
+  season_id: Season id, as in mlv_seasons().
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  roster_id: Roster id, as in mlv_rosters().
+  matches_played: Matches played in the regular season.
+  matches_won: Of those matches, the ones won.
+  sets_played: Sets played in all.
+  sets_won: Sets won in all.
+  points: 'Points scored: kills, aces and blocks.'
+  side_out_points: Points scored on the other club's serve.
+  break_points: Points scored on the own serve.
+  kills: Attacks that scored.
+  attack_attempts: Attacks tried in all.
+  kill_percentage: Kills as a share of attack attempts.
+  hitting_efficiency: Kills less attack errors, blocked attacks included, per attempt.
+  assists: Sets that led to a kill.
+  aces: Serves that scored.
+  blocks: Blocks that scored.
+  digs: Attacks dug up.
+  side_out_attempts: Rallies on the other club's serve the site counts for the row.
+  break_point_attempts: Rallies on the own serve the site counts for the row.
+  opponent_kills: Kills of the other clubs.
+  opponent_attack_attempts: Attacks the other clubs tried.
+  opponent_kill_percentage: Kills of the other side as a share of its attack attempts.
+  opponent_hitting_efficiency: Hitting efficiency of the other side.
+mlv_team_match_stats:
+  match_id: Match id, as in mlv_schedule().
+  start_time: Start of the match, UTC.
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  opponent_id: Club id of the other club.
+  opponent: Name of the other club.
+  is_winner: Whether the club won the match.
+  sets_played: Sets played in all.
+  sets_won: Sets won in all.
+  points: 'Points scored: kills, aces and blocks.'
+  side_out_points: Points scored on the other club's serve.
+  break_points: Points scored on the own serve.
+  kills: Attacks that scored.
+  attack_attempts: Attacks tried in all.
+  kill_percentage: Kills as a share of attack attempts.
+  hitting_efficiency: Kills less attack errors, blocked attacks included, per attempt.
+  assists: Sets that led to a kill.
+  aces: Serves that scored.
+  blocks: Blocks that scored.
+  digs: Attacks dug up.
+  side_out_attempts: Rallies on the other club's serve the site counts for the row.
+  break_point_attempts: Rallies on the own serve the site counts for the row.
+  opponent_kill_percentage: Kills of the other side as a share of its attack attempts.
+  opponent_hitting_efficiency: Hitting efficiency of the other side.
+mlv_player_match_stats:
+  match_id: Match id, as in mlv_schedule().
+  start_time: Start of the match, UTC.
+  season_id: Season id, as in mlv_seasons().
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  opponent_id: Club id of the other club.
+  is_home: Whether the club played at home.
+  player_id: Player id, the same in every season.
+  player: Name of the player.
+  jersey_number: Jersey number of the player.
+  is_libero: Whether the player was a libero in the match.
+  sets_played: Sets played in all.
+  points: 'Points scored: kills, aces and blocks.'
+  side_out_points: Points scored on the other club's serve.
+  break_points: Points scored on the own serve.
+  kills: Attacks that scored.
+  attack_errors: 'Attacks that lost the point: attack_error and attack_half_point.'
+  attack_attempts: Attacks tried in all.
+  hitting_efficiency: Kills less attack errors, blocked attacks included, per attempt.
+  assists: Sets that led to a kill.
+  aces: Serves that scored.
+  service_errors: Serves that were errors.
+  blocks: Blocks that scored.
+  digs: Attacks dug up.
+  ball_handling_errors: Ball handling errors called.
+  side_out_attempts: Rallies on the other club's serve the site counts for the row.
+  side_out_errors: Errors on the other club's serve.
+  break_point_attempts: Rallies on the own serve the site counts for the row.
+  break_point_errors: Errors on the own serve.
+  serve_error: Serves graded an error.
+  serve_win: Serves graded a point, the aces.
+  serve_minus: Serves the statistician graded negative (the grade "-").
+  serve_plus: Serves the statistician graded positive (the grade "+").
+  serve_half_point: Serves the statistician graded with "/".
+  serve_exclamation: Serves the statistician graded with "!".
+  reception_error: Receptions graded an error.
+  reception_win: Receptions graded perfect.
+  reception_minus: Receptions the statistician graded negative (the grade "-").
+  reception_plus: Receptions the statistician graded positive (the grade "+").
+  reception_half_point: Receptions the statistician graded with "/".
+  reception_exclamation: Receptions the statistician graded with "!".
+  attack_error: Attacks graded an error, out or in the net.
+  attack_win: Attacks graded a point, the kills.
+  attack_minus: Attacks the statistician graded negative (the grade "-").
+  attack_plus: Attacks the statistician graded positive (the grade "+").
+  attack_half_point: Attacks that were blocked for a point (the grade "/").
+  attack_exclamation: Attacks the statistician graded with "!".
+  first_ball_error: First attacks after a reception graded an error.
+  first_ball_win: First attacks after a reception graded a point.
+  first_ball_minus: First attacks after a reception the statistician graded negative (the grade "-").
+  first_ball_plus: First attacks after a reception the statistician graded positive (the grade "+").
+  first_ball_half_point: First attacks after a reception that were blocked for a point (the grade "/").
+  first_ball_exclamation: First attacks after a reception the statistician graded with "!".
+  positive_blocks: Block touches graded positive.
+ausl_schedule:
+  season: Season, the calendar year it is played in.
+  game_date: Date of the game.
+  away_city: Place name of the visiting club, as the schedule gives it.
+  away_team: Nickname of the visiting club; null while the club is not known.
+  home_city: Place name of the home club, as the schedule gives it.
+  home_team: Nickname of the home club; null while the club is not known.
+  away_score: Runs of the visiting club; null before the game.
+  home_score: Runs of the home club; null before the game.
+  result: Result as the site prints it, the winner first. The site has named a wrong club in it; the scores beside it are
+    right.
+  label: State or kind of the game, such as F/6 (over after six innings) or Championship.
+  is_playoff: Whether the game is a play-in or championship game.
+ausl_standings:
+  season: Season, the calendar year it is played in.
+  team: 'Club: a nickname, or a short code in the player tables.'
+  made_playoffs: Whether the site marks the club as in the playoffs; false for every club until they are decided.
+  wins: Games won in the season.
+  losses: Games lost in the season.
+  win_percentage: Share of its games the club won.
+  streak: Current run of wins (W) or losses (L), such as L1.
+  runs_scored: Runs the club scored.
+  runs_allowed: Runs allowed in all, unearned ones included.
+  run_differential: Runs scored less runs allowed.
+ausl_player_batting:
+  season: Season, the calendar year it is played in.
+  team: Short code of the club; null for a player who had more than one.
+  player: 'Player as the site prints it: last name, then initial.'
+  games: Games played in the season.
+  at_bats: Times at bat, walks left out.
+  runs: Runs scored in the season.
+  hits: Hits in the season.
+  doubles: Hits for two bases.
+  triples: Three-base hits.
+  home_runs: Home runs in the season.
+  runs_batted_in: Runs batted in.
+  walks: Bases on balls.
+  stolen_bases: Bases stolen in the season.
+  caught_stealing: Times caught stealing.
+  batting_average: Hits per time at bat.
+  on_base_percentage: Share of plate appearances that reached base.
+  slugging_percentage: Total bases per time at bat.
+  ops: On-base percentage plus slugging percentage.
+ausl_player_pitching:
+  season: Season, the calendar year it is played in.
+  team: Short code of the club; null for a player who had more than one.
+  player: 'Player as the site prints it: last name, then initial.'
+  games: Games played in the season.
+  games_started: Games the pitcher started.
+  wins: Games won in the season.
+  losses: Games lost in the season.
+  saves: Games the pitchers saved.
+  innings_pitched: 'Innings pitched as printed: 11.1 is eleven innings and one out.'
+  outs_recorded: Outs recorded, three to an inning; the one to add up.
+  earned_run_average: Earned runs per seven innings.
+  hits_allowed: Hits allowed by the pitching.
+  runs_allowed: Runs allowed in all, unearned ones included.
+  earned_runs: Earned runs allowed.
+  home_runs_allowed: Home runs allowed.
+  walks: Bases on balls.
+  strikeouts: Batters struck out.
+  hit_batters: Batters hit by a pitch.
+  opponent_batting_average: Batting average of the batters faced.
+  complete_games: Complete games pitched.
+  shutouts: Shutouts pitched.
+ausl_player_fielding:
+  season: Season, the calendar year it is played in.
+  team: Short code of the club; null for a player who had more than one.
+  player: 'Player as the site prints it: last name, then initial.'
+  positions: Positions played, with commas between them.
+  putouts: Putouts in the field.
+  assists: Assists in the field.
+  errors: Errors in the field.
+  fielding_percentage: Share of chances handled without an error.
+  double_plays: Double plays taken part in.
+  stolen_bases_allowed: Bases stolen against the player or club.
+  runners_caught_stealing: Runners caught stealing.
+ausl_team_batting:
+  season: Season, the calendar year it is played in.
+  team: 'Club: a nickname, or a short code in the player tables.'
+  games: Games played in the season.
+  at_bats: Times at bat, walks left out.
+  runs: Runs scored in the season.
+  hits: Hits in the season.
+  doubles: Hits for two bases.
+  triples: Three-base hits.
+  home_runs: Home runs in the season.
+  runs_batted_in: Runs batted in.
+  walks: Bases on balls.
+  stolen_bases: Bases stolen in the season.
+  caught_stealing: Times caught stealing.
+  batting_average: Hits per time at bat.
+  on_base_percentage: Share of plate appearances that reached base.
+  slugging_percentage: Total bases per time at bat.
+  ops: On-base percentage plus slugging percentage.
+ausl_team_pitching:
+  season: Season, the calendar year it is played in.
+  team: 'Club: a nickname, or a short code in the player tables.'
+  pitching_appearances: Appearances of all the club's pitchers; the site heads it G.
+  wins: Games won in the season.
+  losses: Games lost in the season.
+  saves: Games the pitchers saved.
+  innings_pitched: 'Innings pitched as printed: 11.1 is eleven innings and one out.'
+  outs_recorded: Outs recorded, three to an inning; the one to add up.
+  earned_run_average: Earned runs per seven innings.
+  hits_allowed: Hits allowed by the pitching.
+  runs_allowed: Runs allowed in all, unearned ones included.
+  earned_runs: Earned runs allowed.
+  home_runs_allowed: Home runs allowed.
+  walks: Bases on balls.
+  strikeouts: Batters struck out.
+  hit_batters: Batters hit by a pitch.
+  opponent_batting_average: Batting average of the batters faced.
+  complete_games: Complete games pitched.
+  shutouts: Shutouts pitched.
+ausl_team_fielding:
+  season: Season, the calendar year it is played in.
+  team: 'Club: a nickname, or a short code in the player tables.'
+  putouts: Putouts in the field.
+  assists: Assists in the field.
+  errors: Errors in the field.
+  fielding_percentage: Share of chances handled without an error.
+  double_plays: Double plays taken part in.
+  stolen_bases_allowed: Bases stolen against the player or club.
+  runners_caught_stealing: Runners caught stealing.
+world_aquatics_competitions:
+  competition_id: Competition id, as in world_aquatics_competitions().
+  competition: Name of the competition.
+  competition_type: Kind of competition, such as World Championships.
+  start_date: First day of the competition.
+  end_date: Last day of the competition.
+  city: City of the competition.
+  country_code: Three-letter code of the host country.
+  country: Name of the host country.
+  disciplines: 'Codes of the disciplines: SW swimming, OW open water, DV diving, HD high diving, SY artistic swimming, WP
+    water polo.'
+world_aquatics_events:
+  competition_id: Competition id, as in world_aquatics_competitions().
+  competition: Name of the competition.
+  sport_code: Code of the sport, such as SW for swimming.
+  sport: Name of the sport.
+  event_id: Event id, as in world_aquatics_events().
+  event: Name of the event.
+  gender: 'Gender of the event: Women, Men or Mixed.'
+  heats: Number of heats, sessions or matches of the event, its summaries counted too.
+  phases: Phases of the event, such as Heats and Finals.
+  is_official: Whether every heat's result is official.
+world_aquatics_schedule:
+  competition_id: Competition id, as in world_aquatics_competitions().
+  start_time: Start of the session, heat or match, UTC.
+  local_date: Date at the venue.
+  local_time: Start time at the venue.
+  day: Day of the competition, from 1.
+  sport_code: Code of the sport, such as SW for swimming.
+  event_id: Event id, as in world_aquatics_events().
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  session: Name of the session or match.
+  result_status: State of the results, such as OFFICIAL.
+  venue: Venue of the session.
+  match_number: Number of the water polo match.
+  home_country_code: Code of the team listed first; null outside water polo.
+  home_country: Name of the team listed first; null outside water polo.
+  away_country_code: Code of the team listed second; null outside water polo.
+  away_country: Name of the team listed second; null outside water polo.
+world_aquatics_medals:
+  competition_id: Competition id, as in world_aquatics_competitions().
+  sport_code: Code of the sport; the rows with is_total have the code of a sum.
+  is_total: 'Whether the row counts several sports together: all of them, or SW+DV for swimming and diving.'
+  rank: Rank in the event, the table or the ranking.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  country: Country the athlete or team competes for.
+  gold: Gold medals won.
+  silver: Silver medals won.
+  bronze: Bronze medals won.
+  total: Medals won in all.
+world_aquatics_medalists:
+  competition_id: Competition id, as in world_aquatics_competitions().
+  sport_code: Code of the sport, such as SW for swimming.
+  event_id: Event id, as in world_aquatics_events().
+  event: Name of the event.
+  medal: 'Medal won: G gold, S silver or B bronze; null for none.'
+  country_code: Three-letter code of the country the athlete or team competes for.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  members: Members of a relay, a team or a routine of several; null for a single athlete and where the site lists none.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  age: Age of the athlete at the result.
+  time: Time as World Aquatics writes it.
+  points: World Aquatics points of the swim, or the points scored in a judged sport.
+world_aquatics_results:
+  event_id: Event id, as in world_aquatics_events().
+  competition: Name of the competition.
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  heat: Name of the heat, session or match group.
+  is_summary: Whether the row is the total of several routines in artistic swimming, not a result of its own.
+  sport_code: Code of the sport, such as SW for swimming.
+  start_time: Start of the session, heat or match, UTC.
+  result_status: State of the results, such as OFFICIAL.
+  rank: Rank in the phase; a tie gives both the same rank, and a swim-off has none.
+  heat_rank: Rank in the heat.
+  medal: 'Medal won: G gold, S silver or B bronze; null for none. In artistic swimming of more than one routine it is on
+    the summary.'
+  country_code: Three-letter code of the country the athlete or team competes for.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  members: Members of a relay, a team or a routine of several; null for a single athlete and where the site lists none.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  age: Age of the athlete at the result.
+  lane: Lane of the swimmer or relay.
+  bib: Bib number in open water.
+  time: Time as World Aquatics writes it.
+  seconds: The time in seconds.
+  time_behind: Time behind the winner, as World Aquatics writes it.
+  reaction_time: Reaction time at the start, in seconds.
+  points: World Aquatics points of the swim, or the points scored in a judged sport; on a summary, the total of the routines.
+  points_behind: Points behind the leader.
+  record: Record set, such as WR for a world record; null for none.
+  qualified: Mark of a place in the next phase; null for none.
+  status: Why there is no result, such as DNS or DSQ; null for the others.
+world_aquatics_splits:
+  event_id: Event id, as in world_aquatics_events().
+  competition: Name of the competition.
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  heat: Name of the heat, session or match group.
+  country_code: Three-letter code of the country the athlete competes for; on a relay, the code of the relay.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  leg: Leg of the relay the swimmer swam; null outside relays.
+  split: Number of the split, from 1; a relay counts on through its legs.
+  distance: Distance at the split, in meters; in a relay, of the whole team.
+  time: Time at the split since the start of the race, as World Aquatics writes it.
+  seconds: Time at the split since the start of the race, in seconds.
+  split_seconds: Time since the split before, in seconds; add them up for a relay leg.
+world_aquatics_dives:
+  event_id: Event id, as in world_aquatics_events().
+  competition: Name of the competition.
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  heat: Name of the heat, session or match group.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  dive: Number of the dive, from 1.
+  dive_code: Code of the dive, such as 305C.
+  difficulty: Degree of difficulty of the dive.
+  points: Points of the dive.
+  rank: Rank of the dive among those of the round; a tie gives both the same rank.
+  total_points: Points after this dive.
+  total_rank: Rank after this dive.
+  points_behind: Points behind the leader.
+  judges_scores: Scores of the judges in order, as text.
+world_aquatics_water_polo_matches:
+  event_id: Event id, as in world_aquatics_events().
+  competition: Name of the competition.
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  heat: Name of the heat, session or match group.
+  match_number: Number of the water polo match.
+  start_time: Start of the session, heat or match, UTC.
+  result_status: State of the results, such as OFFICIAL.
+  home_country_code: Code of the team listed first; null outside water polo.
+  home_country: Name of the team listed first; null outside water polo.
+  away_country_code: Code of the team listed second; null outside water polo.
+  away_country: Name of the team listed second; null outside water polo.
+  home_score: Goals of the team listed first, a shootout included.
+  away_score: Goals of the team listed second, a shootout included.
+  home_quarter_1: Goals of the team listed first in quarter 1.
+  away_quarter_1: Goals of the team listed second in quarter 1.
+  home_quarter_2: Goals of the team listed first in quarter 2.
+  away_quarter_2: Goals of the team listed second in quarter 2.
+  home_quarter_3: Goals of the team listed first in quarter 3.
+  away_quarter_3: Goals of the team listed second in quarter 3.
+  home_quarter_4: Goals of the team listed first in quarter 4.
+  away_quarter_4: Goals of the team listed second in quarter 4.
+  home_shootout: Shootout goals of the team listed first; null where there was none.
+  away_shootout: Shootout goals of the team listed second; null where there was none.
+world_aquatics_athletes:
+  athlete_id: Athlete id, as world_aquatics_athlete_results() takes it.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  first_name: First name of the athlete.
+  last_name: Last name of the athlete.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  gender: 'Gender of the athletes: F or M.'
+  disciplines: Codes of the athlete's disciplines, such as SW for swimming.
+world_aquatics_athlete_results:
+  athlete_id: Athlete id, as world_aquatics_athlete_results() takes it.
+  result_date: Date of the result.
+  sport_code: Code of the sport, such as SW for swimming.
+  competition: Name of the competition.
+  competition_type: Kind of competition, such as World Championships.
+  city: City of the competition.
+  host_country_code: Three-letter code of the host country.
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  rank: Rank in the event, the table or the ranking.
+  medal: 'Medal won: G gold, S silver or B bronze; null for none.'
+  time: Time as World Aquatics writes it.
+  seconds: The time in seconds.
+  points: World Aquatics points of the swim, or the points scored in a judged sport.
+  record: Record set, such as WR for a world record; null for none.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  club: Club the athlete swam for; null in a national team.
+  age: Age of the athlete at the result.
+world_aquatics_athlete_medals:
+  athlete_id: Athlete id, as world_aquatics_athlete_results() takes it.
+  competition_type: Kind of competition, such as World Championships.
+  gold: Gold medals won.
+  silver: Silver medals won.
+  bronze: Bronze medals won.
+  total: Medals won in all.
+world_aquatics_swimming_rankings:
+  rank: Rank in the event, the table or the ranking.
+  event: Name of the event.
+  pool: 'Pool: LCM is 50 meters, SCM 25 meters.'
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  country: Country the athlete or team competes for.
+  age: Age of the athlete at the result.
+  time: Time as World Aquatics writes it.
+  seconds: The time in seconds.
+  points: World Aquatics points of the swim, or the points scored in a judged sport.
+  medal: 'Medal won: G gold, S silver or B bronze; null for none.'
+  result_date: Date of the result.
+  competition: Name of the competition.
+  city: City of the competition.
+  host_country_code: Three-letter code of the host country.
+world_aquatics_open_water_rankings:
+  rank: Rank in the event, the table or the ranking.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  age: Age of the swimmer as the ranking gives it.
+  total_points: Points in all, the sum the ranking goes by.
+  event: Name of the event.
+  competition: Name of the competition.
+  city: City of the competition.
+  host_country_code: Three-letter code of the host country.
+  race_date: Date of the race.
+  race_rank: Rank of the swimmer in the race.
+  race_points: Ranking points from the race.
+world_aquatics_water_polo_rankings:
+  rank: Rank in the event, the table or the ranking.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  total_points: Points in all, the sum the ranking goes by.
+  competition: Name of the competition.
+  city: City of the competition.
+  host_country_code: Three-letter code of the host country.
+  phase: Phase of the event, such as Finals.
+  match_date: Date of the match.
+  team_a: Country code of the first team.
+  team_b: Country code of the second team.
+  result: Score of the match, the first team's goals first.
+  winner: Country code of the winner.
+  match_points: Ranking points from the match.
+world_aquatics_swimming_records:
+  record: Code of the record, such as WR for the world record.
+  record_status: 'State of the record as World Aquatics codes it: 1 for a new one listed beside the record it beats, 2 for the
+    others.'
+  event: Name of the event.
+  pool: 'Pool: LCM is 50 meters, SCM 25 meters.'
+  time: Time as World Aquatics writes it.
+  seconds: The time in seconds.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  country: Country the athlete or team competes for.
+  record_date: Date the record was set.
+  days_held: Days the record has stood.
+  competition: Name of the competition.
+  city: City of the competition.
+  host_country_code: Three-letter code of the host country.
 espn_coaches_snapshot:
   as_of_date: Date assigned to this snapshot. Defaults to the UTC date of collection.
   league: League slug used to select the ESPN feed.

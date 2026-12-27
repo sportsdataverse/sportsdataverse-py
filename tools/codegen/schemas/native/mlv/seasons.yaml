@@ -1,0 +1,12 @@
+schema: mlv_seasons
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: season_id
+  type: integer
+  description: ''
+- name: schedule_id
+  type: integer
+  description: ''

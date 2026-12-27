@@ -1,0 +1,45 @@
+schema: world_aquatics_splits
+kind: dataframe
+columns:
+- name: event_id
+  type: character
+  description: ''
+- name: competition
+  type: character
+  description: ''
+- name: event
+  type: character
+  description: ''
+- name: phase
+  type: character
+  description: ''
+- name: heat
+  type: character
+  description: ''
+- name: country_code
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: person_id
+  type: character
+  description: ''
+- name: leg
+  type: integer
+  description: ''
+- name: split
+  type: integer
+  description: ''
+- name: distance
+  type: integer
+  description: ''
+- name: time
+  type: character
+  description: ''
+- name: seconds
+  type: numeric
+  description: ''
+- name: split_seconds
+  type: numeric
+  description: ''
