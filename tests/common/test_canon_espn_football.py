@@ -210,10 +210,14 @@ def test_a_touchdown_and_its_try_are_two_events() -> None:
         tries = events.filter(pl.col("link_type") == "try_after")
         scored = events.filter(pl.col("event_key").is_in(tries["parent_event_key"].implode()))
         assert scored["points"].to_list() == [6] * tries.height
-        # points are the change in ESPN's running score, so a try can only be worth more where that score jumps about,
-        # and the record says so (Georgia at Alabama, 2024: 7, 14, 7, 14, 0, 14, 0, then 21 at a touchdown)
-        assert (tries["points"] <= 2).all() or record["provenance"]["conflict"].any()
         rows = [p for d in data["drives"].get("previous") or [] for p in d.get("plays") or []]
+        # A try is worth what its row adds to ESPN's running score past the touchdown's six. That is more than two only where
+        # the score jumps about, and the record says so (Georgia at Alabama, 2024: 7, 14, 7, 14, 0, 14, 0, then 21 at a
+        # touchdown).
+        total = [p["homeScore"] + p["awayScore"] for p in rows]
+        added = {p["id"]: now - before for p, before, now in zip(rows, [0, *total], total, strict=False)}
+        assert tries["points"].to_list() == [added[key] - 6 for key in tries["source_row_key"]]
+        assert (tries["points"] <= 2).all() or record["provenance"]["conflict"].any()
         assert events["source_row_key"].n_unique() == len({p["id"] for p in rows} | set(events["source_row_key"]))
 
 
