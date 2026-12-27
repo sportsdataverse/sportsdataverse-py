@@ -862,8 +862,8 @@ def _team(block: str, side: str) -> Dict[str, Any]:
     code = re.search(r'team-name-code">([^<]*)<', body)
     return {
         "team_id": int(tid.group(1)) if tid else None,
-        "team_name": _text(full.group(1)) if full else None,
-        "team_code": _text(code.group(1)) if code else None,
+        "team_name": (_text(full.group(1)) or None) if full else None,
+        "team_code": (_text(code.group(1)) or None) if code else None,
         "score": _int(htmllib.unescape(score).replace("\xa0", " ")),
     }
 
@@ -888,7 +888,7 @@ def _parse_schedule(page: str) -> Dict[str, Any]:
                 "status": head.group(1),
                 "date_time": _text(when.group(1)) if when else None,
                 "venue_id": int(venue.group(1)) if venue and venue.group(1) else None,
-                "venue_name": _text(venue.group(2)) if venue else None,
+                "venue_name": (_text(venue.group(2)) or None) if venue else None,
                 **{f"home_{k}": v for k, v in home.items()},
                 **{f"away_{k}": v for k, v in away.items()},
             }
@@ -1118,6 +1118,7 @@ def parse_genius_schedule(
         ``away_team_id`` are the global Genius team ids. Scores are null before tip-off and for some completed games whose score the page does not print. ``date_time`` is the
         page's text (``'Oct 10, 2026, 6:00 PM'``, local time, zone not stated). ``link_match_id`` is null for
         orgs that hide match pages (FFBB); ``venue_id`` is null when the venue is plain text.
+        LKL's page names no team and no venue: its rows have the match id, the time, the status and the scores.
         A malformed record gives a zero-row frame.
 
     Example:

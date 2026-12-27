@@ -33,10 +33,13 @@ failure, which means the answer is unknown, not empty:
   ``</html>``, a truncated ``data.json``);
 * **a body for another scope than the one asked for**: a recent-games window of another competition, a ``/u/``
   shell for another match, a competition chooser or schedule for another ORG or competition, a schedule block whose
-  link names another match, a widget whose games belong to another webcast ORG;
+  link names another match, a widget whose games belong to another webcast ORG. A schedule page is checked by its
+  hidden ``competitionId`` field too: pages of some ORGs (LKL) name no team, match or competition in their blocks.
+  Such a page is refused when its other links name another ORG; LKL's have none, so there nothing confirms the ORG;
 * an unfinished game: ``data.json`` is final once its play-by-play holds the ``game`` / ``end`` row, or its newest row
-  ends the last regulation period or an overtime with the score not tied (a game that was over a moment ago and is not
-  closed yet reads the same). Anything else is refused, so a half-played box score is never read as the result.
+  ends the last regulation period or an overtime with the score not tied. Anything else is refused, so a half-played
+  box score is never read as the result. A game that has just ended reads the same until its scorer closes it, and the
+  scorer may still add or correct plays: when ``pbp`` has no ``game`` / ``end`` row, read a recent game again later;
 
 ``data.json`` names neither its match nor its competition, so its scope cannot be checked beyond shape and the
 finished-game check; the runtime stamps ``_request`` (the ids asked for) on the body so the frames know their
@@ -72,6 +75,9 @@ WIDGET = "widget.wh.geniussports.com"
 #: retry only adds load; the error is marked transient so a caller retries later.
 RETRY_STATUSES = frozenset({408, 429, 502, 503, 504})
 ATTEMPTS = 3
+#: The competition a schedule page names itself; the quotes are escaped inside the ``embednf`` envelope.
+_PAGE_COMP = re.compile(r'\bid\s*=\s*\\?"competitionId\\?"\s+value\s*=\s*\\?"(\d+)\\?"')
+_PAGE_ORG = re.compile(r"geniussports\.com\\?/(?:embednf\\?/)?(\w+)\\?/en\\?/")
 #: Public site-widget keys (embedded in each league site's page) -> the webcast ORG their games carry.
 WIDGET_KEYS: Dict[str, str] = {
     "RFJIN037I07QV520B7WEXKV1GYNA31": "ESAKE",
@@ -190,7 +196,8 @@ def _finished(body: Dict[str, Any]) -> bool:
     """A ``game`` / ``end`` row, or a scorer who closed the last period and not the game.
 
     ``pbp`` is newest first. Without the row, the newest play must end the last regulation period or an overtime at
-    0:00, and the score must not be tied. Between that play and the ``game`` / ``end`` row a live game looks the same.
+    0:00, and the score must not be tied. A game that has just ended looks the same until it is closed, and its plays
+    and box score can still change (NZNBL 1659529 got 16 more rows, three made baskets among them).
     """
     rows = [r for r in body["pbp"] if isinstance(r, dict)]
     if any(r.get("actionType") == "game" and r.get("subType") == "end" for r in rows):
@@ -284,11 +291,20 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
         rec["_request"] = {"org": org}
     else:  # schedule / embednf
         org, comp_id = ids[0], int(ids[1])
+        named = {int(c) for c in _PAGE_COMP.findall(text)}
+        if named - {comp_id}:
+            raise _wrong(url, "competition", sorted(named), comp_id)
         # A "To be determined" slot (an unfilled play-off game: FFBB 21849) has no team or match link, so it names
-        # no scope. It takes the one the page's other blocks prove; a page of nothing but such slots is refused.
+        # no scope. It takes the one the page or its other blocks prove; without either the page is refused.
         empty = [m for m in rec["matches"] if m.get("comp_id") is None and m.get("org") is None]
         if len(empty) == len(rec["matches"]):
-            raise AssetFetchError(f"{_rt._where(url)}: no block names a competition, so the page cannot be checked")
+            if not named:
+                raise AssetFetchError(
+                    f"{_rt._where(url)}: neither the page nor a block names a competition, so it cannot be checked"
+                )
+            orgs = set(_PAGE_ORG.findall(text))
+            if orgs - {org}:
+                raise _wrong(url, "org", sorted(orgs), org)
         for m in empty:
             m["comp_id"], m["org"] = comp_id, org
         for m in rec["matches"]:
