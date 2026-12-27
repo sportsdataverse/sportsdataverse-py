@@ -295,7 +295,8 @@ def _calendar_record(html: str, g: int, t: int) -> Dict[str, Any]:
 
 _RESULT_HEADER = ["Equipos", "Resultado", "Fecha", "Hora"]
 _STANDINGS_HEADER = ["Po", "Equipo", "PJ", "PG", "PP", "PF", "PC", "DIF", "%", "R"]
-# Some past seasons (Primera and Segunda FEB 2019-20, LF2 2019-20, 2020-21 and 2023-24) print league points instead.
+# Some past seasons (Primera FEB 2019-20, Segunda FEB 2019-20 and 2020-21, LF2 2019-20 to 2020-21 and 2023-24) print
+# league points instead.
 _STANDINGS_HEADER_PT = ["Po", "Equipo", "PJ", "PG", "PP", "PF", "PC", "PT", "R"]
 # With a sanctioned club in the table, a last column without a name marks it "S". PT has the deduction already.
 _STANDINGS_HEADER_PT_S = [*_STANDINGS_HEADER_PT, ""]
