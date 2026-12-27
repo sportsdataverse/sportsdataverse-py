@@ -432,6 +432,8 @@ from sportsdataverse.wbb import load_ncaa_wbb_team_ids as load_ncaa_wbb_team_ids
 from sportsdataverse.wbb import load_ncaa_wbb_team_rosters as load_ncaa_wbb_team_rosters  # noqa: F401
 from sportsdataverse.wbb import load_ncaa_wbb_team_stats as load_ncaa_wbb_team_stats  # noqa: F401
 from sportsdataverse.wbb import load_proxybonanza_pool as load_proxybonanza_pool  # noqa: F401
+from sportsdataverse.wbb import load_wbb_adjusted_breakdowns as load_wbb_adjusted_breakdowns  # noqa: F401
+from sportsdataverse.wbb import load_wbb_assistant_coaches as load_wbb_assistant_coaches  # noqa: F401
 from sportsdataverse.wbb import load_wbb_coaches as load_wbb_coaches  # noqa: F401
 from sportsdataverse.wbb import load_wbb_event_odds as load_wbb_event_odds  # noqa: F401
 from sportsdataverse.wbb import load_wbb_game_player_splits as load_wbb_game_player_splits  # noqa: F401
@@ -440,6 +442,7 @@ from sportsdataverse.wbb import load_wbb_game_team_splits as load_wbb_game_team_
 from sportsdataverse.wbb import load_wbb_group_aliases as load_wbb_group_aliases  # noqa: F401
 from sportsdataverse.wbb import load_wbb_group_seasons as load_wbb_group_seasons  # noqa: F401
 from sportsdataverse.wbb import load_wbb_groups as load_wbb_groups  # noqa: F401
+from sportsdataverse.wbb import load_wbb_head_coaches as load_wbb_head_coaches  # noqa: F401
 from sportsdataverse.wbb import load_wbb_ncaa_tournament_games as load_wbb_ncaa_tournament_games  # noqa: F401
 from sportsdataverse.wbb import load_wbb_official_seasons as load_wbb_official_seasons  # noqa: F401
 from sportsdataverse.wbb import load_wbb_officials as load_wbb_officials  # noqa: F401
@@ -1063,6 +1066,8 @@ __all__ = [
     "load_ncaa_wbb_team_rosters",
     "load_ncaa_wbb_team_stats",
     "load_proxybonanza_pool",
+    "load_wbb_adjusted_breakdowns",
+    "load_wbb_assistant_coaches",
     "load_wbb_coaches",
     "load_wbb_event_odds",
     "load_wbb_game_player_splits",
@@ -1071,6 +1076,7 @@ __all__ = [
     "load_wbb_group_aliases",
     "load_wbb_group_seasons",
     "load_wbb_groups",
+    "load_wbb_head_coaches",
     "load_wbb_ncaa_tournament_games",
     "load_wbb_official_seasons",
     "load_wbb_officials",
