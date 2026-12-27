@@ -1286,6 +1286,8 @@ files = [
     "sportsdataverse/wbb/wbb_ncaa_stats_agg.py",
     "sportsdataverse/wbb/wbb_ncaa_team_ids.py",
     "tools/pr_data_diff.py",
+    "tools/validation/box_audit.py",
+    "tools/validation/box_audit_summary.py",
     "tools/validation/oracles.py",
     "tools/validation/registry.py",
     "tools/validation/cli.py",

@@ -32,6 +32,7 @@ from typing import Any, Callable
 
 import polars as pl
 
+from tools.validation import box_audit
 from tools.validation.checks import boxscore_parity_sources as src
 
 c = pl.col
@@ -170,7 +171,7 @@ def _college_baseball(plays: pl.DataFrame, stats: pl.DataFrame) -> dict[str, Pai
     return {"team": (ours_team, team, names), "player": (ours_player, player, names)}
 
 
-def _nfl(plays: pl.DataFrame, box: pl.DataFrame) -> dict[str, Pair]:
+def _nfl(plays: pl.DataFrame, box: pl.DataFrame, *, raw: bool = False) -> dict[str, Pair]:
     _, ours = src.espn_nfl_box(plays)
 
     def part(i: int) -> pl.Expr:
@@ -198,8 +199,10 @@ def _nfl(plays: pl.DataFrame, box: pl.DataFrame) -> dict[str, Pair]:
     official: pl.DataFrame | None = None
     for group, cols in groups.items():
         rows = box.filter((c("category") == group) & c("athlete_id").is_not_null()).select(
-            *_TEAM, player_id="athlete_id", **{k: v.cast(pl.Int64) for k, v in cols.items()}
+            *_TEAM, player_id="athlete_id", **{k: v if raw else v.cast(pl.Int64) for k, v in cols.items()}
         )
+        # Distinguish an absent category from a partially reported player line.
+        rows = rows.with_columns(**{f"_reported_{s}": pl.lit(True) for s in cols})
         official = rows if official is None else official.join(rows, on=_PLAYER, how="full", coalesce=True)
     assert official is not None
     return {"player": (ours, official, src.ESPN_NFL)}
@@ -504,6 +507,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--history", type=Path, nargs="+", help="Summarize weekly report files offline instead of downloading"
     )
+    parser.add_argument("--audit-dir", type=Path, help="Write separate team and player discrepancies before grading")
     args = parser.parse_args(argv)
     if args.history:
         if args.out.resolve() in {p.resolve() for p in args.history}:
@@ -513,11 +517,34 @@ def main(argv: list[str] | None = None) -> int:
     waiting = {name: {"error": "not reached before the run stopped"} for name in SOURCES}
     report: dict[str, Any] = {"date": date.today().isoformat(), "complete": False, "sources": waiting}
     _write(report, args.out)
+    if args.audit_dir:
+        for name in SOURCES:
+            box_audit.start_source(args.audit_dir, name)
     for name, (tags, build) in SOURCES.items():
         try:
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
                 season, frames, newest = _load(tags, Path(folder))
-                report["sources"][name] = {"season": season, "newest": newest, "levels": grade(build(*frames))}
+                pairs = _nfl(*frames, raw=True) if build is _nfl and args.audit_dir else build(*frames)
+                if args.audit_dir:
+                    for level, (ours, box, stats) in pairs.items():
+                        with box_audit.optional_detail(name, level):
+                            if build is _nfl:
+                                # The rate excludes anonymous lines. Keep their identities in the audit.
+                                anonymous = (
+                                    frames[1]
+                                    .filter(
+                                        c("category").is_in(["passing", "receiving", "rushing"])
+                                        & c("athlete_id").is_null()
+                                    )
+                                    .select(*_TEAM, player_id="athlete_id")
+                                )
+                                box = pl.concat([box, anonymous], how="diagonal")
+                            box_audit.review(args.audit_dir, name, level, ours, box, stats, sparse=build is _nfl)
+                    if build is _nfl:
+                        # Keep strict grading independent of the raw-value diagnostics.
+                        ours, official, stats = pairs["player"]
+                        pairs["player"] = (ours, official.with_columns(c(stats).cast(pl.Int64)), stats)
+                report["sources"][name] = {"season": season, "newest": newest, "levels": grade(pairs)}
         except (Exception, pl.exceptions.PanicException) as e:  # noqa: BLE001 -- one bad source must not hide the others
             said = str(getattr(e, "stderr", None) or e).strip().splitlines()
             report["sources"][name] = {

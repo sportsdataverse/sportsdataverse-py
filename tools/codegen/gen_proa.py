@@ -325,6 +325,8 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "last_club": "The person's previous club as the site gives it.",
     },
     "team_players": {
+        "player_id": "The site's player id; null where the totals do not link the player.",
+        "player_name": "Player's full name; null where the site leaves it out.",
         "round": "Round the totals cover, in German (Hauptrunde = regular season).",
         "games": "Number of games played.",
         "minutes": "Playing time over the season, mm:ss.",
