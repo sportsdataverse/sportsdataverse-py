@@ -42,8 +42,8 @@ ambiguous contest lands on NULL rather than a guess:
 
 Then the finals are compared (``score``, :func:`_match_finals`): a contest whose
 tiers found no game, or one with another final, takes the only ESPN game with
-the same final and the same teams, or one of them within a day. A final alone never drops a match, because
-ESPN's own is sometimes a typo.
+the same final and the same teams, or one of them within a day. A final alone
+never drops a match, because ESPN's own is sometimes a typo.
 
 A contest that survives all of it keeps a NULL ``espn_game_id``. Rows are never
 dropped for failing to match, and an ESPN game id claimed by two different
