@@ -7,7 +7,7 @@ last start went, rest, and the schedule on both sides of the game.
 ``tools/models/nhl_prediction/fit_starting_goalies.py`` fits it.
 
 Nothing about the game itself is read: not its lineup, and not a team's announcement. A confirmed starter beats this
-forecast; see :func:`~sportsdataverse.nhl.nhl_loaders.load_nhl_pregame_snapshots` for those.
+forecast. The separate nhl_projected_starters selector can use a pregame report for a saves projection.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._temporal import as_date
+from sportsdataverse.espn_snapshots import pregame_state_as_of as _pregame_state_as_of
 from sportsdataverse.nhl.nhl_loaders import load_nhl_goalie_boxscores, load_nhl_schedule
 
 #: Seasons before the one asked for that feed a goalie's save percentage and his starts of the last two seasons.
@@ -492,3 +493,80 @@ def nhl_starting_goalies(
             .sort("game_date", "game_id", "is_home", "start_prob", "player_id", descending=[False] * 3 + [True, False])
         )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def nhl_projected_starters(
+    goalies: pl.DataFrame,
+    snapshots: pl.DataFrame,
+    *,
+    as_of: _dt.datetime | pl.Expr,
+    include_expected: bool = False,
+) -> pl.DataFrame:
+    """Select both starters for a saves projection using goalie reports available before puck drop.
+
+    A single active Confirmed report takes precedence over the model's first choice when its NHL player id
+    matches a candidate for that team and game. Otherwise the highest model probability wins, with the
+    lower player id breaking a tie. Selection leaves each goalie's model probability unchanged.
+
+    Args:
+        goalies: nhl_starting_goalies rows for the games to project. Supply only forecasts available
+            at the decision time. The observed started column is ignored.
+        snapshots: load_nhl_pregame_snapshots rows, available from November 25, 2026.
+        as_of: a timezone-aware decision time or an expression on the snapshots, such as an hour
+            before each game. A cutoff at or after puck drop ignores reports for that game.
+        include_expected: also use a single Expected report. By default only Confirmed qualifies.
+
+    Returns:
+        A polars DataFrame with the selected candidate's fields except started, plus starter_source
+        (model, Confirmed or Expected). Only complete pairs are returned, ready for nhl_goalie_saves.
+
+    Example:
+        Quick start::
+
+            import polars as pl
+            from sportsdataverse.nhl import (
+                load_nhl_pregame_snapshots, nhl_goalie_saves, nhl_projected_starters, nhl_starting_goalies,
+            )
+            slate = nhl_starting_goalies(2027).filter(pl.col("game_date") == pl.date(2026, 11, 25))
+            starters = nhl_projected_starters(
+                slate, load_nhl_pregame_snapshots(2027),
+                as_of=pl.col("start_time_utc") - pl.duration(hours=1),
+            )
+            saves = nhl_goalie_saves(2027, starters=starters)
+    """
+    side = ["game_id", "team"]
+    cutoff = pl.lit(as_of) if isinstance(as_of, _dt.datetime) else as_of
+    statuses = ["Confirmed", "Expected"] if include_expected else ["Confirmed"]
+    # Check the whole active goalie slot before narrowing by status or player. Two
+    # conflicting reports must not turn into one just because one id failed to bridge.
+    active = _pregame_state_as_of(snapshots, as_of).filter(
+        pl.col("kind") == "probable_goalie",
+        pl.col("source") == "espn_scoreboard",
+        cutoff.dt.convert_time_zone("UTC") < pl.col("start_time_utc"),
+    )
+    reports = active.filter(
+        pl.len().over("game_id", "team_abbr") == 1,
+        pl.col("status").is_in(statuses),
+        pl.col("player_id").is_not_null(),
+    ).select(
+        "game_id",
+        as_date(pl.col("game_date")).alias("game_date"),
+        pl.col("team_abbr").alias("team"),
+        "player_id",
+        pl.col("status").alias("starter_source"),
+    )
+    candidates = goalies.select([key for key in _SCHEMA if key != "started"])
+    ranked = (
+        candidates.join(reports, on=[*side, "game_date", "player_id"], how="left", validate="m:1")
+        .sort(["starter_source", "start_prob", "player_id"], descending=[False, True, False], nulls_last=True)
+        .unique(side, keep="first")
+    )
+    return (
+        ranked.filter(
+            pl.len().over("game_id") == 2,
+            pl.col("is_home").n_unique().over("game_id") == 2,
+            pl.col("player_id").n_unique().over("game_id") == 2,
+        )
+        .with_columns(pl.col("starter_source").fill_null("model"))
+        .sort("game_date", "game_id", "is_home")
+    )

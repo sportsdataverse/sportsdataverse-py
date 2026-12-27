@@ -39852,9 +39852,9 @@ load_nfl_adv_player_usage:
 - name: rz_touchdowns
   type: Int64
 - name: air_yards
-  type: 'Null'
+  type: Float64
 - name: air_yards_targets
-  type: 'Null'
+  type: Int64
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -39882,7 +39882,7 @@ load_nfl_adv_player_usage:
 - name: epa_per_target
   type: Float64
 - name: adot
-  type: 'Null'
+  type: Float64
 - name: rz_touchdown_rate
   type: Float64
 - name: so_touchdown_rate
@@ -40004,9 +40004,9 @@ load_nfl_adv_position_group_usage:
 - name: rz_touchdowns
   type: Int64
 - name: air_yards
-  type: 'Null'
+  type: Float64
 - name: air_yards_targets
-  type: 'Null'
+  type: Int64
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -40034,7 +40034,7 @@ load_nfl_adv_position_group_usage:
 - name: epa_per_target
   type: Float64
 - name: adot
-  type: 'Null'
+  type: Float64
 - name: rz_touchdown_rate
   type: Float64
 - name: so_touchdown_rate
@@ -41116,9 +41116,9 @@ load_nfl_espn_pbp:
 - name: start.possessionText
   type: String
 - name: yardsAfterCatch
-  type: Float64
+  type: Int64
 - name: penalty.yards
-  type: Float64
+  type: Int64
 - name: penalty.type.slug
   type: String
 - name: penalty.type.text
@@ -41134,13 +41134,13 @@ load_nfl_espn_pbp:
 - name: scoringType.abbreviation
   type: String
 - name: pointAfterAttempt.id
-  type: Float64
+  type: Int64
 - name: pointAfterAttempt.text
   type: String
 - name: pointAfterAttempt.abbreviation
   type: String
 - name: pointAfterAttempt.value
-  type: Float64
+  type: Int64
 - name: drive.id
   type: String
 - name: drive.displayResult
@@ -41344,8 +41344,6 @@ load_nfl_espn_pbp:
 - name: safety
   type: Boolean
 - name: fumble_vec
-  type: Boolean
-- name: forced_fumble
   type: Boolean
 - name: kickoff_play
   type: Boolean
@@ -41766,6 +41764,8 @@ load_nfl_espn_pbp:
 - name: TFL_rush
   type: Boolean
 - name: havoc
+  type: Boolean
+- name: forced_fumble
   type: Boolean
 - name: first_down_yards
   type: Boolean
@@ -42215,6 +42215,8 @@ load_nfl_espn_pbp:
   type: String
 - name: review.upheld
   type: Boolean
+- name: air_yards_source
+  type: String
 - name: text_source
   type: String
 - name: season_type

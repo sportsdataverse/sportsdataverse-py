@@ -83,9 +83,14 @@ def test_delegates_with_womens_league(monkeypatch):
         seen["league"] = league
         return _frames()
 
+    def _projections(season, schedule, team_box, *, league):
+        seen["anchor"] = (season, league)
+        return None
+
     monkeypatch.setattr(core, "_load_league_frames", _fake)
+    monkeypatch.setattr(core, "_season_projections", _projections)
     out = build_wbb_season_wp(2024)
-    assert seen["league"] == "womens"
+    assert seen == {"league": "womens", "anchor": (2024, "womens")}
     assert set(core._WP_COLS).issubset(out.columns)
     assert out.schema["home_win_prob"] == pl.Float64
 
@@ -113,8 +118,10 @@ def test_real_season_slice_compiles_and_scores_against_real_outcomes(monkeypatch
         .alias("game_play_number")
     )
     sched, box = pl.read_parquet(fix / "results_2024.parquet"), pl.read_parquet(fix / "team_box_2024.parquet")
+    prior = pl.read_parquet(fix / "preseason_prior_2024.parquet")
     monkeypatch.setattr(core, "_load_league_frames", lambda season, league: (pbp, sched, box))
-    out = build_wbb_season_wp(2024)
+    monkeypatch.setattr(core, "load_preseason_prior", lambda season, schedule, *, league: prior)
+    out = build_wbb_season_wp(2024, pregame="weekly")
     assert out.height == pbp.height and set(pbp.columns) <= set(out.columns)
     y = out["home_win"].cast(pl.Float64)
     brier_wp = float(((out["home_win_prob"] - y) ** 2).mean())
@@ -122,6 +129,38 @@ def test_real_season_slice_compiles_and_scores_against_real_outcomes(monkeypatch
     assert brier_wp <= 0.1196 and brier_pre <= 0.1704, (brier_wp, brier_pre)
     assert brier_wp < brier_pre < float(((y.mean() - y) ** 2).mean())
     print("WBB_SEASON_WP_REAL_OK", round(brier_wp, 5), round(brier_pre, 5))
+    # the default anchor, the prior-blended projection, on the same games. Observed 2026-12-27: pregame 0.16929,
+    # in-game 0.11932. These games are from December 3 on, where the two anchors are nearly the same number, so the
+    # in-game difference is noise; test_projection_anchor_fixes_the_early_season_over_confidence is where they part.
+    default = build_wbb_season_wp(2024)
+    assert default.columns == out.columns and default.drop(core._WP_COLS).equals(out.drop(core._WP_COLS))
+    d_wp = float(((default["home_win_prob"] - y) ** 2).mean())
+    d_pre = float(((default["pregame_home_prob"] - y) ** 2).mean())
+    print("WBB_SEASON_WP_DEFAULT", round(d_wp, 5), round(d_pre, 5))
+    assert d_wp <= 0.1194 and d_pre <= 0.1693 and d_pre < brier_pre, (d_wp, d_pre)
+
+
+@pytest.mark.filterwarnings(r"ignore:iterative_opponent_adjust\x3a:sportsdataverse.errors.RatingsConvergenceWarning")
+def test_projection_anchor_fixes_the_early_season_over_confidence():
+    """Why the projection is the default: with a team under five games the weekly anchor is far too sure of itself.
+
+    Observed 2026-12-27 on 622 real 2023-24 games: Brier 0.1357 with the projection, 0.1761 with the weekly anchor.
+    """
+    from pathlib import Path
+
+    fix = Path(__file__).resolve().parents[1] / "fixtures" / "wbb_prediction"
+    sched, box, prior = (pl.read_parquet(fix / f"{n}_2024.parquet") for n in ("results", "team_box", "preseason_prior"))
+    proj = core.college_pregame_projections(sched, box, league="womens", prior=prior)
+    g = (
+        proj.filter(pl.min_horizontal("home_games", "away_games") < 5)
+        .select(pl.col("game_id").cast(pl.Utf8), "rated_home_prob")
+        .join(core._pregame_probs(sched, box, league="womens"), on="game_id")
+        .join(sched.select("game_id", y=(pl.col("home_score") > pl.col("away_score")).cast(pl.Float64)), on="game_id")
+        .drop_nulls()
+    )
+    brier = {c: float(((g[c] - g["y"]) ** 2).mean()) for c in ("rated_home_prob", "pregame_home_prob")}
+    assert g.height > 400
+    assert brier["rated_home_prob"] < brier["pregame_home_prob"] - 0.02, brier
 
 
 def _calibration_slope(p, y) -> float:
@@ -164,8 +203,8 @@ def test_a_season_without_turnovers_is_rated_on_the_pace_prior(monkeypatch):
     out = build_wbb_season_wp(2007)
     assert out.height == pbp.height and out.schema["wp_pace_prior"] == pl.Boolean
     # the projection reads the box estimate, so these seasons keep the pace-prior anchor either way
-    monkeypatch.setattr(core, "mbb_pregame_projections", lambda *a, **k: pytest.fail("projection read"))
-    assert build_wbb_season_wp(2007, pregame="projection").equals(out)
+    monkeypatch.setattr(core, "college_pregame_projections", lambda *a, **k: pytest.fail("projection read"))
+    assert build_wbb_season_wp(2007, pregame="weekly").equals(out)
     assert out["home_win_prob"].is_not_null().all() and out["home_win_prob"].is_finite().all()
     g = (
         out.group_by("game_id")

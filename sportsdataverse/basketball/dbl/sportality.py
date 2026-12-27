@@ -82,6 +82,7 @@ _PARSER_COLUMNS = {
         "info_full_name",
         "info_first_name",
         "info_last_name",
+        "info_birth_date",
         "info_nationality",
         "info_gender",
         "info_age_value",
@@ -113,6 +114,7 @@ _PARSER_COLUMNS = {
         "created_by",
         "creator_site",
         "height",
+        "birth_date",
         "deleted",
         "first_name",
         "gender",
@@ -128,6 +130,7 @@ _PARSER_COLUMNS = {
         "full_name",
         "first_name",
         "last_name",
+        "birth_date",
         "nationality",
         "gender",
         "age_value",
@@ -464,6 +467,7 @@ _PARSER_COLUMNS = {
         "first_name",
         "last_name",
         "full_name",
+        "birth_date",
         "nationality",
         "gender",
         "jersey_number",
@@ -679,6 +683,7 @@ _PARSER_COLUMNS = {
         "stl",
         "plus",
         "minus",
+        "info_birth_date",
         "fgm",
         "fga",
         "fg_perc",
@@ -969,7 +974,7 @@ def sportality_athlete_career(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1034,7 +1039,7 @@ def sportality_athlete_details(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1098,7 +1103,7 @@ def sportality_athlete_profile(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1161,7 +1166,7 @@ def sportality_boxscore(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1221,7 +1226,7 @@ def sportality_game_header(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1281,7 +1286,7 @@ def sportality_game_overview(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1341,7 +1346,7 @@ def sportality_game_summary(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1403,7 +1408,7 @@ def sportality_last_game_day(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     if game_type not in ("regular", "finals"):
@@ -1468,7 +1473,7 @@ def sportality_layout_info(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1530,7 +1535,7 @@ def sportality_next_game_day(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     if game_type not in ("regular", "finals"):
@@ -1597,7 +1602,7 @@ def sportality_pbp(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1657,7 +1662,7 @@ def sportality_player_box(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1725,7 +1730,7 @@ def sportality_player_h2h(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1793,7 +1798,7 @@ def sportality_post_game_team_stats(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1857,7 +1862,7 @@ def sportality_roster(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1919,7 +1924,7 @@ def sportality_schedule(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     if game_type not in ("regular", "finals"):
@@ -1982,7 +1987,7 @@ def sportality_season_filter(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -2042,7 +2047,7 @@ def sportality_sites(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -2102,7 +2107,7 @@ def sportality_ssgt_provider(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -2162,7 +2167,7 @@ def sportality_standings(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -2226,7 +2231,7 @@ def sportality_stats_info(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     if module not in (
@@ -2317,7 +2322,7 @@ def sportality_team(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -2377,7 +2382,7 @@ def sportality_team_played_games(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -2439,7 +2444,7 @@ def sportality_team_stats(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -2501,7 +2506,7 @@ def sportality_team_upcoming_games(
         * Stats provider: genius-basketball, a relay of Genius Sports LiveStats. The Genius match, team and person ids in play-by-play, box scores and stats tables (game_id, team_id, player_id, all Int64) join the genius family; the platform uuids (game, team, athlete, ssgt) are not Genius ids and exist only on this site. The Genius ORG code of Denmark is not exposed.
         * Season = the END year (2026 = 2025/26) everywhere; the runtime maps it, with game_type ('regular' or 'finals', the playoffs), to the site's ssgt (season + series + game type) through layout-info. Schedules, standings and season tables start in 2002/03; game-level data (play-by-play with shot x/y, box scores, team stats) starts in 2023/24.
         * Source defects the runtime refuses (AssetFetchError): an unfinished game or a truncated play-by-play feed, a box score or feed that names another game, a cut stats table. The 2002/03 regular-season schedule lists 109 finished games where its own standings count 110: a source gap.
-        * Personal data is removed from every body: birth dates, e-mail addresses, phone numbers, addresses and contact blocks.
+        * Personal data is removed from every body: e-mail addresses, phone numbers, addresses, contact blocks and the birth date of anyone who is not a player. Players' birth dates are kept (birth_date / info_birth_date, a Date).
         * No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
     """
     _caller_params = kwargs.pop("params", None) or {}

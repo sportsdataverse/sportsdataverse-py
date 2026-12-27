@@ -68,7 +68,7 @@ IDS = (
     "GoHoops, the stats platform behind the league, and are echoed beside them. The box score keys its players by "
     "gohoops_roster_id (a person registered with one squad in one season), not by the TPBL player id: join "
     "tpbl_box_players to tpbl_roster on gohoops_roster_id. Season-keyed wrappers take the END year and the runtime "
-    "maps it to the API's season id. Birth dates and contact fields are never returned."
+    "maps it to the API's season id. Contact fields are never returned, birth dates only for players."
 )
 CHECKS = (
     "Scope checks: the box-score wrappers fetch the game detail first (one extra request) and refuse a stats body "
@@ -299,7 +299,7 @@ ENDPOINTS: Dict[str, Entry] = {
         P.parse_tpbl_roster,
         lambda: _stamped("roster_2_4", division_id=2, team_id=4),
         (("/divisions/{division_id}/teams/{team_id}/players", "[]."),),
-        "The registered roster of one team in one division (birth dates omitted).",
+        "The registered roster of one team in one division.",
         _path("division_id", "team_id"),
     ),
     "team_shots": (
@@ -557,6 +557,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "alt_name": "Romanized name (e.g. 'Chian Kuang-Chien'); '' when none.",
         "gohoops_event_id": GH_EVENT,
         "gohoops_season_id": GH_SEASON,
+        "birth_date": "Date of birth; null when the API has none, or sends no YYYY-MM-DD date.",
         "height_cm": "Height in centimeters.",
         "weight_kg": "Weight in kilograms (a number; fractions possible).",
         "nationality": "Nationality text: 'Local' for a Taiwan-born player, '' when unset.",

@@ -52,8 +52,9 @@ module), written by `tools/codegen/gen_sportality.py` so the tests need no priva
 
 ## Full bodies (`full/`)
 
-Fetched live on 2026-10-13 (UTC) with plain GETs, 1.5 s apart; personal keys removed with
-`sportality_parsers._scrub` (the same removal the runtime applies). The column dtypes of the returns schemas and the dtype tests
+Fetched live on 2026-10-13 (UTC) with plain GETs, 1.5 s apart; personal keys, birth dates included, removed with
+the `sportality_parsers._scrub` of that day (today's keeps the birth dates of players: redact them before banking a
+new body, no real player's birth date belongs in the tests). The column dtypes of the returns schemas and the dtype tests
 come from these, not from the 3-row samples:
 
 | File | URL |

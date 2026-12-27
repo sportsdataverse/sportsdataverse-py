@@ -470,7 +470,7 @@ tpbl_pbp(game_id=6)
 
 ## tpbl_roster
 
-The registered roster of one team in one division (birth dates omitted).
+The registered roster of one team in one division.
 
 **Endpoint URL:** `GET https://api.tpbl.basketball/api/divisions/{division_id}/teams/{team_id}/players`
 
@@ -500,6 +500,7 @@ The registered roster of one team in one division (birth dates omitted).
 | `alt_name` | String | Romanized name (e.g. 'Chian Kuang-Chien'); '' when none. |
 | `number` | String | Jersey number as text (so '0' and '00' stay distinct). |
 | `position` | String | Playing position as a PascalCase enum: PointGuard, ShootingGuard, SmallForward, PowerForward, Center, and the combinations PointGuardAndShootingGuard, ShootingGuardAndSmallForward, SmallForwardAndPowerForward and PowerForwardAndCenter; '' when unset. |
+| `birth_date` | Date | Date of birth; null when the API has none, or sends no YYYY-MM-DD date. |
 | `height_cm` | Int64 | Height in centimeters. |
 | `weight_kg` | Float64 | Weight in kilograms (a number; fractions possible). |
 | `nationality` | String | Nationality text: 'Local' for a Taiwan-born player, '' when unset. |

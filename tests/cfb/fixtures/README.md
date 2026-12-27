@@ -10,6 +10,7 @@
   - [cfb4th oracle slice (`cfb4th_2023_slice.csv`, task 1.5)](#cfb4th-oracle-slice-cfb4th_2023_slicecsv-task-15)
   - [Other files here](#other-files-here)
   - [Captures](#captures)
+    - [Recovery and NCAA tackle attribution](#recovery-and-ncaa-tackle-attribution)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -420,3 +421,26 @@ shows a touchdown's score on the 23 plays before it.
 | 401858435 | 2026 | Indiana State Sycamores @ Purdue Boilermakers | 4 | raw allowlist | `summary_401858435.json` | `5538e69b03` 2026-09-17 #503 |
 | 401858439 | 2026 | Howard Bison @ Indiana Hoosiers | 4 | raw allowlist | `summary_401858439.json` | `5538e69b03` 2026-09-17 #503 |
 | 401866418 | 2026 | Jacksonville State Gamecocks @ Ohio Bobcats | 8 | trimmed | `summary_401866418_trimmed.json.gz` | task 3.4 (g), 2026-10-18, from `cfbfastR-cfb-raw` `89812aa7b4` |
+
+### Recovery and NCAA tackle attribution
+
+- `recovery_penalties.json` projects ten 2015–21 ESPN final summaries onto
+  the school fields the parser reads. The foul label follows the school
+  immediately before "Penalty". `de_laura_fumbles.json` contains the
+  Jayden de Laura fumble lines from published CFB play-by-play.
+- `fumble_recoverers.csv` uses the eleven plays in cfbfastR's parity capture
+  of the same name with the published ESPN play types. The first nine
+  expectations retain the original player, including the legacy team prefix
+  where the single play has no confirming field spot. In the last two the
+  second rendering repeats the passer, who did not recover the ball.
+- `ncaa_tackle_pairs.json` projects matching published ESPN plays, ESPN game
+  rosters and NCAA MFB play-by-play for 400547917, 401520194 and 401752746.
+  The published def_pos_team_id is named def_pos_team inside the parser.
+  These are the solo and shared tackles, participant control and repeated
+  carries used by the tests. Pass complete game frames in production.
+
+- `timeout_pairs.json` retains consecutive timeout inputs to
+  `_team_timeout_windows` from cfbfastR-cfb-raw at `e0ad1de26566`,
+  games 401856759, 401862776 and 401866408. The NCAA fourth-quarter
+  play records at ncaa-mfb-football-data `e95e035c0e9e` name Florida
+  and UAB at the break. The Eastern Michigan control lists only Other.

@@ -8,7 +8,7 @@ description: "College football — additional Python functions — Highlights �
 
 ### CFBPlayProcess {#CFBPlayProcess}
 
-`CFBPlayProcess(gameId: 'str | int' = 0, raw: 'bool' = False, path_to_json: 'str | os.PathLike[str]' = '/', return_keys: 'list[str] | None' = None, odds_override: 'dict | None' = None, game_roster: 'dict | list | pl.DataFrame | None' = None, participants: 'dict | list | pl.DataFrame | None' = None, join_participants: 'bool' = True, resolve_missing: 'bool' = True, **kwargs: 'object') -> 'None'`
+`CFBPlayProcess(gameId: 'str | int' = 0, raw: 'bool' = False, path_to_json: 'str | os.PathLike[str]' = '/', return_keys: 'list[str] | None' = None, odds_override: 'dict | None' = None, game_roster: 'dict | list | pl.DataFrame | None' = None, participants: 'dict | list | pl.DataFrame | None' = None, join_participants: 'bool' = True, resolve_missing: 'bool' = True, ncaa_plays: 'pl.DataFrame | None' = None, **kwargs: 'object') -> 'None'`
 
 Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
@@ -31,6 +31,7 @@ set or `run_cleaning_pipeline()` for a lighter clean.
 | `participants` | `dict \| list \| DataFrame \| None` | `None` |  |
 | `join_participants` | `bool` | `True` | when True (default) the pipeline coalesces ESPN per-play participant names over the regex-extracted names and resolves a roster-backed `{type}_player_id` -- both of which hit the network (the participants/playbyplay endpoints and the game roster). Set False (`CFBPlayProcess(..., join_participants=False)`) to skip those lookups for a ~20x faster, network-free run. EPA / WPA / CPOE are unaffected (the models key on game state, not player identity); the cost is that `{type}_player_id` columns go null and names fall back to regex-from-text instead of clean ESPN displays. |
 | `resolve_missing` | `bool` | `True` | passed to `~sportsdataverse.cfb.cfb_play_participants.espn_cfb_play_participants` when the pipeline fetches participants. True (default) fetches each athlete the participants sidecar omits (up to 50 requests); False keeps the fetch to the sidecar, for a caller serving requests. |
+| `ncaa_plays` | `DataFrame \| None` | `None` | optional full NCAA PBP for this one game, with espn_game_id and contest_id. Fill missing tackle slots only for unique plays and unique ESPN defenders. No NCAA requests are made. |
 
 **Example**
 

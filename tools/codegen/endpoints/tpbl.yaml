@@ -20,8 +20,8 @@ docstring:
     are echoed beside them. The box score keys its players by gohoops_roster_id (a
     person registered with one squad in one season), not by the TPBL player id: join
     tpbl_box_players to tpbl_roster on gohoops_roster_id. Season-keyed wrappers take
-    the END year and the runtime maps it to the API''s season id. Birth dates and
-    contact fields are never returned.'
+    the END year and the runtime maps it to the API''s season id. Contact fields are
+    never returned, birth dates only for players.'
   - 'Scope checks: the box-score wrappers fetch the game detail first (one extra request)
     and refuse a stats body whose teams, final scores, quarter count or player points
     disagree with it; tpbl_pbp does the same with plays of another day, other teams
@@ -280,7 +280,7 @@ endpoints:
     type: int
   returns_schema: native/tpbl/roster
   short: roster
-  summary: The registered roster of one team in one division (birth dates omitted).
+  summary: The registered roster of one team in one division.
 - example_args:
     division_id: 2
     team_id: 4

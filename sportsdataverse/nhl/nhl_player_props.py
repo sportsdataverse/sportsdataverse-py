@@ -521,7 +521,7 @@ def nhl_goalie_saves(
         starters: games still to play, one row per projected starter: ``game_id``, ``game_date``
             (``Date`` or ``"YYYY-MM-DD"``), ``team``, ``is_home``, ``player_id``. Both teams of a game
             must be listed. A game already in the boxscores is projected without its own result. When
-            given, only these rows are returned.
+            given, only these rows are returned. Use nhl_projected_starters to select pairs from pregame reports.
         coverage: central probability of the interval, in (0, 1).
         load_goalie_boxscores: the goalie-box loader, called as ``f(seasons)``; ``None`` reads
             :func:`~sportsdataverse.nhl.nhl_loaders.load_nhl_goalie_boxscores`.

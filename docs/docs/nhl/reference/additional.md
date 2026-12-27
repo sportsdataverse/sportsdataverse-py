@@ -159,6 +159,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nhl_player_projection](additional/analytics.md#nhl_player_projection) | Project every NHL skater's regular season from his last three. |
 | [nhl_player_props](additional/analytics.md#nhl_player_props) | Empirical-Bayes shots/points player-prop projections. |
 | [nhl_predict_games](additional/analytics.md#nhl_predict_games) | Vectorized pregame margin/win-prob/total (+ market edge) over a schedule. |
+| [nhl_projected_starters](additional/analytics.md#nhl_projected_starters) | Select both starters for a saves projection using goalie reports available before puck drop. |
 | [nhl_score_distribution](additional/analytics.md#nhl_score_distribution) | Most likely final scores per game, from the regulation score model behind `nhl_predict_games`. |
 | [nhl_special_teams_value](additional/analytics.md#nhl_special_teams_value) | Per-skater share of power-play/penalty-kill value (goals) above/below the league rate. |
 | [nhl_starting_goalies](additional/analytics.md#nhl_starting_goalies) | Chance that each of a team's goalies starts, for every game played this season and each team's next one. |

@@ -54,8 +54,8 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `start.downDistanceText` | String | ESPN's `downDistanceText` value for the play state at the start of the play. |
 | `start.shortDownDistanceText` | String | ESPN's `shortDownDistanceText` value for the play state at the start of the play. |
 | `start.possessionText` | String | ESPN's `possessionText` value for the play state at the start of the play. |
-| `yardsAfterCatch` | Float64 | ESPN's yards after catch on a completed pass; null otherwise and on seasons ESPN does not carry it. |
-| `penalty.yards` | Float64 | ESPN's structured yardage for the play's penalty; null when ESPN attaches no penalty object. Present on recent seasons only. |
+| `yardsAfterCatch` | Int64 | ESPN's yards after catch on a completed pass; null otherwise and on seasons ESPN does not carry it. |
+| `penalty.yards` | Int64 | ESPN's structured yardage for the play's penalty; null when ESPN attaches no penalty object. Present on recent seasons only. |
 | `penalty.type.slug` | String | ESPN's penalty type, as a slug (false-start, defensive-holding, kickoff-out-of-bounds, ...); null when ESPN attaches no penalty object. |
 | `penalty.type.text` | String | ESPN's penalty type, as display text (False Start, Defensive Holding, ...); null when ESPN attaches no penalty object. |
 | `penalty.status.slug` | String | ESPN's status of the play's penalty, as a slug (accepted, declined, offsetting); null when ESPN attaches no penalty object to the play. |
@@ -63,10 +63,10 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `scoringType.name` | String | ESPN's name for the scoring type (e.g. touchdown, field goal). |
 | `scoringType.displayName` | String | ESPN's display label for the scoring type. |
 | `scoringType.abbreviation` | String | ESPN's abbreviation for the scoring type. |
-| `pointAfterAttempt.id` | Float64 | ESPN identifier for the point-after attempt type on the scoring play. |
+| `pointAfterAttempt.id` | Int64 | ESPN identifier for the point-after attempt type on the scoring play. |
 | `pointAfterAttempt.text` | String | ESPN description of the point-after attempt and its result. |
 | `pointAfterAttempt.abbreviation` | String | ESPN abbreviation of the point-after attempt type; drives the extra-point / two-point result derivation. |
-| `pointAfterAttempt.value` | Float64 | Points ESPN credits for the point-after attempt (1.0 made extra point, 2.0 made two-point try). |
+| `pointAfterAttempt.value` | Int64 | Points ESPN credits for the point-after attempt (1.0 made extra point, 2.0 made two-point try). |
 | `drive.id` | String | ESPN's `id` field for the drive containing this play. |
 | `drive.displayResult` | String | ESPN's `displayResult` field for the drive containing this play. |
 | `drive.isScore` | Boolean | ESPN's `isScore` field for the drive containing this play. |
@@ -169,7 +169,6 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `td_check` | Boolean | Internal flag used while reconciling whether the play produced a touchdown. |
 | `safety` | Boolean | True on: safety. |
 | `fumble_vec` | Boolean | True when the text of the ruling that stands mentions a fumble -- a fumble the replay reversed ("... the play was REVERSED.") is none. A muff is not one. |
-| `forced_fumble` | Boolean | True when the defense forced a fumble on the play. |
 | `kickoff_play` | Boolean | True when ESPN's play type is a kickoff type (kickoff, kickoff return or touchdown, kicking-team recovery, kickoff safety, kickoff penalty). |
 | `kickoff_tb` | Boolean | True on a kickoff whose text says touchback (or ends in "kickoff"). |
 | `kickoff_onside` | Boolean | True on a kickoff whose text calls it onside. |
@@ -380,6 +379,7 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `TFL_pass` | Boolean | True when the play was a tackle for loss on a pass play (a sack). |
 | `TFL_rush` | Boolean | True when the play was a tackle for loss on a rush play. |
 | `havoc` | Boolean | True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble. |
+| `forced_fumble` | Boolean | True when the defense forced a fumble on the play. |
 | `first_down_yards` | Boolean | Whether the play gained enough yardage to earn a first down. |
 | `first_down_penalty` | Boolean | True on: first down awarded by penalty. |
 | `first_down_earned` | Boolean | Whether the play earned a first down, by yards or by penalty. |
@@ -604,6 +604,7 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `review.team.$ref` | String | ESPN Core API link to the team that challenged the ruling; null for a booth review or an unreviewed play. |
 | `review.type` | String | ESPN's review type (CHALLENGE for a coach's challenge, OFFICIAL TD for an automatic touchdown review); null when the play was not reviewed or ESPN attaches no review object. |
 | `review.upheld` | Boolean | True when ESPN records the reviewed ruling as upheld, False when reversed; null when the play was not reviewed or ESPN attaches no review object. |
+| `air_yards_source` | String | Where air_yards and yards_after_catch come from on the pass: nfl (the NFL's own charting, 2006 on) or espn (worked out from ESPN's yardsAfterCatch, since 2025). Null on every other play and without air yards. |
 | `text_source` | String | Where the play text came from: "espn", or "nfl_gsis" for the 2005-08 games ESPN lists without text. |
 | `season_type` | Int64 | ESPN season type: 1 preseason, 2 regular season, 3 postseason. |
 

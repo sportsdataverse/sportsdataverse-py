@@ -238,8 +238,8 @@ One row per (game, offense, player): the player_usage section of sdv-py's footba
 | `rz_targets` | Int64 | Targets of the player snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the player snapped in the red zone. |
 | `rz_touchdowns` | Int64 | Red-zone rushes and targets of the player that scored an offensive touchdown. |
-| `air_yards` | Null | Air yards summed over the player's targets, incompletions and interceptions included: the numerator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
-| `air_yards_targets` | Null | The player's targets that carry air yards, the denominator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
+| `air_yards` | Float64 | Air yards summed over the player's targets, incompletions and interceptions included: the numerator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
+| `air_yards_targets` | Int64 | The player's targets that carry air yards, the denominator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
 | `so_rushes` | Int64 | Rushes by the player snapped in scoring-opportunity territory (40 or fewer yards to the end zone). |
 | `so_targets` | Int64 | Targets of the player snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | Touches by the player snapped in scoring-opportunity territory. |
@@ -253,7 +253,7 @@ One row per (game, offense, player): the player_usage section of sdv-py's footba
 | `epa_per_opportunity` | Float64 | epa / opportunities; null with no opportunities. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
 | `epa_per_target` | Float64 | target_epa / targets; null with no targets. It counts only targets with a named receiver, so it can run above a rate over all of the team's targets. |
-| `adot` | Null | Average depth of target: air_yards / air_yards_targets. Null with no charted target. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
+| `adot` | Float64 | Average depth of target: air_yards / air_yards_targets. Null with no charted target. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
 | `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_touches; null with no red-zone touches. |
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches; null with no scoring-opportunity touches. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third-down opportunity. |
@@ -347,8 +347,8 @@ One row per (game, offense, position group): the player_usage counts summed by p
 | `rz_targets` | Int64 | Targets of the position group snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the position group snapped in the red zone. |
 | `rz_touchdowns` | Int64 | Red-zone rushes and targets of the position group that scored an offensive touchdown. |
-| `air_yards` | Null | Air yards summed over the position group's targets, incompletions and interceptions included: the numerator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
-| `air_yards_targets` | Null | The position group's targets that carry air yards, the denominator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
+| `air_yards` | Float64 | Air yards summed over the position group's targets, incompletions and interceptions included: the numerator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
+| `air_yards_targets` | Int64 | The position group's targets that carry air yards, the denominator of adot. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
 | `so_rushes` | Int64 | Rushes by the position group snapped in scoring-opportunity territory (40 or fewer yards to the end zone). |
 | `so_targets` | Int64 | Targets of the position group snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | Touches by the position group snapped in scoring-opportunity territory. |
@@ -362,7 +362,7 @@ One row per (game, offense, position group): the player_usage counts summed by p
 | `epa_per_opportunity` | Float64 | epa / opportunities; null with no opportunities. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
 | `epa_per_target` | Float64 | target_epa / targets; null with no targets. It counts only targets with a named receiver whose player has a position group, so it can run above a rate over all of the team's targets. |
-| `adot` | Null | Average depth of target: air_yards / air_yards_targets. Null with no charted target. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
+| `adot` | Float64 | Average depth of target: air_yards / air_yards_targets. Null with no charted target. Null in a game without the NFL's charting, before 2006, and in files built before that charting was the source. |
 | `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_touches; null with no red-zone touches. |
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches; null with no scoring-opportunity touches. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third-down opportunity. |

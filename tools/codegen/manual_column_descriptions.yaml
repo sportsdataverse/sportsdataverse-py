@@ -40509,6 +40509,7 @@ sportality_athlete_career:
   gps: Games started (0 on every row seen).
   info_age_format: 'Unit of the value (years). Values: `years` = years.'
   info_age_value: Age in whole years.
+  info_birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   info_career_stats: Career totals (always empty here).
   info_first_name: Given (first) name(s) of the player.
   info_full_name: Full display name of the player.
@@ -40545,6 +40546,7 @@ sportality_athlete_career:
 sportality_athlete_details:
   athlete_uuid: Platform athlete uuid (rosters and athlete routes key on it); not the Genius person id; null where the site
     has none.
+  birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   created_at: Creation timestamp.
   created_by: Creating site instance.
   creator_site: 'Unobserved: null in every sample and every full body. When filled: Creating site (null).'
@@ -40563,6 +40565,7 @@ sportality_athlete_details:
 sportality_athlete_profile:
   age_format: 'Unit of the value (years). Values: `years` = years.'
   age_value: Age in whole years.
+  birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   career_stats: The player's career totals as field/value pairs.
   first_name: Given (first) name(s) of the player.
   full_name: Full display name of the player.
@@ -40943,6 +40946,7 @@ sportality_player_box:
 sportality_player_h2h:
   age_format: 'Unit of the value (years). Values: `years` = years.'
   age_value: Age in whole years.
+  birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   career_stats: Career totals as field/value pairs (absent for some players).
   effective_ssgt_uuid: 'The ssgt the head-to-head was computed for: the CURRENT season, whatever the path asked.'
   first_name: Given (first) name(s) of the player.
@@ -41192,6 +41196,8 @@ sportality_stats_info:
   home_score: Points scored by the home team (games_games; Int64 on the wire).
   home_team: Name of the home team.
   info_away_team_id: Genius team id of the away team (Genius key space).
+  info_birth_date: Player's date of birth (Date); null when the site has none or sends no valid date, and on team and
+    game rows.
   info_first_name: Given (first) name(s) of the player.
   info_full_name: Full display name of the player.
   info_game_id: Genius match id of the row (Genius key space).
@@ -43787,6 +43793,7 @@ tpbl_referees:
   sequence: 'Position in the crew as the API lists it: 1 = the chief referee.'
 tpbl_roster:
   alt_name: Romanized name (e.g. 'Chian Kuang-Chien'); '' when none.
+  birth_date: Date of birth; null when the API has none, or sends no YYYY-MM-DD date.
   division_id: 'TPBL division id (key space: TPBL divisions, one competition phase of one season; 1, 2, 5, 6, 7 = 2024-25,
     8, 9, 11, 12, 35 = 2025-26, 655, 656 = 2026-27): the {division_id} of every division route. Not the GoHoops division id.'
   gohoops_event_id: 'GoHoops event id (key space: GoHoops events, one per TPBL season; 319 = 2024-25, 490 = 2025-26, 613 =
@@ -98258,6 +98265,17 @@ nhl_player_projection:
   shots_on_goal_per_60: Shots on goal projected per 60 minutes of his ice time.
   hits_per_60: Hits projected per 60 minutes of his ice time.
   blocked_shots_per_60: Blocked shots projected per 60 minutes of his ice time.
+nhl_projected_starters:
+  season: Season's end year (2027 for 2026-27).
+  game_id: NHL game id (e.g. 2026020001).
+  game_date: Date of the game.
+  team: Abbreviation of the team whose goalie this is (e.g. "NJD").
+  opp_team: Abbreviation of the opponent (e.g. "BUF").
+  is_home: True when the goalie's team is the home team.
+  player_id: NHL player id of the candidate goalie.
+  player_name: The goalie's name as the boxscores print it (e.g. "J. Markstrom").
+  start_prob: Original model probability for the selected player.
+  starter_source: ESPN report status (Confirmed or Expected) or model for the first choice without a report.
 nhl_starting_goalies:
   season: Season's end year (2027 for 2026-27).
   game_id: NHL game id (e.g. 2026020001).
@@ -106527,7 +106545,6 @@ load_nfl_espn_pbp:
   safety: 'True on: safety.'
   fumble_vec: True when the text of the ruling that stands mentions a fumble -- a fumble the replay reversed ("... the play
     was REVERSED.") is none. A muff is not one.
-  forced_fumble: True when the defense forced a fumble on the play.
   kickoff_play: True when ESPN's play type is a kickoff type (kickoff, kickoff return or touchdown, kicking-team recovery,
     kickoff safety, kickoff penalty).
   kickoff_tb: True on a kickoff whose text says touchback (or ends in "kickoff").
@@ -106788,6 +106805,7 @@ load_nfl_espn_pbp:
   TFL_pass: True when the play was a tackle for loss on a pass play (a sack).
   TFL_rush: True when the play was a tackle for loss on a rush play.
   havoc: 'True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble.'
+  forced_fumble: True when the defense forced a fumble on the play.
   first_down_yards: Whether the play gained enough yardage to earn a first down.
   first_down_penalty: 'True on: first down awarded by penalty.'
   first_down_earned: Whether the play earned a first down, by yards or by penalty.
@@ -107100,6 +107118,8 @@ load_nfl_espn_pbp:
     when the play was not reviewed or ESPN attaches no review object.
   review.upheld: True when ESPN records the reviewed ruling as upheld, False when reversed; null when the play was not reviewed
     or ESPN attaches no review object.
+  air_yards_source: 'Where air_yards and yards_after_catch come from on the pass: nfl (the NFL''s own charting, 2006 on)
+    or espn (worked out from ESPN''s yardsAfterCatch, since 2025). Null on every other play and without air yards.'
   text_source: 'Where the play text came from: "espn", or "nfl_gsis" for the 2005-08 games ESPN lists without text.'
   season_type: 'ESPN season type: 1 preseason, 2 regular season, 3 postseason.'
 load_mlb_depth_charts:
@@ -110466,8 +110486,8 @@ audio_matches:
 build_mbb_season_wp:
   home_win_prob: In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model
     from the score, clock and possession state, anchored on pregame_home_prob.
-  pregame_home_prob: Pregame probability (0-1) that the home team wins. By default it comes from team ratings fit only on
-    games before the game's week; with pregame="projection" it comes from day-by-day ratings that blend in a preseason prior.
+  pregame_home_prob: Pregame probability (0-1) that the home team wins. By default it comes from day-by-day ratings that
+    blend in a preseason prior; with pregame="weekly" it comes from team ratings fit only on games before the game's week.
     Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game.
   home_timeout_called: True when the home team called a timeout on the play.
   away_timeout_called: True when the away team called a timeout on the play.
@@ -110604,9 +110624,9 @@ build_wbb_season_wp:
   home_win_prob: In-game probability (0 to 1) that the home team wins as of this play. It is scored by the bundled win-probability
     model from the pregame anchor, the score (carried forward), the time remaining with overtime on the period clock, and the
     possession.
-  pregame_home_prob: Pregame probability (0 to 1) that the home team wins. By default it comes from leakage-free weekly as-of
-    team ratings turned into an expected margin and passed through a normal CDF; with pregame="projection" the ratings are
-    day by day and blend in a preseason prior. Games without an as-of rating fall back to a flat home-court-advantage-only
+  pregame_home_prob: Pregame probability (0 to 1) that the home team wins. By default it comes from ratings on the
+    games before its date with a preseason prior blended in; with pregame="weekly", and for seasons through 2008, it comes
+    from this season's games before the game's week alone. Games without an as-of rating fall back to a flat home-court-advantage-only
     value. It is constant across every play of a game.
   home_timeout_called: True when the home team called a timeout on the play.
   away_timeout_called: True when the away team called a timeout on the play.

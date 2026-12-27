@@ -66,6 +66,9 @@ columns:
   name: info_last_name
   type: character
 - description: ''
+  name: info_birth_date
+  type: date
+- description: ''
   name: info_nationality
   type: character
 - description: ''

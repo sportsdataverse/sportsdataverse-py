@@ -1,0 +1,89 @@
+{
+  "401856759": {
+    "season": 2026,
+    "init": {
+      "homeTeamId": 52,
+      "awayTeamId": 57
+    },
+    "plays": [
+      {
+        "id": 401856759728,
+        "period.number": 4,
+        "clock.displayValue": "2:00",
+        "text": "Timeout Florida, clock 02:00",
+        "type.text": "Timeout",
+        "wallclock": "2026-11-27T23:51:36Z",
+        "homeTimeoutCalled": false,
+        "awayTimeoutCalled": true
+      },
+      {
+        "id": 401856759729,
+        "period.number": 4,
+        "clock.displayValue": "2:00",
+        "text": "Timeout Florida, clock 02:00",
+        "type.text": "Timeout",
+        "wallclock": "2026-11-27T23:55:39Z",
+        "homeTimeoutCalled": false,
+        "awayTimeoutCalled": true
+      }
+    ]
+  },
+  "401862776": {
+    "season": 2026,
+    "init": {
+      "homeTeamId": 309,
+      "awayTeamId": 5
+    },
+    "plays": [
+      {
+        "id": 401862776788,
+        "period.number": 4,
+        "clock.displayValue": "2:00",
+        "text": "Timeout UAB, clock 02:00",
+        "type.text": "Timeout",
+        "wallclock": "2026-09-20T03:05:19Z",
+        "homeTimeoutCalled": false,
+        "awayTimeoutCalled": true
+      },
+      {
+        "id": 401862776789,
+        "period.number": 4,
+        "clock.displayValue": "2:00",
+        "text": "Timeout UAB, clock 02:00",
+        "type.text": "Timeout",
+        "wallclock": "2026-09-20T03:08:43Z",
+        "homeTimeoutCalled": false,
+        "awayTimeoutCalled": true
+      }
+    ]
+  },
+  "401866408": {
+    "season": 2026,
+    "init": {
+      "homeTeamId": 2199,
+      "awayTeamId": 16
+    },
+    "plays": [
+      {
+        "id": 401866408798,
+        "period.number": 4,
+        "clock.displayValue": "2:00",
+        "text": "Timeout Eastern Michigan, clock 02:00",
+        "type.text": "Timeout",
+        "wallclock": "2026-08-30T01:47:51Z",
+        "homeTimeoutCalled": true,
+        "awayTimeoutCalled": false
+      },
+      {
+        "id": 401866408799,
+        "period.number": 4,
+        "clock.displayValue": "2:00",
+        "text": "Timeout Eastern Michigan, clock 02:00",
+        "type.text": "Timeout",
+        "wallclock": "2026-08-30T01:48:03Z",
+        "homeTimeoutCalled": true,
+        "awayTimeoutCalled": false
+      }
+    ]
+  }
+}

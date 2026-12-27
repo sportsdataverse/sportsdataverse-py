@@ -7,6 +7,9 @@ read-through cache, which keys on ``game_id``. Season-level endpoints are keyed 
     {endpoint}/{season}/{variant}.json     (parameterized)
     {endpoint}/{season}.json               (no variants)
 
+Either name may be committed as ``.json.gz`` instead: it counts as captured, it is
+read, and a refresh writes back to it.
+
 Which endpoints, and which parameter matrix each one gets, comes from
 :mod:`endpoints` -- derived from the endpoints' own signatures rather than a
 hand-maintained list, so a new upstream endpoint is captured without an edit here.
@@ -24,6 +27,7 @@ so there is nothing to gain from parallelizing them.
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import time
@@ -32,6 +36,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ... import raw_source
 from .endpoints import answers_other_season, discover, season_variants, slug
 from .periods import STORE_YEAR_OFFSET
 from .staff_log import STAFF_LOG_ENDPOINT, update_staff_log
@@ -76,14 +81,19 @@ def write_payload(path: Path, payload: Any) -> bool:
     contentless.
 
     Atomic so a killed sweep never leaves half a file; guarded so a failed fetch
-    never becomes a permanent gap.
+    never becomes a permanent gap. A capture already stored as ``.json.gz`` is
+    rewritten there: a plain file beside it would never be read.
     """
     if is_contentless(payload):
         return False
+    path = raw_source.stored_path(path) or path
+    data = json.dumps(payload).encode("utf-8")
+    if path.suffix == ".gz":
+        data = gzip.compress(data, mtime=0)  # no timestamp: the same payload is the same bytes
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.partial")
     try:
-        tmp.write_text(json.dumps(payload), encoding="utf-8")
+        tmp.write_bytes(data)
         os.replace(tmp, path)
     except BaseException:
         tmp.unlink(missing_ok=True)
@@ -174,8 +184,8 @@ _STORED_SEASON_UNCHECKED = frozenset({"commonteamroster"})
 
 
 def _has_capture(path: Path, endpoint: str, kwargs: dict[str, Any]) -> bool:
-    """True when ``path`` holds an answer to ``kwargs``: a file for another season is none."""
-    if not path.exists():
+    """True when ``path`` (or ``path.gz``) holds an answer to ``kwargs``: a file for another season is none."""
+    if raw_source.stored_path(path) is None:
         return False
     return endpoint in _STORED_SEASON_UNCHECKED or not answers_other_season(_read_payload(path), kwargs)
 
@@ -189,9 +199,12 @@ def _fetch_season(fetch: Any, endpoint: str, kwargs: dict[str, Any]) -> Any:
 
 
 def _read_payload(path: Path) -> Any:
-    """The persisted payload at ``path``, or None when it is missing or unreadable."""
+    """The persisted payload at ``path`` (or ``path.gz``), or None when it is missing or unreadable."""
+    stored = raw_source.stored_path(path)
+    if stored is None:
+        return None
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(raw_source.decompress(stored.read_bytes()).decode("utf-8"))
     except (OSError, ValueError):  # ValueError covers JSONDecodeError and UnicodeDecodeError
         return None
 
@@ -227,7 +240,7 @@ def _log_staff(path: Path, before: Any, after: Any, date: str) -> None:
     rewritten only when the staff changed.
     """
     log = _read_payload(path)
-    if log is None and path.exists():
+    if log is None and raw_source.stored_path(path) is not None:
         raise ValueError(f"{path} is unreadable, left as it is")
     new = update_staff_log(log if log is not None else update_staff_log(None, before, date), after, date)
     if new is not None and new is not log:

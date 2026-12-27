@@ -33,7 +33,8 @@ schedules and box scores with the producer's own call,
 The men's and women's college rolling windows, shot curves and percentiles and the NBA and WNBA percentiles (season 2026
 for all, the NBA included) were downloaded on 2026-12-22.
 
-The `espn_nfl_pbp` file (season 2026) was downloaded on 2026-12-24.
+The `espn_nfl_pbp`, `espn_nfl_adv_player_usage` and `espn_nfl_adv_position_group_usage` files (season 2026) were
+downloaded again on 2026-12-27, after the NFL rebuild filled air yards from the NFL's charting and added `air_yards_source`.
 
 The `nba_best_stretches` and `nba_college_to_pro` files were taken on 2026-12-25 from the files published that day.
 

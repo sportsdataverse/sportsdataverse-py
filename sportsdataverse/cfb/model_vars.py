@@ -335,6 +335,10 @@ OT_SHOOTOUT_FROM_PERIOD: tuple[tuple[int, int], ...] = ((2019, 9), (2021, 7))
 #: Period 7 is the third overtime. No rule-catalog entry yet.
 OT_SHARED_TIMEOUT_FROM: tuple[int, int] = (2025, 7)
 
+#: First season of the automatic timeout at two minutes in the second and fourth quarters, which charges neither
+#: team. Rule-catalog id ``cfb-2024-two-minute-timeout``.
+TWO_MINUTE_TIMEOUT_FROM: int = 2024
+
 #: Kickoff-touchback yards-to-endzone by the FIRST season each spot applied, newest first (the twin of
 #: :data:`sportsdataverse.nfl.model_vars.TOUCHBACK_YARDLINE_BY_SEASON`). Rule-catalog id
 #: ``cfb-2012-kickoff-35-touchback-25``: PROP (February 2012) moved free-kick touchbacks

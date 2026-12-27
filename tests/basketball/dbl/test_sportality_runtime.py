@@ -437,15 +437,15 @@ def test_head_to_head_names_the_teams_asked_for(served):
 
 
 def test_league_is_hard_to_fool_with_personal_data(served):
-    """The runtime removes personal keys from every body before it is returned."""
+    """The runtime removes personal keys from every body before it is returned; a player's birth date stays."""
     routes, _, _ = served
-    body = _load("sports-v2__athlete-details__athlete_uuid.json")
-    body["athleteData"]["dateOfBirth"] = "2007-03-01"
-    body["athleteData"]["contactInfo"] = {"email": "x@y.z"}
-    routes["/sports-v2/athlete-details/dpu0901c0t"] = _Resp(body)
-    out = rt._get(f"{B}/sports-v2/athlete-details/dpu0901c0t")
-    assert "dateOfBirth" not in out["athleteData"] and "contactInfo" not in out["athleteData"]
-    assert out["athleteData"]["uuid"] == "dpu0901c0t"
+    player = {"uuid": "madeup0001", "shoots": None, "dateOfBirth": "2001-05-03", "contactInfo": {"email": "x@y.z"}}
+    player["coach"] = {"name": "Test", "dateOfBirth": "1971-05-03"}
+    routes["/sports-v2/athlete-details/madeup0001"] = _Resp({"athleteData": player})
+    out = rt._get(f"{B}/sports-v2/athlete-details/madeup0001")
+    assert out["athleteData"]["dateOfBirth"] == "2001-05-03" and "contactInfo" not in out["athleteData"]
+    assert out["athleteData"]["coach"] == {"name": "Test"}
+    assert out["athleteData"]["uuid"] == "madeup0001"
 
 
 # --------------------------------------------------------------------------- game bodies: wrong game, unfinished, truncated

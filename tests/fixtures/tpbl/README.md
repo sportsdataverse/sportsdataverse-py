@@ -18,8 +18,8 @@ Copies of the maintainers' committed capture samples (captured live 2026-10-12, 
 number-keyed object (quarters, roster ids) to 3 keys, so these are per-route shape fixtures, not dtype sources. The
 `@key` suffix names the variant (`games__game_id@6` = game 6, `seasons__season_id__games@3` = season id 3,
 `...@655_4` = division 655 / team 4, `...@2_4_r1` = division 2 / team 4 / `rounds[]=1`). The capture's `presence/` records
-and its README are not copied. Players' `birthday` was replaced by `<redacted>` on copy (the runtime redacts
-birth dates and contact fields from every raw body, so no frame can carry one).
+and its README are not copied. Players' `birthday` was replaced by `<redacted>` on copy. The runtime
+keeps a player's birth date and redacts any other one and all contact fields in every raw body.
 
 ## `full/`
 
@@ -32,7 +32,7 @@ checks) and stored unwrapped: the dtypes of the returns schemas come from these.
 | `season_games_2027.json` | `/seasons/3/games` | 133 games of 2026-27: 7 preseason games played, the rest `NOT_STARTED` (scores and attendance absent) |
 | `game_6.json` | `/games/6` | 2024-25 preseason, Hsinchu Lioneers 111-108 Taipei Mars, 4 quarters, 3 referees |
 | `game_stats_6.json` | `/games/6/stats` | the same game's box score: 17 + 16 player lines, 4 quarters (456 KB, over the ~300 KB guide: one game is already the smallest unit) |
-| `game_broadcasts_6.json` | `/games/6/broadcasts` | the same game's 630 plays and 211 shots with their places; fetched 2026-12-26, each player's record cut down to ids, name and number as the runtime does, and fields that no parser reads (translations, logos, creation times) left out to keep the file small |
+| `game_broadcasts_6.json` | `/games/6/broadcasts` | the same game's 630 plays and 211 shots with their places; fetched 2026-12-26, each player's record cut down to ids, name and number (the runtime also keeps the birth date), and fields that no parser reads (translations, logos, creation times) left out to keep the file small |
 | `roster_2_4.json` | `/divisions/2/teams/4/players` | 13 registered players of Hsinchu, 2024-25 regular season |
 | `standings_2.json` | `/divisions/2/games/standings` | 7 teams with head-to-head records |
 | `team_shots_2_4_r1.json` | `/divisions/2/teams/4/shooting-spots?rounds[]=1` | 777 first-quarter shots |
