@@ -1,0 +1,36 @@
+schema: espn_futures_snapshot
+kind: dataframe
+columns:
+- name: as_of_date
+  type: date
+  description: ''
+- name: league
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: future_id
+  type: integer
+  description: ''
+- name: future_name
+  type: character
+  description: ''
+- name: provider_id
+  type: integer
+  description: ''
+- name: provider_name
+  type: character
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: value
+  type: character
+  description: ''
+- name: odds_american
+  type: integer
+  description: ''

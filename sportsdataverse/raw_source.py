@@ -26,6 +26,7 @@ import logging
 import os
 import re
 import subprocess
+import sys
 import zlib
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -215,11 +216,12 @@ def _git(path: Path, *args: str) -> str:
 @contextmanager
 def _pull_lock() -> Iterator[None]:
     """Hold :data:`_PULL_LOCK`. Windows has no ``flock``, and no sweep to keep out."""
-    try:
-        import fcntl
-    except ImportError:
+    if sys.platform == "win32":
         yield
         return
+
+    import fcntl
+
     # Append mode: opening must not truncate a file another process holds.
     with open(_PULL_LOCK, "a", encoding="utf-8") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)

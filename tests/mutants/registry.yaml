@@ -9831,9 +9831,9 @@
 - id: bb-cs-sim-at-large-cut
   group: bb-college-season
   finding: BB-D17
-  file: sportsdataverse/mbb/mbb_college_season.py
-  snippet: 'at_large = (~auto) & eligible[None, :] & (al_rank < (FIELD_SIZE - n_auto)[:, None])'
-  mutant: 'at_large = (~auto) & eligible[None, :] & (al_rank <= (FIELD_SIZE - n_auto)[:, None])'
+  file: sportsdataverse/mbb/mbb_ncaa_tournament.py
+  snippet: 'at_large = (~auto) & eligible[None, :] & (al_rank < (field_size - n_auto)[:, None])'
+  mutant: 'at_large = (~auto) & eligible[None, :] & (al_rank <= (field_size - n_auto)[:, None])'
   test: tests/mbb/test_mbb_college_season.py::test_season_sim_accounting
   expected: kill
   note: Each simulated field holds exactly 68; one extra at-large makes bid_prob sum to 69.
@@ -9842,8 +9842,8 @@
   group: bb-college-season
   finding: BB-D17
   file: sportsdataverse/mbb/mbb_ncaa_tournament.py
-  snippet: 'ff_al, ff_ab = al[-4:], ab[-4:]'
-  mutant: 'ff_al, ff_ab = al[:4], ab[-4:]'
+  snippet: 'ff_al, ff_ab = al[len(al) - n_al :], ab[len(ab) - n_ab :]'
+  mutant: 'ff_al, ff_ab = al[:n_al], ab[len(ab) - n_ab :]'
   test: tests/mbb/test_mbb_college_season.py::test_first_four_seed_structure_and_bubble
   expected: kill
   note: The First Four at-large pairs are the last four in, not the best four at-large teams.
@@ -9872,8 +9872,8 @@
   group: bb-college-season
   finding: BB-D17
   file: sportsdataverse/mbb/mbb_ncaa_tournament.py
-  snippet: 'np.take_along_axis(ff_winners, np.maximum(-slots - 1, 0), axis=1)'
-  mutant: 'np.take_along_axis(ff_winners[:, ::-1], np.maximum(-slots - 1, 0), axis=1)'
+  snippet: 'np.take_along_axis(winners, np.maximum(-slots - 1, 0), axis=1)'
+  mutant: 'np.take_along_axis(winners[:, ::-1], np.maximum(-slots - 1, 0), axis=1)'
   test: tests/mbb/test_mbb_college_season.py::test_tournament_first_four_winners_take_their_slots
   expected: kill
   note: First Four game k's winner fills that game's own bracket slot.
@@ -19585,3 +19585,53 @@
   test: tests/hockeytech/test_crosswalk.py -k "junior_of_26"
   expected: kill
   note: A junior whose feed carries an NHL player's birth date would become that NHL player.
+
+- id: pr-evidence-failure
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/pr_checks.py
+  snippet: '            elif status == "SUCCESS":'
+  mutant: '            elif status in {"SUCCESS", "FAILURE"}:'
+  test: tests/contracts/test_pr_checks.py -k "seven_leagues_were_blocked"
+  expected: kill
+  note: A failed job on the seven-league PR would count as a pass.
+
+- id: pr-evidence-missing
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/pr_checks.py
+  snippet: '    if missing:'
+  mutant: '    if missing and not passed:'
+  test: tests/contracts/test_pr_checks.py -k "earlier_green_check"
+  expected: kill
+  note: A rollup with one passing job could omit another required job.
+
+- id: pr-evidence-replacement
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/merge_inputs.py
+  snippet: '    if checked_jobs(check_live(*args), head, paths) != jobs:'
+  mutant: '    if checked_jobs(check_live(*args), head, paths).keys() != jobs.keys():'
+  test: tests/contracts/test_pr_checks.py -k "job_replacement"
+  expected: kill
+  note: A new attempt with the same job names would escape review.
+
+- id: pr-evidence-parents
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/merge_inputs.py
+  snippet: '            if [p["sha"] for p in commit["parents"]] != [base, head]:'
+  mutant: '            if len(commit["parents"]) != 2:'
+  test: tests/contracts/test_pr_checks.py -k "mixed_bases"
+  expected: kill
+  note: An older two-parent merge could pass on a different base.
+
+- id: pr-evidence-association
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/merge_inputs.py
+  snippet: '            if suite["matchingPullRequests"]["nodes"] != expected:'
+  mutant: '            if not suite["matchingPullRequests"]["nodes"]:'
+  test: tests/contracts/test_merge_inputs.py -k "invalidates_after_either"
+  expected: kill
+  note: A suite belonging to a different PR would count toward the current one.
