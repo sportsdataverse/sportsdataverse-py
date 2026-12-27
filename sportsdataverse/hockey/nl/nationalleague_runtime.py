@@ -86,14 +86,15 @@ def _games_of(url: str, body: list[Any]) -> list[dict[str, Any]]:
     return out
 
 
-def _check(url: str, params: dict | None, body: Any) -> None:
-    """Raise unless ``body`` is a real answer to ``url`` + ``params`` (see the module docstring)."""
-    path = urlsplit(url).path
-    path = path[path.find("/api") + 4 :] if "/api" in path else path
-    scope, want = next(((s, m.groupdict()) for rx, s in _ROUTES if (m := rx.search(path))), ("", {}))
+_ROW_SCOPES = ("player_rows", "team_players", "team_rows")
+_GAME_SCOPES = ("games", "team_games", "bracket")
+
+
+def _check_envelope(url: str, scope: str, body: Any) -> None:
+    """Separate a genuine empty answer from an unexpected response shape."""
     if isinstance(body, dict) and body and set(body) <= _ERROR_KEYS:
         raise AssetFetchError(f"{url} answered an error object: {sorted(body)}")
-    if scope in ("games", "team_games", "bracket", "player_rows", "team_players", "team_rows"):
+    if scope in _GAME_SCOPES + _ROW_SCOPES:
         if not isinstance(body, list):
             raise AssetFetchError(f"{url} answered a {type(body).__name__}, not a list")
         if not body:
@@ -103,37 +104,56 @@ def _check(url: str, params: dict | None, body: Any) -> None:
             raise NoDataError(f"{url} answered an empty object")
         raise AssetFetchError(f"{url} answered a {type(body).__name__}, not an object")
 
-    if scope in ("player_rows", "team_players", "team_rows"):
-        key = "teamId" if scope == "team_rows" else "playerId"
-        for row in body:
-            if not (isinstance(row, dict) and row and _is_id(row.get(key))):
-                raise AssetFetchError(f"{url}: a row without a digit-string {key}: {str(row)[:60]}")
-        if scope == "team_players" and any(row.get("teamId") != want["team"] for row in body):
-            raise AssetFetchError(f"{url}: asked team {want['team']}, served a player of another team")
-    elif scope in ("games", "team_games", "bracket"):
-        games = _games_of(url, body)
-        if not games:
-            raise NoDataError(f"{url}: no games yet")
-        if any(not _is_id(g.get("gameId")) for g in games):
-            raise AssetFetchError(f"{url}: a game without a digit-string gameId")
-        season = str((params or {}).get("season") or "")
-        if season and (bad := next((g["gameId"] for g in games if not g["gameId"].startswith(season)), None)):
-            raise AssetFetchError(f"{url}: asked season {season}, served game {bad}")
-        if scope == "team_games":
-            team = want["team"]
-            if any(not (_is_id(g.get("homeTeamId"), team) or _is_id(g.get("awayTeamId"), team)) for g in games):
-                raise AssetFetchError(f"{url}: asked team {team}, served a game without it")
+
+def _check_rows(url: str, scope: str, want: dict[str, str], body: list[Any]) -> None:
+    key = "teamId" if scope == "team_rows" else "playerId"
+    for row in body:
+        if not (isinstance(row, dict) and row and _is_id(row.get(key))):
+            raise AssetFetchError(f"{url}: a row without a digit-string {key}: {str(row)[:60]}")
+    if scope == "team_players" and any(row.get("teamId") != want["team"] for row in body):
+        raise AssetFetchError(f"{url}: asked team {want['team']}, served a player of another team")
+
+
+def _check_games(url: str, scope: str, want: dict[str, str], params: dict | None, body: list[Any]) -> None:
+    games = _games_of(url, body)
+    if not games:
+        raise NoDataError(f"{url}: no games yet")
+    if any(not _is_id(g.get("gameId")) for g in games):
+        raise AssetFetchError(f"{url}: a game without a digit-string gameId")
+    season = str((params or {}).get("season") or "")
+    if season and (bad := next((g["gameId"] for g in games if not g["gameId"].startswith(season)), None)):
+        raise AssetFetchError(f"{url}: asked season {season}, served game {bad}")
+    if scope == "team_games":
+        team = want["team"]
+        if any(not (_is_id(g.get("homeTeamId"), team) or _is_id(g.get("awayTeamId"), team)) for g in games):
+            raise AssetFetchError(f"{url}: asked team {team}, served a game without it")
+
+
+def _check_page(url: str, scope: str, want: dict[str, str], body: dict[str, Any]) -> None:
+    if scope == "game":
+        got, asked = (body.get("overview") or {}).get("gameId"), want["game"]
+    elif scope == "player":
+        got, asked = body.get("playerId"), want["player"]
+    else:
+        got, asked = (body.get("fields") or {}).get("teamID"), want["team"]
+    if not _is_id(got):
+        raise AssetFetchError(f"{url}: the page carries no digit-string id to check ({got!r})")
+    if got != asked:
+        raise AssetFetchError(f"{url}: asked {asked}, served {got}")
+
+
+def _check(url: str, params: dict | None, body: Any) -> None:
+    """Raise unless ``body`` is a real answer to ``url`` + ``params`` (see the module docstring)."""
+    path = urlsplit(url).path
+    path = path[path.find("/api") + 4 :] if "/api" in path else path
+    scope, want = next(((s, m.groupdict()) for rx, s in _ROUTES if (m := rx.search(path))), ("", {}))
+    _check_envelope(url, scope, body)
+    if scope in _ROW_SCOPES:
+        _check_rows(url, scope, want, body)
+    elif scope in _GAME_SCOPES:
+        _check_games(url, scope, want, params, body)
     elif scope in ("game", "player", "team_info"):
-        if scope == "game":
-            got, asked = (body.get("overview") or {}).get("gameId"), want["game"]
-        elif scope == "player":
-            got, asked = body.get("playerId"), want["player"]
-        else:
-            got, asked = (body.get("fields") or {}).get("teamID"), want["team"]
-        if not _is_id(got):
-            raise AssetFetchError(f"{url}: the page carries no digit-string id to check ({got!r})")
-        if got != asked:
-            raise AssetFetchError(f"{url}: asked {asked}, served {got}")
+        _check_page(url, scope, want, body)
 
 
 def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:

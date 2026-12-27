@@ -209,3 +209,33 @@ def test_a_refresh_rewrites_the_compressed_capture(tmp_path, plan):
     assert packed.read_bytes() == before
     assert _run(tmp_path, _gamelog("1", "2"), refresh=True) == (1, 0, 0)
     assert packed.read_bytes() == before, "the same payload is the same bytes, so a daily run commits nothing"
+
+
+def test_interrupted_season_resumes_to_the_uninterrupted_archive(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    captures = Path(__file__).resolve().parents[1] / "fixtures/wnba_stats/endpoints"
+    plan = [(name, "regular-season", {"season": "2023"}) for name in ("leaguegamelog", "leaguedashteamstats")]
+    monkeypatch.setattr(sc, "plan_season", lambda *_: iter(plan))
+    calls = []
+
+    def fetch(endpoint, kwargs):
+        calls.append(endpoint)
+        if len(calls) == 2:
+            raise KeyboardInterrupt
+        return json.loads((captures / f"{endpoint}.json").read_bytes())
+
+    def capture(root):
+        return sc.capture_season(2023, root, fetch, SimpleNamespace(), "wnba_stats", "10")
+
+    def manifest(root):
+        return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+    resumed = tmp_path / "resumed"
+    reference = tmp_path / "reference"
+    with pytest.raises(KeyboardInterrupt):
+        capture(resumed)
+    assert capture(resumed) == (1, 1, 0)
+    assert calls == ["leaguegamelog", "leaguedashteamstats", "leaguedashteamstats"]
+    assert capture(reference) == (2, 0, 0)
+    assert manifest(resumed) == manifest(reference)

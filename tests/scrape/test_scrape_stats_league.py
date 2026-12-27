@@ -327,3 +327,32 @@ def test_refill_check_mode_is_offline(tmp_path, capsys) -> None:
     assert rc == 0
     out = capsys.readouterr().out
     assert "1 contentless payloads" in out
+
+
+def test_refill_plan_executes_only_gaps_and_never_replaces_a_recovered_capture(tmp_path, monkeypatch):
+    captures = Path(__file__).resolve().parents[1] / "fixtures/wnba_stats/endpoints"
+    files = ("leaguegamelog", "leaguedashteamstats")
+    plan = [(name, "regular-season", {"season": "2023"}) for name in files]
+    monkeypatch.setattr(refill, "plan_season", lambda *_: iter(plan))
+    root = tmp_path / "archive"
+    answers = {}
+    for endpoint, variant, _ in plan:
+        p = refill.payload_path(root, endpoint, 2023, variant)
+        p.parent.mkdir(parents=True)
+        answers[endpoint] = json.loads((captures / f"{endpoint}.json").read_bytes())
+        p.write_bytes(b"{}")
+
+    work = refill._refill_plan(root, league_config.WNBA, SimpleNamespace(), refill.find_empty(root))
+    assert [r.endpoint for r in work] == list(files)
+    seen = []
+
+    def fetch(endpoint, kwargs):
+        seen.append(endpoint)
+        return answers[endpoint]
+
+    refill._execute(work, fetch)
+    assert seen == list(files)
+    assert not refill.find_empty(root)
+    assert all(json.loads(r.path.read_bytes()) == answers[r.endpoint] for r in work)
+    refill._execute(work, fetch)
+    assert seen == list(files)

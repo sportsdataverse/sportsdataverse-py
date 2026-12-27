@@ -933,3 +933,27 @@ def test_an_unreadable_backfilled_page_counts_as_missing(tmp_path):
     assert read_bundle_with_tabs(path, ("officials",))["pages"]["officials"] == OFFICIALS
     sidecar.write_bytes(b"not gzip")
     assert capture.refresh_officials(2015, **kwargs)["refreshed"] == 1
+
+
+def test_discovery_reuses_illinois_schedule_across_duplicates_and_missing_pages(tmp_path):
+    import csv
+
+    root = tmp_path / "archive"
+    season = FIX / "bigballr"
+    html = (season / "html/team_609554.html").read_text(encoding="utf8")
+    with (season / "oracle/mbb/team_schedule.csv").open(encoding="utf8") as f:
+        expected = sorted({r["Game_ID"] for r in csv.DictReader(f) if r["Game_ID"].isdigit()})
+    calls = []
+
+    def fetch(team_id):
+        calls.append(team_id)
+        if team_id != 609554:
+            raise NoDataError("HTTP 404")
+        return html
+
+    for _ in range(2):
+        result = discover.discover_season(2026, league="mbb", team_ids=[609554, 7, 609554], fetch_fn=fetch, root=root)
+        assert result["contest_id"].to_list() == expected
+    assert calls == [609554, 7, 7]
+    assert (root / "mbb/schedule_master.parquet").is_file()
+    assert list(tmp_path.iterdir()) == [root]

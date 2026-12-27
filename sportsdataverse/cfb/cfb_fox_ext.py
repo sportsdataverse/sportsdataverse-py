@@ -516,6 +516,34 @@ def fox_cfb_pbp(
     return _frame(parse_drive_pbp(raw, game_id), return_as_pandas, _PBP_COLUMNS)
 
 
+def _column_positions(columns: list[Any], width: int) -> list[int] | None:
+    """A short row is safe only when Fox identifies the surviving cells."""
+    indices = [cell.get("index") if isinstance(cell, dict) else None for cell in columns]
+    if all(i is None for i in indices) and len(columns) == width:
+        return list(range(width))
+    positions = [i for i in indices if type(i) is int and 0 <= i < width]
+    if len(set(positions)) != len(columns):
+        logger.warning("Fox CFB table: ambiguous column positions for %d values and %d headers", len(columns), width)
+        return None
+    return positions
+
+
+def _table_cells(columns: list[Any] | None, width: int) -> dict[int, str | None]:
+    """Keep omitted cells absent, without reassigning subsequent stats to them."""
+    if not columns:
+        return {}
+    positions = _column_positions(columns, width)
+    if positions is None:
+        return {}
+    return dict(zip(positions, _cells(columns), strict=True))
+
+
+def _headers(table: dict[str, Any]) -> list[str | None]:
+    columns = (table.get("headers") or [{}])[0].get("columns") or []
+    cells = _table_cells(columns, len(columns))
+    return [cells[i] for i in range(len(cells))]
+
+
 @overload
 def fox_cfb_team_roster(
     team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
@@ -568,17 +596,18 @@ def fox_cfb_team_roster(
         return raw
     rows: list[dict] = []
     for g in raw.get("groups", []) or []:
-        headers = _cells((g.get("headers") or [{}])[0].get("columns"))
+        headers = _headers(g)
         group_label = g.get("title") or (headers[0] if headers else None)
         col_names = ["player"] + [str(h).lower() for h in headers[1:]]
         for r in g.get("rows", []) or []:
             uri = (r.get("entityLink") or {}).get("contentUri")
             if not uri or "athletes/" not in uri:  # players only
                 continue
-            cells = _cells(r.get("columns"))
+            cells = _table_cells(r.get("columns"), len(col_names))
             row = {"team_id": str(team_id), "position_group": group_label}
-            for name, val in zip(col_names, cells):
-                row[name] = val
+            for i, name in enumerate(col_names):
+                if i in cells:
+                    row[name] = cells[i]
             row["athlete_id"] = _uri_id(uri)
             rows.append(row)
     return _frame(rows, return_as_pandas, _TEAM_ROSTER_COLUMNS)
@@ -641,14 +670,17 @@ def fox_cfb_boxscore(
             tbl = item.get("boxscoreTable")
             if not tbl:
                 continue
-            headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
+            headers = _headers(tbl)
             stat_group = headers[0] if headers else None
             stat_names = [re.sub(r"\W+", "_", str(h)).strip("_").lower() for h in headers[1:]]
             for r in tbl.get("rows", []) or []:
-                cells = _cells(r.get("columns"))
-                player = cells[0] if cells else None
+                cells = _table_cells(r.get("columns"), len(headers))
+                player = cells.get(0)
                 aid = _uri_id((r.get("entityLink") or {}).get("contentUri"))
-                for name, val in zip(stat_names, cells[1:]):
+                for i, name in enumerate(stat_names, 1):
+                    if i not in cells:
+                        continue
+                    val = cells[i]
                     rows.append(
                         {
                             "game_id": str(game_id),
@@ -842,7 +874,7 @@ def fox_cfb_team_gamelog(
     for sec in raw.get("sectionList", []) or []:
         category = sec.get("id")
         for tbl in sec.get("tables", []) or []:
-            headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
+            headers = _headers(tbl)
             season_type = headers[0] if headers else None  # first header = split label
             raw_stats = headers[2:]  # skip date + opponent columns
             stat_names: list[str] = []
@@ -852,11 +884,14 @@ def fox_cfb_team_gamelog(
                 seen[base] = seen.get(base, 0) + 1
                 stat_names.append(base if seen[base] == 1 else f"{base}_{seen[base]}")
             for r in tbl.get("rows", []) or []:
-                cells = _cells(r.get("columns"))
+                cells = _table_cells(r.get("columns"), len(headers))
                 gid = _uri_id((r.get("entityLink") or {}).get("contentUri"))
-                game_date = cells[0] if len(cells) > 0 else None
-                opponent = cells[1] if len(cells) > 1 else None
-                for name, val in zip(stat_names, cells[2:]):
+                game_date = cells.get(0)
+                opponent = cells.get(1)
+                for i, name in enumerate(stat_names, 2):
+                    if i not in cells:
+                        continue
+                    val = cells[i]
                     rows.append(
                         {
                             "team_id": str(team_id),
@@ -1017,8 +1052,11 @@ def fox_cfb_odds(
         names = [_clean(c) for c in _cells(odds.get("columnHeaders"))]
         for r in odds.get("rows", []) or []:
             row = {"game_id": str(game_id), "team": r.get("fullText") or r.get("text")}
-            for name, v in zip(names, r.get("values", []) or []):
-                row[name] = (v or {}).get("odds")
+            values = r.get("values", []) or []
+            positions = _column_positions(values, len(names))
+            if positions is not None:
+                for i, v in zip(positions, values, strict=True):
+                    row[names[i]] = (v or {}).get("odds")
             rows.append(row)
     return _frame(rows, return_as_pandas, _ODDS_COLUMNS)
 

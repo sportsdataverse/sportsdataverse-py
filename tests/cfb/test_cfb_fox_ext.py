@@ -170,3 +170,46 @@ def test_the_cfp_warning_points_at_the_caller(monkeypatch):
     with pytest.warns(UserWarning, match="CFP group enumeration failed twice") as record:
         ext.fox_cfb_schedule(2025)
     assert record[0].filename == __file__
+
+
+@pytest.mark.parametrize("missing", range(1, 8))
+def test_boxscore_missing_index_does_not_relabel_later_stats(monkeypatch, missing):
+    """Drop each passing stat in turn from the first Kent State row."""
+    raw = _load(HERE / "fixtures" / "fox_cfb_event_41616_data.json")
+    monkeypatch.setattr(ext, "_fox_get", lambda *a, **k: raw)
+    table = raw["boxscore"]["boxscoreSections"][0]["boxscoreItems"][0]["boxscoreTable"]
+    complete = ext.fox_cfb_boxscore("41616").to_dicts()
+    assert complete[0]["player"] == "D. DeShields"
+    table["rows"][0]["columns"].pop(missing)
+    assert ext.fox_cfb_boxscore("41616").to_dicts() == complete[: missing - 1] + complete[missing:]
+
+
+def test_indexed_team_rows_keep_stat_and_identity_alignment(monkeypatch):
+    api = HERE.parent / "fixtures" / "fox_api"
+    raw = _load(api / "team_gamelog.json")
+    monkeypatch.setattr(ext, "_fox_get", lambda *a, **k: raw)
+    complete = ext.fox_cfb_team_gamelog("11").to_dicts()
+    table = raw["sectionList"][0]["tables"][0]
+    table["rows"][0]["columns"].pop(3)
+    assert ext.fox_cfb_team_gamelog("11").to_dicts() == complete[:1] + complete[2:]
+
+    raw = _load(api / "team_roster.json")
+    complete = ext.fox_cfb_team_roster("11").to_dicts()
+    group = raw["groups"][0]
+    column = group["headers"][0]["columns"][2]["text"].lower()
+    group["rows"][0]["columns"].pop(2)
+    assert complete[0][column] is not None
+    complete[0][column] = None
+    assert ext.fox_cfb_team_roster("11").to_dicts() == complete
+
+
+def test_incomplete_unindexed_odds_leave_prices_unassigned(monkeypatch, caplog):
+    raw = _load(HERE.parent / "fixtures" / "fox_api" / "event_odds.json")
+    monkeypatch.setattr(ext, "_fox_get", lambda *a, **k: raw)
+    before = ext.fox_cfb_odds("41616").to_dicts()
+    raw["sixPack"]["odds"]["rows"][0]["values"].pop(1)
+    after = ext.fox_cfb_odds("41616").to_dicts()
+    assert after[1] == before[1]
+    assert after[0]["team"] == before[0]["team"]
+    assert all(after[0][k] is None for k in ("spread", "to_win", "total"))
+    assert "ambiguous column positions" in caplog.text

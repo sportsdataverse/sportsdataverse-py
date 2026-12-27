@@ -11,7 +11,7 @@ before the guard landed.
 
 The guard now refuses to persist a contentless payload, but it cannot undo the
 files already on disk: they still exist, so they are still skipped. This module
-deletes them and refetches exactly those ``(endpoint, season, variant)`` tuples.
+refetches exactly those ``(endpoint, season, variant)`` tuples.
 
 Safety
 ------
@@ -20,7 +20,7 @@ Safety
   201-byte envelope whose entity list is legitimately empty must survive.
 * The deleted files are tracked in git in the owning repo, so
   ``git checkout -- <store>/`` restores them if a run goes wrong.
-* Nothing is deleted until its replacement is about to be fetched, and a fetch
+* Nothing is deleted before a successful response, and a fetch
   that comes back empty leaves NO file -- so a partial run is resumable and
   never worse than where it started.
 
@@ -38,7 +38,7 @@ import importlib
 import os
 from collections import defaultdict
 from pathlib import Path
-from typing import Optional
+from typing import Any, Callable, NamedTuple, Optional
 
 from ... import raw_source
 from .endpoints import answers_other_season
@@ -101,6 +101,100 @@ def find_empty(root: Path) -> "dict[int, set[tuple[str, Optional[str]]]]":
     return out
 
 
+class _Refill(NamedTuple):
+    season: int
+    endpoint: str
+    variant: Optional[str]
+    path: Path
+    kwargs: dict[str, Any]
+
+
+def _select_empty(
+    root: Path, seasons: Optional[str], endpoint: Optional[str]
+) -> dict[int, set[tuple[str, Optional[str]]]]:
+    empty = find_empty(root)
+    if seasons:
+        lo, _, hi = seasons.partition(":")
+        lo_i, hi_i = int(lo), int(hi or lo)
+        empty = {s: v for s, v in empty.items() if lo_i <= s <= hi_i}
+    if endpoint:
+        empty = {s: {(e, v) for e, v in pairs if e == endpoint} for s, pairs in empty.items()}
+        empty = {s: p for s, p in empty.items() if p}
+
+    return empty
+
+
+def _refill_plan(
+    root: Path, cfg: LeagueConfig, stats: Any, empty: dict[int, set[tuple[str, Optional[str]]]]
+) -> list[_Refill]:
+    """Resolve every gap against the capture matrix before making a request."""
+    plan: list[_Refill] = []
+    for season in sorted(empty):
+        wanted = empty[season]
+        # ``season`` is the store DIR year (the END year); the API is asked for
+        # the year capture_season passed it, i.e. minus the league's store offset
+        # (NBA dir 2026 = API 2025 = "2025-26"). Without the shift a refill
+        # refetches the NEXT season into this one's directory.
+        api_season = season - STORE_YEAR_OFFSET.get(cfg.league_id, 0)
+        # Reuse the sweep's own plan so kwargs are built exactly as a normal
+        # capture builds them -- no second, drifting copy of the matrix.
+        for endpoint, variant, kwargs in plan_season(api_season, stats, cfg.stats_prefix, cfg.league_id):
+            if (endpoint, variant) not in wanted:
+                continue
+            path = payload_path(root, endpoint, season, variant)
+            plan.append(_Refill(season, endpoint, variant, path, kwargs))
+    return plan
+
+
+def _still_empty(path: Path) -> bool:
+    stored = raw_source.stored_path(path)
+    return stored is not None and _is_contentless_file(stored)
+
+
+def _execute(plan: list[_Refill], fetch: Callable[[str, dict], object]) -> None:
+    refilled = still_empty = failed = 0
+    for season, endpoint, variant, path, kwargs in plan:
+        # Another writer may have filled the gap since the census.
+        if not _still_empty(path):
+            continue
+        try:
+            payload = fetch(endpoint, kwargs)
+        except Exception as exc:  # noqa: BLE001 - one gap must not kill the refill
+            _log(f"{season} {endpoint}[{variant}]: FAILED {exc}")
+            failed += 1
+            continue
+        if answers_other_season(payload, kwargs):
+            _log(f"{season} {endpoint}[{variant}]: FAILED the answer is for another season")
+            failed += 1
+            continue
+        # Overwritten only now, with a replacement in hand; deleted when it is empty again.
+        if not _still_empty(path):
+            continue
+        if write_payload(path, payload):
+            refilled += 1
+            _log(f"{season} {endpoint}[{variant}]: refilled")
+        else:
+            stored = raw_source.stored_path(path)
+            if stored is not None:
+                stored.unlink()
+            still_empty += 1
+            _log(f"{season} {endpoint}[{variant}]: STILL EMPTY (left absent for retry)")
+
+    _log(f"refill complete: {refilled} refilled | {still_empty} still empty | {failed} failed")
+
+
+def _report_census(empty: dict[int, set[tuple[str, Optional[str]]]]) -> None:
+    per_endpoint: dict[str, int] = defaultdict(int)
+    for pairs in empty.values():
+        for endpoint, _v in pairs:
+            per_endpoint[endpoint] += 1
+    total = sum(per_endpoint.values())
+
+    _log(f"{total} contentless payloads across {len(empty)} seasons")
+    for endpoint, n in sorted(per_endpoint.items(), key=lambda kv: -kv[1]):
+        _log(f"  {n:>6}  {endpoint}")
+
+
 def main(cfg: LeagueConfig, argv: "Optional[list[str]]" = None, *, default_root: Path) -> int:
     """Run the refill for one league. Returns a process exit code.
 
@@ -123,33 +217,21 @@ def main(cfg: LeagueConfig, argv: "Optional[list[str]]" = None, *, default_root:
 
     root = store_root(cfg, default_root)
     _log(f"scanning {root} for contentless payloads")
-    empty = find_empty(root)
-    if args.seasons:
-        lo, _, hi = args.seasons.partition(":")
-        lo_i, hi_i = int(lo), int(hi or lo)
-        empty = {s: v for s, v in empty.items() if lo_i <= s <= hi_i}
-    if args.endpoint:
-        empty = {s: {(e, v) for e, v in pairs if e == args.endpoint} for s, pairs in empty.items()}
-        empty = {s: p for s, p in empty.items() if p}
-
-    per_endpoint: dict[str, int] = defaultdict(int)
-    for pairs in empty.values():
-        for endpoint, _v in pairs:
-            per_endpoint[endpoint] += 1
-    total = sum(per_endpoint.values())
-
-    _log(f"{total} contentless payloads across {len(empty)} seasons")
-    for endpoint, n in sorted(per_endpoint.items(), key=lambda kv: -kv[1]):
-        _log(f"  {n:>6}  {endpoint}")
-    if args.check or not total:
+    empty = _select_empty(root, args.seasons, args.endpoint)
+    _report_census(empty)
+    if args.check or not empty:
         return 0
 
     stats = importlib.import_module(cfg.stats_module)
+    plan = _refill_plan(root, cfg, stats, empty)
+    if not plan:
+        _log("no contentless payloads match the current capture plan")
+        return 0
 
-    health = ProxyHealth(error_log=os.environ.get("STATS_ERROR_LOG", "logs/errors.jsonl"))
     pool = load_proxies()
     timeout = os.environ.get("SDV_PY_NBA_STATS_TIMEOUT", "30")
     transport: Optional[SessionTransport]
+    health = ProxyHealth(error_log=os.environ.get("STATS_ERROR_LOG", "logs/errors.jsonl"))
     if pool:
         _log(f"proxy pool: {len(pool)} entries | timeout={timeout}s")
         transport = SessionTransport(RoundRobin(pool, health=health), health)
@@ -166,6 +248,7 @@ def main(cfg: LeagueConfig, argv: "Optional[list[str]]" = None, *, default_root:
             " ~/.Renviron, which Python does not read -- export them (the wrapper"
             " scripts/refill_empty_payloads.sh does) or pass --allow-direct."
         )
+        health.close()
         return 1
 
     def fetch(endpoint: str, kwargs: dict) -> object:
@@ -174,43 +257,10 @@ def main(cfg: LeagueConfig, argv: "Optional[list[str]]" = None, *, default_root:
             return fn(return_parsed=False, **kwargs)
         return fn(return_parsed=False, transport=transport, **kwargs)
 
-    refilled = still_empty = failed = 0
-    for season in sorted(empty):
-        wanted = empty[season]
-        # ``season`` is the store DIR year (the END year); the API is asked for
-        # the year capture_season passed it, i.e. minus the league's store offset
-        # (NBA dir 2026 = API 2025 = "2025-26"). Without the shift a refill
-        # refetches the NEXT season into this one's directory.
-        api_season = season - STORE_YEAR_OFFSET.get(cfg.league_id, 0)
-        # Reuse the sweep's own plan so kwargs are built exactly as a normal
-        # capture builds them -- no second, drifting copy of the matrix.
-        for endpoint, variant, kwargs in plan_season(api_season, stats, cfg.stats_prefix, cfg.league_id):
-            if (endpoint, variant) not in wanted:
-                continue
-            path = payload_path(root, endpoint, season, variant)
-            try:
-                payload = fetch(endpoint, kwargs)
-            except Exception as exc:  # noqa: BLE001 - one gap must not kill the refill
-                _log(f"{season} {endpoint}[{variant}]: FAILED {exc}")
-                failed += 1
-                continue
-            if answers_other_season(payload, kwargs):
-                _log(f"{season} {endpoint}[{variant}]: FAILED the answer is for another season")
-                failed += 1
-                continue
-            # Overwritten only now, with a replacement in hand; deleted when it is empty again.
-            if write_payload(path, payload):
-                refilled += 1
-                _log(f"{season} {endpoint}[{variant}]: refilled")
-            else:
-                stored = raw_source.stored_path(path)
-                if stored is not None:
-                    stored.unlink()
-                still_empty += 1
-                _log(f"{season} {endpoint}[{variant}]: STILL EMPTY (left absent for retry)")
-
-    _log(f"refill complete: {refilled} refilled | {still_empty} still empty | {failed} failed")
-    for ep, errs, ec in health.endpoint_summary():
-        _log(f"  {ep}: {errs} faults {ec}")
-    health.close()
+    try:
+        _execute(plan, fetch)
+        for ep, errs, ec in health.endpoint_summary():
+            _log(f"  {ep}: {errs} faults {ec}")
+    finally:
+        health.close()
     return 0

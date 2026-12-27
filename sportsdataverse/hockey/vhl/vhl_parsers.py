@@ -383,7 +383,7 @@ def _read_table(
     got = [c.text() for c in head]
     want = [h for h, _k, _c in spec]
     _need(
-        len(got) == len(want) and all(w is None or g == w for g, w in zip(got, want)),
+        len(got) == len(want) and all(w is None or g == w for g, w in zip(got, want, strict=True)),
         f"{what}: headers {got} != {want}",
     )
     offsets, w = [], 0  # column offset of each header cell (a header colspan covers several body columns)
@@ -719,7 +719,7 @@ def _calendar(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
                 "date": _str(d.text() if d else ""),
                 "weekday": _str(w.text() if w else ""),
             }
-            for side, t in zip(("home", "away"), teams):
+            for side, t in zip(("home", "away"), teams, strict=True):
                 img = t.find("img")
                 im = re.search(r"/teams/\w+/\d+/(\d+)/", (img.attrs.get("src") if img else "") or "")
                 nm = t.find(cls="calendar-page__match-team-name")
@@ -831,7 +831,7 @@ def _shootout(table: _Node) -> list[dict[str, Any]]:
     return rounds
 
 
-def _report(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
+def _report_card(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
     card = root.find(cls="match-card")
     _need(card is not None, "no match-card (unknown game, or a tn that does not hold this game)", empty=True)
     assert card is not None
@@ -872,7 +872,7 @@ def _report(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
     }
     teams = card.find_all(cls="match-card__team")
     _need(len(teams) == 2, "match-card without two teams")
-    for sd, tm in zip(("home", "away"), teams):
+    for sd, tm in zip(("home", "away"), teams, strict=True):
         a = tm.find("a")
         coach = tm.find(cls="match-card__coach")
         game[f"{sd}_team_page_id"] = _id((a.attrs.get("href") if a else "") or "", "teams")
@@ -883,6 +883,21 @@ def _report(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
     game["referees"] = _officials(refs[0] if refs else None)
     game["linesmen"] = _officials(refs[1] if len(refs) > 1 else None)
 
+    return game
+
+
+def _check_report(rec: dict[str, Any], seen_players: list[tuple[str, str | None]]) -> None:
+    """Require both sides and the protocol tables for this decision."""
+    for s in ("home", "away"):
+        _need((s, "Goaltenders") in seen_players, f"no {s} goalie table")
+        _need(any(x == s and d != "Goaltenders" for x, d in seen_players), f"no {s} skater table")
+    for k in ("team_powerplay", "team_goals_for", "team_goals_against", "shots_by_period"):
+        _need(k in rec, f"no {k} table")
+    _need(bool(rec["shootout"]) == (rec["game"]["decision"] == "SO"), "shootout table vs decision mismatch")
+
+
+def _report(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
+    game = _report_card(root, want)
     prot = root.find(cls="match-centr-protocol")
     _need(prot is not None, "no match-centr-protocol")
     assert prot is not None
@@ -930,12 +945,7 @@ def _report(root: _Node, want: dict[str, Any] | None) -> dict[str, Any]:
             rec[key] = _read_table(tb, REPORT_POWERPLAY if key == "team_powerplay" else REPORT_BY_STRENGTH, desc or "")
         elif ti == "shots":
             rec["shots_by_period"] = _read_table(tb, REPORT_SHOTS, "shots")
-    for s in ("home", "away"):
-        _need((s, "Goaltenders") in seen_players, f"no {s} goalie table")
-        _need(any(x == s and d != "Goaltenders" for x, d in seen_players), f"no {s} skater table")
-    for k in ("team_powerplay", "team_goals_for", "team_goals_against", "shots_by_period"):
-        _need(k in rec, f"no {k} table")
-    _need(bool(rec["shootout"]) == (game["decision"] == "SO"), "shootout table vs decision mismatch")
+    _check_report(rec, seen_players)
     return rec
 
 
@@ -1045,7 +1055,9 @@ def _career(table: _Node | None, what: str) -> list[dict[str, Any]]:
     rows = _read_table(table, spec, what)
     assert table is not None
     out, label = [], None
-    for r, cells in zip(rows, [c for c in _table_parts(table)[1] if c]):
+    body = [c for c in _table_parts(table)[1] if c]
+    _need(len(body) == len(rows), f"{what}: {len(rows)} parsed rows for {len(body)} table rows")
+    for r, cells in zip(rows, body, strict=True):
         if all(v is None for k, v in r.items() if k != "team"):
             label = r["team"]
             continue

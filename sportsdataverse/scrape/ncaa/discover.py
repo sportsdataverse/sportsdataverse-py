@@ -131,6 +131,132 @@ def _sweep_team(
     return None, False
 
 
+def _team_slice(
+    season: int, league: str, team_ids: list[int] | None, limit_teams: int | None, shard: tuple[int, int]
+) -> list[int]:
+    """Apply limits before sharding so workers never disagree on the season population."""
+    if team_ids is not None:
+        ids = list(team_ids)
+    else:
+        try:
+            crosswalk_fn = _TEAM_ID_CROSSWALKS[league]
+        except KeyError:
+            raise ValueError(f"unrecognized league={league!r}; expected one of {sorted(_TEAM_ID_CROSSWALKS)}") from None
+        season_str = _season_str(season)
+        crosswalk = crosswalk_fn()
+        ids = crosswalk.filter(pl.col("season") == season_str).get_column("id").to_list()
+        if not ids:
+            raise ValueError(
+                f"No teams found in {league!r} crosswalk for season={season!r} "
+                f"(tried season_str={season_str!r}); "
+                "the NCAA team-ids season format may have drifted."
+            )
+    if limit_teams is not None:
+        ids = ids[:limit_teams]
+    shard_i, shard_n = shard
+    if shard_n > 1:
+        # Disjoint team slice per worker. Each shard writes its own per-team
+        # checkpoints; a final shard-less pass reads ALL of them (every team
+        # then hits the checkpoint branch, so it fetches nothing) and writes
+        # schedule_master -- which is why shard runs pass write_master=False.
+        ids = ids[shard_i::shard_n]
+
+    return ids
+
+
+def _discovery_checkpoints(
+    root: str | Path | None, league: str, season: int, ids: list[int]
+) -> tuple[Path | None, dict[int, list[str]]]:
+    """An interrupted sweep can reuse the contest IDs of any completed team."""
+    scratch: Path | None = None
+    checkpointed: dict[int, list[str]] = {}
+    if root is not None:
+        scratch = Path(root) / league / ".discover" / str(season)
+        if scratch.is_dir():
+            for f in scratch.glob("*.json"):
+                try:
+                    checkpointed[int(f.stem)] = json.loads(f.read_text())
+                except (ValueError, json.JSONDecodeError):
+                    continue
+        if checkpointed:
+            already = sum(1 for t in ids if t in checkpointed)
+            logger.info(
+                "resuming discovery: %d/%d team pages already checkpointed",
+                already,
+                len(ids),
+            )
+
+    return scratch, checkpointed
+
+
+def _save_contests(scratch: Path | None, team_id: int, contests: list[str]) -> None:
+    if scratch is not None:
+        scratch.mkdir(parents=True, exist_ok=True)
+        (scratch / f"{team_id}.json").write_text(json.dumps(contests))
+
+
+def _saved_contests(
+    team_id: int,
+    league: str,
+    season: int,
+    root: str | Path | None,
+    scratch: Path | None,
+    checkpointed: dict[int, list[str]],
+) -> list[str] | None:
+    """Reparse committed HTML first, falling back to IDs from pre-archive sweeps."""
+    cached = read_html(root, league, "schedules", season, team_id) if root is not None else None
+    if cached is None:
+        return checkpointed.get(team_id)
+    contests = _contest_ids_from_html(cached, team_id, league, season, root)
+    _save_contests(scratch, team_id, contests)
+    return contests
+
+
+def _sweep_contests(ids: list[int], fn: FetchFn, league: str, season: int, root: str | Path | None) -> set[str]:
+    """Deduplicate contests across teams. Cached pages and 404s leave the failure streak unchanged."""
+    scratch, checkpointed = _discovery_checkpoints(root, league, season, ids)
+    contest_ids: set[str] = set()
+    consecutive = 0
+    skipped: list[int] = []
+    for team_id in ids:
+        saved = _saved_contests(team_id, league, season, root, scratch, checkpointed)
+        if saved is not None:
+            contest_ids.update(saved)
+            continue
+        got, missing = _sweep_team(team_id, fn, league, season, root)
+        if missing:
+            skipped.append(team_id)
+            continue
+        if got is None:
+            consecutive += 1
+            skipped.append(team_id)
+            logger.warning(
+                "team_id=%s skipped after %d tries (%d consecutive team failures)",
+                team_id,
+                _TEAM_TRIES,
+                consecutive,
+            )
+            if consecutive >= _MAX_CONSECUTIVE_TEAM_FAILURES:
+                raise RuntimeError(
+                    f"discovery aborted: {consecutive} consecutive teams failed "
+                    f"(ban-suspect); {len(contest_ids)} contest_ids gathered before abort"
+                )
+            continue
+        consecutive = 0
+        contest_ids.update(got)
+        _save_contests(scratch, team_id, got)
+    if skipped:
+        logger.warning(
+            "discovery finished with %d/%d teams skipped: %s%s",
+            len(skipped),
+            len(ids),
+            skipped[:10],
+            "..." if len(skipped) > 10 else "",
+        )
+
+    return contest_ids
+
+
 def discover_season(
     season: int,
     *,
@@ -201,116 +327,9 @@ def discover_season(
             every retry -- the real-ban signature. Whatever was swept before
             the abort is already checkpointed to disk, so the re-run resumes.
     """
-    if team_ids is not None:
-        ids = list(team_ids)
-    else:
-        try:
-            crosswalk_fn = _TEAM_ID_CROSSWALKS[league]
-        except KeyError:
-            raise ValueError(f"unrecognized league={league!r}; expected one of {sorted(_TEAM_ID_CROSSWALKS)}") from None
-        season_str = _season_str(season)
-        crosswalk = crosswalk_fn()
-        ids = crosswalk.filter(pl.col("season") == season_str).get_column("id").to_list()
-        if not ids:
-            raise ValueError(
-                f"No teams found in {league!r} crosswalk for season={season!r} "
-                f"(tried season_str={season_str!r}); "
-                "the NCAA team-ids season format may have drifted."
-            )
-    if limit_teams is not None:
-        ids = ids[:limit_teams]
-    shard_i, shard_n = shard
-    if shard_n > 1:
-        # Disjoint team slice per worker. Each shard writes its own per-team
-        # checkpoints; a final shard-less pass reads ALL of them (every team
-        # then hits the checkpoint branch, so it fetches nothing) and writes
-        # schedule_master -- which is why shard runs pass write_master=False.
-        ids = ids[shard_i::shard_n]
-
-    fn = fetch_fn if fetch_fn is not None else _default_fetch_fn(root, shard_i=shard_i, shard_n=shard_n)
-
-    # Per-team tolerance + a consecutive-failure ban detector. bm-verify
-    # clearing is flaky per navigation (~5% per page on the canary-validated
-    # vendor; the first navigation of a cold profile fails most of all), so a
-    # ~350-team sweep that hard-stops on the FIRST failure has ~zero chance of
-    # completing (0.95^350). Each game appears on TWO teams' pages, so a team
-    # skipped after retries is nearly lossless. A real ban looks like EVERY
-    # team failing -- abort only on a consecutive-failure run.
-    # Per-team disk checkpoint: a swept team's contest ids persist immediately,
-    # so an abort (ban detector, Ctrl-C, crash) never loses the sweep -- the
-    # re-run skips checkpointed teams and only fetches the remainder.
-    scratch: Path | None = None
-    checkpointed: dict[int, list[str]] = {}
-    if root is not None:
-        scratch = Path(root) / league / ".discover" / str(season)
-        if scratch.is_dir():
-            for f in scratch.glob("*.json"):
-                try:
-                    checkpointed[int(f.stem)] = json.loads(f.read_text())
-                except (ValueError, json.JSONDecodeError):
-                    continue
-        if checkpointed:
-            already = sum(1 for t in ids if t in checkpointed)
-            logger.info(
-                "resuming discovery: %d/%d team pages already checkpointed",
-                already,
-                len(ids),
-            )
-
-    contest_ids: set[str] = set()
-    consecutive = 0
-    skipped: list[int] = []
-    for team_id in ids:
-        # The committed schedules HTML outranks the .discover checkpoint: it is
-        # the same page, durably tracked in git, and re-parsing it offline both
-        # yields the contest ids and refreshes json/parquet after a parser fix.
-        # Either way the network is not touched for this team.
-        cached = read_html(root, league, "schedules", season, team_id) if root is not None else None
-        if cached is not None:
-            got_cached = _contest_ids_from_html(cached, team_id, league, season, root)
-            contest_ids.update(got_cached)
-            if scratch is not None:
-                scratch.mkdir(parents=True, exist_ok=True)
-                (scratch / f"{team_id}.json").write_text(json.dumps(got_cached))
-            continue
-        if team_id in checkpointed:
-            # Legacy resume path: swept before the schedules tree existed, so
-            # the HTML is gone. The ids still stand; the dataset row does not.
-            contest_ids.update(checkpointed[team_id])
-            continue
-        got, missing = _sweep_team(team_id, fn, league, season, root)
-        if missing:
-            skipped.append(team_id)
-            continue
-        if got is None:
-            consecutive += 1
-            skipped.append(team_id)
-            logger.warning(
-                "team_id=%s skipped after %d tries (%d consecutive team failures)",
-                team_id,
-                _TEAM_TRIES,
-                consecutive,
-            )
-            if consecutive >= _MAX_CONSECUTIVE_TEAM_FAILURES:
-                raise RuntimeError(
-                    f"discovery aborted: {consecutive} consecutive teams failed "
-                    f"(ban-suspect); {len(contest_ids)} contest_ids gathered before abort"
-                )
-            continue
-        consecutive = 0
-        contest_ids.update(got)
-        if scratch is not None:
-            scratch.mkdir(parents=True, exist_ok=True)
-            (scratch / f"{team_id}.json").write_text(json.dumps(got))
-    if skipped:
-        logger.warning(
-            "discovery finished with %d/%d teams skipped: %s%s",
-            len(skipped),
-            len(ids),
-            skipped[:10],
-            "..." if len(skipped) > 10 else "",
-        )
-
+    ids = _team_slice(season, league, team_ids, limit_teams, shard)
+    fn = fetch_fn if fetch_fn is not None else _default_fetch_fn(root, shard_i=shard[0], shard_n=shard[1])
+    contest_ids = _sweep_contests(ids, fn, league, season, root)
     result = pl.DataFrame({"contest_id": sorted(contest_ids)}, schema={"contest_id": pl.Utf8}).with_columns(
         pl.lit(str(season)).alias("season")
     )
