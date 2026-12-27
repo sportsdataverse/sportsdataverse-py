@@ -72,7 +72,7 @@ LIST_ELEMENTS = 5000
 #: Cap on per-finding sample rows.
 SAMPLE_CAP = 20
 #: At most this many linked-source games without a row here are read as ordinary crosswalk misses, so a season's
-#: first weeks do not trip on a few (the NCAA repos had 0 to 12 in 2025-26 and in 2026-27, measured 2026-12-27).
+#: first weeks do not trip on a few (a whole season of the NCAA repos had 0 to 26, measured 2026-12-27).
 UNLINKED_FLOOR = 15
 #: A date with at least this many linked-source games, half or more of them without a row here, was missed. In
 #: 2025-26 and 2026-27 no date of the NCAA repos had more than one such game (measured 2026-12-27).
@@ -364,9 +364,8 @@ def check_completeness(
     cap_ids = pl.Series("cap", list(captured), dtype=pl.String)
     assert due.schema[fid] == cap_ids.dtype, "schedule and capture ids must share a dtype"
     explained = pl.Series("known", list(cfg.get("known_missing", {})), dtype=pl.String)
-    missing = due.filter(~pl.col(fid).is_in(cap_ids.implode()) & ~pl.col(fid).is_in(explained.implode())).sort(
-        "date", descending=True
-    )
+    due = due.filter(~pl.col(fid).is_in(explained.implode()) | pl.col(fid).is_in(cap_ids.implode()))
+    missing = due.filter(~pl.col(fid).is_in(cap_ids.implode())).sort("date", descending=True)
     known = (scoped if partitioned else sched).get_column(fid).drop_nulls().to_list()
     orphans = sorted(set(captured) - set(known), reverse=True)
     ahead = ahead or []
@@ -436,13 +435,10 @@ def check_unlinked(cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int],
     due_by = as_of - dt.timedelta(days=int(cfg["freshness_days"]))
     out = []
     for season in seasons:
-        # A row of our own without a linked id says nothing about what the linked source has.
+        # The linked source's own completed games, once each: a row of ours it does not have is not counted.
         due = sched.filter(
-            (pl.col("season") == season)
-            & pl.col("completed")
-            & (pl.col("date") <= due_by)
-            & pl.col(link["column"]).is_not_null()
-        )
+            (pl.col("season") == season) & pl.col("linked_completed") & (pl.col("date") <= due_by)
+        ).unique(link["column"])
         lost = due.filter(pl.col("id").is_null()).sort("date", descending=True)
         if not lost.height:
             continue
@@ -454,9 +450,7 @@ def check_unlinked(cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int],
         )
         limit = max(float(UNLINKED_FLOOR), float(cfg["max_unlinked"]) * due.height)
         gated = days.height > 0 or lost.height > limit
-        what = (
-            f"season {season}: {lost.height}/{due.height} completed games with an ESPN id are in {link['source']} only"
-        )
+        what = f"season {season}: {lost.height}/{due.height} completed games of {link['source']} have no game here"
         if days.height:
             what += (
                 f", {days.height} whole day(s) of them ({', '.join(str(d) for d in days.get_column('date').head(5))})"
@@ -860,12 +854,18 @@ def baseline_worse(path: tuple[str, ...], old: float, new: float) -> bool:
     every baseline value had one concrete type must not change type or empty out.
     A refresh that drops such a share below 1.0 silently stops that key being
     checked, so it is worse. Shares already below 1.0 move with every re-sample
-    and gate nothing, so their changes are not. A removed key or type is always
+    and gate nothing, so their changes are not. A file count falling below
+    :data:`MIN_REQUIRED_FILES` stops every required key of that level being
+    checked, so it is worse too. A removed key or type is always
     worse (:func:`~tools.validation.checks._refresh_guard.changes_for_the_worse`).
     """
-    if old < 1.0 or new >= old or not path:
+    if not path:
         return False
     leaf = path[-1]
+    if leaf == "n_files":
+        return new < MIN_REQUIRED_FILES <= old
+    if old < 1.0 or new >= old:
+        return False
     is_type = len(path) >= 2 and path[-2] == "types" and leaf not in _SOFT_TYPES
     return leaf in ("present", "always") or is_type
 

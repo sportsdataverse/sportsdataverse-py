@@ -350,6 +350,7 @@ def test_baseline_worse_guards_only_gated_shares():
     assert not rc.baseline_worse(("families", "f", "top", "k", "types", "empty"), 1.0, 0.9)
     assert not rc.baseline_worse(("families", "f", "top", "k", "present"), 0.8, 0.6)  # never gated
     assert not rc.baseline_worse(("families", "f", "n_files"), 150, 140)
+    assert rc.baseline_worse(("families", "f", "n_files"), 150, 19)  # its required keys would stop being checked
 
 
 def test_pregame_captures_are_never_sampled(setup, monkeypatch):
@@ -824,6 +825,7 @@ def test_known_missing_games_are_the_only_ones_excused(tmp_path):
     assert {r["id"] for r in f.sample} == NCAA_MBB_KNOWN
     other = min(due - NCAA_MBB_KNOWN)
     (f,) = run(cfg, due - NCAA_MBB_KNOWN - {other})
+    assert (f.expected, f.actual) == (3, 2)  # the excused three are neither owed nor counted as captured
     assert [r["id"] for r in f.sample] == [other]
 
 
@@ -852,6 +854,8 @@ def test_ncaa_football_keeps_its_own_dates_and_adds_espns_unlisted_games(tmp_pat
     assert fcs.height > 0
     # stats.ncaa.org files the 2026 season as 2027, so ESPN's season is shifted to match.
     assert sched.get_column("season").unique().to_list() == [2027]
+    # An FCS game is ours alone, so it never counts towards the share of ESPN's games we have.
+    assert not fcs.get_column("linked_completed").any()
     unlisted = sched.filter(pl.col("id").is_null())
     assert unlisted.height == linked.height - (own.height - fcs.height)
     assert unlisted.filter(~pl.col("completed")).height > 0  # bowls still to come

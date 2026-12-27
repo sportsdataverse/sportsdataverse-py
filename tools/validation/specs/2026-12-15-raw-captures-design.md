@@ -93,7 +93,7 @@ Added on 2026-12-27:
   (never below `UNLINKED_FLOOR`, 15 games); anything less is a WARN, because a few games never match between
   two sources. Season totals measured on 2026-12-27: men's 0 of 6,300 in 2025-26 and 8 of 2,757 in 2026-27,
   women's 12 of 6,030 and 0 of 2,622 (limit 1%; 0% to 0.55% in every season since 2009-10 but one), football
-  26 of 1,677 and 4 of 1,659 (limit 2.5%; the ones looked up are crosswalk misses: the store holds the game without an ESPN id).
+  26 of 958 and 4 of 939 (limit 4%; the ones looked up are crosswalk misses: the store holds the game without an ESPN id).
   The exception is real: 340 women's contests of 2024-25 have no ESPN id (5.8%). Football's schedule files carry
   no ESPN ids before 2025-26, so an `--as-of` before August 2026 reports that season as unlinked.
 - **`known_missing`** names the completed games that can never be captured, each with its reason. Three men's

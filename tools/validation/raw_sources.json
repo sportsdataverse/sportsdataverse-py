@@ -172,7 +172,7 @@
    "checkout": "cfbfastR-dev/ncaa-mfb-football-raw",
    "league": "cfb",
    "freshness_days": 8,
-   "max_unlinked": 0.025,
+   "max_unlinked": 0.04,
    "schedule": {"path": "mfb/schedules/parquet/{season}.parquet", "id": "contest_id", "season": "academic_year", "date": "date", "date_format": "%m/%d/%Y", "completed": {"column": "outcome", "in": ["W", "L", "T"]}, "link": {"source": "cfb_raw", "column": "espn_game_id", "season_shift": 1}},
    "families": {
     "raw": {"dir": "mfb/raw/{season}", "suffix": ".json.gz", "id_paths": [["contest_id"]]},

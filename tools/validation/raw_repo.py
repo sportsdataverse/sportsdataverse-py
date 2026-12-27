@@ -266,6 +266,7 @@ def link_schedule(sched: pl.DataFrame, linked: pl.DataFrame, column: str, season
     Returns:
         ``sched`` with a missing date filled and ``completed`` set where either source says so, then one row with
         a null ``id`` per game of ``linked`` that no row points at, from ``sched``'s first season on.
+        ``linked_completed`` is the second source's word alone (false for a game it does not have).
 
     Raises:
         ValueError: When the two game ids do not share a dtype.
@@ -283,6 +284,7 @@ def link_schedule(sched: pl.DataFrame, linked: pl.DataFrame, column: str, season
         .with_columns(
             pl.coalesce("date", "_date").alias("date"),
             (pl.col("completed") | pl.col("_completed").fill_null(False)).alias("completed"),
+            pl.col("_completed").fill_null(False).alias("linked_completed"),
         )
         .drop("_date", "_completed")
     )
@@ -290,6 +292,7 @@ def link_schedule(sched: pl.DataFrame, linked: pl.DataFrame, column: str, season
         other.join(sched, on=column, how="anti")
         .filter(pl.col("season") >= sched.get_column("season").min())
         .rename({"_date": "date", "_completed": "completed"})
+        .with_columns(pl.col("completed").alias("linked_completed"))
     )
     return pl.concat([own, unlinked], how="diagonal")
 
@@ -307,7 +310,8 @@ def load_schedule(
             ``season``, ``date``, ``completed``
             (``column`` with ``in`` or ``starts_with``), and optionally ``newest_files`` (read only that many
             of the newest season files), ``keep`` (``column`` + ``in``: the
-            only rows the scraper captures), ``date_format`` (default ``%Y-%m-%d``),
+            only rows the scraper captures), ``date_format`` (of the date's first 10
+            characters; default ``%Y-%m-%d``),
             ``yearless_date_start_month`` (the date carries a weekday,
             month and day; the year comes from the season) and ``link`` (``source``, ``column`` and
             ``season_shift``: see :func:`link_schedule`).
@@ -316,7 +320,7 @@ def load_schedule(
 
     Returns:
         A frame with ``id``, ``season``, ``date``, ``completed`` and each of ``extra_ids`` (with a ``link``, also
-        its ``column``, and a null ``id`` for the games only the linked source has).
+        its ``column`` and ``linked_completed``, and a null ``id`` for the games only the linked source has).
 
     Raises:
         OSError, ValueError, KeyError, polars.exceptions.PolarsError: When the schedule
