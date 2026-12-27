@@ -188,6 +188,7 @@ from sportsdataverse.mma import *
 from sportsdataverse.boxing import *
 from sportsdataverse.sumo import *
 from sportsdataverse.ultimate import *
+from sportsdataverse.aquatics import *
 from sportsdataverse.rugby import *
 from sportsdataverse.rugby_league import *
 from sportsdataverse.australian_football import *
@@ -349,10 +350,10 @@ from sportsdataverse.analytics.paper_index import deserved_wins, paper_index_gam
 # Yahoo second-host injuries / odds / transactions snapshots, stamped with as_of_date for append-only
 # collection, and the as-of reader for valid_from / valid_to pregame snapshot tables.
 from sportsdataverse.espn_daily_snapshots import (
-    espn_coaches_snapshot,
-    espn_event_odds_snapshot,
-    espn_futures_snapshot,
-    espn_transactions_snapshot,
+    espn_coaches_snapshot as espn_coaches_snapshot,
+    espn_event_odds_snapshot as espn_event_odds_snapshot,
+    espn_futures_snapshot as espn_futures_snapshot,
+    espn_transactions_snapshot as espn_transactions_snapshot,
 )
 from sportsdataverse.espn_snapshots import espn_depthcharts_snapshot, espn_injuries_snapshot, pregame_state_as_of
 from sportsdataverse.yahoo_snapshots import (

@@ -79,6 +79,28 @@ artifacts gives no mutation coverage evidence.
 
 ## Comparing installed releases
 
+Run `python tools/check_installed.py --types` with pandas stubs and mypy in the build environment.
+The Linux and Windows wheel jobs compare the seven new basketball leagues in fresh interpreters,
+requesting the package first and then the nested leagues first. For each league the public list
+must match the ordered wrapper and parser exports, function discovery must match that list, and
+the root must bind the exact same objects. Keep the seven league initializers explicit so strict
+type checkers can read them. Update their imports and static `__all__` lists together. The runtime list keeps provider order.
+The installed checks compare object identities and the contract tests compare both lists.
+
+The [December 26 root comparison](validation/reports/installed-root-exports-2026-12-26.csv)
+records every change from `b492df8a7896` to `99b433a5c9c0`. The two installed wheels exported
+12,028 and 12,240 public names. There were 212 additions, five changed call shapes and six
+annotation-only changes. No existing binding changed owner or alias, disappeared or varied with
+import order. To reproduce, run `python tools/compare_exports.py mbb --base OLD --head NEW
+--check-order --report delta.json` on installed wheel directories. Filter the report to keys
+with a single dot to exclude the MBB namespace. A nonzero exit signals the listed differences.
+
+On Windows with Python 3.13.2, Polars 2.2.0 and PyArrow 24.0.0, three fresh processes per wheel
+using `tools/benchmark_import.py --runs 3` measured median startup at 7.20 and 7.88 seconds.
+Imported submodules rose from 1,308 to 1,347. The first captured load took 105 and 83 ms.
+These local samples include concurrent builds. Repeat on an idle machine before attributing a
+timing change to an import or changing eager loading.
+
 Use `tools/compare_exports.py` with two unpacked wheels and the checked-in
 `tests/fixtures/espn` directory. Its sibling directories supply CFB schedules,
 WNBA rosters and the PWHL player, goalie and skater captures. The probe checks

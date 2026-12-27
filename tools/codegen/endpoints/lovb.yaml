@@ -1,0 +1,123 @@
+api: lovb
+docstring:
+  example_import: true
+  notes:
+  - 'Data from the pages of League One Volleyball''s own site (https://www.lovb.com). No key. The league''s
+    terms bar robots, so keep to the pages you need. sdv-py publishes no data from it: each call reads
+    the site when you run it, one request at a time.'
+  - Clubs and players are named by the site's short texts, such as lovb-austin-volleyball and reagan-rutherford.
+    A percentage is a share between 0 and 1.
+  - 'The club statistics, player statistics and player totals of a season are three readings of one page:
+    ask for the raw answer once with ``return_parsed=False`` and parse it three times.'
+  see_also:
+  - name: mlv_schedule
+    note: the other US indoor league, Major League Volleyball
+    url: https://py.sportsdataverse.org/docs/volleyball/
+  - name: LOVB
+    note: the league
+    url: https://www.lovb.com
+endpoints:
+- example_args: &id001
+    season: 2027
+  parser: parse_lovb_schedule
+  path: /{season}/schedule
+  path_params:
+  - description: Season, by the year it ends in (2027 is 2026-27), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/lovb/schedule
+  short: schedule
+  summary: League One Volleyball matches with clubs, start, venue and the score of each set.
+- example_args: *id001
+  parser: parse_lovb_standings
+  path: /{season}/standings
+  path_params:
+  - description: Season, by the year it ends in (2027 is 2026-27), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/lovb/standings
+  short: standings
+  summary: 'League One Volleyball standings: record, sets and points. Since 2027 the Eastern and the Western
+    Conference have a table each. The matches of the LOVB Classic are not in it.'
+- example_args: *id001
+  parser: parse_lovb_team_stats
+  path: /{season}/league-statistics
+  path_params:
+  - description: Season, by the year it ends in (2027 is 2026-27), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/lovb/team_stats
+  short: team_stats
+  summary: 'Club statistics of a League One Volleyball season with league ranks: totals, averages per
+    set, and the best match in each.'
+- example_args: *id001
+  parser: parse_lovb_player_stats
+  path: /{season}/league-statistics
+  path_params:
+  - description: Season, by the year it ends in (2027 is 2026-27), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/lovb/player_stats
+  short: player_stats
+  summary: 'Player statistics of a League One Volleyball season with league ranks: totals and averages
+    per set.'
+- example_args: *id001
+  parser: parse_lovb_player_totals
+  path: /{season}/league-statistics
+  path_params:
+  - description: Season, by the year it ends in (2027 is 2026-27), 2025 on.
+    name: season
+    type: int
+  returns_schema: native/lovb/player_totals
+  short: player_totals
+  summary: 'Player counts of a League One Volleyball season: attempts, errors and successes of each skill,
+    regular season and postseason apart.'
+- example_args: &id002
+    match: 261216-neb-atx
+    season: 2027
+  parser: parse_lovb_player_match_stats
+  path: /{season}/schedule/{match}
+  path_params:
+  - description: Season, by the year it ends in (2027 is 2026-27), 2025 on.
+    name: season
+    type: int
+  - description: Match, from ``lovb_schedule()``, such as 261216-neb-atx.
+    name: match
+    type: str
+  returns_schema: native/lovb/player_match_stats
+  short: player_match_stats
+  summary: The box score of a League One Volleyball match, player by player.
+- example_args: *id002
+  parser: parse_lovb_team_match_stats
+  path: /{season}/schedule/{match}
+  path_params:
+  - description: Season, by the year it ends in (2027 is 2026-27), 2025 on.
+    name: season
+    type: int
+  - description: Match, from ``lovb_schedule()``, such as 261216-neb-atx.
+    name: match
+    type: str
+  returns_schema: native/lovb/team_match_stats
+  short: team_match_stats
+  summary: Both clubs' statistics in a League One Volleyball match, with their season so far to compare.
+- example_args:
+    team: lovb-austin-volleyball
+  parser: parse_lovb_roster
+  path: /teams/{team}/roster
+  path_params:
+  - description: Club, from ``lovb_schedule()`` or ``lovb_standings()``, such as lovb-austin-volleyball.
+    name: team
+    type: str
+  returns_schema: native/lovb/roster
+  short: roster
+  summary: A League One Volleyball club's current players and coaches.
+getter_module: sportsdataverse.volleyball.lovb_runtime
+host: https://www.lovb.com
+module: lovb
+name_pattern: lovb_{short}
+parser_module: volleyball.lovb_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: lovb_
