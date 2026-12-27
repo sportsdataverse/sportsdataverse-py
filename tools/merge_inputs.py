@@ -119,11 +119,17 @@ def check_live(number, branch, base, head):
 
     # A rollup belongs to the commit. Two PRs can share that commit.
     expected = [{"number": int(number), "baseRefName": branch}]
-    for row in _contexts(pr):
+    rows = _contexts(pr)
+    scoped = []
+    for row in rows:
         suite = row.get("checkSuite") or {}
         if (suite.get("workflowRun") or {}).get("event") == "pull_request":
             if suite["matchingPullRequests"]["nodes"] != expected:
-                raise ValueError(f"Unconfirmed PR for {row['name']}")
+                # Other or ambiguous suites cannot supply evidence. Required
+                # jobs must still be present in the remaining PR-specific set.
+                continue
+        scoped.append(row)
+    rows[:] = scoped
     return pr
 
 
@@ -133,6 +139,42 @@ def _contexts(pr):
     if not rollup or rollup["contexts"]["pageInfo"]["hasNextPage"]:
         raise ValueError("Missing or incomplete check rollup")
     return rollup["contexts"]["nodes"]
+
+
+def _checkout_oid(log):
+    """Read the first checkout before project steps or a second (base) checkout."""
+    lines = iter(line.partition(" ")[2] for line in log.splitlines())
+    first = next((line for line in lines if line.startswith("##[group]Run ")), None)
+    if first == "##[group]Run actions/checkout@v5":
+        for line in lines:
+            if line.startswith("##[group]Run "):
+                break
+            if line.startswith("[command]") and line.endswith(" log -1 --format=%H"):
+                oid = next(lines, "")
+                if re.fullmatch("[0-9a-f]{40}", oid):
+                    return oid
+                break
+    raise ValueError("Missing initial checkout evidence")
+
+
+def _verify_checkouts(jobs, base, head, quality, command):
+    # GitHub's associated PR refs can change after a run. Resolve the immutable
+    # checkout recorded by each runner independently of the PR's own output.
+    verified = set()
+    for key, job in jobs.items():
+        log = subprocess.check_output(
+            ["gh", "api", "--allow-escape-sequences", f"repos/{{owner}}/{{repo}}/actions/jobs/{job}/logs"], timeout=45
+        ).decode("utf-8", errors="replace")
+        oid = _checkout_oid(log)
+        if oid not in verified:
+            commit = json.loads(
+                subprocess.check_output(["gh", "api", f"repos/{{owner}}/{{repo}}/git/commits/{oid}"], timeout=45)
+            )
+            if [p["sha"] for p in commit["parents"]] != [base, head]:
+                raise ValueError(f"{key[1]} tested a different base or head")
+            verified.add(oid)
+        if key == quality and not any(line.partition(" ")[2].strip() == command for line in log.splitlines()):
+            raise ValueError("Quality job did not verify these merge inputs")
 
 
 def verify_pr(number, branch, base, head):
@@ -153,14 +195,8 @@ def verify_pr(number, branch, base, head):
     paths = [path for path in paths if path]
     args = number, branch, base, head
     jobs = checked_jobs(check_live(*args), head, paths)
-    job = jobs[QUALITY]
-    # A successful rollup can still belong to a prior target of this exact head.
-    log = subprocess.check_output(
-        ["gh", "api", "--allow-escape-sequences", f"repos/{{owner}}/{{repo}}/actions/jobs/{job}/logs"], timeout=45
-    ).decode("utf-8", errors="replace")
     command = shlex.join(["python", "tools/merge_inputs.py", "--pr", str(int(number)), branch, base, head])
-    if not any(line.partition(" ")[2].strip() == command for line in log.splitlines()):
-        raise ValueError("Quality job did not verify these merge inputs")
+    _verify_checkouts(jobs, base, head, QUALITY, command)
     if checked_jobs(check_live(*args), head, paths) != jobs:
         raise ValueError("Required jobs changed during verification. Recheck the new attempt.")
 

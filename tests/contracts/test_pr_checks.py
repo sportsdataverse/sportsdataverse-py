@@ -73,17 +73,34 @@ def test_a_skipped_workflow_is_only_optional_outside_its_paths():
         checked_jobs(pr, pr["headRefOid"], [*QUALITY, "pyproject.toml"])
 
 
-def test_verify_rechecks_the_rollup_after_matching_the_actual_quality_log(monkeypatch):
-    pr = capture(2075)
-    args = ("2075", "main", pr["baseRefOid"], pr["headRefOid"])
-    calls = []
+@pytest.fixture
+def checkout(monkeypatch):
+    # First checkout lines for all ten #2075 jobs and #2112's codegen test,
+    # plus the ordered parents returned by GitHub's Git commits endpoint.
+    evidence = json.loads((FIXTURES / "checkout-logs.json").read_bytes())
+    evidence["quality"] = capture(2075)["quality_line"]
 
     def read(command, **kwargs):
         if command[0] == "git":
-            assert command[-1] == f"{args[2]}...{args[3]}"
+            pr = capture(2075)
+            assert command[-1] == f"{pr['baseRefOid']}...{pr['headRefOid']}"
             return PACKAGE[0] + "\0"
-        assert command[-1].endswith("/jobs/160614048506/logs")
-        return log.encode()
+        path = command[-1]
+        if "/git/commits/" in path:
+            parents = evidence["parents"][path.split("/")[-1]]
+            return json.dumps({"parents": [{"sha": oid} for oid in parents]}).encode()
+        job = path.split("/")[-2]
+        lines = evidence["jobs"][job]
+        return "\n".join([*lines, evidence["quality"]] if job == "160614048506" else lines).encode()
+
+    monkeypatch.setattr(merge_inputs.subprocess, "check_output", read)
+    return evidence
+
+
+def test_verify_rechecks_the_rollup_after_matching_the_actual_quality_log(monkeypatch, checkout):
+    pr = capture(2075)
+    args = ("2075", "main", pr["baseRefOid"], pr["headRefOid"])
+    calls = []
 
     def live(*inputs):
         assert inputs == args
@@ -91,16 +108,27 @@ def test_verify_rechecks_the_rollup_after_matching_the_actual_quality_log(monkey
         return pr
 
     monkeypatch.setattr(merge_inputs, "check_live", live)
-    monkeypatch.setattr(merge_inputs.subprocess, "check_output", read)
-    log = pr["quality_line"]
     merge_inputs.verify_pr(*args)
     assert len(calls) == 2
-    log = capture(2112)["quality_line"]
+    checkout["quality"] = capture(2112)["quality_line"]
     with pytest.raises(ValueError, match="did not verify"):
         merge_inputs.verify_pr(*args)
 
 
-def test_job_replacement_during_verification_requires_another_review(monkeypatch):
+def test_mixed_bases_and_missing_checkout_block_a_green_rollup(monkeypatch, checkout):
+    pr = capture(2075)
+    monkeypatch.setattr(merge_inputs, "check_live", lambda *args: pr)
+    args = ("2075", "main", pr["baseRefOid"], pr["headRefOid"])
+    jobs = checkout["jobs"]
+    jobs["160614048195"] = jobs["160828784152"]
+    with pytest.raises(ValueError, match="codegen tests tested a different"):
+        merge_inputs.verify_pr(*args)
+    jobs["160614048195"] = jobs["160614048195"][1:]
+    with pytest.raises(ValueError, match="Missing initial checkout"):
+        merge_inputs.verify_pr(*args)
+
+
+def test_job_replacement_during_verification_requires_another_review(monkeypatch, checkout):
     first = capture(2075)
     second = capture(2075)
     job = next(c for c in contexts(second)["nodes"] if c["name"] == "codegen tests")
@@ -108,7 +136,5 @@ def test_job_replacement_during_verification_requires_another_review(monkeypatch
     job["databaseId"] = replacement["databaseId"]
     results = iter([first, second])
     monkeypatch.setattr(merge_inputs, "check_live", lambda *args: next(results))
-    outputs = iter([PACKAGE[0] + "\0", first["quality_line"].encode()])
-    monkeypatch.setattr(merge_inputs.subprocess, "check_output", lambda *a, **kw: next(outputs))
     with pytest.raises(ValueError, match="Required jobs changed"):
         merge_inputs.verify_pr("2075", "main", first["baseRefOid"], first["headRefOid"])

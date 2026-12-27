@@ -72,8 +72,11 @@ def test_invalidates_after_either_tip_moves_or_the_pr_closes(monkeypatch):
     monkeypatch.setattr("tools.merge_inputs.subprocess.check_output", lambda *a, **kw: json.dumps(payload))
     check_live(1946, "main", BASE, HEAD)
     suite["matchingPullRequests"]["nodes"][0]["number"] = 1945
-    with pytest.raises(ValueError, match="Unconfirmed PR"):
-        check_live(1946, "main", BASE, HEAD)
+    from tools.merge_inputs import _contexts
+
+    assert not _contexts(check_live(1946, "main", BASE, HEAD))
+    suite["matchingPullRequests"]["nodes"].append({"number": 1946, "baseRefName": "main"})
+    assert not _contexts(check_live(1946, "main", BASE, HEAD))
     moved = {"target": {"oid": MERGED}}
     for key, value in (
         ("baseRefName", "codex/sdv23-142"),

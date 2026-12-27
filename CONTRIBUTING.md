@@ -285,8 +285,16 @@ Before landing a PR, fetch the target branch and the PR head into a trusted chec
 branch with the development dependencies. Copy the `python tools/merge_inputs.py --pr …` command from
 the quality job summary. Run it immediately before merging, including when using admin privileges.
 It checks the open PR and both live branch tips, requires the applicable checks to have finished
-successfully and reads the tested inputs from the quality job log. A missing result, partial rollup
-or expired log blocks verification. Wait for pending checks and rerun the command. If the inputs
+successfully and checks each initial checkout against the merge commit’s ordered parents on GitHub.
+The quality log must also contain the command for that pair. Suites tied to other or multiple PRs
+cannot supply required evidence. A missing result, partial rollup or expired log blocks verification.
+
+Keep the candidate checkout first in each required job. Before renaming jobs, narrowing path filters
+or upgrading checkout, stage compatible verification on the default branch while the existing jobs
+still run. Keep old and new jobs during the transition and remove old names only after the trusted
+policy requires their replacements. Regenerate results on the new base before landing dependent PRs.
+
+Wait for pending checks and rerun the command. If the inputs
 changed, refresh the branch and review the new result. Pass the verified head to
 `gh pr merge --match-head-commit`. This read-only check does not approve or merge anything.
 
