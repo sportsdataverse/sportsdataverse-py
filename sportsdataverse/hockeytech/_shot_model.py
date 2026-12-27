@@ -109,7 +109,8 @@ def shot_inputs(plays: pl.DataFrame) -> pl.DataFrame:
 def as_matrix(inputs: pl.DataFrame, league: str) -> np.ndarray:
     """:func:`shot_inputs` of one league as the booster's columns, :data:`FEATURE_NAMES`; a missing value is NaN."""
     own = [np.full(inputs.height, float(lg == league)) for lg in SHOT_LEAGUES]
-    return np.column_stack([*(inputs[c].fill_null(np.nan).to_numpy() for c in SHOT_FEATURES), *own])
+    matrix: np.ndarray = np.column_stack([*(inputs[c].fill_null(np.nan).to_numpy() for c in SHOT_FEATURES), *own])
+    return matrix
 
 
 @lru_cache(maxsize=1)

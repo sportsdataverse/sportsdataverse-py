@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass
-from typing import Dict, Literal, Optional
+from typing import Literal
 from typing import TypedDict as _TypedDict
 from typing import cast as _cast
 
@@ -93,7 +93,7 @@ class LeagueConfig:
 _LSCLUSTER = "https://lscluster.hockeytech.com/feed/index.php"
 _LEAGUESTAT = "https://cluster.leaguestat.com/feed/index.php"
 
-LEAGUES: Dict[str, LeagueConfig] = {
+LEAGUES: dict[str, LeagueConfig] = {
     # Verified live 2026-07-12 (all 20 respond on lscluster.hockeytech.com; seasons +
     # scorebar schemas are byte-identical across every league). league_id for the
     # single-league clients is 1 (standings-verified live). pbp_style is a payload-dialect
@@ -133,10 +133,10 @@ LEAGUES: Dict[str, LeagueConfig] = {
 # gameCenterPlayByPlay uses a distinct key on the statviewfeed PBP view for PWHL
 # (observed live 2026-06-09). Other leagues reuse their default key until proven
 # otherwise; override per (league, view) here if a different key is needed.
-_PBP_KEY_OVERRIDES: Dict[str, str] = {"pwhl": "694cfeed58c932ee"}
+_PBP_KEY_OVERRIDES: dict[str, str] = {"pwhl": "694cfeed58c932ee"}
 
 
-def resolve_api_key(league: str, view: Optional[str] = None) -> str:
+def resolve_api_key(league: str, view: str | None = None) -> str:
     """Return the API key for a league, honoring ``SDV_<LEAGUE>_API_KEY``.
 
     When ``view == "gameCenterPlayByPlay"`` and the league has a PBP-key
@@ -296,7 +296,7 @@ def resolve_season_id(
     return _season_id_from_payload(league, payload, season, game_type)
 
 
-def _pwhl_fallback_id(season: int | str, game_type: str) -> Optional[int]:
+def _pwhl_fallback_id(season: int | str, game_type: str) -> int | None:
     for row in _PWHL_SEASON_FALLBACK:
         if row["season_yr"] == int(season) and row["game_type_label"] == game_type:
             return row["season_id"]

@@ -593,3 +593,28 @@ def test_enriched_pbp_pandas_ids_are_nullable_int64():
         assert {"team_id", "home_team_id"} <= set(ids)
         assert {c: str(pdf[c].dtype) for c in ids} == dict.fromkeys(ids, "Int64")
         assert [None if v is pd.NA else int(v) for v in pdf["team_id"]] == df["team_id"].to_list()
+
+
+def test_missing_penalty_length_does_not_shift_later_power_play_windows():
+    """A gap in game 42 must not make the next valid penalty index a missing interval."""
+    from sportsdataverse.hockeytech._analytics import backfill_power_play, enrich_pbp
+
+    game = enrich_pbp(
+        _pbp(),
+        "pwhl",
+        42,
+        meta_payload=load_fixture("hockeytech", "pwhl_game_summary_42"),
+        shifts_payload=load_fixture("hockeytech", "pwhl_gameshifts_42"),
+    )
+    # Clear derived flags on events to exercise the backfill again from the recorded penalties.
+    action = pl.col("event").is_in(["shot", "faceoff"])
+    game = game.with_columns(
+        pl.when(action).then(None).otherwise(pl.col(c)).alias(c) for c in ("power_play", "short_handed")
+    )
+    missing = (pl.col("sec_from_start") == 1610) & (pl.col("event") == "penalty")
+    assert game.filter(missing).height == 1
+    damaged = game.with_columns(pl.when(missing).then(None).otherwise(pl.col("penalty_length")).alias("penalty_length"))
+    actual = backfill_power_play(damaged)
+    assert actual.height == game.height
+    assert actual.filter(~missing).equals(backfill_power_play(game.filter(~missing)))
+    assert actual.filter(action & (pl.col("sec_from_start") > 2674) & (pl.col("power_play") == "1")).height

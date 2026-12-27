@@ -895,7 +895,7 @@ ece(np.array([1, 0, 1, 0]), np.array([0.9, 0.1, 0.8, 0.2]))
 
 ### elo_predictor {#elo_predictor}
 
-`elo_predictor(config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None), season_priors: 'Optional[pl.DataFrame]' = None, hfa_by_season: 'Optional[dict[int, float]]' = None) -> 'WeekPredictor'`
+`elo_predictor(config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None), season_priors: 'pl.DataFrame | None' = None, hfa_by_season: 'dict[int, float] | None' = None) -> 'WeekPredictor'`
 
 Wrap the margin-Elo engine (Axis A1) as a week predictor.
 
@@ -909,8 +909,8 @@ reconstructs the exact chronological walk.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None)` | Elo tunables. With `config.season_start_group` (and `fallback_group`) set, the history and slate frames must carry `home_<stem>` / `away_<stem>` for each: `cfb_market_oracle_from_lines(..., group_columns=True)` adds the conference and division pair; for another oracle, join them on. |
-| `season_priors` | `Optional[DataFrame]` | `None` | Optional `(season, team, prior_shift)` continuity table forwarded to `~sportsdataverse.wexp.elo.elo_ratings` (Axis D3/D4). |
-| `hfa_by_season` | `Optional[dict[int, float]]` | `None` | Optional season -> HFA override map forwarded to the engine (Axis F `per_era`). |
+| `season_priors` | `DataFrame \| None` | `None` | Optional `(season, team, prior_shift)` continuity table forwarded to `~sportsdataverse.wexp.elo.elo_ratings` (Axis D3/D4). |
+| `hfa_by_season` | `dict[int, float] \| None` | `None` | Optional season -> HFA override map forwarded to the engine (Axis F `per_era`). |
 
 **Returns**
 

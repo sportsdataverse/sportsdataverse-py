@@ -157,7 +157,7 @@ store.register("ridge", ridge_margin_vintages(oracle, lam=100.0), entity_key="te
 
 ### run_backtest {#run_backtest}
 
-`run_backtest(oracle: 'pl.DataFrame', predict: 'WeekPredictor', *, model_id: 'str', variant: 'Optional[VariantConfig]' = None, store: 'Optional[VintageStore]' = None, vintage_policy: 'str' = 'observed', week_slice: 'str' = 'all', era: 'str' = 'all', path: 'Optional[Union[str, Path]]' = None) -> 'tuple[pl.DataFrame, pl.DataFrame]'`
+`run_backtest(oracle: 'pl.DataFrame', predict: 'WeekPredictor', *, model_id: 'str', variant: 'VariantConfig | None' = None, store: 'VintageStore | None' = None, vintage_policy: 'str' = 'observed', week_slice: 'str' = 'all', era: 'str' = 'all', path: 'str | Path | None' = None) -> 'tuple[pl.DataFrame, pl.DataFrame]'`
 
 Walk an oracle frame forward week by week and score the predictions.
 
@@ -176,12 +176,12 @@ validated (length, range) and scored per season + pooled via
 | `oracle` | `DataFrame` |  | Market-oracle frame (one row per game, unique `game_id`). |
 | `predict` | `WeekPredictor` |  | Week predictor returning one P(home) per slate row (nulls allowed for games the engine declines to rate). |
 | `model_id` | `str` |  | Stable model family identifier for the result rows. |
-| `variant` | `Optional[VariantConfig]` | `None` | Variant config; its hash keys the result rows (`"none"` when omitted). |
-| `store` | `Optional[VintageStore]` | `None` | Vintage feature store handed to the engine each week. |
+| `variant` | `VariantConfig \| None` | `None` | Variant config; its hash keys the result rows (`"none"` when omitted). |
+| `store` | `VintageStore \| None` | `None` | Vintage feature store handed to the engine each week. |
 | `vintage_policy` | `str` | `'observed'` | Vintage label for the result rows. |
 | `week_slice` | `str` | `'all'` | Game-slice label. |
 | `era` | `str` | `'all'` | Era label. |
-| `path` | `Optional[Union[str, Path]]` | `None` | If given, result rows are appended to this leaderboard parquet. |
+| `path` | `str \| Path \| None` | `None` | If given, result rows are appended to this leaderboard parquet. |
 
 **Returns**
 

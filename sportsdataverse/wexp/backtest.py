@@ -18,7 +18,8 @@ postseason strictly after the regular season. Engines see the offset week.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Callable, Optional, Union
+from typing import Union
+from collections.abc import Callable
 
 import polars as pl
 
@@ -78,15 +79,15 @@ def normalize_walk_weeks(games: pl.DataFrame) -> pl.DataFrame:
 
 
 WeekPredictor = Callable[
-    [pl.DataFrame, pl.DataFrame, Optional[VintageStore]],
+    [pl.DataFrame, pl.DataFrame, VintageStore | None],
     Union[pl.Series, "list[float]"],
 ]
 
 
 def elo_predictor(
     config: EloConfig = EloConfig(),
-    season_priors: Optional[pl.DataFrame] = None,
-    hfa_by_season: Optional[dict[int, float]] = None,
+    season_priors: pl.DataFrame | None = None,
+    hfa_by_season: dict[int, float] | None = None,
 ) -> WeekPredictor:
     """Wrap the margin-Elo engine (Axis A1) as a week predictor.
 
@@ -123,7 +124,7 @@ def elo_predictor(
         if lv:
             cols += [f"home_{lv}", f"away_{lv}"]
 
-    def predict(history: pl.DataFrame, slate: pl.DataFrame, store: Optional[VintageStore]) -> pl.Series:
+    def predict(history: pl.DataFrame, slate: pl.DataFrame, store: VintageStore | None) -> pl.Series:
         missing = [c for c in cols if c not in history.columns or c not in slate.columns]
         if missing:
             raise ValueError(f"elo_predictor needs column(s) {missing} on both the history and the slate")
@@ -143,12 +144,12 @@ def run_backtest(
     predict: WeekPredictor,
     *,
     model_id: str,
-    variant: Optional[VariantConfig] = None,
-    store: Optional[VintageStore] = None,
+    variant: VariantConfig | None = None,
+    store: VintageStore | None = None,
     vintage_policy: str = "observed",
     week_slice: str = "all",
     era: str = "all",
-    path: Optional[Union[str, Path]] = None,
+    path: str | Path | None = None,
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Walk an oracle frame forward week by week and score the predictions.
 
