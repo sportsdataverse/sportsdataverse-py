@@ -376,6 +376,8 @@ cover the long tail:
   (`team`, `venue`, `franchise`, `coach`, etc.).
 - `parse_items` — Core v2 paginated `{items: [...]}` and the
   Core v2 `{entries: [...]}` variant (athlete_statisticslog).
+  A list ESPN answers with `{"$ref"}` links only (its documented table is `$ref` with or without the page counts)
+  gets `follow_links=` from codegen (`generate._links_only`, `_codegen_runtime._follow_links`).
 - `parse_summary` — Site v2 `summary` dispatcher (21 sub-frames
   per game).
 
@@ -1429,7 +1431,8 @@ NHL APIs (`nhl_api_web`, `nhl_edge`, `nhl_stats_rest`, `nhl_records`), `nba_stat
 `wnba_stats` / `nbagl_stats`, `kenpom`, `torvik`, `bart_wbb`, Her Hoop Stats, Basketball-Reference, the official NBA and WNBA injury reports (`nba_official`, `wnba_official`), NBA.com Inside the Game blueprint reports (`nba_inside_the_game`),
 RealGM, public model datasets (DARKO / EPM / LEBRON), On3 and 247Sports (`on3`,
 `sports247`), `asa`, `mls_api`, `nwsl_api`, `fotmob`, `uefa`, `fifa`, kloppy open
-event data, the reep football id register (`reep`, the bundled ESPN soccer team-id crosswalk), the CC0 Transfermarkt dataset
+event data, the open Wyscout event data (`wyscout_open`, CC BY 4.0: the one open event set a shipped model may be
+fitted on, since StatsBomb's terms forbid commercial use of anything derived), the reep football id register (`reep`, the bundled ESPN soccer team-id crosswalk), the CC0 Transfermarkt dataset
 (`transfermarkt_datasets`: clubs, players, market values, transfers; snapshot to 2026-07-06, read from the
 `soccer_transfermarkt` release mirror with the original files as fallback, plus bundled ESPN team and athlete
 bridges to Transfermarkt ids), Football-Data.co.uk (`football_data`), OpenLigaDB (`openligadb`),

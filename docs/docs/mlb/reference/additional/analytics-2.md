@@ -605,9 +605,9 @@ SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**).
 
 Evaluates the published SIERA functional form with
 `mlb_pitching_constants.siera_coef`, which are **SEEDED literature
-placeholders** (not yet OLS-fitted — the Task-4.2 next-season-ERA fit has
-not landed). Treat the output as directionally indicative, not a calibrated
-ERA; use `x_era` (oracle-gated vs Savant's xERA) for a fitted number.
+placeholders**, not fitted. Treat the output as directionally indicative, not
+a calibrated ERA (it ran 0.86 runs below the 2024-2026 next-season ERA
+of pitchers with 200 batters faced in both seasons); use `x_era`, checked against Savant's xERA, instead.
 The frame is first cut to one season type by Savant's `game_type`, as in
 `x_era`.
 

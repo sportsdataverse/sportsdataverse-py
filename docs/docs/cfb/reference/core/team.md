@@ -1,7 +1,7 @@
 ---
 title: "College football — ESPN core API (v2) — Team"
 sidebar_label: "Team"
-sidebar_position: 7
+sidebar_position: 8
 description: "College football — ESPN core API (v2) — Team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -76,6 +76,8 @@ Teams core.
 | `$ref` | String | Core v2 URL of one team in the league (.../teams/{team_id}); one row per team on the requested page. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
+
+**`follow_links=True`** — ESPN answers this list with links only. Pass True to fetch what each link points to and return its fields as columns beside the link: one more request per row, ten at a time.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

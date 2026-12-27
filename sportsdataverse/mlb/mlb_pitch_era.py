@@ -10,11 +10,12 @@ Two ERA-scale estimators, both compute-on-demand (no bundled artifact):
   functional form
   ``b0 + b1*k_pct + b2*bb_pct + b3*gb_pct + b4*gb_pct**2 + b5*(k_pct*gb_pct)``
   evaluated with ``mlb_pitching_constants.siera_coef``. Those coefficients are
-  currently **SEEDED literature placeholders**, identical across seasons — the
-  Task-4.2 OLS re-fit against next-season ERA has not landed, so ``siera_like``
+  **SEEDED literature placeholders**, identical across seasons, so ``siera_like``
   should be read as directionally indicative (higher K% lowers it, etc.), not a
-  calibrated ERA estimate. ``x_era`` is the validated ERA estimator (oracle-gated
-  vs Savant's xERA); prefer it when you need a fitted number.
+  calibrated ERA estimate: it ran 0.86 runs below the next season's ERA in
+  2024-2026 (``tools/models/mlb_pitching/fit_era_siera.py``, which also holds a
+  fitted set that is not adopted). ``x_era`` is the validated ERA estimator (oracle-gated
+  vs Savant's xERA); prefer it.
 
 Follows the published SIERA methodology (cited as a reference; no code
 copied, so no license obligation).
@@ -160,9 +161,9 @@ def siera_like(
 
     Evaluates the published SIERA functional form with
     ``mlb_pitching_constants.siera_coef``, which are **SEEDED literature
-    placeholders** (not yet OLS-fitted — the Task-4.2 next-season-ERA fit has
-    not landed). Treat the output as directionally indicative, not a calibrated
-    ERA; use :func:`x_era` (oracle-gated vs Savant's xERA) for a fitted number.
+    placeholders**, not fitted. Treat the output as directionally indicative, not
+    a calibrated ERA (it ran 0.86 runs below the 2024-2026 next-season ERA
+    of pitchers with 200 batters faced in both seasons); use :func:`x_era`, checked against Savant's xERA, instead.
     The frame is first cut to one season type by Savant's ``game_type``, as in
     :func:`x_era`.
 
