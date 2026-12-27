@@ -10,6 +10,7 @@ the parser generalizes across games.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import polars as pl
@@ -17,6 +18,7 @@ import pytest
 
 from sportsdataverse.cfb.cfb_ncaa_pbp import (
     _SCRIMMAGE_TYPES,
+    _split_tacklers,
     _decompose_play_text,
     DRIVE_TITLES_SCHEMA,
     PBP_SCHEMA,
@@ -436,8 +438,80 @@ def test_tacklers_split_on_the_mangled_separator_or_left_null() -> None:
     glued = df.filter(pl.col("play_text").str.contains("Kristian FultonJaCoby Stevens")).row(0, named=True)
     # separator lost, but Fulton (above) and Stevens are each named alone elsewhere in the game
     assert (glued["tackler_1"], glued["tackler_2"]) == ("Kristian Fulton", "JaCoby Stevens")
-    unknown = df.filter(pl.col("play_text").str.contains("Cameron TiddCaleb Peart")).row(0, named=True)
-    assert (unknown["tackler_1"], unknown["tackler_2"]) == (None, None)  # neither is: not recoverable
+    alone = df.filter(pl.col("play_text").str.contains("Cameron TiddCaleb Peart")).row(0, named=True)
+    # neither is named alone, but only one capital can start the second name
+    assert (alone["tackler_1"], alone["tackler_2"]) == ("Cameron Tidd", "Caleb Peart")
+
+
+def test_a_tackler_group_reads_as_the_rosters_have_it_or_not_at_all() -> None:
+    """400 groups of the 2013 to 2026 pages the parser could not read, with the reading both teams' rosters give."""
+    groups = pl.read_csv(FIX / "tackler_groups.csv", schema_overrides={"tackler_2": pl.Utf8})
+    read = 0
+    for group, *expected in groups.select("group", "tackler_1", pl.col("tackler_2").fill_null("")).iter_rows():
+        names = _split_tacklers(group)[:2]
+        if names:
+            read += 1
+            assert [re.sub(r"\W", "", n) for n in names] == [re.sub(r"\W", "", n) for n in expected if n], group
+    assert read == 348
+
+
+@pytest.mark.parametrize(
+    ("group", "names"),
+    [
+        ("Kelvin UmePete Balthrop", ["Kelvin Ume", "Pete Balthrop"]),
+        ("Zach VIGILPaul PIUKALA", ["Zach VIGIL", "Paul PIUKALA"]),
+        ("Nate McBrideDevonte Wyatt", ["Nate McBride", "Devonte Wyatt"]),
+        ("Brandon IvoryTrey DePriest", ["Brandon Ivory", "Trey DePriest"]),
+        ("Kacy Rodgers IIJamal Carter", ["Kacy Rodgers II", "Jamal Carter"]),
+        (". Williams, Jr.Michael Hurns", ["Williams, Jr.", "Michael Hurns"]),
+        ("David GriffithQuentin MoonBrett Taylor", ["David Griffith", "Quentin Moon", "Brett Taylor"]),
+        ("Shaheed SalmonRay Ray Smith", ["Shaheed Salmon", "Ray Ray Smith"]),
+        ("Big Kat Bryant", ["Big Kat Bryant"]),
+        ("Mark Geers3aUdeogu, Ugo", ["Mark Geers", "Udeogu, Ugo"]),
+        ("VIGIL, NickGLOVER-WRIGHT,", ["VIGIL, Nick", "GLOVER-WRIGHT"]),
+        ("MEITZENHEIMER,3aWOODWARD, David", ["MEITZENHEIMER", "WOODWARD, David"]),
+        ("Lee,Jalen B.; Ollman,Joe", ["Lee,Jalen B.", "Ollman,Joe"]),
+        ("Hunter, Jacobi:Hall, P. J.", ["Hunter, Jacobi", "Hall, P. J."]),
+        ("Watkins, DamonThomas, Will II", ["Watkins, Damon", "Thomas, Will II"]),
+        ("OGBURN,Jr., Da", ["OGBURN,Jr., Da"]),
+        ("Royal, III,Ronnie", ["Royal, III,Ronnie"]),
+        ("MacCormack III,Bo", ["MacCormack III,Bo"]),
+        (",N. Delaney-ManLipscomb,Brian", ["N. Delaney-Man", "Lipscomb,Brian"]),
+        # a first name with a capital inside stays whole, and so does the next surname
+        ("GOFF, TraDariuADAMS, Blake", ["GOFF, TraDariu", "ADAMS, Blake"]),
+        ("SIMON,DaShawnTERRELL,Jr.,Dav", ["SIMON,DaShawn", "TERRELL,Jr.,Dav"]),
+        ("LEE, DaJonMcCORD, Shawn", ["LEE, DaJon", "McCORD, Shawn"]),
+        ("Curney, EdStephens-McQueen, T.", ["Curney, Ed", "Stephens-McQueen, T."]),
+        ("Vinson,HalLondonII,Bryan", ["Vinson,Hal", "LondonII,Bryan"]),
+        ("WASHINGTON, JesALEXANDER III", ["WASHINGTON, Jes", "ALEXANDER III"]),
+        ("BLASSER, KenUKELEGHARANYA R", ["BLASSER, Ken", "UKELEGHARANYA R"]),
+        # two readings, or none
+        ("Dan DelGrosso Carter Raleigh", []),
+        ("WIGGINSV. SMITH", []),
+        ("Simon D. Walker", []),
+        ("Harris,JAdams III", []),
+        ("Jones, A.Sayles III", []),
+        ("COUNCE, CPRATHER JR.", []),
+        ("QUINTON,JOCHI,V", []),
+        ("ROTHSCHILLER, JBARNWELL, Jr.", []),
+        # the team, not a player
+        ("San Diego State", []),
+        ("Army West Point", []),
+        ("touch by receiving team", []),
+    ],
+)
+def test_names_that_run_together(group: str, names: list[str]) -> None:
+    """Groups as the saved pages print them."""
+    assert _split_tacklers(group) == names
+
+
+def test_every_named_stop_of_a_page_has_a_tackler() -> None:
+    """South Dakota St. at Missouri St., 2015, whose pages separate no two tacklers."""
+    df = parse_cfb_ncaa_pbp(_variant("230304"))
+    row = df.filter(pl.col("play_text").str.contains("Jesse BobbitJe Ryan Butler")).row(0, named=True)
+    assert (row["tackler_1"], row["tackler_2"]) == ("Jesse Bobbit", "Je Ryan Butler")
+    runs = df.filter((pl.col("play_type") == "rush") & pl.col("play_text").str.contains(r"\([A-Z][a-z]"))
+    assert runs.height == 52 and runs.get_column("tackler_1").null_count() == 0
 
 
 def test_the_name_after_an_incompletion_broke_the_pass_up() -> None:
