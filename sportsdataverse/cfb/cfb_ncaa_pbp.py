@@ -65,11 +65,13 @@ _LAST_FIRST_RE = re.compile(rf"^{_LAST}{_SUFFIX},\s?{_FIRST}$")
 _FIRST_LAST_RE = re.compile(rf"^(?:[{_UP}]\.\s)?{_TOKEN}(?:\s{_TOKEN})?{_SUFFIX}$")
 # the same, and "Hall, P. J.", "Lee,Jalen B.", "Turner, Trey III", "Randle jr., Rod", "OGBURN,Jr., Da", "Dickens,K2"
 _ANY_SUFFIX = r"(?:(?:,\s?|\s)(?i:Jr|Sr|II|III|IV|V|ll|lll)\.?)?"
-_LAST_TWO_FIRST_RE = re.compile(rf"^{_LAST}{_ANY_SUFFIX},\s?{_FIRST}\d?(?:\s[{_UP}][a-z]+|\s[{_UP}]\.?)?{_ANY_SUFFIX}$")
+_LAST_TWO_FIRST_RE = re.compile(
+    rf"^{_LAST}{_ANY_SUFFIX},\s?{_FIRST}\d?(?:\s[{_UP}][a-z]+|\s[{_UP}]\.?)?(?:(?=,?\s){_ANY_SUFFIX})?$"
+)
 # "Big Kat Bryant", "Je Ryan Butler", "Robert de Wolff"; not "Simon D. Walker", which can be Simon and D. Walker
 _THREE_WORDS_RE = re.compile(
     rf"^(?!(?:Jr|Sr)\b)(?:[{_UP}]{{2}}|[{_UP}][{_LET}'\u2019]*[a-z])\s(?!(?:Jr|Sr)\b)(?:[{_UP}][{_LET}'\u2019]*[a-z]|de|la|van|von|der)"
-    rf"\s[{_UP}][{_LET}'\u2019\-]*[a-z]{_SUFFIX}$"
+    rf"\s(?!(?:State|Point|Mines|Tech|College|University)\b)[{_UP}][{_LET}'\u2019\-]*[a-z]{_SUFFIX}$"
 )
 
 
@@ -463,6 +465,10 @@ _RUN_TOGETHER_RE = re.compile(rf"^[{_UP}]{{5,}}\.\s")
 _JOIN_RE = re.compile(
     rf"(?:(?<=[a-z])|(?<=[JS]r\.))(?=[{_UP}])|(?:(?<=[{_UP}]{{4}})|(?<=\sI[IV])|(?<=\sIII))(?=[{_UP}][a-z])"
 )
+_SHORT_END_RE = re.compile(rf"[ ,][{_UP}][a-z]{{1,2}}$")
+_SURNAME_OPENING_RE = re.compile(r"(?:^|-)(?:Mc|Mac|De|Di|Du|La|Le|Lo|Van|Von)$")
+# a short first name, the next player's surname and that one's suffix or initial: "WASHINGTON, Jes|ALEXANDER III", "Harris,J|Adams III"
+_FIRST_AND_NEXT_RE = re.compile(rf",\s?(?:[{_UP}][a-z]+[{_UP}]{{2}}|[{_UP}]\.?[{_UP}])[{_LET}'\-]+(?:\s|,\s?[JS]r)")
 _LETTERS_END_RE = re.compile(rf"[{_LET}]*$")
 _FUMBLE_RE = re.compile(r"\bfumble", re.I)
 # what a cut-off neighbor or a mangled ":" leaves around the names: "3aIsaac, Keenan", ". Williams, Jr."
@@ -493,7 +499,9 @@ def _is_one_name(name: str) -> bool:
         return len(name) <= 15 and not _joins(name, 2) and bool(_FIRST_LAST_RE.match(name) or _is_one_name(name))
     if _LAST_TWO_FIRST_RE.match(name):
         # with a second name in it there is a space to spare: "Drew OBryanHicks,Austin", "BUIRGE, AdamJONES-DAVIS A"
-        return not (_joins(name, 3) and " " in name.replace(", ", ","))
+        last = re.sub(rf"{_ANY_SUFFIX}$", "", name.split(",")[0])
+        spare = _joins(name, 3) and " " in name.replace(", ", ",") or _joins(last, 2) and " " in last
+        return not spare and not _FIRST_AND_NEXT_RE.search(name)
     if _FIRST_LAST_RE.match(name):
         return not _RUN_TOGETHER_RE.match(name)
     return bool(_THREE_WORDS_RE.match(name)) and not _joins(name, 0)
@@ -525,14 +533,29 @@ def _split_part(part: str) -> list[str]:
     pair = _LAST_FIRST_PAIR_RE.match(part)
     if pair:
         return [n for n in pair.groups() if n]
-    pieces = []
-    for piece in (x.strip() for x in _TACKLER_SPLIT_RE.split(part)):
-        # a piece without a comma is a "Last, First" cut inside its surname ("Mc|Clellan, Matt")
-        if pieces and "," not in pieces[-1]:
-            pieces[-1] += piece
-        elif piece:
-            pieces.append(piece)
+    pieces = _join_fragments([x.strip() for x in _TACKLER_SPLIT_RE.split(part)])
     return pieces if all(map(_is_one_name, pieces)) else _cut_at_joins(part)
+
+
+def _join_fragments(cut: list[str]) -> list[str]:
+    """``cut`` with every piece that has no comma put back on the name it was cut from.
+
+    That is the surname after it ("Mc|Clellan, Matt", "Ed|Stephens-Mc|Queen, T."), or the first name before
+    it when that one has only its opening so far ("GOFF, Tra|Dariu|ADAMS, Blake").
+    """
+    names: list[str] = []
+    fragments: list[str] = []
+    for piece in cut:
+        if "," not in piece:
+            fragments.append(piece)
+            continue
+        while fragments and names and _SHORT_END_RE.search(names[-1]):
+            if _SURNAME_OPENING_RE.search(fragments[0]) or re.match(r"(?:II|III|IV|Jr|Sr)\b", piece):
+                break
+            names[-1] += fragments.pop(0)
+        names.append("".join(fragments) + piece)
+        fragments = []
+    return names + (["".join(fragments)] if fragments else [])
 
 
 def _split_tacklers(group: str) -> list[str]:
