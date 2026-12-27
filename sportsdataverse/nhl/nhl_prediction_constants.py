@@ -277,9 +277,21 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
         shots_nb_size=30.05,
     ),
     # PWHL: shorter league history + higher game-to-game variance -> stronger
-    # shrinkage prior. hfa/avg_xgf/avg_total_goals/total_scale/prop_* remain
-    # SEEDED placeholders (deferred per design spec Sec 9-7 -- the NHL-contract
-    # pbp shape this row's consumers were built for has no PWHL adapter yet).
+    # shrinkage prior. hfa/total_scale/prop_* remain SEEDED placeholders
+    # (deferred per design spec Sec 9-7 -- the NHL-contract pbp shape this row's
+    # consumers were built for has no PWHL adapter yet).
+    #
+    # avg_xgf = 1.62 and avg_total_goals = 4.84 (2026-12-27, tools/fit_pwhl_pregame_levels.py):
+    # the mean of the league's three complete regular seasons, each season counting once.
+    # Even-strength xG-for per team-game 1.589 / 1.696 / 1.575; final goals per game (a
+    # shootout counts one) 4.833 / 5.022 / 4.667. They replace guesses of 2.30 and 5.20.
+    # The same means of 2023-24 and 2024-25 alone (1.64, 4.93), scored on the 142 regular-season
+    # games of 2025-26 and 2026-27 to December 26: mean squared error of exp_total
+    # 4.536 -> 4.360 (paired difference 0.176, standard error 0.095), bias (actual minus expected)
+    # -0.46 -> -0.19. 2025-26 then joined the fit. Both numbers are levels:
+    # exp_margin, home_win_prob and the order of the ratings do not move, so margin_sd stands.
+    # hfa and total_scale were looked at on 2023-24 and 2024-25 and kept: the slope of the
+    # total is 1.43 with a standard error of 3.09, which tells nothing about 1.0.
     #
     # margin_sd IS fit (T5.3 flesh-out 2026-07-11; re-fit for the T5.3b
     # coordinate xG 2026-07-12), OUT-OF-SAMPLE, as a byproduct of the PWHL xG
@@ -308,8 +320,8 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
     "pwhl": LeagueConstants(
         hfa=0.15,
         margin_sd=1.19,
-        avg_xgf=2.30,
-        avg_total_goals=5.20,
+        avg_xgf=1.62,
+        avg_total_goals=4.84,
         total_scale=1.0,
         shrink_k=25.0,
         prop_kappa={"shots": 8.0, "points": 10.0},
