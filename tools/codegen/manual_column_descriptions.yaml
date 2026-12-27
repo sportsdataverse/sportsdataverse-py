@@ -106762,6 +106762,8 @@ load_nfl_espn_pbp:
     on every throw since 2006 (air_yards_source nfl), otherwise from ESPN''s yardsAfterCatch on completions since
     2025 (air_yards_source espn). Null on a throw the NFL left uncharted. Files without air_yards_source hold only
     the second.'
+  air_yards_source: 'Where air_yards and yards_after_catch come from on the pass: nfl (the NFL''s own charting, 2006 on)
+    or espn (worked out from ESPN''s yardsAfterCatch, since 2025). Null on every other play and without air yards.'
   air_yardsToEndzone: 'Yards from the catch spot or target to the end zone: start.yardsToEndzone less the air yards; null
     without air yards.'
   new_down: Down after the play, including any penalty enforcement.
