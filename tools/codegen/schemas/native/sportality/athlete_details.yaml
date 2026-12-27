@@ -18,6 +18,9 @@ columns:
   name: height
   type: integer
 - description: ''
+  name: birth_date
+  type: date
+- description: ''
   name: deleted
   type: logical
 - description: ''

@@ -7,6 +7,7 @@ No network and no private reference checkout.
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 from pathlib import Path
@@ -29,7 +30,7 @@ NOTES = ROOT / "tools" / "codegen" / "notes" / "dbl_descriptions.yaml"
 _SNAKE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
 # Genius person / match / team / event ids are Int64 in every frame; platform uuids are Utf8.
 _INT_ID = re.compile(r"(^|_)(player_id|game_id|game_source_id|event_id|ext_id|team_id)$")
-_PERSONAL = re.compile(r"(birth|dob|e_?mail|phone|mobile|address|contact)")
+_PERSONAL = re.compile(r"(birth(?!_date$)|dob|e_?mail|phone|mobile|address|contact)")  # a player's birth_date stays
 
 
 def _load(path: Path) -> Any:
@@ -61,6 +62,8 @@ def test_every_capture_parses_to_a_typed_frame(short, parser, fixture):
             assert df.schema[col] == pl.Int64, (short, col, df.schema[col])
         if col.endswith("_uuid"):
             assert df.schema[col] == pl.Utf8, (short, col)
+        if col.endswith("birth_date"):
+            assert df.schema[col] == pl.Date, (short, col)
         assert not _PERSONAL.search(col), (short, col)
 
 
@@ -93,13 +96,138 @@ def test_return_as_pandas(parser):
 # --------------------------------------------------------------------------- personal data
 
 
+# Made-up people: no name or date below belongs to a player.
+_CONTACT = {"email": "a@b.c", "tel": "1", "mobile": "2", "phoneNumber": "3", "address": "x", "contactInfo": {"a": 1}}
+
+
 def test_scrub_drops_personal_keys_at_every_depth():
-    body = {"a": {"birthDate": "2007-01-01", "dateOfBirth": "x", "email": "e", "tel": "1", "keep": 1}}
+    body = {"a": {"birthDate": "2001-01-01", "dateOfBirth": "x", "dob": "y", **_CONTACT, "keep": 1}}
     assert P._scrub([body]) == [{"a": {"keep": 1}}]
 
 
+@pytest.mark.parametrize("mark", [{"type": "athlete"}, {"shoots": None}, {"jerseyNumber": "7"}, {"matchStats": []}])
+def test_scrub_keeps_only_the_birth_date_of_a_player(mark):
+    rec = {**mark, "birthDate": "2001-05-03", "dateOfBirth": "2001-05-03", "birthPlace": "x", "dob": "y", **_CONTACT}
+    assert P._scrub({"p": [rec]}) == {"p": [{**mark, "birthDate": "2001-05-03", "dateOfBirth": "2001-05-03"}]}
+
+
+@pytest.mark.parametrize(
+    "rec",
+    [
+        {"type": "coach", "shoots": None, "jerseyNumber": None},
+        {"type": "team"},
+        {"type": None, "jerseyNumber": "7"},
+        {"firstName": "Test", "role": "coach"},
+        {"role": "coach", "jerseyNumber": None},
+        {"position": "Assistant Coach", "shoots": ""},
+        {"position": "Cheftræner", "shoots": None},
+        {"title": "Holdleder", "jerseyNumber": None},
+        {"playerType": "coach", "jerseyNumber": None},
+        {"type": "athlete", "playerType": "coach"},
+    ],
+)
+def test_scrub_drops_the_birth_date_of_anyone_else(rec):
+    assert P._scrub({**rec, "birthDate": "1971-05-03", "dateOfBirth": "1971-05-03"}) == rec
+    # a coach inside a player's record is no player
+    assert P._scrub({"type": "athlete", "coach": {**rec, "birthDate": "1971-05-03"}}) == {
+        "type": "athlete",
+        "coach": rec,
+    }
+
+
+def test_nobody_below_a_coach_or_staff_key_is_a_player():
+    body = {
+        "team": {"headCoach": {"shoots": "", "birthDate": "1971-05-03"}, "staff": [{"p": {"shoots": "", "dob": "x"}}]}
+    }
+    assert P._scrub(body) == {"team": {"headCoach": {"shoots": ""}, "staff": [{"p": {"shoots": ""}}]}}
+
+
+def test_nobody_in_a_group_of_coaches_is_a_player():
+    """The group's label reaches its members, also when the body goes straight to a parser."""
+    member = {"uuid": "c1", "jerseyNumber": None, "dateOfBirth": "1971-05-03"}
+    roster = P.parse_sportality_roster([{"position": "Coaches", "players": [member]}])
+    generic = P.parse_sportality({"coaches": [member]})
+    for df in (roster, generic):
+        assert df.height == 1 and "birth_date" not in df.columns
+    players = P.parse_sportality_roster([{"position": "Guards", "players": [{**member, "playerType": "athlete"}]}])
+    assert players["birth_date"].item() == datetime.date(1971, 5, 3)
+
+
+def test_game_parsers_drop_personal_data_too():
+    """A body fed straight to the play-by-play, team-stats and standings parsers is as clean as the runtime's."""
+    coach = {"name": "Test", "birthDate": "1971-05-03", **_CONTACT}
+    frames = [
+        P.parse_sportality_pbp([{"type": "2pt", "eventId": 1, "coach": coach}]),
+        P.parse_sportality_team_stats({"home": {"coach": coach, "people": [coach], "statistics": [{"period": 0}]}}),
+        P.parse_sportality_standings({"leagueStandings": [{"GP": 4, "info": {"teamId": 1}, "people": [coach]}]}),
+    ]
+    for df in frames:
+        assert df.height == 1
+        assert not [c for c in df.columns if _PERSONAL.search(c) or c.endswith("birth_date")], df.columns
+        assert "1971" not in str(df.row(0)) and "a@b.c" not in str(df.row(0))
+
+
+def test_both_spellings_of_the_key_fill_one_column():
+    day = datetime.date(2001, 5, 3)
+    rows = [
+        {"jerseyNumber": "1", "birthDate": "2001-05-03"},
+        {"jerseyNumber": "2", "birthDate": None, "dateOfBirth": "2001-05-03"},
+        {"jerseyNumber": "3", "dateOfBirth": "N/A"},
+    ]
+    assert P.parse_sportality_h2h({"players": rows})["birth_date"].to_list() == [day, day, None]
+
+
+def test_birth_dates_of_players_are_dates_in_every_parser():
+    """One name and one dtype, whatever the route calls the key; made-up player."""
+    day = datetime.date(2001, 5, 3)
+    info = {"uuid": "u1", "shoots": None, "birthDate": "2001-05-03", **_CONTACT}
+    player = {"uuid": "u1", "type": "athlete", "dateOfBirth": "2001-05-03", **_CONTACT}
+    body = [{"stats": [{"GP": 5, "info": info}], "players": {"7": player}}]
+    frames = {
+        "info_birth_date": [P.parse_sportality_stats_info(body)],
+        "birth_date": [
+            P.parse_sportality_player_crosswalk(body),
+            P.parse_sportality_athlete(
+                {"athleteData": {"uuid": "u1", "shoots": None, "dateOfBirth": "2001-05-03", **_CONTACT}}
+            ),
+            P.parse_sportality_h2h({"players": [{"jerseyNumber": "7", "birthDate": "2001-05-03", **_CONTACT}]}),
+            P.parse_sportality_page(info),
+        ],
+    }
+    for col, dfs in frames.items():
+        for df in dfs:
+            assert not [c for c in df.columns if _PERSONAL.search(c)], df.columns
+            assert df.schema[col] == pl.Date and df.height == 1
+    assert [df["info_birth_date"].item() for df in frames["info_birth_date"]] == [day]
+    crosswalk, athlete, h2h, page = (df["birth_date"].item() for df in frames["birth_date"])
+    assert (crosswalk, athlete, h2h, page) == (day, day, day, day)
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["2001-05-03", " 2001-05-03 ", "2001-05-03T00:00:00", "2001-05-03T00:00:00.000Z", "2001-05-03T00:00:00+02:00"],
+)
+def test_a_day_or_midnight_is_a_date(value):
+    assert P._as_day(value) == datetime.date(2001, 5, 3)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [None, "", "N/A", "<redacted>", "2001-02-30", "0001-11-30", "03-05-2001", "2001-05-03T22:00:00Z", 20010503, {}],
+)
+def test_a_value_that_is_no_day_is_null(value):
+    assert P._as_day(value) is None
+
+
+def test_an_empty_body_has_the_same_date_column():
+    columns = list(P.SCHEMAS["athlete_details"])
+    empty = P.parse_sportality_athlete({}, columns=columns)
+    full = P.parse_sportality_athlete({"athleteData": {"uuid": "u1", "shoots": None}}, columns=columns)
+    assert empty.schema == full.schema and full.schema["birth_date"] == pl.Date
+
+
 def test_personal_data_never_reaches_a_frame_even_when_the_body_is_not_scrubbed():
-    """Birth dates sit in the stats-info row info, the players map, rosters, profiles and head-to-head."""
+    """The real captures: only a player's birth date is kept, and its redacted text is no date."""
     players = P.parse_sportality_stats_info(_load(FULL / "statistics-v2__stats-info__players_summary__qzw34da6jg.json"))
     crosswalk = P.parse_sportality_player_crosswalk(
         _load(FULL / "statistics-v2__stats-info__players_summary__qzw34da6jg.json")
@@ -440,7 +568,8 @@ def test_schema_module_lists_the_returns_schema_columns():
     from sportsdataverse.basketball.dbl.sportality_dtypes import SCHEMAS as DTYPES
 
     assert set(DTYPES) == {e["short"] for e in _endpoints()}
-    r_type = {"str": "character", "int": "integer", "float": "numeric", "bool": "logical", "list[int]": "character"}
+    r_type = {"str": "character", "int": "integer", "float": "numeric", "bool": "logical"}
+    r_type |= {"date": "date", "list[int]": "character"}
     for short, types in DTYPES.items():
         doc = yaml.safe_load((SCHEMAS / f"{short}.yaml").read_text())["columns"]
         assert [c["name"] for c in doc] == list(types), short
