@@ -9,6 +9,7 @@ import time
 import warnings
 from collections.abc import Iterator
 from functools import reduce
+from typing import Any as _Any
 from typing import Literal as _Literal
 from typing import overload as _overload
 from importlib.resources import files as _resource_files
@@ -2878,16 +2879,24 @@ def _clock_secs(clock: pl.Expr) -> pl.Expr:
     return part[0].replace("", "0").cast(pl.Int32) * 60 + part[1].cast(pl.Int32)
 
 
+def _feed_clock(play_id: _Any, value: _Any) -> tuple[int, int, str] | None:
+    """One feed entry as (play number, quarter, clock), or None when it isn't a play, a quarter and a clock."""
+    try:
+        pid, (qtr, clock) = float(play_id), value  # nflverse's play_id and qtr are floats
+        if pid.is_integer() and 0 < pid < 1_000_000 and 0 < int(qtr) < 10 and re.fullmatch(_CLOCK_RE, clock):
+            return int(pid), int(qtr), clock
+    except (TypeError, ValueError, OverflowError):
+        pass
+    return None
+
+
 def _feed_clocks(game_id: int, snap_clocks: dict[int, tuple[int, str]] | None) -> pl.DataFrame:
     """``snap_clocks`` as one row per ESPN play id; an entry that isn't a play, a quarter and a clock is skipped."""
     feed: dict[int, tuple[int, str]] = {}
     for play_id, value in (snap_clocks or {}).items():
-        try:
-            pid, (qtr, clock) = float(play_id), value  # nflverse's play_id and qtr are floats
-            if pid.is_integer() and 0 < pid < 1_000_000 and 0 < int(qtr) < 10 and re.fullmatch(_CLOCK_RE, clock):
-                feed[int(f"{game_id}{int(pid)}")] = (int(qtr), clock)
-        except (TypeError, ValueError, OverflowError):
-            continue
+        entry = _feed_clock(play_id, value)
+        if entry is not None:
+            feed[int(f"{game_id}{entry[0]}")] = entry[1:]
     rows = [(play, qtr, clock) for play, (qtr, clock) in feed.items()]
     return pl.DataFrame(rows, schema={"id": pl.Int64, "_feed_qtr": pl.Int32, "_feed": pl.String}, orient="row")
 
