@@ -1,5 +1,6 @@
 """The home-court and travel terms of ``tools/models/mbb_prediction/site_design.py``, and its recorded result."""
 
+import json
 import math
 from typing import Any
 
@@ -99,3 +100,19 @@ def test_the_pass_mark_needs_all_five_checks(change: dict[str, Any], failed: str
     v = sd.verdict(**{**GOOD, **change})
     assert v["passed"] is (failed is None)
     assert [k for k, ok in v["checks"].items() if not ok] == ([failed] if failed else [])
+
+
+@pytest.mark.parametrize("lg", ["mbb", "wbb"])
+def test_the_recorded_verdict_follows_from_the_recorded_scores(lg: str) -> None:
+    r = json.loads((sd.HERE / f"site_design_{lg}.json").read_text(encoding="utf-8"))
+    slope = r["all_plays"]["calibration_slope"]
+    for v in sd.CANDIDATES:
+        assert r["rule"][v] == sd.verdict(
+            r["all_plays"]["against_today"][v],
+            r["all_plays"]["against_court"][v],
+            {s: x["against_today"][v]["change"] for s, x in r["by_season"].items()},
+            r["unseen_seasons"]["against_today"][v]["change"],
+            abs(slope[v] - 1),
+            abs(slope["today"] - 1),
+        )
+        assert not r["rule"][v]["passed"]

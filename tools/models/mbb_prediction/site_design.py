@@ -25,8 +25,8 @@ rating scale that is off. Its coefficient is dropped. ``K`` is the value of :dat
 2022, each season from the five before it. Frozen in ``site_design_frozen.json``, committed before the check.
 
 **Check.** 2023 to 2026, scored once. 2024 and 2026 are the booster's confirmation and holdout seasons; it was fit on 2023 and 2025. An
-earlier study scored a prior made of site, rest and travel without team strength on 2024 and 2026 (much worse than today's); what
-the terms add to a rated number has not been scored on any season.
+earlier study scored two other priors on 2024 and 2026: site, rest and travel without team strength (much worse than today's), and the same
+with Elo. What the terms add to a rated number has not been scored on any season.
 
 **Pass mark**, per league and candidate, on every play (End Period and End Game rows left out). A range is the paired bootstrap over
 games, 97.5% because each league has two candidates. All five:
@@ -52,6 +52,31 @@ Stages, in order (``--dir`` holds the cache)::
     (commit site_design_frozen.json)
     uv run python tools/models/mbb_prediction/site_design.py check --league mbb                 # -> site_design_mbb.json, once
     uv run python tools/models/mbb_prediction/site_design.py check --league wbb
+    uv run python tools/models/mbb_prediction/site_design.py terms                              # -> site_design_terms.json
+
+``terms`` was added after the check: the same least squares on the check seasons, to see which effects are real. It decides nothing.
+
+Result, 2026-12-26: both candidates fail in both leagues, each on the first two checks and on the unseen seasons. Log loss against
+``today`` over all plays of 2023 to 2026, with its 97.5% range:
+
+=======  ========================  ============================  =============================  =============================
+league   plays                     ``court``                     ``travel``                     ``team_court``
+=======  ========================  ============================  =============================  =============================
+men      8.24M in 22,664 games     +0.00013 (-0.00019, 0.00047)  -0.00000 (-0.00044, 0.00043)   +0.00023 (-0.00021, 0.00068)
+women    8.09M in 21,948 games     +0.00045 (-0.00008, 0.00101)  +0.00044 (-0.00013, 0.00105)   +0.00034 (-0.00014, 0.00083)
+=======  ========================  ============================  =============================  =============================
+
+Every range against ``today`` rules out the gain of 0.0005 the rule asks for. Against ``court`` the travel terms alone change it by
+-0.00013 (-0.00050, 0.00021) for men and -0.00001 (-0.00043, 0.00043) for women.
+
+Distance matters, but too little to show in a live number. An away team 1,000 km from home loses more than one playing at home by about
+1.3 points for men in the fit seasons and 1.4 in the check seasons; for women by 1.5 and 0.6. For men the travel terms improve the
+pregame number alone, by 0.00082 (0.00022 to 0.00142). That was described and not tested, so it is a lead for new games, not a finding.
+
+Nor is the live number missing a home edge of its own, which would have called for the site as an input to the booster. In the
+last ten minutes home teams win 0.1 to 0.5 in a hundred less often than it says, in both leagues. The women's starts too high:
+home teams win 1.3 in a hundred less often than it says at the opening play (standard error 0.3), although their margins at home
+are above the shipped constant. A larger constant raises it further, and makes it worse.
 """
 
 from __future__ import annotations
@@ -75,6 +100,7 @@ from tools.models.mbb_prediction import train_in_game_wp as wp  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 FROZEN = HERE / "site_design_frozen.json"
+TERMS_FILE = HERE / "site_design_terms.json"
 FIT = (2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2022)
 CHECK = (2023, 2024, 2025, 2026)
 UNSEEN = (2024, 2026)
@@ -268,6 +294,37 @@ def fit(cache: Path) -> dict[str, Any]:
     return out
 
 
+def with_errors(g: pl.DataFrame, terms: tuple[str, ...]) -> dict[str, list[float]]:
+    """:func:`coefficients`, each with its standard error clustered by date."""
+    b = coefficients(g, terms)
+    d = g.with_columns((~pl.col("neutral_site")).cast(pl.Float64).alias("home"))
+    x = d.select(list(b)).to_numpy()
+    left = (d["margin"] - d["base"]).to_numpy() - x @ np.array(list(b.values()))
+    _, day = np.unique(d["date"].to_numpy(), return_inverse=True)
+    score = np.zeros((int(day.max()) + 1, x.shape[1]))
+    np.add.at(score, day, x * left[:, None])
+    bread = np.linalg.inv(x.T @ x)
+    se = np.sqrt(np.diag(bread @ (score.T @ score) @ bread))
+    return {name: [round(v, 4), round(float(e), 4)] for (name, v), e in zip(b.items(), se, strict=True)}
+
+
+def terms_by_period(cache: Path) -> dict[str, Any]:
+    """Each term with its standard error in the fit and the check seasons, and the home-court constant season by season."""
+    out: dict[str, Any] = {}
+    for lg in ideas.LEAGUES:
+        shipped = ideas.get_constants(ideas.LEAGUES[lg]).hfa
+        years = {s: season_games(lg, s, cache) for s in (*FIT, *CHECK)}
+        fit_games, check_games = (pl.concat([years[s] for s in ss]) for ss in (FIT, CHECK))
+        court = {s: with_errors(g, ())["home"] for s, g in years.items()}
+        out[lg] = {
+            "fit": with_errors(fit_games, TERMS),
+            "check": with_errors(check_games, TERMS),
+            "home_court_shipped": shipped,
+            "home_court_by_season": {str(s): [round(shipped + b, 2), round(e, 2)] for s, (b, e) in court.items()},
+        }
+    return out
+
+
 # ------------------------------------------------------------------------------------------ check
 def paired(a: pl.DataFrame, b: pl.DataFrame, seed: int = 0) -> dict[str, Any]:
     """``a`` less ``b``, log loss per play on the same games and plays, with the 97.5% bootstrap range over games."""
@@ -306,8 +363,7 @@ def _live(lg: str, season: int, cache: Path, frozen: dict[str, Any], records: pl
     booster = _load_wp_artifact(ideas.LEAGUES[lg])["booster"]
     g = with_own_court(season_games(lg, season, cache), records, frozen["shrink"])
     add = shifts(g, frozen)
-    keep = ["game_id", "season", "neutral_site", *TERMS]
-    pregame = g.select(keep).with_columns(
+    pregame = g.select("game_id", "season", "neutral_site").with_columns(
         pl.Series(v, _logit(norm.cdf(k * (g["base"] + add[v]).to_numpy() / c.margin_sd))) for v in add.columns
     )
     plays = season_plays(lg, season, cache)
@@ -418,7 +474,7 @@ def check(lg: str, cache: Path) -> dict[str, Any]:
 # ----------------------------------------------------------------------------------------- stages
 def main() -> None:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    ap.add_argument("stage", choices=("cache", "fit", "check"))
+    ap.add_argument("stage", choices=("cache", "fit", "check", "terms"))
     ap.add_argument("--dir", type=Path, default=Path("site_design_cache"))
     ap.add_argument("--league", choices=list(ideas.LEAGUES), default="mbb")
     ap.add_argument("--season", type=int, default=2026)
@@ -434,12 +490,15 @@ def main() -> None:
                 args.league, args.season, season_plays(args.league, args.season, args.dir).height, "plays", flush=True
             )
         return
-    target = FROZEN if args.stage == "fit" else HERE / f"site_design_{args.league}.json"
+    target = {"fit": FROZEN, "terms": TERMS_FILE}.get(args.stage, HERE / f"site_design_{args.league}.json")
     if target.exists():
         sys.exit(f"{target.name} exists: the numbers are frozen, and the check seasons are scored once")
     if args.stage == "check" and not ideas._committed(FROZEN):
         sys.exit(f"commit {FROZEN.name} before the check")
-    result = fit(args.dir) if args.stage == "fit" else check(args.league, args.dir)
+    if args.stage == "check":
+        result = check(args.league, args.dir)
+    else:
+        result = fit(args.dir) if args.stage == "fit" else terms_by_period(args.dir)
     target.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(target)
 
