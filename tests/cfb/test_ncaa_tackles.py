@@ -6,7 +6,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_ncaa_tackles import _supplement_tackles, _unique
+from sportsdataverse.cfb.cfb_ncaa_tackles import _matching_clock, _supplement_tackles, _unique
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _norm_player_name
 
 
@@ -45,3 +45,12 @@ def test_auburn_repeated_carries_cannot_be_joined_by_situation():
     plays, ncaa, _ = _game(2)
     assert not _unique(plays.to_dicts(), True)
     assert not _unique(ncaa.to_dicts(), False)
+
+
+def test_padded_minutes_agree_but_distinct_clocks_do_not():
+    plays, ncaa, roster = _game(3)  # 401520251, Florida vs Charlotte
+    assert (ncaa["clock"].item(), plays["clock.displayValue"].item()) == ("05:49", "5:49")
+    out = _supplement_tackles(plays, ncaa, roster, _norm_player_name)
+    assert out["solo_tackle_1_player_id"].item() == 4687513
+    plays, ncaa, _ = _game(2)  # Auburn, 10:17 vs 10:14
+    assert not _matching_clock(ncaa["clock"][0], plays["clock.displayValue"][0])

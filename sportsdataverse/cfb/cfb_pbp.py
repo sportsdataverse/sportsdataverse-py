@@ -4879,6 +4879,22 @@ def _restore_ot_reply(df: pl.DataFrame, summary: list | None) -> tuple[pl.DataFr
         .alias(key)
         for key in ("homeScore", "awayScore")
     )
+    # Only the score moved, so the timeout charges and their order are intact.
+    # It spends no timeout. Its start and end balances are those just before
+    # the reply, including when the reply opens with a timeout (401525529).
+    moved = pl.col("id") == df["id"][events[-1]]
+    home = pl.col("start.homeTeamTimeouts").shift(-1)
+    away = pl.col("start.awayTeamTimeouts").shift(-1)
+    counts = {}
+    for edge in ("start", "end"):
+        has_ball = pl.col(f"{edge}.pos_team.id") == pl.col("homeTeamId")
+        counts[f"{edge}.homeTeamTimeouts"] = home
+        counts[f"{edge}.awayTeamTimeouts"] = away
+        counts[f"{edge}.posTeamTimeouts"] = pl.when(has_ball).then(home).otherwise(away)
+        counts[f"{edge}.defPosTeamTimeouts"] = pl.when(has_ball).then(away).otherwise(home)
+    ordered = ordered.with_columns(
+        pl.when(moved).then(value).otherwise(pl.col(key)).alias(key) for key, value in counts.items()
+    )
     periods = [6 if drive[i] in ids[2:] and i >= ot[0] else labels[i] for i in order]
     return ordered, pl.Series("period", periods, dtype=df.schema["period.number"])
 
@@ -5503,13 +5519,10 @@ def _opening_ot_offense() -> pl.Expr:
     """
     period = pl.col("period.number")
     snap = ((period >= 5) & ~pl.col("type.text").is_in(_OT_NOT_A_SNAP)).fill_null(False)
-    first = pl.when(snap).then(pl.struct("period.number", "start.pos_team.id")).backward_fill()
-    return pl.when(
-        (pl.col("type.text") == "Timeout")
-        & (period == 5)
-        & (snap.cast(pl.Int64).cum_sum() == 0)
-        & (first.struct.field("period.number") == period)
-    ).then(first.struct.field("start.pos_team.id"))
+    first = pl.col("start.pos_team.id").filter(snap & (period == 5)).first()
+    return pl.when((pl.col("type.text") == "Timeout") & (period == 5) & (snap.cast(pl.Int64).cum_sum() == 0)).then(
+        first
+    )
 
 
 def _resolve_play_teams(plays: pl.DataFrame, init: dict, scoring_plays: list[dict] | None) -> pl.DataFrame:
@@ -5567,18 +5580,20 @@ def _resolve_play_teams(plays: pl.DataFrame, init: dict, scoring_plays: list[dic
         .with_columns(
             # Leave start.team.id and the caller in the text intact for timeout accounting.
             pl.coalesce(_opening_ot_offense(), pl.col("start.pos_team.id")).alias("start.pos_team.id"),
-            pl.coalesce(_opening_ot_offense(), pl.col("end.team.id")).alias("end.pos_team.id"),
+            pl.coalesce(_opening_ot_offense(), pl.col("end.team.id")).alias("_ot_end"),
         )
         .with_columns(
             pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
             .then(init["awayTeamId"])
             .otherwise(init["homeTeamId"])
             .alias("start.def_pos_team.id"),
-            pl.when(pl.col("end.pos_team.id") == init["homeTeamId"])
+            pl.when(pl.col("_ot_end") == init["homeTeamId"])
             .then(init["awayTeamId"])
             .otherwise(init["homeTeamId"])
             .alias("end.def_pos_team.id"),
+            pl.col("_ot_end").alias("end.pos_team.id"),
         )
+        .drop("_ot_end")
         .with_columns(
             pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
             .then(pl.col("homeTeamName"))

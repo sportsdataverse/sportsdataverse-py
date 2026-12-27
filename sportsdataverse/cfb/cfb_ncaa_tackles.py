@@ -50,6 +50,15 @@ _ESPN = {
 _Row = dict[str, Any]
 
 
+def _matching_clock(ncaa: str | None, espn: str | None) -> bool:
+    """The NCAA feed sometimes pads minutes and sometimes omits the clock."""
+    if not ncaa:
+        return True
+    pattern = r"([0-9]{1,2}):([0-5][0-9])"
+    left, right = re.fullmatch(pattern, ncaa), re.fullmatch(pattern, espn or "")
+    return left is not None and right is not None and int(left[1]) == int(right[1]) and left[2] == right[2]
+
+
 def _display(name: str | None) -> str | None:
     """Require both parts of a name. Never expand initials or infer team tackles."""
     if not name:
@@ -136,7 +145,7 @@ def _supplement_tackles(
             continue
         if any(n[c] for c in ("no_play", "penalty_flag", "is_fumble", "is_turnover", "is_touchdown")):
             continue
-        if n["clock"] and n["clock"] != e["clock.displayValue"]:
+        if not _matching_clock(n["clock"], e["clock.displayValue"]):
             continue
         names = [_display(n["tackler_1"])]
         if n["tackler_2"]:

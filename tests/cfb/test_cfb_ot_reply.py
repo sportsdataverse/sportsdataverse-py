@@ -45,6 +45,16 @@ def test_recover_the_actual_reply_when_the_first_teams_touchdown_was_filed_last(
     assert ot["start.homeScore"].to_list() == [20] * 6 + [28] * 3
     assert ot["start.awayScore"].to_list() == [20] * 9
     assert ot["pos_score_diff_start"].to_list() == [0] * 6 + [-8] * 3
+    # Clemson spends its timeout before the score. Miami's comes after it.
+    assert ot["start.homeTeamTimeouts"].to_list() == [1] * 7 + [0] * 2
+    assert ot["end.homeTeamTimeouts"].to_list() == [1] * 6 + [0] * 3
+    assert ot["start.awayTeamTimeouts"].to_list() == [1] * 4 + [0] * 5
+    assert ot["end.awayTeamTimeouts"].to_list() == [1] * 3 + [0] * 6
+    for edge in ("start", "end"):
+        assert ot[f"{edge}.posTeamTimeouts"][5] == 1
+        assert ot[f"{edge}.defPosTeamTimeouts"][5] == 0
+    assert ot["start.defPosTeamTimeouts"][6] == 1
+    assert ot["end.defPosTeamTimeouts"][6] == 0
     # The completion at the 3 and the touchdown share a drive even though
     # ESPN assigned only the score to period 6.
     for suffix in ("", "_naive"):
