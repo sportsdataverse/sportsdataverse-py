@@ -212,10 +212,10 @@ def score(seasons: pl.DataFrame, targets: range) -> bool:
     return passed
 
 
-def birth_dates() -> pl.DataFrame:
-    """``player_id`` and ``birth_date`` of every skater since 2009-10, from the league's bios report, 100 a request."""
+def bios(first: int, last: int) -> pl.DataFrame:
+    """The league's bios report of every skater of the seasons ``first`` to ``last``, 100 a request."""
     # The host answers 400 (CANONICAL_ORDER) unless the parameters and the season bounds come in this order.
-    seasons = f"seasonId<={HOLD.stop - 2}{HOLD.stop - 1} and seasonId>=20092010"
+    seasons = f"seasonId<={last - 1}{last} and seasonId>={first - 1}{first}"
     pages: list[pl.DataFrame] = []
     while not pages or pages[-1].height == 100:
         page = nhl_stats_rest_skater_report(
@@ -227,9 +227,14 @@ def birth_dates() -> pl.DataFrame:
             sort='[{"property":"playerId","direction":"ASC"}]',
             cayenneExp=f"gameTypeId=2 and {seasons}",
         )
-        pages.append(page.select("player_id", pl.col("birth_date").str.to_date()))
+        pages.append(page.select("player_id", "skater_full_name", "position_code", "birth_date"))
         time.sleep(0.5)
     return pl.concat(pages)
+
+
+def birth_dates() -> pl.DataFrame:
+    """``player_id`` and ``birth_date`` of every skater since 2009-10."""
+    return bios(2010, HOLD.stop - 1).select("player_id", pl.col("birth_date").str.to_date())
 
 
 def age_residuals(seasons: pl.DataFrame, targets: range, births: pl.DataFrame) -> None:

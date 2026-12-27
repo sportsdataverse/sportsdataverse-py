@@ -57,6 +57,35 @@ The held-out seasons were scored twice. In the first run the grid stopped at 5 h
 value for hits sat on that edge; forward hits then lost to the plain three-season rate. The grid was widened because
 of the edge, and the table is the second run.
 
+### Beside a public projection
+
+[Scott Cullen](https://scottcullenhockey.substack.com), a hockey analyst, publishes a projection each September. His
+posts invite readers to copy the spreadsheet and use the numbers, so `tools/compare_nhl_projection.py` can read it. Only
+the scores are kept here, not his numbers. This is a comparison: nothing was fitted on it, and it covers seasons
+the table above had already used.
+
+Typical miss (root mean squared error) over 2023-24 to 2025-26, on the skaters both projected. He lists the 400 or so he
+expects to score most. A gap within two standard errors is a tie.
+
+| | Everyone both projected: ours | His | Better | Last season's 250 top scorers: ours | His | Better |
+|---|---|---|---|---|---|---|
+| Skater seasons | 1,154 | | | 737 | | |
+| Points a game | 0.159 | 0.157 | tie | 0.167 | 0.166 | tie |
+| Points | 17.0 | 15.8 | his | 17.2 | 16.5 | tie |
+| Goals | 7.7 | 7.5 | tie | 7.9 | 7.9 | tie |
+| Assists | 11.3 | 10.7 | his | 11.6 | 11.3 | tie |
+| Games | 20.8 | 17.1 | his | 15.5 | 14.2 | his |
+| Shots on goal | 49.2 | 48.5 | tie | 45.2 | 48.5 | ours |
+| Hits | 31.8 | 30.9 | tie | 28.6 | 29.8 | tie |
+| Blocked shots | 22.9 | 20.2 | his | 18.7 | 18.7 | tie |
+
+On how well a skater produces when he plays, the two are level. **The difference is games.** An analyst in September
+can know who is hurt, who has retired and who has a place in the lineup; the weighted average only knows the past. His own
+choice of whom to list helps him too, so the second group, which neither projection picked, is the fairer one. There the
+points are a tie. Both miss in opposite directions: ours runs 5 points low over a season and his 5 high.
+
+So the next gain in totals is a better games projection, not better rates.
+
 ## Step 2: age (planned)
 
 The average does not know how old a player is, and it shows. On the tuning seasons, actual minus projected rate, in

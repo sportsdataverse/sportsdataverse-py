@@ -1018,6 +1018,8 @@ elh:
 # --- the shared HockeyTech core (docs/docs/reference/subpackages/hockeytech.md) ---
 hockeytech:
   enrich_pbp: {df: {$call: hockeytech._parsers.parse_pbp, args: {payload: {$call: hockeytech.hockeytech_api, args: {league: pwhl, feed: statviewfeed, view: gameCenterPlayByPlay, params: {game_id: 2, league_id: ""}}}, pbp_style: hockeytech_a, game_id: 2}}, league: pwhl, game_id: 2}  # 123 rows x 101 cols
+  hockey_player_crosswalk: {seasons: [2026], leagues: [ahl, echl]}  # 2429 rows x 12 cols
+  hockey_league_overlap: {crosswalk: {$call: hockeytech.hockey_player_crosswalk, args: {seasons: [2026], leagues: [ahl, echl]}}}  # 1 row x 7 cols
 
 # --- the win-expectancy harness (docs/docs/reference/subpackages/wexp.md). The pbp-, line- and array-fed
 # functions are hand_authored schemas: their inputs need a rename or a filter these calls cannot express.
