@@ -268,7 +268,7 @@ One row per Division I team -- see the mbb core for the full contract.
 | `conf_tourney_title_prob` | Float64 | Share of sims winning the conference tournament (a played final is certain). Ineligible teams play it too, so this can differ from auto_bid_prob. |
 | `auto_bid_prob` | Float64 | Share of sims holding the conference's auto-bid: the tournament champion, or the runner-up when the champion is ineligible. |
 | `at_large_prob` | Float64 | Share of sims with an at-large bid. |
-| `bid_prob` | Float64 | Share of sims in the 68-team field (auto_bid_prob + at_large_prob). |
+| `bid_prob` | Float64 | Share of sims in the field, 68 teams or 76 from 2027 (auto_bid_prob + at_large_prob). |
 | `seed_mean` | Float64 | Mean seed line over the sims with a bid; null when never in the field. |
 | `seed_1_prob` | Float64 | Share of all sims with a 1 seed (unconditional; the 16 lines sum to bid_prob). |
 | `seed_2_prob` | Float64 | Share of all sims with a 2 seed (unconditional; the 16 lines sum to bid_prob). |
@@ -290,7 +290,7 @@ One row per Division I team -- see the mbb core for the full contract.
 | `reach_e8_prob` | Float64 | Share of all sims in which the team reaches the Elite Eight (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
 | `reach_f4_prob` | Float64 | Share of all sims in which the team reaches the Final Four (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
 | `reach_final_prob` | Float64 | Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
-| `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. The real first and second rounds are at the top-16 seeds' home courts, so the top seeds' odds run a little low. |
+| `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the opening games, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. The real first and second rounds are at the top-16 seeds' home courts, so the top seeds' odds run a little low. |
 | `n_sims` | Int64 | Simulated seasons. |
 
 **Example**

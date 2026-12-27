@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–simulate_game"
-sidebar_label: "Models and calculators: mbb_draft–simulate_game"
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to"
+sidebar_label: "Models and calculators: mbb_draft–score_to"
 sidebar_position: 16
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–simulate_game — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–simulate_game
+# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to
 
 ### mbb_draft_projection {#mbb_draft_projection}
 
@@ -342,7 +342,7 @@ Loads the released ESPN schedule and team box, rates every team on the games str
 before `as_of_date`, and runs
 `~sportsdataverse.mbb.mbb_college_season.simulate_season`: the remaining regular
 season, the regular-season conference titles, every unfinished conference tournament
-(the auto-bid), and the 68-team field and its seeds, `n_sims` times from
+(the auto-bid), and the season's field and its seeds, `n_sims` times from
 `numpy.random.default_rng(seed)`. The same arguments give the same table.
 
 **Parameters**
@@ -359,7 +359,7 @@ season, the regular-season conference titles, every unfinished conference tourna
 
 **Returns**
 
-One row per Division I team: current and projected overall and conference W-L, the projected conference standing (`proj_conf_win_pct_rank`, 1 best within the conference), `reg_season_title_prob` (co-champions count), `conf_tourney_title_prob`, `auto_bid_prob` (the champion's, or the runner-up's when the champion is ineligible), `at_large_prob`, `bid_prob`, `seed_mean` (over sims with a bid), `seed_1_prob` .. `seed_16_prob`, and the chance to reach each NCAA tournament round, `reach_s16_prob` .. `reach_final_prob` and `champion_prob` (each sim's field plays the First Four and the 64-team bracket, seeded on the S-curve).
+One row per Division I team: current and projected overall and conference W-L, the projected conference standing (`proj_conf_win_pct_rank`, 1 best within the conference), `reg_season_title_prob` (co-champions count), `conf_tourney_title_prob`, `auto_bid_prob` (the champion's, or the runner-up's when the champion is ineligible), `at_large_prob`, `bid_prob`, `seed_mean` (over sims with a bid), `seed_1_prob` .. `seed_16_prob`, and the chance to reach each NCAA tournament round, `reach_s16_prob` .. `reach_final_prob` and `champion_prob` (each sim's field plays its opening games and the 64-team bracket, seeded on the S-curve).
 
 | col_name | type | description |
 |---|---|---|
@@ -384,7 +384,7 @@ One row per Division I team: current and projected overall and conference W-L, t
 | `conf_tourney_title_prob` | Float64 | Share of sims winning the conference tournament (a played final is certain). Ineligible teams play it too, so this can differ from auto_bid_prob. |
 | `auto_bid_prob` | Float64 | Share of sims holding the conference's auto-bid: the tournament champion, or the runner-up when the champion is ineligible. |
 | `at_large_prob` | Float64 | Share of sims with an at-large bid. |
-| `bid_prob` | Float64 | Share of sims in the 68-team field (auto_bid_prob + at_large_prob). |
+| `bid_prob` | Float64 | Share of sims in the field, 68 teams or 76 from 2027 (auto_bid_prob + at_large_prob). |
 | `seed_mean` | Float64 | Mean seed line over the sims with a bid; null when never in the field. |
 | `seed_1_prob` | Float64 | Share of all sims with a 1 seed (unconditional; the 16 lines sum to bid_prob). |
 | `seed_2_prob` | Float64 | Share of all sims with a 2 seed (unconditional; the 16 lines sum to bid_prob). |
@@ -406,7 +406,7 @@ One row per Division I team: current and projected overall and conference W-L, t
 | `reach_e8_prob` | Float64 | Share of all sims in which the team reaches the Elite Eight (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
 | `reach_f4_prob` | Float64 | Share of all sims in which the team reaches the Final Four (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
 | `reach_final_prob` | Float64 | Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
-| `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. |
+| `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the opening games, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. |
 | `n_sims` | Int64 | Simulated seasons. |
 
 **Example**
@@ -418,7 +418,7 @@ odds = mbb_season_projections(2024, as_of_date=datetime.date(2024, 2, 1), n_sims
 
 # Pipeline next step (one line)
 
-odds.sort("bid_prob", descending=True).head(68)
+odds.sort("bid_prob", descending=True).head(76)
 ```
 
 ### mbb_season_sim {#mbb_season_sim}
@@ -440,7 +440,7 @@ Monte Carlo the remaining schedule: expected wins + title odds.
 
 **Returns**
 
-One row per team: `season, team_id, exp_wins` (mean simulated total wins), `playoff_prob` (share of sims finishing in the top 68 win totals -- a field-size proxy, ties broken by `adj_em`) and `conf_title_prob` (share of sims with the most wins among conference members; ties count for every tied team; null without a `conference` column).
+One row per team: `season, team_id, exp_wins` (mean simulated total wins), `playoff_prob` (share of sims finishing in the top win totals, as many as the season's NCAA field takes: 68, 76 from 2027 -- a proxy, ties broken by `adj_em`) and `conf_title_prob` (share of sims with the most wins among conference members; ties count for every tied team; null without a `conference` column).
 
 No returns table is published for this function: no capture: it needs a remaining schedule whose every team has a ratings row, and the package schedule also carries non-Division I opponents the ratings do not rate (KeyError naming them); filter the schedule to rated teams first.
 
@@ -1230,32 +1230,4 @@ from sportsdataverse.mbb.mbb_ncaa_models import score_to_tuple
 
 score_to_tuple("55-68")   # (55, 68)
 score_to_tuple("garbage")  # (0, 0)
-```
-
-### simulate_game {#simulate_game}
-
-`simulate_game(home_em: 'float', away_em: 'float', neutral: 'bool', rng: 'np.random.Generator', *, league: 'str' = 'mens') -> 'bool'`
-
-Sample one game outcome: margin `~ Normal(exp_margin, margin_sd)`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `home_em` | `float` |  | Home team's adjusted efficiency margin. |
-| `away_em` | `float` |  | Away team's adjusted efficiency margin. |
-| `neutral` | `bool` |  | True for a neutral-site game. |
-| `rng` | `Generator` |  | A seeded `numpy.random.Generator` (caller owns determinism). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
-
-**Returns**
-
-True if the home team wins the sampled game.
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse.mbb.mbb_season_sim import simulate_game
-simulate_game(20.0, 5.0, False, np.random.default_rng(0))
 ```

@@ -403,7 +403,7 @@ pos_class_to_score("WF")
 
 ### project_bracket {#project_bracket}
 
-`project_bracket(resume: 'pl.DataFrame', auto_bids: 'set[str]', *, league: 'str' = 'mens', field_size: 'int' = 68) -> 'pl.DataFrame'`
+`project_bracket(resume: 'pl.DataFrame', auto_bids: 'set[str]', *, league: 'str' = 'mens', field_size: 'int | None' = None) -> 'pl.DataFrame'`
 
 Select and seed a tournament field from a per-team résumé frame.
 
@@ -413,19 +413,19 @@ Select and seed a tournament field from a per-team résumé frame.
 |---|---|---|---|
 | `resume` | `DataFrame` |  | One row per (season, team_id) with `adj_em_z, sos, wab, quad1_w`: the frame `mbb_strength_of_schedule()` or `wbb_strength_of_schedule()` returns. With its `eligible` column, teams barred from the tournament are left out of the field. |
 | `auto_bids` | `set[str]` |  | `team_id` set of conference auto-bid teams (see `~sportsdataverse.mbb.mbb_college_season.conference_auto_bids`); always in the field. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (kept for shim parity; the blend is league-agnostic). |
-| `field_size` | `int` | `68` | Tournament field size (68). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. It picks the season's field size; the blend is league-agnostic. |
+| `field_size` | `int \| None` | `None` | Tournament field size. `None` (default) is the season's own: men 65 teams from 2001, 68 from 2011 and 76 from 2027; women 64 through 2021, 68 from 2022 and 76 from 2027. |
 
 **Returns**
 
-One row per input team: `season, team_id, resume_score, projected_seed` (1-16, null outside the field; in a 68-team field the last four at-large teams and the four worst auto-bids share First Four slots, so every line has four slots), `at_large_prob` (logistic in `resume_score` centered on the selection cutoff -- every selected at-large clears 0.5), `auto_bid`, `at_large_rank` (1 = the best résumé without an auto-bid; null for auto-bids), `bid` (exactly `field_size` true, or every scored team when there are fewer). A team that is not eligible, or whose résumé is still incomplete (no Division I game yet), is not scored: null numbers and no bid, last in its season.
+One row per input team: `season, team_id, resume_score, projected_seed` (1-16, null outside the field; the lowest at-large and auto-bid teams share a slot with their opening-game opponent, four of each kind in a 68-team field and 12 in a 76-team field, so every line has four slots), `at_large_prob` (logistic in `resume_score` centered on the selection cutoff -- every selected at-large clears 0.5), `auto_bid`, `at_large_rank` (1 = the best résumé without an auto-bid; null for auto-bids), `bid` (exactly `field_size` true, or every scored team when there are fewer). A team that is not eligible, or whose résumé is still incomplete (no Division I game yet), is not scored: null numbers and no bid, last in its season.
 
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season, named by its end year (2024 is 2023-24). |
 | `team_id` | String | ESPN team id (Utf8). |
 | `resume_score` | Float64 | Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over the scored teams. Null for a team that is not eligible or has no Division I game yet. |
-| `projected_seed` | Int64 | Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four in pairs, so every line has four slots. Null outside the field. |
+| `projected_seed` | Int64 | Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field. |
 | `at_large_prob` | Float64 | At-large probability: a logistic in resume_score centered midway between the last at-large team in and the first out. |
 | `auto_bid` | Boolean | True for a scored team the caller listed in auto_bids. |
 | `at_large_rank` | Int64 | Order among scored teams without an auto-bid, by resume_score (1 = best). Null for auto-bids and unscored teams. |
@@ -647,10 +647,10 @@ One row per Division I team -- see the mbb core for the full contract.
 | `auto_bid` | Boolean | Holds the conference's auto-bid: the conference-tournament champion, or before the final the conference leader still alive. |
 | `conf_champion` | Boolean | True when the conference-tournament final has been played and this team holds the auto-bid (the runner-up when the champion is ineligible). |
 | `at_large_rank` | Int64 | Order among eligible teams without an auto-bid, by resume_score (1 = best). Null for auto-bids and ineligible teams. |
-| `bid` | Boolean | In the projected 68-team field. |
-| `projected_seed` | Int64 | Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four in pairs, so every line has four slots. Null outside the field. |
+| `bid` | Boolean | In the projected field (68 teams; 76 from 2027). |
+| `projected_seed` | Int64 | Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field. |
 | `at_large_prob` | Float64 | At-large probability: a logistic in resume_score centered midway between the last at-large team in and the first out. |
-| `bubble` | String | last_four_byes (at-large ranks 29-32 with 36 at-large slots), last_four_in (33-36), first_four_out (37-40), next_four_out (41-44); null otherwise. |
+| `bubble` | String | last_four_byes (the last four at-large teams that skip the opening games), last_four_in, first_four_out, next_four_out; null otherwise. With 36 at-large slots of 68 those are at-large ranks 29-32, 33-36, 37-40 and 41-44; with 44 of 76, 29-32, 41-44, 45-48 and 49-52 (33-40 also play an opening game). |
 
 **Example**
 

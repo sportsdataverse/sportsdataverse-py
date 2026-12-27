@@ -542,10 +542,10 @@ havoc.sort("havoc_per_game_rank").select(
 
 `cfb_playoff_seeds(standings: 'FrameLike', rankings: 'FrameLike | None' = None, playoff_seeds: 'int' = 12, *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`
 
-Assign College Football Playoff seeds (12-team straight seeding, by season).
+Assign College Football Playoff seeds (12 teams, by season).
 
-Two selection rules, picked by `season`; both seed the field straight by ranking order (no champion bump
-to the top four):
+Two selection rules, picked by `season`. The field is seeded straight by ranking order, except in 2024, when the
+four highest-ranked conference champions took seeds 1 to 4 (and the first-round byes):
 
 * **2026+** (`season=None` or `>= 2026`, the current rule): the ACC,
   Big Ten, Big 12 and SEC champions are in regardless of ranking; so is
@@ -557,7 +557,8 @@ to the top four):
   champions are guaranteed inclusion, the rest is at-large.
 
 An automatic qualifier ranked outside the top `playoff_seeds` displaces the lowest-ranked at-large team
-and takes the lowest seed. Conference names match both cfbd and short spellings (e.g. `"American
+and takes the lowest seed (in 2024, unless it is one of the four champions on top).
+Conference names match both cfbd and short spellings (e.g. `"American
 Athletic"` / `"American"`).
 
 When `rankings` is None the ordering falls back to the standings tiebreaker metrics — `win_pct` desc,
@@ -565,7 +566,7 @@ then `sov`, `sos`, `pd` desc, then team name (documented deterministic fallback;
 is the intended input). Notre Dame's "ranked inside the field" test reads its committee `rank` when
 `rankings` is given, else its position in that ordering.
 
-Differs from cfbseedR's selection rule (`autobid`) in one place: without `rankings` cfbseedR gives
+Differs from cfbseedR (0.3.0) in two places: it seeds 2024 straight too, and without `rankings` cfbseedR gives
 Notre Dame no bid. Both match Notre Dame as `"Notre Dame"` or
 `"87"`, and cfbseedR's `cfb_standings()` keys the rule by a `season`-keyed input as
 `cfb_standings` does here; its `cfb_simulations()` takes an explicit `autobid` (default
