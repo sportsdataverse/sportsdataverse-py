@@ -527,11 +527,15 @@ jobs:
     # run 51961746033, but shard 10 got the slow NFL and CFB rows (up to 310 s each) and hit the 45-min
     # limit with 3 rows left. Replaying those per-row times through the split puts the slowest shard at
     # 32 min with 14 shards, so the matrix went to 14. The timeout is unchanged.
+    # 2026-12-27: 1,897 rows on run 52126216455. The split is by position, so the slow rows still land
+    # unevenly: 12 shards took 18-34 min, shard 6 took 43, and shard 8 hit the 45-min limit after 120 of its
+    # 135 rows, all killed (seven football rows there take 100-343 s each). It needed about 51 min. Each row has
+    # its own limit in run_mutants.py, so the job limit only has to end a stuck runner: 45 -> 75.
     name: mutation registry (${{ matrix.shard }}/${{ strategy.job-total }})
     # `schedule` fires on the default branch only: a devel-* topic branch gets its full run by dispatch.
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.coverage_only) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
