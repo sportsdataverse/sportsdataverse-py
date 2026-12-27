@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1381,
+      "value": 1383,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -1770,6 +1770,8 @@
       "tools/pr_preflight.py",
       "tools/preview_worktrees.py",
       "tools/quality_scoreboard.py",
+      "tools/validation/box_audit.py",
+      "tools/validation/box_audit_summary.py",
       "tools/validation/cfb_ratings_conformal.py",
       "tools/validation/checks/boundary_leakage.py",
       "tools/validation/checks/constant_column.py",
@@ -1786,7 +1788,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,381 explicit mypy targets, including 1,318 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,383 explicit mypy targets, including 1,318 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

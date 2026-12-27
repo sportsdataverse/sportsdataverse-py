@@ -99,6 +99,7 @@ from sportsdataverse.nba.nba_game_page import game_regulation_periods, shot_coor
 from sportsdataverse.nba.nba_game_splits import player_game_splits, team_game_splits
 from sportsdataverse.nba.nba_second_chance import _SC_COLUMNS
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
+from tools.validation import box_audit
 from tools.validation.checks._parity_floors import grade, refresh
 
 CHECK = "boxscore_parity_bball"
@@ -338,6 +339,8 @@ def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     Returns:
         :func:`measure`'s rates; empty when no ESPN box is under the data root.
     """
+    if folder := os.environ.get("SDV_BOX_AUDIT_DIR"):
+        box_audit.start_source(Path(folder), "ESPN " + league)
     seasons = sorted(pbp.get_column("season").unique().to_list())
     team_box = read_box(league, "team_box", seasons)
     player_box = read_box(league, "player_box", seasons)
@@ -350,6 +353,30 @@ def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     graded = [
         None if box is None else sample(box, league).filter(c("game_date") <= cutoff) for box in (team_box, player_box)
     ]
+    if folder:
+        for level, ours, box in zip(("team", "player"), (team, player), graded, strict=True):
+            if box is None:
+                continue
+            with box_audit.optional_detail(league, level):
+                if level == "player":
+                    # A DNP can have a zero line in the derived splits too. Never
+                    # drop an unknown player or a conflicting played/DNP identity.
+                    dnp = box.filter(c("did_not_play")).select(_PLAYER_KEY)
+                    box = box.filter(~c("did_not_play").fill_null(False))
+                    dnp = dnp.join(box.select(_PLAYER_KEY), on=_PLAYER_KEY, how="anti")
+                    ours = ours.join(dnp, on=_PLAYER_KEY, how="anti")
+                mapping = STATS["espn_" + level]
+                keys = {"game_id": "game_id", "team_id": "team_id"}
+                if level == "player":
+                    keys["player_id"] = "athlete_id"
+                box_audit.review(
+                    Path(folder),
+                    "ESPN " + league,
+                    level,
+                    ours.select(**keys, **{s: a for s, (a, _) in mapping.items()}),
+                    box.select(**keys, **{s: b for s, (_, b) in mapping.items()}),
+                    list(mapping),
+                )
     return measure(team, player, *graded)
 
 
@@ -387,6 +414,8 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     def skipped(why: str) -> list[Finding]:
         return [Finding(CHECK, Severity.WARN, ctx.domain, dataset, f"GoP box parity skipped: {why}")]
 
+    if folder := os.environ.get("SDV_BOX_AUDIT_DIR"):
+        box_audit.start_source(Path(folder), "ESPN " + league)
     fp = floor_path(dataset)
     missing = [col for col in pbp_columns(league) if col not in frame.columns]
     if not fp.exists() or missing:

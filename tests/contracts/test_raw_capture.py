@@ -831,7 +831,8 @@ def test_known_missing_games_are_the_only_ones_excused(tmp_path):
 
 def test_a_link_needs_the_second_schedule(tmp_path):
     root = _ncaa_root(tmp_path)
-    shutil.rmtree(root / rc.load_config()["sources"]["mbb_raw"]["checkout"])
+    # Move the fixture outside the search root. Git objects are read-only on Windows.
+    (root / rc.load_config()["sources"]["mbb_raw"]["checkout"]).rename(tmp_path / "offline-mbb")
     (f,) = rc.run_source("ncaa_mbb_raw", root=root, as_of=NCAA_AS_OF)
     assert f.severity.value == "error" and "linked source mbb_raw (sportsdataverse/hoopR-mbb-raw)" in f.message
     repo = RawRepo(root / rc.load_config()["sources"]["ncaa_mbb_raw"]["checkout"])
