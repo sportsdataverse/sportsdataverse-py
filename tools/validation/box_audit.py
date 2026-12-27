@@ -33,8 +33,8 @@ def start_source(folder: Path, source: str) -> None:
     if Path(source).name != source or "/" in source or "\\" in source:
         raise ValueError("Expected a source label")
     for level in ("team", "player"):
-        with optional_detail(source, level):
-            for ext in ("json", "parquet"):
+        for ext in ("json", "parquet"):
+            with optional_detail(source, level):
                 (folder / f"{source}-{level}.{ext}").unlink(missing_ok=True)
 
 
@@ -114,6 +114,8 @@ def audit(
             game_type = expected.get_column(key).dtype
             rebuilt = rebuilt.with_columns(c(key).cast(game_type))
             official = official.with_columns(c(key).cast(game_type))
+        if rebuilt.schema[key] != official.schema[key]:
+            raise TypeError(f"{key} types differ: {rebuilt.schema[key]} vs {official.schema[key]}")
     left, right = clean(rebuilt, "rebuilt"), clean(official, "official")
     if expected is not None:
         if (
@@ -122,6 +124,8 @@ def audit(
             or expected.filter(_bad_key(["game_id"], expected)).height
         ):
             raise ValueError("Expected games must be nonempty with one valid id per final")
+        if expected.schema["game_id"] != rebuilt.schema["game_id"]:
+            raise TypeError("Expected schedule game_id type differs from the box")
         for side, frame in [("rebuilt", rebuilt), ("official", official)]:
             games = frame.filter(~_bad_key(["game_id"], frame)).select("game_id").unique()
             finals = expected.select("game_id")

@@ -194,3 +194,15 @@ def test_present_game_with_unusable_keys_and_one_sided_counts():
     for left, right in [(bad, df.clear()), (df.clear(), bad)]:
         issues = qa.audit(left, right, ["team_score"])
         assert issues.filter(kind="invalid_count").height == df.height
+
+
+def test_ids_preserve_type_and_summary_identifies_attempt(tmp_path, monkeypatch):
+    df = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    text = df.with_columns(game_id=pl.col("game_id").cast(pl.String))
+    with pytest.raises(TypeError, match="game_id types differ"):
+        qa.audit(df, text, ["team_score"])
+    with pytest.raises(TypeError, match="schedule game_id"):
+        qa.audit(df, df, ["team_score"], expected=text.select("game_id").unique())
+    monkeypatch.setenv("GITHUB_RUN_ID", "52108383619")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")
+    assert "box-audit-52108383619-2" in "\n".join(summarize(tmp_path))

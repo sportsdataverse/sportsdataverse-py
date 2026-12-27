@@ -799,13 +799,15 @@ jobs:
 
       - name: Flag incomplete and inconsistent boxes
         if: always()
+        continue-on-error: true
         run: uv run --frozen python -m tools.validation.box_audit_summary box-audit
 
       - name: Upload detailed discrepancies
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
-          name: box-audit-${{ github.run_id }}
+          name: box-audit-${{ github.run_id }}-${{ github.run_attempt }}
           path: box-audit/
           if-no-files-found: warn
           retention-days: 90

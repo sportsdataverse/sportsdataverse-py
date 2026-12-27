@@ -12,8 +12,12 @@ from tools.validation.box_report import SOURCES
 
 def summarize(folder: Path) -> list[str]:
     """Emit workflow warnings from fixed labels and counts only."""
+    artifact = "box-audit"
+    if "GITHUB_RUN_ID" in os.environ and "GITHUB_RUN_ATTEMPT" in os.environ:
+        artifact += f"-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
     lines = [
         "### Box discrepancy audit",
+        f"Details in `{artifact}`",
         "",
         "ESPN basketball uses the same sample and cutoff as its parity gates. Counts include missing rows and unreported values.",
         "",
@@ -34,7 +38,7 @@ def summarize(folder: Path) -> list[str]:
                 detail = ", ".join(f"{k} {n:,}" for k, n in counts.items())
                 lines.append(f"| {source} | {level} | {r['official']:,} | {r['rebuilt']:,} | {detail or '0'} |")
                 if total:
-                    print(f"::warning::{stem} has {total} box findings. Inspect the box-audit artifact.")
+                    print(f"::warning::{stem} has {total} box findings. Inspect the {artifact} artifact.")
             except (OSError, ValueError, KeyError, TypeError):
                 lines.append(f"| {source} | {level} | | | Not validated |")
                 print(f"::warning::{stem} was not validated. Check the inputs and validation log.")
