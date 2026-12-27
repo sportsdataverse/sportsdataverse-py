@@ -62,6 +62,14 @@ toc_max_heading_level: 2
 | [espn_cfb_player_notes](core/player.md#espn_cfb_player_notes) | Deprecated, removed in 0.4.0. ESPN answers this athlete route with HTTP 404. |
 | [espn_cfb_player_vs_player](core/player.md#espn_cfb_player_vs_player) | Athlete vs athlete. |
 
+## Recruiting
+
+| Function | Summary |
+|---|---|
+| [espn_cfb_recruiting_years](core/recruiting.md#espn_cfb_recruiting_years) | Recruiting years. |
+| [espn_cfb_recruiting_players](core/recruiting.md#espn_cfb_recruiting_players) | Recruiting athletes. |
+| [espn_cfb_recruiting_rankings](core/recruiting.md#espn_cfb_recruiting_rankings) | Recruiting rankings. |
+
 ## Season
 
 | Function | Summary |
@@ -125,7 +133,4 @@ toc_max_heading_level: 2
 | [espn_cfb_leaders_core](core/other.md#espn_cfb_leaders_core) | All-time league leaders. ESPN ignores `season` here (nba with and without `season=2015` returned the same career totals, 2026-11-17). |
 | [espn_cfb_talentpicks](core/other.md#espn_cfb_talentpicks) | Talentpicks. |
 | [espn_cfb_recruits](core/other.md#espn_cfb_recruits) | Season recruits. |
-| [espn_cfb_recruiting_years](core/other.md#espn_cfb_recruiting_years) | Recruiting years. |
-| [espn_cfb_recruiting_players](core/other.md#espn_cfb_recruiting_players) | Recruiting athletes. |
-| [espn_cfb_recruiting_rankings](core/other.md#espn_cfb_recruiting_rankings) | Recruiting rankings. |
 | [espn_cfb_week_rankings](core/other.md#espn_cfb_week_rankings) | Season week rankings. |

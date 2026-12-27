@@ -1,0 +1,61 @@
+{
+ "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues?limit=1000",
+ "list": {
+  "count": 648,
+  "pageIndex": 1,
+  "pageSize": 1000,
+  "pageCount": 1,
+  "items": [
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/14?lang=en&region=us"
+   },
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/20?lang=en&region=us"
+   },
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/26?lang=en&region=us"
+   }
+  ]
+ },
+ "links": {
+  "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/14?lang=en&region=us": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/14?lang=en&region=us",
+   "id": "14",
+   "guid": "2caa8387-3481-362a-8093-3b1245597b00",
+   "fullName": "Harold Alfond Sports Arena",
+   "address": {
+    "city": "Orono",
+    "state": "ME"
+   },
+   "grass": false,
+   "indoor": false,
+   "images": []
+  },
+  "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/20?lang=en&region=us": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/20?lang=en&region=us",
+   "id": "20",
+   "guid": "b511a168-87b3-361f-96eb-376f4fc2d95c",
+   "fullName": "MVP Arena",
+   "address": {
+    "city": "Albany",
+    "state": "NY"
+   },
+   "grass": false,
+   "indoor": true,
+   "images": []
+  },
+  "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/26?lang=en&region=us": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/26?lang=en&region=us",
+   "id": "26",
+   "guid": "b0343f52-7148-3a4a-8cfc-572a0b9cb7a2",
+   "fullName": "Norfolk Scope Arena",
+   "address": {
+    "city": "Norfolk",
+    "state": "VA"
+   },
+   "grass": false,
+   "indoor": false,
+   "images": []
+  }
+ }
+}
