@@ -570,13 +570,21 @@ _MANUAL_DESC_FILE = ROOT / "tools" / "codegen" / "manual_column_descriptions.yam
 
 
 @functools.lru_cache(maxsize=None)
-def _manual_col_descs() -> dict:
+def _manual_col_descs() -> dict[str, dict[str, str]]:
     """``{schema: {col: desc}, _global: {col: desc}}`` hand-curated column
     descriptions (committed, deterministic). Empty dict when the file is absent."""
 
     if not _MANUAL_DESC_FILE.exists():
         return {}
-    return _yaml_file(_MANUAL_DESC_FILE)
+    # A bare schema key is a placeholder for future descriptions.
+    descriptions: dict[str, dict[str, str]] = {}
+    for schema, columns in _yaml_file(_MANUAL_DESC_FILE).items():
+        if columns is None:
+            descriptions[schema] = {}
+            continue
+        fields = _mapping(columns, schema)
+        descriptions[schema] = {col: _text(desc, f"{schema}.{col}") for col, desc in fields.items()}
+    return descriptions
 
 
 # A pass-through transformer returns its input frame plus a few columns, so the input's schema
@@ -1702,8 +1710,8 @@ def _league_module_source(league: spec.League, apis: list[spec.EspnApi], hosts: 
     uses_path_seg = any("_path_seg(" in f"{v.url_literal}{v.path_build_expr}" for v in views)
     runtime_imports = ["_check_kwargs"] + (["_follow_links"] if any(v.links_only for v in views) else []) + ["_get"]
     runtime_imports += (["_path_seg"] if uses_path_seg else []) + sorted(transforms)
-    template = render.ENV.get_template("espn_league_module.py.jinja")
-    return template.render(
+    return _render(
+        "espn_league_module.py.jinja",
         prefix=league.prefix,
         sport=league.sport,
         league=league.league,
@@ -1874,8 +1882,8 @@ def render_flat_module(api: spec.FlatApi, league_prefix: str = "") -> str:
         [*sorted(getters, key=lambda n: (n != "_get", n)), *sorted(transforms)], api.getter_module
     )
     getter_imports = sorted({imp for _, _, imp in routes if imp is not None})
-    template = render.ENV.get_template("api_module.py.jinja")
-    return template.render(
+    return _render(
+        "api_module.py.jinja",
         api=api.api,
         host=api.host,
         module=api.module,
@@ -1929,18 +1937,23 @@ def _assert_declared_types_are_strings(schemas: dict) -> None:
     is the fix; this turns the delayed crash into an actionable message naming the
     exact loader and column.
     """
-    bad = [
-        f"{fn}.{c.get('name')}"
-        for fn, cols in (schemas or {}).items()
-        for c in (cols or [])
-        if isinstance(c, dict) and c.get("type") is None
-    ]
+    bad = []
+    for name, columns in schemas.items():
+        if not isinstance(columns, list):
+            raise ValueError(f"{name}: expected a list of columns")
+        for i, column in enumerate(columns):
+            field = _mapping(column, f"{name}[{i}]")
+            key = _text(field.get("name"), f"{name}[{i}].name")
+            if field.get("type") is None:
+                bad.append(f"{name}.{key}")
+            else:
+                _text(field["type"], f"{name}.{key}.type")
     if bad:
         raise SystemExit("loader_schemas.yaml has null dtypes (quote them as 'Null'): " + ", ".join(bad[:10]))
 
 
 @functools.lru_cache(maxsize=1)
-def loader_schemas() -> dict:
+def loader_schemas() -> dict[str, list[dict]]:
     """``{fn: [{name, type}, ...]}`` introspected from the release parquet footers
     (tools/codegen/schemas/loader_schemas.yaml). Empty dict if absent."""
     p = ENDPOINTS.parent / "schemas" / "loader_schemas.yaml"
@@ -2151,9 +2164,29 @@ def _differs(live: Path, expected: str) -> bool:
     return not live.exists() or live.read_bytes() != expected.encode("utf-8")
 
 
-def _yaml_file(path: Path) -> Any:
+def _text(value: object, source: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{source}: expected text, found {type(value).__name__}")
+    return value
+
+
+def _render(template_name: str, **context: object) -> str:
+    """Keep the untyped template environment behind one checked text boundary."""
+    return _text(render.ENV.get_template(template_name).render(**context), template_name)
+
+
+def _yaml_file(path: Path) -> dict[str, Any]:
     """``path`` parsed as YAML; an empty file reads as ``{}``. libyaml's loader when built (A-36)."""
-    return yaml.load(path.read_text(encoding="utf-8"), Loader=spec.YAML_LOADER) or {}
+    doc = yaml.load(path.read_text(encoding="utf-8"), Loader=spec.YAML_LOADER)
+    if doc is None:
+        return {}
+    return _mapping(doc, str(path))
+
+
+def _mapping(value: object, source: str) -> dict[str, Any]:
+    if not isinstance(value, dict) or any(not isinstance(key, str) for key in value):
+        raise ValueError(f"{source}: expected a mapping with string keys")
+    return value
 
 
 def _write_schema_yaml(dest: Path, doc: dict) -> None:
@@ -2555,7 +2588,10 @@ def _remote_parquet_schema(url: str) -> Mapping[str, pl.DataType]:
     import polars as pl
 
     with fsspec.open(url, "rb") as fh:
-        return pl.read_parquet_schema(fh)
+        schema = pl.read_parquet_schema(fh)
+    if not isinstance(schema, Mapping):
+        raise TypeError("expected a mapping of parquet column names to data types")
+    return schema
 
 
 # nflverse changed the whole depth-chart file in 2025 and only ``gsis_id`` is in both layouts, so no
@@ -2768,8 +2804,8 @@ def render_parsed_module(league: str) -> str:
         (parser_fns if has_rp else passthrough_fns).append(name)
     parser_fns.sort()
     passthrough_fns.sort()
-    template = render.ENV.get_template("parsed_module.py.jinja")
-    return template.render(
+    return _render(
+        "parsed_module.py.jinja",
         league=league,
         parser_fns=parser_fns,
         passthrough_fns=passthrough_fns,
@@ -3831,7 +3867,7 @@ def release_page_url(bases: dict, base: str, url: str, tag: str) -> str:
     ``cfbfastR-data`` tag; the old fallback 404'd). Anything else falls back to the
     historical sportsdataverse-data tag page.
     """
-    base_dl = bases.get(base, "")
+    base_dl = _text(bases.get(base, ""), base)
     if "/releases/download/" in base_dl:
         return base_dl.replace("/releases/download/", "/releases/tag/") + tag
     if base_dl.startswith("https://raw.githubusercontent.com/"):
@@ -3976,8 +4012,8 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
         see_also = _see_also_md((), shared, {})
         for v in endpoints:
             v.see_also_shared = shared
-    template = render.ENV.get_template("reference_page.md.jinja")
-    return template.render(
+    return _render(
+        "reference_page.md.jinja",
         prefix=prefix,
         module=_home_module(prefix),
         title=f"{_doc_display_name(prefix)} — {label}",
@@ -4176,8 +4212,8 @@ def render_league_index(
     so the two rows never double-count the same functions. ``r_parity`` / ``r_pkg``
     (also from :func:`_render_docs_all`) drive the Python<->R parity table."""
     loaders = _loader_doc_views(prefix)
-    template = render.ENV.get_template("league_index.md.jinja")
-    return template.render(
+    return _render(
+        "league_index.md.jinja",
         prefix=prefix,
         module=_home_module(prefix),
         display_name=_doc_display_name(prefix),
@@ -4204,15 +4240,13 @@ def render_loaders_page(prefix: str, position: int = 1) -> str:
 
     ``position`` defaults low so Loaders sorts first in the league's Reference
     category (ahead of the native and ESPN API pages)."""
-    template = render.ENV.get_template("loaders_page.md.jinja")
-    return template.render(prefix=prefix, sidebar_position=position, loaders=_loader_doc_views(prefix))
+    return _render("loaders_page.md.jinja", prefix=prefix, sidebar_position=position, loaders=_loader_doc_views(prefix))
 
 
 def render_parameters_page() -> str:
     """Render the shared ``reference/parameters.md`` from parameters.yaml."""
     params = spec.load_parameters(ENDPOINTS / "parameters.yaml")
-    template = render.ENV.get_template("parameter_reference.md.jinja")
-    return template.render(params=list(params.values()))
+    return _render("parameter_reference.md.jinja", params=list(params.values()))
 
 
 # ===========================================================================
@@ -4244,7 +4278,7 @@ _AUTODOC_EXAMPLE_ARGS_FILE = ROOT / "tools" / "codegen" / "autodoc_example_args.
 
 
 @functools.lru_cache(maxsize=1)
-def _autodoc_example_args() -> dict:
+def _autodoc_example_args() -> dict[str, dict[str, dict[str, Any]]]:
     """``{league|'global': {fn: {kwargs}}}`` example call args for the capture step.
 
     Empty dict if the registry file is absent; a function with no entry falls
@@ -4253,7 +4287,11 @@ def _autodoc_example_args() -> dict:
         return {}
 
     d = _yaml_file(_AUTODOC_EXAMPLE_ARGS_FILE)
-    return {k: (v or {}) for k, v in d.items()}
+    examples = {}
+    for scope, entries in d.items():
+        functions = {} if entries is None else _mapping(entries, scope)
+        examples[scope] = {name: _mapping(kwargs, f"{scope}.{name}") for name, kwargs in functions.items()}
+    return examples
 
 
 @functools.lru_cache(maxsize=None)
@@ -4348,7 +4386,7 @@ def _autodoc_family(name: str, highlighted: frozenset[str] = frozenset(), *, mod
 
     if name in highlighted:
         return "Highlights"
-    return sources.resolve(name, module, **_resolve_origin(name)).label
+    return _text(sources.resolve(name, module, **_resolve_origin(name)).label, name)
 
 
 _RELEASE_MENTION = re.compile(r"\[[^\]]*\]\(https?://[^)]*\)|https?://\S+|Release: \S+")
@@ -4502,8 +4540,8 @@ def render_autodoc_page(prefix: str | None, corpus: str) -> str | None:
         title = f"{_doc_display_name(prefix)} — additional Python functions"
         module = _home_module(prefix)
     minted = any(fn.get("minted") for g in groups for fn in g["functions"])
-    template = render.ENV.get_template("autodoc_page.md.jinja")
-    return template.render(
+    return _render(
+        "autodoc_page.md.jinja",
         title=title,
         module=module,
         sidebar_position=50,
@@ -4797,8 +4835,7 @@ def render_category(label: str, position: int, collapsed: bool, link_doc: str | 
 
     ``link_doc`` makes the category open that doc (a split page's overview, which sits next to the
     folder and keeps the old URL)."""
-    template = render.ENV.get_template("category_json.jinja")
-    return template.render(label=label, position=position, collapsed=collapsed, link_doc=link_doc)
+    return _render("category_json.jinja", label=label, position=position, collapsed=collapsed, link_doc=link_doc)
 
 
 def render_packages_page() -> str | None:
@@ -4811,8 +4848,7 @@ def render_packages_page() -> str | None:
     p = ROOT / "tools" / "codegen" / "packages.json"
     if not p.exists():
         return None
-    template = render.ENV.get_template("packages_page.mdx.jinja")
-    return template.render(packages=json.loads(p.read_text(encoding="utf-8")))
+    return _render("packages_page.mdx.jinja", packages=json.loads(p.read_text(encoding="utf-8")))
 
 
 def _doc_leagues() -> list[str]:
