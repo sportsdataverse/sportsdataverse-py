@@ -78,6 +78,20 @@ def test_dl_utils_espn_response_still_works() -> None:
     assert response.get_dict() == {"a": 1} and response.valid_json() and response.get_url() == "https://x"
 
 
+@pytest.mark.parametrize("fixture", ["event_plays_nba.json", "australian_football/event_plays_by_era.json"])
+def test_legacy_espn_response_roundtrips_objects_and_arrays(fixture: str) -> None:
+    import json
+    from pathlib import Path
+
+    from sportsdataverse import dl_utils
+
+    content = (Path(__file__).parent / "fixtures" / "espn" / fixture).read_text(encoding="utf8")
+    with pytest.warns(DeprecationWarning):
+        response = dl_utils.ESPNResponse(content, 200, fixture)
+    assert response.valid_json()
+    assert response.get_dict() == json.loads(content) == json.loads(response.get_json())
+
+
 @pytest.mark.parametrize(
     ("method", "expected"),
     [("to_pascal_case", ["GameId"]), ("to_camel_case", ["gameId"]), ("to_kebab_case", ["game-id"])],

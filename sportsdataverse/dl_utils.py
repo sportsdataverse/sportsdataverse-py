@@ -10,6 +10,7 @@ import re
 import time
 from collections.abc import Callable as _Callable, Container as _Container, Iterator as _Iterator, Mapping as _Mapping
 from contextlib import suppress as _suppress
+from dataclasses import dataclass as _dataclass
 from datetime import datetime, timedelta as _timedelta, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote, urlsplit, urlunsplit
@@ -309,7 +310,9 @@ def _espn_sticky_proxy(url: str) -> dict[str, str] | None:
     return {"http": proxy, "https": proxy} if until > time.monotonic() else None
 
 
-def _espn_via_proxy(send: Any, url: str, logger: logging.Logger, **kwargs: Any) -> Any:
+def _espn_via_proxy(
+    send: _Callable[..., requests.Response], url: str, logger: logging.Logger, **kwargs: object
+) -> requests.Response | None:
     """The first proxy leg's data answer for an ESPN Site API ``url`` both hosts refused, else ``None``.
 
     Logs leg names only: a proxy URL carries its credentials.
@@ -386,7 +389,7 @@ def _retry_delay(
         secs = _parse_retry_after(retry_after)
         if secs is not None:
             return min(max_retry_after, secs)
-    delay = min(cap, base * (2**attempt))
+    delay: float = min(cap, base * (2**attempt))
     if jitter:
         delay *= 0.5 + random.random() * 0.5
     return delay
@@ -613,6 +616,127 @@ def _log_transport_retry(
         )
 
 
+def _request_limits(
+    timeout: float | tuple[float, float] | None | _Unset, num_retries: int | None | _Unset
+) -> tuple[float | tuple[float, float] | None | _Unset, int]:
+    """Resolve the environment at call time. None disables timeout but defaults retries."""
+    if timeout is _UNSET:
+        timeout = _env_int(_ENV_TIMEOUT, _DEFAULT_TIMEOUT)
+    if isinstance(num_retries, _Unset) or num_retries is None:
+        num_retries = _env_int(_ENV_RETRIES, _DEFAULT_RETRIES)
+    return timeout, num_retries
+
+
+class _DownloadRoute:
+    """Per-call ESPN fallback state. A caller's own proxy never enters the automatic chain."""
+
+    def __init__(self, url: str, proxy: _Mapping[str, str] | None) -> None:
+        self.url = url
+        self.fetch_url, self.twin_url = _espn_twin_order(url)
+        self.proxy_url = url if proxy is None else None
+        self.sticky = None if proxy is not None else _espn_sticky_proxy(url)
+        self.proxy = proxy if proxy is not None else self.sticky
+
+    def _forget_proxy(self) -> None:
+        _espn_proxy_until.pop((urlsplit(str(self.url)).hostname or "").lower(), None)
+        self.proxy = None
+
+    def drop_unanswered(self, response: requests.Response, status: int | None) -> bool:
+        """A remembered leg returning a non-data page can give way to a direct attempt."""
+        if (
+            self.sticky is not None
+            and self.proxy is self.sticky
+            and status != 403
+            and not _is_espn_answer(self.fetch_url, response)
+        ):
+            self._forget_proxy()
+            return True
+        return False
+
+    def resolve_refusal(
+        self,
+        send: _Callable[..., requests.Response],
+        response: requests.Response,
+        logger: logging.Logger,
+        **kwargs: object,
+    ) -> tuple[requests.Response, int]:
+        """Try each available alternative once and preserve the original 403 if none answer."""
+        if self.twin_url is not None:
+            alt = _espn_via_twin(send, self.fetch_url, self.twin_url, logger, proxies=self.proxy, **kwargs)
+            self.twin_url = None
+            if alt is not None:
+                return alt, alt.status_code
+        if self.proxy_url is not None:
+            alt = _espn_via_proxy(send, self.proxy_url, logger, **kwargs)
+            self.proxy_url = None
+            if alt is not None:
+                return alt, alt.status_code
+            self.proxy = None  # a sticky leg that answered 403 must not carry this call's retries
+        return response, 403
+
+    def on_transport_error(self) -> None:
+        """Forget failed remembered routes so retries start with the caller's host."""
+        if self.fetch_url != self.url:
+            _espn_403_until.pop((urlsplit(str(self.url)).hostname or "").lower(), None)
+            self.fetch_url, self.twin_url = self.url, None
+        if self.sticky is not None and self.proxy is self.sticky:
+            self._forget_proxy()
+
+
+@_dataclass
+class _RetryBudget:
+    """All failures spend attempts and wait time. Only status retries spend the extra cap."""
+
+    url: str
+    logger: logging.Logger
+    attempts: int
+    max_wait: float
+    waited: float = 0.0
+    status_retries: int = 0
+
+    def delay(self, response: requests.Response | None, attempt: int, *, status: bool = False) -> float | None:
+        remaining = self.attempts - attempt - 1
+        if status:
+            remaining = min(remaining, _MAX_STATUS_RETRIES - self.status_retries)
+        return _retry_wait(response, attempt, remaining=remaining, waited=self.waited, max_wait=self.max_wait)
+
+    def retry_status(self, response: requests.Response, status: int | None, attempt: int) -> bool:
+        delay = self.delay(response, attempt, status=True)
+        limit = min(self.attempts - 1, _MAX_STATUS_RETRIES)
+        _log_retryable_response(response, status, self.url, self.logger, self.status_retries, limit, delay)
+        if delay is None:
+            return False
+        self.status_retries += 1
+        self.waited += _wait(delay, self.url, self.logger)
+        return True
+
+    def retry_transport(
+        self, response: requests.Response | None, error: OSError, attempt: int, params: _Mapping[str, object]
+    ) -> bool:
+        if getattr(error, "code", None) == 404:
+            self.logger.error(_redact_secrets(f"404: {self.url} \nparams: {params}"))
+        delay = self.delay(response, attempt)
+        if delay is None:
+            self.logger.error(_redact_secrets(f"Retry Limit Exceeded: {self.url} \nparams: {params}\n {error}"))
+            return False
+        _log_transport_retry(response, error, self.url, self.logger, attempt, self.attempts - 1)
+        self.waited += _wait(delay, self.url, self.logger)
+        return True
+
+
+def _store_download(
+    response: requests.Response,
+    status: int | None,
+    url: str,
+    cacheable: bool,
+    cache_params: dict[str, object],
+    cache_ttl: _timedelta | float | None,
+) -> None:
+    """Decode only cacheable 2xx JSON candidates. Table readers consume the original bytes."""
+    if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
+        _cache_json(response, url, cache_params, cache_ttl)
+
+
 # A caller explicitly disabling the cache can use the full requests API.
 @_overload
 def download(
@@ -801,20 +925,7 @@ def download(
         .. _requests: https://requests.readthedocs.io
         .. _httpx: https://www.python-httpx.org
     """
-    # Resolve HERE, not in the signature: reading the env at call time means a test
-    # (or a CI step) can set it after import and still be honored. Precedence is
-    # explicit argument > environment > default. Only an OMITTED argument consults
-    # the environment -- an explicit ``timeout=None`` still means "no timeout" and
-    # is forwarded to requests unchanged.
-    if timeout is _UNSET:
-        timeout = _env_int(_ENV_TIMEOUT, _DEFAULT_TIMEOUT)
-    if isinstance(num_retries, _Unset) or num_retries is None:
-        # `None` is accepted as "omitted" here, unlike `timeout`, because it has no
-        # meaningful retry semantics -- there is no "infinite retries" reading. On
-        # main it reached `int(None)` and raised TypeError, so this only widens what
-        # is accepted; it takes nothing away.
-        num_retries = _env_int(_ENV_RETRIES, _DEFAULT_RETRIES)
-
+    timeout, num_retries = _request_limits(timeout, num_retries)
     # An authenticated request is never cached (A-M8): checked before the shared session
     # stands in for a missing one.
     credentialed = _carries_credential(headers, session)
@@ -826,28 +937,13 @@ def download(
     cacheable, cache_params = _cache_decision(
         url, params, cache_ttl, enabled=get_cache_mode() != "off", credentialed=credentialed, has_body=bool(body)
     )
-    if cacheable:
-        cached = cache_get(url, cache_params, ttl=cache_ttl)
-        if cached is not None:
-            return CachedResponse(cached, url=url, status_code=200, from_cache=True)
+    cached = cache_get(url, cache_params, ttl=cache_ttl) if cacheable else None
+    if cached is not None:
+        return CachedResponse(cached, url=url, status_code=200, from_cache=True)
 
-    # Iterative retry loop. Defensive `response = None` so the exception
-    # handler can log without UnboundLocalError when `session.get()` itself
-    # raises (timeout, connection reset, DNS, etc.) before binding
-    # `response`. We re-raise the most recent captured exception when the
-    # retry budget is exhausted instead of silently returning a stale or
-    # unbound `response`.
-    fetch_url, twin_url = _espn_twin_order(url)
-    proxy_url = url if proxy is None else None  # a caller's own proxy never enters the chain
-    sticky = None if proxy is not None else _espn_sticky_proxy(url)
-    proxy = proxy if proxy is not None else sticky
+    route = _DownloadRoute(url, proxy)
     attempts = max(int(num_retries), 0) + 1
-    status_budget = min(attempts - 1, _MAX_STATUS_RETRIES)
-    response = None
-    last_exc: Exception | None = None
-    status_retries = 0
-    waited = 0.0
-    max_wait = _env_int(_ENV_MAX_WAIT, int(_MAX_TOTAL_RETRY_WAIT))
+    budget = _RetryBudget(url, logger, attempts, _env_int(_ENV_MAX_WAIT, int(_MAX_TOTAL_RETRY_WAIT)))
     permanent_403 = urlsplit(str(url)).hostname in _PERMANENT_403_HOSTS
     for attempt in range(attempts):
         # A connection error must not reuse the previous attempt's response: its Retry-After would
@@ -855,55 +951,21 @@ def download(
         response = None
         try:
             send = session.post if body else session.get
-            response = send(fetch_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
+            response = send(
+                route.fetch_url, params=params, proxies=route.proxy, headers=headers, timeout=timeout, **body
+            )
             response, status = _read_download_response(response)
-            if sticky is not None and proxy is sticky and status != 403 and not _is_espn_answer(fetch_url, response):
-                # A remembered leg that stops giving data answers (a 5xx/429, a proxy's own page) is
-                # dropped, and the call goes direct at once: a different route, not a retry of this one.
-                _espn_proxy_until.pop((urlsplit(str(url)).hostname or "").lower(), None)
-                proxy = None
-                if attempt < attempts - 1:
-                    continue
-            if status == 403 and twin_url is not None:
-                # One alternate response within this attempt. A failed swap preserves the original 403.
-                alt = _espn_via_twin(
-                    send,
-                    fetch_url,
-                    twin_url,
-                    logger,
-                    params=params,
-                    proxies=proxy,
-                    headers=headers,
-                    timeout=timeout,
-                    **body,
+            if route.drop_unanswered(response, status) and attempt < attempts - 1:
+                continue
+            if status == 403:
+                response, status = route.resolve_refusal(
+                    send, response, logger, params=params, headers=headers, timeout=timeout, **body
                 )
-                if alt is not None:
-                    response, status = alt, alt.status_code
-                twin_url = None
-            if status == 403 and proxy_url is not None:  # no direct answer: the proxy chain, once
-                alt = _espn_via_proxy(send, proxy_url, logger, params=params, headers=headers, timeout=timeout, **body)
-                proxy_url = None
-                if alt is not None:
-                    response, status = alt, alt.status_code
-                else:
-                    proxy = None  # a sticky leg that answered 403 must not carry this call's retries
-            if _retryable_status(status, retry_statuses, permanent_403):
-                # A transport failure can exhaust the call before the status budget runs out.
-                delay = _retry_wait(
-                    response,
-                    attempt,
-                    remaining=min(attempts - attempt - 1, status_budget - status_retries),
-                    waited=waited,
-                    max_wait=max_wait,
-                )
-                _log_retryable_response(response, status, url, logger, status_retries, status_budget, delay)
-                if delay is not None:
-                    status_retries += 1
-                    waited += _wait(delay, url, logger)
-                    continue
-            # Only cacheable 2xx JSON candidates need decoding. Table readers consume the original bytes.
-            if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
-                _cache_json(response, url, cache_params, cache_ttl)
+            if _retryable_status(status, retry_statuses, permanent_403) and budget.retry_status(
+                response, status, attempt
+            ):
+                continue
+            _store_download(response, status, url, cacheable, cache_params, cache_ttl)
             return response
         except NoDataError:
             # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"
@@ -931,39 +993,11 @@ def download(
             # defects, especially after a write may already have reached the provider.
             if not isinstance(e, OSError):
                 raise
-            last_exc = e
-            remaining = attempts - attempt - 1
-            if fetch_url != url:
-                # The ESPN twin a 403 window sent this call to did not answer: the caller's own host
-                # gets the remaining attempts, and the window is forgotten.
-                _espn_403_until.pop((urlsplit(str(url)).hostname or "").lower(), None)
-                fetch_url, twin_url = url, None
-            if sticky is not None and proxy is sticky:
-                # The sticky proxy leg is dead (Decodo's 407, a ProxyBonanza IP gone): it raises rather
-                # than answering 403, so drop it and go direct; a direct 403 then runs the chain again.
-                _espn_proxy_until.pop((urlsplit(str(url)).hostname or "").lower(), None)
-                proxy = None
+            route.on_transport_error()
+            if not budget.retry_transport(response, e, attempt, params):
+                raise
 
-            # Surface ESPN 404 explicitly; the wrapper layer keys on this.
-            if getattr(e, "code", None) == 404:
-                logger.error(_redact_secrets(f"404: {url} \nparams: {params}"))
-
-            delay = _retry_wait(response, attempt, remaining=remaining, waited=waited, max_wait=max_wait)
-            if delay is None:
-                logger.error(_redact_secrets(f"Retry Limit Exceeded: {url} \nparams: {params}\n {e}"))
-                break
-
-            _log_transport_retry(response, e, url, logger, attempt, num_retries)
-            waited += _wait(delay, url, logger)
-
-    # Retry budget exhausted. Re-raise the last captured exception so
-    # callers can react (and the test suite can assert on the failure
-    # mode) instead of receiving a stale or unbound `response`.
-    if last_exc is not None:
-        raise last_exc
-    if response is None:
-        raise RuntimeError("Request ended without a response or exception")  # pragma: no cover
-    return response
+    raise RuntimeError("Request ended without a response or exception")  # pragma: no cover
 
 
 def init_request_settings(
@@ -1376,8 +1410,10 @@ class _ESPNResponse:
     def get_response(self) -> str:
         return self._response
 
-    def get_dict(self) -> dict[str, Any]:
-        return json.loads(self._response)
+    def get_dict(self) -> dict[str, Any] | list[Any] | str | int | float | bool | None:
+        """Decode any JSON root, including arrays from pageless endpoints."""
+        decoded: dict[str, Any] | list[Any] | str | int | float | bool | None = json.loads(self._response)
+        return decoded
 
     def get_json(self) -> str:
         return json.dumps(self.get_dict())

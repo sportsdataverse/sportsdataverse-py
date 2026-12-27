@@ -75,7 +75,7 @@ def _assert_outcome(download, outcome, stored, raw, partial):
             assert result.content == (partial if outcome == "partial" else raw)
 
 
-def _replay(monkeypatch, tmp_path, view, mode, sequence, outcomes):
+def _replay(monkeypatch, tmp_path, view, mode, sequence, outcomes, retries):
     name = f"{view}.json"
     raw = (_CAPTURES / name).read_bytes()
     partial = raw[: len(raw) // 2]
@@ -104,7 +104,7 @@ def _replay(monkeypatch, tmp_path, view, mode, sequence, outcomes):
         monkeypatch.setattr(session, "get", send)
 
         def download():
-            return dl_utils.download(_URL, params={"view": name}, cache_ttl=timedelta(hours=1), num_retries=2)
+            return dl_utils.download(_URL, params={"view": name}, cache_ttl=timedelta(hours=1), num_retries=retries)
 
         # A successful recovery is immediately reusable. A partial first
         # response instead requires a fresh request on the second call.
@@ -126,20 +126,25 @@ def _replay(monkeypatch, tmp_path, view, mode, sequence, outcomes):
 # Each pair specifies (result, network attempts on a miss) for one call.
 @pytest.mark.parametrize("mode", ["off", "memory", "filesystem"])
 @pytest.mark.parametrize(
-    "sequence, outcomes",
+    "sequence, outcomes, retries",
     [
-        pytest.param((200,), ((200, 1), (200, 1)), id="ok"),
-        pytest.param((404,), ((404, 1), (404, 1)), id="missing"),
-        pytest.param((429, 200), ((200, 2), (200, 1)), id="rate-limit"),
-        pytest.param((503,), ((503, 3), (503, 3)), id="unavailable"),
-        pytest.param(("partial", 200), (("partial", 1), (200, 1)), id="truncated"),
-        pytest.param(("binary",), (("binary", 1), ("binary", 1)), id="octet-stream"),
-        pytest.param(("error", 200), ((200, 2), (200, 1)), id="interrupted"),
-        pytest.param(("error",), (("error", 3), ("error", 3)), id="exhausted"),
-        pytest.param((429, "error", 200), ((200, 3), (200, 1)), id="mixed-retries"),
+        pytest.param((200,), ((200, 1), (200, 1)), 2, id="ok"),
+        pytest.param((404,), ((404, 1), (404, 1)), 2, id="missing"),
+        pytest.param((429, 200), ((200, 2), (200, 1)), 2, id="rate-limit"),
+        pytest.param((503,), ((503, 3), (503, 3)), 2, id="unavailable"),
+        pytest.param(("partial", 200), (("partial", 1), (200, 1)), 2, id="truncated"),
+        pytest.param(("binary",), (("binary", 1), ("binary", 1)), 2, id="octet-stream"),
+        pytest.param(("error", 200), ((200, 2), (200, 1)), 2, id="interrupted"),
+        pytest.param(("error",), (("error", 3), ("error", 3)), 2, id="exhausted"),
+        pytest.param((429, "error", 200), ((200, 3), (200, 1)), 2, id="mixed-retries"),
+        pytest.param((503,) * 5 + (200,), ((503, 5), (200, 1)), 8, id="status-retries-capped"),
+        pytest.param((429, "error", 503, 503, 503, 503, 200), ((503, 6), (200, 1)), 8, id="separate-status-budget"),
+        pytest.param(
+            ("error", "error", "error", 200), (("error", 3), (200, 1), (200, 1)), 2, id="cold-recovery-warm-read"
+        ),
     ],
 )
-def test_download_replay(monkeypatch, tmp_path, mode, sequence, outcomes):
+def test_download_replay(monkeypatch, tmp_path, mode, sequence, outcomes, retries):
     monkeypatch.delenv("SDV_PY_HTTP_MAX_WAIT", raising=False)
     monkeypatch.delenv("SDV_PY_HTTP_TIMEOUT", raising=False)
     monkeypatch.setattr(cache, "_MODE", mode)
@@ -150,4 +155,4 @@ def test_download_replay(monkeypatch, tmp_path, mode, sequence, outcomes):
         directory = tmp_path / view
         directory.mkdir()
         with monkeypatch.context() as isolated:
-            _replay(isolated, directory, view, mode, sequence, outcomes)
+            _replay(isolated, directory, view, mode, sequence, outcomes, retries)

@@ -195,11 +195,7 @@ class TestDownload:
         assert calls["n"] == 3  # 1 initial + 2 retries
 
     def test_download_interleaved_conn_error_then_status_returns_response(self, monkeypatch):
-        """A connection error on an early attempt sets ``last_exc``; if the FINAL
-        attempt is a retryable status, the loop must still RETURN that response
-        rather than fall through to ``raise last_exc`` and surface the stale
-        connection exception. Regression for the interleaved conn-error + status
-        retry path (status_budget == attempts-1)."""
+        """Return the final retryable response even after an earlier connection error."""
         import sportsdataverse.cache as _cache
 
         monkeypatch.setattr(_cache, "get_cache_mode", lambda: "off")
