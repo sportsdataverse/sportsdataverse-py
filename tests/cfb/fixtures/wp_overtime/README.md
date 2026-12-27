@@ -122,7 +122,11 @@ describe the larger, reproducible set. They do not estimate a calibration gap.
 Each side's opening ID is the first captured play in the derived period,
 including down-zero scoring records and excluding timeouts, end markers
 and penalties. The points come from the header. Score IDs come separately
-from `scoringPlays` and can differ from drive IDs. A blank opening ID
+from `scoringPlays` and can differ from drive IDs. The per-side score IDs
+use the scoring team's ID, never the possession inferred from the drive.
+Of the 20 sides without an opening play across 16 games, eight have both a
+score and a ledger entry, one has points alone (Georgia in 401628439), and
+11 have neither. None of these cases authorizes inferring an opening play. A blank opening ID
 means that the play feed cannot verify the team's series. No repeated OT
 play IDs were found. Eleven games gained the other side or both, including
 401525529's recovered reply. For the remaining cases:
