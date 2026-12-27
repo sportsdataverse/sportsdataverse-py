@@ -297,7 +297,7 @@ def test_old_box_score_needs_no_text_cast(transport, first):
         rt.clear_cache()
         for route in (first, "player-stat", "team-record"):
             assert rt._get(f"{API}/match/{GM}/{route}")["items"]
-        for route in ("text-cast", "match-chart", "text-cast"):  # also once the game is in the cache
+        for route in ("text-cast", "match-chart", "text-cast"):  # whatever was asked before
             with pytest.raises(AssetFetchError, match=why):
                 rt._get(f"{API}/match/{GM}/{route}")
         with pytest.raises(AssetFetchError, match=why):
@@ -313,10 +313,35 @@ def test_old_box_score_must_still_add_up(transport):
         rt._get(f"{API}/match/{GM}/player-stat")
 
 
-def test_a_later_game_needs_its_text_cast_for_the_box_score_too(transport):
-    transport(_old_game(date="20060701"))
+@pytest.mark.parametrize("date", ["20060701", "", "2006-02-19"])
+def test_a_later_or_undated_game_needs_its_text_cast_for_the_box_score_too(transport, date):
+    transport(_old_game(date=date))
     with pytest.raises(AssetFetchError, match="empty"):
         rt._get(f"{API}/match/{GM}/player-stat")
+
+
+def test_an_empty_text_cast_is_asked_for_again(transport):
+    transport(_old_game())
+    assert rt._get(f"{API}/match/{GM}/player-stat")["items"]
+    transport(_old_game(cast=_load("full/match__gmkey__text-cast__S47G01N49.json")))
+    assert rt._get(f"{API}/match/{GM}/text-cast")
+
+
+def test_old_team_box_must_still_add_up(transport):
+    box = _load("full/match__gmkey__team-record__S47G01N49.json")
+    box[0]["records"]["score"] += 1
+    transport({**_old_game(), f"/match/{GM}/team-record": _resp(body=box)})
+    with pytest.raises(AssetFetchError, match="team scores"):
+        rt._get(f"{API}/match/{GM}/team-record")
+
+
+@pytest.mark.parametrize("team", ["99", None])
+def test_text_cast_rows_of_another_team_are_refused(transport, team):
+    cast = _load("full/match__gmkey__text-cast__S47G01N49.json")
+    cast[-1]["t"] = team
+    transport(_game_routes(**{f"/match/{GM}/text-cast": _resp(body=cast)}))
+    with pytest.raises(AssetFetchError, match="text-cast team"):
+        rt._get(f"{API}/match/{GM}/text-cast")
 
 
 def test_text_cast_rows_of_no_team(transport):

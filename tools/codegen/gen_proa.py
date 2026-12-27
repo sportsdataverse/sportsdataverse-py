@@ -190,7 +190,8 @@ LOCAL: Dict[str, str] = {
     "period": "Period number: 1-4 are quarters, 5 and up overtimes.",
     "clock": "Time left in the period, mm:ss.",
     "seconds_left": "Seconds left in the period, counting down from 600 (300 in overtime).",
-    "play_id": "The site's number of the play within the game; numbers of plays it took back are missing.",
+    "play_id": "The site's number of the play within the game; numbers of plays it took back are missing, and a "
+    "period mark can have the number of a play.",
     "jersey": "Jersey number, as the site lists it.",
     "points": "Points scored in the game.",
     "fg_made": "Field goals made (twos and threes).",
@@ -270,7 +271,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "seq": "Order of the row within the game, from 1, as the site sends the plays.",
         "home_score": "Home team's running score after the play, as the site gives it.",
         "away_score": "Away team's running score after the play, as the site gives it.",
-        "side": "home or away; null on a period mark.",
+        "side": "home or away; null on a period mark and on a play of no team.",
         "event": "Typed event, e.g. two_made, free_throw_missed, rebound_defensive, turnover, substitution, period_end.",
         "qualifier": "Detail of the event: shot type, free-throw number, turnover or foul kind, or team.",
         "points": "Points the play scored: 1, 2 or 3 for a made shot, else 0.",

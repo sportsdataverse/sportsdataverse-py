@@ -183,9 +183,13 @@ def _get(url: str, params: dict | None = None, data: dict | None = None, **kwarg
                 "game_id": game_id,
                 "init": _json(f"{LIVE}/init/{game_id}"),
                 "info": _json(f"{API}/lt/info/{game_id}"),
-                "history": P.first_copy(_history(game_id)),
+                "history": _history(game_id),
             }
-            P.check_game(raw)
+            try:
+                raw["history"] = P.first_copy(raw["history"])
+                P.check_game(raw)
+            except (TypeError, ValueError, KeyError, IndexError) as exc:
+                raise AssetFetchError(f"{where}: a value of an unknown form: {exc!r}") from None
             return raw
         season = _int_arg(form.get("season", query.get("season")), "season")
         if season < FIRST_SEASON:

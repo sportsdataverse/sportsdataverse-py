@@ -8,7 +8,7 @@ from __future__ import annotations
 import copy
 import json
 import warnings
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Dict, List
@@ -314,14 +314,15 @@ def test_one_game_is_six_requests(site):
 
 
 def test_an_old_game_without_a_whistle_is_over_at_the_end_of_its_last_period():
-    """Two games of 2014-15 are like that: their last mark is a period's end (1), not the game's (2)."""
+    """A few games up to 2017-18 are like that: their last mark is a period's end (1), not the game's (2)."""
     raw = copy.deepcopy(_raw(2005820))
     next(x for x in raw["history"] if x[0] == 3 and x[4] == 2)[4] = 1
     P.check_game(raw)
-    tonight = copy.deepcopy(raw)
-    tonight["info"]["date"] = f"{date.today():%d.%m.%Y}"
-    with pytest.raises(P._NotParsed, match="not finished"):
-        P.check_game(tonight)
+    for days in (0, 1):  # tonight's game, or already yesterday's in the user's time zone
+        tonight = copy.deepcopy(raw)
+        tonight["info"]["date"] = f"{date.today() - timedelta(days=days):%d.%m.%Y}"
+        with pytest.raises(P._NotParsed, match="not finished"):
+            P.check_game(tonight)
     tied = copy.deepcopy(raw)
     home, away = (next(x for x in tied["history"] if x[0] == 2 and x[2] == n) for n in (1, 2))
     away[3:12] = home[3:12]
@@ -343,9 +344,91 @@ def test_plays_sent_again_after_the_whistle_are_left_out(site):
     whistle = next(i for i, r in enumerate(rows) if r[0] == 3 and r[4] == 2)
     site.pages["history"] = _packets([*rows[: whistle + 1], *again, *rows[whistle + 1 :]])
     assert proa.proa_pbp(game_id=2005820, return_parsed=False) == alone
+    # the second copy has the right scores of the periods
+    wrong = [*rows[:whistle], [*rows[whistle][:5], 0, 0]]
+    site.pages["history"] = _packets([*wrong, *again, *rows[whistle + 1 :]])
+    assert proa.proa_pbp(game_id=2005820, return_parsed=False) == alone
+    # a play after the whistle that is not a copy
+    foul = next(r for r in rows if r[0] == 1 and r[9] == 5)
+    late = [1, 10**7, *foul[2:7], 999, *foul[8:]]
+    site.pages["history"] = _packets([*rows[: whistle + 1], late, *again, *rows[whistle + 1 :]])
+    with pytest.raises(AssetFetchError, match="1 plays after the first that are not a copy"):
+        proa.proa_pbp(game_id=2005820)
     # a first whistle in the middle of the game: the plays up to it are not the whole game
     site.pages["history"] = _packets([*rows[: whistle - 50], [3, 1, 4, 0, 2, 0, 0], *rows[whistle - 50 :]])
     with pytest.raises(AssetFetchError, match="2 final whistles"):
+        proa.proa_pbp(game_id=2005820)
+
+
+def test_only_a_whole_first_copy_is_taken():
+    whistle, basket = [3, 9, 4, 0, 2, 0, 0], [1, 1, 4, 1, 7, 0, 0, 5, 5, 3, 0, 0, 0, 1, 0, 0, 0, 0]
+    away = [1, 2, 4, 2, *basket[4:]]
+    box = [[2, 1, team, 0, 0, 0, 1, 1, 0, 0, 0, 0, *[0] * 9] for team in (1, 2)]
+    once = [basket, whistle, away]
+    assert P.first_copy(once) == once  # one whistle: as sent
+    again = [[1, 3, *basket[2:]], [3, 8, *whistle[2:]]]
+    with pytest.raises(P._NotParsed, match=r"\(2, 0\) points up to the first"):  # the away team's are missing
+        P.first_copy([basket, whistle, *again, *box])
+    with pytest.raises(P._NotParsed, match="unknown history row"):
+        P.first_copy([[3, 1]])
+
+
+@pytest.mark.parametrize("at, value", [(2, 3), (3, 12), (4, 0)])
+def test_without_a_whistle_only_the_end_of_the_last_period_counts(at, value):
+    raw = copy.deepcopy(_raw(2005820))
+    mark = next(x for x in raw["history"] if x[0] == 3 and x[4] == 2)
+    mark[2], mark[4] = 5, 1  # after overtime
+    P.check_game(raw)
+    mark[at] = value
+    with pytest.raises(P._NotParsed, match="not finished"):
+        P.check_game(raw)
+
+
+def test_no_date_no_marks_or_two_whistles_are_not_a_finished_game():
+    undated, bare, two = (copy.deepcopy(_raw(2005820)) for _ in range(3))
+    next(x for x in undated["history"] if x[0] == 3 and x[4] == 2)[4] = 1
+    undated["info"]["date"] = "N.N."
+    bare["history"] = [x for x in bare["history"] if x[0] != 3]
+    two["history"].append([3, 10**9, 4, 0, 2, 0, 0])
+    for raw in (undated, bare, two):
+        with pytest.raises(P._NotParsed, match="not finished"):
+            P.check_game(raw)
+
+
+def test_a_period_mark_id_that_comes_twice_is_refused():
+    raw = copy.deepcopy(_raw(2005820))
+    marks = [x for x in raw["history"] if x[0] == 3]
+    marks[0][1] = marks[1][1]
+    with pytest.raises(P._NotParsed, match="period mark ids"):
+        P.check_game(raw)
+
+
+def test_more_points_in_the_plays_than_in_the_box_score_are_refused():
+    """In one game of 2014-15 the site sent a third of the plays twice, without a second whistle."""
+    raw = copy.deepcopy(_raw(2005820))
+    basket = next(x for x in raw["history"] if x[0] == 1 and x[9] == 3 and x[13] == 1)
+    raw["history"].append([1, 10**7, *basket[2:]])
+    with pytest.raises(P._NotParsed, match="more than the box score"):
+        P.check_game(raw)
+
+
+def test_a_period_that_ends_twice_has_its_last_score():
+    raw = copy.deepcopy(_raw(2005820))
+    want = P.parse_proa_periods(raw)
+    at = next(i for i, x in enumerate(raw["history"]) if x[0] == 3 and x[4] == 1)
+    raw["history"].insert(at, [3, 10**7, *raw["history"][at][2:5], 0, 0])
+    P.check_game(raw)
+    assert P.parse_proa_periods(raw).equals(want)
+
+
+@pytest.mark.parametrize("change", [("2", 3, None), ("8", 1, [])])
+def test_a_value_of_an_unknown_form_is_refused(site, change):
+    rows = P.packets(_text("history_2005820.txt"), 2005820)
+    kind, at, value = int(change[0]), change[1], change[2]
+    rows.append([8, 1])
+    next(r for r in rows if r[0] == kind)[at] = value
+    site.pages["history"] = _packets(rows)
+    with pytest.raises(AssetFetchError, match="unknown form"):
         proa.proa_pbp(game_id=2005820)
 
 

@@ -27,8 +27,8 @@ What the live API does (probed 2026-10-12):
   (KST), both teams have points, **and** its text-cast reached the end of the last period (a game-end row, ``a`` =
   ``009``). Anything else is ``AssetFetchError``. The first call for a game fetches its header (and, for a game whose
   ``isEnded`` is not 1, its text-cast) once; the answer is cached for the process (:func:`clear_cache`).
-  About 150 games before 2006-07 (all of 1997) have an empty or partial text-cast. Their box routes are served all the
-  same when the points add up to the header's; their header, text-cast and match chart stay refused.
+  About 150 games before 2006-07 (all of 1997) have an empty or partial text-cast. Their player and team
+  box scores are served all the same when the points add up to the header's; the other routes stay refused.
 * **Scope.** A body must be the one asked for, else ``AssetFetchError`` (never an empty frame): header ``gmkey``;
   text-cast teams, the periods the header played and a game-end row; box points that add up to the header's; team
   totals; shot teams (every shooter gets the club that the box score has him in, one more request: the chart can file
@@ -58,7 +58,7 @@ __all__: list = []
 
 BASE = "https://api.kbl.or.kr"
 
-#: ``isEnded`` is 0 on every game before the 2006-07 season, however long ago it ended.
+#: ``isEnded`` is 0 on nearly every game before the 2006-07 season, however long ago it ended.
 _FLAG_FROM = "20060701"
 #: The two headers the API insists on (any value); ``Accept`` is courtesy.
 HEADERS = {"Channel": "WEB", "TeamCode": "XX", "Accept": "application/json"}
@@ -274,9 +274,9 @@ def _game(gmkey: str, **kw: Any) -> Tuple[Dict[str, Any], Any, Any]:
         try:
             _check_text_cast(where, ctx, text)  # raises unless it reached the end of the last period
         except AssetFetchError as exc:
-            if ctx["date"] >= _FLAG_FROM:
+            if not _DATE.fullmatch(date) or date >= _FLAG_FROM:
                 raise
-            ctx = {**ctx, "unproven": str(exc)}
+            return {**ctx, "unproven": str(exc)}, header, text  # not cached: the next answer can be whole
     _CACHE[key] = ctx
     return ctx, header, text
 
