@@ -604,10 +604,16 @@ surface = sb_success_surface(sb_attempts, sprint_speed, poptime)
 SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**).
 
 Evaluates the published SIERA functional form with
-`mlb_pitching_constants.siera_coef`, which are **SEEDED literature
-placeholders**, not fitted. Treat the output as directionally indicative, not
-a calibrated ERA (it ran 0.86 runs below the 2024-2026 next-season ERA
-of pitchers with 200 batters faced in both seasons); use `x_era`, checked against Savant's xERA, instead.
+`mlb_pitching_constants.siera_coef`, fitted on next-season ERA for pitchers
+with 200 batters faced in both seasons. On 2024-2026, seasons outside the
+fit, it misses that ERA by 1.07 runs (RMSE); the average ERA misses by 1.16
+and last season's own ERA by 1.43. The walk rate adds little to it, and
+below a ground-ball rate of about 0.36 fewer ground balls lower the estimate.
+Every pitcher is scored: under about 30 batters faced, which most postseason
+lines are, the value can be far off and even negative. A pitcher
+with no batted ball, or a frame without `bb_type`, is scored at a
+ground-ball rate of 0, which reads about 1.2 runs too low. Use
+`x_era`, checked against Savant's xERA, for how a pitcher did.
 The frame is first cut to one season type by Savant's `game_type`, as in
 `x_era`.
 

@@ -9,7 +9,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.mlb.mlb_pitch_era import siera_like
-from sportsdataverse.mlb.mlb_pitching_constants import LEAGUE_BASELINES, rmse
+from sportsdataverse.mlb.mlb_pitching_constants import LEAGUE_BASELINES, SIERA_COEF_FITTED, rmse
 from tools.models.mlb_pitching import fit_era_siera as fit
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "mlb_pitching"
@@ -57,12 +57,21 @@ def test_the_fit_and_what_it_scores(pitchers):
     assert (train["season"].max(), held_out["season"].min()) == (2022, 2023)  # targets end in 2023, start in 2024
     assert (train.height, held_out.height) == (1584, 679)
     coef = fit.fit_siera(train)
-    assert coef.round(2).tolist() == [5.23, -10.56, 0.97, 6.43, -10.46, 4.87]
+    assert coef.round(4).tolist() == SIERA_COEF_FITTED
+    assert all(b.siera_coef == SIERA_COEF_FITTED for b in LEAGUE_BASELINES.values())
     actual = held_out["next_era"].to_numpy()
-    shipped = fit.design(held_out) @ np.array(LEAGUE_BASELINES[2024].siera_coef)
-    assert round(rmse(fit.design(held_out) @ coef, actual), 3) == 1.071
-    assert round(rmse(shipped, actual), 3) == 1.391
-    assert round(float((shipped - actual).mean()), 2) == -0.86  # the number siera_like's docstring gives
+    shipped, seeds = (fit.design(held_out) @ np.array(c) for c in (SIERA_COEF_FITTED, fit.SEEDS))
+    average = train["next_era"].mean()
+    assert round(rmse(shipped, actual), 3) == 1.071  # the numbers siera_like's docstring gives
+    assert round(rmse(np.full(held_out.height, average), actual), 3) == 1.156
+    assert (round(rmse(seeds, actual), 3), round(float((seeds - actual).mean()), 2)) == (1.391, -0.86)
+
+
+def test_a_missing_ground_ball_rate_reads_low(pitchers):
+    regulars = fit.with_rates(pitchers.filter(pl.col("batters_faced") >= fit.MIN_BF))
+    without = regulars.with_columns(gb_pct=pl.lit(0.0))
+    gap = (fit.design(without) - fit.design(regulars)) @ np.array(SIERA_COEF_FITTED)
+    assert round(float(gap.mean()), 1) == -1.2  # siera_like scores a missing rate as 0 and says so
 
 
 def test_the_design_is_the_form_siera_like_scores():
@@ -144,13 +153,15 @@ def test_the_report_gives_the_numbers_the_docs_quote(capsys):
         "expected wOBA 0.320; x_era at the league average +0.07",
         "expected wOBA 0.316; x_era at the league average +0.24",
         "siera_coef, 1584 pairs into 2016-2023",
-        "k_pct           -10.56 (SE 2.7",
+        "k_pct         -10.5617 (SE 2.7",
+        "bb_pct          0.9660 (SE 1.13)",
         "next-season ERA, 679 pairs into 2024-2026",
         "refit     RMSE 1.071, mean error +0.14",
-        "shipped   RMSE 1.391, mean error -0.86",
+        "shipped   RMSE 1.071, mean error +0.14",
+        "seeds     RMSE 1.391, mean error -0.86",
         "last ERA  RMSE 1.428, mean error -0.02",
         "average   RMSE 1.156, mean error +0.14",
-        "refit minus shipped: -0.320 RMSE (95% -0.3",
-        "refit minus average: -0.085 RMSE (95% -0.1",
+        "refit minus seeds: -0.320 RMSE (95% -0.3",
+        "refit minus average: -0.085 RMSE (95% -0.118 to -0.051)",
     ):
         assert line in out, line

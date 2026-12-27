@@ -123,16 +123,14 @@ class ImpactConfig:
         )
 
 
-# The NHL's `goals_per_win` is OLS `wins = a + b*goal_diff` over the clubs of the 2024-25 regular season,
-# `1/b = 6.596`, run 2026-07-08 by a script that is lost. `tools/fit_nhl_goals_per_win.py reproduce` gives 6.596
-# (SE 1.302) again, but only with the Rangers and the Islanders added together as one "New York" club: the
-# schedule's team name was the city then. With the 32 clubs apart the same season gives 5.772 (SE 0.336), 2021-22 to 2025-26 pooled
-# 6.081 (0.145) and 2009-10 to 2025-26 pooled 5.719 (0.080); at 6.081 every WAR would be 8% larger. The value stays
-# until the owner chooses, because every published WAR divides by it. The EV replacement levels and the
-# special-teams rates below are fitted too, each citing its tool.
+# The NHL's `goals_per_win` is fitted by `tools/fit_nhl_goals_per_win.py`: OLS `wins = a + b*goal_diff` over the
+# 32 clubs of each regular season from 2021-22 to 2025-26, one intercept per season, `1/b = 6.081` (SE 0.145). It
+# replaced 6.596 on 2026-12-27, which came from 2024-25 alone with the Rangers and the Islanders counted as one
+# club (apart, that season gives 5.772, SE 0.336), so every WAR is 8.5% larger than before. Refit once a season is
+# over. The EV replacement levels and the special-teams rates below are fitted too, each citing its tool.
 LEAGUE_CONSTANTS: dict[str, ImpactConfig] = {
     "nhl": ImpactConfig(
-        goals_per_win=6.596,
+        goals_per_win=6.081,
         # Fitted by `tools/fit_nhl_replacement_level.py` (2026-12-24) on the published xG: league =
         # pooled 5v5 xGF/60 per team, 2.698 / 2.510 / 2.430 / 2.564 (2022-23..2025-26), mean 2.550;
         # the replacement pool (skaters below the top 18 * n_teams by 5v5 TOI, league-wide) has
