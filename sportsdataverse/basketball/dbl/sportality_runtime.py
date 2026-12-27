@@ -39,8 +39,8 @@ all live-verified 2026-10-12:
   vocabulary for an unknown answer).
 * **One text route.** ``/sports-v2/ssgt/{ssgt}/provider`` answers a bare word
   (``genius-basketball``) as text; anything else there (the SPA shell) raises ``AssetFetchError``.
-* **Personal data** (birth dates, e-mail, phone, address, contact blocks) is removed from every
-  body before it is returned (the parsers' ``_scrub``).
+* **Personal data** (e-mail, phone, address, contact blocks, and the birth date of anyone who is not a
+  player) is removed from every body before it is returned (the parsers' ``_scrub``).
 
 Every attempt, retries included, goes through
 :data:`~sportsdataverse.basketball.basketball_runtime.SESSION`, which waits for ``_polite_wait`` (at
@@ -608,7 +608,7 @@ def sportality_player_crosswalk(season: int, game_type: str = "regular", *, retu
     Returns:
         polars.DataFrame | pandas.DataFrame: one row per player: ``player_id`` (Genius, ``Int64``),
         ``athlete_uuid`` (null where the site has none, common before about 2005), names,
-        nationality, gender, position, jersey number, height and weight. Birth dates are dropped.
+        nationality, gender, position, jersey number, height, weight and ``birth_date`` (a ``Date``).
 
     Raises:
         NoDataError: layout-info lists no such ssgt, or the table has no rows.

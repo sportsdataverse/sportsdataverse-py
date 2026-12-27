@@ -36,7 +36,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
 
     Args:
         url: the URL a generated wrapper built.
-        params: accepted from the generated wrappers; no route takes any.
+        params: accepted empty from the generated wrappers; no route takes any, so a value raises.
         **kwargs: accepted from the generated wrappers; none is supported, so any raises.
 
     Returns:
@@ -46,11 +46,10 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         NoDataError: HTTP 404, or an empty list.
         ValueError: a URL that is not one of the wrapped routes.
         AssetFetchError: any other failed or wrong answer, a cut-off game list included.
-        TypeError: an unsupported keyword argument.
+        TypeError: a query, or an unsupported keyword argument.
     """
-    del params  # no route takes any
-    if kwargs:
-        raise TypeError(f"unsupported argument(s) for a CIBACOPA request: {sorted(kwargs)}")
+    if extra := sorted({*kwargs, *(params or {})}):
+        raise TypeError(f"unsupported argument(s) for a CIBACOPA request: {extra}")
     where, path = _rt._where(url), urlsplit(url).path
     if not url.startswith(HOST + "/") or path not in _ROUTES:
         raise ValueError(f"not a CIBACOPA route: {where}")

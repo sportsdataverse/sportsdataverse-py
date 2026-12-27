@@ -82,7 +82,7 @@ toc_max_heading_level: 2
 | [espn_cricket_season_week_games](core/season.md#espn_cricket_season_week_games) | Deprecated, removed in 0.4.0. Season week events. |
 | [espn_cricket_season_teams](core/season.md#espn_cricket_season_teams) | Deprecated, removed in 0.4.0. Season teams. |
 | [espn_cricket_season_team](core/season.md#espn_cricket_season_team) | Deprecated, removed in 0.4.0. Season team. |
-| [espn_cricket_season_players](core/season.md#espn_cricket_season_players) | Deprecated, removed in 0.4.0. Season athletes. |
+| [espn_cricket_season_players](core/season-2.md#espn_cricket_season_players) | Deprecated, removed in 0.4.0. Season athletes. |
 | [espn_cricket_season_coaches](core/season-2.md#espn_cricket_season_coaches) | Deprecated, removed in 0.4.0. Season coaches. |
 | [espn_cricket_season_draft](core/season-2.md#espn_cricket_season_draft) | Deprecated, removed in 0.4.0. Season draft. |
 | [espn_cricket_season_draft_rounds](core/season-2.md#espn_cricket_season_draft_rounds) | Deprecated, removed in 0.4.0. Every pick of one season's draft, round by round: one row per pick. |

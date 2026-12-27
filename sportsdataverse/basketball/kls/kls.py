@@ -64,6 +64,7 @@ def kls_schedule(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -126,6 +127,7 @@ def kls_game(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -188,6 +190,7 @@ def kls_periods(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -250,6 +253,7 @@ def kls_box_players(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -312,6 +316,7 @@ def kls_box_teams(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -374,6 +379,7 @@ def kls_pbp(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -436,6 +442,7 @@ def kls_standings(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -502,6 +509,7 @@ def kls_team_games(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -570,6 +578,7 @@ def kls_player_season_stats(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -638,6 +647,7 @@ def kls_player_games(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::

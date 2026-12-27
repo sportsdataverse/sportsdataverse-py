@@ -16,7 +16,7 @@ League-specific constants consumed by every player-impact engine function.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `goals_per_win` | `float` |  | goals-per-win denominator for GAR->WAR (a seeded value until it is fitted from NHL team wins vs goal differential). |
+| `goals_per_win` | `float` |  | goals-per-win denominator for GAR->WAR (NHL: fitted from team wins vs goal differential, see the note above `LEAGUE_CONSTANTS`; PWHL: seeded). |
 | `replacement_ev_off` | `float` |  | EV xGF/60 of a unit of five replacement-level skaters (a TEAM on-ice rate, not a RAPM coefficient; see `replacement_rapm`). |
 | `replacement_ev_def` | `float` |  | EV xGA/60 allowed by a unit of five replacement-level skaters. |
 | `league_xg_rate_ev` | `float` |  | league-average even-strength xG rate (per 60), the level the two replacement rates are measured against. |
@@ -220,7 +220,7 @@ out = add_shot_geometry(pl.DataFrame({"x_fixed": [80], "y": [0]}))
 
 ### adjust_rate_opponent {#adjust_rate_opponent}
 
-`adjust_rate_opponent(game_rates: 'pl.DataFrame', *, for_col: 'str', against_col: 'str', hfa: 'float', avg: 'float', shrink_k: 'float', max_iter: 'int' = 100, tol: 'float' = 0.0001) -> 'pl.DataFrame'`
+`adjust_rate_opponent(game_rates: 'pl.DataFrame', *, for_col: 'str', against_col: 'str', hfa: 'float', avg: 'float', shrink_k: 'float', max_iter: 'int' = 5000, tol: 'float' = 0.0001) -> 'pl.DataFrame'`
 
 Opponent-adjust a per-game for/against rate by iterative fixed-point, then shrink.
 
@@ -228,7 +228,8 @@ League-agnostic: every constant (`hfa`, `avg`, `shrink_k`) is passed
 in -- no NHL/PWHL number is hard-coded here. This is the flagged T7.2
 "rate-iterative + shrinkage" shared-solver candidate (the hockey
 counterpart of the NFL/CFB per-play ridge); `for_col`/`against_col`
-are symmetric (offense sees opponent defense).
+are symmetric (offense sees opponent defense). Each pass moves half way to
+the new estimate, so the ratings settle from a season's first game on.
 
 **Parameters**
 
@@ -238,10 +239,10 @@ are symmetric (offense sees opponent defense).
 | `for_col` | `str` |  | name of the team's own-side rate column (e.g. `"xgf"`). |
 | `against_col` | `str` |  | name of the team's against-side rate column (e.g. `"xga"`). |
 | `hfa` | `float` |  | home-ice edge added to the home side / subtracted from the away side. |
-| `avg` | `float` |  | league mean rate to adjust and shrink toward. |
+| `avg` | `float` |  | league mean rate to adjust and shrink toward. The ratings are centered on it, not on the mean of `game_rates`, within each group of teams that games tie together. |
 | `shrink_k` | `float` |  | games-played prior strength for the post-convergence shrink. |
-| `max_iter` | `int` | `100` | maximum fixed-point iterations. |
-| `tol` | `float` | `0.0001` | convergence tolerance on the max absolute update. |
+| `max_iter` | `int` | `5000` | maximum fixed-point passes. A full season takes about 15, the first week up to about 1,300. |
+| `tol` | `float` | `0.0001` | stop once a full pass would move no rating by more than this. |
 
 **Returns**
 
@@ -833,6 +834,7 @@ empty net belong to nobody, and neither does a shot the plays name no goalie for
 
 Every column of `nhl_shot_value_summary` counts what the goalie faced, by danger and by what came next.
 `goals_saved_above_expected` is `xg` less `goals`, unadjusted; `nhl_goalie_gsax` rates goalies from it.
+A goal whose shot has no `xg` is in `goals` but not in that difference.
 
 **Parameters**
 

@@ -1,0 +1,38 @@
+{
+ "version": "1.0",
+ "topDrops": {
+  "player": [
+   {
+    "id": "13595",
+    "percent": "10.55"
+   },
+   {
+    "percent": "10.25",
+    "id": "0523"
+   },
+   {
+    "percent": "10.16",
+    "id": "17726"
+   },
+   {
+    "percent": "8.91",
+    "id": "16682"
+   },
+   {
+    "percent": "8.53",
+    "id": "17062"
+   },
+   {
+    "id": "0512",
+    "percent": "8.50"
+   }
+  ]
+ },
+ "encoding": "utf-8",
+ "_request": {
+  "season": "2026",
+  "COUNT": "5",
+  "TYPE": "topDrops",
+  "JSON": "1"
+ }
+}

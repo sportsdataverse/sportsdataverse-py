@@ -65,9 +65,10 @@ The current season's games, played or not, with the token that opens each game.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a game that is not finished). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#laliganacional_schedule-example}
 
@@ -117,9 +118,10 @@ One game: date, arena, teams, coaches and final score.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a game that is not finished). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#laliganacional_game-example}
 
@@ -160,9 +162,10 @@ Points by period of one game.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a game that is not finished). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#laliganacional_periods-example}
 
@@ -225,9 +228,10 @@ Box score of one game by player.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a game that is not finished). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#laliganacional_box_players-example}
 
@@ -285,9 +289,10 @@ Box score of one game by team.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a game that is not finished). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#laliganacional_box_teams-example}
 
@@ -342,9 +347,10 @@ Play-by-play of one game, with clock and players.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a game that is not finished). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#laliganacional_pbp-example}
 
@@ -396,9 +402,10 @@ Field goal attempts of one game with their positions.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a game that is not finished). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#laliganacional_shots-example}
 
@@ -434,9 +441,10 @@ The current season's phases that have a table.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a game that is not finished). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#laliganacional_phases-example}
 
@@ -472,9 +480,10 @@ The groups (conferences) of one phase.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a game that is not finished). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#laliganacional_groups-example}
 
@@ -523,9 +532,10 @@ The table of one group of a phase.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a game that is not finished). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#laliganacional_standings-example}
 
@@ -565,9 +575,10 @@ The players on one team's page.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a game that is not finished). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#laliganacional_roster-example}
 

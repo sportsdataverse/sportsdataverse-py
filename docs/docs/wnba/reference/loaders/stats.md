@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 Release: [wnba_stats_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_coaches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_coaches/coaches_{season}.parquet`
 
 :::caution[Coverage]
-Published seasons: every season from the floor except 2019, which the release has no asset for; a request for one is skipped with a warning.
+Published seasons: every season from the floor except 2019, which the release has no asset for; a request for one is skipped with a warning. Each file is the staff list stats.wnba.com gave when the season was captured. For a finished season that is usually after it ended, so the list can hold the next season's hires and leave out a coach replaced during the season: 2021 lists Becky Hammon at Las Vegas, who took over for 2022. Don't use it to say who coached a season's games; ``wnba_coach_seasons`` works that out.
 :::
 
 ### Returns {#load_wnba_stats_coaches-returns}

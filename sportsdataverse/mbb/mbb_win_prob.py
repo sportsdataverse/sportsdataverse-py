@@ -9,24 +9,30 @@ scores every play through the bundled artifact, and appends three columns
 every original column is preserved, so the output overwrites the season's
 ``play_by_play_<season>.parquet`` release asset with WP joined in.
 
-Two pure cores + a loader wrapper (mirrors ``mbb_team_ratings`` /
+Pure cores + a loader wrapper (mirrors ``mbb_team_ratings`` /
 ``mbb_bracketology``):
 
-* :func:`_pregame_probs` -- per-game pregame home win probability, built from
+* :func:`_season_projections` -- the default pregame anchor: each game's
+  ``rated_home_prob`` from
+  :func:`~sportsdataverse.mbb.mbb_pregame_projection.college_pregame_projections`,
+  rated on the games before its date with a preseason prior blended in. ``None``
+  for a women's season through 2008, which keeps the weekly anchor. Women's 2009
+  has no rated season before it, so its projection has no prior.
+* :func:`_pregame_probs` -- the weekly anchor (``pregame="weekly"``), built from
   opponent-adjusted ratings computed on games **strictly before the Monday of
   each game's week** (``date.dt.truncate("1w")``). This is the same
   leakage-free as-of split the pregame gate is validated on
   (``test_mbb_prediction_backtest``); it is bucketed to week granularity so the
   fixed point runs ~25x/season instead of once per game. These ratings hold this
   season's games only, so the number is over-confident until teams have played
-  about ten (:func:`build_mbb_season_wp`'s ``pregame="projection"`` is not).
+  about ten.
 * :func:`_compile_season_wp` -- appends the WP columns to the pbp frame.
   Because ``home_win_prob`` is ``mbb_in_game_win_prob``'s output unchanged,
   scored on the same clock as the game page, the enrichment inherits the
   model's holdout gates (``tests/mbb/test_mbb_in_game_wp_late_game.py``, the
   rated-prior cells, and the paired 2026 gate in ``test_mbb_wp_model_cards.py``).
 * :func:`build_mbb_season_wp` -- loads pbp/schedule/team-box for a season and
-  runs the two cores. WBB is the ``league="womens"`` shim in ``wbb_win_prob``.
+  runs the cores. WBB is the ``league="womens"`` shim in ``wbb_win_prob``.
 """
 
 from __future__ import annotations
@@ -45,7 +51,7 @@ from sportsdataverse.mbb.mbb_game_predict import (
     predict_margin,
     win_prob_from_margin,
 )
-from sportsdataverse.mbb.mbb_pregame_projection import mbb_pregame_projections
+from sportsdataverse.mbb.mbb_pregame_projection import college_pregame_projections
 from sportsdataverse.mbb.mbb_rating_sources import PACE_PRIOR_POSS as _PACE_PRIOR_POSS
 from sportsdataverse.mbb.mbb_team_ratings import (
     _league_loaders,
@@ -53,6 +59,7 @@ from sportsdataverse.mbb.mbb_team_ratings import (
     _NoTurnoversError,
     adjust_efficiency,
     adjust_tempo,
+    load_preseason_prior,
     raw_game_efficiency,
 )
 
@@ -196,6 +203,29 @@ def _pregame_probs(
     )
 
 
+def _season_projections(
+    season: int, schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: str = "mens"
+) -> pl.DataFrame | None:
+    """The season's default pregame anchor, or ``None`` when the season keeps the weekly one.
+
+    The rows are :func:`~sportsdataverse.mbb.mbb_pregame_projection.mbb_pregame_projections`' for a caller that
+    already holds the season's frames: pass the result to :func:`_compile_season_wp` as ``projections``. The
+    preseason prior is read from the previous season's release. A women's season through 2008 has no box
+    estimate to rate on (:func:`_pace_prior_poss`), so it returns ``None``.
+
+    Args:
+        season: Season year.
+        schedule: The season's schedule as released (``load_mbb_schedule`` rows), not ``_normalize_schedule``'d:
+            the prior reads conference columns off it.
+        team_box: Per-team boxscore for the season.
+        league: ``"mens"`` or ``"womens"``.
+    """
+    if _pace_prior_poss(_normalize_schedule(schedule), team_box, league=league) is not None:
+        return None
+    prior = load_preseason_prior(season, schedule, league=league)
+    return college_pregame_projections(schedule, team_box, league=league, prior=prior)
+
+
 def _compile_season_wp(
     pbp: pl.DataFrame,
     schedule: pl.DataFrame,
@@ -219,9 +249,8 @@ def _compile_season_wp(
         team_box: Per-team boxscore for the same season.
         league: ``"mens"`` or ``"womens"``.
         projections: ``game_id`` and ``rated_home_prob`` per game
-            (:func:`~sportsdataverse.mbb.mbb_pregame_projection.mbb_pregame_projections`), used as the
-            pregame anchor in place of the weekly as-of ratings; a game it does not rate takes the
-            fallback. ``None`` (default) builds the weekly anchor.
+            (:func:`_season_projections`), used as the pregame anchor in place of the weekly as-of
+            ratings; a game it does not rate takes the fallback. ``None`` (default) builds the weekly anchor.
 
     Returns:
         The pbp frame with :data:`_WP_COLS` appended (both ``Float64``) and
@@ -297,13 +326,13 @@ def _compile_season_wp(
 
 
 def _load_league_frames(season: int, league: str) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
-    """(pbp, normalized schedule, team_box) for a season -- the mockable I/O seam."""
+    """(pbp, schedule as released, team_box) for a season -- the mockable I/O seam."""
     load_schedule, load_team_box = _league_loaders(league)
     if league == "womens":
         from sportsdataverse.wbb.wbb_loaders import load_wbb_pbp as load_pbp
     else:
         from sportsdataverse.mbb.mbb_loaders import load_mbb_pbp as load_pbp
-    return load_pbp([season]), _normalize_schedule(load_schedule([season])), load_team_box([season])
+    return load_pbp([season]), load_schedule([season]), load_team_box([season])
 
 
 @overload
@@ -311,7 +340,7 @@ def build_mbb_season_wp(
     season: int,
     *,
     league: str = "mens",
-    pregame: Literal["weekly", "projection"] = "weekly",
+    pregame: Literal["weekly", "projection"] = "projection",
     return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 
@@ -321,7 +350,7 @@ def build_mbb_season_wp(
     season: int,
     *,
     league: str = "mens",
-    pregame: Literal["weekly", "projection"] = "weekly",
+    pregame: Literal["weekly", "projection"] = "projection",
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
@@ -330,14 +359,14 @@ def build_mbb_season_wp(
     season: int,
     *,
     league: str = "mens",
-    pregame: Literal["weekly", "projection"] = "weekly",
+    pregame: Literal["weekly", "projection"] = "projection",
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """A season's play-by-play with win-probability columns joined in.
 
     Loads the season's play-by-play, schedule, and team boxscores, builds a
-    leakage-free pregame anchor per game (weekly as-of ratings, or the day-by-day
-    projections with ``pregame="projection"``), scores every play through
+    leakage-free pregame anchor per game (day-by-day projections, or weekly as-of
+    ratings with ``pregame="weekly"``), scores every play through
     the bundled in-game win-probability artifact, and returns the full
     ``load_mbb_pbp`` frame with ``pregame_home_prob`` + ``home_win_prob``
     appended -- the enrich-in-place shape that overwrites the season's
@@ -347,14 +376,14 @@ def build_mbb_season_wp(
         season: Season year (e.g. ``2024``); bounded by ``load_mbb_pbp`` release
             availability (``>= 2002``).
         league: ``"mens"`` or ``"womens"`` (selects the loaders + constants).
-        pregame: The pregame anchor. ``"weekly"`` (default) is the one the play-by-play
-            releases carry: ratings on this season's games before the game's week. It is
-            over-confident early (2023-2026 calibration slope with a team under five games:
-            0.27 men, 0.38 women; 1 is calibrated). ``"projection"`` is
+        pregame: The pregame anchor. ``"projection"`` (default) is
             :func:`~sportsdataverse.mbb.mbb_pregame_projection.mbb_pregame_projections`'
-            ``rated_home_prob``, which blends in a preseason prior and rates day by day; it
-            loads the previous season too. A women's season through 2008, whose box has no
-            turnovers, uses ``"weekly"`` either way.
+            ``rated_home_prob``, which blends in a preseason prior and rates day by day; the prior
+            loads the previous season too. ``"weekly"`` rates on this season's games before the
+            game's week and nothing else, so it is over-confident early (2023-2026 calibration slope
+            with a team under five games: 0.27 men, 0.38 women; 1 is calibrated). A women's season
+            through 2008, whose box has no turnovers, uses ``"weekly"`` either way, and women's 2009
+            has no season before it to take a prior from, so it stays over-confident early.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -374,9 +403,9 @@ def build_mbb_season_wp(
             wp = build_mbb_season_wp(2024)
             wp.select("game_id", "game_play_number", "home_win_prob").head()
 
-        Anchored on the prior-blended projection::
+        Anchored on this season's games alone::
 
-            wp = build_mbb_season_wp(2024, pregame="projection")
+            wp = build_mbb_season_wp(2024, pregame="weekly")
 
     See Also:
         * `hoopR <https://hoopR.sportsdataverse.org>`_ -- men's basketball (R)
@@ -385,8 +414,6 @@ def build_mbb_season_wp(
     if pregame not in ("weekly", "projection"):
         raise ValueError(f"pregame must be 'weekly' or 'projection', got {pregame!r}")
     pbp, schedule, team_box = _load_league_frames(season, league)
-    projections = None
-    if pregame == "projection" and _pace_prior_poss(schedule, team_box, league=league) is None:
-        projections = mbb_pregame_projections(season, league=league)
-    out = _compile_season_wp(pbp, schedule, team_box, league=league, projections=projections)
+    projections = _season_projections(season, schedule, team_box, league=league) if pregame == "projection" else None
+    out = _compile_season_wp(pbp, _normalize_schedule(schedule), team_box, league=league, projections=projections)
     return out.to_pandas() if return_as_pandas else out

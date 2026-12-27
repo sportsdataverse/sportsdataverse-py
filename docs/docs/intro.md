@@ -91,7 +91,7 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Basketball (NBA Summer League) | [NBA Summer League (Golden State)](nbasl_gs/) | `sportsdataverse.basketball.nbasl_gs` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
 | Basketball (International leagues) | [EuroLeague](euroleague/) | `sportsdataverse.basketball.euroleague` | EuroLeague Competition Engine (15) |
 | Basketball (International leagues) | [FIBA (digital API and game pages)](fiba_hub/) | `sportsdataverse.basketball.fiba_hub` | FIBA digital API and game pages (173): FIBA digital API (GDAP, digital-api.fiba.basketball) 31, FIBA game pages (fiba.basketball, RSC payload parsed) 6, Hand-written wrappers 136 |
-| Basketball (International leagues) | [Genius Sports LiveStats](genius/) | `sportsdataverse.basketball.genius` | Genius Sports LiveStats (59): (fibalivestats.dcd.shared.geniussports.com, 20+ competitions) 11, Hand-written wrappers 48 |
+| Basketball (International leagues) | [Genius Sports LiveStats](genius/) | `sportsdataverse.basketball.genius` | Genius Sports LiveStats (89): (fibalivestats.dcd.shared.geniussports.com, 20+ competitions) 11, Hand-written wrappers 78 |
 | Basketball (International leagues) | [Sportradar Atrium](atrium/) | `sportsdataverse.basketball.atrium` | Sportradar Atrium embed API (63): (embed-api.eui.connect.sportradar.com) 22, Hand-written wrappers 41 |
 | Basketball (International leagues) | [NBL Australia (Rosetta)](nbl_au/) | `sportsdataverse.basketball.nbl_au` | NBL Rosetta proxy (NBL, WNBL, NBL1) (22) |
 | Basketball (International leagues) | [Spanish FEB](feb/) | `sportsdataverse.basketball.feb` | Spanish FEB LiveStats + baloncestoenvivo (11) |
@@ -157,11 +157,12 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Hockey (Europe) | [Ligue Magnus](magnus/) | `sportsdataverse.hockey.magnus` | Ligue Magnus (11) |
 | Hockey (Europe) | [KHL](khl/) | `sportsdataverse.hockey.khl` | KHL (site REST + webcaster API) (25): KHL site REST (www.khl.ru/rest) 14, KHL webcaster mobile API (khl.api.webcaster.pro) 9, Hand-written wrappers 2 |
 | Hockey (Europe) | [VHL](vhl/) | `sportsdataverse.hockey.vhl` | VHL (14): (vhlru.ru server-rendered pages, parsed) 13, Hand-written wrappers 1 |
-| Baseball | [MLB](mlb/) | `sportsdataverse.mlb` | ESPN (156), sportsdataverse-data releases (81), MLB Stats API (84), Baseball Savant (Statcast) (43), Chadwick Baseball Bureau register (6), Retrosheet (29), Fox Sports API (23) |
+| Baseball | [MLB](mlb/) | `sportsdataverse.mlb` | ESPN (156), sportsdataverse-data releases (82), MLB Stats API (84), Baseball Savant (Statcast) (43), Chadwick Baseball Bureau register (6), Retrosheet (29), Fox Sports API (23) |
 | Baseball | [Women's Pro Baseball League](wpbl/) | `sportsdataverse.baseball.wpbl` | Women's Pro Baseball League stats feed (15) |
+| Baseball | [Athletes Unlimited Softball League](ausl/) | `sportsdataverse.baseball.ausl` | AUSL site (8) |
 | Baseball (College baseball & softball) | [College baseball](college_baseball/) | `sportsdataverse.baseball.college_baseball` | ESPN (140), stats.ncaa.org (3) |
 | Baseball (College baseball & softball) | [College softball](college_softball/) | `sportsdataverse.baseball.college_softball` | ESPN (122): site API (v2) 24, web API (v3) 6, core API (v2) 88, FPI API (fitt v3) 1, CDN API (cdn.espn.com) 3 |
-| Soccer | [Soccer (all)](soccer/) | `sportsdataverse.soccer` | ESPN (114), sportsdataverse-data releases (8), American Soccer Analysis (16), FotMob (14), UEFA (7), FIFA (9), Football-Data.co.uk (3), OpenLigaDB (11), kloppy open event data (12), reep football id register (1), Transfermarkt dataset (CC0) (7) |
+| Soccer | [Soccer (all)](soccer/) | `sportsdataverse.soccer` | ESPN (114), sportsdataverse-data releases (8), American Soccer Analysis (16), FotMob (14), UEFA (7), FIFA (9), Football-Data.co.uk (3), OpenLigaDB (11), kloppy open event data (12), Wyscout open event data (2), reep football id register (1), Transfermarkt dataset (CC0) (7) |
 | Soccer (Leagues) | [EPL](epl/) | `sportsdataverse.soccer.epl` | ESPN (115): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1, CDN API (cdn.espn.com) 1 |
 | Soccer (Leagues) | [LaLiga](laliga/) | `sportsdataverse.soccer.laliga` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
 | Soccer (Leagues) | [Bundesliga](bundesliga/) | `sportsdataverse.soccer.bundesliga` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
@@ -179,13 +180,14 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | More sports & sources (Golf) | [Golf](golf/) | `sportsdataverse.golf` | ESPN (46), PGA TOUR GraphQL API (26), LPGA and Epson Tour site data (12), DP World Tour page data (4), World Amateur Golf Ranking (11), Ladies European Tour (13) |
 | More sports & sources (Tennis) | [Tennis](tennis/) | `sportsdataverse.tennis` | ESPN (34), WTA API (15) |
 | More sports & sources (Motorsport) | [Racing (F1, IndyCar, NASCAR)](racing/) | `sportsdataverse.racing` | ESPN (35), NASCAR results files (17), IndyCar results (6), MotoGP results API (9) |
-| More sports & sources (Motorsport) | [Formula 1](f1/) | `sportsdataverse.f1` | Jolpica F1 API (Ergast-compatible) (17): Jolpica F1 API (api.jolpi.ca, Ergast-compatible; CC BY-NC-SA 4.0, 500 requests/hour) 15, Hand-written wrappers 2 |
+| More sports & sources (Motorsport) | [Formula 1](f1/) | `sportsdataverse.f1` | Jolpica F1 API (Ergast-compatible) (17), OpenF1 API (18) |
 | More sports & sources (Combat sports) | [MMA](mma/) | `sportsdataverse.mma` | ESPN (30), UFC event statistics files (4) |
 | More sports & sources (Combat sports) | [Boxing](boxing/) | `sportsdataverse.boxing` | Boxerbook API v1 (4), Open Boxing (4) |
+| More sports & sources (Combat sports) | [Sumo](sumo/) | `sportsdataverse.sumo` | Sumo-API (13) |
 | More sports & sources (Rugby & Australian football) | [Rugby union](rugby/) | `sportsdataverse.rugby` | ESPN (38), World Rugby API v3 (10) |
 | More sports & sources (Rugby & Australian football) | [Rugby league](rugby_league/) | `sportsdataverse.rugby_league` | ESPN (43), NRL.com page data (8) |
 | More sports & sources (Rugby & Australian football) | [Australian football](australian_football/) | `sportsdataverse.australian_football` | ESPN (36), AFL API v2 (8), Squiggle API (7) |
-| More sports & sources (Volleyball, field hockey & water polo) | [Volleyball](volleyball/) | `sportsdataverse.volleyball` | ESPN (46), FIVB VIS web service (4) |
+| More sports & sources (Volleyball, field hockey & water polo) | [Volleyball](volleyball/) | `sportsdataverse.volleyball` | ESPN (46), League One Volleyball site (8), Major League Volleyball site API (10), FIVB VIS web service (4) |
 | More sports & sources (Volleyball, field hockey & water polo) | [Water polo](water_polo/) | `sportsdataverse.water_polo` | ESPN (22): site API (v2) 4, core API (v2) 18 |
 | More sports & sources (Volleyball, field hockey & water polo) | [Field hockey](field_hockey/) | `sportsdataverse.field_hockey` | ESPN (29): site API (v2) 7, core API (v2) 22 |
 | More sports & sources (Betting & prediction markets) | [Betting odds](odds/) | `sportsdataverse.odds` | The Odds API (11), Polymarket (14), Kalshi (11) |
@@ -197,6 +199,10 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | More sports & sources (Cross-sport providers) | [TheSportsDB](thesportsdb/) | `sportsdataverse.providers.thesportsdb` | TheSportsDB (12) |
 | More sports & sources (Cross-sport providers) | [Champion Data (netball, rugby league)](champion_data/) | `sportsdataverse.providers.champion_data` | Champion Data match centres (4) |
 | More sports & sources (Cross-sport providers) | [NCAA.com scoreboards](ncaa_gql/) | `sportsdataverse.providers.ncaa_gql` | NCAA.com scoreboard GraphQL (8) |
+| More sports & sources (Cross-sport providers) | [MyFantasyLeague](myfantasyleague/) | `sportsdataverse.providers.myfantasyleague` | MyFantasyLeague API (33) |
+| More sports & sources (Cross-sport providers) | [Fleaflicker](fleaflicker/) | `sportsdataverse.providers.fleaflicker` | Fleaflicker API (13) |
+| More sports & sources (Ultimate) | [Ultimate (UFA)](ultimate/) | `sportsdataverse.ultimate` | UFA stats API (6) |
+| More sports & sources (Aquatics) | [Aquatics (World Aquatics)](aquatics/) | `sportsdataverse.aquatics` | World Aquatics site API (16) |
 <!-- END generated: leagues-and-sources -->
 
 ## Errors

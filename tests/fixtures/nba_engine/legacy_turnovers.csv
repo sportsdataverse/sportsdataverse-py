@@ -1,0 +1,21 @@
+game_id,action_number,order_index,action_type,sub_type,description,person_id,team_id,is_field_goal,is_made_shot,is_missed_shot,is_free_throw,is_rebound,is_turnover,is_foul,is_substitution,is_jump_ball,is_timeout
+0020000001,15,16,Turnover,Bad Pass,Ward Bad Pass Turnover (P1.T1),369,1610612752,0,false,false,false,false,true,false,false,false,false
+0020000001,59,62,Turnover,Foul,Hill Foul Turnover (P1.T2),238,1610612755,0,false,false,false,false,true,false,false,false,false
+0020000004,333,333,Foul,Double Personal," Foul : Double Personal - Maloney (1 PF), Thorpe (4 PF)",1074,1610612737,0,false,false,false,false,false,true,false,false,false
+0020000306,399,383,Turnover,Post Up Turnover,Rose Post Up Turnover (P6.T18),147,1610612754,0,false,false,false,false,true,false,false,false,false
+0020300015,83,87,Turnover,Stolen Pass Turnover,Sesay Stolen Pass Turnover (P1.T2),1738,1610612760,0,false,false,false,false,true,false,false,false,false
+0020300022,296,295,Turnover,Double Personal Turnover,Sprewell Double Personal Turnover (P2.T15),84,1610612750,0,false,false,false,false,true,false,false,false,false
+0020300151,123,119,Turnover,Illegal Screen Turnover,James Illegal Screen Turnover (P1.T5),1744,1610612760,0,false,false,false,false,true,false,false,false,false
+0020300209,377,383,Turnover,Swinging Elbows Turnover,Harrington Swinging Elbows Turnover (P1.T21),970,1610612752,0,false,false,false,false,true,false,false,false,false
+0020300393,83,85,Turnover,"",Davis No Turnover (P1.T2),1729,1610612738,0,false,false,false,false,true,false,false,false,false
+0020300573,194,187,Turnover,Punched Ball Turnover,Lopez Punched Ball Turnover (P2.T7),2221,1610612762,0,false,false,false,false,true,false,false,false,false
+0020400206,197,149,Turnover,Opposite Basket Turnover,Ostertag Opposite Basket Turnover (P1.T3),731,1610612758,0,false,false,false,false,true,false,false,false,false
+1020400001,62,60,Turnover,Bad Pass,Lambert Bad Pass Turnover (P1.T1),100726,1611661316,0,false,false,false,false,true,false,false,false,false
+1020400002,23,25,Turnover,Foul,Smith Foul Turnover (P1.T3),100236,1611661318,0,false,false,false,false,true,false,false,false,false
+1020400002,297,296,Foul,Double Personal," Foul : Double Personal - Christensen (1 PF), Walker (4 PF)",100759,1611661317,0,false,false,false,false,false,true,false,false,false
+1020400010,317,295,Turnover,Illegal Screen Turnover,Masciadri Illegal Screen Turnover (P1.T15),100988,1611661320,0,false,false,false,false,true,false,false,false,false
+1020400041,119,126,Turnover,Stolen Pass Turnover,Palmer Stolen Pass Turnover (P1.T8),100046,1611661323,0,false,false,false,false,true,false,false,false,false
+1020400065,61,48,Turnover,"",Hammon No Turnover (P1.T2),100342,1611661313,0,false,false,false,false,true,false,false,false,false
+1020400076,76,8,Turnover,Punched Ball Turnover,Smith Punched Ball Turnover (P1.T1),100404,1611661324,0,false,false,false,false,true,false,false,false,false
+1020400199,353,362,Turnover,Double Personal Turnover,McWilliams-Franklin Double Personal Turnover (P4.T12),100412,1611661323,0,false,false,false,false,true,false,false,false,false
+1021700083,216,208,Turnover,Opposite Basket Turnover,Harrison Opposite Basket Turnover (P2.T12),204330,1611661319,0,false,false,false,false,true,false,false,false,false

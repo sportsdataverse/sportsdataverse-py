@@ -1,0 +1,36 @@
+schema: openf1_race_control
+kind: dataframe
+columns:
+- name: session_key
+  type: integer
+  description: ''
+- name: meeting_key
+  type: integer
+  description: ''
+- name: date
+  type: datetime
+  description: ''
+- name: lap_number
+  type: integer
+  description: ''
+- name: category
+  type: character
+  description: ''
+- name: flag
+  type: character
+  description: ''
+- name: scope
+  type: character
+  description: ''
+- name: sector
+  type: integer
+  description: ''
+- name: driver_number
+  type: integer
+  description: ''
+- name: qualifying_phase
+  type: integer
+  description: ''
+- name: message
+  type: character
+  description: ''

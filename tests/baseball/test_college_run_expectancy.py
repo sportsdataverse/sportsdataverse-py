@@ -85,13 +85,13 @@ def test_state_reconstruction_synthetic_half():
 
 def _two_halves_payload():
     #  top    PA0: away HR (away 1-0), 0 out after
-    #  top    PA1: strikeout, 1 out after
+    #  top    PA1: triple play stand-in, 3 outs after (a finished half ends on 3 in this layout)
     #  bottom PA2: home HR (tie 1-1), 0 out after  <- first PA of a new half
     #  bottom PA3: strikeout, 1 out after
     return _payload(
         [
             _play_result(2001, 1, inning=1, half="Top", outs=0, away=1, home=0),
-            _play_result(2002, 1, inning=1, half="Top", outs=1, away=1, home=0),
+            _play_result(2002, 1, inning=1, half="Top", outs=3, away=1, home=0),
             _play_result(2101, 1, inning=1, half="Bottom", outs=0, away=1, home=1),
             _play_result(2102, 1, inning=1, half="Bottom", outs=1, away=1, home=1),
         ]
@@ -319,3 +319,37 @@ def test_college_baseball_wpa_empty_inputs_return_typed_empty_frame():
     out = college_baseball_wpa(league="college_softball", state=None, results=None)
     assert out.height == 0
     assert set(out.columns) == {"game_id", "play_seq", "re_before", "re_after", "run_value", "wpa"}
+
+
+@pytest.mark.parametrize(
+    ("league", "n_plays", "runs"),
+    [("college_baseball", 112, 15), ("college_softball", 85, 7)],  # 401748961 and 401747287
+)
+def test_regular_season_rows_are_the_state_before_the_play(league, n_plays, runs):
+    """ESPN's regular-season rows give the outs and bases before the play; tournament rows give them after it.
+
+    The oracle is ESPN's own "Start Batter/Pitcher" row of each at bat, which these games fill in before the
+    play. Shifting the rows, as tournament games need, got 26 of 112 and 20 of 85 states right.
+    """
+    with open(f"tests/fixtures/league_ports/{league}_game_plays_regular_season.json", encoding="utf-8") as f:
+        raw = json.load(f)
+    starts = []
+    for row in raw["items"]:
+        if row["type"]["text"] == "Start Batter/Pitcher":
+            on = {p["type"] for p in row["participants"]}
+            bases = "".join(
+                d if name in on else "_" for d, name in (("1", "onFirst"), ("2", "onSecond"), ("3", "onThird"))
+            )
+            starts.append(
+                (int(row["atBatId"]), row["period"]["number"], row["period"]["type"].lower(), bases, row["outs"])
+            )
+    state = college_baseball_state(raw, league=league).sort("play_seq")
+    assert state.height == len(starts) == n_plays
+    assert state.select("inning", "half", "base_state", "outs").rows() == [s[1:] for s in starts]
+    # every half opens with nobody out and the bases empty, and the substitution rows are gone
+    # (at bat 99 is followed by at bat 00, so sorting on atBatId would split a half)
+    assert state.group_by("inning", "half").agg(pl.col("outs").first())["outs"].to_list().count(0) == len(
+        {s[1:3] for s in starts}
+    )
+    assert state["runs_after"].max() == runs
+    assert int((state["runs_after"] - state["runs_before"]).sum()) == runs

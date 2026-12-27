@@ -294,6 +294,7 @@ def main() -> None:
                 "sportsdataverse.errors.AssetFetchError: the fetch failed, the page is not the one asked for, or the "
                 "game has not ended.",
                 "ValueError: a season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422).",
+                "TypeError: a query in ``params``, or an unsupported keyword argument.",
             ],
             "notes": NOTES_TEXT,
             "see_also": [

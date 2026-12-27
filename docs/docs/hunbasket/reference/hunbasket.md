@@ -73,7 +73,7 @@ hunbasket_stages(season=2026)
 
 ## hunbasket_schedule
 
-Every game of one season, played and unplayed, with clubs, score, arena and officials.
+Every game of one season, played and unplayed, with clubs, score, arena and officials. Without `stage`, a game that a later stage lists again comes once, with the stage that has its date.
 
 **Endpoint URL:** `GET https://hunbasket.hu/menetrend-teljes/{season}`
 
@@ -95,9 +95,9 @@ Every game of one season, played and unplayed, with clubs, score, arena and offi
 | `league` | String | League asked for: hun (men's NB I/A) or whun (women's NB I/A). |
 | `stage` | String | Stage code: hun / whun is the regular season; a suffix names the part (_ply playoffs, _plo relegation). |
 | `game_code` | String | The site's game key, e.g. hun_123069; unique together with season. |
-| `game_no` | Int64 | Number inside game_code. In older seasons it restarts in every season and stage. |
+| `game_no` | Int64 | Number inside game_code. In older seasons a number can come back in another season or stage. |
 | `round` | String | Round number, or the playoff round in Hungarian (Negyeddöntő, Elődöntő, Döntő). Null when not printed. |
-| `date` | Date | Date of the game in Hungary. |
+| `date` | Date | Date of the game in Hungary. Null when the site has none, as for some games between 2008-09 and 2012-13. |
 | `time` | String | Tip-off as HH:MM, local time in Hungary. |
 | `status` | String | final, scheduled, in_progress (a score that is level, or of a game dated today or later), or the site's own words when it prints neither a score nor its preview link. |
 | `home_team_id` | Int64 | Club id of the home club, the same in every season. |
@@ -191,7 +191,7 @@ Header of one finished game: round, date, clubs, final score, arena and official
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `season` | `season` |  | `Y` |  | Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``). |
-| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``. |
+| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them. |
 
 ### Returns {#hunbasket_game-returns}
 
@@ -203,10 +203,10 @@ Header of one finished game: round, date, clubs, final score, arena and official
 | `league` | String | League asked for: hun (men's NB I/A) or whun (women's NB I/A). |
 | `stage` | String | Stage code: hun / whun is the regular season; a suffix names the part (_ply playoffs, _plo relegation). |
 | `game_code` | String | The site's game key, e.g. hun_123069; unique together with season. |
-| `game_no` | Int64 | Number inside game_code. In older seasons it restarts in every season and stage. |
+| `game_no` | Int64 | Number inside game_code. In older seasons a number can come back in another season or stage. |
 | `competition` | String | Competition name as the site prints it that season. |
 | `round` | String | Round number, or the playoff round in Hungarian (Negyeddöntő, Elődöntő, Döntő). Null when not printed. |
-| `date` | Date | Date of the game in Hungary. |
+| `date` | Date | Date of the game in Hungary. Null when the site has none, as for some games between 2008-09 and 2012-13. |
 | `time` | String | Tip-off as HH:MM, local time in Hungary. |
 | `home_team_id` | Int64 | Club id of the home club, the same in every season. |
 | `home_team` | String | Name of the home club as this page prints it; join on the id, the schedule and the game page can differ. |
@@ -246,7 +246,7 @@ Points of each quarter and overtime of one finished game.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `season` | `season` |  | `Y` |  | Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``). |
-| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``. |
+| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them. |
 
 ### Returns {#hunbasket_periods-returns}
 
@@ -258,7 +258,7 @@ Points of each quarter and overtime of one finished game.
 | `league` | String | League asked for: hun (men's NB I/A) or whun (women's NB I/A). |
 | `stage` | String | Stage code: hun / whun is the regular season; a suffix names the part (_ply playoffs, _plo relegation). |
 | `game_code` | String | The site's game key, e.g. hun_123069; unique together with season. |
-| `game_no` | Int64 | Number inside game_code. In older seasons it restarts in every season and stage. |
+| `game_no` | Int64 | Number inside game_code. In older seasons a number can come back in another season or stage. |
 | `period` | Int64 | Period: 1-4 are the quarters, 5 and up the overtimes. Null, with a warning, where the site contradicts itself. |
 | `home_points` | Int64 | Points of the home club in the period. |
 | `away_points` | Int64 | Points of the away club in the period. |
@@ -290,7 +290,7 @@ Player box score of one finished game.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `season` | `season` |  | `Y` |  | Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``). |
-| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``. |
+| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them. |
 
 ### Returns {#hunbasket_box_players-returns}
 
@@ -302,7 +302,7 @@ Player box score of one finished game.
 | `league` | String | League asked for: hun (men's NB I/A) or whun (women's NB I/A). |
 | `stage` | String | Stage code: hun / whun is the regular season; a suffix names the part (_ply playoffs, _plo relegation). |
 | `game_code` | String | The site's game key, e.g. hun_123069; unique together with season. |
-| `game_no` | Int64 | Number inside game_code. In older seasons it restarts in every season and stage. |
+| `game_no` | Int64 | Number inside game_code. In older seasons a number can come back in another season or stage. |
 | `side` | String | Which club the row belongs to: home or away. |
 | `team_id` | Int64 | Club id, the same in every season; join on it, not on the name. |
 | `team` | String | Club name that season. |
@@ -368,7 +368,7 @@ Team totals of one finished game.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `season` | `season` |  | `Y` |  | Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``). |
-| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``. |
+| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them. |
 
 ### Returns {#hunbasket_box_teams-returns}
 
@@ -380,7 +380,7 @@ Team totals of one finished game.
 | `league` | String | League asked for: hun (men's NB I/A) or whun (women's NB I/A). |
 | `stage` | String | Stage code: hun / whun is the regular season; a suffix names the part (_ply playoffs, _plo relegation). |
 | `game_code` | String | The site's game key, e.g. hun_123069; unique together with season. |
-| `game_no` | Int64 | Number inside game_code. In older seasons it restarts in every season and stage. |
+| `game_no` | Int64 | Number inside game_code. In older seasons a number can come back in another season or stage. |
 | `side` | String | Which club the row belongs to: home or away. |
 | `team_id` | Int64 | Club id, the same in every season; join on it, not on the name. |
 | `team` | String | Club name that season. |
@@ -441,7 +441,7 @@ Play-by-play of one finished game with the running score (2017-18 onward).
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `season` | `season` |  | `Y` |  | Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``). |
-| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``. |
+| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them. |
 
 ### Returns {#hunbasket_pbp-returns}
 
@@ -453,7 +453,7 @@ Play-by-play of one finished game with the running score (2017-18 onward).
 | `league` | String | League asked for: hun (men's NB I/A) or whun (women's NB I/A). |
 | `stage` | String | Stage code: hun / whun is the regular season; a suffix names the part (_ply playoffs, _plo relegation). |
 | `game_code` | String | The site's game key, e.g. hun_123069; unique together with season. |
-| `game_no` | Int64 | Number inside game_code. In older seasons it restarts in every season and stage. |
+| `game_no` | Int64 | Number inside game_code. In older seasons a number can come back in another season or stage. |
 | `play_no` | Int64 | Order of the play in the game, from 1. |
 | `period` | Int64 | Period: 1-4 are the quarters, 5 and up the overtimes. Null, with a warning, where the site contradicts itself. |
 | `clock` | String | Time gone in the period as MM:SS, counting up. Null on period_end, game_end and impossible times. |
@@ -501,7 +501,7 @@ Field-goal attempts of one finished game with court positions (2021-22 onward).
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `season` | `season` |  | `Y` |  | Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``). |
-| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``. |
+| `game_code` | `game_code` |  | `Y` |  | Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them. |
 
 ### Returns {#hunbasket_shots-returns}
 
@@ -513,7 +513,7 @@ Field-goal attempts of one finished game with court positions (2021-22 onward).
 | `league` | String | League asked for: hun (men's NB I/A) or whun (women's NB I/A). |
 | `stage` | String | Stage code: hun / whun is the regular season; a suffix names the part (_ply playoffs, _plo relegation). |
 | `game_code` | String | The site's game key, e.g. hun_123069; unique together with season. |
-| `game_no` | Int64 | Number inside game_code. In older seasons it restarts in every season and stage. |
+| `game_no` | Int64 | Number inside game_code. In older seasons a number can come back in another season or stage. |
 | `shot_no` | Int64 | Order of the attempt in the game, from 1. |
 | `play_no` | Int64 | play_no of the attempt in hunbasket_pbp. |
 | `period` | Int64 | Period: 1-4 are the quarters, 5 and up the overtimes. Null, with a warning, where the site contradicts itself. |
@@ -624,8 +624,8 @@ Profile of one player: club, position, height, birth year and nationality.
 | `player_id` | String | The site's player id, a letter and digits (A53266), the same in every season. |
 | `player_name` | String | Player name as the site prints it, family name first. |
 | `jersey` | String | Shirt number as text (0 and 00 differ). Null when the site leaves it blank. |
-| `team_id` | Int64 | Club id of the player in the season asked for. |
-| `team` | String | Club of the player in the season asked for. |
+| `team_id` | Int64 | Club id of the player in the season asked for. Null when the page's header names no club; hunbasket_player_career can still have it. |
+| `team` | String | Club of the player in the season asked for. Null when the page's header names no club. |
 | `position` | String | Playing position: numbers 1-5 on a roster, Hungarian words on a player page. Null when the site leaves it blank. |
 | `height_cm` | Int64 | Height in centimeters. Null when the site leaves it blank. |
 | `birth_year` | Int64 | Year of birth. Null when the site leaves it blank. |
@@ -649,7 +649,7 @@ hunbasket_player(player_id='A53266', season=2026)
 
 ## hunbasket_player_career
 
-Season-by-season totals of one player, by club and part of the season.
+Season-by-season totals of one player, by club and part of the season. Empty for a player without statistics.
 
 **Endpoint URL:** `GET https://hunbasket.hu/jatekos/{season}/{player_id}`
 

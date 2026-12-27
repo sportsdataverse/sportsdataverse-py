@@ -89,7 +89,8 @@ def _reference(pbp: pl.DataFrame) -> dict[tuple[int, int], tuple]:
                 outcome = "in_zone" if here else "out_of_zone"
             left = after["xg"] if outcome == "rebound" else 0
             if r["xg"] is None:  # the published xG skips a few shots: not in a flurry, but can end one
-                if r["x_fixed"] is not None and flurry_side is not None and r["x_fixed"] * flurry_side < 25:
+                outside = flurry_side is not None and r["x_fixed"] is not None and r["x_fixed"] * flurry_side < 25
+                if outside or flurry_side != r["side"]:
                     flurry_side = None
                 out[(r["game_id"], r["event_id"])] = (outcome, rebound, None, gap, left)
                 continue
@@ -125,6 +126,26 @@ def test_a_scramble_that_ends_in_a_penalty_shot(shots: pl.DataFrame) -> None:
     assert first["flurry_id"] == second["flurry_id"] == third["flurry_id"] != lone["flurry_id"]
     assert third["flurry_adjusted_xg"] < third["xg"]
     assert lone["flurry_adjusted_xg"] == lone["xg"]
+
+
+def test_the_other_teams_shot_without_an_xg_ends_a_flurry(pbp: pl.DataFrame, shots: pl.DataFrame) -> None:
+    """Seattle's first two shots of that scramble, with one of the other team's between them that has no location."""
+    first, second = (_shot(shots, 2025020528, e) for e in (629, 630))
+    assert first["flurry_id"] == second["flurry_id"]
+    at = pbp.with_row_index("_row").row(
+        by_predicate=(pl.col("game_id") == 2025020528) & (pl.col("event_id") == 629), named=True
+    )["_row"]
+    nowhere = pl.lit(None, dtype=pl.Float64)
+    for team, value in ((first["opponent_abbr"], second["xg"]), (first["team_abbr"], second["flurry_adjusted_xg"])):
+        between = pbp[at].with_columns(
+            event_id=pl.lit(9999).cast(pbp.schema["event_id"]),
+            event_team_abbr=pl.lit(team),
+            x_fixed=nowhere.cast(pbp.schema["x_fixed"]),
+            y_fixed=nowhere.cast(pbp.schema["y_fixed"]),
+            xg=nowhere.cast(pbp.schema["xg"]),
+        )
+        crossed = nhl_shot_value(pl.concat([pbp[: at + 1], between, pbp[at + 1 :]]), xg_scored=True)
+        assert _shot(crossed, 2025020528, 630)["flurry_adjusted_xg"] == pytest.approx(value)
 
 
 def test_a_flurry_never_adds_up_to_more_than_a_goal(shots: pl.DataFrame) -> None:

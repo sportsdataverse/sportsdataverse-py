@@ -155,7 +155,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
 
     Args:
         url: the URL a generated wrapper built; the season in it is the END year.
-        params: accepted from the generated wrappers; no route takes any.
+        params: accepted empty from the generated wrappers; no route takes any, so a value raises.
         **kwargs: accepted from the generated wrappers; none is supported, so any raises.
 
     Returns:
@@ -165,11 +165,10 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         NoDataError: HTTP 404, a season before 2003-04, or a page that lists nothing for the season.
         ValueError: a season or game id that is not an integer.
         AssetFetchError: any other failed or wrong answer, a game that is not finished included.
-        TypeError: an unsupported keyword argument.
+        TypeError: a query, or an unsupported keyword argument.
     """
-    del params  # no route takes any
-    if kwargs:
-        raise TypeError(f"unsupported argument(s) for a PLK request: {sorted(kwargs)}")
+    if extra := sorted({*kwargs, *(params or {})}):
+        raise TypeError(f"unsupported argument(s) for a PLK request: {extra}")
     path = urlsplit(url).path
     page, game = _SEASON_PAGE.match(path), _GAME.match(path)
     if not url.startswith(HOST + "/") or not (page or game):

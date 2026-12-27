@@ -1,0 +1,12 @@
+schema: mfl_free_agents
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: league_id
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''

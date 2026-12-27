@@ -1,0 +1,21 @@
+schema: mfl_player_roster_status
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: league_id
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: franchise_id
+  type: character
+  description: ''
+- name: status
+  type: character
+  description: ''
+- name: is_free_agent
+  type: logical
+  description: ''

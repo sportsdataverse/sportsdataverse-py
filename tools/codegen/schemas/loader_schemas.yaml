@@ -14886,6 +14886,8 @@ load_mlb_leverage_index:
   type: Int64
 - name: score_diff_bucket
   type: Int64
+- name: scheduled_innings
+  type: Int64
 - name: leverage_index
   type: Float64
 - name: n
@@ -14959,6 +14961,39 @@ load_mlb_park_dimensions:
   type: Float64
 - name: notes
   type: String
+load_mlb_park_outlines:
+- name: league
+  type: String
+- name: venue_id
+  type: Int64
+- name: valid_from
+  type: Int32
+- name: valid_to
+  type: Int32
+- name: bearing_deg
+  type: Float64
+- name: distance_ft
+  type: Float64
+- name: x_ft
+  type: Float64
+- name: y_ft
+  type: Float64
+- name: returns
+  type: Int32
+- name: survey
+  type: String
+- name: surveyed_on
+  type: Date
+- name: left_pole_ft
+  type: Float64
+- name: right_pole_ft
+  type: Float64
+- name: home_latitude
+  type: Float64
+- name: home_longitude
+  type: Float64
+- name: azimuth_deg
+  type: Float64
 load_mlb_pbp:
 - name: game_pk
   type: Int64
@@ -15051,6 +15086,12 @@ load_mlb_pitches:
   type: String
 - name: hardness
   type: String
+- name: abs_challenge_team_id
+  type: Int64
+- name: abs_challenge_player_id
+  type: Int64
+- name: abs_challenge_overturned
+  type: Boolean
 - name: is_placeholder
   type: Boolean
 load_mlb_re24_matrix:
@@ -15461,6 +15502,8 @@ load_mlb_we_table:
 - name: outs_start
   type: Int64
 - name: score_diff_bucket
+  type: Int64
+- name: scheduled_innings
   type: Int64
 - name: home_win_exp
   type: Float64

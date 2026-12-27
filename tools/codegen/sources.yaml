@@ -881,6 +881,87 @@ providers:
       - sportsdataverse.australian_football.afl_runtime
       - sportsdataverse.australian_football.afl_parsers
 
+  openf1:
+    label: OpenF1 API
+    home: https://openf1.org
+    auth: 'none for sessions that are over (CC BY-NC-SA 4.0: credit, no commercial use)'
+    flat_apis: [openf1]
+    modules:
+      - sportsdataverse.f1.openf1_runtime
+      - sportsdataverse.f1.openf1_parsers
+
+  sumo_api:
+    label: Sumo-API
+    home: https://www.sumo-api.com
+    auth: 'none (show a credit with the link)'
+    flat_apis: [sumo]
+    modules:
+      - sportsdataverse.sumo.sumo_runtime
+      - sportsdataverse.sumo.sumo_parsers
+
+  ufa:
+    label: UFA stats API
+    home: https://docs.ufastats.com/
+    auth: 'none'
+    flat_apis: [ufa]
+    modules:
+      - sportsdataverse.ultimate.ufa_runtime
+      - sportsdataverse.ultimate.ufa_parsers
+
+  myfantasyleague:
+    label: MyFantasyLeague API
+    home: https://www.myfantasyleague.com
+    auth: 'none for public leagues (no harvesting of leagues or users)'
+    flat_apis: [mfl]
+    modules:
+      - sportsdataverse.providers.myfantasyleague.mfl_runtime
+      - sportsdataverse.providers.myfantasyleague.mfl_parsers
+
+  fleaflicker:
+    label: Fleaflicker API
+    home: https://www.fleaflicker.com
+    auth: 'none'
+    flat_apis: [fleaflicker]
+    modules:
+      - sportsdataverse.providers.fleaflicker.fleaflicker_runtime
+      - sportsdataverse.providers.fleaflicker.fleaflicker_parsers
+
+  lovb:
+    label: League One Volleyball site
+    home: https://www.lovb.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [lovb]
+    modules:
+      - sportsdataverse.volleyball.lovb_runtime
+      - sportsdataverse.volleyball.lovb_parsers
+
+  mlv:
+    label: Major League Volleyball site API
+    home: https://mlvb.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [mlv]
+    modules:
+      - sportsdataverse.volleyball.mlv_runtime
+      - sportsdataverse.volleyball.mlv_parsers
+
+  ausl:
+    label: AUSL site
+    home: https://theausl.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [ausl]
+    modules:
+      - sportsdataverse.baseball.ausl.ausl_runtime
+      - sportsdataverse.baseball.ausl.ausl_parsers
+
+  world_aquatics:
+    label: World Aquatics site API
+    home: https://www.worldaquatics.com
+    auth: 'none; the terms bar robots (runtime only)'
+    flat_apis: [world_aquatics]
+    modules:
+      - sportsdataverse.aquatics.world_aquatics_runtime
+      - sportsdataverse.aquatics.world_aquatics_parsers
+
   squiggle:
     label: Squiggle API
     home: https://api.squiggle.com.au/
@@ -999,6 +1080,13 @@ providers:
       - sportsdataverse.soccer.spadl
       - sportsdataverse.soccer.xthreat
       - sportsdataverse.soccer.match_measures
+
+  wyscout_open:
+    label: Wyscout open event data
+    home: https://doi.org/10.6084/m9.figshare.c.4415000
+    auth: none (files you download, CC BY 4.0, credit Pappalardo and others, 2019)
+    modules:
+      - sportsdataverse.soccer.spadl_wyscout
 
   reep:
     label: reep football id register
@@ -1135,6 +1223,7 @@ categories:
       - sportsdataverse.nfl.espn_nflverse_view
       - sportsdataverse.nhl.nhl_pbp
       - sportsdataverse.nhl.nhl_microstat_pbp
+      - sportsdataverse.nhl.nhl_live_pbp
       - sportsdataverse.wbb.wbb_ncaa_game_pbp
       - sportsdataverse.wbb.wbb_pbp
       - sportsdataverse.wnba.wnba_pbp
@@ -1358,6 +1447,7 @@ categories:
       - sportsdataverse.nhl.nhl_player_props
       - sportsdataverse.nhl.nhl_player_projection
       - sportsdataverse.soccer.team_xg
+      - sportsdataverse.soccer.vaep
       - sportsdataverse.nhl.nhl_starting_goalies
       - sportsdataverse.pwhl.pwhl_player_props
       - sportsdataverse.nba.nba_availability
@@ -1503,6 +1593,7 @@ categories:
       - sportsdataverse.wbb.wbb_transfer_impact
       - sportsdataverse.mbb.mbb_shot_selection
       - sportsdataverse.nfl.nfl_playcall
+      - sportsdataverse.nfl.nfl_play_text_cpoe
       - sportsdataverse.nfl.nfl_gamescript
       - sportsdataverse.nfl.nfl_special_teams
       - sportsdataverse.nhl.nhl_special_teams

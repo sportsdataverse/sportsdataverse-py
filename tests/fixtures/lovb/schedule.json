@@ -1,0 +1,2683 @@
+{
+ "games": [
+  {
+   "game_id": 157,
+   "gameSlug": "261216-neb-atx",
+   "host": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "guest": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "startDate": "2026-12-17T01:00:00.000Z",
+   "week_number": 1,
+   "tag": "Head-to-head",
+   "special_event_description": "LOVB First Serve",
+   "venue": {
+    "name": "Frost Bank Center",
+    "city": "San Antonio, TX"
+   },
+   "stats": [
+    {
+     "won_set_host": 0,
+     "won_set_guest": 3,
+     "set1_host": 26,
+     "set1_guest": 28,
+     "set2_host": 23,
+     "set2_guest": 25,
+     "set3_host": 21,
+     "set3_guest": 25,
+     "set4_host": null,
+     "set4_guest": null,
+     "set5_host": null,
+     "set5_guest": null,
+     "golden_set_host": null,
+     "golden_set_guest": null
+    }
+   ],
+   "stream_ended": true,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 161,
+   "gameSlug": "261218-la-htx",
+   "host": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "guest": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "startDate": "2026-12-19T01:00:00.000Z",
+   "week_number": 1,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Berry Center",
+    "city": "Houston, TX"
+   },
+   "stats": [
+    {
+     "won_set_host": 0,
+     "won_set_guest": 3,
+     "set1_host": 23,
+     "set1_guest": 25,
+     "set2_host": 21,
+     "set2_guest": 25,
+     "set3_host": 25,
+     "set3_guest": 27,
+     "set4_host": null,
+     "set4_guest": null,
+     "set5_host": null,
+     "set5_guest": null,
+     "golden_set_host": null,
+     "golden_set_guest": null
+    }
+   ],
+   "stream_ended": true,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 159,
+   "gameSlug": "261219-sf-atl",
+   "host": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "guest": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "startDate": "2026-12-20T00:00:00.000Z",
+   "week_number": 1,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Gateway Center Arena",
+    "city": "Atlanta, GA"
+   },
+   "stats": [
+    {
+     "won_set_host": 3,
+     "won_set_guest": 0,
+     "set1_host": 25,
+     "set1_guest": 17,
+     "set2_host": 26,
+     "set2_guest": 24,
+     "set3_host": 25,
+     "set3_guest": 22,
+     "set4_host": null,
+     "set4_guest": null,
+     "set5_host": null,
+     "set5_guest": null,
+     "golden_set_host": null,
+     "golden_set_guest": null
+    }
+   ],
+   "stream_ended": true,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 160,
+   "gameSlug": "261219-atx-sl",
+   "host": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "guest": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "startDate": "2026-12-20T02:00:00.000Z",
+   "week_number": 1,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "SLCC Bruin Arena",
+    "city": "Salt Lake, UT"
+   },
+   "stats": [
+    {
+     "won_set_host": 3,
+     "won_set_guest": 1,
+     "set1_host": 25,
+     "set1_guest": 21,
+     "set2_host": 19,
+     "set2_guest": 25,
+     "set3_host": 26,
+     "set3_guest": 24,
+     "set4_host": 25,
+     "set4_guest": 18,
+     "set5_host": null,
+     "set5_guest": null,
+     "golden_set_host": null,
+     "golden_set_guest": null
+    }
+   ],
+   "stream_ended": true,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 164,
+   "gameSlug": "261221-neb-mad",
+   "host": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "guest": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "startDate": "2026-12-22T01:00:00.000Z",
+   "week_number": 2,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Alliant Energy Center",
+    "city": "Madison, WI"
+   },
+   "stats": [
+    {
+     "won_set_host": 1,
+     "won_set_guest": 3,
+     "set1_host": 25,
+     "set1_guest": 27,
+     "set2_host": 25,
+     "set2_guest": 13,
+     "set3_host": 20,
+     "set3_guest": 25,
+     "set4_host": 20,
+     "set4_guest": 25,
+     "set5_host": null,
+     "set5_guest": null,
+     "golden_set_host": null,
+     "golden_set_guest": null
+    }
+   ],
+   "stream_ended": true,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 162,
+   "gameSlug": "261222-mia-min",
+   "host": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "guest": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "startDate": "2026-12-23T01:00:00.000Z",
+   "week_number": 2,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Maturi Pavilion",
+    "city": "Minneapolis, MN"
+   },
+   "stats": [
+    {
+     "won_set_host": 3,
+     "won_set_guest": 1,
+     "set1_host": 25,
+     "set1_guest": 14,
+     "set2_host": 16,
+     "set2_guest": 25,
+     "set3_host": 25,
+     "set3_guest": 16,
+     "set4_host": 25,
+     "set4_guest": 20,
+     "set5_host": null,
+     "set5_guest": null,
+     "golden_set_host": null,
+     "golden_set_guest": null
+    }
+   ],
+   "stream_ended": true,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 163,
+   "gameSlug": "261223-sf-neb",
+   "host": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "guest": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "startDate": "2026-12-24T01:00:00.000Z",
+   "week_number": 2,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Baxter Arena",
+    "city": "Omaha, NE"
+   },
+   "stats": [
+    {
+     "won_set_host": 3,
+     "won_set_guest": 1,
+     "set1_host": 25,
+     "set1_guest": 20,
+     "set2_host": 21,
+     "set2_guest": 25,
+     "set3_host": 25,
+     "set3_guest": 16,
+     "set4_host": 25,
+     "set4_guest": 14,
+     "set5_host": null,
+     "set5_guest": null,
+     "golden_set_host": null,
+     "golden_set_guest": null
+    }
+   ],
+   "stream_ended": true,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 165,
+   "gameSlug": "261230-sl-min",
+   "host": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "guest": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "startDate": "2026-12-30T23:00:00.000Z",
+   "week_number": 3,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Maturi Pavilion",
+    "city": "Minneapolis, MN"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 166,
+   "gameSlug": "261230-atx-mad",
+   "host": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "guest": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "startDate": "2026-12-31T01:00:00.000Z",
+   "week_number": 3,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Alliant Energy Center",
+    "city": "Madison, WI"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 167,
+   "gameSlug": "270101-atl-mad",
+   "host": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "guest": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "startDate": "2027-01-02T01:00:00.000Z",
+   "week_number": 3,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Alliant Energy Center",
+    "city": "Madison, WI"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 168,
+   "gameSlug": "270103-mia-htx",
+   "host": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "guest": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "startDate": "2027-01-03T23:00:00.000Z",
+   "week_number": 3,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Berry Center",
+    "city": "Houston, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 169,
+   "gameSlug": "270106-atx-mia",
+   "host": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "guest": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "startDate": "2027-01-07T01:00:00.000Z",
+   "week_number": 4,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Watsco Center",
+    "city": "Coral Gables, FL"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 170,
+   "gameSlug": "270106-neb-la",
+   "host": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "guest": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "startDate": "2027-01-07T03:00:00.000Z",
+   "week_number": 4,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Intuit Dome",
+    "city": "Inglewood, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 171,
+   "gameSlug": "270107-sf-sl",
+   "host": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "guest": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "startDate": "2027-01-08T02:00:00.000Z",
+   "week_number": 4,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "SLCC Bruin Arena",
+    "city": "Salt Lake, UT"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 172,
+   "gameSlug": "270108-min-atl",
+   "host": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "guest": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "startDate": "2027-01-09T00:30:00.000Z",
+   "week_number": 4,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Gateway Center Arena",
+    "city": "Atlanta, GA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 173,
+   "gameSlug": "270109-la-mad",
+   "host": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "guest": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "startDate": "2027-01-10T01:00:00.000Z",
+   "week_number": 4,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Alliant Energy Center",
+    "city": "Madison, WI"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 174,
+   "gameSlug": "270109-htx-sl",
+   "host": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "guest": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "startDate": "2027-01-10T02:00:00.000Z",
+   "week_number": 4,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "SLCC Bruin Arena",
+    "city": "Salt Lake, UT"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 175,
+   "gameSlug": "270110-min-atx",
+   "host": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "guest": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "startDate": "2027-01-10T23:00:00.000Z",
+   "week_number": 4,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "H-E-B Center at Cedar Park",
+    "city": "Austin, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 176,
+   "gameSlug": "270110-atl-sf",
+   "host": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "guest": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "startDate": "2027-01-11T01:00:00.000Z",
+   "week_number": 4,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Bill Graham Civic Auditorium",
+    "city": "San Francisco, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 177,
+   "gameSlug": "270112-neb-mia",
+   "host": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "guest": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "startDate": "2027-01-13T00:00:00.000Z",
+   "week_number": 5,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Watsco Center",
+    "city": "Coral Gables, FL"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 178,
+   "gameSlug": "270113-htx-min",
+   "host": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "guest": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "startDate": "2027-01-14T01:00:00.000Z",
+   "week_number": 5,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Maturi Pavilion",
+    "city": "Minneapolis, MN"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 181,
+   "gameSlug": "270114-mia-mad",
+   "host": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "guest": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "startDate": "2027-01-15T01:00:00.000Z",
+   "week_number": 5,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Alliant Energy Center",
+    "city": "Madison, WI"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 179,
+   "gameSlug": "270114-sf-la",
+   "host": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "guest": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "startDate": "2027-01-15T03:00:00.000Z",
+   "week_number": 5,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Intuit Dome",
+    "city": "Inglewood, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 180,
+   "gameSlug": "270116-atx-atl",
+   "host": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "guest": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "startDate": "2027-01-17T00:00:00.000Z",
+   "week_number": 5,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Georgia Tech McCamish Pavilion",
+    "city": "Atlanta, GA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 182,
+   "gameSlug": "270117-mad-neb",
+   "host": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "guest": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "startDate": "2027-01-17T21:00:00.000Z",
+   "week_number": 5,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Baxter Arena",
+    "city": "Omaha, NE"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 184,
+   "gameSlug": "270117-sl-htx",
+   "host": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "guest": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "startDate": "2027-01-17T23:00:00.000Z",
+   "week_number": 5,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Berry Center",
+    "city": "Houston, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 183,
+   "gameSlug": "270120-htx-atl",
+   "host": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "guest": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "startDate": "2027-01-21T01:00:00.000Z",
+   "week_number": 6,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Gateway Center Arena",
+    "city": "Atlanta, GA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 185,
+   "gameSlug": "270121-la-atx",
+   "host": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "guest": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "startDate": "2027-01-22T01:00:00.000Z",
+   "week_number": 6,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "H-E-B Center at Cedar Park",
+    "city": "Austin, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 186,
+   "gameSlug": "270122-mia-min",
+   "host": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "guest": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "startDate": "2027-01-23T01:00:00.000Z",
+   "week_number": 6,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Target Center",
+    "city": "Minneapolis, MN"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 187,
+   "gameSlug": "270122-mad-sf",
+   "host": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "guest": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "startDate": "2027-01-23T03:00:00.000Z",
+   "week_number": 6,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Bill Graham Civic Auditorium",
+    "city": "San Francisco, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 188,
+   "gameSlug": "270123-la-sl",
+   "host": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "guest": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "startDate": "2027-01-23T22:00:00.000Z",
+   "week_number": 6,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "SLCC Bruin Arena",
+    "city": "Salt Lake, UT"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 189,
+   "gameSlug": "270123-atl-neb",
+   "host": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "guest": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "startDate": "2027-01-24T01:00:00.000Z",
+   "week_number": 6,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "BigIron Events Center",
+    "city": "Grand Island, NE"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 191,
+   "gameSlug": "270124-min-mia",
+   "host": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "guest": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "startDate": "2027-01-24T22:00:00.000Z",
+   "week_number": 6,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Watsco Center",
+    "city": "Coral Gables, FL"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 190,
+   "gameSlug": "270127-sl-neb",
+   "host": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "guest": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "startDate": "2027-01-28T01:00:00.000Z",
+   "week_number": 7,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Baxter Arena",
+    "city": "Omaha, NE"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 192,
+   "gameSlug": "270128-atx-sf",
+   "host": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "guest": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "startDate": "2027-01-29T03:00:00.000Z",
+   "week_number": 7,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Bill Graham Civic Auditorium",
+    "city": "San Francisco, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 193,
+   "gameSlug": "270129-mad-atl",
+   "host": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "guest": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "startDate": "2027-01-30T00:30:00.000Z",
+   "week_number": 7,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Gateway Center Arena",
+    "city": "Atlanta, GA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 194,
+   "gameSlug": "270130-mia-sl",
+   "host": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "guest": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "startDate": "2027-01-30T22:00:00.000Z",
+   "week_number": 7,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "SLCC Bruin Arena",
+    "city": "Salt Lake, UT"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 195,
+   "gameSlug": "270130-sf-htx",
+   "host": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "guest": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "startDate": "2027-01-31T01:00:00.000Z",
+   "week_number": 7,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Berry Center",
+    "city": "Houston, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 196,
+   "gameSlug": "270130-min-la",
+   "host": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "guest": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "startDate": "2027-01-31T03:00:00.000Z",
+   "week_number": 7,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Intuit Dome",
+    "city": "Inglewood, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 197,
+   "gameSlug": "270131-neb-mad",
+   "host": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "guest": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "startDate": "2027-01-31T23:00:00.000Z",
+   "week_number": 7,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Alliant Energy Center",
+    "city": "Madison, WI"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 198,
+   "gameSlug": "270202-la-mia",
+   "host": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "guest": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "startDate": "2027-02-03T00:00:00.000Z",
+   "week_number": 8,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Watsco Center",
+    "city": "Coral Gables, FL"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 199,
+   "gameSlug": "270203-atl-atx",
+   "host": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "guest": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "startDate": "2027-02-04T01:00:00.000Z",
+   "week_number": 8,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "H-E-B Center at Cedar Park",
+    "city": "Austin, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 200,
+   "gameSlug": "270204-min-htx",
+   "host": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "guest": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "startDate": "2027-02-05T01:00:00.000Z",
+   "week_number": 8,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Berry Center",
+    "city": "Houston, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 201,
+   "gameSlug": "270204-sl-sf",
+   "host": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "guest": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "startDate": "2027-02-05T03:00:00.000Z",
+   "week_number": 8,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Bill Graham Civic Auditorium",
+    "city": "San Francisco, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 202,
+   "gameSlug": "270205-atl-la",
+   "host": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "guest": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "startDate": "2027-02-06T03:00:00.000Z",
+   "week_number": 8,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Intuit Dome",
+    "city": "Inglewood, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 203,
+   "gameSlug": "270206-atx-htx",
+   "host": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "guest": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "startDate": "2027-02-06T23:00:00.000Z",
+   "week_number": 8,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Berry Center",
+    "city": "Houston, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 204,
+   "gameSlug": "270206-neb-min",
+   "host": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "guest": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "startDate": "2027-02-07T01:00:00.000Z",
+   "week_number": 8,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Maturi Pavilion",
+    "city": "Minneapolis, MN"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 205,
+   "gameSlug": "270209-la-neb",
+   "host": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "guest": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "startDate": "2027-02-10T00:30:00.000Z",
+   "week_number": 9,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Baxter Arena",
+    "city": "Omaha, NE"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 206,
+   "gameSlug": "270209-mia-sf",
+   "host": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "guest": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "startDate": "2027-02-10T03:00:00.000Z",
+   "week_number": 9,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Bill Graham Civic Auditorium",
+    "city": "San Francisco, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 207,
+   "gameSlug": "270210-mad-min",
+   "host": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "guest": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "startDate": "2027-02-11T00:00:00.000Z",
+   "week_number": 9,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Maturi Pavilion",
+    "city": "Minneapolis, MN"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 208,
+   "gameSlug": "270210-htx-sl",
+   "host": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "guest": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "startDate": "2027-02-11T02:00:00.000Z",
+   "week_number": 9,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "SLCC Bruin Arena",
+    "city": "Salt Lake, UT"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 269,
+   "gameSlug": "270213-all-star-match",
+   "host": {
+    "name": "Eastern Conference",
+    "slug": "eastern-conference",
+    "allStar": true
+   },
+   "guest": {
+    "name": "Western Conference",
+    "slug": "western-conference",
+    "allStar": true
+   },
+   "startDate": "2027-02-13T23:00:00.000Z",
+   "week_number": 9,
+   "tag": "Head-to-head",
+   "special_event_description": "2027 LOVB All-Star Match",
+   "venue": {
+    "name": "T-Mobile Center",
+    "city": "Kansas City, MO"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "allStar"
+  },
+  {
+   "game_id": 209,
+   "gameSlug": "270216-neb-mia",
+   "host": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "guest": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "startDate": "2027-02-17T00:00:00.000Z",
+   "week_number": 10,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Watsco Center",
+    "city": "Coral Gables, FL"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 210,
+   "gameSlug": "270217-atl-htx",
+   "host": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "guest": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "startDate": "2027-02-18T01:00:00.000Z",
+   "week_number": 10,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Berry Center",
+    "city": "Houston, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 211,
+   "gameSlug": "270218-sl-mad",
+   "host": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "guest": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "startDate": "2027-02-19T01:00:00.000Z",
+   "week_number": 10,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Alliant Energy Center",
+    "city": "Madison, WI"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 212,
+   "gameSlug": "270220-min-sl",
+   "host": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "guest": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "startDate": "2027-02-21T02:00:00.000Z",
+   "week_number": 10,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "SLCC Bruin Arena",
+    "city": "Salt Lake, UT"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 213,
+   "gameSlug": "270221-mia-atl",
+   "host": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "guest": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "startDate": "2027-02-21T22:00:00.000Z",
+   "week_number": 10,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Gateway Center Arena",
+    "city": "Atlanta, GA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 214,
+   "gameSlug": "270221-sf-atx",
+   "host": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "guest": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "startDate": "2027-02-21T23:00:00.000Z",
+   "week_number": 10,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "H-E-B Center at Cedar Park",
+    "city": "Austin, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 215,
+   "gameSlug": "270221-htx-la",
+   "host": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "guest": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "startDate": "2027-02-22T01:00:00.000Z",
+   "week_number": 10,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Intuit Dome",
+    "city": "Inglewood, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 216,
+   "gameSlug": "270223-mad-mia",
+   "host": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "guest": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "startDate": "2027-02-24T00:00:00.000Z",
+   "week_number": 11,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Watsco Center",
+    "city": "Coral Gables, FL"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 217,
+   "gameSlug": "270224-atx-min",
+   "host": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "guest": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "startDate": "2027-02-25T01:00:00.000Z",
+   "week_number": 11,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Maturi Pavilion",
+    "city": "Minneapolis, MN"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 218,
+   "gameSlug": "270225-sl-atl",
+   "host": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "guest": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "startDate": "2027-02-26T00:30:00.000Z",
+   "week_number": 11,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Gateway Center Arena",
+    "city": "Atlanta, GA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 219,
+   "gameSlug": "270226-htx-neb",
+   "host": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "guest": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "startDate": "2027-02-27T01:00:00.000Z",
+   "week_number": 11,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Baxter Arena",
+    "city": "Omaha, NE"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 220,
+   "gameSlug": "270226-la-sf",
+   "host": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "guest": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "startDate": "2027-02-27T03:00:00.000Z",
+   "week_number": 11,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": null,
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 221,
+   "gameSlug": "270227-atl-min",
+   "host": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "guest": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "startDate": "2027-02-28T01:00:00.000Z",
+   "week_number": 11,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Maturi Pavilion",
+    "city": "Minneapolis, MN"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 222,
+   "gameSlug": "270228-atx-neb",
+   "host": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "guest": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "startDate": "2027-02-28T21:00:00.000Z",
+   "week_number": 11,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Baxter Arena",
+    "city": "Omaha, NE"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 223,
+   "gameSlug": "270228-sf-mad",
+   "host": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "guest": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "startDate": "2027-02-28T23:00:00.000Z",
+   "week_number": 11,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Alliant Energy Center",
+    "city": "Madison, WI"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 224,
+   "gameSlug": "270303-htx-mia",
+   "host": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "guest": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "startDate": "2027-03-04T01:00:00.000Z",
+   "week_number": 12,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Watsco Center",
+    "city": "Coral Gables, FL"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 225,
+   "gameSlug": "270303-la-sl",
+   "host": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "guest": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "startDate": "2027-03-04T02:30:00.000Z",
+   "week_number": 12,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "SLCC Bruin Arena",
+    "city": "Salt Lake, UT"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 226,
+   "gameSlug": "270305-neb-atl",
+   "host": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "guest": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "startDate": "2027-03-06T00:30:00.000Z",
+   "week_number": 12,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Gateway Center Arena",
+    "city": "Atlanta, GA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 227,
+   "gameSlug": "270305-min-sf",
+   "host": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "guest": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "startDate": "2027-03-06T03:00:00.000Z",
+   "week_number": 12,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Bill Graham Civic Auditorium",
+    "city": "San Francisco, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 228,
+   "gameSlug": "270306-sl-mia",
+   "host": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "guest": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "startDate": "2027-03-07T00:00:00.000Z",
+   "week_number": 12,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Watsco Center",
+    "city": "Coral Gables, FL"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 229,
+   "gameSlug": "270306-mad-htx",
+   "host": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "guest": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "startDate": "2027-03-07T01:00:00.000Z",
+   "week_number": 12,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Berry Center",
+    "city": "Houston, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 230,
+   "gameSlug": "270307-atx-la",
+   "host": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "guest": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "startDate": "2027-03-08T01:00:00.000Z",
+   "week_number": 12,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Intuit Dome",
+    "city": "Inglewood, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 231,
+   "gameSlug": "270310-la-min",
+   "host": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "guest": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "startDate": "2027-03-11T01:00:00.000Z",
+   "week_number": 13,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Maturi Pavilion",
+    "city": "Minneapolis, MN"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 232,
+   "gameSlug": "270310-sl-sf",
+   "host": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "guest": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "startDate": "2027-03-11T03:00:00.000Z",
+   "week_number": 13,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Bill Graham Civic Auditorium",
+    "city": "San Francisco, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 233,
+   "gameSlug": "270312-mad-atx",
+   "host": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "guest": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "startDate": "2027-03-13T01:00:00.000Z",
+   "week_number": 13,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "H-E-B Center at Cedar Park",
+    "city": "Austin, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 234,
+   "gameSlug": "270313-atl-mia",
+   "host": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "guest": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "startDate": "2027-03-13T20:00:00.000Z",
+   "week_number": 13,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Watsco Center",
+    "city": "Coral Gables, FL"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 235,
+   "gameSlug": "270313-sf-htx",
+   "host": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "guest": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "startDate": "2027-03-13T23:00:00.000Z",
+   "week_number": 13,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Berry Center",
+    "city": "Houston, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 236,
+   "gameSlug": "270313-min-neb",
+   "host": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "guest": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "startDate": "2027-03-14T01:00:00.000Z",
+   "week_number": 13,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "BigIron Events Center",
+    "city": "Grand Island, NE"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 237,
+   "gameSlug": "270314-mad-la",
+   "host": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "guest": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "startDate": "2027-03-15T00:00:00.000Z",
+   "week_number": 13,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Intuit Dome",
+    "city": "Inglewood, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 238,
+   "gameSlug": "270317-atx-htx",
+   "host": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "guest": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "startDate": "2027-03-18T00:00:00.000Z",
+   "week_number": 14,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Berry Center",
+    "city": "Houston, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 239,
+   "gameSlug": "270318-atl-sl",
+   "host": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "guest": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "startDate": "2027-03-19T01:00:00.000Z",
+   "week_number": 14,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "SLCC Bruin Arena",
+    "city": "Salt Lake, UT"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 241,
+   "gameSlug": "270319-neb-sf",
+   "host": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "guest": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "startDate": "2027-03-20T02:00:00.000Z",
+   "week_number": 14,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Bill Graham Civic Auditorium",
+    "city": "San Francisco, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 240,
+   "gameSlug": "270319-mia-la",
+   "host": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "guest": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "startDate": "2027-03-20T02:00:00.000Z",
+   "week_number": 14,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Intuit Dome",
+    "city": "Inglewood, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 243,
+   "gameSlug": "270320-min-atl",
+   "host": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "guest": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "startDate": "2027-03-20T23:00:00.000Z",
+   "week_number": 14,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Gateway Center Arena",
+    "city": "Atlanta, GA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 242,
+   "gameSlug": "270320-mad-sl",
+   "host": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "guest": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "startDate": "2027-03-21T01:00:00.000Z",
+   "week_number": 14,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "SLCC Bruin Arena",
+    "city": "Salt Lake, UT"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 244,
+   "gameSlug": "270321-mia-atx",
+   "host": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "guest": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "startDate": "2027-03-21T22:00:00.000Z",
+   "week_number": 14,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "H-E-B Center at Cedar Park",
+    "city": "Austin, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 245,
+   "gameSlug": "270321-neb-htx",
+   "host": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "guest": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "startDate": "2027-03-21T23:00:00.000Z",
+   "week_number": 14,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Berry Center",
+    "city": "Houston, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 247,
+   "gameSlug": "270323-htx-mad",
+   "host": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "guest": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "startDate": "2027-03-24T00:00:00.000Z",
+   "week_number": 15,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Alliant Energy Center",
+    "city": "Madison, WI"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 246,
+   "gameSlug": "270324-sl-atx",
+   "host": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "guest": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "startDate": "2027-03-25T00:00:00.000Z",
+   "week_number": 15,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "H-E-B Center at Cedar Park",
+    "city": "Austin, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 248,
+   "gameSlug": "270324-la-sf",
+   "host": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "guest": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "startDate": "2027-03-25T02:00:00.000Z",
+   "week_number": 15,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Bill Graham Civic Auditorium",
+    "city": "San Francisco, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 249,
+   "gameSlug": "270327-la-atl",
+   "host": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "guest": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "startDate": "2027-03-27T21:00:00.000Z",
+   "week_number": 15,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Georgia Tech McCamish Pavilion",
+    "city": "Atlanta, GA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 251,
+   "gameSlug": "270327-mia-neb",
+   "host": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "guest": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "startDate": "2027-03-28T00:00:00.000Z",
+   "week_number": 15,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Devaney Center",
+    "city": "Lincoln, NE"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 250,
+   "gameSlug": "270328-min-mad",
+   "host": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "guest": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "startDate": "2027-03-28T20:00:00.000Z",
+   "week_number": 15,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Alliant Energy Center",
+    "city": "Madison, WI"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 252,
+   "gameSlug": "270328-sf-atx",
+   "host": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "guest": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "startDate": "2027-03-28T22:00:00.000Z",
+   "week_number": 15,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "H-E-B Center at Cedar Park",
+    "city": "Austin, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 253,
+   "gameSlug": "270331-min-neb",
+   "host": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "guest": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "startDate": "2027-04-01T00:00:00.000Z",
+   "week_number": 16,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Baxter Arena",
+    "city": "Omaha, NE"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 254,
+   "gameSlug": "270331-sl-la",
+   "host": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "guest": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "startDate": "2027-04-01T02:00:00.000Z",
+   "week_number": 16,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Intuit Dome",
+    "city": "Inglewood, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 255,
+   "gameSlug": "270401-sf-mia",
+   "host": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "guest": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "startDate": "2027-04-01T23:00:00.000Z",
+   "week_number": 16,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Watsco Center",
+    "city": "Coral Gables, FL"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 256,
+   "gameSlug": "270401-mad-atl",
+   "host": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "guest": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "startDate": "2027-04-01T23:30:00.000Z",
+   "week_number": 16,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Georgia Tech McCamish Pavilion",
+    "city": "Atlanta, GA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 257,
+   "gameSlug": "270402-htx-atx",
+   "host": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "guest": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "startDate": "2027-04-03T00:00:00.000Z",
+   "week_number": 16,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "H-E-B Center at Cedar Park",
+    "city": "Austin, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 258,
+   "gameSlug": "270403-neb-sl",
+   "host": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "guest": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "startDate": "2027-04-04T01:00:00.000Z",
+   "week_number": 16,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "SLCC Bruin Arena",
+    "city": "Salt Lake, UT"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 259,
+   "gameSlug": "270404-atl-mia",
+   "host": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "guest": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "startDate": "2027-04-04T21:00:00.000Z",
+   "week_number": 16,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Watsco Center",
+    "city": "Coral Gables, FL"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 260,
+   "gameSlug": "270407-atx-la",
+   "host": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "guest": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "startDate": "2027-04-08T00:00:00.000Z",
+   "week_number": 17,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Intuit Dome",
+    "city": "Inglewood, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 261,
+   "gameSlug": "270407-htx-sf",
+   "host": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "guest": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "startDate": "2027-04-08T02:00:00.000Z",
+   "week_number": 17,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Chase Center",
+    "city": "San Francisco, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 262,
+   "gameSlug": "270408-atl-neb",
+   "host": {
+    "name": "Nebraska",
+    "slug": "lovb-nebraska-volleyball"
+   },
+   "guest": {
+    "name": "Atlanta",
+    "slug": "lovb-atlanta-volleyball"
+   },
+   "startDate": "2027-04-08T23:30:00.000Z",
+   "week_number": 17,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Baxter Arena",
+    "city": "Omaha, NE"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 263,
+   "gameSlug": "270408-mad-min",
+   "host": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "guest": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "startDate": "2027-04-09T00:00:00.000Z",
+   "week_number": 17,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Maturi Pavilion",
+    "city": "Minneapolis, MN"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 264,
+   "gameSlug": "270409-htx-la",
+   "host": {
+    "name": "Los Angeles",
+    "slug": "la-orbit"
+   },
+   "guest": {
+    "name": "Houston",
+    "slug": "lovb-houston-volleyball"
+   },
+   "startDate": "2027-04-10T02:00:00.000Z",
+   "week_number": 17,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Intuit Dome",
+    "city": "Inglewood, CA"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 265,
+   "gameSlug": "270410-sl-atx",
+   "host": {
+    "name": "Austin",
+    "slug": "lovb-austin-volleyball"
+   },
+   "guest": {
+    "name": "Salt Lake",
+    "slug": "lovb-salt-lake-volleyball"
+   },
+   "startDate": "2027-04-10T22:00:00.000Z",
+   "week_number": 17,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "H-E-B Center at Cedar Park",
+    "city": "Austin, TX"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 267,
+   "gameSlug": "270410-mia-mad",
+   "host": {
+    "name": "Madison",
+    "slug": "lovb-madison-volleyball"
+   },
+   "guest": {
+    "name": "Miami",
+    "slug": "lovb-miami-volleyball"
+   },
+   "startDate": "2027-04-11T00:00:00.000Z",
+   "week_number": 17,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Alliant Energy Center",
+    "city": "Madison, WI"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  },
+  {
+   "game_id": 266,
+   "gameSlug": "270411-sf-min",
+   "host": {
+    "name": "Minnesota",
+    "slug": "lovb-minnesota-volleyball"
+   },
+   "guest": {
+    "name": "San Francisco",
+    "slug": "sanfranciscosignal"
+   },
+   "startDate": "2027-04-11T22:00:00.000Z",
+   "week_number": 17,
+   "tag": "Head-to-head",
+   "special_event_description": null,
+   "venue": {
+    "name": "Maturi Pavilion",
+    "city": "Minneapolis, MN"
+   },
+   "stats": [],
+   "stream_ended": false,
+   "game_type": "regular"
+  }
+ ],
+ "allSeasons": [
+  2025,
+  2026,
+  2027
+ ],
+ "_request": {
+  "season": "2027"
+ }
+}

@@ -383,7 +383,7 @@ def test_fixture_header_reads_the_rules_and_captains():
         (3, 2022, 2022),
         (13, 2026, 2026),
         (22, 2024, 2024),
-        (326, 2026, 2026),
+        (326, 2026, 2027),  # "CKL 2026/27"
     ],
 )
 def test_end_year_mapping(site, year, end):

@@ -2176,7 +2176,7 @@ def load_wnba_stats_coaches(seasons, return_as_pandas: bool = False):
         |season_type       |String |
 
     Note:
-        Published seasons: every season from the floor except 2019, which the release has no asset for; a request for one is skipped with a warning.
+        Published seasons: every season from the floor except 2019, which the release has no asset for; a request for one is skipped with a warning. Each file is the staff list stats.wnba.com gave when the season was captured. For a finished season that is usually after it ended, so the list can hold the next season's hires and leave out a coach replaced during the season: 2021 lists Becky Hammon at Las Vegas, who took over for 2022. Don't use it to say who coached a season's games; ``wnba_coach_seasons`` works that out.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.

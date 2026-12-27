@@ -8,7 +8,7 @@ description: "Package — additional Python functions — ESPN — function refe
 
 ### espn_coaches_snapshot {#espn_coaches_snapshot}
 
-`espn_coaches_snapshot(league: 'str', *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_coaches_snapshot(league: 'str', *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch a season's head coaches: the Core v2 list, then each coach's `$ref` in turn.
 
@@ -31,6 +31,17 @@ reason (an HTTP 400 included) is skipped and the rest are kept; one
 **Returns**
 
 One frame with `COACH_SNAPSHOT_SCHEMA`'s columns.
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `season` | Int64 | Season year requested for the coaching roster. |
+| `coach_id` | Int64 | ESPN identifier for the coach. |
+| `first_name` | String | Coach’s given name. |
+| `last_name` | String | Coach’s family name. |
+| `team_id` | Int64 | ESPN team identifier from the coach’s team reference. |
+| `experience` | Int64 | Years of experience reported by ESPN for the coach. |
 
 **Raises**
 
@@ -94,7 +105,7 @@ df = espn_depthcharts_snapshot("nba", team_ids=[1, 2])
 
 ### espn_event_odds_snapshot {#espn_event_odds_snapshot}
 
-`espn_event_odds_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, start_date: 'date | None' = None, days: 'int' = 7, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_event_odds_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, start_date: 'date | None' = None, days: 'int' = 7, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch the scoreboard odds for `start_date` .. `start_date + days` in each league.
 
@@ -119,6 +130,39 @@ kept once per provider.
 
 One frame with `EVENT_ODDS_SNAPSHOT_SCHEMA`'s columns, long over league.
 
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `event_id` | Int64 | ESPN identifier for the game. |
+| `event_date` | Datetime | Scheduled game time in UTC. |
+| `status_state` | String | ESPN game state at collection, such as pre, in or post. |
+| `provider_id` | Int64 | ESPN identifier for the sportsbook quoting this price. |
+| `provider_name` | String | Sportsbook name as displayed by ESPN. |
+| `details` | String | Provider’s short description of the betting line. |
+| `spread` | Float64 | Spread from the provider’s summary line, with a pick’em recorded as zero. |
+| `over_under` | Float64 | Provider’s summary line for the combined score. |
+| `home_team_id` | Int64 | ESPN identifier for the home team on the odds record. |
+| `away_team_id` | Int64 | ESPN identifier for the away team on the odds record. |
+| `home_favorite` | Boolean | Whether the provider flags the home team as favored. Null when the flag is absent. |
+| `away_favorite` | Boolean | Whether the provider flags the away team as favored. Null when the flag is absent. |
+| `home_moneyline_open` | Int64 | Opening American price for the home team to win outright. |
+| `home_moneyline_close` | Int64 | Closing American price for the home team to win outright. |
+| `away_moneyline_open` | Int64 | Opening American price for the away team to win outright. |
+| `away_moneyline_close` | Int64 | Closing American price for the away team to win outright. |
+| `home_spread_open` | Float64 | Opening handicap for the home team, in scoring units. |
+| `home_spread_close` | Float64 | Closing handicap for the home team, in scoring units. |
+| `home_spread_odds_open` | Int64 | Opening American price for the home team to cover the spread. |
+| `home_spread_odds_close` | Int64 | Closing American price for the home team to cover the spread. |
+| `away_spread_odds_open` | Int64 | Opening American price for the away team to cover the spread. |
+| `away_spread_odds_close` | Int64 | Closing American price for the away team to cover the spread. |
+| `total_open` | Float64 | Opening combined score line quoted on the over side of the market. |
+| `total_close` | Float64 | Closing combined score line quoted on the over side of the market. |
+| `over_odds_open` | Int64 | Opening American price for the combined score to finish over the total. |
+| `over_odds_close` | Int64 | Closing American price for the combined score to finish over the total. |
+| `under_odds_open` | Int64 | Opening American price for the combined score to finish under the total. |
+| `under_odds_close` | Int64 | Closing American price for the combined score to finish under the total. |
+
 **Raises**
 
 | Exception | Description |
@@ -135,7 +179,7 @@ df = espn_event_odds_snapshot("nfl")
 
 ### espn_futures_snapshot {#espn_futures_snapshot}
 
-`espn_futures_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_futures_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch the Core v2 futures markets for one or more leagues.
 
@@ -155,6 +199,20 @@ Markets come inline, so a league costs one request, plus one for its current sea
 **Returns**
 
 One frame with `FUTURES_SNAPSHOT_SCHEMA`'s columns, long over league.
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `season` | Int64 | Season year requested for the futures market. |
+| `future_id` | Int64 | ESPN identifier for the futures market. |
+| `future_name` | String | Market title, such as the name of a championship winner market. |
+| `provider_id` | Int64 | ESPN identifier for the sportsbook quoting this price. |
+| `provider_name` | String | Sportsbook name as displayed by ESPN. |
+| `athlete_id` | Int64 | ESPN athlete identifier for a player selection, when supplied. |
+| `team_id` | Int64 | ESPN team identifier for a team selection, when supplied. |
+| `value` | String | Original sportsbook quote retained as text, including prices that cannot be parsed. |
+| `odds_american` | Int64 | Signed American price parsed from the quote. Even money is 100 and an invalid price is null. |
 
 **Raises**
 
@@ -216,7 +274,7 @@ df = espn_injuries_snapshot(["nfl", "nba", "nhl", "mlb", "wnba", "cfb"])
 
 ### espn_transactions_snapshot {#espn_transactions_snapshot}
 
-`espn_transactions_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb'), *, as_of_date: 'date | None' = None, since_date: 'date | None' = None, max_pages: 'int' = 20, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_transactions_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb'), *, as_of_date: 'date | None' = None, since_date: 'date | None' = None, max_pages: 'int' = 20, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch the league `transactions` feed (500 rows a page) for one or more leagues.
 
@@ -245,6 +303,18 @@ deduped on `transaction_key` and `description`.
 **Returns**
 
 One frame with `TRANSACTION_SNAPSHOT_SCHEMA`'s columns, long over league.
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `season` | Int64 | Season year on the ESPN transactions feed. |
+| `transaction_date` | Datetime | Time of the reported move in UTC. |
+| `team_id` | Int64 | ESPN identifier for the team making the move. |
+| `team_abbreviation` | String | Short code for the team in the transaction report. |
+| `team_display_name` | String | Full team name shown on the transaction. |
+| `description` | String | ESPN’s text describing the roster move. |
+| `transaction_key` | String | Deduplication key based on the reported timestamp and team ID, with a team tag when the ID is missing. |
 
 **Raises**
 

@@ -1,0 +1,137 @@
+{
+ "items": [
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "date": "2025-12-07T12:20:00+00:00",
+   "driver_number": null,
+   "lap_number": 1,
+   "category": "Flag",
+   "flag": "GREEN",
+   "scope": "Track",
+   "sector": null,
+   "qualifying_phase": null,
+   "message": "GREEN LIGHT - PIT EXIT OPEN"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "date": "2025-12-07T12:30:00+00:00",
+   "driver_number": null,
+   "lap_number": 1,
+   "category": "Other",
+   "flag": null,
+   "scope": null,
+   "sector": null,
+   "qualifying_phase": null,
+   "message": "PIT EXIT CLOSED"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "date": "2025-12-07T12:45:02+00:00",
+   "driver_number": null,
+   "lap_number": 1,
+   "category": "Other",
+   "flag": null,
+   "scope": null,
+   "sector": null,
+   "qualifying_phase": null,
+   "message": "RISK OF RAIN FOR F1 RACE IS 0%"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "date": "2025-12-07T12:51:46+00:00",
+   "driver_number": null,
+   "lap_number": 1,
+   "category": "Flag",
+   "flag": "DOUBLE YELLOW",
+   "scope": "Sector",
+   "sector": 14,
+   "qualifying_phase": null,
+   "message": "DOUBLE YELLOW IN TRACK SECTOR 14"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "date": "2025-12-07T12:51:47+00:00",
+   "driver_number": null,
+   "lap_number": 1,
+   "category": "Other",
+   "flag": null,
+   "scope": null,
+   "sector": null,
+   "qualifying_phase": null,
+   "message": "DRS DISABLED IN ZONE 1"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "date": "2025-12-07T12:51:59+00:00",
+   "driver_number": null,
+   "lap_number": 1,
+   "category": "Other",
+   "flag": null,
+   "scope": null,
+   "sector": null,
+   "qualifying_phase": null,
+   "message": "DRS ENABLED IN ZONE 1"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "date": "2025-12-07T12:51:59+00:00",
+   "driver_number": null,
+   "lap_number": 1,
+   "category": "Flag",
+   "flag": "CLEAR",
+   "scope": "Sector",
+   "sector": 14,
+   "qualifying_phase": null,
+   "message": "CLEAR IN TRACK SECTOR 14"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "date": "2025-12-07T12:57:03+00:00",
+   "driver_number": null,
+   "lap_number": 1,
+   "category": "Drs",
+   "flag": null,
+   "scope": null,
+   "sector": null,
+   "qualifying_phase": null,
+   "message": "DRS DISABLED"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "date": "2025-12-07T13:03:27.584000+00:00",
+   "driver_number": null,
+   "lap_number": 1,
+   "category": "SessionStatus",
+   "flag": null,
+   "scope": null,
+   "sector": null,
+   "qualifying_phase": null,
+   "message": "SESSION STARTED"
+  },
+  {
+   "meeting_key": 1276,
+   "session_key": 9839,
+   "date": "2025-12-07T13:03:28+00:00",
+   "driver_number": null,
+   "lap_number": 1,
+   "category": "Flag",
+   "flag": "GREEN",
+   "scope": "Track",
+   "sector": null,
+   "qualifying_phase": null,
+   "message": "GREEN LIGHT - PIT EXIT OPEN"
+  }
+ ],
+ "_request": {
+  "session_key": "9839"
+ }
+}

@@ -17,6 +17,9 @@ columns:
 - name: score_diff_bucket
   type: integer
   description: ''
+- name: scheduled_innings
+  type: integer
+  description: ''
 - name: leverage_index
   type: double
   description: ''

@@ -1,0 +1,18 @@
+schema: mfl_points_allowed
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: league_id
+  type: character
+  description: ''
+- name: nfl_team
+  type: character
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: points
+  type: numeric
+  description: ''

@@ -1,0 +1,44 @@
+[
+ {
+  "event": "goal",
+  "details": {
+   "team": {
+    "id": 9
+   },
+   "period": {
+    "id": "2"
+   },
+   "time": "7:43",
+   "xLocation": null,
+   "yLocation": null
+  }
+ },
+ {
+  "event": "goal",
+  "details": {
+   "team": {
+    "id": 3
+   },
+   "period": {
+    "id": "2"
+   },
+   "time": "8:02",
+   "xLocation": 600,
+   "yLocation": 300
+  }
+ },
+ {
+  "event": "goal",
+  "details": {
+   "team": {
+    "id": 9
+   },
+   "period": {
+    "id": "3"
+   },
+   "time": "6:19",
+   "xLocation": null,
+   "yLocation": null
+  }
+ }
+]

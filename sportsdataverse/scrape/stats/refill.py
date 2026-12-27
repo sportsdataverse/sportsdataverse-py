@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Optional
 
 from ... import raw_source
+from .endpoints import answers_other_season
 from .league_config import LeagueConfig
 from .periods import STORE_YEAR_OFFSET
 from .proxy import ProxyHealth, RoundRobin, load_proxies
@@ -190,6 +191,10 @@ def main(cfg: LeagueConfig, argv: "Optional[list[str]]" = None, *, default_root:
                 payload = fetch(endpoint, kwargs)
             except Exception as exc:  # noqa: BLE001 - one gap must not kill the refill
                 _log(f"{season} {endpoint}[{variant}]: FAILED {exc}")
+                failed += 1
+                continue
+            if answers_other_season(payload, kwargs):
+                _log(f"{season} {endpoint}[{variant}]: FAILED the answer is for another season")
                 failed += 1
                 continue
             # Overwritten only now, with a replacement in hand; deleted when it is empty again.

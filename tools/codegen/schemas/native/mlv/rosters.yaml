@@ -1,0 +1,18 @@
+schema: mlv_rosters
+kind: dataframe
+columns:
+- name: roster_id
+  type: integer
+  description: ''
+- name: season_id
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: roster
+  type: character
+  description: ''

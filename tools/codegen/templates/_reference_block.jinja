@@ -48,6 +48,10 @@ No returns table is published for this endpoint: {{ ep.unverified }}.
 
 {{ ep.return_table }}
 {% endif %}
+{% if ep.links_only %}
+**`follow_links=True`** — {{ ep.follow_links_doc }}
+
+{% endif %}
 **`return_parsed=False`** — {{ ep.raw_doc_md or "the raw JSON `Dict` payload, unparsed" }}.
 {% else %}{{ ep.returns_prose or "Raw JSON `Dict` (no parser available)." }}
 {% endif %}

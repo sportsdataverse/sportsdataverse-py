@@ -10,7 +10,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 156 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 81 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 82 | none |
 | [MLB Stats API](#mlb-stats-api) | `statsapi.mlb.com` | 84 | none |
 | [Baseball Savant (Statcast)](#baseball-savant-statcast) | `baseballsavant.mlb.com` | 43 | none |
 | [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 6 | none |
@@ -33,7 +33,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 79 |
+| [sportsdataverse-data releases](reference/loaders) | 80 |
 | [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 2 |
 
 ## MLB Stats API {#mlb-stats-api}
@@ -98,7 +98,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 - [`mlb_win_probability_added`](reference/additional/models-and-calculators#mlb_win_probability_added)
 - [`pbp_base_out_states`](reference/additional/models-and-calculators#pbp_base_out_states)
 - [`pearson_corr`](reference/additional/models-and-calculators#pearson_corr)
-- [`prop_over_prob`](reference/additional/models-and-calculators#prop_over_prob)
+- [`prop_over_prob`](reference/additional/models-and-calculators-2#prop_over_prob)
 - [`run_value`](reference/additional/models-and-calculators-2#run_value)
 - [`spearman_corr`](reference/additional/models-and-calculators-2#spearman_corr)
 

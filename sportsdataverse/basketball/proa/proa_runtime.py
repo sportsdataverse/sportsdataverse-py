@@ -10,11 +10,12 @@ Three hosts, all keyless, all asked by the public pages for every visitor (measu
   ``history``, read. No websocket. The two messages must be two POSTs (sent as one, the server ignores the second).
 * ``api``: ``/lt/info/{game_id}`` (season, league, round, date, time).
 
-One game is six requests: ``init``, ``info`` and four of the socket. The raw game is
-``{"game_id": ..., "init": ..., "info": ..., "history": [[kind, ...], ...]}``, the arrays exactly as sent.
+One game is six requests, more while another game is played: ``init``, ``info`` and four of the socket. The raw game is
+``{"game_id": ..., "init": ..., "info": ..., "history": [[kind, ...], ...]}``, the arrays exactly as sent; plays that the
+site sends a second time after the final whistle (2015-16) are left out, and the period marks have the last score sent.
 
-**Refused** (``AssetFetchError``): a page for another season, team or player; a history packet of another game; an answer
-cut short; an unfinished game; a kind or code of play the site's own script does not have; a last score that differs from
+**Refused** (``AssetFetchError``): a page for another season, team or player; a history of another game; an answer cut
+short; an unfinished game; one with many plays sent twice; a kind or code of play the site's own script does not have; a last score that differs from
 the team box score; layout drift; HTTP 403 / 429 / 5xx. **Nothing there** (``NoDataError``): HTTP 404 (an unknown game), a
 season the site does not offer, a game without live data, a team page without a roster.
 
@@ -50,6 +51,8 @@ INTERVAL = 2.0
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 #: Reads of the history before one without its end marks is refused (one read held it all in every game checked).
 POLLS = 3
+#: The same with the reads that held only what every visitor gets, such as the updates of a game that is being played.
+MAX_POLLS = 10
 _ROUTES = (
     ("game", re.compile(r"^/init/(?P<game_id>[^/]+)$")),
     ("schedule", re.compile(r"^/spielplan/$")),
@@ -118,14 +121,20 @@ def _history(game_id: int) -> list[list[Any]]:
         for message in ("40", f'42["history","{game_id}"]'):
             if _fetch(url, query, message.encode(), {"Content-Type": "text/plain;charset=UTF-8"}) != "ok":
                 raise AssetFetchError(f"{where}: the server did not take message {message[:2]}")
-        for _ in range(POLLS):
-            rows += P.packets(_fetch(url, query), game_id)
+        own = 0
+        for reads in range(1, MAX_POLLS + 1):
+            body = _fetch(url, query)
+            got = P.packets(body, game_id)
+            rows += got
             if P.is_complete(rows):
                 return rows
+            own += bool(got) or "42[" not in body
+            if own == POLLS:
+                break
     # a 400 / 404 here is a broken socket session, not a bad argument or an unknown game
     except (NoDataError, P._NotParsed, ValueError, KeyError, TypeError) as exc:
         raise AssetFetchError(f"{where}: not the history asked for: {exc}") from None
-    raise AssetFetchError(f"{where}: no end marks after {POLLS} reads")
+    raise AssetFetchError(f"{where}: no end marks after {reads} reads")
 
 
 def _int_arg(value: Any, what: str) -> int:
@@ -176,7 +185,11 @@ def _get(url: str, params: dict | None = None, data: dict | None = None, **kwarg
                 "info": _json(f"{API}/lt/info/{game_id}"),
                 "history": _history(game_id),
             }
-            P.check_game(raw)
+            try:
+                raw["history"] = P.first_copy(raw["history"])
+                P.check_game(raw)
+            except (AttributeError, TypeError, ValueError, KeyError, IndexError) as exc:
+                raise AssetFetchError(f"{where}: a value of an unknown form: {exc!r}") from None
             return raw
         season = _int_arg(form.get("season", query.get("season")), "season")
         if season < FIRST_SEASON:

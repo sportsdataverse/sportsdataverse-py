@@ -1,0 +1,30 @@
+schema: mfl_aav
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: rank
+  type: integer
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: average_value
+  type: numeric
+  description: ''
+- name: lowest_value
+  type: numeric
+  description: ''
+- name: highest_value
+  type: numeric
+  description: ''
+- name: percent_selected
+  type: numeric
+  description: ''
+- name: auctions
+  type: integer
+  description: ''
+- name: updated_at
+  type: datetime
+  description: ''

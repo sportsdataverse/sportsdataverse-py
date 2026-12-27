@@ -1,9 +1,11 @@
 """Phase-1 oracle gate: AdjEM vs barttorvik (2024 fixture, offline).
 
 Builds the adjusted-efficiency ratings from the committed oracle corpus and
-requires them to track barttorvik's AdjEM. Observed on the 2024 fixture:
-Spearman 0.9519, MAE(AdjEM) 2.785. The gate is the plan's 0.95 floor plus an
-MAE ceiling set from the observed value with margin.
+requires them to track barttorvik's AdjEM. Observed on the 2024 fixture
+(2026-12-26, 350 teams): Spearman 0.9899, MAE(AdjEM) 2.474. The gate is the
+plan's 0.95 floor plus an MAE ceiling set, with margin, from the first capture's
+2.785. These are season-end ratings; the comparison before each game is
+``tools/models/mbb_prediction/torvik_comparison.py``.
 
 **Never lower these gates to make the test pass** -- if they regress, debug the
 possession formula / HFA sign / iteration convergence first.
@@ -26,7 +28,7 @@ pytestmark = pytest.mark.filterwarnings(r"ignore:raw_game_efficiency\x3a dropped
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "mbb_prediction"
 
 SPEARMAN_FLOOR = 0.95
-ADJ_EM_MAE_CEILING = 3.5  # observed 2.785; ceiling with margin
+ADJ_EM_MAE_CEILING = 3.5  # observed 2.474; ceiling with margin
 
 
 def test_adjem_matches_torvik_2024():

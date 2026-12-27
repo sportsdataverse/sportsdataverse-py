@@ -111,12 +111,12 @@ One row per play of ESPN's NFL play-by-play as sportsdataverse-py's NFLPlayProce
 | `roof` | String | outdoors, dome, closed or open, from the schedule. |
 | `nflverse_game_id` | String | nflverse game_id (YYYY_WW_AWAY_HOME) built from the ESPN header -- nflverse's week count and team abbreviations for the season; null for a game between non-NFL sides (the Pro Bowl). |
 | `homeTeamSpread` | Float64 | ESPN's home-team Spread for the game, stamped on every play. |
-| `clock.minutes` | Int64 | Minutes remaining on the game clock at the play. |
-| `clock.seconds` | Int64 | Seconds component of the game clock at the play. |
+| `clock.minutes` | Int64 | Minutes on the game clock at the play. On a scoring play from 2014 on, at the snap where it is known; clock.displayValue keeps the end-of-play clock ESPN stamps. |
+| `clock.seconds` | Int64 | Seconds part of the game clock at the play, read the same way as clock.minutes. |
 | `half` | Int64 | Half of the game -- 1 for periods 1-2, 2 for period 3 onward (overtime included). |
 | `lag_half` | Int64 | Value of half on the previous play, used for sequence-aware derivations. |
 | `lead_half` | Int64 | Value of half on the next play, used for sequence-aware derivations. |
-| `start.TimeSecsRem` | Int64 | Seconds remaining in the half when the play started; tops out at 1800. |
+| `start.TimeSecsRem` | Int64 | Seconds remaining in the half when the play started; tops out at 1800. A scoring play from 2014 on whose snap clock is not known keeps ESPN's end-of-play clock. |
 | `start.adj_TimeSecsRem` | Int64 | Seconds left in the game when the play starts, worked out by the parser. |
 | `orig_play_type` | String | ESPN's play type (type.text) as the feed sent it, before the processor re-classifies plays (only a mistyped two-minute warning is relabelled first). |
 | `penalty_no_play` | Boolean | True when the penalty wiped the play out ("No Play" / "nullified by penalty"). |

@@ -164,7 +164,7 @@ CTG-exact.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Frame with `period`, `start_seconds_remaining` and `start_order_index`. |
-| `enhanced_pbp` | `DataFrame` |  | The enhanced PBP frame (supplies the running score). |
+| `enhanced_pbp` | `DataFrame` |  | The game's enhanced PBP frame (supplies the running score, as in `~sportsdataverse.nba.nba_possession_flags.add_possession_flags`). |
 | `starters_on_court` | `Optional[dict[int, int]]` | `None` | Optional map `possession_number -> number of starters on the floor across BOTH teams`. When given, a possession is garbage time only if that count is <= `~nba_play_context_constants.GARBAGE_TIME_MAX_STARTERS`. |
 
 **Returns**

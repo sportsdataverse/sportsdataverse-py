@@ -5,8 +5,8 @@ name-based lookups need a ``(team, season) -> id`` crosswalk. bigballR ships
 this as ``data/teamids.RData`` (men) and wbigballR as its own women's copy;
 sdv-py bundles both as CSVs:
 
-- ``sportsdataverse/mbb/data/ncaa_teamids_mbb.csv`` (2009-10 -> 2025-26)
-- ``sportsdataverse/wbb/data/ncaa_teamids_wbb.csv`` (2009-10 -> 2024-25)
+- ``sportsdataverse/mbb/data/ncaa_teamids_mbb.csv`` (2009-10 -> 2026-27)
+- ``sportsdataverse/wbb/data/ncaa_teamids_wbb.csv`` (2009-10 -> 2026-27)
 
 Deliberate divergence from wbigballR: its ``get_team_schedule`` /
 ``get_team_roster`` resolve names against ``bigballR::teamids`` -- the MEN'S
@@ -79,7 +79,7 @@ def ncaa_mbb_team_ids(*, return_as_pandas: bool = False) -> Union[pl.DataFrame, 
     """Men's-basketball ``(team, season) -> stats.ncaa.org id`` crosswalk.
 
     Port of bigballR's bundled ``teamids`` data asset (one row per team per
-    season, 2009-10 through 2025-26).
+    season, 2009-10 through 2026-27).
 
     Args:
         return_as_pandas: Return a pandas DataFrame instead of polars.

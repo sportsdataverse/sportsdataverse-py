@@ -121,6 +121,11 @@ def _position_bucket(position: str) -> str:
     return "D" if position == "D" else "F"
 
 
+def _ending_year(season: Any) -> Any:
+    """``2026`` for a season written ``2026`` (ratings, the PWHL) or ``20252026`` (the NHL's boxes)."""
+    return season % 10000
+
+
 @overload
 def nhl_player_props(
     seasons: Union[int, list[int]],
@@ -258,11 +263,16 @@ def nhl_player_props(
         ratings = nhl_team_ratings(seasons, league=league, as_of_date=as_of_date)
     else:
         ratings = team_ratings(seasons, as_of_date=as_of_date)
-    avg_xga = float(ratings["adj_xga"].mean()) if ratings.height else const.avg_xgf
     team_volume_slope = const.prop_team_volume_slope
-    # Pre-index ratings once (team -> row) so the per-player-game loop is a dict
-    # lookup, not two full-frame .filter() scans per row.
-    ratings_by_team = {r["team"]: r for r in ratings.iter_rows(named=True)}
+    # Pre-index ratings once so the per-player-game loop is a dict lookup, not two
+    # full-frame .filter() scans per row. One rating a team, or, with teams rated by
+    # season (the PWHL's), the one of the game's season.
+    by_season = "season" in ratings.columns and bool(ratings["team"].is_duplicated().any())
+    ratings_by_team = {
+        (_ending_year(r["season"]) if by_season else 0, r["team"]): r for r in ratings.iter_rows(named=True)
+    }
+    of_season = _ending_year(pl.col("season").cast(pl.Int64)) if by_season else pl.lit(0, dtype=pl.Int64)
+    avg_xga_of = dict(ratings.group_by(of_season.alias("season")).agg(pl.col("adj_xga").mean()).iter_rows())
 
     rows = []
     for stat in stats:
@@ -286,8 +296,10 @@ def nhl_player_props(
             opp_teams = sub["opp_team"].to_list()
             seasons_list = sub["season"].to_list()
             for i in range(len(values)):
-                opp_row = ratings_by_team.get(opp_teams[i])
-                team_row = ratings_by_team.get(teams[i])
+                rated = _ending_year(seasons_list[i]) if by_season else 0
+                opp_row = ratings_by_team.get((rated, opp_teams[i]))
+                team_row = ratings_by_team.get((rated, teams[i]))
+                avg_xga = avg_xga_of.get(rated, const.avg_xgf)
                 opp_adj_xga = float(opp_row["adj_xga"]) if opp_row is not None else avg_xga
                 matchup_multiplier = opp_adj_xga / avg_xga if avg_xga else 1.0
 
@@ -509,7 +521,7 @@ def nhl_goalie_saves(
         starters: games still to play, one row per projected starter: ``game_id``, ``game_date``
             (``Date`` or ``"YYYY-MM-DD"``), ``team``, ``is_home``, ``player_id``. Both teams of a game
             must be listed. A game already in the boxscores is projected without its own result. When
-            given, only these rows are returned.
+            given, only these rows are returned. Use nhl_projected_starters to select pairs from pregame reports.
         coverage: central probability of the interval, in (0, 1).
         load_goalie_boxscores: the goalie-box loader, called as ``f(seasons)``; ``None`` reads
             :func:`~sportsdataverse.nhl.nhl_loaders.load_nhl_goalie_boxscores`.

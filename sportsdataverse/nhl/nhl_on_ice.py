@@ -734,13 +734,17 @@ def _after_shifts(sh: pl.DataFrame, p: pl.DataFrame, a: pl.DataFrame) -> pl.Data
     )
     # the shift ended in the period its last second belongs to
     ends = p.group_by("game_id", "period").agg(start=pl.col("game_seconds").min()).sort("start")
-    spread = spread.sort("t1").join_asof(
-        ends.rename({"period": "_per"}),
-        left_on="t1",
-        right_on="start",
-        by="game_id",
-        strategy="backward",
-        check_sortedness=False,
+    spread = (
+        spread.with_columns(_last=pl.col("t1") - 1)
+        .sort("_last")
+        .join_asof(
+            ends.rename({"period": "_per"}),
+            left_on="_last",
+            right_on="start",
+            by="game_id",
+            strategy="backward",
+            check_sortedness=False,
+        )
     )
     hit = a.join(spread.select("game_id", "game_seconds", "player_id", "home", "_per"), on=["game_id", "game_seconds"])
     hit = hit.filter(pl.col("period") == pl.col("_per"))

@@ -7,7 +7,9 @@ import os
 import re
 import time
 import warnings
+from collections.abc import Iterator
 from functools import reduce
+from typing import Literal as _Literal
 from typing import overload as _overload
 from importlib.resources import files as _resource_files
 
@@ -68,7 +70,7 @@ from sportsdataverse.football.box import build_defensive_players_box as _build_d
 from sportsdataverse.football.box import build_specialists_box as _build_specialists_box
 from sportsdataverse.football.box import fill_numbers as _fill_numbers
 from sportsdataverse.football.box import group_totals as _group_totals
-from sportsdataverse.football.attribution import _Side, _TextRow
+from sportsdataverse.football.attribution import _FumbleTale, _Side, _TextRow
 from sportsdataverse.football.espn_box import _SummaryHeader
 from sportsdataverse.football.espn_box import summary_header as _summary_header
 from sportsdataverse.football.espn_box import espn_passes_defended as _espn_passes_defended
@@ -368,6 +370,7 @@ _NFL_NOT_A_RUN_RE = r"(?i)\bpass (?:complete|incomplete|short|deep|to|intended|i
 _NFL_AFTER_TD_RE = r"(?s)\bTOUCHDOWN\b.*$"
 # ESPN typed every 2009-13 pass "Pass", completed or not: a completion is a pass to a receiver for a gain
 # (or no gain), and the text names an incompletion, interception, spike or sack when it is not one.
+_NFL_CATCH_AT_SIDELINE_RE = r"\bpass (?:short|deep) (?:left|right) to .+ pushed ob at [A-Z]{2,3} \d{1,2}$"
 _NFL_PASS_TYPE_COMPLETE_RE = r"(?i)\bpass\b.* to .*\bfor (?:-?\d+ yards?|no gain)"
 _NFL_PASS_TYPE_NOT_COMPLETE_RE = r"(?i)incomplete|intercepted|spiked|sacked"
 # "Lateral to K.Shakir pushed ob at HST 23 for 10 yards": the lateral recipient's
@@ -515,6 +518,15 @@ _NFL_MOVED_CLUBS = {"SD": "LAC", "OAK": "LV", "STL": "LAR"}
 # and the vendor feed's "V" / lower-case-L "lll" / "ll".
 _NFL_NAME_SUFFIX_RE = re.compile(r"(?:,? (?:Jr|Sr)\.?|,? (?:III|II|IV)\b| (?:V|lll|ll)\b)\.?$")
 _NFL_RECOVERY_RE = re.compile(r"(?i)recovered by\s+([A-Z]{2,3})-")
+# What follows a loose ball in the league's text, in the order told. Capitals carry the meaning: "RECOVERED by" is the
+# other side's ball, "recovered by" the fumbler's own.
+_NFL_FUMBLE_STEP_RE = re.compile(
+    r"(?P<loose>\bFUMBLES\b|\bMUFFS\b)"
+    r"|\b(?P<by>RECOVERED|recovered) by (?P<code>[A-Z]{2,3})-"
+    r"|\b(?P<self>and recovers)\b"
+    r"|\bball out of bounds(?P<out>[^.]*)"
+    r"|\b(?P<dead>declared dead)\b"
+)
 _NFL_PENALTY_ON_RE = re.compile(r"(?i)penalty on\s+([A-Z]{2,3})\b")
 # The 2002-2004 texts name the team instead ("5 yard penalty on Giants."). These are all the names they use beside the
 # ones a code already fits (NE, NO, SF, KC, "Jax", "St. Louis"); no later season writes one after "penalty on".
@@ -621,9 +633,85 @@ def _nfl_parse_recovery_abbrevs(text: str | None) -> list[str]:
 
 
 def _nfl_parse_recovery_sides(row: _TextRow) -> list[_Side | None]:
-    """The side that recovered, per ``RECOVERED by`` clause, with a moved club's old code read as that club."""
-    codes = _nfl_parse_recovery_abbrevs(row["_clean_text"])
+    """The side that recovered, per ``RECOVERED by`` clause, with a moved club's old code read as that club.
+
+    A blocked kick picked up before anyone fumbles ("BLOCKED by ..., recovered by ARZ-R.Housler ... FUMBLES") is no
+    fumble recovery, so the text counts from the first FUMBLES or MUFFS, where it has one.
+    """
+    text = row["_clean_text"] or ""
+    loose = re.search(r"\b(?:FUMBLES|MUFFS)\b", text)
+    codes = _nfl_parse_recovery_abbrevs(text[loose.start() :] if loose else text)
     return [_nfl_side_of_abbrev(code, row["homeTeamAbbrev"], row["awayTeamAbbrev"]) for code in codes]
+
+
+# 2002-04: "Denver fumble by Danny Kanell (DEN), recovered by Dwayne Carswell (DEN), advanced for no gain."
+_NFL_FUMBLE_BY_RE = re.compile(r"\bfumble by [^()]*\((?P<by>[A-Z]{3})\), recovered by [^()]*\((?P<to>[A-Z]{3})\)")
+
+
+def _nfl_loose_balls(text: str) -> Iterator[tuple[bool, re.Match[str]]]:
+    """What became of each FUMBLES or MUFFS, in order, and whether it was a muff."""
+    muffed: bool | None = None
+    for step in _NFL_FUMBLE_STEP_RE.finditer(text):
+        if step["loose"]:
+            muffed = step["loose"] == "MUFFS"
+        elif muffed is not None:
+            yield muffed, step
+            muffed = None
+
+
+def _nfl_parse_fumbles(row: _TextRow) -> _FumbleTale | None:
+    """Who fumbled first and who lost the ball, from the league's own words, whatever ESPN calls the play.
+
+    ESPN types a lost kickoff "Fumble Recovery (Opponent)" and gives it the kicker's team as the offense, so the side
+    that fumbled can't come from the possession: "RECOVERED by TB-" is a ball the other team lost. A ball fumbled out of
+    the end zone is lost as well ("ball out of bounds in End Zone, Touchback"), a kick muffed out of it isn't: that
+    touchback is the receiver's. Nor is one that goes out elsewhere, is recovered by the man who dropped it or is
+    declared dead.
+
+    The 2002-04 texts name both men with their clubs, so the ball is lost when the two differ. Where the text has no
+    fumble in either style, or stops before it says who has the ball, ESPN's "Fumble Recovery (Opponent)" still says the
+    offense lost it; any other type gives None.
+    """
+    text = row["_clean_text"] or ""
+    if named := _NFL_FUMBLE_BY_RE.search(text):
+        return _FumbleTale(fumbler=None, lost="none" if named["by"] == named["to"] else "first")
+    fumbler: _Side | None = None
+    holder: _Side | None = None
+    lost: set[_Side | _Literal["first"]] = set()
+    told = False
+    for muffed, end in _nfl_loose_balls(text):
+        if end["by"]:
+            side = _nfl_side_of_abbrev(end["code"], row["homeTeamAbbrev"], row["awayTeamAbbrev"])
+            if side is None:
+                return None
+            other: _Side = "away" if side == "home" else "home"
+            if end["by"] == "RECOVERED":
+                lost.add(other)
+            if not told:
+                fumbler = other if end["by"] == "RECOVERED" else side
+            holder = side
+        elif "Touchback" in (end["out"] or "") and not muffed:
+            lost.add(holder or "first")
+        told = True
+    if told:
+        both = {"home", "away"} <= lost
+        return _FumbleTale(fumbler=fumbler, lost="both" if both else min(lost, default="none"))
+    # a blank, a stub like "Rush", or a text cut off after "REVERSED"
+    if row["_play_type"] == "Fumble Recovery (Opponent)" and "INTERCEPTED" not in text:
+        return _FumbleTale(fumbler=None, lost="first")
+    return None
+
+
+def _nfl_void_fumble() -> pl.Expr:
+    """A fumble the box score charges to nobody.
+
+    One on a play a penalty wiped out, one the text says the penalty took back, an onside kick the kicking team got
+    back, or a ball fumbled out of the end zone for a safety.
+    """
+    return pl.col("penalty_no_play").fill_null(False) | pl.col("text").str.contains(
+        r"(?i)nullified the fumble|penalty nullified [^.]*fumble|fumble recovery nullified"
+        r"|kicks onside|onside kick formation|fumbled? out of bounds in end ?zone for (?:a )?safety"
+    ).fill_null(False)
 
 
 def _appended_score_order(rows: list[dict]) -> dict[int, int]:
@@ -1953,7 +2041,10 @@ def _play_text(text: pl.Expr) -> pl.Expr:
     told = r"(?i)\bfor (?:no gain|-?\d+ y)|incomplete|intercepted|fumbles|sacked|spiked|punts|kicks|field goal|no play"
     whole = ruling.str.contains(told) & ruling.str.contains(r"[.)]$")
     threw = ruling.str.contains(r"\bpass (?:incomplete\b|.* to .*\bfor (?:no gain|-?\d+ yards?)\b)")
-    return pl.when(whole | threw).then(ruling).otherwise(text.fill_null(""))
+    # ESPN's 256-character cutoff can fall just after the receiver went out of bounds,
+    # before the yards (3309150344034). The initial incomplete ruling no longer stands.
+    caught = ruling.str.contains(_NFL_CATCH_AT_SIDELINE_RE)
+    return pl.when(whole | threw | caught).then(ruling).otherwise(text.fill_null(""))
 
 
 def _from_the_throw(text: pl.Expr) -> pl.Expr:
@@ -2776,6 +2867,56 @@ def _order_by_game_clock(plays: pl.DataFrame, order: dict[int, int]) -> pl.DataF
     return plays.sort(by=["_order", "start.adj_TimeSecsRem"], maintain_order=True)
 
 
+def _scoring_snap_clock(
+    plays: pl.DataFrame, game_id: int, snap_clocks: dict[int, tuple[int, str]] | None
+) -> pl.DataFrame:
+    """Start each scoring play at its snap, where the snap clock is known.
+
+    From 2014 on ESPN stamps a scoring play with the clock at its END (touchdowns 5-12 s late, made
+    field goals 4, against nflverse) and most other plays with the clock at the snap. Prefer the NFL feed's
+    snap for the same play id and quarter. ESPN text can repeat the preceding play's time, so use its
+    leading timestamp only without a valid feed clock. With neither, or where it would start the play before the row
+    above it, ESPN's clock stays. ``clock.displayValue`` always keeps ESPN's.
+    """
+    if (plays["season"].cast(pl.Int64)[0] or 0) < 2014:  # right before then, and 2002-04 ids are not the NFL's
+        return plays
+    feed = [(int(f"{game_id}{pid}"), int(qtr), clock) for pid, (qtr, clock) in (snap_clocks or {}).items() if clock]
+    feed_df = pl.DataFrame(feed, schema={"id": pl.Int64, "_feed_qtr": pl.Int32, "_feed": pl.String}, orient="row")
+
+    def secs(clock: pl.Expr) -> pl.Expr:
+        # ESPN sometimes omits the leading zero minutes ("(:49)"). Reject malformed feed
+        # times before comparing them to the play above, even if they normalize to a plausible time.
+        part = clock.str.extract_groups(r"^([0-9]{0,2}):([0-5][0-9])$").struct
+        return part[0].replace("", "0").cast(pl.Int32) * 60 + part[1].cast(pl.Int32)
+
+    own = 60 * pl.col("clock.minutes") + pl.col("clock.seconds")
+    same_period = pl.col("period.number") == pl.col("period.number").shift(1)
+    above = pl.when(same_period).then(own.shift(1)).fill_null(900)
+    nfl = secs(pl.col("_feed"))
+    in_text = secs(pl.col("text").str.extract(r"^\((\d{0,2}:\d\d)\)"))
+    return (
+        plays.join(feed_df, on="id", how="left", maintain_order="left")
+        .with_columns(
+            _snap=pl.when(pl.col("_feed_qtr") == pl.col("period.number"), nfl >= own, nfl <= above)
+            .then(nfl)
+            .otherwise(in_text),
+            _above=above,
+        )
+        .with_columns(
+            _late=pl.when(pl.col("scoringPlay") == True, pl.col("_snap") > own, pl.col("_snap") <= pl.col("_above"))
+            .then(pl.col("_snap") - own)
+            .otherwise(0)
+        )
+        .with_columns(
+            ((own + pl.col("_late")) // 60).cast(pl.Int32).alias("clock.minutes"),
+            ((own + pl.col("_late")) % 60).cast(pl.Int32).alias("clock.seconds"),
+            pl.col("start.TimeSecsRem") + pl.col("_late"),
+            pl.col("start.adj_TimeSecsRem") + pl.col("_late"),
+        )
+        .drop("_feed_qtr", "_feed", "_snap", "_above", "_late")
+    )
+
+
 def _deduplicate_drive_plays(plays: pl.DataFrame) -> pl.DataFrame:
     # drop true duplicates only: the same play id again, or an identical copy
     # (same text and start state) on the next row
@@ -2999,6 +3140,73 @@ def _end_clock_and_timeouts(plays: pl.DataFrame, opening_kicker: int | None) -> 
         .otherwise(pl.col("start.yardLine"))
         .alias("start.yard"),
     )
+
+
+def _repair_legacy_drive_starts(plays: pl.DataFrame) -> pl.DataFrame:
+    """Recover the 2012 drive openers filed at the opponent's zero (not midfield).
+
+    After a touchback the next snap corroborates the spot. Where ESPN omits the kickoff after
+    a made field goal, require the catch's written gain to take the offense from its 20 to that
+    next snap. The Washington run says "32 yards to the WASHINGTON32" but from its own 20 it
+    gained 12, as in nflverse. A timeout between those snaps is at the new spot.
+    """
+    if plays["season"][0] != 2012 or not {"drive.id", "start.possessionText"} <= set(plays.columns):
+        return plays
+
+    team = pl.col("start.team.id")
+    spot = pl.col("start.yardsToEndzone")
+    kind = pl.col("type.text")
+    text = pl.col("text")
+    blank = (spot == 0) & pl.col("start.possessionText").cast(pl.String).str.ends_with(" 0")
+    timeout = (kind == "Timeout") & blank
+    # Skip only the corroborated timeout. Backfilling a struct and reusing
+    # its spot in with_columns panics on Polars 2.0 (Python 3.10 floor).
+    drive = pl.col("drive.id")
+    same = (drive == drive.shift(-1)) & (team == team.shift(-1))
+    skip = timeout.shift(-1).fill_null(False)
+    end = pl.when(skip).then(spot.shift(-2)).otherwise(spot.shift(-1))
+    written = text.str.extract(r"\bcomplete to .+ for (\d+) yards\b", 1).cast(pl.Int32, strict=False)
+    after_fg = (kind.shift(1) == "Field Goal Good") & (written == 80 - end)
+    after_tb = (
+        (kind.shift(1) == "Kickoff")
+        & text.shift(1).str.contains(r"(?i)\btouchback\b")
+        & (
+            (text.str.contains(r"\bpass .+ incomplete to\b") & (end == 80))
+            | (
+                (kind == "Rush")
+                & (text.str.extract(r"to the [A-Z]+(\d+)\b", 1).cast(pl.Int32, strict=False) == 100 - end)
+            )
+        )
+    )
+    repair = (
+        blank
+        & (pl.col("start.down") == 1)
+        & (pl.col("start.distance") == 10)
+        & (pl.col("drive.id") != pl.col("drive.id").shift(1))
+        & same
+        & (~skip | same.shift(-1))
+        & end.is_between(51, 80)
+        & (after_fg | after_tb)
+    )
+    plays = plays.with_columns(_repair=repair.fill_null(False))
+    snap = pl.col("_repair")
+    stop = timeout & snap.shift(1) & (team == team.shift(1)) & (pl.col("drive.id") == pl.col("drive.id").shift(1))
+    home = team.cast(pl.Int32) == pl.col("homeTeamId").cast(pl.Int32)
+    start = pl.when(snap).then(80).otherwise(end)
+    return plays.with_columns(
+        pl.when(snap | stop).then(start).otherwise(spot).alias("start.yardsToEndzone"),
+        pl.when(snap | stop)
+        .then(pl.when(home).then(100 - start).otherwise(start))
+        .otherwise(pl.col("start.yardLine"))
+        .alias("start.yardLine"),
+        pl.when(snap | stop).then(end).otherwise(pl.col("end.yardsToEndzone")).alias("end.yardsToEndzone"),
+        pl.when(snap | stop)
+        .then(pl.when(home).then(100 - end).otherwise(end))
+        .otherwise(pl.col("end.yardLine"))
+        .alias("end.yardLine"),
+        pl.when(snap).then(team).otherwise(pl.col("end.team.id")).alias("end.team.id"),
+        pl.when(snap).then(80 - end).otherwise(pl.col("statYardage")).alias("statYardage"),
+    ).drop("_repair")
 
 
 def _fill_midfield_spot(plays: pl.DataFrame) -> pl.DataFrame:
@@ -3974,6 +4182,10 @@ class NFLPlayProcess:
             ``nfl_pbp_disk()`` flow (offline replay).
         return_keys (list[str] | None): If supplied, ``run_processing_pipeline``
             returns only the listed keys from the result dict.
+        snap_clocks (dict[int, tuple[int, str]] | None): The NFL feed's clock at the snap,
+            ``{play_id: (qtr, "MM:SS")}`` (nflverse ``play_id``, ``qtr`` and ``time``). From 2014 on
+            ESPN stamps a scoring play with the clock at its end; this gives its start columns the
+            snap clock. Without it, only plays whose own text leads with the clock are corrected.
 
     Example:
         End-to-end pipeline against the live ESPN endpoint::
@@ -4059,6 +4271,7 @@ class NFLPlayProcess:
             }
         self.odds_override = odds_override
         self.odds_source: str | None = None
+        self.snap_clocks: dict[int, tuple[int, str]] | None = kwargs.get("snap_clocks")  # type: ignore[assignment]
         self.raw = raw
         self.path_to_json = path_to_json
         self.return_keys = return_keys
@@ -4264,6 +4477,9 @@ class NFLPlayProcess:
         plays = _stamp_game_context(plays, init, self.gameId, _summary_header(pbp_txt))
         plays = _order_by_game_clock(plays, order)
         plays = _deduplicate_drive_plays(plays)
+        if getattr(self, "source", "espn") == "espn":
+            plays = _scoring_snap_clock(plays, self.gameId, self.snap_clocks)
+            plays = _repair_legacy_drive_starts(plays)
         pbp_txt["drives"] = _repair_drive_payload(pbp_txt["drives"], plays)
 
         plays = _fill_midfield_spot(plays)
@@ -5275,7 +5491,10 @@ class NFLPlayProcess:
                 # Replay turned 69 incompletions into catches and two catches into incompletions, 2005-13: the ruling
                 # that stands says which it was (2811130170131, 3110020063094)
                 ##-- first one looks for complete pass
-                pl.when((pl.col("type.text") == "Pass").and_(ruling.str.contains("(?i)pass complete")))
+                pl.when(
+                    (pl.col("type.text") == "Pass")
+                    & (ruling.str.contains("(?i)pass complete") | ruling.str.contains(_NFL_CATCH_AT_SIDELINE_RE))
+                )
                 .then(pl.lit("Pass Completion"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
@@ -6848,6 +7067,9 @@ class NFLPlayProcess:
             parse_penalty_spot=_nfl_parse_penalty_spot,
             trust_text_side=True,
             max_penalty_yards=99,
+            ruled_text=_standing_ruling(pl.col("text")),
+            parse_fumbles=_nfl_parse_fumbles,
+            void_fumble=_nfl_void_fumble(),
         )
 
     def __add_penalty_first_down(self, play_df: pl.DataFrame) -> pl.DataFrame:

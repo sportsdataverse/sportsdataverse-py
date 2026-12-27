@@ -295,8 +295,11 @@ def _calendar_record(html: str, g: int, t: int) -> Dict[str, Any]:
 
 _RESULT_HEADER = ["Equipos", "Resultado", "Fecha", "Hora"]
 _STANDINGS_HEADER = ["Po", "Equipo", "PJ", "PG", "PP", "PF", "PC", "DIF", "%", "R"]
-# Some past seasons (Primera and Segunda FEB 2019-20, LF2 2019-20, 2020-21 and 2023-24) print league points instead.
+# Finished seasons print league points instead: every table with statistics saved from 2020-21 to 2025-26 does, and
+# Primera FEB 2019-20. Only 2026-27, in progress in December 2026, has DIF and %.
 _STANDINGS_HEADER_PT = ["Po", "Equipo", "PJ", "PG", "PP", "PF", "PC", "PT", "R"]
+# With a sanctioned club in the table, a last column without a name marks it "S". PT has the deduction already.
+_STANDINGS_HEADER_PT_S = [*_STANDINGS_HEADER_PT, ""]
 _FINAL_HEADER = ["Po", "Equipo"]
 
 
@@ -351,8 +354,11 @@ def _results_record(html: str, g: int, t: int) -> Dict[str, Any]:
     st = root.find("table", id_end="_clasificacionDataGrid")
     rec["standings"] = []
     if st is not None:
-        by_points = _header_texts(st) == _STANDINGS_HEADER_PT
-        for c in _rows(st, _STANDINGS_HEADER_PT if by_points else _STANDINGS_HEADER, "standings"):
+        header = _header_texts(st)
+        by_points = header in (_STANDINGS_HEADER_PT, _STANDINGS_HEADER_PT_S)
+        for c in _rows(st, header if by_points else _STANDINGS_HEADER, "standings"):
+            if header == _STANDINGS_HEADER_PT_S and (mark := c.pop().text()) not in ("", "S"):
+                raise _NotParsed(f"standings: unknown mark {mark!r} in the last column")
             tid, name = _team(c[1])
             streak = c[-1].text()
             scored, conceded = _int_text(c[5].text()), _int_text(c[6].text())
@@ -1370,7 +1376,7 @@ def parse_feb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
         streak) or ``final`` (the final classification once the season is over: only ``position`` and
         the team, every other statistic is null). A page can show both (LF2 2020-21 and 2023-24: the last group's
         short ``live`` table and the ``final`` list), so filter on ``table`` for one row per team. ``win_pct`` is 0-100
-        (the page's ``100,0%``). Some past seasons print league points instead (``league_points``): there
+        (the page's ``100,0%``). Finished seasons (seen since 2019-20) print league points instead (``league_points``): there
         ``win_pct`` is null and ``point_diff`` is points for minus points against. ``streak`` is a signed integer (+3 = three wins in a row). The ``live``
         table is that of one phase, the ``final`` list that of the whole competition. A record without a table gives a zero-row frame with the
         documented columns.

@@ -121,6 +121,24 @@ def test_penalty_shots_get_the_constant(pbp: pl.DataFrame, scored: pl.DataFrame)
         assert (r["xg"], r["x_stopped"], r["x_rebound"], r["x_on_goal"]) == (ps, 1 - ps, 0, None)
 
 
+def test_a_shot_without_a_location_gets_no_score(players: pl.DataFrame) -> None:
+    # Three of the goals of game 2009020136 have no location in the feed; the models would take that as a sign of a goal.
+    game = pl.read_parquet(FIX / "no_location_pbp.parquet")
+    out = nhl_shot_quality(game, players, model_dir=MODELS)
+    shots = out.filter(pl.col("event_type").is_in(SHOTS))
+    unscored = shots.filter(pl.col("xg").is_null())
+    assert unscored.select("event_id", "event_type").rows() == [(418, "GOAL"), (476, "GOAL"), (521, "GOAL")]
+    assert unscored.select(*CHANCES, "x_on_goal").null_count().row(0) == (3,) * 7
+    assert shots.height == 57 and shots["xg"].count() == 54
+    # the shot is still a play: the inputs keep it, and one that follows it still sees it
+    assert nhl_shot_features(game, players).height == 57
+    # half a location is no location
+    half = game.with_columns(y_fixed=pl.when(pl.col("event_id") == 418).then(5).otherwise("y_fixed").cast(pl.Int64))
+    assert nhl_shot_quality(half, players, model_dir=MODELS).equals(out.with_columns(y_fixed=half["y_fixed"]))
+    v = nhl_shot_value(out, xg_scored=True).filter("is_unblocked")
+    assert v["xg"].null_count() == 3 and v["created_xg"].is_finite().sum() >= 54
+
+
 def test_the_two_eras_use_their_own_models(pbp: pl.DataFrame, players: pl.DataFrame, scored: pl.DataFrame) -> None:
     import xgboost as xgb
 

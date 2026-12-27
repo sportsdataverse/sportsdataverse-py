@@ -1,0 +1,325 @@
+{
+ "blocks": [
+  {
+   "standings": [
+    {
+     "id": "227",
+     "team": {
+      "id": "1",
+      "slug": "lovb-atlanta-volleyball",
+      "name": "Atlanta"
+     },
+     "position": 1,
+     "match_played": 1,
+     "wins": 1,
+     "lost": 0,
+     "points_earned": 76,
+     "points_lost": 63,
+     "sets_won": 3,
+     "sets_lost": 0,
+     "games_3s_won": 1,
+     "games_3s_lost": 0,
+     "games_4s_won": 0,
+     "games_4s_lost": 0,
+     "games_5s_won": 0,
+     "games_5s_lost": 0,
+     "games_home_won": 1,
+     "games_home_lost": 0,
+     "games_away_won": 0,
+     "games_away_lost": 0,
+     "games_neutral_won": 0,
+     "games_neutral_lost": 0,
+     "season": {
+      "id": "3"
+     }
+    },
+    {
+     "id": "229",
+     "team": {
+      "id": "5",
+      "slug": "lovb-nebraska-volleyball",
+      "name": "Nebraska"
+     },
+     "position": 2,
+     "match_played": 3,
+     "wins": 3,
+     "lost": 0,
+     "points_earned": 264,
+     "points_lost": 235,
+     "sets_won": 9,
+     "sets_lost": 2,
+     "games_3s_won": 1,
+     "games_3s_lost": 0,
+     "games_4s_won": 2,
+     "games_4s_lost": 0,
+     "games_5s_won": 0,
+     "games_5s_lost": 0,
+     "games_home_won": 1,
+     "games_home_lost": 0,
+     "games_away_won": 2,
+     "games_away_lost": 0,
+     "games_neutral_won": 0,
+     "games_neutral_lost": 0,
+     "season": {
+      "id": "3"
+     }
+    },
+    {
+     "id": "230",
+     "team": {
+      "id": "9",
+      "slug": "lovb-minnesota-volleyball",
+      "name": "Minnesota"
+     },
+     "position": 3,
+     "match_played": 1,
+     "wins": 1,
+     "lost": 0,
+     "points_earned": 91,
+     "points_lost": 75,
+     "sets_won": 3,
+     "sets_lost": 1,
+     "games_3s_won": 0,
+     "games_3s_lost": 0,
+     "games_4s_won": 1,
+     "games_4s_lost": 0,
+     "games_5s_won": 0,
+     "games_5s_lost": 0,
+     "games_home_won": 1,
+     "games_home_lost": 0,
+     "games_away_won": 0,
+     "games_away_lost": 0,
+     "games_neutral_won": 0,
+     "games_neutral_lost": 0,
+     "season": {
+      "id": "3"
+     }
+    },
+    {
+     "id": "232",
+     "team": {
+      "id": "4",
+      "slug": "lovb-madison-volleyball",
+      "name": "Madison"
+     },
+     "position": 4,
+     "match_played": 1,
+     "wins": 0,
+     "lost": 1,
+     "points_earned": 90,
+     "points_lost": 90,
+     "sets_won": 1,
+     "sets_lost": 3,
+     "games_3s_won": 0,
+     "games_3s_lost": 0,
+     "games_4s_won": 0,
+     "games_4s_lost": 1,
+     "games_5s_won": 0,
+     "games_5s_lost": 0,
+     "games_home_won": 0,
+     "games_home_lost": 1,
+     "games_away_won": 0,
+     "games_away_lost": 0,
+     "games_neutral_won": 0,
+     "games_neutral_lost": 0,
+     "season": {
+      "id": "3"
+     }
+    },
+    {
+     "id": "233",
+     "team": {
+      "id": "7",
+      "slug": "lovb-miami-volleyball",
+      "name": "Miami"
+     },
+     "position": 5,
+     "match_played": 1,
+     "wins": 0,
+     "lost": 1,
+     "points_earned": 75,
+     "points_lost": 91,
+     "sets_won": 1,
+     "sets_lost": 3,
+     "games_3s_won": 0,
+     "games_3s_lost": 0,
+     "games_4s_won": 0,
+     "games_4s_lost": 1,
+     "games_5s_won": 0,
+     "games_5s_lost": 0,
+     "games_home_won": 0,
+     "games_home_lost": 0,
+     "games_away_won": 0,
+     "games_away_lost": 1,
+     "games_neutral_won": 0,
+     "games_neutral_lost": 0,
+     "season": {
+      "id": "3"
+     }
+    }
+   ]
+  },
+  {
+   "standings": [
+    {
+     "id": "228",
+     "team": {
+      "id": "8",
+      "slug": "la-orbit",
+      "name": "Los Angeles"
+     },
+     "position": 1,
+     "match_played": 1,
+     "wins": 1,
+     "lost": 0,
+     "points_earned": 77,
+     "points_lost": 69,
+     "sets_won": 3,
+     "sets_lost": 0,
+     "games_3s_won": 1,
+     "games_3s_lost": 0,
+     "games_4s_won": 0,
+     "games_4s_lost": 0,
+     "games_5s_won": 0,
+     "games_5s_lost": 0,
+     "games_home_won": 0,
+     "games_home_lost": 0,
+     "games_away_won": 1,
+     "games_away_lost": 0,
+     "games_neutral_won": 0,
+     "games_neutral_lost": 0,
+     "season": {
+      "id": "3"
+     }
+    },
+    {
+     "id": "231",
+     "team": {
+      "id": "6",
+      "slug": "lovb-salt-lake-volleyball",
+      "name": "Salt Lake"
+     },
+     "position": 2,
+     "match_played": 1,
+     "wins": 1,
+     "lost": 0,
+     "points_earned": 95,
+     "points_lost": 88,
+     "sets_won": 3,
+     "sets_lost": 1,
+     "games_3s_won": 0,
+     "games_3s_lost": 0,
+     "games_4s_won": 1,
+     "games_4s_lost": 0,
+     "games_5s_won": 0,
+     "games_5s_lost": 0,
+     "games_home_won": 1,
+     "games_home_lost": 0,
+     "games_away_won": 0,
+     "games_away_lost": 0,
+     "games_neutral_won": 0,
+     "games_neutral_lost": 0,
+     "season": {
+      "id": "3"
+     }
+    },
+    {
+     "id": "234",
+     "team": {
+      "id": "2",
+      "slug": "lovb-austin-volleyball",
+      "name": "Austin"
+     },
+     "position": 3,
+     "match_played": 2,
+     "wins": 0,
+     "lost": 2,
+     "points_earned": 158,
+     "points_lost": 173,
+     "sets_won": 1,
+     "sets_lost": 6,
+     "games_3s_won": 0,
+     "games_3s_lost": 1,
+     "games_4s_won": 0,
+     "games_4s_lost": 1,
+     "games_5s_won": 0,
+     "games_5s_lost": 0,
+     "games_home_won": 0,
+     "games_home_lost": 1,
+     "games_away_won": 0,
+     "games_away_lost": 1,
+     "games_neutral_won": 0,
+     "games_neutral_lost": 0,
+     "season": {
+      "id": "3"
+     }
+    },
+    {
+     "id": "235",
+     "team": {
+      "id": "10",
+      "slug": "sanfranciscosignal",
+      "name": "San Francisco"
+     },
+     "position": 4,
+     "match_played": 2,
+     "wins": 0,
+     "lost": 2,
+     "points_earned": 138,
+     "points_lost": 172,
+     "sets_won": 1,
+     "sets_lost": 6,
+     "games_3s_won": 0,
+     "games_3s_lost": 1,
+     "games_4s_won": 0,
+     "games_4s_lost": 1,
+     "games_5s_won": 0,
+     "games_5s_lost": 0,
+     "games_home_won": 0,
+     "games_home_lost": 0,
+     "games_away_won": 0,
+     "games_away_lost": 2,
+     "games_neutral_won": 0,
+     "games_neutral_lost": 0,
+     "season": {
+      "id": "3"
+     }
+    },
+    {
+     "id": "236",
+     "team": {
+      "id": "3",
+      "slug": "lovb-houston-volleyball",
+      "name": "Houston"
+     },
+     "position": 5,
+     "match_played": 1,
+     "wins": 0,
+     "lost": 1,
+     "points_earned": 69,
+     "points_lost": 77,
+     "sets_won": 0,
+     "sets_lost": 3,
+     "games_3s_won": 0,
+     "games_3s_lost": 1,
+     "games_4s_won": 0,
+     "games_4s_lost": 0,
+     "games_5s_won": 0,
+     "games_5s_lost": 0,
+     "games_home_won": 0,
+     "games_home_lost": 1,
+     "games_away_won": 0,
+     "games_away_lost": 0,
+     "games_neutral_won": 0,
+     "games_neutral_lost": 0,
+     "season": {
+      "id": "3"
+     }
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "season": "2027"
+ }
+}

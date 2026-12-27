@@ -1,0 +1,642 @@
+{
+ "tables": [
+  {
+   "title": "2026 AUSL Schedule",
+   "columns": [
+    "Date",
+    "Matchup",
+    "Result",
+    "Game Label"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "June 9",
+      "Chicago at Utah",
+      "Talons 5, Bandits 2",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 9",
+      "Texas at Oklahoma City",
+      "Spark 13, Volts 5",
+      "F/6"
+     ]
+    },
+    {
+     "cells": [
+      "June 9",
+      "Portland at Carolina",
+      "Blaze 4, Cascade 1",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 10",
+      "Chicago at Utah",
+      "Talons 1, Bandits 0",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 10",
+      "Texas at Oklahoma City",
+      "Volts 8, Spark 5",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 10",
+      "Portland at Carolina",
+      "Blaze 11, Cascade 2",
+      "F/5"
+     ]
+    },
+    {
+     "cells": [
+      "June 11",
+      "Chicago at Utah",
+      "Talons 9, Bandits 8",
+      "F/8"
+     ]
+    },
+    {
+     "cells": [
+      "June 11",
+      "Texas at Oklahoma City",
+      "Spark 5, Volts 4",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 11",
+      "Portland at Carolina",
+      "Cascade 12, Blaze 4",
+      "F/5"
+     ]
+    },
+    {
+     "cells": [
+      "June 13",
+      "Portland at Utah",
+      "Cascade 3, Talons 1",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 13",
+      "Oklahoma City at Chicago",
+      "Spark 9, Bandits 1",
+      "F/5"
+     ]
+    },
+    {
+     "cells": [
+      "June 14",
+      "Portland at Utah",
+      "Cascade 2, Talons 1",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 14",
+      "Oklahoma City at Chicago",
+      "Bandits 11, Spark 3",
+      "F/6"
+     ]
+    },
+    {
+     "cells": [
+      "June 14",
+      "Texas at Carolina",
+      "Blaze 9, Volts 1",
+      "F/6"
+     ]
+    },
+    {
+     "cells": [
+      "June 15",
+      "Portland at Utah",
+      "Cascade 3, Talons 2",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 15",
+      "Texas at Carolina",
+      "Blaze 6, Volts 5",
+      "F/9"
+     ]
+    },
+    {
+     "cells": [
+      "June 16",
+      "Oklahoma City at Chicago",
+      "Bandits 5, Spark 4",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 17",
+      "Carolina at Chicago",
+      "Bandits 4, Blaze 3",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 18",
+      "Oklahoma City at Portland",
+      "Cascade 3, Spark 0",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 18",
+      "Utah at Texas",
+      "Talons 4, Volts 3",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 19",
+      "Oklahoma City at Portland",
+      "Spark 6, Cascade 1",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 19",
+      "Utah at Texas",
+      "Talons 6, Volts 1",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 20",
+      "Utah at Texas",
+      "Talons 8, Volts 0",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 20",
+      "Carolina at Chicago",
+      "Blaze 8, Bandits 0",
+      "F/5"
+     ]
+    },
+    {
+     "cells": [
+      "June 21",
+      "Oklahoma City at Portland",
+      "Spark 4, Cascade 3",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 22",
+      "Oklahoma City at Utah",
+      "Talons 5, Spark 1",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 22",
+      "Carolina at Chicago",
+      "Bandits 5, Blaze 1",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 23",
+      "Oklahoma City at Utah",
+      "Talons 6, Spark 3",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 23",
+      "Chicago at Texas",
+      "Volts 6, Bandits 2",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 24",
+      "Chicago at Texas",
+      "Volts 6, Bandits 4",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 25",
+      "Utah at Carolina",
+      "Talons 3, Blaze 2",
+      "F/8"
+     ]
+    },
+    {
+     "cells": [
+      "June 26",
+      "Portland at Texas",
+      "Cascade 5, Volts 1",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 26",
+      "Utah at Carolina",
+      "Talons 3, Blaze 0",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 27",
+      "Portland at Texas",
+      "Cascade 6, Volts 3",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 27",
+      "Chicago at Oklahoma City",
+      "Bandits 14, Spark 0",
+      "F/5"
+     ]
+    },
+    {
+     "cells": [
+      "June 27",
+      "Utah at Carolina",
+      "Blaze 6, Talons 1",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 28",
+      "Chicago at Oklahoma City",
+      "Bandits 8, Spark 6",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 28",
+      "Portland at Texas",
+      "Cascade 5, Volts 2",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 29",
+      "Carolina at Oklahoma City",
+      "Blaze 5, Spark 4",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 30",
+      "Texas at Utah",
+      "Talons 5, Volts 2",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "June 30",
+      "Portland at Chicago",
+      "Bandits 13, Cascade 3",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 1",
+      "Texas at Utah",
+      "Talons 8, Volts 4",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 1",
+      "Carolina at Oklahoma City",
+      "Spark 9, Blaze 3",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 2",
+      "Portland at Chicago",
+      "Bandits 11, Cascade 3",
+      "F/5"
+     ]
+    },
+    {
+     "cells": [
+      "July 3",
+      "Carolina at Utah",
+      "Blaze 4, Talons 2",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 4",
+      "Carolina at Utah",
+      "Talons 5, Blaze 4",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 4",
+      "Portland at Oklahoma City",
+      "Spark 12, Cascade 3",
+      "F/5"
+     ]
+    },
+    {
+     "cells": [
+      "July 4",
+      "Texas at Chicago",
+      "Bandits 3, Volts 2",
+      "F/8"
+     ]
+    },
+    {
+     "cells": [
+      "July 5",
+      "Portland at Oklahoma City",
+      "Cascade 8, Spark 4",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 5",
+      "Texas at Chicago",
+      "Bandits 2, Volts 1",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 6",
+      "Texas at Chicago",
+      "Bandits 7, Volts 5",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 7",
+      "Carolina at Portland",
+      "Cascade 4, Blaze 2",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 8",
+      "Carolina at Portland",
+      "Cascade 2, Blaze 1",
+      "F/8"
+     ]
+    },
+    {
+     "cells": [
+      "July 9",
+      "Utah at Oklahoma City",
+      "Spark 4, Talons 3",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 10",
+      "Chicago at Portland",
+      "Bandits 8, Cascade 6",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 10",
+      "Carolina at Texas",
+      "Volts 1, Blaze 0",
+      "F/8"
+     ]
+    },
+    {
+     "cells": [
+      "July 11",
+      "Carolina at Texas",
+      "Volts 4, Blaze 3",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 11",
+      "Chicago at Portland",
+      "Bandits 2, Cascade 0",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 11",
+      "Utah at Oklahoma City",
+      "Talons 5, Spark 4",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 12",
+      "Chicago at Portland",
+      "Cascade 5, Bandits 4",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 12",
+      "Utah at Oklahoma City",
+      "Spark 4, Talons 2",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 13",
+      "Carolina at Texas",
+      "Volts 8, Blaze 0",
+      "F/5"
+     ]
+    },
+    {
+     "cells": [
+      "July 14",
+      "Oklahoma City at Texas",
+      "Spark 7, Blaze 2",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 15",
+      "Chicago at Carolina",
+      "Bandits 7, Blaze 6",
+      "F/8"
+     ]
+    },
+    {
+     "cells": [
+      "July 15",
+      "Oklahoma City at Texas",
+      "Spark 7, Volts 2",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 15",
+      "Utah at Portland",
+      "Cascade 10, Talons 2",
+      "F/5"
+     ]
+    },
+    {
+     "cells": [
+      "July 16",
+      "Chicago at Carolina",
+      "Bandits 15, Blaze 7",
+      "F/6"
+     ]
+    },
+    {
+     "cells": [
+      "July 16",
+      "Utah at Portland",
+      "Talons 4, Cascade 3",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 17",
+      "Texas at Portland",
+      "Volts 7, Cascade 2",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 18",
+      "Utah at Chicago",
+      "Bandits 2, Talons 1",
+      "F/8"
+     ]
+    },
+    {
+     "cells": [
+      "July 18",
+      "Oklahoma City at Carolina",
+      "Spark 12, Blaze 4",
+      "F/8"
+     ]
+    },
+    {
+     "cells": [
+      "July 18",
+      "Texas at Portland",
+      "Cascade 10, Volts 1",
+      "F/5"
+     ]
+    },
+    {
+     "cells": [
+      "July 19",
+      "Oklahoma City at Carolina",
+      "Spark 6, Blaze 5",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 19",
+      "Utah at Chicago",
+      "Talons 3, Bandits 1",
+      ""
+     ]
+    },
+    {
+     "cells": [
+      "July 20",
+      "Oklahoma City at Carolina",
+      "Blaze 11, Spark 1",
+      "F/5"
+     ]
+    },
+    {
+     "cells": [
+      "July 23",
+      "Portland at Chicago",
+      "Bandits 6, Cascade 5",
+      "F/11 (Play-In)"
+     ]
+    },
+    {
+     "cells": [
+      "July 25",
+      "Chicago at Utah",
+      "Talons 2, Bandits 1",
+      "AUSL Championship Game 1"
+     ]
+    },
+    {
+     "cells": [
+      "July 26",
+      "Utah at Chicago",
+      "Talons 6, Bandits 1",
+      "AUSL Championship Game 2"
+     ]
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "season": "2026"
+ }
+}

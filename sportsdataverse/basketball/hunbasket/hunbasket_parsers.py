@@ -17,8 +17,8 @@ JSON helper (the shot chart). Two layers live here:
 
 **Id key spaces.**
 
-* ``game_code`` (text, ``hun_ply_134707``) is the site's game key; ``game_no`` is its number. In older seasons the
-  number restarts in every season and stage, so a game's key is (``season``, ``game_code``).
+* ``game_code`` (text, ``hun_ply_134707``) is the site's game key; ``game_no`` is its number. In older seasons a
+  number can come back in another season or stage, so a game's key is (``season``, ``game_code``).
 * ``team_id`` (``Int64``) is the club, the same in every season. Club names change with the sponsor.
 * ``player_id`` is text by design: the site's ids carry a letter (``A53266`` men, ``B12522`` women).
 """
@@ -139,6 +139,11 @@ def _today() -> str:
     return datetime.now(timezone.utc).date().isoformat()
 
 
+def _day(text: str) -> str | None:
+    """The day of a game. The site prints a day it does not know as ``-0001. 11. 30.``: None."""
+    return None if "-0001." in text else _cell(text, _date, "date")
+
+
 def _time(text: str) -> str | None:
     m = re.search(r"\b(\d{2}:\d{2})\b", text)
     return m[1] if m else None
@@ -254,17 +259,19 @@ def _schedule_record(html: str, want: Row) -> dict[str, Any]:
     root = _dom(html)
     _need_season(_text(_one(root, "top-articles-title", "title")), want["season"])
     key = f"{site_season(want['season'])}/{want['stage']}"
+    # a later stage can hold a game under its regular-season code: hun_825 in hun_ply (2009-10), whun_789 in whun_2phl
+    code = rf"(?:{want['stage']}|{want['stage'].split('_')[0]})_\d+"
     rows: list[Row] = []
     for tr in root.xpath("//table[@class='desktop-only']/tbody/tr[.//div[contains(@class, 'game-cell')]]"):
         cell = _one(tr, "game-cell", "score cell")
         href = (cell.xpath(".//a/@href") or [""])[0]
-        m = re.search(rf"/{key}/({want['stage']}_(\d+))$", href)
+        m = re.search(rf"/{key}/({code})$", href)
         _need(m, f"a schedule row of another season or stage: {href!r}")
         assert m is not None
         home, away = _one(tr, "home-team-cell", "home club"), _one(tr, "away-team-cell", "away club")
         score = re.fullmatch(r"(\d+)\s*[\u2013-]\s*(\d+)", _text(cell))  # an en dash or a hyphen
         when = _text(_one(tr, "game-date", "date"))
-        day = _cell(when, _date, "date")
+        day = _day(when)
         status = {"Előzetes": "scheduled"}.get(_text(cell), _text(cell))
         if score:  # the page does not mark a game that is still played
             status = "in_progress" if int(score[1]) == int(score[2]) or (day or "") >= _today() else "final"
@@ -277,7 +284,7 @@ def _schedule_record(html: str, want: Row) -> dict[str, Any]:
                 **_season_ctx(want),
                 "stage": want["stage"],
                 "game_code": m[1],
-                "game_no": int(m[2]),
+                "game_no": int(m[1].rsplit("_", 1)[1]),
                 "round": next((_text(d).rstrip(".") for d in _by_class(tr, "men-lea")), None) or None,
                 "date": day,
                 "time": _time(when),
@@ -293,7 +300,7 @@ def _schedule_record(html: str, want: Row) -> dict[str, Any]:
                 "commissioner": next((_after(x, "Ellenőr:") for x in lines if x.startswith("Ellenőr:")), None),
             }
         )
-    linked = set(re.findall(rf"/{key}/({want['stage']}_\d+)['\"]", html))
+    linked = set(re.findall(rf"/{key}/({code})['\"]", html))
     _need(rows or not linked, "the schedule table was not found")
     if not rows:
         raise _NoGames(f"the site lists no games for {key}", empty=True)
@@ -491,7 +498,8 @@ def _match_record(html: str, want: Row) -> dict[str, Any]:
     when = _text(_one(root, "schedule-main-info-date", "date"))
     clubs = _by_class(root, "main-info-team", "a")
     # an unknown game renders an empty page dated 1970-01-01
-    _need(not when.startswith("1970") and len(clubs) == 2, f"the site has no game {want['game_code']}", empty=True)
+    no_page = f"the site has no page for game {want['game_code']} in stage {ctx['stage']}"
+    _need(not when.startswith("1970") and len(clubs) == 2, no_page, empty=True)
     teams = [{"team_id": _team_id(a), "team": _text(_one(a, "main-info-team-name", "club name"))} for a in clubs]
     score = re.fullmatch(r"(\d+)\s*-\s*(\d+)", _text(_one(root, "main-info-res", "result")))
     quarters = _by_class(root, "main-info-quarters")
@@ -521,7 +529,7 @@ def _match_record(html: str, want: Row) -> dict[str, Any]:
         **ctx,
         "competition": re.sub(r"\s*-\s*\d{4}/\d{4}$", "", title) or None,
         "round": next((_text(p).replace(". forduló", "") for p in _by_class(root, "schedule-main-info-round")), None),
-        "date": _cell(when, _date, "date"),
+        "date": _day(when),
         "time": _time(when),
         "home_team_id": teams[0]["team_id"],
         "home_team": teams[0]["team"],
@@ -797,7 +805,7 @@ def _roster_record(html: str, want: Row) -> dict[str, Any]:
                 "player_name": " ".join((name[0] if name else c[1]).split()),
                 "jersey": c[0] or None,
                 "nationality": _country(tr),
-                "birth_year": _cell(c[3], _int, "birth_year"),
+                "birth_year": _cell(c[3], _int, "birth_year") or None,  # -000: not known
                 "position": c[4] if c[4] not in ("", "-") else None,
                 "height_cm": _cell(c[5].replace("cm", ""), _int, "height"),
             }
@@ -846,9 +854,16 @@ _CAREER_HEAD = [
 _CAREER_GROUPS = ["", "", "2 pontos", "3 pontos", "Büntető", "Lepattanó", "Labda", "Fault", "GP", "Blokk", "Val"]
 
 
-def _career(root: Any, ctx: Row) -> list[Row]:
+def _career(root: Any, ctx: Row, whole: bool) -> list[Row]:
+    """The career rows; a player without any has an empty tab box, or no table at all, on a page that is ``whole``."""
     rows: list[Row] = []
     tabs = set(root.xpath("//*[starts-with(@id, 'tab-')]/@id"))
+    box = _by_class(root, "player-tabs")
+    gone = not len(box[0]) if box else not root.xpath("//table")
+    # what a career table in another form still has: its first heading (not the word in a headline) or its cells' classes
+    left = f"//*[normalize-space()='{_CAREER_HEAD[0]}' or @class='season-col' or @class='mode-sum']"
+    if whole and not tabs and gone and not root.xpath(left):
+        return rows
     _need(
         "tab-summary" in tabs and len(tabs) > 1 and tabs <= {*_CAREER_TABS, "tab-summary"},
         f"the career tabs changed: {sorted(tabs)}",
@@ -890,19 +905,23 @@ def _player_record(html: str, want: Row) -> dict[str, Any]:
         _text(m.xpath("./span")[0]): _text(m.xpath("./strong")[0]) for m in _by_class(root, "player-header-meta-item")
     }
     club = _by_class(root, "player-header-team")
+    # the site links to /csapat/x0809/hun// for a player it has no club for
+    link = next(iter(club[0].xpath(".//a/@href")), "") if club else ""
+    has_club = link and not re.search(r"/csapat/x\d{4}/\w+//$", link)
     ids = {"player_id": want["player_id"], "player_name": parts[0]}
+    whole = html.rstrip().endswith("</html>")
     bio = {
         **_season_ctx(want),
         **ids,
         "jersey": parts[1] or None if len(parts) > 1 else None,
-        "team_id": _team_id(club[0]) if club and club[0].xpath(".//a") else None,
-        "team": next(iter(club[0].xpath(".//a/@title")), None) if club else None,
+        "team_id": _team_id(club[0]) if has_club else None,
+        "team": next(iter(club[0].xpath(".//a/@title")), None) if has_club else None,
         "nationality": _country(head),
-        "birth_year": _cell(meta.get("Születési év"), _int, "birth_year"),
+        "birth_year": _cell(meta.get("Születési év"), _int, "birth_year") or None,
         "position": meta.get("Poszt") if meta.get("Poszt") not in ("", "-") else None,
         "height_cm": _cell((meta.get("Magasság") or "").replace("cm", ""), _int, "height"),
     }
-    return {"player": [bio], "player_career": _career(root, {"league": want["league"], **ids})}
+    return {"player": [bio], "player_career": _career(root, {"league": want["league"], **ids}, whole)}
 
 
 _RECORDS = {

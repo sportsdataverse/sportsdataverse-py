@@ -94,7 +94,16 @@ ORG_SPAN: Dict[str, str] = {
     "FUBB": "split",
     "NBL": "split",
     "SPB": "calendar",
+    "MPBL": "calendar",
+    "IBL": "calendar",
+    "SBF": "split",
+    "KKI": "split",
 }
+
+#: Calendar orgs whose labels spell two years although one season is played in one, from this Genius year on: the
+#: Genius year wins over the label. MPBL's "2025-2026" ran from March to December 2025 and its "2026-27 Tournament"
+#: from April to December 2026 (schedules read 2026-12-27), while "2018-19" and "2019-20" did span two years.
+GENIUS_YEAR_WINS_FROM: Dict[str, int] = {"MPBL": 2021}
 
 # ------------------------------------------------------------------------------ schemas
 INT, FLT, STR = pl.Int64, pl.Float64, pl.String
@@ -371,7 +380,7 @@ def _int(v: Any) -> Optional[int]:
     if isinstance(v, int):
         return v
     if isinstance(v, float):
-        return int(v) if v == int(v) else None
+        return int(v) if v.is_integer() else None
     if isinstance(v, str) and re.fullmatch(r"\s*-?\d+\s*", v):
         return int(v)
     return None
@@ -797,15 +806,18 @@ def _text(fragment: str) -> str:
 
 
 def _parse_u(page: str) -> Dict[str, Any]:
-    mid = re.search(r'id\s*=\s*"matchId"\s+value\s*=\s*"(\d+)"', page)
-    cid = re.search(r'id\s*=\s*"compId"\s+value\s*=\s*"(\d+)"', page)
+    # Shells of 2015-16 games have no such inputs: the data path, the page class and og:description name them.
+    mid = re.search(r'id\s*=\s*"matchId"\s+value\s*=\s*"(\d+)"', page) or re.search(
+        r'id\s*=\s*"datapath"\s+value\s*=\s*"/data/(\d+)/"', page
+    )
+    cid = re.search(r'id\s*=\s*"compId"\s+value\s*=\s*"(\d+)"', page) or re.search(r"\bpage_comp_id_(\d+)\b", page)
     name = re.search(r'id="competitionName"[^>]*>([^<]*)<', page)
     desc = re.search(r'og:description"\s+content\s*=\s*"([^"]*)"', page)
     parts = [p.strip() for p in htmllib.unescape(desc.group(1)).split(",")] if desc else []
     return {
         "match_id": int(mid.group(1)) if mid else None,
         "comp_id": int(cid.group(1)) if cid else None,
-        "competition_name": _text(name.group(1)) if name else None,
+        "competition_name": _text(name.group(1)) if name else (", ".join(parts[1:-1]) or None),
         "org_label": parts[0] if parts else None,
         "og_description": htmllib.unescape(desc.group(1)).strip() if desc else None,
     }
@@ -850,18 +862,28 @@ def _team(block: str, side: str) -> Dict[str, Any]:
     code = re.search(r'team-name-code">([^<]*)<', body)
     return {
         "team_id": int(tid.group(1)) if tid else None,
-        "team_name": _text(full.group(1)) if full else None,
-        "team_code": _text(code.group(1)) if code else None,
+        "team_name": (_text(full.group(1)) or None) if full else None,
+        "team_code": (_text(code.group(1)) or None) if code else None,
         "score": _int(htmllib.unescape(score).replace("\xa0", " ")),
     }
 
 
 def _parse_schedule(page: str) -> Dict[str, Any]:
+    """The games of a page, refused when its HTML comments (or what looks like one) hold any part of a game."""
+    matches = _schedule_blocks(page)
+    if _schedule_blocks(re.sub(r"<!--.*?(?:-->|\Z)", "", page, flags=re.S)) != matches:
+        raise _NotParsed("a comment on the page holds a game or a part of one")
+    if set(re.findall(r"extfix_(\d+)", page)) != {str(m["match_id"]) for m in matches}:
+        raise _NotParsed("the page names games that cannot be read as game blocks")
+    return {"matches": matches}
+
+
+def _schedule_blocks(page: str) -> List[Dict[str, Any]]:
     matches = []
     for b in re.split(r'(?=<div class="match-wrap )', page)[1:]:
-        head = re.match(r'<div class="match-wrap STATUS_(\w+)"\s+id\s*=\s*"extfix_(\d+)"', b)
+        head = re.match(r'<div class="match-wrap STATUS_(\w+)"\s+id\s*=\s*"extfix_(\d{1,18})"', b)
         if not head:
-            continue
+            raise _NotParsed("a game block without a status and a match id")
         link = re.search(r"/([A-Za-z0-9]+)/en/competition/(\d+)/match/(\d+)/", b)
         ctx = link or re.search(r"/([A-Za-z0-9]+)/en/competition/(\d+)/team/\d+", b)
         when = re.search(r'class="match-time">.*?<span>([^<]*)</span>', b, re.S)
@@ -876,12 +898,12 @@ def _parse_schedule(page: str) -> Dict[str, Any]:
                 "status": head.group(1),
                 "date_time": _text(when.group(1)) if when else None,
                 "venue_id": int(venue.group(1)) if venue and venue.group(1) else None,
-                "venue_name": _text(venue.group(2)) if venue else None,
+                "venue_name": (_text(venue.group(2)) or None) if venue else None,
                 **{f"home_{k}": v for k, v in home.items()},
                 **{f"away_{k}": v for k, v in away.items()},
             }
         )
-    return {"matches": matches}
+    return matches
 
 
 def _parse_embednf(text: str) -> Dict[str, Any]:
@@ -1004,8 +1026,9 @@ def season_end(label: Optional[str], year: Optional[int], span: Optional[str]) -
     """The sdv END-year season of a competition, and the rule that produced it.
 
     1. A two-year span in the label (``"2019 - 20"``, ``"2023-2024"``, ``"26-27"``) gives its second year.
-    2. Else the Genius year: START year plus one for a ``split`` org, the year itself for a ``calendar`` org.
-    3. Else a lone four-digit year in the label of a ``calendar`` org.
+    2. Else, for a ``calendar`` org, a lone four-digit year in the label that differs from the Genius year (Indonesia's
+       "IBL Pertamax 2020" has Genius year 2019 and was played from January to March 2020).
+    3. Else the Genius year: START year plus one for a ``split`` org, the year itself for a ``calendar`` org.
 
     Args:
         label: the competition label as the org typed it.
@@ -1031,11 +1054,11 @@ def season_end(label: Optional[str], year: Optional[int], span: Optional[str]) -
             end += 100
         if end == start + 1:
             return end, "label span"
+    m = re.search(r"(?<!\d)((?:19|20)\d{2})(?!\d)", label or "")
+    if m and span == "calendar" and int(m.group(1)) != year:
+        return int(m.group(1)), "label year (calendar)"
     if year and span:
         return (year + 1, "genius year + 1 (split)") if span == "split" else (year, "genius year (calendar)")
-    m = re.search(r"(?<!\d)((?:19|20)\d{2})(?!\d)", label or "")
-    if m and span == "calendar":
-        return int(m.group(1)), "label year (calendar)"
     return None, "unknown"
 
 
@@ -1053,6 +1076,8 @@ def parse_genius_competitions(
         One row per competition-season. ``comp_id`` is the key of the other hosted routes. ``year`` is the
         Genius year (START year for a two-year org, the year itself for a calendar org) and ``season`` the sdv
         END year (see :func:`season_end`; ``season_rule`` says which rule produced it, null season when none).
+        MPBL is the exception from Genius year 2021 on: its labels spell two years ("2025-2026") for a season played
+        in one, so the Genius year is the season.
         ``selected`` marks the competition the chooser pre-selects (the org default, not always the newest).
         The maintainers' org registry also reads game dates to fix a season the label leaves ambiguous; this
         frame uses the label and the year only.
@@ -1070,8 +1095,9 @@ def parse_genius_competitions(
     for c in comps or []:
         if not isinstance(c, dict):
             continue
-        span = ORG_SPAN.get(str(c.get("org") or org or "").upper())
-        season, rule = season_end(c.get("label"), c.get("year"), span)
+        code, year = str(c.get("org") or org or "").upper(), c.get("year")
+        label = None if year and year >= GENIUS_YEAR_WINS_FROM.get(code, 9999) else c.get("label")
+        season, rule = season_end(label, year, ORG_SPAN.get(code))
         rows.append(
             {
                 "org": c.get("org") or org,
@@ -1102,6 +1128,8 @@ def parse_genius_schedule(
         ``away_team_id`` are the global Genius team ids. Scores are null before tip-off and for some completed games whose score the page does not print. ``date_time`` is the
         page's text (``'Oct 10, 2026, 6:00 PM'``, local time, zone not stated). ``link_match_id`` is null for
         orgs that hide match pages (FFBB); ``venue_id`` is null when the venue is plain text.
+        LKL's ``embednf`` page names no team and no venue: its rows have the match id, the time, the status and the scores.
+        ``org`` is there the ORG you asked for; nothing on that page confirms it.
         A malformed record gives a zero-row frame.
 
     Example:

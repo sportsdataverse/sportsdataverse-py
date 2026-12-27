@@ -1,11 +1,11 @@
 ---
-title: "MLB dataset loaders — Other"
-sidebar_label: "Other"
+title: "MLB dataset loaders — Other: re24_matrix–futures"
+sidebar_label: "Other: re24_matrix–futures"
 sidebar_position: 3
-description: "MLB dataset loaders — Other — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB dataset loaders — Other: re24_matrix–futures — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# MLB dataset loaders — Other
+# MLB dataset loaders — Other: re24_matrix–futures
 
 ## load_mlb_re24_matrix
 
@@ -34,18 +34,19 @@ load_mlb_re24_matrix(seasons=2024)
 Release: [mlb_game_state](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_game_state) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_game_state/mlb_we_table_{season}.parquet`
 
 :::caution[Coverage]
-One row per observed state bucket (inning capped at 9, half, base state, outs, score difference clipped to +-6); a bucket no plate appearance reached has no row (2026: 4,970 of 5,616). sdv-py's WE lookup (mlb_win_expectancy, leverage_index) scores a bucket missing from the table it is given with a logistic prior in the score difference, not null.
+One row per observed state bucket (inning, half, base state, outs, score difference clipped to +-6, scheduled innings); a bucket no plate appearance reached has no row (2026: 5,194 of 6,240). inning_capped 10 holds every inning past the scheduled ones, and the seven-inning doubleheader games of 2020 and 2021 have rows of their own. In files from before the December 2026 rebuild inning_capped stops at 9, which mixes the 9th with extra innings, and there is no scheduled_innings: download them again. sdv-py's WE lookup (mlb_win_expectancy, leverage_index) scores a bucket missing from the table it is given with a logistic prior in the score difference, not null.
 :::
 
 ### Returns {#load_mlb_we_table-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `inning_capped` | Int64 | Inning number with the ninth and every extra inning collapsed into 9, so extras share the ninth-inning win-expectancy cells. |
+| `inning_capped` | Int64 | Inning number, with every inning past the scheduled ones as 10. Until December 2026 it stopped at 9 and mixed the ninth with extra innings. |
 | `half` | String | Half of the inning in which the plate appearance occurred, either "top" (away team batting) or "bottom" (home team batting). |
 | `base_state` | String | Three-character pre-play base occupancy where each slot carries its base number when occupied and an underscore when empty, so ___ is bases empty and 123 is bases loaded. |
 | `outs_start` | Int64 | Outs already recorded when the plate appearance began, normally 0 through 2, though a handful of published rows carry a stale 3 that the RE24 matrix filters out but this table does not. |
 | `score_diff_bucket` | Int64 | Home score minus away score before the play, clipped to the range -6 through +6 so blowouts collapse into the end buckets. |
+| `scheduled_innings` | Int64 | Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9. |
 | `home_win_exp` | Float64 | Home team win expectancy before the play. |
 | `n` | UInt32 | Plate appearances observed in this state bucket, the sample size behind the Laplace-smoothed home_win_exp. |
 | `thin` | Boolean | Whether the win-expectancy cell was estimated from a thin sample of historical games. |
@@ -60,7 +61,7 @@ load_mlb_we_table(seasons=2024)
 Release: [mlb_game_state](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_game_state) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_game_state/mlb_wpa_{season}.parquet`
 
 :::caution[Coverage]
-One row per plate appearance, each value on its own play. Files downloaded before December 23, 2026 were wrong: each value sat one plate appearance late, with an extra closing row per game, so download them again (a cached copy too). game_id is text here and is the game_pk of the other MLB tables: cast it to Int64 before joining them.
+One row per plate appearance, each value on its own play, for the regular season and the postseason: join load_mlb_pbp's game_type to tell them apart. Files downloaded before December 27, 2026 hold the regular season only. Files downloaded before December 23, 2026 were wrong: each value sat one plate appearance late, with an extra closing row per game, so download them again (a cached copy too). game_id is text here and is the game_pk of the other MLB tables: cast it to Int64 before joining them.
 :::
 
 ### Returns {#load_mlb_wpa-returns}
@@ -81,18 +82,19 @@ load_mlb_wpa(seasons=2024)
 Release: [mlb_game_state](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_game_state) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_game_state/mlb_leverage_index_{season}.parquet`
 
 :::caution[Coverage]
-Published 2015-2026, one row per load_mlb_we_table state bucket; extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons and averaged over the season's own PAs (rebuilt 2026-11-27).
+Published 2015-2026, one row per load_mlb_we_table state bucket; from 2020 on extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons (extra innings over the seasons with the same rule for them) and averaged over the season's own PAs. A seven-inning game is read as the nine-inning one with as many innings left.
 :::
 
 ### Returns {#load_mlb_leverage_index-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `inning_capped` | Int64 | Inning number with the ninth and every extra inning collapsed into 9, the same buckets as load_mlb_we_table. |
+| `inning_capped` | Int64 | Inning number, with every inning past the scheduled ones as 10, the same buckets as load_mlb_we_table. |
 | `half` | String | Half-inning, top (away team batting) or bottom (home team batting). |
 | `base_state` | String | Three-character pre-play base occupancy where each slot carries its base number when occupied and an underscore when empty, so ___ is bases empty and _2_ is a runner on second only. |
 | `outs_start` | Int64 | Outs already recorded when the plate appearance began (0-2). |
 | `score_diff_bucket` | Int64 | Home score minus away score before the play, clipped to the range -6 through +6. |
+| `scheduled_innings` | Int64 | Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9. |
 | `leverage_index` | Float64 | Expected absolute change in home win expectancy that a plate appearance starting in this state causes (WE read from one table pooled over the 2015-2026 regular seasons; the game's result after its last PA), divided by the season's plate-appearance-weighted average of that quantity, so 1.0 is an average situation and 2.0 twice as pivotal. |
 | `n` | UInt32 | Plate appearances observed in this state bucket that season, the sample behind leverage_index. |
 | `thin` | Boolean | True when n is below 50, a small-sample flag; larger buckets also vary noticeably from one season to the next. |
@@ -171,6 +173,9 @@ Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball
 | `total_distance` | Float64 | Batted-ball distance traveled in feet. statsapi `hitData`, Statcast-era and batted balls only: null before 2015 and ~17% populated after, which is the share of pitches put in play rather than a coverage gap. |
 | `trajectory` | String | Batted-ball trajectory (`ground_ball`, `line_drive`, `fly_ball`, `popup`). Legacy scorer field, batted balls only: ~20% populated in every season back to 1988, and present long before Statcast. |
 | `hardness` | String | Scorer's contact-quality grade (`soft`, `medium`, `hard`). Legacy scorer field, batted balls only: ~20% populated in every season back to 1988, and present long before Statcast. |
+| `abs_challenge_team_id` | Int64 | MLB team id of the team that challenged this pitch's ball or strike call (MLB's Automated Ball-Strike, or ABS, challenge system). Null when the feed records no challenge. Regular-season and postseason games have challenges from 2026. |
+| `abs_challenge_player_id` | Int64 | MLB player id of the batter, pitcher or catcher who challenged the call; null when the feed records no challenge. |
+| `abs_challenge_overturned` | Boolean | True when the challenge changed the call, False when the call stood, null when the feed records no challenge. `call_code` is the call after the challenge. |
 | `is_placeholder` | Boolean | True for each pitch of a plate appearance whose pitches look made up in MLB's own feed, 1988 to 1999 only: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk, in a long run of such plate appearances or through a 1999 game's extra innings. Intentional walks and hit batters among them are marked too. A SportsDataverse rule, not an MLB field; False means the rule did not find it. Leave these rows out of pitch counts. |
 
 ```python
@@ -725,7 +730,7 @@ load_mlb_team_aliases()
 Release: [mlb_parks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_parks) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_parks/mlb_park_dimensions.parquet`
 
 :::caution[Coverage]
-One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows.
+One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (such as Camden Yards, Kauffman Stadium, Petco Park, T-Mobile Park, Comerica Park and Citizens Bank Park), and lidar readings of which way Target Field and Truist Park face and of where Sutter Health Park is, are applied and described in notes, which is null on uncorrected rows.
 :::
 
 ### Returns {#load_mlb_park_dimensions-returns}
@@ -747,7 +752,7 @@ One season-less file, seasons 2001 on: one row per MLB venue per season (regular
 | `capacity` | Int32 | Seating capacity that season. |
 | `turf_type` | String | Playing surface: "Grass" or "Artificial Turf". |
 | `roof_type` | String | Roof: "Open", "Retractable" or "Dome". |
-| `azimuth_deg` | Float64 | MLB's azimuthAngle: degrees clockwise from north of the line from home plate to center field (Fenway Park 45, Progressive Field 0). |
+| `azimuth_deg` | Float64 | MLB's azimuthAngle: degrees clockwise from north of the line from home plate to center field (Fenway Park 45, Progressive Field 0). Target Field and Truist Park are measured from USGS lidar instead, since MLB's values for them are wrong (see notes). |
 | `elevation_ft` | Int32 | Elevation of the venue in feet above sea level. |
 | `latitude` | Float64 | Latitude of the venue in decimal degrees. |
 | `longitude` | Float64 | Longitude of the venue in decimal degrees. |
@@ -755,6 +760,39 @@ One season-less file, seasons 2001 on: one row per MLB venue per season (regular
 
 ```python
 load_mlb_park_dimensions()
+```
+
+## load_mlb_park_outlines
+
+Release: [mlb_parks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_parks) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_parks/mlb_park_outlines.parquet`
+
+:::caution[Coverage]
+One season-less file: the shape of the outfield wall in fair territory at 21 MLB parks, one row per half degree from the left-field line (-45) to the right-field line (45), measured in USGS 3DEP airborne lidar (public domain). An outline is one survey, and holds for the seasons around it in which the park's posted distances did not change, valid_from to valid_to; a park whose wall moved can have two (Camden Yards, Oracle Park), and parks or seasons with no usable survey are absent. To pick one, filter venue_id and valid_from <= season <= valid_to. Good to about 3 ft; no wall heights, no foul territory. x_ft and y_ft are feet from home plate, y toward second base, ready to draw under a spray chart. venue_id joins load_mlb_park_dimensions and load_mlb_schedule.
+:::
+
+### Returns {#load_mlb_park_outlines-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `league` | String | League code of the table ("mlb"). |
+| `venue_id` | Int64 | MLB Stats API venue id (venue.id in MLB game feeds and schedules); joins load_mlb_park_dimensions. |
+| `valid_from` | Int32 | First season the outline holds for, the first of the run of seasons around the survey in which the park's posted distances stayed the same. |
+| `valid_to` | Int32 | Last season the outline holds for; it grows each year while the park's posted distances stay the same. |
+| `bearing_deg` | Float64 | Degrees from the line through home plate and second base, -45 (left-field line) to 45 (right-field line), every half degree. |
+| `distance_ft` | Float64 | Level distance in feet from the back tip of home plate to the wall at this bearing. At -45 and 45 it is the foul pole's, where the survey shows the pole. |
+| `x_ft` | Float64 | Feet to the right of the line from home plate to second base (negative toward left field). |
+| `y_ft` | Float64 | Feet from home plate along the line to second base. |
+| `returns` | Int32 | Laser returns on the wall within a degree of the bearing; 0 where the wall is drawn straight across a gap. |
+| `survey` | String | Name of the USGS lidar survey the outline was measured in. |
+| `surveyed_on` | Date | Day the survey was flown; null for older surveys whose files carry no date. |
+| `left_pole_ft` | Float64 | Distance in feet from home plate to the left-field foul pole; null where the survey does not show it. |
+| `right_pole_ft` | Float64 | Distance in feet from home plate to the right-field foul pole; null where the survey does not show it. |
+| `home_latitude` | Float64 | Latitude of home plate in decimal degrees, from the same survey. |
+| `home_longitude` | Float64 | Longitude of home plate in decimal degrees, from the same survey. |
+| `azimuth_deg` | Float64 | Degrees clockwise from north of the line from home plate to second base. |
+
+```python
+load_mlb_park_outlines()
 ```
 
 ## load_mlb_depth_charts
@@ -843,74 +881,4 @@ ESPN's MLB futures board as captured daily: one row per (snapshot day, market, s
 
 ```python
 load_mlb_futures(seasons=2026)
-```
-
-## load_mlb_injuries
-
-Release: [espn_mlb_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_injuries) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_injuries/injuries_{season}.parquet`
-
-:::caution[Coverage]
-ESPN's MLB injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the calendar year.
-:::
-
-### Returns {#load_mlb_injuries-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `as_of_date` | Date | UTC date the snapshot was taken. ESPN reports current state only, so the file stacks one snapshot per day (a rerun replaces that day's rows). |
-| `league` | String | League code ("mlb" on every row). |
-| `season` | Int64 | Season ESPN's injuries payload reports (Int64), the calendar year. |
-| `team_id` | Int64 | ESPN team id (Int64; joins to the ESPN roster and schedule assets). |
-| `team_display_name` | String | Team's full display name on ESPN (e.g. Minnesota Twins). |
-| `injury_id` | Int64 | ESPN identifier of the injury record. |
-| `athlete_id` | Int64 | ESPN athlete id (Int64), recovered from the player-card link (or the headshot URL) because ESPN omits athlete.id on this endpoint. |
-| `athlete_display_name` | String | Athlete's full name on ESPN. |
-| `athlete_short_name` | String | Athlete's short name on ESPN (e.g. R. Helsley). |
-| `athlete_position` | String | Position abbreviation (e.g. RP, CF). |
-| `athlete_position_name` | String | Position name (e.g. Relief Pitcher). |
-| `status` | String | Injury status as displayed (e.g. 15-Day-IL, Out). |
-| `injury_date` | String | Date and time ESPN gives the injury record, ISO 8601 in UTC (e.g. 2026-09-08T20:42Z); can be long before as_of_date. |
-| `type_id` | Int64 | ESPN identifier of the injury status type. |
-| `type_name` | String | ESPN constant naming the injury status (e.g. INJURY_STATUS_OUT). |
-| `type_abbreviation` | String | Injury status abbreviation (e.g. IL15, O). |
-| `type_description` | String | Injury status in words (e.g. out, 15-day IL). |
-| `detail_type` | String | Body part or kind of injury from ESPN's details object (e.g. Knee, Ankle). |
-| `detail_location` | String | Body region of the injury; null in every MLB row published so far. |
-| `detail_detail` | String | Finer detail of the injury (e.g. Surgery, Strain); null when not given. |
-| `detail_side` | String | Side of the body injured (Left, Right or Not Specified); null when not given. |
-| `detail_return_date` | String | Expected return date as ESPN lists it, a YYYY-MM-DD string. |
-| `detail_fantasy_status` | String | Fantasy-game status label (e.g. 15-Day IL, OUT). |
-| `short_comment` | String | Short news note on the injury. |
-| `long_comment` | String | Longer news note on the injury. |
-| `source_id` | Int64 | ESPN identifier of the injury record's source. |
-| `source_description` | String | Where ESPN's injury record came from (e.g. basic/manual). |
-
-```python
-load_mlb_injuries(seasons=2026)
-```
-
-## load_mlb_transactions
-
-Release: [espn_mlb_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_transactions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_transactions/transactions_{season}.parquet`
-
-:::caution[Coverage]
-ESPN's MLB transactions feed as captured daily since December 16, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN's feed reached back to the start of January 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date.
-:::
-
-### Returns {#load_mlb_transactions-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `as_of_date` | Date | Day the transaction was first captured (Date, UTC), not the day it happened; see transaction_date. |
-| `league` | String | League code ("mlb" on every row). |
-| `season` | Int64 | Season ESPN's transactions feed reported at capture (Int64), the calendar year. It is the same on every row of the file, so moves made before that season began carry it too. |
-| `transaction_date` | Datetime(time_unit='us', time_zone='UTC') | Day ESPN dates the transaction, stored as midnight Pacific time in UTC (07:00 or 08:00 UTC). |
-| `team_id` | Int64 | ESPN team id of the team that made the move (Int64); joins to the ESPN MLB teams and schedule datasets. |
-| `team_abbreviation` | String | ESPN abbreviation of the team that made the move. |
-| `team_display_name` | String | Team's full display name on ESPN (e.g. Minnesota Twins). |
-| `description` | String | ESPN's text of the team's moves that day; one row can describe several moves and several players. |
-| `transaction_key` | String | SHA-1 key of the row, unique in the file: it is how a move already captured is not added twice. |
-
-```python
-load_mlb_transactions(seasons=2026)
 ```

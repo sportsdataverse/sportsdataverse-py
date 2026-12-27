@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import polars as pl
 import pytest
 import requests
 
@@ -15,16 +16,15 @@ from tools.verified_nba_release import alignment
 
 _API = "https://api.github.com/repos/sportsdataverse/sportsdataverse-data/releases"
 _CARD = "nba_player_impact_card.json"
+_CAPTURE = Path(__file__).parents[1] / "fixtures" / "nba_stamp"
 _TAGS = {
     "possessions": "nba_stats_possessions",
     "schedule": "nba_stats_schedules",
     "player_impact": "nba_player_impact",
 }
 # These two exact inputs failed the producer's coverage gate, so the prior impact is still
-# published WITHOUT a stamp. Never treat it as aligned. Recheck on any change to the three
-# files or the card entry. See hoopR-nba-stats-data@64b0af55 nba_stats/player_impact/blocked_seasons.json.
-# The impact hashes are the 2026-12-26 republish of every season (hoopR-nba-stats-data#106: war counted each possession
-# twice). Against the files pinned before it, war is half and the other 81 columns are identical, so the fit is the same.
+# published WITHOUT a stamp. The WAR correction (hoopR-nba-stats-data#106)
+# changed the impact bytes but did not refit either season. See the replay below.
 _REFUSED = {
     1997: {
         "possessions": "66e7fd4c4b31ba39eed69e0615352976ffb3906ae3a0e1db6571e39baf12c03e",
@@ -44,6 +44,9 @@ def _check(card: dict, year: int, digests: dict[str, str]) -> str:
     (entry,) = [s for s in card["seasons"] if s["season"] == year]
     if year in _REFUSED and "alignment" not in entry:
         assert digests == _REFUSED[year], f"{year}: refused release changed without a verified refit"
+        captured = json.loads((_CAPTURE / _CARD).read_bytes())
+        (prior,) = [s for s in captured["seasons"] if s["season"] == year]
+        assert entry == prior, f"{year}: refused card entry changed without a verified refit"
         return "refused"
     stamp = alignment(card, year)
     assert stamp["fit_source"] == "release"
@@ -56,10 +59,44 @@ def _check(card: dict, year: int, digests: dict[str, str]) -> str:
     return "aligned"
 
 
+@pytest.mark.parametrize(
+    "year,previous_digest",
+    [
+        (1997, "725e7d38bbc7b5b65fc8b51bb13df4cc2ef0bcf77d12303bdffca618651a3fc1"),
+        (2004, "f9e6958ebc0a2047ec4c3986325f7a686c203f80f1e6c3b5abf5c143998061b8"),
+    ],
+)
+def test_war_correction_preserves_every_other_value_and_the_refusal(year: int, previous_digest: str) -> None:
+    name = f"nba_player_impact_{year}.parquet"
+    before, after = [(_CAPTURE / "war_repair" / stage / name).read_bytes() for stage in ("before", "after")]
+    assert hashlib.sha256(before).hexdigest() == previous_digest
+    digest = hashlib.sha256(after).hexdigest()
+    keys = ["season", "season_type", "player_id"]
+    original, corrected = [pl.read_parquet(data).sort(keys) for data in (before, after)]
+    assert original.schema == corrected.schema
+    assert original.height == original.select(keys).drop_nulls().n_unique() == 630
+    assert original["season"].unique().to_list() == [year]
+    assert original.drop("war").equals(corrected.drop("war"))
+    assert original["war"].null_count() == 0
+    assert (original["war"] / 2).equals(corrected["war"])
+
+    card = json.loads((_CAPTURE / _CARD).read_bytes())
+    digests = {**_REFUSED[year], "player_impact": digest}
+    assert _check(card, year, digests) == "refused"
+    with pytest.raises(ValueError, match="No verified regular-season fit"):
+        alignment(card, year)
+    for source in _TAGS:
+        with pytest.raises(AssertionError, match="refused release changed"):
+            _check(card, year, {**digests, source: previous_digest})
+    entry = next(s for s in card["seasons"] if s["season"] == year)
+    entry.pop("generated_at")
+    with pytest.raises(AssertionError, match="refused card entry changed"):
+        _check(card, year, digests)
+
+
 def test_historical_hash_check_detects_a_changed_release() -> None:
-    capture = Path(__file__).parents[1] / "fixtures" / "nba_stamp"
-    card = json.loads((capture / _CARD).read_bytes())
-    digests = {k: hashlib.sha256((capture / f"nba_{k}_2027.parquet").read_bytes()).hexdigest() for k in _TAGS}
+    card = json.loads((_CAPTURE / _CARD).read_bytes())
+    digests = {k: hashlib.sha256((_CAPTURE / f"nba_{k}_2027.parquet").read_bytes()).hexdigest() for k in _TAGS}
     assert _check(card, 2027, digests) == "aligned"
     with pytest.raises(AssertionError, match="nba_possessions_2027.parquet"):
         _check(card, 2027, {**digests, "possessions": _REFUSED[2004]["possessions"]})

@@ -1,3 +1,17 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Expected completions for the NFL box: the situation alone fails, the play text passes](#expected-completions-for-the-nfl-box-the-situation-alone-fails-the-play-text-passes)
+  - [The game situation alone: fails](#the-game-situation-alone-fails)
+  - [With the words of the play text: passes](#with-the-words-of-the-play-text-passes)
+  - [Read it with care](#read-it-with-care)
+  - [Before it could ship](#before-it-could-ship)
+  - [On our own ESPN plays: fails, and the box no longer needs it](#on-our-own-espn-plays-fails-and-the-box-no-longer-needs-it)
+  - [For games in progress](#for-games-in-progress)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # Expected completions for the NFL box: the situation alone fails, the play text passes
 
 December 26, 2026. Rules: `PLAN.md` and `PLAN_PLAY_TEXT.md`, each committed before its scores. Read: nflverse's published
@@ -47,9 +61,43 @@ December 25: 14,783 passes in 228 games. Chosen: with the hit, 800 trees (the la
 
 ## Before it could ship
 
-1. Compare with our own ESPN plays once the rebuilt NFL files are checked: same throws, same words, same hits.
-2. Saiem's yes: a new bundled model, and a box column that is empty today.
+1. Compare with our own ESPN plays: done, it fails and is no longer needed (last section).
+2. Saiem's yes: a new bundled model. Asked for on December 26, 2026, for games in progress only (last section).
 
 ESPN's text has these words from week 8 of 2008 on. Earlier games would stay empty.
 
 Used up for this question: 2023 to 2026 through December 25.
+
+## On our own ESPN plays: fails, and the box no longer needs it
+
+Rule: `PLAN_OWN_PLAYS.md`, written before any score. Numbers: `result_own_plays.json`, and `result_own_plays_first_run.json`
+for the run before a fault in the script was corrected. Plays: `espn_nfl_pbp` as rebuilt December 26, 2026.
+
+| Part of the rule | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|
+| nflverse's throws found in ours (99.5%) | 99.98% | 99.94% | 99.97% | 99.96% |
+| Same length, deep or not (99.5%) | **99.11%** | 99.62% | 99.90% | 99.88% |
+| Same side, middle or not (99.5%) | **99.07%** | 99.55% | 99.92% | 99.86% |
+| Chance within 2 points (99%) | **98.86%** | 99.45% | 99.73% | 99.75% |
+
+- **Verdict: fail, on 2023 alone.** ESPN wrote 151 of that season's throws, 133 of them touchdowns, in its own words
+  ("Harrison Bryant Pass From Deshaun Watson for 3 Yds"), without length or side. 2024 has 69, 2025 15 and 2026 17.
+- The other parts pass: passer-game CPOE from the two sources correlates at 0.999, 98.3% of games are within 1 point, and
+  on 2026 it agrees with nflverse's CPOE at 0.920 (completion percentage 0.879, the table 0.919).
+- **The reason to ship it is gone.** The study began because our passing box had no CPOE. Since December 19 the published
+  `espn_nfl_adv_passing` takes each throw's chance, with air yards, from our own play-by-play. On 15-throw passer games
+  it agrees with nflverse's CPOE at 0.994 to 0.995 in 2023 to 2026 and is filled in every one; from 2006 to 2022 it is
+  filled in 95% to 100%.
+- **Recommendation: bundle nothing.** What is left for this model is a game in progress, before its air yards arrive.
+
+## For games in progress
+
+Built on December 26, 2026 at Saiem's request: `nfl_play_text_cpoe()` in the package, and `train.py` here. The bundled
+model is the one tested on 2026 above, fitted on 2006 to 2025 and not refitted since. It never enters the box score or a
+published file: a game gets CPOE from air yards once those arrive.
+
+One change from the comparison above: a throw without a length is left out of a passer's estimate instead of scored. The
+model met such rows almost only as incompletions, so it read ESPN's own touchdown wording as a 46% catch (they are caught 80%
+to 93% of the time). It gives up nothing: on our own plays of 2026, 459 passer games of 15 or more throws, the estimate agrees
+with nflverse's CPOE at 0.918 (0.920 before). Half of those games are within 2.5 points of nflverse's number, one in ten is
+more than 6 points off, and the sign is the same in 86%.

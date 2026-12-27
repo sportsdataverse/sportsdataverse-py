@@ -32,7 +32,7 @@ keyed by Genius id and carries each player's uuid.
 
 **Returns**
 
-polars.DataFrame | pandas.DataFrame: one row per player: `player_id` (Genius, `Int64`), `athlete_uuid` (null where the site has none, common before about 2005), names, nationality, gender, position, jersey number, height and weight. Birth dates are dropped.
+polars.DataFrame | pandas.DataFrame: one row per player: `player_id` (Genius, `Int64`), `athlete_uuid` (null where the site has none, common before about 2005), names, nationality, gender, position, jersey number, height, weight and `birth_date` (a `Date`).
 
 **Raises**
 

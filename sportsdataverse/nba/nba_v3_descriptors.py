@@ -71,6 +71,17 @@ V3_DESCRIPTOR_SCHEMA: dict[str, pl.DataType] = {
 _NEEDED = ("game_id", "order_index", "action_type", "person_id", "team_id")
 #: read when present; a payload without them (no ``subType``) reads as empty text
 _OPTIONAL = ("sub_type", "description")
+# Exact v3 subtypes beyond the shared patterns. "Stolen Pass" names the turnover only.
+# Live-ball credit still requires the separate steal row. Blank "No Turnover" entries stay unspecified.
+_V3_TURNOVERS = {
+    "foul": "offensive_foul",
+    "double personal turnover": "double_personal",
+    "opposite basket turnover": "opposite_basket",
+    "post up turnover": "post_up",
+    "punched ball turnover": "punched_ball",
+    "stolen pass turnover": "stolen_pass",
+    "swinging elbows turnover": "swinging_elbows",
+}
 _VIOLATIONS = {
     "kicked ball": "kicked_ball",
     "delay of game": "delay_of_game",
@@ -136,7 +147,12 @@ def _detail_flags(desc: pl.Expr) -> list[pl.Expr]:
         .alias("ft_kind"),
         cls.alias("foul_class"),
         pl.when(tov)
-        .then(pl.coalesce(_first_match(st, (*_TURNOVER_TYPE, (r"^foul$", "offensive_foul"))), pl.lit("unspecified")))
+        .then(
+            pl.coalesce(
+                _first_match(st, _TURNOVER_TYPE),
+                st.replace_strict(_V3_TURNOVERS, default="unspecified", return_dtype=pl.String),
+            )
+        )
         .alias("turnover_type_std"),
         (tov & team).alias("is_team_turnover"),
         pl.when(pl.col("_at") == "Violation")

@@ -17,8 +17,8 @@ team or person keeps its UUID on every ``website_id``). ``fixture_id`` is one ga
 ``event_id`` is one play-by-play event, shared with the shot chart. ``website_id`` (``Int64``) is
 read from the body's own ``links.self``, which the runtime checks against the request.
 
-**Season.** ``year`` is what the site calls the season: the START year on site 12 (LNB), the
-calendar year on the others. ``season_end_year`` is the sdv key (the END year):
+**Season.** ``year`` is what the site calls the season: the START year on sites 12 (LNB) and
+326 (Montenegro), the calendar year on the others. ``season_end_year`` is the sdv key (the END year):
 :func:`atrium_end_year`. Sites outside :data:`SITES` and site 236 (no season list) map to null.
 
 **Columns are configured per site.** LNB box scores have ``blocks_received`` and ``plus_minus``
@@ -94,7 +94,7 @@ SITES: Dict[int, Tuple[str, Optional[str]]] = {
     13: ("Liga Mayor de Baloncesto (El Salvador)", "calendar"),
     22: ("LPB / LPBF (Panama)", "calendar"),
     236: ("Basketball Superliga (Austria)", None),
-    326: ("Montenegro (Memorial Ljubo Jovanovic)", "calendar"),
+    326: ("Crnogorska košarkaška liga (Montenegro)", "start"),
 }
 
 
@@ -103,11 +103,11 @@ def atrium_end_year(website_id: Any, year: Any) -> Optional[int]:
 
     Args:
         website_id: the site (see :data:`SITES`).
-        year: the ``year`` of a ``data.seasons.seasons[]`` row (START year on site 12, the
-            calendar year elsewhere).
+        year: the ``year`` of a ``data.seasons.seasons[]`` row (START year on sites 12 and
+            326, the calendar year elsewhere).
 
     Returns:
-        ``year + 1`` for site 12 (2025 -> 2026 = 2025-26), ``year`` for the calendar-year sites,
+        ``year + 1`` for sites 12 and 326 (2025 -> 2026 = 2025-26), ``year`` for the calendar-year sites,
         ``None`` for an unregistered site, site 236 (no season list) or a non-integer year.
         A value that cannot be mapped returns ``None``.
 
@@ -505,7 +505,7 @@ def parse_atrium_seasons(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     """The season list of a site (``data.seasons`` of a ``fixtures`` body) -> one row per season.
 
     A season is one competition in one year. ``year`` is the site's own key (START year on
-    site 12, calendar year elsewhere); ``season_end_year`` is the sdv END year
+    sites 12 and 326, calendar year elsewhere); ``season_end_year`` is the sdv END year
     (:func:`atrium_end_year`). Site 236 lists no seasons, so its frame is empty.
 
     Args:

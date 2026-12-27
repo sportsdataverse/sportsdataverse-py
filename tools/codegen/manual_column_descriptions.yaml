@@ -2698,9 +2698,10 @@ build_we_table:
   base_state: 3-char base occupancy code.
   half: Half-inning ("top" or "bottom").
   home_win_exp: Laplace-smoothed empirical P(home team wins | state bucket).
-  inning_capped: Inning number, capped at 9 (extra innings pooled with the 9th).
+  inning_capped: Inning number; 10 is every inning past the scheduled ones.
   n: Plate appearances observed in this state bucket.
   outs_start: Outs before the play (0-2).
+  scheduled_innings: 'Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9.'
   score_diff_bucket: home minus away score, clipped to [-6, 6].
 cat_goalie_detail:
   player_games_played: Number of games in which the goalie appeared during the relevant tracking period.
@@ -27541,8 +27542,9 @@ atrium_fixtures:
   pool: Pool the game belongs to; null when the competition has none.
   round: 'Round of the game as the site words it, e.g. Journee: 30.'
   round_code: Round code; null in every body seen.
-  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12), the calendar year on the other registered
-    sites; null when the site is unregistered, lists no seasons or the body has no season list.'
+  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12) and Montenegro (site 326), the calendar
+    year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season
+    list.'
   season_id: Season UUID the page is about (the site's default season when none was asked).
   series: Playoff series the game belongs to as sent (JSON text when an object); null outside a series.
   stage_code: Opaque 30-hex stage code of the game; null in every body seen.
@@ -27691,7 +27693,7 @@ atrium_player_seasons:
   rebounds_per_game: Rebounds per game (player, that competition-season).
   season_end_year: Season END year of that season (sdv key); null when the site is unmapped.
   season_name: Competition-season the line is for, in the site's language (Betclic ELITE - Playoffs 2025).
-  season_year: The site's own year of that season (START year on LNB).
+  season_year: The site's own year of that season (START year on LNB and Montenegro).
   steals_per_game: Steals per game (player, that competition-season).
   team_id: Team UUID the player played for in that season.
   team_name: Name of the team the player played for in that season.
@@ -27736,13 +27738,15 @@ atrium_seasons:
   competition_id: Competition UUID; pass it as competition_id to pick one of several seasons of an END year.
   competition_name: Competition name in the site's language; the same name can appear for several years.
   is_default_season: True for the season the body is about (the site's default when none was asked).
-  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12), the calendar year on the other registered
-    sites; null when the site is unregistered, lists no seasons or the body has no season list.'
+  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12) and Montenegro (site 326), the calendar
+    year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season
+    list.'
   season_id: Season UUID; pass it as season_id to any season-scoped wrapper.
   season_name: Season name in the site's language, e.g. Betclic ELITE 2025.
   website_id: Site config id the body came from (12 LNB, 14 LNBP, 3 NBL1, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro),
     read from the body's links.self.
-  year: 'The site''s own year of the season: the START year on LNB (site 12), the calendar year elsewhere.'
+  year: 'The site''s own year of the season: the START year on LNB (site 12) and Montenegro (site 326), the calendar year
+    elsewhere.'
 atrium_shots:
   away_score: Away team's running score after the event.
   bib: Jersey number of the player, as text; null for team events.
@@ -27790,8 +27794,9 @@ atrium_standings:
   scored_for: Points scored over the season (team, this table).
   scored_for_away: Points scored in away games (team, this table).
   scored_for_home: Points scored in home games (team, this table).
-  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12), the calendar year on the other registered
-    sites; null when the site is unregistered, lists no seasons or the body has no season list.'
+  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12) and Montenegro (site 326), the calendar
+    year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season
+    list.'
   season_id: Season UUID of the table.
   standing_points: League table points (LNBP) (team, this table).
   streak: Length of the current run of results (the win / loss sign convention is unverified) (team, this table).
@@ -27824,8 +27829,9 @@ atrium_standings_summary:
   scored_for: Points scored over the season (team, this table).
   scored_for_away: Points scored in away games (team, this table).
   scored_for_home: Points scored in home games (team, this table).
-  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12), the calendar year on the other registered
-    sites; null when the site is unregistered, lists no seasons or the body has no season list.'
+  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12) and Montenegro (site 326), the calendar
+    year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season
+    list.'
   season_id: Season UUID of the table.
   standing_points: League table points (LNBP) (team, this table).
   streak: Length of the current run of results (the win / loss sign convention is unverified) (team, this table).
@@ -30161,8 +30167,8 @@ hunbasket_box_players:
   ft_made: Free throws made.
   ft_pct: Free-throw percentage, 0-100; 0 when there was no attempt.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts in every season and
-    stage.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   is_team: True for the row of rebounds, turnovers and fouls charged to the team,
     not to a player.
   jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
@@ -30216,8 +30222,8 @@ hunbasket_box_teams:
   ft_made: Free throws made.
   ft_pct: Free-throw percentage, 0-100; 0 when there was no attempt.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts in every season and
-    stage.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
   mid_att: Mid-range two-pointers attempted (középtávoli). In 2026-27 always 0 so
     far; see close_att.
@@ -30249,10 +30255,11 @@ hunbasket_game:
   away_team_id: Club id of the away club, the same in every season.
   commissioner: Game commissioner (Ellenőr). Null when the site leaves it blank.
   competition: Competition name as the site prints it that season.
-  date: Date of the game in Hungary.
+  date: Date of the game in Hungary. Null when the site has none, as for some games
+    between 2008-09 and 2012-13.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts in every season and
-    stage.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   home_score: Points of the home club.
   home_team: Name of the home club as this page prints it; join on the id, the schedule
     and the game page can differ.
@@ -30277,8 +30284,8 @@ hunbasket_pbp:
     rebound_def, assist, turnover, steal, block, blocked, foul_drawn, substitution,
     timeout, period_end, game_end or other.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts in every season and
-    stage.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   home_score: Points of the home club after the play.
   jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
   league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
@@ -30306,8 +30313,8 @@ hunbasket_pbp:
 hunbasket_periods:
   away_points: Points of the away club in the period.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts in every season and
-    stage.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   home_points: Points of the home club in the period.
   league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
   period: 'Period: 1-4 are the quarters, 5 and up the overtimes. Null, with a warning,
@@ -30328,8 +30335,10 @@ hunbasket_player:
   position: 'Playing position: numbers 1-5 on a roster, Hungarian words on a player
     page. Null when the site leaves it blank.'
   season: Season END year (2026 = 2025-26).
-  team: Club of the player in the season asked for.
-  team_id: Club id of the player in the season asked for.
+  team: Club of the player in the season asked for. Null when the page's header names
+    no club.
+  team_id: Club id of the player in the season asked for. Null when the page's header
+    names no club; hunbasket_player_career can still have it.
 hunbasket_player_career:
   assists: Assists (gólpassz).
   blocks: Opponent shots blocked.
@@ -30387,10 +30396,11 @@ hunbasket_schedule:
     and the game page can differ.
   away_team_id: Club id of the away club, the same in every season.
   commissioner: Game commissioner (Ellenőr). Null when the site leaves it blank.
-  date: Date of the game in Hungary.
+  date: Date of the game in Hungary. Null when the site has none, as for some games
+    between 2008-09 and 2012-13.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts in every season and
-    stage.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   home_score: Points of the home club. Null until the game starts; while it is played,
     possibly the score so far.
   home_team: Name of the home club as this page prints it; join on the id, the schedule
@@ -30414,8 +30424,8 @@ hunbasket_shots:
   clock: Time gone in the period as MM:SS, counting up from 00:00. Null where the
     site prints an impossible time.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts in every season and
-    stage.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   home_score: Points of the home club after the attempt.
   jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
   league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
@@ -30578,7 +30588,7 @@ proa_pbp:
     Süd for a ProB game id.'
   period: 'Period number: 1-4 are quarters, 5 and up overtimes.'
   play_id: The site's number of the play within the game; numbers of plays it took
-    back are missing.
+    back are missing, and a period mark can have the number of a play.
   player_id: The site's player id, the same in every season and on every page. Null
     when the site credits no player.
   player_name: Player's full name.
@@ -30591,7 +30601,7 @@ proa_pbp:
   season: Season END year (2027 = 2026-27).
   seconds_left: Seconds left in the period, counting down from 600 (300 in overtime).
   seq: Order of the row within the game, from 1, as the site sends the plays.
-  side: home or away; null on a period mark.
+  side: home or away; null on a period mark and on a play of no team.
   team_id: The site's team id, the same in every season.
 proa_periods:
   away_points: Points of the away team in the period (not cumulative).
@@ -30692,7 +30702,7 @@ proa_shots:
   made: Whether the shot went in.
   period: 'Period number: 1-4 are quarters, 5 and up overtimes.'
   play_id: The site's number of the play within the game; numbers of plays it took
-    back are missing.
+    back are missing, and a period mark can have the number of a play.
   player_id: The site's player id, the same in every season and on every page. Null
     when the site credits no player.
   player_name: Player's full name.
@@ -33093,7 +33103,7 @@ feb_standings:
   comp_id: Competition id (CompID) read from the page; ties the site group to the API (group 1 -> 115, 2 -> 118, 4 -> 210).
   competition: Competition name on the page header ('PRIMERA FEB').
   group: The site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa); not a competition id.
-  league_points: Classification points (PT), on the past seasons whose table prints them (2019-20, for one); null elsewhere.
+  league_points: Classification points (PT), which finished seasons (seen since 2019-20) print instead of a win percentage; null in the season in progress and in the final classification. A sanctioned club's points already include the deduction, so they can be lower than its wins and losses give; the table's mark for such a club is not returned.
   lost: Games lost (PP); null in the final classification.
   played: Games played (PJ); null in the final classification.
   point_diff: Point difference (DIF), signed; points_for minus points_against on a table that prints PT instead; null in the final classification.
@@ -40499,6 +40509,7 @@ sportality_athlete_career:
   gps: Games started (0 on every row seen).
   info_age_format: 'Unit of the value (years). Values: `years` = years.'
   info_age_value: Age in whole years.
+  info_birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   info_career_stats: Career totals (always empty here).
   info_first_name: Given (first) name(s) of the player.
   info_full_name: Full display name of the player.
@@ -40535,6 +40546,7 @@ sportality_athlete_career:
 sportality_athlete_details:
   athlete_uuid: Platform athlete uuid (rosters and athlete routes key on it); not the Genius person id; null where the site
     has none.
+  birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   created_at: Creation timestamp.
   created_by: Creating site instance.
   creator_site: 'Unobserved: null in every sample and every full body. When filled: Creating site (null).'
@@ -40553,6 +40565,7 @@ sportality_athlete_details:
 sportality_athlete_profile:
   age_format: 'Unit of the value (years). Values: `years` = years.'
   age_value: Age in whole years.
+  birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   career_stats: The player's career totals as field/value pairs.
   first_name: Given (first) name(s) of the player.
   full_name: Full display name of the player.
@@ -40933,6 +40946,7 @@ sportality_player_box:
 sportality_player_h2h:
   age_format: 'Unit of the value (years). Values: `years` = years.'
   age_value: Age in whole years.
+  birth_date: Player's date of birth (Date); null when the site has none or sends no valid date.
   career_stats: Career totals as field/value pairs (absent for some players).
   effective_ssgt_uuid: 'The ssgt the head-to-head was computed for: the CURRENT season, whatever the path asked.'
   first_name: Given (first) name(s) of the player.
@@ -41182,6 +41196,8 @@ sportality_stats_info:
   home_score: Points scored by the home team (games_games; Int64 on the wire).
   home_team: Name of the home team.
   info_away_team_id: Genius team id of the away team (Genius key space).
+  info_birth_date: Player's date of birth (Date); null when the site has none or sends no valid date, and on team and
+    game rows.
   info_first_name: Given (first) name(s) of the player.
   info_full_name: Full display name of the player.
   info_game_id: Genius match id of the row (Genius key space).
@@ -49434,8 +49450,8 @@ project_bracket:
     teams.
   auto_bid: True for a scored team the caller listed in auto_bids.
   bid: In the projected field.
-  projected_seed: Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four
-    in pairs, so every line has four slots. Null outside the field.
+  projected_seed: Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each
+    in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field.
   resume_score: 'Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over the scored
     teams. Null for a team that is not eligible or has no Division I game yet.'
   season: Season, named by its end year (2024 is 2023-24).
@@ -49448,9 +49464,10 @@ mbb_bracketology:
     teams.
   auto_bid: 'Holds the conference''s auto-bid: the conference-tournament champion, or before the final the conference leader
     still alive.'
-  bid: In the projected 68-team field.
-  bubble: last_four_byes (at-large ranks 29-32 with 36 at-large slots), last_four_in (33-36), first_four_out (37-40), next_four_out
-    (41-44); null otherwise.
+  bid: In the projected field (68 teams; 76 from 2027).
+  bubble: last_four_byes (the last four at-large teams that skip the opening games), last_four_in, first_four_out, next_four_out;
+    null otherwise. With 36 at-large slots of 68 those are at-large ranks 29-32, 33-36, 37-40 and 41-44; with 44 of 76, 29-32,
+    41-44, 45-48 and 49-52 (33-40 also play an opening game).
   conf_champion: True when the conference-tournament final has been played and this team holds the auto-bid (the runner-up
     when the champion is ineligible).
   conference: Conference short name. Null for independents, which get no auto-bid.
@@ -49458,8 +49475,8 @@ mbb_bracketology:
     ban). It counts in every rating and résumé but gets no bid.
   losses: Losses in played games, against every opponent.
   net_estimate_rank: NET-estimate rank (strength_of_schedule).
-  projected_seed: Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four
-    in pairs, so every line has four slots. Null outside the field.
+  projected_seed: Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each
+    in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field.
   quad1_l: Quad 1 losses to Division I opponents (strength_of_schedule).
   quad1_w: Quad 1 wins over Division I opponents (strength_of_schedule).
   resume_score: 'Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over eligible
@@ -49495,8 +49512,8 @@ mbb_season_projections:
   at_large_prob: Share of sims with an at-large bid.
   auto_bid_prob: 'Share of sims holding the conference''s auto-bid: the tournament champion, or the runner-up when the champion
     is ineligible.'
-  bid_prob: Share of sims in the 68-team field (auto_bid_prob + at_large_prob).
-  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings. Null once an NCAA tournament game has been played.'
+  bid_prob: Share of sims in the field, 68 teams or 76 from 2027 (auto_bid_prob + at_large_prob).
+  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the opening games, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings. Null once an NCAA tournament game has been played.'
   conf_losses: Regular-season conference losses as of the date.
   conf_tourney_title_prob: Share of sims winning the conference tournament (a played final is certain). Ineligible teams play
     it too, so this can differ from auto_bid_prob.
@@ -49618,9 +49635,10 @@ wbb_bracketology:
     teams.
   auto_bid: 'Holds the conference''s auto-bid: the conference-tournament champion, or before the final the conference leader
     still alive.'
-  bid: In the projected 68-team field.
-  bubble: last_four_byes (at-large ranks 29-32 with 36 at-large slots), last_four_in (33-36), first_four_out (37-40), next_four_out
-    (41-44); null otherwise.
+  bid: In the projected field (68 teams; 76 from 2027).
+  bubble: last_four_byes (the last four at-large teams that skip the opening games), last_four_in, first_four_out, next_four_out;
+    null otherwise. With 36 at-large slots of 68 those are at-large ranks 29-32, 33-36, 37-40 and 41-44; with 44 of 76, 29-32,
+    41-44, 45-48 and 49-52 (33-40 also play an opening game).
   conf_champion: True when the conference-tournament final has been played and this team holds the auto-bid (the runner-up
     when the champion is ineligible).
   conference: Conference short name. Null for independents, which get no auto-bid.
@@ -49628,8 +49646,8 @@ wbb_bracketology:
     ban). It counts in every rating and résumé but gets no bid.
   losses: Losses in played games, against every opponent.
   net_estimate_rank: NET-estimate rank (strength_of_schedule).
-  projected_seed: Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four
-    in pairs, so every line has four slots. Null outside the field.
+  projected_seed: Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each
+    in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field.
   quad1_l: Quad 1 losses to Division I opponents (strength_of_schedule).
   quad1_w: Quad 1 wins over Division I opponents (strength_of_schedule).
   resume_score: 'Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over eligible
@@ -49665,8 +49683,8 @@ wbb_season_projections:
   at_large_prob: Share of sims with an at-large bid.
   auto_bid_prob: 'Share of sims holding the conference''s auto-bid: the tournament champion, or the runner-up when the champion
     is ineligible.'
-  bid_prob: Share of sims in the 68-team field (auto_bid_prob + at_large_prob).
-  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings. Null once an NCAA tournament game has been played. The real first and second rounds are at the top-16 seeds'' home courts, so the top seeds'' odds run a little low.'
+  bid_prob: Share of sims in the field, 68 teams or 76 from 2027 (auto_bid_prob + at_large_prob).
+  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the opening games, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings. Null once an NCAA tournament game has been played. The real first and second rounds are at the top-16 seeds'' home courts, so the top seeds'' odds run a little low.'
   conf_losses: Regular-season conference losses as of the date.
   conf_tourney_title_prob: Share of sims winning the conference tournament (a played final is certain). Ineligible teams play
     it too, so this can differ from auto_bid_prob.
@@ -49865,12 +49883,14 @@ load_fp_curve:
 load_ftn_charting:
   n_defense_box: Number of defenders positioned in the box at the snap, as charted by FTN Data.
 load_mbb_game_rosters:
+  did_not_play: 'True when ESPN lists the player and they did not play. Some rows are false for a player with no minutes; the player box score has the minutes. Not usable in 2002 to 2004, when it is true on nearly every row; in later seasons it is also true for many players in games ESPN has no box score for.'
+  reason: 'Empty in every season: ESPN gives no reason in men''s college games.'
+  active: 'From 2026, true for the players ESPN has on the floor when the game ended, normally five a team; a player who finished on the bench is false. It does not mean active for the game. Not usable before 2026: only part of the games are marked before 2014, 2014 to 2024 are false on every row and 2025 is almost all null.'
   athlete_headshot: URL of the player's ESPN headshot image, whose filename is the athlete_id (verified equal for all 190,365
     non-null rows in 2025); null when ESPN publishes no photo for that player.
   athlete_first_name: Player's first (given) name. It is null on every row of the 2025 file; use athlete_display_name instead.
   athlete_last_name: Player's last (family) name. It is null on every row of the 2025 file; use athlete_display_name instead.
   athlete_position: Listed position of the player.
-  reason: ESPN's reason a player did not play, for example "COACH'S DECISION".
 load_mbb_group_aliases:
   group_id: 'SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a
     new conference, or a merger the sources treat as new) gets a new one.'
@@ -50608,12 +50628,33 @@ load_mlb_park_dimensions:
   turf_type: 'Playing surface: "Grass" or "Artificial Turf".'
   roof_type: 'Roof: "Open", "Retractable" or "Dome".'
   azimuth_deg: 'MLB''s azimuthAngle: degrees clockwise from north of the line from home plate to center field (Fenway Park
-    45, Progressive Field 0).'
+    45, Progressive Field 0). Target Field and Truist Park are measured from USGS lidar instead, since MLB''s values for
+    them are wrong (see notes).'
   elevation_ft: Elevation of the venue in feet above sea level.
   latitude: Latitude of the venue in decimal degrees.
   longitude: Longitude of the venue in decimal degrees.
   notes: Null unless a curated correction applies to the row; then which columns changed, from what to what, why, and the
     citation.
+load_mlb_park_outlines:
+  league: League code of the table ("mlb").
+  venue_id: MLB Stats API venue id (venue.id in MLB game feeds and schedules); joins load_mlb_park_dimensions.
+  valid_from: First season the outline holds for, the first of the run of seasons around the survey in which the park's
+    posted distances stayed the same.
+  valid_to: Last season the outline holds for; it grows each year while the park's posted distances stay the same.
+  bearing_deg: Degrees from the line through home plate and second base, -45 (left-field line) to 45 (right-field line),
+    every half degree.
+  distance_ft: Level distance in feet from the back tip of home plate to the wall at this bearing. At -45 and 45 it is the
+    foul pole's, where the survey shows the pole.
+  x_ft: Feet to the right of the line from home plate to second base (negative toward left field).
+  y_ft: Feet from home plate along the line to second base.
+  returns: Laser returns on the wall within a degree of the bearing; 0 where the wall is drawn straight across a gap.
+  survey: Name of the USGS lidar survey the outline was measured in.
+  surveyed_on: Day the survey was flown; null for older surveys whose files carry no date.
+  left_pole_ft: Distance in feet from home plate to the left-field foul pole; null where the survey does not show it.
+  right_pole_ft: Distance in feet from home plate to the right-field foul pole; null where the survey does not show it.
+  home_latitude: Latitude of home plate in decimal degrees, from the same survey.
+  home_longitude: Longitude of home plate in decimal degrees, from the same survey.
+  azimuth_deg: Degrees clockwise from north of the line from home plate to second base.
 load_mlb_pbp:
   game_pk: statsapi game identifier; the join key to every other MLB release.
   at_bat_index: Zero-based index of the plate appearance within the game; joins to mlb_pitches and mlb_runners.
@@ -50679,6 +50720,13 @@ load_mlb_pitches:
     only: ~20% populated in every season back to 1988, and present long before Statcast.'
   hardness: 'Scorer''s contact-quality grade (`soft`, `medium`, `hard`). Legacy scorer field, batted balls only: ~20% populated
     in every season back to 1988, and present long before Statcast.'
+  abs_challenge_team_id: MLB team id of the team that challenged this pitch's ball or strike call (MLB's Automated
+    Ball-Strike, or ABS, challenge system). Null when the feed records no challenge. Regular-season and postseason games have challenges from 2026.
+  abs_challenge_player_id: MLB player id of the batter, pitcher or catcher who challenged the call; null when the
+    feed records no challenge.
+  abs_challenge_overturned: True when the challenge changed the call, False when the call stood, null when the feed
+    records no challenge.
+    `call_code` is the call after the challenge.
   is_placeholder: 'True for each pitch of a plate appearance whose pitches look made up in MLB''s own feed, 1988 to 1999
     only: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk, in a long run of such
     plate appearances or through a 1999 game''s extra innings. Intentional walks and hit batters among them are marked
@@ -50768,24 +50816,26 @@ load_mlb_leverage_index:
   base_state: Three-character pre-play base occupancy where each slot carries its base number when occupied and an underscore
     when empty, so ___ is bases empty and _2_ is a runner on second only.
   half: Half-inning, top (away team batting) or bottom (home team batting).
-  inning_capped: Inning number with the ninth and every extra inning collapsed into 9, the same buckets as load_mlb_we_table.
+  inning_capped: Inning number, with every inning past the scheduled ones as 10, the same buckets as load_mlb_we_table.
   leverage_index: Expected absolute change in home win expectancy that a plate appearance starting in this state causes
     (WE read from one table pooled over the 2015-2026 regular seasons; the game's result after its last PA), divided by
     the season's plate-appearance-weighted average of that quantity, so 1.0 is an average situation and 2.0 twice as
     pivotal.
   n: Plate appearances observed in this state bucket that season, the sample behind leverage_index.
   outs_start: Outs already recorded when the plate appearance began (0-2).
+  scheduled_innings: 'Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9.'
   score_diff_bucket: Home score minus away score before the play, clipped to the range -6 through +6.
   season: MLB season (calendar year).
   thin: True when n is below 50, a small-sample flag; larger buckets also vary noticeably from one season to the next.
 load_mlb_we_table:
   base_state: Three-character pre-play base occupancy where each slot carries its base number when occupied and an underscore
     when empty, so ___ is bases empty and 123 is bases loaded.
-  inning_capped: Inning number with the ninth and every extra inning collapsed into 9, so extras share the ninth-inning win-expectancy
-    cells.
+  inning_capped: Inning number, with every inning past the scheduled ones as 10. Until December 2026 it stopped at 9 and mixed
+    the ninth with extra innings.
   n: Plate appearances observed in this state bucket, the sample size behind the Laplace-smoothed home_win_exp.
   outs_start: Outs already recorded when the plate appearance began, normally 0 through 2, though a handful of published rows
     carry a stale 3 that the RE24 matrix filters out but this table does not.
+  scheduled_innings: 'Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9.'
   score_diff_bucket: Home score minus away score before the play, clipped to the range -6 through +6 so blowouts collapse
     into the end buckets.
   thin: Whether the win-expectancy cell was estimated from a thin sample of historical games.
@@ -50834,6 +50884,9 @@ load_nba_draft:
   overall_pick: Pick number counted across all rounds.
   round: Draft round the pick was made in, starting at 1.
 load_nba_game_rosters:
+  did_not_play: 'True when ESPN lists the player and they did not play. Some rows are false for a player with no minutes; the player box score has the minutes.'
+  reason: 'ESPN''s reason for not playing, such as an injury. Read it only when did_not_play is true: ESPN writes COACH''S DECISION for nearly every player who did play. Empty before 2013.'
+  active: 'True for the players ESPN has on the floor when the game ended, normally five a team. It does not mean active for the game: a player who finished on the bench is false. Nobody is marked before 2002, nor in more than half of the 2002 team-games.'
   athlete_headshot: URL of the player's headshot image.
   athlete_first_name: Player's given (first) name as listed on the game roster. It can be null, and in the 2002 season release
     it is null on every row.
@@ -51371,7 +51424,7 @@ load_nba_standings:
 load_nba_stats_coaches:
   coach_name: Coach's full name.
   coach_type: Coach role description (e.g. "Head Coach", "Assistant Coach").
-  is_assistant: Numeric flag from the NBA Stats API distinguishing assistants from head coaches.
+  is_assistant: 'Staff-role code, not a yes/no flag: 1 head coach, 2 assistant coach (0 in the 1996-97 to 1998-99 files). Higher codes include other coaches (15 interim head coach, 9 associate head coach) and trainers, so filter on coach_type, which names the role.'
   sort_sequence: Sort order of the coach within the team's staff listing.
   sub_sort_sequence: Secondary sort order within the coach type.
 load_nba_stats_draft:
@@ -62696,6 +62749,14 @@ nfl_game_script:
   season: Season of the aggregate.
   sec_per_play: Season mean of the per-game sec_per_play.
   team: Team abbreviation.
+nfl_play_text_cpoe:
+  pos_team: 'ESPN id of the passer''s team, as the processed plays hold it.'
+  passer_player_name: 'Passer, as the play text names them.'
+  Att: 'Pass attempts in the plays given.'
+  CPOE_att: 'Attempts the estimate scores: no spikes, and no throw whose text names no length.'
+  xComp: 'Completions expected on the scored attempts, from the play-text model.'
+  xCompPct: 'Expected completion percentage on the scored attempts, as a share from 0 to 1.'
+  CPOE: 'Estimated completion percentage over expected on the scored attempts, as a share: 0.05 is 5 points over. Not the CPOE from air yards that the finished box carries.'
 nfl_kicker_rating:
   exp_made: Sum of environment-adjusted make probabilities (expected makes).
   fg_att: Field-goal attempts.
@@ -88056,11 +88117,12 @@ x_era:
   x_woba: Expected wOBA allowed, the mean of Statcast estimated_woba_using_speedangle over the pitcher's pitches that carry one (batted balls).
   x_era: Parametric xERA, league ERA + (x_woba - league wOBA) / wOBA scale * PA per 9, from the season's league baselines.
 leverage_index:
-  inning_capped: Inning of the state bucket, capped at 9 (extra innings share the ninth's bucket).
+  inning_capped: Inning of the state bucket; 10 is every inning past the scheduled ones.
   half: Half inning of the state bucket, top or bottom.
   base_state: Base occupancy of the state as three characters (first, second, third), e.g. 1_3 for runners on first and third.
   outs_start: Outs before the play, 0-2.
   score_diff_bucket: Home minus away score at the state, clipped to [-6, 6].
+  scheduled_innings: 'Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9.'
 load_rosters:
   status: Roster status code nflverse assigns the player for that season, e.g. ACT (active), RES (reserve) or INA (inactive).
 elh_game_ids:
@@ -98202,6 +98264,17 @@ nhl_player_projection:
   shots_on_goal_per_60: Shots on goal projected per 60 minutes of his ice time.
   hits_per_60: Hits projected per 60 minutes of his ice time.
   blocked_shots_per_60: Blocked shots projected per 60 minutes of his ice time.
+nhl_projected_starters:
+  season: Season's end year (2027 for 2026-27).
+  game_id: NHL game id (e.g. 2026020001).
+  game_date: Date of the game.
+  team: Abbreviation of the team whose goalie this is (e.g. "NJD").
+  opp_team: Abbreviation of the opponent (e.g. "BUF").
+  is_home: True when the goalie's team is the home team.
+  player_id: NHL player id of the candidate goalie.
+  player_name: The goalie's name as the boxscores print it (e.g. "J. Markstrom").
+  start_prob: Original model probability for the selected player.
+  starter_source: ESPN report status (Confirmed or Expected) or model for the first choice without a report.
 nhl_starting_goalies:
   season: Season's end year (2027 for 2026-27).
   game_id: NHL game id (e.g. 2026020001).
@@ -98227,6 +98300,61 @@ nhl_team_ratings_history:
   def_rank: Rank of adj_xga among the teams rated on that date, 1 the lowest.
   net_rank: Rank of adj_xg_net among the teams rated on that date, 1 the highest.
   net_z: adj_xg_net as a z-score across the teams rated on that date.
+nhl_game_pbp:
+  event_type: 'Normalized event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY, FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE for a line change.'
+  secondary_type: 'The kind of shot (wrist, snap, tip-in), or of a penalty (tripping, hooking).'
+  event_team_abbr: 'Team credited with the play. A blocked shot belongs to the blocker''s team here; event_owner_team_id has the feed''s own choice, the shooter''s.'
+  period_type: 'REGULAR, OVERTIME or SHOOTOUT, from the feed.'
+  game_seconds_remaining: 'Seconds left in regulation; in overtime, seconds left in the period. A line change in overtime counts on below 0 instead.'
+  home_score: 'Home goals after the play. The goal a shootout''s winner is credited with in the final is on no row.'
+  away_score: 'Away goals after the play. The goal a shootout''s winner is credited with in the final is on no row.'
+  strength_state: 'Skaters of the play''s team against the other team''s, such as 5v4; home against away on a play of no team.'
+  strength_code: 'EV, PP or SH from the side of the play''s team; null beside a line change or the start or end of a period.'
+  shot_distance: 'Feet from a shot to the net it was taken at, also for a blocked shot.'
+  shot_angle: 'Degrees between a shot and the line straight out from the net it was taken at; over 90 from behind the net.'
+  home_skaters: 'Home skaters on the ice by the feed''s situation code. A line change has the count of the play before it.'
+  away_skaters: 'Away skaters on the ice by the feed''s situation code. A line change has the count of the play before it.'
+  game_id: 'NHL game id, such as 2026020001.'
+  season: 'Season as the feed writes it, such as 20262027.'
+  season_type: 'R for a regular-season game, P playoffs, PR preseason, A All-Star.'
+  event_idx: 'Number of the row within its game, from 0. It can change while the game is being played.'
+  event_id: 'The same number as event_idx, under the name the shot models join on. Not the feed''s own event id.'
+  zone_code: 'Zone of the play as the feed gives it: O, D or N from the side of event_owner_team_id. On a blocked shot it is the blocking team''s zone.'
+  situation_code: 'The feed''s four digits: away goalie in net, away skaters, home skaters, home goalie in net (1551 is five on five).'
+  event_owner_team_id: 'NHL team id the feed gives the play to; on a blocked shot the shooter''s team.'
+  home_team_defending_side: 'Side of the rink the home team defends, left or right. The feed has it from 2019-20.'
+  winning_player_id: 'Player id of the faceoff''s winner.'
+  losing_player_id: 'Player id of the faceoff''s loser.'
+  penalty_type_code: 'The feed''s code of a penalty: MIN, MAJ, BEN, MIS, GAM, MAT or PS.'
+  sort_order: 'The feed''s own order of its plays; null on a line change. The league can number plays anew during a game.'
+  xg: 'Chance the shot scores. Null on rows that are not unblocked shots, in the shootout, and on a shot the feed has no location for yet. Model v1 also leaves out a shot right after the start of a period or a delayed penalty.'
+nhl_web_pbp_to_full:
+  event_type: 'Normalized event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY, FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE for a line change.'
+  secondary_type: 'The kind of shot (wrist, snap, tip-in), or of a penalty (tripping, hooking).'
+  event_team_abbr: 'Team credited with the play. A blocked shot belongs to the blocker''s team here; event_owner_team_id has the feed''s own choice, the shooter''s.'
+  period_type: 'REGULAR, OVERTIME or SHOOTOUT, from the feed.'
+  game_seconds_remaining: 'Seconds left in regulation; in overtime, seconds left in the period. A line change in overtime counts on below 0 instead.'
+  home_score: 'Home goals after the play. The goal a shootout''s winner is credited with in the final is on no row.'
+  away_score: 'Away goals after the play. The goal a shootout''s winner is credited with in the final is on no row.'
+  strength_state: 'Skaters of the play''s team against the other team''s, such as 5v4; home against away on a play of no team.'
+  strength_code: 'EV, PP or SH from the side of the play''s team; null beside a line change or the start or end of a period.'
+  shot_distance: 'Feet from a shot to the net it was taken at, also for a blocked shot.'
+  shot_angle: 'Degrees between a shot and the line straight out from the net it was taken at; over 90 from behind the net.'
+  home_skaters: 'Home skaters on the ice by the feed''s situation code. A line change has the count of the play before it.'
+  away_skaters: 'Away skaters on the ice by the feed''s situation code. A line change has the count of the play before it.'
+  game_id: 'NHL game id, such as 2026020001.'
+  season: 'Season as the feed writes it, such as 20262027.'
+  season_type: 'R for a regular-season game, P playoffs, PR preseason, A All-Star.'
+  event_idx: 'Number of the row within its game, from 0. It can change while the game is being played.'
+  event_id: 'The same number as event_idx, under the name the shot models join on. Not the feed''s own event id.'
+  zone_code: 'Zone of the play as the feed gives it: O, D or N from the side of event_owner_team_id. On a blocked shot it is the blocking team''s zone.'
+  situation_code: 'The feed''s four digits: away goalie in net, away skaters, home skaters, home goalie in net (1551 is five on five).'
+  event_owner_team_id: 'NHL team id the feed gives the play to; on a blocked shot the shooter''s team.'
+  home_team_defending_side: 'Side of the rink the home team defends, left or right. The feed has it from 2019-20.'
+  winning_player_id: 'Player id of the faceoff''s winner.'
+  losing_player_id: 'Player id of the faceoff''s loser.'
+  penalty_type_code: 'The feed''s code of a penalty: MIN, MAJ, BEN, MIS, GAM, MAT or PS.'
+  sort_order: 'The feed''s own order of its plays; null on a line change. The league can number plays anew during a game.'
 nhl_microstat_pbp:
   game_id: NHL game id as a string (e.g. "2023020001"), from the payload's id.
   season: Season's end year (2024 for 2023-24), as the loaders and release tags use it.
@@ -106352,12 +106480,12 @@ load_nfl_espn_pbp:
   nflverse_game_id: nflverse game_id (YYYY_WW_AWAY_HOME) built from the ESPN header -- nflverse's week count and team abbreviations
     for the season; null for a game between non-NFL sides (the Pro Bowl).
   homeTeamSpread: ESPN's home-team Spread for the game, stamped on every play.
-  clock.minutes: Minutes remaining on the game clock at the play.
-  clock.seconds: Seconds component of the game clock at the play.
+  clock.minutes: Minutes on the game clock at the play. On a scoring play from 2014 on, at the snap where it is known; clock.displayValue keeps the end-of-play clock ESPN stamps.
+  clock.seconds: Seconds part of the game clock at the play, read the same way as clock.minutes.
   half: Half of the game -- 1 for periods 1-2, 2 for period 3 onward (overtime included).
   lag_half: Value of half on the previous play, used for sequence-aware derivations.
   lead_half: Value of half on the next play, used for sequence-aware derivations.
-  start.TimeSecsRem: Seconds remaining in the half when the play started; tops out at 1800.
+  start.TimeSecsRem: Seconds remaining in the half when the play started; tops out at 1800. A scoring play from 2014 on whose snap clock is not known keeps ESPN's end-of-play clock.
   start.adj_TimeSecsRem: 'Seconds left in the game when the play starts, worked out by the parser.'
   orig_play_type: ESPN's play type (type.text) as the feed sent it, before the processor re-classifies plays (only a mistyped
     two-minute warning is relabelled first).
@@ -110355,8 +110483,8 @@ audio_matches:
 build_mbb_season_wp:
   home_win_prob: In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model
     from the score, clock and possession state, anchored on pregame_home_prob.
-  pregame_home_prob: Pregame probability (0-1) that the home team wins. By default it comes from team ratings fit only on
-    games before the game's week; with pregame="projection" it comes from day-by-day ratings that blend in a preseason prior.
+  pregame_home_prob: Pregame probability (0-1) that the home team wins. By default it comes from day-by-day ratings that
+    blend in a preseason prior; with pregame="weekly" it comes from team ratings fit only on games before the game's week.
     Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game.
   home_timeout_called: True when the home team called a timeout on the play.
   away_timeout_called: True when the away team called a timeout on the play.
@@ -110493,9 +110621,9 @@ build_wbb_season_wp:
   home_win_prob: In-game probability (0 to 1) that the home team wins as of this play. It is scored by the bundled win-probability
     model from the pregame anchor, the score (carried forward), the time remaining with overtime on the period clock, and the
     possession.
-  pregame_home_prob: Pregame probability (0 to 1) that the home team wins. By default it comes from leakage-free weekly as-of
-    team ratings turned into an expected margin and passed through a normal CDF; with pregame="projection" the ratings are
-    day by day and blend in a preseason prior. Games without an as-of rating fall back to a flat home-court-advantage-only
+  pregame_home_prob: Pregame probability (0 to 1) that the home team wins. By default it comes from ratings on the
+    games before its date with a preseason prior blended in; with pregame="weekly", and for seasons through 2008, it comes
+    from this season's games before the game's week alone. Games without an as-of rating fall back to a flat home-court-advantage-only
     value. It is constant across every play of a game.
   home_timeout_called: True when the home team called a timeout on the play.
   away_timeout_called: True when the away team called a timeout on the play.
@@ -115374,6 +115502,57 @@ soccer_spadl:
   time_seconds: Seconds elapsed since the start of the period. Synthetic dribbles use the midpoint between the surrounding actions.
   type_id: Integer code of the SPADL action type; type_name holds the label.
   type_name: SPADL action type label (e.g., "pass", "shot", "clearance", "dribble").
+soccer_atomic_spadl:
+  action_id: Number of the atomic action within its match, from 0.
+  bodypart_id: Number of the body part in the SPADL list.
+  bodypart_name: Body part, such as foot or head.
+  dx: How far the ball goes along the pitch, in meters, positive toward the goal of the opponent.
+  dy: How far the ball goes across the pitch, in meters.
+  game_id: Match id, as text, from the actions given.
+  original_event_id: Provider id of the event the action comes from. An action that ends another one, such as a receival, carries the id of that one. Null for an added dribble.
+  period_id: "Period of the match: 1 and 2 for the halves, 3 and 4 for extra time, 5 for a penalty shoot-out."
+  player_id: Provider id of the player, as text. For a receival or an interception, the player who takes the ball.
+  team_id: Provider id of the team of the action, as text.
+  time_seconds: Seconds since the period began. A receival is put halfway between the pass and the next action.
+  type_id: Number of the action type in the atomic SPADL list, ATOMIC_ACTIONTYPES.
+  type_name: Type of the atomic action, such as pass, receival, out or goal.
+  x: Where the action starts along the pitch, in meters from the goal line of its own team (0 to 105).
+  y: Where the action starts across the pitch, in meters (0 to 68), with its team attacking to the right.
+soccer_player_rating:
+  actions: Actions of the player that were valued.
+  defensive_value: Goals the actions of the player took from the chance of their team to concede, summed.
+  defensive_value_per_90: Defensive value per 90 minutes.
+  matches: Matches the player played in.
+  minutes: Minutes the player played in those matches.
+  offensive_value: Goals the actions of the player added to the chance of their team to score, summed.
+  offensive_value_per_90: Offensive value per 90 minutes.
+  player_id: Provider id of the player, as text.
+  vaep_value: Offensive and defensive value together, in goals.
+  vaep_value_per_90: "Offensive and defensive value together per 90 minutes: the rating."
+soccer_wyscout_minutes:
+  game_id: Wyscout match id, as text.
+  is_starter: Whether the player was in the starting eleven.
+  minutes_played: Minutes the player was on the pitch, stoppage time included. A player sent off stops at the red card.
+  player_id: Wyscout player id, as text.
+  team_id: Wyscout team id, as text.
+soccer_wyscout_spadl:
+  action_id: Number of the action within its match, from 0.
+  bodypart_id: Number of the body part in the SPADL list.
+  bodypart_name: Body part, such as foot_left or head.
+  end_x: Where the action ends along the pitch, in meters from the goal line of its own team (0 to 105).
+  end_y: Where the action ends across the pitch, in meters (0 to 68), with its team attacking to the right and 0 at the bottom.
+  game_id: Wyscout match id, as text.
+  original_event_id: Wyscout id of the event the action comes from. Null for a dribble added between two actions.
+  period_id: "Period of the match: 1 and 2 for the halves, 3 and 4 for extra time, 5 for a penalty shoot-out."
+  player_id: Wyscout id of the player, as text. Null when Wyscout names nobody.
+  result_id: Number of the result in the SPADL list.
+  result_name: Result of the action, such as success, fail, offside or owngoal.
+  start_x: Where the action starts along the pitch, in meters from the goal line of its own team (0 to 105).
+  start_y: Where the action starts across the pitch, in meters (0 to 68), with its team attacking to the right and 0 at the bottom.
+  team_id: Wyscout id of the team of the action, as text.
+  time_seconds: Seconds since the period began.
+  type_id: Number of the action type in the SPADL list.
+  type_name: Type of the action, such as pass, take_on or shot.
 soccer_xthreat_rate:
   action_id: Sequential index of the SPADL action within its match.
   bodypart_id: Numeric SPADL code for the body part used to perform the action.
@@ -126672,7 +126851,9 @@ nfl_ngs_trends_insights:
   tags: Labels NFL.com files it under.
   image_url: Address of the chart or picture shown with it, if any.
 load_nba_player_boxscore:
-  reason: ESPN's reason a player did not play, for example "COACH'S DECISION".
+  did_not_play: 'True when ESPN lists the player and they did not play; such a row has no minutes. To find who played, check minutes too: up to 300 rows a season (6,600 to 10,900 in 2006 to 2012) are false with no minutes.'
+  reason: 'ESPN''s reason for not playing, such as an injury. Read it only when did_not_play is true: ESPN writes COACH''S DECISION for nearly every player who did play. Only 2013 on.'
+  active: 'True for the players ESPN has on the floor when the game ended, normally five a team. It does not mean active for the game: a player who finished on the bench is false. Nobody is marked before 2002, nor in more than half of the 2002 team-games.'
   sc_fga: 'Second-chance field-goal attempts: the offense''s attempts after its first offensive rebound of the possession (a missed end-of-period heave left out, as the box leaves it out).'
   sc_fgm: Second-chance field goals made.
   sc_fg3a: Second-chance three-point attempts.
@@ -127866,6 +128047,8 @@ mlb_retrosheet_elo:
   home_elo_post: Rating of the home team after the game.
   away_elo_post: Rating of the visitors after the game.
 load_mbb_player_boxscore:
+  did_not_play: 'True when ESPN lists the player and they did not play; such a row has no minutes. To find who played, check minutes too: 700 to 1,400 rows in most seasons are false with no minutes.'
+  active: 'From 2026, true for the players ESPN has on the floor when the game ended, normally five a team; a player who finished on the bench is false. It does not mean active for the game. Not usable before 2026: only part of the games are marked before 2014, 2014 to 2024 are false on every row and 2025 is almost all null.'
   sc_fga: 'Second-chance field-goal attempts: the offense''s attempts after its first offensive rebound of the possession (a missed end-of-period heave left out, as the box leaves it out).'
   sc_fgm: Second-chance field goals made.
   sc_fg3a: Second-chance three-point attempts.
@@ -129337,7 +129520,7 @@ load_nhl_skater_war:
   pens: 'Goals above replacement from penalties drawn less penalties taken.'
   faceoffs: 'Goals above replacement from faceoffs.'
   gar: 'Goals above replacement: ev_off + ev_def + pp + pk + pens + faceoffs.'
-  war: 'Wins above replacement: gar divided by the season''s goals per win.'
+  war: 'Wins above replacement: gar divided by goals per win, one value for every season (6.596 in the tables published before December 27, 2026).'
 load_nhl_skater_rapm:
   season: 'Season (Int64), keyed by its END year (2026 for 2025-26).'
   player_id: 'NHL player id (Int64), as in the NHL play-by-play and roster datasets.'
@@ -131106,3 +131289,1947 @@ load_nba_game_on_off:
   off_rtg_diff_n: 'Sample size of off_rtg_diff: the smaller of off_rtg_on_n and off_rtg_off_n.'
   def_rtg_diff_n: 'Sample size of def_rtg_diff: the smaller of def_rtg_on_n and def_rtg_off_n.'
   net_rtg_diff_n: 'Sample size of net_rtg_diff: the smaller of net_rtg_on_n and net_rtg_off_n.'
+hockey_player_crosswalk:
+  hockey_id: 'The person across leagues: the NHL id when there is one (e.g. "nhl:8478402"), else the id of the first of the person''s leagues in the order of hockeytech.LEAGUES. It depends on the leagues and seasons read.'
+  league: 'League code: nhl, or a code of hockeytech.LEAGUES (ahl, ohl, ...).'
+  season: 'Season, as the year it ends in (2026 for 2025-26).'
+  player_id: 'Player id in that league''s own feed.'
+  player_name: 'Name as that league''s feed spells it.'
+  position: 'Position as that league''s feed writes it: the NHL has C, L, R, D and G, the HockeyTech feeds also F, LW, RW, LD and RD.'
+  team: 'Team in the HockeyTech feed, the latest that season; null for the NHL, whose report has none.'
+  games: 'Regular-season games played in that league and season.'
+  goals: 'Regular-season goals in that league and season; null for NHL goalies.'
+  assists: 'Regular-season assists in that league and season; null for NHL goalies.'
+  leagues: 'Number of the leagues read that this person was found in.'
+  matched_on: 'The step that matched this id to the person''s others: name and birth date, first name differs, last name differs or birth date differs. Null when there is no other id.'
+hockey_league_overlap:
+  league_a: 'The pair''s first league code, in alphabetical order.'
+  league_b: 'The pair''s second league code.'
+  players: 'Players found in both leagues, however many seasons apart.'
+  same_season: 'Players with a season in both leagues at once.'
+  a_then_b: 'Players in league_a one season and in league_b the next.'
+  b_then_a: 'Players in league_b one season and in league_a the next.'
+  linked: 'Players counted in same_season, a_then_b or b_then_a, once each: those a league translation can use.'
+hockey_league_translation:
+  hockey_id: 'The person: the NHL player id if there is one (nhl:8478402), else the id in the first league he was found in.'
+  player_name: 'Name in the feed of the league he played in the season before.'
+  position_group: 'F for forwards, D for defensemen.'
+  season: 'Season translated to, as the year it ends in.'
+  to_league: 'League code translated to.'
+  from_league: 'League code he played in the season before.'
+  games: 'Regular-season games he played in from_league the season before.'
+  goals_per_game: 'His goals a game in from_league.'
+  assists_per_game: 'His assists a game in from_league.'
+  points_per_game: 'His points a game in from_league.'
+  translated_goals_per_game: 'Goals a game expected of him in to_league.'
+  translated_assists_per_game: 'Assists a game expected of him in to_league.'
+  translated_points_per_game: 'Points a game expected of him in to_league: translated goals plus translated assists.'
+  past_moves: 'Moves from from_league to to_league the fit saw; a small number means the comparison runs through other leagues.'
+sumo_rikishis:
+  rikishi_id: Sumo-API id of the wrestler.
+  shikona: Ring name of the wrestler in English.
+  shikona_jp: Ring name of the wrestler in Japanese; null where Sumo-API has none.
+  current_rank: Rank and side on the newest banzuke, such as Yokozuna 1 East; null for a retired wrestler.
+  heya: Stable the wrestler belongs to, in English.
+  birth_date: Date of birth of the wrestler.
+  shusshin: Birthplace the wrestler is announced with.
+  height: Height of the wrestler in centimeters.
+  weight: Weight of the wrestler in kilograms.
+  debut_basho_id: Tournament of the wrestler's debut, as year and month.
+  retired_date: Date the wrestler retired; null for an active one.
+  sumodb_id: SumoDB id of the wrestler.
+  nsk_id: Id of the wrestler at the Japan Sumo Association; null where Sumo-API has none.
+  updated_at: When Sumo-API last updated the wrestler, UTC.
+sumo_rikishi:
+  rikishi_id: Sumo-API id of the wrestler.
+  shikona: Ring name of the wrestler in English.
+  shikona_jp: Ring name of the wrestler in Japanese; null where Sumo-API has none.
+  current_rank: Rank and side on the newest banzuke, such as Yokozuna 1 East; null for a retired wrestler.
+  heya: Stable the wrestler belongs to, in English.
+  birth_date: Date of birth of the wrestler.
+  shusshin: Birthplace the wrestler is announced with.
+  height: Height of the wrestler in centimeters.
+  weight: Weight of the wrestler in kilograms.
+  debut_basho_id: Tournament of the wrestler's debut, as year and month.
+  retired_date: Date the wrestler retired; null for an active one.
+  sumodb_id: SumoDB id of the wrestler.
+  nsk_id: Id of the wrestler at the Japan Sumo Association; null where Sumo-API has none.
+  updated_at: When Sumo-API last updated the wrestler, UTC.
+sumo_rikishi_stats:
+  rikishi_id: Sumo-API id of the wrestler.
+  division: Division, from Makuuchi (the highest) to Jonokuchi.
+  basho: Tournaments the wrestler competed in at this level.
+  matches: Bouts the wrestler fought at this level, absences left out.
+  wins: Bouts the wrestler won at this level.
+  losses: Bouts the wrestler lost at this level.
+  absences: Bouts the wrestler missed at this level.
+  yusho: Tournaments the wrestler won at this level.
+sumo_rikishi_matches:
+  basho_id: Tournament as year and month, such as 202511.
+  division: Division of the bout.
+  day: Day of the tournament, 1 to 15; a playoff is day 16.
+  match_number: Order of the bout on the day, the last being the highest ranked.
+  east_id: Sumo-API id of the wrestler on the east side.
+  east_shikona: Ring name of the wrestler on the east side.
+  east_rank: Rank of the wrestler on the east side.
+  west_id: Sumo-API id of the wrestler on the west side.
+  west_shikona: Ring name of the wrestler on the west side.
+  west_rank: Rank of the wrestler on the west side.
+  kimarite: Winning technique, in lower case; fusen is a win by the other wrestler's absence.
+  winner_id: Sumo-API id of the winner; null before the bout is decided.
+  winner_shikona: Ring name of the winner; null before the bout is decided.
+  loser_id: Sumo-API id of the loser; null before the bout is decided.
+sumo_head_to_head:
+  basho_id: Tournament as year and month, such as 202511.
+  division: Division, from Makuuchi (the highest) to Jonokuchi.
+  day: Day of the tournament, 1 to 15; a playoff is day 16.
+  match_number: Order of the bout on the day, the last being the highest ranked.
+  east_id: Sumo-API id of the wrestler on the east side.
+  east_shikona: Ring name of the wrestler on the east side.
+  east_rank: Rank of the wrestler on the east side.
+  west_id: Sumo-API id of the wrestler on the west side.
+  west_shikona: Ring name of the wrestler on the west side.
+  west_rank: Rank of the wrestler on the west side.
+  kimarite: Winning technique, in lower case; fusen is a win by the other wrestler's absence.
+  winner_id: Sumo-API id of the winner; null before the bout is decided.
+  winner_shikona: Ring name of the winner; null before the bout is decided.
+  loser_id: Sumo-API id of the loser; null before the bout is decided.
+sumo_basho:
+  basho_id: Tournament as year and month, such as 202511.
+  start_date: First day of the tournament.
+  end_date: Last day of the tournament.
+  award_type: yusho for a division's championship, sansho for a special prize.
+  award: Division of a championship, or name of the special prize.
+  rikishi_id: Sumo-API id of the wrestler.
+  shikona: Ring name of the wrestler in English.
+  shikona_jp: Ring name of the wrestler in Japanese; null where Sumo-API has none.
+sumo_banzuke:
+  basho_id: Tournament as year and month, such as 202511.
+  division: Division, from Makuuchi (the highest) to Jonokuchi.
+  side: Side of the banzuke, East or West; East ranks above West.
+  rank: Rank and side, such as Yokozuna 1 East.
+  rank_value: 'Sumo-API''s number of the rank: 101 for a Yokozuna, higher for a lower rank.'
+  rikishi_id: Sumo-API id of the wrestler.
+  shikona: Ring name of the wrestler in English.
+  shikona_jp: Ring name of the wrestler in Japanese; null where Sumo-API has none.
+  wins: Bouts won in the tournament so far.
+  losses: Bouts lost in the tournament so far.
+  absences: Bouts missed in the tournament so far.
+sumo_torikumi:
+  basho_id: Tournament as year and month, such as 202511.
+  division: Division, from Makuuchi (the highest) to Jonokuchi.
+  day: Day of the tournament, 1 to 15; a playoff is day 16.
+  match_number: Order of the bout on the day, the last being the highest ranked.
+  east_id: Sumo-API id of the wrestler on the east side.
+  east_shikona: Ring name of the wrestler on the east side.
+  east_rank: Rank of the wrestler on the east side.
+  west_id: Sumo-API id of the wrestler on the west side.
+  west_shikona: Ring name of the wrestler on the west side.
+  west_rank: Rank of the wrestler on the west side.
+  kimarite: Winning technique, in lower case; fusen is a win by the other wrestler's absence.
+  winner_id: Sumo-API id of the winner; null before the bout is decided.
+  winner_shikona: Ring name of the winner; null before the bout is decided.
+  loser_id: Sumo-API id of the loser; null before the bout is decided.
+sumo_kimarite:
+  kimarite: Winning technique, in lower case; fusen is a win by the other wrestler's absence.
+  count: Bouts won by the technique since 1958.
+  last_basho_id: Tournament the technique was last recorded in, as year and month.
+  last_day: Day of that tournament the technique was last recorded on.
+sumo_kimarite_matches:
+  basho_id: Tournament as year and month, such as 202511.
+  division: Division, from Makuuchi (the highest) to Jonokuchi.
+  day: Day of the tournament, 1 to 15; a playoff is day 16.
+  match_number: Order of the bout on the day, the last being the highest ranked.
+  east_id: Sumo-API id of the wrestler on the east side.
+  east_shikona: Ring name of the wrestler on the east side.
+  east_rank: Rank of the wrestler on the east side.
+  west_id: Sumo-API id of the wrestler on the west side.
+  west_shikona: Ring name of the wrestler on the west side.
+  west_rank: Rank of the wrestler on the west side.
+  kimarite: Winning technique, in lower case; fusen is a win by the other wrestler's absence.
+  winner_id: Sumo-API id of the winner; null before the bout is decided.
+  winner_shikona: Ring name of the winner; null before the bout is decided.
+  loser_id: Sumo-API id of the loser; null before the bout is decided.
+sumo_measurements:
+  basho_id: Tournament as year and month, such as 202511.
+  rikishi_id: Sumo-API id of the wrestler.
+  height: Height of the wrestler in centimeters.
+  weight: Weight of the wrestler in kilograms.
+sumo_ranks:
+  basho_id: Tournament as year and month, such as 202511.
+  rikishi_id: Sumo-API id of the wrestler.
+  rank: Rank and side, such as Yokozuna 1 East.
+  rank_value: 'Sumo-API''s number of the rank: 101 for a Yokozuna, higher for a lower rank.'
+sumo_shikonas:
+  basho_id: Tournament as year and month, such as 202511.
+  rikishi_id: Sumo-API id of the wrestler.
+  shikona: Ring name of the wrestler in English.
+  shikona_jp: Ring name of the wrestler in Japanese; null where Sumo-API has none.
+ufa_teams:
+  team_id: Id of the team, a short name such as spiders that a team keeps when it moves.
+  season: Season year, such as 2026.
+  city: City the team plays in.
+  name: Nickname of the team.
+  full_name: City and nickname of the team.
+  abbreviation: Two or three letter code of the team.
+  division_id: Id of the team's division.
+  division: Name of the team's division.
+  wins: Games the team won in the season.
+  losses: Games the team lost in the season.
+  ties: Games the team tied in the season.
+  standing: Place of the team in its division.
+ufa_players:
+  player_id: Id of the player, a short text such as bjagt.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  season: Season year, such as 2026.
+  team_id: Id of the team, a short name such as spiders that a team keeps when it moves.
+  jersey_number: Jersey number as text, so 0 and 00 stay apart.
+  active: False for a player who changed teams or is a practice player.
+ufa_games:
+  game_id: 'Id of the game: date, away team and home team.'
+  week: Week of the season, such as week-16.
+  status: State of the game, such as Upcoming, Halftime or Final.
+  start_time: Scheduled start of the game, UTC.
+  timezone: Time zone the game is played in, such as CDT.
+  home_team_id: Id of the home team.
+  home_score: Goals scored by the home team.
+  away_team_id: Id of the away team.
+  away_score: Goals scored by the away team.
+  location: Name of the venue; null where the league gives none.
+  streaming_url: Address of the game's stream or replay.
+  updated_at: When any statistic of the game last changed, UTC.
+ufa_game_events:
+  game_id: 'Id of the game: date, away team and home team.'
+  recorded_by: Team whose statistician recorded the event, home or away. Both record the whole game.
+  sequence: Order of the event in that team's record, from 1.
+  event_type_id: Number of the event type, 1 to 35.
+  event_type: What the event is, seen from the recording team.
+  timestamp: When the event was recorded, UTC.
+  period_seconds: Seconds into the period, on the events that start a point.
+  line: Player ids on the field, on the events that start a point or change the line.
+  thrower_id: Id of the player who threw.
+  thrower_x: Where the throw left, across the field; 0 is the middle.
+  thrower_y: Where the throw left, up the field; the end zone attacked is from 100 to 120.
+  receiver_id: Id of the player who caught or dropped the throw.
+  receiver_x: Where the catch or drop was, across the field; 0 is the middle.
+  receiver_y: Where the catch or drop was, up the field; the end zone attacked is from 100 to 120.
+  turnover_x: Where a turned over throw came down, across the field.
+  turnover_y: Where a turned over throw came down, up the field.
+  defender_id: Id of the player with the block or the callahan.
+  puller_id: Id of the player who pulled.
+  pull_x: Where the pull was brought into play, across the field.
+  pull_y: Where the pull was brought into play, up the field.
+  pull_milliseconds: Time from the pull to when it was brought into play, in milliseconds.
+  penalized_player_id: Id of the player with a misconduct foul or an ejection.
+ufa_player_game_stats:
+  game_id: 'Id of the game: date, away team and home team.'
+  team_id: Id of the team, a short name such as spiders that a team keeps when it moves.
+  player_id: Id of the player, a short text such as bjagt.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  jersey_number: Jersey number as text, so 0 and 00 stay apart.
+  assists: 'Assists: throws caught for a goal.'
+  goals: Goals caught by the player.
+  hockey_assists: 'Hockey assists: the pass before the assist.'
+  completions: Completed throws by the player.
+  throw_attempts: Throws the player attempted.
+  throwaways: Throws by the player that were turned over.
+  stalls: Times the player was stalled holding the disc.
+  callahans_thrown: Throws the other team caught in the end zone for a goal; each is a throwaway too.
+  yards_received: Yards gained by catches, up the field only.
+  yards_thrown: Yards gained by throws, up the field only.
+  hucks_attempted: Throws of more than 40 yards up the field attempted.
+  hucks_completed: Throws of more than 40 yards up the field completed.
+  catches: Catches made by the player.
+  drops: Throws the player dropped.
+  blocks: Throws of the other team the player blocked.
+  callahans: 'Callahans caught: interceptions in the end zone, each a goal and a block too.'
+  pulls: Pulls (throws that start a point) by the player.
+  out_of_bounds_pulls: Pulls by the player that landed out of bounds.
+  recorded_pulls: Pulls by the player with a recorded hang time.
+  recorded_pulls_hangtime: Hang time of the recorded pulls added up, in milliseconds.
+  o_points_played: Points the player started on offense.
+  o_points_scored: Of those points, the ones the team scored.
+  d_points_played: Points the player started on defense.
+  d_points_scored: Of those points, the ones the team scored.
+  seconds_played: Seconds the player was on the field.
+  o_opportunities: Possessions the player was on the field for on offense.
+  o_opportunity_scores: Of those possessions, the ones the team scored on.
+  d_opportunities: Possessions the player was on the field for on defense.
+  d_opportunity_stops: Of those possessions, the ones the other team did not score on.
+ufa_player_stats:
+  season: Season year, such as 2026.
+  player_id: Id of the player, a short text such as bjagt.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  assists: 'Assists: throws caught for a goal.'
+  goals: Goals caught by the player.
+  hockey_assists: 'Hockey assists: the pass before the assist.'
+  completions: Completed throws by the player.
+  throw_attempts: Throws the player attempted.
+  throwaways: Throws by the player that were turned over.
+  stalls: Times the player was stalled holding the disc.
+  callahans_thrown: Throws the other team caught in the end zone for a goal; each is a throwaway too.
+  yards_received: Yards gained by catches, up the field only.
+  yards_thrown: Yards gained by throws, up the field only.
+  hucks_attempted: Throws of more than 40 yards up the field attempted.
+  hucks_completed: Throws of more than 40 yards up the field completed.
+  catches: Catches made by the player.
+  drops: Throws the player dropped.
+  blocks: Throws of the other team the player blocked.
+  callahans: 'Callahans caught: interceptions in the end zone, each a goal and a block too.'
+  pulls: Pulls (throws that start a point) by the player.
+  out_of_bounds_pulls: Pulls by the player that landed out of bounds.
+  recorded_pulls: Pulls by the player with a recorded hang time.
+  recorded_pulls_hangtime: Hang time of the recorded pulls added up, in milliseconds.
+  o_points_played: Points the player started on offense.
+  o_points_scored: Of those points, the ones the team scored.
+  d_points_played: Points the player started on defense.
+  d_points_scored: Of those points, the ones the team scored.
+  seconds_played: Seconds the player was on the field.
+  o_opportunities: Possessions the player was on the field for on offense.
+  o_opportunity_scores: Of those possessions, the ones the team scored on.
+  d_opportunities: Possessions the player was on the field for on defense.
+  d_opportunity_stops: Of those possessions, the ones the other team did not score on.
+openf1_meetings:
+  meeting_key: OpenF1 id of the race weekend or test.
+  season: Season year, such as 2025.
+  meeting_name: Name of the race weekend.
+  official_name: Official name of the race weekend, with its sponsor.
+  location: City or place of the race weekend.
+  country_key: OpenF1 id of the country.
+  country_code: Three-letter code of the country.
+  country_name: Name of the country in English.
+  circuit_key: OpenF1 id of the circuit.
+  circuit_short_name: Short name of the circuit.
+  circuit_type: 'Kind of circuit: Permanent, Temporary - Street or Temporary - Road.'
+  date_start: Start of the weekend, UTC.
+  date_end: End of the weekend, UTC.
+  gmt_offset: Local time at the circuit minus UTC, as hours, minutes and seconds.
+  is_cancelled: True when it was cancelled.
+  circuit_info_url: Address of MultiViewer's file with the circuit's corners and outline.
+openf1_sessions:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  season: Season year, such as 2025.
+  session_type: 'Kind of session: Practice, Qualifying or Race.'
+  session_name: Name of the session, such as Practice 1, Sprint or Race.
+  date_start: Start of the session, UTC.
+  date_end: End of the session, UTC.
+  gmt_offset: Local time at the circuit minus UTC, as hours, minutes and seconds.
+  location: City or place of the race weekend.
+  country_key: OpenF1 id of the country.
+  country_code: Three-letter code of the country.
+  country_name: Name of the country in English.
+  circuit_key: OpenF1 id of the circuit.
+  circuit_short_name: Short name of the circuit.
+  is_cancelled: True when it was cancelled.
+openf1_drivers:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  driver_number: Car number of the driver.
+  full_name: Full name of the driver, family name in capitals.
+  first_name: First name of the driver.
+  last_name: Family name of the driver.
+  broadcast_name: Name of the driver as shown on television.
+  acronym: Three-letter code of the driver.
+  team_name: Name of the driver's team.
+  team_color: Color of the team as six hexadecimal digits, without the number sign.
+  headshot_url: Address of the driver's photo.
+openf1_session_result:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  position: Final position in the session; null for a driver who is not classified.
+  driver_number: Car number of the driver.
+  laps: Laps the driver completed.
+  points: Championship points scored in the session; null in practice and qualifying.
+  duration: Best lap in practice, or total time in a race, in seconds; null in qualifying and for a lapped car.
+  gap_to_leader: Gap to the first car in seconds; null in qualifying and for a lapped car.
+  laps_behind: Laps behind the winner; null for a car on the lead lap.
+  q1_duration: Best lap of the first part of qualifying, in seconds.
+  q2_duration: Best lap of the second part of qualifying, in seconds; null for a driver who was out.
+  q3_duration: Best lap of the third part of qualifying, in seconds; null for a driver who was out.
+  q1_gap: Gap to the best lap of the first part of qualifying, in seconds.
+  q2_gap: Gap to the best lap of the second part of qualifying, in seconds.
+  q3_gap: Gap to the best lap of the third part of qualifying, in seconds.
+  did_not_finish: True for a driver who did not finish.
+  did_not_start: True for a driver who did not start.
+  disqualified: True for a driver who was disqualified.
+openf1_starting_grid:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  position: Place on the grid, from 1.
+  driver_number: Car number of the driver.
+  lap_duration: Qualifying lap that set the place, in seconds.
+openf1_laps:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  driver_number: Car number of the driver.
+  lap_number: Number of the lap, from 1.
+  date_start: Start of the lap, UTC; approximate, and null where it is not known.
+  lap_duration: Time of the lap in seconds; null where it was not timed.
+  duration_sector_1: Time of the first sector in seconds.
+  duration_sector_2: Time of the second sector in seconds.
+  duration_sector_3: Time of the third sector in seconds.
+  i1_speed: Speed at the first timing point, in km/h.
+  i2_speed: Speed at the second timing point, in km/h.
+  speed_trap: Speed at the speed trap, in km/h.
+  is_pit_out_lap: True for a lap that began in the pit lane.
+  segments_sector_1: 'Codes of the mini-sectors of the first sector: 0 none, 2048 yellow, 2049 green, 2051 purple, 2064
+    pit lane.'
+  segments_sector_2: Codes of the mini-sectors of the second sector, as in segments_sector_1.
+  segments_sector_3: Codes of the mini-sectors of the third sector, as in segments_sector_1.
+openf1_stints:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  driver_number: Car number of the driver.
+  stint_number: Number of the stint, from 1.
+  lap_start: First lap of the stint.
+  lap_end: Last lap of the stint.
+  compound: 'Tyre compound: SOFT, MEDIUM, HARD, INTERMEDIATE or WET.'
+  tyre_age_at_start: Laps the tyres had done before the stint.
+openf1_pit_stops:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  driver_number: Car number of the driver.
+  lap_number: Lap the car came into the pit lane on.
+  date: Time of the row, UTC.
+  lane_duration: Time in the pit lane, in seconds.
+  stop_duration: Time standing still in the pit, in seconds; null before the 2024 United States Grand Prix.
+openf1_positions:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  date: Time of the row, UTC.
+  driver_number: Car number of the driver.
+  position: Position of the driver, from 1.
+openf1_intervals:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  date: Time of the row, UTC.
+  driver_number: Car number of the driver.
+  gap_to_leader: Gap to the leader in seconds, 0 for the leader; null for a lapped car.
+  laps_behind_leader: Laps behind the leader; null for a car on the lead lap.
+  interval: Gap to the car ahead in seconds, 0 for the leader; null when it is a lap or more.
+  laps_behind_ahead: Laps behind the car ahead; null when it is less than one.
+openf1_overtakes:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  date: Time of the row, UTC.
+  overtaking_driver_number: Car number of the driver who gained the place.
+  overtaken_driver_number: Car number of the driver who lost the place.
+  position: Position of the overtaking driver after the pass.
+openf1_race_control:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  date: Time of the row, UTC.
+  lap_number: Lap the message was sent on.
+  category: Kind of message, such as Flag, SafetyCar or CarEvent.
+  flag: Flag shown, such as YELLOW or CHEQUERED; null for another message.
+  scope: 'What the message is about: Track, Driver or Sector.'
+  sector: Marshalling sector the message is about.
+  driver_number: Car number of the driver the message is about; null when it names none.
+  qualifying_phase: Part of qualifying the message was sent in, 1 to 3.
+  message: Text of the message.
+openf1_weather:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  date: Time of the row, UTC.
+  air_temperature: Air temperature in degrees Celsius.
+  track_temperature: Track temperature in degrees Celsius.
+  humidity: Relative humidity in percent.
+  pressure: Air pressure in millibars.
+  rainfall: Rain at the track; 0 is dry.
+  wind_direction: Direction of the wind in degrees.
+  wind_speed: Speed of the wind in meters per second.
+openf1_team_radio:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  date: Time of the row, UTC.
+  driver_number: Car number of the driver.
+  recording_url: Address of the recording, on Formula 1's own host.
+openf1_championship_drivers:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  driver_number: Car number of the driver.
+  position_start: Championship position before the race.
+  position_current: Championship position after the race, or as it stands during it.
+  points_start: Championship points before the race.
+  points_current: Championship points after the race, or as they stand during it.
+openf1_championship_teams:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  team_name: Name of the team in the championship.
+  position_start: Championship position before the race.
+  position_current: Championship position after the race, or as it stands during it.
+  points_start: Championship points before the race.
+  points_current: Championship points after the race, or as they stand during it.
+openf1_car_data:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  date: Time of the row, UTC.
+  driver_number: Car number of the driver.
+  speed: Speed of the car in km/h.
+  rpm: Engine speed in revolutions per minute.
+  gear: Gear the car is in, 1 to 8; 0 is neutral.
+  throttle: Throttle in percent.
+  brake: Brake, 100 when it is pressed and 0 when it is not.
+  drs: 'DRS code: 0 or 1 off, 8 allowed at the next zone, 10, 12 or 14 on.'
+openf1_location:
+  session_key: OpenF1 id of the session.
+  meeting_key: OpenF1 id of the race weekend or test.
+  date: Time of the row, UTC.
+  driver_number: Car number of the driver.
+  x: First coordinate of the car, in the circuit's own system.
+  y: Second coordinate of the car, in the circuit's own system.
+  z: Height of the car, in the circuit's own system.
+mfl_league:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  name: Name of the league.
+  franchises: Number of franchises in the league.
+  head_to_head: True for a league with head-to-head games.
+  start_week: First week of the league's season.
+  last_regular_season_week: Last week before the playoffs.
+  end_week: Last week of the league's season.
+  roster_size: Most players on an active roster.
+  taxi_squad: Places on the taxi squad.
+  injured_reserve: Places on injured reserve.
+  starters: Starting lineup by position, such as QB 1, RB 1-6.
+  best_lineup: True when the site picks the best lineup after the games.
+  copies_per_player: How many franchises may own the same player.
+  waiver_type: Kind of waivers, such as BBID for blind bids.
+  uses_salaries: True for a league with player salaries.
+  score_decimals: Decimals the league scores to.
+mfl_franchises:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  franchise_name: Name of the franchise.
+  division_id: Id of the franchise's division; null in a league without divisions.
+  division_name: Name of the franchise's division; null in a league without divisions.
+  waiver_order: Place of the franchise in the waiver order.
+  blind_bid_balance: Money the franchise has left for blind bids.
+mfl_rules:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  positions: Positions the rule is for, separated by a bar.
+  event: Abbreviation of what is scored, explained by mfl_all_rules().
+  points: 'Points for the event as the site writes them: *6 is six for each one.'
+  range: Range of values the rule applies to, such as 0-10.
+mfl_all_rules:
+  event: Abbreviation of what is scored, explained by mfl_all_rules().
+  name: Short name of the scoring rule.
+  description: What the rule counts.
+  for_players: True when the rule can score players.
+  for_teams: True when the rule can score team positions.
+  for_coaches: True when the rule can score coaches.
+mfl_rosters:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  week: Week of the season.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  status: 'Where the player is: ROSTER, INJURED_RESERVE or TAXI_SQUAD.'
+  acquired: How the franchise got the player, a draft pick such as 3.04 where drafted.
+  salary: Salary of the player; null in a league without salaries.
+  contract_year: Year of the contract, as the league counts it; null in a league without contracts.
+  contract_status: Status of the contract, in the league's own terms.
+  contract_info: Note on the contract, in the league's own terms.
+mfl_free_agents:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+mfl_schedule:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  week: Week of the season.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  opponent_id: Id of the franchise on the other side; null for a franchise without an opponent that week.
+  is_home: True for the home franchise.
+  score: Points the franchise scored.
+  result: W, L or T; null before the game is over and for a franchise without an opponent.
+mfl_standings:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  place: Place in the order of the standings, from 1.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  franchise_name: Name of the franchise.
+  wins: Head-to-head wins of the franchise.
+  losses: Head-to-head losses of the franchise.
+  ties: Head-to-head ties of the franchise.
+  win_percentage: Share of games won, from 0 to 1.
+  streak: Current streak, such as W3.
+  points_for: Points the franchise has scored.
+  average_points_for: Points the franchise has scored per week.
+  points_against: Points scored against the franchise.
+  average_points_against: Points scored against the franchise per week.
+  all_play_percentage: Share won, from 0 to 1, had the franchise played every other one each week.
+  power_rank: The site's power rank number; higher is better.
+  victory_points: Victory points of the franchise, in a league that uses them.
+  blind_bid_balance: Money the franchise has left for blind bids.
+mfl_weekly_results:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  week: Week of the season.
+  regular_season: True for a regular season game.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  opponent_id: Id of the franchise on the other side; null for a franchise without an opponent that week.
+  is_home: True for the home franchise.
+  score: Points the franchise scored.
+  best_score: Points the best lineup would have scored.
+  result: W, L or T; null before the game is over and for a franchise without an opponent.
+  starters: Player ids of the starters.
+  bench: Player ids of the players who did not start.
+  best_lineup: Player ids of the lineup that would have scored most.
+mfl_weekly_players:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  week: Week of the season.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  status: starter or nonstarter.
+  score: Fantasy points of the player in the week.
+  in_best_lineup: True when the player belongs to the lineup that would have scored most.
+mfl_live_scoring:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  week: Week of the season.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  opponent_id: Id of the franchise on the other side; null for a franchise without an opponent that week.
+  is_home: True for the home franchise.
+  score: Points the franchise scored.
+  seconds_remaining: Seconds of NFL games left for the franchise's starters.
+  players_yet_to_play: Starters whose NFL game has not begun.
+  players_playing: Starters whose NFL game is on.
+mfl_player_scores:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  week: Week, or YTD for the season so far.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  score: Fantasy points of the player.
+  available: True for a player no franchise has.
+mfl_projected_scores:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  week: Week of the season.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  score: Projected fantasy points of the player.
+mfl_draft_results:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  unit: Part of the league the draft is for, LEAGUE when there is one draft.
+  round: Round of the draft.
+  pick: Pick in the round, from 1.
+  overall: Pick in the whole draft, from 1.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  picked_at: When the pick was made, UTC.
+mfl_future_draft_picks:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  draft_season: Season of the draft the pick is in.
+  round: Round of the draft.
+  original_franchise_id: Id of the franchise the pick first belonged to.
+mfl_transactions:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  timestamp: When the transaction was made, UTC.
+  type: Kind of transaction, such as FREE_AGENT, BBID_WAIVER, TRADE, IR or TAXI.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  added: Player ids added; null for a kind that adds none, auction bids included.
+  dropped: Player ids dropped; null for a kind that drops none.
+  bid: 'Amount bid: the winning blind bid of a waiver, or an auction''s opening, later or winning bid; null for another
+    kind.'
+  bid_player_id: Player an auction bid is for; null for another kind.
+  trade_partner_id: Id of the other franchise in a trade.
+  gave_up: Ids of the players and picks franchise_id gave in a trade; a pick starts with DP or FP.
+  received: Ids of the players and picks franchise_id got in a trade; a pick starts with DP or FP.
+  activated: Player ids taken off injured reserve.
+  deactivated: Player ids put on injured reserve.
+  promoted: Player ids moved up from the taxi squad.
+  demoted: Player ids moved down to the taxi squad.
+mfl_trade_bait:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  offered: Ids of the players and picks on offer; a pick starts with DP or FP.
+  wanted: What the franchise wants for them, in its own words.
+  updated_at: When the franchise last changed its offer, UTC.
+mfl_player_roster_status:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  franchise_id: Id of the franchise in the league, text with leading zeros.
+  status: R rostered, S starter, NS not starting, IR injured reserve, TS taxi squad.
+  is_free_agent: True for a player no franchise has.
+mfl_playoff_brackets:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  bracket_id: Id of the bracket in the league.
+  name: Name the league gave the bracket.
+  winner_title: Title the league gives the bracket's winner.
+  teams: Franchises in the bracket.
+  start_week: Week the bracket starts in.
+  start_week_games: Games of the bracket in its first week.
+mfl_playoff_bracket:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  bracket_id: Id of the bracket in the league.
+  week: Week of the season.
+  game_id: Number of the game in the bracket.
+  home_seed: Seed of the home franchise in the bracket.
+  home_franchise_id: Id of the home franchise; null before it is known.
+  home_points: Points of the home franchise in the game.
+  home_winner_of_game: Game of the bracket whose winner is the home franchise.
+  home_loser_of_game: Game of the bracket whose loser is the home franchise.
+  away_seed: Seed of the away franchise in the bracket.
+  away_franchise_id: Id of the away franchise; null before it is known.
+  away_points: Points of the away franchise in the game.
+  away_winner_of_game: Game of the bracket whose winner is the away franchise.
+  away_loser_of_game: Game of the bracket whose loser is the away franchise.
+mfl_points_allowed:
+  season: Season year, such as 2026.
+  league_id: MyFantasyLeague id of the league, as text.
+  nfl_team: MyFantasyLeague code of the NFL team.
+  position: Position the points were allowed to.
+  points: Fantasy points the team has allowed to the position.
+mfl_players:
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  name: Name of the player, family name first.
+  position: Position of the player.
+  team: MyFantasyLeague code of the player's NFL team; FA for a free agent.
+  is_rookie: True for a player in the first season.
+  jersey: Jersey number of the player.
+  birth_date: Date of birth of the player.
+  height: Height of the player in inches.
+  weight: Weight of the player in pounds.
+  college: College the player went to.
+  draft_year: Year the player was drafted.
+  draft_round: NFL draft round the player was taken in.
+  draft_pick: Pick in that round of the NFL draft.
+  draft_team: Code of the NFL team that drafted the player.
+  espn_id: ESPN id of the player.
+  cbs_id: CBS Sports id of the player.
+  stats_id: STATS id of the player.
+  stats_global_id: STATS global id of the player; null where the site has none.
+  rotowire_id: RotoWire id of the player.
+  rotoworld_id: Rotoworld id of the player.
+  fleaflicker_id: Fleaflicker id of the player.
+  sportradar_id: Sportradar id of the player, a UUID.
+mfl_adp:
+  season: Season year, such as 2026.
+  rank: Rank by average pick, from 1.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  average_pick: Average pick the player is taken at.
+  earliest_pick: Earliest pick the player was taken at.
+  latest_pick: Latest pick the player was taken at.
+  drafts_selected_in: Drafts the player was taken in.
+  percent_selected: Percentage of the drafts or auctions the player was taken in.
+  drafts: Drafts the averages come from.
+  updated_at: When the figures were last worked out, UTC.
+mfl_aav:
+  season: Season year, such as 2026.
+  rank: Rank by average value, from 1.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  average_value: Average price in an auction, for a league with 1,000 dollars in all.
+  lowest_value: Lowest price paid for the player.
+  highest_value: Highest price paid for the player.
+  percent_selected: Percentage of the drafts or auctions the player was taken in.
+  auctions: Auctions the averages come from.
+  updated_at: When the figures were last worked out, UTC.
+mfl_top_adds:
+  season: Season year, such as 2026.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  percent: Percentage of leagues.
+mfl_top_drops:
+  season: Season year, such as 2026.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  percent: Percentage of leagues.
+mfl_top_starters:
+  season: Season year, such as 2026.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  percent: Percentage of leagues.
+mfl_top_trades:
+  season: Season year, such as 2026.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  percent: Percentage of leagues.
+mfl_top_owns:
+  season: Season year, such as 2026.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  percent: Percentage of leagues.
+mfl_player_ranks:
+  season: Season year, such as 2026.
+  position: Position of the player.
+  rank: Rank of the player this week.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  last_week_rank: Rank of the player last week.
+  change: Places gained since last week; null for a player who is new to the list.
+mfl_injuries:
+  season: Season year, such as 2026.
+  week: Week of the season.
+  player_id: MyFantasyLeague id of the player, text with leading zeros.
+  status: Status on the injury report, such as Questionable or Out.
+  details: Injury, or another reason, such as Knee.
+  expected_return: Date the player is expected back.
+  updated_at: When the injury report was last updated, UTC.
+mfl_nfl_schedule:
+  season: Season year, such as 2026.
+  week: Week of the season.
+  kickoff: Kickoff of the game, UTC.
+  home_team: MyFantasyLeague code of the home NFL team.
+  home_score: Points of the home NFL team.
+  home_spread: Point spread of the home NFL team; negative for the favorite.
+  away_team: MyFantasyLeague code of the away NFL team.
+  away_score: Points of the away NFL team.
+  away_spread: Point spread of the away NFL team; negative for the favorite.
+  seconds_remaining: Seconds left in the game; 0 once it is over.
+mfl_nfl_bye_weeks:
+  season: Season year, such as 2026.
+  team: MyFantasyLeague code of the NFL team.
+  bye_week: Week the team does not play.
+fleaflicker_standings:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  season: Season year of the standings.
+  division_id: Fleaflicker id of the division.
+  division: Name of the division; null when it has none.
+  team_id: Fleaflicker id of the fantasy team.
+  team: Name of the fantasy team.
+  wins: Games the team won overall.
+  losses: Games the team lost overall.
+  ties: Games the team tied overall.
+  rank: Rank of the team by record overall.
+  win_percentage: Share of games won, from 0 to 1.
+  division_wins: Games the team won within the division.
+  division_losses: Games the team lost within the division.
+  division_ties: Games the team tied within the division.
+  division_rank: Rank of the team by record within the division.
+  postseason_wins: Games the team won in the postseason.
+  postseason_losses: Games the team lost in the postseason.
+  postseason_ties: Games the team tied in the postseason.
+  postseason_rank: Rank of the team by record in the postseason.
+  points_for: Points the team has scored.
+  points_against: Points scored against the team.
+  streak: 'Current streak: positive for wins, negative for losses.'
+  waiver_position: Place of the team in the waiver order; null in a league that bids.
+  waiver_budget: Money the team has left for waiver bids; null in a league without bids.
+  draft_position: Place of the team in the next draft; null before it is set.
+fleaflicker_category_standings:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  season: Season year of the standings.
+  team_id: Fleaflicker id of the fantasy team.
+  team: Name of the fantasy team.
+  overall_rank: Place of the team in the league.
+  total_points: Rotisserie points of the team over all categories.
+  category_id: Fleaflicker id of the statistic.
+  category: Name of the statistic.
+  abbreviation: Short name of the statistic.
+  lower_is_better: True for a statistic such as earned run average, where less is better.
+  value: Value of the statistic for the team.
+  category_rank: Place of the team in the category.
+  category_points: Rotisserie points the place in the category is worth.
+fleaflicker_rules:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  group: Group the scoring rule is listed under, such as Passing.
+  category_id: Fleaflicker id of the statistic.
+  category: Name of the statistic.
+  abbreviation: Short name of the statistic.
+  description: The scoring rule in words.
+  points: Points the rule gives.
+  for_every: How many of the statistic the points are for.
+  points_per: Points for a single one of the statistic, where the league gives fractions.
+  from_value: Value of the statistic the rule starts at; null for no lower limit.
+  to_value: Value of the statistic the rule stops at; null for no upper limit.
+  is_bonus: True for a bonus on top of other points.
+  applies_to_all: True for a rule that counts for every position.
+  applies_to: Positions the rule counts for.
+fleaflicker_roster_positions:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  slot: Name of the lineup slot, such as RB/WR/TE.
+  group: 'Part of the lineup: START, BENCH, INJURED or TAXI.'
+  starters: 'Places in the slot: how many players start there, or fit on injured reserve or the taxi squad; 0 for the bench.'
+  minimum: Fewest players of the kind a team must have.
+  maximum: Most players of the kind a team may have; null for no limit.
+  eligible_positions: Positions that may fill the slot.
+fleaflicker_scoreboard:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  season: Season year, such as 2026; null where Fleaflicker leaves out the current one.
+  period: 'Scoring period: the week of an NFL season, or the matchup of another sport.'
+  period_start: Start of the scoring period, UTC.
+  game_id: Fleaflicker id of the fantasy game.
+  home_team_id: Fleaflicker id of the home team.
+  home_team: Name of the home team.
+  home_score: Points of the home team.
+  home_projected: Projected points of the home team; null where Fleaflicker gives none.
+  home_result: WIN, LOSE or TIE for the home team; null before the end.
+  away_team_id: Fleaflicker id of the away team.
+  away_team: Name of the away team.
+  away_score: Points of the away team.
+  away_projected: Projected points of the away team; null where Fleaflicker gives none.
+  away_result: WIN, LOSE or TIE for the away team; null before the end.
+  is_final: True once the score is final.
+  is_in_progress: True while the period is being played.
+  is_playoffs: True for a game of the league's playoffs.
+fleaflicker_boxscore:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  game_id: Fleaflicker id of the fantasy game.
+  side: Side of the game the player is on, home or away.
+  team_id: Fleaflicker id of the fantasy team.
+  team: Name of the fantasy team.
+  group: 'Part of the lineup: START, BENCH, INJURED or TAXI.'
+  slot: Lineup slot the player is in, such as RB or BN.
+  player_id: Fleaflicker id of the player; ids are per sport.
+  player: Full name of the player.
+  position: Position of the player.
+  pro_team: Code of the player's professional team; FA for a free agent.
+  points: Fantasy points of the player in the period; null before a game has a score.
+  projected_points: Projected fantasy points of the player in the period.
+fleaflicker_rosters:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  team_id: Fleaflicker id of the fantasy team.
+  team: Name of the fantasy team.
+  player_id: Fleaflicker id of the player; ids are per sport.
+  player: Full name of the player.
+  position: Position of the player.
+  pro_team: Code of the player's professional team; FA for a free agent.
+  sportradar_id: Sportradar id of the player, a UUID.
+  is_keeper: True for a player marked as a keeper.
+  on_trading_block: True for a player the team offers for trade.
+  injury_status: Status on the injury report, such as Questionable; null for a healthy player.
+  injury: What is injured, such as Knee.
+  percent_owned: Percentage of Fleaflicker leagues in which a team owns the player.
+fleaflicker_roster:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  team_id: Fleaflicker id of the fantasy team.
+  group: 'Part of the lineup: START, BENCH, INJURED or TAXI.'
+  slot: Lineup slot the player is in, such as RB or BN.
+  player_id: Fleaflicker id of the player; ids are per sport.
+  player: Full name of the player.
+  position: Position of the player.
+  pro_team: Code of the player's professional team; FA for a free agent.
+  is_keeper: True for a player marked as a keeper.
+  on_trading_block: True for a player the team offers for trade.
+  points: Fantasy points of the player in the period; null before a game has a score.
+  projected_points: Projected fantasy points of the player in the period.
+  injury_status: Status on the injury report, such as Questionable; null for a healthy player.
+  injury: What is injured, such as Knee.
+  percent_owned: Percentage of Fleaflicker leagues in which a team owns the player.
+fleaflicker_team_picks:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  season: Season of the draft the pick is in.
+  round: Round of the draft.
+  slot: Pick in the round; null before the order is set.
+  overall: Pick in the whole draft; null before the order is set.
+  team_id: Fleaflicker id of the fantasy team.
+  team: Name of the fantasy team.
+  original_team_id: Fleaflicker id of the team the pick first belonged to; null when it was not traded.
+  original_team: Name of the team the pick first belonged to; null when it was not traded.
+fleaflicker_draft_board:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  overall: Pick in the whole draft; null before the order is set.
+  round: Round of the draft.
+  slot: Pick in the round, from 1.
+  team_id: Fleaflicker id of the fantasy team.
+  team: Name of the fantasy team.
+  player_id: Fleaflicker id of the player; ids are per sport.
+  player: Full name of the player.
+  position: Position of the player.
+  pro_team: Code of the player's professional team; FA for a free agent.
+  is_keeper: True for a pick spent on keeping a player.
+fleaflicker_transactions:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  timestamp: When the transaction was made, UTC.
+  type: 'Kind of transaction: ADD, CLAIM, DROP, TRADE, DRAFT or IMPORT.'
+  team_id: Fleaflicker id of the fantasy team.
+  team: Name of the fantasy team.
+  player_id: Fleaflicker id of the player; ids are per sport.
+  player: Full name of the player.
+  position: Position of the player.
+  pro_team: Code of the player's professional team; FA for a free agent.
+  bid: Winning waiver bid; null where there was none.
+  trade_id: Fleaflicker id of the trade; null for another kind of transaction.
+fleaflicker_trades:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  trade_id: Fleaflicker id of the trade.
+  status: State of the trade, such as EXECUTED, OPEN or VETOED.
+  proposed_at: When the trade was proposed, UTC.
+  approved_at: When the trade was approved, UTC.
+  team_id: Fleaflicker id of the team that gets the player or pick or, on a released row, lets the player go.
+  team: Name of the team that gets the player or pick or, on a released row, lets the player go.
+  asset: player or pick for what the team gets, released for a player it lets go to make room.
+  player_id: Fleaflicker id of the player; ids are per sport.
+  player: Full name of the player.
+  position: Position of the player.
+  pro_team: Code of the player's professional team; FA for a free agent.
+  pick_season: Season of the draft the pick is in; null for a player.
+  pick_round: Round of the pick; null for a player.
+  pick_slot: Pick in the round; null for a player, and before the order is set.
+fleaflicker_players:
+  sport: 'Sport of the league: NFL, MLB, NBA or NHL.'
+  league_id: Fleaflicker id of the league.
+  player_id: Fleaflicker id of the player; ids are per sport.
+  player: Full name of the player.
+  position: Position of the player.
+  pro_team: Code of the player's professional team; FA for a free agent.
+  eligible_positions: Positions the player may be used at.
+  team_id: Fleaflicker id of the team that owns the player; null for a free agent.
+  team: Name of the team that owns the player; null for a free agent.
+  is_keeper: True for a player marked as a keeper.
+  listed_points: 'The points the list is ordered by, which depend on sort: a projection when no sort is given.'
+  points: Fantasy points of the player in the period; null before a game has a score.
+  projected_points: Projected fantasy points of the player in the period.
+  injury_status: Status on the injury report, such as Questionable; null for a healthy player.
+  injury: What is injured, such as Knee.
+  percent_owned: Percentage of Fleaflicker leagues in which a team owns the player.
+lovb_schedule:
+  season: Season, by the year it ends in.
+  match: Text id of the match, as lovb_player_match_stats() takes it.
+  match_id: LOVB id of the match.
+  start_time: Start of the match, UTC.
+  week: Week of the season.
+  match_type: 'Part of the season: regular or postseason.'
+  label: Kind of match as the site tags it, such as Head-to-head or LOVB Playoffs.
+  event: Special event at the match, or a note on it; null where there is none.
+  is_over: Whether the match has been played.
+  home_team: Text id of the home club.
+  home_name: Short name of the home club.
+  home_sets: Sets the home club won, a golden set included.
+  away_team: Text id of the visiting club.
+  away_name: Short name of the visiting club.
+  away_sets: Sets the visiting club won, a golden set included.
+  home_set_1: Points of the home club in set 1; null where it was not played.
+  away_set_1: Points of the visiting club in set 1; null where it was not played.
+  home_set_2: Points of the home club in set 2; null where it was not played.
+  away_set_2: Points of the visiting club in set 2; null where it was not played.
+  home_set_3: Points of the home club in set 3; null where it was not played.
+  away_set_3: Points of the visiting club in set 3; null where it was not played.
+  home_set_4: Points of the home club in set 4; null where it was not played.
+  away_set_4: Points of the visiting club in set 4; null where it was not played.
+  home_set_5: Points of the home club in set 5; null where it was not played.
+  away_set_5: Points of the visiting club in set 5; null where it was not played.
+  home_golden_set: Points of the home club in the golden set, played when a playoff pairing is level after two matches.
+  away_golden_set: Points of the visiting club in the golden set, played when a playoff pairing is level after two matches.
+  venue: Arena of the match.
+  city: City of the match.
+lovb_standings:
+  season: Season, by the year it ends in.
+  table: 'Table the club is in: since 2027, 1 is the Eastern and 2 the Western Conference; before, there is one table.'
+  place: Place in the table.
+  team_id: LOVB id of the club.
+  team: Text id of the club.
+  team_name: Short name of the club.
+  matches_played: Matches the club has played.
+  wins: Matches the club has won.
+  losses: Matches the club has lost.
+  sets_won: Sets the club has won.
+  sets_lost: Sets the club has lost.
+  points_won: Rally points the club has won.
+  points_lost: Rally points the club has lost.
+  wins_in_3: Matches won in three sets.
+  wins_in_4: Matches won in four sets.
+  wins_in_5: Matches won in five sets.
+  losses_in_3: Matches lost in three sets.
+  losses_in_4: Matches lost in four sets.
+  losses_in_5: Matches lost in five sets.
+  home_wins: Matches won at home.
+  home_losses: Matches lost at home.
+  away_wins: Matches won away.
+  away_losses: Matches lost away.
+  neutral_wins: Matches won at a neutral site.
+  neutral_losses: Matches lost at a neutral site.
+lovb_team_stats:
+  season: Season, by the year it ends in.
+  team_id: LOVB id of the club.
+  team: Text id of the club.
+  team_name: Short name of the club.
+  scope: 'What the numbers cover: season-totals, average-per-set, or season-highs, one row for the best match in each statistic.'
+  opponent: Text id of the other club in a season-highs row.
+  match_time: Start of the match of a season-highs row, UTC.
+  points: 'Points scored: kills, aces and blocks.'
+  points_rank: Rank in the league by points; null where the site gives none.
+  point_scoring_percentage: Share of the rallies on its own serve that the club won.
+  point_scoring_percentage_rank: Rank in the league by point_scoring_percentage; null where the site gives none.
+  side_out_percentage: Share of the rallies on the other club's serve that the club won.
+  side_out_percentage_rank: Rank in the league by side_out_percentage; null where the site gives none.
+  kills: Attacks that scored.
+  kills_rank: Rank in the league by kills; null where the site gives none.
+  kill_percentage: Kills as a share of attack attempts.
+  kill_percentage_rank: Rank in the league by kill_percentage; null where the site gives none.
+  attack_efficiency: Kills less attack errors and blocked attacks, per attempt.
+  attack_efficiency_rank: Rank in the league by attack_efficiency; null where the site gives none.
+  transition_efficiency: Attack efficiency in transition, after a dig rather than after a reception.
+  transition_efficiency_rank: Rank in the league by transition_efficiency; null where the site gives none.
+  attack_errors: Attacks out or in the net.
+  attack_errors_rank: Rank in the league by attack_errors; null where the site gives none.
+  assists: Sets that led to a kill.
+  assists_rank: Rank in the league by assists; null where the site gives none.
+  aces: Serves that scored.
+  aces_rank: Rank in the league by aces; null where the site gives none.
+  opponent_in_system_percentage: Share of the serves in play that let the other club run its full offense; lower is better.
+  opponent_in_system_percentage_rank: Rank in the league by opponent_in_system_percentage; null where the site gives none.
+  good_pass_percentage: Share of the receptions the site counts as good passes.
+  good_pass_percentage_rank: Rank in the league by good_pass_percentage; null where the site gives none.
+  pass_efficiency: Efficiency of the reception, as the site works it out.
+  pass_efficiency_rank: Rank in the league by pass_efficiency; null where the site gives none.
+  blocks: Blocks that scored.
+  blocks_rank: Rank in the league by blocks; null where the site gives none.
+  block_percentage: Share of block attempts that scored.
+  block_percentage_rank: Rank in the league by block_percentage; null where the site gives none.
+  good_touch_percentage: Share of block attempts with a useful touch.
+  good_touch_percentage_rank: Rank in the league by good_touch_percentage; null where the site gives none.
+  digs: Attacks dug up.
+  digs_rank: Rank in the league by digs; null where the site gives none.
+  dig_percentage: Digs as a share of dig attempts.
+  dig_percentage_rank: Rank in the league by dig_percentage; null where the site gives none.
+  dig_to_attack_percentage: Share of dig attempts that led to an attack.
+  dig_to_attack_percentage_rank: Rank in the league by dig_to_attack_percentage; null where the site gives none.
+  dig_to_kill_percentage: Share of dig attempts that led to a kill.
+  dig_to_kill_percentage_rank: Rank in the league by dig_to_kill_percentage; null where the site gives none.
+  opponent_points: Points the other club scored.
+  opponent_kills: Kills of the other club.
+  opponent_kill_percentage: Kill percentage of the other club.
+  opponent_attack_efficiency: Attack efficiency of the other club.
+  opponent_blocks: Blocks of the other club.
+  opponent_aces: Aces of the other club.
+  opponent_digs: Digs of the other club.
+  opponent_assists: Assists of the other club.
+  opponent_good_pass_percentage: Share of the other club's receptions the site counts as good passes.
+  opponent_pass_efficiency: Efficiency of the other club's reception.
+  opponent_good_touch_percentage: Share of the other club's block attempts with a useful touch.
+lovb_player_stats:
+  season: Season, by the year it ends in.
+  player_id: LOVB id of the player.
+  player: Text id of the player.
+  player_name: Name of the player.
+  position: Position of the player.
+  team: Text id of the club.
+  team_name: Short name of the club.
+  scope: 'What the numbers cover: season-totals or average-per-set.'
+  points: 'Points scored: kills, aces and blocks.'
+  points_rank: Rank in the league by points; null where the site gives none.
+  kills: Attacks that scored.
+  kills_rank: Rank in the league by kills; null where the site gives none.
+  kill_percentage: Kills as a share of attack attempts.
+  kill_percentage_rank: Rank in the league by kill_percentage; null where the site gives none.
+  assists: Sets that led to a kill.
+  assists_rank: Rank in the league by assists; null where the site gives none.
+  setting_kill_percentage: Assists as a share of set attempts.
+  setting_kill_percentage_rank: Rank in the league by setting_kill_percentage; null where the site gives none.
+  setting_efficiency: setting_net per set attempt.
+  setting_efficiency_rank: Rank in the league by setting_efficiency; null where the site gives none.
+  aces: Serves that scored.
+  aces_rank: Rank in the league by aces; null where the site gives none.
+  opponent_in_system_percentage: Share of the serves in play that let the other club run its full offense; lower is better.
+  opponent_in_system_percentage_rank: Rank in the league by opponent_in_system_percentage; null where the site gives none.
+  good_pass_percentage: Share of the receptions the site counts as good passes.
+  good_pass_percentage_rank: Rank in the league by good_pass_percentage; null where the site gives none.
+  pass_efficiency: Efficiency of the reception, as the site works it out.
+  pass_efficiency_rank: Rank in the league by pass_efficiency; null where the site gives none.
+  blocks: Blocks that scored.
+  blocks_rank: Rank in the league by blocks; null where the site gives none.
+  block_percentage: Share of block attempts that scored.
+  block_percentage_rank: Rank in the league by block_percentage; null where the site gives none.
+  good_touch_percentage: Share of block attempts with a useful touch.
+  good_touch_percentage_rank: Rank in the league by good_touch_percentage; null where the site gives none.
+  digs: Attacks dug up.
+  digs_rank: Rank in the league by digs; null where the site gives none.
+  dig_percentage: Digs as a share of dig attempts.
+  dig_percentage_rank: Rank in the league by dig_percentage; null where the site gives none.
+  dig_to_attack_percentage: Share of dig attempts that led to an attack.
+  dig_to_attack_percentage_rank: Rank in the league by dig_to_attack_percentage; null where the site gives none.
+lovb_player_totals:
+  season: Season, by the year it ends in.
+  stage: 'Part of the season: regular or postseason.'
+  player_id: LOVB id of the player.
+  player: Text id of the player.
+  player_name: Name of the player.
+  position: Position of the player.
+  team: Text id of the club.
+  sets_played: Sets the player played in.
+  points: 'Points scored: kills, aces and blocks.'
+  kills: Attacks that scored.
+  attack_errors: Attacks out or in the net.
+  attacks_blocked: Attacks the other club blocked for a point.
+  attack_attempts: Attacks tried in all.
+  assists: Sets that led to a kill.
+  setting_net: What the player's sets came to, the top half of setting_efficiency; below zero when they led to more errors
+    than kills.
+  set_attempts: Sets to an attacker.
+  aces: Serves that scored.
+  service_errors: Serves that were errors.
+  serves_in_play_returned: Serves the other club passed well enough to run its full offense.
+  serve_attempts: Serves hit by the player.
+  good_receptions: Receptions that let the club run its full offense.
+  reception_errors: Receptions that were errors.
+  reception_attempts: Serves the player received.
+  digs: Attacks dug up.
+  dig_attempts: Attacks the player tried to dig up.
+  digs_to_attack: Digs the club turned into an attack.
+  blocks: Blocks that scored.
+  good_block_touches: Block attempts with a useful touch.
+  block_attempts: Blocks the player tried.
+lovb_player_match_stats:
+  season: Season, by the year it ends in.
+  match: Text id of the match, as lovb_player_match_stats() takes it.
+  match_id: LOVB id of the match.
+  part: 'Part of the match: match, or golden set.'
+  player_id: LOVB id of the player.
+  player: Text id of the player.
+  team: Text id of the club.
+  opponent: Text id of the other club.
+  sets_started: Sets the player started.
+  sets_played: Sets the player played in.
+  points: 'Points scored: kills, aces and blocks.'
+  kills: Attacks that scored.
+  attack_errors: Attacks out or in the net.
+  attacks_blocked: Attacks the other club blocked for a point.
+  attack_attempts: Attacks tried in all.
+  assists: Sets that led to a kill.
+  setting_net: What the player's sets came to, the top half of setting_efficiency; below zero when they led to more errors
+    than kills.
+  set_attempts: Sets to an attacker.
+  aces: Serves that scored.
+  service_errors: Serves that were errors.
+  serves_in_play_returned: Serves the other club passed well enough to run its full offense.
+  serve_attempts: Serves hit by the player.
+  good_receptions: Receptions that let the club run its full offense.
+  reception_errors: Receptions that were errors.
+  reception_attempts: Serves the player received.
+  digs: Attacks dug up.
+  dig_attempts: Attacks the player tried to dig up.
+  digs_to_attack: Digs the club turned into an attack.
+  blocks: Blocks that scored.
+  good_block_touches: Block attempts with a useful touch.
+  block_attempts: Blocks the player tried.
+  kill_percentage: Kills as a share of attack attempts.
+  attack_efficiency: Kills less attack errors and blocked attacks, per attempt.
+  setting_efficiency: setting_net per set attempt.
+  opponent_in_system_percentage: Share of the serves in play that let the other club run its full offense; lower is better.
+  in_system_reception_percentage: good_receptions as a share of reception attempts.
+  dig_percentage: Digs as a share of dig attempts.
+  good_block_touch_percentage: good_block_touches as a share of block attempts.
+lovb_team_match_stats:
+  season: Season, by the year it ends in.
+  match: Text id of the match, as lovb_player_match_stats() takes it.
+  match_id: LOVB id of the match.
+  team_id: LOVB id of the club.
+  team: Text id of the club.
+  team_name: Short name of the club.
+  scope: 'What the numbers cover: this match (match-totals-main-match or its average per set), a golden set, or the season
+    so far.'
+  points: 'Points scored: kills, aces and blocks.'
+  points_rank: Rank in the league by points; null where the site gives none.
+  point_scoring_percentage: Share of the rallies on its own serve that the club won.
+  point_scoring_percentage_rank: Rank in the league by point_scoring_percentage; null where the site gives none.
+  side_out_percentage: Share of the rallies on the other club's serve that the club won.
+  side_out_percentage_rank: Rank in the league by side_out_percentage; null where the site gives none.
+  kills: Attacks that scored.
+  kills_rank: Rank in the league by kills; null where the site gives none.
+  kill_percentage: Kills as a share of attack attempts.
+  kill_percentage_rank: Rank in the league by kill_percentage; null where the site gives none.
+  attack_efficiency: Kills less attack errors and blocked attacks, per attempt.
+  attack_efficiency_rank: Rank in the league by attack_efficiency; null where the site gives none.
+  transition_efficiency: Attack efficiency in transition, after a dig rather than after a reception.
+  transition_efficiency_rank: Rank in the league by transition_efficiency; null where the site gives none.
+  attack_errors: Attacks out or in the net.
+  attack_errors_rank: Rank in the league by attack_errors; null where the site gives none.
+  assists: Sets that led to a kill.
+  assists_rank: Rank in the league by assists; null where the site gives none.
+  aces: Serves that scored.
+  aces_rank: Rank in the league by aces; null where the site gives none.
+  opponent_in_system_percentage: Share of the serves in play that let the other club run its full offense; lower is better.
+  opponent_in_system_percentage_rank: Rank in the league by opponent_in_system_percentage; null where the site gives none.
+  good_pass_percentage: Share of the receptions the site counts as good passes.
+  good_pass_percentage_rank: Rank in the league by good_pass_percentage; null where the site gives none.
+  pass_efficiency: Efficiency of the reception, as the site works it out.
+  pass_efficiency_rank: Rank in the league by pass_efficiency; null where the site gives none.
+  blocks: Blocks that scored.
+  blocks_rank: Rank in the league by blocks; null where the site gives none.
+  block_percentage: Share of block attempts that scored.
+  block_percentage_rank: Rank in the league by block_percentage; null where the site gives none.
+  good_touch_percentage: Share of block attempts with a useful touch.
+  good_touch_percentage_rank: Rank in the league by good_touch_percentage; null where the site gives none.
+  digs: Attacks dug up.
+  digs_rank: Rank in the league by digs; null where the site gives none.
+  dig_percentage: Digs as a share of dig attempts.
+  dig_percentage_rank: Rank in the league by dig_percentage; null where the site gives none.
+  dig_to_attack_percentage: Share of dig attempts that led to an attack.
+  dig_to_attack_percentage_rank: Rank in the league by dig_to_attack_percentage; null where the site gives none.
+  dig_to_kill_percentage: Share of dig attempts that led to a kill.
+  dig_to_kill_percentage_rank: Rank in the league by dig_to_kill_percentage; null where the site gives none.
+  opponent_points: Points the other club scored.
+  opponent_kills: Kills of the other club.
+  opponent_kill_percentage: Kill percentage of the other club.
+  opponent_attack_efficiency: Attack efficiency of the other club.
+  opponent_blocks: Blocks of the other club.
+  opponent_aces: Aces of the other club.
+  opponent_digs: Digs of the other club.
+  opponent_assists: Assists of the other club.
+  opponent_good_pass_percentage: Share of the other club's receptions the site counts as good passes.
+  opponent_pass_efficiency: Efficiency of the other club's reception.
+  opponent_good_touch_percentage: Share of the other club's block attempts with a useful touch.
+lovb_roster:
+  team: Text id of the club.
+  person_id: LOVB id of the player or coach.
+  person: Name of the player or coach.
+  role: Whether the person is a player or a coach.
+  position: Position of the player.
+  jersey_number: Jersey number of the player.
+  height_inches: Height of the player in inches.
+  college: College or earlier club of the player.
+  title: Job of the coach; null for a player.
+mlv_seasons:
+  season: Season, the calendar year it is played in.
+  season_id: Season id, as in mlv_seasons().
+  schedule_id: Schedule id, as in mlv_seasons(); the one mlv_standings() takes.
+mlv_teams:
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club; the site also lists all-star teams, such as Team Collier, and placeholders, such as No. 1
+    seed.
+  abbreviation: Short code of the club.
+  slug: Text id of the club in the site's links.
+  color: Color of the club, as a hex code.
+  text_color: Text color that goes with the club's color, as a hex code.
+  current_roster_id: Roster id of the newest season the site has a roster for; null for a club yet to play and for a placeholder.
+  current_season_id: Season id of the newest season the site has the club in; an older one for a past club, null for a
+    placeholder and most all-star teams.
+mlv_schedule:
+  match_id: Match id, as in mlv_schedule().
+  season_id: Season id, as in mlv_seasons().
+  start_time: Start of the match, UTC.
+  is_time_tba: Whether the start time is still to be announced.
+  status: State of the match, such as scheduled or completed.
+  home_team_id: Club id of the home club.
+  home_team: Name of the home club, without the playoff seed the site puts before it. At a neutral site it is the club the
+    schedule lists as host, which the statistics do not always count as at home.
+  home_sets: Sets the home club won.
+  away_team_id: Club id of the visiting club.
+  away_team: Name of the visiting club, without the playoff seed the site puts before it.
+  away_sets: Sets the visiting club won.
+  is_neutral: Whether the match is at a neutral site.
+  arena: Arena of the match.
+  title: Title of the match on the site.
+  label: Label the site puts on a match, such as Banner Night; null for most.
+  volley_station_match_id: Id of the match at Volley Station, the league's statistics provider.
+mlv_standings:
+  schedule_id: Schedule id, as in mlv_seasons(); the one mlv_standings() takes.
+  place: Place in the table.
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  wins: Matches the club won.
+  losses: Matches the club lost.
+  win_percentage: Share of its matches the club won.
+  standings_points: 'Table points: 3 for a win in three or four sets, 2 for a win in five, 1 for a loss in five.'
+  home_wins: Matches won at home.
+  home_losses: Matches lost at home.
+  away_wins: Matches won away.
+  away_losses: Matches lost away.
+  neutral_wins: Matches won at a neutral site.
+  neutral_losses: Matches lost at a neutral site.
+  wins_3_0: Matches won three sets to none.
+  wins_3_1: Matches won three sets to one.
+  wins_3_2: Matches won three sets to two.
+  losses_2_3: Matches lost two sets to three.
+  sets_won: Sets won in all.
+  sets_lost: Sets lost in all.
+  points_won: Rally points won.
+  points_lost: Rally points lost.
+mlv_rosters:
+  roster_id: Roster id, as in mlv_rosters().
+  season_id: Season id, as in mlv_seasons().
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  roster: Name of the roster on the site.
+mlv_roster:
+  roster_id: Roster id, as in mlv_rosters().
+  player_roster_id: Id of the player on this roster.
+  player_id: Player id, the same in every season.
+  player: Name of the player.
+  jersey_number: Jersey number of the player.
+  position: Position of the player.
+  position_abbreviation: Short code of the position.
+  height_inches: Height of the player in inches.
+  college: College of the player.
+  hometown: Hometown of the player.
+  years_in_league: Seasons the player has been in the league.
+  roster_status: State of the player on the roster, such as current.
+mlv_player_stats:
+  season_id: Season id, as in mlv_seasons().
+  player_id: Player id, the same in every season.
+  player: Name of the player.
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  roster_id: Roster id, as in mlv_rosters().
+  player_roster_id: Id of the player on this roster.
+  matches_played: Matches played in the regular season.
+  matches_won: Of those matches, the ones won.
+  sets_played: Sets played in all.
+  sets_won: Sets won in all.
+  points: 'Points scored: kills, aces and blocks.'
+  side_out_points: Points scored on the other club's serve.
+  break_points: Points scored on the own serve.
+  kills: Attacks that scored.
+  attack_attempts: Attacks tried in all.
+  kill_percentage: Kills as a share of attack attempts.
+  hitting_efficiency: Kills less attack errors, blocked attacks included, per attempt.
+  assists: Sets that led to a kill.
+  aces: Serves that scored.
+  blocks: Blocks that scored.
+  digs: Attacks dug up.
+  side_out_attempts: Rallies on the other club's serve the site counts for the row.
+  break_point_attempts: Rallies on the own serve the site counts for the row.
+mlv_team_stats:
+  season_id: Season id, as in mlv_seasons().
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  roster_id: Roster id, as in mlv_rosters().
+  matches_played: Matches played in the regular season.
+  matches_won: Of those matches, the ones won.
+  sets_played: Sets played in all.
+  sets_won: Sets won in all.
+  points: 'Points scored: kills, aces and blocks.'
+  side_out_points: Points scored on the other club's serve.
+  break_points: Points scored on the own serve.
+  kills: Attacks that scored.
+  attack_attempts: Attacks tried in all.
+  kill_percentage: Kills as a share of attack attempts.
+  hitting_efficiency: Kills less attack errors, blocked attacks included, per attempt.
+  assists: Sets that led to a kill.
+  aces: Serves that scored.
+  blocks: Blocks that scored.
+  digs: Attacks dug up.
+  side_out_attempts: Rallies on the other club's serve the site counts for the row.
+  break_point_attempts: Rallies on the own serve the site counts for the row.
+  opponent_kills: Kills of the other clubs.
+  opponent_attack_attempts: Attacks the other clubs tried.
+  opponent_kill_percentage: Kills of the other side as a share of its attack attempts.
+  opponent_hitting_efficiency: Hitting efficiency of the other side.
+mlv_team_match_stats:
+  match_id: Match id, as in mlv_schedule().
+  start_time: Start of the match, UTC.
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  opponent_id: Club id of the other club.
+  opponent: Name of the other club.
+  is_winner: Whether the club won the match.
+  sets_played: Sets played in all.
+  sets_won: Sets won in all.
+  points: 'Points scored: kills, aces and blocks.'
+  side_out_points: Points scored on the other club's serve.
+  break_points: Points scored on the own serve.
+  kills: Attacks that scored.
+  attack_attempts: Attacks tried in all.
+  kill_percentage: Kills as a share of attack attempts.
+  hitting_efficiency: Kills less attack errors, blocked attacks included, per attempt.
+  assists: Sets that led to a kill.
+  aces: Serves that scored.
+  blocks: Blocks that scored.
+  digs: Attacks dug up.
+  side_out_attempts: Rallies on the other club's serve the site counts for the row.
+  break_point_attempts: Rallies on the own serve the site counts for the row.
+  opponent_kill_percentage: Kills of the other side as a share of its attack attempts.
+  opponent_hitting_efficiency: Hitting efficiency of the other side.
+mlv_player_match_stats:
+  match_id: Match id, as in mlv_schedule().
+  start_time: Start of the match, UTC.
+  season_id: Season id, as in mlv_seasons().
+  team_id: Club id, as in mlv_teams().
+  team: Name of the club.
+  opponent_id: Club id of the other club.
+  is_home: Whether the club played at home.
+  player_id: Player id, the same in every season.
+  player: Name of the player.
+  jersey_number: Jersey number of the player.
+  is_libero: Whether the player was a libero in the match.
+  sets_played: Sets played in all.
+  points: 'Points scored: kills, aces and blocks.'
+  side_out_points: Points scored on the other club's serve.
+  break_points: Points scored on the own serve.
+  kills: Attacks that scored.
+  attack_errors: 'Attacks that lost the point: attack_error and attack_half_point.'
+  attack_attempts: Attacks tried in all.
+  hitting_efficiency: Kills less attack errors, blocked attacks included, per attempt.
+  assists: Sets that led to a kill.
+  aces: Serves that scored.
+  service_errors: Serves that were errors.
+  blocks: Blocks that scored.
+  digs: Attacks dug up.
+  ball_handling_errors: Ball handling errors called.
+  side_out_attempts: Rallies on the other club's serve the site counts for the row.
+  side_out_errors: Errors on the other club's serve.
+  break_point_attempts: Rallies on the own serve the site counts for the row.
+  break_point_errors: Errors on the own serve.
+  serve_error: Serves graded an error.
+  serve_win: Serves graded a point, the aces.
+  serve_minus: Serves the statistician graded negative (the grade "-").
+  serve_plus: Serves the statistician graded positive (the grade "+").
+  serve_half_point: Serves the statistician graded with "/".
+  serve_exclamation: Serves the statistician graded with "!".
+  reception_error: Receptions graded an error.
+  reception_win: Receptions graded perfect.
+  reception_minus: Receptions the statistician graded negative (the grade "-").
+  reception_plus: Receptions the statistician graded positive (the grade "+").
+  reception_half_point: Receptions the statistician graded with "/".
+  reception_exclamation: Receptions the statistician graded with "!".
+  attack_error: Attacks graded an error, out or in the net.
+  attack_win: Attacks graded a point, the kills.
+  attack_minus: Attacks the statistician graded negative (the grade "-").
+  attack_plus: Attacks the statistician graded positive (the grade "+").
+  attack_half_point: Attacks that were blocked for a point (the grade "/").
+  attack_exclamation: Attacks the statistician graded with "!".
+  first_ball_error: First attacks after a reception graded an error.
+  first_ball_win: First attacks after a reception graded a point.
+  first_ball_minus: First attacks after a reception the statistician graded negative (the grade "-").
+  first_ball_plus: First attacks after a reception the statistician graded positive (the grade "+").
+  first_ball_half_point: First attacks after a reception that were blocked for a point (the grade "/").
+  first_ball_exclamation: First attacks after a reception the statistician graded with "!".
+  positive_blocks: Block touches graded positive.
+ausl_schedule:
+  season: Season, the calendar year it is played in.
+  game_date: Date of the game.
+  away_city: Place name of the visiting club, as the schedule gives it.
+  away_team: Nickname of the visiting club; null while the club is not known.
+  home_city: Place name of the home club, as the schedule gives it.
+  home_team: Nickname of the home club; null while the club is not known.
+  away_score: Runs of the visiting club; null before the game.
+  home_score: Runs of the home club; null before the game.
+  result: Result as the site prints it, the winner first. The site has named a wrong club in it; the scores beside it are
+    right.
+  label: State or kind of the game, such as F/6 (over after six innings) or Championship.
+  is_playoff: Whether the game is a play-in or championship game.
+ausl_standings:
+  season: Season, the calendar year it is played in.
+  team: 'Club: a nickname, or a short code in the player tables.'
+  made_playoffs: Whether the site marks the club as in the playoffs; false for every club until they are decided.
+  wins: Games won in the season.
+  losses: Games lost in the season.
+  win_percentage: Share of its games the club won.
+  streak: Current run of wins (W) or losses (L), such as L1.
+  runs_scored: Runs the club scored.
+  runs_allowed: Runs allowed in all, unearned ones included.
+  run_differential: Runs scored less runs allowed.
+ausl_player_batting:
+  season: Season, the calendar year it is played in.
+  team: Short code of the club; null for a player who had more than one.
+  player: 'Player as the site prints it: last name, then initial.'
+  games: Games played in the season.
+  at_bats: Times at bat, walks left out.
+  runs: Runs scored in the season.
+  hits: Hits in the season.
+  doubles: Hits for two bases.
+  triples: Three-base hits.
+  home_runs: Home runs in the season.
+  runs_batted_in: Runs batted in.
+  walks: Bases on balls.
+  stolen_bases: Bases stolen in the season.
+  caught_stealing: Times caught stealing.
+  batting_average: Hits per time at bat.
+  on_base_percentage: Share of plate appearances that reached base.
+  slugging_percentage: Total bases per time at bat.
+  ops: On-base percentage plus slugging percentage.
+ausl_player_pitching:
+  season: Season, the calendar year it is played in.
+  team: Short code of the club; null for a player who had more than one.
+  player: 'Player as the site prints it: last name, then initial.'
+  games: Games played in the season.
+  games_started: Games the pitcher started.
+  wins: Games won in the season.
+  losses: Games lost in the season.
+  saves: Games the pitchers saved.
+  innings_pitched: 'Innings pitched as printed: 11.1 is eleven innings and one out.'
+  outs_recorded: Outs recorded, three to an inning; the one to add up.
+  earned_run_average: Earned runs per seven innings.
+  hits_allowed: Hits allowed by the pitching.
+  runs_allowed: Runs allowed in all, unearned ones included.
+  earned_runs: Earned runs allowed.
+  home_runs_allowed: Home runs allowed.
+  walks: Bases on balls.
+  strikeouts: Batters struck out.
+  hit_batters: Batters hit by a pitch.
+  opponent_batting_average: Batting average of the batters faced.
+  complete_games: Complete games pitched.
+  shutouts: Shutouts pitched.
+ausl_player_fielding:
+  season: Season, the calendar year it is played in.
+  team: Short code of the club; null for a player who had more than one.
+  player: 'Player as the site prints it: last name, then initial.'
+  positions: Positions played, with commas between them.
+  putouts: Putouts in the field.
+  assists: Assists in the field.
+  errors: Errors in the field.
+  fielding_percentage: Share of chances handled without an error.
+  double_plays: Double plays taken part in.
+  stolen_bases_allowed: Bases stolen against the player or club.
+  runners_caught_stealing: Runners caught stealing.
+ausl_team_batting:
+  season: Season, the calendar year it is played in.
+  team: 'Club: a nickname, or a short code in the player tables.'
+  games: Games played in the season.
+  at_bats: Times at bat, walks left out.
+  runs: Runs scored in the season.
+  hits: Hits in the season.
+  doubles: Hits for two bases.
+  triples: Three-base hits.
+  home_runs: Home runs in the season.
+  runs_batted_in: Runs batted in.
+  walks: Bases on balls.
+  stolen_bases: Bases stolen in the season.
+  caught_stealing: Times caught stealing.
+  batting_average: Hits per time at bat.
+  on_base_percentage: Share of plate appearances that reached base.
+  slugging_percentage: Total bases per time at bat.
+  ops: On-base percentage plus slugging percentage.
+ausl_team_pitching:
+  season: Season, the calendar year it is played in.
+  team: 'Club: a nickname, or a short code in the player tables.'
+  pitching_appearances: Appearances of all the club's pitchers; the site heads it G.
+  wins: Games won in the season.
+  losses: Games lost in the season.
+  saves: Games the pitchers saved.
+  innings_pitched: 'Innings pitched as printed: 11.1 is eleven innings and one out.'
+  outs_recorded: Outs recorded, three to an inning; the one to add up.
+  earned_run_average: Earned runs per seven innings.
+  hits_allowed: Hits allowed by the pitching.
+  runs_allowed: Runs allowed in all, unearned ones included.
+  earned_runs: Earned runs allowed.
+  home_runs_allowed: Home runs allowed.
+  walks: Bases on balls.
+  strikeouts: Batters struck out.
+  hit_batters: Batters hit by a pitch.
+  opponent_batting_average: Batting average of the batters faced.
+  complete_games: Complete games pitched.
+  shutouts: Shutouts pitched.
+ausl_team_fielding:
+  season: Season, the calendar year it is played in.
+  team: 'Club: a nickname, or a short code in the player tables.'
+  putouts: Putouts in the field.
+  assists: Assists in the field.
+  errors: Errors in the field.
+  fielding_percentage: Share of chances handled without an error.
+  double_plays: Double plays taken part in.
+  stolen_bases_allowed: Bases stolen against the player or club.
+  runners_caught_stealing: Runners caught stealing.
+world_aquatics_competitions:
+  competition_id: Competition id, as in world_aquatics_competitions().
+  competition: Name of the competition.
+  competition_type: Kind of competition, such as World Championships.
+  start_date: First day of the competition.
+  end_date: Last day of the competition.
+  city: City of the competition.
+  country_code: Three-letter code of the host country.
+  country: Name of the host country.
+  disciplines: 'Codes of the disciplines: SW swimming, OW open water, DV diving, HD high diving, SY artistic swimming, WP
+    water polo.'
+world_aquatics_events:
+  competition_id: Competition id, as in world_aquatics_competitions().
+  competition: Name of the competition.
+  sport_code: Code of the sport, such as SW for swimming.
+  sport: Name of the sport.
+  event_id: Event id, as in world_aquatics_events().
+  event: Name of the event.
+  gender: 'Gender of the event: Women, Men or Mixed.'
+  heats: Number of heats, sessions or matches of the event, its summaries counted too.
+  phases: Phases of the event, such as Heats and Finals.
+  is_official: Whether every heat's result is official.
+world_aquatics_schedule:
+  competition_id: Competition id, as in world_aquatics_competitions().
+  start_time: Start of the session, heat or match, UTC.
+  local_date: Date at the venue.
+  local_time: Start time at the venue.
+  day: Day of the competition, from 1.
+  sport_code: Code of the sport, such as SW for swimming.
+  event_id: Event id, as in world_aquatics_events().
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  session: Name of the session or match.
+  result_status: State of the results, such as OFFICIAL.
+  venue: Venue of the session.
+  match_number: Number of the water polo match.
+  home_country_code: Code of the team listed first; null outside water polo.
+  home_country: Name of the team listed first; null outside water polo.
+  away_country_code: Code of the team listed second; null outside water polo.
+  away_country: Name of the team listed second; null outside water polo.
+world_aquatics_medals:
+  competition_id: Competition id, as in world_aquatics_competitions().
+  sport_code: Code of the sport; the rows with is_total have the code of a sum.
+  is_total: 'Whether the row counts several sports together: all of them, or SW+DV for swimming and diving.'
+  rank: Rank in the event, the table or the ranking.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  country: Country the athlete or team competes for.
+  gold: Gold medals won.
+  silver: Silver medals won.
+  bronze: Bronze medals won.
+  total: Medals won in all.
+world_aquatics_medalists:
+  competition_id: Competition id, as in world_aquatics_competitions().
+  sport_code: Code of the sport, such as SW for swimming.
+  event_id: Event id, as in world_aquatics_events().
+  event: Name of the event.
+  medal: 'Medal won: G gold, S silver or B bronze; null for none.'
+  country_code: Three-letter code of the country the athlete or team competes for.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  members: Members of a relay, a team or a routine of several; null for a single athlete and where the site lists none.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  age: Age of the athlete at the result.
+  time: Time as World Aquatics writes it.
+  points: World Aquatics points of the swim, or the points scored in a judged sport.
+world_aquatics_results:
+  event_id: Event id, as in world_aquatics_events().
+  competition: Name of the competition.
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  heat: Name of the heat, session or match group.
+  is_summary: Whether the row is the total of several routines in artistic swimming, not a result of its own.
+  sport_code: Code of the sport, such as SW for swimming.
+  start_time: Start of the session, heat or match, UTC.
+  result_status: State of the results, such as OFFICIAL.
+  rank: Rank in the phase; a tie gives both the same rank, and a swim-off has none.
+  heat_rank: Rank in the heat.
+  medal: 'Medal won: G gold, S silver or B bronze; null for none. In artistic swimming of more than one routine it is on
+    the summary.'
+  country_code: Three-letter code of the country the athlete or team competes for.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  members: Members of a relay, a team or a routine of several; null for a single athlete and where the site lists none.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  age: Age of the athlete at the result.
+  lane: Lane of the swimmer or relay.
+  bib: Bib number in open water.
+  time: Time as World Aquatics writes it.
+  seconds: The time in seconds.
+  time_behind: Time behind the winner, as World Aquatics writes it.
+  reaction_time: Reaction time at the start, in seconds.
+  points: World Aquatics points of the swim, or the points scored in a judged sport; on a summary, the total of the routines.
+  points_behind: Points behind the leader.
+  record: Record set, such as WR for a world record; null for none.
+  qualified: Mark of a place in the next phase; null for none.
+  status: Why there is no result, such as DNS or DSQ; null for the others.
+world_aquatics_splits:
+  event_id: Event id, as in world_aquatics_events().
+  competition: Name of the competition.
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  heat: Name of the heat, session or match group.
+  country_code: Three-letter code of the country the athlete competes for; on a relay, the code of the relay.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  leg: Leg of the relay the swimmer swam; null outside relays.
+  split: Number of the split, from 1; a relay counts on through its legs.
+  distance: Distance at the split, in meters; in a relay, of the whole team.
+  time: Time at the split since the start of the race, as World Aquatics writes it.
+  seconds: Time at the split since the start of the race, in seconds.
+  split_seconds: Time since the split before, in seconds; add them up for a relay leg.
+world_aquatics_dives:
+  event_id: Event id, as in world_aquatics_events().
+  competition: Name of the competition.
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  heat: Name of the heat, session or match group.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  dive: Number of the dive, from 1.
+  dive_code: Code of the dive, such as 305C.
+  difficulty: Degree of difficulty of the dive.
+  points: Points of the dive.
+  rank: Rank of the dive among those of the round; a tie gives both the same rank.
+  total_points: Points after this dive.
+  total_rank: Rank after this dive.
+  points_behind: Points behind the leader.
+  judges_scores: Scores of the judges in order, as text.
+world_aquatics_water_polo_matches:
+  event_id: Event id, as in world_aquatics_events().
+  competition: Name of the competition.
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  heat: Name of the heat, session or match group.
+  match_number: Number of the water polo match.
+  start_time: Start of the session, heat or match, UTC.
+  result_status: State of the results, such as OFFICIAL.
+  home_country_code: Code of the team listed first; null outside water polo.
+  home_country: Name of the team listed first; null outside water polo.
+  away_country_code: Code of the team listed second; null outside water polo.
+  away_country: Name of the team listed second; null outside water polo.
+  home_score: Goals of the team listed first, a shootout included.
+  away_score: Goals of the team listed second, a shootout included.
+  home_quarter_1: Goals of the team listed first in quarter 1.
+  away_quarter_1: Goals of the team listed second in quarter 1.
+  home_quarter_2: Goals of the team listed first in quarter 2.
+  away_quarter_2: Goals of the team listed second in quarter 2.
+  home_quarter_3: Goals of the team listed first in quarter 3.
+  away_quarter_3: Goals of the team listed second in quarter 3.
+  home_quarter_4: Goals of the team listed first in quarter 4.
+  away_quarter_4: Goals of the team listed second in quarter 4.
+  home_shootout: Shootout goals of the team listed first; null where there was none.
+  away_shootout: Shootout goals of the team listed second; null where there was none.
+world_aquatics_athletes:
+  athlete_id: Athlete id, as world_aquatics_athlete_results() takes it.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  first_name: First name of the athlete.
+  last_name: Last name of the athlete.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  gender: 'Gender of the athletes: F or M.'
+  disciplines: Codes of the athlete's disciplines, such as SW for swimming.
+world_aquatics_athlete_results:
+  athlete_id: Athlete id, as world_aquatics_athlete_results() takes it.
+  result_date: Date of the result.
+  sport_code: Code of the sport, such as SW for swimming.
+  competition: Name of the competition.
+  competition_type: Kind of competition, such as World Championships.
+  city: City of the competition.
+  host_country_code: Three-letter code of the host country.
+  event: Name of the event.
+  phase: Phase of the event, such as Finals.
+  rank: Rank in the event, the table or the ranking.
+  medal: 'Medal won: G gold, S silver or B bronze; null for none.'
+  time: Time as World Aquatics writes it.
+  seconds: The time in seconds.
+  points: World Aquatics points of the swim, or the points scored in a judged sport.
+  record: Record set, such as WR for a world record; null for none.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  club: Club the athlete swam for; null in a national team.
+  age: Age of the athlete at the result.
+world_aquatics_athlete_medals:
+  athlete_id: Athlete id, as world_aquatics_athlete_results() takes it.
+  competition_type: Kind of competition, such as World Championships.
+  gold: Gold medals won.
+  silver: Silver medals won.
+  bronze: Bronze medals won.
+  total: Medals won in all.
+world_aquatics_swimming_rankings:
+  rank: Rank in the event, the table or the ranking.
+  event: Name of the event.
+  pool: 'Pool: LCM is 50 meters, SCM 25 meters.'
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  country: Country the athlete or team competes for.
+  age: Age of the athlete at the result.
+  time: Time as World Aquatics writes it.
+  seconds: The time in seconds.
+  points: World Aquatics points of the swim, or the points scored in a judged sport.
+  medal: 'Medal won: G gold, S silver or B bronze; null for none.'
+  result_date: Date of the result.
+  competition: Name of the competition.
+  city: City of the competition.
+  host_country_code: Three-letter code of the host country.
+world_aquatics_open_water_rankings:
+  rank: Rank in the event, the table or the ranking.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  age: Age of the swimmer as the ranking gives it.
+  total_points: Points in all, the sum the ranking goes by.
+  event: Name of the event.
+  competition: Name of the competition.
+  city: City of the competition.
+  host_country_code: Three-letter code of the host country.
+  race_date: Date of the race.
+  race_rank: Rank of the swimmer in the race.
+  race_points: Ranking points from the race.
+world_aquatics_water_polo_rankings:
+  rank: Rank in the event, the table or the ranking.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  total_points: Points in all, the sum the ranking goes by.
+  competition: Name of the competition.
+  city: City of the competition.
+  host_country_code: Three-letter code of the host country.
+  phase: Phase of the event, such as Finals.
+  match_date: Date of the match.
+  team_a: Country code of the first team.
+  team_b: Country code of the second team.
+  result: Score of the match, the first team's goals first.
+  winner: Country code of the winner.
+  match_points: Ranking points from the match.
+world_aquatics_swimming_records:
+  record: Code of the record, such as WR for the world record.
+  record_status: 'State of the record as World Aquatics codes it: 1 for a new one listed beside the record it beats, 2 for the
+    others.'
+  event: Name of the event.
+  pool: 'Pool: LCM is 50 meters, SCM 25 meters.'
+  time: Time as World Aquatics writes it.
+  seconds: The time in seconds.
+  person_id: Person id, the same in results, rankings and records; null for a relay, a team and artistic swimming.
+  name: Name of the athlete, or of the country for a relay or team; null for a routine of several.
+  country_code: Three-letter code of the country the athlete or team competes for.
+  country: Country the athlete or team competes for.
+  record_date: Date the record was set.
+  days_held: Days the record has stood.
+  competition: Name of the competition.
+  city: City of the competition.
+  host_country_code: Three-letter code of the host country.
+espn_coaches_snapshot:
+  as_of_date: Date assigned to this snapshot. Defaults to the UTC date of collection.
+  league: League slug used to select the ESPN feed.
+  season: Season year requested for the coaching roster.
+  coach_id: ESPN identifier for the coach.
+  first_name: Coach’s given name.
+  last_name: Coach’s family name.
+  team_id: ESPN team identifier from the coach’s team reference.
+  experience: Years of experience reported by ESPN for the coach.
+espn_event_odds_snapshot:
+  as_of_date: Date assigned to this snapshot. Defaults to the UTC date of collection.
+  league: League slug used to select the ESPN feed.
+  event_id: ESPN identifier for the game.
+  event_date: Scheduled game time in UTC.
+  status_state: ESPN game state at collection, such as pre, in or post.
+  provider_id: ESPN identifier for the sportsbook quoting this price.
+  provider_name: Sportsbook name as displayed by ESPN.
+  details: Provider’s short description of the betting line.
+  spread: Spread from the provider’s summary line, with a pick’em recorded as zero.
+  over_under: Provider’s summary line for the combined score.
+  home_team_id: ESPN identifier for the home team on the odds record.
+  away_team_id: ESPN identifier for the away team on the odds record.
+  home_favorite: Whether the provider flags the home team as favored. Null when the flag is absent.
+  away_favorite: Whether the provider flags the away team as favored. Null when the flag is absent.
+  home_moneyline_open: Opening American price for the home team to win outright.
+  home_moneyline_close: Closing American price for the home team to win outright.
+  away_moneyline_open: Opening American price for the away team to win outright.
+  away_moneyline_close: Closing American price for the away team to win outright.
+  home_spread_open: Opening handicap for the home team, in scoring units.
+  home_spread_close: Closing handicap for the home team, in scoring units.
+  home_spread_odds_open: Opening American price for the home team to cover the spread.
+  home_spread_odds_close: Closing American price for the home team to cover the spread.
+  away_spread_odds_open: Opening American price for the away team to cover the spread.
+  away_spread_odds_close: Closing American price for the away team to cover the spread.
+  total_open: Opening combined score line quoted on the over side of the market.
+  total_close: Closing combined score line quoted on the over side of the market.
+  over_odds_open: Opening American price for the combined score to finish over the total.
+  over_odds_close: Closing American price for the combined score to finish over the total.
+  under_odds_open: Opening American price for the combined score to finish under the total.
+  under_odds_close: Closing American price for the combined score to finish under the total.
+espn_futures_snapshot:
+  as_of_date: Date assigned to this snapshot. Defaults to the UTC date of collection.
+  league: League slug used to select the ESPN feed.
+  season: Season year requested for the futures market.
+  future_id: ESPN identifier for the futures market.
+  future_name: Market title, such as the name of a championship winner market.
+  provider_id: ESPN identifier for the sportsbook quoting this price.
+  provider_name: Sportsbook name as displayed by ESPN.
+  athlete_id: ESPN athlete identifier for a player selection, when supplied.
+  team_id: ESPN team identifier for a team selection, when supplied.
+  value: Original sportsbook quote retained as text, including prices that cannot be parsed.
+  odds_american: Signed American price parsed from the quote. Even money is 100 and an invalid price is null.
+espn_transactions_snapshot:
+  as_of_date: Date assigned to this snapshot. Defaults to the UTC date of collection.
+  league: League slug used to select the ESPN feed.
+  season: Season year on the ESPN transactions feed.
+  transaction_date: Time of the reported move in UTC.
+  team_id: ESPN identifier for the team making the move.
+  team_abbreviation: Short code for the team in the transaction report.
+  team_display_name: Full team name shown on the transaction.
+  description: ESPN’s text describing the roster move.
+  transaction_key: Deduplication key based on the reported timestamp and team ID, with a team tag when the ID is missing.

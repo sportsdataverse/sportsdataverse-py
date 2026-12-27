@@ -1,0 +1,276 @@
+{
+ "bashoId": "202511",
+ "division": "Makuuchi",
+ "east": [
+  {
+   "side": "East",
+   "rikishiID": 8850,
+   "shikonaEn": "Onosato",
+   "shikonaJp": "大の里　泰輝",
+   "rankValue": 101,
+   "rank": "Yokozuna 1 East",
+   "wins": 11,
+   "losses": 4,
+   "absences": 0
+  },
+  {
+   "side": "East",
+   "rikishiID": 20,
+   "shikonaEn": "Kotozakura",
+   "shikonaJp": "琴櫻　将傑",
+   "rankValue": 201,
+   "rank": "Ozeki 1 East",
+   "wins": 8,
+   "losses": 7,
+   "absences": 0
+  },
+  {
+   "side": "East",
+   "rikishiID": 8854,
+   "shikonaEn": "Aonishiki",
+   "shikonaJp": "安青錦　新大",
+   "rankValue": 301,
+   "rank": "Sekiwake 1 East",
+   "wins": 12,
+   "losses": 3,
+   "absences": 0
+  },
+  {
+   "side": "East",
+   "rikishiID": 37,
+   "shikonaEn": "Takanosho",
+   "shikonaJp": "隆の勝　伸明",
+   "rankValue": 401,
+   "rank": "Komusubi 1 East",
+   "wins": 5,
+   "losses": 10,
+   "absences": 0
+  },
+  {
+   "side": "East",
+   "rikishiID": 3,
+   "shikonaEn": "Hakuoho",
+   "shikonaJp": "伯桜鵬　哲也",
+   "rankValue": 501,
+   "rank": "Maegashira 1 East",
+   "wins": 6,
+   "losses": 9,
+   "absences": 0
+  },
+  {
+   "side": "East",
+   "rikishiID": 7,
+   "shikonaEn": "Kirishima",
+   "shikonaJp": "霧島　鐵力",
+   "rankValue": 502,
+   "rank": "Maegashira 2 East",
+   "wins": 11,
+   "losses": 4,
+   "absences": 0
+  },
+  {
+   "side": "East",
+   "rikishiID": 24,
+   "shikonaEn": "Hiradoumi",
+   "shikonaJp": "平戸海　雄貴",
+   "rankValue": 503,
+   "rank": "Maegashira 3 East",
+   "wins": 4,
+   "losses": 11,
+   "absences": 0
+  },
+  {
+   "side": "East",
+   "rikishiID": 14,
+   "shikonaEn": "Tamawashi",
+   "shikonaJp": "玉鷲　一朗",
+   "rankValue": 504,
+   "rank": "Maegashira 4 East",
+   "wins": 7,
+   "losses": 8,
+   "absences": 0
+  },
+  {
+   "side": "East",
+   "rikishiID": 8857,
+   "shikonaEn": "Yoshinofuji",
+   "shikonaJp": "義ノ富士　直哉",
+   "rankValue": 505,
+   "rank": "Maegashira 5 East",
+   "wins": 9,
+   "losses": 6,
+   "absences": 0
+  },
+  {
+   "side": "East",
+   "rikishiID": 74,
+   "shikonaEn": "Atamifuji",
+   "shikonaJp": "熱海富士　朔太郎",
+   "rankValue": 506,
+   "rank": "Maegashira 6 East",
+   "wins": 8,
+   "losses": 7,
+   "absences": 0
+  },
+  {
+   "side": "East",
+   "rikishiID": 71,
+   "shikonaEn": "Churanoumi",
+   "shikonaJp": "美ノ海　義久",
+   "rankValue": 507,
+   "rank": "Maegashira 7 East",
+   "wins": 8,
+   "losses": 7,
+   "absences": 0
+  },
+  {
+   "side": "East",
+   "rikishiID": 11,
+   "shikonaEn": "Ichiyamamoto",
+   "shikonaJp": "一山本　大生",
+   "rankValue": 508,
+   "rank": "Maegashira 8 East",
+   "wins": 11,
+   "losses": 4,
+   "absences": 0
+  }
+ ],
+ "west": [
+  {
+   "side": "West",
+   "rikishiID": 19,
+   "shikonaEn": "Hoshoryu",
+   "shikonaJp": "豊昇龍　智勝",
+   "rankValue": 101,
+   "rank": "Yokozuna 1 West",
+   "wins": 12,
+   "losses": 3,
+   "absences": 0
+  },
+  {
+   "side": "West",
+   "rikishiID": 41,
+   "shikonaEn": "Oho",
+   "shikonaJp": "王鵬　幸之介",
+   "rankValue": 301,
+   "rank": "Sekiwake 1 West",
+   "wins": 7,
+   "losses": 8,
+   "absences": 0
+  },
+  {
+   "side": "West",
+   "rikishiID": 44,
+   "shikonaEn": "Takayasu",
+   "shikonaJp": "高安　晃",
+   "rankValue": 401,
+   "rank": "Komusubi 1 West",
+   "wins": 8,
+   "losses": 7,
+   "absences": 0
+  },
+  {
+   "side": "West",
+   "rikishiID": 12,
+   "shikonaEn": "Wakatakakage",
+   "shikonaJp": "若隆景　渥",
+   "rankValue": 501,
+   "rank": "Maegashira 1 West",
+   "wins": 7,
+   "losses": 8,
+   "absences": 0
+  },
+  {
+   "side": "West",
+   "rikishiID": 13,
+   "shikonaEn": "Wakamotoharu",
+   "shikonaJp": "若元春　港",
+   "rankValue": 502,
+   "rank": "Maegashira 2 West",
+   "wins": 8,
+   "losses": 7,
+   "absences": 0
+  },
+  {
+   "side": "West",
+   "rikishiID": 28,
+   "shikonaEn": "Ura",
+   "shikonaJp": "宇良　和輝",
+   "rankValue": 503,
+   "rank": "Maegashira 3 West",
+   "wins": 8,
+   "losses": 7,
+   "absences": 0
+  },
+  {
+   "side": "West",
+   "rikishiID": 61,
+   "shikonaEn": "Oshoma",
+   "shikonaJp": "欧勝馬　出気",
+   "rankValue": 504,
+   "rank": "Maegashira 4 West",
+   "wins": 4,
+   "losses": 11,
+   "absences": 0
+  },
+  {
+   "side": "West",
+   "rikishiID": 33,
+   "shikonaEn": "Shodai",
+   "shikonaJp": "正代　直也",
+   "rankValue": 505,
+   "rank": "Maegashira 5 West",
+   "wins": 4,
+   "losses": 11,
+   "absences": 0
+  },
+  {
+   "side": "West",
+   "rikishiID": 8853,
+   "shikonaEn": "Onokatsu",
+   "shikonaJp": "阿武剋　一弘",
+   "rankValue": 506,
+   "rank": "Maegashira 6 West",
+   "wins": 7,
+   "losses": 8,
+   "absences": 0
+  },
+  {
+   "side": "West",
+   "rikishiID": 22,
+   "shikonaEn": "Abi",
+   "shikonaJp": "阿炎　政虎",
+   "rankValue": 507,
+   "rank": "Maegashira 7 West",
+   "wins": 5,
+   "losses": 10,
+   "absences": 0
+  },
+  {
+   "side": "West",
+   "rikishiID": 50,
+   "shikonaEn": "Kinbozan",
+   "shikonaJp": "金峰山　晴樹",
+   "rankValue": 508,
+   "rank": "Maegashira 8 West",
+   "wins": 7,
+   "losses": 8,
+   "absences": 0
+  },
+  {
+   "side": "West",
+   "rikishiID": 21,
+   "shikonaEn": "Tobizaru",
+   "shikonaJp": "翔猿　正也",
+   "rankValue": 509,
+   "rank": "Maegashira 9 West",
+   "wins": 6,
+   "losses": 9,
+   "absences": 0
+  }
+ ],
+ "_request": {
+  "basho_id": "202511",
+  "division": "Makuuchi"
+ }
+}

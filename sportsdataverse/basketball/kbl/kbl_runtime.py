@@ -22,11 +22,14 @@ What the live API does (probed 2026-10-12):
   ``seasonCode`` and never sends ``division`` or ``game_code``. ``/league/playoff/{season}`` is the old route below
   ``seasonCode`` 45 and the new route from it, as the site does, and both take the REGULAR-SEASON key.
 * **Games.** ``gmkey`` (``S47G01N49``) is a string; a malformed one is a ``ValueError`` before any request. The four
-  box routes and the header are served **only for final games**: ``isEnded`` is unreliable (0 on every finished game
-  through 2005-06 and on some later ones), so a game is final when ``isEnded`` is 1, or when it is dated before today
+  box routes and the header are served **only for final games**: ``isEnded`` is unreliable (0 on nearly every finished
+  game through 2005-06 and on some later ones), so a game is final when ``isEnded`` is 1, or when it is dated before today
   (KST), both teams have points, **and** its text-cast reached the end of the last period (a game-end row, ``a`` =
   ``009``). Anything else is ``AssetFetchError``. The first call for a game fetches its header (and, for a game whose
   ``isEnded`` is not 1, its text-cast) once; the answer is cached for the process (:func:`clear_cache`).
+  About 150 games before 2006-07 (all of 1997) have an empty or partial text-cast. Their player and team
+  box scores are served all the same when the points add up to the header's; the other routes stay
+  refused, and such a game is not cached.
 * **Scope.** A body must be the one asked for, else ``AssetFetchError`` (never an empty frame): header ``gmkey``;
   text-cast teams, the periods the header played and a game-end row; box points that add up to the header's; team
   totals; shot teams (every shooter gets the club that the box score has him in, one more request: the chart can file
@@ -56,6 +59,8 @@ __all__: list = []
 
 BASE = "https://api.kbl.or.kr"
 
+#: ``isEnded`` is 0 on nearly every game before the 2006-07 season, however long ago it ended.
+_FLAG_FROM = "20060701"
 #: The two headers the API insists on (any value); ``Accept`` is courtesy.
 HEADERS = {"Channel": "WEB", "TeamCode": "XX", "Accept": "application/json"}
 
@@ -226,10 +231,11 @@ def _check_text_cast(where: str, ctx: Mapping[str, Any], body: Any) -> List[Mapp
     for row in rows:
         if not isinstance(row, dict):
             raise AssetFetchError(f"{where}: a text-cast row is not an object")
-        if row.get("t") not in teams | {"", " "}:  # team-less events: '' (later seasons) or ' ' (1997-98)
-            raise AssetFetchError(f"{where}: text-cast team {row.get('t')!r} is not in {sorted(map(str, teams))}")
+        team = row.get("t")
+        if team not in teams and (not isinstance(team, str) or team.strip()):  # team-less events: '', ' ' or '  '
+            raise AssetFetchError(f"{where}: text-cast team {team!r} is not in {sorted(map(str, teams))}")
         seen.add(row.get("q"))
-        acted.add(row.get("t"))
+        acted.add(team)
         ended = ended or (row.get("a") == "009" and row.get("q") == last)
     if seen != want:
         raise AssetFetchError(
@@ -245,8 +251,11 @@ def _check_text_cast(where: str, ctx: Mapping[str, Any], body: Any) -> List[Mapp
 def _game(gmkey: str, **kw: Any) -> Tuple[Dict[str, Any], Any, Any]:
     """``(context, header body or None, text-cast body or None)`` of a FINAL game.
 
-    The header is fetched once per process; a game whose ``isEnded`` is not 1 is proven final by its text-cast, which
+    The header of a proven game is fetched once per process; a game whose ``isEnded`` is not 1 is proven final by its text-cast, which
     is returned so the text-cast route need not fetch it again. A cached game returns ``(context, None, None)``.
+
+    Some games before ``_FLAG_FROM`` have an empty or partial text-cast, but a full box score. For those the context keeps
+    the text-cast's fault as ``unproven``: the caller must not use the game without another proof.
     """
     key = ("game", gmkey)
     if key in _CACHE:
@@ -263,7 +272,12 @@ def _game(gmkey: str, **kw: Any) -> Tuple[Dict[str, Any], Any, Any]:
             )
         with _rt._no_content_unknown(f"{where}/text-cast (the final-game proof)"):  # a lookup, even for the header
             text = _fetch(f"/match/{gmkey}/text-cast", {"quarterList": QUARTERS}, **kw)
-        _check_text_cast(where, ctx, text)  # raises unless it reached the end of the last period
+        try:
+            _check_text_cast(where, ctx, text)  # raises unless it reached the end of the last period
+        except AssetFetchError as exc:
+            if not _DATE.fullmatch(date) or date >= _FLAG_FROM:
+                raise
+            return {**ctx, "unproven": str(exc)}, header, text  # not cached: the next answer can be whole
     _CACHE[key] = ctx
     return ctx, header, text
 
@@ -287,8 +301,8 @@ def _check_team_record(where: str, ctx: Mapping[str, Any], rows: List[Any]) -> N
             raise AssetFetchError(f"{where}: a team-record row is not an object")
         got[row.get("tcode")] = _int_of(_obj(row.get("records")).get("score"))
     want = {ctx["home"]: ctx["totals"]["home"], ctx["away"]: ctx["totals"]["away"]}
-    if got != want:
-        raise AssetFetchError(f"{where}: team scores {got} are not the header's {want}")
+    if got != want or len(rows) != len(want):
+        raise AssetFetchError(f"{where}: team scores {got} in {len(rows)} rows are not the header's {want}")
 
 
 def _box_teams(rows: List[Mapping[str, Any]], box: List[Any]) -> List[Mapping[str, Any]]:
@@ -328,6 +342,20 @@ def _check_match_chart(where: str, ctx: Mapping[str, Any], body: Any, shooters: 
             )
 
 
+def _match_chart(where: str, gmkey: str, ctx: Dict[str, Any], body: Any, shooters: bool, **kw: Any) -> Any:
+    """The checked match chart, with the clubs of its shooters from the box score."""
+    shots = _rows(_obj(body).get("shootLog"))
+    if shooters and shots:
+        try:
+            with _rt._no_content_unknown(f"{where} (the clubs of its shooters)"):
+                box = _game_route("player_stat", gmkey, **kw)  # checked against the final score
+        except NoDataError as exc:  # there is a chart, so this is not "no data"
+            raise AssetFetchError(f"{where}: no box score to tell the clubs of its shooters: {exc}") from exc
+        body = {**body, "shootLog": _box_teams(shots, box)}
+    _check_match_chart(where, ctx, body, shooters)
+    return body
+
+
 def _game_route(name: str, gmkey: str, shooters: bool = True, **kw: Any) -> Any:
     """A game route of a final game, checked against its header.
 
@@ -342,6 +370,8 @@ def _game_route(name: str, gmkey: str, shooters: bool = True, **kw: Any) -> Any:
     else:
         with _rt._no_content_unknown(f"{where} (the final-game check)"):
             ctx, header, text = _game(gmkey, **kw)
+    if "unproven" in ctx and name not in ("player_stat", "team_record"):  # these two must add up to the header's points
+        raise AssetFetchError(ctx["unproven"])
     if name == "header":
         if header is None:
             header = _fetch(f"/match/{gmkey}", None, **kw)
@@ -359,16 +389,7 @@ def _game_route(name: str, gmkey: str, shooters: bool = True, **kw: Any) -> Any:
             raise NoDataError(f"{where}: the final game has no box score")
         (_check_player_stat if name == "player_stat" else _check_team_record)(where, ctx, rows)
         return rows
-    shots = _rows(_obj(body).get("shootLog"))
-    if shooters and shots:
-        try:
-            with _rt._no_content_unknown(f"{where} (the clubs of its shooters)"):
-                box = _game_route("player_stat", gmkey, **kw)  # checked against the final score
-        except NoDataError as exc:  # there is a chart, so this is not "no data"
-            raise AssetFetchError(f"{where}: no box score to tell the clubs of its shooters: {exc}") from exc
-        body = {**body, "shootLog": _box_teams(shots, box)}
-    _check_match_chart(where, ctx, body, shooters)
-    return body
+    return _match_chart(where, gmkey, ctx, body, shooters, **kw)
 
 
 # --- seasons, leagues -----------------------------------------------------------------------------------------------

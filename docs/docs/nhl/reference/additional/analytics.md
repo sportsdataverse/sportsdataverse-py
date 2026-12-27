@@ -357,7 +357,7 @@ goalie's own record over every earlier game in `seasons`, shrunk toward `save_pc
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `seasons` | `int \| list[int]` |  | the seasons whose goalie boxscores make the history (`load_nhl_goalie_boxscores` publishes 2024 onward). Without `starters`, every starter-game in them is projected. |
-| `starters` | `DataFrame \| None` | `None` | games still to play, one row per projected starter: `game_id`, `game_date` (`Date` or `"YYYY-MM-DD"`), `team`, `is_home`, `player_id`. Both teams of a game must be listed. A game already in the boxscores is projected without its own result. When given, only these rows are returned. |
+| `starters` | `DataFrame \| None` | `None` | games still to play, one row per projected starter: `game_id`, `game_date` (`Date` or `"YYYY-MM-DD"`), `team`, `is_home`, `player_id`. Both teams of a game must be listed. A game already in the boxscores is projected without its own result. When given, only these rows are returned. Use nhl_projected_starters to select pairs from pregame reports. |
 | `coverage` | `float` | `0.8` | central probability of the interval, in (0, 1). |
 | `load_goalie_boxscores` | `Callable[[Any], DataFrame] \| None` | `None` | the goalie-box loader, called as `f(seasons)`; `None` reads `~sportsdataverse.nhl.nhl_loaders.load_nhl_goalie_boxscores`. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
@@ -505,15 +505,16 @@ out_pwhl = nhl_penalty_value(pwhl_pbp, league="pwhl")
 
 ### nhl_player_projection {#nhl_player_projection}
 
-`nhl_player_projection(season: 'int', *, boxscores: 'pl.DataFrame | None' = None, season_games: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`nhl_player_projection(season: 'int', *, boxscores: 'pl.DataFrame | None' = None, births: 'pl.DataFrame | None' = None, season_games: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Project every NHL skater's regular season from his last three.
 
 A skater's goals, assists, shots, hits and blocked shots per 60 minutes are averaged over the last three seasons,
-the latest counting most, and pulled toward the league rate at his position; games and ice time are projected the
-same way. Only seasons before `season` are read. It does not know a player's age, his new team or an injury, and
-it runs high for players past 28. Skaters with no NHL game in the three seasons (rookies) have no row. Goalies are
-not projected.
+the latest counting most, and pulled toward the league rate at his position; ice time a game is projected the same
+way. Games come from how much he played in the last two seasons and in the last month of the latest, his ice time a
+game and his age. Only seasons before `season` are read. It does not know his new team, an injury or a retirement,
+and its rates do not know his age, so they run high for players past 28. Skaters with no NHL game in the three
+seasons (rookies) have no row. Goalies are not projected.
 
 **Parameters**
 
@@ -521,6 +522,7 @@ not projected.
 |---|---|---|---|
 | `season` | `int` |  | Season to project, as the year it ends in (2027 is 2026-27); 2013 or later. |
 | `boxscores` | `DataFrame \| None` | `None` | Skater boxscores of the three seasons before it, as `load_nhl_skater_boxscores` returns them. Loaded when not given. |
+| `births` | `DataFrame \| None` | `None` | `player_id` and `birth_date` (Date) of the skaters. Read from the NHL's bios report when not given, which takes about 15 requests; a skater missing from it counts as 26. |
 | `season_games` | `int \| None` | `None` | Games a team plays that season. The NHL schedule's length when not given. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -558,6 +560,7 @@ One row per skater, most projected points first.
 | Exception | Description |
 |---|---|
 | `ValueError` | `season` is before 2013, or `boxscores` has no game of the season before it. |
+| `AssetFetchError` | The boxscores or the bios report could not be read. |
 
 **Example**
 
@@ -658,6 +661,57 @@ No returns table is published for this function: no capture: it needs games with
 from sportsdataverse.nhl.nhl_market import nhl_predict_games
 preds = nhl_predict_games(games, ratings)
 print(preds.sort("home_win_prob", descending=True).head())
+```
+
+### nhl_projected_starters {#nhl_projected_starters}
+
+`nhl_projected_starters(goalies: 'pl.DataFrame', snapshots: 'pl.DataFrame', *, as_of: '_dt.datetime | pl.Expr', include_expected: 'bool' = False) -> 'pl.DataFrame'`
+
+Select both starters for a saves projection using goalie reports available before puck drop.
+
+A single active Confirmed report takes precedence over the model's first choice when its NHL player id
+matches a candidate for that team and game. Otherwise the highest model probability wins, with the
+lower player id breaking a tie. Selection leaves each goalie's model probability unchanged.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `goalies` | `DataFrame` |  | nhl_starting_goalies rows for the games to project. Supply only forecasts available at the decision time. The observed started column is ignored. |
+| `snapshots` | `DataFrame` |  | load_nhl_pregame_snapshots rows, available from November 25, 2026. |
+| `as_of` | `datetime \| Expr` |  | a timezone-aware decision time or an expression on the snapshots, such as an hour before each game. A cutoff at or after puck drop ignores reports for that game. |
+| `include_expected` | `bool` | `False` | also use a single Expected report. By default only Confirmed qualifies. |
+
+**Returns**
+
+A polars DataFrame with the selected candidate's fields except started, plus starter_source (model, Confirmed or Expected). Only complete pairs are returned, ready for nhl_goalie_saves.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season's end year (2027 for 2026-27). |
+| `game_id` | Int64 | NHL game id (e.g. 2026020001). |
+| `game_date` | Date | Date of the game. |
+| `team` | String | Abbreviation of the team whose goalie this is (e.g. "NJD"). |
+| `opp_team` | String | Abbreviation of the opponent (e.g. "BUF"). |
+| `is_home` | Boolean | True when the goalie's team is the home team. |
+| `player_id` | Int64 | NHL player id of the candidate goalie. |
+| `player_name` | String | The goalie's name as the boxscores print it (e.g. "J. Markstrom"). |
+| `start_prob` | Float64 | Original model probability for the selected player. |
+| `starter_source` | String | ESPN report status (Confirmed or Expected) or model for the first choice without a report. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nhl import (
+    load_nhl_pregame_snapshots, nhl_goalie_saves, nhl_projected_starters, nhl_starting_goalies,
+)
+slate = nhl_starting_goalies(2027).filter(pl.col("game_date") == pl.date(2026, 11, 25))
+starters = nhl_projected_starters(
+    slate, load_nhl_pregame_snapshots(2027),
+    as_of=pl.col("start_time_utc") - pl.duration(hours=1),
+)
+saves = nhl_goalie_saves(2027, starters=starters)
 ```
 
 ### nhl_score_distribution {#nhl_score_distribution}

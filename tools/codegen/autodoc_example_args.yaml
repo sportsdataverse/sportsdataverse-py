@@ -141,6 +141,7 @@ nfl:
   calculate_epa: {df: {$call: nfl.build_nfl_season, args: {game_ids: [401671801]}}}  # 165 rows x 532 cols
   calculate_wpa: {df: {$call: nfl.build_nfl_season, args: {game_ids: [401671801]}}}  # 165 rows x 528 cols
   split_pat_rows: {plays: {$call: nfl.build_nfl_season, args: {game_ids: [401671801]}}}  # 171 rows x 531 cols
+  nfl_play_text_cpoe: {plays: {$call: nfl.build_nfl_season, args: {game_ids: [401671801]}}}  # 2 rows x 7 cols
   calculate_completion_probability: {pbp_data: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 372 cols
   calculate_expected_points: {pbp_data: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 385 cols
   calculate_win_probability: {pbp_data: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 390 cols
@@ -821,6 +822,8 @@ nhl:
   nhl_zone_transitions: {pbp: {$call: nhl.nhl_microstat_pbp, args: {game_ids: [2023020001, 2023020002]}}}
   nhl_microstat_pbp: {game_ids: [2023020001]}  # 328 rows x 23 cols
   nhl_web_pbp_to_microstat: {payloads: {$call: nhl.nhl_web_pbp, args: {game_id: 2023020001, return_parsed: false}}}  # 328 rows x 23 cols
+  nhl_game_pbp: {game_ids: [2026020001]}  # 337 rows x 105 cols
+  nhl_web_pbp_to_full: {payloads: {$call: nhl.nhl_web_pbp, args: {game_id: 2026020001, return_parsed: false}}}  # 337 rows x 104 cols
   in_game_features: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}, pregame_home_prob: {$call: nhl.win_prob_from_margin, args: {exp_margin: 0.3}}}  # 1116285 rows x 7 cols
   nhl_in_game_win_prob: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}, pregame_home_prob: {$call: nhl.win_prob_from_margin, args: {exp_margin: 0.3}}}  # 1116285 rows x 1 cols
   as_of_ratings_split: {df: {$call: nhl.load_nhl_schedules, args: {seasons: 2025}}, cutoff_date: "2025-01-01", date_col: game_date}  # 600 rows x 35 cols
@@ -977,6 +980,10 @@ f1:
   f1_season_results: {season: "2024"}  # 479 rows, 5 requests
 
 global:
+  espn_coaches_snapshot: {league: nba, season: 2027}
+  espn_event_odds_snapshot: {leagues: nba, days: 0}
+  espn_futures_snapshot: {leagues: nba, season: 2024}
+  espn_transactions_snapshot: {leagues: nba}
   college_softball_state: {plays: {$call: global.espn_college_softball_game_plays, args: {event_id: 401873598, return_parsed: false}}}  # 59 rows x 10 cols
   cricket_match_state: {summary: {$call: global.espn_cricket_summary, args: {league: "8048", event_id: 1535465, return_parsed: false}}, fmt: t20}  # 1 rows x 9 cols
   cricket_win_probability: {state: {$call: global.cricket_match_state, args: {summary: {$call: global.espn_cricket_summary, args: {league: "8048", event_id: 1535465, return_parsed: false}}, fmt: t20}}}  # 1 rows x 15 cols
@@ -1014,6 +1021,9 @@ elh:
 # --- the shared HockeyTech core (docs/docs/reference/subpackages/hockeytech.md) ---
 hockeytech:
   enrich_pbp: {df: {$call: hockeytech._parsers.parse_pbp, args: {payload: {$call: hockeytech.hockeytech_api, args: {league: pwhl, feed: statviewfeed, view: gameCenterPlayByPlay, params: {game_id: 2, league_id: ""}}}, pbp_style: hockeytech_a, game_id: 2}}, league: pwhl, game_id: 2}  # 123 rows x 101 cols
+  hockey_player_crosswalk: {seasons: [2026], leagues: [ahl, echl]}  # 2429 rows x 12 cols
+  hockey_league_overlap: {crosswalk: {$call: hockeytech.hockey_player_crosswalk, args: {seasons: [2026], leagues: [ahl, echl]}}}  # 1 row x 7 cols
+  hockey_league_translation: {crosswalk: {$call: hockeytech.hockey_player_crosswalk, args: {seasons: [2026], leagues: [ahl, echl]}}, league: nhl, season: 2027}
 
 # --- the win-expectancy harness (docs/docs/reference/subpackages/wexp.md). The pbp-, line- and array-fed
 # functions are hand_authored schemas: their inputs need a rename or a filter these calls cannot express.

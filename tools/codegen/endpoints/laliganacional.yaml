@@ -19,10 +19,11 @@ docstring:
     an error. A table does not name its phase and group, so those two can't be checked.
   raises:
   - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP
-    404, an empty list, a game that is not finished).'
+    404, an empty list, a phase that is a bracket, a game that is not finished).'
   - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the page is not the
     one asked for.'
   - 'ValueError: an unknown league, an id that is not an integer, or a malformed token.'
+  - 'TypeError: a query in ``params``, or an unsupported keyword argument.'
   raw_doc: 'the raw record (``dict``): ``{''rows'': <rows, or a game''s parts>, ''_request'':
     {...}}``'
   see_also:

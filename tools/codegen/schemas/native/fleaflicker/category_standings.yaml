@@ -1,0 +1,45 @@
+schema: fleaflicker_category_standings
+kind: dataframe
+columns:
+- name: sport
+  type: character
+  description: ''
+- name: league_id
+  type: integer
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: overall_rank
+  type: integer
+  description: ''
+- name: total_points
+  type: numeric
+  description: ''
+- name: category_id
+  type: integer
+  description: ''
+- name: category
+  type: character
+  description: ''
+- name: abbreviation
+  type: character
+  description: ''
+- name: lower_is_better
+  type: logical
+  description: ''
+- name: value
+  type: numeric
+  description: ''
+- name: category_rank
+  type: integer
+  description: ''
+- name: category_points
+  type: numeric
+  description: ''

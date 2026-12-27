@@ -122,6 +122,9 @@ class _RdsWriter:
     # keeping memory bounded by this constant rather than by the frame.
     _SINK_BUFFER_BYTES = 4 * 1024 * 1024
 
+    # Rows of a text column held as Python strings at once.
+    _TEXT_SLICE_ROWS = 100_000
+
     def __init__(self, sink: _ByteSink | None = None) -> None:
         self._sink = sink
         self._chunks: list[bytes] = []
@@ -188,17 +191,17 @@ class _RdsWriter:
 
     # -- atomic vectors ------------------------------------------------------
 
-    def charsxp(self, value: str | None) -> None:
+    @staticmethod
+    def _charsxp_bytes(value: str | None) -> bytes:
         if value is None:
             # NA_STRING is a CHARSXP with length -1 and no encoding bits
-            self._flags(_CHARSXP)
-            self._int(-1)
-            return
+            return struct.pack(">ii", _CHARSXP, -1)
         encoded = value.encode("utf-8")
         levs = _ASCII_LEVS if value.isascii() else _UTF8_LEVS
-        self._flags(_CHARSXP, levs=levs)
-        self._int(len(encoded))
-        self._raw(encoded)
+        return struct.pack(">ii", _CHARSXP | (levs << 12), len(encoded)) + encoded
+
+    def charsxp(self, value: str | None) -> None:
+        self._raw(self._charsxp_bytes(value))
 
     def strsxp(
         self,
@@ -214,6 +217,19 @@ class _RdsWriter:
             self.charsxp(value)
         if attributes:
             self.attr_pairlist(attributes)
+
+    def strsxp_column(self, series: pl.Series) -> None:
+        """A text column, the same bytes as :meth:`strsxp`, a slice of rows at a time.
+
+        A Python string costs far more than its text, so a whole column of them can outweigh the frame. Most columns
+        repeat a few values (teams, players, play types), so each one is encoded once per slice.
+        """
+        self._flags(_STRSXP)
+        self._int(series.len())
+        for start in range(0, series.len(), self._TEXT_SLICE_ROWS):
+            values = series.slice(start, self._TEXT_SLICE_ROWS).to_list()
+            encoded = {value: self._charsxp_bytes(value) for value in set(values)}
+            self._raw(b"".join([encoded[value] for value in values]))
 
     def intsxp_raw(
         self,
@@ -322,8 +338,8 @@ def _column_writer(writer: _RdsWriter, series: pl.Series) -> _ColumnWriter:
             return lambda: writer.intsxp_raw(data, length=length)
         # R has no 64-bit integer, and a double collides ids past 2**53 (18-digit WBB play ids: 87% of
         # 2026 rows shared one). Out-of-range integers are written as character, exact.
-        items = series.cast(pl.Utf8).to_list()
-        return lambda: writer.strsxp(items, length=length)
+        text = series.cast(pl.Utf8)
+        return lambda: writer.strsxp_column(text)
 
     if dtype in (pl.Float32, pl.Float64):
         values = series.cast(pl.Float64).fill_null(0.0).to_numpy()
@@ -331,8 +347,7 @@ def _column_writer(writer: _RdsWriter, series: pl.Series) -> _ColumnWriter:
         return lambda: writer.realsxp(values, mask)
 
     if dtype == pl.Utf8:
-        items = series.to_list()
-        return lambda: writer.strsxp(items, length=length)
+        return lambda: writer.strsxp_column(series)
 
     if dtype == pl.Date:
         # R Date: days since 1970-01-01 as double, class "Date"
@@ -462,8 +477,6 @@ def write_rds(
                 writer = _RdsWriter(sink=f)
                 writer.header()
 
-                column_writers = [_column_writer(writer, df[name]) for name in df.columns]
-
                 # Attribute order is mutation-history-dependent in R; this matches a
                 # data.frame that went through `$<-` column assignment (as in
                 # sportsdataverse_save's season/week coercion): names, row.names, class.
@@ -485,8 +498,9 @@ def write_rds(
 
                 writer._flags(_VECSXP, is_object=True, has_attr=True)
                 writer._int(df.width)
-                for write_column in column_writers:
-                    write_column()
+                for name in df.columns:
+                    # one column at a time: each writer holds a converted copy of its column
+                    _column_writer(writer, df[name])()
                 writer.attr_pairlist(frame_attributes)
                 writer.flush()  # the tail of the stream is still buffered
     except BaseException:

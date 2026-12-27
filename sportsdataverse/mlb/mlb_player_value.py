@@ -39,8 +39,10 @@ from sportsdataverse.mlb.mlb_baserunning import (
 from sportsdataverse.mlb.mlb_catcher_defense import _block_opportunities, _score_blocks
 from sportsdataverse.mlb.mlb_catcher_framing import _score_takes
 from sportsdataverse.mlb.mlb_fielding_oaa import _score_balls_in_play
+from sportsdataverse.mlb.mlb_game_story import _regulation
 from sportsdataverse.mlb.mlb_run_expectancy import mlb_run_expectancy_matrix, pbp_base_out_states
 from sportsdataverse.mlb.mlb_run_values import RUN_VALUES
+from sportsdataverse.mlb.mlb_win_expectancy import _WE_KEY, _bucket
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -128,7 +130,6 @@ _STATSAPI_NAMES = {
     "post_on_second_id": "matchup_post_on_second_id",
     "post_on_third_id": "matchup_post_on_third_id",
 }
-_LEVERAGE_KEY = ["inning_capped", "half", "base_state", "outs_start", "score_diff_bucket"]
 _PARTS_SCHEMA = {
     "season": pl.Int64,
     "game_pk": pl.Int64,
@@ -152,7 +153,10 @@ def _final_games(schedule: pl.DataFrame) -> pl.DataFrame:
         )
         .drop_nulls(["home_score", "away_score"])
         .unique("game_pk", keep="last", maintain_order=True)
-        .with_columns(pl.col("season", "game_pk", "venue_id", "home_team_id", "away_team_id").cast(pl.Int64))
+        .with_columns(
+            pl.col("season", "game_pk", "venue_id", "home_team_id", "away_team_id").cast(pl.Int64),
+            _regulation(schedule.columns).alias("scheduled_innings"),
+        )
     )
 
 
@@ -205,7 +209,9 @@ def _placed_on_second(pbp: pl.DataFrame, runners: pl.DataFrame) -> pl.DataFrame:
 def _plate_appearances(pbp: pl.DataFrame, runners: pl.DataFrame, games: pl.DataFrame) -> pl.DataFrame:
     """One row per play of a final game: who, which clubs, where, base-out state and its run value."""
     pbp = pbp.join(
-        games.select("game_pk", "season", "venue_id", "home_team_id", "away_team_id"), on="game_pk", how="inner"
+        games.select("game_pk", "season", "venue_id", "home_team_id", "away_team_id", "scheduled_innings"),
+        on="game_pk",
+        how="inner",
     ).unique(_PA, keep="first", maintain_order=True)
     placed = _placed_on_second(pbp, runners)
     named = (
@@ -238,6 +244,7 @@ def _plate_appearances(pbp: pl.DataFrame, runners: pl.DataFrame, games: pl.DataF
             *_PA,
             "season",
             "venue_id",
+            "scheduled_innings",
             "inning",
             "half_inning",
             "batter_id",
@@ -799,6 +806,30 @@ def _contact_by_game(plays: pl.DataFrame, values: pl.DataFrame, last: pl.DataFra
     return ends.group_by("game_pk", "player_id").agg((-slope * expected.sum()).alias("contact"))
 
 
+def _entry_leverage(plays: pl.DataFrame, leverage: pl.DataFrame) -> pl.DataFrame:
+    """``leverage_index`` of every play's state, null where the season's table has none."""
+    states = plays.select(
+        "game_pk",
+        pl.col("at_bat_index").alias("entered"),
+        pl.col("game_pk").alias("game_id"),
+        pl.col("inning").cast(pl.Int64).clip(1),
+        pl.col("half_inning").alias("half"),
+        "base_state",
+        pl.col("outs_start").cast(pl.Int64),
+        pl.col("score_diff").cast(pl.Int64),
+    )
+    lengths = plays.select(pl.col("game_pk").alias("game_id"), "scheduled_innings").unique("game_id")
+    states = _bucket(states, lengths)
+    key = _WE_KEY
+    if "scheduled_innings" not in leverage.columns:
+        # A table built before extra innings had their own cells pooled them with the 9th, whatever the game's length.
+        key = [c for c in _WE_KEY if c != "scheduled_innings"]
+        states = states.with_columns(pl.col("inning").clip(upper_bound=9).alias("inning_capped"))
+    return states.join(leverage.select(*key, "leverage_index"), on=key, how="left").select(
+        "game_pk", "entered", "leverage_index"
+    )
+
+
 def _pitching(
     games: pl.DataFrame,
     fielding: pl.DataFrame,
@@ -841,15 +872,7 @@ def _pitching(
         (own * pl.col("allowed") + (1 - own) * (pl.col("expected") + share)).alias("v"),
         ((1 - own) * swing).alias("swing"),
     )
-    state = plays.select(
-        *_PA,
-        pl.col("inning").cast(pl.Int64).clip(1, 9).alias("inning_capped"),
-        pl.col("half_inning").alias("half"),
-        "base_state",
-        pl.col("outs_start").cast(pl.Int64),
-        pl.col("score_diff").cast(pl.Int64).clip(-6, 6).alias("score_diff_bucket"),
-    ).join(leverage.select(*_LEVERAGE_KEY, "leverage_index"), on=_LEVERAGE_KEY, how="left")
-    entry = state.select("game_pk", pl.col("at_bat_index").alias("entered"), "leverage_index")
+    entry = _entry_leverage(plays, leverage)
     half_credit = (1 + pl.when("started").then(1.0).otherwise(pl.col("leverage_index").fill_null(1.0))) / 2
     lines = (
         lines.join(entry, on=["game_pk", "entered"], how="left")
