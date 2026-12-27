@@ -1,0 +1,1 @@
+- **Validation:** Flag changed capture inputs and reject duplicate replay IDs before comparing parser outputs. (#2192)

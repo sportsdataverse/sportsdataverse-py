@@ -1255,6 +1255,12 @@ def _dangling_fastbreak_ft(clump: ConcurrentClump, parser: PossessionEvent) -> b
     return False
 
 
+def _never_transition(ev: RawGameEvent, is_scramble: bool) -> bool:
+    """Reject every event when the clump cannot qualify for transition credit."""
+    del ev, is_scramble
+    return False
+
+
 def is_transition(
     curr_clump: ConcurrentClump,
     prev_clumps: list[ConcurrentClump],
@@ -1298,12 +1304,12 @@ def is_transition(
 
     if not prev_clumps:
         # (if a lineup change has occurred we don't include it as transition by policy)
-        return (lambda ev, is_scramble: False, "N/A")
+        return (_never_transition, "N/A")
 
     prev_clump = prev_clumps[0]
 
     if is_end_of_game_fouling_vs_fastbreak(curr_clump, event_parser):
-        return (lambda ev, is_scramble: False, "0a.X")
+        return (_never_transition, "0a.X")
 
     threshold = (7.5 if curr_clump.evs and is_gen2(curr_clump.evs[0]) else 10.5) / 60.0
     # (Based on analysis of events marked as fastbreak, this should be in the
@@ -1326,7 +1332,7 @@ def is_transition(
         debug_context = "1b.a"
     else:
         debug_context = "1b.X" if marked else "NOT"
-        return (lambda ev, is_scramble: False, debug_context)
+        return (_never_transition, debug_context)
 
     def _predicate(ev: RawGameEvent, is_scramble: bool) -> bool:
         del ev  # ponytail: only feeds a dead debug println (check_for_fastbreak).

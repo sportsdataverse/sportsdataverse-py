@@ -258,3 +258,23 @@ def test_an_unknown_league_raises_rather_than_skipping_the_rushing_checks(cfb_ga
     plays, _summary, box = cfb_game
     with pytest.raises(ValueError, match="league"):
         evaluate_box(plays, box, "ncaaf")
+
+
+@pytest.mark.parametrize(
+    ("section", "column", "rule"),
+    [
+        ("team", "scrimmage_plays", "box.team_totals_match_plays"),
+        ("team_usage", "epa", "box.team_totals_match_plays"),
+        ("drives", "drives", "box.drives_match_drive_rows"),
+    ],
+)
+def test_missing_cfb_total_still_counts_the_comparison(cfb_game, section, column, rule):
+    plays, _, box = cfb_game
+    before = _by_rule(plays, box, "cfb")[rule]
+    bad = _mutate(box, lambda b: b[section][0].pop(column))
+    after = _by_rule(plays, bad, "cfb")[rule]
+    assert after.n_checked == before.n_checked > 0
+    assert after.n_violations == before.n_violations + 1
+    assert after.samples[0]["section"] == section
+    assert after.samples[0]["column"] == column
+    assert after.samples[0]["reason"] == "column absent from the box row"

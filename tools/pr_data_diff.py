@@ -350,6 +350,24 @@ def _complete_plan(cases: list[dict[str, str]], mapped: dict[str, str], covered:
     return {"version": PLAN_VERSION, "replay_cases": cases, "mapped": mapped, "uncovered": uncovered}
 
 
+def _validate_case(case: object, version: int) -> None:
+    """Check explicit replay inputs before importing a checkout or writing any output."""
+    if not isinstance(case, dict):
+        raise ValueError("expected a replay case object")
+    if "invoke" in case:
+        _validate_producer(case, version)
+    if "mode" in case and case["mode"] not in ("polars", "pandas"):
+        raise ValueError(f"unsupported capture mode {case['mode']!r}")
+    if case.get("transform") == "scb_request" and version >= 6:
+        _scb_request(case)
+    elif "transform" in case and (
+        version < 5 or case["transform"] not in ("items", "data", "kzs_envelope", "cba_pages", "aba_rows")
+    ):
+        raise ValueError(f"unsupported capture transform {case['transform']!r} for plan version {version}")
+    if not isinstance(case.get("id"), str) or not case["id"].strip():
+        raise ValueError("expected nonempty id for replay case")
+
+
 def _read_plan(path: Path) -> Dict[str, Any]:
     """Validate replay semantics before importing a checkout or writing any frames."""
     plan = json.loads(path.read_text(encoding="utf-8"))
@@ -363,19 +381,12 @@ def _read_plan(path: Path) -> Dict[str, Any]:
     cases = plan.get(field)
     if not isinstance(cases, list) or ("cases" in plan and "replay_cases" in plan):
         raise ValueError(f"expected only {field!r} for plan version {version}")
+    seen: set[str] = set()
     for case in cases:
-        if not isinstance(case, dict):
-            raise ValueError("expected a replay case object")
-        if "invoke" in case:
-            _validate_producer(case, version)
-        if "mode" in case and case["mode"] not in ("polars", "pandas"):
-            raise ValueError(f"unsupported capture mode {case['mode']!r}")
-        if case.get("transform") == "scb_request" and version >= 6:
-            _scb_request(case)
-        elif "transform" in case and (
-            version < 5 or case["transform"] not in ("items", "data", "kzs_envelope", "cba_pages", "aba_rows")
-        ):
-            raise ValueError(f"unsupported capture transform {case['transform']!r} for plan version {version}")
+        _validate_case(case, version)
+        if case["id"] in seen:
+            raise ValueError(f"duplicate case id: {case['id']}")
+        seen.add(case["id"])
     return {"version": PLAN_VERSION, "replay_cases": cases, "mapped": plan["mapped"], "uncovered": plan["uncovered"]}
 
 
@@ -457,9 +468,12 @@ def _resolve(case: Dict[str, str], src: Path) -> Callable[..., Any]:
     """The parser a case names; exits nonzero when its module did not come from ``src``."""
     mod = importlib.import_module(case["module"])
     _under(Path(mod.__file__) if mod.__file__ else None, src.resolve(), case["module"])
-    if case.get("registry"):
-        return getattr(mod, case["registry"])[case["attr"]]
-    return getattr(mod, case["attr"])
+    parser: object = (
+        getattr(mod, case["registry"])[case["attr"]] if case.get("registry") else getattr(mod, case["attr"])
+    )
+    if not callable(parser):
+        raise TypeError(f"{case['module']}:{case['attr']} is not a parser")
+    return parser
 
 
 def _as_frames(out: Any) -> Tuple[Dict[str, pl.DataFrame], List[str]]:
@@ -494,9 +508,10 @@ def _scb_request(case: Dict[str, str]) -> Dict[str, Any]:
     if not isinstance(raw, str):
         raise ValueError("SCB capture requires encoded metadata")
     metadata = json.loads(raw)
-    if not isinstance(metadata, dict) or not isinstance(metadata.get("_request"), dict):
+    request = metadata.get("_request") if isinstance(metadata, dict) else None
+    if not isinstance(request, dict):
         raise ValueError("SCB capture requires _request metadata")
-    return metadata["_request"]
+    return request
 
 
 def _prepare_capture(payload: Any, case: Dict[str, str]) -> Any:
@@ -805,6 +820,11 @@ def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = No
     if plan_file:
         try:
             plan = _read_plan(plan_file)
+            # A checkout can supply a partial mapping for a plan join. Explicit runs need executable cases.
+            for case in plan["replay_cases"]:
+                for key in ("module", "attr", "fixture"):
+                    if not isinstance(case.get(key), str) or not case[key].strip():
+                        raise ValueError(f"expected nonempty {key} for replay case")
         except (KeyError, ValueError) as exc:
             raise SystemExit(
                 f"pr_data_diff: invalid plan {plan_file}: {exc}. Regenerate it with this launcher."
@@ -871,7 +891,14 @@ class Report:
 
 
 def _load_manifest(d: Path) -> Dict[str, Any]:
-    return json.loads((d / MANIFEST).read_text(encoding="utf-8"))
+    manifest = json.loads((d / MANIFEST).read_text(encoding="utf-8"))
+    if (
+        not isinstance(manifest, dict)
+        or not isinstance(manifest.get("cases"), dict)
+        or not isinstance(manifest.get("frames"), dict)
+    ):
+        raise ValueError(f"invalid profile manifest in {d}")
+    return manifest
 
 
 def _pct(n: int, d: int) -> float:
@@ -1044,9 +1071,33 @@ def _case_rows(bc: Dict[str, Any], hc: Dict[str, Any]) -> List[Tuple[str, str]]:
     return rows
 
 
+def _case_inputs(manifest: dict[str, Any]) -> dict[str, dict[str, str | None]]:
+    """Invert the fixture ledger once so secondary inputs such as schedules count too."""
+    inputs: dict[str, dict[str, str | None]] = {}
+    for path, entry in manifest.get("fixture_index", {}).items():
+        digest = entry.get("sha256")
+        for use in entry["uses"]:
+            inputs.setdefault(use["case"], {})[path] = digest
+    return inputs
+
+
+def _unmatched_inputs(base: dict[str, str | None], head: dict[str, str | None]) -> str | None:
+    if not base or not head:
+        return "missing capture fingerprints"
+    for path in sorted(base.keys() | head.keys()):
+        if not base.get(path) or not head.get(path):
+            return f"missing capture fingerprint for {_tick(path)}"
+        if base[path] != head[path]:
+            return f"capture bytes differ for {_tick(path)}"
+    return None
+
+
 def diff_profiles(base: Path, head: Path) -> Report:
     """Compare two ``profile`` outputs: what changed, what could not be compared, and the head's id dtypes."""
     bm, hm = _load_manifest(base), _load_manifest(head)
+    # Legacy pairs predate the ledger. Never silently mix a verified input set with an unknown one.
+    indexed = "fixture_index" in bm or "fixture_index" in hm
+    before, after = _case_inputs(bm), _case_inputs(hm)
     changed: List[FrameDiff] = []
     both_raise: List[Tuple[str, str]] = []
     not_compared: List[Tuple[str, str]] = []
@@ -1065,6 +1116,12 @@ def diff_profiles(base: Path, head: Path) -> Report:
             both_raise.append((cid, _tick(hc["error"])))
         if bc["error"] or hc["error"]:
             continue
+        if indexed:
+            mismatch = _unmatched_inputs(before.get(cid, {}), after.get(cid, {}))
+            if mismatch:
+                not_compared.append((cid, mismatch))
+                n_frames += len(set(bc["frames"]) | set(hc["frames"]))
+                continue
         skipped = sorted(set(bc["skipped"]) | set(hc["skipped"]))
         if skipped:
             not_compared.append((cid, f"sections that are not frames: {', '.join(map(_tick, skipped))}"))

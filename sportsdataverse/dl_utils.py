@@ -1402,9 +1402,7 @@ def camelize(string: str, uppercase_first_letter: bool = True) -> str:
 class _ESPNResponse:
     def __init__(self, response: str, status_code: int, url: str) -> None:
         self._response = response
-
         self._status_code = status_code
-
         self._url = url
 
     def get_response(self) -> str:
@@ -1433,11 +1431,8 @@ class _ESPNResponse:
 
 class _ESPNHTTP:
     espn_response = _ESPNResponse
-
     base_url: str | None = None
-
     parameters: dict[str, str | int | float | None] | None = None
-
     headers: dict[str, str] | None = None
 
     def clean_contents(self, contents: str) -> str:
@@ -1457,8 +1452,6 @@ class _ESPNHTTP:
 
         base_url = self.base_url.format(endpoint=endpoint)
 
-        endpoint = endpoint.lower()
-
         self.parameters = parameters
 
         request_headers = self.headers if headers is None else headers
@@ -1467,29 +1460,13 @@ class _ESPNHTTP:
                 request_headers = {}
             request_headers["Referer"] = referer
 
-        url = None
-
-        status_code = None
-
-        contents = None
-
-        # Sort parameters by key... for some reason this matters for some requests...
-
-        sorted_params = sorted(parameters.items(), key=lambda kv: kv[0])
-
-        if not contents:
-            response = requests.get(url=base_url, params=sorted_params, headers=request_headers, timeout=timeout)
-
-            url = response.url
-
-            status_code = response.status_code
-
-            contents = response.text
-
-        contents = self.clean_contents(contents)
-
-        data = self.espn_response(response=contents, status_code=status_code, url=url)
-
+        # Retain the legacy client's stable query order.
+        response = requests.get(
+            url=base_url, params=sorted(parameters.items()), headers=request_headers, timeout=timeout
+        )
+        data = self.espn_response(
+            response=self.clean_contents(response.text), status_code=response.status_code, url=response.url
+        )
         if raise_exception_on_error and not data.valid_json():
             raise Exception("InvalidResponse: Response is not in a valid JSON format.")
 
