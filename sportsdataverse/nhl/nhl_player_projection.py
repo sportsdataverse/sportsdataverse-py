@@ -2,8 +2,9 @@
 
 This is the simple forecast every later one has to beat. Each season's rate is read against the league rate of that
 season, the three seasons are weighted by ice time and by how recent they are, and a number of hours at the league rate
-is added, so a short record moves little. Ice time a game is averaged the same way, and games come from the share of
-the schedule he played in each season. The result does not know a player's age: older players are over-projected
+is added, so a short record moves little. Ice time a game is averaged the same way. Games come from how much he played
+in the last two seasons and at the end of the last one, his place in the lineup and his age. The rates do not know his
+age: older players are over-projected
 (:doc:`the page on it </architecture/nhl-player-projections>` has the size of that and the plan for it).
 
 ``tools/fit_nhl_player_projection.py`` picks the weights and scores the forecast on seasons it did not see.
@@ -18,6 +19,7 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.nhl.nhl_loaders import load_nhl_skater_boxscores
+from sportsdataverse.nhl.nhl_stats_rest import nhl_stats_rest_skater_report
 
 #: The skater boxscores start in 2009-10, and a projection reads three seasons.
 FIRST_SEASON = 2013
@@ -65,11 +67,18 @@ RATE_WEIGHTS: dict[str, dict[str, Weights]] = {
 #: Ice time a game, same script and seasons. The last weight is in games.
 TOI_WEIGHTS: dict[str, Weights] = {"F": Weights(0.1, 0.1, 3.0), "D": Weights(0.1, 0.1, 5.0)}
 
-#: Share of the schedule played: intercept, then the shares of last season, two ago and three ago. Least squares on the
-#: same seasons; a skater who left the league counts as 0, so the projection carries the chance that he does not play.
-GAMES_COEFFICIENTS: dict[str, tuple[float, float, float, float]] = {
-    "F": (0.0757, 0.7586, 0.0856, -0.0660),
-    "D": (0.0706, 0.7570, 0.1059, -0.0762),
+#: Days at the end of a season whose games show who was healthy and in the lineup.
+LATE_DAYS = 30
+#: The age, in whole years on October 1, that the age terms are counted from; also taken when an age is not known.
+AGE_CENTER = 26
+
+#: Log odds of a game of the schedule being played, per position: intercept, share of last season's and of the season
+#: before's schedule, share of last season's final 30 days, ice time a game over his position's (his latest season),
+#: whether he played last season, and tens of years from ``AGE_CENTER`` and their square. Same script and seasons; a
+#: skater who left the league counts as 0, so the projection carries the chance that he does not play.
+GAMES_COEFFICIENTS: dict[str, tuple[float, ...]] = {
+    "F": (-5.177, 1.731, 0.698, 0.653, 2.628, 1.454, -1.223, 0.011),
+    "D": (-5.258, 2.124, 0.785, 0.297, 2.641, 1.403, -1.198, 0.001),
 }
 
 _SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
@@ -104,17 +113,22 @@ def scheduled_games(season: int) -> int:
 
 
 def skater_seasons(boxscores: pl.DataFrame) -> pl.DataFrame:
-    """One row per skater and regular season: games, hours of ice time, share of the schedule, counts and position."""
+    """One row per skater and regular season: games, ice time, shares of the schedule and its end, counts, position."""
     minutes = pl.col("toi").str.extract(r"^(\d+):\d+$", 1).cast(pl.Int64)
     seconds = pl.col("toi").str.extract(r"^\d+:(\d+)$", 1).cast(pl.Int64)
     regular = boxscores.filter(pl.col("game_id") // 10_000 % 100 == 2).with_columns(
         season=pl.col("season").cast(pl.Int64) % 10_000,
         player_id=pl.col("player_id").cast(pl.Int64),
+        date=pl.col("game_date").cast(pl.String).str.slice(0, 10).str.to_date(),
         hours=(minutes * 60 + seconds) / 3600,
     )
+    late = pl.col("date") > pl.col("date").max().over("season") - pl.duration(days=LATE_DAYS)
+    regular = regular.with_columns(late=late)
     # The mean over the league, because the season stopped at 68 to 71 games a team in 2019-20.
+    a_game = pl.struct("game_id", "team_id")
     team_games = regular.group_by("season").agg(
-        team_games=pl.struct("game_id", "team_id").n_unique() / pl.col("team_id").n_unique()
+        team_games=a_game.n_unique() / pl.col("team_id").n_unique(),
+        late_games=a_game.filter(pl.col("late")).n_unique() / pl.col("team_id").filter(pl.col("late")).n_unique(),
     )
     return (
         regular.sort("game_id")
@@ -124,12 +138,16 @@ def skater_seasons(boxscores: pl.DataFrame) -> pl.DataFrame:
             pl.col("team_abbrev").last(),
             position_group=pl.when((pl.col("position") == "D").mean() > 0.5).then(pl.lit("D")).otherwise(pl.lit("F")),
             gp=pl.len().cast(pl.Float64),
+            late=pl.col("late").sum().cast(pl.Float64),
             hours=pl.col("hours").sum(),
             **{stat: pl.col(stat).cast(pl.Float64).sum() for stat in STATS},
         )
         .join(team_games, on="season")
-        .with_columns(share=(pl.col("gp") / pl.col("team_games")).clip(0.0, 1.0))
-        .drop("team_games")
+        .with_columns(
+            share=(pl.col("gp") / pl.col("team_games")).clip(0.0, 1.0),
+            late=(pl.col("late") / pl.col("late_games")).clip(0.0, 1.0),
+        )
+        .drop("team_games", "late_games")
         .sort("season", "player_id")
     )
 
@@ -138,6 +156,25 @@ def _weighted(column: str, weights: Weights) -> pl.Expr:
     """Sum of ``column`` over a skater's seasons, each at the weight of how long ago it was."""
     by_lag = {1: 1.0, 2: weights.two_ago, 3: weights.three_ago}
     return (pl.col(column) * pl.col("lag").replace_strict(by_lag, return_dtype=pl.Float64)).sum()
+
+
+def _of_lag(column: str, lag: int) -> pl.Expr:
+    """``column`` of a skater's season ``lag`` years ago, 0 when he did not play it."""
+    return pl.col(column).filter(pl.col("lag") == lag).sum()
+
+
+def games_terms(role: pl.Expr) -> list[pl.Expr]:
+    """What the games of a skater depend on, in the order of ``GAMES_COEFFICIENTS`` after the intercept."""
+    age = (pl.col("age").first().fill_null(AGE_CENTER) - AGE_CENTER) / 10
+    return [
+        _of_lag("share", 1).alias("share_1"),
+        _of_lag("share", 2).alias("share_2"),
+        _of_lag("late", 1).alias("late_1"),
+        role.alias("role"),
+        (pl.col("lag") == 1).any().cast(pl.Float64).alias("played_1"),
+        age.alias("age_10"),
+        (age**2).alias("age_10_squared"),
+    ]
 
 
 def _project_group(history: pl.DataFrame, group: str) -> pl.DataFrame:
@@ -149,7 +186,10 @@ def _project_group(history: pl.DataFrame, group: str) -> pl.DataFrame:
         return pl.DataFrame(schema=_SCHEMA)
     # A count over the league's rate that season is in hours of league-average play, so seasons can be added up.
     indexed = history.join(
-        league.select("lag", **{f"league_{stat}": pl.col(f"{stat}_per_60") for stat in STATS}), on="lag"
+        league.select(
+            "lag", league_toi="toi_per_game", **{f"league_{stat}": pl.col(f"{stat}_per_60") for stat in STATS}
+        ),
+        on="lag",
     ).with_columns(**{f"index_{stat}": pl.col(stat) / pl.col(f"league_{stat}") for stat in STATS})
     toi = TOI_WEIGHTS[group]
     per_60 = {
@@ -158,10 +198,9 @@ def _project_group(history: pl.DataFrame, group: str) -> pl.DataFrame:
         / (_weighted("hours", weights) + weights.league)
         for stat, weights in RATE_WEIGHTS[group].items()
     }
-    intercept, *shares = GAMES_COEFFICIENTS[group]
-    share = pl.lit(intercept)
-    for lag, coefficient in enumerate(shares, start=1):
-        share = share + coefficient * pl.col("share").filter(pl.col("lag") == lag).sum()
+    intercept, *coefficients = GAMES_COEFFICIENTS[group]
+    role = (pl.col("hours") / pl.col("gp") / pl.col("league_toi")).first()  # sorted by lag: his latest season
+    odds = sum((c * term for c, term in zip(coefficients, games_terms(role), strict=True)), pl.lit(intercept))
     return (
         indexed.sort("lag")
         .group_by("player_id")
@@ -169,7 +208,7 @@ def _project_group(history: pl.DataFrame, group: str) -> pl.DataFrame:
             pl.col("player_name", "team_abbrev", "position_group").first(),
             last_season=pl.col("season").max(),
             prior_toi=pl.col("hours").sum(),
-            share=share.clip(0.0, 1.0),
+            share=1 / (1 + (-odds).exp()),
             toi_per_game=60
             * (_weighted("hours", toi) + toi.league * last["toi_per_game"])
             / (_weighted("gp", toi) + toi.league),
@@ -178,13 +217,42 @@ def _project_group(history: pl.DataFrame, group: str) -> pl.DataFrame:
     )
 
 
-def project_skaters(seasons: pl.DataFrame, season: int, *, season_games: int | None = None) -> pl.DataFrame:
-    """The projection itself, from :func:`skater_seasons` rows; only the three seasons before ``season`` are read."""
+def skater_bios(first: int, last: int) -> pl.DataFrame:
+    """Every skater of the seasons ``first`` to ``last``: id, full name, position and birth date, 100 a request."""
+    # The host answers 400 (CANONICAL_ORDER) unless the parameters and the season bounds come in this order.
+    seasons = f"seasonId<={last - 1}{last} and seasonId>={first - 1}{first}"
+    pages: list[pl.DataFrame] = []
+    while not pages or pages[-1].height == 100:
+        page = nhl_stats_rest_skater_report(
+            report="bios",
+            isAggregate="true",
+            isGame="false",
+            start=100 * len(pages),
+            limit=100,
+            sort='[{"property":"playerId","direction":"ASC"}]',
+            cayenneExp=f"gameTypeId=2 and {seasons}",
+        )
+        pages.append(page.select("player_id", "skater_full_name", "position_code", pl.col("birth_date").str.to_date()))
+    return pl.concat(pages)
+
+
+def ages(births: pl.DataFrame, season: int) -> pl.DataFrame:
+    """``player_id`` and ``age``: whole years on October 1 of the season that ends in ``season``."""
+    birth = pl.col("birth_date")
+    not_yet = (birth.dt.month() > 10) | ((birth.dt.month() == 10) & (birth.dt.day() > 1))
+    return births.select(pl.col("player_id").cast(pl.Int64), age=season - 1 - birth.dt.year() - not_yet.cast(pl.Int64))
+
+
+def project_skaters(
+    seasons: pl.DataFrame, season: int, known_ages: pl.DataFrame, *, season_games: int | None = None
+) -> pl.DataFrame:
+    """The projection itself, from :func:`skater_seasons` rows of the three seasons before ``season`` and :func:`ages`."""
     history = (
         seasons.filter(pl.col("season").is_between(season - HISTORY_SEASONS, season - 1))
         .with_columns(lag=season - pl.col("season"))
         # a skater is one position throughout: the one he played most recently
         .with_columns(position_group=pl.col("position_group").sort_by("lag").first().over("player_id"))
+        .join(known_ages, on="player_id", how="left")
     )
     games = scheduled_games(season) if season_games is None else season_games
     parts = [
@@ -213,6 +281,7 @@ def nhl_player_projection(
     season: int,
     *,
     boxscores: pl.DataFrame | None = ...,
+    births: pl.DataFrame | None = ...,
     season_games: int | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
@@ -221,6 +290,7 @@ def nhl_player_projection(
     season: int,
     *,
     boxscores: pl.DataFrame | None = ...,
+    births: pl.DataFrame | None = ...,
     season_games: int | None = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
@@ -228,21 +298,25 @@ def nhl_player_projection(
     season: int,
     *,
     boxscores: pl.DataFrame | None = None,
+    births: pl.DataFrame | None = None,
     season_games: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Project every NHL skater's regular season from his last three.
 
     A skater's goals, assists, shots, hits and blocked shots per 60 minutes are averaged over the last three seasons,
-    the latest counting most, and pulled toward the league rate at his position; games and ice time are projected the
-    same way. Only seasons before ``season`` are read. It does not know a player's age, his new team or an injury, and
-    it runs high for players past 28. Skaters with no NHL game in the three seasons (rookies) have no row. Goalies are
-    not projected.
+    the latest counting most, and pulled toward the league rate at his position; ice time a game is projected the same
+    way. Games come from how much he played in the last two seasons and in the last month of the latest, his ice time a
+    game and his age. Only seasons before ``season`` are read. It does not know his new team, an injury or a retirement,
+    and its rates do not know his age, so they run high for players past 28. Skaters with no NHL game in the three
+    seasons (rookies) have no row. Goalies are not projected.
 
     Args:
         season: Season to project, as the year it ends in (2027 is 2026-27); 2013 or later.
         boxscores: Skater boxscores of the three seasons before it, as :func:`load_nhl_skater_boxscores` returns them.
             Loaded when not given.
+        births: ``player_id`` and ``birth_date`` (Date) of the skaters. Read from the NHL's bios report when not
+            given, which takes about 15 requests; a skater missing from it counts as 26.
         season_games: Games a team plays that season. The NHL schedule's length when not given.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
@@ -301,5 +375,7 @@ def nhl_player_projection(
     seasons = skater_seasons(boxscores)
     if seasons.filter(pl.col("season") == season - 1).is_empty():
         raise ValueError(f"no regular-season boxscores of {season - 1}, the season before the one projected")
-    projection = project_skaters(seasons, season, season_games=season_games)
+    if births is None:
+        births = skater_bios(season - HISTORY_SEASONS, season - 1)
+    projection = project_skaters(seasons, season, ages(births, season), season_games=season_games)
     return _as_pandas(projection) if return_as_pandas else projection

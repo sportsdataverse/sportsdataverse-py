@@ -2,14 +2,14 @@
 title: NHL player projections
 sidebar_label: NHL player projections
 sidebar_position: 5
-description: "How nhl_player_projection works, how it scored on seasons it did not see, and the plan for adding age."
+description: "How nhl_player_projection works, how it scored on seasons it did not see, and the plan for adding age to the rates."
 ---
 
 # NHL player projections
 
-`nhl_player_projection(season)` projects a regular season for every NHL skater who played in the last three. It is a
-weighted average, the simplest forecast worth using, and the mark a better one has to beat. Age comes next; the plan
-is below.
+`nhl_player_projection(season)` projects a regular season for every NHL skater who played in the last three. Rates and
+ice time are weighted averages, the simplest forecast worth using. Games come from a small model that knows his age.
+Adding age to the rates comes next; the plan is below.
 
 ## Step 1: the weighted average (shipped)
 
@@ -17,9 +17,9 @@ is below.
 |---|---|
 | Goals, assists, shots, hits, blocked shots per 60 minutes | Each of the last three seasons is read against the league rate of that season at the skater's position. The seasons are averaged by ice time, the latest counting most, and hours at the league rate are added. The result is put back on last season's league rate. |
 | Ice time a game | The same average, weighted by games. |
-| Games | A linear fit on the share of the schedule he played in each of the three seasons. A skater who left the league counts as 0, so the number includes the chance that he does not play. |
+| Games | The share of the schedule he plays, from a logistic fit on his shares of the last two seasons, his share of last season's final 30 days, his ice time a game against his position's, whether he played last season, and his age. A skater who left the league counts as 0, so the number includes the chance that he does not play. |
 
-Season totals are the rate times ice time a game times games. The inputs are the `nhl_skater_boxscores` release files.
+Season totals are the rate times ice time a game times games. The inputs are the `nhl_skater_boxscores` release files and birth dates from the league's bios report.
 A rookie has no row, and goalies are not projected.
 
 The weights are in `RATE_WEIGHTS`, `TOI_WEIGHTS` and `GAMES_COEFFICIENTS`.
@@ -49,9 +49,15 @@ seasons). Lower is better, and every row passes the rule.
 | Defensemen | Hits | 1.534 | 1.949 | 1.821 | 6.406 |
 | Defensemen | Blocked shots | 0.808 | 1.429 | 1.292 | 1.653 |
 
-Totals gain less, because games played is mostly injuries and roster decisions. Over 82 games, counting everyone with
-a record, the typical miss (root mean squared error) is 12.5 points for forwards against 12.8 for repeating last
-season, and 9.4 against 9.9 for defensemen. Games miss by 21.7 and 21.2, against 22.8 and 22.4.
+Totals over 82 games, counting everyone with a record, by typical miss (root mean squared error). The first version
+took games from a linear fit on the last three shares; [the change](#a-better-games-projection) is below.
+
+| Position | Total | Projection | First version | Repeating last season |
+|---|---|---|---|---|
+| Forwards | Games | 19.8 | 21.7 | 22.8 |
+| Forwards | Points | 11.4 | 12.5 | 12.8 |
+| Defensemen | Games | 19.5 | 21.2 | 22.4 |
+| Defensemen | Points | 8.6 | 9.4 | 9.9 |
 
 The held-out seasons were scored twice. In the first run the grid stopped at 5 hours of league average and the best
 value for hits sat on that edge; forward hits then lost to the plain three-season rate. The grid was widened because
@@ -71,24 +77,26 @@ expects to score most. A gap within two standard errors is a tie.
 |---|---|---|---|---|---|---|
 | Skater seasons | 1,154 | | | 737 | | |
 | Points a game | 0.159 | 0.157 | tie | 0.167 | 0.166 | tie |
-| Points | 17.0 | 15.8 | his | 17.2 | 16.5 | tie |
-| Goals | 7.7 | 7.5 | tie | 7.9 | 7.9 | tie |
-| Assists | 11.3 | 10.7 | his | 11.6 | 11.3 | tie |
-| Games | 20.8 | 17.1 | his | 15.5 | 14.2 | his |
-| Shots on goal | 49.2 | 48.5 | tie | 45.2 | 48.5 | ours |
-| Hits | 31.8 | 30.9 | tie | 28.6 | 29.8 | tie |
-| Blocked shots | 22.9 | 20.2 | his | 18.7 | 18.7 | tie |
+| Points | 15.3 | 15.8 | tie | 15.7 | 16.5 | ours |
+| Goals | 7.2 | 7.5 | ours | 7.5 | 7.9 | ours |
+| Assists | 10.3 | 10.7 | ours | 10.7 | 11.3 | ours |
+| Games | 18.4 | 17.1 | his | 14.5 | 14.2 | tie |
+| Shots on goal | 44.2 | 48.5 | ours | 42.6 | 48.5 | ours |
+| Hits | 30.7 | 30.9 | tie | 28.7 | 29.8 | ours |
+| Blocked shots | 20.5 | 20.2 | tie | 17.9 | 18.7 | tie |
 
-On how well a skater produces when he plays, the two are level. **The difference is games.** An analyst in September
-can know who is hurt, who has retired and who has a place in the lineup; the weighted average only knows the past. His own
-choice of whom to list helps him too, so the second group, which neither projection picked, is the fairer one. There the
-points are a tie. Both miss in opposite directions: ours runs 5 points low over a season and his 5 high.
+On how well a skater produces when he plays, the two are level. He still knows more about who will play: an analyst in
+September can know who is hurt, who has retired and who has a place in the lineup. His own choice of whom to list helps
+him too, so the second group, which neither projection picked, is the fairer one. Both miss in opposite directions: ours
+runs 2 points low over a season and his 5 high.
 
-So the next gain in totals is a better games projection, not better rates.
+This is the second reading. In the first, with the linear games fit, ours missed by 20.8 games and 17.0 points, and his
+total was the better one. That result is why the games projection was rebuilt, so the table shows what the change was
+worth and is not a fresh test. The test is the one below, on seasons and by a rule fixed beforehand.
 
-### A better games projection: the rule
+### A better games projection
 
-Written before any score on a season past 2021-22. The candidate gives the share of the schedule a skater plays from
+The rule was written before any score on a season past 2021-22. The candidate gives the share of the schedule a skater plays from
 the shares of his last two seasons, his share of the last 30 days of last season, his ice time a game against his
 position's, whether he played last season, and his age in whole years. It was chosen on 2012-13 to 2021-22, each season
 predicted from the other nine. It replaces the linear fit on the last three shares only when all three hold:
@@ -98,9 +106,24 @@ predicted from the other nine. It replaces the linear fit on the last three shar
 2. The same on 2022-23 to 2025-26, at each position on its own. Other choices have used those seasons; this one has not.
 3. Points over 82 games miss by no more than before at either position, on 2022-23 to 2025-26.
 
+**It passed all three** and has replaced the linear fit. Typical miss in games of 82, and the gap in squared error on
+the share with its standard error:
+
+| Seasons | Skaters | Skater seasons | Now | First version | Gap |
+|---|---|---|---|---|---|
+| 2026-27 up to December 22 | All | 1,196 | 20.1 | 21.5 | -0.0092 ± 0.0022 |
+| 2026-27 up to December 22 | Forwards | 789 | 19.8 | 21.8 | -0.0126 ± 0.0029 |
+| 2026-27 up to December 22 | Defensemen | 407 | 20.5 | 21.0 | -0.0026 ± 0.0031 |
+| 2022-23 to 2025-26 | Forwards | 3,231 | 19.8 | 21.7 | -0.0113 ± 0.0013 |
+| 2022-23 to 2025-26 | Defensemen | 1,700 | 19.5 | 21.2 | -0.0104 ± 0.0015 |
+
+On defensemen this season the gain is within its error. Points over 82 games miss by less at both positions: 11.4
+against 12.5 for forwards and 8.6 against 9.4 for defensemen. What drives it: a regular in the lineup who finished last
+season in uniform keeps playing, and each extra year of age lowers the chance.
+
 ## Step 2: age (planned)
 
-The average does not know how old a player is, and it shows. On the tuning seasons, actual minus projected rate, in
+The rates do not know how old a player is, and it shows. On the tuning seasons, actual minus projected rate, in
 percent of the league rate, by age on October 1:
 
 | Age | Skater seasons | Did not play | Goals | Assists | Shots on goal |
@@ -130,8 +153,8 @@ for all 2,996 skaters since 2009-10. The release files have none, so they would 
 
 **Order of work.**
 
-1. Add an age term per position and stat to the rates, and age to the games fit. Tune on 2012-13 to 2021-22.
-2. Score it on seasons this page has not used. 2026-27 is the clean one, because the four above have now been read.
+1. Add an age term per position and stat to the rates. Tune on 2012-13 to 2021-22. (Games have theirs already.)
+2. Score it on seasons this page has not used. For the rates 2026-27 is the clean one: only its games have been read.
 3. Fit the imputed curve, and check it by hiding seasons that were played and seeing whether the filled-in values
    match them.
 

@@ -19314,6 +19314,26 @@
   expected: kill
   note: Playoff games would count as regular-season games.
 
+- id: nhl-projection-late-season-window
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '    late = pl.col("date") > pl.col("date").max().over("season") - pl.duration(days=LATE_DAYS)'
+  mutant: '    late = pl.col("date") > pl.col("date").max() - pl.duration(days=LATE_DAYS)'
+  test: tests/nhl/test_nhl_player_projection.py::test_each_season_has_its_own_end
+  expected: kill
+  note: Only the latest season read would have a last month, so every earlier one would count as missed.
+
+- id: nhl-projection-role-of-the-latest-season
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '    role = (pl.col("hours") / pl.col("gp") / pl.col("league_toi")).first()  # sorted by lag: his latest season'
+  mutant: '    role = (pl.col("hours") / pl.col("gp") / pl.col("league_toi")).last()  # sorted by lag: his latest season'
+  test: tests/nhl/test_nhl_player_projection.py::test_the_fit_reads_what_the_projection_reads
+  expected: kill
+  note: A skater's place in the lineup would be three seasons old.
+
 - id: espn-wrong-team-not-corrected
   group: espn-basketball-wrong-teams
   finding: NM-0873
