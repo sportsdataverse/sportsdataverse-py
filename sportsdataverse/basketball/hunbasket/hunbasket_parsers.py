@@ -853,13 +853,13 @@ _CAREER_HEAD = [
 _CAREER_GROUPS = ["", "", "2 pontos", "3 pontos", "Büntető", "Lepattanó", "Labda", "Fault", "GP", "Blokk", "Val"]
 
 
-def _career(root: Any, ctx: Row) -> list[Row]:
+def _career(root: Any, ctx: Row, whole: bool) -> list[Row]:
+    """The career rows; a player without any has an empty tab box, or no table at all, on a page that is ``whole``."""
     rows: list[Row] = []
     tabs = set(root.xpath("//*[starts-with(@id, 'tab-')]/@id"))
-    if not tabs and not root.xpath("//table//*[normalize-space() = 'Liga']"):
-        # a player without statistics: no table at all, or only the season's, with "no data to show" in it
-        if not root.xpath("//table") or "Nincs Megjeleníthető adat" in _text(root):
-            return rows
+    box = _by_class(root, "player-tabs")
+    if whole and not tabs and (not len(box[0]) if box else not root.xpath("//table")):
+        return rows
     _need(
         "tab-summary" in tabs and len(tabs) > 1 and tabs <= {*_CAREER_TABS, "tab-summary"},
         f"the career tabs changed: {sorted(tabs)}",
@@ -905,6 +905,7 @@ def _player_record(html: str, want: Row) -> dict[str, Any]:
     link = next(iter(club[0].xpath(".//a/@href")), "") if club else ""
     has_club = link and not re.search(r"/csapat/x\d{4}/\w+//$", link)
     ids = {"player_id": want["player_id"], "player_name": parts[0]}
+    whole = html.rstrip().endswith("</html>")
     bio = {
         **_season_ctx(want),
         **ids,
@@ -916,7 +917,7 @@ def _player_record(html: str, want: Row) -> dict[str, Any]:
         "position": meta.get("Poszt") if meta.get("Poszt") not in ("", "-") else None,
         "height_cm": _cell((meta.get("Magasság") or "").replace("cm", ""), _int, "height"),
     }
-    return {"player": [bio], "player_career": _career(root, {"league": want["league"], **ids})}
+    return {"player": [bio], "player_career": _career(root, {"league": want["league"], **ids}, whole)}
 
 
 _RECORDS = {

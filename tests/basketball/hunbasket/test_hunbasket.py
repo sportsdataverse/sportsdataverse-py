@@ -391,6 +391,12 @@ def test_roster_and_player(site):
     roster = hb.hunbasket_roster(season=2027, team_id=9003)
     assert roster.height == 14 and roster["player_id"].n_unique() == 14 and roster["height_cm"].min() > 170
     assert hb.hunbasket_roster(season=2009, team_id=9003)["height_cm"].null_count() == 18  # not filled in back then
+    page = re.sub(r">\s*1996\s*</td>", ">-000</td>", _text("team_x2627_9003.html"), count=1)  # a year the site lacks
+    site.pages["/csapat/x2627/hun/9003/-"] = page
+    assert (
+        hb.hunbasket_roster(season=2027, team_id=9003)["birth_year"].null_count()
+        == roster["birth_year"].null_count() + 1
+    )
     bio = hb.hunbasket_player(season=2018, player_id="A53266").row(0, named=True)
     assert (bio["birth_year"], bio["height_cm"], bio["team_id"], bio["nationality"]) == (1995, 195, 9002, "HUN")
     career = hb.hunbasket_player_career(season=2018, player_id="A53266")
@@ -412,17 +418,14 @@ def test_a_player_page_without_a_club_or_a_career(site):
     bio = hb.hunbasket_player(**args).row(0, named=True)
     assert (bio["team_id"], bio["team"], bio["birth_year"], bio["height_cm"]) == (None, None, None, 195)
     assert hb.hunbasket_player_career(**args).equals(career)
-    bare = re.sub(r"<table.*</table>", "", no_club, flags=re.S)
-    bare = re.sub(r'id="tab-', 'id="', bare)
-    for body in (bare, bare.replace("</body>", "<table><tr><td>Nincs Megjeleníthető adat</td></tr></table></body>")):
+    tabs, table = page.index('<div class="player-tabs">'), page.index("<table")
+    # an empty tab box below the season's tables, or no table at all
+    for body in (page[:tabs] + '<div class="player-tabs"></div></body></html>', page[:table] + "</body></html>"):
         site.pages[path] = body
         assert hb.hunbasket_player(**args).height == 1
         assert hb.hunbasket_player_career(**args).is_empty()
-    # tables that are not empty, or a career table without its tabs: the page changed
-    for body in (
-        bare.replace("</body>", "<table><tr><td>1</td></tr></table></body>"),
-        re.sub('id="tab-', 'id="', page),
-    ):
+    # a page that is cut off, one without the tab box, and one whose tabs have other ids
+    for body in (page[:table], page[:tabs], page[:tabs] + "</body></html>", page.replace('id="tab-', 'id="')):
         site.pages[path] = body
         with pytest.raises(AssetFetchError, match="career tabs changed"):
             hb.hunbasket_player_career(**args)

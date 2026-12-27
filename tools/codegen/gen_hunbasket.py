@@ -315,9 +315,9 @@ COLUMNS_BY: Dict[str, Dict[str, str]] = {
         "chart_player_id": "Player id in the chart; in some games another id of the same player.",
     },
     "player": {
-        "team_id": "Club id of the player in the season asked for. Null when the site names no club.",
-        "team": "Club name that season. Null when the site names no club.",
-        "team": "Club of the player in the season asked for.",
+        "team_id": "Club id of the player in the season asked for. Null when the page's header names no club; "
+        "hunbasket_player_career can still have it.",
+        "team": "Club of the player in the season asked for. Null when the page's header names no club.",
     },
     "player_career": {
         "season": "Season END year of the row (2026 = 2025-26).",
