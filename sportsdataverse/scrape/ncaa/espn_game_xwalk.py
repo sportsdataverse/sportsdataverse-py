@@ -356,8 +356,9 @@ def _match_finals(ncaa: pl.DataFrame, espn: pl.DataFrame, result: pl.DataFrame) 
     and when no other single game fits: ESPN's final is sometimes a typo, and a
     game in progress has none. Where only one team is the same (the opponent is
     not in Division I, or ESPN files it under a second id) the game must also be
-    within a day, because one team can win by the same score twice, and it never
-    replaces a game the tiers matched on both teams.
+    within a day, because one team can win by the same score twice, and such a
+    one-team match never replaces a game the tiers matched on both teams (another
+    game between the same two teams still can).
     """
     same = _team_finals(ncaa, "contest_id").join(
         _team_finals(espn, "espn_game_id"), on=["team", "points", "other_points"], suffix="_espn"
