@@ -1,0 +1,214 @@
+{
+ "encoding": "utf-8",
+ "version": "1.0",
+ "transactions": {
+  "transaction": [
+   {
+    "timestamp": "1600963620",
+    "type": "FREE_AGENT",
+    "franchise": "0009",
+    "transaction": "13794,|14095,"
+   },
+   {
+    "franchise": "0013",
+    "transaction": "11642,|13816,",
+    "type": "FREE_AGENT",
+    "timestamp": "1600898181"
+   },
+   {
+    "transaction": "13816,|",
+    "franchise": "0013",
+    "type": "FREE_AGENT",
+    "timestamp": "1600898082"
+   },
+   {
+    "type": "IR",
+    "activated": "",
+    "deactivated": "12658,",
+    "franchise": "0013",
+    "timestamp": "1600898018"
+   },
+   {
+    "timestamp": "1600879180",
+    "franchise": "0010",
+    "transaction": "13326,|",
+    "type": "FREE_AGENT"
+   },
+   {
+    "type": "FREE_AGENT",
+    "transaction": "13963,|",
+    "franchise": "0007",
+    "timestamp": "1600877358"
+   },
+   {
+    "type": "IR",
+    "franchise": "0007",
+    "activated": "",
+    "deactivated": "12188,",
+    "timestamp": "1600877320"
+   },
+   {
+    "timestamp": "1600876800",
+    "transaction": "",
+    "franchise": "",
+    "type": "UNLOCK_ALL_PLAYERS"
+   },
+   {
+    "transaction": "12213,|0.00|13194,",
+    "franchise": "0005",
+    "type": "BBID_WAIVER",
+    "timestamp": "1600876800"
+   },
+   {
+    "timestamp": "1600876800",
+    "franchise": "0002",
+    "transaction": "14552,|0.00|",
+    "type": "BBID_WAIVER"
+   },
+   {
+    "timestamp": "1600876800",
+    "type": "BBID_WAIVER",
+    "transaction": "14821,|10.00|14781,",
+    "franchise": "0014"
+   },
+   {
+    "type": "BBID_WAIVER",
+    "transaction": "13505,|11.00|",
+    "franchise": "0013",
+    "timestamp": "1600876800"
+   },
+   {
+    "timestamp": "1600876800",
+    "type": "BBID_WAIVER",
+    "transaction": "13638,|42.00|12317,",
+    "franchise": "0012"
+   },
+   {
+    "franchise": "0005",
+    "transaction": "12675,|50.00|12913,",
+    "type": "BBID_WAIVER",
+    "timestamp": "1600876800"
+   },
+   {
+    "transaction": "12623,|57.00|14342,",
+    "franchise": "0009",
+    "type": "BBID_WAIVER",
+    "timestamp": "1600876800"
+   },
+   {
+    "type": "BBID_AUTO_PROCESS_WAIVERS",
+    "franchise": "",
+    "transaction": "",
+    "timestamp": "1600876800"
+   },
+   {
+    "promoted": "13919,",
+    "timestamp": "1600864417",
+    "demoted": "14936,",
+    "franchise": "0006",
+    "type": "TAXI"
+   },
+   {
+    "demoted": "14801,14815,14848,",
+    "promoted": "14852,14112,14101,",
+    "timestamp": "1600861598",
+    "type": "TAXI",
+    "franchise": "0005"
+   },
+   {
+    "demoted": "14846,",
+    "timestamp": "1600833777",
+    "promoted": "",
+    "type": "TAXI",
+    "franchise": "0010"
+   },
+   {
+    "franchise": "0002",
+    "type": "TRADE",
+    "franchise2": "0006",
+    "franchise1_gave_up": "14113,",
+    "expires": "1601409600",
+    "franchise2_gave_up": "13157,FP_0006_2021_4,",
+    "timestamp": "1600807300",
+    "comments": ""
+   },
+   {
+    "timestamp": "1600803373",
+    "deactivated": "13604,",
+    "activated": "",
+    "franchise": "0013",
+    "type": "IR"
+   },
+   {
+    "type": "IR",
+    "franchise": "0003",
+    "activated": "10737,",
+    "deactivated": "13630,",
+    "timestamp": "1600782519"
+   },
+   {
+    "franchise": "",
+    "transaction": "",
+    "type": "LOCK_ALL_PLAYERS",
+    "timestamp": "1600621200"
+   },
+   {
+    "type": "FREE_AGENT",
+    "franchise": "0009",
+    "transaction": "13789,|",
+    "timestamp": "1600617391"
+   },
+   {
+    "franchise": "0006",
+    "type": "TAXI",
+    "timestamp": "1600616383",
+    "promoted": "14806,",
+    "demoted": "14939,"
+   },
+   {
+    "timestamp": "1600553510",
+    "type": "FREE_AGENT",
+    "transaction": "10983,|",
+    "franchise": "0008"
+   },
+   {
+    "franchise": "0008",
+    "activated": "13608,",
+    "deactivated": "13234,",
+    "type": "IR",
+    "timestamp": "1600553431"
+   },
+   {
+    "franchise": "0010",
+    "transaction": "14558,|",
+    "type": "FREE_AGENT",
+    "timestamp": "1600546974"
+   },
+   {
+    "timestamp": "1600546960",
+    "type": "FREE_AGENT",
+    "franchise": "0010",
+    "transaction": "14865,|"
+   },
+   {
+    "timestamp": "1600447264",
+    "franchise": "0013",
+    "transaction": "12639,|13505,",
+    "type": "FREE_AGENT"
+   },
+   {
+    "franchise": "",
+    "transaction": "",
+    "type": "BBID_AUTO_PROCESS_WAIVERS",
+    "timestamp": "1600444800"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "W": "3",
+  "TYPE": "transactions",
+  "JSON": "1"
+ }
+}

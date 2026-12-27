@@ -1,0 +1,129 @@
+{
+ "picks": [
+  {
+   "ownedBy": {
+    "id": 1373501,
+    "name": "Team 1373501"
+   },
+   "slot": {
+    "round": 1,
+    "slot": 12,
+    "overall": 12
+   },
+   "season": 2026
+  },
+  {
+   "ownedBy": {
+    "id": 1373501,
+    "name": "Team 1373501"
+   },
+   "slot": {
+    "round": 2,
+    "slot": 12,
+    "overall": 27
+   },
+   "season": 2026
+  },
+  {
+   "ownedBy": {
+    "id": 1373501,
+    "name": "Team 1373501"
+   },
+   "slot": {
+    "round": 3,
+    "slot": 12,
+    "overall": 42
+   },
+   "season": 2026
+  },
+  {
+   "ownedBy": {
+    "id": 1373501,
+    "name": "Team 1373501"
+   },
+   "slot": {
+    "round": 4,
+    "slot": 12,
+    "overall": 57
+   },
+   "season": 2026
+  },
+  {
+   "ownedBy": {
+    "id": 1373501,
+    "name": "Team 1373501"
+   },
+   "slot": {
+    "round": 5,
+    "slot": 12,
+    "overall": 72
+   },
+   "season": 2026
+  },
+  {
+   "ownedBy": {
+    "id": 1373501,
+    "name": "Team 1373501"
+   },
+   "slot": {
+    "round": 1,
+    "slot": 13,
+    "overall": 13
+   },
+   "season": 2027
+  },
+  {
+   "ownedBy": {
+    "id": 1373501,
+    "name": "Team 1373501"
+   },
+   "slot": {
+    "round": 2,
+    "slot": 13,
+    "overall": 29
+   },
+   "season": 2027
+  },
+  {
+   "ownedBy": {
+    "id": 1373501,
+    "name": "Team 1373501"
+   },
+   "slot": {
+    "round": 3,
+    "slot": 13,
+    "overall": 45
+   },
+   "season": 2027
+  },
+  {
+   "ownedBy": {
+    "id": 1373501,
+    "name": "Team 1373501"
+   },
+   "slot": {
+    "round": 4,
+    "slot": 13,
+    "overall": 61
+   },
+   "season": 2027
+  },
+  {
+   "ownedBy": {
+    "id": 1373501,
+    "name": "Team 1373501"
+   },
+   "slot": {
+    "round": 5,
+    "slot": 13,
+    "overall": 77
+   },
+   "season": 2027
+  }
+ ],
+ "_request": {
+  "league_id": "206154",
+  "team_id": "1373501",
+  "sport": "NFL"
+ }
+}

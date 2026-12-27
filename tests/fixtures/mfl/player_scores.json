@@ -1,0 +1,47 @@
+{
+ "encoding": "utf-8",
+ "playerScores": {
+  "week": "3",
+  "playerScore": [
+   {
+    "score": "49.00",
+    "id": "13116",
+    "week": "3",
+    "isAvailable": "0"
+   },
+   {
+    "isAvailable": "0",
+    "week": "3",
+    "id": "10703",
+    "score": "47.30"
+   },
+   {
+    "isAvailable": "0",
+    "week": "3",
+    "id": "13132",
+    "score": "41.20"
+   },
+   {
+    "score": "38.24",
+    "id": "13589",
+    "week": "3",
+    "isAvailable": "0"
+   },
+   {
+    "week": "3",
+    "isAvailable": "0",
+    "score": "35.80",
+    "id": "11182"
+   }
+  ]
+ },
+ "version": "1.0",
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "W": "3",
+  "COUNT": "5",
+  "TYPE": "playerScores",
+  "JSON": "1"
+ }
+}

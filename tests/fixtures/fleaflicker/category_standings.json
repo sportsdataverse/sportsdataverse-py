@@ -1,0 +1,3739 @@
+{
+ "divisions": [
+  {
+   "id": 60184,
+   "teams": [
+    {
+     "id": 124146,
+     "name": "Team 124146",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 1
+     },
+     "waiverPosition": 11,
+     "roto": {
+      "overallRank": 1,
+      "points": {
+       "value": 170.0,
+       "formatted": "170"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1709.0,
+         "formatted": "1,709"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 83.0,
+         "formatted": "83"
+        },
+        "rank": 3,
+        "rotoPoints": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 105.0,
+         "formatted": "105"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 3.8191373,
+         "formatted": "3.82"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.1718853,
+         "formatted": "1.17"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 92.0,
+         "formatted": "92"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 311.0,
+         "formatted": "311"
+        },
+        "rank": 3,
+        "rotoPoints": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1003.0,
+         "formatted": "1,003"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 903.0,
+         "formatted": "903"
+        },
+        "rank": 3,
+        "rotoPoints": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 107.0,
+         "formatted": "107"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 345.0631,
+         "formatted": ".345"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 11.0,
+         "formatted": "11"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 835.6228,
+         "formatted": ".836"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124185,
+     "name": "Team 124185",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 2
+     },
+     "waiverPosition": 7,
+     "roto": {
+      "overallRank": 2,
+      "points": {
+       "value": 150.0,
+       "formatted": "150"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1699.0,
+         "formatted": "1,699"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 58.0,
+         "formatted": "58"
+        },
+        "rank": 10,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 90.0,
+         "formatted": "90"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 10.5,
+         "formatted": "10.5"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 3.9260361,
+         "formatted": "3.93"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.255095,
+         "formatted": "1.26"
+        },
+        "rank": 7,
+        "rotoPoints": {
+         "value": 10.0,
+         "formatted": "10"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 90.0,
+         "formatted": "90"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 11.0,
+         "formatted": "11"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 322.0,
+         "formatted": "322"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 945.0,
+         "formatted": "945"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 14.5,
+         "formatted": "14.5"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 930.0,
+         "formatted": "930"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 90.0,
+         "formatted": "90"
+        },
+        "rank": 7,
+        "rotoPoints": {
+         "value": 10.0,
+         "formatted": "10"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 348.46402,
+         "formatted": ".348"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 848.03,
+         "formatted": ".848"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124153,
+     "name": "Team 124153",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 3
+     },
+     "waiverPosition": 6,
+     "roto": {
+      "overallRank": 3,
+      "points": {
+       "value": 134.0,
+       "formatted": "134"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1600.0,
+         "formatted": "1,600"
+        },
+        "rank": 3,
+        "rotoPoints": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 63.0,
+         "formatted": "63"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 77.0,
+         "formatted": "77"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 6.0,
+         "formatted": "6"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 4.3316154,
+         "formatted": "4.33"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.25028,
+         "formatted": "1.25"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 11.0,
+         "formatted": "11"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 89.0,
+         "formatted": "89"
+        },
+        "rank": 7,
+        "rotoPoints": {
+         "value": 10.0,
+         "formatted": "10"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 314.0,
+         "formatted": "314"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 914.0,
+         "formatted": "914"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 928.0,
+         "formatted": "928"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 93.0,
+         "formatted": "93"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 11.0,
+         "formatted": "11"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 349.68765,
+         "formatted": ".350"
+        },
+        "rank": 3,
+        "rotoPoints": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 844.25006,
+         "formatted": ".844"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124166,
+     "name": "Team 124166",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 4
+     },
+     "waiverPosition": 8,
+     "roto": {
+      "overallRank": 4,
+      "points": {
+       "value": 128.5,
+       "formatted": "128.5"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1578.0,
+         "formatted": "1,578"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 81.0,
+         "formatted": "81"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 101.0,
+         "formatted": "101"
+        },
+        "rank": 3,
+        "rotoPoints": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 3.9152994,
+         "formatted": "3.92"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.2405765,
+         "formatted": "1.24"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 86.0,
+         "formatted": "86"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 268.0,
+         "formatted": "268"
+        },
+        "rank": 7,
+        "rotoPoints": {
+         "value": 9.5,
+         "formatted": "9.5"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 945.0,
+         "formatted": "945"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 14.5,
+         "formatted": "14.5"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 830.0,
+         "formatted": "830"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 8.0,
+         "formatted": "8"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 62.0,
+         "formatted": "62"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 1.5,
+         "formatted": "1.5"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 347.2095,
+         "formatted": ".347"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 829.423,
+         "formatted": ".829"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 11.0,
+         "formatted": "11"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124224,
+     "name": "Team 124224",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 5
+     },
+     "waiverPosition": 4,
+     "roto": {
+      "overallRank": 5,
+      "points": {
+       "value": 123.5,
+       "formatted": "123.5"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1569.0,
+         "formatted": "1,569"
+        },
+        "rank": 7,
+        "rotoPoints": {
+         "value": 10.0,
+         "formatted": "10"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 80.0,
+         "formatted": "80"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 75.0,
+         "formatted": "75"
+        },
+        "rank": 12,
+        "rotoPoints": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 3.6613147,
+         "formatted": "3.66"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.1664135,
+         "formatted": "1.17"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 104.0,
+         "formatted": "104"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 244.0,
+         "formatted": "244"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 876.0,
+         "formatted": "876"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 8.5,
+         "formatted": "8.5"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 808.0,
+         "formatted": "808"
+        },
+        "rank": 12,
+        "rotoPoints": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 100.0,
+         "formatted": "100"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 344.34952,
+         "formatted": ".344"
+        },
+        "rank": 7,
+        "rotoPoints": {
+         "value": 10.0,
+         "formatted": "10"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 816.56665,
+         "formatted": ".817"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 8.0,
+         "formatted": "8"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124156,
+     "name": "Team 124156",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 6
+     },
+     "waiverPosition": 12,
+     "roto": {
+      "overallRank": 5,
+      "points": {
+       "value": 123.5,
+       "formatted": "123.5"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1464.0,
+         "formatted": "1,464"
+        },
+        "rank": 12,
+        "rotoPoints": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 20.0,
+         "formatted": "20"
+        },
+        "rank": 16,
+        "rotoPoints": {
+         "value": 1.0,
+         "formatted": "1"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 114.0,
+         "formatted": "114"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 4.0361156,
+         "formatted": "4.04"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 11.0,
+         "formatted": "11"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.1946902,
+         "formatted": "1.19"
+        },
+        "rank": 3,
+        "rotoPoints": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 91.0,
+         "formatted": "91"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 275.0,
+         "formatted": "275"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 11.0,
+         "formatted": "11"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 910.0,
+         "formatted": "910"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 11.5,
+         "formatted": "11.5"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 838.0,
+         "formatted": "838"
+        },
+        "rank": 7,
+        "rotoPoints": {
+         "value": 10.0,
+         "formatted": "10"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 105.0,
+         "formatted": "105"
+        },
+        "rank": 3,
+        "rotoPoints": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 338.8958,
+         "formatted": ".339"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 8.0,
+         "formatted": "8"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 823.07904,
+         "formatted": ".823"
+        },
+        "rank": 7,
+        "rotoPoints": {
+         "value": 10.0,
+         "formatted": "10"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124194,
+     "name": "Team 124194",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 7
+     },
+     "waiverPosition": 3,
+     "roto": {
+      "overallRank": 7,
+      "points": {
+       "value": 104.0,
+       "formatted": "104"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1065.0,
+         "formatted": "1,065"
+        },
+        "rank": 16,
+        "rotoPoints": {
+         "value": 1.0,
+         "formatted": "1"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 89.0,
+         "formatted": "89"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 100.0,
+         "formatted": "100"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 4.283963,
+         "formatted": "4.28"
+        },
+        "rank": 12,
+        "rotoPoints": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.3074566,
+         "formatted": "1.31"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 39.0,
+         "formatted": "39"
+        },
+        "rank": 16,
+        "rotoPoints": {
+         "value": 1.0,
+         "formatted": "1"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 304.0,
+         "formatted": "304"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 874.0,
+         "formatted": "874"
+        },
+        "rank": 10,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 863.0,
+         "formatted": "863"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 11.0,
+         "formatted": "11"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 64.0,
+         "formatted": "64"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 357.8503,
+         "formatted": ".358"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 858.3156,
+         "formatted": ".858"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124169,
+     "name": "Team 124169",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 8
+     },
+     "waiverPosition": 1,
+     "roto": {
+      "overallRank": 8,
+      "points": {
+       "value": 102.0,
+       "formatted": "102"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1572.0,
+         "formatted": "1,572"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 45.0,
+         "formatted": "45"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 69.0,
+         "formatted": "69"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 4.43241,
+         "formatted": "4.43"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.3219801,
+         "formatted": "1.32"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 86.0,
+         "formatted": "86"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 276.0,
+         "formatted": "276"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 879.0,
+         "formatted": "879"
+        },
+        "rank": 7,
+        "rotoPoints": {
+         "value": 10.0,
+         "formatted": "10"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 876.0,
+         "formatted": "876"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 96.0,
+         "formatted": "96"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 350.15314,
+         "formatted": ".350"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 844.32007,
+         "formatted": ".844"
+        },
+        "rank": 3,
+        "rotoPoints": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124151,
+     "name": "Team 124151",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 9
+     },
+     "waiverPosition": 14,
+     "roto": {
+      "overallRank": 9,
+      "points": {
+       "value": 93.0,
+       "formatted": "93"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1547.0,
+         "formatted": "1,547"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 8.0,
+         "formatted": "8"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 69.0,
+         "formatted": "69"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 10.5,
+         "formatted": "10.5"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 92.0,
+         "formatted": "92"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 12.0,
+         "formatted": "12"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 4.112426,
+         "formatted": "4.11"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.2656147,
+         "formatted": "1.27"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 8.0,
+         "formatted": "8"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 75.0,
+         "formatted": "75"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 268.0,
+         "formatted": "268"
+        },
+        "rank": 7,
+        "rotoPoints": {
+         "value": 9.5,
+         "formatted": "9.5"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 823.0,
+         "formatted": "823"
+        },
+        "rank": 12,
+        "rotoPoints": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 834.0,
+         "formatted": "834"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 82.0,
+         "formatted": "82"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 8.0,
+         "formatted": "8"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 331.83206,
+         "formatted": ".332"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 801.4778,
+         "formatted": ".801"
+        },
+        "rank": 10,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124162,
+     "name": "Team 124162",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 10
+     },
+     "waiverPosition": 10,
+     "roto": {
+      "overallRank": 10,
+      "points": {
+       "value": 92.5,
+       "formatted": "92.5"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1530.0,
+         "formatted": "1,530"
+        },
+        "rank": 10,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 61.0,
+         "formatted": "61"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 8.0,
+         "formatted": "8"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 86.0,
+         "formatted": "86"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 8.0,
+         "formatted": "8"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 4.132824,
+         "formatted": "4.13"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 8.0,
+         "formatted": "8"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.301384,
+         "formatted": "1.30"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 95.0,
+         "formatted": "95"
+        },
+        "rank": 3,
+        "rotoPoints": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 258.0,
+         "formatted": "258"
+        },
+        "rank": 10,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 876.0,
+         "formatted": "876"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 8.5,
+         "formatted": "8.5"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 826.0,
+         "formatted": "826"
+        },
+        "rank": 10,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 127.0,
+         "formatted": "127"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 322.98416,
+         "formatted": ".323"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 763.7703,
+         "formatted": ".764"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124189,
+     "name": "Team 124189",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 11
+     },
+     "waiverPosition": 16,
+     "roto": {
+      "overallRank": 11,
+      "points": {
+       "value": 90.0,
+       "formatted": "90"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1516.0,
+         "formatted": "1,516"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 6.0,
+         "formatted": "6"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 47.0,
+         "formatted": "47"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 78.0,
+         "formatted": "78"
+        },
+        "rank": 10,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 3.8984945,
+         "formatted": "3.90"
+        },
+        "rank": 3,
+        "rotoPoints": {
+         "value": 14.0,
+         "formatted": "14"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.2611771,
+         "formatted": "1.26"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 88.0,
+         "formatted": "88"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 263.0,
+         "formatted": "263"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 8.0,
+         "formatted": "8"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 833.0,
+         "formatted": "833"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 6.0,
+         "formatted": "6"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 816.0,
+         "formatted": "816"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 6.0,
+         "formatted": "6"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 77.0,
+         "formatted": "77"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 6.0,
+         "formatted": "6"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 338.7622,
+         "formatted": ".339"
+        },
+        "rank": 10,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 819.199,
+         "formatted": ".819"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124202,
+     "name": "Team 124202",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 12
+     },
+     "waiverPosition": 9,
+     "roto": {
+      "overallRank": 12,
+      "points": {
+       "value": 75.5,
+       "formatted": "75.5"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1252.0,
+         "formatted": "1,252"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 91.0,
+         "formatted": "91"
+        },
+        "rank": 1,
+        "rotoPoints": {
+         "value": 16.0,
+         "formatted": "16"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 53.0,
+         "formatted": "53"
+        },
+        "rank": 16,
+        "rotoPoints": {
+         "value": 1.0,
+         "formatted": "1"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 4.6842103,
+         "formatted": "4.68"
+        },
+        "rank": 16,
+        "rotoPoints": {
+         "value": 1.0,
+         "formatted": "1"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.3267543,
+         "formatted": "1.33"
+        },
+        "rank": 16,
+        "rotoPoints": {
+         "value": 1.0,
+         "formatted": "1"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 86.0,
+         "formatted": "86"
+        },
+        "rank": 9,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 250.0,
+         "formatted": "250"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 6.0,
+         "formatted": "6"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 910.0,
+         "formatted": "910"
+        },
+        "rank": 5,
+        "rotoPoints": {
+         "value": 11.5,
+         "formatted": "11.5"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 891.0,
+         "formatted": "891"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 70.0,
+         "formatted": "70"
+        },
+        "rank": 12,
+        "rotoPoints": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 331.93466,
+         "formatted": ".332"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 6.0,
+         "formatted": "6"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 799.96704,
+         "formatted": ".800"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 6.0,
+         "formatted": "6"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124188,
+     "name": "Team 124188",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 13
+     },
+     "waiverPosition": 2,
+     "roto": {
+      "overallRank": 13,
+      "points": {
+       "value": 74.5,
+       "formatted": "74.5"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1571.0,
+         "formatted": "1,571"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 11.0,
+         "formatted": "11"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 54.0,
+         "formatted": "54"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 5.5,
+         "formatted": "5.5"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 89.0,
+         "formatted": "89"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 4.0515976,
+         "formatted": "4.05"
+        },
+        "rank": 7,
+        "rotoPoints": {
+         "value": 10.0,
+         "formatted": "10"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.2092308,
+         "formatted": "1.21"
+        },
+        "rank": 4,
+        "rotoPoints": {
+         "value": 13.0,
+         "formatted": "13"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 81.0,
+         "formatted": "81"
+        },
+        "rank": 12,
+        "rotoPoints": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 243.0,
+         "formatted": "243"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 756.0,
+         "formatted": "756"
+        },
+        "rank": 16,
+        "rotoPoints": {
+         "value": 1.0,
+         "formatted": "1"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 768.0,
+         "formatted": "768"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 86.0,
+         "formatted": "86"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 326.2083,
+         "formatted": ".326"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 759.0631,
+         "formatted": ".759"
+        },
+        "rank": 16,
+        "rotoPoints": {
+         "value": 1.0,
+         "formatted": "1"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124164,
+     "name": "Team 124164",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 14
+     },
+     "waiverPosition": 5,
+     "roto": {
+      "overallRank": 14,
+      "points": {
+       "value": 66.5,
+       "formatted": "66.5"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1424.0,
+         "formatted": "1,424"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 69.0,
+         "formatted": "69"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 10.5,
+         "formatted": "10.5"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 73.0,
+         "formatted": "73"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 4.1925817,
+         "formatted": "4.19"
+        },
+        "rank": 10,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.2881391,
+         "formatted": "1.29"
+        },
+        "rank": 12,
+        "rotoPoints": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 102.0,
+         "formatted": "102"
+        },
+        "rank": 2,
+        "rotoPoints": {
+         "value": 15.0,
+         "formatted": "15"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 236.0,
+         "formatted": "236"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 1.5,
+         "formatted": "1.5"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 809.0,
+         "formatted": "809"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 733.0,
+         "formatted": "733"
+        },
+        "rank": 16,
+        "rotoPoints": {
+         "value": 1.0,
+         "formatted": "1"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 62.0,
+         "formatted": "62"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 1.5,
+         "formatted": "1.5"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 339.2945,
+         "formatted": ".339"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 799.12415,
+         "formatted": ".799"
+        },
+        "rank": 12,
+        "rotoPoints": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124179,
+     "name": "Team 124179",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 15
+     },
+     "waiverPosition": 13,
+     "roto": {
+      "overallRank": 15,
+      "points": {
+       "value": 56.0,
+       "formatted": "56"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1450.0,
+         "formatted": "1,450"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 53.0,
+         "formatted": "53"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 90.0,
+         "formatted": "90"
+        },
+        "rank": 6,
+        "rotoPoints": {
+         "value": 10.5,
+         "formatted": "10.5"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 4.2532334,
+         "formatted": "4.25"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 6.0,
+         "formatted": "6"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.2858251,
+         "formatted": "1.29"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 6.0,
+         "formatted": "6"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 73.0,
+         "formatted": "73"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 236.0,
+         "formatted": "236"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 1.5,
+         "formatted": "1.5"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 804.0,
+         "formatted": "804"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 756.0,
+         "formatted": "756"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 81.0,
+         "formatted": "81"
+        },
+        "rank": 10,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 331.89798,
+         "formatted": ".332"
+        },
+        "rank": 12,
+        "rotoPoints": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 785.4774,
+         "formatted": ".785"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 124304,
+     "name": "Team 124304",
+     "sport": "MLB",
+     "recordOverall": {
+      "rank": 16
+     },
+     "waiverPosition": 15,
+     "roto": {
+      "overallRank": 16,
+      "points": {
+       "value": 48.5,
+       "formatted": "48.5"
+      },
+      "statValues": [
+       {
+        "category": {
+         "id": 34,
+         "abbreviation": "SO",
+         "nameSingular": "Strikeout",
+         "namePlural": "Strikeouts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 1562.0,
+         "formatted": "1,562"
+        },
+        "rank": 8,
+        "rotoPoints": {
+         "value": 9.0,
+         "formatted": "9"
+        }
+       },
+       {
+        "category": {
+         "id": 26,
+         "abbreviation": "SV",
+         "nameSingular": "Save",
+         "namePlural": "Saves",
+         "isAddable": true
+        },
+        "value": {
+         "value": 54.0,
+         "formatted": "54"
+        },
+        "rank": 11,
+        "rotoPoints": {
+         "value": 5.5,
+         "formatted": "5.5"
+        }
+       },
+       {
+        "category": {
+         "id": 25,
+         "abbreviation": "HD",
+         "nameSingular": "Hold",
+         "namePlural": "Holds",
+         "isAddable": true
+        },
+        "value": {
+         "value": 72.0,
+         "formatted": "72"
+        },
+        "rank": 14,
+        "rotoPoints": {
+         "value": 3.0,
+         "formatted": "3"
+        }
+       },
+       {
+        "category": {
+         "id": 47,
+         "abbreviation": "ERA",
+         "nameSingular": "Earned Run Average",
+         "namePlural": "Earned Run Average",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 4.3254533,
+         "formatted": "4.33"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       },
+       {
+        "category": {
+         "id": 49,
+         "abbreviation": "WHP",
+         "nameSingular": "Walks Plus Hits Per Inning Pitched",
+         "namePlural": "Walks Plus Hits Per Inning Pitched",
+         "lowerIsBetter": true
+        },
+        "value": {
+         "value": 1.2689924,
+         "formatted": "1.27"
+        },
+        "rank": 10,
+        "rotoPoints": {
+         "value": 7.0,
+         "formatted": "7"
+        }
+       },
+       {
+        "category": {
+         "id": 59,
+         "abbreviation": "QS",
+         "nameSingular": "Quality Start",
+         "namePlural": "Quality Starts",
+         "isAddable": true
+        },
+        "value": {
+         "value": 76.0,
+         "formatted": "76"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       },
+       {
+        "category": {
+         "id": 7,
+         "abbreviation": "HR",
+         "nameSingular": "Home Run",
+         "namePlural": "Home Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 246.0,
+         "formatted": "246"
+        },
+        "rank": 12,
+        "rotoPoints": {
+         "value": 5.0,
+         "formatted": "5"
+        }
+       },
+       {
+        "category": {
+         "id": 2,
+         "abbreviation": "R",
+         "nameSingular": "Run",
+         "namePlural": "Runs",
+         "isAddable": true
+        },
+        "value": {
+         "value": 792.0,
+         "formatted": "792"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       },
+       {
+        "category": {
+         "id": 10,
+         "abbreviation": "RBI",
+         "nameSingular": "Run Batted In",
+         "namePlural": "Runs Batted In",
+         "isAddable": true
+        },
+        "value": {
+         "value": 739.0,
+         "formatted": "739"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       },
+       {
+        "category": {
+         "id": 8,
+         "abbreviation": "SB",
+         "nameSingular": "Stolen Base",
+         "namePlural": "Stolen Bases",
+         "isAddable": true
+        },
+        "value": {
+         "value": 69.0,
+         "formatted": "69"
+        },
+        "rank": 13,
+        "rotoPoints": {
+         "value": 4.0,
+         "formatted": "4"
+        }
+       },
+       {
+        "category": {
+         "id": 21,
+         "abbreviation": "OBP",
+         "nameSingular": "On Base Percentage",
+         "namePlural": "On Base Percentage"
+        },
+        "value": {
+         "value": 319.60815,
+         "formatted": ".320"
+        },
+        "rank": 16,
+        "rotoPoints": {
+         "value": 1.0,
+         "formatted": "1"
+        }
+       },
+       {
+        "category": {
+         "id": 51,
+         "abbreviation": "OPS",
+         "nameSingular": "On Base Plus Slugging",
+         "namePlural": "On Base Plus Slugging"
+        },
+        "value": {
+         "value": 763.3777,
+         "formatted": ".763"
+        },
+        "rank": 15,
+        "rotoPoints": {
+         "value": 2.0,
+         "formatted": "2"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "season": 2019,
+ "league": {
+  "id": 21579,
+  "name": "League 21579",
+  "sport": "MLB",
+  "type": "ROTO_TOTAL",
+  "singleDivision": true,
+  "size": 16,
+  "capacity": 16,
+  "initials": "TS",
+  "description": "16-Team Redraft",
+  "draftSecondsPerSelection": 60
+ },
+ "_request": {
+  "league_id": "21579",
+  "sport": "MLB",
+  "season": "2019"
+ }
+}

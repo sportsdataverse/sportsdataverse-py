@@ -1,0 +1,158 @@
+{
+ "version": "1.0",
+ "encoding": "utf-8",
+ "league": {
+  "nflPoolStartWeek": "1",
+  "bbidTiebreaker": "TURN",
+  "mobileAlerts": "",
+  "bestLineup": "No",
+  "startWeek": "1",
+  "bbidConditional": "No",
+  "name": "League 54040",
+  "playerLimitUnit": "LEAGUE",
+  "maxWaiverRounds": "8",
+  "taxiSquad": "3",
+  "loadRosters": "email_draft",
+  "usesSalaries": "0",
+  "h2h": "YES",
+  "endWeek": "16",
+  "nflPoolEndWeek": "16",
+  "rosterSize": "30",
+  "survivorPool": "Yes",
+  "currentWaiverType": "BBID",
+  "usesContractYear": "0",
+  "lastRegularSeasonWeek": "16",
+  "draft_kind": "email",
+  "defaultTradeExpirationDays": "7",
+  "franchises": {
+   "count": "14",
+   "franchise": [
+    {
+     "id": "0001",
+     "bbidAvailableBalance": "159.00",
+     "waiverSortOrder": "1",
+     "name": "Franchise 0001"
+    },
+    {
+     "waiverSortOrder": "7",
+     "id": "0002",
+     "name": "Franchise 0002",
+     "bbidAvailableBalance": "99.00"
+    },
+    {
+     "bbidAvailableBalance": "50.00",
+     "id": "0003",
+     "name": "Franchise 0003",
+     "waiverSortOrder": "6"
+    },
+    {
+     "id": "0004",
+     "bbidAvailableBalance": "0.00",
+     "name": "Franchise 0004",
+     "waiverSortOrder": "5"
+    },
+    {
+     "name": "Franchise 0005",
+     "waiverSortOrder": "4",
+     "id": "0005",
+     "bbidAvailableBalance": "84.00"
+    },
+    {
+     "waiverSortOrder": "10",
+     "name": "Franchise 0006",
+     "id": "0006",
+     "bbidAvailableBalance": "87.00"
+    },
+    {
+     "name": "Franchise 0007",
+     "bbidAvailableBalance": "40.00",
+     "waiverSortOrder": "8",
+     "id": "0007"
+    },
+    {
+     "id": "0008",
+     "bbidAvailableBalance": "0.00",
+     "waiverSortOrder": "9",
+     "name": "Franchise 0008"
+    },
+    {
+     "name": "Franchise 0009",
+     "waiverSortOrder": "13",
+     "id": "0009",
+     "bbidAvailableBalance": "81.00"
+    },
+    {
+     "name": "Franchise 0010",
+     "bbidAvailableBalance": "0.00",
+     "waiverSortOrder": "12",
+     "id": "0010"
+    },
+    {
+     "waiverSortOrder": "11",
+     "name": "Franchise 0011",
+     "id": "0011",
+     "bbidAvailableBalance": "173.00"
+    },
+    {
+     "id": "0012",
+     "waiverSortOrder": "3",
+     "bbidAvailableBalance": "0.00",
+     "name": "Franchise 0012"
+    },
+    {
+     "id": "0013",
+     "bbidAvailableBalance": "0.00",
+     "name": "Franchise 0013",
+     "waiverSortOrder": "2"
+    },
+    {
+     "name": "Franchise 0014",
+     "bbidAvailableBalance": "0.00",
+     "waiverSortOrder": "14",
+     "id": "0014"
+    }
+   ]
+  },
+  "bbidSeasonLimit": "200",
+  "draftTimer": "ON",
+  "standingsSort": "PCT,PTS,",
+  "injuredReserve": "8",
+  "precision": "2",
+  "draftLimitHours": "12:00",
+  "survivorPoolStartWeek": "1",
+  "rostersPerPlayer": "1",
+  "lockout": "No",
+  "bbidIncrement": "1",
+  "survivorPoolEndWeek": "16",
+  "starters": {
+   "position": [
+    {
+     "limit": "1",
+     "name": "QB"
+    },
+    {
+     "name": "RB",
+     "limit": "1-6"
+    },
+    {
+     "name": "WR",
+     "limit": "1-6"
+    },
+    {
+     "limit": "1-6",
+     "name": "TE"
+    }
+   ],
+   "count": "9"
+  },
+  "nflPoolType": "Confidence",
+  "id": "54040",
+  "draftPlayerPool": "Both"
+ },
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "TYPE": "league",
+  "JSON": "1"
+ }
+}

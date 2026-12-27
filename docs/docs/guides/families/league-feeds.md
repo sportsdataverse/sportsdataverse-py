@@ -2,7 +2,7 @@
 title: Tennis, motorsport, fighting and more
 sidebar_label: League and tour feeds
 sidebar_position: 5
-description: "The leagues' and tours' own feeds in sportsdataverse-py: tennis, NASCAR, UFC, rugby, AFL, cricket, golf, lacrosse, volleyball and more, with their limits, credits and seasons."
+description: "The leagues' and tours' own feeds in sportsdataverse-py: tennis, NASCAR, UFC, rugby, AFL, cricket, golf, lacrosse, volleyball, sumo, ultimate, fantasy leagues and more, with their limits, credits and seasons."
 ---
 
 # Tennis, motorsport, fighting and more
@@ -34,6 +34,10 @@ the most time.
 | NCAA sports | `sportsdataverse.providers.ncaa_gql` | see each sport | `ncaa_gql_*`: the scoreboards on ncaa.com | [Volleyball, netball and NCAA](../../tutorials/39_volleyball_netball_ncaa_intro.md) |
 | Women's baseball | `sportsdataverse.baseball.wpbl` | none | `wpbl_*`: schedule, box scores, every play and pitch | none yet |
 | 3-on-3 basketball | `sportsdataverse.basketball.unrivaled` | none | `unrivaled_*`: schedule, box scores, plays | [Unrivaled](../../tutorials/40_unrivaled_intro.md) |
+| Formula 1 | `sportsdataverse.f1` | see motorsport | `openf1_*`: laps, stints, pit stops, positions, telemetry, weather | none yet |
+| Sumo | `sportsdataverse.sumo` | none | `sumo_*`: tournaments, banzuke, bouts, wrestlers | none yet |
+| Ultimate | `sportsdataverse.ultimate` | none | `ufa_*`: games, every throw, player statistics | none yet |
+| Fantasy leagues | `sportsdataverse.providers.myfantasyleague`, `.fleaflicker` | see [ESPN Fantasy](../../espn_fantasy/index.md) | `mfl_*`, `fleaflicker_*`: public leagues' rosters, scores, trades, drafts | none yet |
 
 None of them needs a key. The [Data sources table](../../intro.md#supported-leagues-and-data-sources)
 counts the functions in each.
@@ -64,6 +68,8 @@ when you run a function, and publishes no release files from them, which means t
 - Boxerbook allows 60 requests a minute and 50 a day from one address, then answers 429.
 - Squiggle is run by one person, who asks callers to identify themselves and not to fetch the same
   thing twice. Pass `headers={"User-Agent": "your app, your contact"}`.
+- MyFantasyLeague asks for a second between requests and for no retry after a 429, and bars collecting leagues in
+  bulk. The functions keep to both. Read your own league, or one you were given the id of.
 - Read the league's terms before you republish its data.
 - An undocumented route can change without notice. `AssetFetchError` means the request failed.
   A `SchemaDriftWarning` means the answer came back in a new shape.
@@ -79,6 +85,8 @@ download whole sets and share what you build. Name Cricsheet as the source.
 | Boxerbook | "Data from Boxerbook", with a link to [boxerbook.com](https://boxerbook.com) |
 | World Amateur Golf Ranking | A credit to WAGR. Its terms also bar changing the ranking or building another ranking from it |
 | Cricsheet | Cricsheet's name, under its open license |
+| Sumo-API | "Sumo data provided by Sumo-API", with a link to [sumo-api.com](https://www.sumo-api.com) |
+| OpenF1 | OpenF1's name with a link to [openf1.org](https://openf1.org), under CC BY-NC-SA 4.0: no commercial use, and what you build from it keeps the license |
 
 Open Boxing's data is under the MIT license.
 
@@ -93,6 +101,9 @@ A season is a calendar year in most of these sports. The exceptions:
 | `dpworld_*` | No argument: you get the current season, which is named for the year it **ends** in |
 | `unrivaled_*` | The year it is played in: `2026` is January to March 2026 |
 | `wpbl_*` | An id, one for the regular season and one for the playoffs: `wpbl_seasons()`. `wpbl_schedule()` and `wpbl_teams()` cover every season without one |
+| `mfl_*`, `fleaflicker_*` | The year the NFL season **starts** in: `2026` runs into January 2027 |
+| `sumo_*` | No season: a tournament is its year and month, `"202611"` |
+| `openf1_*` | `year` for the season, then `session_key` from `openf1_sessions()`. Data starts in 2023 |
 | `motogp_*`, `afl_*`, `champion_data_*` | An id, not a year. Look it up with `motogp_seasons()`, `afl_seasons()` or `champion_data_competitions()` |
 
 ## Traps

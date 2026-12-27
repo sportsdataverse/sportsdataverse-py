@@ -1,0 +1,830 @@
+{
+ "divisions": [
+  {
+   "id": 606681,
+   "name": "Division 606681",
+   "teams": [
+    {
+     "id": 1373501,
+     "name": "Team 1373501",
+     "recordOverall": {
+      "wins": 6,
+      "losses": 7,
+      "winPercentage": {
+       "value": 0.46153846,
+       "formatted": ".462"
+      },
+      "rank": 4,
+      "formatted": "6-7"
+     },
+     "recordDivision": {
+      "wins": 3,
+      "losses": 3,
+      "winPercentage": {
+       "value": 0.5,
+       "formatted": ".500"
+      },
+      "rank": 1,
+      "formatted": "3-3"
+     },
+     "recordPostseason": {
+      "losses": 1,
+      "winPercentage": {
+       "formatted": ".000"
+      },
+      "rank": 4,
+      "formatted": "0-1"
+     },
+     "pointsFor": {
+      "value": 1323.95,
+      "formatted": "1,323.95"
+     },
+     "pointsAgainst": {
+      "value": 1444.33,
+      "formatted": "1,444.33"
+     },
+     "streak": {
+      "value": -2.0,
+      "formatted": "L2"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1371776,
+     "name": "Team 1371776",
+     "recordOverall": {
+      "wins": 5,
+      "losses": 8,
+      "winPercentage": {
+       "value": 0.3846154,
+       "formatted": ".385"
+      },
+      "rank": 11,
+      "formatted": "5-8"
+     },
+     "recordDivision": {
+      "wins": 4,
+      "losses": 2,
+      "winPercentage": {
+       "value": 0.6666667,
+       "formatted": ".667"
+      },
+      "rank": 2,
+      "formatted": "4-2"
+     },
+     "recordPostseason": {
+      "losses": 1,
+      "winPercentage": {
+       "formatted": ".000"
+      },
+      "rank": 11,
+      "formatted": "0-1"
+     },
+     "pointsFor": {
+      "value": 1379.9,
+      "formatted": "1,379.9"
+     },
+     "pointsAgainst": {
+      "value": 1503.94,
+      "formatted": "1,503.94"
+     },
+     "streak": {
+      "value": -1.0,
+      "formatted": "L1"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1373973,
+     "name": "Team 1373973",
+     "recordOverall": {
+      "wins": 4,
+      "losses": 9,
+      "winPercentage": {
+       "value": 0.30769232,
+       "formatted": ".308"
+      },
+      "rank": 13,
+      "formatted": "4-9"
+     },
+     "recordDivision": {
+      "wins": 3,
+      "losses": 3,
+      "winPercentage": {
+       "value": 0.5,
+       "formatted": ".500"
+      },
+      "rank": 3,
+      "formatted": "3-3"
+     },
+     "recordPostseason": {
+      "wins": 2,
+      "winPercentage": {
+       "value": 1.0,
+       "formatted": "1.000"
+      },
+      "rank": 13,
+      "formatted": "2-0"
+     },
+     "pointsFor": {
+      "value": 1436.08,
+      "formatted": "1,436.08"
+     },
+     "pointsAgainst": {
+      "value": 1634.71,
+      "formatted": "1,634.71"
+     },
+     "streak": {
+      "value": 3.0,
+      "formatted": "W3"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1373991,
+     "name": "Team 1373991",
+     "recordOverall": {
+      "wins": 4,
+      "losses": 9,
+      "winPercentage": {
+       "value": 0.30769232,
+       "formatted": ".308"
+      },
+      "rank": 14,
+      "formatted": "4-9"
+     },
+     "recordDivision": {
+      "wins": 2,
+      "losses": 4,
+      "winPercentage": {
+       "value": 0.33333334,
+       "formatted": ".333"
+      },
+      "rank": 4,
+      "formatted": "2-4"
+     },
+     "recordPostseason": {
+      "wins": 1,
+      "losses": 1,
+      "winPercentage": {
+       "value": 0.5,
+       "formatted": ".500"
+      },
+      "rank": 14,
+      "formatted": "1-1"
+     },
+     "pointsFor": {
+      "value": 1293.36,
+      "formatted": "1,293.36"
+     },
+     "pointsAgainst": {
+      "value": 1583.49,
+      "formatted": "1,583.49"
+     },
+     "streak": {
+      "value": 1.0,
+      "formatted": "W1"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    }
+   ]
+  },
+  {
+   "id": 606682,
+   "name": "Division 606682",
+   "teams": [
+    {
+     "id": 1373475,
+     "name": "Team 1373475",
+     "recordOverall": {
+      "wins": 11,
+      "losses": 2,
+      "winPercentage": {
+       "value": 0.84615386,
+       "formatted": ".846"
+      },
+      "rank": 2,
+      "formatted": "11-2"
+     },
+     "recordDivision": {
+      "wins": 4,
+      "losses": 2,
+      "winPercentage": {
+       "value": 0.6666667,
+       "formatted": ".667"
+      },
+      "rank": 1,
+      "formatted": "4-2"
+     },
+     "recordPostseason": {
+      "wins": 1,
+      "losses": 1,
+      "winPercentage": {
+       "value": 0.5,
+       "formatted": ".500"
+      },
+      "rank": 1,
+      "formatted": "1-1"
+     },
+     "pointsFor": {
+      "value": 2305.65,
+      "formatted": "2,305.65"
+     },
+     "pointsAgainst": {
+      "value": 1859.69,
+      "formatted": "1,859.69"
+     },
+     "streak": {
+      "value": -1.0,
+      "formatted": "L1"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1373480,
+     "name": "Team 1373480",
+     "recordOverall": {
+      "wins": 9,
+      "losses": 4,
+      "winPercentage": {
+       "value": 0.6923077,
+       "formatted": ".692"
+      },
+      "rank": 6,
+      "formatted": "9-4"
+     },
+     "recordDivision": {
+      "wins": 4,
+      "losses": 2,
+      "winPercentage": {
+       "value": 0.6666667,
+       "formatted": ".667"
+      },
+      "rank": 2,
+      "formatted": "4-2"
+     },
+     "recordPostseason": {
+      "losses": 1,
+      "winPercentage": {
+       "formatted": ".000"
+      },
+      "rank": 6,
+      "formatted": "0-1"
+     },
+     "pointsFor": {
+      "value": 1856.02,
+      "formatted": "1,856.02"
+     },
+     "pointsAgainst": {
+      "value": 1760.17,
+      "formatted": "1,760.17"
+     },
+     "streak": {
+      "value": -1.0,
+      "formatted": "L1"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1374252,
+     "name": "Team 1374252",
+     "recordOverall": {
+      "wins": 7,
+      "losses": 6,
+      "winPercentage": {
+       "value": 0.53846157,
+       "formatted": ".538"
+      },
+      "rank": 7,
+      "formatted": "7-6"
+     },
+     "recordDivision": {
+      "wins": 2,
+      "losses": 4,
+      "winPercentage": {
+       "value": 0.33333334,
+       "formatted": ".333"
+      },
+      "rank": 3,
+      "formatted": "2-4"
+     },
+     "recordPostseason": {
+      "wins": 2,
+      "winPercentage": {
+       "value": 1.0,
+       "formatted": "1.000"
+      },
+      "rank": 7,
+      "formatted": "2-0"
+     },
+     "pointsFor": {
+      "value": 2168.25,
+      "formatted": "2,168.25"
+     },
+     "pointsAgainst": {
+      "value": 1842.15,
+      "formatted": "1,842.15"
+     },
+     "streak": {
+      "value": 2.0,
+      "formatted": "W2"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1374255,
+     "name": "Team 1374255",
+     "recordOverall": {
+      "wins": 7,
+      "losses": 6,
+      "winPercentage": {
+       "value": 0.53846157,
+       "formatted": ".538"
+      },
+      "rank": 8,
+      "formatted": "7-6"
+     },
+     "recordDivision": {
+      "wins": 2,
+      "losses": 4,
+      "winPercentage": {
+       "value": 0.33333334,
+       "formatted": ".333"
+      },
+      "rank": 4,
+      "formatted": "2-4"
+     },
+     "recordPostseason": {
+      "wins": 1,
+      "losses": 1,
+      "winPercentage": {
+       "value": 0.5,
+       "formatted": ".500"
+      },
+      "rank": 8,
+      "formatted": "1-1"
+     },
+     "pointsFor": {
+      "value": 2127.03,
+      "formatted": "2,127.03"
+     },
+     "pointsAgainst": {
+      "value": 2107.73,
+      "formatted": "2,107.73"
+     },
+     "streak": {
+      "value": -1.0,
+      "formatted": "L1"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    }
+   ]
+  },
+  {
+   "id": 606683,
+   "name": "Division 606683",
+   "teams": [
+    {
+     "id": 1374271,
+     "name": "Team 1374271",
+     "recordOverall": {
+      "wins": 10,
+      "losses": 3,
+      "winPercentage": {
+       "value": 0.7692308,
+       "formatted": ".769"
+      },
+      "rank": 3,
+      "formatted": "10-3"
+     },
+     "recordDivision": {
+      "wins": 6,
+      "winPercentage": {
+       "value": 1.0,
+       "formatted": "1.000"
+      },
+      "rank": 1,
+      "formatted": "6-0"
+     },
+     "recordPostseason": {
+      "wins": 2,
+      "losses": 1,
+      "winPercentage": {
+       "value": 0.6666667,
+       "formatted": ".667"
+      },
+      "rank": 3,
+      "formatted": "2-1"
+     },
+     "pointsFor": {
+      "value": 2191.73,
+      "formatted": "2,191.73"
+     },
+     "pointsAgainst": {
+      "value": 1660.24,
+      "formatted": "1,660.24"
+     },
+     "streak": {
+      "value": 1.0,
+      "formatted": "W1"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1373970,
+     "name": "Team 1373970",
+     "recordOverall": {
+      "wins": 9,
+      "losses": 4,
+      "winPercentage": {
+       "value": 0.6923077,
+       "formatted": ".692"
+      },
+      "rank": 5,
+      "formatted": "9-4"
+     },
+     "recordDivision": {
+      "wins": 4,
+      "losses": 2,
+      "winPercentage": {
+       "value": 0.6666667,
+       "formatted": ".667"
+      },
+      "rank": 2,
+      "formatted": "4-2"
+     },
+     "recordPostseason": {
+      "wins": 1,
+      "losses": 2,
+      "winPercentage": {
+       "value": 0.33333334,
+       "formatted": ".333"
+      },
+      "rank": 5,
+      "formatted": "1-2"
+     },
+     "pointsFor": {
+      "value": 1960.11,
+      "formatted": "1,960.11"
+     },
+     "pointsAgainst": {
+      "value": 1805.74,
+      "formatted": "1,805.74"
+     },
+     "streak": {
+      "value": -2.0,
+      "formatted": "L2"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1373993,
+     "name": "Team 1373993",
+     "recordOverall": {
+      "wins": 6,
+      "losses": 7,
+      "winPercentage": {
+       "value": 0.46153846,
+       "formatted": ".462"
+      },
+      "rank": 10,
+      "formatted": "6-7"
+     },
+     "recordDivision": {
+      "wins": 1,
+      "losses": 5,
+      "winPercentage": {
+       "value": 0.16666667,
+       "formatted": ".167"
+      },
+      "rank": 3,
+      "formatted": "1-5"
+     },
+     "recordPostseason": {
+      "wins": 1,
+      "losses": 2,
+      "winPercentage": {
+       "value": 0.33333334,
+       "formatted": ".333"
+      },
+      "rank": 10,
+      "formatted": "1-2"
+     },
+     "pointsFor": {
+      "value": 1483.75,
+      "formatted": "1,483.75"
+     },
+     "pointsAgainst": {
+      "value": 1721.27,
+      "formatted": "1,721.27"
+     },
+     "streak": {
+      "value": -2.0,
+      "formatted": "L2"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1374315,
+     "name": "Team 1374315",
+     "recordOverall": {
+      "wins": 2,
+      "losses": 11,
+      "winPercentage": {
+       "value": 0.15384616,
+       "formatted": ".154"
+      },
+      "rank": 16,
+      "formatted": "2-11"
+     },
+     "recordDivision": {
+      "wins": 1,
+      "losses": 5,
+      "winPercentage": {
+       "value": 0.16666667,
+       "formatted": ".167"
+      },
+      "rank": 4,
+      "formatted": "1-5"
+     },
+     "recordPostseason": {
+      "losses": 2,
+      "winPercentage": {
+       "formatted": ".000"
+      },
+      "rank": 16,
+      "formatted": "0-2"
+     },
+     "pointsFor": {
+      "value": 1392.48,
+      "formatted": "1,392.48"
+     },
+     "pointsAgainst": {
+      "value": 1948.06,
+      "formatted": "1,948.06"
+     },
+     "streak": {
+      "value": -3.0,
+      "formatted": "L3"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    }
+   ]
+  },
+  {
+   "id": 606684,
+   "name": "Division 606684",
+   "teams": [
+    {
+     "id": 1373393,
+     "name": "Team 1373393",
+     "recordOverall": {
+      "wins": 11,
+      "losses": 2,
+      "winPercentage": {
+       "value": 0.84615386,
+       "formatted": ".846"
+      },
+      "rank": 1,
+      "formatted": "11-2"
+     },
+     "recordDivision": {
+      "wins": 6,
+      "winPercentage": {
+       "value": 1.0,
+       "formatted": "1.000"
+      },
+      "rank": 1,
+      "formatted": "6-0"
+     },
+     "recordPostseason": {
+      "wins": 2,
+      "winPercentage": {
+       "value": 1.0,
+       "formatted": "1.000"
+      },
+      "rank": 2,
+      "formatted": "2-0"
+     },
+     "pointsFor": {
+      "value": 2063.12,
+      "formatted": "2,063.12"
+     },
+     "pointsAgainst": {
+      "value": 1513.62,
+      "formatted": "1,513.62"
+     },
+     "streak": {
+      "value": 7.0,
+      "formatted": "W7"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1373535,
+     "name": "Team 1373535",
+     "recordOverall": {
+      "wins": 6,
+      "losses": 7,
+      "winPercentage": {
+       "value": 0.46153846,
+       "formatted": ".462"
+      },
+      "rank": 9,
+      "formatted": "6-7"
+     },
+     "recordDivision": {
+      "wins": 4,
+      "losses": 2,
+      "winPercentage": {
+       "value": 0.6666667,
+       "formatted": ".667"
+      },
+      "rank": 2,
+      "formatted": "4-2"
+     },
+     "recordPostseason": {
+      "losses": 1,
+      "winPercentage": {
+       "formatted": ".000"
+      },
+      "rank": 9,
+      "formatted": "0-1"
+     },
+     "pointsFor": {
+      "value": 1676.93,
+      "formatted": "1,676.93"
+     },
+     "pointsAgainst": {
+      "value": 1776.36,
+      "formatted": "1,776.36"
+     },
+     "streak": {
+      "value": -1.0,
+      "formatted": "L1"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1373883,
+     "name": "Team 1373883",
+     "recordOverall": {
+      "wins": 4,
+      "losses": 9,
+      "winPercentage": {
+       "value": 0.30769232,
+       "formatted": ".308"
+      },
+      "rank": 12,
+      "formatted": "4-9"
+     },
+     "recordDivision": {
+      "wins": 2,
+      "losses": 4,
+      "winPercentage": {
+       "value": 0.33333334,
+       "formatted": ".333"
+      },
+      "rank": 3,
+      "formatted": "2-4"
+     },
+     "recordPostseason": {
+      "wins": 2,
+      "losses": 1,
+      "winPercentage": {
+       "value": 0.6666667,
+       "formatted": ".667"
+      },
+      "rank": 12,
+      "formatted": "2-1"
+     },
+     "pointsFor": {
+      "value": 1842.9,
+      "formatted": "1,842.9"
+     },
+     "pointsAgainst": {
+      "value": 1842.04,
+      "formatted": "1,842.04"
+     },
+     "streak": {
+      "value": 1.0,
+      "formatted": "W1"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    },
+    {
+     "id": 1373988,
+     "name": "Team 1373988",
+     "recordOverall": {
+      "wins": 3,
+      "losses": 10,
+      "winPercentage": {
+       "value": 0.23076923,
+       "formatted": ".231"
+      },
+      "rank": 15,
+      "formatted": "3-10"
+     },
+     "recordDivision": {
+      "losses": 6,
+      "winPercentage": {
+       "formatted": ".000"
+      },
+      "rank": 4,
+      "formatted": "0-6"
+     },
+     "recordPostseason": {
+      "wins": 1,
+      "losses": 1,
+      "winPercentage": {
+       "value": 0.5,
+       "formatted": ".500"
+      },
+      "rank": 15,
+      "formatted": "1-1"
+     },
+     "pointsFor": {
+      "value": 1351.8,
+      "formatted": "1,351.8"
+     },
+     "pointsAgainst": {
+      "value": 1849.52,
+      "formatted": "1,849.52"
+     },
+     "streak": {
+      "value": -1.0,
+      "formatted": "L1"
+     },
+     "waiverAcquisitionBudget": {
+      "value": 100.0,
+      "formatted": "$100"
+     }
+    }
+   ]
+  }
+ ],
+ "season": 2026,
+ "league": {
+  "id": 206154,
+  "name": "League 206154",
+  "hasPlayoffs": true,
+  "waiverType": "BLIND_BID",
+  "maxKeepers": 50,
+  "defaultWaiverBudget": 100,
+  "size": 16,
+  "capacity": 16,
+  "initials": "JD",
+  "description": "16-Team 50-Keeper",
+  "draftSecondsPerSelection": 90,
+  "draftSnakeAt": -1
+ },
+ "_request": {
+  "league_id": "206154",
+  "sport": "NFL"
+ }
+}

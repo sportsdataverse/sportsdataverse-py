@@ -1,0 +1,33 @@
+schema: openf1_car_data
+kind: dataframe
+columns:
+- name: session_key
+  type: integer
+  description: ''
+- name: meeting_key
+  type: integer
+  description: ''
+- name: date
+  type: datetime
+  description: ''
+- name: driver_number
+  type: integer
+  description: ''
+- name: speed
+  type: integer
+  description: ''
+- name: rpm
+  type: integer
+  description: ''
+- name: gear
+  type: integer
+  description: ''
+- name: throttle
+  type: integer
+  description: ''
+- name: brake
+  type: integer
+  description: ''
+- name: drs
+  type: integer
+  description: ''

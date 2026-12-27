@@ -1,0 +1,27 @@
+schema: fleaflicker_roster_positions
+kind: dataframe
+columns:
+- name: sport
+  type: character
+  description: ''
+- name: league_id
+  type: integer
+  description: ''
+- name: slot
+  type: character
+  description: ''
+- name: group
+  type: character
+  description: ''
+- name: starters
+  type: integer
+  description: ''
+- name: minimum
+  type: integer
+  description: ''
+- name: maximum
+  type: integer
+  description: ''
+- name: eligible_positions
+  type: list
+  description: ''

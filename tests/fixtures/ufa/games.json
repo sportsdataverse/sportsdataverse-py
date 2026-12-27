@@ -1,0 +1,120 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "gameID": "2026-08-07-CAR-ATX",
+   "awayTeamID": "flyers",
+   "homeTeamID": "sol",
+   "awayScore": 23,
+   "homeScore": 24,
+   "status": "Final",
+   "startTimestamp": "2026-08-07T19:00:00-05:00",
+   "startTimezone": "CDT",
+   "streamingURL": "https://watchufa.tv/videos/carolina-at-austin-8-7-2026-08-08-2026-02-34-14",
+   "updateTimestamp": "2026-08-09T10:57:04.601Z",
+   "week": "week-15",
+   "location": "The Pitch"
+  },
+  {
+   "gameID": "2026-08-08-SLC-OAK",
+   "awayTeamID": "shred",
+   "homeTeamID": "spiders",
+   "awayScore": 16,
+   "homeScore": 20,
+   "status": "Final",
+   "startTimestamp": "2026-08-08T17:00:00-07:00",
+   "startTimezone": "PDT",
+   "streamingURL": "https://watchufa.tv/videos/salt-lake-at-oakland-8-8-2026-08-09-2026-02-09-55",
+   "updateTimestamp": "2026-08-09T11:00:12.552Z",
+   "week": "week-15",
+   "location": "Fremont High School"
+  },
+  {
+   "gameID": "2026-08-08-IND-MIN",
+   "awayTeamID": "alleycats",
+   "homeTeamID": "windchill",
+   "awayScore": 20,
+   "homeScore": 22,
+   "status": "Final",
+   "startTimestamp": "2026-08-08T18:00:00-05:00",
+   "startTimezone": "CDT",
+   "streamingURL": "https://watchufa.tv/videos/indianapolis-at-minnesota-8-8-2026-08-09-2026-01-25-19",
+   "updateTimestamp": "2026-08-09T10:59:14.140Z",
+   "week": "week-15",
+   "location": "Sea Foam Stadium"
+  },
+  {
+   "gameID": "2026-08-08-NY-BOS",
+   "awayTeamID": "empire",
+   "homeTeamID": "glory",
+   "awayScore": 24,
+   "homeScore": 21,
+   "status": "Final",
+   "startTimestamp": "2026-08-08T19:00:00-04:00",
+   "startTimezone": "EDT",
+   "streamingURL": "https://watchufa.tv/videos/new-york-at-boston-8-8-2026-08-09-2026-01-24-12",
+   "updateTimestamp": "2026-08-14T16:02:13.679Z",
+   "week": "week-15",
+   "location": "Hormel Stadium"
+  },
+  {
+   "gameID": "2026-08-27-NY-OAK",
+   "awayTeamID": "empire",
+   "homeTeamID": "spiders",
+   "awayScore": 21,
+   "homeScore": 27,
+   "status": "Final",
+   "startTimestamp": "2026-08-27T17:00:00-05:00",
+   "startTimezone": "CDT",
+   "streamingURL": "https://watchufa.tv/events/new-york-empire-vs-oakland-spiders",
+   "updateTimestamp": "2026-08-28T02:32:33.184Z",
+   "week": "week-16",
+   "location": "Breese Stevens Field"
+  },
+  {
+   "gameID": "2026-08-27-ATX-MIN",
+   "awayTeamID": "sol",
+   "homeTeamID": "windchill",
+   "awayScore": 24,
+   "homeScore": 28,
+   "status": "Final",
+   "startTimestamp": "2026-08-27T19:30:00-05:00",
+   "startTimezone": "CDT",
+   "streamingURL": "https://watchufa.tv/events/austin-vs-minnesota-8-27-2026",
+   "updateTimestamp": "2026-09-20T01:05:25.408Z",
+   "week": "week-16",
+   "location": "Breese Stevens Field"
+  },
+  {
+   "gameID": "2026-08-28-allstar-game",
+   "awayTeamID": "allstars1",
+   "homeTeamID": "allstars2",
+   "awayScore": 18,
+   "homeScore": 20,
+   "status": "Final",
+   "startTimestamp": "2026-08-28T16:00:00-05:00",
+   "startTimezone": "CDT",
+   "streamingURL": "https://watchufa.tv/events/wul-vs-pul-all-star-game-8-28-2026",
+   "updateTimestamp": "2026-08-28T23:15:48.638Z",
+   "week": "week-16",
+   "location": null
+  },
+  {
+   "gameID": "2026-08-28-MIN-OAK",
+   "awayTeamID": "windchill",
+   "homeTeamID": "spiders",
+   "awayScore": 16,
+   "homeScore": 21,
+   "status": "Final",
+   "startTimestamp": "2026-08-28T19:00:00-05:00",
+   "startTimezone": "CDT",
+   "streamingURL": "https://watchufa.tv/videos/2026-ufa-championship-game-08-29-2026-03-03-55",
+   "updateTimestamp": "2026-08-29T22:05:36.356Z",
+   "week": "week-16",
+   "location": null
+  }
+ ],
+ "_request": {
+  "date": "2026-08"
+ }
+}

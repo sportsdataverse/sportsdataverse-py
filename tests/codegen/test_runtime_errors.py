@@ -692,6 +692,11 @@ _URL = {
     "wagr_runtime": "https://worldgolfranking2021api.wagr.com/api/wagr/getCountries",
     "let_runtime": "https://api.euro.ocs-software.com/let/cache/let/2026/tmticx",
     "cricsheet_runtime": "https://cricsheet.org/register/people.csv",
+    "openf1_runtime": "https://api.openf1.org/v1/sessions",
+    "sumo_runtime": "https://www.sumo-api.com/api/rikishis",
+    "ufa_runtime": "https://www.backend.ufastats.com/api/v1/teams",
+    "mfl_runtime": "https://api.myfantasyleague.com/2026/export",
+    "fleaflicker_runtime": "https://www.fleaflicker.com/api/FetchLeagueStandings",
 }
 _KWARGS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "kenpom_runtime": lambda: {"session": requests.Session()},  # a session skips the subscription login

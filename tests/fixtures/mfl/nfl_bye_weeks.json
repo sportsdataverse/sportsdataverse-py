@@ -1,0 +1,142 @@
+{
+ "encoding": "utf-8",
+ "version": "1.0",
+ "nflByeWeeks": {
+  "year": "2026",
+  "team": [
+   {
+    "id": "ARI",
+    "bye_week": "14"
+   },
+   {
+    "id": "ATL",
+    "bye_week": "11"
+   },
+   {
+    "id": "BAL",
+    "bye_week": "13"
+   },
+   {
+    "bye_week": "7",
+    "id": "BUF"
+   },
+   {
+    "bye_week": "5",
+    "id": "CAR"
+   },
+   {
+    "id": "CHI",
+    "bye_week": "10"
+   },
+   {
+    "id": "CIN",
+    "bye_week": "6"
+   },
+   {
+    "bye_week": "11",
+    "id": "CLE"
+   },
+   {
+    "bye_week": "14",
+    "id": "DAL"
+   },
+   {
+    "bye_week": "10",
+    "id": "DEN"
+   },
+   {
+    "bye_week": "6",
+    "id": "DET"
+   },
+   {
+    "id": "GBP",
+    "bye_week": "11"
+   },
+   {
+    "bye_week": "8",
+    "id": "HOU"
+   },
+   {
+    "id": "IND",
+    "bye_week": "13"
+   },
+   {
+    "bye_week": "7",
+    "id": "JAC"
+   },
+   {
+    "id": "KCC",
+    "bye_week": "5"
+   },
+   {
+    "bye_week": "7",
+    "id": "LAC"
+   },
+   {
+    "id": "LAR",
+    "bye_week": "11"
+   },
+   {
+    "bye_week": "13",
+    "id": "LVR"
+   },
+   {
+    "id": "MIA",
+    "bye_week": "6"
+   },
+   {
+    "id": "MIN",
+    "bye_week": "6"
+   },
+   {
+    "id": "NEP",
+    "bye_week": "11"
+   },
+   {
+    "bye_week": "8",
+    "id": "NOS"
+   },
+   {
+    "id": "NYG",
+    "bye_week": "8"
+   },
+   {
+    "bye_week": "13",
+    "id": "NYJ"
+   },
+   {
+    "id": "PHI",
+    "bye_week": "10"
+   },
+   {
+    "bye_week": "9",
+    "id": "PIT"
+   },
+   {
+    "id": "SEA",
+    "bye_week": "11"
+   },
+   {
+    "id": "SFO",
+    "bye_week": "8"
+   },
+   {
+    "id": "TBB",
+    "bye_week": "10"
+   },
+   {
+    "bye_week": "9",
+    "id": "TEN"
+   },
+   {
+    "bye_week": "7",
+    "id": "WAS"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026",
+  "TYPE": "nflByeWeeks",
+  "JSON": "1"
+ }
+}
