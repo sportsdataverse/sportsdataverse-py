@@ -136,10 +136,10 @@ endpoints:
     type: int
   - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
       ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
-      argument is needed. In older seasons the number restarts every season, so pass
-      the game''s own ``season``. The site has no box score for the 12 playoff games
-      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
-      has them.'
+      argument is needed. In older seasons a code can come back in another season,
+      so pass the game''s own ``season``. The site has no box score for the 12 playoff
+      games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only
+      hunbasket_schedule has them.'
     name: game_code
     required: true
     type: str
@@ -161,10 +161,10 @@ endpoints:
     type: int
   - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
       ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
-      argument is needed. In older seasons the number restarts every season, so pass
-      the game''s own ``season``. The site has no box score for the 12 playoff games
-      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
-      has them.'
+      argument is needed. In older seasons a code can come back in another season,
+      so pass the game''s own ``season``. The site has no box score for the 12 playoff
+      games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only
+      hunbasket_schedule has them.'
     name: game_code
     required: true
     type: str
@@ -185,10 +185,10 @@ endpoints:
     type: int
   - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
       ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
-      argument is needed. In older seasons the number restarts every season, so pass
-      the game''s own ``season``. The site has no box score for the 12 playoff games
-      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
-      has them.'
+      argument is needed. In older seasons a code can come back in another season,
+      so pass the game''s own ``season``. The site has no box score for the 12 playoff
+      games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only
+      hunbasket_schedule has them.'
     name: game_code
     required: true
     type: str
@@ -209,10 +209,10 @@ endpoints:
     type: int
   - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
       ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
-      argument is needed. In older seasons the number restarts every season, so pass
-      the game''s own ``season``. The site has no box score for the 12 playoff games
-      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
-      has them.'
+      argument is needed. In older seasons a code can come back in another season,
+      so pass the game''s own ``season``. The site has no box score for the 12 playoff
+      games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only
+      hunbasket_schedule has them.'
     name: game_code
     required: true
     type: str
@@ -233,10 +233,10 @@ endpoints:
     type: int
   - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
       ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
-      argument is needed. In older seasons the number restarts every season, so pass
-      the game''s own ``season``. The site has no box score for the 12 playoff games
-      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
-      has them.'
+      argument is needed. In older seasons a code can come back in another season,
+      so pass the game''s own ``season``. The site has no box score for the 12 playoff
+      games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only
+      hunbasket_schedule has them.'
     name: game_code
     required: true
     type: str
@@ -257,10 +257,10 @@ endpoints:
     type: int
   - description: 'Required. The site''s game key, e.g. ``hun_123069`` or ``whun_ply_12``;
       ``game_code`` in hunbasket_schedule. It carries the league, so no ``league``
-      argument is needed. In older seasons the number restarts every season, so pass
-      the game''s own ``season``. The site has no box score for the 12 playoff games
-      of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule
-      has them.'
+      argument is needed. In older seasons a code can come back in another season,
+      so pass the game''s own ``season``. The site has no box score for the 12 playoff
+      games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only
+      hunbasket_schedule has them.'
     name: game_code
     required: true
     type: str

@@ -20,8 +20,8 @@ hunbasket_box_players:
   ft_made: Free throws made.
   ft_pct: Free-throw percentage, 0-100; 0 when there was no attempt.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts every season, and
-    in most stages.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   is_team: True for the row of rebounds, turnovers and fouls charged to the team,
     not to a player.
   jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
@@ -75,8 +75,8 @@ hunbasket_box_teams:
   ft_made: Free throws made.
   ft_pct: Free-throw percentage, 0-100; 0 when there was no attempt.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts every season, and
-    in most stages.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
   mid_att: Mid-range two-pointers attempted (középtávoli). In 2026-27 always 0 so
     far; see close_att.
@@ -109,10 +109,10 @@ hunbasket_game:
   commissioner: Game commissioner (Ellenőr). Null when the site leaves it blank.
   competition: Competition name as the site prints it that season.
   date: Date of the game in Hungary. Null when the site has none, as for some games
-    of 2009-10 and 2012-13.
+    between 2008-09 and 2012-13.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts every season, and
-    in most stages.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   home_score: Points of the home club.
   home_team: Name of the home club as this page prints it; join on the id, the schedule
     and the game page can differ.
@@ -137,8 +137,8 @@ hunbasket_pbp:
     rebound_def, assist, turnover, steal, block, blocked, foul_drawn, substitution,
     timeout, period_end, game_end or other.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts every season, and
-    in most stages.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   home_score: Points of the home club after the play.
   jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
   league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
@@ -166,8 +166,8 @@ hunbasket_pbp:
 hunbasket_periods:
   away_points: Points of the away club in the period.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts every season, and
-    in most stages.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   home_points: Points of the home club in the period.
   league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'
   period: 'Period: 1-4 are the quarters, 5 and up the overtimes. Null, with a warning,
@@ -188,8 +188,10 @@ hunbasket_player:
   position: 'Playing position: numbers 1-5 on a roster, Hungarian words on a player
     page. Null when the site leaves it blank.'
   season: Season END year (2026 = 2025-26).
-  team: Club of the player in the season asked for.
-  team_id: Club id of the player in the season asked for.
+  team: Club of the player in the season asked for. Null when the page's header names
+    no club.
+  team_id: Club id of the player in the season asked for. Null when the page's header
+    names no club; hunbasket_player_career can still have it.
 hunbasket_player_career:
   assists: Assists (gólpassz).
   blocks: Opponent shots blocked.
@@ -248,10 +250,10 @@ hunbasket_schedule:
   away_team_id: Club id of the away club, the same in every season.
   commissioner: Game commissioner (Ellenőr). Null when the site leaves it blank.
   date: Date of the game in Hungary. Null when the site has none, as for some games
-    of 2009-10 and 2012-13.
+    between 2008-09 and 2012-13.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts every season, and
-    in most stages.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   home_score: Points of the home club. Null until the game starts; while it is played,
     possibly the score so far.
   home_team: Name of the home club as this page prints it; join on the id, the schedule
@@ -275,8 +277,8 @@ hunbasket_shots:
   clock: Time gone in the period as MM:SS, counting up from 00:00. Null where the
     site prints an impossible time.
   game_code: The site's game key, e.g. hun_123069; unique together with season.
-  game_no: Number inside game_code. In older seasons it restarts every season, and
-    in most stages.
+  game_no: Number inside game_code. In older seasons a number can come back in another
+    season or stage.
   home_score: Points of the home club after the attempt.
   jersey: Shirt number as text (0 and 00 differ). Null when the site leaves it blank.
   league: 'League asked for: hun (men''s NB I/A) or whun (women''s NB I/A).'

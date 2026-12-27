@@ -400,7 +400,7 @@ def hunbasket_schedule(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every game of one season, played and unplayed, with clubs, score, arena and officials.
+    """Every game of one season, played and unplayed, with clubs, score, arena and officials. A game that a later stage lists again comes once, with the stage that has its date.
 
     Endpoint: ``GET https://hunbasket.hu/menetrend-teljes/{season}``
     Example URL: https://hunbasket.hu/menetrend-teljes/2026?league=hun
@@ -550,7 +550,7 @@ def hunbasket_game(
 
     Args:
         season: Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``).
-        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``.
+        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them.
         return_parsed: parse the payload through parse_hunbasket_game -> polars DataFrame (default True). Pass return_parsed=False for the page record (``dict``): one list of rows per frame the page feeds, plus ``_request`` (kind, season, league and the stage, game, club or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -615,7 +615,7 @@ def hunbasket_periods(
 
     Args:
         season: Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``).
-        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``.
+        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them.
         return_parsed: parse the payload through parse_hunbasket_periods -> polars DataFrame (default True). Pass return_parsed=False for the page record (``dict``): one list of rows per frame the page feeds, plus ``_request`` (kind, season, league and the stage, game, club or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -680,7 +680,7 @@ def hunbasket_box_players(
 
     Args:
         season: Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``).
-        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``.
+        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them.
         return_parsed: parse the payload through parse_hunbasket_box_players -> polars DataFrame (default True). Pass return_parsed=False for the page record (``dict``): one list of rows per frame the page feeds, plus ``_request`` (kind, season, league and the stage, game, club or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -747,7 +747,7 @@ def hunbasket_box_teams(
 
     Args:
         season: Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``).
-        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``.
+        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them.
         return_parsed: parse the payload through parse_hunbasket_box_teams -> polars DataFrame (default True). Pass return_parsed=False for the page record (``dict``): one list of rows per frame the page feeds, plus ``_request`` (kind, season, league and the stage, game, club or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -812,7 +812,7 @@ def hunbasket_pbp(
 
     Args:
         season: Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``).
-        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``.
+        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them.
         return_parsed: parse the payload through parse_hunbasket_pbp -> polars DataFrame (default True). Pass return_parsed=False for the page record (``dict``): one list of rows per frame the page feeds, plus ``_request`` (kind, season, league and the stage, game, club or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -877,7 +877,7 @@ def hunbasket_shots(
 
     Args:
         season: Required. Season END year (2026 = 2025-26). The site's first season is 2008-09 (``season=2009``).
-        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league and the stage, so no ``league`` argument is needed. In older seasons the number restarts every season, so pass the game's own ``season``.
+        game_code: Required. The site's game key, e.g. ``hun_123069`` or ``whun_ply_12``; ``game_code`` in hunbasket_schedule. It carries the league, so no ``league`` argument is needed. In older seasons a code can come back in another season, so pass the game's own ``season``. The site has no box score for the 12 playoff games of 2009-10 with a regular-season code (``hun_815`` to ``hun_826``): only hunbasket_schedule has them.
         return_parsed: parse the payload through parse_hunbasket_shots -> polars DataFrame (default True). Pass return_parsed=False for the page record (``dict``): one list of rows per frame the page feeds, plus ``_request`` (kind, season, league and the stage, game, club or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.

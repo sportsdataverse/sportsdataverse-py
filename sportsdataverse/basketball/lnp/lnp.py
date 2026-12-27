@@ -64,6 +64,7 @@ def lnp_schedule(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form.
+        TypeError: A query in ``params``.
 
     Example:
         Quick start::
@@ -125,6 +126,7 @@ def lnp_standings(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form.
+        TypeError: A query in ``params``.
 
     Example:
         Quick start::
@@ -188,6 +190,7 @@ def lnp_game(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form.
+        TypeError: A query in ``params``.
 
     Example:
         Quick start::
@@ -251,6 +254,7 @@ def lnp_periods(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form.
+        TypeError: A query in ``params``.
 
     Example:
         Quick start::
@@ -314,6 +318,7 @@ def lnp_box_players(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form.
+        TypeError: A query in ``params``.
 
     Example:
         Quick start::
@@ -377,6 +382,7 @@ def lnp_box_teams(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form.
+        TypeError: A query in ``params``.
 
     Example:
         Quick start::
@@ -440,6 +446,7 @@ def lnp_pbp(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form.
+        TypeError: A query in ``params``.
 
     Example:
         Quick start::
@@ -499,6 +506,7 @@ def lnp_roster(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form.
+        TypeError: A query in ``params``.
 
     Example:
         Quick start::
@@ -558,6 +566,7 @@ def lnp_player(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form.
+        TypeError: A query in ``params``.
 
     Example:
         Quick start::
@@ -617,6 +626,7 @@ def lnp_player_seasons(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form.
+        TypeError: A query in ``params``.
 
     Example:
         Quick start::
