@@ -426,6 +426,7 @@ files = [
     "sportsdataverse/golf/pgatour_parsers.py",
     "sportsdataverse/hockeytech/_analytics.py",
     "sportsdataverse/hockeytech/_client.py",
+    "sportsdataverse/hockeytech/_crosswalk.py",
     "sportsdataverse/hockeytech/_game_tables.py",
     "sportsdataverse/hockeytech/_leagues.py",
     "sportsdataverse/hockeytech/_parsers.py",
