@@ -397,6 +397,7 @@ from sportsdataverse.mlb import load_mlb_oaa as load_mlb_oaa  # noqa: F401
 from sportsdataverse.mlb import load_mlb_oaa_direction as load_mlb_oaa_direction  # noqa: F401
 from sportsdataverse.mlb import load_mlb_officials as load_mlb_officials  # noqa: F401
 from sportsdataverse.mlb import load_mlb_park_dimensions as load_mlb_park_dimensions  # noqa: F401
+from sportsdataverse.mlb import load_mlb_park_outlines as load_mlb_park_outlines  # noqa: F401
 from sportsdataverse.mlb import load_mlb_pbp as load_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import load_mlb_pitches as load_mlb_pitches  # noqa: F401
 from sportsdataverse.mlb import load_mlb_re24_matrix as load_mlb_re24_matrix  # noqa: F401
@@ -810,6 +811,7 @@ __all__ = [
     "load_mlb_oaa_direction",
     "load_mlb_officials",
     "load_mlb_park_dimensions",
+    "load_mlb_park_outlines",
     "load_mlb_pbp",
     "load_mlb_pitches",
     "load_mlb_re24_matrix",

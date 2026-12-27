@@ -35,6 +35,8 @@ from typing import TYPE_CHECKING, Any, Literal, overload
 
 import polars as pl
 
+from sportsdataverse.nfl.nfl_season_standings import _season_teams
+
 if TYPE_CHECKING:
     import pandas as pd
 
@@ -111,16 +113,22 @@ def _double_games(games: pl.DataFrame) -> pl.DataFrame:
     return pl.concat([home, away])
 
 
-def _with_team_meta(doubled: pl.DataFrame, teams: pl.DataFrame) -> pl.DataFrame:
-    """Join conference/division for both ``team`` and ``opp``, add game-type flags."""
+def _with_team_meta(doubled: pl.DataFrame, teams: pl.DataFrame, *, own_seasons: bool = False) -> pl.DataFrame:
+    """Join conference/division for both ``team`` and ``opp``, add game-type flags.
+
+    ``own_seasons``: before 2002, use the divisions of the day in place of those in ``teams``.
+    """
     meta = teams.select(
         pl.col("team_abbr").alias("team"),
         pl.col("team_conf").alias("conf"),
         pl.col("team_division").alias("division"),
     )
-    out = doubled.join(meta, on="team", how="left")
+    key = ["team"]
+    if own_seasons:
+        meta, key = _season_teams(meta, doubled["season"]), ["season", "team"]
+    out = doubled.join(meta, on=key, how="left")
     opp_meta = meta.rename({"team": "opp", "conf": "opp_conf", "division": "opp_division"})
-    out = out.join(opp_meta, on="opp", how="left")
+    out = out.join(opp_meta, on=[*key[:-1], "opp"], how="left")
     return out.with_columns(
         (pl.col("division") == pl.col("opp_division")).cast(pl.Int64).alias("div_game"),
         (pl.col("conf") == pl.col("opp_conf")).cast(pl.Int64).alias("conf_game"),
@@ -274,7 +282,8 @@ def calculate_nfl_standings(
             with both scores present are used.
         teams: A ``load_nfl_teams``-shaped frame (``team_abbr``, ``team_conf``,
             ``team_division``). When ``None`` (default), calls
-            :func:`sportsdataverse.nfl.load_nfl_teams`. Must cover every team
+            :func:`sportsdataverse.nfl.load_nfl_teams` and gives seasons before 2002 the
+            divisions of their day. Must cover every team
             abbreviation appearing in ``games`` -- a team absent from
             ``teams`` gets null ``conf``/``division`` and is silently pooled
             into the ``(season, None)`` division/conference group rather than
@@ -342,12 +351,13 @@ def calculate_nfl_standings(
     if doubled.height == 0:
         return _empty_standings(return_as_pandas=return_as_pandas)
 
+    own_seasons = teams is None
     if teams is None:
         from sportsdataverse.nfl.nfl_loaders import load_nfl_teams
 
         teams = load_nfl_teams()
 
-    doubled_meta = _with_team_meta(doubled, teams)
+    doubled_meta = _with_team_meta(doubled, teams, own_seasons=own_seasons)
     records = _team_records(doubled_meta)
     h2h = _h2h_lookup(doubled)
     tiers = _TIERS_BY_DEPTH[tiebreaker_depth]
