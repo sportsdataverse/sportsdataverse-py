@@ -869,11 +869,21 @@ def _team(block: str, side: str) -> Dict[str, Any]:
 
 
 def _parse_schedule(page: str) -> Dict[str, Any]:
+    """The games of a page, refused when its HTML comments (or what looks like one) hold any part of a game."""
+    matches = _schedule_blocks(page)
+    if _schedule_blocks(re.sub(r"<!--.*?(?:-->|\Z)", "", page, flags=re.S)) != matches:
+        raise _NotParsed("a comment on the page holds a game or a part of one")
+    if set(re.findall(r"extfix_(\d+)", page)) != {str(m["match_id"]) for m in matches}:
+        raise _NotParsed("the page names games that cannot be read as game blocks")
+    return {"matches": matches}
+
+
+def _schedule_blocks(page: str) -> List[Dict[str, Any]]:
     matches = []
     for b in re.split(r'(?=<div class="match-wrap )', page)[1:]:
-        head = re.match(r'<div class="match-wrap STATUS_(\w+)"\s+id\s*=\s*"extfix_(\d+)"', b)
+        head = re.match(r'<div class="match-wrap STATUS_(\w+)"\s+id\s*=\s*"extfix_(\d{1,18})"', b)
         if not head:
-            continue
+            raise _NotParsed("a game block without a status and a match id")
         link = re.search(r"/([A-Za-z0-9]+)/en/competition/(\d+)/match/(\d+)/", b)
         ctx = link or re.search(r"/([A-Za-z0-9]+)/en/competition/(\d+)/team/\d+", b)
         when = re.search(r'class="match-time">.*?<span>([^<]*)</span>', b, re.S)
@@ -893,7 +903,7 @@ def _parse_schedule(page: str) -> Dict[str, Any]:
                 **{f"away_{k}": v for k, v in away.items()},
             }
         )
-    return {"matches": matches}
+    return matches
 
 
 def _parse_embednf(text: str) -> Dict[str, Any]:
@@ -1118,7 +1128,8 @@ def parse_genius_schedule(
         ``away_team_id`` are the global Genius team ids. Scores are null before tip-off and for some completed games whose score the page does not print. ``date_time`` is the
         page's text (``'Oct 10, 2026, 6:00 PM'``, local time, zone not stated). ``link_match_id`` is null for
         orgs that hide match pages (FFBB); ``venue_id`` is null when the venue is plain text.
-        LKL's page names no team and no venue: its rows have the match id, the time, the status and the scores.
+        LKL's ``embednf`` page names no team and no venue: its rows have the match id, the time, the status and the scores.
+        ``org`` is there the ORG you asked for; nothing on that page confirms it.
         A malformed record gives a zero-row frame.
 
     Example:
