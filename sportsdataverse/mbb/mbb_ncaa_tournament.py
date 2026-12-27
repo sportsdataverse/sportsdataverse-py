@@ -1,13 +1,22 @@
 """The NCAA tournament inside the college season Monte Carlo.
 
 Private helpers behind :func:`~sportsdataverse.mbb.mbb_college_season.simulate_season`'s round
-odds and :func:`~sportsdataverse.mbb.mbb_season_sim.mbb_bracket_sim`: a field's seed list and
-lines, the bracket order, a
-vectorized neutral-site single elimination, a seeded 68-team field's First Four and S-curve
-bracket, and the per-round tallies.
+odds and :func:`~sportsdataverse.mbb.mbb_season_sim.mbb_bracket_sim`: a season's field size,
+a field's seed list and lines, the bracket order, a vectorized neutral-site single elimination, a
+seeded field's opening games and S-curve bracket, and the per-round tallies.
 
-Inside :func:`~sportsdataverse.mbb.mbb_college_season.simulate_season`, each sim's own field plays the
-First Four, then the 64-team bracket with the seed lines snaked across the four regions (the S-curve;
+**The field.** 64 bracket slots, some of them filled by the winners of opening games:
+
+* men: 64 teams through 2000, 65 from 2001 (one game), 68 from 2011 (the First Four), 76 from 2027
+  (the Opening Round, 12 games);
+* women: 64 through 2021, 68 from 2022, 76 from 2027.
+
+In a 76-team field the 12 lowest automatic qualifiers play six of the opening games and the 12 lowest
+at-large teams the other six, each against its neighbor on the seed list
+(https://www.ncaa.com/news/basketball-men/article/2026-05-07/ncaa-reveals-new-76-team-bracket-di-mens-and-womens-basketball-championships).
+
+Inside :func:`~sportsdataverse.mbb.mbb_college_season.simulate_season`, each sim's own field plays its
+opening games, then the 64-team bracket with the seed lines snaked across the four regions (the S-curve;
 no conference or geography rules; the semifinals pair overall seeds 1 and 4, 2 and 3), every game
 neutral-site at the sim's ratings. The tournament draws from its own generator
 (``default_rng([seed, 1])``), so the season columns are the draws they were before it existed. Once
@@ -27,28 +36,63 @@ from scipy.stats import norm
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 
 GameSd = Callable[[np.ndarray, np.ndarray], "np.ndarray | float"]
-FIELD_SIZE = 68
 _SEED_LINES = 16
+# field size -> how many of the lowest at-large teams and of the lowest auto-bid teams play an opening game
+_OPENING_TEAMS = {64: (0, 0), 65: (0, 2), 68: (4, 4), 76: (12, 12)}
+# (first season, field size), newest first; the seasons are END years
+_FIELD_SIZES = {
+    "mens": ((2027, 76), (2011, 68), (2001, 65)),
+    "womens": ((2027, 76), (2022, 68)),
+}
+
+
+def tournament_field_size(season: int, league: str = "mens") -> int:
+    """How many teams the NCAA tournament takes in a season.
+
+    Args:
+        season: Season, named by the year it ends (``2027`` is 2026-27).
+        league: ``"mens"`` or ``"womens"``.
+
+    Returns:
+        64, 65, 68 or 76. Seasons before the 64-team field (men 1985, women 1994) give 64.
+
+    Raises:
+        ValueError: If ``league`` is neither.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb.mbb_college_season import tournament_field_size
+            tournament_field_size(2027)            # 76
+            tournament_field_size(2021, "womens")  # 64
+    """
+    if league not in _FIELD_SIZES:
+        raise ValueError(f"league must be 'mens' or 'womens', got {league!r}")
+    return next((size for first, size in _FIELD_SIZES[league] if season >= first), 64)
 
 
 def _seed_units(score: np.ndarray, bid: np.ndarray, auto: np.ndarray) -> list[list[int]] | None:
-    """The field's 64 bracket slots in seed-list order (best first), a First Four pair as one slot.
+    """The field's 64 bracket slots in seed-list order (best first), an opening-game pair as one slot.
 
-    The four worst at-large teams and the four worst auto-bid teams in the field play the
-    First Four in pairs (1st-2nd, 3rd-4th of each group); a pair takes one slot at its mean
-    score. ``None`` for a field that is not 68 teams with at least four of each kind.
+    The lowest at-large teams and the lowest auto-bid teams in the field (``_OPENING_TEAMS``: four
+    of each in a 68-team field, 12 of each in a 76-team field) play the opening games in pairs
+    (1st-2nd, 3rd-4th, ... of each group); a pair takes one slot at its mean score. ``None`` for
+    a field of another size, or with too few teams of either kind.
     """
     field = np.flatnonzero(bid)
     field = field[np.argsort(-score[field], kind="stable")]
     al = [i for i in field if not auto[i]]
     ab = [i for i in field if auto[i]]
-    if not (len(field) == FIELD_SIZE and len(al) >= 4 and len(ab) >= 4):
+    n_al, n_ab = _OPENING_TEAMS.get(len(field), (0, 0))
+    if len(field) not in _OPENING_TEAMS or len(al) < n_al or len(ab) < n_ab:
         return None
-    ff_al, ff_ab = al[-4:], ab[-4:]
+    ff_al, ff_ab = al[len(al) - n_al :], ab[len(ab) - n_ab :]
     ff = set(ff_al) | set(ff_ab)
     units: list[tuple[float, list[int]]] = [(float(score[i]), [int(i)]) for i in field if i not in ff]
     units += [
-        (float(np.mean(score[pair])), [int(i) for i in pair]) for grp in (ff_al, ff_ab) for pair in (grp[0:2], grp[2:4])
+        (float(np.mean(score[pair])), [int(i) for i in pair])
+        for grp in (ff_al, ff_ab)
+        for pair in (grp[k : k + 2] for k in range(0, len(grp), 2))
     ]
     units.sort(key=lambda u: -u[0])
     return [members for _s, members in units]
@@ -57,10 +101,10 @@ def _seed_units(score: np.ndarray, bid: np.ndarray, auto: np.ndarray) -> list[li
 def _seed_field(
     score: np.ndarray, bid: np.ndarray, auto: np.ndarray, units: list[list[int]] | None = None
 ) -> np.ndarray:
-    """Seed lines (1-16, 0 = out) for one field, with the First Four (:func:`_seed_units`).
+    """Seed lines (1-16, 0 = out) for one field, with the opening games (:func:`_seed_units`).
 
-    The 64 slots fill four per line in seed-list order. A field that is not 68 teams with at
-    least four of each kind falls back to four per line in score order, the overflow on 16.
+    The 64 slots fill four per line in seed-list order. A field :func:`_seed_units` cannot split
+    falls back to four per line in score order, the overflow on 16.
     ``units`` passes :func:`_seed_units` already computed for this field.
     """
     seeds = np.zeros(score.shape[0], dtype=np.int64)
@@ -124,7 +168,7 @@ _NCAA_TOURNEY_NOTE = r"(?i)\bmen's basketball championship|ncaa women's (basketb
 
 
 def _ncaa_tournament_started(played: pl.DataFrame) -> bool:
-    """Whether any NCAA tournament game (First Four on) is among the played games."""
+    """Whether any NCAA tournament game (opening games on) is among the played games."""
     return (
         played.filter(
             (pl.col("season_type") == 3) & pl.col("notes_headline").fill_null("").str.contains(_NCAA_TOURNEY_NOTE)
@@ -134,10 +178,11 @@ def _ncaa_tournament_started(played: pl.DataFrame) -> bool:
 
 
 def _bracket_slots(units: list[list[int]]) -> tuple[np.ndarray, np.ndarray]:
-    """One field's 64-slot bracket and First Four games from :func:`_seed_units`.
+    """One field's 64-slot bracket and opening games from :func:`_seed_units`.
 
-    Returns the slot array (team index, or ``-(k + 1)`` for the winner of First Four game ``k``)
-    and the First Four as 8 team indices, game ``k`` the pair ``2k, 2k + 1``.
+    Returns the slot array (team index, or ``-(k + 1)`` for the winner of opening game ``k``)
+    and the opening games as team indices (8 in a 68-team field, 24 in a 76-team field), game
+    ``k`` the pair ``2k, 2k + 1``.
     """
     slots: np.ndarray = np.empty(64, dtype=np.int64)
     ff: list[int] = []
@@ -153,15 +198,16 @@ def _bracket_slots(units: list[list[int]]) -> tuple[np.ndarray, np.ndarray]:
 def _play_tournament(
     slots: np.ndarray, ff: np.ndarray, ems: np.ndarray, sd: GameSd, league: str, rng: np.random.Generator
 ) -> list[np.ndarray]:
-    """Play each sim's NCAA tournament: the First Four, then the 64-team bracket, all neutral-site.
+    """Play each sim's NCAA tournament: the opening games, then the 64-team bracket, all neutral-site.
 
     ``slots`` / ``ff`` are :func:`_bracket_slots` per sim, ``ems`` the sim's AdjEM per team (the
     as-of rating plus its drawn shift) and ``sd(a, b)`` the game noise sd left once the shifts
     are drawn (``game_noise_sd``), so a game's margin keeps ``margin_sd``. Returns the team indices alive after rounds 2-6
     (Sweet 16, Elite 8, Final Four, final, champion), each ``(sims, k)``.
     """
-    ff_winners = next(_knockout(ff, ems, sd, rng, league))
-    slots = np.where(slots < 0, np.take_along_axis(ff_winners, np.maximum(-slots - 1, 0), axis=1), slots)
+    if ff.shape[1]:
+        winners = next(_knockout(ff, ems, sd, rng, league))
+        slots = np.where(slots < 0, np.take_along_axis(winners, np.maximum(-slots - 1, 0), axis=1), slots)
     return list(_knockout(slots, ems, sd, rng, league))[1:]
 
 
@@ -175,8 +221,8 @@ def _tournament_rounds(
 ) -> int:
     """Play the tournament of each sim whose field has a standard bracket and tally its rounds into ``acc``.
 
-    ``units`` is each sim's seed list (``_seed_units``; None for a field that is not 68 teams with
-    four First Four games, which plays no tournament) and ``ems`` its ``(sims, teams)`` AdjEM.
+    ``units`` is each sim's seed list (``_seed_units``; None for a field without a
+    standard bracket, which plays no tournament) and ``ems`` its ``(sims, teams)`` AdjEM.
     Returns how many sims played.
     """
     drawn = np.array([u is not None for u in units])
