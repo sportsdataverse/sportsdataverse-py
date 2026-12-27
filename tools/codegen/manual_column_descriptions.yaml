@@ -55308,6 +55308,26 @@ load_nfl_coach_careers:
     null when no curve was available.'
   def_third_down_rate: 'Defense-allowed twin of third_down_rate: third_down_conversions / third_down_opportunities. Computed
     from the def_ counts; null when the denominator is 0.'
+  def_ties_after_bye: 'Defense-allowed twin of ties_after_bye -- the same measure over the opposing offenses'' plays while this
+    coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_after_bye,
+    the games played 13 or more days after the team''s previous game that ended level; losses are def_games_after_bye - def_wins_after_bye
+    - def_ties_after_bye.'
+  def_ties_away: 'Defense-allowed twin of ties_away -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_away, the
+    away games that ended level; losses are def_games_away - def_wins_away - def_ties_away.'
+  def_ties_home: 'Defense-allowed twin of ties_home -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_home, the
+    home games that ended level; losses are def_games_home - def_wins_home - def_ties_home.'
+  def_ties_neutral_site: 'Defense-allowed twin of ties_neutral_site -- the same measure over the opposing offenses'' plays while
+    this coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_neutral_site,
+    the neutral-site games that ended level; losses are def_games_neutral_site - def_wins_neutral_site - def_ties_neutral_site.'
+  def_ties_one_score_game: 'Defense-allowed twin of ties_one_score_game -- the same measure over the opposing offenses'' plays
+    while this coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of
+    def_games_one_score_game, the games decided by 8 points or fewer that ended level; losses are def_games_one_score_game -
+    def_wins_one_score_game - def_ties_one_score_game.'
+  def_ties_opener: 'Defense-allowed twin of ties_opener -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_opener, the
+    regular-season openers that ended level; losses are def_games_opener - def_wins_opener - def_ties_opener.'
   def_win_rate_after_bye: 'Defense-allowed twin of win_rate_after_bye: wins_after_bye / games_after_bye: win rate in the team''s
     games played 13 or more days after the team''s previous game. Computed from the def_ counts; null when the denominator
     is 0.'
@@ -55755,6 +55775,15 @@ load_nfl_coach_careers:
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
   third_down_rate: third_down_conversions / third_down_opportunities. Null when the denominator is 0.
+  ties_after_bye: Of games_after_bye, the games played 13 or more days after the team's previous game that ended level; losses
+    are games_after_bye - wins_after_bye - ties_after_bye.
+  ties_away: Of games_away, the away games that ended level; losses are games_away - wins_away - ties_away.
+  ties_home: Of games_home, the home games that ended level; losses are games_home - wins_home - ties_home.
+  ties_neutral_site: Of games_neutral_site, the neutral-site games that ended level; losses are games_neutral_site - wins_neutral_site
+    - ties_neutral_site.
+  ties_one_score_game: Of games_one_score_game, the games decided by 8 points or fewer that ended level; losses are games_one_score_game
+    - wins_one_score_game - ties_one_score_game.
+  ties_opener: Of games_opener, the regular-season openers that ended level; losses are games_opener - wins_opener - ties_opener.
   win_rate_after_bye: 'wins_after_bye / games_after_bye: win rate in the team''s games played 13 or more days after the team''s
     previous game. Null when the denominator is 0.'
   win_rate_away: 'wins_away / games_away: win rate in the team''s away games. Null when the denominator is 0.'
@@ -56430,6 +56459,26 @@ load_nfl_coach_tendencies:
     null when no curve was available.'
   def_third_down_rate: 'Defense-allowed twin of third_down_rate: third_down_conversions / third_down_opportunities. Computed
     from the def_ counts; null when the denominator is 0.'
+  def_ties_after_bye: 'Defense-allowed twin of ties_after_bye -- the same measure over the opposing offenses'' plays while this
+    coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_after_bye,
+    the games played 13 or more days after the team''s previous game that ended level; losses are def_games_after_bye - def_wins_after_bye
+    - def_ties_after_bye.'
+  def_ties_away: 'Defense-allowed twin of ties_away -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_away, the
+    away games that ended level; losses are def_games_away - def_wins_away - def_ties_away.'
+  def_ties_home: 'Defense-allowed twin of ties_home -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_home, the
+    home games that ended level; losses are def_games_home - def_wins_home - def_ties_home.'
+  def_ties_neutral_site: 'Defense-allowed twin of ties_neutral_site -- the same measure over the opposing offenses'' plays while
+    this coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_neutral_site,
+    the neutral-site games that ended level; losses are def_games_neutral_site - def_wins_neutral_site - def_ties_neutral_site.'
+  def_ties_one_score_game: 'Defense-allowed twin of ties_one_score_game -- the same measure over the opposing offenses'' plays
+    while this coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of
+    def_games_one_score_game, the games decided by 8 points or fewer that ended level; losses are def_games_one_score_game -
+    def_wins_one_score_game - def_ties_one_score_game.'
+  def_ties_opener: 'Defense-allowed twin of ties_opener -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_opener, the
+    regular-season openers that ended level; losses are def_games_opener - def_wins_opener - def_ties_opener.'
   def_win_rate_after_bye: 'Defense-allowed twin of win_rate_after_bye: wins_after_bye / games_after_bye: win rate in the team''s
     games played 13 or more days after the team''s previous game. Computed from the def_ counts; null when the denominator
     is 0.'
@@ -56878,6 +56927,15 @@ load_nfl_coach_tendencies:
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
   third_down_rate: third_down_conversions / third_down_opportunities. Null when the denominator is 0.
+  ties_after_bye: Of games_after_bye, the games played 13 or more days after the team's previous game that ended level; losses
+    are games_after_bye - wins_after_bye - ties_after_bye.
+  ties_away: Of games_away, the away games that ended level; losses are games_away - wins_away - ties_away.
+  ties_home: Of games_home, the home games that ended level; losses are games_home - wins_home - ties_home.
+  ties_neutral_site: Of games_neutral_site, the neutral-site games that ended level; losses are games_neutral_site - wins_neutral_site
+    - ties_neutral_site.
+  ties_one_score_game: Of games_one_score_game, the games decided by 8 points or fewer that ended level; losses are games_one_score_game
+    - wins_one_score_game - ties_one_score_game.
+  ties_opener: Of games_opener, the regular-season openers that ended level; losses are games_opener - wins_opener - ties_opener.
   win_rate_after_bye: 'wins_after_bye / games_after_bye: win rate in the team''s games played 13 or more days after the team''s
     previous game. Null when the denominator is 0.'
   win_rate_away: 'wins_away / games_away: win rate in the team''s away games. Null when the denominator is 0.'
@@ -58097,6 +58155,26 @@ load_nfl_team_tendencies:
     null when no curve was available.'
   def_third_down_rate: 'Defense-allowed twin of third_down_rate: third_down_conversions / third_down_opportunities. Computed
     from the def_ counts; null when the denominator is 0.'
+  def_ties_after_bye: 'Defense-allowed twin of ties_after_bye -- the same measure over the opposing offenses'' plays while this
+    team''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_after_bye,
+    the games played 13 or more days after the team''s previous game that ended level; losses are def_games_after_bye - def_wins_after_bye
+    - def_ties_after_bye.'
+  def_ties_away: 'Defense-allowed twin of ties_away -- the same measure over the opposing offenses'' plays while this team''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_away, the
+    away games that ended level; losses are def_games_away - def_wins_away - def_ties_away.'
+  def_ties_home: 'Defense-allowed twin of ties_home -- the same measure over the opposing offenses'' plays while this team''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_home, the
+    home games that ended level; losses are def_games_home - def_wins_home - def_ties_home.'
+  def_ties_neutral_site: 'Defense-allowed twin of ties_neutral_site -- the same measure over the opposing offenses'' plays while
+    this team''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_neutral_site,
+    the neutral-site games that ended level; losses are def_games_neutral_site - def_wins_neutral_site - def_ties_neutral_site.'
+  def_ties_one_score_game: 'Defense-allowed twin of ties_one_score_game -- the same measure over the opposing offenses'' plays
+    while this team''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of
+    def_games_one_score_game, the games decided by 8 points or fewer that ended level; losses are def_games_one_score_game -
+    def_wins_one_score_game - def_ties_one_score_game.'
+  def_ties_opener: 'Defense-allowed twin of ties_opener -- the same measure over the opposing offenses'' plays while this team''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_opener, the
+    regular-season openers that ended level; losses are def_games_opener - def_wins_opener - def_ties_opener.'
   def_win_rate_after_bye: 'Defense-allowed twin of win_rate_after_bye: wins_after_bye / games_after_bye: win rate in the team''s
     games played 13 or more days after the team''s previous game. Computed from the def_ counts; null when the denominator
     is 0.'
@@ -58543,6 +58621,15 @@ load_nfl_team_tendencies:
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
   third_down_rate: third_down_conversions / third_down_opportunities. Null when the denominator is 0.
+  ties_after_bye: Of games_after_bye, the games played 13 or more days after the team's previous game that ended level; losses
+    are games_after_bye - wins_after_bye - ties_after_bye.
+  ties_away: Of games_away, the away games that ended level; losses are games_away - wins_away - ties_away.
+  ties_home: Of games_home, the home games that ended level; losses are games_home - wins_home - ties_home.
+  ties_neutral_site: Of games_neutral_site, the neutral-site games that ended level; losses are games_neutral_site - wins_neutral_site
+    - ties_neutral_site.
+  ties_one_score_game: Of games_one_score_game, the games decided by 8 points or fewer that ended level; losses are games_one_score_game
+    - wins_one_score_game - ties_one_score_game.
+  ties_opener: Of games_opener, the regular-season openers that ended level; losses are games_opener - wins_opener - ties_opener.
   win_rate_after_bye: 'wins_after_bye / games_after_bye: win rate in the team''s games played 13 or more days after the team''s
     previous game. Null when the denominator is 0.'
   win_rate_away: 'wins_away / games_away: win rate in the team''s away games. Null when the denominator is 0.'
