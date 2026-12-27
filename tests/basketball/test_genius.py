@@ -505,8 +505,58 @@ def test_data_json_without_both_teams_or_pbp_is_refused(answer):
 def test_an_unfinished_game_is_refused(answer):
     body = _full()
     body.pop("_request")
-    body["pbp"] = [r for r in body["pbp"] if not (r["actionType"] == "game" and r["subType"] == "end")]
+    ends = [i for i, r in enumerate(body["pbp"]) if (r["actionType"], r["subType"]) == ("period", "end")]
+    # a play of the overtime is the newest row, and the end of the fourth period is among the older ones
+    body["pbp"] = body["pbp"][ends[0] + 1 :]
+    assert body["pbp"][0]["periodType"] == "OVERTIME" and len(ends) > 1
     answer(200, json.dumps(body))
+    with pytest.raises(AssetFetchError, match="not finished"):
+        rt._get(DATA_URL)
+
+
+def test_an_overtime_game_that_was_never_closed_is_read(answer):
+    body = _full()
+    body.pop("_request")
+    body["pbp"] = [r for r in body["pbp"] if (r["actionType"], r["subType"]) != ("game", "end")]
+    newest = body["pbp"][0]
+    assert (newest["actionType"], newest["period"], newest["periodType"]) == ("period", 1, "OVERTIME")
+    answer(200, json.dumps(body))
+    assert rt._get(DATA_URL)["pbp"][0] == newest
+
+
+@pytest.mark.parametrize(
+    ("newest", "score", "periods", "final"),
+    [
+        ({"period": 4}, (98, 85), 4, True),
+        ({"period": 1, "periodType": "OVERTIME"}, (98, 101), 4, True),
+        ({"period": "4"}, ("98", 85), 4, True),
+        ({"period": 4}, (98, 85), None, True),  # older files don't say how many periods there are
+        ({"period": 2}, (98, 85), 2, True),
+        ({"period": 1}, (20, 15), None, False),
+        ({"period": 3}, (70, 60), 4, False),
+        ({"period": 4}, (85, 85), 4, False),  # overtime comes
+        ({"period": 4}, (85, "85"), 4, False),
+        ({"period": 4}, (98, None), 4, False),
+        ({"period": 4}, (None, None), 4, False),
+        ({"period": 4}, ("", 5), 4, False),
+        ({"period": 4}, (float("nan"), 5), 4, False),
+        ({"period": 4, "gt": "03:12"}, (60, 50), 4, False),
+        ({"period": 4, "subType": "start", "gt": "10:00"}, (60, 50), 4, False),
+        ({"period": 4, "actionType": "freethrow", "subType": "2of2"}, (71, 98), 4, False),  # the file stops here
+    ],
+)
+def test_a_closed_last_period_with_a_decided_score_is_a_final_game(answer, newest, score, periods, final):
+    newest = {"actionType": "period", "subType": "end", "gt": "00:00"} | newest
+    body = _full()
+    body.pop("_request")
+    body["periodsMax"] = periods
+    older = [r for r in body["pbp"] if r["actionType"] not in ("game", "period")]
+    body["pbp"] = [newest, *older]
+    body["tm"]["1"]["score"], body["tm"]["2"]["score"] = score
+    answer(200, json.dumps(body))
+    if final:
+        assert rt._get(DATA_URL)["pbp"][0] == newest
+        return
     with pytest.raises(AssetFetchError, match="not finished"):
         rt._get(DATA_URL)
 
@@ -587,12 +637,66 @@ def test_a_to_be_determined_block_takes_the_scope_the_other_blocks_prove(answer)
         rt._get(f"https://{rt.HOSTED}/FFBB/en/competition/18540/schedule")
 
 
+LKL_URL = f"https://{rt.HOSTED}/embednf/LKL/en/competition/28293/schedule"
+
+
+def test_a_page_whose_blocks_name_nothing_is_checked_by_its_own_competition_field(answer):
+    text = _html("embednf_LKL_28293_first3.json")
+    assert {(m["comp_id"], m["org"]) for m in P._page_record("embednf", text)["matches"]} == {(None, None)}
+    answer(200, text)
+    rec = rt._get(LKL_URL)
+    assert [m["match_id"] for m in rec["matches"]][0] == 1728638
+    assert {(m["comp_id"], m["org"]) for m in rec["matches"]} == {(28293, "LKL")}
+    df = P.parse_genius_schedule(rec)
+    assert df["home_score"].to_list()[0] == 84
+    names = ("home_team_name", "away_team_name", "home_team_code", "away_team_code", "venue_name")
+    assert [df[c].null_count() for c in names] == [3] * 5
+    with pytest.raises(AssetFetchError, match="not the competition asked for"):
+        rt._get(LKL_URL.replace("28293", "28294"))
+    answer(200, text.replace("competitionId", "other"))
+    with pytest.raises(AssetFetchError, match="names a competition"):
+        rt._get(LKL_URL)
+    page = json.loads(text)
+    for path, fits in (("embednf/LKL", True), ("HKS", False), ("embednf/HKS", False)):
+        linked = json.dumps({**page, "html": page["html"] + f'<a href="https://{rt.HOSTED}/{path}/en/">'})
+        for sent in (linked, linked.replace("/", "\\/")):  # Genius escapes the slashes of its envelope
+            answer(200, sent)
+            if fits:
+                assert len(rt._get(LKL_URL)["matches"]) == 3
+                continue
+            with pytest.raises(AssetFetchError, match="not the org asked for"):
+                rt._get(LKL_URL)
+
+
+def test_comments_cannot_identify_or_contradict_a_schedule(answer):
+    page = json.loads(_html("embednf_LKL_28293_first3.json"))
+    field = '<input type = "hidden" id = "competitionId" value = "28293">'
+    assert page["html"].count(field) == 1
+    other = field.replace("28293", "28294")
+    answer(200, json.dumps({**page, "html": page["html"] + f"<!-- {other} -->"}))
+    assert len(rt._get(LKL_URL)["matches"]) == 3
+    answer(200, json.dumps({**page, "html": page["html"].replace(field, f"<!-- {field} -->")}))
+    with pytest.raises(AssetFetchError, match="names a competition"):
+        rt._get(LKL_URL)
+
+
+def test_a_page_that_names_another_competition_is_refused_whatever_its_blocks_say(answer):
+    field = '<input type = "hidden" id = "competitionId" value = "{}"></body>'
+    text = _html("hosted_ESAKE_34541_first3.html")
+    assert text.count("</body>") == 1
+    answer(200, text.replace("</body>", field.format(34541)))
+    assert len(rt._get(SCHEDULE_URL)["matches"]) == 3
+    answer(200, text.replace("</body>", field.format(34540)))
+    with pytest.raises(AssetFetchError, match="not the competition asked for"):
+        rt._get(SCHEDULE_URL)
+
+
 def test_a_schedule_of_only_placeholder_blocks_is_refused(answer):
     text = _html("hosted_FFBB_21849_first3.html")
     first, second = text.find('<div class="match-wrap '), text.find('<div class="match-wrap ', 100)
     answer(200, text[:second] + "</body></html>")
     assert text[first:second].count("extfix_1145701") == 1
-    with pytest.raises(AssetFetchError, match="no block names"):
+    with pytest.raises(AssetFetchError, match="names a competition"):
         rt._get(FFBB_URL)
 
 

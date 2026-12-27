@@ -15,7 +15,7 @@ Espoirs, ... for the same year). The wrappers take the sdv END year as ``season`
 ``competition_id`` and :func:`atrium_season_id` maps the pair through the site's own season list
 (``/{websiteId}/fixtures``, fetched once an hour and cached). ``season_id`` skips the lookup.
 What a site's ``year`` means is :data:`~sportsdataverse.basketball.atrium.atrium_parsers.SITES`:
-the START year on site 12 (LNB), the calendar year on 14, 3, 13, 22 and 326, nothing on 236 (no
+the START year on sites 12 (LNB) and 326 (Montenegro), the calendar year on 14, 3, 13 and 22, nothing on 236 (no
 season list: pass ``season_id`` or no season). A site outside ``SITES`` cannot be mapped and
 raises ``ValueError`` rather than guess. An END year several seasons share without a
 ``competition_id`` raises ``ValueError`` naming the candidates; one the site never listed raises
@@ -90,7 +90,7 @@ def atrium_season_id(website_id: int, season: int, competition_id: Optional[str]
 
     Args:
         website_id: the site (see ``SITES``: 12 LNB, 14 LNBP, 3 NBL1, 13 El Salvador, 22 Panama, 326 Montenegro).
-        season: the sdv season END year (2026 = 2025-26 on LNB; the calendar year on the other sites).
+        season: the sdv season END year (2026 = 2025-26 on LNB and Montenegro; the calendar year on the other sites).
         competition_id: the competition when the site lists several for that year (see
             ``atrium_seasons``). Omit it when the year is unique.
         **kwargs: forwarded to the HTTP getter when the season list has to be fetched.

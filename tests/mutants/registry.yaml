@@ -19695,3 +19695,13 @@
   test: tests/contracts/test_merge_inputs.py -k "invalidates_after_either"
   expected: kill
   note: A suite belonging to a different PR would count toward the current one.
+
+- id: genius-schedule-commented-competition
+  group: genius-schedule
+  finding: PR-2152
+  file: sportsdataverse/basketball/genius/genius_runtime.py
+  snippet: '    page = BeautifulSoup(html, "html.parser")'
+  mutant: '    page = BeautifulSoup(html.replace("<!--", "").replace("-->", ""), "html.parser")'
+  test: tests/basketball/test_genius.py -k "comments_cannot_identify"
+  expected: kill
+  note: A hidden field inside a comment could reject the correct LKL schedule or certify an unidentified one.

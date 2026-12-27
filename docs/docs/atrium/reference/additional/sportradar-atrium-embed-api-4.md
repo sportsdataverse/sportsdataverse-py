@@ -38,7 +38,7 @@ A polars/pandas DataFrame by default; the raw JSON `Dict` when `return_parsed=Fa
 |---|---|---|
 | `website_id` | Int64 | Site config id the body came from (12 LNB, 14 LNBP, 3 NBL1, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro), read from the body's links.self. |
 | `season_id` | String | Season UUID of the table. |
-| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
+| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12) and Montenegro (site 326), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
 | `group` | String | Label of the table when the standings hold several groups; null for a single table. |
 | `position` | Int64 | League table position (1 = first). |
 | `entity_id` | String | Team UUID of the row. |

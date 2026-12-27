@@ -24,7 +24,7 @@ Fixtures (schedule and results) of a season, home and away side by side.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `website_id` | `website_id` |  | `Y` |  | Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions. |
-| `season` | `season` |  |  | `Y` | Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season. |
+| `season` | `season` |  |  | `Y` | Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season. |
 | `seasonId` | `season_id` |  |  | `Y` | Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season. |
 | `competitionId` | `competition_id` |  |  | `Y` | Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it. |
 | `entityId` | `entity_id` |  |  | `Y` | Team UUID (entity_id in atrium_teams or any fixture row). |
@@ -42,7 +42,7 @@ Fixtures (schedule and results) of a season, home and away side by side.
 | `season_id` | String | Season UUID the page is about (the site's default season when none was asked). |
 | `competition_id` | String | Competition UUID of the season. |
 | `competition_name` | String | Competition name in the site's language, e.g. Betclic ELITE or LIGA CALIENTE.MX LNBP. |
-| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
+| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12) and Montenegro (site 326), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
 | `fixture_id` | String | Game UUID (fixture); the key of every game frame and of the fixture_detail routes. |
 | `fixture_type` | String | Kind of game as sent: REGULAR, PLAYOFF, ... (the set is open). |
 | `name` | String | Fixture name as the site prints it (e.g. Paris - Lyon-Villeurbanne); null on LNBP. |
@@ -120,8 +120,8 @@ Every season (competition and year) a site lists, with the sdv END year of each.
 | `competition_name` | String | Competition name in the site's language; the same name can appear for several years. |
 | `season_name` | String | Season name in the site's language, e.g. Betclic ELITE 2025. |
 | `abbreviation_local` | String | Local abbreviation of the season; null in every body seen. |
-| `year` | Int64 | The site's own year of the season: the START year on LNB (site 12), the calendar year elsewhere. |
-| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
+| `year` | Int64 | The site's own year of the season: the START year on LNB (site 12) and Montenegro (site 326), the calendar year elsewhere. |
+| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12) and Montenegro (site 326), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
 | `is_default_season` | Boolean | True for the season the body is about (the site's default when none was asked). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -151,7 +151,7 @@ The fixtures ribbon: recent and upcoming games across the site's competitions (e
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `website_id` | `website_id` |  | `Y` |  | Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions. |
-| `season` | `season` |  |  | `Y` | Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season. |
+| `season` | `season` |  |  | `Y` | Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season. |
 | `seasonId` | `season_id` |  |  | `Y` | Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season. |
 | `competitionId` | `competition_id` |  |  | `Y` | Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it. |
 | `entityId` | `entity_id` |  |  | `Y` | Team UUID (entity_id in atrium_teams or any fixture row). |
@@ -541,7 +541,7 @@ Standings of a season, with the columns the site configures (LNB home / away spl
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `website_id` | `website_id` |  | `Y` |  | Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions. |
-| `season` | `season` |  |  | `Y` | Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season. |
+| `season` | `season` |  |  | `Y` | Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season. |
 | `seasonId` | `season_id` |  |  | `Y` | Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season. |
 | `competitionId` | `competition_id` |  |  | `Y` | Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it. |
 | `roundNumber` | `round_number` |  |  | `Y` | Round (journee) number to show; the pages that take it list their rounds. |
@@ -555,7 +555,7 @@ Standings of a season, with the columns the site configures (LNB home / away spl
 |---|---|---|
 | `website_id` | Int64 | Site config id the body came from (12 LNB, 14 LNBP, 3 NBL1, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro), read from the body's links.self. |
 | `season_id` | String | Season UUID of the table. |
-| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
+| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12) and Montenegro (site 326), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
 | `group` | String | Label of the table when the standings hold several groups; null for a single table. |
 | `position` | Int64 | League table position (1 = first). |
 | `entity_id` | String | Team UUID of the row. |
@@ -609,7 +609,7 @@ Compact standings of a season: position, wins, losses and games played.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `website_id` | `website_id` |  | `Y` |  | Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions. |
-| `season` | `season` |  |  | `Y` | Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season. |
+| `season` | `season` |  |  | `Y` | Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season. |
 | `seasonId` | `season_id` |  |  | `Y` | Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season. |
 | `competitionId` | `competition_id` |  |  | `Y` | Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it. |
 | `locale` | `locale` |  |  | `Y` | Locale of the labels, e.g. en-EN or fr-FR. Omitted = the site's own language. Ids and codes never change. |
@@ -622,7 +622,7 @@ Compact standings of a season: position, wins, losses and games played.
 |---|---|---|
 | `website_id` | Int64 | Site config id the body came from (12 LNB, 14 LNBP, 3 NBL1, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro), read from the body's links.self. |
 | `season_id` | String | Season UUID of the table. |
-| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
+| `season_end_year` | Int64 | Season END year (the sdv key): the site's year + 1 on LNB (site 12) and Montenegro (site 326), the calendar year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season list. |
 | `group` | String | Label of the table when the standings hold several groups; null for a single table. |
 | `position` | Int64 | League table position (1 = first). |
 | `entity_id` | String | Team UUID of the row. |
@@ -676,7 +676,7 @@ Season leaders per statistic (top 5 each), with their player and team ids.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `website_id` | `website_id` |  | `Y` |  | Site config id: which league site's widget this is (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro). Not a league id: one site serves several competitions. |
-| `season` | `season` |  |  | `Y` | Season END year (2026 = 2025-26 on LNB, site 12, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season. |
+| `season` | `season` |  |  | `Y` | Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and 326, whose own year is the START year; the calendar year on the other sites). Needs competition_id when several competitions share that year (see atrium_seasons). Omit season and season_id for the site's default season. |
 | `seasonId` | `season_id` |  |  | `Y` | Season UUID (season_id in atrium_seasons); sent as is, skipping the END-year lookup of season. |
 | `competitionId` | `competition_id` |  |  | `Y` | Competition UUID (competition_id in atrium_seasons). Picks the season together with season, and is then not sent; with neither season nor season_id the API filters by it. |
 | `entityId` | `entity_id` |  |  | `Y` | Team UUID (entity_id in atrium_teams or any fixture row). |
