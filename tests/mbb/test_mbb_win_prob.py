@@ -197,6 +197,7 @@ def test_return_as_pandas(monkeypatch):
         "sportsdataverse.mbb.mbb_win_prob._load_league_frames",
         lambda season, league: (_pbp(), _schedule(), _team_box()),
     )
+    monkeypatch.setattr("sportsdataverse.mbb.mbb_win_prob._season_projections", lambda *a, **k: None)
     out = build_mbb_season_wp(2024, return_as_pandas=True)
     assert isinstance(out, pd.DataFrame)
     assert set(_WP_COLS).issubset(out.columns)
@@ -230,7 +231,7 @@ def test_real_season_slice_compiles_and_scores_against_real_outcomes(monkeypatch
     sched, box = pl.read_parquet(fix / "results_2024.parquet"), pl.read_parquet(fix / "team_box_2024.parquet")
     core = importlib.import_module("sportsdataverse.mbb.mbb_win_prob")
     monkeypatch.setattr(core, "_load_league_frames", lambda season, league: (pbp, sched, box))
-    out = build_mbb_season_wp(2024)
+    out = build_mbb_season_wp(2024, pregame="weekly")
     assert out.height == pbp.height and set(pbp.columns) <= set(out.columns)
     y = out["home_win"].cast(pl.Float64)
     brier_wp = float(((out["home_win_prob"] - y) ** 2).mean())
@@ -271,7 +272,7 @@ def test_release_wp_scores_overtime_on_the_game_page_clock(monkeypatch):
     assert release["home_win_prob"].filter(unsettled).to_list() == page["home_win_prob"].filter(unsettled).to_list()
 
 
-# --- pregame="projection": the prior-blended anchor, on the real 2023-24 season -----------------------
+# --- the default anchor, the prior-blended projection, on the real 2023-24 season ---------------------
 # preseason_prior_2024.parquet is load_preseason_prior(2024, ...), built from the 2022-23 release (README there).
 
 
@@ -291,7 +292,7 @@ _REAL_2024_WARNINGS = "ignore:raw_game_efficiency.*0 turnovers under every turno
 
 @pytest.mark.filterwarnings(_REAL_2024_WARNINGS)
 def test_projection_anchor_is_the_projection_scored_through_the_same_model(monkeypatch):
-    """``pregame="projection"``: each game's anchor is its ``rated_home_prob`` and nothing else changes.
+    """The default: each game's anchor is its ``rated_home_prob`` and nothing else differs from the weekly one.
 
     Observed 2026-12-24 on the same 400 real games as the weekly anchor's test above (teams with at least
     eight games, where the two anchors are closest): Brier pregame 0.2008 (weekly 0.2050), in-game 0.1416 (0.1425).
@@ -307,13 +308,17 @@ def test_projection_anchor_is_the_projection_scored_through_the_same_model(monke
         .alias("game_play_number")
     )
     monkeypatch.setattr(core, "_load_league_frames", lambda season, league: (pbp, sched, box))
+    prior = pl.read_parquet(fix / "preseason_prior_2024.parquet")
     calls = []
-    monkeypatch.setattr(core, "mbb_pregame_projections", lambda season, league: calls.append((season, league)) or proj)
+    monkeypatch.setattr(
+        core, "load_preseason_prior", lambda season, schedule, *, league: calls.append((season, league)) or prior
+    )
 
-    weekly = build_mbb_season_wp(2024)
-    assert calls == []  # the default never reads the projection
-    out = build_mbb_season_wp(2024, pregame="projection")
+    weekly = build_mbb_season_wp(2024, pregame="weekly")
+    assert calls == []  # the weekly anchor never reads the prior
+    out = build_mbb_season_wp(2024)
     assert calls == [(2024, "mens")]
+    assert build_mbb_season_wp(2024, pregame="projection").equals(out)
 
     assert out.columns == weekly.columns and out.schema == weekly.schema
     changed = {*_WP_COLS}
@@ -332,6 +337,7 @@ def test_projection_anchor_is_the_projection_scored_through_the_same_model(monke
     print("MBB_PROJECTION_ANCHOR", brier, brier_weekly)
     assert brier["pregame_home_prob"] < brier_weekly["pregame_home_prob"]
     assert brier["home_win_prob"] < brier_weekly["home_win_prob"]
+    assert brier["pregame_home_prob"] <= 0.2009 and brier["home_win_prob"] <= 0.1417
 
 
 @pytest.mark.filterwarnings(_REAL_2024_WARNINGS)
@@ -339,7 +345,7 @@ def test_projection_anchor_is_the_projection_scored_through_the_same_model(monke
     r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
 )
 def test_projection_anchor_fixes_the_early_season_over_confidence():
-    """Why the option exists: with a team under five games the weekly anchor is far too sure of itself.
+    """Why the projection is the default: with a team under five games the weekly anchor is far too sure of itself.
 
     Observed 2026-12-24 on 660 real games: Brier 0.1418 with the projection, 0.2136 with the weekly anchor.
     """
@@ -357,6 +363,50 @@ def test_projection_anchor_fixes_the_early_season_over_confidence():
     print("MBB_EARLY_ANCHOR", g.height, brier)
     assert g.height > 400
     assert brier["rated_home_prob"] < brier["pregame_home_prob"] - 0.02
+
+
+@pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
+@pytest.mark.parametrize("league", ["mens", "womens"])
+def test_season_projections_are_the_published_projection(monkeypatch, league):
+    """The anchor built from frames in hand is ``mbb_pregame_projections``' season, row for row (real 2026-27 slice).
+
+    The play-by-play producers hold the frames; the game page loads them. Both must print one number. The prior
+    is loaded with the schedule as released (``home_id``), which ``load_preseason_prior`` needs, not a renamed one.
+    """
+    from pathlib import Path
+
+    from sportsdataverse.mbb import mbb_pregame_projection, mbb_win_prob
+
+    fix = (
+        Path(__file__).resolve().parents[1] / "fixtures" / ("mbb_prediction" if league == "mens" else "wbb_prediction")
+    )
+    sched, box, prior = (
+        pl.read_parquet(fix / f"pregame_projection_{n}_2027.parquet") for n in ("schedule", "team_box", "prior")
+    )
+
+    def load_prior(season, schedule, *, league):
+        assert season == 2027 and {"home_id", "away_id", "game_date"} <= set(schedule.columns)
+        return prior
+
+    monkeypatch.setattr(mbb_pregame_projection, "_league_loaders", lambda lg: (lambda s: sched, lambda s: box))
+    for module in (mbb_pregame_projection, mbb_win_prob):
+        monkeypatch.setattr(module, "load_preseason_prior", load_prior)
+    got = mbb_win_prob._season_projections(2027, sched, box, league=league)
+    assert got is not None and (got["prior_games"] > 0).all()
+    assert got.equals(mbb_pregame_projection.mbb_pregame_projections(2027, league=league))
+
+
+def test_a_season_with_no_schedule_or_box_takes_the_fallback_by_default(monkeypatch):
+    """The empty, column-less frames of a season with pbp only still compile under the default anchor."""
+    from sportsdataverse.mbb import mbb_win_prob
+
+    monkeypatch.setattr(mbb_win_prob, "_load_league_frames", lambda *a: (_pbp(), pl.DataFrame(), pl.DataFrame()))
+    monkeypatch.setattr(mbb_win_prob, "load_preseason_prior", lambda *a, **k: pl.DataFrame())
+    out = build_mbb_season_wp(2024)
+    fallback = win_prob_from_margin(predict_margin(0.0, 0.0, neutral=False), league="mens")
+    assert out.get_column("pregame_home_prob").unique().to_list() == [fallback]
 
 
 def test_unrated_projection_takes_the_fallback_anchor():

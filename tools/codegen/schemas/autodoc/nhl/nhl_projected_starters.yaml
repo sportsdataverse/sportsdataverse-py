@@ -1,0 +1,34 @@
+schema: nhl_projected_starters
+kind: dataframe
+hand_authored: true
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: game_id
+  type: integer
+  description: ''
+- name: game_date
+  type: date
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: opp_team
+  type: character
+  description: ''
+- name: is_home
+  type: logical
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player_name
+  type: character
+  description: ''
+- name: start_prob
+  type: double
+  description: ''
+- name: starter_source
+  type: character
+  description: ''

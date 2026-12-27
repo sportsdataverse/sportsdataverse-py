@@ -98258,6 +98258,17 @@ nhl_player_projection:
   shots_on_goal_per_60: Shots on goal projected per 60 minutes of his ice time.
   hits_per_60: Hits projected per 60 minutes of his ice time.
   blocked_shots_per_60: Blocked shots projected per 60 minutes of his ice time.
+nhl_projected_starters:
+  season: Season's end year (2027 for 2026-27).
+  game_id: NHL game id (e.g. 2026020001).
+  game_date: Date of the game.
+  team: Abbreviation of the team whose goalie this is (e.g. "NJD").
+  opp_team: Abbreviation of the opponent (e.g. "BUF").
+  is_home: True when the goalie's team is the home team.
+  player_id: NHL player id of the candidate goalie.
+  player_name: The goalie's name as the boxscores print it (e.g. "J. Markstrom").
+  start_prob: Original model probability for the selected player.
+  starter_source: ESPN report status (Confirmed or Expected) or model for the first choice without a report.
 nhl_starting_goalies:
   season: Season's end year (2027 for 2026-27).
   game_id: NHL game id (e.g. 2026020001).
@@ -110466,8 +110477,8 @@ audio_matches:
 build_mbb_season_wp:
   home_win_prob: In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model
     from the score, clock and possession state, anchored on pregame_home_prob.
-  pregame_home_prob: Pregame probability (0-1) that the home team wins. By default it comes from team ratings fit only on
-    games before the game's week; with pregame="projection" it comes from day-by-day ratings that blend in a preseason prior.
+  pregame_home_prob: Pregame probability (0-1) that the home team wins. By default it comes from day-by-day ratings that
+    blend in a preseason prior; with pregame="weekly" it comes from team ratings fit only on games before the game's week.
     Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game.
   home_timeout_called: True when the home team called a timeout on the play.
   away_timeout_called: True when the away team called a timeout on the play.
@@ -110604,9 +110615,9 @@ build_wbb_season_wp:
   home_win_prob: In-game probability (0 to 1) that the home team wins as of this play. It is scored by the bundled win-probability
     model from the pregame anchor, the score (carried forward), the time remaining with overtime on the period clock, and the
     possession.
-  pregame_home_prob: Pregame probability (0 to 1) that the home team wins. By default it comes from leakage-free weekly as-of
-    team ratings turned into an expected margin and passed through a normal CDF; with pregame="projection" the ratings are
-    day by day and blend in a preseason prior. Games without an as-of rating fall back to a flat home-court-advantage-only
+  pregame_home_prob: Pregame probability (0 to 1) that the home team wins. By default it comes from ratings on the
+    games before its date with a preseason prior blended in; with pregame="weekly", and for seasons through 2008, it comes
+    from this season's games before the game's week alone. Games without an as-of rating fall back to a flat home-court-advantage-only
     value. It is constant across every play of a game.
   home_timeout_called: True when the home team called a timeout on the play.
   away_timeout_called: True when the away team called a timeout on the play.
