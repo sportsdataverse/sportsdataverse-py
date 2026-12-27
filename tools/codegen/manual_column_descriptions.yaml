@@ -129388,7 +129388,7 @@ load_nhl_skater_war:
   pens: 'Goals above replacement from penalties drawn less penalties taken.'
   faceoffs: 'Goals above replacement from faceoffs.'
   gar: 'Goals above replacement: ev_off + ev_def + pp + pk + pens + faceoffs.'
-  war: 'Wins above replacement: gar divided by the season''s goals per win.'
+  war: 'Wins above replacement: gar divided by goals per win, one value for every season (6.596 in the tables published before December 27, 2026).'
 load_nhl_skater_rapm:
   season: 'Season (Int64), keyed by its END year (2026 for 2025-26).'
   player_id: 'NHL player id (Int64), as in the NHL play-by-play and roster datasets.'
