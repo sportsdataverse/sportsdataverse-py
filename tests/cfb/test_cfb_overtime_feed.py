@@ -157,6 +157,9 @@ def test_single_captured_touchdown_belongs_to_the_second_overtime():
     ).rows() == [(401752740105000002, 5, 6, 142, 17, 17, 17, 23)]
     # Neither the header nor an OT2 drive alone is sufficient evidence.
     assert _lone_ot_touchdown(plays, None) is None
+    incomplete = _summary(401752740)["header"]
+    incomplete["competitions"][0]["competitors"][0]["linescores"][5] = None
+    assert _lone_ot_touchdown(plays, incomplete) is None
     assert _lone_ot_touchdown(plays.drop("drive.start.period.number"), _summary(401752740)["header"]) is None
 
 

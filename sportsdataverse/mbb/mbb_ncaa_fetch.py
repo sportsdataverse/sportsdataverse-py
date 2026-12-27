@@ -124,6 +124,16 @@ from sportsdataverse.mbb._ncaa_browser_profiles import (
     _seed_shared_files,
     _sweep_orphan_profiles,
 )
+from sportsdataverse.mbb._ncaa_transport import (
+    _DROPPED_FETCH,
+    _ServerErrorAnswer,
+    _SessionDeniedError,
+    _TermsAcceptError,
+    _browser_error,
+    _close_resource,
+    _response,
+    _retryable_transport_error,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -681,10 +691,6 @@ class _PageServerError(AssetFetchError):
     2026-11-26). Still a failed fetch, but the session is healthy: a capture loop can move on."""
 
 
-class _ServerErrorAnswer(RuntimeError):
-    """One clean HTTP 5xx on this proxy: rotated on, and counted per fetch like _TermsAcceptError."""
-
-
 def _is_server_error(status: int, text: str) -> bool:
     """Is this a 5xx the origin itself sent (no ban marker, no challenge)? The same from every proxy."""
     return status >= 500 and _ban_check(text) == "clean" and not _is_challenge(text)
@@ -693,12 +699,6 @@ def _is_server_error(status: int, text: str) -> bool:
 class _TermsGateError(AssetFetchError):
     """stats.ncaa.org served its Terms gate and it could not be passed. A fresh
     proxy/browser does not get past it, so the fetch layer never rotates on it."""
-
-
-class _TermsAcceptError(RuntimeError):
-    """A Terms click-through failed on this proxy (a tunnel error, a truncated or
-    changed form). An ordinary transport error -- the fetch layer rotates -- but
-    counted per fetch, so a form that fails on every proxy stops early."""
 
 
 class _TermsRefusedError(_TermsGateError):
@@ -718,65 +718,12 @@ def _fresh_session(username: str | None) -> str | None:
     return _SESSION_ID_RE.sub(lambda m: m[1] + uuid.uuid4().hex[:12], username) if username else username
 
 
-class _SessionDeniedError(RuntimeError):
-    """Akamai refused this browser session (see :func:`_is_session_denied`). An
-    ordinary transport error: the fetch layer rotates on it and does not retire the
-    proxy. The observed denials follow the session, and the ~400-byte page was never
-    retired before either."""
-
-
 # Failures that, on this many proxies in one fetch, are the page's and not the proxy's: raise the
 # paired error instead of sweeping the pool (~1 h per URL at 50 proxies, ~2.5 h at 200).
 _STOP_AFTER: dict[type[Exception], tuple[int, type[AssetFetchError]]] = {
     _TermsAcceptError: (_ACCEPT_FAILURES_MAX, _TermsGateError),
     _ServerErrorAnswer: (_SERVER_ERRORS_MAX, _PageServerError),
 }
-
-
-# Chromium's error for an in-page fetch() that died at the network layer. A
-# residential exit drops the odd request (seen ~once per 15 min at 8 shards), and
-# rotating on it relaunches the browser AND spends a fresh Terms acceptance from
-# the site-wide budget -- so retry once on the same page first. A second drop in a
-# row is the proxy, and raises (rotates) exactly as before.
-_DROPPED_FETCH = "TypeError: Failed to fetch"
-
-
-def _browser_error(exc: Exception) -> bool:
-    """Recognize browser exceptions without requiring either optional driver."""
-    return isinstance(exc, RuntimeError) or type(exc).__module__.partition(".")[0] in {"patchright", "playwright"}
-
-
-def _retryable_transport_error(exc: Exception) -> bool:
-    """Only rotate for a known interruption or one of the fetcher's bounded errors."""
-    if isinstance(exc, (ConnectionError, TimeoutError, _SessionDeniedError, _ServerErrorAnswer, _TermsAcceptError)):
-        return True
-    if not _browser_error(exc):
-        return False
-    message = str(exc)
-    return (
-        _DROPPED_FETCH in message
-        or "net::ERR_" in message
-        or "Target page, context or browser has been closed" in message
-        or message.startswith("bm-verify not passed after ")
-        or type(exc).__name__ == "TimeoutError"
-    )
-
-
-def _response(status: object, text: object, url: str) -> tuple[int, str]:
-    """Reject malformed transport payloads before they reach the cache or retry loop."""
-    if not isinstance(status, int) or isinstance(status, bool) or not isinstance(text, str):
-        raise AssetFetchError(f"Malformed NCAA response for {urlsplit(url).path}: expected integer status and text")
-    return status, text
-
-
-def _close_resource(resource: object) -> None:
-    """Best effort, even while propagating a request error. Keep credentials out of logs."""
-    try:
-        closer = getattr(resource, "close", None)
-        if callable(closer):
-            closer()
-    except Exception as exc:  # noqa: BLE001 - third-party teardown
-        logger.debug("Could not close %s (%s)", type(resource).__name__, type(exc).__name__)
 
 
 def _fetch_in_page(page: Any, url: str) -> tuple[int, str]:

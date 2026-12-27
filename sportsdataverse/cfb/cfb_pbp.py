@@ -4898,9 +4898,9 @@ def _lone_ot_touchdown(df: pl.DataFrame, header: dict | None) -> pl.Series | Non
     points = {}
     for team in competitors:
         scores = team.get("linescores") or []
-        if len(scores) != 6 or scores[4].get("displayValue") != "0":
+        if len(scores) != 6 or (scores[4] or {}).get("displayValue") != "0":
             return None
-        points[str((team.get("team") or {}).get("id"))] = scores[5].get("displayValue")
+        points[str((team.get("team") or {}).get("id"))] = (scores[5] or {}).get("displayValue")
     teams = {str(df[key][-1]) for key in ("homeTeamId", "awayTeamId")}
     if set(points) != teams or points.get(offense) != "6" or "0" not in points.values():
         return None

@@ -240,7 +240,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### ajhl_standings {#ajhl_standings}
 
-`ajhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ajhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 AJHL standings — one row per team.
 
@@ -372,7 +372,7 @@ Keys are the public function names (e.g. `"ahl_schedule"`). The AHL, OHL, QMJHL 
 
 ### ajhl_season_id {#ajhl_season_id}
 
-`ajhl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`ajhl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All AJHL seasons with end-year + game-type labels.
 

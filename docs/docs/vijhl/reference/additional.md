@@ -260,7 +260,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### vijhl_standings {#vijhl_standings}
 
-`vijhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`vijhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 VIJHL standings — one row per team.
 
@@ -383,7 +383,7 @@ The newest regular season's END year (2026 = the 2025-26 season).
 
 ### vijhl_season_id {#vijhl_season_id}
 
-`vijhl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`vijhl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All VIJHL seasons with end-year + game-type labels.
 

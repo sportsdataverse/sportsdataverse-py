@@ -260,7 +260,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### ushl_standings {#ushl_standings}
 
-`ushl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ushl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 USHL standings — one row per team.
 
@@ -385,7 +385,7 @@ The newest regular season's END year (2026 = the 2025-26 season).
 
 ### ushl_season_id {#ushl_season_id}
 
-`ushl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`ushl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All USHL seasons with end-year + game-type labels.
 

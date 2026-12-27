@@ -222,7 +222,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### bchl_standings {#bchl_standings}
 
-`bchl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`bchl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 BCHL standings — one row per team.
 
@@ -349,7 +349,7 @@ Keys are the public function names (e.g. `"ahl_schedule"`). The AHL, OHL, QMJHL 
 
 ### bchl_season_id {#bchl_season_id}
 
-`bchl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`bchl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All BCHL seasons with end-year + game-type labels.
 
