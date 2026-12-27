@@ -293,27 +293,27 @@ Effective field-goal and offensive rebound percentage on both sides, and the sha
 | `team_id` | Int64 | The team's ESPN id, a whole number (150 is Duke). |
 | `team` | String | ESPN display name (null where the schedule has none). |
 | `efg_off_raw` | Float64 | Mean effective field-goal percentage per game, in percent, before any adjustment. |
-| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `efg_off_shrunk` | Float64 | The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `efg_off_n` | Int64 | Rated games behind the efg_off columns. |
 | `efg_off_rank` | Int64 | Rank on efg_off_shrunk within the season, highest first. |
 | `efg_def_raw` | Float64 | Mean effective field-goal percentage allowed per game, in percent, before any adjustment. |
-| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `efg_def_shrunk` | Float64 | The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `efg_def_n` | Int64 | Rated games behind the efg_def columns. |
 | `efg_def_rank` | Int64 | Rank on efg_def_shrunk within the season, lowest first. |
 | `orb_off_raw` | Float64 | Mean offensive rebound percentage per game, in percent, before any adjustment. |
-| `orb_off_adj` | Float64 | Opponent-adjusted offensive rebound percentage, in percent: the mean of its games less the opponents' level and the home edge. |
+| `orb_off_adj` | Float64 | Opponent-adjusted offensive rebound percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `orb_off_shrunk` | Float64 | The display value: orb_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `orb_off_n` | Int64 | Rated games behind the orb_off columns. |
 | `orb_off_rank` | Int64 | Rank on orb_off_shrunk within the season, highest first. |
 | `orb_def_raw` | Float64 | Mean offensive rebound percentage allowed per game, in percent, before any adjustment. |
-| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `orb_def_shrunk` | Float64 | The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `orb_def_n` | Int64 | Rated games behind the orb_def columns. |
 | `orb_def_rank` | Int64 | Rank on orb_def_shrunk within the season, lowest first. |
 | `three_share_def_raw` | Float64 | Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment. |
-| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `three_share_def_shrunk` | Float64 | The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `three_share_def_n` | Int64 | Rated games behind the three_share_def columns. |
 | `three_share_def_rank` | Int64 | Rank on three_share_def_shrunk within the season, lowest first. |

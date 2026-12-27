@@ -171,7 +171,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`talent_split_mse`](reference/additional/models-and-calculators-2#talent_split_mse)
 - [`three_point_radius`](reference/additional/models-and-calculators-2#three_point_radius)
 - [`transfer_cohort`](reference/additional/models-and-calculators-2#transfer_cohort)
-- [`wbb_adjusted_breakdowns`](reference/additional/models-and-calculators-2#wbb_adjusted_breakdowns)
+- [`wbb_adjusted_breakdowns`](reference/additional/models-and-calculators-3#wbb_adjusted_breakdowns)
 - [`wbb_adjustment_ledger`](reference/additional/models-and-calculators-3#wbb_adjustment_ledger)
 - [`wbb_bracket_sim`](reference/additional/models-and-calculators-3#wbb_bracket_sim)
 - [`wbb_in_game_win_prob`](reference/additional/models-and-calculators-3#wbb_in_game_win_prob)
