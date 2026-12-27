@@ -281,6 +281,15 @@ dispatch. Its jobs:
 - **`nightly red -> tracking issue`**: a failed nightly coverage, mutation or WBB export check updates
   the tracking issue labeled `nightly:red`.
 
+Before landing a PR, fetch the target branch and the PR head into a trusted checkout of the default
+branch with the development dependencies. Copy the `python tools/merge_inputs.py --pr …` command from
+the quality job summary. Run it immediately before merging, including when using admin privileges.
+It checks the open PR and both live branch tips, requires the applicable checks to have finished
+successfully and reads the tested inputs from the quality job log. A missing result, partial rollup
+or expired log blocks verification. Wait for pending checks and rerun the command. If the inputs
+changed, refresh the branch and review the new result. Pass the verified head to
+`gh pr merge --match-head-commit`. This read-only check does not approve or merge anything.
+
 ### The scoreboard and its baselines
 
 For a review of the package structure and a prioritized refactoring plan, see

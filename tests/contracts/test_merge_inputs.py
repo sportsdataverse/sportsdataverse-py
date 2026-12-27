@@ -60,9 +60,20 @@ def test_invalidates_after_either_tip_moves_or_the_pr_closes(monkeypatch):
         "headRef": {"target": {"oid": HEAD}},
         "state": "OPEN",
     }
+    # The checkSuite projection is the shape observed on PR #1945. A reused
+    # commit can supply checks linked to another PR, even when both tips match.
+    suite = {
+        "workflowRun": {"event": "pull_request"},
+        "matchingPullRequests": {"nodes": [{"number": 1946, "baseRefName": "main"}]},
+    }
+    contexts = {"pageInfo": {"hasNextPage": False}, "nodes": [{"name": "ruff + mypy", "checkSuite": suite}]}
+    observed["commits"] = {"nodes": [{"commit": {"statusCheckRollup": {"contexts": contexts}}}]}
     payload = {"data": {"repository": {"pullRequest": observed}}}
     monkeypatch.setattr("tools.merge_inputs.subprocess.check_output", lambda *a, **kw: json.dumps(payload))
     check_live(1946, "main", BASE, HEAD)
+    suite["matchingPullRequests"]["nodes"][0]["number"] = 1945
+    with pytest.raises(ValueError, match="Unconfirmed PR"):
+        check_live(1946, "main", BASE, HEAD)
     moved = {"target": {"oid": MERGED}}
     for key, value in (
         ("baseRefName", "codex/sdv23-142"),

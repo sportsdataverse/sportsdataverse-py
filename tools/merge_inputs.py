@@ -3,7 +3,8 @@
 CI prints the base and proposed head in the quality summary. Before using a
 PR result, run the verifier from a trusted checkout of the default branch
 with gh logged in. Never run the proposed checkout with reviewer credentials.
-A push to either branch or a change of target invalidates that result.
+Fetch the base and PR head first. A push to either branch invalidates the result.
+The verifier exits unsuccessfully for pending, failed or unobserved required checks.
 This read-only check supplements review and the merge queue.
 """
 
@@ -13,6 +14,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import subprocess
 
@@ -60,16 +62,33 @@ def check_live(number, branch, base, head):
     # baseRefOid can remain pinned to the old merge base after main advances.
     # Resolve both actual refs in one query. Deleted branches are stale too.
     query = """
-        query($owner:String!, $name:String!, $number:Int!) {
-          repository(owner:$owner, name:$name) {
-            pullRequest(number:$number) {
-              state
-              baseRefName
-              baseRef { target { oid } }
-              headRef { target { oid } }
+    query($owner:String!, $name:String!, $number:Int!) {
+      repository(owner:$owner, name:$name) {
+        pullRequest(number:$number) {
+          state isDraft baseRefName
+          baseRef { target { oid } }
+          headRef { target { oid } }
+          commits(last:1) { nodes { commit {
+            oid
+            statusCheckRollup {
+              contexts(first:100) {
+                pageInfo { hasNextPage }
+                nodes {
+                  ... on CheckRun {
+                    name databaseId status conclusion startedAt completedAt
+                    checkSuite {
+                      matchingPullRequests(first:2) { nodes { number baseRefName } }
+                      workflowRun { event workflow { name } }
+                    }
+                  }
+                  ... on StatusContext { context state }
+                }
+              }
             }
-          }
+          } } }
         }
+      }
+    }
     """
     result = subprocess.check_output(
         [
@@ -92,10 +111,58 @@ def check_live(number, branch, base, head):
     if (
         not pr
         or pr.get("state") != "OPEN"
+        or pr.get("isDraft")
         or pr.get("baseRefName") != branch
         or any(pr.get(key) != {"target": {"oid": expected}} for key, expected in (("baseRef", base), ("headRef", head)))
     ):
-        raise SystemExit("PR closed or merge inputs changed. Recheck the new proposal.")
+        raise SystemExit("PR closed, draft or merge inputs changed. Recheck the new proposal.")
+
+    # A rollup belongs to the commit. Two PRs can share that commit.
+    expected = [{"number": int(number), "baseRefName": branch}]
+    for row in _contexts(pr):
+        suite = row.get("checkSuite") or {}
+        if (suite.get("workflowRun") or {}).get("event") == "pull_request":
+            if suite["matchingPullRequests"]["nodes"] != expected:
+                raise ValueError(f"Unconfirmed PR for {row['name']}")
+    return pr
+
+
+def _contexts(pr):
+    (node,) = pr["commits"]["nodes"]
+    rollup = node["commit"]["statusCheckRollup"]
+    if not rollup or rollup["contexts"]["pageInfo"]["hasNextPage"]:
+        raise ValueError("Missing or incomplete check rollup")
+    return rollup["contexts"]["nodes"]
+
+
+def verify_pr(number, branch, base, head):
+    """Check the whole PR, including missing jobs, and verify the base tested in CI."""
+    if __package__:
+        from .pr_checks import QUALITY, checked_jobs
+    else:
+        from pr_checks import QUALITY, checked_jobs
+
+    if not all(re.fullmatch("[0-9a-f]{40}", oid) for oid in (base, head)):
+        raise ValueError("Use full commit IDs from the quality summary")
+    paths = subprocess.check_output(
+        ["git", "diff", "--no-renames", "--name-only", "-z", f"{base}...{head}"],
+        text=True,
+        encoding="utf-8",
+        timeout=45,
+    ).split("\0")
+    paths = [path for path in paths if path]
+    args = number, branch, base, head
+    jobs = checked_jobs(check_live(*args), head, paths)
+    job = jobs[QUALITY]
+    # A successful rollup can still belong to a prior target of this exact head.
+    log = subprocess.check_output(
+        ["gh", "api", "--allow-escape-sequences", f"repos/{{owner}}/{{repo}}/actions/jobs/{job}/logs"], timeout=45
+    ).decode("utf-8", errors="replace")
+    command = shlex.join(["python", "tools/merge_inputs.py", "--pr", str(int(number)), branch, base, head])
+    if not any(line.partition(" ")[2].strip() == command for line in log.splitlines()):
+        raise ValueError("Quality job did not verify these merge inputs")
+    if checked_jobs(check_live(*args), head, paths) != jobs:
+        raise ValueError("Required jobs changed during verification. Recheck the new attempt.")
 
 
 def main():
@@ -105,7 +172,11 @@ def main():
     mode.add_argument("--ci-base", help="tested base selected by the quality workflow")
     args = parser.parse_args()
     if args.pr:
-        check_live(*args.pr)
+        try:
+            verify_pr(*args.pr)
+        except (KeyError, TypeError, ValueError, subprocess.SubprocessError) as exc:
+            raise SystemExit(f"Merge blocked. {exc}") from exc
+        print("Current PR checks passed on the reviewed base and head. Recheck after any change.")
         return
     payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
     checkout, *parents = subprocess.check_output(["git", "show", "-s", "--format=%H %P", "HEAD"], text=True).split()
@@ -115,7 +186,7 @@ def main():
     summary = f"Tested merge `{checkout}` against `{args.ci_base}`."
     if command:
         summary += (
-            " Recheck the target branch and both tips before landing. Use a trusted checkout of the "
+            " Wait for all applicable checks, then verify both tips before landing. Use a trusted checkout of the "
             "default branch containing the verifier. Never run PR code with reviewer credentials."
             f"\n\n    {command}\n"
         )
