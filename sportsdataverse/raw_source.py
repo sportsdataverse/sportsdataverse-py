@@ -32,9 +32,12 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, RawStoreMissError
+
+if TYPE_CHECKING:
+    from requests import Response
 
 __all__ = ["RawCheckout", "raw_checkout", "raw_read", "raw_read_json"]
 
@@ -138,7 +141,7 @@ def _read_http(base: str, relpath: str) -> bytes | None:
     for name in candidates(base, relpath):
         url = f"{base}/{name}"
         try:
-            resp = download(url, cache_ttl=0)
+            resp: Response = download(url, cache_ttl=0)
         except NoDataError:
             continue
         if resp.status_code != 200:
