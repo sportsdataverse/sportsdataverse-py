@@ -505,15 +505,16 @@ out_pwhl = nhl_penalty_value(pwhl_pbp, league="pwhl")
 
 ### nhl_player_projection {#nhl_player_projection}
 
-`nhl_player_projection(season: 'int', *, boxscores: 'pl.DataFrame | None' = None, season_games: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`nhl_player_projection(season: 'int', *, boxscores: 'pl.DataFrame | None' = None, births: 'pl.DataFrame | None' = None, season_games: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Project every NHL skater's regular season from his last three.
 
 A skater's goals, assists, shots, hits and blocked shots per 60 minutes are averaged over the last three seasons,
-the latest counting most, and pulled toward the league rate at his position; games and ice time are projected the
-same way. Only seasons before `season` are read. It does not know a player's age, his new team or an injury, and
-it runs high for players past 28. Skaters with no NHL game in the three seasons (rookies) have no row. Goalies are
-not projected.
+the latest counting most, and pulled toward the league rate at his position; ice time a game is projected the same
+way. Games come from how much he played in the last two seasons and in the last month of the latest, his ice time a
+game and his age. Only seasons before `season` are read. It does not know his new team, an injury or a retirement,
+and its rates do not know his age, so they run high for players past 28. Skaters with no NHL game in the three
+seasons (rookies) have no row. Goalies are not projected.
 
 **Parameters**
 
@@ -521,6 +522,7 @@ not projected.
 |---|---|---|---|
 | `season` | `int` |  | Season to project, as the year it ends in (2027 is 2026-27); 2013 or later. |
 | `boxscores` | `DataFrame \| None` | `None` | Skater boxscores of the three seasons before it, as `load_nhl_skater_boxscores` returns them. Loaded when not given. |
+| `births` | `DataFrame \| None` | `None` | `player_id` and `birth_date` (Date) of the skaters. Read from the NHL's bios report when not given, which takes about 15 requests; a skater missing from it counts as 26. |
 | `season_games` | `int \| None` | `None` | Games a team plays that season. The NHL schedule's length when not given. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -558,6 +560,7 @@ One row per skater, most projected points first.
 | Exception | Description |
 |---|---|
 | `ValueError` | `season` is before 2013, or `boxscores` has no game of the season before it. |
+| `AssetFetchError` | The boxscores or the bios report could not be read. |
 
 **Example**
 

@@ -1,0 +1,97 @@
+{
+ "version": "1.0",
+ "encoding": "utf-8",
+ "aav": {
+  "timestamp": "1798330923",
+  "totalAuctions": "877",
+  "player": [
+   {
+    "id": "16161",
+    "auctionSelPct": "41",
+    "maxValue": "173.14",
+    "minValue": "0.01",
+    "averageValue": "28.99",
+    "rank": "1"
+   },
+   {
+    "auctionSelPct": "36",
+    "id": "16162",
+    "maxValue": "135.01",
+    "averageValue": "28.94",
+    "minValue": "0.00",
+    "rank": "2"
+   },
+   {
+    "rank": "3",
+    "averageValue": "27.87",
+    "minValue": "0.00",
+    "maxValue": "120.65",
+    "id": "15281",
+    "auctionSelPct": "49"
+   },
+   {
+    "averageValue": "27.71",
+    "minValue": "0.00",
+    "rank": "4",
+    "auctionSelPct": "66",
+    "id": "13604",
+    "maxValue": "164.33"
+   },
+   {
+    "maxValue": "164.33",
+    "auctionSelPct": "56",
+    "id": "13130",
+    "rank": "5",
+    "minValue": "0.00",
+    "averageValue": "27.68"
+   },
+   {
+    "maxValue": "91.49",
+    "id": "14802",
+    "auctionSelPct": "45",
+    "rank": "6",
+    "averageValue": "25.38",
+    "minValue": "0.00"
+   },
+   {
+    "auctionSelPct": "65",
+    "id": "12626",
+    "maxValue": "170.50",
+    "averageValue": "24.44",
+    "minValue": "0.00",
+    "rank": "7"
+   },
+   {
+    "maxValue": "85.22",
+    "auctionSelPct": "45",
+    "id": "15287",
+    "rank": "8",
+    "minValue": "0.00",
+    "averageValue": "24.26"
+   },
+   {
+    "maxValue": "73.86",
+    "auctionSelPct": "54",
+    "id": "14832",
+    "rank": "9",
+    "minValue": "0.00",
+    "averageValue": "23.07"
+   },
+   {
+    "rank": "10",
+    "minValue": "0.00",
+    "averageValue": "22.93",
+    "maxValue": "91.46",
+    "auctionSelPct": "54",
+    "id": "14836"
+   }
+  ],
+  "totalPlayers": "924"
+ },
+ "_request": {
+  "season": "2026",
+  "PERIOD": "AUG15",
+  "TYPE": "aav",
+  "JSON": "1"
+ }
+}

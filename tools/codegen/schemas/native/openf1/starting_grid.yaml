@@ -1,0 +1,18 @@
+schema: openf1_starting_grid
+kind: dataframe
+columns:
+- name: session_key
+  type: integer
+  description: ''
+- name: meeting_key
+  type: integer
+  description: ''
+- name: position
+  type: integer
+  description: ''
+- name: driver_number
+  type: integer
+  description: ''
+- name: lap_duration
+  type: numeric
+  description: ''

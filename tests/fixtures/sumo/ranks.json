@@ -1,0 +1,77 @@
+{
+ "items": [
+  {
+   "id": "202701-19",
+   "bashoId": "202701",
+   "rikishiId": 19,
+   "rankValue": 101,
+   "rank": "Yokozuna 1 West"
+  },
+  {
+   "id": "202611-19",
+   "bashoId": "202611",
+   "rikishiId": 19,
+   "rankValue": 101,
+   "rank": "Yokozuna 1 West"
+  },
+  {
+   "id": "202609-19",
+   "bashoId": "202609",
+   "rikishiId": 19,
+   "rankValue": 101,
+   "rank": "Yokozuna 1 West"
+  },
+  {
+   "id": "202607-19",
+   "bashoId": "202607",
+   "rikishiId": 19,
+   "rankValue": 101,
+   "rank": "Yokozuna 1 East"
+  },
+  {
+   "id": "202605-19",
+   "bashoId": "202605",
+   "rikishiId": 19,
+   "rankValue": 101,
+   "rank": "Yokozuna 1 East"
+  },
+  {
+   "id": "202603-19",
+   "bashoId": "202603",
+   "rikishiId": 19,
+   "rankValue": 101,
+   "rank": "Yokozuna 1 East"
+  },
+  {
+   "id": "202601-19",
+   "bashoId": "202601",
+   "rikishiId": 19,
+   "rankValue": 101,
+   "rank": "Yokozuna 1 East"
+  },
+  {
+   "id": "202511-19",
+   "bashoId": "202511",
+   "rikishiId": 19,
+   "rankValue": 101,
+   "rank": "Yokozuna 1 West"
+  },
+  {
+   "id": "202509-19",
+   "bashoId": "202509",
+   "rikishiId": 19,
+   "rankValue": 101,
+   "rank": "Yokozuna 1 West"
+  },
+  {
+   "id": "202507-19",
+   "bashoId": "202507",
+   "rikishiId": 19,
+   "rankValue": 101,
+   "rank": "Yokozuna 1 East"
+  }
+ ],
+ "_request": {
+  "rikishiId": "19"
+ }
+}

@@ -1,0 +1,27 @@
+schema: openf1_stints
+kind: dataframe
+columns:
+- name: session_key
+  type: integer
+  description: ''
+- name: meeting_key
+  type: integer
+  description: ''
+- name: driver_number
+  type: integer
+  description: ''
+- name: stint_number
+  type: integer
+  description: ''
+- name: lap_start
+  type: integer
+  description: ''
+- name: lap_end
+  type: integer
+  description: ''
+- name: compound
+  type: character
+  description: ''
+- name: tyre_age_at_start
+  type: integer
+  description: ''

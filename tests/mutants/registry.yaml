@@ -19254,6 +19254,16 @@
   expected: kill
   note: A kickoff sits in the receiving team's drive, so a returner keeping his own fumble would count as a takeaway.
 
+- id: cfb-ncaa-tacklers-cut-inside-a-three-word-name
+  group: cfb-ncaa-defense
+  finding: ACC-2026-0276
+  file: sportsdataverse/cfb/cfb_ncaa_pbp.py
+  snippet: "if joins == _joins(names, 3) or not any("
+  mutant: "if joins or not any("
+  test: tests/cfb/test_cfb_ncaa_pbp.py -k "run_together"
+  expected: kill
+  note: '"Dan DelGrosso Carter Raleigh" would be read as Dan Del and Grosso Carter Raleigh.'
+
 - id: nhl-unlisted-skater-read-as-forward
   group: nhl-unlisted-skaters
   finding: NM-0816
@@ -19313,6 +19323,76 @@
   test: tests/nhl/test_nhl_player_projection.py::test_seasons_count_regular_season_games_only
   expected: kill
   note: Playoff games would count as regular-season games.
+
+- id: nhl-projection-late-season-window
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '    late = pl.col("date") > pl.col("date").max().over("season") - pl.duration(days=LATE_DAYS)'
+  mutant: '    late = pl.col("date") > pl.col("date").max() - pl.duration(days=LATE_DAYS)'
+  test: tests/nhl/test_nhl_player_projection.py::test_each_season_has_its_own_end
+  expected: kill
+  note: Only the latest season read would have a last month, so every earlier one would count as missed.
+
+- id: nhl-projection-role-of-the-latest-season
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '    role = (pl.col("hours") / pl.col("gp") / pl.col("league_toi")).first()  # sorted by lag: his latest season'
+  mutant: '    role = (pl.col("hours") / pl.col("gp") / pl.col("league_toi")).last()  # sorted by lag: his latest season'
+  test: tests/nhl/test_nhl_player_projection.py::test_the_fit_reads_what_the_projection_reads
+  expected: kill
+  note: A skater's place in the lineup would be three seasons old.
+
+- id: hockey-translation-level-upside-down
+  group: hockey-league-translation
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_translation.py
+  snippet: '        moved = pl.col(f"{stat}_per_game") * pl.col("level_to") / pl.col("level_from")'
+  mutant: '        moved = pl.col(f"{stat}_per_game") * pl.col("level_from") / pl.col("level_to")'
+  test: tests/hockeytech/test_translation.py::test_one_skater_by_hand
+  expected: kill
+  note: A skater called up would be expected to score more than he did below.
+
+- id: hockey-translation-goalies-in
+  group: hockey-league-translation
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_translation.py
+  snippet: '        crosswalk.filter(position.is_not_null() & ~position.str.starts_with("G"))'
+  mutant: '        crosswalk.filter(position.is_not_null())'
+  test: tests/hockeytech/test_translation.py::test_who_is_translated
+  expected: kill
+  note: Goalies would count as forwards who never score and pull every league's numbers down.
+
+- id: nhl-ratings-full-step
+  group: nhl-early-ratings
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_team_ratings.py
+  snippet: '        adj_o, adj_d = (adj_o + new_o) / 2.0, (adj_d + new_d) / 2.0'
+  mutant: '        adj_o, adj_d = new_o, new_d'
+  test: tests/nhl/test_nhl_team_ratings.py::test_two_teams_that_have_only_met_each_other
+  expected: kill
+  note: Two teams that have only met each other would swap between two answers and end on the league average.
+
+- id: nhl-ratings-one-level-for-all-groups
+  group: nhl-early-ratings
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_team_ratings.py
+  snippet: '    group = _linked_groups(ti, oi, n)[ti]'
+  mutant: '    group = np.zeros_like(ti)'
+  test: tests/nhl/test_nhl_team_ratings.py::test_each_group_of_teams_is_centered_on_the_league_average
+  expected: kill
+  note: Every rating of 2012-13 and 2020-21, when groups of teams never met, would move.
+
+- id: nhl-zone-carries-over-the-break
+  group: nhl-early-ratings
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_zone_transitions.py
+  snippet: '        pl.col("zone_code").shift(1).over(["_game", "period", "_team"]).alias("_prev_zone"),'
+  mutant: '        pl.col("zone_code").shift(1).over(["_game", "_team"]).alias("_prev_zone"),'
+  test: tests/nhl/test_nhl_zone_transitions.py::test_the_break_ends_the_sequence
+  expected: kill
+  note: A period's opening faceoff at center ice would count as a zone exit.
 
 - id: espn-wrong-team-not-corrected
   group: espn-basketball-wrong-teams

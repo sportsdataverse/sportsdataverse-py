@@ -62,6 +62,14 @@ toc_max_heading_level: 2
 | [espn_mch_player_notes](core/player.md#espn_mch_player_notes) | Deprecated, removed in 0.4.0. ESPN answers this athlete route with HTTP 404. |
 | [espn_mch_player_vs_player](core/player.md#espn_mch_player_vs_player) | Athlete vs athlete. |
 
+## Recruiting
+
+| Function | Summary |
+|---|---|
+| [espn_mch_recruiting_years](core/recruiting.md#espn_mch_recruiting_years) | Recruiting years. |
+| [espn_mch_recruiting_players](core/recruiting.md#espn_mch_recruiting_players) | Recruiting athletes. |
+| [espn_mch_recruiting_rankings](core/recruiting.md#espn_mch_recruiting_rankings) | Recruiting rankings. |
+
 ## Season
 
 | Function | Summary |
@@ -119,6 +127,3 @@ toc_max_heading_level: 2
 | [espn_mch_standings_core](core/other.md#espn_mch_standings_core) | Standings core. |
 | [espn_mch_leaders_core](core/other.md#espn_mch_leaders_core) | All-time league leaders. ESPN ignores `season` here (nba with and without `season=2015` returned the same career totals, 2026-11-17). |
 | [espn_mch_talentpicks](core/other.md#espn_mch_talentpicks) | Talentpicks. |
-| [espn_mch_recruiting_years](core/other.md#espn_mch_recruiting_years) | Recruiting years. |
-| [espn_mch_recruiting_players](core/other.md#espn_mch_recruiting_players) | Recruiting athletes. |
-| [espn_mch_recruiting_rankings](core/other.md#espn_mch_recruiting_rankings) | Recruiting rankings. |
