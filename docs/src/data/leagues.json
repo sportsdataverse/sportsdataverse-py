@@ -474,6 +474,10 @@
         {
           "prefix": "wpbl",
           "label": "Women's Pro Baseball League"
+        },
+        {
+          "prefix": "ausl",
+          "label": "Athletes Unlimited Softball League"
         }
       ]
     },
@@ -685,6 +689,11 @@
           "prefix": "ultimate",
           "label": "Ultimate (UFA)",
           "group": "Ultimate"
+        },
+        {
+          "prefix": "aquatics",
+          "label": "Aquatics (World Aquatics)",
+          "group": "Aquatics"
         }
       ]
     }

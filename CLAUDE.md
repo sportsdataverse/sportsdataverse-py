@@ -207,7 +207,7 @@ sportsdataverse/
               #   + unrivaled/ (3-on-3, runtime only: unrivaled_runtime reads the league's pages through _site_pages.py)
   baseball/   # College baseball + softball (ESPN + stats.ncaa.org pbp parsers)
               #   + wpbl/ (Women's Pro Baseball League, runtime only: six readings of one box score; the games list is cut at
-              #   50 rows unless `limit` is sent)
+              #   50 rows unless `limit` is sent) + ausl/ (Athletes Unlimited Softball League, runtime only: HTML tables, no ids)
   soccer/     # ESPN soccer (league-parameterized wrappers)
   cricket/    # ESPN cricket + bundled win-probability models
               #   + cricsheet_* (open ball-by-ball files, ODC-BY: cricsheet_runtime reads one zip per set of matches, keeps the last)
@@ -231,7 +231,7 @@ sportsdataverse/
   boxing/     # no ESPN: boxerbook_* (needs a visible credit line) and open_boxing_* (MIT data)
   rugby/, rugby_league/, australian_football/, volleyball/, water_polo/, field_hockey/
               # ESPN team sports on the cross-league parsers (league-parameterized; rugby league ids are numbers)
-              #   + the own feeds world_rugby_*, nrl_*, afl_* + squiggle_*, fivb_* (runtime only)
+              #   + the own feeds world_rugby_*, nrl_*, afl_* + squiggle_*, fivb_* + lovb_* + mlv_* (runtime only)
   football/   # UFL / XFL / CFL ESPN families
   nbagl/      # NBA G League: ESPN wrappers, nbagl_stats (stats.nba.com, LeagueID=20) and engine helpers
   providers/  # cross-sport sources: cbs/ (CBS NAPI), fox/ (Fox Sports API), yahoo/ (Yahoo Shangrila),
@@ -247,6 +247,8 @@ sportsdataverse/
   f1/         # Formula 1 (Jolpica) + openf1_* (OpenF1, CC BY-NC-SA: credit, no commercial use)
   sumo/       # sumo_* (Sumo-API; needs a visible credit line; long lists are cut silently, so sumo_runtime pages them)
   ultimate/   # ufa_* (Ultimate Frisbee Association, runtime only)
+  aquatics/   # world_aquatics_* (World Aquatics, runtime only: birth dates are dropped from every answer; a ranking's empty 404 is a
+              #   failed fetch, not "no data")
   _common/    # shared metric + rating helpers
   schemas/    # bundled raw-payload schemas (schemas/raw/*.yaml)
   cli.py                  # the classic argparse `sdv` CLI, the fallback on Python 3.10 (frozen)
@@ -326,7 +328,7 @@ The rest follow the same contract, one per provider family, among them `provider
 `hockeytech/_parsers.py`, `odds/the_odds_api_parsers.py`,
 `mlb/mlb_statcast_parsers.py`, `soccer/` (`soccer_espn`, `asa`, `fotmob`, `uefa`,
 `fifa`, `mls/mls_api`, `nwsl/nwsl_api`), `basketball/euroleague/euroleague_parsers.py`,
-`cricket/cricket_espn_parsers.py`, `golf/golf_espn_parsers.py` + `golf/pgatour_parsers.py`, `lacrosse/pll_parsers.py`, `tennis/tennis_espn_parsers.py`, `racing/racing_espn_parsers.py`, `mma/mma_espn_parsers.py` (the last three share `_espn_nodes.py`), the twenty-seven league-feed parsers built on `_league_feeds.py` (`golf/{lpga,dpworld,wagr,let}_parsers.py`, `lacrosse/nll_parsers.py`, `cricket/cricsheet_parsers.py`, `tennis/wta_parsers.py`, `basketball/unrivaled/unrivaled_parsers.py`, `baseball/wpbl/wpbl_parsers.py`, `racing/{nascar,indycar,motogp}_parsers.py`, `mma/ufc_parsers.py`, `boxing/{boxerbook,open_boxing}_parsers.py`, `rugby/world_rugby_parsers.py`, `rugby_league/nrl_parsers.py`, `australian_football/{afl,squiggle}_parsers.py`, `volleyball/fivb_parsers.py`, `providers/{champion_data,ncaa_gql,myfantasyleague,fleaflicker}/*_parsers.py`, `f1/openf1_parsers.py`, `sumo/sumo_parsers.py`, `ultimate/ufa_parsers.py`), and the NCAA HTML parsers
+`cricket/cricket_espn_parsers.py`, `golf/golf_espn_parsers.py` + `golf/pgatour_parsers.py`, `lacrosse/pll_parsers.py`, `tennis/tennis_espn_parsers.py`, `racing/racing_espn_parsers.py`, `mma/mma_espn_parsers.py` (the last three share `_espn_nodes.py`), the thirty-one league-feed parsers built on `_league_feeds.py` (`golf/{lpga,dpworld,wagr,let}_parsers.py`, `lacrosse/nll_parsers.py`, `cricket/cricsheet_parsers.py`, `tennis/wta_parsers.py`, `basketball/unrivaled/unrivaled_parsers.py`, `baseball/wpbl/wpbl_parsers.py`, `baseball/ausl/ausl_parsers.py`, `racing/{nascar,indycar,motogp}_parsers.py`, `mma/ufc_parsers.py`, `boxing/{boxerbook,open_boxing}_parsers.py`, `rugby/world_rugby_parsers.py`, `rugby_league/nrl_parsers.py`, `australian_football/{afl,squiggle}_parsers.py`, `volleyball/{fivb,lovb,mlv}_parsers.py`, `providers/{champion_data,ncaa_gql,myfantasyleague,fleaflicker}/*_parsers.py`, `f1/openf1_parsers.py`, `sumo/sumo_parsers.py`, `ultimate/ufa_parsers.py`, `aquatics/world_aquatics_parsers.py`), and the NCAA HTML parsers
 `mbb/mbb_ncaa_team_parsers.py` + `wbb/wbb_ncaa_team_parsers.py`, plus the international
 basketball and European hockey families under `basketball/` and `hockey/`.
 
@@ -1444,7 +1446,7 @@ builds), TheSportsDB (`thesportsdb`), `euroleague`, SIHF (`sihf`), Jolpica (`f1`
 Mesonet `iem`, NOAA's `ncei_ghcnh` station list, ERA5 reanalysis `arco_era5`), the PGA TOUR
 GraphQL API (`pgatour`), the Premier Lacrosse League stats API (`pll`), the leagues' own feeds (NASCAR `nascar`,
 IndyCar `indycar`, MotoGP `motogp`, UFC `ufc`, World Rugby `world_rugby`, NRL `nrl`, AFL `afl`, FIVB `fivb`, NCAA.com `ncaa_gql`,
-Champion Data `champion_data`, LPGA and Epson Tour `lpga`, DP World Tour `dpworld`, WTA `wta`, Unrivaled `unrivaled`, Women's Pro Baseball League `wpbl`, National Lacrosse League `nll`, World Amateur Golf Ranking `wagr`, Ladies European Tour `let`) with Cricsheet (`cricsheet`, open data), Squiggle (`squiggle`), Boxerbook (`boxerbook`) and Open Boxing (`open_boxing`), OpenF1 (`openf1`), Sumo-API (`sumo`), Ultimate Frisbee Association (`ufa`), MyFantasyLeague (`mfl`: one second between requests, never retry a 429) and Fleaflicker (`fleaflicker`): live calls
+Champion Data `champion_data`, LPGA and Epson Tour `lpga`, DP World Tour `dpworld`, WTA `wta`, Unrivaled `unrivaled`, Women's Pro Baseball League `wpbl`, National Lacrosse League `nll`, World Amateur Golf Ranking `wagr`, Ladies European Tour `let`) with Cricsheet (`cricsheet`, open data), Squiggle (`squiggle`), Boxerbook (`boxerbook`) and Open Boxing (`open_boxing`), OpenF1 (`openf1`), Sumo-API (`sumo`), Ultimate Frisbee Association (`ufa`), League One Volleyball (`lovb`), Major League Volleyball (`mlv`), Athletes Unlimited Softball League (`ausl`) and World Aquatics (`world_aquatics`) (the terms of these four bar robots), MyFantasyLeague (`mfl`: one second between requests, never retry a 429) and Fleaflicker (`fleaflicker`): live calls
 only, never bulk-pulled or published; `cbs_napi`, `yahoo_shangrila`, `fox_api`,
 HockeyTech, the European hockey leagues (the eSports
 hokejovyzapis S3 feeds `del_esports` / `icehl_esports` / `eihl_esports` / `metal_esports`,
@@ -1493,7 +1495,7 @@ The parts worth repeating here:
 - **Schema sources are four shapes**: `schemas/<name>.yaml`,
   `schemas/<name>/<league>.yaml`, `schemas/native/<stem>/` and
   `schemas/autodoc/<league>/`.
-- **`FLAT_APIS` has 117 families**, not three.
+- **`FLAT_APIS` has 121 families**, not three.
 - **The documented leagues come from `docs/src/data/leagues.json`**, written by
   `render_leagues_json()`; `docs/sidebars.ts` reads that file and hard-codes nothing.
 - **Returns-table descriptions go in `manual_column_descriptions.yaml`**, never in

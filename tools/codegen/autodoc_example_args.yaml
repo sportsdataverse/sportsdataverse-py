@@ -141,6 +141,7 @@ nfl:
   calculate_epa: {df: {$call: nfl.build_nfl_season, args: {game_ids: [401671801]}}}  # 165 rows x 532 cols
   calculate_wpa: {df: {$call: nfl.build_nfl_season, args: {game_ids: [401671801]}}}  # 165 rows x 528 cols
   split_pat_rows: {plays: {$call: nfl.build_nfl_season, args: {game_ids: [401671801]}}}  # 171 rows x 531 cols
+  nfl_play_text_cpoe: {plays: {$call: nfl.build_nfl_season, args: {game_ids: [401671801]}}}  # 2 rows x 7 cols
   calculate_completion_probability: {pbp_data: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 372 cols
   calculate_expected_points: {pbp_data: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 385 cols
   calculate_win_probability: {pbp_data: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 390 cols
@@ -979,6 +980,10 @@ f1:
   f1_season_results: {season: "2024"}  # 479 rows, 5 requests
 
 global:
+  espn_coaches_snapshot: {league: nba, season: 2027}
+  espn_event_odds_snapshot: {leagues: nba, days: 0}
+  espn_futures_snapshot: {leagues: nba, season: 2024}
+  espn_transactions_snapshot: {leagues: nba}
   college_softball_state: {plays: {$call: global.espn_college_softball_game_plays, args: {event_id: 401873598, return_parsed: false}}}  # 59 rows x 10 cols
   cricket_match_state: {summary: {$call: global.espn_cricket_summary, args: {league: "8048", event_id: 1535465, return_parsed: false}}, fmt: t20}  # 1 rows x 9 cols
   cricket_win_probability: {state: {$call: global.cricket_match_state, args: {summary: {$call: global.espn_cricket_summary, args: {league: "8048", event_id: 1535465, return_parsed: false}}, fmt: t20}}}  # 1 rows x 15 cols

@@ -9582,6 +9582,7 @@
   "nfl_ngs_yac_oe": "nfl-pro-2",
   "nfl_play_call_probabilities": "analytics",
   "nfl_play_call_tendencies": "analytics",
+  "nfl_play_text_cpoe": "analytics",
   "nfl_player_projection": "models-and-calculators-13",
   "nfl_player_props": "analytics",
   "nfl_player_war": "models-and-calculators-13",
@@ -9622,12 +9623,12 @@
   "shield_to_espn_summary": "play-by-play-processing-5",
   "special_teams_ratings": "models-and-calculators-13",
   "split_pat_rows": "play-by-play-processing-6",
-  "team_game_pace": "analytics",
+  "team_game_pace": "analytics-2",
   "team_name_fn": "play-by-play-processing-7",
   "team_pressure_rates": "models-and-calculators-13",
   "touchback_yardline_expr": "models-and-calculators-13",
   "update_config": "cache-and-configuration",
-  "win_prob_from_margin": "analytics"
+  "win_prob_from_margin": "analytics-2"
  },
  "/docs/nfl/reference/core": {
   "espn_nfl_award": "other",

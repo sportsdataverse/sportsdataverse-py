@@ -530,6 +530,45 @@ def test_a_site_api_403_is_tried_once_on_site_web_api(monkeypatch):
     assert (calls, sleeps) == ([_SITE, _WEB], [])  # no wait, no retry against the block
 
 
+@pytest.mark.parametrize(
+    "league,event,fixture",
+    [
+        ("nba", "401585607", "summary_nba.json"),
+        ("mens-college-basketball", "1", "error_404_body.json"),
+    ],
+)
+def test_twin_only_caches_a_data_answer_under_the_original_url(monkeypatch, league, event, fixture):
+    """A captured no-data envelope on the alternate host leaves the primary response intact."""
+    primary = f"https://site.api.espn.com/apis/site/v2/sports/basketball/{league}/summary"
+    alternate = primary.replace("site.api.", "site.web.api.")
+    payload = (Path(__file__).parent / "fixtures/espn" / fixture).read_bytes()
+    saved = []
+    calls = []
+    monkeypatch.setenv("SDV_PY_ESPN_PROXY", "0")
+    monkeypatch.setattr("sportsdataverse.cache.get_cache_mode", lambda: "memory")
+    monkeypatch.setattr("sportsdataverse.cache.cache_get", lambda *args, **kwargs: None)
+    monkeypatch.setattr("sportsdataverse.cache.cache_set", lambda *args, **kwargs: saved.append((args, kwargs)))
+
+    def get(self, url, **kwargs):
+        calls.append(url)
+        response = requests.Response()
+        response.url = url
+        response.status_code = 403 if url == primary else 200
+        response._content = b"" if url == primary else payload
+        return response
+
+    monkeypatch.setattr(requests.Session, "get", get)
+    params = {"event": event}
+    result = download(primary, params=params, cache_ttl=60, num_retries=0)
+    assert calls == [primary, alternate]
+    if fixture == "error_404_body.json":
+        assert (result.url, result.status_code, result.content) == (primary, 403, b"")
+        assert not saved
+    else:
+        assert (result.url, result.status_code, result.content) == (alternate, 200, payload)
+        assert saved == [((primary, params, json.loads(payload)), {"ttl": 60})]
+
+
 def test_the_403_host_is_skipped_for_the_sticky_window_then_tried_again(monkeypatch):
     from sportsdataverse import dl_utils as d
 

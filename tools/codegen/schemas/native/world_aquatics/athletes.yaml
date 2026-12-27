@@ -1,0 +1,27 @@
+schema: world_aquatics_athletes
+kind: dataframe
+columns:
+- name: athlete_id
+  type: integer
+  description: ''
+- name: person_id
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: country_code
+  type: character
+  description: ''
+- name: gender
+  type: character
+  description: ''
+- name: disciplines
+  type: list
+  description: ''

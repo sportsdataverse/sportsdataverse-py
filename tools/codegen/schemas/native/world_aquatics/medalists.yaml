@@ -1,0 +1,39 @@
+schema: world_aquatics_medalists
+kind: dataframe
+columns:
+- name: competition_id
+  type: integer
+  description: ''
+- name: sport_code
+  type: character
+  description: ''
+- name: event_id
+  type: character
+  description: ''
+- name: event
+  type: character
+  description: ''
+- name: medal
+  type: character
+  description: ''
+- name: country_code
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: members
+  type: list
+  description: ''
+- name: person_id
+  type: character
+  description: ''
+- name: age
+  type: integer
+  description: ''
+- name: time
+  type: character
+  description: ''
+- name: points
+  type: numeric
+  description: ''

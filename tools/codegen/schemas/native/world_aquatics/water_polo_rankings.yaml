@@ -1,0 +1,42 @@
+schema: world_aquatics_water_polo_rankings
+kind: dataframe
+columns:
+- name: rank
+  type: integer
+  description: ''
+- name: country_code
+  type: character
+  description: ''
+- name: total_points
+  type: numeric
+  description: ''
+- name: competition
+  type: character
+  description: ''
+- name: city
+  type: character
+  description: ''
+- name: host_country_code
+  type: character
+  description: ''
+- name: phase
+  type: character
+  description: ''
+- name: match_date
+  type: date
+  description: ''
+- name: team_a
+  type: character
+  description: ''
+- name: team_b
+  type: character
+  description: ''
+- name: result
+  type: character
+  description: ''
+- name: winner
+  type: character
+  description: ''
+- name: match_points
+  type: numeric
+  description: ''

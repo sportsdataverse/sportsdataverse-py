@@ -1,0 +1,416 @@
+{
+ "DisciplineName": "Women's Team",
+ "EventName": "Olympic Games Tokyo 2020",
+ "SportCode": "SY",
+ "Id": "bd08b988-f7e9-4beb-8dd0-9cecf07541aa",
+ "Heats": [
+  {
+   "Name": "Finals Summary",
+   "PhaseName": "Finals",
+   "SportCode": "SY",
+   "UtcDateTime": "2021-08-07T10:30:00",
+   "IsSummary": true,
+   "IsCumulative": true,
+   "CumulativeItemNames": [
+    "Technical Routine",
+    "Free Routine"
+   ],
+   "ResultStatus": "OFFICIAL",
+   "Results": [
+    {
+     "Points": "196.0979",
+     "PointsBehind": null,
+     "Team": {
+      "Code": "ROC",
+      "Name": "ROC",
+      "Competitors": [
+       {
+        "NAT": "ROC",
+        "FullName": "CHIGIREVA Vlada",
+        "AthleteResultAge": 26
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "GOLIADKINA Marina",
+        "AthleteResultAge": 24
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "KOLESNICHENKO Svetlana",
+        "AthleteResultAge": 27
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "KOMAR Polina",
+        "AthleteResultAge": 21
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "PATSKEVICH Alexandra",
+        "AthleteResultAge": 32
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "ROMASHINA Svetlana",
+        "AthleteResultAge": 31
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "SHISHKINA Alla",
+        "AthleteResultAge": 32
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "SHUROCHKINA Maria",
+        "AthleteResultAge": 26
+       }
+      ]
+     },
+     "TotalPoints": "196.0979",
+     "Competitors": null,
+     "CumulativeResults": [
+      {
+       "Rank": 1,
+       "ScoringAbbr": null,
+       "TotalPoints": "97.2979"
+      },
+      {
+       "Rank": 1,
+       "ScoringAbbr": null,
+       "TotalPoints": "98.8000"
+      }
+     ],
+     "Rank": 1,
+     "HeatRank": 1,
+     "NAT": "ROC",
+     "NATName": "ROC",
+     "MedalTag": "G"
+    },
+    {
+     "Points": "193.5310",
+     "PointsBehind": "2.5669",
+     "Team": {
+      "Code": "CHN",
+      "Name": "People's Republic of China",
+      "Competitors": [
+       {
+        "NAT": "CHN",
+        "FullName": "FENG Yu",
+        "AthleteResultAge": 21
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "GUO Li",
+        "AthleteResultAge": 28
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "HUANG Xuechen",
+        "AthleteResultAge": 31
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "LIANG Xinping",
+        "AthleteResultAge": 27
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "SUN Wenyan",
+        "AthleteResultAge": 31
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "WANG Qianyi",
+        "AthleteResultAge": 24
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "XIAO Yanning",
+        "AthleteResultAge": 23
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "YIN Chengxin",
+        "AthleteResultAge": 26
+       }
+      ]
+     },
+     "TotalPoints": "193.5310",
+     "Competitors": null,
+     "CumulativeResults": [
+      {
+       "Rank": 2,
+       "ScoringAbbr": null,
+       "TotalPoints": "96.2310"
+      },
+      {
+       "Rank": 2,
+       "ScoringAbbr": null,
+       "TotalPoints": "97.3000"
+      }
+     ],
+     "Rank": 2,
+     "HeatRank": 2,
+     "NAT": "CHN",
+     "NATName": "People's Republic of China",
+     "MedalTag": "S"
+    }
+   ]
+  },
+  {
+   "Name": "Free Routine",
+   "PhaseName": "Finals",
+   "SportCode": "SY",
+   "UtcDateTime": "2021-08-07T10:30:00",
+   "IsSummary": false,
+   "IsCumulative": false,
+   "CumulativeItemNames": [],
+   "ResultStatus": "OFFICIAL",
+   "Results": [
+    {
+     "Points": null,
+     "PointsBehind": null,
+     "Team": {
+      "Code": "ROC",
+      "Name": "ROC",
+      "Competitors": [
+       {
+        "NAT": "ROC",
+        "FullName": "CHIGIREVA Vlada",
+        "AthleteResultAge": 26
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "GOLIADKINA Marina",
+        "AthleteResultAge": 24
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "KOLESNICHENKO Svetlana",
+        "AthleteResultAge": 27
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "KOMAR Polina",
+        "AthleteResultAge": 21
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "PATSKEVICH Alexandra",
+        "AthleteResultAge": 32
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "ROMASHINA Svetlana",
+        "AthleteResultAge": 31
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "SHISHKINA Alla",
+        "AthleteResultAge": 32
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "SHUROCHKINA Maria",
+        "AthleteResultAge": 26
+       }
+      ]
+     },
+     "TotalPoints": "98.8000",
+     "Competitors": null,
+     "CumulativeResults": [],
+     "Rank": 1,
+     "HeatRank": 1,
+     "NAT": "ROC",
+     "NATName": "ROC"
+    },
+    {
+     "Points": null,
+     "PointsBehind": "1.5000",
+     "Team": {
+      "Code": "CHN",
+      "Name": "People's Republic of China",
+      "Competitors": [
+       {
+        "NAT": "CHN",
+        "FullName": "FENG Yu",
+        "AthleteResultAge": 21
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "GUO Li",
+        "AthleteResultAge": 28
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "HUANG Xuechen",
+        "AthleteResultAge": 31
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "LIANG Xinping",
+        "AthleteResultAge": 27
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "SUN Wenyan",
+        "AthleteResultAge": 31
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "WANG Qianyi",
+        "AthleteResultAge": 24
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "XIAO Yanning",
+        "AthleteResultAge": 23
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "YIN Chengxin",
+        "AthleteResultAge": 26
+       }
+      ]
+     },
+     "TotalPoints": "97.3000",
+     "Competitors": null,
+     "CumulativeResults": [],
+     "Rank": 2,
+     "HeatRank": 2,
+     "NAT": "CHN",
+     "NATName": "People's Republic of China"
+    }
+   ]
+  },
+  {
+   "Name": "Technical Routine",
+   "PhaseName": "Finals",
+   "SportCode": "SY",
+   "UtcDateTime": "2021-08-06T10:30:00",
+   "IsSummary": false,
+   "IsCumulative": false,
+   "CumulativeItemNames": [],
+   "ResultStatus": "OFFICIAL",
+   "Results": [
+    {
+     "Points": null,
+     "PointsBehind": null,
+     "Team": {
+      "Code": "ROC",
+      "Name": "ROC",
+      "Competitors": [
+       {
+        "NAT": "ROC",
+        "FullName": "CHIGIREVA Vlada",
+        "AthleteResultAge": 26
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "GOLIADKINA Marina",
+        "AthleteResultAge": 24
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "KOLESNICHENKO Svetlana",
+        "AthleteResultAge": 27
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "KOMAR Polina",
+        "AthleteResultAge": 21
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "PATSKEVICH Alexandra",
+        "AthleteResultAge": 32
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "ROMASHINA Svetlana",
+        "AthleteResultAge": 31
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "SHISHKINA Alla",
+        "AthleteResultAge": 32
+       },
+       {
+        "NAT": "ROC",
+        "FullName": "SHUROCHKINA Maria",
+        "AthleteResultAge": 26
+       }
+      ]
+     },
+     "TotalPoints": "97.2979",
+     "Competitors": null,
+     "CumulativeResults": [],
+     "Rank": 1,
+     "HeatRank": 1,
+     "NAT": "ROC",
+     "NATName": "ROC"
+    },
+    {
+     "Points": null,
+     "PointsBehind": "1.0669",
+     "Team": {
+      "Code": "CHN",
+      "Name": "People's Republic of China",
+      "Competitors": [
+       {
+        "NAT": "CHN",
+        "FullName": "FENG Yu",
+        "AthleteResultAge": 21
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "GUO Li",
+        "AthleteResultAge": 28
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "HUANG Xuechen",
+        "AthleteResultAge": 31
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "LIANG Xinping",
+        "AthleteResultAge": 27
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "SUN Wenyan",
+        "AthleteResultAge": 31
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "WANG Qianyi",
+        "AthleteResultAge": 24
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "XIAO Yanning",
+        "AthleteResultAge": 23
+       },
+       {
+        "NAT": "CHN",
+        "FullName": "YIN Chengxin",
+        "AthleteResultAge": 26
+       }
+      ]
+     },
+     "TotalPoints": "96.2310",
+     "Competitors": null,
+     "CumulativeResults": [],
+     "Rank": 2,
+     "HeatRank": 2,
+     "NAT": "CHN",
+     "NATName": "People's Republic of China"
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "event_id": "bd08b988-f7e9-4beb-8dd0-9cecf07541aa"
+ }
+}

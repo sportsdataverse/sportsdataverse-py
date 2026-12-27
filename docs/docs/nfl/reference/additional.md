@@ -209,6 +209,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nfl_game_story](additional/analytics.md#nfl_game_story) | How the winner won it, for one or many NFL games: edges in EPA, the moment, periods, runs, performers. |
 | [nfl_play_call_probabilities](additional/analytics.md#nfl_play_call_probabilities) | Score the bundled play-call classifier over offensive plays. |
 | [nfl_play_call_tendencies](additional/analytics.md#nfl_play_call_tendencies) | Aggregate scored play-call probabilities to team-season tendencies. |
+| [nfl_play_text_cpoe](additional/analytics.md#nfl_play_text_cpoe) | Estimate each passer's completion percentage over expected (CPOE) from the play text, for a game in progress. |
 | [nfl_player_props](additional/analytics.md#nfl_player_props) | Empirical-Bayes player-prop projections, leakage-safe per week. |
 | [nfl_predict_games](additional/analytics.md#nfl_predict_games) | Vectorized pregame predictions (+ display-only market edge) per game. |
 | [nfl_punter_value](additional/analytics.md#nfl_punter_value) | Punter net-field-position value over expected. |
@@ -222,8 +223,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [player_usage_efficiency](additional/analytics.md#player_usage_efficiency) | Per-player as-of usage + efficiency with empirical-Bayes shrinkage. |
 | [predict_margin](additional/analytics.md#predict_margin) | Expected home scoring margin from two net ratings. |
 | [predict_total](additional/analytics.md#predict_total) | Expected combined point total from the four efficiency components. |
-| [team_game_pace](additional/analytics.md#team_game_pace) | Per team-game pace + pass-rate-over-expected. |
-| [win_prob_from_margin](additional/analytics.md#win_prob_from_margin) | Home win probability from an expected margin (Gaussian margin model). |
+| [team_game_pace](additional/analytics-2.md#team_game_pace) | Per team-game pace + pass-rate-over-expected. |
+| [win_prob_from_margin](additional/analytics-2.md#win_prob_from_margin) | Home win probability from an expected margin (Gaussian margin model). |
 
 ## Cache and configuration
 

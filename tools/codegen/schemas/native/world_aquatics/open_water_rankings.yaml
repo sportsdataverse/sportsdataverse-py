@@ -1,0 +1,42 @@
+schema: world_aquatics_open_water_rankings
+kind: dataframe
+columns:
+- name: rank
+  type: integer
+  description: ''
+- name: person_id
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: country_code
+  type: character
+  description: ''
+- name: age
+  type: integer
+  description: ''
+- name: total_points
+  type: numeric
+  description: ''
+- name: event
+  type: character
+  description: ''
+- name: competition
+  type: character
+  description: ''
+- name: city
+  type: character
+  description: ''
+- name: host_country_code
+  type: character
+  description: ''
+- name: race_date
+  type: date
+  description: ''
+- name: race_rank
+  type: integer
+  description: ''
+- name: race_points
+  type: numeric
+  description: ''

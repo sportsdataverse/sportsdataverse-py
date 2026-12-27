@@ -1,10 +1,10 @@
 ---
-title: "NFL — additional Python functions — Analytics"
-sidebar_label: "Analytics"
+title: "NFL — additional Python functions — Analytics: calculate_nfl–predict_total"
+sidebar_label: "Analytics: calculate_nfl–predict_total"
 sidebar_position: 31
-description: "NFL — additional Python functions — Analytics — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL — additional Python functions — Analytics: calculate_nfl–predict_total — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NFL — additional Python functions — Analytics
+# NFL — additional Python functions — Analytics: calculate_nfl–predict_total
 
 ### calculate_nfl_standings {#calculate_nfl_standings}
 
@@ -530,6 +530,47 @@ from sportsdataverse.nfl.ep_wp import calculate_xpass
 from sportsdataverse.nfl.nfl_playcall import nfl_play_call_tendencies
 t = nfl_play_call_tendencies(calculate_xpass(load_nfl_pbp([2023])))
 print(t.sort("proe", descending=True).head())
+```
+
+### nfl_play_text_cpoe {#nfl_play_text_cpoe}
+
+`nfl_play_text_cpoe(plays: 'pl.DataFrame', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Estimate each passer's completion percentage over expected (CPOE) from the play text, for a game in progress.
+
+Use it while the box score's own `CPOE` is null, and show it as an estimate: the number moves once the air yards
+replace it. Pass a quarter's or a half's plays to get that window.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `plays` | `DataFrame` |  | The processed plays, `NFLPlayProcess(...).plays_frame` after `run_processing_pipeline()`. |
+| `return_as_pandas` | `bool` | `False` | If `True`, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+One row per team and passer with a pass attempt, keyed like `advBoxScore["pass"]`. `xComp`, `xCompPct` and `CPOE` cover the attempts counted in `CPOE_att`; they are null for a passer with fewer than 70% of their attempts scored, which is every passer before week 8 of 2008, when ESPN's text had no lengths.
+
+| col_name | type | description |
+|---|---|---|
+| `pos_team` | Int64 | ESPN id of the passer's team, as the processed plays hold it. |
+| `passer_player_name` | String | Passer, as the play text names them. |
+| `Att` | Int64 | Pass attempts in the plays given. |
+| `CPOE_att` | Int64 | Attempts the estimate scores: no spikes, and no throw whose text names no length. |
+| `xComp` | Float64 | Completions expected on the scored attempts, from the play-text model. |
+| `xCompPct` | Float64 | Expected completion percentage on the scored attempts, as a share from 0 to 1. |
+| `CPOE` | Float64 | Estimated completion percentage over expected on the scored attempts, as a share: 0.05 is 5 points over. Not the CPOE from air yards that the finished box carries. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl import NFLPlayProcess, nfl_play_text_cpoe
+
+game = NFLPlayProcess(gameId=401873147)
+game.espn_nfl_pbp()
+game.run_processing_pipeline()
+nfl_play_text_cpoe(game.plays_frame)
 ```
 
 ### nfl_player_props {#nfl_player_props}
@@ -1165,72 +1206,4 @@ Expected combined total in points.
 ```python
 from sportsdataverse.nfl.nfl_market import predict_total
 predict_total(0.10, -0.02, 0.05, 0.01)
-```
-
-### team_game_pace {#team_game_pace}
-
-`team_game_pace(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Per team-game pace + pass-rate-over-expected.
-
-`sec_per_play` is the per-drive elapsed `game_seconds_remaining`
-divided by drive plays, averaged over the team's offensive drives
-(kneels / spikes / no_plays excluded).  Neutral = `wp` in [0.2, 0.8]
-and `half_seconds_remaining` > 120.  `proe` is the mean `pass_oe`
-over dropbacks.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | nflverse-format pbp with `game_id` / `season` / `week` / `posteam` / `drive` / `play_type` / `qb_dropback` / `pass_oe` / `game_seconds_remaining` / `wp` / `half_seconds_remaining`. |
-
-**Returns**
-
-One row per `(game_id, season, week, posteam)` with `off_plays`, `sec_per_play`, `neutral_plays`, `neutral_sec_per_play`, `proe`. Empty input yields a zero-row frame with this schema.
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | nflverse game identifier (Utf8 join key). |
-| `season` | Int64 | Season of the game. |
-| `week` | Int64 | Week of the game. |
-| `posteam` | String | Offense team abbreviation. |
-| `off_plays` | Int64 | Offensive plays in the game (kneels, spikes and no_plays excluded). |
-| `sec_per_play` | Float64 | Mean over the team's drives of elapsed game clock divided by drive plays. |
-| `neutral_plays` | Int64 | Offensive plays in neutral situations (wp in [0.2, 0.8], over 2 minutes left in the half). |
-| `neutral_sec_per_play` | Float64 | sec_per_play computed on neutral-situation plays only. |
-| `proe` | Float64 | Mean pass_oe over the team's dropbacks in the game (percentage points). |
-| `dropbacks` | Int64 | Dropbacks with a non-null pass_oe (the proe denominator). |
-
-**Example**
-
-```python
-from sportsdataverse.nfl import load_nfl_pbp
-from sportsdataverse.nfl.nfl_gamescript import team_game_pace
-pace = team_game_pace(load_nfl_pbp([2023]))
-print(pace.sort("sec_per_play").head())
-```
-
-### win_prob_from_margin {#win_prob_from_margin}
-
-`win_prob_from_margin(exp_margin: 'float', *, era: 'str' = 'modern') -> 'float'`
-
-Home win probability from an expected margin (Gaussian margin model).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `exp_margin` | `float` |  | Expected home margin in points. |
-| `era` | `str` | `'modern'` | Constants era key (supplies `margin_sd`). |
-
-**Returns**
-
-`Phi(exp_margin / margin_sd)` in `[0, 1]`.
-
-**Example**
-
-```python
-from sportsdataverse.nfl.nfl_market import win_prob_from_margin
-win_prob_from_margin(3.0)
 ```

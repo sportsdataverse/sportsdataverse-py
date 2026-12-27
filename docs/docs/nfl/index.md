@@ -18,7 +18,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 | [nflverse data releases](#nflverse-data-releases) | `github.com` | 50 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 76 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 189 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 190 | — |
 
 ## ESPN {#espn}
 
@@ -156,6 +156,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 - [`nfl_game_story`](reference/additional/analytics#nfl_game_story)
 - [`nfl_play_call_probabilities`](reference/additional/analytics#nfl_play_call_probabilities)
 - [`nfl_play_call_tendencies`](reference/additional/analytics#nfl_play_call_tendencies)
+- [`nfl_play_text_cpoe`](reference/additional/analytics#nfl_play_text_cpoe)
 - [`nfl_player_props`](reference/additional/analytics#nfl_player_props)
 - [`nfl_predict_games`](reference/additional/analytics#nfl_predict_games)
 - [`nfl_punter_value`](reference/additional/analytics#nfl_punter_value)
@@ -169,8 +170,8 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 - [`player_usage_efficiency`](reference/additional/analytics#player_usage_efficiency)
 - [`predict_margin`](reference/additional/analytics#predict_margin)
 - [`predict_total`](reference/additional/analytics#predict_total)
-- [`team_game_pace`](reference/additional/analytics#team_game_pace)
-- [`win_prob_from_margin`](reference/additional/analytics#win_prob_from_margin)
+- [`team_game_pace`](reference/additional/analytics-2#team_game_pace)
+- [`win_prob_from_margin`](reference/additional/analytics-2#win_prob_from_margin)
 
 ### Cache and configuration {#cache-and-configuration}
 

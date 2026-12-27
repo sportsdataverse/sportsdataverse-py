@@ -891,6 +891,44 @@ def test_malformed_payloads_degrade_to_zero_rows(parse, schema, payload):
     assert dict(df.schema) == schema
 
 
+@pytest.mark.parametrize(
+    ("parser", "capture", "schema", "kwargs"),
+    [
+        (parse_transactions_snapshot, "transactions_nba_2026", TRANSACTION_SNAPSHOT_SCHEMA, {}),
+        (parse_coaches_snapshot, "coach_season_nba", COACH_SNAPSHOT_SCHEMA, {"season": 2027}),
+        (parse_futures_snapshot, "season_futures_nba", FUTURES_SNAPSHOT_SCHEMA, {"season": 2024}),
+        (parse_event_odds_snapshot, "scoreboard_odds_nba", EVENT_ODDS_SNAPSHOT_SCHEMA, {}),
+    ],
+)
+def test_daily_snapshot_backends_match_on_captured_pages(parser, capture, schema, kwargs):
+    from typing import get_args, get_type_hints
+
+    import pandas as pd
+    from polars.testing import assert_frame_equal
+
+    reader = getattr(daily, parser.__name__.replace("parse_", "espn_"))
+    for fn in (parser, reader, daily._frame):
+        assert set(get_args(get_type_hints(fn)["return"])) == {pl.DataFrame, pd.DataFrame}
+
+    raw = load_fixture("espn", capture)
+    payload = [raw] if parser is parse_coaches_snapshot else raw
+    args = {"league": "nba", "as_of_date": DAILY_STAMP, **kwargs}
+    frame = parser(payload, **args)
+    assert frame.height and list(frame.schema.items()) == list(schema.items())
+
+    # Include the row keys, null masks and column order. IDs always use nullable integers,
+    # even on a page where every ID happens to be present.
+    expected = frame.to_pandas()
+    for col, dtype in schema.items():
+        if dtype == pl.Int64 and (col.endswith("_id") or frame[col].null_count()):
+            expected[col] = pd.array(frame[col].to_list(), dtype="Int64")
+    pd.testing.assert_frame_equal(parser(payload, **args, return_as_pandas=True), expected, check_exact=True)
+
+    pages = [frame.head(1), frame.slice(1)]
+    assert_frame_equal(daily._frame(pages, schema, False), frame)
+    pd.testing.assert_frame_equal(daily._frame(pages, schema, True), expected, check_exact=True)
+
+
 def test_coaches_parser_degrades_to_zero_rows():
     for coaches in (None, [], ["x", 3, None]):
         df = parse_coaches_snapshot(coaches, league="nfl", season=2026, as_of_date=DAILY_STAMP)

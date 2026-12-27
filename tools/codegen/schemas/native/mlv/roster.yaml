@@ -1,0 +1,39 @@
+schema: mlv_roster
+kind: dataframe
+columns:
+- name: roster_id
+  type: integer
+  description: ''
+- name: player_roster_id
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: jersey_number
+  type: integer
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: position_abbreviation
+  type: character
+  description: ''
+- name: height_inches
+  type: integer
+  description: ''
+- name: college
+  type: character
+  description: ''
+- name: hometown
+  type: character
+  description: ''
+- name: years_in_league
+  type: integer
+  description: ''
+- name: roster_status
+  type: character
+  description: ''

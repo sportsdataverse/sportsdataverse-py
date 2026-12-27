@@ -224,6 +224,29 @@ def _is_espn_answer(url: str, response: Any) -> bool:
         return False
 
 
+def _espn_via_twin(
+    send: _Callable[..., requests.Response], fetch_url: str, twin_url: str, logger: logging.Logger, **kwargs: object
+) -> requests.Response | None:
+    """Accept and remember the other host only if it supplied a usable data response."""
+    denied = (urlsplit(fetch_url).hostname or "").lower()
+    other = urlsplit(twin_url).hostname or ""
+    logger.warning("HTTP 403 from %s; trying %s", denied, other)
+    try:
+        alt = no_espn_data(send(twin_url, **kwargs))
+    except (NoDataError, OSError, ValueError) as e:
+        _redact_exception(e)
+        logger.warning("%s did not answer: %r", other, e)
+        return None
+    if alt is None:
+        return None
+    if _is_espn_answer(twin_url, alt):
+        _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
+        _espn_403_until.pop(other.lower(), None)
+        return alt
+    logger.warning("%s answered HTTP %s without data; keeping the 403", other, alt.status_code)
+    return None
+
+
 # When BOTH ESPN Site API hosts refuse (or the twin swap is off), the request goes through the owner's
 # proxies in order, once each, inside the same attempt: one random IP of the ProxyBonanza package (flat
 # rate, datacenter), then Decodo (residential, billed per GB). Opt-in with ``SDV_PY_ESPN_PROXY=1``; the
@@ -769,26 +792,20 @@ def download(
                 if attempt < attempts - 1:
                     continue
             if status == 403 and twin_url is not None:
-                # The other ESPN host, once, with no wait, inside this same attempt: a different edge,
-                # not a retry, so the retry budget is unchanged. Only a twin that answers 2xx is used and
-                # remembered; any other answer (403, 404, 5xx, an error body, no connection) leaves this
-                # call exactly as it was without the swap.
-                denied, other = (urlsplit(fetch_url).hostname or "").lower(), (urlsplit(twin_url).hostname or "")
-                logger.warning("HTTP 403 from %s; trying %s", denied, other)
-                try:
-                    alt = no_espn_data(
-                        send(twin_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
-                    )
-                except (NoDataError, OSError, ValueError) as e:
-                    _redact_exception(e)
-                    logger.warning("%s did not answer: %r", other, e)
-                    alt = None
-                if alt is not None and _is_espn_answer(twin_url, alt):
-                    _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
-                    _espn_403_until.pop(other.lower(), None)
+                # One alternate response within this attempt. A failed swap preserves the original 403.
+                alt = _espn_via_twin(
+                    send,
+                    fetch_url,
+                    twin_url,
+                    logger,
+                    params=params,
+                    proxies=proxy,
+                    headers=headers,
+                    timeout=timeout,
+                    **body,
+                )
+                if alt is not None:
                     response, status = alt, alt.status_code
-                elif alt is not None:
-                    logger.warning("%s answered HTTP %s without data; keeping the 403", other, alt.status_code)
                 twin_url = None
             if status == 403 and proxy_url is not None:  # no direct answer: the proxy chain, once
                 alt = _espn_via_proxy(send, proxy_url, logger, params=params, headers=headers, timeout=timeout, **body)

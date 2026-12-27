@@ -1,0 +1,185 @@
+{
+ "players": [
+  {
+   "id": "325",
+   "collegeOrClub": "Texas",
+   "fullName": "Juliann Faucette",
+   "height": "6-2",
+   "jerseyNumber": "1",
+   "position": "Opposite Hitter"
+  },
+  {
+   "id": "306",
+   "collegeOrClub": "Baylor",
+   "fullName": "Lauren Briseño",
+   "height": "5-7",
+   "jerseyNumber": "2",
+   "position": "Libero"
+  },
+  {
+   "id": "342",
+   "collegeOrClub": "Indiana",
+   "fullName": "Camryn Haworth ",
+   "height": "5-10",
+   "jerseyNumber": "4",
+   "position": "Setter"
+  },
+  {
+   "id": "365",
+   "collegeOrClub": "Texas",
+   "fullName": "Molly McCage",
+   "height": "6-4",
+   "jerseyNumber": "5",
+   "position": "Middle Blocker"
+  },
+  {
+   "id": "396",
+   "collegeOrClub": "Texas/Kentucky",
+   "fullName": "Madisen Skinner",
+   "height": "6-2",
+   "jerseyNumber": "6",
+   "position": "Opposite Hitter"
+  },
+  {
+   "id": "373",
+   "collegeOrClub": "Texas",
+   "fullName": "Asjia O'Neal",
+   "height": "6-3",
+   "jerseyNumber": "7",
+   "position": "Middle Blocker"
+  },
+  {
+   "id": "347",
+   "collegeOrClub": "Colorado/North Carolina",
+   "fullName": "Skyy Howard",
+   "height": "6-3",
+   "jerseyNumber": "8",
+   "position": "Middle Blocker"
+  },
+  {
+   "id": "311",
+   "collegeOrClub": "Louisville",
+   "fullName": "Claire Chaussee",
+   "height": "6-0",
+   "jerseyNumber": "9",
+   "position": "Outside Hitter"
+  },
+  {
+   "id": "302",
+   "collegeOrClub": "Nebraska",
+   "fullName": "Madi Banks",
+   "height": "6-3",
+   "jerseyNumber": "10",
+   "position": "Outside Hitter"
+  },
+  {
+   "id": "304",
+   "collegeOrClub": "Texas/California",
+   "fullName": "Bella Bergmark",
+   "height": "6-3",
+   "jerseyNumber": "11",
+   "position": "Middle Blocker"
+  },
+  {
+   "id": "442",
+   "collegeOrClub": "Oregon",
+   "fullName": "Elise Ferreira",
+   "height": "5-10",
+   "jerseyNumber": "12",
+   "position": "Setter"
+  },
+  {
+   "id": "374",
+   "collegeOrClub": "Trinity Western University (CAN)",
+   "fullName": "Brie Fransen",
+   "height": "6-0",
+   "jerseyNumber": "13",
+   "position": "Setter"
+  },
+  {
+   "id": "371",
+   "collegeOrClub": null,
+   "fullName": "Beatrice Negretti",
+   "height": "5-7",
+   "jerseyNumber": "16",
+   "position": "Libero"
+  },
+  {
+   "id": "367",
+   "collegeOrClub": "Arizona State/West Virginia",
+   "fullName": "Bailey Miller",
+   "height": "6-3",
+   "jerseyNumber": "22",
+   "position": "Outside Hitter"
+  },
+  {
+   "id": "372",
+   "collegeOrClub": "Oregon",
+   "fullName": "Brooke Nuneviller",
+   "height": "5-11",
+   "jerseyNumber": "33",
+   "position": "Outside Hitter"
+  },
+  {
+   "id": "462",
+   "collegeOrClub": "Penn State/Florida",
+   "fullName": "Alexis Stucky",
+   "height": "6-2",
+   "jerseyNumber": null,
+   "position": "Setter"
+  },
+  {
+   "id": "460",
+   "collegeOrClub": "Arizona State/Kansas State",
+   "fullName": "Aniya Clinton",
+   "height": "6-2",
+   "jerseyNumber": null,
+   "position": "Outside Hitter"
+  }
+ ],
+ "coaches": [
+  {
+   "id": "8",
+   "fullName": "Erik Sullivan",
+   "title": "Head Coach"
+  },
+  {
+   "id": "10",
+   "fullName": "Rob Browning",
+   "title": "Assistant Coach"
+  },
+  {
+   "id": "69",
+   "fullName": "Brian Thorton",
+   "title": "Assistant Coach"
+  },
+  {
+   "id": "88",
+   "fullName": "Todd Nasca",
+   "title": "Athletic Trainer"
+  },
+  {
+   "id": "87",
+   "fullName": "Abi Whitling",
+   "title": "Director of Volleyball Operations"
+  },
+  {
+   "id": "89",
+   "fullName": "Bruce Johnson",
+   "title": "Strength and Conditioning Coach"
+  },
+  {
+   "id": "90",
+   "fullName": "Jason Burchett",
+   "title": "Technical Coordinator"
+  },
+  {
+   "id": "91",
+   "fullName": "Hillary Cauthen",
+   "title": "Strength and Conditioning Coach"
+  }
+ ],
+ "_request": {
+  "team": "lovb-austin-volleyball"
+ }
+}
