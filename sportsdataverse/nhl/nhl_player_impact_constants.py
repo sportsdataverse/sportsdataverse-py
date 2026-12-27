@@ -54,8 +54,8 @@ class ImpactConfig:
     """League-specific constants consumed by every player-impact engine function.
 
     Attributes:
-        goals_per_win: goals-per-win denominator for GAR->WAR (a seeded value until it is
-            fitted from NHL team wins vs goal differential).
+        goals_per_win: goals-per-win denominator for GAR->WAR (NHL: fitted from team wins vs
+            goal differential, see the note above ``LEAGUE_CONSTANTS``; PWHL: seeded).
         replacement_ev_off: EV xGF/60 of a unit of five replacement-level skaters (a TEAM
             on-ice rate, not a RAPM coefficient; see ``replacement_rapm``).
         replacement_ev_def: EV xGA/60 allowed by a unit of five replacement-level skaters.
@@ -123,16 +123,13 @@ class ImpactConfig:
         )
 
 
-# `goals_per_win` for the NHL is the fitted output of
-# `dev/nhl_player_impact/fit_goals_per_win.py`: OLS `wins = a + b*goal_diff`
-# over every team's full 2024-25 regular season, `goals_per_win = 1/b = 6.596` -- run
-# 2026-07-08, consistent with the widely-published NHL rule-of-thumb range (~6-6.5,
-# Perry/EvolvingHockey, MoneyPuck). NOTE: the fit groups by `load_nhl_schedule`'s
-# team NAME, which is the LOCATION ("New York", "Los Angeles"), so the Rangers and
-# Islanders collapse into one "New York" row -> 31 rows for 32 teams. Benign for a
-# goals-per-win slope (both NY teams' goal-diff/wins just sum into one point) and it
-# doesn't move 6.596; not worth an id-keyed rewrite of a one-shot dev fit. The EV replacement
-# levels and the special-teams rates below are fitted too, each citing its tool.
+# The NHL's `goals_per_win` is OLS `wins = a + b*goal_diff` over the clubs of the 2024-25 regular season,
+# `1/b = 6.596`, run 2026-07-08 by a script that is lost. `tools/fit_nhl_goals_per_win.py reproduce` gives 6.596
+# (SE 1.302) again, but only with the Rangers and the Islanders added together as one "New York" club: the
+# schedule's team name was the city then. With the 32 clubs apart the same season gives 5.772 (SE 0.336), 2021-22 to 2025-26 pooled
+# 6.081 (0.145) and 2009-10 to 2025-26 pooled 5.719 (0.080); at 6.081 every WAR would be 8% larger. The value stays
+# until the owner chooses, because every published WAR divides by it. The EV replacement levels and the
+# special-teams rates below are fitted too, each citing its tool.
 LEAGUE_CONSTANTS: dict[str, ImpactConfig] = {
     "nhl": ImpactConfig(
         goals_per_win=6.596,

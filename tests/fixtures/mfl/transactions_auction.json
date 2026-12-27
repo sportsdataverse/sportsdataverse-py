@@ -1,0 +1,68 @@
+{
+ "encoding": "utf-8",
+ "version": "1.0",
+ "transactions": {
+  "transaction": [
+   {
+    "timestamp": "1593091581",
+    "type": "AUCTION_INIT",
+    "transaction": "13919|1|",
+    "franchise": "0005"
+   },
+   {
+    "type": "AUCTION_INIT",
+    "franchise": "0013",
+    "transaction": "13135|1|",
+    "timestamp": "1593057675"
+   },
+   {
+    "timestamp": "1593021839",
+    "type": "AUCTION_INIT",
+    "franchise": "0013",
+    "transaction": "14280|1|"
+   },
+   {
+    "timestamp": "1592677315",
+    "transaction": "14874|2|",
+    "franchise": "0012",
+    "type": "AUCTION_BID"
+   },
+   {
+    "transaction": "14862|2|",
+    "franchise": "0009",
+    "type": "AUCTION_BID",
+    "timestamp": "1592677027"
+   },
+   {
+    "type": "AUCTION_BID",
+    "transaction": "14848|2|",
+    "franchise": "0015",
+    "timestamp": "1592655734"
+   },
+   {
+    "timestamp": "1593137374",
+    "transaction": "13919|1|",
+    "franchise": "0005",
+    "type": "AUCTION_WON"
+   },
+   {
+    "franchise": "0013",
+    "transaction": "13135|1|",
+    "type": "AUCTION_WON",
+    "timestamp": "1593103505"
+   },
+   {
+    "timestamp": "1593085533",
+    "type": "AUCTION_WON",
+    "transaction": "14280|1|",
+    "franchise": "0013"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2020",
+  "JSON": "1",
+  "TYPE": "transactions",
+  "L": "37920"
+ }
+}

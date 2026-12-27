@@ -1,0 +1,224 @@
+{
+ "encoding": "utf-8",
+ "version": "1.0",
+ "pointsAllowed": {
+  "team": [
+   {
+    "id": "MIN",
+    "position": [
+     {
+      "points": "280.36",
+      "name": "QB"
+     },
+     {
+      "points": "453.9",
+      "name": "RB"
+     },
+     {
+      "name": "TE",
+      "points": "201"
+     },
+     {
+      "points": "612.5",
+      "name": "WR"
+     }
+    ]
+   },
+   {
+    "id": "NOS",
+    "position": [
+     {
+      "points": "536.8",
+      "name": "WR"
+     },
+     {
+      "name": "TE",
+      "points": "219.35"
+     },
+     {
+      "name": "RB",
+      "points": "295.4"
+     },
+     {
+      "points": "269.12",
+      "name": "QB"
+     }
+    ]
+   },
+   {
+    "position": [
+     {
+      "points": "420",
+      "name": "RB"
+     },
+     {
+      "name": "QB",
+      "points": "331.58"
+     },
+     {
+      "name": "WR",
+      "points": "535.16"
+     },
+     {
+      "name": "TE",
+      "points": "248.75"
+     }
+    ],
+    "id": "CIN"
+   },
+   {
+    "id": "NEP",
+    "position": [
+     {
+      "name": "QB",
+      "points": "283.44"
+     },
+     {
+      "name": "RB",
+      "points": "393"
+     },
+     {
+      "points": "182.55",
+      "name": "TE"
+     },
+     {
+      "name": "WR",
+      "points": "502.3"
+     }
+    ]
+   },
+   {
+    "position": [
+     {
+      "points": "541.8",
+      "name": "RB"
+     },
+     {
+      "points": "331.36",
+      "name": "QB"
+     },
+     {
+      "name": "TE",
+      "points": "200.15"
+     },
+     {
+      "name": "WR",
+      "points": "618.8"
+     }
+    ],
+    "id": "HOU"
+   },
+   {
+    "id": "IND",
+    "position": [
+     {
+      "points": "545.68",
+      "name": "WR"
+     },
+     {
+      "name": "TE",
+      "points": "180.35"
+     },
+     {
+      "name": "RB",
+      "points": "345.9"
+     },
+     {
+      "points": "276.22",
+      "name": "QB"
+     }
+    ]
+   },
+   {
+    "position": [
+     {
+      "points": "502.1",
+      "name": "RB"
+     },
+     {
+      "points": "383.8",
+      "name": "QB"
+     },
+     {
+      "name": "WR",
+      "points": "575.4"
+     },
+     {
+      "points": "239.55",
+      "name": "TE"
+     }
+    ],
+    "id": "JAC"
+   },
+   {
+    "id": "DAL",
+    "position": [
+     {
+      "name": "QB",
+      "points": "369.48"
+     },
+     {
+      "name": "RB",
+      "points": "391.8"
+     },
+     {
+      "name": "TE",
+      "points": "182.32"
+     },
+     {
+      "points": "639.88",
+      "name": "WR"
+     }
+    ]
+   },
+   {
+    "id": "PIT",
+    "position": [
+     {
+      "name": "QB",
+      "points": "236.96"
+     },
+     {
+      "points": "312.7",
+      "name": "RB"
+     },
+     {
+      "points": "506.9",
+      "name": "WR"
+     },
+     {
+      "points": "153.05",
+      "name": "TE"
+     }
+    ]
+   },
+   {
+    "position": [
+     {
+      "name": "TE",
+      "points": "175.2"
+     },
+     {
+      "points": "468.1",
+      "name": "WR"
+     },
+     {
+      "name": "RB",
+      "points": "449.4"
+     },
+     {
+      "name": "QB",
+      "points": "304.7"
+     }
+    ],
+    "id": "GBP"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "TYPE": "pointsAllowed",
+  "JSON": "1"
+ }
+}

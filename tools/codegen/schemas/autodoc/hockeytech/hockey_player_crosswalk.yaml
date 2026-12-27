@@ -1,0 +1,39 @@
+schema: hockey_player_crosswalk
+kind: dataframe
+columns:
+- name: hockey_id
+  type: character
+  description: ''
+- name: league
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player_name
+  type: character
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: games
+  type: integer
+  description: ''
+- name: goals
+  type: integer
+  description: ''
+- name: assists
+  type: integer
+  description: ''
+- name: leagues
+  type: integer
+  description: ''
+- name: matched_on
+  type: character
+  description: ''

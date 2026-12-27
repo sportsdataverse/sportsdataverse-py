@@ -1,0 +1,179 @@
+{
+ "draftResults": {
+  "draftUnit": {
+   "round1DraftOrder": "0014,0003,0008,",
+   "draftPick": [
+    {
+     "franchise": "0014",
+     "player": "11244",
+     "round": "01",
+     "pick": "01",
+     "comments": "",
+     "timestamp": "1612810342"
+    },
+    {
+     "franchise": "0003",
+     "player": "14073",
+     "round": "01",
+     "pick": "02",
+     "comments": "",
+     "timestamp": "1612812007"
+    },
+    {
+     "pick": "03",
+     "round": "01",
+     "franchise": "0008",
+     "player": "11678",
+     "timestamp": "1612814476",
+     "comments": ""
+    },
+    {
+     "franchise": "0008",
+     "player": "13131",
+     "round": "02",
+     "pick": "01",
+     "comments": "",
+     "timestamp": "1612814490"
+    },
+    {
+     "timestamp": "1612815150",
+     "comments": "",
+     "round": "02",
+     "pick": "02",
+     "player": "11671",
+     "franchise": "0003"
+    },
+    {
+     "timestamp": "1612839339",
+     "comments": "(omitted)",
+     "pick": "03",
+     "round": "02",
+     "player": "13593",
+     "franchise": "0012"
+    },
+    {
+     "franchise": "0014",
+     "player": "0829",
+     "pick": "01",
+     "round": "03",
+     "comments": "",
+     "timestamp": "1612840190"
+    },
+    {
+     "pick": "02",
+     "round": "03",
+     "franchise": "0003",
+     "player": "11222",
+     "comments": "",
+     "timestamp": "1612840364"
+    },
+    {
+     "player": "14208",
+     "franchise": "0008",
+     "pick": "03",
+     "round": "03",
+     "comments": "",
+     "timestamp": "1612840970"
+    },
+    {
+     "timestamp": "1612840981",
+     "comments": "",
+     "round": "04",
+     "pick": "01",
+     "player": "13156",
+     "franchise": "0008"
+    },
+    {
+     "franchise": "0007",
+     "player": "13630",
+     "pick": "02",
+     "round": "04",
+     "comments": "(omitted)",
+     "timestamp": "1612841308"
+    },
+    {
+     "comments": "",
+     "timestamp": "1612882868",
+     "franchise": "0014",
+     "player": "12650",
+     "round": "04",
+     "pick": "03"
+    },
+    {
+     "comments": "",
+     "timestamp": "1612882893",
+     "player": "12647",
+     "franchise": "0014",
+     "round": "05",
+     "pick": "01"
+    },
+    {
+     "round": "05",
+     "pick": "02",
+     "player": "12620",
+     "franchise": "0003",
+     "timestamp": "1612884640",
+     "comments": ""
+    },
+    {
+     "franchise": "0008",
+     "player": "0839",
+     "round": "05",
+     "pick": "03",
+     "comments": "",
+     "timestamp": "1612885774"
+    },
+    {
+     "timestamp": "1612885781",
+     "comments": "",
+     "player": "0833",
+     "franchise": "0008",
+     "round": "06",
+     "pick": "01"
+    },
+    {
+     "timestamp": "1612885879",
+     "comments": "(omitted)",
+     "franchise": "0007",
+     "player": "11228",
+     "round": "06",
+     "pick": "02"
+    },
+    {
+     "timestamp": "1612911324",
+     "comments": "(omitted)",
+     "pick": "03",
+     "round": "06",
+     "franchise": "0008",
+     "player": "10703"
+    },
+    {
+     "round": "07",
+     "pick": "01",
+     "franchise": "0014",
+     "player": "12187",
+     "timestamp": "1612912225",
+     "comments": ""
+    },
+    {
+     "comments": "",
+     "timestamp": "1612913742",
+     "pick": "02",
+     "round": "07",
+     "player": "13364",
+     "franchise": "0003"
+    }
+   ],
+   "draftType": "SAME",
+   "unit": "LEAGUE"
+  }
+ },
+ "version": "1.0",
+ "encoding": "utf-8",
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "TYPE": "draftResults",
+  "JSON": "1"
+ }
+}

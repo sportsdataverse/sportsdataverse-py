@@ -45,6 +45,7 @@ import polars as pl
 
 from sportsdataverse._common.shot_rim import is_unlocated, shot_distance_ft
 from sportsdataverse.nba import nba_play_context_constants as C
+from sportsdataverse.nba.nba_possession_flags import _with_running_score
 from sportsdataverse.nba.nba_possession_rules import build_event_context, is_real_rebound, resolve_event_team
 from sportsdataverse.nba.nba_possessions import _resolve_teams, build_possessions
 
@@ -630,32 +631,10 @@ def flag_heave_possessions(possessions: pl.DataFrame) -> pl.DataFrame:
 
 
 def _margin_by_order_index(enhanced_pbp: pl.DataFrame) -> dict[Any, int]:
-    """Absolute score margin at each ``order_index`` (the running score).
-
-    The v3 feed ships score_home / score_away as Utf8 and populates them only on
-    scoring rows, so cast to Int64 at the boundary (never diff the raw strings) and
-    forward-fill the gaps. Before 2017-18 (WNBA: 2017) the feed writes "0" / "0" on
-    every non-scoring row instead of a blank; a scoring row is never 0-0, so that
-    pair is read as a blank.
-    """
-    legacy_blank = (pl.col("score_home").cast(pl.Utf8) == "0") & (pl.col("score_away").cast(pl.Utf8) == "0")
-    score = (
-        enhanced_pbp.sort("order_index")
-        .with_columns(
-            *(
-                pl.when(legacy_blank)
-                .then(None)
-                .otherwise(pl.col(c))
-                .cast(pl.Int64, strict=False)
-                .forward_fill()
-                .fill_null(0)
-                .alias(a)
-                for c, a in (("score_home", "_sh"), ("score_away", "_sa"))
-            )
-        )
-        .select("order_index", "_sh", "_sa")
-    )
-    return {r["order_index"]: abs((r["_sh"] or 0) - (r["_sa"] or 0)) for r in score.to_dicts()}
+    """Absolute score margin at each ``order_index``, on the possession flags' running score."""
+    one_game = enhanced_pbp.with_columns(game_id=pl.lit(""))  # the frame is one game, with or without its id
+    score = _with_running_score(one_game.sort("order_index"))
+    return dict(score.select("order_index", (pl.col("_home") - pl.col("_away")).abs()).iter_rows())
 
 
 def flag_garbage_time(
@@ -690,7 +669,8 @@ def flag_garbage_time(
     Args:
         possessions: Frame with ``period``, ``start_seconds_remaining`` and
             ``start_order_index``.
-        enhanced_pbp: The enhanced PBP frame (supplies the running score).
+        enhanced_pbp: The game's enhanced PBP frame (supplies the running score, as in
+            :func:`~sportsdataverse.nba.nba_possession_flags.add_possession_flags`).
         starters_on_court: Optional map ``possession_number -> number of starters
             on the floor across BOTH teams``. When given, a possession is garbage
             time only if that count is

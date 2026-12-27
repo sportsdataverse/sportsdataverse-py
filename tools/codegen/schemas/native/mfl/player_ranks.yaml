@@ -1,0 +1,21 @@
+schema: mfl_player_ranks
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: rank
+  type: integer
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: last_week_rank
+  type: integer
+  description: ''
+- name: change
+  type: integer
+  description: ''

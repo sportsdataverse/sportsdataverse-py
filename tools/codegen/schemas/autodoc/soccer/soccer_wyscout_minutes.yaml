@@ -1,0 +1,19 @@
+schema: soccer_wyscout_minutes
+hand_authored: true
+kind: dataframe
+columns:
+- name: game_id
+  type: character
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: is_starter
+  type: logical
+  description: ''
+- name: minutes_played
+  type: integer
+  description: ''

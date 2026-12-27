@@ -1,0 +1,33 @@
+schema: mfl_adp
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: rank
+  type: integer
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: average_pick
+  type: numeric
+  description: ''
+- name: earliest_pick
+  type: integer
+  description: ''
+- name: latest_pick
+  type: integer
+  description: ''
+- name: drafts_selected_in
+  type: integer
+  description: ''
+- name: percent_selected
+  type: numeric
+  description: ''
+- name: drafts
+  type: integer
+  description: ''
+- name: updated_at
+  type: datetime
+  description: ''

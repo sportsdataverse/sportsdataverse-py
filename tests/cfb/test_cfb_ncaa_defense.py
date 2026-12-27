@@ -1,7 +1,7 @@
 """Offline tests for the defensive box score counted from stats.ncaa.org play text.
 
 The pages are committed captures of real games. ``OFFICIAL`` is each game's own ``team_stats`` page (read
-2026-12-25 from the captures in sportsdataverse/ncaa-mfb-football-raw), which nobody derived from the text here.
+2026-12-25 and 2026-12-26 from the captures in sportsdataverse/ncaa-mfb-football-raw), which nobody derived from the text here.
 """
 
 from __future__ import annotations
@@ -30,11 +30,13 @@ OFFICIAL = {
     ("1735890", "Vanderbilt"): [4, 4, 2, 2, 2, 0, 1],
     ("1736435", "SFA"): [8, 0, 4, 0, 2, 0, 0],
     ("1736435", "Lamar University"): [4, 0, 0, 1, 5, 0, 0],
+    ("230304", "South Dakota St."): [6, 2, 2, 1, 2, 0, 0],
+    ("230304", "Missouri St."): [3, 16, 2, 0, 1, 0, 0],
+    ("1737981", "Jacksonville St."): [2, 6, 1, 7, 3, 1, 0],
+    ("1737981", "UT Martin"): [2, 14, 3, 6, 3, 0, 0],
 }
 # What the text cannot give, each checked play by play:
 KNOWN = {
-    # two tacklers glued together on two stops ("Cameron TiddCaleb Peart"), so neither can be named
-    ("1735890", "Vanderbilt"): {"assist_tfl": 0},
     # the text names two tacklers on one stop, the official box credits one of them alone
     ("1736435", "SFA"): {"solo_tfl": 7, "assist_tfl": 2},
     ("1736435", "Lamar University"): {"solo_tfl": 3, "assist_tfl": 2},

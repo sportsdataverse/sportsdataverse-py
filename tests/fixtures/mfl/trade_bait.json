@@ -1,0 +1,75 @@
+{
+ "tradeBaits": {
+  "tradeBait": [
+   {
+    "franchise_id": "0002",
+    "inExchangeFor": "(omitted)",
+    "willGiveUp": "14782,14805,13850,13605,14087,13319,14071,13163,14102,13157",
+    "timestamp": "1612454783"
+   },
+   {
+    "willGiveUp": "",
+    "timestamp": "1604849458",
+    "franchise_id": "0003",
+    "inExchangeFor": "(omitted)"
+   },
+   {
+    "inExchangeFor": "(omitted)",
+    "franchise_id": "0005",
+    "willGiveUp": "8658,9662",
+    "timestamp": "1597773572"
+   },
+   {
+    "franchise_id": "0006",
+    "inExchangeFor": "",
+    "timestamp": "1595887565",
+    "willGiveUp": "13116,13146,14810"
+   },
+   {
+    "inExchangeFor": "",
+    "franchise_id": "0007",
+    "timestamp": "1607047953",
+    "willGiveUp": "11247"
+   },
+   {
+    "franchise_id": "0008",
+    "inExchangeFor": "(omitted)",
+    "timestamp": "1605150700",
+    "willGiveUp": "12151"
+   },
+   {
+    "inExchangeFor": "(omitted)",
+    "franchise_id": "0009",
+    "timestamp": "1602344147",
+    "willGiveUp": "13113"
+   },
+   {
+    "franchise_id": "0010",
+    "inExchangeFor": "",
+    "willGiveUp": "14195",
+    "timestamp": "1589851465"
+   },
+   {
+    "franchise_id": "0012",
+    "inExchangeFor": "(omitted)",
+    "timestamp": "1611102040",
+    "willGiveUp": "9988,12171,14075,14873"
+   },
+   {
+    "timestamp": "1600233798",
+    "willGiveUp": "11640,10697,10413,13604,11193,12152,14808,13612,10738,12328,14140",
+    "franchise_id": "0013",
+    "inExchangeFor": ""
+   }
+  ]
+ },
+ "encoding": "utf-8",
+ "version": "1.0",
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "TYPE": "tradeBait",
+  "JSON": "1",
+  "INCLUDE_DRAFT_PICKS": "1"
+ }
+}

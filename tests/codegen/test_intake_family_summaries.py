@@ -49,6 +49,11 @@ FAMILIES = (
     "champion_data",
     "afl",
     "squiggle",
+    "openf1",
+    "sumo",
+    "ufa",
+    "mfl",
+    "fleaflicker",
     "fivb",
     "ncaa_gql",
     # SIHF (data.sihf.ch)

@@ -1,5 +1,5 @@
 {
-  "total": 118,
+  "total": 124,
   "sports": [
     {
       "label": "Football",
@@ -547,6 +547,11 @@
           "href": "https://kloppy.pysport.org"
         },
         {
+          "key": "wyscout_open",
+          "label": "Wyscout open event data",
+          "href": "https://doi.org/10.6084/m9.figshare.c.4415000"
+        },
+        {
           "key": "reep",
           "label": "reep football id register",
           "href": "https://github.com/withqwerty/reep"
@@ -694,6 +699,31 @@
           "key": "afl",
           "label": "AFL API v2",
           "href": "https://www.afl.com.au"
+        },
+        {
+          "key": "openf1",
+          "label": "OpenF1 API",
+          "href": "https://openf1.org"
+        },
+        {
+          "key": "sumo_api",
+          "label": "Sumo-API",
+          "href": "https://www.sumo-api.com"
+        },
+        {
+          "key": "ufa",
+          "label": "UFA stats API",
+          "href": "https://docs.ufastats.com/"
+        },
+        {
+          "key": "myfantasyleague",
+          "label": "MyFantasyLeague API",
+          "href": "https://www.myfantasyleague.com"
+        },
+        {
+          "key": "fleaflicker",
+          "label": "Fleaflicker API",
+          "href": "https://www.fleaflicker.com"
         },
         {
           "key": "squiggle",

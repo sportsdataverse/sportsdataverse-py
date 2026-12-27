@@ -1,0 +1,656 @@
+{
+ "league": "mbb",
+ "seasons": [
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "range": "97.5%, paired bootstrap over games",
+ "all_plays": {
+  "games": 22664,
+  "plays": 8243669,
+  "log_loss_today": 0.38727,
+  "against_today": {
+   "court": {
+    "change": 0.000132,
+    "range": [
+     -0.000188,
+     0.000474
+    ]
+   },
+   "travel": {
+    "change": -1e-06,
+    "range": [
+     -0.000437,
+     0.000427
+    ]
+   },
+   "team_court": {
+    "change": 0.000234,
+    "range": [
+     -0.000209,
+     0.000681
+    ]
+   }
+  },
+  "against_court": {
+   "travel": {
+    "change": -0.000133,
+    "range": [
+     -0.000496,
+     0.000209
+    ]
+   },
+   "team_court": {
+    "change": 0.000102,
+    "range": [
+     -0.000295,
+     0.000536
+    ]
+   }
+  },
+  "calibration_slope": {
+   "today": 0.994,
+   "court": 0.9928,
+   "travel": 0.9926,
+   "team_court": 0.9897
+  }
+ },
+ "by_season": {
+  "2023": {
+   "games": 5633,
+   "plays": 1779419,
+   "log_loss_today": 0.39271,
+   "against_today": {
+    "court": {
+     "change": 0.000115,
+     "range": [
+      -0.000524,
+      0.000748
+     ]
+    },
+    "travel": {
+     "change": -0.000261,
+     "range": [
+      -0.001081,
+      0.000511
+     ]
+    },
+    "team_court": {
+     "change": 0.000326,
+     "range": [
+      -0.000546,
+      0.001255
+     ]
+    }
+   },
+   "against_court": {
+    "travel": {
+     "change": -0.000376,
+     "range": [
+      -0.001118,
+      0.000308
+     ]
+    },
+    "team_court": {
+     "change": 0.000211,
+     "range": [
+      -0.000686,
+      0.001055
+     ]
+    }
+   }
+  },
+  "2024": {
+   "games": 5642,
+   "plays": 1815705,
+   "log_loss_today": 0.39438,
+   "against_today": {
+    "court": {
+     "change": -0.000143,
+     "range": [
+      -0.000772,
+      0.000527
+     ]
+    },
+    "travel": {
+     "change": -0.000339,
+     "range": [
+      -0.001169,
+      0.00056
+     ]
+    },
+    "team_court": {
+     "change": -0.000175,
+     "range": [
+      -0.001052,
+      0.000762
+     ]
+    }
+   },
+   "against_court": {
+    "travel": {
+     "change": -0.000196,
+     "range": [
+      -0.000878,
+      0.000521
+     ]
+    },
+    "team_court": {
+     "change": -3.2e-05,
+     "range": [
+      -0.000938,
+      0.000763
+     ]
+    }
+   }
+  },
+  "2025": {
+   "games": 5649,
+   "plays": 2008919,
+   "log_loss_today": 0.3827,
+   "against_today": {
+    "court": {
+     "change": 0.00026,
+     "range": [
+      -0.000402,
+      0.000876
+     ]
+    },
+    "travel": {
+     "change": 9.8e-05,
+     "range": [
+      -0.000787,
+      0.000955
+     ]
+    },
+    "team_court": {
+     "change": 0.000528,
+     "range": [
+      -0.000424,
+      0.00145
+     ]
+    }
+   },
+   "against_court": {
+    "travel": {
+     "change": -0.000162,
+     "range": [
+      -0.00089,
+      0.000535
+     ]
+    },
+    "team_court": {
+     "change": 0.000268,
+     "range": [
+      -0.000558,
+      0.001106
+     ]
+    }
+   }
+  },
+  "2026": {
+   "games": 5740,
+   "plays": 2639626,
+   "log_loss_today": 0.38219,
+   "against_today": {
+    "court": {
+     "change": 0.000236,
+     "range": [
+      -0.000401,
+      0.000913
+     ]
+    },
+    "travel": {
+     "change": 0.000332,
+     "range": [
+      -0.000484,
+      0.001178
+     ]
+    },
+    "team_court": {
+     "change": 0.00023,
+     "range": [
+      -0.000593,
+      0.001117
+     ]
+    }
+   },
+   "against_court": {
+    "travel": {
+     "change": 9.6e-05,
+     "range": [
+      -0.000573,
+      0.000798
+     ]
+    },
+    "team_court": {
+     "change": -7e-06,
+     "range": [
+      -0.000747,
+      0.000793
+     ]
+    }
+   }
+  }
+ },
+ "unseen_seasons": {
+  "games": 11382,
+  "plays": 4455331,
+  "log_loss_today": 0.38716,
+  "against_today": {
+   "court": {
+    "change": 8.2e-05,
+    "range": [
+     -0.000396,
+     0.000598
+    ]
+   },
+   "travel": {
+    "change": 5.9e-05,
+    "range": [
+     -0.00057,
+     0.000684
+    ]
+   },
+   "team_court": {
+    "change": 6.5e-05,
+    "range": [
+     -0.000586,
+     0.000708
+    ]
+   }
+  },
+  "against_court": {
+   "travel": {
+    "change": -2.3e-05,
+    "range": [
+     -0.000522,
+     0.000514
+    ]
+   },
+   "team_court": {
+    "change": -1.7e-05,
+    "range": [
+     -0.000611,
+     0.00055
+    ]
+   }
+  }
+ },
+ "rule": {
+  "travel": {
+   "checks": {
+    "gain": false,
+    "beyond_the_constant": false,
+    "no_season_worse": true,
+    "unseen_seasons": false,
+    "calibration_slope": true
+   },
+   "passed": false
+  },
+  "team_court": {
+   "checks": {
+    "gain": false,
+    "beyond_the_constant": false,
+    "no_season_worse": false,
+    "unseen_seasons": false,
+    "calibration_slope": true
+   },
+   "passed": false
+  }
+ },
+ "described": {
+  "pregame": {
+   "games": 22664,
+   "plays": 22664,
+   "log_loss_today": 0.5347,
+   "against_today": {
+    "court": {
+     "change": -0.000337,
+     "range": [
+      -0.000723,
+      6.2e-05
+     ]
+    },
+    "travel": {
+     "change": -0.00082,
+     "range": [
+      -0.001423,
+      -0.000221
+     ]
+    },
+    "team_court": {
+     "change": -0.000264,
+     "range": [
+      -0.000957,
+      0.000435
+     ]
+    }
+   },
+   "against_court": {
+    "travel": {
+     "change": -0.000483,
+     "range": [
+      -0.000925,
+      -2.8e-05
+     ]
+    },
+    "team_court": {
+     "change": 7.3e-05,
+     "range": [
+      -0.000558,
+      0.000715
+     ]
+    }
+   }
+  },
+  "pregame_neutral": {
+   "games": 2858,
+   "plays": 2858,
+   "log_loss_today": 0.59882,
+   "against_today": {
+    "court": {
+     "change": 0.0,
+     "range": [
+      0.0,
+      0.0
+     ]
+    },
+    "travel": {
+     "change": -0.000851,
+     "range": [
+      -0.002325,
+      0.000748
+     ]
+    },
+    "team_court": {
+     "change": 0.0,
+     "range": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "against_court": {
+    "travel": {
+     "change": -0.000851,
+     "range": [
+      -0.002325,
+      0.000748
+     ]
+    },
+    "team_court": {
+     "change": 0.0,
+     "range": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "first_ten_minutes": {
+   "games": 22664,
+   "plays": 1854612,
+   "log_loss_today": 0.51546,
+   "against_today": {
+    "court": {
+     "change": 8.4e-05,
+     "range": [
+      -0.000392,
+      0.000584
+     ]
+    },
+    "travel": {
+     "change": -0.000202,
+     "range": [
+      -0.00082,
+      0.000409
+     ]
+    },
+    "team_court": {
+     "change": 0.00019,
+     "range": [
+      -0.00047,
+      0.000837
+     ]
+    }
+   },
+   "against_court": {
+    "travel": {
+     "change": -0.000286,
+     "range": [
+      -0.0008,
+      0.000223
+     ]
+    },
+    "team_court": {
+     "change": 0.000106,
+     "range": [
+      -0.000486,
+      0.000771
+     ]
+    }
+   }
+  },
+  "neutral_sites": {
+   "games": 2858,
+   "plays": 1064113,
+   "log_loss_today": 0.43163,
+   "against_today": {
+    "court": {
+     "change": 0.0,
+     "range": [
+      0.0,
+      0.0
+     ]
+    },
+    "travel": {
+     "change": -0.000488,
+     "range": [
+      -0.001573,
+      0.000631
+     ]
+    },
+    "team_court": {
+     "change": 0.0,
+     "range": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "against_court": {
+    "travel": {
+     "change": -0.000488,
+     "range": [
+      -0.001573,
+      0.000631
+     ]
+    },
+    "team_court": {
+     "change": 0.0,
+     "range": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "weekly_start": {
+   "games": 21460,
+   "plays": 7790873,
+   "log_loss_today": 0.40174,
+   "against_today": {
+    "court": {
+     "change": 0.000462,
+     "range": [
+      0.000106,
+      0.000839
+     ]
+    },
+    "travel": {
+     "change": 6.7e-05,
+     "range": [
+      -0.000386,
+      0.000509
+     ]
+    },
+    "team_court": {
+     "change": 0.00019,
+     "range": [
+      -0.00029,
+      0.000659
+     ]
+    }
+   },
+   "against_court": {
+    "travel": {
+     "change": -0.000395,
+     "range": [
+      -0.000785,
+      -1.4e-05
+     ]
+    },
+    "team_court": {
+     "change": -0.000272,
+     "range": [
+      -0.000715,
+      0.000191
+     ]
+    }
+   }
+  },
+  "season_to_date_2027": {
+   "games": 2227,
+   "plays": 1061643,
+   "log_loss_today": 0.32553,
+   "against_today": {
+    "court": {
+     "change": 0.000649,
+     "range": [
+      -0.000348,
+      0.001589
+     ]
+    },
+    "travel": {
+     "change": -0.000568,
+     "range": [
+      -0.001697,
+      0.000582
+     ]
+    },
+    "team_court": {
+     "change": 0.000892,
+     "range": [
+      -0.000402,
+      0.0022
+     ]
+    }
+   },
+   "against_court": {
+    "travel": {
+     "change": -0.001218,
+     "range": [
+      -0.002213,
+      -0.000255
+     ]
+    },
+    "team_court": {
+     "change": 0.000242,
+     "range": [
+      -0.000865,
+      0.001339
+     ]
+    }
+   }
+  },
+  "home_edge_left": [
+   {
+    "seconds_left": 2400,
+    "site": "home",
+    "games": 19806,
+    "extra": 0.006,
+    "se": 0.0032
+   },
+   {
+    "seconds_left": 2400,
+    "site": "neutral",
+    "games": 2858,
+    "extra": 0.0091,
+    "se": 0.0086
+   },
+   {
+    "seconds_left": 1800,
+    "site": "home",
+    "games": 19806,
+    "extra": 0.0012,
+    "se": 0.003
+   },
+   {
+    "seconds_left": 1800,
+    "site": "neutral",
+    "games": 2858,
+    "extra": 0.0029,
+    "se": 0.0081
+   },
+   {
+    "seconds_left": 1200,
+    "site": "home",
+    "games": 19806,
+    "extra": 0.0014,
+    "se": 0.0027
+   },
+   {
+    "seconds_left": 1200,
+    "site": "neutral",
+    "games": 2858,
+    "extra": -0.0017,
+    "se": 0.0074
+   },
+   {
+    "seconds_left": 600,
+    "site": "home",
+    "games": 19806,
+    "extra": -0.0039,
+    "se": 0.0022
+   },
+   {
+    "seconds_left": 600,
+    "site": "neutral",
+    "games": 2858,
+    "extra": -0.0011,
+    "se": 0.0064
+   },
+   {
+    "seconds_left": 300,
+    "site": "home",
+    "games": 19806,
+    "extra": -0.0046,
+    "se": 0.002
+   },
+   {
+    "seconds_left": 300,
+    "site": "neutral",
+    "games": 2858,
+    "extra": -0.0004,
+    "se": 0.0058
+   },
+   {
+    "seconds_left": 120,
+    "site": "home",
+    "games": 19802,
+    "extra": -0.0022,
+    "se": 0.0016
+   },
+   {
+    "seconds_left": 120,
+    "site": "neutral",
+    "games": 2858,
+    "extra": -0.002,
+    "se": 0.005
+   }
+  ]
+ }
+}

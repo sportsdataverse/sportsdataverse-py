@@ -68,6 +68,10 @@ def test_registry_sports_and_labels():
         "fox": "Fox Sports",
         "champion_data": "Champion Data (netball, rugby league)",
         "ncaa_gql": "NCAA.com scoreboards",
+        "myfantasyleague": "MyFantasyLeague",
+        "fleaflicker": "Fleaflicker",
+        "sumo": "Sumo",
+        "ultimate": "Ultimate (UFA)",
     }
 
 
