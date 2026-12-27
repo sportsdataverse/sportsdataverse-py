@@ -1,14 +1,12 @@
 """Fit the constants of ``mlb_pitch_era``: ``siera_coef`` and the league baselines ``x_era`` converts with.
 
-``sportsdataverse/mlb/mlb_pitching_constants.py`` cited this script (as ``dev/mlb_pitching/fit_era_siera.py``) for
-``siera_coef``, but no such fit was ever run: the coefficients and the four baselines are seeds. This script fits
-both and prints them beside the shipped values. It changes nothing: adopting a number is a separate decision,
-because every published ``siera_like`` and ``x_era`` moves with it.
+Both were seeds from published references until 2026-12-27, when the fitted ``siera_coef`` replaced ``SEEDS``. The
+league baselines are still seeds: this script prints the fitted ones beside them and changes nothing.
 
 * **siera_coef**: ordinary least squares of a pitcher's ERA in the NEXT season on this season's strikeout, walk and
   ground-ball rates in the ``siera_like`` form. Rates come from ``mlb_pitch_era._pitcher_rates``, the code that
   scores them. Pitchers with ``MIN_BF`` batters faced in both seasons. Fitted on season pairs that end by
-  ``FIT_THROUGH``; the later pairs are only scored, against the shipped coefficients, last season's ERA and the
+  ``FIT_THROUGH``; the later pairs are only scored, against the shipped coefficients, the seeds, last season's ERA and the
   fitted seasons' average ERA.
 * **league baselines**, one set per season: ``league_era`` (27 * earned runs / outs), ``pa_per_9``
   (27 * batters faced / outs), ``league_woba`` (Savant's wOBA value over its denominator, errors and fielder's
@@ -51,6 +49,8 @@ TABLES = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "mlb_pitch
 TERMS = ("intercept", "k_pct", "bb_pct", "gb_pct", "gb_pct^2", "k_pct*gb_pct")
 #: Savant's ``woba_value`` gives these the value of a single; wOBA counts both as outs.
 NOT_ON_BASE = ("field_error", "fielders_choice")
+#: ``siera_coef`` as it shipped until 2026-12-27.
+SEEDS = (6.0, -12.0, 8.0, -3.0, 2.0, 1.0)
 _BOOTSTRAPS = 2_000
 
 
@@ -212,13 +212,14 @@ def report(pitchers: pl.DataFrame, league: pl.DataFrame) -> None:
     se = resampled(fit_rows, lambda r: np.linalg.lstsq(x_fit[r], y_fit[r], rcond=None)[0]).std(axis=0, ddof=1)
     shipped_coef = np.asarray(LEAGUE_BASELINES[max(LEAGUE_BASELINES)].siera_coef)
     print(f"siera_coef, {fit_rows.height} pairs into {fit_rows['season'].min() + 1}-{FIT_THROUGH}")
-    for term, new, err, seed in zip(TERMS, coef, se, shipped_coef):
-        print(f"  {term:13s} {new:8.2f} (SE {err:.2f}), shipped {seed:g}")
+    for term, new, err, now, seed in zip(TERMS, coef, se, shipped_coef, SEEDS):
+        print(f"  {term:13s} {new:8.4f} (SE {err:.2f}), shipped {now:g}, seed {seed:g}")
 
     actual = held_out["next_era"].to_numpy()
     predictions = {
         "refit": design(held_out) @ coef,
         "shipped": design(held_out) @ shipped_coef,
+        "seeds": design(held_out) @ np.array(SEEDS),
         "last ERA": held_out["era"].to_numpy(),
         "average": np.full(held_out.height, y_fit.mean()),
     }
@@ -226,7 +227,7 @@ def report(pitchers: pl.DataFrame, league: pl.DataFrame) -> None:
     for name, predicted in predictions.items():
         rank = "" if name == "average" else f", rank correlation {spearman_corr(predicted, actual):.3f}"
         print(f"  {name:9s} RMSE {rmse(predicted, actual):.3f}, mean error {np.mean(predicted - actual):+.2f}{rank}")
-    for rival in ("shipped", "last ERA", "average"):
+    for rival in ("seeds", "last ERA", "average"):
         gap = resampled(
             held_out,
             lambda r: rmse(predictions["refit"][r], actual[r]) - rmse(predictions[rival][r], actual[r]),
