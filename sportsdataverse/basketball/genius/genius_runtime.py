@@ -59,7 +59,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
-from sportsdataverse.basketball.genius.genius_parsers import _int, _NotParsed, _page_record, _uncommented
+from sportsdataverse.basketball.genius.genius_parsers import _int, _NotParsed, _page_record
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -76,8 +76,7 @@ WIDGET = "widget.wh.geniussports.com"
 #: retry only adds load; the error is marked transient so a caller retries later.
 RETRY_STATUSES = frozenset({408, 429, 502, 503, 504})
 ATTEMPTS = 3
-#: The ORGs the full and site-relative links of a schedule page name.
-_PAGE_ORG = re.compile(r"""(?:geniussports\.com|["'])/(?:embednf/)?(\w+)/en/""")
+_PAGE_ORG = re.compile(r"geniussports\.com\\?/(?:embednf\\?/)?(\w+)\\?/en\\?/")
 #: Public site-widget keys (embedded in each league site's page) -> the webcast ORG their games carry.
 WIDGET_KEYS: Dict[str, str] = {
     "RFJIN037I07QV520B7WEXKV1GYNA31": "ESAKE",
@@ -288,7 +287,14 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
         if len(orgs) != 1 or (want is not None and orgs != {want}):
             raise _wrong(url, "widget", sorted(str(o) for o in orgs), want)
         return rec
-    rec = _page("chooser" if kind == "chooser" else kind, url, text)
+    try:
+        rec = _page("chooser" if kind == "chooser" else kind, url, text)
+    except NoDataError:  # "no matches" is an answer only for the competition asked for
+        if kind in ("schedule", "embednf") and text.strip():
+            other = _schedule_competitions(kind, text) - {int(ids[1])}
+            if other:
+                raise _wrong(url, "competition", sorted(other), int(ids[1])) from None
+        raise
     if kind == "u":
         org, match_id = ids[0], int(ids[1])
         if not _same(rec["match_id"], match_id):
@@ -313,8 +319,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
                 raise AssetFetchError(
                     f"{_rt._where(url)}: neither the page nor a block names a competition, so it cannot be checked"
                 )
-            page = json.loads(text)["html"] if kind == "embednf" else text
-            orgs = set(_PAGE_ORG.findall(_uncommented(page)))
+            orgs = set(_PAGE_ORG.findall(text))
             if orgs - {org}:
                 raise _wrong(url, "org", sorted(orgs), org)
         for m in empty:

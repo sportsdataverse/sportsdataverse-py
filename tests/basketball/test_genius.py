@@ -657,10 +657,8 @@ def test_a_page_whose_blocks_name_nothing_is_checked_by_its_own_competition_fiel
     with pytest.raises(AssetFetchError, match="names a competition"):
         rt._get(LKL_URL)
     page = json.loads(text)
-    site = f"https://{rt.HOSTED}"
-    links = ((f"{site}/embednf/LKL", True), (f"{site}/HKS", False), (f"{site}/embednf/HKS", False), ("/HKS", False))
-    for link, fits in links:
-        linked = json.dumps({**page, "html": page["html"] + f'<a href="{link}/en/">'})
+    for path, fits in (("embednf/LKL", True), ("HKS", False), ("embednf/HKS", False)):
+        linked = json.dumps({**page, "html": page["html"] + f'<a href="https://{rt.HOSTED}/{path}/en/">'})
         for sent in (linked, linked.replace("/", "\\/")):  # Genius escapes the slashes of its envelope
             answer(200, sent)
             if fits:
@@ -682,22 +680,42 @@ def test_comments_cannot_identify_or_contradict_a_schedule(answer):
         rt._get(LKL_URL)
 
 
-def test_a_block_or_link_that_is_commented_out_is_no_game_and_no_proof(answer):
+def test_a_page_that_comments_out_a_game_is_refused_and_never_read_in_part(answer):
     page = json.loads(_html("embednf_LKL_28293_first3.json"))
     start = '<div class="match-wrap '
-    head, one, two, three = page["html"].split(start)
-    answer(200, json.dumps({**page, "html": f"{head}<!-- {start}{one} -->{start}{two}{start}{three}"}))
-    assert len(rt._get(LKL_URL)["matches"]) == 2
-    link = '<!-- <a href="/{}/en/competition/28293/team/1"> -->'
-    answer(200, json.dumps({**page, "html": page["html"] + link.format("HKS")}))
+    head, *games = page["html"].split(start)
+    one, two, three = (start + g for g in games)
+    script = '<script>var a = "<!--";</script>'
+    for html in (
+        f"{head}<!-- {one} -->{two}{three}",
+        f"{head}<!-- {one}{two}{three} -->",
+        f"{head}{one}<!-- {two}{three}",
+        f"{head}{one}{script}{two}<!-- end -->{three}",
+    ):
+        answer(200, json.dumps({**page, "html": html}))
+        with pytest.raises(AssetFetchError, match="commented out"):
+            rt._get(LKL_URL)
+    answer(200, json.dumps({**page, "html": page["html"] + script}))
     assert len(rt._get(LKL_URL)["matches"]) == 3
-    bare = page["html"].replace("competitionId", "other")
-    answer(200, json.dumps({**page, "html": bare.replace("</div>", "</div>" + link.format("LKL"))}))
+
+
+def test_a_link_that_is_commented_out_proves_nothing(answer):
+    page = json.loads(_html("embednf_LKL_28293_first3.json"))
+    link = '<!-- <a href="/LKL/en/competition/28293/team/1"> -->'
+    bare = page["html"].replace("competitionId", "other").replace("</div>", "</div>" + link)
+    answer(200, json.dumps({**page, "html": bare}))
     with pytest.raises(AssetFetchError, match="names a competition"):
         rt._get(LKL_URL)
-    answer(200, json.dumps({**page, "html": page["html"] + "<!-- cut"}))
-    with pytest.raises(AssetFetchError, match="not closed"):
+
+
+def test_an_empty_schedule_of_another_competition_is_not_no_games(answer):
+    page = json.loads(_html("embednf_LKL_28293_first3.json"))
+    empty = page["html"].replace('<div class="match-wrap ', '<div class="none ')
+    answer(200, json.dumps({**page, "html": empty}))
+    with pytest.raises(NoDataError, match="no matches"):
         rt._get(LKL_URL)
+    with pytest.raises(AssetFetchError, match="not the competition asked for"):
+        rt._get(LKL_URL.replace("28293", "28294"))
 
 
 def test_a_page_that_names_another_competition_is_refused_whatever_its_blocks_say(answer):

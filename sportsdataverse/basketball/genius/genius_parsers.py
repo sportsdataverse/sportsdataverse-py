@@ -869,11 +869,14 @@ def _team(block: str, side: str) -> Dict[str, Any]:
 
 
 def _uncommented(page: str) -> str:
-    """The page without its HTML comments: what is commented out is no game and proves nothing."""
-    page = re.sub(r"<!--.*?-->", "", page, flags=re.S)
-    if "<!--" in page:
-        raise _NotParsed("a comment on the page is not closed")
-    return page
+    """The page without its HTML comments; a page where one holds a game is refused, never read in part.
+
+    A ``<!--`` in a script or an attribute starts no comment but looks like one here: it can only refuse a page.
+    """
+    comments = r"<!--.*?(?:-->|\Z)"
+    if any('<div class="match-wrap ' in c for c in re.findall(comments, page, re.S)):
+        raise _NotParsed("a game on the page is commented out")
+    return re.sub(comments, "", page, flags=re.S)
 
 
 def _parse_schedule(page: str) -> Dict[str, Any]:
