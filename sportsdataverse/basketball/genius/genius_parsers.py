@@ -1066,6 +1066,8 @@ def parse_genius_competitions(
         One row per competition-season. ``comp_id`` is the key of the other hosted routes. ``year`` is the
         Genius year (START year for a two-year org, the year itself for a calendar org) and ``season`` the sdv
         END year (see :func:`season_end`; ``season_rule`` says which rule produced it, null season when none).
+        MPBL is the exception from Genius year 2021 on: its labels spell two years ("2025-2026") for a season played
+        in one, so the Genius year is the season.
         ``selected`` marks the competition the chooser pre-selects (the org default, not always the newest).
         The maintainers' org registry also reads game dates to fix a season the label leaves ambiguous; this
         frame uses the label and the year only.

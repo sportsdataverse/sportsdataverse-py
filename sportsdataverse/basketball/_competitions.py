@@ -390,6 +390,8 @@ def _genius_shell(orgs: Sequence[str], label: str, match_id: int, unchecked: str
                 rec = _cached(("genius-u", org, int(match_id)), lambda: fetch(org))
                 break
             except NoDataError:
+                for tried in orgs:  # a remembered miss must not outlive a lookup that found nothing: ask all again
+                    _CACHE.pop(("genius-u", tried, int(match_id)), None)
                 raise AssetFetchError(
                     f"match {match_id} is not a {label} game: Genius has no {where} shell (another org's game, or one "
                     f"without a page); {unchecked}"
@@ -424,14 +426,15 @@ def _genius_check(entry: Entry, match_id: int, base_name: str, **kw: Any) -> Non
     org, rec = _genius_shell(orgs, label, match_id, unchecked, **kw)
     name = rec.get("competition_name") if isinstance(rec, dict) else None
     comp_id = rec.get("comp_id") if isinstance(rec, dict) else None
-    if not isinstance(name, str) or not name.strip() or (excluded and comp_id is None):
+    named = isinstance(name, str) and bool(name.strip())
+    if not named or (excluded and comp_id is None):
         _CACHE.pop(("genius-u", org, int(match_id)), None)  # ask again next time
         raise AssetFetchError(
-            f"match {match_id}: the /u/{org}/{match_id}/ shell names no competition{'' if comp_id else ' id'}, so it cannot be "
+            f"match {match_id}: the /u/{org}/{match_id}/ shell names no competition{' id' if named else ''}, so it cannot be "
             f"checked as a {label} game; {unchecked}"
         )
-    named = pl.DataFrame({"label": [name]}, schema={"label": pl.Utf8}).filter(_label_rule(entry)).height
-    if not named or comp_id in excluded:
+    fits = pl.DataFrame({"label": [name]}, schema={"label": pl.Utf8}).filter(_label_rule(entry)).height
+    if not fits or comp_id in excluded:
         raise AssetFetchError(
             f"match {match_id} belongs to {name!r} (comp_id {comp_id}), not to {label}; "
             f"read it with {base_name}(match_id=...)"

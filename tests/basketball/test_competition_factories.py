@@ -567,6 +567,22 @@ def test_a_swedish_game_without_any_shell_is_refused(monkeypatch):
     assert asked == ["SBF", "SBBF"]
 
 
+def test_a_miss_is_not_remembered_when_no_org_has_the_shell(monkeypatch):
+    shells = {}
+    asked = _swedish_game(monkeypatch, shells)
+    with pytest.raises(AssetFetchError, match="has no"):
+        genius_rt.sbl_herr_pbp(9)
+    shells["SBF"] = {"match_id": 9, "comp_id": 48974, "competition_name": "Herrar - SBL Herr"}  # published since
+    assert genius_rt.sbl_herr_pbp(9) == "pbp"
+    assert asked == ["SBF", "SBBF", "SBF"]
+
+
+def test_a_nameless_shell_says_so(monkeypatch):
+    _swedish_game(monkeypatch, {"SBF": {"match_id": 9, "comp_id": None, "competition_name": None}})
+    with pytest.raises(AssetFetchError, match="names no competition, so"):
+        genius_rt.sbl_herr_pbp(9)
+
+
 def test_an_excluded_competition_is_refused_though_its_name_matches(monkeypatch):
     """49088 'Basketligan Herr' is a two-game exhibition of June 2026 (match 2855804)."""
     _swedish_game(
