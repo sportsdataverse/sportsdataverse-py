@@ -1,0 +1,24 @@
+schema: nfl_play_text_cpoe
+kind: dataframe
+columns:
+- name: pos_team
+  type: integer
+  description: ''
+- name: passer_player_name
+  type: character
+  description: ''
+- name: Att
+  type: integer
+  description: ''
+- name: CPOE_att
+  type: integer
+  description: ''
+- name: xComp
+  type: double
+  description: ''
+- name: xCompPct
+  type: double
+  description: ''
+- name: CPOE
+  type: double
+  description: ''
