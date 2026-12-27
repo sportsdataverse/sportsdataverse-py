@@ -393,6 +393,10 @@ drops every `history` row with `game_date >= cutoff_date` before the
 success-rate grid is built, so `upcoming` attempts are scored only
 against what was knowable at that date.
 
+The bases grew and pickoff attempts were limited on Opening Day 2023, and the success rate jumped: a
+surface fit on 2022 gave the 4,068 attempts of 2023 a 74.1% chance and 83.4% succeeded. Scoring a date
+from then on with older history warns; drop the rows before 2023-03-30 once 2023 has enough of its own.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |

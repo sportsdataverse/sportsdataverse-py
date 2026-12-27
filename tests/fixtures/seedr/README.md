@@ -43,6 +43,8 @@ data.table::fwrite(nflseedR::divisions, "tests/fixtures/seedr/divisions.csv")
 | `games_2023.csv` | 285 | Complete 2023 schedule + results (REG + playoffs) from `nflreadr::load_schedules(2023)` |
 | `standings_2023_draft.csv` | 32 | `nfl_standings(games, ranks = "DRAFT", tiebreaker_depth = "SOS")` output |
 | `divisions.csv` | 36 | `nflseedR::divisions` team/conference/division lookup (source of the `_DIVISIONS` constant) |
+| `games_1999_2001.parquet` | 777 | Every nflverse game of 1999 to 2001 (`load_nfl_schedule`, 2026-12-27), cut to the columns the engine reads |
+| `nfl_divisions_1999_2001.csv` | 93 | Each team's conference and division in 1999 to 2001, from the `nfl_team_group_seasons` release (2026-12-27) |
 
 ## Determinism
 

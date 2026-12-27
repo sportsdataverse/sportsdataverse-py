@@ -176,7 +176,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [cfb_game_story](additional/analytics-2.md#cfb_game_story) | How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers. |
 | [cfb_games_from_schedule](additional/analytics-2.md#cfb_games_from_schedule) | Map a `load_cfb_schedule()` frame into the seedr engine `games` schema. |
 | [cfb_player_havoc](additional/analytics-2.md#cfb_player_havoc) | CFB player havoc per season: tackles for loss, sacks, pass breakups, interceptions and forced fumbles, per game. |
-| [cfb_playoff_seeds](additional/analytics-2.md#cfb_playoff_seeds) | Assign College Football Playoff seeds (12-team straight seeding, by season). |
+| [cfb_playoff_seeds](additional/analytics-2.md#cfb_playoff_seeds) | Assign College Football Playoff seeds (12 teams, by season). |
 | [cfb_resume](additional/analytics-2.md#cfb_resume) | Rating-based résumé metrics: SoS, quality wins, game control, wins-above-bubble. |
 | [cfb_returning_production](additional/analytics-2.md#cfb_returning_production) | Returning production per team-season (offense / defense / overall). |
 | [cfb_season_odds](additional/analytics-2.md#cfb_season_odds) | Ratings-driven season Monte Carlo: conference / playoff / championship odds. |

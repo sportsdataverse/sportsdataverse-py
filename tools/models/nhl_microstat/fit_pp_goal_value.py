@@ -22,7 +22,7 @@ import os
 
 import polars as pl
 
-FIXTURES_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "tests", "fixtures", "nhl_microstat")
+FIXTURES_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "tests", "fixtures", "nhl_microstat")
 
 
 def _skater_diff(situation_code: str) -> tuple[int, int] | None:

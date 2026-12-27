@@ -49434,8 +49434,8 @@ project_bracket:
     teams.
   auto_bid: True for a scored team the caller listed in auto_bids.
   bid: In the projected field.
-  projected_seed: Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four
-    in pairs, so every line has four slots. Null outside the field.
+  projected_seed: Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each
+    in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field.
   resume_score: 'Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over the scored
     teams. Null for a team that is not eligible or has no Division I game yet.'
   season: Season, named by its end year (2024 is 2023-24).
@@ -49448,9 +49448,10 @@ mbb_bracketology:
     teams.
   auto_bid: 'Holds the conference''s auto-bid: the conference-tournament champion, or before the final the conference leader
     still alive.'
-  bid: In the projected 68-team field.
-  bubble: last_four_byes (at-large ranks 29-32 with 36 at-large slots), last_four_in (33-36), first_four_out (37-40), next_four_out
-    (41-44); null otherwise.
+  bid: In the projected field (68 teams; 76 from 2027).
+  bubble: last_four_byes (the last four at-large teams that skip the opening games), last_four_in, first_four_out, next_four_out;
+    null otherwise. With 36 at-large slots of 68 those are at-large ranks 29-32, 33-36, 37-40 and 41-44; with 44 of 76, 29-32,
+    41-44, 45-48 and 49-52 (33-40 also play an opening game).
   conf_champion: True when the conference-tournament final has been played and this team holds the auto-bid (the runner-up
     when the champion is ineligible).
   conference: Conference short name. Null for independents, which get no auto-bid.
@@ -49458,8 +49459,8 @@ mbb_bracketology:
     ban). It counts in every rating and résumé but gets no bid.
   losses: Losses in played games, against every opponent.
   net_estimate_rank: NET-estimate rank (strength_of_schedule).
-  projected_seed: Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four
-    in pairs, so every line has four slots. Null outside the field.
+  projected_seed: Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each
+    in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field.
   quad1_l: Quad 1 losses to Division I opponents (strength_of_schedule).
   quad1_w: Quad 1 wins over Division I opponents (strength_of_schedule).
   resume_score: 'Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over eligible
@@ -49495,8 +49496,8 @@ mbb_season_projections:
   at_large_prob: Share of sims with an at-large bid.
   auto_bid_prob: 'Share of sims holding the conference''s auto-bid: the tournament champion, or the runner-up when the champion
     is ineligible.'
-  bid_prob: Share of sims in the 68-team field (auto_bid_prob + at_large_prob).
-  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings. Null once an NCAA tournament game has been played.'
+  bid_prob: Share of sims in the field, 68 teams or 76 from 2027 (auto_bid_prob + at_large_prob).
+  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the opening games, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings. Null once an NCAA tournament game has been played.'
   conf_losses: Regular-season conference losses as of the date.
   conf_tourney_title_prob: Share of sims winning the conference tournament (a played final is certain). Ineligible teams play
     it too, so this can differ from auto_bid_prob.
@@ -49618,9 +49619,10 @@ wbb_bracketology:
     teams.
   auto_bid: 'Holds the conference''s auto-bid: the conference-tournament champion, or before the final the conference leader
     still alive.'
-  bid: In the projected 68-team field.
-  bubble: last_four_byes (at-large ranks 29-32 with 36 at-large slots), last_four_in (33-36), first_four_out (37-40), next_four_out
-    (41-44); null otherwise.
+  bid: In the projected field (68 teams; 76 from 2027).
+  bubble: last_four_byes (the last four at-large teams that skip the opening games), last_four_in, first_four_out, next_four_out;
+    null otherwise. With 36 at-large slots of 68 those are at-large ranks 29-32, 33-36, 37-40 and 41-44; with 44 of 76, 29-32,
+    41-44, 45-48 and 49-52 (33-40 also play an opening game).
   conf_champion: True when the conference-tournament final has been played and this team holds the auto-bid (the runner-up
     when the champion is ineligible).
   conference: Conference short name. Null for independents, which get no auto-bid.
@@ -49628,8 +49630,8 @@ wbb_bracketology:
     ban). It counts in every rating and résumé but gets no bid.
   losses: Losses in played games, against every opponent.
   net_estimate_rank: NET-estimate rank (strength_of_schedule).
-  projected_seed: Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four
-    in pairs, so every line has four slots. Null outside the field.
+  projected_seed: Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each
+    in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field.
   quad1_l: Quad 1 losses to Division I opponents (strength_of_schedule).
   quad1_w: Quad 1 wins over Division I opponents (strength_of_schedule).
   resume_score: 'Committee-style résumé: 0.35 * adj_em_z + 0.20 * z(sos) + 0.35 * z(wab) + 0.10 * z(quad1_w), over eligible
@@ -49665,8 +49667,8 @@ wbb_season_projections:
   at_large_prob: Share of sims with an at-large bid.
   auto_bid_prob: 'Share of sims holding the conference''s auto-bid: the tournament champion, or the runner-up when the champion
     is ineligible.'
-  bid_prob: Share of sims in the 68-team field (auto_bid_prob + at_large_prob).
-  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings. Null once an NCAA tournament game has been played. The real first and second rounds are at the top-16 seeds'' home courts, so the top seeds'' odds run a little low.'
+  bid_prob: Share of sims in the field, 68 teams or 76 from 2027 (auto_bid_prob + at_large_prob).
+  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the opening games, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings. Null once an NCAA tournament game has been played. The real first and second rounds are at the top-16 seeds'' home courts, so the top seeds'' odds run a little low.'
   conf_losses: Regular-season conference losses as of the date.
   conf_tourney_title_prob: Share of sims winning the conference tournament (a played final is certain). Ineligible teams play
     it too, so this can differ from auto_bid_prob.
@@ -98227,6 +98229,61 @@ nhl_team_ratings_history:
   def_rank: Rank of adj_xga among the teams rated on that date, 1 the lowest.
   net_rank: Rank of adj_xg_net among the teams rated on that date, 1 the highest.
   net_z: adj_xg_net as a z-score across the teams rated on that date.
+nhl_game_pbp:
+  event_type: 'Normalized event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY, FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE for a line change.'
+  secondary_type: 'The kind of shot (wrist, snap, tip-in), or of a penalty (tripping, hooking).'
+  event_team_abbr: 'Team credited with the play. A blocked shot belongs to the blocker''s team here; event_owner_team_id has the feed''s own choice, the shooter''s.'
+  period_type: 'REGULAR, OVERTIME or SHOOTOUT, from the feed.'
+  game_seconds_remaining: 'Seconds left in regulation; in overtime, seconds left in the period. A line change in overtime counts on below 0 instead.'
+  home_score: 'Home goals after the play. The goal a shootout''s winner is credited with in the final is on no row.'
+  away_score: 'Away goals after the play. The goal a shootout''s winner is credited with in the final is on no row.'
+  strength_state: 'Skaters of the play''s team against the other team''s, such as 5v4; home against away on a play of no team.'
+  strength_code: 'EV, PP or SH from the side of the play''s team; null beside a line change or the start or end of a period.'
+  shot_distance: 'Feet from a shot to the net it was taken at, also for a blocked shot.'
+  shot_angle: 'Degrees between a shot and the line straight out from the net it was taken at; over 90 from behind the net.'
+  home_skaters: 'Home skaters on the ice by the feed''s situation code. A line change has the count of the play before it.'
+  away_skaters: 'Away skaters on the ice by the feed''s situation code. A line change has the count of the play before it.'
+  game_id: 'NHL game id, such as 2026020001.'
+  season: 'Season as the feed writes it, such as 20262027.'
+  season_type: 'R for a regular-season game, P playoffs, PR preseason, A All-Star.'
+  event_idx: 'Number of the row within its game, from 0. It can change while the game is being played.'
+  event_id: 'The same number as event_idx, under the name the shot models join on. Not the feed''s own event id.'
+  zone_code: 'Zone of the play as the feed gives it: O, D or N from the side of event_owner_team_id. On a blocked shot it is the blocking team''s zone.'
+  situation_code: 'The feed''s four digits: away goalie in net, away skaters, home skaters, home goalie in net (1551 is five on five).'
+  event_owner_team_id: 'NHL team id the feed gives the play to; on a blocked shot the shooter''s team.'
+  home_team_defending_side: 'Side of the rink the home team defends, left or right. The feed has it from 2019-20.'
+  winning_player_id: 'Player id of the faceoff''s winner.'
+  losing_player_id: 'Player id of the faceoff''s loser.'
+  penalty_type_code: 'The feed''s code of a penalty: MIN, MAJ, BEN, MIS, GAM, MAT or PS.'
+  sort_order: 'The feed''s own order of its plays; null on a line change. The league can number plays anew during a game.'
+  xg: 'Chance the shot scores. Null on rows that are not unblocked shots, in the shootout, and on a shot the feed has no location for yet. Model v1 also leaves out a shot right after the start of a period or a delayed penalty.'
+nhl_web_pbp_to_full:
+  event_type: 'Normalized event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY, FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE for a line change.'
+  secondary_type: 'The kind of shot (wrist, snap, tip-in), or of a penalty (tripping, hooking).'
+  event_team_abbr: 'Team credited with the play. A blocked shot belongs to the blocker''s team here; event_owner_team_id has the feed''s own choice, the shooter''s.'
+  period_type: 'REGULAR, OVERTIME or SHOOTOUT, from the feed.'
+  game_seconds_remaining: 'Seconds left in regulation; in overtime, seconds left in the period. A line change in overtime counts on below 0 instead.'
+  home_score: 'Home goals after the play. The goal a shootout''s winner is credited with in the final is on no row.'
+  away_score: 'Away goals after the play. The goal a shootout''s winner is credited with in the final is on no row.'
+  strength_state: 'Skaters of the play''s team against the other team''s, such as 5v4; home against away on a play of no team.'
+  strength_code: 'EV, PP or SH from the side of the play''s team; null beside a line change or the start or end of a period.'
+  shot_distance: 'Feet from a shot to the net it was taken at, also for a blocked shot.'
+  shot_angle: 'Degrees between a shot and the line straight out from the net it was taken at; over 90 from behind the net.'
+  home_skaters: 'Home skaters on the ice by the feed''s situation code. A line change has the count of the play before it.'
+  away_skaters: 'Away skaters on the ice by the feed''s situation code. A line change has the count of the play before it.'
+  game_id: 'NHL game id, such as 2026020001.'
+  season: 'Season as the feed writes it, such as 20262027.'
+  season_type: 'R for a regular-season game, P playoffs, PR preseason, A All-Star.'
+  event_idx: 'Number of the row within its game, from 0. It can change while the game is being played.'
+  event_id: 'The same number as event_idx, under the name the shot models join on. Not the feed''s own event id.'
+  zone_code: 'Zone of the play as the feed gives it: O, D or N from the side of event_owner_team_id. On a blocked shot it is the blocking team''s zone.'
+  situation_code: 'The feed''s four digits: away goalie in net, away skaters, home skaters, home goalie in net (1551 is five on five).'
+  event_owner_team_id: 'NHL team id the feed gives the play to; on a blocked shot the shooter''s team.'
+  home_team_defending_side: 'Side of the rink the home team defends, left or right. The feed has it from 2019-20.'
+  winning_player_id: 'Player id of the faceoff''s winner.'
+  losing_player_id: 'Player id of the faceoff''s loser.'
+  penalty_type_code: 'The feed''s code of a penalty: MIN, MAJ, BEN, MIS, GAM, MAT or PS.'
+  sort_order: 'The feed''s own order of its plays; null on a line change. The league can number plays anew during a game.'
 nhl_microstat_pbp:
   game_id: NHL game id as a string (e.g. "2023020001"), from the payload's id.
   season: Season's end year (2024 for 2023-24), as the loaders and release tags use it.

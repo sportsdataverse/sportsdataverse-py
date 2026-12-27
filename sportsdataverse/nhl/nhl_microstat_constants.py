@@ -100,14 +100,14 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
         # see nhl_zone_transitions module docstring): mean xG the entering/exiting
         # team generates within entry_window_s after a controlled vs dump entry
         # (controlled ~2x dump) / after an exit. Heuristic controlled/dump labels
-        # (see nhl_zone_transitions 🟡), so these remain approximate values; the
-        # re-fits barely moved (0.108->0.1101 / 0.053->0.0543 / 0.007->0.0070),
-        # confirming the label flesh-out + period-boundary guard changed WHICH
-        # events are called controlled at the margin (887->868 controlled) without
-        # disturbing the aggregate value split.
-        zone_entry_value_controlled=0.1101,
-        zone_entry_value_dump=0.0543,
-        zone_exit_value=0.0070,
+        # (see nhl_zone_transitions 🟡), so these remain approximate values.
+        # Re-fit 2026-12-26 once a team's previous zone stopped carrying over from
+        # the period before (0.1101->0.1103 / 0.0543->0.0533 / 0.0070->0.0077): 71
+        # of 639 exits and 72 of 3,844 entries were the first event of a period.
+        # tests/nhl/test_nhl_zone_transitions.py repeats the fit.
+        zone_entry_value_controlled=0.1103,
+        zone_entry_value_dump=0.0533,
+        zone_exit_value=0.0077,
         # NOT fit -- deliberate equal-weight (unweighted-z) composite: each EDGE
         # component contributes its raw league-wide z-score equally. The EDGE
         # concurrent oracle (component rank-corr >= 0.5 in test_edge_value_concurrent)
@@ -148,9 +148,9 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
     "pwhl": LeagueConstants(
         pp_goal_value=0.144,
         major_penalty_value=0.359,
-        zone_entry_value_controlled=0.1101,
-        zone_entry_value_dump=0.0543,
-        zone_exit_value=0.0070,
+        zone_entry_value_controlled=0.1103,
+        zone_entry_value_dump=0.0533,
+        zone_exit_value=0.0077,
         edge_component_weights={
             "top_speed": 1.0,
             "distance_km": 1.0,
