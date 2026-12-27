@@ -635,6 +635,32 @@ def _opens_next(rows: list[Row], later: list[Row], period: int, line: list[list[
     return subs
 
 
+def _play(tr: _Node) -> Row:
+    """One row of the play-by-play; its text can be empty, as on the mark that ends a period."""
+    cells = tr.kids("td")
+    _need(len(cells) == 5, "a play-by-play row of the wrong width")
+    clock, home, score, _margin, away = _texts(cells)
+    time, total = re.fullmatch(r"(\d+):(\d\d)", clock), re.fullmatch(r"(\d+)-(\d+)", score)
+    _need(time and total and not (home and away), f"unreadable play {_texts(cells)}")
+    assert time is not None and total is not None
+    cell = cells[1] if home else cells[4]
+    link = cell.find("a")
+    text, name = cell.text(), link.text() if link else None
+    if name:
+        rest = re.fullmatch(r"\s*,\s*(.+)", text.removeprefix(name))
+        _need(rest, f"unreadable play {text!r}")
+        text = rest[1] if rest else ""
+    return {
+        "period": _int(tr.attrs["data-period"]) or 0,
+        "elapsed": 60 * int(time[1]) + int(time[2]),
+        "side": 0 if home else 1 if away else None,
+        "player_id": _player_id(link),
+        "player_name": name,
+        "text": text,
+        "score": [int(total[1]), int(total[2])],
+    }
+
+
 def _plays_page(html: str, path: str, box: _Proof = _no_proof, listed: _Proof = _no_proof) -> Row:
     """The play-by-play page of a finished game: ``{game, teams, plays}``. :func:`_last_period` calls the proofs."""
     root = _dom(html)
@@ -648,33 +674,8 @@ def _plays_page(html: str, path: str, box: _Proof = _no_proof, listed: _Proof = 
     columns = [_texts(r) for r in _rows_of(form) if r[0].tag == "th"]
     _need(len(columns) == 1 and len(columns[0]) == 5, "the play-by-play's layout changed")
     labels = columns[0]
-    plays: list[Row] = []
     _need([labels[i] for i in (0, 2, 3)] == ["Minuto", "Punti", "Margine"], "the play-by-play's columns changed")
-    for tr in lines:
-        cells = tr.kids("td")
-        _need(len(cells) == 5, "a play-by-play row of the wrong width")
-        clock, home, score, _margin, away = _texts(cells)
-        time, total = re.fullmatch(r"(\d+):(\d\d)", clock), re.fullmatch(r"(\d+)-(\d+)", score)
-        _need(time and total and not (home and away), f"unreadable play {_texts(cells)}")
-        assert time is not None and total is not None
-        cell = cells[1] if home else cells[4]
-        link = cell.find("a")
-        text, name = cell.text(), link.text() if link else None
-        if name:
-            rest = re.fullmatch(r"\s*,\s*(.+)", text.removeprefix(name))
-            _need(rest, f"unreadable play {text!r}")
-            text = rest[1] if rest else ""
-        plays.append(
-            {
-                "period": _int(tr.attrs["data-period"]) or 0,
-                "elapsed": 60 * int(time[1]) + int(time[2]),
-                "side": 0 if home else 1 if away else None,
-                "player_id": _player_id(link),
-                "player_name": name,
-                "text": text,
-                "score": [int(total[1]), int(total[2])],
-            }
-        )
+    plays = [_play(tr) for tr in lines]
     score, line = head["score"], head["periods"]
     counted = [sum(_points(p) for p in plays if p["side"] == side) for side in (0, 1)]
     _need(counted == score, f"the plays add up to {counted}, not to the final score {score}")
