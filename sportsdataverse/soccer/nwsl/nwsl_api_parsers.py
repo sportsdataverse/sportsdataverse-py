@@ -24,7 +24,7 @@ schema rather than a column set that changes with the request.
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -52,7 +52,7 @@ _META_KEYS = frozenset({"apiCallRequestTime", "competition", "pagination"})
 _NESTED_STAT_KEYS = frozenset({"stats"})
 
 
-def _envelope_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
+def _envelope_rows(raw: dict[str, Any] | list[Any] | None) -> list[Any]:
     """Rows array from an SDP envelope (``[]`` for anything unusable)."""
     if isinstance(raw, list):
         return raw
@@ -76,10 +76,10 @@ def _scalar(value: Any) -> Any:
 
 
 def parse_nwsl_sdp(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a plain NWSL SDP envelope into a tidy frame.
 
     Covers ``nwsl_competitions``, ``nwsl_teams``, ``nwsl_matchdays``,
@@ -117,10 +117,10 @@ def parse_nwsl_sdp(
 
 
 def parse_nwsl_standings(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse an NWSL standings payload into one wide row per club per split.
 
     The body nests ``standings[]`` (one entry per split -- ``table``, ``home``,
@@ -158,14 +158,14 @@ def parse_nwsl_standings(
     .. _NWSL: https://www.nwslsoccer.com/
     """
     splits = raw.get("standings") if isinstance(raw, dict) else raw if isinstance(raw, list) else None
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for split in _object_rows(splits, "parse_nwsl_standings: standings") or []:
         split_type = split.get("type")
         for club in _object_rows(split.get("teams"), "parse_nwsl_standings: standings[].teams") or []:
             cells = _object_rows(club.get("stats"), "parse_nwsl_standings: standings[].teams[].stats")
             if cells is None:
                 continue
-            row: Dict[str, Any] = {"split_type": split_type}
+            row: dict[str, Any] = {"split_type": split_type}
             row.update({k: v for k, v in club.items() if k not in _NESTED_STAT_KEYS})
             for cell in cells:
                 stat_id = cell.get("statsId")
@@ -176,10 +176,10 @@ def parse_nwsl_standings(
 
 
 def parse_nwsl_stats(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse an NWSL player/team stats leaderboard into a long frame.
 
     Covers ``nwsl_player_stats`` and ``nwsl_team_stats``. The ``stats[]`` key set
@@ -220,7 +220,7 @@ def parse_nwsl_stats(
 
     .. _NWSL: https://www.nwslsoccer.com/
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     entities = _envelope_rows(raw)
     if isinstance(raw, dict) and not entities:
         for key in ("players", "teams"):
@@ -245,10 +245,10 @@ def parse_nwsl_stats(
 
 
 def parse_nwsl_lineups(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Dict[str, Union[pl.DataFrame, pd.DataFrame]]:
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse an NWSL match-lineups payload into team, player and staff frames.
 
     The body is ``{matchId, pitchSizeX, pitchSizeY, home: {...}, away: {...}}``
@@ -295,9 +295,9 @@ def parse_nwsl_lineups(
     """
     body = raw if isinstance(raw, dict) else {}
     match_id = body.get("matchId")
-    teams: List[Dict[str, Any]] = []
-    players: List[Dict[str, Any]] = []
-    staff: List[Dict[str, Any]] = []
+    teams: list[dict[str, Any]] = []
+    players: list[dict[str, Any]] = []
+    staff: list[dict[str, Any]] = []
     for side in ("home", "away"):
         block = body.get(side)
         if not isinstance(block, dict):

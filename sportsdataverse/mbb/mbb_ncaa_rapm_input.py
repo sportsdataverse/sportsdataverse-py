@@ -233,7 +233,7 @@ def resolve_possessions(
     return out
 
 
-def _split(key: str) -> "tuple[str, str]":
+def _split(key: str) -> tuple[str, str]:
     """``FIRST.LAST.SUFFIX`` -> ``("FIRST", "LAST.SUFFIX")``."""
     first, _, rest = key.partition(".")
     return first, rest
@@ -247,7 +247,7 @@ def expand_xwalk_aliases(
     xwalk: pl.DataFrame,
     observed: pl.DataFrame,
     *,
-    name_changes: "pl.DataFrame | None" = None,
+    name_changes: pl.DataFrame | None = None,
 ) -> pl.DataFrame:
     """Add alias rows for on-floor names the exact key misses.
 
@@ -294,7 +294,7 @@ def expand_xwalk_aliases(
                 build_player_xwalk(team_rosters), observed_pairs(possessions)
             )
     """
-    by_team: "dict[str, list[tuple[str, str]]]" = {}
+    by_team: dict[str, list[tuple[str, str]]] = {}
     for team, key, pid in xwalk.select("team", "player_key", "player_id").rows():
         by_team.setdefault(team, []).append((key, pid))
     known = {(t, k) for t, k, _ in xwalk.select("team", "player_key", "player_id").rows()}
@@ -307,21 +307,21 @@ def expand_xwalk_aliases(
     # (team, game-time name) -> current name, from the id-bound crosswalk.
     # A game-time name mapping to MORE THAN ONE current name is two different
     # people sharing a rendering; drop it rather than pick one.
-    renames: "dict[tuple[str, str], str]" = {}
+    renames: dict[tuple[str, str], str] = {}
     if name_changes is not None and name_changes.height:
         nc = name_changes.select(
             pl.col("team").cast(pl.Utf8),
             normalize_player_key(pl.col("name_game_time").cast(pl.Utf8)).alias("old"),
             normalize_player_key(pl.col("name_current").cast(pl.Utf8)).alias("new"),
         ).unique()
-        seen: "dict[tuple[str, str], set[str]]" = {}
+        seen: dict[tuple[str, str], set[str]] = {}
         for team, old, new in nc.rows():
             seen.setdefault((team, old), set()).add(new)
         renames = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
 
     by_key = {(t, k): pid for t, k, pid in xwalk.select("team", "player_key", "player_id").rows()}
 
-    rows: "list[dict[str, str]]" = []
+    rows: list[dict[str, str]] = []
     for team, key in obs.rows():
         if not key or key == TEAM_PSEUDO_PLAYER or (team, key) in known:
             continue
@@ -405,7 +405,7 @@ class _Union:
 def build_person_keys(
     team_rosters: pl.DataFrame,
     *,
-    name_changes: "pl.DataFrame | None" = None,
+    name_changes: pl.DataFrame | None = None,
 ) -> pl.DataFrame:
     """Synthesize a cross-season ``person_id`` for roster rows.
 
@@ -469,7 +469,7 @@ def build_person_keys(
         # mapping is evidence about ONE season's roster; applied to every
         # season it would rewrite an unrelated player who happens to share the
         # team and old rendering, merging two identities.
-        seen: "dict[tuple[str, str, str], set[str]]" = {}
+        seen: dict[tuple[str, str, str], set[str]] = {}
         for season_, team_, old_, new_ in nc.rows():
             seen.setdefault((season_, team_, old_), set()).add(new_)
         ren = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
@@ -488,7 +488,7 @@ def build_person_keys(
         df = df.with_columns(pl.col("player_key").alias("canon_key"))
 
     rows = df.select("season", "canon_key", "ht_inches", "class", "team").rows()
-    by_name: "dict[str, list[int]]" = {}
+    by_name: dict[str, list[int]] = {}
     for i, (_s, key, _h, _c, _t) in enumerate(rows):
         by_name.setdefault(key, []).append(i)
 
@@ -496,7 +496,7 @@ def build_person_keys(
     for idxs in by_name.values():
         if len(idxs) < 2:
             continue
-        by_season: "dict[int, list[int]]" = {}
+        by_season: dict[int, list[int]] = {}
         for i in idxs:
             try:
                 by_season.setdefault(int(rows[i][0]), []).append(i)
@@ -523,10 +523,10 @@ def build_person_keys(
     # property of the component instead of the union-find row index: every
     # member shares `canon_key`, so anchor on that plus the lexicographically
     # smallest "season:team" the component contains.
-    components: "dict[int, list[int]]" = {}
+    components: dict[int, list[int]] = {}
     for i in range(len(rows)):
         components.setdefault(uf.find(i), []).append(i)
-    person_of_root: "dict[int, str]" = {}
+    person_of_root: dict[int, str] = {}
     for root, members in components.items():
         anchor = min(f"{rows[m][0]}:{rows[m][4]}" for m in members)
         ident = f"{rows[members[0]][1]}|{anchor}"

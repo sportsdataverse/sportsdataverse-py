@@ -33,7 +33,8 @@ from datetime import date
 from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable, NamedTuple, Optional, Union
+from typing import TYPE_CHECKING, NamedTuple
+from collections.abc import Callable
 
 import polars as pl
 
@@ -60,7 +61,7 @@ class _Sport(NamedTuple):
 
 #: Every sport stats.ncaa.org serves, by its ``sport_code``. ``fall`` sports key ``season`` by the
 #: START year (football's convention); the rest by the END year.
-NCAA_SPORTS: "dict[str, _Sport]" = {
+NCAA_SPORTS: dict[str, _Sport] = {
     "MBA": _Sport("Baseball", False),
     "WFH": _Sport("Field Hockey", True),
     "MFB": _Sport("Football", True),
@@ -94,7 +95,7 @@ _ALIASES = {
     "bowling": "WBW", "mens_water_polo": "MWP", "womens_water_polo": "WWP",
 }  # fmt: skip
 
-SEASON_DIVISIONS_SCHEMA: "dict[str, pl.DataType]" = {
+SEASON_DIVISIONS_SCHEMA: dict[str, pl.DataType] = {
     "sport_code": pl.Utf8,
     "sport": pl.Utf8,
     "season": pl.Int32,
@@ -152,7 +153,7 @@ def ncaa_sport_code(sport: str) -> str:
     raise ValueError(f"unknown NCAA sport {sport!r}; expected a code ({', '.join(NCAA_SPORTS)}) or a name")
 
 
-def ncaa_academic_year(sport: str, season: Optional[int] = None, *, on: Optional[date] = None) -> int:
+def ncaa_academic_year(sport: str, season: int | None = None, *, on: date | None = None) -> int:
     """Map a SportsDataverse ``season`` to NCAA's academic year (its ENDING calendar year).
 
     Fall sports are keyed by the START year (``season=2026`` football is academic year 2027);
@@ -182,7 +183,7 @@ def ncaa_academic_year(sport: str, season: Optional[int] = None, *, on: Optional
     return int(season) + 1 if NCAA_SPORTS[code].fall else int(season)
 
 
-def _division_number(label: object) -> "Optional[int]":
+def _division_number(label: object) -> int | None:
     """``"D-II"``/``"II"``/``2`` -> 2; ``"FBS"``/``"FCS"`` -> 1; any other label -> ``None``."""
     text = str(label).strip()
     if text.upper() in _D1_SUBDIVISIONS:
@@ -194,7 +195,7 @@ def _division_number(label: object) -> "Optional[int]":
     return int(token) if token.isdigit() else len(token)
 
 
-def _division(division: Union[int, str]) -> int:
+def _division(division: int | str) -> int:
     n = _division_number(division)
     if n is None:
         raise ValueError(f"unknown division {division!r}; expected 1, 2, 3 or 'D-I', 'D-II', 'D-III'")
@@ -241,7 +242,7 @@ def _cache_path() -> Path:
     return _cache_dir() / _CACHE_NAME
 
 
-def _cached_rows() -> "list[dict]":
+def _cached_rows() -> list[dict]:
     path = _cache_path()
     if not path.is_file():
         return []
@@ -260,7 +261,7 @@ def _table() -> pl.DataFrame:
     return pl.concat([_bundled(), extra]).unique(["sport_code", "academic_year", "division_label"], keep="first")
 
 
-def _d1_ids_by_label(sport_code: str) -> "dict[str, int]":
+def _d1_ids_by_label(sport_code: str) -> dict[str, int]:
     """``{"2026-27": 18983, ...}`` for one sport's D-I seasons: the bigballR-era dict shape."""
     df = (
         _bundled()
@@ -270,7 +271,7 @@ def _d1_ids_by_label(sport_code: str) -> "dict[str, int]":
     return dict(df.select("season_label", "season_division_id").iter_rows())
 
 
-def _select_options(page: str, name: str) -> "list[tuple[str, str, bool]]":
+def _select_options(page: str, name: str) -> list[tuple[str, str, bool]]:
     """``(value, label, selected)`` for each non-empty option of the page's ``<select name=name>``."""
     m = re.search(rf'<select name="{name}".*?</select>', page, re.S)
     if m is None:
@@ -282,7 +283,7 @@ def _select_options(page: str, name: str) -> "list[tuple[str, str, bool]]":
     ]
 
 
-def _parse_scoreboard_page(page: str, sport_code: str) -> "list[dict]":
+def _parse_scoreboard_page(page: str, sport_code: str) -> list[dict]:
     """Rows for the season a scoreboard page shows: one per division in its division dropdown."""
     picked = [(v, label) for v, label, sel in _select_options(page, "game_sport_year_ctl_id_select") if sel]
     if not picked:
@@ -304,7 +305,7 @@ def _parse_scoreboard_page(page: str, sport_code: str) -> "list[dict]":
     return rows
 
 
-def _resolve_live(code: str, academic_year: int, fetch_html: "Optional[Callable[[str], str]]") -> "list[dict]":
+def _resolve_live(code: str, academic_year: int, fetch_html: Callable[[str], str] | None) -> list[dict]:
     path = f"{_SCOREBOARD}&sport_code={code}&academic_year={academic_year}&division=1&commit=Submit"
     if fetch_html is None:
         from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
@@ -326,9 +327,7 @@ def _resolve_live(code: str, academic_year: int, fetch_html: "Optional[Callable[
     return rows
 
 
-def ncaa_season_divisions(
-    sport: Optional[str] = None, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+def ncaa_season_divisions(sport: str | None = None, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Every known stats.ncaa.org season and division id, for one sport or all of them.
 
     Reads the table bundled with the package plus any ids resolved live since (see
@@ -367,7 +366,7 @@ def ncaa_season_divisions(
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _pick(rows: pl.DataFrame, division: "Union[int, str, None]") -> "Optional[int]":
+def _pick(rows: pl.DataFrame, division: int | str | None) -> int | None:
     """One season's rows -> the id for *division*; raise when a number names two scoreboards."""
     if rows.height == 0:
         return None
@@ -392,11 +391,11 @@ def _pick(rows: pl.DataFrame, division: "Union[int, str, None]") -> "Optional[in
 
 def ncaa_season_division_id(
     sport: str,
-    season: Optional[int] = None,
-    division: "Union[int, str, None]" = None,
+    season: int | None = None,
+    division: int | str | None = None,
     *,
-    academic_year: Optional[int] = None,
-    fetch_html: "Optional[Callable[[str], str]]" = None,
+    academic_year: int | None = None,
+    fetch_html: Callable[[str], str] | None = None,
     allow_fetch: bool = True,
 ) -> int:
     """The stats.ncaa.org ``season_division_id`` for a sport, season and division.

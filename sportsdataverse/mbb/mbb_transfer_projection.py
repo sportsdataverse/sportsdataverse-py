@@ -9,7 +9,7 @@ destination season enters the features).
 
 from __future__ import annotations
 
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -82,7 +82,7 @@ def transfer_cohort(rosters: pl.DataFrame, *, max_gap: int = 0) -> pl.DataFrame:
 
 @overload
 def mbb_transfer_projection(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: Literal[False] = False,
@@ -91,7 +91,7 @@ def mbb_transfer_projection(
 
 @overload
 def mbb_transfer_projection(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: Literal[True],
@@ -99,11 +99,11 @@ def mbb_transfer_projection(
 
 
 def mbb_transfer_projection(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Projected post-transfer box-BPM for each transfer arriving in ``seasons``.
 
     Detects the transfer cohort from BOXSCORE discontinuity -- a player who

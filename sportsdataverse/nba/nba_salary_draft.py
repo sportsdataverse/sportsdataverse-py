@@ -55,7 +55,7 @@ import os
 import re
 import time
 import warnings
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -114,7 +114,7 @@ HOOPSHYPE_TEAMS = (
 
 # Empty-frame schemas. A zero-row return still carries the documented columns so
 # callers see a stable set (transcribed from the hoopR @return tables).
-_SPOTRAC_SCHEMA: Dict[str, Any] = {
+_SPOTRAC_SCHEMA: dict[str, Any] = {
     "rank": pl.Int64,
     "team": pl.Utf8,
     "record": pl.Utf8,
@@ -125,7 +125,7 @@ _SPOTRAC_SCHEMA: Dict[str, Any] = {
     "season": pl.Int64,
 }
 
-_HOOPSHYPE_SCHEMA: Dict[str, Any] = {
+_HOOPSHYPE_SCHEMA: dict[str, Any] = {
     "player_id": pl.Utf8,
     "player": pl.Utf8,
     "first_name": pl.Utf8,
@@ -141,7 +141,7 @@ _HOOPSHYPE_SCHEMA: Dict[str, Any] = {
     "qualifying_offer": pl.Boolean,
 }
 
-_NBADRAFT_SCHEMA: Dict[str, Any] = {
+_NBADRAFT_SCHEMA: dict[str, Any] = {
     "round": pl.Int64,
     "pick": pl.Int64,
     "team": pl.Utf8,
@@ -153,7 +153,7 @@ _NBADRAFT_SCHEMA: Dict[str, Any] = {
     "class": pl.Utf8,
 }
 
-_ROTOWIRE_SCHEMA: Dict[str, Any] = {
+_ROTOWIRE_SCHEMA: dict[str, Any] = {
     "player_id": pl.Utf8,
     "player": pl.Utf8,
     "first_name": pl.Utf8,
@@ -181,17 +181,17 @@ _NBADRAFT_RENAME = {
 _TAG = re.compile(r"<[^>]*>")
 
 
-def _out(frame: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:
+def _out(frame: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """Return ``frame`` as pandas when asked, else unchanged."""
     return _as_pandas(frame) if return_as_pandas else frame
 
 
-def _empty(schema: Dict[str, Any], return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:
+def _empty(schema: dict[str, Any], return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """Zero-row frame carrying ``schema``'s documented columns."""
     return _out(pl.DataFrame(schema=schema), return_as_pandas)
 
 
-def _fetch(url: str, *, params: Optional[Dict[str, Any]] = None, proxy: Any = None) -> Optional[Any]:
+def _fetch(url: str, *, params: dict[str, Any] | None = None, proxy: Any = None) -> Any | None:
     """GET ``url`` through the shared gateway, warning instead of raising.
 
     Mirrors the R wrappers' ``tryCatch`` posture: a dead host, a 404 or any other
@@ -236,7 +236,7 @@ def _currency_to_number(frame: pl.DataFrame) -> pl.DataFrame:
     return frame.with_columns(exprs) if exprs else frame
 
 
-def _id_str(value: Any) -> Optional[str]:
+def _id_str(value: Any) -> str | None:
     """Stringify an id without the float->str ``"123.0"`` trap."""
     if value is None:
         return None
@@ -250,7 +250,7 @@ def _id_str(value: Any) -> Optional[str]:
     return text or None
 
 
-def _num(value: Any) -> Optional[float]:
+def _num(value: Any) -> float | None:
     """Coerce a JSON scalar to ``float``, or ``None`` when it is not numeric."""
     if value is None or isinstance(value, bool):
         return None
@@ -260,18 +260,18 @@ def _num(value: Any) -> Optional[float]:
         return None
 
 
-def _int(value: Any) -> Optional[int]:
+def _int(value: Any) -> int | None:
     """Coerce a JSON scalar to ``int``, or ``None`` when it is not numeric."""
     number = _num(value)
     return None if number is None else int(number)
 
 
-def _flag(value: Any) -> Optional[bool]:
+def _flag(value: Any) -> bool | None:
     """Coerce a JSON scalar to ``bool``, preserving a missing value as ``None``."""
     return None if value is None else bool(value)
 
 
-def _text(value: Any) -> Optional[str]:
+def _text(value: Any) -> str | None:
     """Trim a JSON string to ``None`` when blank."""
     if value is None:
         return None
@@ -280,11 +280,11 @@ def _text(value: Any) -> Optional[str]:
 
 
 def spotrac_team_cap(
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
     proxy: Any = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Team salary-cap allocations from Spotrac.
 
     One row per team: cap allocations, cap space, active-player count and average
@@ -359,7 +359,7 @@ def spotrac_team_cap(
     return _out(frame, return_as_pandas)
 
 
-def _hoopshype_contracts(html: str) -> List[Dict[str, Any]]:
+def _hoopshype_contracts(html: str) -> list[dict[str, Any]]:
     """Pull the contracts array out of a HoopsHype team page's ``__NEXT_DATA__``.
 
     The page's React-Query cache lives at
@@ -388,9 +388,9 @@ def _hoopshype_contracts(html: str) -> List[Dict[str, Any]]:
     return []
 
 
-def _hoopshype_rows(contracts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _hoopshype_rows(contracts: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Flatten one team's contracts to one row per player-season."""
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for contract in contracts:
         player = contract.get("player") or {}
         team = player.get("team") or {}
@@ -422,7 +422,7 @@ def hoopshype_salaries(
     *,
     proxy: Any = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """League-wide NBA player salaries from HoopsHype.
 
     One row per player per contract season (current plus the future seasons
@@ -480,7 +480,7 @@ def hoopshype_salaries(
         .. _hoopR: https://hoopR.sportsdataverse.org
     """
     delay = _env_float("SDV_PY_HOOPSHYPE_DELAY", 0.5)
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for index, slug in enumerate(HOOPSHYPE_TEAMS):
         if index and delay:
             time.sleep(delay)
@@ -499,11 +499,11 @@ def hoopshype_salaries(
 
 
 def nbadraft_mock_draft(
-    year: Optional[int] = None,
+    year: int | None = None,
     *,
     proxy: Any = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """The current consensus mock draft from NBADraft.net.
 
     One row per pick across both rounds. The page renders round 1 and round 2 as
@@ -566,7 +566,7 @@ def nbadraft_mock_draft(
         warnings.warn("NBADraft.net served no mock-draft pick table.", UserWarning, stacklevel=2)
         return _empty(_NBADRAFT_SCHEMA, return_as_pandas)
 
-    frames: List[pl.DataFrame] = []
+    frames: list[pl.DataFrame] = []
     # Only the FIRST TWO pick tables -- the third repeats round 1.
     for round_number, frame in enumerate(picks[:2], start=1):
         renames = {
@@ -582,7 +582,7 @@ def nbadraft_mock_draft(
     return _out(out.select(ordered + [c for c in out.columns if c not in ordered]), return_as_pandas)
 
 
-def _strip_html(value: Any) -> Optional[str]:
+def _strip_html(value: Any) -> str | None:
     """Strip tags from a RotoWire cell; blank / subscriber-gated text becomes ``None``."""
     if value is None:
         return None
@@ -596,7 +596,7 @@ def rotowire_injuries(
     *,
     proxy: Any = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """The current NBA injury report from RotoWire.
 
     One row per injured player: team, position, the injury, the designation
@@ -664,7 +664,7 @@ def rotowire_injuries(
         warnings.warn("RotoWire returned no injury rows.", UserWarning, stacklevel=2)
         return _empty(_ROTOWIRE_SCHEMA, return_as_pandas)
 
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for record in payload:
         if not isinstance(record, dict):
             continue

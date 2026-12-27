@@ -1,38 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: simulate_game–win_prob"
-sidebar_label: "Models and calculators: simulate_game–win_prob"
+title: "Men's college basketball — additional Python functions — Models and calculators: slow_regression–win_prob"
+sidebar_label: "Models and calculators: slow_regression–win_prob"
 sidebar_position: 17
-description: "Men's college basketball — additional Python functions — Models and calculators: simulate_game–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: slow_regression–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: simulate_game–win_prob
-
-### simulate_game {#simulate_game}
-
-`simulate_game(home_em: 'float', away_em: 'float', neutral: 'bool', rng: 'np.random.Generator', *, league: 'str' = 'mens') -> 'bool'`
-
-Sample one game outcome: margin `~ Normal(exp_margin, margin_sd)`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `home_em` | `float` |  | Home team's adjusted efficiency margin. |
-| `away_em` | `float` |  | Away team's adjusted efficiency margin. |
-| `neutral` | `bool` |  | True for a neutral-site game. |
-| `rng` | `Generator` |  | A seeded `numpy.random.Generator` (caller owns determinism). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
-
-**Returns**
-
-True if the home team wins the sampled game.
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse.mbb.mbb_season_sim import simulate_game
-simulate_game(20.0, 5.0, False, np.random.default_rng(0))
-```
+# Men's college basketball — additional Python functions — Models and calculators: slow_regression–win_prob
 
 ### slow_regression {#slow_regression}
 

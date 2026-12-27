@@ -20,7 +20,7 @@ parsers unwrap ``data`` and stamp each row with the snapshot ``timestamp``.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Dict, List, Union
+from typing import TYPE_CHECKING, Any, Union
 
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports (PEP 563 defers eval)
     import pandas as pd
@@ -42,7 +42,7 @@ __all__ = [
 ]
 
 
-def _to_frame(records: List, return_as_pandas: bool) -> DataFrameT:
+def _to_frame(records: list, return_as_pandas: bool) -> DataFrameT:
     """Flatten a list of (possibly nested) dicts into a polars/pandas DataFrame.
 
     Follows the shared parser contract: ``pandas.json_normalize`` for one-pass
@@ -95,14 +95,14 @@ def _is_record(rec: Any) -> bool:
     return isinstance(rec, dict) and bool(rec) and _error_envelope_code(rec) is None
 
 
-def _children(value: Any) -> List[Dict[str, Any]]:
+def _children(value: Any) -> list[dict[str, Any]]:
     """Ignore malformed nested records without dropping a valid parent or sibling."""
     if not isinstance(value, list):
         return []
     return [record for record in value if _is_record(record)]
 
 
-def _flatten_odds(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _flatten_odds(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Unroll a list of event dicts into long ``one row per outcome`` records.
 
     Each event carries ``bookmakers[].markets[].outcomes[]``; this explodes that
@@ -110,7 +110,7 @@ def _flatten_odds(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     fields. Events with no bookmakers still yield one bare event row so they are
     not silently dropped.
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for ev in events or []:
         if not _is_record(ev):
             continue
@@ -162,7 +162,7 @@ def _flatten_odds(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return rows
 
 
-def _unwrap_snapshot(raw: Any) -> tuple[Any, Dict[str, Any]]:
+def _unwrap_snapshot(raw: Any) -> tuple[Any, dict[str, Any]]:
     """Split a historical snapshot envelope into ``(data, snapshot_meta)``.
 
     Historical endpoints return ``{timestamp, previous_timestamp, next_timestamp,
@@ -261,7 +261,7 @@ def parse_toa_events(raw: list[dict] | dict, return_as_pandas: bool = False) -> 
     return _to_frame(raw if isinstance(raw, list) else [], return_as_pandas)
 
 
-def parse_toa_event_odds(raw: Union[Dict, List], return_as_pandas: bool = False) -> DataFrameT:
+def parse_toa_event_odds(raw: dict | list, return_as_pandas: bool = False) -> DataFrameT:
     """``/v4/sports/{sport}/events/{eventId}/odds`` -> long form (single event).
 
     Args:
@@ -284,7 +284,7 @@ def parse_toa_event_odds(raw: Union[Dict, List], return_as_pandas: bool = False)
     return _to_frame(_flatten_odds(events), return_as_pandas)
 
 
-def parse_toa_event_markets(raw: Union[Dict, List], return_as_pandas: bool = False) -> DataFrameT:
+def parse_toa_event_markets(raw: dict | list, return_as_pandas: bool = False) -> DataFrameT:
     """``/v4/sports/{sport}/events/{eventId}/markets`` -> one row per bookmaker market.
 
     Args:
@@ -304,7 +304,7 @@ def parse_toa_event_markets(raw: Union[Dict, List], return_as_pandas: bool = Fal
             parse_toa_event_markets(raw).head()
     """
     events = raw if isinstance(raw, list) else [raw] if isinstance(raw, dict) else []
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for ev in events:
         if not isinstance(ev, dict):
             continue

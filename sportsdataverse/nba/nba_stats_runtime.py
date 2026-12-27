@@ -11,7 +11,8 @@ import os
 import time
 import warnings
 from datetime import date
-from typing import Any, Callable, Optional
+from typing import Any
+from collections.abc import Callable
 from urllib.parse import urlparse
 
 from sportsdataverse._codegen_runtime import _json_text, _transport_errors, _wire_text
@@ -19,7 +20,7 @@ from sportsdataverse.errors import AssetFetchError, EmptyResponseWarning
 
 __all__ = ["_get", "season_latest_with_data", "stats_headers"]
 
-Transport = Callable[[str, dict, dict, Optional[str]], tuple]
+Transport = Callable[[str, dict, dict, str | None], tuple]
 
 
 class _DefaultSeason(str):
@@ -57,7 +58,7 @@ _FIRST_ROWS = {
 
 
 def _latest_season(
-    league_id: str = "00", endpoint: str = "", today: Optional[date] = None, season_type: Optional[str] = None
+    league_id: str = "00", endpoint: str = "", today: date | None = None, season_type: str | None = None
 ) -> str:
     """The latest season that has rows on ``today``, labeled for ``league_id``.
 
@@ -82,7 +83,7 @@ def _latest_season(
     return str(start) if league_id == "10" or endpoint == "drafthistory" else f"{start}-{str(start + 1)[2:]}"
 
 
-def season_latest_with_data(season: Optional[str]) -> str:
+def season_latest_with_data(season: str | None) -> str:
     """Return ``season`` unchanged, or the latest season that has data when it is ``None``.
 
     The codegen transform behind every generated ``nba_stats_*`` season argument that hoopR gives a
@@ -192,7 +193,7 @@ def _curl_transport(
     url: str,
     params: dict,
     headers: dict,
-    proxy_url: Optional[str],
+    proxy_url: str | None,
 ) -> tuple:
     try:
         from curl_cffi import requests as creq
@@ -220,12 +221,12 @@ def _curl_transport(
 
 def _get(
     path: str,
-    params: Optional[dict] = None,
+    params: dict | None = None,
     *,
     host: str = "stats.nba.com",
-    headers: Optional[dict] = None,
-    transport: Optional[Transport] = None,
-    proxy_url: Optional[str] = None,
+    headers: dict | None = None,
+    transport: Transport | None = None,
+    proxy_url: str | None = None,
     **kwargs: Any,
 ) -> dict:
     """Fetch a stats.nba.com (or stats.wnba.com) endpoint and return parsed JSON.

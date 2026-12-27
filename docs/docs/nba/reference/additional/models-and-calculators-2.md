@@ -126,7 +126,7 @@ lines.group_by("ats_result").len()
 
 ### game_minutes {#game_minutes}
 
-`game_minutes(periods: 'int', *, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, regulation_periods: 'Optional[int]' = None) -> 'int'`
+`game_minutes(periods: 'int', *, league_id: 'str | None' = None, league: 'str | None' = None, regulation_periods: 'int | None' = None) -> 'int'`
 
 Minutes played in a game of `periods` periods: the league's regulation length plus five per overtime.
 
@@ -139,9 +139,9 @@ halves or four 10-minute quarters); every overtime is 5 minutes. A period past t
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `periods` | `int` |  | Highest period number played. |
-| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
-| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
-| `regulation_periods` | `Optional[int]` | `None` | The game's regulation periods (2 or 4); default `game_regulation_periods` for the league without a season (MBB 2, otherwise 4). |
+| `league_id` | `str \| None` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
+| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
+| `regulation_periods` | `int \| None` | `None` | The game's regulation periods (2 or 4); default `game_regulation_periods` for the league without a season (MBB 2, otherwise 4). |
 
 **Returns**
 
@@ -167,7 +167,7 @@ game_minutes(4, league="mbb")  # 50
 
 ### game_page_frames {#game_page_frames}
 
-`game_page_frames(final: 'dict', *, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, rated_home_prob: 'Optional[float]' = None, shot_cells: 'Optional[pl.DataFrame]' = None) -> 'dict[str, object]'`
+`game_page_frames(final: 'dict', *, league_id: 'str | None' = None, league: 'str | None' = None, rated_home_prob: 'float | None' = None, shot_cells: 'pl.DataFrame | None' = None) -> 'dict[str, object]'`
 
 Everything the Game on Paper basketball game page needs, from one `espn_<league>_pbp` payload.
 
@@ -183,10 +183,10 @@ the warehouse's copies of the same frames.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `final` | `dict` |  | The dict `espn_<league>_pbp(..., return_parsed=False)` returns (for example `~sportsdataverse.nba.nba_pbp.espn_nba_pbp`). |
-| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
-| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
-| `rated_home_prob` | `Optional[float]` | `None` | The game's rated pregame home win probability, the prior when there is no line (NBA / WNBA: `~sportsdataverse.nba.nba_rated_prior.nba_rated_priors`). |
-| `shot_cells` | `Optional[DataFrame]` | `None` | The league's shot counts as of the game date (`~sportsdataverse.nba.nba_game_expected.shot_cells`), for the expected points of `team_game_expected`; `None` leaves its expected columns null. |
+| `league_id` | `str \| None` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
+| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
+| `rated_home_prob` | `float \| None` | `None` | The game's rated pregame home win probability, the prior when there is no line (NBA / WNBA: `~sportsdataverse.nba.nba_rated_prior.nba_rated_priors`). |
+| `shot_cells` | `DataFrame \| None` | `None` | The league's shot counts as of the game date (`~sportsdataverse.nba.nba_game_expected.shot_cells`), for the expected points of `team_game_expected`; `None` leaves its expected columns null. |
 
 **Returns**
 
@@ -217,7 +217,7 @@ frames["regulation_periods"], frames["period_kind"], frames["periods"]  # (2, 'h
 
 ### game_page_tables {#game_page_tables}
 
-`game_page_tables(pbp: 'pl.DataFrame', team_box: 'pl.DataFrame', player_box: 'pl.DataFrame', *, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, regulation_periods: 'Optional[int]' = None, neutral_site: 'Optional[bool]' = False, rated_home_prob: 'Optional[float]' = None, shot_cells: 'Optional[pl.DataFrame]' = None) -> 'dict[str, object]'`
+`game_page_tables(pbp: 'pl.DataFrame', team_box: 'pl.DataFrame', player_box: 'pl.DataFrame', *, league_id: 'str | None' = None, league: 'str | None' = None, regulation_periods: 'int | None' = None, neutral_site: 'bool | None' = False, rated_home_prob: 'float | None' = None, shot_cells: 'pl.DataFrame | None' = None) -> 'dict[str, object]'`
 
 Every game-page table for one game, from its basketball pbp / team box / player box frames.
 
@@ -238,12 +238,12 @@ without a `game_id` (in any of the three frames) are dropped with one UserWarnin
 | `pbp` | `DataFrame` |  | One game's plays in the basketball pbp schema, in play order (empty before tip-off). |
 | `team_box` | `DataFrame` |  | The game's team box rows (rates need exactly two). |
 | `player_box` | `DataFrame` |  | The game's player box rows. |
-| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
-| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
-| `regulation_periods` | `Optional[int]` | `None` | The game's regulation periods; default `game_regulation_periods` from the frame's `season`. Pass the schedule's `format_regulation_periods` through `game_regulation_periods` when you have it. |
-| `neutral_site` | `Optional[bool]` | `False` | Whether the game was at a neutral site (no home-court advantage in a lineless prior); `None`, NaN or `pd.NA` counts as false. |
-| `rated_home_prob` | `Optional[float]` | `None` | The game's rated pregame home win probability, the prior when there is no line (NBA / WNBA: `~sportsdataverse.nba.nba_rated_prior.nba_rated_priors`). |
-| `shot_cells` | `Optional[DataFrame]` | `None` | The league's shot counts as of the game date (`~sportsdataverse.nba.nba_game_expected.shot_cells`), for the expected points of `team_game_expected`; `None` leaves its expected columns null. |
+| `league_id` | `str \| None` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
+| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
+| `regulation_periods` | `int \| None` | `None` | The game's regulation periods; default `game_regulation_periods` from the frame's `season`. Pass the schedule's `format_regulation_periods` through `game_regulation_periods` when you have it. |
+| `neutral_site` | `bool \| None` | `False` | Whether the game was at a neutral site (no home-court advantage in a lineless prior); `None`, NaN or `pd.NA` counts as false. |
+| `rated_home_prob` | `float \| None` | `None` | The game's rated pregame home win probability, the prior when there is no line (NBA / WNBA: `~sportsdataverse.nba.nba_rated_prior.nba_rated_priors`). |
+| `shot_cells` | `DataFrame \| None` | `None` | The league's shot counts as of the game date (`~sportsdataverse.nba.nba_game_expected.shot_cells`), for the expected points of `team_game_expected`; `None` leaves its expected columns null. |
 
 **Returns**
 
@@ -375,7 +375,7 @@ get_shrinkage_k("00")
 
 ### home_prior {#home_prior}
 
-`home_prior(home_team_spread: 'Optional[float]', game_spread_available: 'Optional[bool]', *, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, neutral_site: 'Optional[bool]' = False, rated_home_prob: 'Optional[float]' = None) -> 'tuple[float, str]'`
+`home_prior(home_team_spread: 'float | None', game_spread_available: 'bool | None', *, league_id: 'str | None' = None, league: 'str | None' = None, neutral_site: 'bool | None' = False, rated_home_prob: 'float | None' = None) -> 'tuple[float, str]'`
 
 Pregame home win probability for the in-game model, and where it came from.
 
@@ -395,12 +395,12 @@ MBB and WBB use `~sportsdataverse.mbb.mbb_game_predict.win_prob_from_margin` wit
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `home_team_spread` | `Optional[float]` |  | Signed expected home margin, or `None`. |
-| `game_spread_available` | `Optional[bool]` |  | Whether a real line backed that spread. |
-| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
-| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
-| `neutral_site` | `Optional[bool]` | `False` | ESPN `neutralSite` / the schedule's `neutral_site`; `None`, NaN or `pd.NA` counts as false. |
-| `rated_home_prob` | `Optional[float]` | `None` | The game's rated pregame home win probability, used when there is no line; `None`, NaN or a value outside [0, 1] falls through to home-court advantage. |
+| `home_team_spread` | `float \| None` |  | Signed expected home margin, or `None`. |
+| `game_spread_available` | `bool \| None` |  | Whether a real line backed that spread. |
+| `league_id` | `str \| None` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
+| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
+| `neutral_site` | `bool \| None` | `False` | ESPN `neutralSite` / the schedule's `neutral_site`; `None`, NaN or `pd.NA` counts as false. |
+| `rated_home_prob` | `float \| None` | `None` | The game's rated pregame home win probability, used when there is no line; `None`, NaN or a value outside [0, 1] falls through to home-court advantage. |
 
 **Returns**
 
@@ -1016,7 +1016,7 @@ df = nba_decay_rapm(season_poss)  # asof=None
 
 ### nba_draft_model {#nba_draft_model}
 
-`nba_draft_model(draft_year: "'Union[int, list[int]]'", *, league: 'str' = 'nba', pre_draft_features: 'bool' = False, college_prior: "'Optional[pl.DataFrame]'" = None, gleague_bridge: 'bool' = False, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`nba_draft_model(draft_year: 'int | list[int]', *, league: 'str' = 'nba', pre_draft_features: 'bool' = False, college_prior: 'pl.DataFrame | None' = None, gleague_bridge: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Project each draft pick's NBA career value from where he was picked.
 
@@ -1038,10 +1038,10 @@ gate FAILED, and the column ships with that known bias.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `draft_year` | `Union[int, list[int]]` |  | A draft year (e.g. `2019`) or a list of years. |
+| `draft_year` | `int \| list[int]` |  | A draft year (e.g. `2019`) or a list of years. |
 | `league` | `str` | `'nba'` | `"nba"` only. The WNBA has `sportsdataverse.wnba.wnba_draft_model.wnba_draft_model`; any other value raises `ValueError`. |
 | `pre_draft_features` | `bool` | `False` | When `True`, attach the pre-draft college and EuroLeague columns (`college_espn_id` ... `euro_top`, see Returns) from the college player-value spine, the ESPN college bios, college RAPM and the EuroLeague API. Information only: the curve never reads them. Before the draft, see `sportsdataverse.mbb.mbb_draft_projection.mbb_draft_projection`. |
-| `college_prior` | `Optional[DataFrame]` | `None` | Optional frame keyed on `player_id:Utf8`, left-joined as extra columns. It does not change `proj_career_value`. |
+| `college_prior` | `DataFrame \| None` | `None` | Optional frame keyed on `player_id:Utf8`, left-joined as extra columns. It does not change `proj_career_value`. |
 | `gleague_bridge` | `bool` | `False` | When `True`, left-join G-League (`league_id="20"`) `gleague_pts` / `gleague_gp` / `gleague_min` for the draft year's season (live stats.nba.com, best-effort, never raises). It does not change `proj_career_value`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 

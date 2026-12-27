@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from typing import Any, Dict, List, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -60,7 +60,7 @@ _META_KEYS = frozenset({"meta", "pagination", "next_page_token"})
 _MATCH_TABLES = ("match_information", "environment", "teams", "players", "staff", "referees", "last_matches")
 
 
-def _rows_key(raw: Dict[str, Any]) -> Union[List[Any], None]:
+def _rows_key(raw: dict[str, Any]) -> list[Any] | None:
     """First non-metadata list-of-dicts value in an envelope, else ``None``."""
     for key, value in raw.items():
         if key in _META_KEYS or not isinstance(value, list) or not value:
@@ -72,10 +72,10 @@ def _rows_key(raw: Dict[str, Any]) -> Union[List[Any], None]:
 
 @_data_only
 def parse_mls_api(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a list-shaped MLS payload (bare array or single-rows-key envelope).
 
     Used by ``mls_competitions``, ``mls_competition_seasons``,
@@ -110,7 +110,7 @@ def parse_mls_api(
     .. _MLS Season Pass: https://www.mlssoccer.com/
     """
     if isinstance(raw, list):
-        rows: List[Any] = raw
+        rows: list[Any] = raw
     elif isinstance(raw, dict) and raw:
         found = _rows_key(raw)
         rows = found if found is not None else [raw]
@@ -121,10 +121,10 @@ def parse_mls_api(
 
 @_data_only
 def parse_mls_entity(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a single-record MLS payload into a one-row frame.
 
     Used by ``mls_club``, ``mls_sportapi_match`` and ``mls_content_season``. These
@@ -162,7 +162,7 @@ def parse_mls_entity(
     if isinstance(raw, list):
         # an entity list holds records: a row that is not an object is drift (R945-3)
         # stacklevel 4: _object_rows <- this parser <- its _data_only wrapper <- the caller
-        rows: List[Any] = _object_rows(raw, "parse_mls_entity: payload", stacklevel=4) or []
+        rows: list[Any] = _object_rows(raw, "parse_mls_entity: payload", stacklevel=4) or []
     elif isinstance(raw, dict) and raw:
         rows = [raw]
     else:
@@ -171,10 +171,10 @@ def parse_mls_entity(
 
 
 def parse_mls_standings(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Dict[str, Union[pl.DataFrame, pd.DataFrame]]:
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse an MLS standings payload into table metadata + ranked entries.
 
     The body is ``{"tables": [{category, group, season_id, ..., entries: [...]}]}``
@@ -222,7 +222,7 @@ def parse_mls_standings(
         raw_tables = None
     tables = _object_rows(raw_tables, "parse_mls_standings: tables") or []
     meta = [{k: v for k, v in t.items() if k != "entries"} for t in tables]
-    entries: List[Dict[str, Any]] = []
+    entries: list[dict[str, Any]] = []
     for table in tables:
         keys = {k: table.get(k) for k in ("competition_id", "season_id", "group", "category", "type") if k in table}
         for entry in _object_rows(table.get("entries"), "parse_mls_standings: tables[].entries") or []:
@@ -231,11 +231,11 @@ def parse_mls_standings(
     return as_tables(out, return_as_pandas=return_as_pandas)
 
 
-def _match_side_rows(match: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
+def _match_side_rows(match: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Split the ``home`` / ``away`` team blocks into team, lineup and staff rows."""
-    teams: List[Dict[str, Any]] = []
-    players: List[Dict[str, Any]] = []
-    staff: List[Dict[str, Any]] = []
+    teams: list[dict[str, Any]] = []
+    players: list[dict[str, Any]] = []
+    staff: list[dict[str, Any]] = []
     for side in ("home", "away"):
         block = match.get(side)
         if not isinstance(block, dict):
@@ -260,10 +260,10 @@ def _match_side_rows(match: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
 
 
 def parse_mls_match(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Dict[str, Union[pl.DataFrame, pd.DataFrame]]:
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse a stats-api match-detail payload into its seven sub-tables.
 
     The body is ``{match_information, environment, home, away, referees,
@@ -310,7 +310,7 @@ def parse_mls_match(
     """
     match = raw if isinstance(raw, dict) else {}
     sides = _match_side_rows(match)
-    blocks: Dict[str, List[Any]] = {
+    blocks: dict[str, list[Any]] = {
         "match_information": [match["match_information"]] if isinstance(match.get("match_information"), dict) else [],
         "environment": [match["environment"]] if isinstance(match.get("environment"), dict) else [],
         "teams": sides["teams"],

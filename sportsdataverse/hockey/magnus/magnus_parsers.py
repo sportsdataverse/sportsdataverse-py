@@ -43,7 +43,8 @@ from __future__ import annotations
 
 import math
 import re
-from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Tuple, Union
+from typing import Any, Union
+from collections.abc import Callable, Iterable, Mapping
 
 import pandas as pd
 import polars as pl
@@ -64,7 +65,7 @@ __all__ = [
 
 Frame = Union[pl.DataFrame, pd.DataFrame]
 Getter = Callable[[Mapping[str, Any]], Any]
-Spec = Dict[str, Tuple[Any, Getter]]
+Spec = dict[str, tuple[Any, Getter]]
 
 #: Game times are published in French local time.
 TZ = "Europe/Paris"
@@ -74,7 +75,7 @@ _IDS = pl.List(pl.Int64)
 PERIOD_SECONDS = 1200
 
 #: Raw event ``type`` -> English ``event_type``.
-EVENT_TYPES: Dict[str, str] = {
+EVENT_TYPES: dict[str, str] = {
     "BUT": "goal",
     "SANCTION": "penalty",
     "TIR": "shot",
@@ -107,15 +108,15 @@ def _at(obj: Any, *keys: str) -> Any:
     return obj
 
 
-def _list(value: Any) -> List[Any]:
+def _list(value: Any) -> list[Any]:
     return value if isinstance(value, list) else []
 
 
-def _dicts(value: Any) -> List[Dict[str, Any]]:
+def _dicts(value: Any) -> list[dict[str, Any]]:
     return [v for v in _list(value) if isinstance(v, dict)]
 
 
-def _int(value: Any) -> Optional[int]:
+def _int(value: Any) -> int | None:
     """An int or a digit string as ``int``; anything else (a bool, a float, an object) -> ``None``."""
     if isinstance(value, bool):
         return None
@@ -329,7 +330,7 @@ def _score(game: Mapping[str, Any], side: str, key: str) -> Any:
     return hits[0].get(key) if len(hits) == 1 else None
 
 
-def _result(game: Mapping[str, Any], side: str) -> Optional[int]:
+def _result(game: Mapping[str, Any], side: str) -> int | None:
     """A side's goals once the game is final or live; unplayed games publish a placeholder 0-0."""
     played = game.get("etat") == "T" or game.get("en_cours") is True
     return _int(_score(game, side, "score")) if played else None
@@ -404,7 +405,7 @@ def parse_magnus_schedule(raw: Any, *, return_as_pandas: bool = False) -> Frame:
             "phase_id": payload.get("phase_id"),
             "tour": payload.get("tour"),
         }
-        games: List[Dict[str, Any]] = [{**scope, **g} for g in _dicts(payload.get("rencontres"))]
+        games: list[dict[str, Any]] = [{**scope, **g} for g in _dicts(payload.get("rencontres"))]
     else:
         games = _dicts(payload)
     return _out(_frame(games, _SCHEDULE), return_as_pandas)
@@ -451,7 +452,7 @@ def parse_magnus_rounds(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     return _out(_frame(_dicts(_payload(raw)), _ROUNDS), return_as_pandas)
 
 
-def _form(position: Mapping[str, Any]) -> Optional[str]:
+def _form(position: Mapping[str, Any]) -> str | None:
     """The last results as ``W`` / ``L`` / ``T`` letters, in the order the body lists them."""
     me = _int(position.get("participant_id"))
     letters = []
@@ -522,17 +523,17 @@ def parse_magnus_standings(raw: Any, *, return_as_pandas: bool = False) -> Frame
 # ---------------------------------------------------------------------------
 
 
-def _sheet(raw: Any) -> Dict[str, Any]:
+def _sheet(raw: Any) -> dict[str, Any]:
     return raw if isinstance(raw, dict) else {}
 
 
-def _game_id(sheet: Mapping[str, Any]) -> Optional[int]:
+def _game_id(sheet: Mapping[str, Any]) -> int | None:
     """The game id: the sheet has no id of its own, its ``scores[]`` rows carry it."""
     ids = {_int(s.get("sportif_rencontre_id")) for s in _dicts(sheet.get("scores"))} - {None}
     return ids.pop() if len(ids) == 1 else None
 
 
-def _person_id(obj: Any) -> Optional[int]:
+def _person_id(obj: Any) -> int | None:
     """The person id of a player object (``id``, else ``personne.id``)."""
     pid = _int(_at(obj, "id"))
     return pid if pid is not None else _int(_at(obj, "personne", "id"))
@@ -598,7 +599,7 @@ def parse_magnus_game(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     return _out(_frame([sheet] if is_sheet else [], _GAME), return_as_pandas)
 
 
-def _period(event_type: Any, seconds: Optional[int]) -> Optional[int]:
+def _period(event_type: Any, seconds: int | None) -> int | None:
     """The period of an event from its elapsed game seconds (regulation periods are 1200 s).
 
     A faceoff at exactly 1200 / 2400 / 3600 opens the next period (period = s // 1200 + 1);
@@ -613,7 +614,7 @@ def _period(event_type: Any, seconds: Optional[int]) -> Optional[int]:
     return max(1, math.ceil(seconds / PERIOD_SECONDS))
 
 
-def _event_row(event: Mapping[str, Any], game_id: Optional[int], roster: Mapping[int, Optional[int]]) -> Dict[str, Any]:
+def _event_row(event: Mapping[str, Any], game_id: int | None, roster: Mapping[int, int | None]) -> dict[str, Any]:
     raw_type = event.get("type")
     seconds = _int(event.get("temps"))
     period = _period(raw_type, seconds)
@@ -699,9 +700,9 @@ _PBP: Spec = {
 }
 
 
-def _roster(sheet: Mapping[str, Any]) -> Dict[int, Optional[int]]:
+def _roster(sheet: Mapping[str, Any]) -> dict[int, int | None]:
     """Player participant id (per game) -> person id, from ``joueurs``."""
-    out: Dict[int, Optional[int]] = {}
+    out: dict[int, int | None] = {}
     for player in _dicts(sheet.get("joueurs")):
         pid = _int(player.get("participant_id"))
         if pid is not None:
@@ -709,7 +710,7 @@ def _roster(sheet: Mapping[str, Any]) -> Dict[int, Optional[int]]:
     return out
 
 
-def _event_key(row: Mapping[str, Any]) -> Tuple[Any, ...]:
+def _event_key(row: Mapping[str, Any]) -> tuple[Any, ...]:
     digits = _DIGITS.findall(str(row.get("event_id") or ""))
     return (
         row["period"] if row["period"] is not None else math.inf,
@@ -764,7 +765,7 @@ def parse_magnus_pbp(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     return _out(_frame(rows, _PBP), return_as_pandas)
 
 
-def _home_away(sheet: Mapping[str, Any], team_id: Any) -> Optional[str]:
+def _home_away(sheet: Mapping[str, Any], team_id: Any) -> str | None:
     team = _int(team_id)
     if team is not None and team == _int(_at(sheet, "receveur", "id")):
         return "home"

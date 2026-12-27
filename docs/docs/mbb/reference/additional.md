@@ -353,7 +353,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [roc_auc](additional/models-and-calculators-3.md#roc_auc) | Area under the ROC curve via the rank-sum (Mann-Whitney) identity. |
 | [save_artifact](additional/models-and-calculators-3.md#save_artifact) | Write a bundled artifact (dev/fitter use -- writes into the source tree). |
 | [score_to_tuple](additional/models-and-calculators-3.md#score_to_tuple) | Parse a `"scored-allowed"` score string (`ExtractorUtils.score_to_tuple`). |
-| [simulate_game](additional/models-and-calculators-4.md#simulate_game) | Sample one game outcome: margin `~ Normal(exp_margin, margin_sd)`. |
+| [simulate_game](additional/models-and-calculators-3.md#simulate_game) | Sample one game outcome: margin `~ Normal(exp_margin, margin_sd)`. |
 | [slow_regression](additional/models-and-calculators-4.md#slow_regression) | Build the Tikhonov (ridge) regression solver matrix. |
 | [spearman_corr](additional/models-and-calculators-4.md#spearman_corr) | Spearman rank correlation between two arrays. |
 | [talent_split_mse](additional/models-and-calculators-4.md#talent_split_mse) | Weighted MSE of the k-regressed first half predicting the raw second half. |

@@ -20,7 +20,7 @@ Statcast data.
 from __future__ import annotations
 
 from importlib.resources import files
-from typing import TYPE_CHECKING, List, Literal, Optional, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
@@ -39,7 +39,7 @@ if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports
 __all__ = ["COMMAND_FEATURES", "mlb_command_plus"]
 
 #: location + context features (no raw physics) -- isolates *location* value.
-COMMAND_FEATURES: List[str] = [
+COMMAND_FEATURES: list[str] = [
     "plate_x_abs",
     "plate_z_norm",
     "in_zone",
@@ -49,7 +49,7 @@ COMMAND_FEATURES: List[str] = [
 ]
 
 #: numeric-encoded categorical features appended after one-hot/ordinal mapping.
-_CATEGORICAL_RAW: List[str] = ["stand", "p_throws", "pitch_type"]
+_CATEGORICAL_RAW: list[str] = ["stand", "p_throws", "pitch_type"]
 
 #: FIXED ordinal codes for each categorical column -- deliberately NOT derived
 #: from ``.cast(Categorical).to_physical()`` on whatever data happens to be
@@ -135,11 +135,11 @@ def _encode_categoricals(df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns(exprs) if exprs else df
 
 
-def _model_feature_names() -> List[str]:
+def _model_feature_names() -> list[str]:
     return COMMAND_FEATURES + [f"{c}_code" for c in _CATEGORICAL_RAW]
 
 
-def _load_command_booster(models_dir: Optional[str] = None) -> _BoosterPredictor:
+def _load_command_booster(models_dir: str | None = None) -> _BoosterPredictor:
     from xgboost import Booster
 
     if models_dir is not None:
@@ -170,10 +170,10 @@ def mlb_command_plus(
 @overload
 def mlb_command_plus(
     pitches: pl.DataFrame, *, level: str = "pitch", season_type: str = "regular", return_as_pandas: Literal[True]
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 def mlb_command_plus(
     pitches: pl.DataFrame, *, level: str = "pitch", season_type: str = "regular", return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Score pitches with the bundled Command+/Location+ (②) run-value model.
 
     Season type: the frame is first cut to one season type by Savant's

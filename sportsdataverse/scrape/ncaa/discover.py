@@ -20,7 +20,8 @@ import logging
 import os
 from datetime import date
 from pathlib import Path
-from typing import Any, Callable, Iterable, List, Optional, Tuple, Union
+from typing import Any
+from collections.abc import Callable, Iterable
 
 import polars as pl
 
@@ -39,7 +40,7 @@ logger = logging.getLogger(__name__)
 
 FetchFn = Callable[[int], str]
 
-_MASTER_COLUMNS: List[str] = ["contest_id", "season", "captured"]
+_MASTER_COLUMNS: list[str] = ["contest_id", "season", "captured"]
 
 #: Fetch attempts per team page before skipping it (bm-verify flake tolerance).
 _TEAM_TRIES = 3
@@ -54,7 +55,7 @@ def _season_str(season: int) -> str:
     return f"{season - 1}-{str(season)[-2:]}"
 
 
-def _default_fetch_fn(root: "Optional[Union[str, Path]]", shard_i: int = 0, shard_n: int = 1) -> FetchFn:
+def _default_fetch_fn(root: str | Path | None, shard_i: int = 0, shard_n: int = 1) -> FetchFn:
     """Live fetch: one shared browser-transport session, ``teams/{id}``.
 
     ``NCAA_VENDOR`` (e.g. ``decodo_patchright``) routes discovery through a
@@ -83,9 +84,7 @@ def _default_fetch_fn(root: "Optional[Union[str, Path]]", shard_i: int = 0, shar
     return lambda team_id: fetcher.fetch_html(f"teams/{team_id}")
 
 
-def _contest_ids_from_html(
-    html: str, team_id: int, league: str, season: int, root: Optional[Union[str, Path]]
-) -> List[str]:
+def _contest_ids_from_html(html: str, team_id: int, league: str, season: int, root: str | Path | None) -> list[str]:
     """Contest ids for one team page, persisting the schedules tree en route.
 
     With a *root* the page is written to ``{lg}/schedules/{html,json,parquet}/``
@@ -100,9 +99,7 @@ def _contest_ids_from_html(
     return df.get_column("contest_id").drop_nulls().to_list()
 
 
-def _team_contest_ids(
-    team_id: int, fetch_fn: FetchFn, league: str, season: int, root: Optional[Union[str, Path]]
-) -> List[str]:
+def _team_contest_ids(team_id: int, fetch_fn: FetchFn, league: str, season: int, root: str | Path | None) -> list[str]:
     try:
         html = fetch_fn(team_id)
     except AssetFetchError:
@@ -138,11 +135,11 @@ def discover_season(
     season: int,
     *,
     league: str,
-    limit_teams: Optional[int] = None,
-    fetch_fn: Optional[FetchFn] = None,
-    team_ids: Optional[List[int]] = None,
-    root: Optional[Union[str, Path]] = None,
-    shard: "tuple[int, int]" = (0, 1),
+    limit_teams: int | None = None,
+    fetch_fn: FetchFn | None = None,
+    team_ids: list[int] | None = None,
+    root: str | Path | None = None,
+    shard: tuple[int, int] = (0, 1),
     write_master: bool = True,
 ) -> pl.DataFrame:
     """Discover every ``contest_id`` played in *season* by sweeping team pages.
@@ -242,8 +239,8 @@ def discover_season(
     # Per-team disk checkpoint: a swept team's contest ids persist immediately,
     # so an abort (ban detector, Ctrl-C, crash) never loses the sweep -- the
     # re-run skips checkpointed teams and only fetches the remainder.
-    scratch: Optional[Path] = None
-    checkpointed: "dict[int, List[str]]" = {}
+    scratch: Path | None = None
+    checkpointed: dict[int, list[str]] = {}
     if root is not None:
         scratch = Path(root) / league / ".discover" / str(season)
         if scratch.is_dir():
@@ -260,9 +257,9 @@ def discover_season(
                 len(ids),
             )
 
-    contest_ids: "set[str]" = set()
+    contest_ids: set[str] = set()
     consecutive = 0
-    skipped: "List[int]" = []
+    skipped: list[int] = []
     for team_id in ids:
         # The committed schedules HTML outranks the .discover checkpoint: it is
         # the same page, durably tracked in git, and re-parsing it offline both
@@ -324,7 +321,7 @@ def discover_season(
     return result
 
 
-def _path_fetch(root: "Union[str, Path]") -> "Tuple[Callable[[str], str], Callable[[], None]]":
+def _path_fetch(root: str | Path) -> tuple[Callable[[str], str], Callable[[], None]]:
     """``(path -> html, close)`` on the same transport discovery uses (``NCAA_VENDOR`` or the browser)."""
     vendor = os.environ.get("NCAA_VENDOR")
     if vendor:
@@ -345,12 +342,12 @@ def _path_fetch(root: "Union[str, Path]") -> "Tuple[Callable[[str], str], Callab
 
 
 def discover_dates(
-    dates: "Optional[Iterable[Union[date, str]]]" = None,
+    dates: Iterable[date | str] | None = None,
     *,
     league: str,
-    root: "Union[str, Path]",
+    root: str | Path,
     lookback_days: int = 3,
-    fetch_html: "Optional[Callable[[str], str]]" = None,
+    fetch_html: Callable[[str], str] | None = None,
 ) -> pl.DataFrame:
     """Discover contests from the per-date scoreboard and merge them into ``schedule_master``.
 
@@ -371,7 +368,7 @@ def discover_dates(
     """
     from .scoreboard import ncaa_scoreboard_contests
 
-    close: "Optional[Callable[[], None]]" = None
+    close: Callable[[], None] | None = None
     if fetch_html is None:
         fetch_html, close = _path_fetch(root)
     try:
@@ -392,7 +389,7 @@ def discover_dates(
     return result
 
 
-def _write_master(result: pl.DataFrame, root: Union[str, Path], league: str) -> Path:
+def _write_master(result: pl.DataFrame, root: str | Path, league: str) -> Path:
     """Merge *result* into ``{root}/{league}/schedule_master.parquet``.
 
     Add-column-if-absent guard for ``captured`` (schema predates the column

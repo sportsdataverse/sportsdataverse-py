@@ -42,19 +42,20 @@ non-feed criteria query), ``sports``, ``year`` (global class-year list),
 from __future__ import annotations
 
 import threading
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any
+from collections.abc import Callable
 
 from sportsdataverse._codegen_runtime import _CHROME_UA, _json_text, _transport_errors
 from sportsdataverse.dl_utils import _ENV_TIMEOUT, _env_int
 
 __all__ = ["_get", "rdb_headers"]
 
-Transport = Callable[[str, dict, dict, Optional[str]], tuple]
+Transport = Callable[[str, dict, dict, str | None], tuple]
 
 _SITE_ROOT = "https://247sports.com/"
 # Process-lifetime cache of the guest bearer JWT; re-minted on a 401/403. Minted under
 # ``_jwt_lock`` so threads that miss together share one mint (A-L71).
-_jwt: Optional[str] = None
+_jwt: str | None = None
 _jwt_lock = threading.Lock()
 
 
@@ -68,7 +69,7 @@ def _guest_jwt(stale: str | None = None, *, refresh: bool = False) -> str | None
         return _jwt
 
 
-def rdb_headers() -> Dict[str, str]:
+def rdb_headers() -> dict[str, str]:
     """Build browser-mimicking request headers for ipa.247sports.com.
 
     Returns:
@@ -90,7 +91,7 @@ def rdb_headers() -> Dict[str, str]:
     }
 
 
-def _mint_guest_jwt() -> Optional[str]:
+def _mint_guest_jwt() -> str | None:
     """Mint a guest bearer JWT from the 247sports.com site root.
 
     A plain ``GET https://247sports.com/`` sets a ``JWT`` cookie with no login —
@@ -119,7 +120,7 @@ def _curl_transport(
     url: str,
     params: dict,
     headers: dict,
-    proxy_url: Optional[str],
+    proxy_url: str | None,
 ) -> tuple:
     try:
         from curl_cffi import requests as creq
@@ -143,13 +144,13 @@ def _curl_transport(
 
 def _get(
     url: str,
-    params: Optional[Dict[str, Any]] = None,
-    headers: Optional[Dict[str, str]] = None,
-    transport: Optional[Transport] = None,
-    proxy_url: Optional[str] = None,
+    params: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
+    transport: Transport | None = None,
+    proxy_url: str | None = None,
     auth: bool = True,
     **kwargs: Any,
-) -> Union[Dict, List]:
+) -> dict | list:
     """GET an ipa.247sports.com RDB route and return its JSON body.
 
     Attaches the cached guest bearer JWT (minting it on first use) so the gated
@@ -190,7 +191,7 @@ def _get(
                 return 200, '{"players": []}'
             data = rt._get("https://ipa.247sports.com/rdb/v1/recruits/", transport=fake)
     """
-    clean: Dict[str, Any] = {k: v for k, v in (params or {}).items() if v is not None}
+    clean: dict[str, Any] = {k: v for k, v in (params or {}).items() if v is not None}
     base, sep, query = url.partition("?")
     if not base.endswith("/"):
         base += "/"

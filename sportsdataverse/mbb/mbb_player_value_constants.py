@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from importlib.resources import files
-from typing import Callable
+from collections.abc import Callable
 
 import numpy as np
 import polars as pl
@@ -243,7 +243,7 @@ def player_per100_features(season_stats: pl.DataFrame) -> pl.DataFrame:
     return out.select(list(_FEATURE_SCHEMA))
 
 
-def _load_player_box(seasons: "list[int]", league: str) -> pl.DataFrame:
+def _load_player_box(seasons: list[int], league: str) -> pl.DataFrame:
     """Per-season loads + needed-columns select (release schemas drift by year)."""
     if league == "womens":
         from sportsdataverse.wbb.wbb_loaders import load_wbb_player_boxscore as _loader
@@ -292,7 +292,7 @@ def _played_rows(box: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _load_shots(seasons: "list[int]", league: str) -> pl.DataFrame:
+def _load_shots(seasons: list[int], league: str) -> pl.DataFrame:
     """Per-season loads + needed-columns select (release schemas drift by year)."""
     if league == "womens":
         from sportsdataverse.wbb.wbb_loaders import load_wbb_shots as _loader
@@ -343,7 +343,7 @@ _COUNT_COLS = (
 )
 
 
-def aggregate_player_seasons(seasons: "list[int]", *, league: str = "mens") -> pl.DataFrame:
+def aggregate_player_seasons(seasons: list[int], *, league: str = "mens") -> pl.DataFrame:
     """Canonical per-player-season counting frame from the boxscore release.
 
     Sums the per-game player boxscores into one row per (player_id, season,
@@ -485,7 +485,7 @@ def ridge_fit(X: np.ndarray, y: np.ndarray, lam: float) -> np.ndarray:
     return np.asarray(np.linalg.solve(Xd.T @ Xd + pen, Xd.T @ np.asarray(y, float)))
 
 
-def ridge_cv_lambda(X: np.ndarray, y: np.ndarray, groups: np.ndarray, lams: "list[float]") -> float:
+def ridge_cv_lambda(X: np.ndarray, y: np.ndarray, groups: np.ndarray, lams: list[float]) -> float:
     """Pick lambda by leave-one-group-out CV (groups = seasons/classes).
 
     Args:
@@ -517,7 +517,7 @@ def ridge_cv_lambda(X: np.ndarray, y: np.ndarray, groups: np.ndarray, lams: "lis
 
 def kmeans_fit(
     X: np.ndarray, k: int, seed: int, n_init: int = 10, max_iter: int = 100
-) -> "tuple[np.ndarray, np.ndarray]":
+) -> tuple[np.ndarray, np.ndarray]:
     """Seeded Lloyd's KMeans, best-of-``n_init`` by inertia.
 
     Args:
@@ -537,7 +537,7 @@ def kmeans_fit(
     """
     X = np.asarray(X, float)
     rng = np.random.default_rng(seed)
-    best: "tuple[float, np.ndarray, np.ndarray] | None" = None
+    best: tuple[float, np.ndarray, np.ndarray] | None = None
     for _ in range(n_init):
         centers = X[rng.choice(len(X), k, replace=False)].copy()
         labels: np.ndarray = np.zeros(len(X), dtype=np.int64)
@@ -608,7 +608,7 @@ def _ari(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def bootstrap_ari(
-    fit_fn: "Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]",
+    fit_fn: Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]],
     X: np.ndarray,
     n_boot: int = 20,
     seed: int = 0,
@@ -644,7 +644,7 @@ def bootstrap_ari(
     return float(np.mean(scores))
 
 
-def _models_dir_file(name: str) -> "object":
+def _models_dir_file(name: str) -> object:
     return files("sportsdataverse.mbb") / "models" / f"{name}.json"
 
 

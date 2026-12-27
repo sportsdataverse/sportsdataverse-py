@@ -8,7 +8,7 @@ description: "College football — additional Python functions — IDs and cross
 
 ### cfb_odds_events_crosswalk {#cfb_odds_events_crosswalk}
 
-`cfb_odds_events_crosswalk(season: 'Optional[int]' = None, week: 'Optional[int]' = None, *, sport: 'str' = 'americanfootball_ncaaf', api_key: 'Optional[str]' = None, season_type: 'int' = 2, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'DataFrameT'`
+`cfb_odds_events_crosswalk(season: 'int | None' = None, week: 'int | None' = None, *, sport: 'str' = 'americanfootball_ncaaf', api_key: 'str | None' = None, season_type: 'int' = 2, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'DataFrameT'`
 
 Match The Odds API CFB events to ESPN game ids.
 
@@ -22,10 +22,10 @@ current/upcoming week.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | ESPN season year for the schedule side. Defaults to the most recent CFB season. |
-| `week` | `Optional[int]` | `None` | ESPN schedule week. When `None`, ESPN returns its default (current) slate. |
+| `season` | `int \| None` | `None` | ESPN season year for the schedule side. Defaults to the most recent CFB season. |
+| `week` | `int \| None` | `None` | ESPN schedule week. When `None`, ESPN returns its default (current) slate. |
 | `sport` | `str` | `'americanfootball_ncaaf'` | The Odds API sport key. Defaults to `"americanfootball_ncaaf"`. |
-| `api_key` | `Optional[str]` | `None` | The Odds API key; falls back to the `ODDS_API_KEY` env var. |
+| `api_key` | `str \| None` | `None` | The Odds API key; falls back to the `ODDS_API_KEY` env var. |
 | `season_type` | `int` | `2` | ESPN season type (`2` regular, `3` post-season). Defaults to `2`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. |
 
@@ -61,7 +61,7 @@ matched = xwalk.filter(pl.col("espn_game_id").is_not_null())
 
 ### cfb_rosters_crosswalk {#cfb_rosters_crosswalk}
 
-`cfb_rosters_crosswalk(espn_team_id: 'Union[int, str]', fox_team_id: 'Union[int, str]', *, season: 'Optional[int]' = None, providers: 'Optional[Sequence[str]]' = None, yahoo_team_id: 'Optional[str]' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'DataFrameT'`
+`cfb_rosters_crosswalk(espn_team_id: 'int | str', fox_team_id: 'int | str', *, season: 'int | None' = None, providers: 'Sequence[str] | None' = None, yahoo_team_id: 'str | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'DataFrameT'`
 
 Build the ESPN x Fox x Yahoo player-id crosswalk for one team.
 
@@ -84,11 +84,11 @@ matches, the Yahoo columns are null and a warning is logged.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `espn_team_id` | `Union[int, str]` |  | ESPN team id (e.g. `194` for Ohio State). |
-| `fox_team_id` | `Union[int, str]` |  | Fox Bifrost team id (e.g. `25` for Ohio State). |
-| `season` | `Optional[int]` | `None` | Season of Yahoo's team directory, used to find the Yahoo team when `yahoo_team_id` is not given. Defaults to the most recent CFB season. All three roster feeds return the current roster whatever the season. |
-| `providers` | `Optional[Sequence[str]]` | `None` | Which sources to include — any of `"espn"`, `"fox"`, `"yahoo"`. `None` (default) uses `("espn", "fox")`; add `"yahoo"` explicitly for its leg, or pass a single source. |
-| `yahoo_team_id` | `Optional[str]` | `None` | Yahoo dotted team id (e.g. `"ncaaf.t.33"` for Ohio State). Optional; looked up by team name when `None`. Unused when Yahoo isn't selected. |
+| `espn_team_id` | `int \| str` |  | ESPN team id (e.g. `194` for Ohio State). |
+| `fox_team_id` | `int \| str` |  | Fox Bifrost team id (e.g. `25` for Ohio State). |
+| `season` | `int \| None` | `None` | Season of Yahoo's team directory, used to find the Yahoo team when `yahoo_team_id` is not given. Defaults to the most recent CFB season. All three roster feeds return the current roster whatever the season. |
+| `providers` | `Sequence[str] \| None` | `None` | Which sources to include — any of `"espn"`, `"fox"`, `"yahoo"`. `None` (default) uses `("espn", "fox")`; add `"yahoo"` explicitly for its leg, or pass a single source. |
+| `yahoo_team_id` | `str \| None` | `None` | Yahoo dotted team id (e.g. `"ncaaf.t.33"` for Ohio State). Optional; looked up by team name when `None`. Unused when Yahoo isn't selected. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. |
 
 **Returns**
@@ -124,7 +124,7 @@ three = cfb_rosters_crosswalk(194, 25, providers=("espn", "fox", "yahoo"), yahoo
 
 ### cfb_schedule_crosswalk {#cfb_schedule_crosswalk}
 
-`cfb_schedule_crosswalk(season: 'int', week: 'Optional[int]' = None, *, season_type: 'int' = 2, providers: 'Optional[Sequence[str]]' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'DataFrameT'`
+`cfb_schedule_crosswalk(season: 'int', week: 'int | None' = None, *, season_type: 'int' = 2, providers: 'Sequence[str] | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'DataFrameT'`
 
 Build the ESPN x Fox x Yahoo CFB game-id crosswalk.
 
@@ -153,9 +153,9 @@ the same upstream data always builds the same rows.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `season` | `int` |  | Season year (e.g. `2024`). |
-| `week` | `Optional[int]` | `None` | Schedule week number for single-week mode; omit (`None`) for the whole season. |
+| `week` | `int \| None` | `None` | Schedule week number for single-week mode; omit (`None`) for the whole season. |
 | `season_type` | `int` | `2` | ESPN season type for single-week mode — `2` regular, `3` post-season (`week=1` bowls, `week=999` CFP). Ignored in full-season mode. Defaults to `2`. |
-| `providers` | `Optional[Sequence[str]]` | `None` | Which sources to include — any of `"espn"`, `"fox"`, `"yahoo"`. `None` (default) uses all three; pass a subset for a pairwise crosswalk (e.g. `("espn", "fox")`) or a single source. Unselected providers are not fetched and surface as null columns. |
+| `providers` | `Sequence[str] \| None` | `None` | Which sources to include — any of `"espn"`, `"fox"`, `"yahoo"`. `None` (default) uses all three; pass a subset for a pairwise crosswalk (e.g. `("espn", "fox")`) or a single source. Unselected providers are not fetched and surface as null columns. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. |
 
 **Returns**
@@ -196,7 +196,7 @@ wk5 = cfb_schedule_crosswalk(2024, 5)
 
 ### cfb_teams_crosswalk {#cfb_teams_crosswalk}
 
-`cfb_teams_crosswalk(*, season: 'Optional[int]' = None, week: 'int' = 1, providers: 'Optional[Sequence[str]]' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'DataFrameT'`
+`cfb_teams_crosswalk(*, season: 'int | None' = None, week: 'int' = 1, providers: 'Sequence[str] | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'DataFrameT'`
 
 Build the ESPN x Fox x Yahoo CFB team-id crosswalk.
 
@@ -216,9 +216,9 @@ ESPN-matched teams.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season year sent to Yahoo's `leagueTeams` directory, which answers with the current directory for any season. Defaults to the most recent CFB season. |
+| `season` | `int \| None` | `None` | Season year sent to Yahoo's `leagueTeams` directory, which answers with the current directory for any season. Defaults to the most recent CFB season. |
 | `week` | `int` | `1` | Ignored; kept so existing calls still work. Defaults to `1`. |
-| `providers` | `Optional[Sequence[str]]` | `None` | Which sources to include — any of `"espn"`, `"fox"`, `"yahoo"`. `None` (default) uses all three; pass a subset for a pairwise crosswalk (e.g. `("espn", "fox")`) or a single source. Unselected providers are not fetched and surface as null columns. |
+| `providers` | `Sequence[str] \| None` | `None` | Which sources to include — any of `"espn"`, `"fox"`, `"yahoo"`. `None` (default) uses all three; pass a subset for a pairwise crosswalk (e.g. `("espn", "fox")`) or a single source. Unselected providers are not fetched and surface as null columns. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. |
 
 **Returns**

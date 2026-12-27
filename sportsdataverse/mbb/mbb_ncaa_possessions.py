@@ -135,7 +135,8 @@ See Also:
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
-from typing import Any, Callable, Iterable, Iterator, Optional
+from typing import Any
+from collections.abc import Callable, Iterable, Iterator
 
 from sportsdataverse.mbb.mbb_ncaa_events import (
     parse_deadball_rebound,
@@ -176,12 +177,12 @@ __all__ = [
     "assign_to_right_lineup",
 ]
 
-DirFn = Callable[[RawGameEvent], Optional[str]]
+DirFn = Callable[[RawGameEvent], str | None]
 """Type alias for :meth:`~sportsdataverse.mbb.mbb_ncaa_models.PossessionEvent
 .attacking_team` / ``.defending_team`` -- the ``side`` accessor passed to
 :func:`count_matching`."""
 
-Parser = Callable[[str], Optional[Any]]
+Parser = Callable[[str], Any | None]
 """Type alias for a ``parse_x`` extractor from ``mbb_ncaa_events.py``."""
 
 
@@ -199,12 +200,12 @@ class ConcurrentClump:
     lineups: list[LineupEvent] = field(default_factory=list)
 
     @property
-    def min(self) -> Optional[float]:
+    def min(self) -> float | None:
         """The clump's minute, from its first event, or ``None`` if empty."""
         return self.evs[0].min if self.evs else None
 
     @property
-    def date_str(self) -> Optional[str]:
+    def date_str(self) -> str | None:
         """The clump's date string, from its first event, or ``None`` if
         empty."""
         return self.evs[0].date_str if self.evs else None
@@ -229,7 +230,7 @@ class PossState:
     prev_clump: ConcurrentClump
 
     @classmethod
-    def init(cls) -> "PossState":
+    def init(cls) -> PossState:
         """A fresh starting state (``PossState.init``) -- builds
         new instances per call, matching the mutable-dataclass rationale in
         ``mbb_ncaa_models.py``'s ``.empty()`` factories."""

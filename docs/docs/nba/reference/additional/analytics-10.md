@@ -138,7 +138,7 @@ print(df.sort("pts_per_touch_oe", descending=True).head())
 
 ### nbadraft_mock_draft {#nbadraft_mock_draft}
 
-`nbadraft_mock_draft(year: 'Optional[int]' = None, *, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nbadraft_mock_draft(year: 'int | None' = None, *, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The current consensus mock draft from NBADraft.net.
 
@@ -152,7 +152,7 @@ tables are static. A traded pick's team cell carries `*`, which is stripped.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `year` | `Optional[int]` | `None` | Draft year (e.g. `2025`). `None` (default) reads the site's current mock; a year uses the `/nba-mock-drafts/{year}/` path where NBADraft.net has one. |
+| `year` | `int \| None` | `None` | Draft year (e.g. `2025`). `None` (default) reads the site's current mock; a year uses the `/nba-mock-drafts/{year}/` path where NBADraft.net has one. |
 | `proxy` | `Any` | `None` | Proxy configuration forwarded to `~sportsdataverse.dl_utils.download` (`requests` `proxies=` shape). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -198,7 +198,7 @@ mock.filter((pl.col("round") == 1) & (pl.col("pick") <= 14))
 
 ### player_play_context {#player_play_context}
 
-`player_play_context(possessions: 'pl.DataFrame', *, league_non_transition_ppp: 'Optional[float]' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`player_play_context(possessions: 'pl.DataFrame', *, league_non_transition_ppp: 'float | None' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-player offensive On/Off Play-Context table (CTG's On/Off page, offense half).
 
@@ -225,7 +225,7 @@ Requires `off_player_1..5` from
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Frame from `add_play_context` **with lineups attached**. |
-| `league_non_transition_ppp` | `Optional[float]` | `None` | Pts+/Poss baseline; see `team_play_context`. One baseline is shared across the on and off sides so the diffs are comparable. |
+| `league_non_transition_ppp` | `float \| None` | `None` | Pts+/Poss baseline; see `team_play_context`. One baseline is shared across the on and off sides so the diffs are comparable. |
 | `apply_ctg_filters` | `bool` | `True` | Drop garbage-time / heave / non-counting possessions first. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -781,7 +781,7 @@ print(rf.o_ratings[201939])   # per-100 offensive rating through Dec 1
 
 ### rotowire_injuries {#rotowire_injuries}
 
-`rotowire_injuries(*, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`rotowire_injuries(*, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The current NBA injury report from RotoWire.
 
@@ -1003,7 +1003,7 @@ skill = shrink_clutch(clutch_delta(clutch_frame, baseline_frame))
 
 ### spotrac_team_cap {#spotrac_team_cap}
 
-`spotrac_team_cap(season: 'Optional[int]' = None, *, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`spotrac_team_cap(season: 'int | None' = None, *, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Team salary-cap allocations from Spotrac.
 
@@ -1019,7 +1019,7 @@ abbreviation (`"ORL ORL"`), so only the first token is kept, and every
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season in 4-digit ENDING-year form (`2024` = the 2023-24 season). Defaults to `~sportsdataverse.nba.nba_schedule.most_recent_nba_season`. |
+| `season` | `int \| None` | `None` | Season in 4-digit ENDING-year form (`2024` = the 2023-24 season). Defaults to `~sportsdataverse.nba.nba_schedule.most_recent_nba_season`. |
 | `proxy` | `Any` | `None` | Proxy configuration forwarded to `~sportsdataverse.dl_utils.download` (`requests` `proxies=` shape). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -1129,7 +1129,7 @@ poss = team_pace_projection("1", "2", ratings)
 
 ### team_play_context {#team_play_context}
 
-`team_play_context(possessions: 'pl.DataFrame', *, league_non_transition_ppp: 'Optional[float]' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`team_play_context(possessions: 'pl.DataFrame', *, league_non_transition_ppp: 'float | None' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Roll possessions up into CTG's team Play-Context table.
 
@@ -1150,7 +1150,7 @@ team does** in a possession that did not start with transition. ... We take the
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Frame from `add_play_context`. |
-| `league_non_transition_ppp` | `Optional[float]` | `None` | League-average points per 100 possessions on non-transition-start possessions. Computed from the frame when omitted. |
+| `league_non_transition_ppp` | `float \| None` | `None` | League-average points per 100 possessions on non-transition-start possessions. Computed from the frame when omitted. |
 | `apply_ctg_filters` | `bool` | `True` | Drop garbage-time, heave and non-counting possessions first (CTG's default view). Set `False` for the unfiltered totals. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 

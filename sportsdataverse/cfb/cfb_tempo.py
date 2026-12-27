@@ -10,7 +10,7 @@ Data availability: hosted ``load_cfb_pbp`` covers 2002-2021 only (2022+
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal, Optional, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
@@ -96,31 +96,31 @@ def _team_games(pbp: pl.DataFrame, *, exclude_garbage: bool) -> pl.DataFrame:
 
 @overload
 def cfb_adjusted_tempo(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     exclude_garbage: bool = ...,
-    config: Optional[AdjustConfig] = ...,
+    config: AdjustConfig | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
 
 @overload
 def cfb_adjusted_tempo(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     exclude_garbage: bool = ...,
-    config: Optional[AdjustConfig] = ...,
+    config: AdjustConfig | None = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
 
 def cfb_adjusted_tempo(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     exclude_garbage: bool = True,
-    config: Optional[AdjustConfig] = None,
+    config: AdjustConfig | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Team-season situation-neutral, opponent-adjusted tempo / pace.
 
     Counts scrimmage plays per team-game (garbage time and kneels/spikes

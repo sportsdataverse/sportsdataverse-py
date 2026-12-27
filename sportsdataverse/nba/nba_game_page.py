@@ -12,7 +12,8 @@ from __future__ import annotations
 
 import importlib
 import math
-from typing import Any, Callable, Mapping, Optional
+from typing import Any
+from collections.abc import Callable, Mapping
 
 import polars as pl
 
@@ -234,13 +235,13 @@ def _is_neutral(neutral_site: object) -> bool:
 
 
 def home_prior(
-    home_team_spread: Optional[float],
-    game_spread_available: Optional[bool],
+    home_team_spread: float | None,
+    game_spread_available: bool | None,
     *,
-    league_id: Optional[str] = None,
-    league: Optional[str] = None,
-    neutral_site: Optional[bool] = False,
-    rated_home_prob: Optional[float] = None,
+    league_id: str | None = None,
+    league: str | None = None,
+    neutral_site: bool | None = False,
+    rated_home_prob: float | None = None,
 ) -> tuple[float, str]:
     """Pregame home win probability for the in-game model, and where it came from.
 
@@ -360,11 +361,11 @@ def ot_adjusted_seconds(pbp: pl.DataFrame, *, regulation_periods: int = REGULATI
 def score_win_prob(
     pbp: pl.DataFrame,
     *,
-    league_id: Optional[str] = None,
-    league: Optional[str] = None,
-    regulation_periods: Optional[int] = None,
-    neutral_site: Optional[bool] = False,
-    rated_home_prob: Optional[float] = None,
+    league_id: str | None = None,
+    league: str | None = None,
+    regulation_periods: int | None = None,
+    neutral_site: bool | None = False,
+    rated_home_prob: float | None = None,
 ) -> pl.DataFrame:
     """Per-play home win probability, its play-to-play delta, and the prior, for one game.
 
@@ -761,9 +762,9 @@ def shot_coordinates(pbp: pl.DataFrame) -> pl.DataFrame:
 def game_minutes(
     periods: int,
     *,
-    league_id: Optional[str] = None,
-    league: Optional[str] = None,
-    regulation_periods: Optional[int] = None,
+    league_id: str | None = None,
+    league: str | None = None,
+    regulation_periods: int | None = None,
 ) -> int:
     """Minutes played in a game of ``periods`` periods: the league's regulation length plus five per overtime.
 
@@ -891,7 +892,7 @@ _WBB_FIRST_TURNOVER_SEASON = 2009
 _WBB_MIN_RECORDED_GAME_TURNOVERS = 5
 
 
-def _box_season(team_box: pl.DataFrame) -> Optional[int]:
+def _box_season(team_box: pl.DataFrame) -> int | None:
     """The game's season from a frame's ``season`` column (every converter and sdv-db's team box carry it)."""
     if "season" not in team_box.columns:
         return None
@@ -901,7 +902,7 @@ def _box_season(team_box: pl.DataFrame) -> Optional[int]:
     return int(seasons[0]) if seasons.len() else None
 
 
-def _tov(team_box: pl.DataFrame, lg: str, season: Optional[int]) -> pl.Expr:
+def _tov(team_box: pl.DataFrame, lg: str, season: int | None) -> pl.Expr:
     """Team turnovers for the rates: the NBA repair for NBA / WNBA, the college rule for MBB / WBB.
 
     College boxes count every team turnover under ``turnovers`` (the play-by-play turnover count
@@ -937,10 +938,10 @@ def _check_two_teams(team_box: pl.DataFrame, who: str) -> None:
 def team_game_rates(
     team_box: pl.DataFrame,
     *,
-    periods: Optional[int] = None,
-    league_id: Optional[str] = None,
-    league: Optional[str] = None,
-    regulation_periods: Optional[int] = None,
+    periods: int | None = None,
+    league_id: str | None = None,
+    league: str | None = None,
+    regulation_periods: int | None = None,
 ) -> pl.DataFrame:
     """Four factors, possessions, ratings and pace for both teams of one game.
 
@@ -1051,10 +1052,10 @@ def player_game_rates(
     player_box: pl.DataFrame,
     team_box: pl.DataFrame,
     *,
-    periods: Optional[int] = None,
-    league_id: Optional[str] = None,
-    league: Optional[str] = None,
-    regulation_periods: Optional[int] = None,
+    periods: int | None = None,
+    league_id: str | None = None,
+    league: str | None = None,
+    regulation_periods: int | None = None,
 ) -> pl.DataFrame:
     """True-shooting and usage for every boxed player of one game.
 
@@ -1137,12 +1138,12 @@ def game_page_tables(
     team_box: pl.DataFrame,
     player_box: pl.DataFrame,
     *,
-    league_id: Optional[str] = None,
-    league: Optional[str] = None,
-    regulation_periods: Optional[int] = None,
-    neutral_site: Optional[bool] = False,
-    rated_home_prob: Optional[float] = None,
-    shot_cells: Optional[pl.DataFrame] = None,
+    league_id: str | None = None,
+    league: str | None = None,
+    regulation_periods: int | None = None,
+    neutral_site: bool | None = False,
+    rated_home_prob: float | None = None,
+    shot_cells: pl.DataFrame | None = None,
 ) -> dict[str, object]:
     """Every game-page table for one game, from its basketball pbp / team box / player box frames.
 
@@ -1326,10 +1327,10 @@ def _game_boxes(final: dict, lg: str, comp: dict) -> tuple[pl.DataFrame, pl.Data
 def game_page_frames(
     final: dict,
     *,
-    league_id: Optional[str] = None,
-    league: Optional[str] = None,
-    rated_home_prob: Optional[float] = None,
-    shot_cells: Optional[pl.DataFrame] = None,
+    league_id: str | None = None,
+    league: str | None = None,
+    rated_home_prob: float | None = None,
+    shot_cells: pl.DataFrame | None = None,
 ) -> dict[str, object]:
     """Everything the Game on Paper basketball game page needs, from one ``espn_<league>_pbp`` payload.
 

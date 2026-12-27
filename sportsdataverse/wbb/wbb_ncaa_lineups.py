@@ -9,7 +9,8 @@ scrape engine, so these are pure delegations that exist only to give the
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Sequence, Union
+from typing import TYPE_CHECKING
+from collections.abc import Sequence
 
 import polars as pl
 
@@ -37,7 +38,7 @@ def ncaa_wbb_lineups(
     include_transition: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate WBB play-by-play into per-lineup stats (wbigballR ``get_lineups``).
 
     Pure delegation to
@@ -73,10 +74,10 @@ def ncaa_wbb_lineups(
 def ncaa_wbb_player_lineups(
     lineups: pl.DataFrame,
     *,
-    included: Union[str, Sequence[str], None] = None,
-    excluded: Union[str, Sequence[str], None] = None,
+    included: str | Sequence[str] | None = None,
+    excluded: str | Sequence[str] | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Filter a WBB lineups frame by on-court player membership.
 
     Pure delegation to
@@ -112,11 +113,11 @@ def ncaa_wbb_player_combos(
     *,
     n: int = 2,
     min_mins: float = 0,
-    included: Union[str, Sequence[str], None] = None,
-    excluded: Union[str, Sequence[str], None] = None,
+    included: str | Sequence[str] | None = None,
+    excluded: str | Sequence[str] | None = None,
     include_transition: bool = False,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Team stats for every n-player WBB combination on the court together.
 
     Pure delegation to
@@ -155,13 +156,13 @@ def ncaa_wbb_player_combos(
 
 
 def ncaa_wbb_on_off(
-    players: Union[str, Sequence[str]],
+    players: str | Sequence[str],
     lineups: pl.DataFrame,
     *,
-    included: Union[str, Sequence[str], None] = None,
-    excluded: Union[str, Sequence[str], None] = None,
+    included: str | Sequence[str] | None = None,
+    excluded: str | Sequence[str] | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Team stats for every on/off combination of the given WBB players.
 
     Pure delegation to

@@ -58,7 +58,7 @@ enriched = enrich_shot_events_with_pbp(
 
 ### enrich_stats {#enrich_stats}
 
-`enrich_stats(lineup: 'LineupEvent', event_parser: 'PossessionEvent', stats: 'LineupEventStats', player_filter_coder: 'Optional[PlayerFilterCoder]' = None, player_index: 'int' = -1) -> 'LineupEventStats'`
+`enrich_stats(lineup: 'LineupEvent', event_parser: 'PossessionEvent', stats: 'LineupEventStats', player_filter_coder: 'PlayerFilterCoder | None' = None, player_index: 'int' = -1) -> 'LineupEventStats'`
 
 Fold a lineup's raw events into a counting-stat tree (``protected def
 
@@ -80,7 +80,7 @@ literal (e.g. a shared "empty stats" fixture).
 | `lineup` | `LineupEvent` |  | The lineup whose `raw_game_events` to fold over. |
 | `event_parser` | `PossessionEvent` |  | Selects which side (team/opponent) is "attacking". |
 | `stats` | `LineupEventStats` |  | The starting stat tree (not mutated -- see above). |
-| `player_filter_coder` | `Optional[PlayerFilterCoder]` | `None` | Optional `name -> (is_this_player, code)` predicate/coder, for per-player scoping. |
+| `player_filter_coder` | `PlayerFilterCoder \| None` | `None` | Optional `name -> (is_this_player, code)` predicate/coder, for per-player scoping. |
 | `player_index` | `int` | `-1` | Lineup-slot index for `~sportsdataverse.mbb .mbb_ncaa_models.PlayerShotInfo` tuples (`-1` for team-level calls). |
 
 **Returns**
@@ -108,7 +108,7 @@ A new `~sportsdataverse.mbb.mbb_ncaa_possessions.ConcurrentClump` with each even
 
 ### extract_player_from_ev {#extract_player_from_ev}
 
-`extract_player_from_ev(shot: 'ShotEvent', pbp_event: 'MiscGameEvent', tidy_ctx: 'TidyPlayerContext') -> 'Optional[PlayerCodeId]'`
+`extract_player_from_ev(shot: 'ShotEvent', pbp_event: 'MiscGameEvent', tidy_ctx: 'TidyPlayerContext') -> 'PlayerCodeId | None'`
 
 Resolve the player named in `pbp_event` to a
 
@@ -199,7 +199,7 @@ filter_matching_own(candidates, r"[0-9]+")  # [<td style="font-size:36px">92</td
 
 ### find_lineup {#find_lineup}
 
-`find_lineup(shot: 'ShotEvent', curr_pbp: 'Optional[MiscGameEvent]', curr_lineups: 'list[LineupEvent]', lineup_it: "'PeekableIterator[LineupEvent]'") -> 'tuple[Optional[LineupEvent], list[LineupEvent]]'`
+`find_lineup(shot: 'ShotEvent', curr_pbp: 'MiscGameEvent | None', curr_lineups: 'list[LineupEvent]', lineup_it: 'PeekableIterator[LineupEvent]') -> 'tuple[LineupEvent | None, list[LineupEvent]]'`
 
 Find the lineup (stint) event on the floor for `shot`
 
@@ -224,7 +224,7 @@ future shots). The branch cases (labeled 2.1-2.4 in the Scala):
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `shot` | `ShotEvent` |  | The shot to place (only `min` / `is_off` are read). |
-| `curr_pbp` | `Optional[MiscGameEvent]` |  | The already-matched play-by-play event for this shot, used to disambiguate boundary lineups; `None` disables that check. |
+| `curr_pbp` | `MiscGameEvent \| None` |  | The already-matched play-by-play event for this shot, used to disambiguate boundary lineups; `None` disables that check. |
 | `curr_lineups` | `list[LineupEvent]` |  | Lineups pulled from the iterator on a previous call and still available (the current one first). |
 | `lineup_it` | `PeekableIterator[LineupEvent]` |  | The shared lineup iterator (consumed in place). |
 
@@ -314,7 +314,7 @@ fixed, still = find_missing_subs(clump, box_lineup, valid_codes)
 
 ### find_pbp_clump {#find_pbp_clump}
 
-`find_pbp_clump(shot_time: 'float', pbp_it: "'PeekableIterator[PlayByPlayEvent]'", curr_pbp_clump: 'list[MiscGameEvent]', maybe_next_pbp_event: 'Optional[MiscGameEvent]') -> 'tuple[list[MiscGameEvent], Optional[MiscGameEvent]]'`
+`find_pbp_clump(shot_time: 'float', pbp_it: 'PeekableIterator[PlayByPlayEvent]', curr_pbp_clump: 'list[MiscGameEvent]', maybe_next_pbp_event: 'MiscGameEvent | None') -> 'tuple[list[MiscGameEvent], MiscGameEvent | None]'`
 
 Gather every play-by-play shot/assist event sharing `shot_time`
 
@@ -333,7 +333,7 @@ later event.
 | `shot_time` | `float` |  | The shot's game-clock minute to gather events for. |
 | `pbp_it` | `PeekableIterator[PlayByPlayEvent]` |  | The shared play-by-play iterator (consumed in place). |
 | `curr_pbp_clump` | `list[MiscGameEvent]` |  | Events left over from the previous shot's clump. |
-| `maybe_next_pbp_event` | `Optional[MiscGameEvent]` |  | The look-ahead event stashed by the previous call, if any. |
+| `maybe_next_pbp_event` | `MiscGameEvent \| None` |  | The look-ahead event stashed by the previous call, if any. |
 
 **Returns**
 
@@ -352,7 +352,7 @@ clump, nxt = find_pbp_clump(5.0, PeekableIterator([]), [], None)
 
 ### fix_combos {#fix_combos}
 
-`fix_combos(first: 'str', last: 'str', code_start: 'Optional[str]' = None) -> 'list[tuple[str, Optional[str]]]'`
+`fix_combos(first: 'str', last: 'str', code_start: 'str | None' = None) -> 'list[tuple[str, str | None]]'`
 
 Pair each of `combos`' three name variants with a shared
 
@@ -364,7 +364,7 @@ player-code override (`DataQualityIssues.fix_combos`).
 |---|---|---|---|
 | `first` | `str` |  | The player's first name. |
 | `last` | `str` |  | The player's last name. |
-| `code_start` | `Optional[str]` | `None` | The forced player-code prefix for every variant, or `None` to leave the default `build_player_code` truncation behavior in place. |
+| `code_start` | `str \| None` | `None` | The forced player-code prefix for every variant, or `None` to leave the default `build_player_code` truncation behavior in place. |
 
 **Returns**
 
@@ -423,7 +423,7 @@ get_ascending_time(shot_with_min_4, period=1, is_women_game=False)  # 16.0
 
 ### get_box_lineup {#get_box_lineup}
 
-`get_box_lineup(filename: 'str', in_html: 'str', team_id: 'TeamId', format_version: 'int', external_roster: 'tuple[list[str], list[RosterEntry]]' = ([], []), neutral_game_dates: 'AbstractSet[str]' = frozenset(), home_team: 'Optional[str]' = None, away_team: 'Optional[str]' = None) -> 'Union[LineupEvent, list[ParseError]]'`
+`get_box_lineup(filename: 'str', in_html: 'str', team_id: 'TeamId', format_version: 'int', external_roster: 'tuple[list[str], list[RosterEntry]]' = ([], []), neutral_game_dates: 'AbstractSet[str]' = frozenset(), home_team: 'str | None' = None, away_team: 'str | None' = None) -> 'LineupEvent | list[ParseError]'`
 
 Gets the boxscore lineup from the HTML page (``BoxscoreParser
 
@@ -439,8 +439,8 @@ Gets the boxscore lineup from the HTML page (``BoxscoreParser
 | `format_version` | `int` |  | `0` for the legacy layout, `1` for the 2018+ layout (see the module docstring's selector-translation notes). |
 | `external_roster` | `tuple[list[str], list[RosterEntry]]` | `([], [])` | `(other_players, roster_players)` -- either just names, or a full roster, to validate/fuzzy-correct box names against (see `inject_validated_players`). Also seeds `~sportsdataverse.mbb.mbb_ncaa_models.LineupEvent.players_out` on the interim lineup (`roster_players`, each's `code` replaced by its jersey `number`). |
 | `neutral_game_dates` | `AbstractSet[str]` | `frozenset()` | Date strings (the first whitespace-separated token of the raw date-cell text) known to be neutral-site games -- overrides the default home/away inference. |
-| `home_team` | `Optional[str]` | `None` | The game's home team when the caller already knows it, forwarded to team-name resolution so a box page that names only one side (a non-D-I opponent has no header) still resolves. |
-| `away_team` | `Optional[str]` | `None` | The game's away team, same purpose. Both are required together or neither is used. |
+| `home_team` | `str \| None` | `None` | The game's home team when the caller already knows it, forwarded to team-name resolution so a box page that names only one side (a non-D-I opponent has no header) still resolves. |
+| `away_team` | `str \| None` | `None` | The game's away team, same purpose. Both are required together or neither is used. |
 
 **Returns**
 
@@ -509,7 +509,7 @@ print(get_game_weight(game, "3p", "off"))  # 70.0 (poss fallback)
 
 ### get_neutral_games {#get_neutral_games}
 
-`get_neutral_games(filename: 'str', in_html: 'str', format_version: 'int') -> 'Union[tuple[TeamId, set[str]], list[ParseError]]'`
+`get_neutral_games(filename: 'str', in_html: 'str', format_version: 'int') -> 'tuple[TeamId, set[str]] | list[ParseError]'`
 
 Extracts the set of neutral/away-marked game dates from a saved NCAA
 
@@ -574,7 +574,7 @@ print(get_per_game_raw(game, "3p", "off"))  # 0.4
 
 ### get_sorted_pbp_events {#get_sorted_pbp_events}
 
-`get_sorted_pbp_events(filename: 'str', in_html: 'str', box_lineup: 'LineupEvent', format_version: 'int') -> 'Union[list[PlayByPlayEvent], list[ParseError]]'`
+`get_sorted_pbp_events(filename: 'str', in_html: 'str', box_lineup: 'LineupEvent', format_version: 'int') -> 'list[PlayByPlayEvent] | list[ParseError]'`
 
 Handy util to return the play-by-play events in chronological order,
 
@@ -640,7 +640,7 @@ print(get_team_raw_from_per_game(team, "3p")["off"])  # 0.4
 
 ### get_team_triples {#get_team_triples}
 
-`get_team_triples(filename: 'str', in_html: 'str', old_format: 'bool' = False) -> 'Union[list[tuple[TeamId, str, ConferenceId]], list[ParseError]]'`
+`get_team_triples(filename: 'str', in_html: 'str', old_format: 'bool' = False) -> 'list[tuple[TeamId, str, ConferenceId]] | list[ParseError]'`
 
 Extracts `(team, NCAA id, conference)` triples from a saved NCAA
 
@@ -670,7 +670,7 @@ result = get_team_triples("test_attendance_list.html", html, old_format=True)
 
 ### get_unified_ncaa_id {#get_unified_ncaa_id}
 
-`get_unified_ncaa_id(filename: 'str', in_html: 'str') -> 'Union[Optional[str], list[ParseError]]'`
+`get_unified_ncaa_id(filename: 'str', in_html: 'str') -> 'str | None | list[ParseError]'`
 
 Gets a player's lowest cross-season NCAA id from a saved player page
 
@@ -818,7 +818,7 @@ inject_validated_players(["Player One"], box_lineup, ([], []))
 
 ### is_cached {#is_cached}
 
-`is_cached(path: 'str', *, cache_dir: 'Optional[Path]' = None) -> 'bool'`
+`is_cached(path: 'str', *, cache_dir: 'Path | None' = None) -> 'bool'`
 
 Return whether *path* already has a cache file on disk.
 
@@ -827,7 +827,7 @@ Return whether *path* already has a cache file on disk.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `path` | `str` |  | The stats.ncaa.org URL path (with its query string, if any). |
-| `cache_dir` | `Optional[Path]` | `None` | The cache root; the active config's `cache_dir` when None. |
+| `cache_dir` | `Path \| None` | `None` | The cache root; the active config's `cache_dir` when None. |
 
 **Returns**
 
@@ -1007,7 +1007,7 @@ is_women_game([(1, shot), (2, shot), (3, shot), (4, shot)])  # True
 
 ### jsoup_text {#jsoup_text}
 
-`jsoup_text(el: 'Optional[Tag]') -> 'str'`
+`jsoup_text(el: 'Tag | None') -> 'str'`
 
 JSoup `Element.text()`: all descendant text, whitespace-collapsed.
 
@@ -1021,7 +1021,7 @@ would otherwise leak into every extracted value.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `el` | `Optional[Tag]` |  | The element to extract text from, or `None`. |
+| `el` | `Tag \| None` |  | The element to extract text from, or `None`. |
 
 **Returns**
 
@@ -1037,7 +1037,7 @@ jsoup_text(soup.find("td"))  # "Akin, Daniel"
 
 ### load_proxybonanza_pool {#load_proxybonanza_pool}
 
-`load_proxybonanza_pool(api_key: 'str', pkg: 'str', *, transport: 'Optional[PoolTransport]' = None) -> "'list[str]'"`
+`load_proxybonanza_pool(api_key: 'str', pkg: 'str', *, transport: 'PoolTransport | None' = None) -> 'list[str]'`
 
 Resolve a ProxyBonanza package into a list of `http://login:pass@ip:port` URLs.
 
@@ -1053,7 +1053,7 @@ Endpoint: `GET https://api.proxybonanza.com/v1/userpackages/{pkg}.json`
 |---|---|---|---|
 | `api_key` | `str` |  | ProxyBonanza API key. |
 | `pkg` | `str` |  | ProxyBonanza package id. |
-| `transport` | `Optional[PoolTransport]` | `None` | Injectable `(url, headers) -> (status, text)` callable for offline testing. Defaults to a curl_cffi GET. |
+| `transport` | `PoolTransport \| None` | `None` | Injectable `(url, headers) -> (status, text)` callable for offline testing. Defaults to a curl_cffi GET. |
 
 **Returns**
 
@@ -1104,7 +1104,7 @@ matching_player(shot, pbp_event, tidy_ctx, code_match=False)
 
 ### misspellings {#misspellings}
 
-`misspellings(team: 'Optional[TeamId]') -> 'dict[str, str]'`
+`misspellings(team: 'TeamId | None') -> 'dict[str, str]'`
 
 Team-scoped misspelling map, falling back to the generic map
 
@@ -1116,7 +1116,7 @@ a precomputed merge, not a runtime two-level lookup).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team` | `Optional[TeamId]` |  | The team to look up team-specific corrections for. `None` (like any team absent from the table) falls back to `generic_misspellings`. |
+| `team` | `TeamId \| None` |  | The team to look up team-specific corrections for. `None` (like any team absent from the table) falls back to `generic_misspellings`. |
 
 **Returns**
 
@@ -1135,7 +1135,7 @@ misspellings(None)  # {} (generic fallback)
 
 ### ncaa_wbb_box_scores {#ncaa_wbb_box_scores}
 
-`ncaa_wbb_box_scores(game_ids: 'Union[str, int, Iterable[Union[str, int]]]', *, multi_games: 'bool' = False, fetcher: 'Optional[Any]' = None, return_as_pandas: 'bool' = False, errors: "Literal['raise', 'skip']" = 'raise') -> "Union['pl.DataFrame', 'pd.DataFrame']"`
+`ncaa_wbb_box_scores(game_ids: 'str | int | Iterable[str | int]', *, multi_games: 'bool' = False, fetcher: 'Any | None' = None, return_as_pandas: 'bool' = False, errors: "Literal['raise', 'skip']" = 'raise') -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape WBB per-player box scores (wbigballR `get_box_scores`/`scrape_box`).
 
@@ -1149,9 +1149,9 @@ markup no longer ships).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_ids` | `Union[str, int, Iterable[Union[str, int]]]` |  | NCAA contest ids; `None`/NaN entries are dropped. |
+| `game_ids` | `str \| int \| Iterable[str \| int]` |  | NCAA contest ids; `None`/NaN entries are dropped. |
 | `multi_games` | `bool` | `False` | Aggregate per player across all games (fixed grouping on player/clean_name/team). |
-| `fetcher` | `Optional[Any]` | `None` | Optional injected fetcher exposing `fetch_game_individual_stats` (tests/offline). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
+| `fetcher` | `Any \| None` | `None` | Optional injected fetcher exposing `fetch_game_individual_stats` (tests/offline). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 | `errors` | `Literal['raise', 'skip']` | `'raise'` | `"raise"` (default) raises `AssetFetchError` on a failed fetch; `"skip"` skips it and adds a `scrape_status` column (see `~sportsdataverse.mbb.mbb_ncaa_box_stats.ncaa_mbb_box_scores`). |
 

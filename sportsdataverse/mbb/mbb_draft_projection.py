@@ -11,7 +11,7 @@ calls per invocation and skew train/serve).
 
 from __future__ import annotations
 
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -38,7 +38,7 @@ _SCHEMA = {
 }
 
 
-def _load_roster_class(seasons: "list[int]", league: str = "mens") -> pl.DataFrame:
+def _load_roster_class(seasons: list[int], league: str = "mens") -> pl.DataFrame:
     """(player_id, season) -> class/height from the rosters release.
 
     Sufficient for CURRENT-season scoring (active players are on current
@@ -92,7 +92,7 @@ def _load_roster_class(seasons: "list[int]", league: str = "mens") -> pl.DataFra
 
 @overload
 def mbb_draft_projection(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: Literal[False] = False,
@@ -101,7 +101,7 @@ def mbb_draft_projection(
 
 @overload
 def mbb_draft_projection(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: Literal[True],
@@ -109,11 +109,11 @@ def mbb_draft_projection(
 
 
 def mbb_draft_projection(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Draft probability, projected pick, and pro tier per player-season.
 
     ``draft_prob`` is the probability of being selected in the draft

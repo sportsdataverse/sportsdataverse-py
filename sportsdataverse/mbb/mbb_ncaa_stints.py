@@ -137,7 +137,8 @@ import re
 import unicodedata
 from dataclasses import dataclass, field, replace
 from datetime import timedelta
-from typing import TYPE_CHECKING, Iterable, Optional, Sequence, Union
+from typing import TYPE_CHECKING, Union
+from collections.abc import Iterable, Sequence
 
 from sportsdataverse.mbb.mbb_ncaa_data_quality import (
     ParseError,
@@ -323,7 +324,7 @@ def _name_filter(candidate: str) -> bool:
     )
 
 
-def build_player_code(in_name: str, team: Optional[TeamId]) -> PlayerCodeId:
+def build_player_code(in_name: str, team: TeamId | None) -> PlayerCodeId:
     """Build a short player code from a name, in any of the NCAA formats.
 
     The code is a compact ``FirstInitials + [Middle] + Lastname`` string
@@ -479,7 +480,7 @@ def name_in_v0_box_format(v1_name: str) -> str:
     return f"{last}, {first}"
 
 
-def sides_from_box(box_lineup: "LineupEvent") -> "tuple[Optional[str], Optional[str]]":
+def sides_from_box(box_lineup: LineupEvent) -> tuple[str | None, str | None]:
     """``(home_team, away_team)`` implied by an already-resolved box lineup.
 
     Lets the play-by-play and shot parsers reuse the pairing `get_box_lineup`
@@ -524,9 +525,9 @@ def parse_team_name(
     teams: list[str],
     target_team: TeamId,
     year: Year,
-    home_team: Optional[str] = None,
-    away_team: Optional[str] = None,
-) -> Union[tuple[str, str, bool], ParseError]:
+    home_team: str | None = None,
+    away_team: str | None = None,
+) -> tuple[str, str, bool] | ParseError:
     """Match the two team-title strings against the target team.
 
     Strips an optional ``#N `` seed prefix and trailing `` (W-L)`` record
@@ -626,7 +627,7 @@ class SubInEvent:
     score: Score
     player_name: str
 
-    def with_min(self, new_min: float) -> "SubInEvent":
+    def with_min(self, new_min: float) -> SubInEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -645,7 +646,7 @@ class SubOutEvent:
     score: Score
     player_name: str
 
-    def with_min(self, new_min: float) -> "SubOutEvent":
+    def with_min(self, new_min: float) -> SubOutEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -671,7 +672,7 @@ class OtherTeamEvent:
         constructor field."""
         return True
 
-    def with_min(self, new_min: float) -> "OtherTeamEvent":
+    def with_min(self, new_min: float) -> OtherTeamEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -696,7 +697,7 @@ class OtherOpponentEvent:
         constructor field."""
         return False
 
-    def with_min(self, new_min: float) -> "OtherOpponentEvent":
+    def with_min(self, new_min: float) -> OtherOpponentEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -714,7 +715,7 @@ class GameBreakEvent:
     min: float
     score: Score
 
-    def with_min(self, new_min: float) -> "GameBreakEvent":
+    def with_min(self, new_min: float) -> GameBreakEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -731,7 +732,7 @@ class GameEndEvent:
     min: float
     score: Score
 
-    def with_min(self, new_min: float) -> "GameEndEvent":
+    def with_min(self, new_min: float) -> GameEndEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -775,9 +776,9 @@ class LineupBuildingState:
     """
 
     curr: LineupEvent
-    tidy_ctx: "TidyPlayerContext"
+    tidy_ctx: TidyPlayerContext
     prev: list[LineupEvent] = field(default_factory=list)
-    old_format: Optional[bool] = None
+    old_format: bool | None = None
 
     def build(self) -> list[LineupEvent]:
         """The full chronological lineup-event list (``(curr :: prev).reverse``)."""
@@ -828,7 +829,7 @@ class LineupBuildingState:
             min - self.curr.end_min > SUB_SAFETY_DELTA_MINS
         )
 
-    def with_player_in(self, player_name: str) -> "LineupBuildingState":
+    def with_player_in(self, player_name: str) -> LineupBuildingState:
         """Prepend a new "subbed in" player code onto :attr:`curr`."""
         return replace(
             self,
@@ -838,7 +839,7 @@ class LineupBuildingState:
             ),
         )
 
-    def with_player_out(self, player_name: str) -> "LineupBuildingState":
+    def with_player_out(self, player_name: str) -> LineupBuildingState:
         """Prepend a new "subbed out" player code onto :attr:`curr`."""
         return replace(
             self,
@@ -848,14 +849,14 @@ class LineupBuildingState:
             ),
         )
 
-    def with_latest_score(self, score: Score) -> "LineupBuildingState":
+    def with_latest_score(self, score: Score) -> LineupBuildingState:
         """Update :attr:`curr`'s running end-of-event score."""
         return replace(
             self,
             curr=replace(self.curr, score_info=replace(self.curr.score_info, end=score)),
         )
 
-    def with_team_event(self, min: float, event_string: str) -> "LineupBuildingState":
+    def with_team_event(self, min: float, event_string: str) -> LineupBuildingState:
         """Append a team-side raw event and bump ``end_min``."""
         return replace(
             self,
@@ -866,7 +867,7 @@ class LineupBuildingState:
             ),
         )
 
-    def with_opponent_event(self, min: float, event_string: str) -> "LineupBuildingState":
+    def with_opponent_event(self, min: float, event_string: str) -> LineupBuildingState:
         """Append an opponent-side raw event and bump ``end_min``."""
         return replace(
             self,
@@ -957,8 +958,8 @@ def reorder_and_reverse(reversed_partial_events: Iterable[PlayByPlayEvent]) -> l
 
         @dataclass
         class _State:
-            sub_score: Optional[Score]
-            direction_team: Optional[bool]
+            sub_score: Score | None
+            direction_team: bool | None
             group_1: list[PlayByPlayEvent]
             group_2: list[PlayByPlayEvent]
 
@@ -1186,7 +1187,7 @@ def build_new_player_list(curr: LineupEvent, prev: LineupEvent) -> list[PlayerCo
     return sorted(new_player_list, key=lambda p: p.code)
 
 
-def _code(name: str, box_lineup: "Optional[LineupEvent]", team: "Optional[TeamId]") -> PlayerCodeId:
+def _code(name: str, box_lineup: LineupEvent | None, team: TeamId | None) -> PlayerCodeId:
     """Roster-resolved code when a box lineup is available, else derived.
 
     `_new_lineup_event` is reachable without a roster in tests, so the
@@ -1205,9 +1206,9 @@ def _code(name: str, box_lineup: "Optional[LineupEvent]", team: "Optional[TeamId
 
 def _new_lineup_event(
     prev: LineupEvent,
-    in_name: Optional[str] = None,
-    out_name: Optional[str] = None,
-    box_lineup: Optional[LineupEvent] = None,
+    in_name: str | None = None,
+    out_name: str | None = None,
+    box_lineup: LineupEvent | None = None,
 ) -> LineupEvent:
     """Creates an "empty" new lineup following ``prev``.
     ``prev`` is expected to have already been through :func:`_complete_lineup`.
@@ -1363,7 +1364,7 @@ def build_partial_lineup_list(
     state = LineupBuildingState(curr=starters_only, tidy_ctx=tidy_ctx)
     partial_events = reorder_and_reverse(reversed_partial_events)
 
-    def _is_old_format(p: str, s: LineupBuildingState) -> Optional[bool]:
+    def _is_old_format(p: str, s: LineupBuildingState) -> bool | None:
         """Latches on the FIRST sub name seen -- all-caps means old format."""
         if s.old_format is None:
             return not any(ch.islower() for ch in p)

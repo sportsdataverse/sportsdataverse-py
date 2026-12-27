@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import functools
 import re
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Union
 from urllib.parse import urlsplit
 
 import pandas as pd
@@ -55,13 +55,13 @@ __all__ = ["GAME_TYPES", "shl_player_crosswalk", "shl_ssgt_uuid"]
 
 BASE = "https://www.shl.se/api"
 #: Game type codes layout-info lists (``playin`` exists from 2023/24).
-GAME_TYPES: Tuple[str, ...] = ("regular", "playoff", "qualdown", "playin")
+GAME_TYPES: tuple[str, ...] = ("regular", "playoff", "qualdown", "playin")
 #: stats-info page size; without it the API serves 50 rows and says 50 is the total.
 STATS_COUNT = 1000
 
 _ERROR_KEYS = frozenset({"error", "errors", "message", "code", "detail", "status", "statusCode"})
 # Route (path below /api, ids as [^/]+) -> pluck path of the rows that must be present.
-_ROWS: Dict[str, str] = {
+_ROWS: dict[str, str] = {
     r"/sports-v2/season-series-game-types-filter": "season[]",
     r"/statistics-v2/layout-info": "[].originalSeasonSeriesGameTypeTeams[]",  # pluck has no "either key"
     r"/sports-v2/game-schedule": "gameInfo[]",
@@ -91,7 +91,7 @@ _ROWS: Dict[str, str] = {
 }
 # Route -> (pluck path of the field that must echo the request, where the requested id is):
 # "path" = the last path segment, "ssgt" = the ssgt this call resolved, "playerUuid" = that param.
-_SCOPE: Dict[str, Tuple[str, str]] = {
+_SCOPE: dict[str, tuple[str, str]] = {
     r"/sports-v2/game-schedule": ("gameInfo[].ssgtUuid", "ssgt"),
     r"/sports-v2/game-info/[^/]+": ("gameInfo.gameUuid", "path"),
     r"/sports-v2/teams/[^/]+": ("uuid", "path"),
@@ -116,17 +116,17 @@ _SEASON_ROUTES = frozenset(
 )
 
 
-def _route(url: str, table: Dict[str, Any]) -> Optional[str]:
+def _route(url: str, table: dict[str, Any]) -> str | None:
     """The ``table`` key whose pattern matches ``url``'s path below ``/api``."""
     path = urlsplit(url).path.split("/api", 1)[-1].rstrip("/")
     return next((k for k in table if re.fullmatch(k, path)), None)
 
 
-def _pluck(body: Any, path: str) -> List[Any]:
+def _pluck(body: Any, path: str) -> list[Any]:
     """Values at a dotted path: ``[]`` walks a list, ``*`` a map's values, ``""`` = the body; nulls skipped."""
     cur = [body]
     for part in [p for p in re.split(r"\.|(?=\[\])", path) if p]:
-        nxt: List[Any] = []
+        nxt: list[Any] = []
         for c in cur:
             if part == "[]":
                 nxt += c if isinstance(c, list) else []
@@ -152,7 +152,7 @@ def _transport(url: str, **kwargs: Any) -> Any:
     return resp
 
 
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Any:
+def _fetch(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> Any:
     clean = {k: v for k, v in (params or {}).items() if v is not None}
     return _rt._download_json(_transport, url, params=clean, **kwargs)
 
@@ -162,11 +162,11 @@ def _fetch(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> 
 
 @functools.lru_cache(maxsize=1)
 @_rt._no_content_is_unknown  # a lookup (layout-info): its 204 is unknown, never a cached {} (R4.1b-d-8)
-def _directory() -> Tuple[Dict[Tuple[int, str], Dict[str, str]], str]:
+def _directory() -> tuple[dict[tuple[int, str], dict[str, str]], str]:
     """``({(END season, game type): uuids}, active ssgt)`` from one layout-info call (cached)."""
     raw = _fetch(f"{BASE}/statistics-v2/layout-info")
     body = raw[0] if isinstance(raw, list) and raw and isinstance(raw[0], dict) else {}
-    out: Dict[Tuple[int, str], Dict[str, str]] = {}
+    out: dict[tuple[int, str], dict[str, str]] = {}
     for s in _ssgts(body):
         if not isinstance(s, dict):
             continue
@@ -185,7 +185,7 @@ def _directory() -> Tuple[Dict[Tuple[int, str], Dict[str, str]], str]:
     return out, active
 
 
-def _resolve(season: Any, game_type: Any) -> Dict[str, str]:
+def _resolve(season: Any, game_type: Any) -> dict[str, str]:
     """The uuids of (END-year ``season``, ``game_type``); ``NoDataError`` when layout-info has none."""
     gtype = str(game_type or "regular")
     try:
@@ -237,7 +237,7 @@ def shl_ssgt_uuid(season: int, game_type: str = "regular") -> str:
     return _resolve(season, game_type)["ssgt"]
 
 
-def _map_query(route: str, params: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str]]:
+def _map_query(route: str, params: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
     """Rewrite the wrappers' ``season`` / ``gameType`` into the provider's keys; also return the ssgt."""
     q = dict(params)
     if route == r"/statistics-v2/athlete/playerProfile_seasonGameLog":
@@ -268,7 +268,7 @@ def _map_query(route: str, params: Dict[str, Any]) -> Tuple[Dict[str, Any], Opti
 # --------------------------------------------------------------------------- answer checks
 
 
-def _check(url: str, route: Optional[str], raw: Any, query: Dict[str, Any], ssgt: Optional[str]) -> None:
+def _check(url: str, route: str | None, raw: Any, query: dict[str, Any], ssgt: str | None) -> None:
     where = _rt._where(url)
     if isinstance(raw, dict) and raw and set(raw) <= _ERROR_KEYS:
         raise AssetFetchError(f"{where} answered an error envelope {sorted(raw)}")
@@ -289,7 +289,7 @@ def _check(url: str, route: Optional[str], raw: Any, query: Dict[str, Any], ssgt
     if scope is None:
         return
     field, source = scope
-    expected: Optional[str]
+    expected: str | None
     if source == "path":
         expected = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
     else:
@@ -305,7 +305,7 @@ def _check(url: str, route: Optional[str], raw: Any, query: Dict[str, Any], ssgt
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET an SHL route: map the season, fetch politely, then refuse an unusable answer.
 
     Args:

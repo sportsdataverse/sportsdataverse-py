@@ -57,7 +57,7 @@ every overtime period as period 5 gets (``ponytail``: no overtime number, no rul
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -150,7 +150,7 @@ def _f(x: npt.ArrayLike) -> np.ndarray:
     return np.asarray(x, dtype=float)
 
 
-def ot_first_team(columns: Any, keys: Optional[list[str]] = None) -> pl.Expr:
+def ot_first_team(columns: Any, keys: list[str] | None = None) -> pl.Expr:
     """The team with the first possession of each overtime period (null in regulation).
 
     It is the team of the period's first row that is a play (not a :data:`NOT_A_SNAP` row) and has a
@@ -172,7 +172,7 @@ def ot_first_team(columns: Any, keys: Optional[list[str]] = None) -> pl.Expr:
     return pl.col("start.pos_team.id").filter(play).first().over(keys)
 
 
-def ot_first_scored(columns: Any, keys: Optional[list[str]] = None, inclusive: bool = False) -> pl.Expr:
+def ot_first_scored(columns: Any, keys: list[str] | None = None, inclusive: bool = False) -> pl.Expr:
     """Whether the first team of the overtime period has scored on an earlier row of it (False in regulation).
 
     A touchdown (any ``type.text`` naming one) or a ``Field Goal Good`` filed under
@@ -233,7 +233,7 @@ def ot_forced_two_point(season: npt.ArrayLike, period: npt.ArrayLike) -> np.ndar
     return np.asarray(p - 4 >= cut, dtype=bool)
 
 
-def tie_value(spread: Optional[npt.ArrayLike] = None, n: Optional[int] = None) -> np.ndarray:
+def tie_value(spread: npt.ArrayLike | None = None, n: int | None = None) -> np.ndarray:
     """P(win | the game reaches overtime) for the team whose pregame spread is given.
 
     ``None`` (the spread-free model) or a null spread is a coin flip.
@@ -249,7 +249,7 @@ def reach_overtime_prob(X: pd.DataFrame) -> np.ndarray:
     return np.asarray(_q_model().predict(DMatrix(X[_params()["features"]].astype(float))), dtype=float)
 
 
-def infer_second_possession(second: Optional[npt.ArrayLike], diff: npt.ArrayLike) -> np.ndarray:
+def infer_second_possession(second: npt.ArrayLike | None, diff: npt.ArrayLike) -> np.ndarray:
     """Whether the team with the ball is second in its overtime period.
 
     Known values pass through; unknown ones (null, or no column at all) fall back
@@ -263,7 +263,7 @@ def infer_second_possession(second: Optional[npt.ArrayLike], diff: npt.ArrayLike
 
 
 def drive_design(
-    ytg: npt.ArrayLike, down: npt.ArrayLike, distance: npt.ArrayLike, spread: Optional[npt.ArrayLike] = None
+    ytg: npt.ArrayLike, down: npt.ArrayLike, distance: npt.ArrayLike, spread: npt.ArrayLike | None = None
 ) -> np.ndarray:
     """The overtime drive model's design matrix (:data:`DRIVE_DESIGN_COLUMNS`), shared with the fit.
 
@@ -281,7 +281,7 @@ def drive_design(
 
 
 def _drive_probs(
-    ytg: npt.ArrayLike, down: npt.ArrayLike, distance: npt.ArrayLike, spread: Optional[npt.ArrayLike] = None
+    ytg: npt.ArrayLike, down: npt.ArrayLike, distance: npt.ArrayLike, spread: npt.ArrayLike | None = None
 ) -> np.ndarray:
     """(n, 3) P(touchdown, field goal, no score) for the current overtime drive."""
     p = _params()
@@ -380,12 +380,12 @@ def _g(margin: np.ndarray, tie: Any) -> np.ndarray:
     return np.asarray(np.where(np.isnan(margin), np.nan, v), dtype=float)
 
 
-def _forced(forced: Optional[npt.ArrayLike]) -> Any:
+def _forced(forced: npt.ArrayLike | None) -> bool | npt.NDArray[np.bool_]:
     """The per-row forced-two-point flag, ``False`` (the kick is allowed) when not given."""
     return False if forced is None else np.asarray(forced, dtype=bool)
 
 
-def _after_td(margin: np.ndarray, tie: Any, forced: Optional[npt.ArrayLike] = None) -> np.ndarray:
+def _after_td(margin: np.ndarray, tie: Any, forced: npt.ArrayLike | None = None) -> np.ndarray:
     """Second team's touchdown at ``margin`` (six counted): the better of kick and go for two,
     or the two-point try where the period forces it."""
     p = _params()
@@ -394,7 +394,7 @@ def _after_td(margin: np.ndarray, tie: Any, forced: Optional[npt.ArrayLike] = No
     return np.asarray(np.where(_forced(forced), two, np.maximum(kick, two)), dtype=float)
 
 
-def _answer(need: np.ndarray, tie_other: Any, forced: Optional[npt.ArrayLike] = None) -> np.ndarray:
+def _answer(need: np.ndarray, tie_other: Any, forced: npt.ArrayLike | None = None) -> np.ndarray:
     """The other team's win probability, second in the period, from its 25 at ``need``."""
     need, tie_other = np.broadcast_arrays(_f(need), _f(tie_other))
     s = _spread_of(tie_other).ravel()
@@ -408,7 +408,7 @@ def _answer(need: np.ndarray, tie_other: Any, forced: Optional[npt.ArrayLike] = 
 
 
 def ot_possession_over_wp(
-    margin: npt.ArrayLike, tie: npt.ArrayLike, second: npt.ArrayLike, forced: Optional[npt.ArrayLike] = None
+    margin: npt.ArrayLike, tie: npt.ArrayLike, second: npt.ArrayLike, forced: npt.ArrayLike | None = None
 ) -> np.ndarray:
     """Win probability when the possession has just ended at ``margin`` (points counted).
 
@@ -439,7 +439,7 @@ def ot_shootout_attempt_wp(margin: npt.ArrayLike, tie: npt.ArrayLike, second: np
 
 
 def ot_touchdown_wp(
-    margin: npt.ArrayLike, tie: npt.ArrayLike, second: npt.ArrayLike, forced: Optional[npt.ArrayLike] = None
+    margin: npt.ArrayLike, tie: npt.ArrayLike, second: npt.ArrayLike, forced: npt.ArrayLike | None = None
 ) -> np.ndarray:
     """Win probability right after a touchdown, ``margin`` being the margin before it.
 
@@ -464,8 +464,8 @@ def ot_live_wp(
     ytg: npt.ArrayLike,
     tie: npt.ArrayLike,
     second: npt.ArrayLike,
-    forced: Optional[npt.ArrayLike] = None,
-    first_scored: Optional[npt.ArrayLike] = None,
+    forced: npt.ArrayLike | None = None,
+    first_scored: npt.ArrayLike | None = None,
 ) -> np.ndarray:
     """Win probability of the team with the ball at a live overtime snap.
 
@@ -489,7 +489,7 @@ def ot_live_wp(
 
 
 def ot_state_impossible(
-    margin: npt.ArrayLike, second: npt.ArrayLike, first_scored: Optional[npt.ArrayLike] = None
+    margin: npt.ArrayLike, second: npt.ArrayLike, first_scored: npt.ArrayLike | None = None
 ) -> np.ndarray:
     """Live overtime snaps whose margin the possession order can't have.
 
@@ -541,9 +541,9 @@ def regulation_final_wp(
 def adjust_wp(
     wp: npt.ArrayLike,
     X: Any,
-    second: Optional[npt.ArrayLike] = None,
-    forced: Optional[npt.ArrayLike] = None,
-    first_scored: Optional[npt.ArrayLike] = None,
+    second: npt.ArrayLike | None = None,
+    forced: npt.ArrayLike | None = None,
+    first_scored: npt.ArrayLike | None = None,
 ) -> np.ndarray:
     """Turn a regulation booster's output into P(win | state).
 
