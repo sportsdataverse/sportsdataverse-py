@@ -419,13 +419,21 @@ def test_a_player_page_without_a_club_or_a_career(site):
     assert (bio["team_id"], bio["team"], bio["birth_year"], bio["height_cm"]) == (None, None, None, 195)
     assert hb.hunbasket_player_career(**args).equals(career)
     tabs, table = page.index('<div class="player-tabs">'), page.index("<table")
-    # an empty tab box below the season's tables, or no table at all
-    for body in (page[:tabs] + '<div class="player-tabs"></div></body></html>', page[:table] + "</body></html>"):
+    # an empty tab box below the season's tables, or no table at all, also with the career's first heading in a headline
+    news = "<h3>Szezon előtti interjú</h3></body></html>"
+    empty = page[:tabs] + '<div class="player-tabs"></div>'
+    for body in (empty + "</body></html>", page[:table] + "</body></html>", empty + news, page[:table] + news):
         site.pages[path] = body
         assert hb.hunbasket_player(**args).height == 1
         assert hb.hunbasket_player_career(**args).is_empty()
     # a page that is cut off, one without the tab box, and one whose tabs have other ids
     for body in (page[:table], page[:tabs], page[:tabs] + "</body></html>", page.replace('id="tab-', 'id="')):
+        site.pages[path] = body
+        with pytest.raises(AssetFetchError, match="career tabs changed"):
+            hb.hunbasket_player_career(**args)
+    # a career in another form is a changed page, not a player without a career
+    other = re.sub(r"<(/?)(?:table|tr|td|th)\b", r"<\1div", page.replace("player-tabs", "x").replace('"tab-', '"x-'))
+    for body in (other, other.replace("Szezon", "Idény"), re.sub("season-col|mode-sum", "y", other)):
         site.pages[path] = body
         with pytest.raises(AssetFetchError, match="career tabs changed"):
             hb.hunbasket_player_career(**args)
