@@ -28,8 +28,9 @@ chance is yours to bring, such as the one `pwhl_predict_games` gives.
 
 ## What goes in
 
-The score, the time left, the difference in skaters, whether either goalie is pulled, and the pregame chance, which counts
-for less as the game goes on. The weights are the NHL model's, fitted on 15,956 NHL games from 2011 to 2024.
+The score, the time left, the difference in skaters, whether either goalie is pulled, and the pregame chance. That
+last one counts for less as regulation runs out, then for a small fixed amount in overtime. The weights are the NHL
+model's, fitted on 15,956 NHL games from 2011 to 2024.
 
 ## How it was chosen
 
@@ -73,8 +74,8 @@ The refit held close to the NHL's, the best in the first table, scored 0.517 her
   too bold or too cautious.
 - **Home teams did better than it says.** Averaged over plays it gave the home team 58.5%, and 60.6% of plays came in
   games the home team won. That is inside what chance allows.
-- **Overtime is the weak spot.** There it said 51%, and 59% of the plays came in games the home team won. That is 663
-  plays from a few games, too few to correct for.
+- **Overtime and shootouts are the weak spot.** There it said 51%, and 59% of the plays came in games the home team won.
+  That is 663 plays from a few games, too few to correct for.
 - **A shootout scores as tied overtime.** The last row of a shootout game is not 0 or 1.
 - The two seasons it was scored on are now used up. The next test is on games after December 23, 2026.
 

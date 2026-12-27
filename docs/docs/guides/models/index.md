@@ -32,8 +32,9 @@ or says so where the script is lost.
 - **Log loss.** The same idea, but a confident miss costs far more. Lower is better, and always saying 50% scores 0.693.
 - **Calibration slope.** 1 means the probabilities are as spread out as they should be. Below 1 they are too
   confident, above 1 too cautious.
-- **95% range.** Where the difference would likely land if the games had fallen differently. It comes from drawing whole
-  games or whole seasons again, because the plays of one game rise and fall together. A range that includes zero is a
+- **95% range.** Where the difference would likely land if the games had fallen differently. The plays of one game rise and
+  fall together, so it is worked out from whole games or whole seasons, never from single plays. Most pages draw those
+  again at random. The possession value page uses the spread of the per-game differences. A range that includes zero is a
   tie. The MLB page uses 80% ranges.
 
 Seasons are named by the year they end, so 2026 is 2025-26. A WNBA or MLB season is its calendar year.

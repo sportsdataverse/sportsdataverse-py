@@ -57,7 +57,8 @@ only the seven parts the total keeps, they miss by 19.4. Pitching and fielding m
 construction, so this really tests the batting side.
 
 **2. It has to predict: failed.** Take the players who stayed with their club, add up last season's value for that club,
-and predict the club's wins. Then compare with a prediction from last season's run difference alone.
+and predict the club's wins. Then compare with a prediction from last season's run difference alone. Who stayed is read
+from the season being predicted, late arrivals included, so the test uses something you wouldn't know in spring.
 
 | Prediction | Typical miss, in wins |
 |---|---|
@@ -100,8 +101,8 @@ total, because the same seasons picked the parts.
   average.
 - **There is no fielding before 2015.** For those seasons the fielding columns are 0, meaning not measured, and the
   totals have names ending in `_no_fielding`. They don't belong in one list with later ones.
-- **The 80% range on a player's wins** comes from drawing that player's games again. It doesn't cover the fitted constants
-  or the fielding model.
+- **The 80% range on a player's wins** comes from how much that player's runs vary from game to game, assuming a bell
+  curve. It doesn't cover the fitted constants or the fielding model.
 
 ## Where it comes from
 
