@@ -132,7 +132,7 @@ they logically precede/follow.
 Groups consecutive events sharing the same `min` into a block (the
 input arrives in descending/reverse-chronological order, so blocks are
 discovered and internally accumulated in reverse too), then -- for any
-block containing a sub -- reorders it via `inner_sort`: events
+block containing a sub -- reorders it via `_order_minute`: events
 referencing a subbed-OUT player (or scoring no higher than the sub) land
 in a pre-sub group, the subs themselves come next (in ascending-score
 order), and events referencing a subbed-IN player (or scoring higher

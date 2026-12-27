@@ -21,6 +21,7 @@ def test_scheduled_failure_and_shard_identity():
     assert not result["missing_artifacts"] and not result["missing_cases"] and not result["problems"]
     del reports[1]
     missing = audit_nightly(run, jobs, reports, registry, 12)
+    assert missing["missing_by_job"] == {"mutation registry (2/12)": 1}
     assert missing["missing_cases"] == ["cfb-fumble-teams-kicker"]
     assert missing["missing_artifacts"] == ["mutation-nightly-1-1"]
     assert missing["uab"] is None and not missing["not_killed"]

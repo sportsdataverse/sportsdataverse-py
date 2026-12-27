@@ -508,7 +508,7 @@ One row per player: `player_id` (Int64), `first_name`, `last_name`, `toi_seconds
 
 ### ohl_schedule {#ohl_schedule}
 
-`ohl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ohl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 OHL schedule — one row per game of one season.
 

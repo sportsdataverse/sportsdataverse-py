@@ -41,6 +41,7 @@ def test_missing_week_cannot_reuse_local_reports(tmp_path: Path):
     assert "unverified" in result["runs"][0]
     assert all(not row["reports"] and not row["review_eligible"] for row in result["sources"].values())
 
+    assert not result["missing_detail_runs"]  # No aggregate to audit.
     assert result["unverified_runs"] == [50892489224]
     assert result["verified_reports"] == 0 and not result["all_artifacts_verified"]
     assert all(row["weeks_short"] == 4 for row in result["sources"].values())
@@ -157,6 +158,7 @@ def test_optional_archive_io_failure_keeps_aggregate(tmp_path: Path, monkeypatch
         monkeypatch.setattr(box_history, "_retain", fail_optional)
         result = collect([run], Audit(), tmp_path)
         assert result["verified_reports"] == 1 and result["verified_details"] == 0
+        assert result["missing_detail_runs"] == [result["runs"][0]["run"]]
         assert result["runs"][0]["details_unverified"] == "detail write failed"
         assert (tmp_path / result["runs"][0]["report"]).read_bytes() == capture
         assert not any(r["review_eligible"] for r in result["sources"].values())

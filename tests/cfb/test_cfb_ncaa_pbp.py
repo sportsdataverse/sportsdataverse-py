@@ -35,6 +35,24 @@ def _df() -> pl.DataFrame:
     return parse_cfb_ncaa_pbp(GAME.read_text(encoding="utf-8"), contest_id="5362535")
 
 
+@pytest.mark.parametrize(
+    ("text", "complete"),
+    [
+        # ESPN play IDs 400869336101849907, 401249031102868503 and
+        # 401249031102895002 in the college release audit. The fourth
+        # disputed play repeats the same incomplete-pass description.
+        ("- 15 pass complete to - 25 for a loss of 2 yards to the BalSt 48", True),
+        ("- 1q pass incomplete", False),
+        ("- 1q pass complete to Nolan Givan for a loss of 12 yards to the ColSt 31", True),
+    ],
+)
+def test_missing_passer_cannot_be_inferred_from_the_pass_result(text: str, complete: bool) -> None:
+    play = _decompose_play_text(text)
+    assert play["play_type"] == "pass"
+    assert play["pass_complete"] is complete
+    assert play["passer"] is None
+
+
 def test_returns_documented_schema() -> None:
     df = _df()
     assert df.columns == list(PBP_SCHEMA.keys())

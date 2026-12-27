@@ -483,6 +483,75 @@ def _team_name(value: Any) -> str | None:
     return value if isinstance(value, str) else None
 
 
+_PlayerIndex = dict[str, tuple[str, str]]
+_TeamIndex = dict[str, dict[str, str | None]]
+
+
+def _lineup_match(player: dict[str, Any], names: _PlayerIndex, codes: _PlayerIndex) -> tuple[str, str] | None:
+    """Prefer the game-scoped code. Only fall back to an unambiguous display name."""
+    code = player.get("code")
+    if code and code in codes:
+        return codes[code]
+    identity = player.get("id")
+    display = identity.get("name") if isinstance(identity, dict) else None
+    return names.get(_key_name(display)) if display else None
+
+
+def _stamp_lineups(
+    lineups: list[dict], teams: _TeamIndex, names: _PlayerIndex, codes: _PlayerIndex, stats: dict[str, int]
+) -> None:
+    for lineup in lineups:
+        for side in LINEUP_TEAM_COLUMNS:
+            side_name = _team_name(lineup.get(side))
+            team_hit = teams.get(side_name) if side_name else None
+            for key in _TEAM_ID_KEYS:
+                lineup[f"{side}_{key}"] = team_hit[key] if team_hit else None
+            if side_name:
+                stats["team_total"] += 1
+                stats["team_hit" if team_hit else "team_miss"] += 1
+        for slot in ("players", "players_in", "players_out"):
+            for player in lineup.get(slot) or []:
+                if not isinstance(player, dict):
+                    continue
+                hit = _lineup_match(player, names, codes)
+                player["ncaa_id"] = hit[0] if hit else None
+                stats["player_total"] += 1
+                stats["player_hit" if hit else "player_miss"] += 1
+
+
+def _stamp_shots(shots: list[dict], teams: _TeamIndex, codes: _PlayerIndex, stats: dict[str, int]) -> None:
+    """Shots store a name under team_id and use a code without name fallback."""
+    for row in shots:
+        team = row.get("team_id")
+        team_hit = teams.get(team) if team is not None else None
+        for key in _TEAM_ID_KEYS:
+            row[key] = team_hit[key] if team_hit else None
+        if team:
+            stats["team_total"] += 1
+            stats["team_hit" if team_hit else "team_miss"] += 1
+        code = row.get("shooter_id")
+        player_hit = codes.get(code) if code else None
+        row[_SHOTS_PLAYER_KEYS[0]] = player_hit[0] if player_hit else None
+        row[_SHOTS_PLAYER_KEYS[1]] = player_hit[1] if player_hit else None
+        if code:
+            stats["player_total"] += 1
+            stats["player_hit" if player_hit else "player_miss"] += 1
+
+
+def _stamp_game_rows(parsed: dict[str, Any], teams: _TeamIndex, names: _PlayerIndex, stats: dict[str, int]) -> None:
+    for family, columns in TEAM_COLUMNS.items():
+        if family == "shots":
+            continue
+        for row in parsed.get(family) or []:
+            for column in columns:
+                _stamp_team(row, column, teams, stats)
+
+    for family, specs in PLAYER_COLUMNS.items():
+        for row in parsed.get(family) or []:
+            for name_column, id_column, readable_column in specs:
+                _stamp_player(row, name_column, id_column, readable_column, names, stats)
+
+
 def enrich_parsed(
     parsed: dict[str, Any],
     *,
@@ -544,56 +613,9 @@ def enrich_parsed(
         "player_miss": 0,
     }
 
-    for family, columns in TEAM_COLUMNS.items():
-        for row in parsed.get(family) or []:
-            for column in columns:
-                if family == "shots":
-                    hit = teams.get(row.get(column))
-                    for key in _TEAM_ID_KEYS:
-                        row[key] = hit[key] if hit else None
-                    if row.get(column):
-                        stats["team_total"] += 1
-                        stats["team_hit" if hit else "team_miss"] += 1
-                else:
-                    _stamp_team(row, column, teams, stats)
-
-    for family, specs in PLAYER_COLUMNS.items():
-        for row in parsed.get(family) or []:
-            for name_column, id_column, readable_column in specs:
-                _stamp_player(row, name_column, id_column, readable_column, names, stats)
-
-    for row in parsed.get("shots") or []:
-        code = row.get("shooter_id")
-        player_hit = codes.get(code) if code else None
-        row[_SHOTS_PLAYER_KEYS[0]] = player_hit[0] if player_hit else None
-        row[_SHOTS_PLAYER_KEYS[1]] = player_hit[1] if player_hit else None
-        if code:
-            stats["player_total"] += 1
-            stats["player_hit" if player_hit else "player_miss"] += 1
-
-    for lineup in parsed.get("lineups") or []:
-        for side in LINEUP_TEAM_COLUMNS:
-            side_name = _team_name(lineup.get(side))
-            team_hit = teams.get(side_name) if side_name else None
-            for key in _TEAM_ID_KEYS:
-                lineup[f"{side}_{key}"] = team_hit[key] if team_hit else None
-            if _team_name(lineup.get(side)):
-                stats["team_total"] += 1
-                stats["team_hit" if team_hit else "team_miss"] += 1
-        for slot in ("players", "players_in", "players_out"):
-            for player in lineup.get(slot) or []:
-                if not isinstance(player, dict):
-                    continue
-                # `code` first (exact, team-scoped); the display name is the
-                # fallback for a player the roster spells differently.
-                code = player.get("code")
-                player_hit = codes.get(code) if code else None
-                if player_hit is None:
-                    display = (player.get("id") or {}).get("name") if isinstance(player.get("id"), dict) else None
-                    player_hit = names.get(_key_name(display)) if display else None
-                player["ncaa_id"] = player_hit[0] if player_hit else None
-                stats["player_total"] += 1
-                stats["player_hit" if player_hit else "player_miss"] += 1
+    _stamp_game_rows(parsed, teams, names, stats)
+    _stamp_shots(parsed.get("shots") or [], teams, codes, stats)
+    _stamp_lineups(parsed.get("lineups") or [], teams, names, codes, stats)
 
     # The game-level ESPN event id, on every row of every family beside its
     # contest_id. A season with no crosswalk built (or a contest ESPN has no

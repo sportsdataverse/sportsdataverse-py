@@ -258,7 +258,8 @@ _R_RATIO: tuple[str, ...] = (
 
 
 def _build_rename() -> dict[str, str]:
-    base = dict(zip(_R_COUNT + _R_RATIO, _COUNT + _RATIO))
+    # The R and Python stat headers define one positional mapping.
+    base = dict(zip(_R_COUNT + _R_RATIO, _COUNT + _RATIO, strict=True))
     out: dict[str, str] = {
         **{f"P{i}": f"p{i}" for i in range(1, 6)},
         "Team": "team",
@@ -781,7 +782,7 @@ def _team_comb(
     kept: list[tuple[str, ...]] = []
     for combo in itertools.combinations(players, n):
         cs = set(combo)
-        total = math.fsum(m for s, m in zip(sets, mins_vals) if cs <= s)
+        total = math.fsum(m for s, m in zip(sets, mins_vals, strict=True) if cs <= s)
         # get_player_combos.R:50-55 — strictly greater than the threshold.
         if total > min_mins:
             kept.append(combo)
@@ -812,7 +813,7 @@ def _team_comb(
                     (pl.col("d_poss_trans") / pl.col("d_poss")).alias("d_trans_pct"),
                 ]
             ).with_columns([_r_round(pl.col(c), 3).alias(c) for c in num_cols])
-        summed = summed.with_columns([pl.lit(p).alias(name) for p, name in zip(combo, p_out)])
+        summed = summed.with_columns([pl.lit(p).alias(name) for p, name in zip(combo, p_out, strict=True)])
         frames.append(summed.select(p_out + num_cols))
 
     if not frames:
@@ -1082,7 +1083,7 @@ def ncaa_mbb_on_off(
         combo = [((i >> j) & 1) == 0 for j in range(k)]
         mask = pl.Series([all(member[j][r] == combo[j] for j in range(k)) for r in range(len(rows))])
         summed = pl.DataFrame(_fsum_row(data.filter(mask), num_cols))
-        status = " | ".join(f"{p} {'On' if on else 'Off'}" for p, on in zip(plist, combo))
+        status = " | ".join(f"{p} {'On' if on else 'Off'}" for p, on in zip(plist, combo, strict=True))
         frames.append(summed.with_columns(pl.lit(status).alias("status")))
 
     out = pl.concat(frames)

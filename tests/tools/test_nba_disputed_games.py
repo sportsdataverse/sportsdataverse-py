@@ -81,6 +81,38 @@ def test_individual_credits_remain_separate_by_team():
     ]
 
 
+def test_disputed_scorer_audit_keeps_team_keys_and_missing_rows_separate():
+    """An equal player total across two teams must not cancel the disputed credit."""
+    from tools.validation.box_audit import audit
+
+    keys = ["game_id", "team_id", "player_id"]
+    scores = []
+    logs = []
+    for year, ids in GAMES.items():
+        logs.append(pl.read_parquet(CAPTURE / f"player_game_logs_{year}.parquet").select(*keys, "pts"))
+        for gid in ids:
+            for event in scoring_trace(CAPTURE, CAPTURE, year, gid):
+                scores.append((gid, event["team_id"], event["person_id"], event["points"]))
+    actual = pl.DataFrame(scores, schema=[*keys, "pts"], orient="row").group_by(keys).sum()
+    official = pl.concat(logs, how="vertical_relaxed").filter(pl.col("pts") > 0)
+    assert actual.height == official.height == 82
+    rows = audit(actual, official, ["pts"], player=True)
+    assert rows.filter(kind="difference").height == 4
+    assert rows.filter(player_id=36).sort("team_id").select("team_id", "kind").rows() == [
+        (1610612739, "missing_rebuilt_row"),
+        (1610612743, "missing_official_row"),
+    ]
+
+    # The player log includes non-scorers absent from the scoring-event ledger.
+    zero = logs[0].filter(game_id="0029600070", player_id=1002, pts=0)
+    assert zero.height == 1
+    recorded = pl.concat([official, zero], how="vertical_relaxed")
+    changed = audit(actual, recorded, ["pts"], player=True)
+    assert changed.filter(game_id="0029600070", player_id=1002)["kind"].to_list() == ["missing_rebuilt_row"]
+    complete = audit(pl.concat([actual, zero], how="vertical_relaxed"), recorded, ["pts"], player=True)
+    assert complete.sort(keys).equals(rows.sort(keys))
+
+
 def test_v2_missing_basket_cannot_pass_on_equal_final_scores(tmp_path):
     path = CAPTURE / "nba_v2_events.parquet"
     events = pl.read_parquet(path)

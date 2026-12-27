@@ -7,12 +7,56 @@ from typing import TYPE_CHECKING as _TYPE_CHECKING
 from sportsdataverse.hockeytech._family import build_family
 
 if _TYPE_CHECKING:
-    from sportsdataverse.hockeytech._family import _SeasonReader, _StandingsReader
+    from collections.abc import Callable as _Callable
+    from sportsdataverse.hockeytech._family import (
+        _GameReader,
+        _PlayerReader,
+        _RosterReader,
+        _SeasonReader,
+        _SeasonTableReader,
+        _ShotReader,
+        _SummaryReader,
+    )
 
     echl_season_id: _SeasonReader
-    echl_standings: _StandingsReader
+    most_recent_echl_season: _Callable[[], int]
+    echl_schedule: _SeasonTableReader
+    echl_pbp: _GameReader
+    echl_standings: _SeasonTableReader
+    echl_teams: _SeasonTableReader
+    echl_team_roster: _RosterReader
+    echl_player_stats: _PlayerReader
+    echl_leaders: _SeasonTableReader
+    echl_game_summary: _SummaryReader
+    echl_game_shifts: _GameReader
+    echl_player_toi: _GameReader
+    echl_game_corsi: _GameReader
+    echl_shot_value: _ShotReader
+    echl_shooter_games: _ShotReader
+    echl_team_games: _ShotReader
+    echl_goalie_games: _ShotReader
+    echl_arena_adjusted_shots: _ShotReader
 
-    __all__ = ["echl_season_id", "echl_standings"]
+    __all__ = [
+        "echl_arena_adjusted_shots",
+        "echl_game_corsi",
+        "echl_game_shifts",
+        "echl_game_summary",
+        "echl_goalie_games",
+        "echl_leaders",
+        "echl_pbp",
+        "echl_player_stats",
+        "echl_player_toi",
+        "echl_schedule",
+        "echl_season_id",
+        "echl_shooter_games",
+        "echl_shot_value",
+        "echl_standings",
+        "echl_team_games",
+        "echl_team_roster",
+        "echl_teams",
+        "most_recent_echl_season",
+    ]
 else:
     _family = build_family("echl")
     globals().update(_family)

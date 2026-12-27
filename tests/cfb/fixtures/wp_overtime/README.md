@@ -145,3 +145,22 @@ play IDs were found. Eleven games gained the other side or both, including
   score in OT2. In 401754525 the provider swaps field-goal and end-marker
   descriptions. In 401762432 the OT1 tying kick sits under a drive marked
   missed. Neither contradiction supplies another OT2 snap.
+
+`ot2_ncaa_drives.csv` supplements the ESPN ledger with the 20 missing sides.
+The source is `ncaa-mfb-football-raw` at `1028ffb6eadadbe4c22ad52cd15da106695d5b01`.
+Contest IDs match the 2022–25 drive tables in `ncaa-mfb-football-data` at
+`e95e035c0e9eea6805ec6d25010d276bfe10a3ed`. The four mapping columns are
+`game`, `contest_id`, `team_id` (ESPN team from the summary) and `team`
+(the NCAA name checked against the ESPN team). Reproduce the remaining
+columns with the following command and compare the resulting CSV.
+
+```sh
+python -m tools.validation.cfb_overtime_ncaa "$NCAA_RAW/mfb/json" \
+    tests/cfb/fixtures/wp_overtime/ot2_ncaa_drives.csv > check.csv
+```
+
+For contest 6081032 the NCAA team map reverses Texas and Arizona State.
+The fixture keeps both identifiers. The Arizona State drive ended in an
+interception and the Texas drive in a touchdown. The 20 drive records
+corroborate field position and outcomes, but none has a matching play
+in that archive. Never substitute a drive summary for an opening snap.

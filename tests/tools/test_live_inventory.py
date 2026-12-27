@@ -34,4 +34,10 @@ def test_inventory_ids_are_disjoint_and_attempt_scoped(
     with pytest.raises(ValueError, match="extra"):
         compare(mlb, other, reference)
     reference["tests"] = {**mlb["tests"], **other["tests"]}
-    assert compare(mlb, other, reference)["reference_checked"]
+    result = compare(mlb, other, reference)
+    assert result["reference_checked"]
+    assert not result["both_partitions_succeeded"]
+    assert result["run"] == "52132879469"
+    for malformed in (dict(reference, exit_code=False), dict(reference, tests=list(reference["tests"]))):
+        with pytest.raises(ValueError, match="reference"):
+            compare(mlb, other, malformed)

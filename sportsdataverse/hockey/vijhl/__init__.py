@@ -7,12 +7,45 @@ from typing import TYPE_CHECKING as _TYPE_CHECKING
 from sportsdataverse.hockeytech._family import build_family
 
 if _TYPE_CHECKING:
-    from sportsdataverse.hockeytech._family import _SeasonReader, _StandingsReader
+    from collections.abc import Callable as _Callable
+    from sportsdataverse.hockeytech._family import (
+        _GameReader,
+        _PlayerReader,
+        _RosterReader,
+        _SeasonReader,
+        _SeasonTableReader,
+        _SummaryReader,
+    )
 
     vijhl_season_id: _SeasonReader
-    vijhl_standings: _StandingsReader
+    most_recent_vijhl_season: _Callable[[], int]
+    vijhl_schedule: _SeasonTableReader
+    vijhl_pbp: _GameReader
+    vijhl_standings: _SeasonTableReader
+    vijhl_teams: _SeasonTableReader
+    vijhl_team_roster: _RosterReader
+    vijhl_player_stats: _PlayerReader
+    vijhl_leaders: _SeasonTableReader
+    vijhl_game_summary: _SummaryReader
+    vijhl_game_shifts: _GameReader
+    vijhl_player_toi: _GameReader
+    vijhl_game_corsi: _GameReader
 
-    __all__ = ["vijhl_season_id", "vijhl_standings"]
+    __all__ = [
+        "most_recent_vijhl_season",
+        "vijhl_game_corsi",
+        "vijhl_game_shifts",
+        "vijhl_game_summary",
+        "vijhl_leaders",
+        "vijhl_pbp",
+        "vijhl_player_stats",
+        "vijhl_player_toi",
+        "vijhl_schedule",
+        "vijhl_season_id",
+        "vijhl_standings",
+        "vijhl_team_roster",
+        "vijhl_teams",
+    ]
 else:
     _family = build_family("vijhl")
     globals().update(_family)

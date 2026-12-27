@@ -42,7 +42,7 @@ if TYPE_CHECKING:
         @overload
         def __call__(self, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
 
-    class _StandingsReader(Protocol):
+    class _SeasonTableReader(Protocol):
         @overload
         def __call__(
             self, season: int | None = None, season_id: int | None = None, return_as_pandas: Literal[False] = False
@@ -59,6 +59,64 @@ if TYPE_CHECKING:
         def __call__(
             self, season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
         ) -> pl.DataFrame | pd.DataFrame: ...
+
+    class _RosterReader(Protocol):
+        @overload
+        def __call__(
+            self,
+            team_id: int,
+            season: int | None = None,
+            season_id: int | None = None,
+            return_as_pandas: Literal[False] = False,
+        ) -> pl.DataFrame: ...
+        @overload
+        def __call__(
+            self,
+            team_id: int,
+            season: int | None = None,
+            season_id: int | None = None,
+            *,
+            return_as_pandas: Literal[True],
+        ) -> pd.DataFrame: ...
+        @overload
+        def __call__(
+            self, team_id: int, season: int | None, season_id: int | None, return_as_pandas: Literal[True]
+        ) -> pd.DataFrame: ...
+        @overload
+        def __call__(
+            self, team_id: int, season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
+        ) -> pl.DataFrame | pd.DataFrame: ...
+
+    class _GameReader(Protocol):
+        @overload
+        def __call__(self, game_id: int, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+        @overload
+        def __call__(self, game_id: int, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+        @overload
+        def __call__(self, game_id: int, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+    class _PlayerReader(Protocol):
+        @overload
+        def __call__(self, player_id: int, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+        @overload
+        def __call__(self, player_id: int, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+        @overload
+        def __call__(self, player_id: int, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+    class _ShotReader(Protocol):
+        @overload
+        def __call__(
+            self, pbp: pl.DataFrame | pd.DataFrame, *, return_as_pandas: Literal[False] = False
+        ) -> pl.DataFrame: ...
+        @overload
+        def __call__(self, pbp: pl.DataFrame | pd.DataFrame, *, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+        @overload
+        def __call__(
+            self, pbp: pl.DataFrame | pd.DataFrame, *, return_as_pandas: bool
+        ) -> pl.DataFrame | pd.DataFrame: ...
+
+    class _SummaryReader(Protocol):
+        def __call__(self, game_id: int) -> dict[str, Any]: ...
 
 
 # Shared docstring tails for the minted callables (every one goes through hockeytech_api).
@@ -170,7 +228,7 @@ def _shot_tables(league: str, name: str) -> dict[str, Any]:
     """The shot tables of a league whose feed locates every shot on goal; none for the others."""
     from sportsdataverse.hockeytech._shot_model import SHOT_LEAGUES  # lazy: the NHL modules are heavy
 
-    def mint(table: str, doc: str) -> Any:
+    def mint(table: str, doc: str) -> Callable[..., object]:
         def fn(pbp: Any, *, return_as_pandas: bool = False) -> Any:
             from sportsdataverse.hockeytech import _game_tables
 
@@ -187,14 +245,14 @@ def _shot_tables(league: str, name: str) -> dict[str, Any]:
 
 def _game_feeds(
     lg: str, cfg: LeagueConfig, resolve_season: Callable[[int | None, int | None], int]
-) -> tuple[Callable[..., Any], Callable[..., Any]]:
+) -> tuple[Callable[..., pl.DataFrame | pd.DataFrame], Callable[..., Any]]:
     """Bind schedule and play-by-play without fetching a season at import time."""
 
     def _schedule(
         season: Optional[int] = None,
         season_id: Optional[int] = None,
         return_as_pandas: bool = False,
-    ) -> Any:
+    ) -> pl.DataFrame | pd.DataFrame:
         """Schedule — one row per game."""
         sid = resolve_season(season, season_id)
         payload = hockeytech_api(lg, "modulekit", "schedule", {"season_id": sid})
@@ -346,33 +404,10 @@ def _derived_game_readers(lg: str, cfg: LeagueConfig, _pbp: Callable[[int], Any]
     }
 
 
-def build_family(league: str) -> dict[str, Any]:
-    """Return a dict of public callables for *league*.
-
-    All callables are fully independent closures over the single ``league``
-    string; none share mutable state.  The dict is ready to be spread into
-    a module namespace via ``globals().update(...)``.
-
-    Parameters
-    ----------
-    league:
-        HockeyTech league code: ``"ahl"``, ``"ohl"``, ``"whl"``, or
-        ``"qmjhl"``.
-
-    Returns
-    -------
-    dict[str, callable]
-        Keys are the public function names (e.g. ``"ahl_schedule"``). The AHL, OHL, QMJHL and ECHL get five shot tables
-        on top of the thirteen every league has.
-    """
-    from sportsdataverse.hockeytech._leagues import LEAGUES  # lazy to avoid circulars
-
-    cfg = LEAGUES[league]
-    lg = league  # captured in closures
-
-    # ------------------------------------------------------------------
-    # Season helpers
-    # ------------------------------------------------------------------
+def _season_readers(
+    lg: str, cfg: LeagueConfig
+) -> tuple[Callable[[bool], pl.DataFrame | pd.DataFrame], Callable[[], int], Callable[[int | None, int | None], int]]:
+    """Bind season lookup once per league without a network call at registration."""
 
     def _season_id(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
         """All seasons with end-year + game-type labels."""
@@ -414,6 +449,34 @@ def build_family(league: str) -> dict[str, Any]:
         payload = hockeytech_api(lg, "modulekit", "seasons", {})
         return _season_id_from_payload(lg, payload, most_recent_season_yr(P.parse_seasons(payload), lg))
 
+    return _season_id, _most_recent_season, _sid
+
+
+def build_family(league: str) -> dict[str, Any]:
+    """Return a dict of public callables for *league*.
+
+    All callables are fully independent closures over the single ``league``
+    string; none share mutable state.  The dict is ready to be spread into
+    a module namespace via ``globals().update(...)``.
+
+    Parameters
+    ----------
+    league:
+        HockeyTech league code, for example ``"ahl"``, ``"ohl"``, ``"whl"``, or
+        ``"qmjhl"``.
+
+    Returns
+    -------
+    dict[str, callable]
+        Keys are the public function names (e.g. ``"ahl_schedule"``). The AHL, OHL, QMJHL and ECHL get five shot tables
+        on top of the thirteen every league has.
+    """
+    from sportsdataverse.hockeytech._leagues import LEAGUES  # lazy to avoid circulars
+
+    cfg = LEAGUES[league]
+    lg = league  # captured in closures
+
+    _season_id, _most_recent_season, _sid = _season_readers(lg, cfg)
     _schedule, _pbp = _game_feeds(lg, cfg, _sid)
 
     # ------------------------------------------------------------------

@@ -11,12 +11,33 @@ import argparse
 import json
 from collections import Counter
 from pathlib import Path
+from typing import TypedDict
 
 import polars as pl
 
 GAMES = {1997: ("0029600070", "0029600332", "0029600370"), 2004: ("0020300778",)}
 OFF = [f"off_player_{i}" for i in range(1, 6)]
 DEF = [f"def_player_{i}" for i in range(1, 6)]
+
+
+class _ScoringEvent(TypedDict):
+    """A score change aligned across the v2 archive and processed play log."""
+
+    event_num: int
+    period: int
+    points: int
+    order_index: int
+    person_id: int
+    team_id: int
+    possession_number: int
+
+
+class _DisputedCredit(TypedDict):
+    team_id: int
+    person_id: int
+    observed_points: int
+    official_points: int
+    event_numbers: list[int]
 
 
 def _lineup(row: dict, team: int, scorer: int, roster: dict[int, int]) -> bool:
@@ -139,7 +160,7 @@ def inspect_game(directory: Path, year: int, game_id: str) -> dict:
     }
 
 
-def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[dict]:
+def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[_ScoringEvent]:
     """Align score changes rather than event IDs, which differ between the feeds."""
     events = (
         pl.scan_parquet(directory / f"nba_play_by_play_{year}.parquet")
@@ -157,7 +178,7 @@ def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[d
         if total and total != last:
             changes.append(event)
             last = total
-    trace = []
+    trace: list[_ScoringEvent] = []
     previous = (0, 0)
     for row in original.drop_nulls("score").iter_rows(named=True):
         score = tuple(map(int, row["score"].split(" - ")))
@@ -177,7 +198,10 @@ def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[d
                 "event_num": int(row["event_num"]),
                 "period": row["period"],
                 "points": sum(score) - sum(previous),
-                **{key: event[key] for key in ("order_index", "person_id", "team_id", "possession_number")},
+                "order_index": event["order_index"],
+                "person_id": event["person_id"],
+                "team_id": event["team_id"],
+                "possession_number": event["possession_number"],
             }
         )
         previous = score
@@ -186,13 +210,13 @@ def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[d
     return trace
 
 
-def disputed_credits(game: dict, trace: list[dict]) -> list[dict]:
+def disputed_credits(game: dict, trace: list[_ScoringEvent]) -> list[_DisputedCredit]:
     """Show the observed scoring events for each disputed team/player pair.
 
     A scorer may appear on both sides of the discrepancy. A missing basket
     has no event ID and cannot be located from the official total alone.
     """
-    credits = []
+    credits: list[_DisputedCredit] = []
     for side in ("home", "away"):
         team = game[side]["team_id"]
         events = [row for row in trace if row["team_id"] == team]

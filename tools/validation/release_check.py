@@ -13,11 +13,34 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Literal, TypedDict
 
 import polars as pl
 
 from tools.validation.box_audit import audit, save
+
+
+class _Input(TypedDict):
+    sha256: str
+    rows: int
+    schema: list[list[str]]
+
+
+class _Comparison(TypedDict):
+    """Manifest contract shared by the offline report and CLI exit decision."""
+
+    version: Literal[1]
+    dataset: str
+    level: Literal["team", "player"]
+    stats: list[str]
+    producer: str
+    library: str
+    model: str | None
+    inputs: dict[str, _Input]
+    controls: list[str]
+    readback_checked: bool
+    findings: dict[str, dict[str, int]]
+    status: Literal["review", "clean"]
 
 
 def _revision(value: str) -> str:
@@ -26,7 +49,7 @@ def _revision(value: str) -> str:
     return value.lower()
 
 
-def _read(path: Path) -> tuple[pl.DataFrame, dict[str, Any]]:
+def _read(path: Path) -> tuple[pl.DataFrame, _Input]:
     # Parse precisely the bytes we hash. Aligned tables, not raw play feeds.
     data = path.read_bytes()
     frame = pl.read_parquet(io.BytesIO(data))
@@ -37,7 +60,7 @@ def _read(path: Path) -> tuple[pl.DataFrame, dict[str, Any]]:
     }
 
 
-def _load(args: argparse.Namespace) -> tuple[dict[str, pl.DataFrame], dict[str, Any]]:
+def _load(args: argparse.Namespace) -> tuple[dict[str, pl.DataFrame], dict[str, _Input]]:
     names = ["candidate", "baseline", "official", "finals"]
     if args.readback:
         names.append("readback")
@@ -53,7 +76,7 @@ def _load(args: argparse.Namespace) -> tuple[dict[str, pl.DataFrame], dict[str, 
     return frames, inputs
 
 
-def _compare(args: argparse.Namespace) -> dict[str, Any]:
+def _compare(args: argparse.Namespace) -> _Comparison:
     frames, inputs = _load(args)
     controls = []
     if inputs["candidate"]["schema"] != inputs["baseline"]["schema"]:
