@@ -211,7 +211,23 @@ def _league_schedule(path: Path) -> pl.DataFrame:
     return pl.DataFrame(rows, schema_overrides={"game_status": pl.Int64})
 
 
+def _crosswalk(path: Path) -> pl.DataFrame:
+    """One season's id crosswalk, ``{END season}.json``: every contest the scraper knows, with its ESPN game id.
+
+    It has no dates or results; those come from the linked source (``link`` in :func:`load_schedule`).
+    """
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    ids = {"contest_id": pl.String, "espn_game_id": pl.String}
+    return pl.DataFrame(rows, schema=ids).with_columns(
+        pl.lit(path.stem).alias("season"),
+        pl.lit(None, dtype=pl.Date).alias("date"),
+        pl.lit(False).alias("completed"),
+    )
+
+
 def _read_schedule(path: Path, fmt: str) -> pl.DataFrame:
+    if fmt == "crosswalk":
+        return _crosswalk(path)
     if fmt == "scheduleleaguev2":
         return _league_schedule(path)
     if fmt == "json":
@@ -235,27 +251,82 @@ def _yearless_date(date: pl.Expr, season: pl.Expr, start_month: int) -> pl.Expr:
     return pl.when(parsed.dt.strftime("%a") == text.str.slice(0, 3)).then(parsed)
 
 
-def load_schedule(repo: RawRepo, spec: dict[str, Any], extra_ids: tuple[str, ...] = ()) -> pl.DataFrame:
+def link_schedule(sched: pl.DataFrame, linked: pl.DataFrame, column: str, season_shift: int = 0) -> pl.DataFrame:
+    """Date and complete ``sched``'s games from a second source's schedule, and add the games it lacks.
+
+    A scraper that finds its own games cannot show that it stopped finding them: its schedule ends where its
+    captures do, which reads as the off-season. The second source knows the games were played.
+
+    Args:
+        sched: The source's own schedule, with the second source's game id in ``column``.
+        linked: The second source's normalized schedule.
+        column: The column of ``sched`` holding ``linked``'s ``id``.
+        season_shift: Added to ``linked``'s season to give this source's label for it.
+
+    Returns:
+        ``sched`` with a missing date filled and ``completed`` set where either source says so, then one row with
+        a null ``id`` per game of ``linked`` that no row points at, from ``sched``'s first season on.
+
+    Raises:
+        ValueError: When the two game ids do not share a dtype.
+    """
+    other = linked.select(
+        pl.col("id").alias(column),
+        (pl.col("season") + season_shift).alias("season"),
+        pl.col("date").alias("_date"),
+        pl.col("completed").alias("_completed"),
+    )
+    if sched.schema[column] != other.schema[column]:
+        raise ValueError(f"{column}: {sched.schema[column]} here, {other.schema[column]} in the linked schedule")
+    own = (
+        sched.join(other.drop("season"), on=column, how="left", validate="m:1")
+        .with_columns(
+            pl.coalesce("date", "_date").alias("date"),
+            (pl.col("completed") | pl.col("_completed").fill_null(False)).alias("completed"),
+        )
+        .drop("_date", "_completed")
+    )
+    unlinked = (
+        other.join(sched, on=column, how="anti")
+        .filter(pl.col("season") >= sched.get_column("season").min())
+        .rename({"_date": "date", "_completed": "completed"})
+    )
+    return pl.concat([own, unlinked], how="diagonal")
+
+
+def load_schedule(
+    repo: RawRepo, spec: dict[str, Any], extra_ids: tuple[str, ...] = (), linked: pl.DataFrame | None = None
+) -> pl.DataFrame:
     """Load and normalize a source's schedule/manifest.
 
     Args:
         repo: The capture repo.
         spec: The source's ``schedule`` config: ``path`` (with ``{season}`` for one file per season),
-            ``format`` (``parquet``, ``json``, ``csv``, or ``scheduleleaguev2`` for the NBA and WNBA stats
-            APIs' season schedule), ``id``, ``season``, ``date``, ``completed``
+            ``format`` (``parquet``, ``json``, ``csv``, ``scheduleleaguev2`` for the NBA and WNBA stats
+            APIs' season schedule, or ``crosswalk`` for the NCAA repos' contest-to-ESPN id files), ``id``,
+            ``season``, ``date``, ``completed``
             (``column`` with ``in`` or ``starts_with``), and optionally ``newest_files`` (read only that many
             of the newest season files), ``keep`` (``column`` + ``in``: the
-            only rows the scraper captures) and ``yearless_date_start_month`` (the date carries a weekday,
-            month and day; the year comes from the season).
+            only rows the scraper captures), ``date_format`` (default ``%Y-%m-%d``),
+            ``yearless_date_start_month`` (the date carries a weekday,
+            month and day; the year comes from the season) and ``link`` (``source``, ``column`` and
+            ``season_shift``: see :func:`link_schedule`).
         extra_ids: Further id columns some capture family keys on.
+        linked: The normalized schedule of the ``link`` source; required when ``spec`` has one.
 
     Returns:
-        A frame with ``id``, ``season``, ``date``, ``completed`` and each of ``extra_ids``.
+        A frame with ``id``, ``season``, ``date``, ``completed`` and each of ``extra_ids`` (with a ``link``, also
+        its ``column``, and a null ``id`` for the games only the linked source has).
 
     Raises:
         OSError, ValueError, KeyError, polars.exceptions.PolarsError: When the schedule
-            is missing, unreadable, or lacks a configured column.
+            is missing, unreadable, or lacks a configured column, or a ``link`` has no ``linked`` schedule.
     """
+    link = spec.get("link")
+    if link and linked is None:
+        raise ValueError(f"the schedule links to {link['source']}, whose schedule was not given")
+    if link:
+        extra_ids = (*extra_ids, link["column"])
     paths = _schedule_paths(repo, spec["path"])[-int(spec.get("newest_files", 0)) :]
     repo.materialize(paths)
     fmt = spec.get("format", "parquet")
@@ -271,7 +342,8 @@ def load_schedule(repo: RawRepo, spec: dict[str, Any], extra_ids: tuple[str, ...
     elif frame.schema[spec["date"]] in (pl.Date, pl.Datetime) or isinstance(frame.schema[spec["date"]], pl.Datetime):
         date_expr = date_col.cast(pl.Date)
     else:
-        date_expr = date_col.cast(pl.String).str.slice(0, 10).str.to_date("%Y-%m-%d", strict=False)
+        date_format = spec.get("date_format", "%Y-%m-%d")
+        date_expr = date_col.cast(pl.String).str.slice(0, 10).str.to_date(date_format, strict=False)
     cols = [
         normalize_id(pl.col(spec["id"]), frame.schema[spec["id"]]).alias("id"),
         pl.col(spec["season"]).cast(pl.Int64).alias("season"),
@@ -279,4 +351,7 @@ def load_schedule(repo: RawRepo, spec: dict[str, Any], extra_ids: tuple[str, ...
         completed.fill_null(False).alias("completed"),
     ]
     cols += [normalize_id(pl.col(c), frame.schema[c]).alias(c) for c in extra_ids if c != spec["id"]]
-    return frame.select(cols).filter(pl.col("id").is_not_null()).unique("id", keep="last", maintain_order=True)
+    sched = frame.select(cols).filter(pl.col("id").is_not_null()).unique("id", keep="last", maintain_order=True)
+    if link and linked is not None:
+        sched = link_schedule(sched, linked, link["column"], int(link.get("season_shift", 0)))
+    return sched
