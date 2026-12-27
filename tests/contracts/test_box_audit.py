@@ -205,4 +205,9 @@ def test_ids_preserve_type_and_summary_identifies_attempt(tmp_path, monkeypatch)
         qa.audit(df, df, ["team_score"], expected=text.select("game_id").unique())
     monkeypatch.setenv("GITHUB_RUN_ID", "52108383619")
     monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")
+    monkeypatch.setenv("SDV_BOX_DELIVERED", "true")
     assert "box-audit-52108383619-2" in "\n".join(summarize(tmp_path))
+    monkeypatch.setenv("SDV_BOX_DELIVERED", "false")
+    undelivered = "\n".join(summarize(tmp_path))
+    assert "No detail upload confirmed" in undelivered
+    assert "box-audit-52108383619-2" not in undelivered

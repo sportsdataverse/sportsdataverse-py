@@ -797,12 +797,8 @@ jobs:
         continue-on-error: true
         run: cat box_report.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Flag incomplete and inconsistent boxes
-        if: always()
-        continue-on-error: true
-        run: uv run --frozen python -m tools.validation.box_audit_summary box-audit
-
       - name: Upload detailed discrepancies
+        id: box_detail
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v7
@@ -811,6 +807,13 @@ jobs:
           path: box-audit/
           if-no-files-found: warn
           retention-days: 90
+
+      - name: Flag incomplete and inconsistent boxes
+        if: always()
+        continue-on-error: true
+        env:
+          SDV_BOX_DELIVERED: ${{ steps.box_detail.outcome == 'success' && steps.box_detail.outputs.artifact-id != '' }}
+        run: uv run --frozen python -m tools.validation.box_audit_summary box-audit
 
       - name: Upload the box-score report
         if: always()

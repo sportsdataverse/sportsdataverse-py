@@ -15,9 +15,15 @@ def summarize(folder: Path) -> list[str]:
     artifact = "box-audit"
     if "GITHUB_RUN_ID" in os.environ and "GITHUB_RUN_ATTEMPT" in os.environ:
         artifact += f"-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+    delivery = f"Local results in {folder}"
+    if os.environ.get("SDV_BOX_DELIVERED") == "true":
+        delivery = f"Details in {artifact}"
+    elif "SDV_BOX_DELIVERED" in os.environ or os.environ.get("GITHUB_ACTIONS") == "true":
+        delivery = "No detail upload confirmed. Check the upload step and rerun if needed"
+        print(f"::warning::{delivery}.")
     lines = [
         "### Box discrepancy audit",
-        f"Details in `{artifact}`",
+        delivery,
         "",
         "ESPN basketball uses the same sample and cutoff as its parity gates. Counts include missing rows and unreported values.",
         "",
@@ -38,7 +44,7 @@ def summarize(folder: Path) -> list[str]:
                 detail = ", ".join(f"{k} {n:,}" for k, n in counts.items())
                 lines.append(f"| {source} | {level} | {r['official']:,} | {r['rebuilt']:,} | {detail or '0'} |")
                 if total:
-                    print(f"::warning::{stem} has {total} box findings. Inspect the {artifact} artifact.")
+                    print(f"::warning::{stem} has {total} box findings. {delivery}.")
             except (OSError, ValueError, KeyError, TypeError):
                 lines.append(f"| {source} | {level} | | | Not validated |")
                 print(f"::warning::{stem} was not validated. Check the inputs and validation log.")
