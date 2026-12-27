@@ -49867,12 +49867,14 @@ load_fp_curve:
 load_ftn_charting:
   n_defense_box: Number of defenders positioned in the box at the snap, as charted by FTN Data.
 load_mbb_game_rosters:
+  did_not_play: 'True when ESPN lists the player and they did not play. Some rows are false for a player with no minutes; the player box score has the minutes. Not usable in 2002 to 2004, when it is true on nearly every row; in later seasons it is also true for many players in games ESPN has no box score for.'
+  reason: 'Empty in every season: ESPN gives no reason in men''s college games.'
+  active: 'From 2026, true for the players ESPN has on the floor when the game ended, normally five a team; a player who finished on the bench is false. It does not mean active for the game. Not usable before 2026: only part of the games are marked before 2014, 2014 to 2024 are false on every row and 2025 is almost all null.'
   athlete_headshot: URL of the player's ESPN headshot image, whose filename is the athlete_id (verified equal for all 190,365
     non-null rows in 2025); null when ESPN publishes no photo for that player.
   athlete_first_name: Player's first (given) name. It is null on every row of the 2025 file; use athlete_display_name instead.
   athlete_last_name: Player's last (family) name. It is null on every row of the 2025 file; use athlete_display_name instead.
   athlete_position: Listed position of the player.
-  reason: ESPN's reason a player did not play, for example "COACH'S DECISION".
 load_mbb_group_aliases:
   group_id: 'SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a
     new conference, or a merger the sources treat as new) gets a new one.'
@@ -50857,6 +50859,9 @@ load_nba_draft:
   overall_pick: Pick number counted across all rounds.
   round: Draft round the pick was made in, starting at 1.
 load_nba_game_rosters:
+  did_not_play: 'True when ESPN lists the player and they did not play. Some rows are false for a player with no minutes; the player box score has the minutes.'
+  reason: 'ESPN''s reason for not playing, such as an injury. Read it only when did_not_play is true: ESPN writes COACH''S DECISION for nearly every player who did play. Empty before 2013.'
+  active: 'True for the players ESPN has on the floor when the game ended, normally five a team. It does not mean active for the game: a player who finished on the bench is false. Nobody is marked before 2002, nor in more than half of the 2002 team-games.'
   athlete_headshot: URL of the player's headshot image.
   athlete_first_name: Player's given (first) name as listed on the game roster. It can be null, and in the 2002 season release
     it is null on every row.
@@ -51394,7 +51399,7 @@ load_nba_standings:
 load_nba_stats_coaches:
   coach_name: Coach's full name.
   coach_type: Coach role description (e.g. "Head Coach", "Assistant Coach").
-  is_assistant: Numeric flag from the NBA Stats API distinguishing assistants from head coaches.
+  is_assistant: 'Staff-role code, not a yes/no flag: 1 head coach, 2 assistant coach (0 in the 1996-97 to 1998-99 files). Higher codes include other coaches (15 interim head coach, 9 associate head coach) and trainers, so filter on coach_type, which names the role.'
   sort_sequence: Sort order of the coach within the team's staff listing.
   sub_sort_sequence: Secondary sort order within the coach type.
 load_nba_stats_draft:
@@ -126809,7 +126814,9 @@ nfl_ngs_trends_insights:
   tags: Labels NFL.com files it under.
   image_url: Address of the chart or picture shown with it, if any.
 load_nba_player_boxscore:
-  reason: ESPN's reason a player did not play, for example "COACH'S DECISION".
+  did_not_play: 'True when ESPN lists the player and they did not play; such a row has no minutes. To find who played, check minutes too: up to 300 rows a season (6,600 to 10,900 in 2006 to 2012) are false with no minutes.'
+  reason: 'ESPN''s reason for not playing, such as an injury. Read it only when did_not_play is true: ESPN writes COACH''S DECISION for nearly every player who did play. Only 2013 on.'
+  active: 'True for the players ESPN has on the floor when the game ended, normally five a team. It does not mean active for the game: a player who finished on the bench is false. Nobody is marked before 2002, nor in more than half of the 2002 team-games.'
   sc_fga: 'Second-chance field-goal attempts: the offense''s attempts after its first offensive rebound of the possession (a missed end-of-period heave left out, as the box leaves it out).'
   sc_fgm: Second-chance field goals made.
   sc_fg3a: Second-chance three-point attempts.
@@ -128003,6 +128010,8 @@ mlb_retrosheet_elo:
   home_elo_post: Rating of the home team after the game.
   away_elo_post: Rating of the visitors after the game.
 load_mbb_player_boxscore:
+  did_not_play: 'True when ESPN lists the player and they did not play; such a row has no minutes. To find who played, check minutes too: 700 to 1,400 rows in most seasons are false with no minutes.'
+  active: 'From 2026, true for the players ESPN has on the floor when the game ended, normally five a team; a player who finished on the bench is false. It does not mean active for the game. Not usable before 2026: only part of the games are marked before 2014, 2014 to 2024 are false on every row and 2025 is almost all null.'
   sc_fga: 'Second-chance field-goal attempts: the offense''s attempts after its first offensive rebound of the possession (a missed end-of-period heave left out, as the box leaves it out).'
   sc_fgm: Second-chance field goals made.
   sc_fg3a: Second-chance three-point attempts.
