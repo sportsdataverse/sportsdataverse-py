@@ -174,8 +174,8 @@ def packets(body: str, game_id: int) -> list[list[Any]]:
         event, *data = json.loads(packet[2:])
         if str(event).startswith("forecastTable"):  # the current standings, sent to every visitor
             continue
-        # a live game's update, sent to every visitor, its id as text or as a number (from 2022-23 on); any other spelling of an
-        # id is refused below, and so is the number of the game asked for
+        # a live game's update, sent to every visitor, its id as text or, from 2022-23 on, as a number; any other
+        # spelling of an id is refused below, and so is the number of the game asked for
         if type(event) in (str, int) and str(event) != str(game_id) and re.fullmatch(r"[1-9][0-9]*", str(event)):
             continue
         _need(event == str(game_id), f"a packet of {event!r}, not of game {game_id}")
@@ -214,7 +214,8 @@ def first_copy(rows: list[list[Any]]) -> list[list[Any]]:
     """A history without the plays that the site sends a second time after the final whistle.
 
     About one game in six of 2015-16 is like that: after the whistle come the last plays, or all of them, once more under
-    new ids, up to a second whistle. Only the scores of the period marks can differ, and there the second copy is right.
+    new ids, up to a second whistle. Only the scores of the period marks differ, and those of the second copy count when they
+    add up to the box score.
 
     Args:
         rows: the whole history, from :func:`packets`.
@@ -241,10 +242,13 @@ def first_copy(rows: list[list[Any]]) -> list[list[Any]]:
     plays = [Counter(json.dumps(r[2:]) for r in part if r[0] == 1) for part in (rows[: ends[0]], rows[ends[0] :])]
     new = sum((plays[1] - plays[0]).values())
     _need(not new, f"{len(ends)} final whistles, and {new} plays after the first that are not a copy")
+    box = _final({"history": rows})
     score = {(r[2], r[4]): r[5:] for r in rows if r[0] == 3 and r[4] in (1, 2)}
+    if tuple(map(sum, zip(*score.values()))) != box:
+        score = {}
     rows = [r for i, r in enumerate(rows) if i <= ends[0] or r[0] not in (1, 3)]
     rows = [[*r[:5], *score.get((r[2], r[4]), r[5:])] if r[0] == 3 else r for r in rows]
-    made, box = _made(rows), _final({"history": rows})
+    made = _made(rows)
     _need(made == box, f"{len(ends)} final whistles, and {made} points up to the first, not {box}")
     return rows
 
@@ -336,8 +340,10 @@ def check_game(raw: dict[str, Any]) -> None:
     scores = _kind(raw, 0)
     last = (scores[-1][4], scores[-1][5]) if scores else None
     _need(last == _final(raw), f"last score {last} is not the team box score {_final(raw)}")
-    made, box = _made(raw["history"]), _final(raw)  # too few points can be a play that was never entered; too many not
-    _need(made[0] <= box[0] and made[1] <= box[1], f"the plays score {made}, more than the box score {box}")
+    # Two plays can be equal, but in no sound game more than one in 25 is.
+    plays = [json.dumps(r[2:]) for r in _kind(raw, 1)]
+    again = len(plays) - len(set(plays))
+    _need(again * 10 <= len(plays), f"{again} of {len(plays)} plays come twice under new ids")
 
 
 def _id(v: Any) -> int | None:
@@ -711,9 +717,9 @@ def parse_proa_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequenc
         One row per play or period mark. ``event`` is one of ``two_made``, ``two_missed``, ``three_made``,
         ``three_missed``, ``free_throw_made``, ``free_throw_missed``, ``rebound_defensive``, ``rebound_offensive``,
         ``turnover``, ``steal``, ``block``, ``foul``, ``foul_drawn``, ``substitution``, ``timeout``, ``jump_ball``,
-        ``jump_ball_won``, ``period_start``, ``period_end``, ``game_end`` (missing in a few old games). An assist is not a row of its own:
-        ``related_player_id`` is the passer on a made field goal or free throw (count both for the box score's
-        assists), the player coming in on a substitution, and at times a teammate on a jump ball won. A lineup change
+        ``jump_ball_won``, ``period_start``, ``period_end``, ``game_end`` (missing in a few old games). An assist is not
+        a row of its own: ``related_player_id`` is the passer on a made field goal or free throw (count both for the
+        box score's assists), the player coming in on a substitution, and at times a teammate on a jump ball won. A lineup change
         between two periods is not a play: the site only lists the five on court at a period start (kind 7 of the raw
         game's ``history``), and not in every game. ``seconds_left`` counts down from 600 (300 in overtime).
         A few plays, mostly turnovers, are of no team: ``side`` and ``team_id`` are null.

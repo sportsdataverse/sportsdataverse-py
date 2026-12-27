@@ -22,13 +22,14 @@ What the live API does (probed 2026-10-12):
   ``seasonCode`` and never sends ``division`` or ``game_code``. ``/league/playoff/{season}`` is the old route below
   ``seasonCode`` 45 and the new route from it, as the site does, and both take the REGULAR-SEASON key.
 * **Games.** ``gmkey`` (``S47G01N49``) is a string; a malformed one is a ``ValueError`` before any request. The four
-  box routes and the header are served **only for final games**: ``isEnded`` is unreliable (0 on every finished game
-  through 2005-06 and on some later ones), so a game is final when ``isEnded`` is 1, or when it is dated before today
+  box routes and the header are served **only for final games**: ``isEnded`` is unreliable (0 on nearly every finished
+  game through 2005-06 and on some later ones), so a game is final when ``isEnded`` is 1, or when it is dated before today
   (KST), both teams have points, **and** its text-cast reached the end of the last period (a game-end row, ``a`` =
   ``009``). Anything else is ``AssetFetchError``. The first call for a game fetches its header (and, for a game whose
   ``isEnded`` is not 1, its text-cast) once; the answer is cached for the process (:func:`clear_cache`).
   About 150 games before 2006-07 (all of 1997) have an empty or partial text-cast. Their player and team
-  box scores are served all the same when the points add up to the header's; the other routes stay refused.
+  box scores are served all the same when the points add up to the header's; the other routes stay
+  refused, and such a game is not cached.
 * **Scope.** A body must be the one asked for, else ``AssetFetchError`` (never an empty frame): header ``gmkey``;
   text-cast teams, the periods the header played and a game-end row; box points that add up to the header's; team
   totals; shot teams (every shooter gets the club that the box score has him in, one more request: the chart can file
@@ -250,7 +251,7 @@ def _check_text_cast(where: str, ctx: Mapping[str, Any], body: Any) -> List[Mapp
 def _game(gmkey: str, **kw: Any) -> Tuple[Dict[str, Any], Any, Any]:
     """``(context, header body or None, text-cast body or None)`` of a FINAL game.
 
-    The header is fetched once per process; a game whose ``isEnded`` is not 1 is proven final by its text-cast, which
+    The header of a proven game is fetched once per process; a game whose ``isEnded`` is not 1 is proven final by its text-cast, which
     is returned so the text-cast route need not fetch it again. A cached game returns ``(context, None, None)``.
 
     Some games before ``_FLAG_FROM`` have an empty or partial text-cast, but a full box score. For those the context keeps

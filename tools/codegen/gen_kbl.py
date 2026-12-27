@@ -669,11 +669,11 @@ NOTES = [
     "Ids: gmkey S{seasonCode}G{gameCode}N{gameNo} (a string, an object only inside the new playoff bracket), team_code "
     "(two-digit string with a leading zero, not stable across ownership changes) and pcode (six-digit string, the same on "
     "every route). The play-by-play carries no pcode: join its player_name to the game's box score on name and "
-    "team_code. isEnded is unreliable (0 on every finished game through 2005-06), so a game is final when isEnded is 1 "
+    "team_code. isEnded is unreliable (0 on nearly every finished game through 2005-06), so a game is final when isEnded is 1 "
     "or when it is dated before today (KST), both teams scored and its play-by-play reached the game-end row; "
     "anything else raises AssetFetchError. Before 2006-07, kbl_player_box and kbl_team_box are also served without a "
-    "complete play-by-play, when their points add up to the final score. The first game call also fetches the header (and, for such a game, the "
-    "play-by-play) once; the answer is cached for the process.",
+    "complete play-by-play, when their points add up to the final score. The first game call also fetches the header "
+    "(and, when isEnded is not 1, the play-by-play); once a game is proven final, the answer is cached for the process.",
     "Older plays are not always complete: in 87 sampled games the running score missed the final score in 16, all "
     "from 2012-13 or earlier (14 of the 24 games from 1997-98 to 2005-06). Trust the box score for totals there.",
     "Shot charts: a chart can file a player under his former club, which can also be the other club of the game. "

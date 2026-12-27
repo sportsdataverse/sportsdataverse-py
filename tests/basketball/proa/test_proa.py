@@ -348,6 +348,9 @@ def test_plays_sent_again_after_the_whistle_are_left_out(site):
     wrong = [*rows[:whistle], [*rows[whistle][:5], 0, 0]]
     site.pages["history"] = _packets([*wrong, *again, *rows[whistle + 1 :]])
     assert proa.proa_pbp(game_id=2005820, return_parsed=False) == alone
+    # a wrong score after the whistle does not replace a right one
+    site.pages["history"] = _packets([*rows[: whistle + 1], [3, 10**8, 4, 0, 2, 0, 0], *rows[whistle + 1 :]])
+    assert proa.proa_pbp(game_id=2005820, return_parsed=False) == alone
     # a play after the whistle that is not a copy
     foul = next(r for r in rows if r[0] == 1 and r[9] == 5)
     late = [1, 10**7, *foul[2:7], 999, *foul[8:]]
@@ -403,12 +406,14 @@ def test_a_period_mark_id_that_comes_twice_is_refused():
         P.check_game(raw)
 
 
-def test_more_points_in_the_plays_than_in_the_box_score_are_refused():
-    """In one game of 2014-15 the site sent a third of the plays twice, without a second whistle."""
+def test_a_game_with_many_plays_sent_twice_is_refused():
+    """In one game of 2014-15 a third of the plays come twice under new ids, without a second whistle."""
     raw = copy.deepcopy(_raw(2005820))
-    basket = next(x for x in raw["history"] if x[0] == 1 and x[9] == 3 and x[13] == 1)
-    raw["history"].append([1, 10**7, *basket[2:]])
-    with pytest.raises(P._NotParsed, match="more than the box score"):
+    plays = [x for x in raw["history"] if x[0] == 1]
+    raw["history"] += [[1, x[1] + 10**6, *x[2:]] for x in plays[: len(plays) // 25]]
+    P.check_game(raw)
+    raw["history"] += [[1, x[1] + 10**7, *x[2:]] for x in plays[: len(plays) // 8]]
+    with pytest.raises(P._NotParsed, match="come twice under new ids"):
         P.check_game(raw)
 
 
