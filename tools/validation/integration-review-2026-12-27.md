@@ -19,6 +19,9 @@ only its latest attempt. A passing test pair does not clear generation or docs
 failures. The [first push](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52127512391)
 missed two PWHL tables. The [next push](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52129112167)
 also missed KIJHL standings. #2181 supplied the same verified schemas.
+[Push 52129112161](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52129112161)
+passed the whole-game and offline suites on attempt 1 at cbec801db959.
+This verifies the integration pair independently of the failed codegen run.
 Use the pre-push regeneration and coverage check in CONTRIBUTING.md.
 
 The [December 27 schedule](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52132879469)

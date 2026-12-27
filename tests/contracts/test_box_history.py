@@ -110,3 +110,9 @@ def test_detail_archive_must_match_the_observed_rows(tmp_path):
     summary.write_text(json.dumps(dict(counts, counts={})))
     with pytest.raises(ValueError, match="counts differ"):
         _check_rows(archive(), sources)
+    summary.write_text(json.dumps(counts))
+    parquet = tmp_path / "ESPN nba-team.parquet"
+    partial = pl.read_parquet(parquet).drop("game_id")
+    partial.write_parquet(parquet)
+    with pytest.raises(pl.exceptions.ColumnNotFoundError):
+        _check_rows(archive(), sources)

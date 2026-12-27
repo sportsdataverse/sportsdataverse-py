@@ -12,7 +12,6 @@ import hashlib
 import io
 import json
 import zipfile
-from collections import Counter
 
 import polars as pl
 from datetime import date
@@ -63,7 +62,7 @@ def _check_rows(raw, sources):
                         raise ValueError(f"invalid denominator for {stem}")
                 if any(not isinstance(kind, str) or not kind.strip() for kind in rows["kind"].unique()):
                     raise ValueError(f"missing finding kind for {stem}")
-                observed = dict(Counter(rows["kind"]))
+                observed = dict(rows.group_by("kind").len().iter_rows())
                 if observed != summary["counts"] or any(type(v) is not int for v in summary["counts"].values()):
                     raise ValueError(f"row counts differ for {stem}")
                 counts[stem] = observed
