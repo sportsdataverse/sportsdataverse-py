@@ -1,0 +1,30 @@
+schema: espn_transactions_snapshot
+kind: dataframe
+columns:
+- name: as_of_date
+  type: date
+  description: ''
+- name: league
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: transaction_date
+  type: datetime
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team_abbreviation
+  type: character
+  description: ''
+- name: team_display_name
+  type: character
+  description: ''
+- name: description
+  type: character
+  description: ''
+- name: transaction_key
+  type: character
+  description: ''

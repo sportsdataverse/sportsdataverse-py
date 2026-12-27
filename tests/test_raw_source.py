@@ -10,6 +10,7 @@ import gzip
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -186,7 +187,6 @@ def _commit(repo: Path, name: str) -> str:
 @pytest.fixture
 def checkouts(tmp_path, monkeypatch):
     """GitHub's copy, and a server's checkout of it."""
-    pytest.importorskip("fcntl")
     monkeypatch.setattr(raw_source, "_PULL_LOCK", tmp_path / "pull.lock")
     origin = tmp_path / "origin"
     origin.mkdir()
@@ -197,6 +197,38 @@ def checkouts(tmp_path, monkeypatch):
     _git(root, "clone", "-q", str(origin), REPO)
     monkeypatch.setenv("SDV_RAW_ROOT", str(root))
     return origin, root / REPO
+
+
+def test_pull_lock_matches_the_platform(tmp_path, monkeypatch):
+    """The sweep must wait for a reader, even when the reader exits through an exception."""
+    lock = tmp_path / "sweep.lock"
+    monkeypatch.setattr(raw_source, "_PULL_LOCK", lock)
+    if sys.platform == "win32":
+        with raw_source._pull_lock():
+            assert not lock.exists()
+        return
+
+    # A separate process uses the same OS lock as the production sweep. A
+    # nonblocking attempt avoids timing assumptions and hanging on a regression.
+    probe = """
+import fcntl, sys
+with open(sys.argv[1], 'a') as handle:
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit(23)
+"""
+
+    def try_sweep():
+        return subprocess.run([sys.executable, "-c", probe, str(lock)], timeout=15, check=False).returncode
+
+    lock.write_bytes(GZ)
+    with pytest.raises(RuntimeError, match="reader failed"):
+        with raw_source._pull_lock():
+            assert try_sweep() == 23
+            raise RuntimeError("reader failed")
+    assert try_sweep() == 0
+    assert lock.read_bytes() == GZ
 
 
 def test_a_checkout_that_is_behind_is_pulled(checkouts):

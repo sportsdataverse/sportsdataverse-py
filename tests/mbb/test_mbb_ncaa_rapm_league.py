@@ -12,12 +12,17 @@ lineup is pinned by the data. The external correctness contract (Torvik
 team-aggregate Spearman) runs on real seasons in the gate phase, not here.
 """
 
+from pathlib import Path
+
 import numpy as np
 import polars as pl
 import pytest
 
+from sportsdataverse.mbb.mbb_ncaa_rapm_input import build_player_xwalk, resolve_possessions
 from sportsdataverse.mbb.mbb_ncaa_rapm_league import (
+    DEFAULT_RIDGE_LAMBDA,
     STINT_SCHEMA,
+    _weighted_design,
     aggregate_stints,
     possession_deciles,
     stint_exposure,
@@ -426,6 +431,26 @@ def _dense_system(s, lam):
     gram = x.T @ (w[:, None] * x)
     m = np.linalg.inv(gram + lam * np.eye(2 * n_p + 1))
     return players, n_p, x, w, yc, gram, m
+
+
+def test_weighted_design_matches_dense_big_east_lineups():
+    """Check both player blocks and home signs with captured possessions and season decay."""
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "cbb_blended_rating"
+    seasons = {}
+    for year in (2019, 2020):
+        rosters = pl.read_parquet(root / f"team_rosters_{year}.parquet")
+        possessions = pl.read_parquet(root / f"possessions_{year}.parquet")
+        # Keep the dense oracle small. The fixture uses season-local roster IDs.
+        games = possessions["contest_id"].unique().sort().head(2)
+        sample = possessions.filter(pl.col("contest_id").is_in(games.implode()))
+        seasons[year] = aggregate_stints(resolve_possessions(sample, build_player_xwalk(rosters)))
+        assert seasons[year].height > 0
+    stints = stack_seasons(seasons, target=2020, decay=0.5)
+    ids, _, dense, n_poss, *_ = _dense_system(stints, DEFAULT_RIDGE_LAMBDA)
+    weights = np.sqrt(n_poss * stints["fit_weight"].to_numpy())
+    players, sparse = _weighted_design(stints, weights)
+    assert players == ids
+    np.testing.assert_array_equal(sparse.toarray(), dense * weights[:, None])
 
 
 _SE6 = (

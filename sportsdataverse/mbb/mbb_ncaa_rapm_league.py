@@ -114,6 +114,7 @@ import polars as pl
 
 if TYPE_CHECKING:
     import pandas as pd
+    from scipy.sparse import csr_matrix
 
 __all__ = [
     "DEFAULT_RIDGE_LAMBDA",
@@ -531,6 +532,36 @@ def season_slice(players: pl.DataFrame, stints: pl.DataFrame) -> pl.DataFrame:
     return out.select([c for c in _PLAYERS_SCHEMA if c in out.columns])
 
 
+def _weighted_design(stints: pl.DataFrame, sqrt_weight: np.ndarray) -> tuple[list[str], csr_matrix]:
+    """Return player order and the signed, row-weighted offense, defense and home columns."""
+    from scipy.sparse import coo_matrix
+
+    s = stints.with_row_index("_row")
+    # empty_as_null=False is the polars-2.0 default; the lists are always
+    # exactly five ids so the choice is behavior-neutral here.
+    off = s.select("_row", pl.col("off_ids").alias("pid")).explode("pid", empty_as_null=False)
+    dfn = s.select("_row", pl.col("def_ids").alias("pid")).explode("pid", empty_as_null=False)
+    off_ids, def_ids = off["pid"].to_list(), dfn["pid"].to_list()
+    players = sorted(set(off_ids) | set(def_ids))
+    idx = {p: i for i, p in enumerate(players)}
+    n_players = len(players)
+    n_stints = s.height
+
+    # Sparse design: offense block [0, P), defense block [P, 2P) with -1
+    # entries (so positive drapm = fewer points allowed), hca column at 2P.
+    off_rows = off["_row"].to_numpy().astype(np.int64)
+    dfn_rows = dfn["_row"].to_numpy().astype(np.int64)
+    off_cols: np.ndarray = np.fromiter((idx[p] for p in off_ids), np.int64, len(off_rows))
+    dfn_cols: np.ndarray = np.fromiter((n_players + idx[p] for p in def_ids), np.int64, len(dfn_rows))
+    side = np.where(s["is_home_offense"].to_numpy(), 1.0, -1.0)
+
+    rows = np.concatenate([off_rows, dfn_rows, np.arange(n_stints)])
+    cols = np.concatenate([off_cols, dfn_cols, np.full(n_stints, 2 * n_players)])
+    vals = np.concatenate([sqrt_weight[off_rows], -sqrt_weight[dfn_rows], side * sqrt_weight])
+    x = coo_matrix((vals, (rows, cols)), shape=(n_stints, 2 * n_players + 1)).tocsr()
+    return players, x
+
+
 def solve_rapm_league(
     stints: pl.DataFrame,
     *,
@@ -639,7 +670,6 @@ def solve_rapm_league(
         * `wehoop <https://wehoop.sportsdataverse.org>`_ -- women's college
           basketball companion (R)
     """
-    from scipy.sparse import coo_matrix
     from scipy.sparse.linalg import lsqr
 
     if prior_variance and (prior_mean is None or not compute_se):
@@ -656,43 +686,22 @@ def solve_rapm_league(
         }
         return (empty.to_pandas() if return_as_pandas else empty), info
 
-    s = stints.with_row_index("_row")
-    # empty_as_null=False is the polars-2.0 default; the lists are always
-    # exactly five ids so the choice is behavior-neutral here.
-    off = s.select("_row", "n_poss", pl.col("off_ids").alias("pid")).explode("pid", empty_as_null=False)
-    dfn = s.select("_row", "n_poss", pl.col("def_ids").alias("pid")).explode("pid", empty_as_null=False)
-    players = sorted(set(off["pid"].to_list()) | set(dfn["pid"].to_list()))
-    idx = {p: i for i, p in enumerate(players)}
-    n_players = len(players)
-    n_stints = s.height
-
-    n_poss = s["n_poss"].to_numpy().astype(np.float64)
-    y = 100.0 * s["pts"].to_numpy().astype(np.float64) / n_poss
-    if "y_offset" in s.columns:
-        y = y - s["y_offset"].to_numpy().astype(np.float64)
+    n_poss = stints["n_poss"].to_numpy().astype(np.float64)
+    y = 100.0 * stints["pts"].to_numpy().astype(np.float64) / n_poss
+    if "y_offset" in stints.columns:
+        y = y - stints["y_offset"].to_numpy().astype(np.float64)
     w = n_poss
     fw = None
-    if "fit_weight" in s.columns:
-        fw = s["fit_weight"].to_numpy().astype(np.float64)
+    if "fit_weight" in stints.columns:
+        fw = stints["fit_weight"].to_numpy().astype(np.float64)
         if not np.isfinite(fw).all() or (fw < 0).any():
             raise ValueError("solve_rapm_league: fit_weight must be finite and non-negative")
         w = n_poss * fw
     sw = np.sqrt(w)
     mu = float(np.average(y, weights=w))
 
-    # Sparse design: offense block [0, P), defense block [P, 2P) with -1
-    # entries (so positive drapm = fewer points allowed), hca column at 2P.
-    off_rows = off["_row"].to_numpy().astype(np.int64)
-    dfn_rows = dfn["_row"].to_numpy().astype(np.int64)
-    off_cols: np.ndarray = np.fromiter((idx[p] for p in off["pid"].to_list()), np.int64, len(off_rows))
-    dfn_cols: np.ndarray = np.fromiter((n_players + idx[p] for p in dfn["pid"].to_list()), np.int64, len(dfn_rows))
-    side = np.where(s["is_home_offense"].to_numpy(), 1.0, -1.0)
-
-    rows = np.concatenate([off_rows, dfn_rows, np.arange(n_stints)])
-    cols = np.concatenate([off_cols, dfn_cols, np.full(n_stints, 2 * n_players)])
-    vals = np.concatenate([sw[off_rows], -sw[dfn_rows], side * sw])
-    x = coo_matrix((vals, (rows, cols)), shape=(n_stints, 2 * n_players + 1)).tocsr()
-
+    players, x = _weighted_design(stints, sw)
+    n_players = len(players)
     b0 = _prior_vector(prior_mean, players, n_players) if prior_mean is not None else None
     v0 = _prior_variance(prior_mean, players) if prior_variance and prior_mean is not None else None
     # Prior-mean ridge = flat ridge on the residual-from-prior. The offset target and
@@ -717,7 +726,7 @@ def solve_rapm_league(
     else:
         se = {c: np.full(n_players, np.nan) for c in _SE_COLS}  # -> null below, never NaN
 
-    exposure = stint_exposure(s)
+    exposure = stint_exposure(stints)
     out = (
         pl.DataFrame(
             {
@@ -740,7 +749,7 @@ def solve_rapm_league(
         "intercept": mu,
         "hca": hca,
         "ridge_lambda": float(ridge_lambda),
-        "n_stints": n_stints,
+        "n_stints": stints.height,
         "n_poss": int(n_poss.sum()),
         "prior_mean_mad": 0.0 if b0 is None else float(np.abs(b0[: 2 * n_players]).mean()),
         "lsqr_istop": int(istop),
@@ -770,7 +779,7 @@ def _prior_error_terms(
 
 
 def _posterior_se(
-    x: Any,
+    x: csr_matrix,
     yw: np.ndarray,
     beta: np.ndarray,
     n_players: int,

@@ -1,11 +1,13 @@
 """Check actual resource paths and report the missing path precisely."""
 
+import ast
+from importlib import import_module
 from pathlib import Path
 import shutil
 
 import pytest
 
-from tools.check_installed import RESOURCES, check_files
+from tools.check_installed import BASKETBALL, RESOURCES, basketball_exports, check_files
 
 
 def test_wheel_resources(tmp_path):
@@ -18,3 +20,33 @@ def test_wheel_resources(tmp_path):
     (tmp_path / RESOURCES[-1]).unlink()
     with pytest.raises(FileNotFoundError, match="espn_summary"):
         check_files(tmp_path)
+
+
+def test_basketball_root_winners_and_discovery(monkeypatch):
+    import sportsdataverse as sdv
+    from sportsdataverse.basketball import plk
+
+    bindings = basketball_exports(sdv)
+    assert bindings["parse_plk_games"] == ["sportsdataverse.basketball.plk.plk_parsers", "parse_plk_games"]
+    monkeypatch.setattr(sdv, "parse_plk_games", sdv.parse_plk_box_players)
+    with pytest.raises(RuntimeError, match="parse_plk_games is shadowed"):
+        basketball_exports(sdv)
+    monkeypatch.setattr(sdv, "parse_plk_games", plk.parse_plk_games)
+    monkeypatch.setattr(plk, "__all__", plk.__all__[:-1])
+    with pytest.raises(RuntimeError, match="plk exports differ"):
+        basketball_exports(sdv)
+
+
+@pytest.mark.parametrize("league", BASKETBALL)
+def test_static_basketball_exports_match_runtime(league):
+    package = import_module(f"sportsdataverse.basketball.{league}")
+    tree = ast.parse(Path(package.__file__).read_bytes())
+    (declaration,) = [
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets)
+        and isinstance(node.value, ast.List)
+        and all(isinstance(element, ast.Constant) for element in node.value.elts)
+    ]
+    assert ast.literal_eval(declaration) == sorted(package.__all__)
