@@ -42,6 +42,8 @@ TOOL_TESTS = {
     "tools/check_installed.py": "tests/tools/test_check_installed.py",
     "tools/run_mutants.py": "tests/tools/test_run_mutants.py",
     "tools/pr_data_diff.py": "tests/tools/test_pr_data_diff.py",
+    "tools/_feed_replay.py": "tests/tools/test_feed_replay.py",
+    "tools/_download_replay.py": "tests/test_download_replay.py",
     "tools/benchmark_import.py": "tests/tools/test_benchmark_import.py",
     "tools/pillow_status.py": "tests/tools/test_pillow_status.py",
     "tools/live_status.py": "tests/tools/test_live_status.py",

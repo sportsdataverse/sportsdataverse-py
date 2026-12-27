@@ -582,13 +582,24 @@ Under the table, **Id dtypes at head** counts the id names that carry more than 
 head frames (the one-dtype-per-id rule; an all-null `Null` column is skipped) and lists the ones this
 PR introduced. With no change the table gives way to "No change on the N frames compared".
 
+The supplemental capture panel checks Fox and NCAA college football adapters, HockeyTech
+play and shift joins, and ESPN summary sections in both frame modes. The report separates
+these probes from the original endpoint count. For a generated NBA reader, the report names
+the capture, parser and request context only when both revisions ran the shared runtime
+and returned comparable rows. The generated readers receive captured responses offline.
+
+Changes to the download or cache modules also show a separate HTTP comparison. Each revision
+runs 16 real HockeyTech bodies through three cache modes and 12 scripted transport sequences.
+The report distinguishes missing inputs, routing differences, retry counts and response changes.
+These traces contribute no parser frames. The full artifact includes them even on unrelated PRs.
+
 **Not compared** closes every comment; read it before trusting a "No change". It counts and names the
 cases that raise on both sides, the frames, columns and dict sections whose values could not be
 compared, the parsers without a capture that the PR removes or repoints, the files it changes whose
 output no case checks (a parser file without a case, the `parse*` functions no case calls, any other
 file under `sportsdataverse/`), and a base without a case list of its own (it ran head's). It also
-counts the mapped parsers with no committed capture at the path the case list reads, a majority of the
-native endpoints: commit a capture for yours to get it checked.
+counts the mapped parsers with no committed capture at the path the case list reads.
+Commit a capture for yours to get it checked.
 
 The check is informational and never fails on a diff; the job fails only when the tool itself breaks,
 no frame's values could be compared, or the comment could not be posted. A fork PR gets the job summary
