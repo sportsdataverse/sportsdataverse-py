@@ -27541,8 +27541,9 @@ atrium_fixtures:
   pool: Pool the game belongs to; null when the competition has none.
   round: 'Round of the game as the site words it, e.g. Journee: 30.'
   round_code: Round code; null in every body seen.
-  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12), the calendar year on the other registered
-    sites; null when the site is unregistered, lists no seasons or the body has no season list.'
+  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12) and Montenegro (site 326), the calendar
+    year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season
+    list.'
   season_id: Season UUID the page is about (the site's default season when none was asked).
   series: Playoff series the game belongs to as sent (JSON text when an object); null outside a series.
   stage_code: Opaque 30-hex stage code of the game; null in every body seen.
@@ -27691,7 +27692,7 @@ atrium_player_seasons:
   rebounds_per_game: Rebounds per game (player, that competition-season).
   season_end_year: Season END year of that season (sdv key); null when the site is unmapped.
   season_name: Competition-season the line is for, in the site's language (Betclic ELITE - Playoffs 2025).
-  season_year: The site's own year of that season (START year on LNB).
+  season_year: The site's own year of that season (START year on LNB and Montenegro).
   steals_per_game: Steals per game (player, that competition-season).
   team_id: Team UUID the player played for in that season.
   team_name: Name of the team the player played for in that season.
@@ -27736,13 +27737,15 @@ atrium_seasons:
   competition_id: Competition UUID; pass it as competition_id to pick one of several seasons of an END year.
   competition_name: Competition name in the site's language; the same name can appear for several years.
   is_default_season: True for the season the body is about (the site's default when none was asked).
-  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12), the calendar year on the other registered
-    sites; null when the site is unregistered, lists no seasons or the body has no season list.'
+  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12) and Montenegro (site 326), the calendar
+    year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season
+    list.'
   season_id: Season UUID; pass it as season_id to any season-scoped wrapper.
   season_name: Season name in the site's language, e.g. Betclic ELITE 2025.
   website_id: Site config id the body came from (12 LNB, 14 LNBP, 3 NBL1, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro),
     read from the body's links.self.
-  year: 'The site''s own year of the season: the START year on LNB (site 12), the calendar year elsewhere.'
+  year: 'The site''s own year of the season: the START year on LNB (site 12) and Montenegro (site 326), the calendar year
+    elsewhere.'
 atrium_shots:
   away_score: Away team's running score after the event.
   bib: Jersey number of the player, as text; null for team events.
@@ -27790,8 +27793,9 @@ atrium_standings:
   scored_for: Points scored over the season (team, this table).
   scored_for_away: Points scored in away games (team, this table).
   scored_for_home: Points scored in home games (team, this table).
-  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12), the calendar year on the other registered
-    sites; null when the site is unregistered, lists no seasons or the body has no season list.'
+  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12) and Montenegro (site 326), the calendar
+    year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season
+    list.'
   season_id: Season UUID of the table.
   standing_points: League table points (LNBP) (team, this table).
   streak: Length of the current run of results (the win / loss sign convention is unverified) (team, this table).
@@ -27824,8 +27828,9 @@ atrium_standings_summary:
   scored_for: Points scored over the season (team, this table).
   scored_for_away: Points scored in away games (team, this table).
   scored_for_home: Points scored in home games (team, this table).
-  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12), the calendar year on the other registered
-    sites; null when the site is unregistered, lists no seasons or the body has no season list.'
+  season_end_year: 'Season END year (the sdv key): the site''s year + 1 on LNB (site 12) and Montenegro (site 326), the calendar
+    year on the other registered sites; null when the site is unregistered, lists no seasons or the body has no season
+    list.'
   season_id: Season UUID of the table.
   standing_points: League table points (LNBP) (team, this table).
   streak: Length of the current run of results (the win / loss sign convention is unverified) (team, this table).

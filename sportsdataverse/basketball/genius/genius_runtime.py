@@ -35,11 +35,12 @@ failure, which means the answer is unknown, not empty:
   shell for another match, a competition chooser or schedule for another ORG or competition, a schedule block whose
   link names another match, a widget whose games belong to another webcast ORG. A schedule page is checked by its
   hidden ``competitionId`` field too: pages of some ORGs (LKL) name no team, match or competition in their blocks.
-  Such a page is refused when its other links name another ORG; LKL's have none, so there nothing confirms the ORG;
+  Such a page is refused when its other links name another ORG; LKL's have none, so there no link confirms the ORG;
 * an unfinished game: ``data.json`` is final once its play-by-play holds the ``game`` / ``end`` row, or its newest row
   ends the last regulation period or an overtime with the score not tied. Anything else is refused, so a half-played
-  box score is never read as the result. A game that has just ended reads the same until its scorer closes it, and the
-  scorer may still add or correct plays: when ``pbp`` has no ``game`` / ``end`` row, read a recent game again later;
+  box score is never read as the result. A game that has just ended reads the same until its scorer closes it: the
+  scorer may still add or correct plays, and an overtime may still follow a corrected score. When ``pbp`` has no
+  ``game`` / ``end`` row, read a recent game again later;
 
 ``data.json`` names neither its match nor its competition, so its scope cannot be checked beyond shape and the
 finished-game check; the runtime stamps ``_request`` (the ids asked for) on the body so the frames know their
@@ -196,8 +197,9 @@ def _finished(body: Dict[str, Any]) -> bool:
     """A ``game`` / ``end`` row, or a scorer who closed the last period and not the game.
 
     ``pbp`` is newest first. Without the row, the newest play must end the last regulation period or an overtime at
-    0:00, and the score must not be tied. A game that has just ended looks the same until it is closed, and its plays
-    and box score can still change (NZNBL 1659529 got 16 more rows, three made baskets among them).
+    0:00, and the score must not be tied. A game that has just ended looks the same until it is closed: its plays and
+    box score can still change (NZNBL 1659529 got 16 more rows, one made basket among them), and an overtime may still
+    follow a corrected score (LKL 335150 has 71-69 at the end of period 4, and an overtime after it).
     """
     rows = [r for r in body["pbp"] if isinstance(r, dict)]
     if any(r.get("actionType") == "game" and r.get("subType") == "end" for r in rows):

@@ -657,14 +657,15 @@ def test_a_page_whose_blocks_name_nothing_is_checked_by_its_own_competition_fiel
     with pytest.raises(AssetFetchError, match="names a competition"):
         rt._get(LKL_URL)
     page = json.loads(text)
-    for link, fits in ((f"https://{rt.HOSTED}/embednf/LKL/en/", True), (f"https://{rt.HOSTED}/HKS/en/", False)):
-        # Genius escapes the slashes of its envelope
-        answer(200, json.dumps({**page, "html": page["html"] + f'<a href="{link}">'}).replace("/", "\\/"))
-        if fits:
-            assert len(rt._get(LKL_URL)["matches"]) == 3
-            continue
-        with pytest.raises(AssetFetchError, match="not the org asked for"):
-            rt._get(LKL_URL)
+    for path, fits in (("embednf/LKL", True), ("HKS", False), ("embednf/HKS", False)):
+        linked = json.dumps({**page, "html": page["html"] + f'<a href="https://{rt.HOSTED}/{path}/en/">'})
+        for sent in (linked, linked.replace("/", "\\/")):  # Genius escapes the slashes of its envelope
+            answer(200, sent)
+            if fits:
+                assert len(rt._get(LKL_URL)["matches"]) == 3
+                continue
+            with pytest.raises(AssetFetchError, match="not the org asked for"):
+                rt._get(LKL_URL)
 
 
 def test_a_page_that_names_another_competition_is_refused_whatever_its_blocks_say(answer):
