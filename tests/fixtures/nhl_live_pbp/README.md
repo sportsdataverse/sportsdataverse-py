@@ -1,3 +1,11 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Live NHL play-by-play against the released files](#live-nhl-play-by-play-against-the-released-files)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # Live NHL play-by-play against the released files
 
 Read by `tests/nhl/test_nhl_live_pbp.py`, with the payloads and shift charts of `tests/fixtures/nhl_canon`.
