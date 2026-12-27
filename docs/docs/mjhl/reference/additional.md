@@ -104,7 +104,7 @@ MJHL game summary — dict of frames (game/goals/penalties/shots_by_period/three
 
 ### mjhl_leaders {#mjhl_leaders}
 
-`mjhl_leaders(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`mjhl_leaders(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 MJHL statistical leaders for a given season.
 
@@ -112,8 +112,8 @@ MJHL statistical leaders for a given season.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -219,7 +219,7 @@ One row per player: `player_id` (Int64), `first_name`, `last_name`, `toi_seconds
 
 ### mjhl_schedule {#mjhl_schedule}
 
-`mjhl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`mjhl_schedule(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 MJHL schedule — one row per game of one season.
 
@@ -227,8 +227,8 @@ MJHL schedule — one row per game of one season.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -260,7 +260,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### mjhl_standings {#mjhl_standings}
 
-`mjhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`mjhl_standings(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 MJHL standings — one row per team.
 
@@ -268,8 +268,8 @@ MJHL standings — one row per team.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -303,7 +303,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 
 ### mjhl_team_roster {#mjhl_team_roster}
 
-`mjhl_team_roster(team_id: 'int', season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`mjhl_team_roster(team_id: 'int', season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 MJHL team roster for a given team + season.
 
@@ -312,8 +312,8 @@ MJHL team roster for a given team + season.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `team_id` | `int` |  | The HockeyTech team id. |
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -329,7 +329,7 @@ One row per rostered player: `player_id`, `person_id`, names (`first_name`, `las
 
 ### mjhl_teams {#mjhl_teams}
 
-`mjhl_teams(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`mjhl_teams(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 MJHL teams for a given season.
 
@@ -337,8 +337,8 @@ MJHL teams for a given season.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

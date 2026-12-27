@@ -384,6 +384,83 @@ def _str_or_none(v: Any) -> str | None:
     return s if s else None
 
 
+def _add_shot_fields(base: dict[str, Any], d: dict[str, Any], ev: str, shooter_team: dict[str, Any]) -> None:
+    """Distinguish a shot with a separate goal row from a shootout attempt."""
+    sh = _player(d.get("shooter"))
+    gl = _player(d.get("goalie"))
+    scored = bool(d.get("isGoal")) and ev != "blocked_shot"
+    base.update(
+        {
+            "player_id": sh["id"],
+            "player_name_first": sh["first"],
+            "player_name_last": sh["last"],
+            "player_position": sh["pos"],
+            "player_team_id": d.get("shooterTeamId") or _str_or_none(shooter_team.get("id")),
+            "event_type": d.get("shotType"),
+            "shot_quality": d.get("shotQuality"),
+            "goal": scored,
+            # The feed emits BOTH a shot (or penalty shot) row with isGoal=true and a goal row
+            # for every goal; flag the twin so callers can dedupe. A shootout goal has no goal row.
+            "is_goal_twin": scored and ev != "shootout",
+            "goalie_id": gl["id"],
+            "goalie_first": gl["first"],
+            "goalie_last": gl["last"],
+        }
+    )
+    if ev == "blocked_shot":
+        bl = _player(d.get("blocker"))
+        base.update(
+            {
+                "player_two_id": bl["id"],
+                "player_two_name_first": bl["first"],
+                "player_two_name_last": bl["last"],
+                "player_two_position": bl["pos"],
+            }
+        )
+
+
+def _add_goal_fields(base: dict[str, Any], d: dict[str, Any]) -> None:
+    """Attach the scorer, up to two assists and five skater slots per side."""
+    sc = _player(d.get("scoredBy"))
+    assists = d.get("assists") or []
+    props = d.get("properties") or {}
+    team_id = _str_or_none((d.get("team") or {}).get("id")) or base["team_id"]
+    base.update(
+        {
+            "player_id": sc["id"],
+            "player_name_first": sc["first"],
+            "player_name_last": sc["last"],
+            "player_position": sc["pos"],
+            "team_id": team_id,
+            "goal": True,
+            "empty_net": props.get("isEmptyNet"),
+            "game_winner": props.get("isGameWinningGoal"),
+            "penalty_shot": props.get("isPenaltyShot"),
+            "insurance": props.get("isInsuranceGoal"),
+            "short_handed": props.get("isShortHanded"),
+            "power_play": props.get("isPowerPlay"),
+        }
+    )
+    # assist player names AND positions (player_two = primary, player_three = secondary)
+    assist_names = ["two", "three"]
+    for i, a in enumerate(assists[:2]):
+        pa = _player(a)
+        base[f"player_{assist_names[i]}_id"] = pa["id"]
+        base[f"player_{assist_names[i]}_name_first"] = pa["first"]
+        base[f"player_{assist_names[i]}_name_last"] = pa["last"]
+        base[f"player_{assist_names[i]}_position"] = pa["pos"]
+    # word ordinals, include _position for each plus/minus slot, cap at 5
+    _ORDINALS = ["one", "two", "three", "four", "five"]
+    for sign, key in (("plus", "plus_players"), ("minus", "minus_players")):
+        for j, p in enumerate((d.get(key) or [])[:5]):
+            ord_name = _ORDINALS[j]
+            pp = _player(p)
+            base[f"{sign}_player_{ord_name}_id"] = pp["id"]
+            base[f"{sign}_player_{ord_name}_first"] = pp["first"]
+            base[f"{sign}_player_{ord_name}_last"] = pp["last"]
+            base[f"{sign}_player_{ord_name}_position"] = pp["pos"]
+
+
 def _parse_pbp_a(events: list[Any], game_id: Any = None) -> list[dict[str, Any]]:
     """Convert a list of raw HockeyTech dialect-a event dicts to flat row dicts."""
     rows: list[dict[str, Any]] = []
@@ -428,76 +505,9 @@ def _parse_pbp_a(events: list[Any], game_id: Any = None) -> list[dict[str, Any]]
         }
 
         if ev in ("shot", "blocked_shot", "penaltyshot", "shootout"):
-            sh = _player(d.get("shooter"))
-            gl = _player(d.get("goalie"))
-            scored = bool(d.get("isGoal")) and ev != "blocked_shot"
-            base.update(
-                {
-                    "player_id": sh["id"],
-                    "player_name_first": sh["first"],
-                    "player_name_last": sh["last"],
-                    "player_position": sh["pos"],
-                    "player_team_id": d.get("shooterTeamId") or _str_or_none(shooter_team.get("id")),
-                    "event_type": d.get("shotType"),
-                    "shot_quality": d.get("shotQuality"),
-                    "goal": scored,
-                    # The feed emits BOTH a shot (or penalty shot) row with isGoal=true and a goal row
-                    # for every goal; flag the twin so callers can dedupe. A shootout goal has no goal row.
-                    "is_goal_twin": scored and ev != "shootout",
-                    "goalie_id": gl["id"],
-                    "goalie_first": gl["first"],
-                    "goalie_last": gl["last"],
-                }
-            )
-            if ev == "blocked_shot":
-                bl = _player(d.get("blocker"))
-                base.update(
-                    {
-                        "player_two_id": bl["id"],
-                        "player_two_name_first": bl["first"],
-                        "player_two_name_last": bl["last"],
-                        "player_two_position": bl["pos"],
-                    }
-                )
+            _add_shot_fields(base, d, ev, shooter_team)
         elif ev == "goal":
-            sc = _player(d.get("scoredBy"))
-            assists = d.get("assists") or []
-            props = d.get("properties") or {}
-            team_id = _str_or_none((d.get("team") or {}).get("id")) or base["team_id"]
-            base.update(
-                {
-                    "player_id": sc["id"],
-                    "player_name_first": sc["first"],
-                    "player_name_last": sc["last"],
-                    "player_position": sc["pos"],
-                    "team_id": team_id,
-                    "goal": True,
-                    "empty_net": props.get("isEmptyNet"),
-                    "game_winner": props.get("isGameWinningGoal"),
-                    "penalty_shot": props.get("isPenaltyShot"),
-                    "insurance": props.get("isInsuranceGoal"),
-                    "short_handed": props.get("isShortHanded"),
-                    "power_play": props.get("isPowerPlay"),
-                }
-            )
-            # Fix 3: assist player names AND positions (player_two = primary, player_three = secondary)
-            assist_names = ["two", "three"]
-            for i, a in enumerate(assists[:2]):
-                pa = _player(a)
-                base[f"player_{assist_names[i]}_id"] = pa["id"]
-                base[f"player_{assist_names[i]}_name_first"] = pa["first"]
-                base[f"player_{assist_names[i]}_name_last"] = pa["last"]
-                base[f"player_{assist_names[i]}_position"] = pa["pos"]
-            # Fix 1 & 2: word ordinals, include _position for each plus/minus slot, cap at 5
-            _ORDINALS = ["one", "two", "three", "four", "five"]
-            for sign, key in (("plus", "plus_players"), ("minus", "minus_players")):
-                for j, p in enumerate((d.get(key) or [])[:5]):
-                    ord_name = _ORDINALS[j]
-                    pp = _player(p)
-                    base[f"{sign}_player_{ord_name}_id"] = pp["id"]
-                    base[f"{sign}_player_{ord_name}_first"] = pp["first"]
-                    base[f"{sign}_player_{ord_name}_last"] = pp["last"]
-                    base[f"{sign}_player_{ord_name}_position"] = pp["pos"]
+            _add_goal_fields(base, d)
         elif ev == "faceoff":
             hp = _player(d.get("homePlayer"))
             vp = _player(d.get("visitingPlayer"))
@@ -828,9 +838,7 @@ def parse_leaders(payload: Any, return_as_pandas: bool = False) -> Any:
     # Shape 1: SiteKit.Statviewtype (standard modulekit endpoint)
     stat_view = _sitekit(payload, "Statviewtype")
     if stat_view is not None:
-        for p in stat_view or []:
-            if isinstance(p, dict):
-                rows.append(p)
+        rows = [player for player in stat_view if isinstance(player, dict)]
         return _to_frame(rows, return_as_pandas)
 
     # Shape 2: top-level skaters/goalies categories (leadersExtended-style)
@@ -847,7 +855,7 @@ def parse_leaders(payload: Any, return_as_pandas: bool = False) -> Any:
                 if not isinstance(entry, dict):
                     continue
                 # Entry may be flat OR wrap player under a "player" key
-                player = entry.get("player", entry) if isinstance(entry, dict) else {}
+                player = entry.get("player", entry)
                 if isinstance(player, dict):
                     rows.append(player)
 

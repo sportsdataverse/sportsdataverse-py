@@ -15,7 +15,7 @@ Usage (per-league __init__.py)::
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, Literal, Optional, Protocol, cast, overload
+from typing import TYPE_CHECKING, Any, Literal, Protocol, cast, overload
 
 import pandas as pd
 import polars as pl
@@ -249,8 +249,8 @@ def _game_feeds(
     """Bind schedule and play-by-play without fetching a season at import time."""
 
     def _schedule(
-        season: Optional[int] = None,
-        season_id: Optional[int] = None,
+        season: int | None = None,
+        season_id: int | None = None,
         return_as_pandas: bool = False,
     ) -> pl.DataFrame | pd.DataFrame:
         """Schedule — one row per game."""
@@ -441,7 +441,7 @@ def _season_readers(
         "    AssetFetchError: The seasons feed failed."
     )
 
-    def _sid(season: Optional[int], season_id: Optional[int]) -> int:
+    def _sid(season: int | None, season_id: int | None) -> int:
         """The caller's season id; the newest regular season's when neither is given, read from one
         ``modulekit/seasons`` fetch (not one to pick the year and a second to resolve it)."""
         if season is not None or season_id is not None:
@@ -484,8 +484,8 @@ def build_family(league: str) -> dict[str, Any]:
     # ------------------------------------------------------------------
 
     def _standings(
-        season: Optional[int] = None,
-        season_id: Optional[int] = None,
+        season: int | None = None,
+        season_id: int | None = None,
         return_as_pandas: bool = False,
     ) -> pl.DataFrame | pd.DataFrame:
         """Standings — one row per team."""
@@ -520,8 +520,8 @@ def build_family(league: str) -> dict[str, Any]:
     # ------------------------------------------------------------------
 
     def _teams(
-        season: Optional[int] = None,
-        season_id: Optional[int] = None,
+        season: int | None = None,
+        season_id: int | None = None,
         return_as_pandas: bool = False,
     ) -> Any:
         """Teams for a given season."""
@@ -546,8 +546,8 @@ def build_family(league: str) -> dict[str, Any]:
 
     def _team_roster(
         team_id: int,
-        season: Optional[int] = None,
-        season_id: Optional[int] = None,
+        season: int | None = None,
+        season_id: int | None = None,
         return_as_pandas: bool = False,
     ) -> Any:
         """Team roster for a given team + season."""
@@ -609,8 +609,8 @@ def build_family(league: str) -> dict[str, Any]:
     # ------------------------------------------------------------------
 
     def _leaders(
-        season: Optional[int] = None,
-        season_id: Optional[int] = None,
+        season: int | None = None,
+        season_id: int | None = None,
         return_as_pandas: bool = False,
     ) -> Any:
         """Statistical leaders for a given season."""

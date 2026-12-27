@@ -42,7 +42,7 @@ cfg.name, cfg.league_id, cfg.pbp_style
 
 ### enrich_pbp {#enrich_pbp}
 
-`enrich_pbp(df: 'pl.DataFrame', league: 'str', game_id: 'int', *, meta_payload: 'Optional[Any]' = None, shifts_payload: 'Optional[Any]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`enrich_pbp(df: 'pl.DataFrame', league: 'str', game_id: 'int', *, meta_payload: 'Any | None' = None, shifts_payload: 'Any | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 Enrich a parsed HockeyTech PBP frame — league-generic.
 
@@ -75,8 +75,8 @@ Callers that need test isolation should fetch both payloads via their own
 | `df` | `DataFrame` |  | Raw frame produced by `parse_pbp`. |
 | `league` | `str` |  | HockeyTech league code (e.g. `"pwhl"`, `"ohl"`, `"whl"`). |
 | `game_id` | `int` |  | Numeric game identifier. |
-| `meta_payload` | `Optional[Any]` | `None` | Optional pre-fetched `gc/gamesummary` JSON dict. Fetched live when `None`. |
-| `shifts_payload` | `Optional[Any]` | `None` | Optional pre-fetched `modulekit/gameshifts` JSON dict. Fetched live when `None`. Pass `{}` to suppress on-ice computation entirely. |
+| `meta_payload` | `Any \| None` | `None` | Optional pre-fetched `gc/gamesummary` JSON dict. Fetched live when `None`. |
+| `shifts_payload` | `Any \| None` | `None` | Optional pre-fetched `modulekit/gameshifts` JSON dict. Fetched live when `None`. Pass `{}` to suppress on-ice computation entirely. |
 | `return_as_pandas` | `bool` | `False` | When `True` return a `pandas.DataFrame`; otherwise a `polars.DataFrame`. |
 
 **Returns**
