@@ -37,7 +37,8 @@ import os
 import time
 from functools import partial
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any
+from collections.abc import Callable
 
 import polars as pl
 
@@ -59,7 +60,7 @@ __all__ = ["capture_rosters"]
 
 
 def _default_fetch_fn(
-    root: "Union[str, Path]", shard_i: int = 0, shard_n: int = 1, *, force: bool = False
+    root: str | Path, shard_i: int = 0, shard_n: int = 1, *, force: bool = False
 ) -> Callable[[str], str]:
     """The canary-vendor (``NCAA_VENDOR``) or default fetcher; ``force`` skips its page cache."""
     vendor = os.environ.get("NCAA_VENDOR")
@@ -92,7 +93,7 @@ def _fetch_roster(fn: Callable[[str], str], team_id: int) -> tuple[str | None, b
     return None, False
 
 
-def _captured_on(payload: Dict[str, Any]) -> Optional[dt.date]:
+def _captured_on(payload: dict[str, Any]) -> dt.date | None:
     """The day a saved ``team_rosters`` payload was captured; None when it does not say."""
     try:
         return dt.date.fromisoformat(str(payload["captured_at"])[:10])
@@ -100,7 +101,7 @@ def _captured_on(payload: Dict[str, Any]) -> Optional[dt.date]:
         return None
 
 
-def _lost_by_refresh(payload: Dict[str, Any], old_html: Optional[str], new_html: str, team_id: int) -> Optional[str]:
+def _lost_by_refresh(payload: dict[str, Any], old_html: str | None, new_html: str, team_id: int) -> str | None:
     """What the saved capture has and the newly fetched page lacks; None when nothing is lost."""
     if payload.get("players") and parse_ncaa_bb_team_roster(new_html, team_id).height == 0:
         return "roster table"
@@ -146,13 +147,13 @@ def capture_rosters(
     season: int,
     *,
     league: str,
-    root: Optional[Path] = None,
-    limit_teams: Optional[int] = None,
-    fetch_fn: Optional[Callable[[str], str]] = None,
-    team_ids: Optional[List[int]] = None,
-    shard: "tuple[int, int]" = (0, 1),
-    refresh_before: Optional[dt.date] = None,
-) -> "tuple[int, int, int]":
+    root: Path | None = None,
+    limit_teams: int | None = None,
+    fetch_fn: Callable[[str], str] | None = None,
+    team_ids: list[int] | None = None,
+    shard: tuple[int, int] = (0, 1),
+    refresh_before: dt.date | None = None,
+) -> tuple[int, int, int]:
     """Capture every team roster for *season*. Returns (written, skipped_existing, failed).
 
     With *refresh_before*, a team whose saved copy was captured before that day is fetched
@@ -181,10 +182,10 @@ def capture_rosters(
 
     written = skipped_existing = 0
     consecutive = 0
-    failed: List[int] = []
+    failed: list[int] = []
     for team_id, team_name in pairs:
         dest = out_dir / f"{team_id}.json"
-        payload: Dict[str, Any] = {}
+        payload: dict[str, Any] = {}
         stale = False
         if refresh_before is not None and dest.exists():
             payload = json.loads(dest.read_text(encoding="utf-8"))

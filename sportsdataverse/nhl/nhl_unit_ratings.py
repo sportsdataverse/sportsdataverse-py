@@ -93,7 +93,7 @@ def nhl_unit_ratings(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
     *,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     league: str = "nhl",
     unit_type: str = "forward_line",
     min_toi: float = 20.0,
@@ -104,7 +104,7 @@ def nhl_unit_ratings(
     strength_states: list[str] | None = _EVEN,
     _stints: pl.DataFrame | None = None,
     _rapm: pl.DataFrame | None = None,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Forward lines and defence pairs: observed xGF/xGA + shrinkage-blended summed RAPM.
 
     Args:

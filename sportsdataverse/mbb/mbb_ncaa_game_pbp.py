@@ -64,16 +64,16 @@ from __future__ import annotations
 import logging
 import re
 import warnings
-from typing import Any, Callable, Literal, NamedTuple, Optional, overload, Protocol, Sequence, Union
+from collections.abc import Callable, Sequence
+from typing import Any, Literal, NamedTuple, Protocol, Union, overload
 
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
-from sportsdataverse.mbb.mbb_ncaa_event_lineups import _event_walk
-from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_PBP_ADDED_SCHEMA, add_ncaa_pbp_columns
-from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
-
 from sportsdataverse.errors import AssetFetchError, NoDataError, UnsupportedPageFormatWarning
+from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_PBP_ADDED_SCHEMA, add_ncaa_pbp_columns
+from sportsdataverse.mbb.mbb_ncaa_event_lineups import _event_walk
+from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
 from sportsdataverse.scrape.ncaa.identity import _utf8_id
 
 from .mbb_ncaa_html import _extract_tables, _unsupported_layout
@@ -100,7 +100,7 @@ __all__ = [
 
 #: bigballR's 35-column ``scrape_game`` frame, snake_cased (``Half_Status`` →
 #: ``period``); mirrored by the parity oracle helper ``tests/mbb/_bigballr_oracle.py``.
-_BIGBALLR_SCHEMA: "dict[str, type[pl.DataType]]" = {
+_BIGBALLR_SCHEMA: dict[str, type[pl.DataType]] = {
     "game_id": pl.Utf8,
     "game_date": pl.Utf8,
     "home": pl.Utf8,
@@ -139,9 +139,9 @@ _BIGBALLR_SCHEMA: "dict[str, type[pl.DataType]]" = {
 }
 
 #: Output contract: the bigballR columns, the LiveStats qualifier columns, then the shared descriptors.
-PBP_SCHEMA: "dict[str, pl.DataType]" = {**_BIGBALLR_SCHEMA, **_QUALIFIER_SCHEMA, **NCAA_PBP_ADDED_SCHEMA}
+PBP_SCHEMA: dict[str, pl.DataType] = {**_BIGBALLR_SCHEMA, **_QUALIFIER_SCHEMA, **NCAA_PBP_ADDED_SCHEMA}
 
-_MBB_PERIOD_MODEL: "tuple[int, int, int]" = (2, 1200, 300)
+_MBB_PERIOD_MODEL: tuple[int, int, int] = (2, 1200, 300)
 
 #: all_functions.R:886 — empty sub-queue sentinel, kept verbatim.
 _SENTINEL = "HOPEFULLY THIS IS NOBODY'S NAME"
@@ -166,7 +166,7 @@ _TERMINAL_TYPES = frozenset(
 _TRANSITION_FIRST_TYPES = frozenset(
     {"Steal", "Dunk", "Layup", "Hook", "Tip In", "Two Point Jumper", "Three Point Jumper"}
 )
-_SHOT_VALUES: "dict[str, int]" = {
+_SHOT_VALUES: dict[str, int] = {
     "Two Point Jumper": 2,
     "Layup": 2,
     "Three Point Jumper": 3,
@@ -187,7 +187,7 @@ _OWN_GOAL = "wrongbasket"
 #: First match wins; the order is load-bearing (deadball before defensive /
 #: offensive rebound, specific jumpballs before the generic ``"rebound "``,
 #: ``"foulon"`` before ``"foul "``).
-_V2_EVENT_MAP: "tuple[tuple[tuple[str, ...], str], ...]" = (
+_V2_EVENT_MAP: tuple[tuple[tuple[str, ...], str], ...] = (
     (("2pt", "jumpshot", "missed"), "missed Two Point Jumper"),
     (("3pt", "jumpshot", "missed"), "missed Three Point Jumper"),
     (("2pt", "jumpshot", "made"), "made Two Point Jumper"),
@@ -248,7 +248,7 @@ def _empty_pbp(order_repairs: bool = False) -> pl.DataFrame:
     return pl.DataFrame(schema={**PBP_SCHEMA, **_ORDER_COLUMNS} if order_repairs else PBP_SCHEMA)
 
 
-def _convert_v2_event(event: Optional[str], *, fix_own_goals: bool = True) -> Optional[str]:
+def _convert_v2_event(event: str | None, *, fix_own_goals: bool = True) -> str | None:
     """convert_events (all_functions.R:3179-3238): V2 grammar → V1 vocabulary."""
     if event is None:
         return None
@@ -261,15 +261,15 @@ def _convert_v2_event(event: Optional[str], *, fix_own_goals: bool = True) -> Op
     return "ERROR CHECK THE EVENT"
 
 
-def _pad_row(cells: "Sequence[str]", width: int) -> "list[Optional[str]]":
+def _pad_row(cells: Sequence[str], width: int) -> list[str | None]:
     """Pad a short ``<tr>`` (colspan rows) with ``None`` — rvest's NA fill."""
-    row: "list[Optional[str]]" = list(cells[:width])
+    row: list[str | None] = list(cells[:width])
     while len(row) < width:
         row.append(None)
     return row
 
 
-def _time_in_seconds(clock: str) -> Optional[int]:
+def _time_in_seconds(clock: str) -> int | None:
     """all_functions.R:157-166 — ``MM:SS`` → seconds; ``End`` rows → 0."""
     parts = clock.split(":")
     if "End" in parts[0]:
@@ -286,7 +286,7 @@ def _mmss(total: int) -> str:
     return f"{total // 60:02d}:{total % 60:02d}"
 
 
-def _int_or_none(x: Optional[str]) -> Optional[int]:
+def _int_or_none(x: str | None) -> int | None:
     if x is None:
         return None
     try:
@@ -295,10 +295,10 @@ def _int_or_none(x: Optional[str]) -> Optional[int]:
         return None
 
 
-def _unique(seq: "Sequence[Any]") -> "list[Any]":
+def _unique(seq: Sequence[Any]) -> list[Any]:
     """R ``unique()`` — first occurrence, order preserved."""
-    seen: "set[Any]" = set()
-    out: "list[Any]" = []
+    seen: set[Any] = set()
+    out: list[Any] = []
     for x in seq:
         if x not in seen:
             seen.add(x)
@@ -306,7 +306,7 @@ def _unique(seq: "Sequence[Any]") -> "list[Any]":
     return out
 
 
-def _pop_queue(queue: "list[str]") -> "list[str]":
+def _pop_queue(queue: list[str]) -> list[str]:
     """ponytail: R pops with ``x[2:length(x)]`` then drops NAs
     (all_functions.R:908-911, 961-964) — for a length-1 queue that is
     ``x[2:1] = c(NA, x[1])`` → NA-drop → the queue survives its own pop.
@@ -315,18 +315,18 @@ def _pop_queue(queue: "list[str]") -> "list[str]":
 
 
 def _infer_starters(
-    period_rows: "list[dict[str, Any]]",
-    all_rows: "list[dict[str, Any]]",
+    period_rows: list[dict[str, Any]],
+    all_rows: list[dict[str, Any]],
     side_team: str,
-    leaving: "list[str]",
-    entering: "list[str]",
-    prev_starters: "list[Optional[str]]",
+    leaving: list[str],
+    entering: list[str],
+    prev_starters: list[str | None],
     start_clock: str,
     period: int,
     n_ot: int,
     *,
     dedup_leaving: bool,
-) -> "list[Optional[str]]":
+) -> list[str | None]:
     """Per-period starter inference (all_functions.R:604-747 home / :750-872 away).
 
     ``dedup_leaving`` reproduces the home/away asymmetry: the home loop also
@@ -336,7 +336,7 @@ def _infer_starters(
     # ponytail: when nobody left this period, R never reassigns *_starters and
     # silently reuses the previous period's final five (stale-variable
     # carryover, load-bearing in low-sub OT periods) — modeled explicitly.
-    starters: "list[Optional[str]]" = list(prev_starters)
+    starters: list[str | None] = list(prev_starters)
     if leaving:
         starters = []
         for j, name in enumerate(leaving):
@@ -376,7 +376,7 @@ def _infer_starters(
         ]
         # Self-subbed starters (:660-671) — ons that are also offs at the same
         # second, excluding the final 60 seconds of the period.
-        error_catch: "list[str]" = []
+        error_catch: list[str] = []
         if split_rows:
             max_gs = max(r["game_seconds"] for r in split_rows)
             for t in _unique([r["game_seconds"] for r in split_rows]):
@@ -393,12 +393,12 @@ def _infer_starters(
         non_subs = _unique([r["player_1"] for r in split_rows if r["player_1"] not in excluded])
 
         # Players who record an event before the team's first sub-out (:678-683).
-        play_before_sub: "list[str]" = []
+        play_before_sub: list[str] = []
         leave_secs = [r["game_seconds"] for r in split_rows if r["event_type"] == "Leaves Game"]
         if leave_secs:
             first_leave = leave_secs[0]
-            first_gs: "dict[str, int]" = {}
-            order: "list[str]" = []
+            first_gs: dict[str, int] = {}
+            order: list[str] = []
             for r in split_rows:
                 if r["player_1"] not in first_gs:
                     first_gs[r["player_1"]] = r["game_seconds"]
@@ -422,7 +422,7 @@ def _infer_starters(
                 ]
             )
             need = 5 - len(all_starters)
-            pad: "list[Optional[str]]" = list(pool[:need])
+            pad: list[str | None] = list(pool[:need])
             while len(pad) < need:
                 pad.append(None)
             starters = list(all_starters) + pad
@@ -450,11 +450,11 @@ def _infer_starters(
         ]
         # R `unique(x, fromLast=T)` — dedup keeping the LAST occurrence,
         # ordered by that occurrence's position.
-        last_pos: "dict[str, int]" = {}
+        last_pos: dict[str, int] = {}
         for idx, r in enumerate(prior):
             last_pos[r["player_1"]] = idx
         ordered = sorted(last_pos, key=lambda p: last_pos[p])
-        fill: "list[Optional[str]]" = []
+        fill: list[str | None] = []
         fill.extend(ordered[:numb] if period == 1 else list(reversed(ordered))[:numb])
         while len(fill) < numb:
             fill.append(None)
@@ -464,13 +464,75 @@ def _infer_starters(
     return starters
 
 
-def _real(starters: "list[Optional[str]]") -> "list[str]":
+def _real(starters: list[str | None]) -> list[str]:
     """The starters bigballR's inference named, without its no-player sentinel."""
     return [x for x in starters if x is not None and x != _SENTINEL]
 
 
+class _PeriodLineups(NamedTuple):
+    """One team's five per event and the fallback for the next period."""
+
+    fives: list[list[str | None]]
+    carry: list[str | None]
+
+
+def _paired_fives(
+    rows: list[dict[str, Any]], team: str, starters: list[str | None], leaving: list[str], entering: list[str]
+) -> list[list[str | None]]:
+    """Pair the i-th exit with the i-th entry, at the exit's row (bigballR :874-965)."""
+    leaving = leaving or [_SENTINEL]
+    entering = entering or [_SENTINEL]
+    five = starters
+    fives = []
+    for row in rows:
+        if (
+            row["event_type"] == "Leaves Game"
+            and row["event_team"] == team
+            and row["player_1"] == leaving[0]
+            and row["clock"] != "00:00"
+        ):
+            # Consume the pair even if the incoming player is already on court.
+            if entering[0] not in five:
+                five = [entering[0] if x == leaving[0] else x for x in five]
+            entering = _pop_queue(entering)
+            leaving = _pop_queue(leaving)
+        fives.append(five)
+    return fives
+
+
+def _period_lineups(
+    rows: list[dict[str, Any]],
+    all_rows: list[dict[str, Any]],
+    team: str,
+    previous: list[str | None],
+    start_clock: str,
+    period: int,
+    n_ot: int,
+    *,
+    home: bool,
+    event_lineups: bool,
+    placeholder: Callable[[str | None], bool],
+) -> _PeriodLineups:
+    """Infer starters, then walk one side before garbage time or possession scoring."""
+    events = [r for r in rows if r["event_team"] == team and r["clock"] != start_clock]
+    leaving = [r["player_1"] for r in events if r["event_type"] == "Leaves Game" and r["clock"] != "00:00"]
+    # bigballR allows 00:00 entries only for the visitors (all_functions.R:596-602).
+    entering = [
+        r["player_1"] for r in events if r["event_type"] == "Enters Game" and (not home or r["clock"] != "00:00")
+    ]
+    starters = _infer_starters(
+        rows, all_rows, team, leaving, entering, previous, start_clock, period, n_ot, dedup_leaving=home
+    )
+    if not event_lineups:
+        # bigballR carries the starters. Event mode carries the last five instead.
+        return _PeriodLineups(_paired_fives(rows, team, starters, leaving, entering), starters)
+    real = [name for name in _real(starters) if not placeholder(name)]
+    fives, end = _event_walk(rows, team, real, lambda row: placeholder(row["player_1"]))
+    return _PeriodLineups(fives, list(end))
+
+
 def _assemble(
-    rows: "list[dict[str, Any]]",
+    rows: list[dict[str, Any]],
     game_id: str,
     game_date: str,
     home_team: str,
@@ -481,11 +543,11 @@ def _assemble(
     no_player: bool,
     order_repairs: bool = False,
     mens: bool = False,
-    final: "Optional[tuple[int, int]]" = None,
+    final: tuple[int, int] | None = None,
 ) -> pl.DataFrame:
     """Build the contract frame (bigballR's 35 columns plus the qualifiers) from the row dicts."""
     n = len(rows)
-    data: "dict[str, list[Any]]" = {
+    data: dict[str, list[Any]] = {
         "game_id": [game_id] * n,
         "game_date": [game_date] * n,
         "home": [home_team] * n,
@@ -580,18 +642,17 @@ def _period_page(html: str, game_id: str, n_reg: int, reg_len: int) -> _PeriodPa
     away_team = first_pt[0][1]
     home_team = first_pt[0][3]
 
-    raw_rows: "list[tuple[list[Optional[str]], int]]" = []
+    raw_rows: list[tuple[list[str | None], int]] = []
     for pnum, pt in enumerate(period_tables, start=1):
-        for cells in pt[1:]:
-            raw_rows.append((_pad_row(cells, 4), pnum))
+        raw_rows.extend((_pad_row(cells, 4), pnum) for cells in pt[1:])
 
     # -- V1/V2 format detection (R :124-136), on the PRE-filter rows ---------
-    fh_first: "list[Optional[str]]" = _pad_row(first_pt[1], 4) if len(first_pt) > 1 else [None] * 4
+    fh_first: list[str | None] = _pad_row(first_pt[1], 4) if len(first_pt) > 1 else [None] * 4
     # ponytail: R hardcodes "20:00:00" (:125); derived from period_model so
     # quarter-format pages can also detect via the first-row branch.
     reg_start_hms = f"{reg_len // 60:02d}:00:00"
 
-    def _any_contains(cells: "Sequence[Optional[str]]", needle: str) -> bool:
+    def _any_contains(cells: Sequence[str | None], needle: str) -> bool:
         return any(needle in c for c in cells if c is not None)
 
     is_v2 = (
@@ -706,7 +767,7 @@ def _possession_rows(
         return []
 
     # -- Event_Length + Shot_Value (R :364-378) --------------------------------
-    prev_gs: Optional[int] = None
+    prev_gs: int | None = None
     for r in rows:
         r["event_length"] = r["game_seconds"] if prev_gs is None else r["game_seconds"] - prev_gs
         prev_gs = r["game_seconds"]
@@ -722,14 +783,14 @@ def _possession_rows(
 def _mark_transitions(rows: list[dict[str, Any]], *, fix_transition: bool) -> None:
     """Compute possession lengths and transition flags after the possession walk."""
     # -- possession validity + Poss_Length + isTransition (R :438-462) ---------
-    last_type: "dict[int, Optional[str]]" = {}
+    last_type: dict[int, str | None] = {}
     for r in rows:
         last_type[r["poss_num"]] = r["event_type"]
     poss_ids = sorted(last_type)
     end_flag = {p: last_type[p] in _TERMINAL_TYPES for p in poss_ids}
     valid_flag = {p: (end_flag[poss_ids[k - 1]] if k > 0 else False) for k, p in enumerate(poss_ids)}
-    first_row_of_poss: "dict[int, dict[str, Any]]" = {}
-    cum_len: "dict[int, int]" = {}
+    first_row_of_poss: dict[int, dict[str, Any]] = {}
+    cum_len: dict[int, int] = {}
     for r in rows:
         p = r["poss_num"]
         cum_len[p] = cum_len.get(p, 0) + r["event_length"]
@@ -755,7 +816,7 @@ def parse_ncaa_bb_game_pbp(
     html: str,
     game_id: str,
     *,
-    period_model: "tuple[int, int, int]" = _MBB_PERIOD_MODEL,
+    period_model: tuple[int, int, int] = _MBB_PERIOD_MODEL,
     fix_technicals: bool = True,
     event_lineups: bool = True,
     order_repairs: bool = False,
@@ -904,7 +965,7 @@ def parse_ncaa_bb_game_pbp(
     # Team names interpolated unescaped, matching R's paste0-into-regex (:481).
     team_pattern = re.compile(rf"^\.?({home_team.upper()}|{away_team.upper()})$")
 
-    def placeholder(name: Optional[str]) -> bool:
+    def placeholder(name: str | None) -> bool:
         return name is not None and (
             _SUB_NUMBER_RE.search(name) is not None
             or _SUB_TEAM_RE.search(name) is not None
@@ -933,7 +994,7 @@ def parse_ncaa_bb_game_pbp(
     # R: Game_Seconds != 1200 (:541) — generalized to the interior regulation
     # period boundaries ({1200} for MBB halves; {600, 1200, 1800} for quarters).
     boundaries = {reg_len * k for k in range(1, n_reg)}
-    sec_counts: "dict[int, int]" = {}
+    sec_counts: dict[int, int] = {}
     for r in rows:
         if r["event_type"] in _SUB_TYPES and r["game_seconds"] not in boundaries:
             sec_counts[r["game_seconds"]] = sec_counts.get(r["game_seconds"], 0) + 1
@@ -941,138 +1002,28 @@ def parse_ncaa_bb_game_pbp(
         status = "SUB_MISTAKE"
 
     # -- starter inference + lineup walk-forward per period (R :560-972) --------
-    reg_start = _mmss(reg_len)
-    ot_start = _mmss(ot_len)
-    home_prev: "list[Optional[str]]" = []
-    away_prev: "list[Optional[str]]" = []
-    for i in range(1, n_reg + n_ot + 1):
-        prs = [r for r in rows if r["period"] == i]
-        if not prs:
+    previous: dict[str, list[str | None]] = {"home": [], "away": []}
+    for period in range(1, n_reg + n_ot + 1):
+        period_rows = [r for r in rows if r["period"] == period]
+        if not period_rows:
             continue
-        start_clock = reg_start if i <= n_reg else ot_start
-        home_leaving = [
-            r["player_1"]
-            for r in prs
-            if r["event_team"] == home_team
-            and r["event_type"] == "Leaves Game"
-            and r["clock"] != "00:00"
-            and r["clock"] != start_clock
-        ]
-        home_entering = [
-            r["player_1"]
-            for r in prs
-            if r["event_team"] == home_team
-            and r["event_type"] == "Enters Game"
-            and r["clock"] != "00:00"
-            and r["clock"] != start_clock
-        ]
-        away_leaving = [
-            r["player_1"]
-            for r in prs
-            if r["event_team"] == away_team
-            and r["event_type"] == "Leaves Game"
-            and r["clock"] != "00:00"
-            and r["clock"] != start_clock
-        ]
-        # ponytail: away entering omits the 00:00 guard — verbatim R asymmetry
-        # (all_functions.R:596-602).
-        away_entering = [
-            r["player_1"]
-            for r in prs
-            if r["event_team"] == away_team and r["event_type"] == "Enters Game" and r["clock"] != start_clock
-        ]
-
-        home_starters = _infer_starters(
-            prs,
-            rows,
-            home_team,
-            home_leaving,
-            home_entering,
-            home_prev,
-            start_clock,
-            i,
-            n_ot,
-            dedup_leaving=True,
-        )
-        away_starters = _infer_starters(
-            prs,
-            rows,
-            away_team,
-            away_leaving,
-            away_entering,
-            away_prev,
-            start_clock,
-            i,
-            n_ot,
-            dedup_leaving=False,
-        )
-        home_prev, away_prev = home_starters, away_starters
-
-        if event_lineups:
-            skip = lambda r: placeholder(r["player_1"])  # noqa: E731
-            home_real = [x for x in _real(home_starters) if not placeholder(x)]
-            away_real = [x for x in _real(away_starters) if not placeholder(x)]
-            home_fives, home_end = _event_walk(prs, home_team, home_real, skip)
-            away_fives, away_end = _event_walk(prs, away_team, away_real, skip)
-            for r, h, a in zip(prs, home_fives, away_fives, strict=True):
-                r["home_lineup"], r["away_lineup"] = h, a
-            # the next period's starter inference falls back to this period's last five
-            home_prev, away_prev = list(home_end), list(away_end)
-            continue
-
-        # walk-forward (R :874-965)
-        home_exit = list(home_leaving) if home_leaving else [_SENTINEL]
-        home_enter = list(home_entering) if home_entering else [_SENTINEL]
-        away_exit = list(away_leaving) if away_leaving else [_SENTINEL]
-        away_enter = list(away_entering) if away_entering else [_SENTINEL]
-        cur_home: "list[Optional[str]]" = list(home_starters)
-        cur_away: "list[Optional[str]]" = list(away_starters)
-        for r in prs:
-            et = r["event_type"]
-            tm = r["event_team"]
-            p1 = r["player_1"]
-            not_zero = r["clock"] != "00:00"
-            if (
-                et == "Leaves Game"
-                and tm == home_team
-                and p1 == home_exit[0]
-                and home_enter[0] not in cur_home
-                and not_zero
-            ):
-                cur_home = [home_enter[0] if x == home_exit[0] else x for x in cur_home]
-                home_enter = _pop_queue(home_enter)
-                home_exit = _pop_queue(home_exit)
-            elif (
-                et == "Leaves Game"
-                and tm == away_team
-                and p1 == away_exit[0]
-                and away_enter[0] not in cur_away
-                and not_zero
-            ):
-                cur_away = [away_enter[0] if x == away_exit[0] else x for x in cur_away]
-                away_enter = _pop_queue(away_enter)
-                away_exit = _pop_queue(away_exit)
-            elif (
-                et == "Leaves Game"
-                and tm == away_team
-                and p1 == away_exit[0]
-                and away_enter[0] in cur_away
-                and not_zero
-            ):
-                # entering player already on court — ignore the sub (R :934-944)
-                away_enter = _pop_queue(away_enter)
-                away_exit = _pop_queue(away_exit)
-            elif (
-                et == "Leaves Game"
-                and tm == home_team
-                and p1 == home_exit[0]
-                and home_enter[0] in cur_home
-                and not_zero
-            ):
-                home_enter = _pop_queue(home_enter)
-                home_exit = _pop_queue(home_exit)
-            r["home_lineup"] = cur_home
-            r["away_lineup"] = cur_away
+        start_clock = _mmss(reg_len if period <= n_reg else ot_len)
+        for side, team in (("home", home_team), ("away", away_team)):
+            walk = _period_lineups(
+                period_rows,
+                rows,
+                team,
+                previous[side],
+                start_clock,
+                period,
+                n_ot,
+                home=side == "home",
+                event_lineups=event_lineups,
+                placeholder=placeholder,
+            )
+            previous[side] = walk.carry
+            for row, five in zip(period_rows, walk.fives, strict=True):
+                row[f"{side}_lineup"] = five
 
     # -- garbage time (R :1016-1034), on the pre-freeze lineups -----------------
     game_home_starters = rows[0]["home_lineup"]
@@ -1100,7 +1051,7 @@ def parse_ncaa_bb_game_pbp(
         r["is_garbage_time"] = cum_garbage >= 1
 
     # -- possession-lineup freeze (R :1037-1049) ---------------------------------
-    poss_lineups: "dict[int, tuple[list[Optional[str]], list[Optional[str]]]]" = {}
+    poss_lineups: dict[int, tuple[list[str | None], list[str | None]]] = {}
     for r in [] if event_lineups else rows:
         p = r["poss_num"]
         if p not in poss_lineups:
@@ -1143,7 +1094,7 @@ def parse_ncaa_bb_game_pbp(
 PeriodModel = Union["tuple[int, int, int]", Callable[[str], "tuple[int, int, int]"]]
 
 
-def _resolve_period_model(period_model: PeriodModel, html: str) -> "tuple[int, int, int]":
+def _resolve_period_model(period_model: PeriodModel, html: str) -> tuple[int, int, int]:
     return period_model(html) if callable(period_model) else period_model
 
 
@@ -1239,11 +1190,11 @@ def _check_errors(errors: str) -> None:
 def _ncaa_bb_game_pbp(
     game_id: object,
     *,
-    fetcher: Optional[_SupportsFetchGamePbp] = None,
+    fetcher: _SupportsFetchGamePbp | None = None,
     period_model: PeriodModel = _MBB_PERIOD_MODEL,
     return_as_pandas: bool = False,
     mens: bool = False,
-) -> "Union[pl.DataFrame, Any]":
+) -> pl.DataFrame | Any:
     """League-parameterized single-game scrape (wbb wrapper binds this later)."""
     game_id = _contest_id(game_id)
     if fetcher is None:
@@ -1258,14 +1209,14 @@ def _ncaa_bb_game_pbp(
 
 
 def _ncaa_bb_play_by_play(
-    game_ids: "Sequence[object]",
+    game_ids: Sequence[object],
     *,
-    fetcher: Optional[_SupportsFetchGamePbp] = None,
+    fetcher: _SupportsFetchGamePbp | None = None,
     period_model: PeriodModel = _MBB_PERIOD_MODEL,
     return_as_pandas: bool = False,
     errors: str = "raise",
     mens: bool = False,
-) -> "Union[pl.DataFrame, Any]":
+) -> pl.DataFrame | Any:
     """League-parameterized multi-game driver (bigballR ``get_play_by_play``)."""
     _check_errors(errors)
     # drop NA ids (R :1859); NaN and non-integral floats map to None
@@ -1305,7 +1256,7 @@ def _ncaa_bb_play_by_play(
 def ncaa_mbb_game_pbp(
     game_id: object,
     *,
-    fetcher: Optional[_SupportsFetchGamePbp] = ...,
+    fetcher: _SupportsFetchGamePbp | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
@@ -1314,7 +1265,7 @@ def ncaa_mbb_game_pbp(
 def ncaa_mbb_game_pbp(
     game_id: object,
     *,
-    fetcher: Optional[_SupportsFetchGamePbp] = ...,
+    fetcher: _SupportsFetchGamePbp | None = ...,
     return_as_pandas: Literal[True],
 ) -> Any: ...
 
@@ -1322,9 +1273,9 @@ def ncaa_mbb_game_pbp(
 def ncaa_mbb_game_pbp(
     game_id: object,
     *,
-    fetcher: Optional[_SupportsFetchGamePbp] = None,
+    fetcher: _SupportsFetchGamePbp | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, Any]":
+) -> pl.DataFrame | Any:
     """Scrape one MBB game's play-by-play (bigballR ``scrape_game``).
 
     Fetches ``stats.ncaa.org/contests/{game_id}/play_by_play`` and parses it
@@ -1377,9 +1328,9 @@ def ncaa_mbb_game_pbp(
 
 @overload
 def ncaa_mbb_play_by_play(
-    game_ids: "Sequence[object]",
+    game_ids: Sequence[object],
     *,
-    fetcher: Optional[_SupportsFetchGamePbp] = ...,
+    fetcher: _SupportsFetchGamePbp | None = ...,
     return_as_pandas: Literal[False] = ...,
     errors: Literal["raise", "skip"] = ...,
 ) -> pl.DataFrame: ...
@@ -1387,21 +1338,21 @@ def ncaa_mbb_play_by_play(
 
 @overload
 def ncaa_mbb_play_by_play(
-    game_ids: "Sequence[object]",
+    game_ids: Sequence[object],
     *,
-    fetcher: Optional[_SupportsFetchGamePbp] = ...,
+    fetcher: _SupportsFetchGamePbp | None = ...,
     return_as_pandas: Literal[True],
     errors: Literal["raise", "skip"] = ...,
 ) -> Any: ...
 
 
 def ncaa_mbb_play_by_play(
-    game_ids: "Sequence[object]",
+    game_ids: Sequence[object],
     *,
-    fetcher: Optional[_SupportsFetchGamePbp] = None,
+    fetcher: _SupportsFetchGamePbp | None = None,
     return_as_pandas: bool = False,
     errors: Literal["raise", "skip"] = "raise",
-) -> "Union[pl.DataFrame, Any]":
+) -> pl.DataFrame | Any:
     """Scrape many MBB games' play-by-play (bigballR ``get_play_by_play``).
 
     Ports ``bigballR/R/all_functions.R:1857-1897``: drops missing ids, shares

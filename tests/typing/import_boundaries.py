@@ -14,16 +14,29 @@ if TYPE_CHECKING:
     import sportsdataverse as sdv
     from sportsdataverse import espn_daily_snapshots as daily
     from sportsdataverse import mlb, nba, nfl
-    from sportsdataverse._codegen_runtime import _as_pandas, _empty_from_schema, _pandas_ids, _str_or_null
+    from sportsdataverse._codegen_runtime import (
+        _as_pandas,
+        _empty_from_schema,
+        _follow_links,
+        _json_data,
+        _json_text,
+        _pandas_ids,
+        _str_or_null,
+    )
     from sportsdataverse._common_espn_parsers import parse_items, parse_scoreboard, parse_teams
     from sportsdataverse.hockeytech._parsers import (
+        _frame,
+        parse_game_info,
         parse_player_game_log,
+        parse_player_info,
         parse_player_stats,
         parse_roster,
         parse_schedule,
         parse_standings,
-        parse_teams as parse_hockey_teams,
         parse_transactions,
+    )
+    from sportsdataverse.hockeytech._parsers import (
+        parse_teams as parse_hockey_teams,
     )
     from sportsdataverse.mbb.torvik_timemachine import _read_bundle
     from sportsdataverse.nba.nba_bpm import nba_bpm
@@ -118,6 +131,36 @@ if TYPE_CHECKING:
         assert_type(parse_schedule(payload), pl.DataFrame)
         assert_type(parse_schedule(payload, True), pd.DataFrame)
         assert_type(parse_schedule(payload, flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.pwhl_game_info(164), pl.DataFrame)
+        assert_type(sdv.pwhl.pwhl_game_info(164, return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.pwhl_game_info(164, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.pwhl_leaders(), pl.DataFrame)
+        assert_type(sdv.pwhl.pwhl_leaders(return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.pwhl_leaders(return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.pwhl_pbp(164), pl.DataFrame)
+        assert_type(sdv.pwhl.pwhl_pbp(164, return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.pwhl_pbp(164, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.pwhl_player_info(1), pl.DataFrame)
+        assert_type(sdv.pwhl.pwhl_player_info(1, return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.pwhl_player_info(1, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.pwhl_player_search("Poulin"), pl.DataFrame)
+        assert_type(sdv.pwhl.pwhl_player_search("Poulin", return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.pwhl_player_search("Poulin", return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.pwhl_playoff_bracket(), pl.DataFrame)
+        assert_type(sdv.pwhl.pwhl_playoff_bracket(return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.pwhl_playoff_bracket(return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.pwhl_scorebar(), pl.DataFrame)
+        assert_type(sdv.pwhl.pwhl_scorebar(return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.pwhl_scorebar(return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.pwhl_season_id(), pl.DataFrame)
+        assert_type(sdv.pwhl.pwhl_season_id(return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.pwhl_season_id(return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.pwhl_stats(), pl.DataFrame)
+        assert_type(sdv.pwhl.pwhl_stats(return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.pwhl_stats(return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.pwhl_streaks(), pl.DataFrame)
+        assert_type(sdv.pwhl.pwhl_streaks(return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.pwhl_streaks(return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
         assert_type(sdv.pwhl_schedule(2025), pl.DataFrame)
         assert_type(sdv.pwhl.pwhl_schedule(2025, None, True), pd.DataFrame)
         assert_type(sdv.pwhl_schedule(return_as_pandas=True), pd.DataFrame)
@@ -145,7 +188,22 @@ if TYPE_CHECKING:
         assert_type(sdv.pwhl.pwhl_team_roster(1, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
         assert_type(parse_schedule(payload, True, season_id=8), pd.DataFrame)
 
+    def check_transport_shapes(payload: object, text: str, url: str) -> None:
+        assert_type(_json_data(url, 200, payload), dict[str, object] | list[object] | str)
+        raw = _json_text(url, 200, text)
+        assert_type(raw, dict[str, object] | list[object] | str)
+        assert_type(_follow_links(raw), dict[str, object] | list[object] | str)
+
     def check_hockey_tables(payload: object, flag: bool) -> None:
+        assert_type(_frame([], {}, False), pl.DataFrame)
+        assert_type(_frame([], {}, True), pd.DataFrame)
+        assert_type(_frame([], {}, flag), pl.DataFrame | pd.DataFrame)
+        assert_type(parse_game_info(payload), pl.DataFrame)
+        assert_type(parse_game_info(payload, True), pd.DataFrame)
+        assert_type(parse_game_info(payload, flag), pl.DataFrame | pd.DataFrame)
+        assert_type(parse_player_info(payload), pl.DataFrame)
+        assert_type(parse_player_info(payload, True), pd.DataFrame)
+        assert_type(parse_player_info(payload, flag), pl.DataFrame | pd.DataFrame)
         assert_type(parse_player_stats(payload), pl.DataFrame)
         assert_type(parse_player_stats(payload, True), pd.DataFrame)
         assert_type(parse_player_stats(payload, flag), pl.DataFrame | pd.DataFrame)
@@ -183,3 +241,28 @@ if TYPE_CHECKING:
         assert_type(parse_items({}, flag, documented_table="items"), pl.DataFrame | pd.DataFrame)
         # Strict unused-ignore checking fails if the parser acquires an arbitrary keyword escape hatch.
         parse_items({}, unsupported=True)  # type: ignore[call-overload]
+
+    def check_hockeytech_leagues(flag: bool) -> None:
+        from sportsdataverse.hockey import ahl, echl, ohl, qmjhl
+
+        assert_type(ahl.ahl_season_id(), pl.DataFrame)
+        assert_type(echl.echl_season_id(True), pd.DataFrame)
+        assert_type(ohl.ohl_season_id(return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(qmjhl.qmjhl_standings(season_id=211, return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.ahl_standings(2026, None, True), pd.DataFrame)
+        assert_type(sdv.echl_standings(2026), pl.DataFrame)
+        assert_type(sdv.ohl_standings(season=2026, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.qmjhl_season_id(return_as_pandas=False), pl.DataFrame)
+        assert_type(ahl.ahl_schedule(season_id=90), pl.DataFrame)
+        assert_type(echl.echl_leaders(2026, None, True), pd.DataFrame)
+        assert_type(ohl.ohl_teams(return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.qmjhl_team_roster(1, return_as_pandas=True), pd.DataFrame)
+        assert_type(ohl.ohl_team_roster(1, None, 83, True), pd.DataFrame)
+        assert_type(sdv.ahl_player_stats(player_id=12), pl.DataFrame)
+        assert_type(ohl.ohl_pbp(game_id=28455, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(echl.echl_game_shifts(24823), pl.DataFrame)
+        assert_type(sdv.ahl_player_toi(1028197, True), pd.DataFrame)
+        assert_type(sdv.qmjhl_game_corsi(31944, return_as_pandas=False), pl.DataFrame)
+        assert_type(sdv.most_recent_ohl_season(), int)
+        assert_type(ohl.ohl_shot_value(ohl.ohl_pbp(28455), return_as_pandas=True), pd.DataFrame)
+        assert_type(ohl.ohl_shot_value(ohl.ohl_pbp(28455, True)), pl.DataFrame)

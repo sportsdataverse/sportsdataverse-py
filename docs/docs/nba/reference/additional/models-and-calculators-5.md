@@ -163,7 +163,7 @@ feats = box_prior_features(logs_p, logs_t, possessions, bio, line=line)
 
 ### team_game_rates {#team_game_rates}
 
-`team_game_rates(team_box: 'pl.DataFrame', *, periods: 'Optional[int]' = None, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, regulation_periods: 'Optional[int]' = None) -> 'pl.DataFrame'`
+`team_game_rates(team_box: 'pl.DataFrame', *, periods: 'int | None' = None, league_id: 'str | None' = None, league: 'str | None' = None, regulation_periods: 'int | None' = None) -> 'pl.DataFrame'`
 
 Four factors, possessions, ratings and pace for both teams of one game.
 
@@ -191,10 +191,10 @@ players' sums, and `orb_pct` uses only them.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `team_box` | `DataFrame` |  | Exactly two rows (one per team) of one game in the `load_nba_team_boxscore` schema. |
-| `periods` | `Optional[int]` | `None` | Highest period played (default: the regulation periods), for the pace denominator. |
-| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA (48-minute regulation) / `"10"` WNBA (40). |
-| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA); overtime is 5 minutes in all four. |
-| `regulation_periods` | `Optional[int]` | `None` | The game's regulation periods (2 or 4); default `game_regulation_periods` for the league and the box's `season`. |
+| `periods` | `int \| None` | `None` | Highest period played (default: the regulation periods), for the pace denominator. |
+| `league_id` | `str \| None` | `None` | Legacy alias: `"00"` NBA (48-minute regulation) / `"10"` WNBA (40). |
+| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA); overtime is 5 minutes in all four. |
+| `regulation_periods` | `int \| None` | `None` | The game's regulation periods (2 or 4); default `game_regulation_periods` for the league and the box's `season`. |
 
 **Returns**
 
@@ -434,7 +434,7 @@ prior = apply_box_prior(features_2015, model)
 
 ### train_spm {#train_spm}
 
-`train_spm(box_features: 'pl.DataFrame', rapm_target: 'pl.DataFrame', *, feature_names: 'Optional[List[str]]' = None, alpha: 'float' = 100.0, weight: 'Optional[str]' = None) -> 'SpmCoefficients'`
+`train_spm(box_features: 'pl.DataFrame', rapm_target: 'pl.DataFrame', *, feature_names: 'list[str] | None' = None, alpha: 'float' = 100.0, weight: 'str | None' = None) -> 'SpmCoefficients'`
 
 Ridge-fit box features onto `o_rapm` and `d_rapm` (two regressions).
 
@@ -454,9 +454,9 @@ because, as the adjusted-RAPM prior, it fails the NBA producer's publish floor (
 |---|---|---|---|
 | `box_features` | `DataFrame` |  | Per-player per-100 features. Must contain `player_id` and every column in *feature_names*. |
 | `rapm_target` | `DataFrame` |  | Per-player RAPM target frame with columns `player_id`, `o_rapm`, and `d_rapm`. Only the rows whose `player_id` appears in *box_features* are used (inner join). |
-| `feature_names` | `Optional[List[str]]` | `None` | Ordered list of feature columns to regress on. Defaults to `SPM_FEATURES` (= `_STATS` from `nba_box_logs`). |
+| `feature_names` | `list[str] \| None` | `None` | Ordered list of feature columns to regress on. Defaults to `SPM_FEATURES` (= `_STATS` from `nba_box_logs`). |
 | `alpha` | `float` | `100.0` | Ridge regularization strength (`sklearn.linear_model.Ridge`) on the raw per-100 features (with any weights normalized to mean 1). Defaults to `SPM_ALPHA`; pass `SPM_ALPHA_WEIGHTED` with `weight="min"`. Lower values approach OLS; higher values shrink toward zero. |
-| `weight` | `Optional[str]` | `None` | `None` (the default) fits every row with the same weight. Otherwise, the column (of *box_features*, or of *rapm_target* when *box_features* lacks it) holding each row's sample weight, e.g. `"min"` or `"off_poss"`. |
+| `weight` | `str \| None` | `None` | `None` (the default) fits every row with the same weight. Otherwise, the column (of *box_features*, or of *rapm_target* when *box_features* lacks it) holding each row's sample weight, e.g. `"min"` or `"off_poss"`. |
 
 **Returns**
 
@@ -482,7 +482,7 @@ coef_weighted = train_spm(box_feats, rapm_ratings, weight="min", alpha=SPM_ALPHA
 
 ### validate_model {#validate_model}
 
-`validate_model(model: 'AnyModel', season_frames: 'List[pl.DataFrame]', *, model_name: 'str' = 'model', oracles: 'Tuple[str, ...]' = ('retrodiction', 'reliability', 'cross_season', 'calibration'), seed: 'int' = 0, external_ratings: 'Optional[pl.DataFrame]' = None, external_oracle: 'Optional[pl.DataFrame]' = None, external_rating_col: 'str' = 'rating', external_oracle_col: 'str' = 'oracle_value', external_join: 'str' = 'id', walk_forward_horizon_days: 'int' = 14, walk_forward_min_games: 'int' = 15, reliability_prior_for: 'Optional[PriorBuilder]' = None) -> 'ValidationReport'`
+`validate_model(model: 'AnyModel', season_frames: 'list[pl.DataFrame]', *, model_name: 'str' = 'model', oracles: 'tuple[str, ...]' = ('retrodiction', 'reliability', 'cross_season', 'calibration'), seed: 'int' = 0, external_ratings: 'pl.DataFrame | None' = None, external_oracle: 'pl.DataFrame | None' = None, external_rating_col: 'str' = 'rating', external_oracle_col: 'str' = 'oracle_value', external_join: 'str' = 'id', walk_forward_horizon_days: 'int' = 14, walk_forward_min_games: 'int' = 15, reliability_prior_for: 'PriorBuilder | None' = None) -> 'ValidationReport'`
 
 Run the selected oracles and assemble a `ValidationReport`.
 
@@ -495,18 +495,18 @@ frames. Any oracle not selected is left `None`.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `model` | `AnyModel` |  | A fitted or unfitted RAPM-family estimator (`fit(X, y)` protocol). |
-| `season_frames` | `List[DataFrame]` |  | Ordered list of per-season possession frames. All frames are concatenated into a single pooled frame for Oracles 1, 2, and 4. |
+| `season_frames` | `list[DataFrame]` |  | Ordered list of per-season possession frames. All frames are concatenated into a single pooled frame for Oracles 1, 2, and 4. |
 | `model_name` | `str` | `'model'` | Label written into the returned report and markdown card. |
-| `oracles` | `Tuple[str, ...]` | `('retrodiction', 'reliability', 'cross_season', 'calibration')` | Tuple of oracle names to run. Omit a name to skip that oracle and leave its result field `None`. Accepts `"external"` and `"walk_forward"` in addition to the four original names; the default tuple is unchanged, so existing callers are unaffected. |
+| `oracles` | `tuple[str, ...]` | `('retrodiction', 'reliability', 'cross_season', 'calibration')` | Tuple of oracle names to run. Omit a name to skip that oracle and leave its result field `None`. Accepts `"external"` and `"walk_forward"` in addition to the four original names; the default tuple is unchanged, so existing callers are unaffected. |
 | `seed` | `int` | `0` | RNG seed forwarded to each oracle for determinism. |
-| `external_ratings` | `Optional[DataFrame]` | `None` | The model's own ratings frame -- required when `"external"` is in `oracles`. |
-| `external_oracle` | `Optional[DataFrame]` | `None` | A loaded oracle frame (from `nba_oracle_data`) -- required when `"external"` is in `oracles`. |
+| `external_ratings` | `DataFrame \| None` | `None` | The model's own ratings frame -- required when `"external"` is in `oracles`. |
+| `external_oracle` | `DataFrame \| None` | `None` | A loaded oracle frame (from `nba_oracle_data`) -- required when `"external"` is in `oracles`. |
 | `external_rating_col` | `str` | `'rating'` | Rating column name in `external_ratings`. |
 | `external_oracle_col` | `str` | `'oracle_value'` | Value column name in `external_oracle`. |
 | `external_join` | `str` | `'id'` | `"id"` or `"name"`, forwarded to `external_validity`. |
 | `walk_forward_horizon_days` | `int` | `14` | Forwarded to `walk_forward`. |
 | `walk_forward_min_games` | `int` | `15` | Forwarded to `walk_forward` as `min_games_before_first_checkpoint`. |
-| `reliability_prior_for` | `Optional[PriorBuilder]` | `None` | Forwarded to `reliability` as `prior_for`: a separate prior for each half. |
+| `reliability_prior_for` | `PriorBuilder \| None` | `None` | Forwarded to `reliability` as `prior_for`: a separate prior for each half. |
 
 **Returns**
 
@@ -542,7 +542,7 @@ print(rep.cross_season)   # None — not selected
 
 ### walk_forward {#walk_forward}
 
-`walk_forward(model: 'AnyModel', possessions: 'pl.DataFrame', *, checkpoint_dates: 'Optional[List[datetime.date]]' = None, horizon_days: 'int' = 14, min_games_before_first_checkpoint: 'int' = 15) -> 'WalkForwardResult'`
+`walk_forward(model: 'AnyModel', possessions: 'pl.DataFrame', *, checkpoint_dates: 'list[datetime.date] | None' = None, horizon_days: 'int' = 14, min_games_before_first_checkpoint: 'int' = 15) -> 'WalkForwardResult'`
 
 Oracle 6: time-ordered "predict tomorrow" retrodiction.
 
@@ -560,7 +560,7 @@ checkpoint's fit (no refit) to the current window. `random_fold_rmse` is
 |---|---|---|---|
 | `model` | `AnyModel` |  | A harness model (`RapmModel`/`RatingsModel`/`PriorModel`). |
 | `possessions` | `DataFrame` |  | A season possession+lineup frame with `game_date` (from `compile_nba_season`), `game_id`, `offense_team_id`, `points`, and the ten lineup columns. |
-| `checkpoint_dates` | `Optional[List[date]]` | `None` | Explicit checkpoint grid; derived from `possessions` via `horizon_days`/`min_games_before_first_checkpoint` when `None` (default). |
+| `checkpoint_dates` | `list[date] \| None` | `None` | Explicit checkpoint grid; derived from `possessions` via `horizon_days`/`min_games_before_first_checkpoint` when `None` (default). |
 | `horizon_days` | `int` | `14` | Days-ahead prediction window per checkpoint (default 14). |
 | `min_games_before_first_checkpoint` | `int` | `15` | Distinct-game-date index of the first checkpoint when deriving the default grid (default 15, "~game 15 of the season"). |
 

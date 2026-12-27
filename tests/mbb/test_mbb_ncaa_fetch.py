@@ -1725,7 +1725,9 @@ def test_cache_write_is_atomic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     assert not cached_path("contests/1/play_by_play", cache_dir=tmp_path).exists()
 
 
-@pytest.mark.parametrize("error", [TypeError, AttributeError, AssertionError, NameError])
+@pytest.mark.parametrize(
+    "error", [TypeError, AttributeError, AssertionError, NameError, ValueError, KeyError, RuntimeError]
+)
 def test_transport_defects_do_not_rotate(tmp_path: Path, error: type[Exception]) -> None:
     calls = []
 
@@ -1737,3 +1739,58 @@ def test_transport_defects_do_not_rotate(tmp_path: Path, error: type[Exception])
     with pytest.raises(error, match="broken transport"):
         fetcher.fetch_html("contests/1/play_by_play")
     assert len(calls) == 1 and not fetcher._dead
+
+
+def test_fetcher_preserves_page_and_parser_failure_when_close_fails(tmp_path: Path) -> None:
+    from tests.mbb._bigballr_oracle import GAMES, HTML_DIR
+
+    game = GAMES["mbb"][0]
+    path = f"contests/{game}/play_by_play"
+    html = (HTML_DIR / f"pbp_{game}.html").read_text(encoding="utf-8")
+    error = ValueError("invalid transport payload")
+
+    class Interrupted:
+        calls = 0
+        closed = False
+
+        def __call__(self, url: str, proxies: dict, headers: dict) -> tuple[int, str]:
+            self.calls += 1
+            if self.calls == 1:
+                raise ConnectionResetError
+            if self.calls == 2:
+                return 200, html
+            raise error
+
+        def close(self) -> None:
+            self.closed = True
+            raise RuntimeError("browser shutdown")
+
+    transport = Interrupted()
+    cfg = NcaaFetchConfig(cache_dir=tmp_path, transport=transport, rotation_backoff=0)
+    with pytest.raises(ValueError) as raised, NcaaFetcher(cfg, proxy_pool=_POOL) as fetcher:
+        assert fetcher.fetch_html(path) == html
+        fetcher.fetch_html(path, force=True)
+    assert raised.value is error and transport.closed and transport.calls == 3
+    assert cached_path(path, cache_dir=tmp_path).read_text(encoding="utf-8") == html
+
+
+def test_malformed_browser_payload_stops_before_rotation_or_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = []
+
+    class MissingBody(_FakePage):
+        def evaluate(self, js: str, url: str) -> dict:
+            calls.append(url)
+            return {"status": 200}
+
+    browser = playwright_transport()
+    browser._page = MissingBody([])
+    browser._challenge_solved = True
+    monkeypatch.setattr(browser, "_ensure_page", lambda proxies: None)
+    cfg = NcaaFetchConfig(cache_dir=tmp_path, transport=browser, rotation_backoff=0)
+    path = "teams/614563"
+    with pytest.raises(AssetFetchError, match=path):
+        NcaaFetcher(cfg, proxy_pool=_POOL).fetch_html(path)
+    assert len(calls) == 1
+    assert not cached_path(path, cache_dir=tmp_path).exists()

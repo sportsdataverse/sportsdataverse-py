@@ -4,7 +4,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from tools.nba_disputed_games import GAMES, disputed, inspect_game, scoring_trace
+from tools.nba_disputed_games import GAMES, disputed, disputed_credits, inspect_game, scoring_trace
 
 CAPTURE = Path(__file__).parents[1] / "fixtures" / "nba_disputes"
 LEDGER = json.loads((CAPTURE / "producer_ledger.json").read_bytes())
@@ -56,6 +56,61 @@ def test_v2_and_published_scoring_changes_match_in_order():
     ]
     last = traces[-1][-1]
     assert (last["event_num"], last["order_index"], last["possession_number"], last["points"]) == (462, 446, 193, 3)
+
+
+def test_individual_credits_remain_separate_by_team():
+    credits = []
+    for year, ids in GAMES.items():
+        logs = pl.read_parquet(CAPTURE / f"player_game_logs_{year}.parquet")
+        for gid in ids:
+            game = inspect_game(CAPTURE, year, gid)
+            trace = scoring_trace(CAPTURE, CAPTURE, year, gid)
+            for row in disputed_credits(game, trace):
+                official = logs.filter(game_id=gid, team_id=row["team_id"], player_id=row["person_id"])
+                assert row["official_points"] == official["pts"].sum()
+                credits.append((row["person_id"], row["observed_points"], row["official_points"], row["event_numbers"]))
+            with pytest.raises(ValueError, match="incomplete scoring trace"):
+                disputed_credits(game, trace[:-1])
+    assert credits == [
+        (36, 0, 7, []),
+        (36, 7, 0, [317, 320, 330]),
+        (957, 3, 5, [376, 380]),
+        (88, 2, 4, [448]),
+        (45, 20, 23, [14, 37, 61, 213, 217, 218, 237, 278]),
+        (2407, 8, 5, [414, 423, 437, 462]),
+    ]
+
+
+def test_disputed_scorer_audit_keeps_team_keys_and_missing_rows_separate():
+    """An equal player total across two teams must not cancel the disputed credit."""
+    from tools.validation.box_audit import audit
+
+    keys = ["game_id", "team_id", "player_id"]
+    scores = []
+    logs = []
+    for year, ids in GAMES.items():
+        logs.append(pl.read_parquet(CAPTURE / f"player_game_logs_{year}.parquet").select(*keys, "pts"))
+        for gid in ids:
+            for event in scoring_trace(CAPTURE, CAPTURE, year, gid):
+                scores.append((gid, event["team_id"], event["person_id"], event["points"]))
+    actual = pl.DataFrame(scores, schema=[*keys, "pts"], orient="row").group_by(keys).sum()
+    official = pl.concat(logs, how="vertical_relaxed").filter(pl.col("pts") > 0)
+    assert actual.height == official.height == 82
+    rows = audit(actual, official, ["pts"], player=True)
+    assert rows.filter(kind="difference").height == 4
+    assert rows.filter(player_id=36).sort("team_id").select("team_id", "kind").rows() == [
+        (1610612739, "missing_rebuilt_row"),
+        (1610612743, "missing_official_row"),
+    ]
+
+    # The player log includes non-scorers absent from the scoring-event ledger.
+    zero = logs[0].filter(game_id="0029600070", player_id=1002, pts=0)
+    assert zero.height == 1
+    recorded = pl.concat([official, zero], how="vertical_relaxed")
+    changed = audit(actual, recorded, ["pts"], player=True)
+    assert changed.filter(game_id="0029600070", player_id=1002)["kind"].to_list() == ["missing_rebuilt_row"]
+    complete = audit(pl.concat([actual, zero], how="vertical_relaxed"), recorded, ["pts"], player=True)
+    assert complete.sort(keys).equals(rows.sort(keys))
 
 
 def test_v2_missing_basket_cannot_pass_on_equal_final_scores(tmp_path):

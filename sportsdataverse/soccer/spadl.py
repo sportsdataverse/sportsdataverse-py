@@ -25,12 +25,11 @@ flips the home side each period in kloppy 3.19 and yields wrong second-half coor
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, Optional, Union
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
 from sportsdataverse.soccer.soccer_events import _kloppy
-
 
 if TYPE_CHECKING:  # pragma: no cover
     import pandas as pd
@@ -268,7 +267,7 @@ def _parse_event(event: Any, kd: Any) -> tuple[int, int, int]:
     return _TYPE[a], _RESULT[r], _BODYPART[b]
 
 
-def _end_location(event: Any, kd: Any) -> tuple[Optional[float], Optional[float]]:
+def _end_location(event: Any, kd: Any) -> tuple[float | None, float | None]:
     """End coordinates: pass -> receiver, carry -> end, shot -> result, otherwise the start."""
     et = event.event_type
     if et == kd.EventType.PASS and event.receiver_coordinates:
@@ -359,7 +358,7 @@ def _pitch_scaler(meta: Any, kd: Any) -> Any:
     x0, x1, y0, y1 = dims.x_dim.min, dims.x_dim.max, dims.y_dim.min, dims.y_dim.max
     top = meta.coordinate_system.vertical_orientation == kd.VerticalOrientation.TOP_TO_BOTTOM
 
-    def scale(pt: Any) -> tuple[Optional[float], Optional[float]]:
+    def scale(pt: Any) -> tuple[float | None, float | None]:
         if pt is None or pt[0] is None:
             return None, None
         x = (pt[0] - x0) / (x1 - x0) * FIELD_LENGTH
@@ -371,8 +370,8 @@ def _pitch_scaler(meta: Any, kd: Any) -> Any:
 
 
 def soccer_spadl(
-    dataset: Any, *, game_id: Optional[Union[int, str]] = None, return_as_pandas: bool = False
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+    dataset: Any, *, game_id: int | str | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Convert a kloppy event dataset to SPADL actions on the 105 x 68 pitch.
 
     Every action attacks left to right (kloppy ``ACTION_EXECUTING_TEAM`` orientation), so a
@@ -415,7 +414,7 @@ def soccer_spadl(
     import kloppy.domain as kd
 
     meta = dataset.metadata
-    gid: Optional[str] = (
+    gid: str | None = (
         str(game_id) if game_id is not None else (str(meta.game_id) if getattr(meta, "game_id", None) else None)
     )
     if gid is None:

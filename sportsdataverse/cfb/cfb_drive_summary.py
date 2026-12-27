@@ -30,6 +30,7 @@ overtime possessions, are still taken as filed.
 from __future__ import annotations
 
 import re
+from typing import NamedTuple
 
 import polars as pl
 
@@ -406,6 +407,259 @@ def _score_clock(
     return result
 
 
+class _ResolvedDrive(NamedTuple):
+    drive: dict
+    team: str
+    period: int | None
+
+
+def _flatten_drives(drives: list[dict] | dict) -> list[dict]:
+    """Accept a flat sequence or ESPN's live grouping without mutating either input."""
+    if not isinstance(drives, dict):
+        return drives
+    flat = list(drives.get("previous") or [])
+    if drives.get("current"):
+        flat.append(drives["current"])
+    return flat
+
+
+def _resolve_drives(drives: list[dict], frame: pl.DataFrame, team_ids: set[str]) -> list[_ResolvedDrive]:
+    """Resolve each drive once, keeping the full sequence for cross-window context."""
+    ot = pl.DataFrame()
+    ot_periods = None
+    if {"id", "period", "period.number"} <= set(frame.columns):
+        ot = frame.filter(pl.col("period.number") >= 5)
+        ot_periods = dict(zip(ot["id"].cast(pl.Utf8).to_list(), ot["period"].to_list(), strict=True))
+    # A live feed can repeat drives.current in drives.previous with different play membership.
+    # Choose the record before splitting it, so two real possessions can still share a drive id.
+    played = set(frame["id"].drop_nulls().cast(pl.String).to_list()) if ot_periods else set()
+    drives = _overtime_drives(_unique_by_id(drives, played), ot)
+    ordered = []
+    for drive in drives:
+        team = _team_id(drive)
+        if team is not None and team in team_ids:
+            ordered.append(_ResolvedDrive(drive, team, _drive_period(drive, ot_periods)))
+    return ordered
+
+
+def _team_totals() -> dict:
+    return {
+        "total_drives": 0,
+        "scoring_drives": 0,
+        "td_drives": 0,
+        "yards": 0,
+        "plays": 0,
+        "top_seconds": 0,
+        "long_drives_70yds": 0,
+        "long_drives_10plays": 0,
+        "drives_over_5min": 0,
+        "drives_under_1min": 0,
+        # DURATION, not clock position: a drive that took under two minutes
+        # of game clock, whenever it happened. `under_2` on the plays frame
+        # is the other thing -- snaps inside the final two minutes of a half.
+        "drives_under_2min": 0,
+        "scoring_drives_under_2min": 0,
+        "three_and_outs": 0,
+        "forced_three_and_outs": 0,
+        "points_off_turnovers": 0,
+        "success_fd": 0,
+        "success_ay": 0,
+        "start_yte_sum": 0,
+        "start_yte_n": 0,
+        "top_by_quarter": {},
+    }
+
+
+def _record_duration(t: dict, d: dict, top: int | None, period: int | None) -> None:
+    if top is not None:
+        t["top_seconds"] += top
+        if period is not None:
+            q = t["top_by_quarter"].setdefault(int(period), 0)
+            t["top_by_quarter"][int(period)] = q + top
+    # Clockless possessions contribute zero seconds but have no measured duration.
+    if top is not None and not _overtime_only(d):
+        if top >= 300:
+            t["drives_over_5min"] += 1
+        if top < 60:
+            t["drives_under_1min"] += 1
+        if top < 120:
+            t["drives_under_2min"] += 1
+            if d.get("isScore"):
+                t["scoring_drives_under_2min"] += 1
+
+
+def _finishing_play(d: dict) -> str | None:
+    """Prefer a scoring play over trailing penalties and PAT notes."""
+    last = None
+    for play in reversed(d.get("plays") or []):
+        text = play.get("text")
+        if text and play.get("scoringPlay"):
+            return text
+        if text and last is None:
+            last = text
+    return last
+
+
+def _succeeded_by_first_down(d: dict, frame: pl.DataFrame, tid: str) -> bool:
+    if d.get("isScore"):
+        return True
+    sub = frame.filter((pl.col("drive.id") == d.get("id")) & (pl.col("pos_team").cast(pl.Utf8) == tid))
+    if "_ot_ids" in d:
+        sub = sub.filter(pl.col("id").cast(pl.String).is_in(d["_ot_ids"]))
+    return bool(
+        sub.select(
+            (pl.col("first_down_created") == True).any()  # noqa: E712
+            | (pl.col("firstD_by_penalty") == True).any()  # noqa: E712
+        ).item()
+    )
+
+
+def _conversions(downs: pl.DataFrame) -> int:
+    return int(
+        downs.select(((pl.col("first_down_created") == True) | (pl.col("touchdown") == True)).sum()).item()  # noqa: E712
+    )
+
+
+def _summarize_scrimmage(teams: dict[str, dict], frame: pl.DataFrame, periods: set[int] | str | None) -> pl.DataFrame:
+    """Add down and rate statistics, returning the same play window for long gains."""
+    scrim = frame.filter(pl.col("scrimmage_play") == True)  # noqa: E712
+    if periods == "ot":
+        scrim = scrim.filter(pl.col("period") > 4)
+    elif periods is not None:
+        scrim = scrim.filter(pl.col("period").is_in(sorted(periods)))
+    for tid, t in teams.items():
+        mine = scrim.filter(pl.col("pos_team").cast(pl.Utf8) == tid)
+        third = mine.filter(pl.col("down") == 3)
+        fourth = mine.filter(pl.col("down") == 4)
+        _third_dist = third["distance"].mean() if third.height else None
+        t["avg_third_down_distance"] = round(_third_dist, 1) if _third_dist is not None else None
+        t["third_downs"] = {"made": _conversions(third), "att": third.height}
+        t["fourth_downs"] = {"made": _conversions(fourth), "att": fourth.height}
+        t["first_downs"] = {
+            "rush": int(mine.select(((pl.col("first_down_created") == True) & (pl.col("rush") == True)).sum()).item()),  # noqa: E712
+            "pass": int(mine.select(((pl.col("first_down_created") == True) & (pl.col("pass") == True)).sum()).item()),  # noqa: E712
+            "penalty": int(mine.select(pl.col("firstD_by_penalty").sum()).item()),
+        }
+
+        n = t["total_drives"] or 1
+        t["scoring_pct"] = round(t["scoring_drives"] / n, 3)
+        t["td_rate"] = round(t["td_drives"] / n, 3)
+        t["drive_success_rate_fd"] = round(t["success_fd"] / n, 3)
+        t["drive_success_rate_ay"] = round(t["success_ay"] / n, 3)
+        t["avg_yards"] = round(t["yards"] / n, 1)
+        t["avg_plays"] = round(t["plays"] / n, 1)
+        t["avg_top_seconds"] = round(t["top_seconds"] / n)
+        if t["start_yte_n"]:
+            yte = t["start_yte_sum"] / t["start_yte_n"]
+            own = round(100 - yte)
+            t["avg_start_yards_to_endzone"] = round(yte, 1)
+            t["avg_start_text"] = f"OWN {own}" if own <= 50 else f"OPP {100 - own}"
+        else:
+            t["avg_start_yards_to_endzone"] = None
+            t["avg_start_text"] = None
+        del t["success_fd"], t["success_ay"], t["start_yte_sum"], t["start_yte_n"]
+    return scrim
+
+
+def _in_window(p: int | None, periods: set[int] | str | None) -> bool:
+    if periods is None:
+        return True
+    if periods == "ot":
+        return p is not None and p > 4
+    return p in periods
+
+
+def _chart_entry(current: _ResolvedDrive, prior: _ResolvedDrive | None) -> dict:
+    d, tid, period = current
+    result = (d.get("result") or "").upper()
+    top = _drive_top_seconds(d)
+    yards = d.get("yards") or 0
+    plays = d.get("offensivePlays") or 0
+
+    prev = prior.drive if prior else None
+    prev_period = prior.period if prior else None
+    first_of_half = prev is None or (prev_period is not None and period is not None and (prev_period <= 2 < period))
+
+    return {
+        "team_id": tid,
+        "period": period,
+        "start_spot": _spot(d, "start"),
+        "start_clock": _clock(d, "start"),
+        "obtained": _obtained((prev.get("result") if prev else None), first_of_half),
+        "end_spot": _spot(d, "end"),
+        "end_clock": _clock(d, "end"),
+        "result": result or None,
+        "plays": plays,
+        "yards": yards,
+        "top_seconds": top,
+    }
+
+
+def _record_drive(
+    current: _ResolvedDrive, entry: dict, frame: pl.DataFrame, team: dict, opponent: dict, is_home: bool
+) -> None:
+    """Update the two teams' possession counts for one in-window drive."""
+    drive, tid, period = current
+    yards, plays, result = entry["yards"], entry["plays"], entry["result"]
+    yte = _yards_to_endzone(drive, is_home)
+    team["total_drives"] += 1
+    team["yards"] += yards
+    team["plays"] += plays
+    _record_duration(team, drive, entry["top_seconds"], period)
+    if yards >= 70:
+        team["long_drives_70yds"] += 1
+    if plays >= 10:
+        team["long_drives_10plays"] += 1
+    if yte is not None:
+        team["start_yte_sum"] += yte
+        team["start_yte_n"] += 1
+    if drive.get("isScore"):
+        team["scoring_drives"] += 1
+    if result == "TD":
+        team["td_drives"] += 1
+    if plays <= 3 and result == "PUNT":
+        team["three_and_outs"] += 1
+        opponent["forced_three_and_outs"] += 1
+
+    # drive success, both named metrics
+    if _succeeded_by_first_down(drive, frame, tid):
+        team["success_fd"] += 1
+    if yte and (yards / yte) >= 0.5:
+        team["success_ay"] += 1
+    elif result == "TD":
+        team["success_ay"] += 1
+
+
+def _record_turnover_points(
+    teams: dict[str, dict],
+    current: _ResolvedDrive,
+    prior: _ResolvedDrive | None,
+    home_id: str,
+    away_id: str,
+    before: tuple[int, int],
+    after: tuple[int, int],
+) -> None:
+    """Credit returns on this drive and conversions of the preceding takeaway."""
+    drive, tid, _ = current
+    opp = away_id if tid == home_id else home_id
+    result = (drive.get("result") or "").upper()
+    h, a = before
+    h2, a2 = after
+    own_delta = (h2 - h) if tid == home_id else (a2 - a)
+    opp_delta = (a2 - a) if tid == home_id else (h2 - h)
+    # a defensive score during the turnover drive itself (pick-six)
+    if result in _TURNOVER_RESULTS and opp_delta > 0:
+        teams[opp]["points_off_turnovers"] += opp_delta
+    # the ensuing possession after a turnover
+    if (
+        prior is not None
+        and (prior.drive.get("result") or "").upper() in _TURNOVER_RESULTS
+        and prior.team == opp
+        and own_delta > 0
+    ):
+        teams[tid]["points_off_turnovers"] += own_delta
+
+
 def create_drive_summary(
     drives: list[dict] | dict,
     frame: pl.DataFrame,
@@ -445,61 +699,13 @@ def create_drive_summary(
 
             summary = create_drive_summary(drives, game.plays_frame, "52", "61")
     """
-    if isinstance(drives, dict):  # the raw ESPN grouping, not yet flattened
-        flat = list(drives.get("previous") or [])
-        if drives.get("current"):
-            flat.append(drives["current"])
-        drives = flat
+    drives = _flatten_drives(drives)
     if not drives or not isinstance(frame, pl.DataFrame) or frame.height == 0:
         return None
 
-    def in_window(p: int | None) -> bool:
-        if periods is None:
-            return True
-        if periods == "ot":
-            return p is not None and p > 4
-        return p in periods
-
     home_id, away_id = str(home_id), str(away_id)
     team_ids = {home_id, away_id}
-    ot = pl.DataFrame()
-    ot_periods = None
-    if {"id", "period", "period.number"} <= set(frame.columns):
-        ot = frame.filter(pl.col("period.number") >= 5)
-        ot_periods = dict(zip(ot["id"].cast(pl.Utf8).to_list(), ot["period"].to_list(), strict=True))
-    # A live feed can repeat drives.current in drives.previous with different play membership.
-    # Choose the record before splitting it, so two real possessions can still share a drive id.
-    played = set(frame["id"].drop_nulls().cast(pl.String).to_list()) if ot_periods else set()
-    drives = _overtime_drives(_unique_by_id(drives, played), ot)
-
-    def blank() -> dict:
-        return {
-            "total_drives": 0,
-            "scoring_drives": 0,
-            "td_drives": 0,
-            "yards": 0,
-            "plays": 0,
-            "top_seconds": 0,
-            "long_drives_70yds": 0,
-            "long_drives_10plays": 0,
-            "drives_over_5min": 0,
-            "drives_under_1min": 0,
-            # DURATION, not clock position: a drive that took under two minutes
-            # of game clock, whenever it happened. `under_2` on the plays frame
-            # is the other thing -- snaps inside the final two minutes of a half.
-            "drives_under_2min": 0,
-            "scoring_drives_under_2min": 0,
-            "three_and_outs": 0,
-            "forced_three_and_outs": 0,
-            "points_off_turnovers": 0,
-            "success_fd": 0,
-            "success_ay": 0,
-            "start_yte_sum": 0,
-            "start_yte_n": 0,
-            "top_by_quarter": {},
-        }
-
-    teams = {home_id: blank(), away_id: blank()}
+    teams = {home_id: _team_totals(), away_id: _team_totals()}
     chart = []
     scores = []
 
@@ -508,24 +714,10 @@ def create_drive_summary(
     # On a full-game build these collapse to 0-0 and the final score.
     win_open: tuple[int, int] | None = None
     win_close = (0, 0)
-    ordered = [d for d in drives if _team_id(d) in team_ids]
-    for i, d in enumerate(ordered):
-        tid = _team_id(d)
-        assert tid is not None  # filtered to either team above
-        opp = away_id if tid == home_id else home_id
-        t = teams[tid]
-        result = (d.get("result") or "").upper()
-        top = _drive_top_seconds(d)
-        yards = d.get("yards") or 0
-        plays = d.get("offensivePlays") or 0
-        yte = _yards_to_endzone(d, tid == home_id)
-        period = _drive_period(d, ot_periods)
-
-        prev = ordered[i - 1] if i > 0 else None
-        prev_period = _drive_period(prev, ot_periods) if prev is not None else None
-        first_of_half = prev is None or (prev_period is not None and period is not None and (prev_period <= 2 < period))
-
-        if not in_window(period):
+    ordered = _resolve_drives(drives, frame, team_ids)
+    for i, current in enumerate(ordered):
+        d, tid, period = current
+        if not _in_window(period, periods):
             # out-of-window drives still advance the running score so
             # points-off-turnovers and OBTAINED stay correct at the seams
             h, a = _score_after(d, h, a)
@@ -534,157 +726,28 @@ def create_drive_summary(
         if win_open is None:
             win_open = (h, a)
 
-        t["total_drives"] += 1
-        t["yards"] += yards
-        t["plays"] += plays
-        if top is not None:
-            t["top_seconds"] += top
-            if period is not None:
-                q = t["top_by_quarter"].setdefault(int(period), 0)
-                t["top_by_quarter"][int(period)] = q + top
-        # Clockless possessions contribute zero seconds but have no measured duration.
-        if top is not None and not _overtime_only(d):
-            if top >= 300:
-                t["drives_over_5min"] += 1
-            if top < 60:
-                t["drives_under_1min"] += 1
-            if top < 120:
-                t["drives_under_2min"] += 1
-                if d.get("isScore"):
-                    t["scoring_drives_under_2min"] += 1
-        if yards >= 70:
-            t["long_drives_70yds"] += 1
-        if plays >= 10:
-            t["long_drives_10plays"] += 1
-        if yte is not None:
-            t["start_yte_sum"] += yte
-            t["start_yte_n"] += 1
-        if d.get("isScore"):
-            t["scoring_drives"] += 1
-        if result in ("TD",):
-            t["td_drives"] += 1
-        if plays <= 3 and result == "PUNT":
-            t["three_and_outs"] += 1
-            teams[opp]["forced_three_and_outs"] += 1
-
-        # score deltas across this drive, for points-off-turnovers + scores list
+        prior = ordered[i - 1] if i else None
+        entry = _chart_entry(current, prior)
+        chart.append(entry)
+        opp = away_id if tid == home_id else home_id
+        _record_drive(current, entry, frame, teams[tid], teams[opp], tid == home_id)
         h2, a2 = _score_after(d, h, a)
-        own_delta = (h2 - h) if tid == home_id else (a2 - a)
-        opp_delta = (a2 - a) if tid == home_id else (h2 - h)
-        # a defensive score during the turnover drive itself (pick-six)
-        if result in _TURNOVER_RESULTS and opp_delta > 0:
-            teams[opp]["points_off_turnovers"] += opp_delta
-        # the ensuing possession after a turnover
-        if (
-            prev is not None
-            and (prev.get("result") or "").upper() in _TURNOVER_RESULTS
-            and _team_id(prev) == opp
-            and own_delta > 0
-        ):
-            t["points_off_turnovers"] += own_delta
-
+        _record_turnover_points(teams, current, prior, home_id, away_id, (h, a), (h2, a2))
         if d.get("isScore"):
-            # the SCORING play, not merely the last play with text -- a
-            # post-score penalty or PAT note can be the drive's final entry
-            finishing = None
-            for p in reversed(d.get("plays") or []):
-                if p.get("scoringPlay") and p.get("text"):
-                    finishing = p["text"]
-                    break
-            if finishing is None:
-                for p in reversed(d.get("plays") or []):
-                    if p.get("text"):
-                        finishing = p["text"]
-                        break
             scores.append(
                 {
                     "team_id": tid,
                     "period": period,
-                    "result": result,
+                    "result": entry["result"] or "",
                     "description": d.get("description"),
-                    "finishing_play": finishing,
+                    "finishing_play": _finishing_play(d),
                 }
             )
-
-        chart.append(
-            {
-                "team_id": tid,
-                "period": period,
-                "start_spot": _spot(d, "start"),
-                "start_clock": _clock(d, "start"),
-                "obtained": _obtained((prev.get("result") if prev else None), first_of_half),
-                "end_spot": _spot(d, "end"),
-                "end_clock": _clock(d, "end"),
-                "result": result or None,
-                "plays": plays,
-                "yards": yards,
-                "top_seconds": top,
-            }
-        )
-
-        # drive success, both named metrics
-        succeeded_fd = bool(d.get("isScore"))
-        if not succeeded_fd:
-            sub = frame.filter((pl.col("drive.id") == d.get("id")) & (pl.col("pos_team").cast(pl.Utf8) == tid))
-            if "_ot_ids" in d:
-                sub = sub.filter(pl.col("id").cast(pl.String).is_in(d["_ot_ids"]))
-            succeeded_fd = bool(
-                sub.select(
-                    (pl.col("first_down_created") == True).any()  # noqa: E712
-                    | (pl.col("firstD_by_penalty") == True).any()  # noqa: E712
-                ).item()
-            )
-        if succeeded_fd:
-            t["success_fd"] += 1
-        if yte and (yards / yte) >= 0.5:
-            t["success_ay"] += 1
-        elif result == "TD":
-            t["success_ay"] += 1
 
         h, a = h2, a2
         win_close = (h, a)
 
-    # frame-side aggregates per team, windowed to match
-    scrim = frame.filter(pl.col("scrimmage_play") == True)  # noqa: E712
-    if periods == "ot":
-        scrim = scrim.filter(pl.col("period") > 4)
-    elif periods is not None:
-        scrim = scrim.filter(pl.col("period").is_in(sorted(periods)))
-    for tid, t in teams.items():
-        mine = scrim.filter(pl.col("pos_team").cast(pl.Utf8) == tid)
-        third = mine.filter(pl.col("down") == 3)
-        fourth = mine.filter(pl.col("down") == 4)
-        conv = lambda df: int(  # noqa: E731
-            df.select(((pl.col("first_down_created") == True) | (pl.col("touchdown") == True)).sum()).item()  # noqa: E712
-        )
-        _third_dist = third["distance"].mean() if third.height else None
-        t["avg_third_down_distance"] = round(_third_dist, 1) if _third_dist is not None else None
-        t["third_downs"] = {"made": conv(third), "att": third.height}
-        t["fourth_downs"] = {"made": conv(fourth), "att": fourth.height}
-        t["first_downs"] = {
-            "rush": int(mine.select(((pl.col("first_down_created") == True) & (pl.col("rush") == True)).sum()).item()),  # noqa: E712
-            "pass": int(mine.select(((pl.col("first_down_created") == True) & (pl.col("pass") == True)).sum()).item()),  # noqa: E712
-            "penalty": int(mine.select(pl.col("firstD_by_penalty").sum()).item()),
-        }
-
-        n = t["total_drives"] or 1
-        t["scoring_pct"] = round(t["scoring_drives"] / n, 3)
-        t["td_rate"] = round(t["td_drives"] / n, 3)
-        t["drive_success_rate_fd"] = round(t["success_fd"] / n, 3)
-        t["drive_success_rate_ay"] = round(t["success_ay"] / n, 3)
-        t["avg_yards"] = round(t["yards"] / n, 1)
-        t["avg_plays"] = round(t["plays"] / n, 1)
-        t["avg_top_seconds"] = round(t["top_seconds"] / n)
-        if t["start_yte_n"]:
-            yte = t["start_yte_sum"] / t["start_yte_n"]
-            own = round(100 - yte)
-            t["avg_start_yards_to_endzone"] = round(yte, 1)
-            t["avg_start_text"] = f"OWN {own}" if own <= 50 else f"OPP {100 - own}"
-        else:
-            t["avg_start_yards_to_endzone"] = None
-            t["avg_start_text"] = None
-        del t["success_fd"], t["success_ay"], t["start_yte_sum"], t["start_yte_n"]
-
+    scrim = _summarize_scrimmage(teams, frame, periods)
     clock = _score_clock(
         frame, home_id, away_id, periods=periods, final_score=(h, a), win_open=win_open, win_close=win_close
     )

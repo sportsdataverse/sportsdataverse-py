@@ -93,7 +93,7 @@ from __future__ import annotations
 
 import datetime as _dt
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Literal, Union, overload
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -137,6 +137,15 @@ _RATINGS_SCHEMA: dict[str, pl.PolarsDataType] = {
     "net_rank": pl.Int64,
     "net_z": pl.Float64,
 }
+
+# The league wrote the team's name without its accent in 2023-24 only; the team id never changed.
+_TEAM_SPELLINGS = {"Montreal": "Montréal"}
+
+
+def _one_spelling(frame: pl.DataFrame, *columns: str) -> pl.DataFrame:
+    """Write each team in the text columns named (those that `frame` has) as the league spells it now."""
+    names = [c for c in columns if frame.schema.get(c) == pl.String]
+    return frame.with_columns(pl.col(names).replace(_TEAM_SPELLINGS)) if names else frame
 
 
 def _quality_tier_expr() -> pl.Expr:
@@ -775,7 +784,7 @@ def fit_pwhl_coord_xg(pbp: pl.DataFrame, *, calibrate_strength: bool = True) -> 
     return PwhlCoordXGModel(model=clf, fallback_rate=float(y.mean()), features=feats, strength_calibrators=cal or None)
 
 
-def _fit_xg(pbp: pl.DataFrame, xg_method: str) -> Union[ShotQualityXGModel, PwhlCoordXGModel]:
+def _fit_xg(pbp: pl.DataFrame, xg_method: str) -> ShotQualityXGModel | PwhlCoordXGModel:
     """Dispatch the on-demand xG fit for ``xg_method`` (validated by callers)."""
     return fit_shot_quality_xg(pbp) if xg_method == "quality" else fit_pwhl_coord_xg(pbp)
 
@@ -785,7 +794,7 @@ def pwhl_team_game_xg_rates(
     schedule: pl.DataFrame,
     *,
     game_info: pl.DataFrame | None = None,
-    xg_model: Union[ShotQualityXGModel, PwhlCoordXGModel, None] = None,
+    xg_model: ShotQualityXGModel | PwhlCoordXGModel | None = None,
     xg_method: Literal["coords", "quality"] = "coords",
     even_strength_only: bool = True,
 ) -> pl.DataFrame:
@@ -965,30 +974,30 @@ def pwhl_team_game_xg_rates(
 
 @overload
 def pwhl_ratings_from_proxy(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     as_of_date: _dt.date | None = ...,
-    xg_model: Union[ShotQualityXGModel, PwhlCoordXGModel, None] = ...,
+    xg_model: ShotQualityXGModel | PwhlCoordXGModel | None = ...,
     xg_method: Literal["coords", "quality"] = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 @overload
 def pwhl_ratings_from_proxy(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     as_of_date: _dt.date | None = ...,
-    xg_model: Union[ShotQualityXGModel, PwhlCoordXGModel, None] = ...,
+    xg_model: ShotQualityXGModel | PwhlCoordXGModel | None = ...,
     xg_method: Literal["coords", "quality"] = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 def pwhl_ratings_from_proxy(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     as_of_date: _dt.date | None = None,
-    xg_model: Union[ShotQualityXGModel, PwhlCoordXGModel, None] = None,
+    xg_model: ShotQualityXGModel | PwhlCoordXGModel | None = None,
     xg_method: Literal["coords", "quality"] = "coords",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Best-effort PWHL power ratings from an on-demand-fit xG model.
 
     Loads pbp/schedule/game_info per season (seasons are loaded and processed
@@ -1028,6 +1037,8 @@ def pwhl_ratings_from_proxy(
     Returns:
         A polars (or pandas) DataFrame, one row per (season, team). Same
         shape as :func:`sportsdataverse.nhl.nhl_team_ratings.nhl_team_ratings`.
+        ``team`` is ``"Montréal"`` in every season; the 2023-24 schedule spells
+        it ``"Montreal"``.
         Empty input seasons return a zero-row frame with the documented schema.
 
         |col_name   |type   |
@@ -1119,7 +1130,7 @@ def pwhl_ratings_from_proxy(
         ).rename({"adj_for": "adj_xgf", "adj_against": "adj_xga", "adj_net": "adj_xg_net"})
         out_frames.append(season_out)
 
-    out = pl.concat(out_frames, how="vertical_relaxed")
+    out = _one_spelling(pl.concat(out_frames, how="vertical_relaxed"), "team")
     net_mean = out["adj_xg_net"].mean()
     net_std = out["adj_xg_net"].std()
     out = out.with_columns(
@@ -1144,7 +1155,7 @@ def pwhl_ratings_from_proxy(
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def _empty_ratings(return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:
+def _empty_ratings(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     out = pl.DataFrame(schema=_RATINGS_SCHEMA)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
@@ -1185,7 +1196,7 @@ def pwhl_shot_xg(
     model: PwhlCoordXGModel | None = None,
     calibrate_strength: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Score every on-net PWHL shot with coordinate xG (the `pwhl_xg_pbp` shape).
 
     The shot-level counterpart to :func:`pwhl_team_game_xg_rates`: runs the

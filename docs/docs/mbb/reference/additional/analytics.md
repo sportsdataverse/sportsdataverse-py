@@ -41,7 +41,7 @@ Running state threaded through `calculate_possessions_by_event`
 
 #### PossState.init
 
-`PossState.init() -> "'PossState'"`
+`PossState.init() -> 'PossState'`
 
 A fresh starting state (`PossState.init`) -- builds
 
@@ -1197,7 +1197,7 @@ report = lineup_to_team_report(
 
 ### mbb_archetypes {#mbb_archetypes}
 
-`mbb_archetypes(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_archetypes(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-player-season role archetype from the bundled KMeans centers.
 
@@ -1211,7 +1211,7 @@ prototypical example of the archetype, large = a hybrid.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025`) or list of seasons. |
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025`) or list of seasons. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 

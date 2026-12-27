@@ -50,7 +50,7 @@ row per overtime possession (``ot_synthesized``), scored here as a possession fr
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import numpy as np
 import polars as pl
@@ -126,7 +126,7 @@ _REQUIRED = (
 )
 
 
-def _next_live(col: Union[str, pl.Expr], live: pl.Expr) -> pl.Expr:
+def _next_live(col: str | pl.Expr, live: pl.Expr) -> pl.Expr:
     """The value on the first live row after this one in the game (null when none).
 
     The value rides in a struct so a live row's own null is carried as that row's value
@@ -136,7 +136,7 @@ def _next_live(col: Union[str, pl.Expr], live: pl.Expr) -> pl.Expr:
     return pl.when(live).then(pl.struct(v=c)).shift(-1).backward_fill().over("game_id").struct.field("v")
 
 
-def _prev_live(col: Union[str, pl.Expr], live: pl.Expr) -> pl.Expr:
+def _prev_live(col: str | pl.Expr, live: pl.Expr) -> pl.Expr:
     """The value on the last live row before this one in the game (null when none)."""
     c = pl.col(col) if isinstance(col, str) else col
     return pl.when(live).then(pl.struct(v=c)).shift(1).forward_fill().over("game_id").struct.field("v")
@@ -450,11 +450,11 @@ def _ot_try_wp(s: pl.DataFrame, live: pl.Expr, second: np.ndarray, forced: np.nd
 
 
 def add_ep_wp(
-    df: Union[pl.DataFrame, "pd.DataFrame"],
+    df: pl.DataFrame | pd.DataFrame,
     *,
     completed: bool | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Add expected points and win probability to the NCAA cfbfastR play frame.
 
     Scores :func:`~sportsdataverse.cfb.cfb_ncaa_cfbfastr.to_cfbfastr` output with the

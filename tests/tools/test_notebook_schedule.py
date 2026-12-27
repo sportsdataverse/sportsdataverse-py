@@ -49,10 +49,14 @@ def test_the_mlb_job_runs_exactly_what_the_live_job_skips():
     jobs = yaml.safe_load(workflow.read_bytes())["jobs"]
     assert jobs["mlb"]["name"] == "MLB live tests"  # the name tools/live_status.py looks for
     assert not jobs["mlb"].get("needs")
+    assert not jobs["mlb"].get("continue-on-error")
+    assert "mlb" in jobs["report"]["needs"]
     assert jobs["mlb"]["permissions"] == {"contents": "read"}
     assert jobs["mlb"]["if"] == "${{ !inputs.torvik_only }}"
     (mlb,) = [s for s in jobs["mlb"]["steps"] if "pytest tests/mlb " in s.get("run", "")]
     (live,) = [s for s in jobs["live"]["steps"] if s.get("name") == "Run remaining live tests"]
+    assert mlb["name"] == "Run MLB live tests"
+    assert mlb["run"].count("pytest tests/mlb ") == 1
     assert live["run"].count("--ignore=tests/mlb ") == 1
     for step in (mlb, live):
         assert step["env"]["SDV_PY_LIVE_TESTS"] == "1"

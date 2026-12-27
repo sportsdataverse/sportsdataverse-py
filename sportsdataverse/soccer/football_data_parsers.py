@@ -29,7 +29,6 @@ malformed payload, snake_cased columns.
 from __future__ import annotations
 
 import io
-from typing import Union
 
 import pandas as pd
 import polars as pl
@@ -47,10 +46,10 @@ def _is_blank_name(name: str) -> bool:
 
 
 def parse_football_data(
-    raw: Union[str, bytes, None],
+    raw: str | bytes | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a football-data.co.uk CSV body into a tidy frame.
 
     Args:

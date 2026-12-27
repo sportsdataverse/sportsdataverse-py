@@ -11,8 +11,6 @@ oracle gate checks that the code preserves it -- see the design spec
 
 from __future__ import annotations
 
-from typing import Optional, Union
-
 import pandas as pd
 import polars as pl
 
@@ -34,11 +32,11 @@ def nba_foul_drawing(
     season: str,
     *,
     league_id: str = "00",
-    base: Optional[pl.DataFrame] = None,
-    advanced: Optional[pl.DataFrame] = None,
-    player_mix: Optional[pl.DataFrame] = None,
+    base: pl.DataFrame | None = None,
+    advanced: pl.DataFrame | None = None,
+    player_mix: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Expected FTA + residual foul-drawing skill from Synergy play-type mix.
 
     ``lg_ft_rate_t`` = poss-weighted league mean of ``ft_freq`` for play type

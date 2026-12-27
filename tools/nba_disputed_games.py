@@ -11,12 +11,33 @@ import argparse
 import json
 from collections import Counter
 from pathlib import Path
+from typing import TypedDict
 
 import polars as pl
 
 GAMES = {1997: ("0029600070", "0029600332", "0029600370"), 2004: ("0020300778",)}
 OFF = [f"off_player_{i}" for i in range(1, 6)]
 DEF = [f"def_player_{i}" for i in range(1, 6)]
+
+
+class _ScoringEvent(TypedDict):
+    """A score change aligned across the v2 archive and processed play log."""
+
+    event_num: int
+    period: int
+    points: int
+    order_index: int
+    person_id: int
+    team_id: int
+    possession_number: int
+
+
+class _DisputedCredit(TypedDict):
+    team_id: int
+    person_id: int
+    observed_points: int
+    official_points: int
+    event_numbers: list[int]
 
 
 def _lineup(row: dict, team: int, scorer: int, roster: dict[int, int]) -> bool:
@@ -139,7 +160,7 @@ def inspect_game(directory: Path, year: int, game_id: str) -> dict:
     }
 
 
-def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[dict]:
+def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[_ScoringEvent]:
     """Align score changes rather than event IDs, which differ between the feeds."""
     events = (
         pl.scan_parquet(directory / f"nba_play_by_play_{year}.parquet")
@@ -157,7 +178,7 @@ def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[d
         if total and total != last:
             changes.append(event)
             last = total
-    trace = []
+    trace: list[_ScoringEvent] = []
     previous = (0, 0)
     for row in original.drop_nulls("score").iter_rows(named=True):
         score = tuple(map(int, row["score"].split(" - ")))
@@ -177,13 +198,43 @@ def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[d
                 "event_num": int(row["event_num"]),
                 "period": row["period"],
                 "points": sum(score) - sum(previous),
-                **{key: event[key] for key in ("order_index", "person_id", "team_id", "possession_number")},
+                "order_index": event["order_index"],
+                "person_id": event["person_id"],
+                "team_id": event["team_id"],
+                "possession_number": event["possession_number"],
             }
         )
         previous = score
     if len(trace) != len(changes) or not trace:
         raise ValueError(f"{gid}: missing scoring evidence")
     return trace
+
+
+def disputed_credits(game: dict, trace: list[_ScoringEvent]) -> list[_DisputedCredit]:
+    """Show the observed scoring events for each disputed team/player pair.
+
+    A scorer may appear on both sides of the discrepancy. A missing basket
+    has no event ID and cannot be located from the official total alone.
+    """
+    credits: list[_DisputedCredit] = []
+    for side in ("home", "away"):
+        team = game[side]["team_id"]
+        events = [row for row in trace if row["team_id"] == team]
+        if sum(row["points"] for row in events) != game[side]["events"]:
+            raise ValueError(f"{game['game_id']}: incomplete scoring trace for {side}")
+        for player, gap in game[side]["official_minus_events_by_player"].items():
+            shots = [row for row in events if row["person_id"] == int(player)]
+            observed = sum(row["points"] for row in shots)
+            credits.append(
+                {
+                    "team_id": team,
+                    "person_id": int(player),
+                    "observed_points": observed,
+                    "official_points": observed + gap,
+                    "event_numbers": [row["event_num"] for row in shots],
+                }
+            )
+    return credits
 
 
 def quarter_trace(directory: Path, game: dict) -> list[dict]:
@@ -246,6 +297,7 @@ if __name__ == "__main__":
             game["quarters"] = quarter_trace(args.v2, game)
             year = next(year for year, ids in GAMES.items() if game["game_id"] in ids)
             game["scoring_trace"] = scoring_trace(args.directory, args.v2, year, game["game_id"])
+            game["disputed_credits"] = disputed_credits(game, game["scoring_trace"])
     print(json.dumps(results, indent=2))
     unresolved = any(disputed(result) for result in results)
     if args.v2:

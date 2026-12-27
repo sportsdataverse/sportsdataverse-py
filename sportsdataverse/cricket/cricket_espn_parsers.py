@@ -15,7 +15,7 @@ Cricket-specific notes:
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -30,7 +30,7 @@ from sportsdataverse.errors import _SHAPE_ERRORS, _warn_schema_drift
 _SECTION_ERRORS = (*_SHAPE_ERRORS, pl.exceptions.PolarsError, OverflowError)
 
 
-def _out(df: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def _out(df: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """``df`` with every ``id`` / ``*_id`` column as ``Int64``, as polars or pandas (nullable ``Int64``)."""
     df = _ids_int64(df)
     return _pandas_ids(df) if return_as_pandas else df
@@ -420,7 +420,7 @@ def _build_cricket_standings_summary(payload: dict) -> pl.DataFrame:
         return pl.DataFrame()
 
 
-_CRICKET_SUMMARY_BUILDERS: Dict[str, Any] = {
+_CRICKET_SUMMARY_BUILDERS: dict[str, Any] = {
     "header": _build_cricket_header,
     "matchcards_batting": _build_cricket_matchcards_batting,
     "matchcards_bowling": _build_cricket_matchcards_bowling,
@@ -434,10 +434,10 @@ _CRICKET_SUMMARY_BUILDERS: Dict[str, Any] = {
 
 def parse_cricket_summary(
     payload: Any,
-    section: Optional[str] = None,
+    section: str | None = None,
     *,
     return_as_pandas: bool = False,
-) -> Union[Dict[str, pl.DataFrame], Dict[str, "pd.DataFrame"], pl.DataFrame, "pd.DataFrame"]:
+) -> dict[str, pl.DataFrame] | dict[str, pd.DataFrame] | pl.DataFrame | pd.DataFrame:
     """Parse an ESPN cricket summary payload into tidy frames (polars, or pandas with ``return_as_pandas``).
 
     With ``section=None`` (default) returns a dict of all section DataFrames.

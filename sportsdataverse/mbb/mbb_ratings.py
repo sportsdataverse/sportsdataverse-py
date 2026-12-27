@@ -404,6 +404,41 @@ def build_productivity(
     }
 
 
+class _FreeThrowCredit(NamedTuple):
+    attempts_to_possessions: float
+    miss_both: float
+    scoring_possessions: float
+    team_hit_one_plus: float
+    team_scoring_possessions: float
+
+
+def _free_throw_credit(
+    *,
+    fta: float,
+    ftm: float,
+    team_poss: float,
+    team_tov: float,
+    team_fga: float,
+    team_orb: float,
+    team_ftm: float,
+    team_fta: float,
+    team_fgm: float,
+) -> _FreeThrowCredit:
+    """Estimate scoring possessions using observed team free-throw usage."""
+    # We have the actual number of possessions, so we can do better than the legacy 0.475:
+    actual_ft_poss = max(team_poss - (team_tov + team_fga - team_orb), 1.0 if fta > 0 else 0.0)
+    actual_fta_to_poss = actual_ft_poss / (team_fta or 1.0)
+
+    prob_miss_both_ft = (1 - ftm / fta) ** 2 if fta > 0 else 0.0
+    ft_part = (1 - prob_miss_both_ft) * actual_fta_to_poss * fta if fta > 0 else 0.0
+
+    # NOTE: unguarded division (matches upstream) -- see module docstring.
+    team_prob_hit_1plus_ft = 1 - (1 - team_ftm / team_fta) ** 2
+    team_scoring_poss = team_fgm + team_prob_hit_1plus_ft * team_fta * actual_fta_to_poss if team_fta > 0 else 0.0
+
+    return _FreeThrowCredit(actual_fta_to_poss, prob_miss_both_ft, ft_part, team_prob_hit_1plus_ft, team_scoring_poss)
+
+
 class _ReboundCredit(NamedTuple):
     team_orb_pct: float
     num_team_plays: float
@@ -691,17 +726,17 @@ def build_o_rtg(
 
     credit = _assist_credit(shooting, roster, fgm=fgm, q_ast=q_ast, others_efg=others_efg)
 
-    # We have the actual number of possessions, so we can do better than the legacy 0.475:
-    actual_ft_poss = max(team_poss - (team_tov + team_fga - team_orb), 1.0 if fta > 0 else 0.0)
-    actual_fta_to_poss = actual_ft_poss / (team_fta or 1.0)
-
-    prob_miss_both_ft = (1 - ftm / fta) ** 2 if fta > 0 else 0.0
-    ft_part = (1 - prob_miss_both_ft) * actual_fta_to_poss * fta if fta > 0 else 0.0
-
-    # NOTE: unguarded division (matches upstream) -- see module docstring.
-    team_prob_hit_1plus_ft = 1 - (1 - team_ftm / team_fta) ** 2
-    team_scoring_poss = team_fgm + team_prob_hit_1plus_ft * team_fta * actual_fta_to_poss if team_fta > 0 else 0.0
-
+    free_throws = _free_throw_credit(
+        fta=fta,
+        ftm=ftm,
+        team_poss=team_poss,
+        team_tov=team_tov,
+        team_fga=team_fga,
+        team_orb=team_orb,
+        team_ftm=team_ftm,
+        team_fta=team_fta,
+        team_fgm=team_fgm,
+    )
     rebounds = _rebound_credit(
         team_orb=team_orb,
         opponent_drb=opponent_drb,
@@ -709,18 +744,22 @@ def build_o_rtg(
         team_fga=team_fga,
         team_fta=team_fta,
         team_tov=team_tov,
-        actual_fta_to_poss=actual_fta_to_poss,
-        team_scoring_poss=team_scoring_poss,
+        actual_fta_to_poss=free_throws.attempts_to_possessions,
+        team_scoring_poss=free_throws.team_scoring_possessions,
     )
     orb_part = orb * rebounds.team_orb_weight * rebounds.team_play_pct
 
-    sc_poss = (credit.fg_part + sum(credit.ast_part) + ft_part) * (1 - rebounds.team_orb_contrib) + orb_part
+    sc_poss = (credit.fg_part + sum(credit.ast_part) + free_throws.scoring_possessions) * (
+        1 - rebounds.team_orb_contrib
+    ) + orb_part
     # (legacy assist code)
-    sc_poss_classic = (fg_part_classic + ast_part_classic + ft_part) * (1 - rebounds.team_orb_contrib) + orb_part
+    sc_poss_classic = (fg_part_classic + ast_part_classic + free_throws.scoring_possessions) * (
+        1 - rebounds.team_orb_contrib
+    ) + orb_part
 
     # Note: this is the main vector for leaking poss (more noticeable in small samples)
     fgx_poss = (fga - fgm) * (1 - RETAIN_POSS_WITH_REBOUND_RATE * rebounds.team_orb_pct)
-    ftx_poss = prob_miss_both_ft * actual_fta_to_poss * fta if fta > 0 else 0.0
+    ftx_poss = free_throws.miss_both * free_throws.attempts_to_possessions * fta if fta > 0 else 0.0
     tot_poss = sc_poss + fgx_poss + ftx_poss + tov
 
     shots = _shot_production(
@@ -735,7 +774,9 @@ def build_o_rtg(
     other_efg = (team_fgm - fgm + 0.5 * (team_3pm - fg3pm)) / others_fga if others_fga > 0 else 0.0
     other_pts_per_fgm = (team_pts_from_fg - pts_from_fg) / others_fgm if others_fgm > 0 else 0.0
     pprod_ast_part_classic = 0.5 * other_efg * ast * other_pts_per_fgm
-    team_fts_hit_1plus = team_prob_hit_1plus_ft * actual_fta_to_poss * team_fta if team_fta > 0 else 0.0
+    team_fts_hit_1plus = (
+        free_throws.team_hit_one_plus * free_throws.attempts_to_possessions * team_fta if team_fta > 0 else 0.0
+    )
     team_pts_per_score = team_pts / (team_fgm + team_fts_hit_1plus) if (team_fgm + team_fts_hit_1plus) > 0 else 0.0
     pprod_orb_part = orb * rebounds.team_orb_weight * rebounds.team_play_pct * team_pts_per_score
 
@@ -811,7 +852,7 @@ def build_o_rtg(
             "eFG": e_fg,
             "teamPtsPerScore": team_pts_per_score,
             "teamFtHitOnePlus": team_fts_hit_1plus,
-            "teamProbFtHitOnePlus": team_prob_hit_1plus_ft,
+            "teamProbFtHitOnePlus": free_throws.team_hit_one_plus,
             "rosterOrb": roster_orb,
             "teamOrbCreditToRebounder": rebounds.credit_to_rebounder,
             "teamOrbCreditToScorer": rebounds.credit_to_scorer,
@@ -836,18 +877,18 @@ def build_o_rtg(
             "ppAssist_Classic": pprod_ast_part_classic,
             "ppFg": shots.pprod_fg_part,
             # 2] Possession Calcs:
-            "ftPoss": actual_fta_to_poss * fta,
-            "actualFtaToPoss": actual_fta_to_poss,
+            "ftPoss": free_throws.attempts_to_possessions * fta,
+            "actualFtaToPoss": free_throws.attempts_to_possessions,
             "ftPct": ftm / fta if fta > 0 else 0.0,
-            "missedBothFTs": prob_miss_both_ft,
-            "offPlaysLessPoss": fga + fta * actual_fta_to_poss + tov - off_poss,
+            "missedBothFTs": free_throws.miss_both,
+            "offPlaysLessPoss": fga + fta * free_throws.attempts_to_possessions + tov - off_poss,
             "offPoss": off_poss,
             "fgPart": credit.fg_part,
-            "ftPart": ft_part,
+            "ftPart": free_throws.scoring_possessions,
             "astPart": sum(credit.ast_part),
             "astPart_Classic": ast_part_classic,
             "orbPart": orb_part,
-            "teamScoringPoss": team_scoring_poss,
+            "teamScoringPoss": free_throws.team_scoring_possessions,
             "teamPlays": rebounds.num_team_plays,
             "adjPoss": tot_poss,
             "scoringPoss": sc_poss,

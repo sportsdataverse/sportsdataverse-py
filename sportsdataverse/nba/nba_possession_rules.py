@@ -77,7 +77,7 @@ from dataclasses import dataclass, field
 logger = logging.getLogger(__name__)
 
 #: Unknown subType strings seen at rule-decision time (conservative fallback taken).
-UNKNOWN_SUBTYPE_COUNTER: "Counter[str]" = Counter()
+UNKNOWN_SUBTYPE_COUNTER: Counter[str] = Counter()
 
 
 def _norm(s: object) -> str:
@@ -267,7 +267,7 @@ def rebound_can_set_offense(ctx: EventContext, i: int) -> bool:
     return is_real_rebound(ctx, i) and _rebound_missed_shot_index(ctx, i) >= 0
 
 
-def is_rebound_logged_after_its_putback(rows: "list[dict]", i: int) -> bool:
+def is_rebound_logged_after_its_putback(rows: list[dict], i: int) -> bool:
     """True when row ``i`` is a rebound the pbp logs right after its own team's made putback.
 
     The made shot ``i - 1`` and the rebound share a side (``location``), a period and a clock, and a
@@ -442,7 +442,7 @@ _FOUL_TECHNICAL = frozenset(
 )
 _FOUL_AWAY_FROM_PLAY = frozenset({"away from play"})
 #: Empty -- v3 carries no "inbound" discriminant (see module docstring).
-_FOUL_INBOUND: "frozenset[str]" = frozenset()
+_FOUL_INBOUND: frozenset[str] = frozenset()
 _FOUL_TRANSITION_TAKE = frozenset({"transition take"})
 _FOUL_LOOSE_BALL = frozenset({"loose ball"})
 _FOUL_PERSONAL = frozenset({"personal"})
@@ -488,7 +488,7 @@ _FT_OF_RE = re.compile(r"(\d+)\s+of\s+(\d+)")
 _FT_GL_PT_RE = re.compile(r"(\d+)\s*pt\b")
 
 
-def _same_instant(rows: "list[dict]", a: int, b: int) -> bool:
+def _same_instant(rows: list[dict], a: int, b: int) -> bool:
     """True if rows[a] and rows[b] share (period, seconds_remaining)."""
     ra, rb = rows[a], rows[b]
     return int(ra.get("period") or 0) == int(rb.get("period") or 0) and float(
@@ -505,7 +505,7 @@ def _note_unknown_foul_sub_type(row: dict) -> None:
         UNKNOWN_SUBTYPE_COUNTER[f"foul_sub_type:{sub}"] += 1
 
 
-def _ft_trip_shape(row: dict) -> "tuple[int, int] | None":
+def _ft_trip_shape(row: dict) -> tuple[int, int] | None:
     """Parse a ``(shot_number, trip_size)`` pair from a free-throw sub_type.
 
     Handles the standard ``"N of M"`` pattern (``"Free Throw 1 of 2"``,
@@ -619,7 +619,7 @@ def foul_that_led_to_ft(ctx: EventContext, i: int) -> int:
     return -1
 
 
-def _fouls_at_shot_time(ctx: EventContext, i: int) -> "list[int]":
+def _fouls_at_shot_time(ctx: EventContext, i: int) -> list[int]:
     """Co-clock Foul rows at a made shot's instant, excluding the technical
     family.
 
@@ -701,7 +701,7 @@ def _foul_awards_exactly_one_ft(ctx: EventContext, foul_idx: int) -> bool:
     return False
 
 
-def _make_ends_possession_not_1_foul(ctx: EventContext, i: int, foul_idxs: "list[int]") -> bool:
+def _make_ends_possession_not_1_foul(ctx: EventContext, i: int, foul_idxs: list[int]) -> bool:
     """# pbpstats: field_goal.py:283-318 (_check_if_make_ends_possession_when_not_1_foul)."""
     rows = ctx.rows
     row = rows[i]
@@ -800,7 +800,7 @@ def _is_away_from_play_ft(ctx: EventContext, i: int) -> bool:
     return _norm(ctx.rows[foul_idx].get("sub_type")) in _FOUL_AWAY_FROM_PLAY
 
 
-def _ft_1_of_1_co_clock_foul_in(ctx: EventContext, i: int, subtypes: "frozenset[str]") -> bool:
+def _ft_1_of_1_co_clock_foul_in(ctx: EventContext, i: int, subtypes: frozenset[str]) -> bool:
     """Shared shape for ``_is_inbound_foul_ft`` / ``_is_transition_take_foul_ft``
     (both pbpstats: free_throw.py -- ft-1-of-1-gated co-clock foul-type
     checks)."""
@@ -975,7 +975,7 @@ def is_possession_ending_event(ctx: EventContext, i: int, offense_team_id: int, 
 SHOT_KEYS = ("fg2a", "fg2m", "fg3a", "fg3m", "fta", "ftm")
 
 
-def credit_defense_scoring(records: "list[dict]", carries: "list[tuple[int, int, int, dict[str, int]]]") -> None:
+def credit_defense_scoring(records: list[dict], carries: list[tuple[int, int, int, dict[str, int]]]) -> None:
     """Credit the defense's points and shots inside a possession to that team's next possession, in place.
 
     A possession row has one offense, so a defense score inside it (a technical or flagrant free

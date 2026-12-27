@@ -29,8 +29,6 @@ than the 1e-4 those ratings stop at; the two differ by at most about 4e-4 AdjEM.
 
 from __future__ import annotations
 
-from typing import Union
-
 import numpy as np
 import pandas as pd
 import polars as pl
@@ -402,7 +400,7 @@ def mbb_adjustment_ledger(
     main_group: bool = False,
     team_names: bool = False,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Load a season's schedule and team box and build its :func:`adjustment_ledger`.
 
     Args:

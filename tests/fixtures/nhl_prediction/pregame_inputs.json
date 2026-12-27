@@ -1,0 +1,48 @@
+{
+  "captured": "2026-12-27",
+  "sources": {
+    "play_by_play_2023.parquet": {
+      "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_pbp_full/play_by_play_2023.parquet",
+      "sha256": "f36d88a400c3001c3f43061e4bd2a35b622d24665456a8a7da8dd9d88509dffd"
+    },
+    "nhl_schedule_2023.parquet": {
+      "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2023.parquet",
+      "sha256": "3c2a216761affd12252a850e0f7944e536d135186d5bc5947c23fa807d3d7f6f"
+    },
+    "play_by_play_2024.parquet": {
+      "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_pbp_full/play_by_play_2024.parquet",
+      "sha256": "103a2660f9dbd23a60813c85517a11f232a89b2dab2fb24e817602d1da53e583"
+    },
+    "nhl_schedule_2024.parquet": {
+      "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2024.parquet",
+      "sha256": "f5198cf31b08ef457c89bfae6baea6e893b90cdba7fa577211660b7d91bf8795"
+    },
+    "play_by_play_2025.parquet": {
+      "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_pbp_full/play_by_play_2025.parquet",
+      "sha256": "8755930dc30c3a802a04f17dd9ad586969bab550399dca91505ba2dd36c520b8"
+    },
+    "nhl_schedule_2025.parquet": {
+      "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2025.parquet",
+      "sha256": "8b5a66fffda89bf6e1ca80c853bbc6ff418fec20a79a466142fa77472218b094"
+    },
+    "play_by_play_2026.parquet": {
+      "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_pbp_full/play_by_play_2026.parquet",
+      "sha256": "c56339fb9bac2c27f6ae9184b9113d027019f6542cf8bda81f1636408d57405e"
+    },
+    "nhl_schedule_2026.parquet": {
+      "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2026.parquet",
+      "sha256": "5d063f2b4334abd4953f12702c8caee2703576177e2083c945a0ce5363ab6b1b"
+    }
+  },
+  "season_xgf": {
+    "2023": 2.062702106238437,
+    "2024": 2.0417264190532562,
+    "2025": 2.0118294371457317,
+    "2026": 2.0453399387126336
+  },
+  "fixture_sha256": {
+    "team_xg_2023.parquet": "7497fc314f15f2a0bdbc41e0658b334f841e5730243e03685d04597246348d92",
+    "settled_scores_2023.parquet": "e9f27f434494f096746bd1ffa33978b54e6cf9f8b9228602a6f07ad2c9bb8a31",
+    "settled_totals_2024_2026.parquet": "6f138f45cc2d85f494fd4c4524836550964489e3749d280f14c4e3d29f5605d1"
+  }
+}

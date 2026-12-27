@@ -44,7 +44,8 @@ from __future__ import annotations
 
 import itertools
 import math
-from typing import Literal, Optional, Sequence, Union, overload
+from typing import Literal, overload
+from collections.abc import Sequence
 
 import pandas as pd
 import polars as pl
@@ -257,7 +258,8 @@ _R_RATIO: tuple[str, ...] = (
 
 
 def _build_rename() -> dict[str, str]:
-    base = dict(zip(_R_COUNT + _R_RATIO, _COUNT + _RATIO))
+    # The R and Python stat headers define one positional mapping.
+    base = dict(zip(_R_COUNT + _R_RATIO, _COUNT + _RATIO, strict=True))
     out: dict[str, str] = {
         **{f"P{i}": f"p{i}" for i in range(1, 6)},
         "Team": "team",
@@ -410,7 +412,7 @@ def _count_aggs(
     rim_types: Sequence[str],
     *,
     sfx: str = "",
-    w: Optional[pl.Expr] = None,
+    w: pl.Expr | None = None,
     away_mins: bool = False,
 ) -> list[pl.Expr]:
     """One venue's counting summarise block (``all_functions.R:1979-2037``).
@@ -525,14 +527,14 @@ def ncaa_mbb_lineups(
     include_transition: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]: ...
+) -> pl.DataFrame | pd.DataFrame: ...
 def ncaa_mbb_lineups(
     pbp: pl.DataFrame,
     *,
     include_transition: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate bigballR-contract play-by-play into per-lineup stats.
 
     Port of bigballR ``get_lineups`` (``all_functions.R:1945-2521``). Rows
@@ -648,7 +650,7 @@ def ncaa_mbb_lineups(
     return out
 
 
-def _norm_players(players: Union[str, Sequence[str], None]) -> Optional[list[str]]:
+def _norm_players(players: str | Sequence[str] | None) -> list[str] | None:
     if players is None:
         return None
     if isinstance(players, str):
@@ -658,8 +660,8 @@ def _norm_players(players: Union[str, Sequence[str], None]) -> Optional[list[str
 
 def _filter_lineups(
     lineups: pl.DataFrame,
-    included: Optional[list[str]],
-    excluded: Optional[list[str]],
+    included: list[str] | None,
+    excluded: list[str] | None,
 ) -> pl.DataFrame:
     """Row-filter primitive of ``get_player_lineups`` (``all_functions.R:2766-2790``)."""
     if included is None and excluded is None:
@@ -678,8 +680,8 @@ def _filter_lineups(
 def ncaa_mbb_player_lineups(
     lineups: pl.DataFrame,
     *,
-    included: Union[str, Sequence[str], None] = ...,
-    excluded: Union[str, Sequence[str], None] = ...,
+    included: str | Sequence[str] | None = ...,
+    excluded: str | Sequence[str] | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
@@ -688,8 +690,8 @@ def ncaa_mbb_player_lineups(
 def ncaa_mbb_player_lineups(
     lineups: pl.DataFrame,
     *,
-    included: Union[str, Sequence[str], None] = ...,
-    excluded: Union[str, Sequence[str], None] = ...,
+    included: str | Sequence[str] | None = ...,
+    excluded: str | Sequence[str] | None = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
@@ -698,17 +700,17 @@ def ncaa_mbb_player_lineups(
 def ncaa_mbb_player_lineups(
     lineups: pl.DataFrame,
     *,
-    included: Union[str, Sequence[str], None] = None,
-    excluded: Union[str, Sequence[str], None] = None,
+    included: str | Sequence[str] | None = None,
+    excluded: str | Sequence[str] | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]: ...
+) -> pl.DataFrame | pd.DataFrame: ...
 def ncaa_mbb_player_lineups(
     lineups: pl.DataFrame,
     *,
-    included: Union[str, Sequence[str], None] = None,
-    excluded: Union[str, Sequence[str], None] = None,
+    included: str | Sequence[str] | None = None,
+    excluded: str | Sequence[str] | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Filter a lineups frame by on-court player membership.
 
     Port of bigballR ``get_player_lineups`` (``all_functions.R:2761-2792``):
@@ -780,7 +782,7 @@ def _team_comb(
     kept: list[tuple[str, ...]] = []
     for combo in itertools.combinations(players, n):
         cs = set(combo)
-        total = math.fsum(m for s, m in zip(sets, mins_vals) if cs <= s)
+        total = math.fsum(m for s, m in zip(sets, mins_vals, strict=True) if cs <= s)
         # get_player_combos.R:50-55 — strictly greater than the threshold.
         if total > min_mins:
             kept.append(combo)
@@ -811,7 +813,7 @@ def _team_comb(
                     (pl.col("d_poss_trans") / pl.col("d_poss")).alias("d_trans_pct"),
                 ]
             ).with_columns([_r_round(pl.col(c), 3).alias(c) for c in num_cols])
-        summed = summed.with_columns([pl.lit(p).alias(name) for p, name in zip(combo, p_out)])
+        summed = summed.with_columns([pl.lit(p).alias(name) for p, name in zip(combo, p_out, strict=True)])
         frames.append(summed.select(p_out + num_cols))
 
     if not frames:
@@ -826,8 +828,8 @@ def ncaa_mbb_player_combos(
     *,
     n: int = ...,
     min_mins: float = ...,
-    included: Union[str, Sequence[str], None] = ...,
-    excluded: Union[str, Sequence[str], None] = ...,
+    included: str | Sequence[str] | None = ...,
+    excluded: str | Sequence[str] | None = ...,
     include_transition: bool = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
@@ -839,8 +841,8 @@ def ncaa_mbb_player_combos(
     *,
     n: int = ...,
     min_mins: float = ...,
-    included: Union[str, Sequence[str], None] = ...,
-    excluded: Union[str, Sequence[str], None] = ...,
+    included: str | Sequence[str] | None = ...,
+    excluded: str | Sequence[str] | None = ...,
     include_transition: bool = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
@@ -852,21 +854,21 @@ def ncaa_mbb_player_combos(
     *,
     n: int = 2,
     min_mins: float = 0,
-    included: Union[str, Sequence[str], None] = None,
-    excluded: Union[str, Sequence[str], None] = None,
+    included: str | Sequence[str] | None = None,
+    excluded: str | Sequence[str] | None = None,
     include_transition: bool = False,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]: ...
+) -> pl.DataFrame | pd.DataFrame: ...
 def ncaa_mbb_player_combos(
     lineups: pl.DataFrame,
     *,
     n: int = 2,
     min_mins: float = 0,
-    included: Union[str, Sequence[str], None] = None,
-    excluded: Union[str, Sequence[str], None] = None,
+    included: str | Sequence[str] | None = None,
+    excluded: str | Sequence[str] | None = None,
     include_transition: bool = False,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Team stats for every n-player combination on the court together.
 
     Port of bigballR ``get_player_combos`` + ``team_comb``
@@ -962,43 +964,43 @@ def ncaa_mbb_player_combos(
 
 @overload
 def ncaa_mbb_on_off(
-    players: Union[str, Sequence[str]],
+    players: str | Sequence[str],
     lineups: pl.DataFrame,
     *,
-    included: Union[str, Sequence[str], None] = ...,
-    excluded: Union[str, Sequence[str], None] = ...,
+    included: str | Sequence[str] | None = ...,
+    excluded: str | Sequence[str] | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
 
 @overload
 def ncaa_mbb_on_off(
-    players: Union[str, Sequence[str]],
+    players: str | Sequence[str],
     lineups: pl.DataFrame,
     *,
-    included: Union[str, Sequence[str], None] = ...,
-    excluded: Union[str, Sequence[str], None] = ...,
+    included: str | Sequence[str] | None = ...,
+    excluded: str | Sequence[str] | None = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
 
 @overload
 def ncaa_mbb_on_off(
-    players: Union[str, Sequence[str]],
+    players: str | Sequence[str],
     lineups: pl.DataFrame,
     *,
-    included: Union[str, Sequence[str], None] = None,
-    excluded: Union[str, Sequence[str], None] = None,
+    included: str | Sequence[str] | None = None,
+    excluded: str | Sequence[str] | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]: ...
+) -> pl.DataFrame | pd.DataFrame: ...
 def ncaa_mbb_on_off(
-    players: Union[str, Sequence[str]],
+    players: str | Sequence[str],
     lineups: pl.DataFrame,
     *,
-    included: Union[str, Sequence[str], None] = None,
-    excluded: Union[str, Sequence[str], None] = None,
+    included: str | Sequence[str] | None = None,
+    excluded: str | Sequence[str] | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Team stats for every on/off combination of the given players.
 
     Port of bigballR ``on_off_generator`` (``all_functions.R:2555-2749``,
@@ -1081,7 +1083,7 @@ def ncaa_mbb_on_off(
         combo = [((i >> j) & 1) == 0 for j in range(k)]
         mask = pl.Series([all(member[j][r] == combo[j] for j in range(k)) for r in range(len(rows))])
         summed = pl.DataFrame(_fsum_row(data.filter(mask), num_cols))
-        status = " | ".join(f"{p} {'On' if on else 'Off'}" for p, on in zip(plist, combo))
+        status = " | ".join(f"{p} {'On' if on else 'Off'}" for p, on in zip(plist, combo, strict=True))
         frames.append(summed.with_columns(pl.lit(status).alias("status")))
 
     out = pl.concat(frames)

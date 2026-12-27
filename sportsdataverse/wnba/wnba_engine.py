@@ -20,7 +20,8 @@ Public surface
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, Sequence, Tuple, Union
+from collections.abc import Sequence
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -28,7 +29,6 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.nba import nba_play_context_constants as C
 from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
-from sportsdataverse.nba.nba_play_context import add_play_context
 from sportsdataverse.nba.nba_lineups import (
     _name_map_from_period_boxes,
     _on_court_rotation_else_pbp,
@@ -36,6 +36,7 @@ from sportsdataverse.nba.nba_lineups import (
     boxscore_home_away,
     parse_rotation_resultsets,
 )
+from sportsdataverse.nba.nba_play_context import add_play_context
 from sportsdataverse.nba.nba_possessions import _env_flag, attach_possession_lineups, build_possessions
 from sportsdataverse.nba.nba_rapm import nba_rapm
 
@@ -132,7 +133,7 @@ def _period_box_reads(box: Any) -> bool:
     return True
 
 
-def _fetch_period_boxes(game_id: str) -> Dict[int, dict]:
+def _fetch_period_boxes(game_id: str) -> dict[int, dict]:
     """The game's stored period-start box scores, ``{period: payload}``; ``{}`` when none are stored.
 
     Store only: a game without a file never costs a request to stats.wnba.com, and never raises,
@@ -170,7 +171,7 @@ def _enhanced(game_id: str) -> pl.DataFrame:
     return enhanced_pbp_from_payload(_fetch_pbp(game_id), league_id=_WNBA_LEAGUE_ID)
 
 
-def _on_court(game_id: str, enh: pl.DataFrame) -> Tuple[pl.DataFrame, int]:
+def _on_court(game_id: str, enh: pl.DataFrame) -> tuple[pl.DataFrame, int]:
     """The lineup of every action in *enh*, and the home team id.
 
     From the rotation; when that is missing or malformed, from the substitutions, with each
@@ -199,7 +200,7 @@ def wnba_enhanced_pbp(
     game_id: str,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Return a normalized enhanced play-by-play frame for a WNBA game.
 
     Fetches the raw ``playbyplayv3`` payload from ``stats.wnba.com`` via
@@ -254,7 +255,7 @@ def wnba_on_court(
     game_id: str,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Return the rotation-keyed on-court player frame for a WNBA game.
 
     Makes three network calls (play-by-play v3, game rotation,
@@ -318,7 +319,7 @@ def wnba_possessions(
     game_id: str,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Return the possession-level lineup stint matrix for a WNBA game.
 
     Builds possessions from the enhanced PBP via
@@ -380,7 +381,7 @@ def wnba_play_context(
     transition_seconds: float = C.DEFAULT_TRANSITION_SECONDS,
     transition_variant: str = C.DEFAULT_TRANSITION_VARIANT,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Return a WNBA game's possessions with the full CTG play-context surface.
 
     WNBA sibling of
@@ -464,7 +465,7 @@ def wnba_rapm_from_games(
     game_ids: Sequence[str],
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Compute per-player RAPM estimates over a sequence of WNBA games.
 
     Iterates *game_ids*, builds the possession-level stint matrix for each

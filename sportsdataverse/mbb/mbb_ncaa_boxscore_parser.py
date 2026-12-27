@@ -186,7 +186,7 @@ import re
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, replace
 from datetime import datetime
-from typing import Callable, Optional, Union
+from collections.abc import Callable
 
 from bs4 import BeautifulSoup
 from bs4.element import Tag
@@ -258,8 +258,8 @@ class _BoxscoreBuilders:
 
     team_finder: Callable[[BeautifulSoup], list[str]]
     score_finder: Callable[[BeautifulSoup], list[str]]
-    date_finder: Callable[[BeautifulSoup], Optional[str]]
-    boxscore_finder: Callable[[BeautifulSoup, bool], Optional[list[Tag]]]
+    date_finder: Callable[[BeautifulSoup], str | None]
+    boxscore_finder: Callable[[BeautifulSoup, bool], list[Tag] | None]
 
 
 def _v0_score_tables(doc: BeautifulSoup) -> list[Tag]:
@@ -286,7 +286,7 @@ def _v0_score_finder(doc: BeautifulSoup) -> list[str]:
     return [jsoup_text(el) for el in els]
 
 
-def _v0_date_finder(doc: BeautifulSoup) -> Optional[str]:
+def _v0_date_finder(doc: BeautifulSoup) -> str | None:
     """``td.boldtext:contains(Game Date:) + td`` -- see the
     module docstring's ``:contains()`` case-insensitivity note."""
     candidates = select_contains(doc, "td.boldtext", "Game Date:")
@@ -296,7 +296,7 @@ def _v0_date_finder(doc: BeautifulSoup) -> Optional[str]:
     return jsoup_text(sibling) if sibling is not None else None
 
 
-def _v0_boxscore_finder(doc: BeautifulSoup, target_team_first: bool) -> Optional[list[Tag]]:
+def _v0_boxscore_finder(doc: BeautifulSoup, target_team_first: bool) -> list[Tag] | None:
     """``:66-78`` -- fully plain CSS (the ``+`` adjacent-sibling combinator
     is standard, not a JSoup extension)."""
     if target_team_first:
@@ -335,14 +335,14 @@ def _v1_score_finder(doc: BeautifulSoup) -> list[str]:
     return [jsoup_text(el) for el in own_matched]
 
 
-def _v1_date_finder(doc: BeautifulSoup) -> Optional[str]:
+def _v1_date_finder(doc: BeautifulSoup) -> str | None:
     """``div.table-responsive > table table td:matchesOwn([0-9]+/[0-9]+/[0-9]+)`` -- a single plain-CSS structural selector, handled directly
     by :func:`~sportsdataverse.mbb.mbb_ncaa_html.select_matching_own`."""
     matches = select_matching_own(doc, "div.table-responsive > table table td", r"[0-9]+/[0-9]+/[0-9]+")
     return jsoup_text(matches[0]) if matches else None
 
 
-def _v1_boxscore_finder(doc: BeautifulSoup, target_team_first: bool) -> Optional[list[Tag]]:
+def _v1_boxscore_finder(doc: BeautifulSoup, target_team_first: bool) -> list[Tag] | None:
     """``:99-115`` -- picks the 1st (``target_team_first``) or 2nd data
     table, then its ``td a[href]`` descendants."""
     tables = doc.select("table.dataTable")
@@ -393,7 +393,7 @@ def parse_period_from_filename(filename: str) -> int:
     return int(m.group(1)) if m is not None else 1
 
 
-def parse_date(date: Optional[str]) -> Union[datetime, ParseError]:
+def parse_date(date: str | None) -> datetime | ParseError:
     """Parses dates of the format ``'12/03/2017'`` (``BoxscoreParser.parse_date``).
 
     Args:
@@ -424,7 +424,7 @@ def parse_date(date: Optional[str]) -> Union[datetime, ParseError]:
     return parsed.replace(hour=17)
 
 
-def parse_final_score(scores_per_period: list[str], target_team_first: bool) -> Union[Score, ParseError]:
+def parse_final_score(scores_per_period: list[str], target_team_first: bool) -> Score | ParseError:
     """Computes the final score from a list of per-period score strings
     (``BoxscoreParser.parse_final_score``).
 
@@ -464,7 +464,7 @@ def parse_final_score(scores_per_period: list[str], target_team_first: bool) -> 
     return build_sub_error(error=f"Unexpected score format [odd number of values]: [{scores_per_period}]")
 
 
-def parse_players_from_boxscore(boxscore_table: Optional[list[Tag]]) -> Union[list[str], ParseError]:
+def parse_players_from_boxscore(boxscore_table: list[Tag] | None) -> list[str] | ParseError:
     """Gets the list of starters from the boxscore (``BoxscoreParser
     .parse_players_from_boxscore``).
 
@@ -492,7 +492,7 @@ def parse_players_from_boxscore(boxscore_table: Optional[list[Tag]]) -> Union[li
     return build_sub_error(error=f"Not enough rows in boxscore table: [{boxscore_table}]")
 
 
-def validate_box_score(team: TeamId, lineup: list[str]) -> Union[list[PlayerCodeId], ParseError]:
+def validate_box_score(team: TeamId, lineup: list[str]) -> list[PlayerCodeId] | ParseError:
     """Checks there are no duplicates in the lineup (``BoxscoreParser
     .validate_box_score``).
 
@@ -540,7 +540,7 @@ def validate_box_score(team: TeamId, lineup: list[str]) -> Union[list[PlayerCode
         # previous behavior) buries the one thing the reader needs -- and
         # the parse-stage skip ledger clips messages to 160 chars, so the
         # actual duplicate fell off the end every time.
-        seen: "dict[str, list[str]]" = {}
+        seen: dict[str, list[str]] = {}
         for c in codes:
             seen.setdefault(c.code, []).append(c.id.name)
         collisions = {code: names for code, names in seen.items() if len(names) > 1}
@@ -557,7 +557,7 @@ def validate_box_score(team: TeamId, lineup: list[str]) -> Union[list[PlayerCode
 _FIRST_PREFIX_LEN = 2
 
 
-def _first_last(full_name: str) -> "tuple[str, str]":
+def _first_last(full_name: str) -> tuple[str, str]:
     """``"Morris, Markieff"`` -> ``("Markieff", "Morris")``; also ``"First Last"``."""
     if "," in full_name:
         last, _, rest = full_name.partition(",")
@@ -569,7 +569,7 @@ def _first_last(full_name: str) -> "tuple[str, str]":
     return parts[0], parts[-1]
 
 
-def _disambiguate_sibling_codes(codes: "list[PlayerCodeId]") -> "list[PlayerCodeId]":
+def _disambiguate_sibling_codes(codes: list[PlayerCodeId]) -> list[PlayerCodeId]:
     """Re-code teammates whose player codes collide, instead of failing the game.
 
     ``build_player_code`` is a faithful port of ``ExtractorUtils.scala`` and
@@ -615,7 +615,7 @@ def _disambiguate_sibling_codes(codes: "list[PlayerCodeId]") -> "list[PlayerCode
     from collections import Counter
 
     counts = Counter(c.code for c in codes)
-    out: "list[PlayerCodeId]" = []
+    out: list[PlayerCodeId] = []
     for c in codes:
         if counts[c.code] < 2:
             out.append(c)
@@ -734,9 +734,9 @@ def get_box_lineup(
     format_version: int,
     external_roster: tuple[list[str], list[RosterEntry]] = ([], []),
     neutral_game_dates: AbstractSet[str] = frozenset(),
-    home_team: Optional[str] = None,
-    away_team: Optional[str] = None,
-) -> Union[LineupEvent, list[ParseError]]:
+    home_team: str | None = None,
+    away_team: str | None = None,
+) -> LineupEvent | list[ParseError]:
     """Gets the boxscore lineup from the HTML page (``BoxscoreParser
     .get_box_lineup``).
 

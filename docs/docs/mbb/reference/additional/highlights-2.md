@@ -8,7 +8,7 @@ description: "Men's college basketball — additional Python functions — Highl
 
 ### ncaa_mbb_play_by_play {#ncaa_mbb_play_by_play}
 
-`ncaa_mbb_play_by_play(game_ids: "'Sequence[object]'", *, fetcher: 'Optional[_SupportsFetchGamePbp]' = None, return_as_pandas: 'bool' = False, errors: "Literal['raise', 'skip']" = 'raise') -> "'Union[pl.DataFrame, Any]'"`
+`ncaa_mbb_play_by_play(game_ids: 'Sequence[object]', *, fetcher: '_SupportsFetchGamePbp | None' = None, return_as_pandas: 'bool' = False, errors: "Literal['raise', 'skip']" = 'raise') -> 'pl.DataFrame | Any'`
 
 Scrape many MBB games' play-by-play (bigballR `get_play_by_play`).
 
@@ -22,7 +22,7 @@ re-fetch), row-binds the survivors, and logs the removed ids.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_ids` | `Sequence[object]` |  | NCAA contest ids; `None`/NaN entries and non-integral floats (`6470186.5`) are dropped, an integral float (`6470186.0`) is read as `"6470186"`. |
-| `fetcher` | `Optional[_SupportsFetchGamePbp]` | `None` | Optional injected fetcher exposing `fetch_game_pbp`. Defaults to one shared `NcaaFetcher.with_browser()` context. |
+| `fetcher` | `_SupportsFetchGamePbp \| None` | `None` | Optional injected fetcher exposing `fetch_game_pbp`. Defaults to one shared `NcaaFetcher.with_browser()` context. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 | `errors` | `Literal['raise', 'skip']` | `'raise'` | `"raise"` (default): a failed fetch (a ban, an exhausted proxy pool, an uncleared challenge) raises `AssetFetchError`. `"skip"`: it is dropped like a missing game, and the frame gains a `scrape_status` column -- `"ok"` on every play row, plus one row per dropped game (`game_id` and why: `fetch_failed: ...`, `no_data: ...`, `request_error: ...`, `parse_failed: ...`, `unsupported_layout: <format>` for a page in a layout the parser does not read, or `empty`). |
 
@@ -162,7 +162,7 @@ df.group_by("game_id").len()
 
 ### ncaa_mbb_team_roster {#ncaa_mbb_team_roster}
 
-`ncaa_mbb_team_roster(team_id: 'Optional[int]' = None, *, team: 'Optional[str]' = None, season: 'Optional[str]' = None, fetcher: "Optional['NcaaFetcher']" = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_mbb_team_roster(team_id: 'int | None' = None, *, team: 'str | None' = None, season: 'str | None' = None, fetcher: 'NcaaFetcher | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape a men's team roster from stats.ncaa.org.
 
@@ -174,10 +174,10 @@ normalization, so roster<->pbp joins line up.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Optional[int]` | `None` | stats.ncaa.org team id (changes every season). |
-| `team` | `Optional[str]` | `None` | School name, e.g. `"Illinois"`. |
-| `season` | `Optional[str]` | `None` | Season string, e.g. `"2025-26"`; required with `team`. |
-| `fetcher` | `Optional['NcaaFetcher']` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher. |
+| `team_id` | `int \| None` | `None` | stats.ncaa.org team id (changes every season). |
+| `team` | `str \| None` | `None` | School name, e.g. `"Illinois"`. |
+| `season` | `str \| None` | `None` | Season string, e.g. `"2025-26"`; required with `team`. |
+| `fetcher` | `NcaaFetcher \| None` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -216,7 +216,7 @@ print(df.select("jersey", "player", "ht_inches").head())
 
 ### ncaa_mbb_team_schedule {#ncaa_mbb_team_schedule}
 
-`ncaa_mbb_team_schedule(team_id: 'Optional[int]' = None, *, team: 'Optional[str]' = None, season: 'Optional[str]' = None, fetcher: "Optional['NcaaFetcher']" = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_mbb_team_schedule(team_id: 'int | None' = None, *, team: 'str | None' = None, season: 'str | None' = None, fetcher: 'NcaaFetcher | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape a men's team's season schedule from stats.ncaa.org.
 
@@ -228,10 +228,10 @@ men's crosswalk).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Optional[int]` | `None` | stats.ncaa.org team id (changes every season) -- the number in the team page URL. |
-| `team` | `Optional[str]` | `None` | School name, e.g. `"Illinois"` (not the mascot form). |
-| `season` | `Optional[str]` | `None` | Season string, e.g. `"2025-26"`; required with `team`. |
-| `fetcher` | `Optional['NcaaFetcher']` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher (stats.ncaa.org blocks plain HTTP clients). |
+| `team_id` | `int \| None` | `None` | stats.ncaa.org team id (changes every season) -- the number in the team page URL. |
+| `team` | `str \| None` | `None` | School name, e.g. `"Illinois"` (not the mascot form). |
+| `season` | `str \| None` | `None` | Season string, e.g. `"2025-26"`; required with `team`. |
+| `fetcher` | `NcaaFetcher \| None` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher (stats.ncaa.org blocks plain HTTP clients). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

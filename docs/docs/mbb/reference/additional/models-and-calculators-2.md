@@ -927,7 +927,7 @@ inject_rapm_into_players(
 
 ### kmeans_fit {#kmeans_fit}
 
-`kmeans_fit(X: 'np.ndarray', k: 'int', seed: 'int', n_init: 'int' = 10, max_iter: 'int' = 100) -> "'tuple[np.ndarray, np.ndarray]'"`
+`kmeans_fit(X: 'np.ndarray', k: 'int', seed: 'int', n_init: 'int' = 10, max_iter: 'int' = 100) -> 'tuple[np.ndarray, np.ndarray]'`
 
 Seeded Lloyd's KMeans, best-of-`n_init` by inertia.
 
@@ -1217,7 +1217,7 @@ mbb_adjusted_breakdowns(2025, metrics=["efg"])
 
 ### mbb_adjustment_ledger {#mbb_adjustment_ledger}
 
-`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Load a season's schedule and team box and build its `adjustment_ledger`.
 
@@ -1281,7 +1281,7 @@ ledger = load_mbb_team_adjustment_ledger(2025)
 
 ### mbb_box_bpm {#mbb_box_bpm}
 
-`mbb_box_bpm(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_box_bpm(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-player-season box Plus/Minus (offense, defense, total).
 
@@ -1295,7 +1295,7 @@ average; positive = good on both ends).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025`) or list of seasons. |
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025`) or list of seasons. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 

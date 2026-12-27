@@ -25,7 +25,7 @@ a module namespace via `globals().update(...)`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `league` | `str` |  | HockeyTech league code: `"ahl"`, `"ohl"`, `"whl"`, or `"qmjhl"`. |
+| `league` | `str` |  | HockeyTech league code, for example `"ahl"`, `"ohl"`, `"whl"`, or `"qmjhl"`. |
 
 **Returns**
 
@@ -219,7 +219,7 @@ One row per player: `player_id` (Int64), `first_name`, `last_name`, `toi_seconds
 
 ### ojhl_schedule {#ojhl_schedule}
 
-`ojhl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ojhl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 OJHL schedule — one row per game of one season.
 
@@ -260,7 +260,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### ojhl_standings {#ojhl_standings}
 
-`ojhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ojhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 OJHL standings — one row per team.
 
@@ -385,7 +385,7 @@ The newest regular season's END year (2026 = the 2025-26 season).
 
 ### ojhl_season_id {#ojhl_season_id}
 
-`ojhl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`ojhl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All OJHL seasons with end-year + game-type labels.
 

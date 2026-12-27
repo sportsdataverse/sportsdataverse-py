@@ -39,7 +39,7 @@ import math
 from collections.abc import Callable
 from functools import lru_cache, partial
 from importlib.resources import files as _resource_files
-from typing import Literal, Optional, TypeVar, Union, overload
+from typing import Literal, TypeVar, overload
 
 import numpy as np
 import pandas as pd
@@ -218,7 +218,7 @@ def nhl_predict_games(
     ratings: pl.DataFrame,
     *,
     league: str = ...,
-    odds: Optional[pl.DataFrame] = ...,
+    odds: pl.DataFrame | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
@@ -229,7 +229,7 @@ def nhl_predict_games(
     ratings: pl.DataFrame,
     *,
     league: str = ...,
-    odds: Optional[pl.DataFrame] = ...,
+    odds: pl.DataFrame | None = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
@@ -239,9 +239,9 @@ def nhl_predict_games(
     ratings: pl.DataFrame,
     *,
     league: str = "nhl",
-    odds: Optional[pl.DataFrame] = None,
+    odds: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Vectorized pregame margin/win-prob/total (+ market edge) over a schedule.
 
     Args:
@@ -631,7 +631,7 @@ def nhl_total_goals_distribution(
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def _empty_predictions(return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:
+def _empty_predictions(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     out = pl.DataFrame(schema=_PREDICT_SCHEMA)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
@@ -830,7 +830,7 @@ def nhl_in_game_win_prob(
     *,
     league: str = "nhl",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-play live home win probability from the bundled in-game logistic.
 
     Builds :func:`in_game_features` from ``pbp``, scores them with the

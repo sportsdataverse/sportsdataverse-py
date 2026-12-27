@@ -8,7 +8,7 @@ description: "NHL — additional Python functions — NHL Web API — function r
 
 ### nhl_scoreboard {#nhl_scoreboard}
 
-`nhl_scoreboard(date: 'Optional[str]' = None, team: 'Optional[str]' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: '_Unpack[_DownloadOptionsWithParams]') -> 'Dict | _pl.DataFrame | _pd.DataFrame'`
+`nhl_scoreboard(date: 'str | None' = None, team: 'str | None' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: '_Unpack[_DownloadOptionsWithParams]') -> 'dict | _pl.DataFrame | _pd.DataFrame'`
 
 In-game scoreboard payload (renamed from `nhl_web_scoreboard`).
 
@@ -23,8 +23,8 @@ because the URL-builder codegen can't represent the 3-way branch):
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `date` | `Optional[str]` | `None` | `YYYY-MM-DD`; `None` -> `/now`. Mutually exclusive with `team`. |
-| `team` | `Optional[str]` | `None` | 3-letter abbreviation; takes precedence over `date`. |
+| `date` | `str \| None` | `None` | `YYYY-MM-DD`; `None` -> `/now`. Mutually exclusive with `team`. |
+| `team` | `str \| None` | `None` | 3-letter abbreviation; takes precedence over `date`. |
 | `return_parsed` | `bool` | `True` | dispatch the raw payload through `parse_nhl_web_scoreboard`. |
 | `return_as_pandas` | `bool` | `False` | with `return_parsed`, return pandas instead of polars. |
 

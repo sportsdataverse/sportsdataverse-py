@@ -13,7 +13,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 ### ha_player_crosswalk {#ha_player_crosswalk}
 
-`ha_player_crosswalk(players: 'Union[pl.DataFrame, Iterable[Any]]', season: 'Optional[int]' = None, game_type: 'str' = 'regular', *, shl_crosswalk: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> 'Frame'`
+`ha_player_crosswalk(players: 'pl.DataFrame | Iterable[Any]', season: 'int | None' = None, game_type: 'str' = 'regular', *, shl_crosswalk: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'Frame'`
 
 HockeyAllsvenskan `player_statnet_id` -> the SHL isa id and athlete uuid of the same player.
 
@@ -25,10 +25,10 @@ confirms the player appears in that SHL season.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `players` | `Union[DataFrame, Iterable[Any]]` |  | an HA frame with a `player_statnet_id` column (leaderboard, play-by-play, player directory), or an iterable of StatNet player ids. |
-| `season` | `Optional[int]` | `None` | SHL season END year (2026 = 2025/26) to look the players up in; required unless `shl_crosswalk` is given. |
+| `players` | `DataFrame \| Iterable[Any]` |  | an HA frame with a `player_statnet_id` column (leaderboard, play-by-play, player directory), or an iterable of StatNet player ids. |
+| `season` | `int \| None` | `None` | SHL season END year (2026 = 2025/26) to look the players up in; required unless `shl_crosswalk` is given. |
 | `game_type` | `str` | `'regular'` | SHL game type: regular, playoff, qualdown or playin. |
-| `shl_crosswalk` | `Optional[DataFrame]` | `None` | an already fetched `~sportsdataverse.hockey.shl.shl_player_crosswalk` frame, to skip the request. |
+| `shl_crosswalk` | `DataFrame \| None` | `None` | an already fetched `~sportsdataverse.hockey.shl.shl_player_crosswalk` frame, to skip the request. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**

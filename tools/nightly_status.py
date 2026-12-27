@@ -122,6 +122,10 @@ def audit_nightly(run, jobs, reports, registry, shards):
         "matched_cases": len(outcomes),
         "not_killed": failures,
         "missing_cases": sorted(missing),
+        # Job labels use one-based ordinals, while artifact names start at zero.
+        "missing_by_job": dict(
+            Counter(f"mutation registry ({expected[key][0] + 1}/{shards})" for key in sorted(missing))
+        ),
         "problems": problems,
         "recovered": recovered,
     }

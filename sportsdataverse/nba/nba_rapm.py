@@ -7,7 +7,7 @@ penalty per league (:data:`RAPM_PENALTY`).
 
 from __future__ import annotations
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 import numpy as np
 import pandas as pd
@@ -430,7 +430,7 @@ def nba_rapm_from_games(
     league_id: str = "00",
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Fit plain RAPM over one or more games by fetching possessions and combining them.
 
     For each game identifier in *game_ids*, the module-level

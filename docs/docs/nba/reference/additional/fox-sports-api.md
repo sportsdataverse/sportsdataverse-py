@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Fox Sports API — functio
 
 ### fox_nba_boxscore {#fox_nba_boxscore}
 
-`fox_nba_boxscore(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_nba_boxscore(game_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 NBA boxscore (long: one row per player-stat).
 
@@ -16,7 +16,7 @@ NBA boxscore (long: one row per player-stat).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `Union[int, str]` |  | Fox Bifrost event id. |
+| `game_id` | `int \| str` |  | Fox Bifrost event id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the per-team stat tables to long form; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -151,7 +151,7 @@ df = fox_nba_league_header()
 
 ### fox_nba_league_leaders {#fox_nba_league_leaders}
 
-`fox_nba_league_leaders(category: 'str' = 'scoring', who: 'str' = 'player', page: 'int' = 0, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_nba_league_leaders(category: 'str' = 'scoring', who: 'str' = 'player', page: 'int' = 0, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 NBA statistical leaders (`stats-con`); who=player|team.
 
@@ -383,7 +383,7 @@ df = fox_nba_league_stat_leaders()
 
 ### fox_nba_odds {#fox_nba_odds}
 
-`fox_nba_odds(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_nba_odds(game_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 NBA game odds six-pack (spread / to-win / total per team).
 
@@ -391,7 +391,7 @@ NBA game odds six-pack (spread / to-win / total per team).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `Union[int, str]` |  | Fox Bifrost event id. |
+| `game_id` | `int \| str` |  | Fox Bifrost event id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the six-pack market to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -416,7 +416,7 @@ df = fox_nba_odds("...")
 
 ### fox_nba_pbp {#fox_nba_pbp}
 
-`fox_nba_pbp(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_nba_pbp(game_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 NBA play-by-play (one row per play; period-based).
 
@@ -426,7 +426,7 @@ Fox has plays from 2017-18 on. In 2018-19 it files some fouls, blocks and steals
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `Union[int, str]` |  | Fox Bifrost event id. |
+| `game_id` | `int \| str` |  | Fox Bifrost event id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the pbp layout to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -526,7 +526,7 @@ df = fox_nba_scores_segment("...")
 
 ### fox_nba_standings {#fox_nba_standings}
 
-`fox_nba_standings(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_nba_standings(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 NBA standings for a team's conference/division.
 
@@ -534,7 +534,7 @@ NBA standings for a team's conference/division.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the standings tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -577,7 +577,7 @@ df = fox_nba_standings("...")
 
 ### fox_nba_team_gamelog {#fox_nba_team_gamelog}
 
-`fox_nba_team_gamelog(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_nba_team_gamelog(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 NBA team game log (long: one row per game-stat).
 
@@ -585,7 +585,7 @@ NBA team game log (long: one row per game-stat).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten to long form; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -632,7 +632,7 @@ df = fox_nba_team_header("...")
 
 ### fox_nba_team_roster {#fox_nba_team_roster}
 
-`fox_nba_team_roster(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_nba_team_roster(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 NBA team roster (one row per player).
 
@@ -640,7 +640,7 @@ NBA team roster (one row per player).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the roster tables to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -669,7 +669,7 @@ df = fox_nba_team_roster("...")
 
 ### fox_nba_team_stats {#fox_nba_team_stats}
 
-`fox_nba_team_stats(team_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_nba_team_stats(team_id: 'int | str', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 NBA team stat leaders by category.
 
@@ -677,7 +677,7 @@ NBA team stat leaders by category.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` |  | Fox Bifrost team id. |
+| `team_id` | `int \| str` |  | Fox Bifrost team id. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the leader sections to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -734,7 +734,7 @@ df = fox_nba_teamnav()
 
 ### fox_nba_teams {#fox_nba_teams}
 
-`fox_nba_teams(team_id: 'Union[int, str]' = '1', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
+`fox_nba_teams(team_id: 'int | str' = '1', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 NBA team directory (`fox_team_id` / `fox_team_name` / `fox_section`).
 
@@ -745,7 +745,7 @@ teams), this is the frame the hoopR NBA team crosswalk consumes.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Union[int, str]` | `'1'` | Seed Fox Bifrost team id whose standings page is read. Defaults to `"1"` -- any NBA team id returns the whole league. |
+| `team_id` | `int \| str` | `'1'` | Seed Fox Bifrost team id whose standings page is read. Defaults to `"1"` -- any NBA team id returns the whole league. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten the standings to the team directory; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 

@@ -141,7 +141,7 @@ print(pbp.filter(pl.col("ctg_shot_zone").is_not_null())["ctg_shot_zone"].value_c
 
 ### add_play_context {#add_play_context}
 
-`add_play_context(enhanced_pbp: 'pl.DataFrame', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', starters_on_court: 'Optional[dict[int, int]]' = None, corner_min_abs_x: 'float' = 220.0) -> 'pl.DataFrame'`
+`add_play_context(enhanced_pbp: 'pl.DataFrame', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', starters_on_court: 'dict[int, int] | None' = None, corner_min_abs_x: 'float' = 220.0) -> 'pl.DataFrame'`
 
 Build possessions and enrich them with the full CTG play-context surface.
 
@@ -158,7 +158,7 @@ The CTG filter columns are **flags, not filters** — nothing is dropped. Apply
 | `enhanced_pbp` | `DataFrame` |  | Frame from `~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`. |
 | `transition_seconds` | `float` | `6.0` | Transition initial-play cutoff (default 6.0). |
 | `transition_variant` | `str` | `'hoop_math'` | See `add_transition`. |
-| `starters_on_court` | `Optional[dict[int, int]]` | `None` | Optional starters-on-floor counts; see `flag_garbage_time`. |
+| `starters_on_court` | `dict[int, int] \| None` | `None` | Optional starters-on-floor counts; see `flag_garbage_time`. |
 | `corner_min_abs_x` | `float` | `220.0` | See `add_ctg_shot_zones`. |
 
 **Returns**
@@ -703,7 +703,7 @@ strict = add_two_for_one_flags(raw, load_nba_stats_pbp(2026), rules="strict_wind
 
 ### box_features {#box_features}
 
-`box_features(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', *, game_ids: 'Optional[List[str]]' = None) -> 'pl.DataFrame'`
+`box_features(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', *, game_ids: 'list[str] | None' = None) -> 'pl.DataFrame'`
 
 Aggregate per-player per-100-possession box features over a set of games.
 
@@ -718,7 +718,7 @@ game's own team pace), then summed — the result is fully deterministic.
 |---|---|---|---|
 | `player_logs` | `DataFrame` |  | Per-player-per-game box lines (`game_id`, `team_id`, `player_id`, `min`, and the counting stats in `_STATS`). |
 | `team_logs` | `DataFrame` |  | Per-team-per-game lines (`game_id`, `team_id`, `min`, `fga`, `oreb`, `tov`, `fta`) for the possession estimate. |
-| `game_ids` | `Optional[List[str]]` | `None` | Optional subset of `game_id` to include (default: all). |
+| `game_ids` | `list[str] \| None` | `None` | Optional subset of `game_id` to include (default: all). |
 
 **Returns**
 

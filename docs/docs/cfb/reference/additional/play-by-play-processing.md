@@ -8,7 +8,7 @@ description: "College football — additional Python functions — Play-by-play 
 
 ### clean_cfb_pbp {#clean_cfb_pbp}
 
-`clean_cfb_pbp(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`clean_cfb_pbp(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Clean cfbfastR-shaped college football plays: settle each play type and add the play flags.
 

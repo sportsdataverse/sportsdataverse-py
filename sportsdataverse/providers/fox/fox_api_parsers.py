@@ -17,7 +17,8 @@ from __future__ import annotations
 
 import json
 from collections import deque
-from typing import TYPE_CHECKING, Any, Callable, Dict, List, Union
+from typing import TYPE_CHECKING, Any, Union
+from collections.abc import Callable
 
 import polars as pl
 
@@ -44,8 +45,8 @@ __all__ = [
 _Frame = Union[pl.DataFrame, "pd.DataFrame"]
 
 
-def _flatten(rec: Dict[str, Any], prefix: str = "") -> Dict[str, Any]:
-    out: Dict[str, Any] = {}
+def _flatten(rec: dict[str, Any], prefix: str = "") -> dict[str, Any]:
+    out: dict[str, Any] = {}
     for k, v in rec.items():
         key = f"{prefix}{underscore(str(k))}"
         if isinstance(v, dict):
@@ -57,9 +58,9 @@ def _flatten(rec: Dict[str, Any], prefix: str = "") -> Dict[str, Any]:
     return out
 
 
-def _largest_record_list(payload: Any) -> List[Dict[str, Any]]:
+def _largest_record_list(payload: Any) -> list[dict[str, Any]]:
     """Breadth-first search for the longest list of dicts anywhere in ``payload``."""
-    best: List[Dict[str, Any]] = []
+    best: list[dict[str, Any]] = []
     queue: deque = deque([payload])
     while queue:
         node = queue.popleft()
@@ -73,10 +74,10 @@ def _largest_record_list(payload: Any) -> List[Dict[str, Any]]:
     return best
 
 
-def _homogenize(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _homogenize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Make each column single-typed (polars refuses mixed ones): an int/float mix is
     promoted to float, any other mix is stringified."""
-    kinds: Dict[str, set] = {}
+    kinds: dict[str, set] = {}
     for r in rows:
         for k, v in r.items():
             if v is not None:
@@ -94,7 +95,7 @@ def _homogenize(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return [{k: fix(k, v) for k, v in r.items()} for r in rows]
 
 
-def _out(rows: List[Dict[str, Any]], return_as_pandas: bool) -> _Frame:
+def _out(rows: list[dict[str, Any]], return_as_pandas: bool) -> _Frame:
     if not rows:
         if return_as_pandas:
             import pandas as pd
@@ -130,7 +131,7 @@ def parse_fox_api(raw: Any, *, return_as_pandas: bool = False) -> _Frame:
     return _out(rows, return_as_pandas)
 
 
-def _dedicated(builder: Callable[[Dict], List[Dict]], keys: tuple) -> Callable[..., _Frame]:
+def _dedicated(builder: Callable[[dict], list[dict]], keys: tuple) -> Callable[..., _Frame]:
     """A layout parser that falls back to :func:`parse_fox_api` only when ``builder`` cannot read the body.
 
     It cannot when the body carries none of ``keys`` (the top-level keys ``builder`` reads) or
@@ -150,7 +151,7 @@ def _dedicated(builder: Callable[[Dict], List[Dict]], keys: tuple) -> Callable[.
     return parse
 
 
-def _roster_rows(raw: Dict) -> List[Dict]:
+def _roster_rows(raw: dict) -> list[dict]:
     rows = _fx.parse_roster(raw, "")
     return [{k: v for k, v in r.items() if k != "team_id"} for r in rows]
 

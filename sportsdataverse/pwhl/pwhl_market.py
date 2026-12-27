@@ -30,6 +30,7 @@ from typing import Any
 import polars as pl
 
 from sportsdataverse.pwhl._impact_contract import is_hockeytech_pbp, pwhl_game_state
+from sportsdataverse.pwhl.pwhl_xg_proxy import _one_spelling
 
 # ponytail: importlib.import_module for uniformity with the other two shims
 # (nhl_market itself isn't name-shadowed, but this keeps the pattern identical
@@ -64,7 +65,8 @@ def pwhl_predict_games(games: Any, ratings: Any, *, league: str = "pwhl", **kwar
         **kwargs: forwarded to the NHL core (``odds``, ``return_as_pandas``).
 
     Returns:
-        The NHL core's per-game prediction frame, computed with PWHL constants.
+        The NHL core's per-game prediction frame, computed with PWHL constants. A game whose schedule
+        spells ``"Montreal"`` finds the ratings of ``"Montréal"`` and comes back with that name.
 
     Example:
         Quick start::
@@ -72,7 +74,8 @@ def pwhl_predict_games(games: Any, ratings: Any, *, league: str = "pwhl", **kwar
             from sportsdataverse.pwhl.pwhl_market import pwhl_predict_games
             preds = pwhl_predict_games(games, ratings)
     """
-    return _core.nhl_predict_games(games, ratings, league=league, **kwargs)
+    games = _one_spelling(games, "home_team", "away_team")
+    return _core.nhl_predict_games(games, _one_spelling(ratings, "team"), league=league, **kwargs)
 
 
 def pwhl_in_game_win_prob(pbp: Any, pregame_home_prob: float, *, league: str = "pwhl", **kwargs: Any) -> Any:

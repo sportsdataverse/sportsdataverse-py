@@ -19,10 +19,11 @@ zero-row frame with the documented schema.
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 from bs4 import BeautifulSoup
+from bs4 import Tag as _Tag
 
 from sportsdataverse.scrape.ncaa._box_html import _cells, _cid, _finish, _int, _rows  # B-L28: one body each
 
@@ -49,7 +50,7 @@ _PERIOD_RE = re.compile(
 
 # --- officials ------------------------------------------------------------
 
-OFFICIALS_SCHEMA: "dict[str, pl.DataType]" = {
+OFFICIALS_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "role": pl.Utf8,
     "official": pl.Utf8,
@@ -57,12 +58,12 @@ OFFICIALS_SCHEMA: "dict[str, pl.DataType]" = {
 
 
 def parse_ncaa_bb_officials(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``/officials`` tab -> one row per official (the game's crew)."""
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     for t in soup.find_all("table"):
         trs = t.find_all("tr")
         if not trs:
@@ -77,8 +78,7 @@ def parse_ncaa_bb_officials(
                 continue
             role = r[0] if two_col and len(r) >= 2 else None
             name = r[1] if two_col and len(r) >= 2 else r[0]
-            for one in _split_crew(name):
-                rows.append({"contest_id": cid, "role": role or None, "official": one})
+            rows.extend({"contest_id": cid, "role": role or None, "official": one} for one in _split_crew(name))
         break
     return _finish(rows, OFFICIALS_SCHEMA, return_as_pandas)
 
@@ -86,11 +86,11 @@ def parse_ncaa_bb_officials(
 _NAME_SUFFIXES = frozenset({"jr", "jr.", "sr", "sr.", "ii", "iii", "iv"})
 
 
-def _split_crew(cell: str) -> "list[str]":
+def _split_crew(cell: str) -> list[str]:
     """One official per name. Pages before ~2017 list the whole crew in one cell,
     comma-separated ("Doug Shows, John Hampton, James Barker", contest 820695); a
     name suffix after a comma (", Jr.") stays with the name before it."""
-    out: "list[str]" = []
+    out: list[str] = []
     for part in (p.strip() for p in (cell or "").split(",")):
         if not part:
             continue
@@ -103,7 +103,7 @@ def _split_crew(cell: str) -> "list[str]":
 
 # --- team stats (by period) ----------------------------------------------
 
-TEAM_STATS_SCHEMA: "dict[str, pl.DataType]" = {
+TEAM_STATS_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "stat": pl.Utf8,
     "period": pl.Utf8,
@@ -115,8 +115,8 @@ TEAM_STATS_SCHEMA: "dict[str, pl.DataType]" = {
 
 
 def parse_ncaa_bb_team_stats(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``/team_stats`` tab -> one row per stat/period.
 
     ``period`` is ``"total"`` for the game total and ``"1st Period"`` / … for the
@@ -126,7 +126,7 @@ def parse_ncaa_bb_team_stats(
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
     table = soup.find("table", id="rankings_table")
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     if table is not None:
         away_team, home_team = None, None
         stat = None
@@ -160,7 +160,7 @@ def parse_ncaa_bb_team_stats(
 
 # --- linescore ------------------------------------------------------------
 
-LINESCORE_SCHEMA: "dict[str, pl.DataType]" = {
+LINESCORE_SCHEMA: dict[str, pl.DataType] = {
     "contest_id": pl.Utf8,
     "team": pl.Utf8,
     "home_away": pl.Utf8,
@@ -173,7 +173,7 @@ LINESCORE_SCHEMA: "dict[str, pl.DataType]" = {
 }
 
 
-def _linescore_table(soup: "BeautifulSoup") -> "Any":
+def _linescore_table(soup: BeautifulSoup) -> _Tag | None:
     for t in soup.find_all("table"):
         trs = t.find_all("tr")
         if not trs:
@@ -185,8 +185,8 @@ def _linescore_table(soup: "BeautifulSoup") -> "Any":
 
 
 def parse_ncaa_bb_linescore(
-    html: str, contest_id: "str | int | None" = None, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``/box_score`` linescore + game info -> one row per team/period.
 
     ``period`` is the quarter/half label (``"1"``..), ``points`` that period's
@@ -196,7 +196,7 @@ def parse_ncaa_bb_linescore(
     soup = BeautifulSoup(html or "", "html.parser")
     cid = _cid(contest_id)
     table = _linescore_table(soup)
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     if table is not None:
         all_rows = _rows(table)
         header = all_rows[0]  # ['', '1', '2', ..., 'S']

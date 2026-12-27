@@ -167,6 +167,20 @@ def test_build_o_rtg_sparse_assist_targets(inputs):
     assert rating["value"] == pytest.approx(189.41534390714207)
 
 
+def test_off_court_free_throw_scoring_and_missed_possessions(inputs):
+    """Cowan missed five of 43 attempts in the captured off-court split."""
+    players = inputs["samplePlayerStatsResponse"]["responses"][0]["aggregations"]["tri_filter"]["buckets"]["off"][
+        "player"
+    ]["buckets"]
+    roster = {p["key"]: p for p in players}
+    _, _, _, _, diag = build_o_rtg(roster["Cowan, Anthony"], roster, {}, 100.0, True, False)
+    assert diag["rawFtm"] == 38
+    assert diag["missedBothFTs"] == pytest.approx((5 / 43) ** 2)
+    assert diag["ftPart"] == pytest.approx(18.903943377148636)
+    assert diag["ftxPoss"] == pytest.approx(0.25910010111223447)
+    assert diag["ftPoss"] == pytest.approx(diag["ftPart"] + diag["ftxPoss"])
+
+
 def test_build_o_rtg_override_call(player_info, inputs):
     """Call 2 (``calc_diags=False, override_adjusted=True``), on top of a
     mutated ``off_3p`` override (``RatingUtils.test.ts:50-63``): manual

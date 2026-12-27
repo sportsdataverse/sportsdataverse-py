@@ -45,7 +45,8 @@ counterpart and are not added.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Collection
+from collections.abc import Collection
+from typing import TYPE_CHECKING
 
 import polars as pl
 

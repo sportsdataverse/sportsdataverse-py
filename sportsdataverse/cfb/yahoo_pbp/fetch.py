@@ -18,7 +18,8 @@ adapter exists for:
 
 from __future__ import annotations
 
-from typing import Any, Mapping, Optional, Tuple
+from typing import Any
+from collections.abc import Mapping
 
 
 from sportsdataverse._codegen_runtime import _id_text
@@ -45,9 +46,7 @@ __all__ = [
 ]
 
 
-def _yahoo_cfb_game_id(
-    kickoff_utc: Optional[str], home_espn_team_id: Any, yahoo_team_number: Any = None
-) -> Optional[str]:
+def _yahoo_cfb_game_id(kickoff_utc: str | None, home_espn_team_id: Any, yahoo_team_number: Any = None) -> str | None:
     """``ncaaf.g.{ET date}{home Yahoo number:04d}``, or None when either half is unknown.
 
     ``yahoo_team_number`` (the id map's ``home_team.yahoo_team_id``) wins over the committed
@@ -66,7 +65,7 @@ def _yahoo_cfb_game_id(
     return f"ncaaf.g.{date}{number:04d}"
 
 
-def _crosswalk_yahoo_id(espn_id: Any, seasons: Tuple[int, ...]) -> Optional[str]:
+def _crosswalk_yahoo_id(espn_id: Any, seasons: tuple[int, ...]) -> str | None:
     """``yahoo_game_id`` for an ESPN event id from the published ``cfb_crosswalk`` asset, or None.
 
     The last leg of the cascade, and the only one that works with **no id-map row at all**
@@ -79,8 +78,8 @@ def _crosswalk_yahoo_id(espn_id: Any, seasons: Tuple[int, ...]) -> Optional[str]
 
 
 def _resolve_game_id(
-    espn_id: Any, idmap_row: Optional[Mapping[str, Any]], seasons: Tuple[int, ...]
-) -> Tuple[Optional[str], str]:
+    espn_id: Any, idmap_row: Mapping[str, Any] | None, seasons: tuple[int, ...]
+) -> tuple[str | None, str]:
     """``(yahoo_game_id, provenance)`` for one ESPN event id; ``(None, ...)`` means hand over.
 
     Cascade, strongest first: the id map's stored id, the formula over the row's kickoff date

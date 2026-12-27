@@ -39,6 +39,25 @@ def calls(monkeypatch):
     return seen
 
 
+@pytest.mark.parametrize(
+    ("reader", "key", "view", "schema"),
+    [
+        (api.pwhl_game_info, 164, "gameSummary", P.GAME_INFO_SCHEMA),
+        (api.pwhl_player_info, 12, "player", P.PLAYER_INFO_SCHEMA),
+    ],
+)
+def test_statviewfeed_backend_parity(calls, reader, key, view, schema):
+    frame = reader(key)
+    pdf = reader(key, return_as_pandas=True)
+    assert [call[2] for call in calls] == [view, view]
+    assert frame.columns == list(schema) == list(pdf.columns)
+    assert dict(frame.schema) == schema
+    for column in schema:
+        if column.endswith("_id"):
+            assert str(pdf[column].dtype) == "Int64"
+    pd.testing.assert_frame_equal(frame.to_pandas(), pdf, check_dtype=False)
+
+
 def test_pwhl_game_info_rows_on_statviewfeed_capture(calls):
     df = api.pwhl_game_info(164)
     assert calls == [("pwhl", "statviewfeed", "gameSummary", {"game_id": 164})]

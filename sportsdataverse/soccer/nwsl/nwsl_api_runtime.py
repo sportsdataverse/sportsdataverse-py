@@ -18,7 +18,7 @@ supplied mapping wins key-by-key.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 from sportsdataverse._codegen_runtime import _referer_get
 from sportsdataverse.dl_utils import download
@@ -28,7 +28,7 @@ REFERER = "https://www.nwslsoccer.com/"
 __all__ = ["REFERER", "_get"]
 
 
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, list]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list:
     """GET ``url`` as JSON with the NWSL site headers.
 
     Args:

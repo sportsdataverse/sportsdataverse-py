@@ -134,7 +134,7 @@ d = clutch_delta(clutch_frame, baseline_frame)
 
 ### flag_garbage_time {#flag_garbage_time}
 
-`flag_garbage_time(possessions: 'pl.DataFrame', enhanced_pbp: 'pl.DataFrame', *, starters_on_court: 'Optional[dict[int, int]]' = None) -> 'pl.DataFrame'`
+`flag_garbage_time(possessions: 'pl.DataFrame', enhanced_pbp: 'pl.DataFrame', *, starters_on_court: 'dict[int, int] | None' = None) -> 'pl.DataFrame'`
 
 Flag CTG garbage time (excluded from CTG stats by default).
 
@@ -165,7 +165,7 @@ CTG-exact.
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Frame with `period`, `start_seconds_remaining` and `start_order_index`. |
 | `enhanced_pbp` | `DataFrame` |  | The game's enhanced PBP frame (supplies the running score, as in `~sportsdataverse.nba.nba_possession_flags.add_possession_flags`). |
-| `starters_on_court` | `Optional[dict[int, int]]` | `None` | Optional map `possession_number -> number of starters on the floor across BOTH teams`. When given, a possession is garbage time only if that count is <= `~nba_play_context_constants.GARBAGE_TIME_MAX_STARTERS`. |
+| `starters_on_court` | `dict[int, int] \| None` | `None` | Optional map `possession_number -> number of starters on the floor across BOTH teams`. When given, a possession is garbage time only if that count is <= `~nba_play_context_constants.GARBAGE_TIME_MAX_STARTERS`. |
 
 **Returns**
 
@@ -314,7 +314,7 @@ grade = grade_projected_box(nba_projected_box(2027), load_nba_stats_player_game_
 
 ### hoopshype_salaries {#hoopshype_salaries}
 
-`hoopshype_salaries(*, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`hoopshype_salaries(*, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 League-wide NBA player salaries from HoopsHype.
 
@@ -386,7 +386,7 @@ salaries.filter(pl.col("season") == 2026).sort("salary", descending=True).head()
 
 ### lineup_play_context {#lineup_play_context}
 
-`lineup_play_context(possessions: 'pl.DataFrame', *, min_poss: 'int' = 0, league_non_transition_ppp: 'Optional[float]' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`lineup_play_context(possessions: 'pl.DataFrame', *, min_poss: 'int' = 0, league_non_transition_ppp: 'float | None' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Roll possessions up into a per-5-man-lineup Play-Context table.
 
@@ -406,7 +406,7 @@ order).
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Frame from `add_play_context` **with lineups attached**. |
 | `min_poss` | `int` | `0` | Drop lineups below this possession count (CTG's tables carry a minimum; 0 keeps everything, which is what the partition identity needs). |
-| `league_non_transition_ppp` | `Optional[float]` | `None` | Pts+/Poss baseline; see `team_play_context`. |
+| `league_non_transition_ppp` | `float \| None` | `None` | Pts+/Poss baseline; see `team_play_context`. |
 | `apply_ctg_filters` | `bool` | `True` | Drop garbage-time / heave / non-counting possessions first. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -486,7 +486,7 @@ booster.attr("train_seasons")
 
 ### make_prob_by_context {#make_prob_by_context}
 
-`make_prob_by_context(ptshots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'dict[str, Union[pl.DataFrame, pd.DataFrame]]'"`
+`make_prob_by_context(ptshots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | pd.DataFrame]'`
 
 Marginal FG% tables by defender distance and by shot clock.
 
@@ -515,7 +515,7 @@ tables["defender"].sort("fg_pct")
 
 ### make_prob_joint {#make_prob_joint}
 
-`make_prob_joint(defender: 'pl.DataFrame', shot_clock: 'pl.DataFrame', overall_fg_pct: 'float', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`make_prob_joint(defender: 'pl.DataFrame', shot_clock: 'pl.DataFrame', overall_fg_pct: 'float', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Independence-combined defender x shot-clock make probability.
 
@@ -552,7 +552,7 @@ joint = make_prob_joint(t["defender"], t["shot_clock"], 0.47)
 
 ### nba_availability {#nba_availability}
 
-`nba_availability(seasons: "'int | list[int]'", *, league: 'str' = 'nba', gleague_bridge: 'bool' = False, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nba_availability(seasons: 'int | list[int]', *, league: 'str' = 'nba', gleague_bridge: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Project games-available % for a season (or seasons) from career GP history.
 
@@ -639,7 +639,7 @@ nba_box_events(L.load_nba_stats_pbp(2025), L.load_nba_stats_schedules(2025)).hea
 
 ### nba_box_logs {#nba_box_logs}
 
-`nba_box_logs(season: 'str', *, league_id: 'str' = '00', season_type: 'str' = 'Regular Season', fetch: 'Optional[Callable[..., pl.DataFrame]]' = None) -> 'Dict[str, pl.DataFrame]'`
+`nba_box_logs(season: 'str', *, league_id: 'str' = '00', season_type: 'str' = 'Regular Season', fetch: 'Callable[..., pl.DataFrame] | None' = None) -> 'dict[str, pl.DataFrame]'`
 
 Fetch per-player and per-team game logs for a season (bulk, one call each).
 
@@ -650,7 +650,7 @@ Fetch per-player and per-team game logs for a season (bulk, one call each).
 | `season` | `str` |  | NBA season in `"2023-24"` form. |
 | `league_id` | `str` | `'00'` | LeagueID (`"00"` NBA). |
 | `season_type` | `str` | `'Regular Season'` | SeasonType (`"Regular Season"`). |
-| `fetch` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable `nba_stats_leaguegamelog` replacement for offline tests. |
+| `fetch` | `Callable[..., DataFrame] \| None` | `None` | Injectable `nba_stats_leaguegamelog` replacement for offline tests. |
 
 **Returns**
 

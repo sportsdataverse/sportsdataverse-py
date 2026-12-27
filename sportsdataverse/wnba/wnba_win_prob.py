@@ -32,7 +32,7 @@ don't each re-hit the network via the season-loader entry point.
 from __future__ import annotations
 
 import math
-from typing import TYPE_CHECKING, Literal, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
@@ -185,10 +185,10 @@ def build_wnba_season_wp(season: int, *, return_as_pandas: Literal[False] = Fals
 
 
 @overload
-def build_wnba_season_wp(season: int, *, return_as_pandas: Literal[True]) -> "pd.DataFrame": ...
+def build_wnba_season_wp(season: int, *, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
 
 
-def build_wnba_season_wp(season: int, *, return_as_pandas: bool = False) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def build_wnba_season_wp(season: int, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """A WNBA season's play-by-play with win-probability columns joined in.
 
     Loads the season's play-by-play, schedule, and team boxscores, builds a

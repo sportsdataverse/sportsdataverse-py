@@ -8,7 +8,7 @@ description: "College football — additional Python functions — stats.ncaa.or
 
 ### add_ep_wp {#add_ep_wp}
 
-`add_ep_wp(df: "Union[pl.DataFrame, 'pd.DataFrame']", *, completed: 'bool | None' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`add_ep_wp(df: 'pl.DataFrame | pd.DataFrame', *, completed: 'bool | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Add expected points and win probability to the NCAA cfbfastR play frame.
 

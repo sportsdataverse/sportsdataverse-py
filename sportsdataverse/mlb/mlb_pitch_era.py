@@ -20,7 +20,7 @@ copied, so no license obligation).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -91,7 +91,7 @@ def _pitcher_rates(pitches: pl.DataFrame, season: int) -> pl.DataFrame:
 
 def x_era(
     pitches: pl.DataFrame, season: int, *, season_type: str = "regular", return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Parametric xERA from Statcast expected wOBA allowed.
 
     The frame is first cut to one season type by Savant's ``game_type``
@@ -153,7 +153,7 @@ def x_era(
 
 def siera_like(
     pitches: pl.DataFrame, season: int, *, season_type: str = "regular", return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**).
 
     Evaluates the published SIERA functional form with
@@ -227,7 +227,7 @@ def siera_like(
 
 def mlb_pitch_era(
     pitches: pl.DataFrame, seasons: int, *, season_type: str = "regular", return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Combined xERA + SIERA-like estimator (model ③).
 
     Args:

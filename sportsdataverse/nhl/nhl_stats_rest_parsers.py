@@ -19,7 +19,6 @@ the registry — they pass through as raw ``Dict``.
 from __future__ import annotations
 
 from collections.abc import Callable as _Callable
-from typing import Dict
 
 import pandas as pd
 import polars as pl
@@ -48,7 +47,7 @@ def _to_output(df: pd.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.Da
     return _pandas_ids(out, df) if return_as_pandas else out
 
 
-def parse_nhl_stats_rest(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_stats_rest(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse any NHL Stats REST response into a tidy frame.
 
     Every Stats REST endpoint ships ``{data: [{...}, ...], total: N}``.

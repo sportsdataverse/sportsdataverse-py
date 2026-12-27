@@ -52,7 +52,6 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Union
 
 import polars as pl
 
@@ -97,7 +96,7 @@ _OUT_SCHEMA = {
 }
 
 
-def xwalk_path(root: Union[str, Path], league: str, season: int) -> Path:
+def xwalk_path(root: str | Path, league: str, season: int) -> Path:
     """``{root}/{league}/xwalk/espn_athlete_id/{season}.json``."""
     return Path(root) / league / "xwalk" / "espn_athlete_id" / f"{season}.json"
 
@@ -114,7 +113,7 @@ def _jersey(expr: pl.Expr) -> pl.Expr:
     return pl.when(s == "").then(None).otherwise(s)
 
 
-def _person(name: Optional[str]) -> str:
+def _person(name: str | None) -> str:
     """``"Last, First"`` -> ``"First Last"``, then :func:`normalize_name`."""
     if name and "," in name:
         last, _, first = name.partition(",")
@@ -122,7 +121,7 @@ def _person(name: Optional[str]) -> str:
     return normalize_name(name)
 
 
-def ncaa_roster_side(root: Union[str, Path], league: str, season: int) -> pl.DataFrame:
+def ncaa_roster_side(root: str | Path, league: str, season: int) -> pl.DataFrame:
     """The repo's NCAA roster for one season, ESPN-team resolved.
 
     Returns ``ncaa_team_id``, ``id`` (NCAA player id), ``name``, ``jersey`` and
@@ -216,7 +215,7 @@ def _keyed(frame: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _tier(left: pl.DataFrame, right: pl.DataFrame, keys: List[str], ambiguous: Set[str]) -> pl.DataFrame:
+def _tier(left: pl.DataFrame, right: pl.DataFrame, keys: list[str], ambiguous: set[str]) -> pl.DataFrame:
     """``(left id, right id)`` for keys unique on both sides; left ids on a tied key go into *ambiguous*."""
     keys = ["espn_team_id", *keys]
     lk = left.drop_nulls(keys).filter(pl.col(keys[1]) != "")
@@ -235,14 +234,14 @@ def _tier(left: pl.DataFrame, right: pl.DataFrame, keys: List[str], ambiguous: S
     )
 
 
-def _jw_tier(left: pl.DataFrame, right: pl.DataFrame, ambiguous: Set[str]) -> pl.DataFrame:
+def _jw_tier(left: pl.DataFrame, right: pl.DataFrame, ambiguous: set[str]) -> pl.DataFrame:
     """Mutually-unique Jaro-Winkler pairs >= :data:`JW_FLOOR` within each ESPN team block."""
-    by_team: Dict[str, List[tuple]] = {}
+    by_team: dict[str, list[tuple]] = {}
     for team, rid, rk in right.select("espn_team_id", "id", "nk").iter_rows():
         if rk:
             by_team.setdefault(team, []).append((rid, rk))
-    cands: Dict[str, List[tuple]] = {}
-    claims: Dict[tuple, int] = {}
+    cands: dict[str, list[tuple]] = {}
+    claims: dict[tuple, int] = {}
     for team, lid, lk in left.select("espn_team_id", "id", "nk").iter_rows():
         if not lk:
             continue
@@ -250,7 +249,7 @@ def _jw_tier(left: pl.DataFrame, right: pl.DataFrame, ambiguous: Set[str]) -> pl
         cands[lid] = hits
         for key in hits:
             claims[key] = claims.get(key, 0) + 1
-    pairs: List[dict] = []
+    pairs: list[dict] = []
     for lid, hits in cands.items():
         if len(hits) == 1 and claims[hits[0]] == 1:
             pairs.append({"id": lid, "right_id": hits[0][1]})
@@ -292,8 +291,8 @@ def match_players(ncaa: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
         .with_columns(pl.col("id").cast(pl.Utf8))
     )
     right = _keyed(espn.select(list(_SIDE_SCHEMA)))
-    ambiguous: Set[str] = set()
-    matched: List[pl.DataFrame] = []
+    ambiguous: set[str] = set()
+    matched: list[pl.DataFrame] = []
     pending, free = left, right
     for method, keys in (
         ("name_jersey", ["nk", "jersey"]),
@@ -348,9 +347,7 @@ def match_players(ncaa: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
     ).sort(["ncaa_team_id", "ncaa_player_id"])
 
 
-def build_season_xwalk(
-    root: Union[str, Path], *, league: str, season: int, espn: Optional[pl.DataFrame] = None
-) -> pl.DataFrame:
+def build_season_xwalk(root: str | Path, *, league: str, season: int, espn: pl.DataFrame | None = None) -> pl.DataFrame:
     """Build one season's player crosswalk (one release read unless *espn* is given).
 
     Args:
@@ -368,7 +365,7 @@ def build_season_xwalk(
     return match_players(ncaa, espn)
 
 
-def write_season_xwalk(root: Union[str, Path], league: str, season: int, frame: pl.DataFrame) -> Path:
+def write_season_xwalk(root: str | Path, league: str, season: int, frame: pl.DataFrame) -> Path:
     """Write *frame* to :func:`xwalk_path` as plain utf-8 JSON (atomic)."""
     path = xwalk_path(root, league, season)
     with atomic_output(path) as tmp:
@@ -376,7 +373,7 @@ def write_season_xwalk(root: Union[str, Path], league: str, season: int, frame: 
     return path
 
 
-def summarize(frame: pl.DataFrame) -> Dict[str, int]:
+def summarize(frame: pl.DataFrame) -> dict[str, int]:
     """Per-tier hit counts and per-reason misses, for the build log."""
     counts = {k: 0 for k in (*MATCH_METHODS, *UNMATCHED_REASONS)}
     for col in ("match_method", "unmatched_reason"):

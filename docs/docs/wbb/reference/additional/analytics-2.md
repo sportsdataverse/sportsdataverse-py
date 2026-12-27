@@ -8,7 +8,7 @@ description: "Women's college basketball — additional Python functions — Ana
 
 ### ncaa_wbb_on_off {#ncaa_wbb_on_off}
 
-`ncaa_wbb_on_off(players: 'Union[str, Sequence[str]]', lineups: 'pl.DataFrame', *, included: 'Union[str, Sequence[str], None]' = None, excluded: 'Union[str, Sequence[str], None]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_on_off(players: 'str | Sequence[str]', lineups: 'pl.DataFrame', *, included: 'str | Sequence[str] | None' = None, excluded: 'str | Sequence[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Team stats for every on/off combination of the given WBB players.
 
@@ -20,10 +20,10 @@ Pure delegation to
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `players` | `Union[str, Sequence[str]]` |  | Player name(s) to split on (the `status` axis). |
+| `players` | `str \| Sequence[str]` |  | Player name(s) to split on (the `status` axis). |
 | `lineups` | `DataFrame` |  | Lineups frame from `ncaa_wbb_lineups`. |
-| `included` | `Union[str, Sequence[str], None]` | `None` | Optional membership filter forwarded to `ncaa_wbb_player_lineups`. |
-| `excluded` | `Union[str, Sequence[str], None]` | `None` | Optional membership filter forwarded to `ncaa_wbb_player_lineups`. |
+| `included` | `str \| Sequence[str] \| None` | `None` | Optional membership filter forwarded to `ncaa_wbb_player_lineups`. |
+| `excluded` | `str \| Sequence[str] \| None` | `None` | Optional membership filter forwarded to `ncaa_wbb_player_lineups`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -113,7 +113,7 @@ print(onoff.shape)
 
 ### ncaa_wbb_player_combos {#ncaa_wbb_player_combos}
 
-`ncaa_wbb_player_combos(lineups: 'pl.DataFrame', *, n: 'int' = 2, min_mins: 'float' = 0, included: 'Union[str, Sequence[str], None]' = None, excluded: 'Union[str, Sequence[str], None]' = None, include_transition: 'bool' = False, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_player_combos(lineups: 'pl.DataFrame', *, n: 'int' = 2, min_mins: 'float' = 0, included: 'str | Sequence[str] | None' = None, excluded: 'str | Sequence[str] | None' = None, include_transition: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Team stats for every n-player WBB combination on the court together.
 
@@ -128,8 +128,8 @@ Pure delegation to
 | `lineups` | `DataFrame` |  | Lineups frame from `ncaa_wbb_lineups`. |
 | `n` | `int` | `2` | Combination size, 1-5. |
 | `min_mins` | `float` | `0` | Keep combos with total on-court minutes strictly greater than this. |
-| `included` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must be on the court in every lineup. |
-| `excluded` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must be off the court in every lineup. |
+| `included` | `str \| Sequence[str] \| None` | `None` | Player name(s) that must be on the court in every lineup. |
+| `excluded` | `str \| Sequence[str] \| None` | `None` | Player name(s) that must be off the court in every lineup. |
 | `include_transition` | `bool` | `False` | Re-derive the `_trans`/`_half` ratio surface. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -222,7 +222,7 @@ print(combos.shape)
 
 ### ncaa_wbb_player_lineups {#ncaa_wbb_player_lineups}
 
-`ncaa_wbb_player_lineups(lineups: 'pl.DataFrame', *, included: 'Union[str, Sequence[str], None]' = None, excluded: 'Union[str, Sequence[str], None]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_player_lineups(lineups: 'pl.DataFrame', *, included: 'str | Sequence[str] | None' = None, excluded: 'str | Sequence[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Filter a WBB lineups frame by on-court player membership.
 
@@ -235,8 +235,8 @@ Pure delegation to
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `lineups` | `DataFrame` |  | Lineups frame from `ncaa_wbb_lineups`. |
-| `included` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must ALL be on the court. |
-| `excluded` | `Union[str, Sequence[str], None]` | `None` | Player name(s) that must NONE be on the court. |
+| `included` | `str \| Sequence[str] \| None` | `None` | Player name(s) that must ALL be on the court. |
+| `excluded` | `str \| Sequence[str] \| None` | `None` | Player name(s) that must NONE be on the court. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

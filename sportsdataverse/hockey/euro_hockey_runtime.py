@@ -24,8 +24,9 @@ from __future__ import annotations
 import re
 import threading
 import time
+from collections.abc import Callable
 from contextlib import contextmanager
-from typing import Any, Callable, Dict, Iterator, Optional
+from typing import Any, Iterator
 from urllib.parse import urlencode, urlsplit
 
 import requests
@@ -41,9 +42,9 @@ __all__ = ["MIN_INTERVAL", "SESSION", "PoliteSession", "_get", "_polite", "_poli
 #: (Phase B ruling: at least 1 s; owner ruling 2026-10-18: measured from the END of the response).
 MIN_INTERVAL = 1.0
 
-_last: Dict[str, float] = {}  # host -> when its last request finished (or, while one is in flight, started)
+_last: dict[str, float] = {}  # host -> when its last request finished (or, while one is in flight, started)
 _lock = threading.Lock()
-_host_locks: Dict[str, threading.RLock] = {}
+_host_locks: dict[str, threading.RLock] = {}
 
 
 def _polite_wait(url: str, min_interval: float = MIN_INTERVAL) -> None:
@@ -109,7 +110,7 @@ for _scheme in ("https://", "http://"):
     SESSION.mount(_scheme, HTTPAdapter(pool_connections=16, pool_maxsize=32))
 
 
-def _fetch_json(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _fetch_json(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET ``url`` as JSON; every attempt starts at least :data:`MIN_INTERVAL` after its host's last answer.
 
     A 204 / 205 raises ``_rt._NoContent``: a runtime that reads its own envelope calls this and carries
@@ -129,7 +130,7 @@ def _fetch_json(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET ``url`` as JSON (:func:`_fetch_json`); a 204 / 205 returns ``{}``, as from the shared chokepoints."""
     return _fetch_json(url, params, **kwargs)
 
@@ -190,11 +191,11 @@ def _send(url: str, call: Callable[[], Any]) -> Any:
 
 def get_text(
     url: str,
-    params: Optional[dict] = None,
+    params: dict | None = None,
     *,
-    transport: Optional[Callable[[str], Any]] = None,
-    expect: Optional[str] = None,
-    is_missing: Optional[Callable[[str], bool]] = None,
+    transport: Callable[[str], Any] | None = None,
+    expect: str | None = None,
+    is_missing: Callable[[str], bool] | None = None,
     no_content: bool = False,
     **kwargs: Any,
 ) -> str:

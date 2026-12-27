@@ -19,7 +19,7 @@ from sportsdataverse.nba.nba_availability import availability_features, nba_avai
 __all__ = ["availability_features", "score_availability", "wnba_availability"]
 
 
-def wnba_availability(seasons: "int | list[int]", *, return_as_pandas: bool = False) -> "pl.DataFrame | pd.DataFrame":
+def wnba_availability(seasons: int | list[int], *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """WNBA availability -- the NBA core bound to ``league="wnba"``.
 
     See :func:`sportsdataverse.nba.nba_availability.nba_availability` for the

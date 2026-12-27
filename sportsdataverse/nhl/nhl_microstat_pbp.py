@@ -34,7 +34,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Iterable, Mapping
-from typing import Any, Literal, Union, overload
+from typing import Any, Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -153,24 +153,24 @@ def _convert_one(payload: Mapping[str, Any], *, require_final: bool) -> pl.DataF
 
 @overload
 def nhl_web_pbp_to_microstat(
-    payloads: Union[Mapping[str, Any], Iterable[Mapping[str, Any]]],
+    payloads: Mapping[str, Any] | Iterable[Mapping[str, Any]],
     *,
     require_final: bool = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 @overload
 def nhl_web_pbp_to_microstat(
-    payloads: Union[Mapping[str, Any], Iterable[Mapping[str, Any]]],
+    payloads: Mapping[str, Any] | Iterable[Mapping[str, Any]],
     *,
     require_final: bool = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 def nhl_web_pbp_to_microstat(
-    payloads: Union[Mapping[str, Any], Iterable[Mapping[str, Any]]],
+    payloads: Mapping[str, Any] | Iterable[Mapping[str, Any]],
     *,
     require_final: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Convert raw api-web play-by-play payloads to the microstat pbp contract.
 
     No network access: pass payloads already fetched with
@@ -248,7 +248,7 @@ def nhl_web_pbp_to_microstat(
 
 @overload
 def nhl_microstat_pbp(
-    game_ids: Union[int, Iterable[int]],
+    game_ids: int | Iterable[int],
     *,
     sleep_seconds: float = ...,
     require_final: bool = ...,
@@ -256,19 +256,19 @@ def nhl_microstat_pbp(
 ) -> pl.DataFrame: ...
 @overload
 def nhl_microstat_pbp(
-    game_ids: Union[int, Iterable[int]],
+    game_ids: int | Iterable[int],
     *,
     sleep_seconds: float = ...,
     require_final: bool = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 def nhl_microstat_pbp(
-    game_ids: Union[int, Iterable[int]],
+    game_ids: int | Iterable[int],
     *,
     sleep_seconds: float = 0.25,
     require_final: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch NHL games from api-web and return their plays in the microstat pbp contract.
 
     One request per game to ``api-web.nhle.com/v1/gamecenter/{game_id}/play-by-play``,

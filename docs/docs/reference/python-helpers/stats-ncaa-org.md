@@ -8,7 +8,7 @@ description: "Package — additional Python functions — stats.ncaa.org — fun
 
 ### college_softball_re24 {#college_softball_re24}
 
-`college_softball_re24(seasons: 'Union[int, List[int], None]' = None, *, state: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`college_softball_re24(seasons: 'int | list[int] | None' = None, *, state: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 `sportsdataverse.baseball.college_run_expectancy.college_baseball_re24` fixed to `league="college_softball"`.
 
@@ -16,8 +16,8 @@ description: "Package — additional Python functions — stats.ncaa.org — fun
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, List[int], None]` | `None` | See the core function. |
-| `state` | `Optional[DataFrame]` | `None` | See the core function. |
+| `seasons` | `int \| list[int] \| None` | `None` | See the core function. |
+| `state` | `DataFrame \| None` | `None` | See the core function. |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -41,7 +41,7 @@ matrix = college_softball_re24(state=state)
 
 ### college_softball_state {#college_softball_state}
 
-`college_softball_state(plays: 'Dict[str, Any]') -> 'pl.DataFrame'`
+`college_softball_state(plays: 'dict[str, Any]') -> 'pl.DataFrame'`
 
 `sportsdataverse.baseball.college_run_expectancy.college_baseball_state` fixed to `league="college_softball"`.
 
@@ -49,7 +49,7 @@ matrix = college_softball_re24(state=state)
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `plays` | `Dict[str, Any]` |  | Raw payload from `espn_college_softball_game_plays(event_id, return_parsed=False)`. |
+| `plays` | `dict[str, Any]` |  | Raw payload from `espn_college_softball_game_plays(event_id, return_parsed=False)`. |
 
 **Returns**
 
@@ -77,7 +77,7 @@ state = college_softball_state(raw)
 
 ### college_softball_wpa {#college_softball_wpa}
 
-`college_softball_wpa(seasons: 'Union[int, List[int], None]' = None, *, state: 'Optional[pl.DataFrame]' = None, results: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`college_softball_wpa(seasons: 'int | list[int] | None' = None, *, state: 'pl.DataFrame | None' = None, results: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 `sportsdataverse.baseball.college_run_expectancy.college_baseball_wpa` fixed to `league="college_softball"`.
 
@@ -85,9 +85,9 @@ state = college_softball_state(raw)
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, List[int], None]` | `None` | See the core function. |
-| `state` | `Optional[DataFrame]` | `None` | See the core function. |
-| `results` | `Optional[DataFrame]` | `None` | See the core function. |
+| `seasons` | `int \| list[int] \| None` | `None` | See the core function. |
+| `state` | `DataFrame \| None` | `None` | See the core function. |
+| `results` | `DataFrame \| None` | `None` | See the core function. |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
 **Returns**

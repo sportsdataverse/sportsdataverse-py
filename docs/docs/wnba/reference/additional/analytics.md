@@ -186,7 +186,7 @@ stats.sort("offensive_rebound_pct", descending=True).head()
 
 ### make_prob_by_context {#make_prob_by_context}
 
-`make_prob_by_context(ptshots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'dict[str, Union[pl.DataFrame, pd.DataFrame]]'"`
+`make_prob_by_context(ptshots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | pd.DataFrame]'`
 
 Marginal FG% tables by defender distance and by shot clock.
 
@@ -215,7 +215,7 @@ tables["defender"].sort("fg_pct")
 
 ### make_prob_joint {#make_prob_joint}
 
-`make_prob_joint(defender: 'pl.DataFrame', shot_clock: 'pl.DataFrame', overall_fg_pct: 'float', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`make_prob_joint(defender: 'pl.DataFrame', shot_clock: 'pl.DataFrame', overall_fg_pct: 'float', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Independence-combined defender x shot-clock make probability.
 
@@ -318,7 +318,7 @@ talent = shooter_talent(score_shot_xpoints(shots, league_avgs))
 
 ### shot_selection_quality {#shot_selection_quality}
 
-`shot_selection_quality(scored_shots: 'pl.DataFrame', *, min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`shot_selection_quality(scored_shots: 'pl.DataFrame', *, min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Player shot-selection quality: mean expected value vs the league mean.
 
@@ -354,7 +354,7 @@ sel.sort("selection_quality", descending=True).head(15)
 
 ### wnba_availability {#wnba_availability}
 
-`wnba_availability(seasons: "'int | list[int]'", *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`wnba_availability(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA availability -- the NBA core bound to `league="wnba"`.
 
@@ -832,7 +832,7 @@ teams.group_by("team_id").agg(pl.col("off_epv_per_poss").mean()).sort("off_epv_p
 
 ### wnba_expected_turnovers {#wnba_expected_turnovers}
 
-`wnba_expected_turnovers(season: 'str', *, base: "'Optional[pl.DataFrame]'" = None, player_mix: "'Optional[pl.DataFrame]'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_expected_turnovers(season: 'str', *, base: 'pl.DataFrame | None' = None, player_mix: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA expected turnovers / ball-security skill (`league_id="10"`).
 
@@ -845,8 +845,8 @@ to the women's league.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `season` | `str` |  | Season string, e.g. `"2024"`. |
-| `base` | `Optional[DataFrame]` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base`) frame. |
-| `player_mix` | `Optional[DataFrame]` | `None` | Injected Synergy player-level offensive mix. |
+| `base` | `DataFrame \| None` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base`) frame. |
+| `player_mix` | `DataFrame \| None` | `None` | Injected Synergy player-level offensive mix. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -865,7 +865,7 @@ print(t.sort("ball_security_skill", descending=True).head())
 
 ### wnba_foul_drawing {#wnba_foul_drawing}
 
-`wnba_foul_drawing(season: 'str', *, base: "'Optional[pl.DataFrame]'" = None, advanced: "'Optional[pl.DataFrame]'" = None, player_mix: "'Optional[pl.DataFrame]'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_foul_drawing(season: 'str', *, base: 'pl.DataFrame | None' = None, advanced: 'pl.DataFrame | None' = None, player_mix: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA foul-drawing / FT-generation (`league_id="10"`).
 
@@ -878,9 +878,9 @@ women's league.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `season` | `str` |  | Season string, e.g. `"2024"`. |
-| `base` | `Optional[DataFrame]` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base`) frame. |
-| `advanced` | `Optional[DataFrame]` | `None` | Injected `Advanced`-measure frame. |
-| `player_mix` | `Optional[DataFrame]` | `None` | Injected Synergy player-level offensive mix. |
+| `base` | `DataFrame \| None` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base`) frame. |
+| `advanced` | `DataFrame \| None` | `None` | Injected `Advanced`-measure frame. |
+| `player_mix` | `DataFrame \| None` | `None` | Injected Synergy player-level offensive mix. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

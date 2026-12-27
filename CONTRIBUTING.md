@@ -187,10 +187,17 @@ are intentionally migrating).
   - **At commit-msg:** `conventional-commit-no-ai` (Conventional Commits, no AI
     `Co-Authored-By` trailer).
   - **At push:** `mypy-ratchet-prepush` (`uv run mypy`, when `sportsdataverse/**.py` is
-    pushed), `codegen-drift-prepush` (`generate.py --check`, also on `docs/docs/`),
+    pushed), `codegen-drift-prepush` (generation drift and docs coverage, also on `docs/docs/`),
     `preflight-id-contract-prepush` (`tests/test_id_conventions.py`) and
     `validation-contracts-prepush` (`tests/contracts/`, when `tools/validation/` or
     `tests/contracts/` is pushed).
+
+  Run `uv run pre-commit run codegen-drift-prepush --hook-stage pre-push --all-files`
+  to check the current tree without pushing. This runs `generate.py --check` and the PR
+  documentation checks together. A shared factory or annotation can expose new
+  DataFrame readers even when the generated pages already match. Check every reader
+  for a captured schema and refresh arguments. Document a deprecated, columnless
+  endpoint with an `unverified` reason instead of guessing columns.
 
   When doctoc rewrites a staged file's table of contents, pre-commit aborts the commit:
   `git add` the file again and re-commit, then check `git log -1`.

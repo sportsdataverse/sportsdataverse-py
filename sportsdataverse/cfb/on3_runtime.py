@@ -41,7 +41,7 @@ from __future__ import annotations
 
 import re
 import threading
-from typing import Any, Dict, Optional
+from typing import Any
 
 from sportsdataverse._codegen_runtime import _CHROME_UA, _json_body, _text_body, _transport_errors, _where
 from sportsdataverse.dl_utils import download
@@ -55,16 +55,16 @@ _UA = _CHROME_UA
 
 # Process-lifetime cache; refreshed automatically when a data-route 404 signals
 # that On3 deployed (buildId rotated).
-_build_id: Optional[str] = None
+_build_id: str | None = None
 _build_id_lock = threading.Lock()  # threads that miss together share one discovery (A-L71)
 
 
-def _headers() -> Dict[str, str]:
+def _headers() -> dict[str, str]:
     """Default request headers (browser UA) for on3.com fetches."""
     return {"User-Agent": _UA}
 
 
-def _extract_build_id(text: str) -> Optional[str]:
+def _extract_build_id(text: str) -> str | None:
     """Pull the Next.js ``buildId`` out of a rendered on3.com page.
 
     Args:
@@ -115,7 +115,7 @@ def _discover_build_id(page_url: str, **kwargs: Any) -> str:
     return build_id
 
 
-def _get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> Any:
     """GET an ``api.on3.com`` RDB route and return its parsed JSON (dict or list).
 
     The RDB ``/public/`` gateway is read-only and auth-free — no buildId, no JWT.
@@ -146,7 +146,7 @@ def _get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> An
     return _json_body(resp, url)
 
 
-def _scrape_get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict:
+def _scrape_get(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> dict:
     """GET an on3.com Next.js data route and return its JSON body.
 
     ``url`` arrives from the generated wrapper as the *logical* route
@@ -191,7 +191,7 @@ def _scrape_get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any
     # Path-derived values spread LAST: the path is the source of truth for the
     # three parameters the route 404s without — a stray caller value must not
     # desynchronize query from path.
-    query: Dict[str, Any] = {
+    query: dict[str, Any] = {
         **{k: v for k, v in (params or {}).items() if v is not None},
         "rankingType": ranking_type,
         "sport": sport,

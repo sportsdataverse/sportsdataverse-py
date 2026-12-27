@@ -44,7 +44,7 @@ Deliberate deviations from the R output (documented, semantics preserved):
 
 from __future__ import annotations
 
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -227,7 +227,7 @@ def ncaa_mbb_possessions(
     fix_cross_game_leak: bool = True,
     drop_unknown_players: bool = False,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]: ...
+) -> pl.DataFrame | pd.DataFrame: ...
 def ncaa_mbb_possessions(
     pbp: pl.DataFrame,
     *,
@@ -235,7 +235,7 @@ def ncaa_mbb_possessions(
     fix_cross_game_leak: bool = True,
     drop_unknown_players: bool = False,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate bigballR-contract play-by-play into one row per possession.
 
     Port of bigballR ``get_possessions`` (``all_functions.R:3686-3745``).

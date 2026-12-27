@@ -13,7 +13,8 @@ possible with correct quarter clock math).
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, Optional, Sequence, Union
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -35,10 +36,10 @@ __all__ = [
 def ncaa_wbb_shot_locations(
     game_ids: Sequence[object],
     *,
-    season: Optional[object] = None,
-    fetcher: Optional[Any] = None,
+    season: object | None = None,
+    fetcher: Any | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Scrape WBB shot locations for one or more games.
 
     Same driver as
@@ -81,7 +82,7 @@ def ncaa_wbb_join_pbp_shots(
     shots: pl.DataFrame,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Attach WBB chart shots onto the pbp frame (pure delegation).
 
     See :func:`sportsdataverse.mbb.mbb_ncaa_shots.ncaa_mbb_join_pbp_shots`

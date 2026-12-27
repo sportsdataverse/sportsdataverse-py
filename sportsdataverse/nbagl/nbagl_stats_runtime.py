@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
+from sportsdataverse._codegen_runtime import _JsonData
 from sportsdataverse.nba.nba_stats_runtime import _DefaultSeason, _latest_season
 from sportsdataverse.nba.nba_stats_runtime import _get as _nba_get
 from sportsdataverse.nba.nba_stats_runtime import stats_headers
@@ -54,7 +55,7 @@ def _get(
     *,
     host: str = "stats.nba.com",
     **kwargs: Any,
-) -> dict:
+) -> _JsonData:
     """Fetch a stats.nba.com endpoint for the G League and return parsed JSON.
 
     Thin shim over :func:`sportsdataverse.nba.nba_stats_runtime._get`; the generated

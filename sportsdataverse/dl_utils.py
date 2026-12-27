@@ -9,6 +9,7 @@ import random
 import re
 import time
 from collections.abc import Callable as _Callable, Container as _Container, Iterator as _Iterator, Mapping as _Mapping
+from contextlib import suppress as _suppress
 from datetime import datetime, timedelta as _timedelta, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote, urlsplit, urlunsplit
@@ -396,6 +397,36 @@ def _retryable_status(status: int | None, retry_statuses: _Container[int], perma
     return status in retry_statuses and not (status == 403 and permanent_403)
 
 
+def _log_retryable_response(
+    response: requests.Response,
+    status: int | None,
+    url: str,
+    logger: logging.Logger,
+    retries: int,
+    budget: int,
+    delay: float | None,
+) -> None:
+    """Report a terminal status separately from an immediate (zero-delay) retry."""
+    target = _redact_secrets(str(getattr(response, "url", url)))
+    if delay is None:
+        logger.warning(
+            "retryable status %s persisted after %d retr%s; returning to caller for url (%s)",
+            status,
+            retries,
+            "y" if retries == 1 else "ies",
+            target,
+        )
+    else:
+        logger.warning(
+            "retryable status %s - %s for url (%s) [status retry %d/%d]",
+            status,
+            getattr(response, "reason", "?"),
+            target,
+            retries + 1,
+            budget,
+        )
+
+
 def _retry_wait(response: object, attempt: int, *, remaining: int, waited: float, max_wait: float) -> float | None:
     """Apply the shared time budget to a status or transport retry. Zero means retry immediately."""
     delay = _retry_delay(response, attempt)
@@ -468,20 +499,56 @@ def _env_int(name: str, default: int) -> int:
     return value if value > 0 else default
 
 
+def _cache_decision(
+    url: str,
+    params: _Mapping[str, object],
+    ttl: _timedelta | float | None,
+    *,
+    enabled: bool,
+    credentialed: bool,
+    has_body: bool,
+) -> tuple[bool, dict[str, object]]:
+    """Return eligibility and the same normalized parameters for reads and writes."""
+    from sportsdataverse.cache import _resolve_ttl
+
+    # Requests omits None-valued parameters. Neither credentials nor a body
+    # are part of the cache key, so their responses must never be shared.
+    cache_params = {k: v for k, v in params.items() if v is not None}
+    cacheable = (
+        enabled
+        and not credentialed
+        and not has_body
+        and _resolve_ttl(url, ttl, params=cache_params).total_seconds() > 0
+    )
+    return cacheable, cache_params
+
+
+def _cache_payload(response: requests.Response, url: str) -> object | None:
+    """Decode one candidate without caching error envelopes or rejected scalars.
+
+    None is never a valid data body. Empty lists, mappings and accepted text are
+    valid and must survive the distinction between a miss and an empty result.
+    """
+    try:
+        body: object = response.json()
+        if _is_data_body(url, body):
+            return body
+    except (ValueError, OSError):
+        # Return the response unchanged even if its body cannot be decoded.
+        pass
+    return None
+
+
 def _cache_json(
     response: requests.Response, url: str, params: dict[str, object], ttl: _timedelta | float | None
 ) -> None:
-    """Store a candidate JSON response only when the endpoint would accept its body."""
+    """Cache a data body without turning an unavailable cache into a failed download."""
     from sportsdataverse.cache import cache_set
 
-    try:
-        body = response.json()
-        # Caching a 2xx error envelope or refused scalar would replay the error for the whole TTL.
-        if _is_data_body(url, body):
-            cache_set(url, params, body, ttl=ttl)
-    except (ValueError, OSError):
-        # Non-JSON bytes or an unavailable cache must not prevent returning the original response.
-        pass
+    payload = _cache_payload(response, url)
+    if payload is not None:
+        with _suppress(ValueError, OSError):
+            cache_set(url, params, payload, ttl=ttl)
 
 
 class _Session(_Protocol):
@@ -723,32 +790,14 @@ def download(
     credentialed = _carries_credential(headers, session)
     session, params, logger = init_request_settings(params, session, logger)
 
-    # Cache lookup (mode=off → no-op; LIVE-tier URLs → no-op).
-    # On hit we return a CachedResponse shim that quacks like requests.Response
-    # (.json() / .status_code / .text / .url / .headers) so every wrapper
-    # downstream works unchanged.
-    from sportsdataverse.cache import (
-        CachedResponse,
-        _resolve_ttl,
-        cache_get,
-        get_cache_mode,
-    )
+    from sportsdataverse.cache import CachedResponse, cache_get, get_cache_mode
 
-    # A POST body is not part of the cache key, so a body request is never cached.
     body = {k: v for k, v in (("data", data), ("json", json_body)) if v is not None}
-    # Decided once: a body is decoded for the cache only when it could be stored -- a cache mode
-    # is on, the request sends no body, the URL's TTL (or ``cache_ttl``) is not zero, and the
-    # request carries no credential. Otherwise every 2xx body (a multi-MB binary asset included)
-    # was JSON-decoded for nothing.
-    _cache_params = {k: v for k, v in (params or {}).items() if v is not None}
-    cacheable = (
-        get_cache_mode() != "off"
-        and not credentialed
-        and not body
-        and _resolve_ttl(url, cache_ttl, params=_cache_params).total_seconds() > 0
+    cacheable, cache_params = _cache_decision(
+        url, params, cache_ttl, enabled=get_cache_mode() != "off", credentialed=credentialed, has_body=bool(body)
     )
     if cacheable:
-        cached = cache_get(url, _cache_params, ttl=cache_ttl)
+        cached = cache_get(url, cache_params, ttl=cache_ttl)
         if cached is not None:
             return CachedResponse(cached, url=url, status_code=200, from_cache=True)
 
@@ -814,10 +863,8 @@ def download(
                     response, status = alt, alt.status_code
                 else:
                     proxy = None  # a sticky leg that answered 403 must not carry this call's retries
-            retryable = _retryable_status(status, retry_statuses, permanent_403)
-            delay = None
-            if retryable:
-                # A transport failure can spend the final attempt before the status budget runs out.
+            if _retryable_status(status, retry_statuses, permanent_403):
+                # A transport failure can exhaust the call before the status budget runs out.
                 delay = _retry_wait(
                     response,
                     attempt,
@@ -825,31 +872,14 @@ def download(
                     waited=waited,
                     max_wait=max_wait,
                 )
-            if delay is not None:
-                status_retries += 1
-                logger.warning(
-                    "retryable status %s - %s for url (%s) [status retry %d/%d]",
-                    status,
-                    getattr(response, "reason", "?"),
-                    _redact_secrets(str(getattr(response, "url", url))),
-                    status_retries,
-                    status_budget,
-                )
-                waited += _wait(delay, url, logger)
-                continue
-            if retryable:
-                # Budget spent: surface a terminal line so a persistent
-                # 429/403/5xx isn't invisible in logs after the last retry.
-                logger.warning(
-                    "retryable status %s persisted after %d retr%s; returning to caller for url (%s)",
-                    status,
-                    status_retries,
-                    "y" if status_retries == 1 else "ies",
-                    _redact_secrets(str(getattr(response, "url", url))),
-                )
+                _log_retryable_response(response, status, url, logger, status_retries, status_budget, delay)
+                if delay is not None:
+                    status_retries += 1
+                    waited += _wait(delay, url, logger)
+                    continue
             # Only cacheable 2xx JSON candidates need decoding. Table readers consume the original bytes.
             if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
-                _cache_json(response, url, _cache_params, cache_ttl)
+                _cache_json(response, url, cache_params, cache_ttl)
             return response
         except NoDataError:
             # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"

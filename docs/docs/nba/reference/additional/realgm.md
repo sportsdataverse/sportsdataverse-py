@@ -27,7 +27,7 @@ realgm_close_browser()
 
 ### realgm_coaches {#realgm_coaches}
 
-`realgm_coaches(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_coaches(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Current NBA head coaches.
 
@@ -37,8 +37,8 @@ Port of hoopR's `realgm_coaches()` (staff-role id `20`).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -72,7 +72,7 @@ print(coaches.shape)
 
 ### realgm_draft {#realgm_draft}
 
-`realgm_draft(year: 'Optional[int]' = None, *, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_draft(year: 'int | None' = None, *, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Results of one past NBA draft.
 
@@ -85,9 +85,9 @@ null for a table with no `pick` column (the undrafted list).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `year` | `Optional[int]` | `None` | Draft year (the calendar year the draft was held). Defaults to the most recently completed draft. |
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `year` | `int \| None` | `None` | Draft year (the calendar year the draft was held). Defaults to the most recently completed draft. |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -133,7 +133,7 @@ draft.filter(pl.col("round") == 1).head()
 
 ### realgm_draft_prospects {#realgm_draft_prospects}
 
-`realgm_draft_prospects(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_draft_prospects(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Current NBA draft-prospect statistics.
 
@@ -143,8 +143,8 @@ Port of hoopR's `realgm_draft_prospects()`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -192,7 +192,7 @@ print(prospects.shape)
 
 ### realgm_early_entry {#realgm_early_entry}
 
-`realgm_early_entry(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_early_entry(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The current NBA draft early-entrant and withdrawal list.
 
@@ -203,8 +203,8 @@ entrant/withdrawal tables stacked into one frame.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -243,7 +243,7 @@ print(entrants.shape)
 
 ### realgm_future_free_agents {#realgm_future_free_agents}
 
-`realgm_future_free_agents(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_future_free_agents(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 RealGM's projected future NBA free-agent classes, with each player's agent.
 
@@ -254,8 +254,8 @@ distinctive one -- no first-party feed publishes it.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -300,7 +300,7 @@ fas.group_by("agent").agg(pl.len().alias("clients")).sort("clients", descending=
 
 ### realgm_gms {#realgm_gms}
 
-`realgm_gms(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_gms(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Current NBA general managers.
 
@@ -310,8 +310,8 @@ Port of hoopR's `realgm_gms()` (staff-role id `16`).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -345,7 +345,7 @@ print(gms.shape)
 
 ### realgm_individual_games {#realgm_individual_games}
 
-`realgm_individual_games(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_individual_games(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The current regular season's best individual NBA games, by points.
 
@@ -356,8 +356,8 @@ Port of hoopR's `realgm_individual_games()`. RealGM's page covers the season in 
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -405,7 +405,7 @@ print(best.shape)
 
 ### realgm_individual_seasons {#realgm_individual_seasons}
 
-`realgm_individual_seasons(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_individual_seasons(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The all-time best individual NBA seasons leaderboard.
 
@@ -415,8 +415,8 @@ Port of hoopR's `realgm_individual_seasons()`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -468,7 +468,7 @@ print(best.shape)
 
 ### realgm_player_stats {#realgm_player_stats}
 
-`realgm_player_stats(season: 'Optional[int]' = None, stat_type: 'str' = 'Averages', season_type: 'str' = 'Regular_Season', *, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_player_stats(season: 'int | None' = None, stat_type: 'str' = 'Averages', season_type: 'str' = 'Regular_Season', *, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Season player-statistics leaderboard for one stat family and season segment.
 
@@ -478,11 +478,11 @@ Port of hoopR's `realgm_player_stats()`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season by **ending** year (`2026` = 2025-26). Defaults to `sportsdataverse.nba.nba_schedule.most_recent_nba_season`. |
+| `season` | `int \| None` | `None` | Season by **ending** year (`2026` = 2025-26). Defaults to `sportsdataverse.nba.nba_schedule.most_recent_nba_season`. |
 | `stat_type` | `str` | `'Averages'` | One of `"Averages"`, `"Totals"`, `"Per_48"`, `"Per_40"`, `"Per_36"`, `"Per_Minute"`, `"Advanced_Stats"`, `"Misc_Stats"`. |
 | `season_type` | `str` | `'Regular_Season'` | One of `"Regular_Season"`, `"Playoffs"`, `"Preseason"`, `"Summer_League"`. |
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -540,7 +540,7 @@ stats.sort("ppg", descending=True).head(10)
 
 ### realgm_players {#realgm_players}
 
-`realgm_players(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_players(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The active NBA player index from RealGM.
 
@@ -552,8 +552,8 @@ pre-draft / international club detail the site is uniquely good for (Jokic ->
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`. Defaults to the headless-browser fetch; inject one to run offline. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch. Falls back to `SDV_PY_REALGM_PROXY` then `SDV_PY_PROXY`. |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`. Defaults to the headless-browser fetch; inject one to run offline. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch. Falls back to `SDV_PY_REALGM_PROXY` then `SDV_PY_PROXY`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -600,7 +600,7 @@ players.filter(pl.col("nationality") != "United States").head()
 
 ### realgm_players_abroad {#realgm_players_abroad}
 
-`realgm_players_abroad(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_players_abroad(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NBA-affiliated players currently playing overseas.
 
@@ -611,8 +611,8 @@ players on international rosters -- a view no first-party NBA/ESPN endpoint prov
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -651,7 +651,7 @@ print(abroad.shape)
 
 ### realgm_rookie_scale {#realgm_rookie_scale}
 
-`realgm_rookie_scale(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_rookie_scale(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The current NBA rookie-scale salary table.
 
@@ -662,8 +662,8 @@ RealGM publishes.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -697,7 +697,7 @@ print(scale.shape)
 
 ### realgm_salary_cap {#realgm_salary_cap}
 
-`realgm_salary_cap(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_salary_cap(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 NBA salary-cap history and projections.
 
@@ -709,8 +709,8 @@ numerics.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -751,7 +751,7 @@ caps.with_columns(pl.col("salary_cap").str.replace_all(r"[^0-9.]", "").cast(pl.F
 
 ### realgm_standings {#realgm_standings}
 
-`realgm_standings(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_standings(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Current NBA standings, both conferences stacked.
 
@@ -764,8 +764,8 @@ change that reorders the two tables would mislabel them.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -815,7 +815,7 @@ standings.filter(pl.col("conference") == "Eastern").head()
 
 ### realgm_team_stats {#realgm_team_stats}
 
-`realgm_team_stats(season: 'Optional[int]' = None, stat_type: 'str' = 'Averages', season_type: 'str' = 'Regular_Season', *, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_team_stats(season: 'int | None' = None, stat_type: 'str' = 'Averages', season_type: 'str' = 'Regular_Season', *, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Season team statistics for one stat family and season segment.
 
@@ -825,11 +825,11 @@ Port of hoopR's `realgm_team_stats()`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season by **ending** year (`2026` = 2025-26). Defaults to `sportsdataverse.nba.nba_schedule.most_recent_nba_season`. |
+| `season` | `int \| None` | `None` | Season by **ending** year (`2026` = 2025-26). Defaults to `sportsdataverse.nba.nba_schedule.most_recent_nba_season`. |
 | `stat_type` | `str` | `'Averages'` | One of `"Averages"`, `"Totals"`, `"Advanced_Stats"`, `"Misc_Stats"`. |
 | `season_type` | `str` | `'Regular_Season'` | One of `"Regular_Season"`, `"Playoffs"`, `"Preseason"`, `"Summer_League"`. |
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -879,7 +879,7 @@ print(teams.shape)
 
 ### realgm_teams {#realgm_teams}
 
-`realgm_teams(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_teams(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The NBA team index with division and conference.
 
@@ -891,8 +891,8 @@ conference from a static division -> conference map.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -923,7 +923,7 @@ print(teams.shape)
 
 ### realgm_transactions {#realgm_transactions}
 
-`realgm_transactions(*, fetcher: 'Optional[Fetcher]' = None, proxy: 'Optional[str]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`realgm_transactions(*, fetcher: 'Fetcher | None' = None, proxy: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The NBA league transactions log.
 
@@ -935,8 +935,8 @@ items), so this parses the DOM rather than a `<table>`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `fetcher` | `Optional[Fetcher]` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
-| `proxy` | `Optional[str]` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
+| `fetcher` | `Fetcher \| None` | `None` | Callable `(path, proxy) -> html`; defaults to the headless-browser fetch. |
+| `proxy` | `str \| None` | `None` | Proxy URL for the browser launch (env fallback `SDV_PY_REALGM_PROXY`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**

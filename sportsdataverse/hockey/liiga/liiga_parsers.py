@@ -56,7 +56,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, Union
 
 import pandas as pd
 import polars as pl
@@ -125,7 +126,7 @@ _STANDINGS_TABLES = {
 # --- helpers -----------------------------------------------------------------------------------
 
 
-def _split_team_id(value: Any) -> Tuple[Optional[int], Optional[str]]:
+def _split_team_id(value: Any) -> tuple[int | None, str | None]:
     """Normalize any of Liiga's three team-id forms to ``(number, slug)``.
 
     Args:
@@ -146,11 +147,11 @@ def _split_team_id(value: Any) -> Tuple[Optional[int], Optional[str]]:
     return None, None
 
 
-def _team(name: str, value: Any) -> Dict[str, Any]:
+def _team(name: str, value: Any) -> dict[str, Any]:
     """``teamId`` -> ``team_id`` (+ ``team_slug`` when the wire value carries one)."""
     col = name if name.endswith("_id") else f"{name}_id"
     num, slug = _split_team_id(value)
-    out: Dict[str, Any] = {col: num}
+    out: dict[str, Any] = {col: num}
     if isinstance(value, str) and ":" in value:
         out[col[: -len("_id")] + "_slug"] = slug
     return out
@@ -160,9 +161,9 @@ def _is_map(value: Any) -> bool:
     return isinstance(value, dict) and bool(value) and all(_MAP_KEY.match(str(k)) for k in value)
 
 
-def _flatten(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
+def _flatten(obj: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     """One flat row: nested objects as ``<parent>_<child>``, lists and id maps as JSON."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for key, value in obj.items():
         if key == _REQUEST:
             continue
@@ -178,7 +179,7 @@ def _flatten(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
     return out
 
 
-def _request(obj: Any) -> Dict[str, Any]:
+def _request(obj: Any) -> dict[str, Any]:
     req = obj.get(_REQUEST) if isinstance(obj, dict) else None
     return dict(req) if isinstance(req, dict) else {}
 
@@ -187,16 +188,16 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _key(value: Any) -> Any:
+def _key(value: Any) -> int | str | None:
     """``value`` when it can key a dict (a period number), else None (a list or object never raises)."""
     return value if isinstance(value, (int, str)) and not isinstance(value, bool) else None
 
 
-def _list(value: Any) -> List[Any]:
+def _list(value: Any) -> list[Any]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
-def _dtype_for(col: str, schema: Optional[Mapping[str, str]] = None) -> Any:
+def _dtype_for(col: str, schema: Mapping[str, str] | None = None) -> type[pl.DataType] | pl.DataType:
     """A column's dtype without a value to go by: the parser's returns-schema, else the name rules."""
     code = (schema or {}).get(col)
     if code:
@@ -251,10 +252,10 @@ def _frame(rows: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
 
 # gen_liiga sets this to {} while deriving the dtypes from the full captures.
 # A clean flat build imports the parsers before the generated module exists.
-DTYPES: Optional[Dict[str, Dict[str, str]]] = None
+DTYPES: dict[str, dict[str, str]] | None = None
 
 
-def _parser_dtypes(parser: str) -> Dict[str, str]:
+def _parser_dtypes(parser: str) -> dict[str, str]:
     if DTYPES is not None:
         return DTYPES.get(parser, {})
     from sportsdataverse.hockey.liiga.liiga_dtypes import DTYPES as generated
@@ -262,7 +263,7 @@ def _parser_dtypes(parser: str) -> Dict[str, str]:
     return generated.get(parser, {})
 
 
-def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas: bool, parser: str = "") -> Frame:
+def _finish(df: pl.DataFrame, columns: Sequence[str] | None, return_as_pandas: bool, parser: str = "") -> Frame:
     """Apply the parser's returns-schema dtypes and the documented columns.
 
     An all-null column (and a whole-number rate) takes the schema dtype, an empty frame keeps the
@@ -288,13 +289,13 @@ def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _rename(row: Dict[str, Any], old: str, new: str) -> Dict[str, Any]:
+def _rename(row: dict[str, Any], old: str, new: str) -> dict[str, Any]:
     if old in row:
         row = {(new if k == old else k): v for k, v in row.items()}
     return row
 
 
-def _stamp(row: Dict[str, Any], req: Mapping[str, Any]) -> Dict[str, Any]:
+def _stamp(row: dict[str, Any], req: Mapping[str, Any]) -> dict[str, Any]:
     """Request ids first (``season``, ``game_id``, ``player_id``), never overriding the body."""
     head = {k: req[k] for k in ("season", "game_id", "player_id") if k in req and k not in row}
     return {**head, **row}
@@ -303,7 +304,7 @@ def _stamp(row: Dict[str, Any], req: Mapping[str, Any]) -> Dict[str, Any]:
 # --- generic ------------------------------------------------------------------------------------
 
 
-def _rows(raw: Any) -> List[Mapping[str, Any]]:
+def _rows(raw: Any) -> list[Mapping[str, Any]]:
     if isinstance(raw, list):
         return _list(raw)
     if not isinstance(raw, dict) or not raw:
@@ -318,7 +319,7 @@ def _rows(raw: Any) -> List[Mapping[str, Any]]:
 
 
 @_data_only
-def parse_liiga(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_liiga(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Generic Liiga body -> frame by the module's row rule.
 
     Serves ``/tournament``, ``/gameweeks`` (one row), ``/teams/info`` with ``team`` (the team
@@ -353,9 +354,9 @@ def parse_liiga(raw: Any, *, return_as_pandas: bool = False, columns: Optional[S
 # --- games and schedule -------------------------------------------------------------------------
 
 
-def _side(prefix: str, block: Mapping[str, Any]) -> Dict[str, Any]:
+def _side(prefix: str, block: Mapping[str, Any]) -> dict[str, Any]:
     """A team block of a game as ``<prefix>_*`` columns (``teamName`` -> ``<prefix>_name``)."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for key, value in block.items():
         if key in _EVENT_KEYS:
             continue
@@ -367,7 +368,7 @@ def _side(prefix: str, block: Mapping[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def _game_row(game: Mapping[str, Any]) -> Dict[str, Any]:
+def _game_row(game: Mapping[str, Any]) -> dict[str, Any]:
     head = {k: v for k, v in game.items() if k not in ("homeTeam", "awayTeam", "winningShotCompetitionEvents")}
     row = _rename(_flatten(head), "id", "game_id")
     for prefix, key in _SIDES:
@@ -375,7 +376,7 @@ def _game_row(game: Mapping[str, Any]) -> Dict[str, Any]:
     return row
 
 
-def parse_liiga_games(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_liiga_games(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/games`` -> one row per game: teams, goals, xG, power plays, rink, periods (JSON).
 
     Goal and penalty events are their own frames (:func:`parse_liiga_goals`).
@@ -407,8 +408,8 @@ def parse_liiga_games(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return _finish(_frame(_game_row(g) for g in _list(raw)), columns, return_as_pandas, "parse_liiga_games")
 
 
-def _goal_rows(game: Mapping[str, Any], req: Mapping[str, Any]) -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
+def _goal_rows(game: Mapping[str, Any], req: Mapping[str, Any]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
     base = {"season": game.get("season", req.get("season")), "game_id": game.get("id", req.get("game_id"))}
     for side, key in _SIDES:
         team = _obj(game.get(key))
@@ -421,7 +422,7 @@ def _goal_rows(game: Mapping[str, Any], req: Mapping[str, Any]) -> List[Dict[str
             so_far = _obj(ev.pop("assistsSoFarInSeason", None))
             types = ev.pop("goalTypes", None)
             plus, minus = ev.pop("plusPlayerIds", None), ev.pop("minusPlayerIds", None)
-            row: Dict[str, Any] = {**base, "side": side, **tid}
+            row: dict[str, Any] = {**base, "side": side, **tid}
             row.update(_flatten({k: v for k, v in ev.items() if k != "scorerPlayerId"}))
             row["scorer_player_id"] = ev.get("scorerPlayerId", scorer.get("playerId"))
             row["scorer_first_name"], row["scorer_last_name"] = scorer.get("firstName"), scorer.get("lastName")
@@ -440,7 +441,7 @@ def _goal_rows(game: Mapping[str, Any], req: Mapping[str, Any]) -> List[Dict[str
     return out
 
 
-def parse_liiga_goals(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_liiga_goals(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/games`` -> one row per goal of every game (the games' ``goalEvents``, flattened).
 
     ``goal_types`` joins Liiga's Finnish codes with ``,`` (YV power play, AV short-handed,
@@ -472,7 +473,7 @@ def parse_liiga_goals(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return _finish(_frame(rows), columns, return_as_pandas, "parse_liiga_goals")
 
 
-def parse_liiga_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_liiga_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/schedule`` -> one row per game (ids, teams, goals, xG, start, rink).
 
     The schedule's ``serie`` is the integer tournament id (``serie_id``), unlike the
@@ -505,7 +506,7 @@ def parse_liiga_schedule(raw: Any, *, return_as_pandas: bool = False, columns: O
 # --- one game -----------------------------------------------------------------------------------
 
 
-def _game_of(raw: Any) -> Tuple[Mapping[str, Any], Dict[str, Any]]:
+def _game_of(raw: Any) -> tuple[Mapping[str, Any], dict[str, Any]]:
     """``(game block, {season, game_id})`` of a ``/games/{season}/{id}`` body."""
     game = _obj(raw.get("game")) if isinstance(raw, dict) else {}
     req = _request(raw)
@@ -513,7 +514,7 @@ def _game_of(raw: Any) -> Tuple[Mapping[str, Any], Dict[str, Any]]:
     return game, ids
 
 
-def parse_liiga_game(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_liiga_game(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/games/{season}/{id}`` -> one row: the game header (teams, score, xG, rink, referees).
 
     Args:
@@ -540,9 +541,7 @@ def parse_liiga_game(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _finish(_frame([_game_row(game)] if game else []), columns, return_as_pandas, "parse_liiga_game")
 
 
-def parse_liiga_game_goals(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_liiga_game_goals(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/games/{season}/{id}`` -> one row per goal (same columns as :func:`parse_liiga_goals`).
 
     Args:
@@ -570,7 +569,7 @@ def parse_liiga_game_goals(
 
 
 def parse_liiga_game_penalties(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/games/{season}/{id}`` -> one row per penalty, both teams.
 
@@ -607,7 +606,7 @@ def parse_liiga_game_penalties(
 
 
 def parse_liiga_game_shootout(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/games/{season}/{id}`` -> one row per shootout attempt (``winningShotCompetitionEvents``).
 
@@ -637,7 +636,7 @@ def parse_liiga_game_shootout(
 
 
 def parse_liiga_game_lineups(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/games/{season}/{id}`` -> both lineups, one row per player (line, role, jersey, bio).
 
@@ -672,7 +671,7 @@ def parse_liiga_game_lineups(
 
 
 def parse_liiga_game_players_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/games/{season}/{id}?dataType=playersWithStats`` -> lineups with career and season stats.
 
@@ -714,9 +713,7 @@ def parse_liiga_game_players_stats(
 # --- box score ----------------------------------------------------------------------------------
 
 
-def parse_liiga_game_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_liiga_game_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/games/stats/{season}/{id}`` -> the per-period player box score, skaters and goalies.
 
     One row per player and period. Goalies (``is_goalie``) add ``saves``,
@@ -749,7 +746,7 @@ def parse_liiga_game_stats(
     body = raw if isinstance(raw, dict) else {}
     req = _request(raw)
     ids = {"season": req.get("season"), "game_id": req.get("game_id")}
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for side, key in _SIDES:
         for tp in _list(body.get(key)):
             head = {**ids, "side": side, **_team("team_id", tp.get("teamId")), "period": tp.get("period")}
@@ -774,7 +771,7 @@ def parse_liiga_game_stats(
 
 
 def parse_liiga_game_team_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/games/stats/{season}/{id}`` -> per-period team stats, with puck possession.
 
@@ -822,7 +819,7 @@ def parse_liiga_game_team_stats(
     return _finish(_frame(rows), columns, return_as_pandas, "parse_liiga_game_team_stats")
 
 
-def parse_liiga_shotmap(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_liiga_shotmap(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/shotmap/{season}/{id}`` -> one row per shot.
 
     ``shot_x`` / ``shot_y`` are rink-image PIXELS, origin and orientation undocumented
@@ -856,9 +853,7 @@ def parse_liiga_shotmap(raw: Any, *, return_as_pandas: bool = False, columns: Op
 # --- season tables ------------------------------------------------------------------------------
 
 
-def parse_liiga_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_liiga_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/standings/`` -> one row per team and table (regular season, playoffs, preseason, ...).
 
     ``tournament`` names the table in the request vocabulary (``runkosarja``,
@@ -896,7 +891,7 @@ def parse_liiga_standings(
     return _finish(_frame(rows), columns, return_as_pandas, "parse_liiga_standings")
 
 
-def parse_liiga_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_liiga_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/teams/info`` without ``team`` -> the team directory, one row per current or past team.
 
     ``teamtournamentstats`` and ``externals`` stay JSON; ``contact_info`` /
@@ -934,7 +929,7 @@ def parse_liiga_teams(raw: Any, *, return_as_pandas: bool = False, columns: Opti
 
 
 def parse_liiga_players_info(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/players/info`` -> the roster: one row per player and team in the season range.
 
@@ -966,7 +961,7 @@ def parse_liiga_players_info(
 
 
 @_data_only
-def parse_liiga_player(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_liiga_player(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/players/info/{playerId}`` -> one row: the player's bio.
 
     ``teams`` (season -> team, jersey, position), ``teamSeasons``, ``teamList`` and
@@ -998,7 +993,7 @@ def parse_liiga_player(raw: Any, *, return_as_pandas: bool = False, columns: Opt
 
 
 def parse_liiga_player_career(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/players/info/{playerId}`` -> the career: one row per season and tournament.
 
@@ -1035,7 +1030,7 @@ def parse_liiga_player_career(
 
 
 def parse_liiga_player_game_log(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/players/info/{playerId}/games/{season}`` -> one row per game the player played.
 

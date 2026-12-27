@@ -1186,13 +1186,27 @@ def _cell(v: Any, dtype: Any) -> Any:
     return float(v) if not isinstance(v, str) else None
 
 
-def _frame(rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: bool) -> Any:
+@overload
+def _frame(rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: Literal[False]) -> pl.DataFrame: ...
+
+
+@overload
+def _frame(rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def _frame(
+    rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: bool
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def _frame(rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     rows = [{c: _cell(r.get(c), t) for c, t in schema.items()} for r in rows]
     df = pl.from_dicts(rows, schema=schema) if rows else pl.DataFrame(schema=schema)
     return _pandas_ids(df) if return_as_pandas else df
 
 
-def _obj(payload: Any, *path: str) -> dict[str, Any]:
+def _obj(payload: object, *path: str) -> dict[str, Any]:
     """Walk ``payload`` down ``path``; any missing or non-dict step yields ``{}``."""
     node = payload
     for key in path:
@@ -1200,7 +1214,19 @@ def _obj(payload: Any, *path: str) -> dict[str, Any]:
     return node if isinstance(node, dict) else {}
 
 
-def parse_game_info(payload: Any, return_as_pandas: bool = False) -> Any:
+@overload
+def parse_game_info(payload: object, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_game_info(payload: object, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_game_info(payload: object, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_game_info(payload: object, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``statviewfeed/gameSummary`` reply into one row of game metadata.
 
     The reply is a bare JSON object (``details``, ``homeTeam``, ``visitingTeam``, ...), not a
@@ -1212,7 +1238,7 @@ def parse_game_info(payload: Any, return_as_pandas: bool = False) -> Any:
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        polars.DataFrame: One row; zero rows with the same schema for an empty, ``None`` or
+        polars.DataFrame or pandas.DataFrame: One row; zero rows with the same schema for an empty, ``None`` or
             malformed payload (no ``details.id``), never raises.
     """
     from sportsdataverse.hockeytech._leagues import _PWHL_SEASON_FALLBACK
@@ -1327,7 +1353,19 @@ def parse_player_box(payload: Any, return_as_pandas: bool = False, league: str =
     }
 
 
-def parse_player_info(payload: Any, return_as_pandas: bool = False) -> Any:
+@overload
+def parse_player_info(payload: object, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_player_info(payload: object, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_player_info(payload: object, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_player_info(payload: object, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``statviewfeed/player`` reply (its ``info`` block) into one row of player bio.
 
     The reply is a bare JSON object (``info``, ``careerStats``, ``gameByGame``, ...), not a
@@ -1338,7 +1376,7 @@ def parse_player_info(payload: Any, return_as_pandas: bool = False) -> Any:
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        polars.DataFrame: One row; zero rows with the same schema for an empty, ``None`` or
+        polars.DataFrame or pandas.DataFrame: One row; zero rows with the same schema for an empty, ``None`` or
             malformed payload (no ``info.playerId``), never raises.
     """
     info = _obj(payload, "info")

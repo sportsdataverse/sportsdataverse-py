@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+
 from sportsdataverse._common.metrics import (
     mae as mae,
 )
@@ -114,7 +115,7 @@ class ShotValueConfig:
 # NBA (== G-League court) and WNBA geometry for the CURRENT arc. Corner-3 loc_x
 # and the 3pt radius differ between the men's and women's court; the rim radius
 # is shared. Older seasons used shorter arcs -- see COURT_ERAS / get_court(season=).
-LEAGUE_COURT: "dict[str, CourtGeometry]" = {
+LEAGUE_COURT: dict[str, CourtGeometry] = {
     "00": CourtGeometry(rim_radius_ft=4.0, corner3_loc_x_abs=220, three_point_radius_ft=23.75),
     "20": CourtGeometry(rim_radius_ft=4.0, corner3_loc_x_abs=220, three_point_radius_ft=23.75),
     "10": CourtGeometry(rim_radius_ft=4.0, corner3_loc_x_abs=200, three_point_radius_ft=22.13),
@@ -129,7 +130,7 @@ LEAGUE_COURT: "dict[str, CourtGeometry]" = {
 # wnba-2004-three-point-line-20-6 (19 ft 9 in 1997-2003,
 # 20 ft 6.25 in 2004-2012) and wnba-2013-three-point-line-fiba (22 ft 1.75 in,
 # corner 200 tenths, 2013+). The G League has always used the NBA court.
-COURT_ERAS: "dict[str, dict[int, CourtGeometry]]" = {
+COURT_ERAS: dict[str, dict[int, CourtGeometry]] = {
     "00": {
         1980: LEAGUE_COURT["00"],
         1995: CourtGeometry(rim_radius_ft=4.0, corner3_loc_x_abs=220, three_point_radius_ft=22.0),
@@ -151,10 +152,10 @@ COURT_ERAS: "dict[str, dict[int, CourtGeometry]]" = {
 # League fixture). ``"10"`` (WNBA) is NOT fitted:
 # 60.0 is a SEEDED placeholder, kept until a WNBA shot fixture is captured and
 # the split-half fit is run on it.
-TALENT_SHRINKAGE_K: "dict[str, float]" = {"00": 58.1, "20": 70.1, "10": 60.0}
+TALENT_SHRINKAGE_K: dict[str, float] = {"00": 58.1, "20": 70.1, "10": 60.0}
 
 # stats.nba.com ``shot_zone_basic`` → canonical collapsed zone.
-ZONE_COLLAPSE: "dict[str, str]" = {
+ZONE_COLLAPSE: dict[str, str] = {
     "Restricted Area": "rim",
     "In The Paint (Non-RA)": "paint_non_ra",
     "Mid-Range": "mid_range",
@@ -165,7 +166,7 @@ ZONE_COLLAPSE: "dict[str, str]" = {
 }
 
 
-def get_court(league_id: str, season: "int | None" = None) -> CourtGeometry:
+def get_court(league_id: str, season: int | None = None) -> CourtGeometry:
     """Court geometry for a league, for the three-point arc in force that season.
 
     Args:

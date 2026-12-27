@@ -25,7 +25,7 @@ a module namespace via `globals().update(...)`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `league` | `str` |  | HockeyTech league code: `"ahl"`, `"ohl"`, `"whl"`, or `"qmjhl"`. |
+| `league` | `str` |  | HockeyTech league code, for example `"ahl"`, `"ohl"`, `"whl"`, or `"qmjhl"`. |
 
 **Returns**
 
@@ -201,7 +201,7 @@ One row per player: `player_id` (Int64), `first_name`, `last_name`, `toi_seconds
 
 ### kijhl_schedule {#kijhl_schedule}
 
-`kijhl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`kijhl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 KIJHL schedule — one row per game of one season.
 
@@ -242,7 +242,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### kijhl_standings {#kijhl_standings}
 
-`kijhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`kijhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 KIJHL standings — one row per team.
 
@@ -257,6 +257,27 @@ KIJHL standings — one row per team.
 **Returns**
 
 One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `games_played`, `losses`, `regulation_wins`, `non_reg_wins`, `non_reg_losses`, `points`, `goals_for`, `goals_against`, `games_remaining`, `percentage` and `overall_rank` (String, as the feed ships them). A pandas DataFrame when `return_as_pandas` is True.
+
+| col_name | type | description |
+|---|---|---|
+| `team_code` | String | League abbreviation for the team |
+| `wins` | String | Wins |
+| `losses` | String | Losses |
+| `ties` | String | Tied games |
+| `ot_losses` | String | Overtime losses |
+| `shootout_losses` | String | Shootout losses |
+| `regulation_wins` | String | Regulation wins |
+| `row` | String | Row in the standings feed |
+| `points` | Int64 | Standings points |
+| `penalty_minutes` | String | Total penalty minutes |
+| `goals_for` | String | Goals scored |
+| `goals_against` | String | Goals conceded |
+| `goals_diff` | String | Goals scored minus goals conceded |
+| `percentage` | String | Standings percentage reported by the league |
+| `games_played` | String | Games played |
+| `team_rank` | Int64 | Rank in the standings |
+| `past_10` | String | Record in the last ten games |
+| `team` | String | Team name |
 
 **Raises**
 
@@ -320,7 +341,7 @@ One row per team: `team_id`, `team_name`, `team_code`, `team_nickname`, `team_la
 
 ### kijhl_season_id {#kijhl_season_id}
 
-`kijhl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`kijhl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All KIJHL seasons with end-year + game-type labels.
 

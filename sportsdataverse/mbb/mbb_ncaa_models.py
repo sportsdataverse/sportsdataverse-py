@@ -99,7 +99,7 @@ import re
 from dataclasses import astuple, dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import ClassVar, Optional
+from typing import ClassVar
 
 __all__ = [
     "LocationType",
@@ -227,11 +227,11 @@ class RawGameEvent:
     """
 
     min: float
-    team: Optional[str] = None
-    opponent: Optional[str] = None
+    team: str | None = None
+    opponent: str | None = None
 
     @property
-    def get_info(self) -> Optional[str]:
+    def get_info(self) -> str | None:
         """Event string from whichever of ``team``/``opponent`` is set."""
         return self.team if self.team is not None else self.opponent
 
@@ -247,7 +247,7 @@ class RawGameEvent:
         return ">" if self.team is not None else "<"
 
     @property
-    def get_date_str(self) -> Optional[str]:
+    def get_date_str(self) -> str | None:
         """The leading ``date`` segment of :attr:`get_info`, comma-split."""
         info = self.get_info
         return info.split(",")[0] if info is not None else None
@@ -259,7 +259,7 @@ class RawGameEvent:
         return date_str if date_str is not None else ""
 
     @property
-    def get_score_str(self) -> Optional[str]:
+    def get_score_str(self) -> str | None:
         """The second (``score``) comma-segment of :attr:`get_info`, if present."""
         info = self.get_info
         if info is None:
@@ -274,14 +274,14 @@ class RawGameEvent:
         return score_str if score_str is not None else "0-0"
 
     @classmethod
-    def for_team(cls, s: str, min: float) -> "RawGameEvent":
+    def for_team(cls, s: str, min: float) -> RawGameEvent:
         """Build a team-side event (Scala ``RawGameEvent.team(s, min)`` -- renamed per the "Scala idiom
         decisions" module note to avoid colliding with the ``team`` field).
         """
         return cls(min=min, team=s, opponent=None)
 
     @classmethod
-    def for_opponent(cls, s: str, min: float) -> "RawGameEvent":
+    def for_opponent(cls, s: str, min: float) -> RawGameEvent:
         """Build an opponent-side event (Scala ``RawGameEvent.opponent(s,
         min)`` -- renamed per the "Scala
         idiom decisions" module note to avoid colliding with the
@@ -302,7 +302,7 @@ class PossessionEvent:
 
     dir: Direction
 
-    def attacking_team(self, ev: RawGameEvent) -> Optional[str]:
+    def attacking_team(self, ev: RawGameEvent) -> str | None:
         """The event string for the team in possession, or ``None``.
 
         Args:
@@ -318,7 +318,7 @@ class PossessionEvent:
             return ev.opponent
         return None
 
-    def defending_team(self, ev: RawGameEvent) -> Optional[str]:
+    def defending_team(self, ev: RawGameEvent) -> str | None:
         """The event string for the team NOT in possession, or ``None``.
 
         Args:
@@ -353,7 +353,7 @@ class ScoreInfo:
     end_diff: int
 
     @classmethod
-    def empty(cls) -> "ScoreInfo":
+    def empty(cls) -> ScoreInfo:
         """A fresh zeroed :class:`ScoreInfo` (``ScoreInfo.empty``)."""
         return cls(Score(0, 0), Score(0, 0), 0, 0)
 
@@ -373,7 +373,7 @@ class LineupId:
     #: Declared as a ``ClassVar`` so cross-module use sites type-check under
     #: the whole-ratchet mypy run; assigned after the class body (a frozen
     #: dataclass cannot self-reference during class creation).
-    unknown: ClassVar["LineupId"]
+    unknown: ClassVar[LineupId]
 
 
 LineupId.unknown = LineupId("")
@@ -392,7 +392,7 @@ class PlayerCodeId:
 
     code: str
     id: PlayerId
-    ncaa_id: Optional[str] = None
+    ncaa_id: str | None = None
 
 
 @dataclass
@@ -410,10 +410,10 @@ class ShotClockStats:
     """
 
     total: int = 0
-    early: Optional[int] = None
-    mid: Optional[int] = None
-    late: Optional[int] = None
-    orb: Optional[int] = None
+    early: int | None = None
+    mid: int | None = None
+    late: int | None = None
+    orb: int | None = None
 
 
 @dataclass
@@ -428,7 +428,7 @@ class FieldGoalStats:
 
     attempts: ShotClockStats = field(default_factory=ShotClockStats)
     made: ShotClockStats = field(default_factory=ShotClockStats)
-    ast: Optional[ShotClockStats] = None
+    ast: ShotClockStats | None = None
 
 
 @dataclass
@@ -456,8 +456,8 @@ class AssistInfo:
     """
 
     counts: ShotClockStats = field(default_factory=ShotClockStats)
-    target: Optional[list[AssistEvent]] = None
-    source: Optional[list[AssistEvent]] = None
+    target: list[AssistEvent] | None = None
+    source: list[AssistEvent] | None = None
 
 
 @dataclass
@@ -474,10 +474,10 @@ class PlayerShotInfo:
         ast_3pm: Assisted 3pt makes, per slot.
     """
 
-    unknown_3pm: Optional[tuple[int, int, int, int, int]] = None
-    early_3pa: Optional[tuple[int, int, int, int, int]] = None
-    unast_3pm: Optional[tuple[int, int, int, int, int]] = None
-    ast_3pm: Optional[tuple[int, int, int, int, int]] = None
+    unknown_3pm: tuple[int, int, int, int, int] | None = None
+    early_3pa: tuple[int, int, int, int, int] | None = None
+    unast_3pm: tuple[int, int, int, int, int] | None = None
+    ast_3pm: tuple[int, int, int, int, int] | None = None
 
 
 @dataclass
@@ -522,27 +522,27 @@ class LineupEventStats:
     fg_3p: FieldGoalStats = field(default_factory=FieldGoalStats)
     ft: FieldGoalStats = field(default_factory=FieldGoalStats)
 
-    orb: Optional[ShotClockStats] = None
-    drb: Optional[ShotClockStats] = None
+    orb: ShotClockStats | None = None
+    drb: ShotClockStats | None = None
 
     to: ShotClockStats = field(default_factory=ShotClockStats)
-    stl: Optional[ShotClockStats] = None
-    blk: Optional[ShotClockStats] = None
+    stl: ShotClockStats | None = None
+    blk: ShotClockStats | None = None
 
-    assist: Optional[ShotClockStats] = None
-    ast_rim: Optional[AssistInfo] = None
-    ast_mid: Optional[AssistInfo] = None
-    ast_3p: Optional[AssistInfo] = None
+    assist: ShotClockStats | None = None
+    ast_rim: AssistInfo | None = None
+    ast_mid: AssistInfo | None = None
+    ast_3p: AssistInfo | None = None
 
-    foul: Optional[ShotClockStats] = None
+    foul: ShotClockStats | None = None
 
-    player_shot_info: Optional[PlayerShotInfo] = None
+    player_shot_info: PlayerShotInfo | None = None
 
     pts: int = 0
     plus_minus: int = 0
 
     @classmethod
-    def empty(cls) -> "LineupEventStats":
+    def empty(cls) -> LineupEventStats:
         """A fresh all-defaults :class:`LineupEventStats`."""
         return cls()
 
@@ -588,7 +588,7 @@ class LineupEvent:
     raw_game_events: list[RawGameEvent]
     team_stats: LineupEventStats
     opponent_stats: LineupEventStats
-    player_count_error: Optional[int] = None
+    player_count_error: int | None = None
 
 
 @dataclass
@@ -770,7 +770,7 @@ class PlayerEvent:
     raw_game_events: list[RawGameEvent]
     team_stats: LineupEventStats
     opponent_stats: LineupEventStats
-    player_count_error: Optional[int] = None
+    player_count_error: int | None = None
 
 
 @dataclass
@@ -810,11 +810,11 @@ class RosterEntry:
     number: str
     pos: str
     height: str
-    height_in: Optional[int]
+    height_in: int | None
     year_class: str
     gp: int
-    origin: Optional[str]
-    role: Optional[str]
+    origin: str | None
+    role: str | None
 
     #: Feet-hyphen-inches height matcher (``RosterEntry.height_regex``,
     #: ``models/ncaa/RosterEntry.scala``).
@@ -937,13 +937,13 @@ class ShotEvent:
             for debugging (discarded before writing to disk upstream).
     """
 
-    player: Optional[PlayerCodeId]
+    player: PlayerCodeId | None
     date: datetime
     location_type: LocationType
     team: TeamSeasonId
     opponent: TeamSeasonId
     is_off: bool
-    lineup_id: Optional[LineupId]
+    lineup_id: LineupId | None
     players: list[PlayerCodeId]
     score: Score
     min: float
@@ -952,10 +952,10 @@ class ShotEvent:
     dist: float
     pts: int
     value: int
-    ast_by: Optional[PlayerCodeId]
-    is_ast: Optional[bool]
-    is_trans: Optional[bool]
-    raw_event: Optional[str]
+    ast_by: PlayerCodeId | None
+    is_ast: bool | None
+    is_trans: bool | None
+    raw_event: str | None
 
 
 @dataclass
@@ -984,11 +984,11 @@ class CutdownShotEvent:
         is_orb: Whether the shot followed an offensive rebound, if known.
     """
 
-    loc: Optional[ShotLocation]
-    geo: Optional[ShotGeo]
-    dist: Optional[float]
+    loc: ShotLocation | None
+    geo: ShotGeo | None
+    dist: float | None
     pts: int
     value: int
-    is_ast: Optional[bool]
-    is_trans: Optional[bool]
-    is_orb: Optional[bool]
+    is_ast: bool | None
+    is_trans: bool | None
+    is_orb: bool | None

@@ -252,7 +252,7 @@ One row per player: `player_id` (Int64), `first_name`, `last_name`, `toi_seconds
 
 ### whl_schedule {#whl_schedule}
 
-`whl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`whl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WHL schedule — one row per game of one season.
 
@@ -293,7 +293,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### whl_standings {#whl_standings}
 
-`whl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`whl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WHL standings — one row per team.
 
@@ -422,7 +422,7 @@ The newest regular season's END year (2026 = the 2025-26 season).
 
 ### whl_season_id {#whl_season_id}
 
-`whl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`whl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All WHL seasons with end-year + game-type labels.
 

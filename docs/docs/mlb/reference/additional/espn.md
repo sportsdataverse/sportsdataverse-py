@@ -896,7 +896,7 @@ score.select("team_id", "value", "winner")
 
 ### espn_mlb_pbp {#espn_mlb_pbp}
 
-`espn_mlb_pbp(game_id: 'int', raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict[str, Any]]'`
+`espn_mlb_pbp(game_id: 'int', raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
 
 espn_mlb_pbp - pull one MLB game's play-by-play from ESPN's `summary` endpoint.
 

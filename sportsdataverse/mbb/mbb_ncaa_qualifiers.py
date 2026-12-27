@@ -6,14 +6,12 @@ bigballR's 35 columns. The flag names are the ones the NBA / WNBA CDN ``qualifie
 
 from __future__ import annotations
 
-from typing import Optional
-
 import polars as pl
 
 #: Qualifier flag -> its token in a V2 description. stats.ncaa.org ships no penalty / bonus token,
 #: so ``in_penalty`` is null here; the builder then fills it from the team-foul count
 #: (:func:`~sportsdataverse._basketball_possession_context.ncaa_possession_context`).
-_QUALIFIER_TOKENS: "dict[str, Optional[str]]" = {
+_QUALIFIER_TOKENS: dict[str, str | None] = {
     "points_in_paint": "pointsinthepaint",
     "from_turnover": "fromturnover",
     "second_chance": "2ndchance",
@@ -22,7 +20,7 @@ _QUALIFIER_TOKENS: "dict[str, Optional[str]]" = {
 }
 
 #: The columns :func:`_add_qualifiers` appends, in order.
-_QUALIFIER_SCHEMA: "dict[str, type[pl.DataType]]" = {
+_QUALIFIER_SCHEMA: dict[str, type[pl.DataType]] = {
     **dict.fromkeys(_QUALIFIER_TOKENS, pl.Int8),
     "foul_subtype": pl.Utf8,
     "foul_descriptor": pl.Utf8,

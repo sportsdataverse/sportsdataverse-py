@@ -69,7 +69,7 @@ jobs:
           SDV_PY_LIVE_TESTS: "1"
         run: |
           set -o pipefail
-          uv run --frozen pytest tests/mlb --maxfail=10 -rN -W default 2>&1 | tee pytest-mlb.log
+          SDV_TEST_PARTITION=mlb uv run --frozen python -m pytest tests/mlb -p tools.live_inventory --maxfail=10 -rN -W default 2>&1 | tee pytest-mlb.log
       - name: Upload MLB pytest log
         if: always()
         uses: actions/upload-artifact@v7
@@ -78,6 +78,19 @@ jobs:
           path: pytest-mlb.log
           if-no-files-found: warn
           retention-days: 30
+      - name: Upload mlb selection and outcomes
+        id: inventory
+        if: always() && !inputs.torvik_only
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: inventory-mlb-${{ github.run_id }}-${{ github.run_attempt }}
+          path: inventory-mlb.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Report missing mlb inventory
+        if: always() && !inputs.torvik_only && steps.inventory.outcome != 'success'
+        run: echo "::warning::The test inventory was not delivered. Check the pytest step separately."
 
   live:
     name: pytest --live (ubuntu / py3.13.2)
@@ -146,7 +159,7 @@ jobs:
           # -W default: upstream-data warnings report here; the PR jobs enforce pytest.ini's `error`.
           # A command-line -W outranks pytest.ini's filterwarnings, so the two known kloppy notices
           # (its unclosed spool buffer, see pytest.ini, and its StatsBomb license notice) are re-ignored after it.
-          uv run --frozen pytest --ignore=tests/mlb --deselect=tests/mbb/test_mbb_torvik_timemachine.py::test_live_bundle_2025 --maxfail=10 -rN -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" 2>&1 | tee -a pytest-live.log
+          SDV_TEST_PARTITION=other uv run --frozen python -m pytest --ignore=tests/mlb -p tools.live_inventory --deselect=tests/mbb/test_mbb_torvik_timemachine.py::test_live_bundle_2025 --maxfail=10 -rN -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" 2>&1 | tee -a pytest-live.log
           test "$TORVIK_STATUS" = success
       - name: CFB release cards vs the bundle (live)
         # The cfb_model_artifacts release (read by cfbfastR) must carry the boosters, cards and gate
@@ -177,6 +190,19 @@ jobs:
           path: pytest-live.log
           if-no-files-found: warn
           retention-days: 30
+      - name: Upload other selection and outcomes
+        id: inventory
+        if: always() && !inputs.torvik_only
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: inventory-other-${{ github.run_id }}-${{ github.run_attempt }}
+          path: inventory-other.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Report missing other inventory
+        if: always() && !inputs.torvik_only && steps.inventory.outcome != 'success'
+        run: echo "::warning::The test inventory was not delivered. Check the pytest step separately."
 
 
   notebooks:

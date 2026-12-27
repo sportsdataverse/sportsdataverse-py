@@ -353,7 +353,7 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
     return out
 
 
-def build_design(stints: pl.DataFrame) -> tuple["sp.csr_matrix", np.ndarray, np.ndarray, list[int]]:
+def build_design(stints: pl.DataFrame) -> tuple[sp.csr_matrix, np.ndarray, np.ndarray, list[int]]:
     """Build the sparse RAPM design matrix -- two rows per stint (one per attacking team).
 
     Args:
@@ -425,7 +425,7 @@ def nhl_skater_rapm(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
     *,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     league: str = "nhl",
     lam: float | None = None,
     as_of: int | None = None,
@@ -435,7 +435,7 @@ def nhl_skater_rapm(
     xg_model: str | None = None,
     players: pl.DataFrame | None = None,
     _stints: pl.DataFrame | None = None,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-skater xG-based Regularized Adjusted Plus-Minus (RAPM), per 60 minutes.
 
     Builds shift stints (``build_stints``), the sparse off/def design matrix
@@ -601,7 +601,7 @@ def _cv_folds(groups: np.ndarray) -> list[np.ndarray]:
 
 
 def _cv_select_lambda(
-    X: "sp.csr_matrix", y: np.ndarray, w: np.ndarray, grid: list[float], *, groups: np.ndarray
+    X: sp.csr_matrix, y: np.ndarray, w: np.ndarray, grid: list[float], *, groups: np.ndarray
 ) -> float:
     """Grouped k-fold CV over ``grid``, minimizing weighted out-of-fold MSE.
 

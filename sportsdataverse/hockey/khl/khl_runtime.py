@@ -52,7 +52,8 @@ from __future__ import annotations
 import re
 import threading
 import time
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from collections.abc import Callable
+from typing import Any
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -61,7 +62,7 @@ from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.hockey import euro_hockey_runtime as _eh
 from sportsdataverse.hockey.khl import khl_webcaster_runtime as _wc
 
-__all__: List[str] = []
+__all__: list[str] = []
 
 SESSID_RE = re.compile(r'sessid":"([a-f0-9]{32})')
 #: The ServicePipe anti-bot JS-challenge page (HTTP 200 HTML: its loader script, the challenge spinner).
@@ -79,7 +80,7 @@ MAX_PAGES = 30
 #: Routes that answer an error envelope without a tournament.
 NEEDS_TOURNAMENT = frozenset({"/game/header/", "/game/text/", "/game/protocol/", "/standings/playoff/"})
 #: Where each route keeps its rows: an empty container there is "no data".
-ROWS: Dict[str, Tuple[Any, ...]] = {
+ROWS: dict[str, tuple[Any, ...]] = {
     "/calendar/list/": ("GAMES",),
     "/game/header/": ("game",),
     "/game/text/": ("game", "players"),
@@ -93,7 +94,7 @@ ROWS: Dict[str, Tuple[Any, ...]] = {
     "/filters/statplayers/": ("LIST",),
 }
 
-_sessions: Dict[str, List[Any]] = {}  # site -> [curl_cffi session, sessid]
+_sessions: dict[str, list[Any]] = {}  # site -> [curl_cffi session, sessid]
 _lock = threading.Lock()
 
 
@@ -114,7 +115,7 @@ def _site(url: str) -> str:
     return f"{parts.scheme}://{parts.netloc}"
 
 
-def _headers(site: str) -> Dict[str, str]:
+def _headers(site: str) -> dict[str, str]:
     return {
         "X-Requested-With": "XMLHttpRequest",
         "Origin": site,
@@ -177,7 +178,7 @@ def _prime(http: Any, site: str, timeout: Any) -> str:
     return match.group(1)
 
 
-def _form(route: str, params: Optional[Dict[str, Any]]) -> Dict[str, str]:
+def _form(route: str, params: dict[str, Any] | None) -> dict[str, str]:
     """The POST form: ``None`` dropped, ``season`` / ``stage`` resolved to ``values[tournament]``."""
     form = {k: v for k, v in (params or {}).items() if v is not None}
     season, stage = form.pop("season", None), form.pop("stage", None)
@@ -188,7 +189,7 @@ def _form(route: str, params: Optional[Dict[str, Any]]) -> Dict[str, str]:
     return {k: str(v) for k, v in form.items()}
 
 
-def _dig(obj: Any, path: Tuple[Any, ...]) -> Any:
+def _dig(obj: Any, path: tuple[Any, ...]) -> Any:
     for step in path:
         if isinstance(step, int):
             obj = obj[step] if isinstance(obj, list) and len(obj) > step else None
@@ -197,7 +198,7 @@ def _dig(obj: Any, path: Tuple[Any, ...]) -> Any:
     return obj
 
 
-def _check(url: str, route: str, raw: Any, form: Dict[str, str]) -> None:
+def _check(url: str, route: str, raw: Any, form: dict[str, str]) -> None:
     """Raise on an error envelope, an empty answer, or one scoped to something not requested."""
     where = _rt._where(url)
     if not isinstance(raw, dict) or "status" not in raw:
@@ -213,7 +214,7 @@ def _check(url: str, route: str, raw: Any, form: Dict[str, str]) -> None:
     rows = _dig(data, ROWS[route]) if route in ROWS else data
     if not isinstance(rows, (dict, list)) or not rows:
         raise NoDataError(f"{where}: khl.ru answered success with no rows")
-    page: Dict[str, Any] = data if isinstance(data, dict) else {}
+    page: dict[str, Any] = data if isinstance(data, dict) else {}
     game, tn = form.get("values[gameid]"), form.get(TOURNAMENT)
     if route in ("/game/header/", "/game/text/"):
         echo = _dig(page, ("game",) if route == "/game/header/" else ("game", "info", "data"))
@@ -252,9 +253,9 @@ def _check(url: str, route: str, raw: Any, form: Dict[str, str]) -> None:
 @_rt._no_content_is_empty
 def _get(
     url: str,
-    params: Optional[dict] = None,
-    headers: Optional[Dict[str, str]] = None,
-    data: Optional[dict] = None,
+    params: dict | None = None,
+    headers: dict[str, str] | None = None,
+    data: dict | None = None,
     **kwargs: Any,
 ) -> Any:
     """POST a khl.ru REST route (the form is ``data``) within the primed session, then verify it.
@@ -292,7 +293,7 @@ def _get(
 
 
 def _post(
-    url: str, route: str, form: Dict[str, str], headers: Optional[Dict[str, str]], timeout: Any, kwargs: Dict[str, Any]
+    url: str, route: str, form: dict[str, str], headers: dict[str, str] | None, timeout: Any, kwargs: dict[str, Any]
 ) -> Any:
     """One checked POST of ``form`` to ``url`` within the primed session (see :func:`_get`)."""
     site = _site(url)
@@ -335,7 +336,7 @@ def _post(
     return _wc._strip(raw)
 
 
-def _goalie_key(row: Any) -> Tuple[float, float, str, str]:
+def _goalie_key(row: Any) -> tuple[float, float, str, str]:
     """Sort key: games played desc, wins desc, then name and player link (deterministic)."""
 
     def num(v: Any) -> float:
@@ -352,7 +353,7 @@ def _goalie_key(row: Any) -> Tuple[float, float, str, str]:
 
 
 def _all_goalies(
-    url: str, form: Dict[str, str], headers: Optional[Dict[str, str]], timeout: Any, kwargs: Dict[str, Any]
+    url: str, form: dict[str, str], headers: dict[str, str] | None, timeout: Any, kwargs: dict[str, Any]
 ) -> Any:
     """Every page of ``position=goalies``, merged into page 1's envelope, sorted by gp desc, w desc, name.
 
@@ -366,8 +367,8 @@ def _all_goalies(
     route = "/stat/players/"
     per_page = int(form.get("nav[count]") or 20)
     first: Any = None
-    rows: List[Any] = []
-    total: Optional[int] = None
+    rows: list[Any] = []
+    total: int | None = None
     for page in range(1, MAX_PAGES + 2):
         if page > MAX_PAGES:
             raise AssetFetchError(f"{where}: still paging goalies after {MAX_PAGES} pages")

@@ -46,7 +46,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import TYPE_CHECKING, Any, Dict, Optional
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -93,8 +93,8 @@ KENPOM = SubscriptionSite(
 
 
 def kenpom_login(
-    email: Optional[str] = None,
-    password: Optional[str] = None,
+    email: str | None = None,
+    password: str | None = None,
     *,
     proxy: Any = None,
 ) -> requests.Session:
@@ -152,8 +152,8 @@ def has_kenpom_login() -> bool:
 
 def _get(
     url: str,
-    params: Optional[Dict[str, Any]] = None,
-    headers: Optional[Dict[str, str]] = None,
+    params: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
     **kwargs: Any,
 ) -> str:
     """GET an authenticated kenpom.com page and return its raw HTML.
@@ -273,7 +273,7 @@ def _split_ncaa_seed(frame: pl.DataFrame) -> pl.DataFrame:
 _JERSEY_COLUMNS = ("jersey", "number")
 
 
-def _jersey_column(table: Any) -> Dict[int, str]:
+def _jersey_column(table: Any) -> dict[int, str]:
     """KenPom's jersey column in a ``<table>``, as ``{position: "jersey"}`` (R48b-7).
 
     A box score heads it ``<th class="number">``. A team roster table (``team.php``,
@@ -382,9 +382,9 @@ _WP_TEXT = frozenset({"possession_team", "full_date", "date", "game_time", "venu
 _WP_FLOAT = frozenset({"wp", "time_left", "dominance", "tension", "excitement", "min_wp", "start", "end"})
 
 
-def _js_object(body: str) -> Dict[str, Optional[str]]:
+def _js_object(body: str) -> dict[str, str | None]:
     """The ``key -> value`` text of one JS object literal body (quotes stripped, ``\\'`` unescaped, null -> None)."""
-    out: Dict[str, Optional[str]] = {}
+    out: dict[str, str | None] = {}
     for key, value in _JS_PAIR_RE.findall(body):
         if value[0] in "'\"":
             out[key] = re.sub(r"\\(.)", r"\1", value[1:-1])
@@ -393,7 +393,7 @@ def _js_object(body: str) -> Dict[str, Optional[str]]:
     return out
 
 
-def _js_records(literal: str, names: Dict[str, str]) -> pl.DataFrame:
+def _js_records(literal: str, names: dict[str, str]) -> pl.DataFrame:
     """A JS array of flat object literals -> a text frame with hoopR's column names, in ``names`` order."""
     rows = [_js_object(body) for body in re.findall(r"\{(.*?)\}", literal, re.DOTALL)]
     return pl.DataFrame(
@@ -412,7 +412,7 @@ def _wp_typed(frame: pl.DataFrame) -> pl.DataFrame:
     return parsed.with_columns(pl.col([c for c in numbers if c not in _WP_FLOAT]).cast(pl.Int64, strict=False))
 
 
-def _wp_frames(raw: str) -> Dict[str, pl.DataFrame]:
+def _wp_frames(raw: str) -> dict[str, pl.DataFrame]:
     """The win-probability page's three typed frames, or ``{}`` when its script declares no game or dataset."""
     data = _WP_DATA_RE.search(raw or "")
     dataset = _WP_VAR_RE["dataset"].search(raw or "")
@@ -438,7 +438,7 @@ def parse_kenpom_win_probability(
     raw: str,
     *,
     return_as_pandas: bool = False,
-) -> Dict[str, pl.DataFrame | pd.DataFrame]:
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse KenPom's ``winprob.php`` page, which draws its chart from an embedded script.
 
     The page has no data table: a ``<script>`` declares ``var dataset=[...]`` (one row per
@@ -537,7 +537,7 @@ def parse_kenpom_win_probability(
 _DEPTH_CHART_RE = re.compile(r"const players\s*=\s*(\[.*?\]);", re.DOTALL)
 
 
-def _depth_chart_table(raw: str) -> Optional[pl.DataFrame]:
+def _depth_chart_table(raw: str) -> pl.DataFrame | None:
     """Extract KenPom's client-rendered depth-chart table from ``team.php``.
 
     See the module docstring's third divergence for why this can't just be
@@ -580,15 +580,25 @@ def _schedule_markers_as_text(key: str, frame: pl.DataFrame) -> pl.DataFrame:
     """A schedule whose empty marker columns are text, so one team's games stack with another's."""
     if not key.startswith("schedule_table"):
         return frame
-    empty = [c for c in frame.columns if c in _SCHEDULE_TEXT and frame[c].null_count() == frame.height]
-    return frame.with_columns(pl.col(empty).cast(pl.Utf8)) if empty else frame
+    # Some HTML parsers retain the bare entity in captured overtime cells.
+    # Do not change team names or interpret a real overtime marker as missing.
+    markers = [
+        c
+        for c in frame.columns
+        if c in _SCHEDULE_TEXT and (frame.schema[c] == pl.String or frame[c].null_count() == frame.height)
+    ]
+    return (
+        frame.with_columns(pl.col(c).cast(pl.String).replace(["&nbsp", "&nbsp;"], None) for c in markers)
+        if markers
+        else frame
+    )
 
 
 def parse_kenpom_page(
     raw: str,
     *,
     return_as_pandas: bool = False,
-) -> Dict[str, pl.DataFrame | pd.DataFrame]:
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse a KenPom page into one cleaned DataFrame per HTML table.
 
     Keys are the table's HTML ``id`` (KenPom's real data tables all carry one --

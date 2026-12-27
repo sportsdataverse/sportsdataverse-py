@@ -58,17 +58,17 @@ def _rel(curve: pl.DataFrame, age: float) -> float:
 
 @overload
 def wnba_rookie_projection(
-    draft_year: "int | list[int]", *, return_as_pandas: Literal[False] = False
+    draft_year: int | list[int], *, return_as_pandas: Literal[False] = False
 ) -> pl.DataFrame: ...
 
 
 @overload
-def wnba_rookie_projection(draft_year: "int | list[int]", *, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+def wnba_rookie_projection(draft_year: int | list[int], *, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
 
 
 def wnba_rookie_projection(
-    draft_year: "int | list[int]", *, return_as_pandas: bool = False
-) -> "pl.DataFrame | pd.DataFrame":
+    draft_year: int | list[int], *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA rookie/sophomore projection -- composes the WNBA draft/aging/availability pieces.
 
     Args:

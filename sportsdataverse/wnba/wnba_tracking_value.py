@@ -8,7 +8,8 @@ G-League needs no shim -- call the nba core function with ``league_id="20"``.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Callable, Optional, Union
+from typing import TYPE_CHECKING
+from collections.abc import Callable
 
 import polars as pl
 
@@ -28,15 +29,15 @@ __all__ = [
 
 
 def wnba_tracking_reb_oe(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "10",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA rebounding-over-expected (``league_id="10"`` by-reference shim).
 
     See :func:`sportsdataverse.nba.nba_tracking_value.nba_tracking_reb_oe`
@@ -81,18 +82,18 @@ def wnba_tracking_reb_oe(
 
 
 def wnba_tracking_pass_value(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "10",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     fetch_potential_assists: bool = False,
     max_players: int = 0,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-    _pass_get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+    _pass_get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA expected-assists / passer value (``league_id="10"`` by-reference shim).
 
     See :func:`sportsdataverse.nba.nba_tracking_value.nba_tracking_pass_value`
@@ -145,15 +146,15 @@ def wnba_tracking_pass_value(
 
 
 def wnba_tracking_drive_value(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "10",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA drive value + rim-pressure (``league_id="10"`` by-reference shim).
 
     See :func:`sportsdataverse.nba.nba_tracking_value.nba_tracking_drive_value`
@@ -198,15 +199,15 @@ def wnba_tracking_drive_value(
 
 
 def wnba_tracking_shot_diet_value(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "10",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA catch-&-shoot vs pull-up points-over-expected (``league_id="10"``
     by-reference shim).
 
@@ -250,15 +251,15 @@ def wnba_tracking_shot_diet_value(
 
 
 def wnba_tracking_touch_value(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "10",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA touch / possession-time value (``league_id="10"`` by-reference shim).
 
     See :func:`sportsdataverse.nba.nba_tracking_value.nba_tracking_touch_value`
@@ -302,18 +303,18 @@ def wnba_tracking_touch_value(
 
 
 def wnba_tracking_rim_protect_value(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "10",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     source: str = "leaguedash",
     max_players: int = 0,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-    _defend_get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+    _defend_get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """WNBA rim-protection / shot-defend points-saved (``league_id="10"``
     by-reference shim).
 

@@ -47,7 +47,8 @@ from __future__ import annotations
 from xml.etree.ElementTree import ParseError
 
 import re
-from typing import Any, Dict, Iterable, List, Optional, Union
+from typing import Any, Union
+from collections.abc import Iterable
 
 import pandas as pd
 import polars as pl
@@ -77,7 +78,7 @@ PERIOD_SECONDS = 1200
 _S, _I, _F, _B = pl.String, pl.Int64, pl.Float64, pl.Boolean
 
 
-def _players_schema(n: int) -> Dict[str, Any]:
+def _players_schema(n: int) -> dict[str, Any]:
     return {
         f"onlajny_player{n}_id": _I,
         f"onlajny_player{n}_global_id": _I,
@@ -87,7 +88,7 @@ def _players_schema(n: int) -> Dict[str, Any]:
     }
 
 
-_PBP: Dict[str, Any] = {
+_PBP: dict[str, Any] = {
     "comment_id": _I,
     "sort_order": _I,
     "event_type": _S,
@@ -116,7 +117,7 @@ _PBP: Dict[str, Any] = {
     "written": _S,
     "last_change": _S,
 }
-_PBP_GOALS: Dict[str, Any] = {
+_PBP_GOALS: dict[str, Any] = {
     "comment_id": _I,
     "event_id": _I,
     "clock": _S,
@@ -135,8 +136,8 @@ _PBP_GOALS: Dict[str, Any] = {
     "onlajny_player_global_id": _I,
     "player_name": _S,
 }
-_PBP_MOBILE: Dict[str, Any] = {"comment_id": _I, "event_type": _S, "game_seconds": _I, "content": _S}
-_SHOTS: Dict[str, Any] = {
+_PBP_MOBILE: dict[str, Any] = {"comment_id": _I, "event_type": _S, "game_seconds": _I, "content": _S}
+_SHOTS: dict[str, Any] = {
     "hokejcz_game_id": _I,
     "game_date": _S,
     "hokejcz_home_team_id": _I,
@@ -161,7 +162,7 @@ _SHOTS: Dict[str, Any] = {
     "coordinate_y": _F,
     "real_date": _S,
 }
-_EVENTS: Dict[str, Any] = {
+_EVENTS: dict[str, Any] = {
     "start_date": _S,
     "team_side": _S,
     "team_name": _S,
@@ -170,7 +171,7 @@ _EVENTS: Dict[str, Any] = {
     "shots": _I,
     "shots_on_goal": _I,
 }
-_SCOREBOARD: Dict[str, Any] = {
+_SCOREBOARD: dict[str, Any] = {
     "league_id": _I,
     "league_name": _S,
     "hokejcz_game_id": _I,
@@ -195,10 +196,10 @@ _SCOREBOARD: Dict[str, Any] = {
     "away_team_code": _S,
     "stream_url": _S,
 }
-_GAME_IDS: Dict[str, Any] = {"hokejcz_game_id": _I, "key": _S, "last_modified": _S, "size": _I}
+_GAME_IDS: dict[str, Any] = {"hokejcz_game_id": _I, "key": _S, "last_modified": _S, "size": _I}
 
 #: Every shaper's documented schema, keyed by its parser's name.
-ELH_SCHEMAS: Dict[str, Dict[str, Any]] = {
+ELH_SCHEMAS: dict[str, dict[str, Any]] = {
     "parse_elh_pbp": _PBP,
     "parse_elh_pbp_goals": _PBP_GOALS,
     "parse_elh_pbp_mobile": _PBP_MOBILE,
@@ -218,7 +219,7 @@ _SIDES = (("home", "home"), ("visitor", "away"))
 # ---------------------------------------------------------------- cell helpers
 
 
-def _int(value: Any) -> Optional[int]:
+def _int(value: Any) -> int | None:
     """An integer from an int, an integral float or a numeric string; else None (never raises)."""
     if isinstance(value, bool):
         return None
@@ -231,13 +232,13 @@ def _int(value: Any) -> Optional[int]:
     return None
 
 
-def _id(value: Any) -> Optional[int]:
+def _id(value: Any) -> int | None:
     """An id; the feed's ``0`` placeholder (an unused player slot) is null."""
     out = _int(value)
     return out or None
 
 
-def _float(value: Any) -> Optional[float]:
+def _float(value: Any) -> float | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
@@ -250,42 +251,42 @@ def _float(value: Any) -> Optional[float]:
     return None
 
 
-def _str(value: Any) -> Optional[str]:
+def _str(value: Any) -> str | None:
     """A non-empty string, else None (the XML converter writes an absent value as ``""`` or ``[]``)."""
     return value if isinstance(value, str) and value != "" else None
 
 
-def _dict(value: Any) -> Dict[str, Any]:
+def _dict(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _attrs(node: Any) -> Dict[str, Any]:
+def _attrs(node: Any) -> dict[str, Any]:
     return _dict(_dict(node).get("@attributes"))
 
 
-def _many(value: Any) -> List[Any]:
+def _many(value: Any) -> list[Any]:
     """XML-to-JSON children: a lone element is an object, repeated ones an array."""
     if isinstance(value, dict):
         return [value] if value else []
     return value if isinstance(value, list) else []
 
 
-def _clock_seconds(clock: Optional[str]) -> Optional[int]:
+def _clock_seconds(clock: str | None) -> int | None:
     match = _CLOCK.fullmatch(clock or "")
     return int(match.group(1)) * 60 + int(match.group(2)) if match else None
 
 
-def _period(seconds: Optional[int]) -> Optional[int]:
+def _period(seconds: int | None) -> int | None:
     """Period of an elapsed-clock second (20-minute periods; ``20:00`` closes the first)."""
     return None if seconds is None else max(seconds - 1, 0) // PERIOD_SECONDS + 1
 
 
-def _frame(rows: List[Dict[str, Any]], schema: Dict[str, Any], return_as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: bool) -> Frame:
     df = pl.DataFrame(rows, schema=schema, orient="row") if rows else pl.DataFrame(schema=schema)
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _numbered(node: Dict[str, Any], stem: str) -> List[tuple]:
+def _numbered(node: dict[str, Any], stem: str) -> list[tuple]:
     """``[(n, child)]`` for the numbered children ``<stem>1``, ``<stem>2``, ... in number order."""
     out = []
     for key, child in node.items():
@@ -297,18 +298,18 @@ def _numbered(node: Dict[str, Any], stem: str) -> List[tuple]:
 # ---------------------------------------------------------------- play-by-play
 
 
-def _comments(raw: Any) -> List[Dict[str, Any]]:
+def _comments(raw: Any) -> list[dict[str, Any]]:
     return [c for c in _many(_dict(_dict(raw).get("comments")).get("comment")) if isinstance(c, dict)]
 
 
-def _clock_and_phase(entry: Dict[str, Any]) -> tuple:
+def _clock_and_phase(entry: dict[str, Any]) -> tuple:
     time = entry.get("time")
     if isinstance(time, str):
         return _str(time), None
     return None, _str(_attrs(time).get("period"))
 
 
-def _penalty(player: Dict[str, Any]) -> tuple:
+def _penalty(player: dict[str, Any]) -> tuple:
     """``(minutes, offense)`` of a penalized player; two penalties are summed / comma-joined."""
     pens = [_attrs(p) for p in _many(_dict(player.get("penalties")).get("penalty"))]
     if not pens:
@@ -319,14 +320,14 @@ def _penalty(player: Dict[str, Any]) -> tuple:
     return total, ",".join(offenses) or None
 
 
-def _pbp_row(entry: Dict[str, Any]) -> Dict[str, Any]:
+def _pbp_row(entry: dict[str, Any]) -> dict[str, Any]:
     a = _attrs(entry)
     clock, phase = _clock_and_phase(entry)
     seconds = _clock_seconds(clock)
     details = _dict(entry.get("details"))
     detail = _dict(details.get("detail"))
     team = _attrs(detail.get("opponent"))
-    row: Dict[str, Any] = {
+    row: dict[str, Any] = {
         "comment_id": _id(a.get("id")),
         "sort_order": _int(a.get("order")),
         "event_type": _str(a.get("label")),
@@ -370,7 +371,7 @@ def _pbp_row(entry: Dict[str, Any]) -> Dict[str, Any]:
     return row
 
 
-def _sorted(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _sorted(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Chronological: ascending ``sort_order`` (the file is newest first); unsortable rows last, in file order."""
     keyed = [(r["sort_order"] is None, r["sort_order"] or 0, i, r) for i, r in enumerate(rows)]
     return [r for *_k, r in sorted(keyed, key=lambda t: t[:3])]
@@ -445,7 +446,7 @@ def parse_elh_pbp_goals(raw: Any, *, return_as_pandas: bool = False) -> Frame:
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for entry in _sorted([dict(_pbp_row(c), _entry=c) for c in _comments(raw)]):
         if entry["event_type"] != "goal":
             continue
@@ -661,7 +662,7 @@ def parse_elh_events(raw: Any, *, return_as_pandas: bool = False) -> Frame:
 # ---------------------------------------------------------------- scoreboard / listing
 
 
-def _iso_date(dmy: Any) -> Optional[Any]:
+def _iso_date(dmy: Any) -> Any | None:
     import datetime as _dt
 
     match = _DMY.fullmatch(dmy) if isinstance(dmy, str) else None
@@ -673,9 +674,7 @@ def _iso_date(dmy: Any) -> Optional[Any]:
         return None
 
 
-def parse_elh_scoreboard(
-    raw: Any, *, league_id: Optional[int] = ELH_LEAGUE_ID, return_as_pandas: bool = False
-) -> Frame:
+def parse_elh_scoreboard(raw: Any, *, league_id: int | None = ELH_LEAGUE_ID, return_as_pandas: bool = False) -> Frame:
     """One row per game on a scoreboard day (``scoreboard/{date}.json``), with both id spaces.
 
     The scoreboard is the only place hokej.cz ids meet onlajny ids: each game carries
@@ -715,7 +714,7 @@ def parse_elh_scoreboard(
         for g in _many(_dict(league).get("matches")):
             if not isinstance(g, dict):
                 continue
-            row: Dict[str, Any] = {
+            row: dict[str, Any] = {
                 "league_id": lid,
                 "league_name": _str(_dict(league).get("league_name")),
                 "hokejcz_game_id": _id(g.get("hokejcz_id")),
@@ -745,7 +744,7 @@ def parse_elh_scoreboard(
     return _frame(rows, _SCOREBOARD, return_as_pandas)
 
 
-def _listing_contents(text: str) -> List[Dict[str, Any]]:
+def _listing_contents(text: str) -> list[dict[str, Any]]:
     try:
         from defusedxml.ElementTree import fromstring  # entity-expansion safe, when installed
     except ImportError:  # pragma: no cover - defusedxml ships with the dev environment

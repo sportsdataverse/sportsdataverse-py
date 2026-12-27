@@ -42,7 +42,7 @@ pbpstats' own ``live`` provider on the same game.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -74,7 +74,7 @@ _BLOCK_STEAL_WINDOW = 6
 # actionType strings. NOTE: ``"period"`` always maps to ``"12"`` here (period
 # *start*); the period-*end* -> ``"13"`` override is applied at assembly time
 # (Task 3) based on ``sub_type == "end"``, not in this table.
-_EVENT_TYPE_MAP: Dict[str, str] = {
+_EVENT_TYPE_MAP: dict[str, str] = {
     "period": "12",
     "Jump Ball": "10",
     "Made Shot": "1",
@@ -109,7 +109,7 @@ _EVENT_TYPE_MAP: Dict[str, str] = {
 # EVENTMSGACTIONTYPE of the closest existing sibling subtype and is called
 # out inline. Extend these tables as new subTypes are observed in future
 # captures -- they are not claimed to be exhaustive of the NBA API surface.
-_ACTION_TYPE_MAPS: Dict[str, Dict[str, str]] = {
+_ACTION_TYPE_MAPS: dict[str, dict[str, str]] = {
     "shot": {
         "Jump Shot": "1",
         "Hook Shot": "3",
@@ -275,7 +275,7 @@ _ACTION_TYPE_MAPS: Dict[str, Dict[str, str]] = {
 }
 
 
-def _build_roster(box_v3: Optional[dict]) -> Dict[int, dict]:
+def _build_roster(box_v3: dict | None) -> dict[int, dict]:
     """Build a per-``person_id`` roster lookup from a v3 boxscore payload.
 
     Ports hoopR's ``.build_player_roster`` -- iterates
@@ -293,7 +293,7 @@ def _build_roster(box_v3: Optional[dict]) -> Dict[int, dict]:
         missing input (never raises).
     """
     bst = (box_v3 or {}).get("boxScoreTraditional") or {}
-    roster: Dict[int, dict] = {}
+    roster: dict[int, dict] = {}
     for side in ("homeTeam", "awayTeam"):
         team = bst.get(side) or {}
         team_id = team.get("teamId")
@@ -321,7 +321,7 @@ def _build_roster(box_v3: Optional[dict]) -> Dict[int, dict]:
     return roster
 
 
-def _lookup_player(name: Optional[str], roster: Dict[int, dict]) -> Optional[int]:
+def _lookup_player(name: str | None, roster: dict[int, dict]) -> int | None:
     """Resolve a player name extracted from a v3 description to a ``person_id``.
 
     4-tier resolution, ported from hoopR's ``.lookup_player``, in order:
@@ -387,7 +387,7 @@ def _lookup_player(name: Optional[str], roster: Dict[int, dict]) -> Optional[int
     return None
 
 
-def _extract_secondary_players(actions: List[dict], roster: Dict[int, dict]) -> Dict[int, dict]:
+def _extract_secondary_players(actions: list[dict], roster: dict[int, dict]) -> dict[int, dict]:
     """Recover v2 ``player2_id``/``player3_id`` from v3 ``playbyplayv3`` actions.
 
     The v3 feed drops the secondary participants (assist/block/steal/sub-in/
@@ -440,9 +440,9 @@ def _extract_secondary_players(actions: List[dict], roster: Dict[int, dict]) -> 
         one extraction rule fire are present; each present dict carries
         only the key(s) that rule set.
     """
-    result: Dict[int, dict] = {}
+    result: dict[int, dict] = {}
 
-    def _record(action_number: Optional[int], key: str, value: Optional[int]) -> None:
+    def _record(action_number: int | None, key: str, value: int | None) -> None:
         if action_number is None:
             return
         result.setdefault(action_number, {})[key] = value
@@ -525,7 +525,7 @@ _CLOCK_PATTERN = r"PT([0-9]+)M([0-9.]+)S"
 # present here (Substitution, Jump Ball, Rebound, period/Game/Ejection/
 # Instant Replay/Stoppage, or any unrecognized value) always resolve to "0",
 # mirroring hoopR's ``vapply`` switch (R 682-702).
-_EVENT_ACTION_TYPE_FAMILY: Dict[str, str] = {
+_EVENT_ACTION_TYPE_FAMILY: dict[str, str] = {
     "Made Shot": "shot",
     "Missed Shot": "shot",
     "Free Throw": "ft",
@@ -539,7 +539,7 @@ _EVENT_ACTION_TYPE_FAMILY: Dict[str, str] = {
 # real frame's columns and to build the empty/malformed-input zero-row frame.
 # Per-event columns first, then the v3 passthrough columns, matching the
 # design spec's "v2 output schema" section verbatim.
-_V2_SCHEMA: Dict[str, Any] = {
+_V2_SCHEMA: dict[str, Any] = {
     "game_id": pl.Utf8,
     "event_num": pl.Utf8,
     "event_type": pl.Utf8,
@@ -603,7 +603,7 @@ _V2_SCHEMA: Dict[str, Any] = {
     "action_id": pl.Int64,
 }
 
-_V2_COLUMNS: List[str] = list(_V2_SCHEMA.keys())
+_V2_COLUMNS: list[str] = list(_V2_SCHEMA.keys())
 
 
 def _event_action_type(action_type: str, sub_type: str) -> str:
@@ -624,6 +624,29 @@ def _event_action_type(action_type: str, sub_type: str) -> str:
     return _ACTION_TYPE_MAPS[family].get(sub_type, "0")
 
 
+def _classify_events(df: pl.DataFrame, kept: list[dict]) -> pl.DataFrame:
+    """Attach hoopR's event codes in retained action order, independent of player attribution."""
+    # event_num / event_type (R 671-676, 713-714)
+    df = df.with_columns(
+        pl.col("action_number").cast(pl.Utf8).alias("event_num"),
+        pl.col("action_type").replace_strict(_EVENT_TYPE_MAP, default="0").alias("event_type"),
+    )
+    df = df.with_columns(
+        pl.when((pl.col("action_type") == "period") & (pl.col("sub_type") == "end"))
+        .then(pl.lit("13"))
+        .otherwise(pl.col("event_type"))
+        .alias("event_type")
+    )
+
+    # event_action_type (R 678-702) -- per-row family+subType lookup, mirroring
+    # hoopR's own per-row `vapply` (not a vectorizable dplyr expression).
+    event_action_types: list[str] = [
+        _event_action_type((action.get("actionType") or "").strip(), (action.get("subType") or "").strip())
+        for action in kept
+    ]
+    return df.with_columns(pl.Series("event_action_type", event_action_types, dtype=pl.Utf8))
+
+
 def _is_dropped_block_steal(action: dict) -> bool:
     """True for a standalone block/steal row consolidated into its parent (R 361-419).
 
@@ -639,11 +662,11 @@ def _is_dropped_block_steal(action: dict) -> bool:
 
 
 def _secondary_fields(
-    action_number: Optional[int],
+    action_number: int | None,
     key: str,
-    secondary: Dict[int, dict],
-    roster: Dict[int, dict],
-) -> Tuple[Optional[str], Optional[str], Optional[str], Optional[str], Optional[str], Optional[str]]:
+    secondary: dict[int, dict],
+    roster: dict[int, dict],
+) -> tuple[str | None, str | None, str | None, str | None, str | None, str | None]:
     """Enrich a Task 2 ``player2_id``/``player3_id`` with roster name + team fields.
 
     **The deliberate divergence from hoopR**: hoopR re-resolves block/steal
@@ -663,9 +686,8 @@ def _secondary_fields(
 
     Returns:
         ``(id_str, name, team_id_str, team_city, team_nickname,
-        team_tricode)``. All ``None`` when there is no secondary player for
-        this action/slot, or when the id has no roster entry (only
-        ``id_str`` is then populated).
+        team_tricode)``. An absent participant yields all nulls. An id
+        missing from the roster still populates ``id_str`` alone.
     """
     if action_number is None:
         return (None, None, None, None, None, None)
@@ -681,12 +703,24 @@ def _secondary_fields(
     return (id_str, info.get("full_name"), team_id_str, info.get("city"), info.get("nickname"), info.get("tricode"))
 
 
+def _secondary_columns(kept: list[dict], secondary: dict[int, dict], roster: dict[int, dict]) -> list[pl.Series]:
+    """Map each retained action to both secondary slots in event order, including team-only rows."""
+    suffixes = ("id", "name", "team_id", "team_city", "team_nickname", "team_abbreviation")
+    columns = []
+    for slot in ("player2", "player3"):
+        key = f"{slot}_id"
+        schema = {f"{slot}_{suffix}": pl.Utf8 for suffix in suffixes}
+        rows = [_secondary_fields(action.get("actionNumber"), key, secondary, roster) for action in kept]
+        columns.extend(pl.DataFrame(rows, schema=schema, orient="row").get_columns())
+    return columns
+
+
 def _empty_v2_frame() -> pl.DataFrame:
     """Zero-row frame carrying the full documented v2 schema (never raises on empty input)."""
     return pl.DataFrame(schema=_V2_SCHEMA)
 
 
-def _finish(df: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:
+def _finish(df: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """Return ``df`` as-is, or converted to pandas when requested."""
     if return_as_pandas:
         return _as_pandas(df)
@@ -698,7 +732,7 @@ def nba_v3_to_v2_pbp(
     box_v3: dict,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Convert a v3 ``playbyplayv3`` payload into the full v2-schema pbp frame.
 
     Ports hoopR's ``.v3_to_v2_format()`` (``R/nba_stats_pbp.R`` lines
@@ -771,7 +805,7 @@ def nba_v3_to_v2_pbp(
     """
     game = (pbp_v3 or {}).get("game") or {}
     game_id = game.get("gameId") or (pbp_v3 or {}).get("gameId")
-    actions: List[dict] = game.get("actions") or []
+    actions: list[dict] = game.get("actions") or []
 
     roster = _build_roster(box_v3)
     secondary = _extract_secondary_players(actions, roster)
@@ -784,7 +818,7 @@ def nba_v3_to_v2_pbp(
     df = pl.DataFrame(kept, infer_schema_length=None)
     df = df.rename({column: underscore(column) for column in df.columns})
 
-    game_id_str: Optional[str] = str(game_id) if game_id is not None else None
+    game_id_str: str | None = str(game_id) if game_id is not None else None
     df = df.with_columns(
         pl.lit(game_id_str, dtype=pl.Utf8).alias("game_id"),
         pl.col("action_number").cast(pl.Int64),
@@ -812,25 +846,7 @@ def nba_v3_to_v2_pbp(
         pl.col("score_away").cast(pl.Utf8),
     )
 
-    # event_num / event_type (R 671-676, 713-714)
-    df = df.with_columns(
-        pl.col("action_number").cast(pl.Utf8).alias("event_num"),
-        pl.col("action_type").replace_strict(_EVENT_TYPE_MAP, default="0").alias("event_type"),
-    )
-    df = df.with_columns(
-        pl.when((pl.col("action_type") == "period") & (pl.col("sub_type") == "end"))
-        .then(pl.lit("13"))
-        .otherwise(pl.col("event_type"))
-        .alias("event_type")
-    )
-
-    # event_action_type (R 678-702) -- per-row family+subType lookup, mirroring
-    # hoopR's own per-row `vapply` (not a vectorizable dplyr expression).
-    event_action_types: List[str] = [
-        _event_action_type((action.get("actionType") or "").strip(), (action.get("subType") or "").strip())
-        for action in kept
-    ]
-    df = df.with_columns(pl.Series("event_action_type", event_action_types, dtype=pl.Utf8))
+    df = _classify_events(df, kept)
 
     # Descriptions split by location (R 664-669). NOTE: `location` was already
     # cast + `.fill_null("")` above (see the with_columns block that builds
@@ -870,51 +886,7 @@ def nba_v3_to_v2_pbp(
         pl.lit(None, dtype=pl.Utf8).alias("person3type"),
     )
 
-    # player2 / player3: id straight from Task 2's extraction, enriched via
-    # roster BY ID -- never re-resolved by name (the deliberate divergence).
-    p2_id: List[Optional[str]] = []
-    p2_name: List[Optional[str]] = []
-    p2_team_id: List[Optional[str]] = []
-    p2_city: List[Optional[str]] = []
-    p2_nick: List[Optional[str]] = []
-    p2_abbr: List[Optional[str]] = []
-    p3_id: List[Optional[str]] = []
-    p3_name: List[Optional[str]] = []
-    p3_team_id: List[Optional[str]] = []
-    p3_city: List[Optional[str]] = []
-    p3_nick: List[Optional[str]] = []
-    p3_abbr: List[Optional[str]] = []
-    for action in kept:
-        action_number = action.get("actionNumber")
-        i2, n2, t2, c2, k2, a2 = _secondary_fields(action_number, "player2_id", secondary, roster)
-        p2_id.append(i2)
-        p2_name.append(n2)
-        p2_team_id.append(t2)
-        p2_city.append(c2)
-        p2_nick.append(k2)
-        p2_abbr.append(a2)
-        i3, n3, t3, c3, k3, a3 = _secondary_fields(action_number, "player3_id", secondary, roster)
-        p3_id.append(i3)
-        p3_name.append(n3)
-        p3_team_id.append(t3)
-        p3_city.append(c3)
-        p3_nick.append(k3)
-        p3_abbr.append(a3)
-
-    df = df.with_columns(
-        pl.Series("player2_id", p2_id, dtype=pl.Utf8),
-        pl.Series("player2_name", p2_name, dtype=pl.Utf8),
-        pl.Series("player2_team_id", p2_team_id, dtype=pl.Utf8),
-        pl.Series("player2_team_city", p2_city, dtype=pl.Utf8),
-        pl.Series("player2_team_nickname", p2_nick, dtype=pl.Utf8),
-        pl.Series("player2_team_abbreviation", p2_abbr, dtype=pl.Utf8),
-        pl.Series("player3_id", p3_id, dtype=pl.Utf8),
-        pl.Series("player3_name", p3_name, dtype=pl.Utf8),
-        pl.Series("player3_team_id", p3_team_id, dtype=pl.Utf8),
-        pl.Series("player3_team_city", p3_city, dtype=pl.Utf8),
-        pl.Series("player3_team_nickname", p3_nick, dtype=pl.Utf8),
-        pl.Series("player3_team_abbreviation", p3_abbr, dtype=pl.Utf8),
-    )
+    df = df.with_columns(_secondary_columns(kept, secondary, roster))
 
     # video_available_flag = str(video_available).
     df = df.with_columns(pl.col("video_available").cast(pl.Utf8).alias("video_available_flag"))
@@ -1005,7 +977,7 @@ def nba_v3_to_v2_pbp(
 # PLAYER{2,3}_TEAM_* / PERSON{1,2,3}TYPE columns a v2 ``playbyplayv2`` payload
 # conventionally carries (pbpstats' base class does not read every one of
 # these, but downstream consumers of a "real" v2 feed may).
-_PBPSTATS_RENAME_MAP: Dict[str, str] = {
+_PBPSTATS_RENAME_MAP: dict[str, str] = {
     "game_id": "GAME_ID",
     "event_num": "EVENTNUM",
     "event_type": "EVENTMSGTYPE",
@@ -1044,7 +1016,7 @@ _PBPSTATS_RENAME_MAP: Dict[str, str] = {
 
 # The UPPERCASE key order used for both the per-row dicts (informationally)
 # and the envelope's ``headers`` / ``rowSet`` column order.
-_PBPSTATS_HEADERS: List[str] = list(_PBPSTATS_RENAME_MAP.values())
+_PBPSTATS_HEADERS: list[str] = list(_PBPSTATS_RENAME_MAP.values())
 
 # Columns pbpstats expects as Python ``int`` (verified against
 # ``StatsEnhancedPbpItem.__init__``'s ``KEY_ATTR_MAPPER`` + the jump-ball
@@ -1052,7 +1024,7 @@ _PBPSTATS_HEADERS: List[str] = list(_PBPSTATS_RENAME_MAP.values())
 # siblings a real v2 payload always ships as ints). A null/empty id casts to
 # ``0`` -- pbpstats' own convention for "no player"
 # (``if ... self.player2_id == 0: delattr(self, "player2_id")``).
-_PBPSTATS_INT_COLUMNS: Tuple[str, ...] = (
+_PBPSTATS_INT_COLUMNS: tuple[str, ...] = (
     "EVENTNUM",
     "EVENTMSGTYPE",
     "EVENTMSGACTIONTYPE",
@@ -1083,7 +1055,7 @@ _PBPSTATS_INT_COLUMNS: Tuple[str, ...] = (
 # ": " into the reconstructed ``.description``. Sending `None` instead lets
 # pbpstats' single-description fallback (home-only / visitor-only /
 # neutral-only) fire as intended.
-_PBPSTATS_EMPTY_STRING_COLUMNS: Tuple[str, ...] = (
+_PBPSTATS_EMPTY_STRING_COLUMNS: tuple[str, ...] = (
     "SCORE",
     "SCOREMARGIN",
 )
@@ -1102,7 +1074,7 @@ _PBPSTATS_EMPTY_STRING_COLUMNS: Tuple[str, ...] = (
 # "PACERS Rebound" team rebound with v3 ``teamId=0`` / ``personId=<team
 # id>``). So a parsed-zero ``PLAYER1_TEAM_ID`` becomes ``None`` here instead
 # of ``0`` -- no real NBA team id is ever ``0``, so this is unambiguous.
-_PBPSTATS_NULLABLE_TEAM_ID_COLUMNS: Tuple[str, ...] = ("PLAYER1_TEAM_ID",)
+_PBPSTATS_NULLABLE_TEAM_ID_COLUMNS: tuple[str, ...] = ("PLAYER1_TEAM_ID",)
 
 
 def _pbpstats_int(value: Any, default: int = 0) -> int:
@@ -1143,7 +1115,7 @@ def _pbpstats_int(value: Any, default: int = 0) -> int:
             return default
 
 
-def _to_pbpstats_stats_nba_rows(v2_df: pl.DataFrame) -> List[Dict[str, Any]]:
+def _to_pbpstats_stats_nba_rows(v2_df: pl.DataFrame) -> list[dict[str, Any]]:
     """Rename an ``nba_v3_to_v2_pbp`` frame into pbpstats' UPPERCASE ``stats_nba`` shape.
 
     Applies :data:`_PBPSTATS_RENAME_MAP` (snake_case v2 column -> UPPERCASE
@@ -1183,9 +1155,9 @@ def _to_pbpstats_stats_nba_rows(v2_df: pl.DataFrame) -> List[Dict[str, Any]]:
             print(rows[0]["EVENTMSGTYPE"], type(rows[0]["EVENTMSGTYPE"]))
     """
     source_columns = list(_PBPSTATS_RENAME_MAP.keys())
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for record in v2_df.select(source_columns).iter_rows(named=True):
-        row: Dict[str, Any] = {}
+        row: dict[str, Any] = {}
         for source_column, target_column in _PBPSTATS_RENAME_MAP.items():
             value = record[source_column]
             if target_column in _PBPSTATS_NULLABLE_TEAM_ID_COLUMNS:
@@ -1201,7 +1173,7 @@ def _to_pbpstats_stats_nba_rows(v2_df: pl.DataFrame) -> List[Dict[str, Any]]:
     return rows
 
 
-def _to_pbpstats_stats_nba_envelope(v2_df: pl.DataFrame, game_id: str) -> Dict[str, Any]:
+def _to_pbpstats_stats_nba_envelope(v2_df: pl.DataFrame, game_id: str) -> dict[str, Any]:
     """Wrap :func:`_to_pbpstats_stats_nba_rows` in the ``resultSets`` envelope pbpstats reads from disk.
 
     Matches the exact shape ``pbpstats.data_loader.stats_nba.base.

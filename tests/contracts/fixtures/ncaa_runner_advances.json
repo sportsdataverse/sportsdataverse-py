@@ -1,0 +1,40 @@
+[
+  {
+    "contest_id": "6500153",
+    "play_number": 41,
+    "batting": "Jacksonville",
+    "batter": "Pomper,Griffin",
+    "play_type": "walk",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Pomper,Griffin walked (3-0 BBBB)3a Pomper,Griffin stole second base, advanced to third base on an error by Gonzalez,Anthony (E2)."
+  },
+  {
+    "contest_id": "6500153",
+    "play_number": 42,
+    "batting": "Jacksonville",
+    "batter": "Walter,Cade",
+    "play_type": "strikeout",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Walter,Cade struck out swinging (1-2 BKKS)3a Pomper,Griffin stole second base, advanced to third base on a throwing error by Gonzalez,Anthony (E2)."
+  },
+  {
+    "contest_id": "6524647",
+    "play_number": 77,
+    "batting": "Fresno St.",
+    "batter": "Young,Austin",
+    "play_type": "stolen_base",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 1,
+    "scoring_runners": [
+      "Rodriguez,BJ"
+    ],
+    "description": "Young,Austin stole first base, advanced to second base on an error by Kwon, (E4)3a Rodriguez,BJ stole home, scored."
+  }
+]

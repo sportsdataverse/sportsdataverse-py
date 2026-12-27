@@ -8,7 +8,7 @@ description: "Soccer (all) — additional Python functions — Wyscout open even
 
 ### soccer_wyscout_minutes {#soccer_wyscout_minutes}
 
-`soccer_wyscout_minutes(matches: 'Iterable[Mapping[str, Any]]', actions: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`soccer_wyscout_minutes(matches: 'Iterable[Mapping[str, Any]]', actions: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Minutes each player played in the open Wyscout matches, stoppage time included.
 
@@ -47,7 +47,7 @@ minutes.group_by("player_id").agg(pl.col("minutes_played").sum())
 
 ### soccer_wyscout_spadl {#soccer_wyscout_spadl}
 
-`soccer_wyscout_spadl(events: 'Iterable[Mapping[str, Any]]', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`soccer_wyscout_spadl(events: 'Iterable[Mapping[str, Any]]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Convert the open Wyscout events of one or more matches to SPADL actions.
 

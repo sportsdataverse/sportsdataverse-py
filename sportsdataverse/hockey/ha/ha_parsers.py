@@ -69,7 +69,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, Union
 
 import pandas as pd
 import polars as pl
@@ -185,7 +186,12 @@ _INT_COLS = frozenset(
 _OBJECT_KEYS = frozenset({"headshots", "logo", "logos", "team", "player", "Assist1", "Assist2"})
 _BOOL_COLS = frozenset({"is_penalty_shot", "is_played", "is_entering", "is_completed", "is_rookie"})
 _SIDES = (("home", "home_team"), ("away", "away_team"))
-_SCHEMA_TYPES = {"integer": pl.Int64, "numeric": pl.Float64, "logical": pl.Boolean, "character": pl.String}
+_SCHEMA_TYPES: dict[str, type[pl.DataType]] = {
+    "integer": pl.Int64,
+    "numeric": pl.Float64,
+    "logical": pl.Boolean,
+    "character": pl.String,
+}
 #: Separators a head count may carry (``1 386``, ``1,386``, ``1.386``); blanks become null.
 _COUNT_NOISE = r"[\s,.'\u00a0\u202f]"
 
@@ -197,9 +203,9 @@ def _col(name: str) -> str:
     return underscore(name).replace("stat_net", "statnet")
 
 
-def _flatten(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
+def _flatten(obj: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     """One flat row: nested objects as ``<parent>_<child>``, a ``logo`` as its url, lists as JSON."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for key, value in obj.items():
         if key == _REQUEST:
             continue
@@ -217,7 +223,7 @@ def _flatten(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
     return out
 
 
-def _request(obj: Any) -> Dict[str, Any]:
+def _request(obj: Any) -> dict[str, Any]:
     req = obj.get(_REQUEST) if isinstance(obj, dict) else None
     return dict(req) if isinstance(req, dict) else {}
 
@@ -226,11 +232,11 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _list(value: Any) -> List[Dict[str, Any]]:
+def _list(value: Any) -> list[dict[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
-def _rows(raw: Any) -> List[Dict[str, Any]]:
+def _rows(raw: Any) -> list[dict[str, Any]]:
     if isinstance(raw, list):
         return _list(raw)
     if not isinstance(raw, dict) or not raw:
@@ -242,28 +248,28 @@ def _rows(raw: Any) -> List[Dict[str, Any]]:
     return [body] if body else []
 
 
-def _rename(row: Dict[str, Any], names: Mapping[str, str]) -> Dict[str, Any]:
+def _rename(row: dict[str, Any], names: Mapping[str, str]) -> dict[str, Any]:
     return {names.get(k, k): v for k, v in row.items()}
 
 
-def _stamp(row: Dict[str, Any], req: Mapping[str, Any]) -> Dict[str, Any]:
+def _stamp(row: dict[str, Any], req: Mapping[str, Any]) -> dict[str, Any]:
     """Request keys first, never overriding the body."""
     return {**{k: v for k, v in req.items() if k not in row}, **row}
 
 
-def _dtype_for(col: str) -> Any:
+def _dtype_for(col: str) -> type[pl.DataType]:
     """The dtype of a column: its returns-schema type, else by name alone."""
     if col in DTYPES:
         return _SCHEMA_TYPES[DTYPES[col]]
     if _STR_ID.search(col) and not col.endswith("player_statnet_id"):
-        return pl.String
+        return _SCHEMA_TYPES["character"]
     if _INT_ID.search(col) or col in _INT_COLS:
-        return pl.Int64
+        return _SCHEMA_TYPES["integer"]
     if _FLOAT_COL.search(col):
-        return pl.Float64
+        return _SCHEMA_TYPES["numeric"]
     if col in _BOOL_COLS:
-        return pl.Boolean
-    return pl.String
+        return _SCHEMA_TYPES["logical"]
+    return _SCHEMA_TYPES["character"]
 
 
 def _number(expr: pl.Expr, dtype: Any) -> pl.Expr:
@@ -304,7 +310,7 @@ def _frame(rows: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
     return _typed(df)
 
 
-def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas: bool) -> Frame:
+def _finish(df: pl.DataFrame, columns: Sequence[str] | None, return_as_pandas: bool) -> Frame:
     """Apply the documented columns: an empty frame keeps them, a missing one is added as nulls,
     and they lead in documented order (undocumented extras after), so frames concat."""
     if columns:
@@ -318,7 +324,7 @@ def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _table(raw: Any, names: Mapping[str, str], columns: Optional[Sequence[str]], return_as_pandas: bool) -> Frame:
+def _table(raw: Any, names: Mapping[str, str], columns: Sequence[str] | None, return_as_pandas: bool) -> Frame:
     req = _request(raw)
     rows = (_stamp(_rename(_flatten(r), names), req) for r in _rows(raw))
     return _finish(_frame(rows), columns, return_as_pandas)
@@ -331,7 +337,7 @@ _GENERIC = {"player": "player_name", "team": "team_statnet_id"}
 
 
 @_data_only
-def parse_ha(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ha(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Generic HockeyAllsvenskan body -> frame by the module's row rule.
 
     Serves the skater and goalkeeper tables (``results``): ``player`` becomes ``player_name``
@@ -363,7 +369,7 @@ def parse_ha(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequ
 
 
 @_data_only
-def parse_ha_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ha_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/api/all-time-teams-stats`` -> one row per team (``team_code`` is the display code).
 
     ``W`` / ``L`` are TOTALS including overtime and shootout results, so they become
@@ -393,7 +399,7 @@ def parse_ha_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: Op
     return _table(raw, {"w": "wins_total", "l": "losses_total"}, columns, return_as_pandas)
 
 
-def parse_ha_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ha_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A stats body's ``teams`` list -> the StatNet id <-> display code crosswalk, one row per team.
 
     Args:
@@ -425,7 +431,7 @@ def parse_ha_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optiona
 
 
 @_data_only
-def parse_ha_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ha_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/api/league-standings-all-time`` -> one row per team, every count as Int64.
 
     ``statNetClubLabel`` (the display code) is ``team_code``; the upstream ``teamCode`` mixes
@@ -468,11 +474,11 @@ def parse_ha_standings(raw: Any, *, return_as_pandas: bool = False, columns: Opt
 # --- games --------------------------------------------------------------------------------------
 
 
-def _games_row(game: Mapping[str, Any]) -> Dict[str, Any]:
+def _games_row(game: Mapping[str, Any]) -> dict[str, Any]:
     result = _obj(game.get("GameResult"))
     stats = _obj(game.get("GameStatistics"))
     decided = game.get("decided_in")
-    row: Dict[str, Any] = {
+    row: dict[str, Any] = {
         "date": game.get("Date"),
         "home_team_code": game.get("HomeTeam"),
         "away_team_code": game.get("AwayTeam"),
@@ -493,7 +499,7 @@ def _games_row(game: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 @_data_only
-def parse_ha_games(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ha_games(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/api/all-time-games-stats`` -> one row per game of the season, played or not.
 
     The season in progress lists every scheduled game. An unplayed one has ``decided_in == ""``,
@@ -529,7 +535,7 @@ def parse_ha_games(raw: Any, *, return_as_pandas: bool = False, columns: Optiona
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def _cms_game_row(game: Mapping[str, Any]) -> Dict[str, Any]:
+def _cms_game_row(game: Mapping[str, Any]) -> dict[str, Any]:
     row = _flatten(game)
     names = {"id": "game_cms_id", "document_id": "game_document_id", "season": "cms_season"}
     for side, _key in _SIDES:
@@ -541,7 +547,7 @@ def _cms_game_row(game: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 @_data_only
-def parse_ha_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ha_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """CMS game records (the schedule page's ``games``, ``/api/game``'s ``data``) -> one row per game.
 
     ``slug``, ``statnet_game_number``, ``home_statnet_id``, ``away_statnet_id`` and
@@ -579,7 +585,7 @@ def parse_ha_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Opti
 # --- play-by-play -------------------------------------------------------------------------------
 
 
-def parse_ha_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ha_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/api/play-by-play`` -> one row per event (Shot, Goal, Penalty, GoalkeeperEvent, Timeout).
 
     The body names no game, so ``statnet_game_number``, ``home_statnet_id`` and
@@ -623,7 +629,7 @@ def parse_ha_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[
 
 
 @_data_only
-def parse_ha_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ha_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/api/player-leaderboard`` -> one row per leader (the current season's top 25 of one metric).
 
     The only stats route with a player id: ``player_statnet_id`` (Int64, the StatNet player id).
@@ -654,7 +660,7 @@ def parse_ha_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Optio
 
 
 @_data_only
-def parse_ha_players(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ha_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/api/all-players`` -> one row per player of the CMS directory (one team per call).
 
     Ids are CMS ids (``player_cms_id``, ``player_document_id``, ``team_cms_id``), not StatNet

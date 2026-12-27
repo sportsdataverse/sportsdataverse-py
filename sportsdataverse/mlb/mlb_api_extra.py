@@ -45,7 +45,7 @@ __all__ = [
 
 def _get(
     path: str, params: _Mapping[str, object] | None = None, **kwargs: _Unpack[_DownloadOptionsWithHeaders]
-) -> Dict:
+) -> dict:
     """GET ``{_BASE}{path}`` as JSON.
 
     Strips ``None`` values from ``params`` before sending so caller wrappers can
@@ -65,19 +65,19 @@ def _get(
 
 
 def mlb_schedule(
-    date: Optional[str] = None,
-    start_date: Optional[str] = None,
-    end_date: Optional[str] = None,
-    team_id: Optional[int] = None,
-    opponent_id: Optional[int] = None,
-    season: Optional[Union[int, str]] = None,
+    date: str | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None,
+    team_id: int | None = None,
+    opponent_id: int | None = None,
+    season: int | str | None = None,
     sport_id: int | str | None = 1,
-    game_type: Optional[str] = None,
-    league_id: Optional[Union[int, str]] = None,
-    hydrate: Optional[str] = None,
-    fields: Optional[str] = None,
+    game_type: str | None = None,
+    league_id: int | str | None = None,
+    hydrate: str | None = None,
+    fields: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/schedule — schedule of games for a date, range, team, or season.
 
     Response: ``dates[].games[]``. ``sport_id`` is the level, or several separated by commas: 1 is MLB, 11 Triple-A,
@@ -116,12 +116,12 @@ def mlb_schedule(
 
 def mlb_pbp_live(
     game_pk: int,
-    language: Optional[str] = None,
-    timecode: Optional[str] = None,
-    hydrate: Optional[str] = None,
-    fields: Optional[str] = None,
+    language: str | None = None,
+    timecode: str | None = None,
+    hydrate: str | None = None,
+    fields: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1.1/game/{gamePk}/feed/live — live firehose (v1.1).
 
     Top-level keys: ``copyright, gamePk, link, metaData, gameData, liveData``.
@@ -156,7 +156,7 @@ def mlb_game_officials(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithParams],
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> pl.DataFrame | pd.DataFrame | dict:
     """GET /api/v1/game/{gamePk}/boxscore — the umpires who worked one game.
 
     One row per umpire, with the position worked. StatsAPI answers its own per-umpire game list
@@ -203,9 +203,9 @@ def mlb_game_officials(
 def mlb_pbp_diff(
     game_pk: int,
     start_timecode: str,
-    end_timecode: Optional[str] = None,
+    end_timecode: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/game/{gamePk}/feed/live/diffPatch — JSON-patch diff of the live feed.
 
     Replays of in-game state for low-bandwidth clients.
@@ -231,15 +231,15 @@ def mlb_pbp_diff(
 
 
 def mlb_teams(
-    season: Optional[Union[int, str]] = None,
+    season: int | str | None = None,
     sport_id: int = 1,
-    league_ids: Optional[Union[int, List[int], str]] = None,
-    active_status: Optional[str] = None,
-    all_star_statuses: Optional[str] = None,
-    hydrate: Optional[str] = None,
-    fields: Optional[str] = None,
+    league_ids: int | list[int] | str | None = None,
+    active_status: str | None = None,
+    all_star_statuses: str | None = None,
+    hydrate: str | None = None,
+    fields: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/teams — list teams. ``sport_id=1`` = MLB.
 
     Returns:
@@ -268,14 +268,14 @@ def mlb_teams(
 
 def mlb_team_stats(
     team_id: int,
-    season: Union[int, str],
+    season: int | str,
     stats: str = "season",
     group: str = "hitting",
-    sport_ids: Optional[Union[int, List[int]]] = None,
-    game_type: Optional[str] = None,
-    fields: Optional[str] = None,
+    sport_ids: int | list[int] | None = None,
+    game_type: str | None = None,
+    fields: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/teams/{teamId}/stats — team-level stats.
 
     ``stats``: ``season``, ``career``, ``yearByYear``, ``byMonth``, ``byDayOfWeek``, …
@@ -308,11 +308,11 @@ def mlb_team_stats(
 def mlb_team_leaders(
     team_id: int,
     leader_categories: str,
-    season: Optional[Union[int, str]] = None,
-    leader_game_types: Optional[str] = None,
+    season: int | str | None = None,
+    leader_game_types: str | None = None,
     limit: int = 10,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/teams/{teamId}/leaders — team leaders.
 
     ``leader_categories`` e.g. ``homeRuns``, ``battingAverage``, ``wins``,
@@ -344,13 +344,13 @@ def mlb_person_stats(
     person_id: int,
     stats: str,
     group: str = "hitting",
-    season: Optional[Union[int, str]] = None,
-    season_type: Optional[str] = None,
-    sport_ids: Optional[Union[int, List[int]]] = None,
-    game_type: Optional[str] = None,
-    fields: Optional[str] = None,
+    season: int | str | None = None,
+    season_type: str | None = None,
+    sport_ids: int | list[int] | None = None,
+    game_type: str | None = None,
+    fields: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/people/{personId}/stats — player aggregate stats.
 
     ``stats``: ``season``, ``career``, ``yearByYear``, ``vsTeam``, ``vsPlayer``,
@@ -382,14 +382,14 @@ def mlb_person_stats(
 
 
 def mlb_standings(
-    league_id: Union[int, str, List[int]] = "103,104",
-    season: Optional[Union[int, str]] = None,
-    date: Optional[str] = None,
-    standings_types: Optional[str] = None,
-    hydrate: Optional[str] = None,
-    fields: Optional[str] = None,
+    league_id: int | str | list[int] = "103,104",
+    season: int | str | None = None,
+    date: str | None = None,
+    standings_types: str | None = None,
+    hydrate: str | None = None,
+    fields: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/standings — league standings.
 
     ``league_id``: ``103`` AL, ``104`` NL (comma-separated for both, the default).
@@ -422,15 +422,15 @@ def mlb_standings(
 def mlb_stats(
     stats: str,
     group: str,
-    season: Optional[Union[int, str]] = None,
+    season: int | str | None = None,
     sport_id: int = 1,
-    league_id: Optional[Union[int, str]] = None,
-    team_id: Optional[int] = None,
-    player_pool: Optional[str] = None,
-    game_type: Optional[str] = None,
+    league_id: int | str | None = None,
+    team_id: int | None = None,
+    player_pool: str | None = None,
+    game_type: str | None = None,
     limit: int = 50,
     offset: int = 0,
-    fields: Optional[str] = None,
+    fields: str | None = None,
     position: str | None = None,
     sort_stat: str | None = None,
     order: str | None = None,
@@ -438,7 +438,7 @@ def mlb_stats(
     start_date: str | None = None,
     end_date: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/stats — generic stats query.
 
     ``stats`` selects the slice (``season``, ``career``, ``yearByYear``, …) and
@@ -488,10 +488,10 @@ def mlb_stats(
 
 def mlb_stats_leaders(
     leader_categories: str,
-    season: Optional[Union[int, str]] = None,
-    leader_game_types: Optional[str] = None,
-    stat_group: Optional[str] = None,
-    league_id: Optional[Union[int, str]] = None,
+    season: int | str | None = None,
+    leader_game_types: str | None = None,
+    stat_group: str | None = None,
+    league_id: int | str | None = None,
     sport_id: int = 1,
     limit: int = 10,
     player_pool: str | None = None,
@@ -501,7 +501,7 @@ def mlb_stats_leaders(
     start_date: str | None = None,
     end_date: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/stats/leaders — top-N leaders for a stat category.
 
     ``sport_id`` is the level: 1 is MLB, 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie. ``player_pool``
@@ -543,12 +543,12 @@ def mlb_stats_leaders(
 def mlb_stats_streaks(
     streak_type: str,
     streak_threshold: int = 1,
-    season: Optional[Union[int, str]] = None,
-    stat_group: Optional[str] = None,
-    active_streak: Optional[bool] = None,
+    season: int | str | None = None,
+    stat_group: str | None = None,
+    active_streak: bool | None = None,
     sport_id: int = 1,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/stats/streaks — active or historical streaks.
 
     ``streak_type`` e.g. ``hittingStreakOverall``, ``onBaseOverall``.
@@ -579,10 +579,10 @@ def mlb_stats_streaks(
 
 def mlb_divisions(
     sport_id: int = 1,
-    league_id: Optional[Union[int, str]] = None,
-    division_id: Optional[int] = None,
+    league_id: int | str | None = None,
+    division_id: int | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/divisions — list divisions.
 
     Returns:
@@ -607,10 +607,10 @@ def mlb_divisions(
 
 def mlb_seasons(
     sport_id: int = 1,
-    season: Optional[Union[int, str]] = None,
+    season: int | str | None = None,
     all_seasons: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/seasons — list of seasons for a sport.
 
     Returns:
@@ -634,11 +634,11 @@ def mlb_seasons(
 
 
 def mlb_draft_prospects(
-    year: Union[int, str],
-    scouting_report: Optional[bool] = None,
+    year: int | str,
+    scouting_report: bool | None = None,
     limit: int = 100,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/draft/prospects/{year} — draft prospect list for a year.
 
     Returns:
@@ -662,13 +662,13 @@ def mlb_draft_prospects(
 
 
 def mlb_attendance(
-    team_id: Optional[int] = None,
-    league_id: Optional[Union[int, str]] = None,
-    season: Optional[Union[int, str]] = None,
-    league_list_id: Optional[str] = None,
-    game_type: Optional[str] = None,
+    team_id: int | None = None,
+    league_id: int | str | None = None,
+    season: int | str | None = None,
+    league_list_id: str | None = None,
+    game_type: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Dict:
+) -> dict:
     """GET /api/v1/attendance — game attendance figures.
 
     Returns:

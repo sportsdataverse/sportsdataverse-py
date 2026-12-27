@@ -441,10 +441,15 @@ def _check_status(url: str, status: Any, text: str = "", *, label: Optional[str]
     raise AssetFetchError(f"{where} answered HTTP {status}: {_excerpt(text)}")
 
 
-def _json_text(url: str, status: Any, text: str) -> Any:
+# Only the top-level shape is checked here. Each parser validates its own fields.
+_JsonData = dict[str, object] | list[object] | str
+
+
+def _json_text(url: str, status: object, text: str) -> _JsonData:
     """Decode a ``(status, text)`` transport answer under the error vocabulary.
 
-    2xx with a JSON object or array -> the body; 204 / 205 (no content by definition) -> ``{}``.
+    A successful response returns its decoded object, array or allowlisted string.
+    HTTP 204 and 205 return ``{}`` without reading the body.
     A 200 with an EMPTY body is not "nothing": barttorvik's block, pro.nfl.com's
     rejected params and stats-host throttling all answer that way, so it raises
     :class:`~sportsdataverse.errors.AssetFetchError`, as does any non-JSON 2xx body.
@@ -465,7 +470,7 @@ def _json_text(url: str, status: Any, text: str) -> Any:
     raise AssetFetchError(f"{_where(url)} answered HTTP {status} with a non-JSON body: {_excerpt(text)}")
 
 
-def _json_data(url: str, status: Any, body: Any) -> Any:
+def _json_data(url: str, status: object, body: object) -> _JsonData:
     """A decoded 2xx JSON body, refused when it is not data.
 
     * A JSON ``null``, number, string or boolean is no payload any parser reads, so it
@@ -753,12 +758,19 @@ def _linked_ids(detail: dict) -> dict:
     return out
 
 
-def _follow_links(payload: Any, **kwargs: Any) -> Any:
+_Payload = TypeVar("_Payload")
+
+
+def _follow_links(payload: _Payload, **kwargs: Any) -> _Payload | dict[str, object]:
     """A Core v2 list with the resource behind each ``{"$ref": url}`` item in the item's place.
 
     ESPN lists venues, coaches, athletes, seasons and more as links only. Each distinct link is fetched once,
     :data:`_LINK_WORKERS` at a time, with the caller's ``download`` arguments. An item keeps its own ``$ref``
     and its place. An item that is not a bare link, and a payload without ``items``, come back as they are.
+
+    Returns:
+        A new object with resource rows in order, or the original payload unchanged
+        when there are no bare links to follow. Other fields remain unvalidated.
 
     Raises:
         AssetFetchError: no link could be read, and at least one failed for a reason other than a 404.
@@ -766,7 +778,9 @@ def _follow_links(payload: Any, **kwargs: Any) -> Any:
     Warns:
         UserWarning: some links could not be read. Their items stay links, so their other columns are null.
     """
-    items = payload.get("items") if isinstance(payload, dict) else None
+    if not isinstance(payload, dict):
+        return payload
+    items = payload.get("items")
     if not isinstance(items, list):
         return payload
     links = [
@@ -784,7 +798,7 @@ def _follow_links(payload: Any, **kwargs: Any) -> Any:
         return detail if isinstance(detail, dict) else AssetFetchError(f"{_where(link)} did not answer an object")
 
     with ThreadPoolExecutor(max_workers=min(_LINK_WORKERS, len(distinct))) as pool:
-        answers = dict(zip(distinct, pool.map(fetch, distinct)))
+        answers = dict(zip(distinct, pool.map(fetch, distinct), strict=True))
     failed = [a for a in answers.values() if isinstance(a, Exception)]
     if failed:
         broken = next((e for e in failed if isinstance(e, AssetFetchError)), None)
@@ -796,7 +810,7 @@ def _follow_links(payload: Any, **kwargs: Any) -> Any:
             stacklevel=3,
         )
     followed = []
-    for item, link in zip(items, links):
+    for item, link in zip(items, links, strict=True):
         detail = answers.get(link) if link else None
         followed.append({**_linked_ids(detail), "$ref": link} if isinstance(detail, dict) else item)
     return {**payload, "items": followed}

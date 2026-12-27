@@ -8,7 +8,7 @@ description: "College baseball — additional Python functions — Play-by-play 
 
 ### decompose_college_baseball_plays {#decompose_college_baseball_plays}
 
-`decompose_college_baseball_plays(rows: "'list[dict]'", *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`decompose_college_baseball_plays(rows: 'list[dict]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Decompose pre-extracted play rows into the full `PBP_SCHEMA` frame.
 

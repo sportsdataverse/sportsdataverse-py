@@ -29,7 +29,7 @@ pytestmark = pytest.mark.skipif(
 
 ### herhoopstats_login {#herhoopstats_login}
 
-`herhoopstats_login(email: 'Optional[str]' = None, password: 'Optional[str]' = None, *, proxy: 'Any' = None) -> 'requests.Session'`
+`herhoopstats_login(email: 'str | None' = None, password: 'str | None' = None, *, proxy: 'Any' = None) -> 'requests.Session'`
 
 Log into herhoopstats.com and return the authenticated session.
 
@@ -42,8 +42,8 @@ returned session can be handed to a wrapper as `session=`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `email` | `Optional[str]` | `None` | Subscription e-mail. Falls back to `HERHOOPSTATS_EMAIL`. |
-| `password` | `Optional[str]` | `None` | Subscription password. Falls back to `HERHOOPSTATS_PW`. |
+| `email` | `str \| None` | `None` | Subscription e-mail. Falls back to `HERHOOPSTATS_EMAIL`. |
+| `password` | `str \| None` | `None` | Subscription password. Falls back to `HERHOOPSTATS_PW`. |
 | `proxy` | `Any` | `None` | Proxy URL `str` or `requests` `proxies=` `dict`. Falls back to `SDV_PY_HERHOOPSTATS_PROXY` then `SDV_PY_PROXY`. |
 
 **Returns**
@@ -66,7 +66,7 @@ session = herhoopstats_login(proxy="http://user:pw@proxy.example:8080")
 
 ### herhoopstats_team_roster {#herhoopstats_team_roster}
 
-`herhoopstats_team_roster(team_link: 'str', *, email: 'Optional[str]' = None, password: 'Optional[str]' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`herhoopstats_team_roster(team_link: 'str', *, email: 'str | None' = None, password: 'str | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 The player roster table from one Her Hoop Stats team page.
 
@@ -79,8 +79,8 @@ roster columns, never another table (wehoop falls back to the tallest table).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `team_link` | `str` |  | A team page path or full URL. |
-| `email` | `Optional[str]` | `None` | Subscription e-mail; falls back to `HERHOOPSTATS_EMAIL`. |
-| `password` | `Optional[str]` | `None` | Subscription password; falls back to `HERHOOPSTATS_PW`. |
+| `email` | `str \| None` | `None` | Subscription e-mail; falls back to `HERHOOPSTATS_EMAIL`. |
+| `password` | `str \| None` | `None` | Subscription password; falls back to `HERHOOPSTATS_PW`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -121,7 +121,7 @@ roster = herhoopstats_team_roster("/stats/ncaa/team/12345/2024/")
 
 ### herhoopstats_team_stats {#herhoopstats_team_stats}
 
-`herhoopstats_team_stats(team_link: 'str', *, email: 'Optional[str]' = None, password: 'Optional[str]' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Dict[str, pl.DataFrame | pd.DataFrame]'`
+`herhoopstats_team_stats(team_link: 'str', *, email: 'str | None' = None, password: 'str | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'dict[str, pl.DataFrame | pd.DataFrame]'`
 
 Every table on one Her Hoop Stats team page.
 
@@ -134,8 +134,8 @@ position), so a single fetch covers the whole page.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `team_link` | `str` |  | A team page path or full URL -- e.g. a link taken from the team-page column of `herhoopstats_teams`. |
-| `email` | `Optional[str]` | `None` | Subscription e-mail; falls back to `HERHOOPSTATS_EMAIL`. |
-| `password` | `Optional[str]` | `None` | Subscription password; falls back to `HERHOOPSTATS_PW`. |
+| `email` | `str \| None` | `None` | Subscription e-mail; falls back to `HERHOOPSTATS_EMAIL`. |
+| `password` | `str \| None` | `None` | Subscription password; falls back to `HERHOOPSTATS_PW`. |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` values instead of polars. |
 
 **Returns**
@@ -160,7 +160,7 @@ list(tables)
 
 ### herhoopstats_teams {#herhoopstats_teams}
 
-`herhoopstats_teams(min_season: 'int', max_season: 'Optional[int]' = None, division: 'int' = 1, *, email: 'Optional[str]' = None, password: 'Optional[str]' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`herhoopstats_teams(min_season: 'int', max_season: 'int | None' = None, division: 'int' = 1, *, email: 'str | None' = None, password: 'str | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 NCAA women's team single-season summary table.
 
@@ -173,10 +173,10 @@ per-100-possession columns), with the requested `min_season` /
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `min_season` | `int` |  | First season, as a 4-digit ENDING year (2024 = 2023-24). |
-| `max_season` | `Optional[int]` | `None` | Last season, same convention. Defaults to `min_season`. |
+| `max_season` | `int \| None` | `None` | Last season, same convention. Defaults to `min_season`. |
 | `division` | `int` | `1` | NCAA division -- `1` (default), `2` or `3`. |
-| `email` | `Optional[str]` | `None` | Subscription e-mail; falls back to `HERHOOPSTATS_EMAIL`. |
-| `password` | `Optional[str]` | `None` | Subscription password; falls back to `HERHOOPSTATS_PW`. |
+| `email` | `str \| None` | `None` | Subscription e-mail; falls back to `HERHOOPSTATS_EMAIL`. |
+| `password` | `str \| None` | `None` | Subscription password; falls back to `HERHOOPSTATS_PW`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**

@@ -8,7 +8,7 @@ providing the canonical ``ncaa_wbb_*`` name.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -29,7 +29,7 @@ def ncaa_wbb_possessions(
     fix_cross_game_leak: bool = True,
     drop_unknown_players: bool = False,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate WBB play-by-play into one row per possession (wbigballR ``get_possessions``).
 
     Pure delegation to

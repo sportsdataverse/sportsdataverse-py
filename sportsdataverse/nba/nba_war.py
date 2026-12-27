@@ -9,8 +9,6 @@ requires them as explicit keyword arguments.
 
 from __future__ import annotations
 
-from typing import Union
-
 import numpy as np
 import pandas as pd
 import polars as pl
@@ -134,7 +132,7 @@ def nba_war(
     rating_col: str = "rating",
     poss_col: str = "poss",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Points-above-replacement -> wins for each player.
 
     ``war_i = (rating_i - replacement_level) * poss_i / 100 / pts_per_win``.

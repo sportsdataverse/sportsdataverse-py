@@ -14,7 +14,6 @@ from pathlib import Path
 
 import pytest
 
-
 _ROOT = Path(__file__).resolve().parents[2]
 _INIT = Path("sportsdataverse/__init__.py")
 _SOURCE = (_ROOT / _INIT).read_text(encoding="utf-8")
@@ -121,6 +120,18 @@ def startup_exports():
     return json.loads(result.stdout)
 
 
+def test_annotation_modernization_preserves_runtime_typing_exports():
+    """The wildcard surface and the predictor's runtime alias are visible to callers."""
+    import typing
+
+    import sportsdataverse as sdv
+    from sportsdataverse.wexp.backtest import WeekPredictor
+
+    assert sdv.Union is typing.Union
+    _, result = typing.get_args(WeekPredictor)
+    assert typing.get_origin(result) is typing.get_origin(typing.Union[int, str])
+
+
 def test_conflicting_root_exports_and_winners(startup_exports):
     assert startup_exports["providers"] == {
         name: providers for providers, names in _COLLISIONS.items() for name in names.split()
@@ -136,10 +147,20 @@ def test_type_only_imports_match_the_runtime_winners(startup_exports):
     # PWHL builds its export list dynamically. The root readers must have the league overloads.
     expected.update(
         {
+            "pwhl_game_info",
+            "pwhl_leaders",
+            "pwhl_pbp",
             "pwhl_player_game_log",
+            "pwhl_player_info",
+            "pwhl_player_search",
             "pwhl_player_stats",
+            "pwhl_playoff_bracket",
             "pwhl_schedule",
+            "pwhl_scorebar",
+            "pwhl_season_id",
             "pwhl_standings",
+            "pwhl_stats",
+            "pwhl_streaks",
             "pwhl_team_roster",
             "pwhl_teams",
             "pwhl_transactions",

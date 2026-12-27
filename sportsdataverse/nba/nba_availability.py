@@ -30,7 +30,7 @@ _SCHEMA = {"player_id": pl.Utf8, "season": pl.Int64, "avail_pct": pl.Float64}
 
 
 def availability_features(
-    career: pl.DataFrame, *, league: str = "nba", median_ref: "dict[str, float] | None" = None
+    career: pl.DataFrame, *, league: str = "nba", median_ref: dict[str, float] | None = None
 ) -> pl.DataFrame:
     """Build per-(player_id, season) availability features from career GP history.
 
@@ -132,7 +132,7 @@ def _load_artifact(league: str) -> dict:
 
 @overload
 def nba_availability(
-    seasons: "int | list[int]",
+    seasons: int | list[int],
     *,
     league: str = "nba",
     gleague_bridge: bool = False,
@@ -142,7 +142,7 @@ def nba_availability(
 
 @overload
 def nba_availability(
-    seasons: "int | list[int]",
+    seasons: int | list[int],
     *,
     league: str = "nba",
     gleague_bridge: bool = False,
@@ -151,12 +151,12 @@ def nba_availability(
 
 
 def nba_availability(
-    seasons: "int | list[int]",
+    seasons: int | list[int],
     *,
     league: str = "nba",
     gleague_bridge: bool = False,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Project games-available % for a season (or seasons) from career GP history.
 
     ``avail_pct`` is **availability, not skill** -- it is the only output of

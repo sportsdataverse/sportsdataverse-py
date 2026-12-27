@@ -16,7 +16,7 @@ stringified so polars accepts the frame.
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -33,7 +33,7 @@ __all__ = [
 ]
 
 
-def _rows_to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
+def _rows_to_frame(rows: list[dict[str, Any]]) -> pl.DataFrame:
     """Flatten a list of On3 ranking entries into a tidy polars frame.
 
     Handles the two On3-specific wrinkles: snake-cased names can collide
@@ -53,8 +53,8 @@ def _rows_to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
         return pl.DataFrame({"value": [str(r) for r in rows]})
     rows = [r if isinstance(r, dict) else {"value": r} for r in rows]
     df = _json_normalize(rows, sep="_")
-    seen: Dict[str, int] = {}
-    cols: List[str] = []
+    seen: dict[str, int] = {}
+    cols: list[str] = []
     for c in df.columns:
         name = underscore(str(c))
         if name in seen:
@@ -72,7 +72,7 @@ def _rows_to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
     return pl.from_pandas(df)
 
 
-def _list_at(raw: Optional[Dict[str, Any]], data_key: str) -> List[Dict[str, Any]]:
+def _list_at(raw: dict[str, Any] | None, data_key: str) -> list[dict[str, Any]]:
     """Extract ``pageProps.{data_key}.list`` defensively (``[]`` on any miss)."""
     page_props = raw.get("pageProps") if isinstance(raw, dict) else None
     data = page_props.get(data_key) if isinstance(page_props, dict) else None
@@ -81,10 +81,10 @@ def _list_at(raw: Optional[Dict[str, Any]], data_key: str) -> List[Dict[str, Any
 
 
 def parse_on3_rankings(
-    raw: Optional[Dict[str, Any]],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse an On3 player-rankings payload (``player`` / ``industry-player``).
 
     Args:
@@ -118,10 +118,10 @@ def parse_on3_rankings(
 
 
 def parse_on3_team_rankings(
-    raw: Optional[Dict[str, Any]],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse an On3 team-rankings payload (``team`` / ``industry-team``).
 
     Args:
@@ -151,10 +151,10 @@ def parse_on3_team_rankings(
 
 
 def parse_on3_rdb(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse an On3 Recruit Database (RDB) payload into a tidy frame.
 
     The RDB serves every endpoint in one of three envelope shapes, all handled
@@ -195,7 +195,7 @@ def parse_on3_rdb(
     .. _recruitR: https://github.com/sportsdataverse/recruitR
     """
     if isinstance(raw, list):
-        rows: List[Any] = raw
+        rows: list[Any] = raw
     elif isinstance(raw, dict) and _error_envelope_code(raw) is None:  # an error envelope is no record
         listed = raw.get("list")
         rows = listed if isinstance(listed, list) else ([raw] if raw else [])

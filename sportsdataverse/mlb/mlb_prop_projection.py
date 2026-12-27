@@ -25,7 +25,6 @@ See Also:
 from __future__ import annotations
 
 import math
-from typing import Union
 
 import pandas as pd
 import polars as pl
@@ -119,7 +118,7 @@ def mlb_props(
     ratings: pl.DataFrame,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Expected team runs + strikeouts for a slate of matchups.
 
     Args:

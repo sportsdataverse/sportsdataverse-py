@@ -64,6 +64,22 @@ def _load_and_enrich_one_game() -> list[LineupEvent]:
     return lineup_events
 
 
+def test_same_clock_free_throws_stay_with_the_fouled_lineup() -> None:
+    """Game 5722355, Q1 03:48. Hall leaves for McDaniel at the foul's score."""
+    stints = _load_and_enrich_one_game()
+    before, after = stints[2:4]
+    assert before.lineup_id.value == "BrHall_JoEdwards_MaDauda_MiFulwiley_TePaopao"
+    assert after.lineup_id.value == "JoEdwards_MaDauda_MaMcdaniel_MiFulwiley_TePaopao"
+    assert before.end_min == after.start_min == 6.2
+    assert before.team_stats.num_possessions == before.opponent_stats.num_possessions == 3
+    assert [ev.team for ev in before.raw_game_events if ev.min == before.end_min and ev.team] == [
+        "03:48:00,8-10,MiLaysia Fulwiley, foulon",
+        "03:48:00,8-10,Team, rebound offensivedeadball",
+        "03:48:00,8-10,MiLaysia Fulwiley, freethrow 1of2 missed",
+        "03:48:00,8-11,MiLaysia Fulwiley, freethrow 2of2 made",
+    ]
+
+
 def test_real_game_buckets_feed_aggregation_and_rapm() -> None:
     events = _load_and_enrich_one_game()
     assert len(events) > 0

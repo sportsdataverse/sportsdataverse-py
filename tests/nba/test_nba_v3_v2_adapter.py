@@ -514,6 +514,35 @@ def test_v3_to_v2_pbp_event_type_values_are_within_mapped_code_set() -> None:
     assert observed <= allowed
 
 
+@pytest.mark.parametrize("game_id", sorted(_EXPECTED_MATCH_RATES))
+def test_secondary_ids_and_teams_follow_retained_event_order(game_id: str) -> None:
+    actions = _v3_actions(game_id)
+    roster = _build_roster(_box(game_id))
+    secondary = _extract_secondary_players(actions, roster)
+    kept = [a["actionNumber"] for a in actions if not _is_dropped_block_steal(a)]
+    frame = _v2_frame(game_id)
+    assert frame["event_num"].to_list() == [str(number) for number in kept]
+    for slot in ("player2", "player3"):
+        ids = [secondary.get(number, {}).get(f"{slot}_id") for number in kept]
+        teams = [roster.get(player, {}).get("team_id") for player in ids]
+        assert frame[f"{slot}_id"].to_list() == [str(player) if player is not None else None for player in ids]
+        assert frame[f"{slot}_team_id"].to_list() == [str(team) if team is not None else None for team in teams]
+
+
+@pytest.mark.parametrize(
+    ("game_id", "numbers"),
+    [("0022100001", ["148", "689"]), ("0022200001", ["139"]), ("0022300001", ["599"]), ("0022500584", ["143", "552"])],
+)
+def test_classify_team_shot_clock_turnovers(game_id: str, numbers: List[str]) -> None:
+    """The six team turnovers retain their provider IDs without secondary players."""
+    frame = nba_v3_to_v2_pbp(_pbp(game_id), None) if game_id == "0022500584" else _v2_frame(game_id)
+    rows = frame.filter(pl.col("description").str.contains("Turnover: Shot Clock", literal=True))
+    assert rows["event_num"].to_list() == numbers
+    assert rows.select("event_type", "event_action_type", "player2_id", "player3_id").rows() == [
+        ("5", "11", None, None)
+    ] * len(numbers)
+
+
 def test_v3_to_v2_pbp_known_assisted_made_shot_has_player2_id_set() -> None:
     """actionNumber 7 in 0022300001: 'Turner ... (Haliburton 1 AST)' -- a Made Shot with an assist."""
     df = _v2_frame("0022300001")

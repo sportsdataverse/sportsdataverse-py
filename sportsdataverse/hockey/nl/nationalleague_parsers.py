@@ -55,7 +55,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Union
+from typing import Any, Union
+from collections.abc import Callable, Iterable, Mapping, Sequence
 
 import pandas as pd
 import polars as pl
@@ -81,7 +82,7 @@ __all__ = [
 
 Frame = Union[pl.DataFrame, pd.DataFrame]
 
-_CODES: Dict[str, pl.DataType] = {"s": pl.String(), "i": pl.Int64(), "f": pl.Float64(), "b": pl.Boolean()}
+_CODES: dict[str, pl.DataType] = {"s": pl.String(), "i": pl.Int64(), "f": pl.Float64(), "b": pl.Boolean()}
 
 # Rates the API may send as an integer when the value is whole (90 for 90.0); always Float64.
 _RATE = re.compile(r"(percentage|per_game|average|efficiency|utilization|^xg)")
@@ -90,7 +91,7 @@ _API_KEY = re.compile(r"(?i)^api[_-]?key$")
 _API_KEY_IN_URL = re.compile(r"(?i)(api[_-]?key=)[^&#\s\"']+")
 
 
-def _schema(spec: str) -> Dict[str, pl.DataType]:
+def _schema(spec: str) -> dict[str, pl.DataType]:
     """``"game_id:i date:s"`` -> ``{"game_id": Int64, "date": String}`` (codes s, i, f, b)."""
     return {name: _CODES[code] for name, code in (tok.rsplit(":", 1) for tok in spec.split())}
 
@@ -110,9 +111,9 @@ def _scrub(obj: Any) -> Any:
     return obj
 
 
-def _flatten(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
+def _flatten(obj: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     """One level of ``{k: v}`` per leaf: nested objects become ``parent_child`` snake_case keys."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for key, value in obj.items():
         name = f"{prefix}_{underscore(str(key))}" if prefix else underscore(str(key))
         if isinstance(value, dict) and value:
@@ -194,7 +195,7 @@ def _frame(
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _rows(raw: Any) -> List[Dict[str, Any]]:
+def _rows(raw: Any) -> list[dict[str, Any]]:
     """The row rule: a list -> its object items; a non-empty object -> one row; else none."""
     if isinstance(raw, list):
         return [r for r in raw if isinstance(r, dict) and r]
@@ -203,13 +204,11 @@ def _rows(raw: Any) -> List[Dict[str, Any]]:
     return []
 
 
-def _rename(row: Dict[str, Any], names: Mapping[str, str]) -> Dict[str, Any]:
+def _rename(row: dict[str, Any], names: Mapping[str, str]) -> dict[str, Any]:
     return {names.get(k, k): v for k, v in row.items()}
 
 
-def _flat_rows(
-    raw: Any, renames: Optional[Mapping[str, str]] = None, *, lists_only: bool = False
-) -> List[Dict[str, Any]]:
+def _flat_rows(raw: Any, renames: Mapping[str, str] | None = None, *, lists_only: bool = False) -> list[dict[str, Any]]:
     """Flattened, renamed rows of ``raw``; ``lists_only`` refuses an object (a list route's malformed body)."""
     if lists_only and not isinstance(raw, list):
         return []
@@ -308,7 +307,7 @@ time:i strength:s shot_type:s pos_x:f pos_y:f pos_x_percentage:f pos_y_percentag
 unix:i unix_start:i
 """
 
-_SCHEMAS: Dict[str, Dict[str, pl.DataType]] = {
+_SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "games": _schema(_GAME_ROW),
     "bracket": _schema(_SERIES + " " + _GAME_ROW),
     "player_stats": _schema(_PLAYER_ROW),
@@ -422,7 +421,7 @@ def parse_nationalleague_bracket(raw: Any, *, return_as_pandas: bool = False) ->
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for rnd in _rows(_scrub(raw)) if isinstance(raw, list) else []:
         for series in _list(rnd.get("games")):
             if not isinstance(series, dict):
@@ -539,27 +538,27 @@ def parse_nationalleague_team_info(raw: Any, *, return_as_pandas: bool = False) 
 # ---------------------------------------------------------------------------
 
 
-def _game(raw: Any) -> Dict[str, Any]:
+def _game(raw: Any) -> dict[str, Any]:
     return _scrub(raw) if isinstance(raw, dict) else {}
 
 
-def _obj(value: Any) -> Dict[str, Any]:
+def _obj(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _list(value: Any) -> List[Any]:
+def _list(value: Any) -> list[Any]:
     return value if isinstance(value, list) else []
 
 
-def _sides(game: Mapping[str, Any]) -> Dict[str, Any]:
+def _sides(game: Mapping[str, Any]) -> dict[str, Any]:
     """``{"game_id", "home", "away"}``: the game id and each side's team id, from ``overview``."""
     ov = _obj(game.get("overview"))
     return {"game_id": ov.get("gameId"), "home": ov.get("homeTeamId"), "away": ov.get("awayTeamId")}
 
 
-def _roster(game: Mapping[str, Any]) -> Dict[tuple, Dict[str, Any]]:
+def _roster(game: Mapping[str, Any]) -> dict[tuple, dict[str, Any]]:
     """``{(side, sweater number): lineup player}`` and ``{(side, player id): ...}`` from the lineups."""
-    out: Dict[tuple, Dict[str, Any]] = {}
+    out: dict[tuple, dict[str, Any]] = {}
     for side in ("home", "away"):
         for unit in _list(game.get(f"lineup{side.title()}")):
             for p in _list(_obj(unit).get("players")):
@@ -569,7 +568,7 @@ def _roster(game: Mapping[str, Any]) -> Dict[tuple, Dict[str, Any]]:
     return out
 
 
-def _game_frame(raw: Any, key: str, build: Callable[[Dict[str, Any]], List[Dict[str, Any]]], ret: bool) -> Frame:
+def _game_frame(raw: Any, key: str, build: Callable[[dict[str, Any]], list[dict[str, Any]]], ret: bool) -> Frame:
     game = _game(raw)
     return _frame(build(game) if game else [], _SCHEMAS[key], ret)
 
@@ -602,7 +601,7 @@ def parse_nationalleague_game_overview(raw: Any, *, return_as_pandas: bool = Fal
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
 
-    def build(game: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def build(game: dict[str, Any]) -> list[dict[str, Any]]:
         ov = _obj(game.get("overview"))
         if not ov:
             return []
@@ -614,7 +613,7 @@ def parse_nationalleague_game_overview(raw: Any, *, return_as_pandas: bool = Fal
     return _game_frame(raw, "game_overview", build, return_as_pandas)
 
 
-def _clock_seconds(mmss: Any) -> Optional[int]:
+def _clock_seconds(mmss: Any) -> int | None:
     """``"822"`` (8:22 elapsed, MMSS without a separator) -> 502."""
     text = str(mmss or "").strip()
     if not text.isdigit():
@@ -655,9 +654,9 @@ def parse_nationalleague_pbp(raw: Any, *, return_as_pandas: bool = False) -> Fra
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
 
-    def build(game: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def build(game: dict[str, Any]) -> list[dict[str, Any]]:
         sides = _sides(game)
-        rows: List[Dict[str, Any]] = []
+        rows: list[dict[str, Any]] = []
         for period in _list(game.get("actions")):
             for event in _list(_obj(period).get("actions")):
                 if not isinstance(event, dict):
@@ -705,9 +704,9 @@ def parse_nationalleague_lineups(raw: Any, *, return_as_pandas: bool = False) ->
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
 
-    def build(game: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def build(game: dict[str, Any]) -> list[dict[str, Any]]:
         sides = _sides(game)
-        rows: List[Dict[str, Any]] = []
+        rows: list[dict[str, Any]] = []
         for side in ("home", "away"):
             for unit in _list(game.get(f"lineup{side.title()}")):
                 for p in _list(_obj(unit).get("players")):
@@ -749,9 +748,9 @@ def parse_nationalleague_player_box(raw: Any, *, return_as_pandas: bool = False)
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
 
-    def build(game: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def build(game: dict[str, Any]) -> list[dict[str, Any]]:
         sides, roster = _sides(game), _roster(game)
-        rows: List[Dict[str, Any]] = []
+        rows: list[dict[str, Any]] = []
         for side in ("home", "away"):
             for p in _list(game.get(f"playerStats{side.title()}")):
                 if isinstance(p, dict):
@@ -793,7 +792,7 @@ def parse_nationalleague_team_stats(raw: Any, *, return_as_pandas: bool = False)
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
 
-    def build(game: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def build(game: dict[str, Any]) -> list[dict[str, Any]]:
         sides = _sides(game)
         rows = []
         for side in ("home", "away"):
@@ -843,9 +842,9 @@ def parse_nationalleague_shots(raw: Any, *, return_as_pandas: bool = False) -> F
     """
     renames = {"pid": "player_id", "sec": "period", "sit": "strength", "type": "shot_type"}
 
-    def build(game: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def build(game: dict[str, Any]) -> list[dict[str, Any]]:
         sides, roster = _sides(game), _roster(game)
-        rows: List[Dict[str, Any]] = []
+        rows: list[dict[str, Any]] = []
         for side in ("home", "away"):
             for shot in _list(game.get(f"shots{side.title()}")):
                 if isinstance(shot, dict):

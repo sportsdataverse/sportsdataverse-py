@@ -27,7 +27,7 @@ clauses.
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 from bs4 import BeautifulSoup
@@ -156,7 +156,7 @@ def _to_past(text: str) -> str:
     return _PRESENT_VERB_RE.sub(lambda m: _PRESENT_TO_PAST.get(m.group(1), m.group(1)), text)
 
 
-def _is_present_tense(descs: "list[str]") -> bool:
+def _is_present_tense(descs: list[str]) -> bool:
     """A page (one call's rows) is present-tense when its present-tense verb rows outnumber the past-tense ones."""
     present = sum(bool(_PRESENT_VERB_RE.search(d)) for d in descs)
     return present > sum(bool(_PAST_VERB_RE.search(d)) for d in descs)
@@ -194,7 +194,7 @@ _COMMENT_RE = re.compile(
 )
 
 
-def _runner_out(clause: str) -> "str | None":
+def _runner_out(clause: str) -> str | None:
     """How a runner clause ends in an out: ``caught_stealing``, ``pickoff``, plain ``out``, or None (safe)."""
     low = clause.lower()
     if not _OUT_RE.search(low) and (not _BARE_RUNNER_OUT_RE.match(clause) or re.search(r"\badvanced\b|\bstole\b", low)):
@@ -270,7 +270,7 @@ def _name_closes(name: str, clause: str) -> bool:
     return re.search(rf",\s*{re.escape(name)}(?:,\s*unearned)?(?:,\s*(?:\d+ )?RBI)?\.?\s*$", clause) is not None
 
 
-def _clauses(desc: str) -> "list[str]":
+def _clauses(desc: str) -> list[str]:
     out = []
     for piece in _SEP_RE.split(desc):  # the separators first, so none is left glued to a clause
         cuts = [m.start() for m in _RUNNER_START_RE.finditer(piece) if re.search("[A-Za-z]", piece[: m.start()])]
@@ -281,9 +281,9 @@ def _clauses(desc: str) -> "list[str]":
     return out[:1] + [part for c in out[1:] for part in _split_stuck_names(c)]
 
 
-def _split_tail_name(clause: str) -> "list[str]":
+def _split_tail_name(clause: str) -> list[str]:
     """Give each name that ends a clause its own: "A singled, RBI (0-0) BO." is ["A singled, RBI (0-0)", "BO."]."""
-    names: "list[str]" = []
+    names: list[str] = []
     while not _NAME_ONLY_RE.match(clause) and (tail := _TAIL_NAME_RE.search(clause)):
         if _BY_FIELDER_RE.search(clause[: tail.start("n")]):
             break
@@ -300,9 +300,9 @@ def _split_tail_name(clause: str) -> "list[str]":
     return [clause, *names]
 
 
-def _split_stuck_names(clause: str) -> "list[str]":
+def _split_stuck_names(clause: str) -> list[str]:
     """Give each runner in a row of names a clause: "A. Bo C. Dy scored" is ["A. Bo", "C. Dy scored"]."""
-    names: "list[str]" = []
+    names: list[str] = []
     while (
         not _DOUBLED_RE.match(clause)
         and (run := _SCORED_RE.match(clause) or _NAME_ONLY_RE.match(clause))
@@ -313,12 +313,16 @@ def _split_stuck_names(clause: str) -> "list[str]":
     return [*names, clause]
 
 
-def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
+def _classify(rest: str, present: bool = False) -> tuple[str, dict]:
     """Map a batter clause's verb phrase to (play_type, extra fields)."""
     low = rest.lower()
     if present:
         low = _to_past(low)
-    x: dict = {}
+    # Earlier decisions take priority even when a later runner clause describes another out.
+    return _hit_or_award(low) or _batter_out(low) or _reached_or_sacrificed(low) or _runner_action(low, rest, present)
+
+
+def _hit_or_award(low: str) -> tuple[str, dict] | None:
     # order: specific before general (substitution is detected upstream in _decompose)
     # "struck out swinging, hit into double play c to 2b" stays the batter's strikeout, and a hit stays a hit
     if "double play" in low and not low.startswith(("struck out", "singled", "doubled", "tripled")):
@@ -337,9 +341,13 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
         or "intentionally walked" in low
         or re.match(r"reached on an? (?:intentional )?walk\b", low)
     ):
-        return "walk", x
+        return "walk", {}
     if low.startswith("hit by pitch"):
-        return "hit_by_pitch", x
+        return "hit_by_pitch", {}
+    return None
+
+
+def _batter_out(low: str) -> tuple[str, dict] | None:
     if low.startswith("struck out"):
         t = "swinging" if "swinging" in low else ("looking" if "looking" in low else None)
         # a dropped third strike: "struck out swinging, reached first on a wild pitch" is a strikeout and no out
@@ -352,39 +360,52 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
         return "groundout", {"is_out": True}
     if low.startswith(("grounded out", "grounded into triple play")):
         return "groundout", {"is_out": True, "hit_trajectory": "ground"}
-    if low.startswith("flied out") or low.startswith("flied into"):
+    if low.startswith(("flied out", "flied into")):
         return "flyout", {"is_out": True, "hit_trajectory": "fly"}
-    if low.startswith("lined out") or low.startswith("lined into"):
+    if low.startswith(("lined out", "lined into")):
         return "lineout", {"is_out": True, "hit_trajectory": "line"}
     if re.match(r"popped (?:up|out)\b|infield fly\b(?! rule)", low):
         return "popup", {"is_out": True, "hit_trajectory": "pop"}
     if low.startswith("fouled out"):
         return "foulout", {"is_out": True, "hit_trajectory": "foul"}
+    return None
+
+
+def _reached_or_sacrificed(low: str) -> tuple[str, dict] | None:
     if re.search(r"fielder'?s choice", low):  # 2020 pages drop the apostrophe
         # "grounds into fielder's choice to shortstop Brown" (2023) is the whole row: the runner's out has no clause
-        return "fielders_choice", {"is_out": True} if low.startswith("grounds into") else x
+        return "fielders_choice", {"is_out": True} if low.startswith("grounds into") else {}
     if _REACHED_ON_ERROR_RE.search(low):
-        return "reached_on_error", x
+        return "reached_on_error", {}
     if re.match(r"(?:reached|awarded base) on catcher'?s'? interference", low):
-        return "catcher_interference", x
+        return "catcher_interference", {}
     # after the fielder's choice and error tests: a 2026 "sacrifice bunt" can end in either
     if low.startswith(("sacrifice fly", "hit a sacrifice fly")):
         return "flyout", {"is_out": True, "hit_trajectory": "fly"}
     if low.startswith(("sacrifice bunt", "sacrifice hit", "sacrifices", "hit a sacrifice bunt")):
         return "groundout", {"is_out": True, "hit_trajectory": "ground"}
+    return None
+
+
+def _runner_action(low: str, rest: str, present: bool) -> tuple[str, dict]:
+    """Use the original capitalization for scorer and substitution notation."""
     if present and "scores on steal of home" in low:  # "Booker scores on steal of home" (2023)
-        return "stolen_base", x
+        return "stolen_base", {}
     if "stole " in low and not low.startswith("out at"):  # "out at third c to 3b, stole third" is an out
-        return "stolen_base", x
+        return "stolen_base", {}
     if not low.startswith("out at"):  # "out at home, c unassisted after advancing on passed ball" is the out
         if "wild pitch" in low:
-            return "wild_pitch", x
+            return "wild_pitch", {}
         if "passed ball" in low:
-            return "passed_ball", x
+            return "passed_ball", {}
     if re.search(r"\bon a balk\b", low):
-        return "balk", x
+        return "balk", {}
     if low.startswith(("advanced to", "advanced from")) or "advanced to" in low[:20] or rest.startswith("scored"):
-        return "runner_advance", x
+        return "runner_advance", {}
+    return _runner_result(low, rest, present)
+
+
+def _runner_result(low: str, rest: str, present: bool) -> tuple[str, dict]:
     how = _runner_out(low)
     # On a past-tense page a bare "Hartong picked off." or "Manuel caught stealing 2nd, catcher Floyd" is a scorer's
     # comment on the row before: counting it gave the half-inning four outs in all 30 such rows checked.
@@ -396,12 +417,12 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
         return "out", {"is_out": True}
     # a pickoff throw that got away: the runner is safe and moves up
     if re.match(r"(?:picked off|failed pickoff attempt), (?:advanced to|scored)\b", low):
-        return "runner_advance", x
+        return "runner_advance", {}
     if low.startswith("placed on "):  # the extra-innings runner
-        return "runner_placed", x
+        return "runner_placed", {}
     if re.search(r"\bfor\s+[A-Z/]", rest):  # softball courtesy-runner / sub notation ("... for Name")
-        return "substitution", x
-    return "unknown", x
+        return "substitution", {}
+    return "unknown", {}
 
 
 def _normalize_description(desc: str) -> str:
@@ -583,7 +604,7 @@ def _finish_scoring(
     # "hit into double play ss to 2b to 1b" with no clause for the runner is still two outs
 
 
-def _decompose(desc: str, present: bool = False) -> "dict":
+def _decompose(desc: str, present: bool = False) -> dict:
     """Turn one raw pbp ``description`` into the structured field dict."""
     out: dict = {
         "batter": None,
@@ -688,7 +709,7 @@ def _drop_restated_runs(rows: list[dict]) -> None:
             comment.update(play_type="other", batter=None, runs_scored=0, scoring_runners=[], is_scoring_play=False)
 
 
-PBP_SCHEMA: "dict[str, type[pl.DataType] | pl.DataType]" = {
+PBP_SCHEMA: dict[str, type[pl.DataType] | pl.DataType] = {
     "contest_id": pl.Utf8,
     "inning": pl.Int64,
     "inning_top_bot": pl.Utf8,
@@ -723,10 +744,10 @@ PBP_SCHEMA: "dict[str, type[pl.DataType] | pl.DataType]" = {
 
 
 def decompose_college_baseball_plays(
-    rows: "list[dict]",
+    rows: list[dict],
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Decompose pre-extracted play rows into the full :data:`PBP_SCHEMA` frame.
 
     The row-level half of :func:`parse_college_baseball_ncaa_pbp` -- the play-text
@@ -767,7 +788,7 @@ def decompose_college_baseball_plays(
 
         .. _baseballr: https://billpetti.github.io/baseballr/
     """
-    out: "list[dict]" = []
+    out: list[dict] = []
     present = _is_present_tense([r.get("description") or "" for r in rows])
     for i, r in enumerate(rows, start=1):
         sa, sh = r.get("score_away"), r.get("score_home")
@@ -800,10 +821,10 @@ def decompose_college_baseball_plays(
 
 def parse_college_baseball_ncaa_pbp(
     html: str,
-    contest_id: "str | int | None" = None,
+    contest_id: str | int | None = None,
     *,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a stats.ncaa.org college-baseball ``play_by_play`` page into a tidy frame.
 
     One row per NCAA pbp row: inning context (``inning``/``inning_top_bot``/
@@ -836,7 +857,7 @@ def parse_college_baseball_ncaa_pbp(
     """
     soup = BeautifulSoup(html or "", "html.parser")
     cid = str(contest_id) if contest_id is not None else None
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     play_number = 0
 
     for inning_idx, table in enumerate(soup.select("table.table"), start=1):

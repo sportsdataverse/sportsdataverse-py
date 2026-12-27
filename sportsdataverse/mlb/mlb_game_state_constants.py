@@ -18,13 +18,20 @@ See Also:
 from __future__ import annotations
 
 import time
-from typing import Any, List
+from typing import Any
 
 import polars as pl
+
 from sportsdataverse._common.metrics import (
     brier_score as brier_score,
+)
+from sportsdataverse._common.metrics import (
     calibration_table as calibration_table,
+)
+from sportsdataverse._common.metrics import (
     mae as mae,
+)
+from sportsdataverse._common.metrics import (
     spearman_corr as spearman_corr,
 )
 
@@ -37,7 +44,7 @@ ELO_INIT: float = 1500.0
 ELO_K: float = 4.0
 ELO_HFA: float = 24.0
 #: The 8 base-occupancy codes, "F"irst/"S"econd/"T"hird, "_" = empty.
-BASE_STATES: List[str] = ["___", "1__", "_2_", "__3", "12_", "1_3", "_23", "123"]
+BASE_STATES: list[str] = ["___", "1__", "_2_", "__3", "12_", "1_3", "_23", "123"]
 
 _PBP_SCHEMA = {
     "game_id": pl.Utf8,
@@ -53,7 +60,7 @@ _PBP_SCHEMA = {
 }
 
 
-def collect_statsapi_pbp(game_pks: List[int], *, sleep: float = 0.0) -> pl.DataFrame:
+def collect_statsapi_pbp(game_pks: list[int], *, sleep: float = 0.0) -> pl.DataFrame:
     """Fetch + parse MLB Stats API play-by-play for a list of games.
 
     Spine-local season collector (no ``load_mlb_pbp`` exists yet -- every
@@ -79,7 +86,7 @@ def collect_statsapi_pbp(game_pks: List[int], *, sleep: float = 0.0) -> pl.DataF
     """
     from sportsdataverse.mlb.mlb_api import mlb_play_by_play
 
-    frames: List[pl.DataFrame] = []
+    frames: list[pl.DataFrame] = []
     for pk in game_pks:
         df = mlb_play_by_play(int(pk), return_parsed=True)
         if isinstance(df, pl.DataFrame) and df.height:

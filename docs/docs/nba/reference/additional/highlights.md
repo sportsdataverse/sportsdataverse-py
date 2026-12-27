@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Highlights — function re
 
 ### bref_players_stats {#bref_players_stats}
 
-`bref_players_stats(season: 'Optional[int]' = None, table: 'str' = 'per_game', league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`bref_players_stats(season: 'int | None' = None, table: 'str' = 'per_game', league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Player season statistics for an entire league season.
 
@@ -20,7 +20,7 @@ by Basketball-Reference `data-stat` keys.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season in 4-digit ending-year format (`2024` = 2023-24). The WNBA season is a plain calendar year. Defaults to the current season. |
+| `season` | `int \| None` | `None` | Season in 4-digit ending-year format (`2024` = 2023-24). The WNBA season is a plain calendar year. Defaults to the current season. |
 | `table` | `str` | `'per_game'` | Which stat table. NBA accepts `per_game` (default), `totals`, `advanced`, `per_minute` (per 36) and `per_poss` (per 100 possessions); WNBA accepts `per_game`, `totals` and `advanced`. |
 | `league` | `str` | `'nba'` | `"nba"` (default) or `"wnba"`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
@@ -94,7 +94,7 @@ adv.filter(pl.col("vorp") > 3.0).sort("vorp", descending=True).head()
 
 ### bref_standings {#bref_standings}
 
-`bref_standings(season: 'Optional[int]' = None, league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`bref_standings(season: 'int | None' = None, league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Conference standings for a season, both conferences stacked.
 
@@ -105,7 +105,7 @@ Port of hoopR's `bref_standings()` (NBA) and wehoop's
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season in 4-digit ending-year format. Defaults to the current season. |
+| `season` | `int \| None` | `None` | Season in 4-digit ending-year format. Defaults to the current season. |
 | `league` | `str` | `'nba'` | `"nba"` (default) or `"wnba"`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 | `proxy` | `Any` | `None` | Proxy configuration in the `requests` `proxies=` shape. |
@@ -155,7 +155,7 @@ df.filter(pl.col("playoffs") == True).sort("srs", descending=True).head()
 
 ### bref_teams_stats {#bref_teams_stats}
 
-`bref_teams_stats(season: 'Optional[int]' = None, table: 'str' = 'per_game', league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+`bref_teams_stats(season: 'int | None' = None, table: 'str' = 'per_game', league: 'str' = 'nba', *, return_as_pandas: 'bool' = False, proxy: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Team season statistics from the league season page.
 
@@ -168,7 +168,7 @@ selection in `_bref_table` matters here.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season in 4-digit ending-year format (`2024` = 2023-24). Defaults to the current season. |
+| `season` | `int \| None` | `None` | Season in 4-digit ending-year format (`2024` = 2023-24). Defaults to the current season. |
 | `table` | `str` | `'per_game'` | NBA accepts `per_game` (default), `totals`, `per_poss`, `advanced` and `opponent` (opponent per-game); WNBA accepts the same set minus `opponent`. |
 | `league` | `str` | `'nba'` | `"nba"` (default) or `"wnba"`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
@@ -235,7 +235,7 @@ df.sort("pts_per_g", descending=True).head()
 
 ### compile_nba_season {#compile_nba_season}
 
-`compile_nba_season(season: 'int', season_type: 'str' = 'Regular Season', *, resume: 'bool' = True, cache_dir: 'Optional[str]' = None, delay_s: 'float' = 0.6, lineup_source: 'str' = 'auto', proxy_provider: 'Optional[Callable[[], Optional[str]]]' = None, raw_store_dir: 'RawStoreDir' = None, raw_store_readonly: 'Optional[bool]' = None, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`compile_nba_season(season: 'int', season_type: 'str' = 'Regular Season', *, resume: 'bool' = True, cache_dir: 'str | None' = None, delay_s: 'float' = 0.6, lineup_source: 'str' = 'auto', proxy_provider: 'Callable[[], str | None] | None' = None, raw_store_dir: 'RawStoreDir' = None, raw_store_readonly: 'bool | None' = None, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Compile a full season's possession stint matrix (cached + resumable + throttled).
 
@@ -253,12 +253,12 @@ frame is tagged with a `season` column.
 | `season` | `int` |  | Season END year (e.g. 2024 for 2023-24). |
 | `season_type` | `str` | `'Regular Season'` | `"Regular Season"` (default) or `"Playoffs"`. |
 | `resume` | `bool` | `True` | Reuse per-game cached parquet when present. |
-| `cache_dir` | `Optional[str]` | `None` | Cache root; defaults to `SDV_PY_NBA_CACHE_DIR` or `~/.sdv_py_nba_cache/possessions`. |
+| `cache_dir` | `str \| None` | `None` | Cache root; defaults to `SDV_PY_NBA_CACHE_DIR` or `~/.sdv_py_nba_cache/possessions`. |
 | `delay_s` | `float` | `0.6` | Seconds to sleep after each live fetch (rate-limit throttle). |
 | `lineup_source` | `str` | `'auto'` | Which on-court lineup producer to use — `"auto"` (default; tries rotation then falls back to pbp), `"rotation"` (gamerotation endpoint only), or `"pbp"` (pbp-derived, no gamerotation fetch — useful when the gamerotation endpoint is throttled or unavailable). |
-| `proxy_provider` | `Optional[Callable[[], Optional[str]]]` | `None` | Optional zero-arg callable returning a proxy URL (or `None`). **Called once for game discovery, then once per game** (`N + 1` calls for an `N`-game season), so a rotating pool spreads a season's fetches across many exit IPs rather than hammering `stats.nba.com` from one address. `stats.nba.com` rejects or hangs on datacenter/cloud IPs, so an unattended host (CI, a droplet) MUST supply one — a proxied request is judged on the proxy's exit IP, which is what makes such a host viable at all. Note discovery is proxied too: an unproxied index call returns no rows there, compiling the season to zero games without an error. Any `() -> str \| None` works; a round-robin pool's `.next` matches the signature directly:: compile_nba_season(2024, proxy_provider=round_robin.next) |
+| `proxy_provider` | `Callable[[], str \| None] \| None` | `None` | Optional zero-arg callable returning a proxy URL (or `None`). **Called once for game discovery, then once per game** (`N + 1` calls for an `N`-game season), so a rotating pool spreads a season's fetches across many exit IPs rather than hammering `stats.nba.com` from one address. `stats.nba.com` rejects or hangs on datacenter/cloud IPs, so an unattended host (CI, a droplet) MUST supply one — a proxied request is judged on the proxy's exit IP, which is what makes such a host viable at all. Note discovery is proxied too: an unproxied index call returns no rows there, compiling the season to zero games without an error. Any `() -> str \| None` works; a round-robin pool's `.next` matches the signature directly:: compile_nba_season(2024, proxy_provider=round_robin.next) |
 | `raw_store_dir` | `RawStoreDir` | `None` | Explicit raw JSON store root forwarded to every per-game fetch — a single path, or a per-endpoint mapping (`"*"` default key) so payload families can live in independent trees. `None` -> env vars (per-endpoint `SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}`, then the generic `SDV_PY_NBA_RAW_JSON_DIR`); `""` force-disables. Same spirit as `cache_dir`'s arg-over-env precedence. |
-| `raw_store_readonly` | `Optional[bool]` | `None` | If `True`, per-game fetches are fully offline — the store is the only source, and a game with no capture raises `~sportsdataverse.errors.RawStoreMissError`, which this loop's per-game handler logs and skips (so an uncaptured game is visibly skipped instead of silently completed from the live API). Discovery is offline too: with no committed leaguegamelog for the season and league, the compile raises `RawStoreMissError`. `None` defers to `SDV_PY_NBA_RAW_JSON_READONLY`. |
+| `raw_store_readonly` | `bool \| None` | `None` | If `True`, per-game fetches are fully offline — the store is the only source, and a game with no capture raises `~sportsdataverse.errors.RawStoreMissError`, which this loop's per-game handler logs and skips (so an uncaptured game is visibly skipped instead of silently completed from the live API). Discovery is offline too: with no committed leaguegamelog for the season and league, the compile raises `RawStoreMissError`. `None` defers to `SDV_PY_NBA_RAW_JSON_READONLY`. |
 | `league_id` | `str` | `'00'` | stats `LeagueID` sent to game discovery and every per-game fetch: `"00"` NBA (default), `"10"` WNBA (`season` is then the calendar year; discovery reads stats.wnba.com), `"20"` G League. |
 | `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
 

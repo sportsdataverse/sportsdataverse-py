@@ -169,7 +169,7 @@ pbp.filter(pl.col("event_type") == "GOAL").select("period", "period_time", "desc
 
 ### nhl_microstat_pbp {#nhl_microstat_pbp}
 
-`nhl_microstat_pbp(game_ids: 'Union[int, Iterable[int]]', *, sleep_seconds: 'float' = 0.25, require_final: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nhl_microstat_pbp(game_ids: 'int | Iterable[int]', *, sleep_seconds: 'float' = 0.25, require_final: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch NHL games from api-web and return their plays in the microstat pbp contract.
 
@@ -186,7 +186,7 @@ not final. A game whose feed holds no plays (or, with
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_ids` | `Union[int, Iterable[int]]` |  | One NHL game id or an iterable of them (e.g. 2023020001). A season's ids come from `load_nhl_schedules([season])["game_id"]`. |
+| `game_ids` | `int \| Iterable[int]` |  | One NHL game id or an iterable of them (e.g. 2023020001). A season's ids come from `load_nhl_schedules([season])["game_id"]`. |
 | `sleep_seconds` | `float` | `0.25` | Pause between requests, in seconds. |
 | `require_final` | `bool` | `True` | Refuse a game that is not final (see `nhl_web_pbp_to_microstat`). `False` keeps a partial game's plays. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
@@ -415,7 +415,7 @@ pbp = nhl_web_pbp_to_full(raw, chart["data"])
 
 ### nhl_web_pbp_to_microstat {#nhl_web_pbp_to_microstat}
 
-`nhl_web_pbp_to_microstat(payloads: 'Union[Mapping[str, Any], Iterable[Mapping[str, Any]]]', *, require_final: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nhl_web_pbp_to_microstat(payloads: 'Mapping[str, Any] | Iterable[Mapping[str, Any]]', *, require_final: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Convert raw api-web play-by-play payloads to the microstat pbp contract.
 
@@ -432,7 +432,7 @@ filter by game type, so choose the games you pass.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `payloads` | `Union[Mapping[str, Any], Iterable[Mapping[str, Any]]]` |  | One raw `gamecenter/{game_id}/play-by-play` JSON payload, or an iterable of them. |
+| `payloads` | `Mapping[str, Any] \| Iterable[Mapping[str, Any]]` |  | One raw `gamecenter/{game_id}/play-by-play` JSON payload, or an iterable of them. |
 | `require_final` | `bool` | `True` | Refuse a payload whose `gameState` is not `"FINAL"` or `"OFF"` (a game not started or still in progress would give no plays or only some). `False` converts whatever plays it holds. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 

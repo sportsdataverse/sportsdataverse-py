@@ -1,14 +1,14 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to"
-sidebar_label: "Models and calculators: mbb_draft–score_to"
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–simulate_game"
+sidebar_label: "Models and calculators: mbb_draft–simulate_game"
 sidebar_position: 16
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–simulate_game — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to
+# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–simulate_game
 
 ### mbb_draft_projection {#mbb_draft_projection}
 
-`mbb_draft_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_draft_projection(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Draft probability, projected pick, and pro tier per player-season.
 
@@ -21,7 +21,7 @@ expected overall pick conditional on being drafted (lower = better);
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025`, feeding the June 2025 draft) or list of seasons. |
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025`, feeding the June 2025 draft) or list of seasons. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact; womens = WNBA draft). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -52,7 +52,7 @@ board.sort("draft_prob", descending=True).head(30)
 
 ### mbb_in_game_win_prob {#mbb_in_game_win_prob}
 
-`mbb_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mbb_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-play home win probability from the bundled in-game model.
 
@@ -112,7 +112,7 @@ wp = mbb_in_game_win_prob(pbp, 0.62)
 
 ### mbb_predict_games {#mbb_predict_games}
 
-`mbb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mbb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Vectorized pregame predictions for a schedule of games.
 
@@ -286,7 +286,7 @@ mbb_preseason_outlook(2027).group_by("conference").agg(pl.col("rating").mean())
 
 ### mbb_recruiting_projection {#mbb_recruiting_projection}
 
-`mbb_recruiting_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_recruiting_projection(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Expected freshman box-BPM per recruit + over/under-performance residual.
 
@@ -301,7 +301,7 @@ college athlete id).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | Freshman college season(s) (e.g. `2025` = the class arriving for 2024-25). |
+| `seasons` | `int \| list[int]` |  | Freshman college season(s) (e.g. `2025` = the class arriving for 2024-25). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -460,7 +460,7 @@ odds = mbb_season_sim(ratings, remaining, n_sims=5000, seed=42)
 
 ### mbb_shooter_talent {#mbb_shooter_talent}
 
-`mbb_shooter_talent(scored: 'pl.DataFrame', *, league: 'str' = 'mens', k: "'float | None'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_shooter_talent(scored: 'pl.DataFrame', *, league: 'str' = 'mens', k: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-shooter EB-regressed make% over expected + points over expected.
 
@@ -501,7 +501,7 @@ talent.filter(pl.col("n_shots") >= 200).sort("oe_pct_regressed", descending=True
 
 ### mbb_shot_quality {#mbb_shot_quality}
 
-`mbb_shot_quality(shots: 'pl.DataFrame', *, model: "'pl.DataFrame | None'" = None, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_shot_quality(shots: 'pl.DataFrame', *, model: 'pl.DataFrame | None' = None, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Score each shot with `xmake` / `xpoints` from the cell table.
 
@@ -550,7 +550,7 @@ scored.group_by("team_id").agg(pl.col("xpoints").sum()).sort("xpoints", descendi
 
 ### mbb_shot_quality_model {#mbb_shot_quality_model}
 
-`mbb_shot_quality_model(shots: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_shot_quality_model(shots: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Empirical-Bayes `zone x type` make-rate / xPoints table.
 
@@ -667,7 +667,7 @@ ratings.sort("rank").head()
 
 ### mbb_transfer_projection {#mbb_transfer_projection}
 
-`mbb_transfer_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_transfer_projection(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Projected post-transfer box-BPM for each transfer arriving in `seasons`.
 
@@ -684,7 +684,7 @@ move-related change; typically shrinks stars toward the mean).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | Destination season(s), e.g. `2026` = arrived for 2025-26. |
+| `seasons` | `int \| list[int]` |  | Destination season(s), e.g. `2026` = arrived for 2025-26. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -1109,7 +1109,7 @@ eff = raw_game_efficiency(load_mbb_schedule([2024]), load_mbb_team_boxscore([202
 
 ### ridge_cv_lambda {#ridge_cv_lambda}
 
-`ridge_cv_lambda(X: 'np.ndarray', y: 'np.ndarray', groups: 'np.ndarray', lams: "'list[float]'") -> 'float'`
+`ridge_cv_lambda(X: 'np.ndarray', y: 'np.ndarray', groups: 'np.ndarray', lams: 'list[float]') -> 'float'`
 
 Pick lambda by leave-one-group-out CV (groups = seasons/classes).
 
@@ -1230,4 +1230,32 @@ from sportsdataverse.mbb.mbb_ncaa_models import score_to_tuple
 
 score_to_tuple("55-68")   # (55, 68)
 score_to_tuple("garbage")  # (0, 0)
+```
+
+### simulate_game {#simulate_game}
+
+`simulate_game(home_em: 'float', away_em: 'float', neutral: 'bool', rng: 'np.random.Generator', *, league: 'str' = 'mens') -> 'bool'`
+
+Sample one game outcome: margin `~ Normal(exp_margin, margin_sd)`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `home_em` | `float` |  | Home team's adjusted efficiency margin. |
+| `away_em` | `float` |  | Away team's adjusted efficiency margin. |
+| `neutral` | `bool` |  | True for a neutral-site game. |
+| `rng` | `Generator` |  | A seeded `numpy.random.Generator` (caller owns determinism). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+
+**Returns**
+
+True if the home team wins the sampled game.
+
+**Example**
+
+```python
+import numpy as np
+from sportsdataverse.mbb.mbb_season_sim import simulate_game
+simulate_game(20.0, 5.0, False, np.random.default_rng(0))
 ```

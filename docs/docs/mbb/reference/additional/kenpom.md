@@ -30,7 +30,7 @@ pytestmark = pytest.mark.skipif(not has_kenpom_login(), reason="no KenPom login"
 
 ### kenpom_login {#kenpom_login}
 
-`kenpom_login(email: 'Optional[str]' = None, password: 'Optional[str]' = None, *, proxy: 'Any' = None) -> 'requests.Session'`
+`kenpom_login(email: 'str | None' = None, password: 'str | None' = None, *, proxy: 'Any' = None) -> 'requests.Session'`
 
 Log into kenpom.com and return the authenticated session.
 
@@ -43,8 +43,8 @@ pull, and the returned session can be passed to a wrapper as `session=`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `email` | `Optional[str]` | `None` | KenPom account e-mail. Falls back to `KENPOM_EMAIL` / `KP_USER` / `SDV_PY_KENPOM_EMAIL`. |
-| `password` | `Optional[str]` | `None` | KenPom password. Falls back to `KENPOM_PW` / `KP_PW` / `SDV_PY_KENPOM_PW`. |
+| `email` | `str \| None` | `None` | KenPom account e-mail. Falls back to `KENPOM_EMAIL` / `KP_USER` / `SDV_PY_KENPOM_EMAIL`. |
+| `password` | `str \| None` | `None` | KenPom password. Falls back to `KENPOM_PW` / `KP_PW` / `SDV_PY_KENPOM_PW`. |
 | `proxy` | `Any` | `None` | Proxy URL `str` or `requests` `proxies=` `dict`. Falls back to `SDV_PY_KENPOM_PROXY` then `SDV_PY_PROXY`. |
 
 **Returns**

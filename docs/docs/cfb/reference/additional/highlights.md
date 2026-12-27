@@ -386,7 +386,7 @@ trimmed = game.run_processing_pipeline()
 
 ### cfb_advanced_stats {#cfb_advanced_stats}
 
-`cfb_advanced_stats(seasons: 'Union[int, list[int]]', *, adjust: 'bool' = True, exclude_garbage: 'bool' = True, as_of_date: 'Optional[datetime.date]' = None, config: 'Optional[AdjustConfig]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`cfb_advanced_stats(seasons: 'int | list[int]', *, adjust: 'bool' = True, exclude_garbage: 'bool' = True, as_of_date: 'datetime.date | None' = None, config: 'AdjustConfig | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Team-season CFB advanced stats: efficiency, explosiveness, havoc.
 
@@ -400,11 +400,11 @@ iterative solver.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | season or list of seasons (hosted pbp covers 2002-2021). |
+| `seasons` | `int \| list[int]` |  | season or list of seasons (hosted pbp covers 2002-2021). |
 | `adjust` | `bool` | `True` | add `adj_*` opponent-adjusted columns + EPA ranks. |
 | `exclude_garbage` | `bool` | `True` | drop Connelly garbage-time plays. |
-| `as_of_date` | `Optional[date]` | `None` | leakage boundary -- only plays strictly before this date contribute. |
-| `config` | `Optional[AdjustConfig]` | `None` | `AdjustConfig` for the solver. |
+| `as_of_date` | `date \| None` | `None` | leakage boundary -- only plays strictly before this date contribute. |
+| `config` | `AdjustConfig \| None` | `None` | `AdjustConfig` for the solver. |
 | `return_as_pandas` | `bool` | `False` | return a pandas `DataFrame` instead of polars. |
 
 **Returns**
@@ -955,7 +955,7 @@ sched = load_cfb_schedule(seasons=[most_recent_cfb_season()])
 
 ### to_cfbfastr {#to_cfbfastr}
 
-`to_cfbfastr(pbp: 'pl.DataFrame', *, season: "'Optional[int]'" = None, week: "'Optional[int]'" = None, drives: "'Optional[pl.DataFrame]'" = None, linescore: "'Optional[pl.DataFrame]'" = None, drive_titles: "'Optional[pl.DataFrame]'" = None, ot_drives: "'Optional[pl.DataFrame]'" = None, scoring_summary: "'Optional[pl.DataFrame]'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`to_cfbfastr(pbp: 'pl.DataFrame', *, season: 'int | None' = None, week: 'int | None' = None, drives: 'pl.DataFrame | None' = None, linescore: 'pl.DataFrame | None' = None, drive_titles: 'pl.DataFrame | None' = None, ot_drives: 'pl.DataFrame | None' = None, scoring_summary: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 cfbfastR-named play frame from the NCAA structural pbp frame.
 
@@ -964,13 +964,13 @@ cfbfastR-named play frame from the NCAA structural pbp frame.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | Output of `sportsdataverse.cfb.cfb_ncaa_pbp.parse_cfb_ncaa_pbp` (one game). |
-| `season` | `Optional[int]` | `None` | Season year (2025 = fall-2025), written to `season`/`year`. |
-| `week` | `Optional[int]` | `None` | Optional week number (from the schedule master). |
-| `drives` | `Optional[DataFrame]` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_drives` frame -- refines `period` per drive when quarter markers are missing from the pbp page. |
-| `linescore` | `Optional[DataFrame]` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_linescore` frame -- provides `home`/`away` team names and the official per-team finals. |
-| `drive_titles` | `Optional[DataFrame]` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_pbp.parse_cfb_ncaa_drive_titles` frame -- authoritative per-drive team labels (fixes graduated-parser team truncation) and running-score checkpoints the play-level score snaps to at each drive boundary (self-heals OT scoring rules + missed events). |
-| `ot_drives` | `Optional[DataFrame]` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_drives` frame for the OT-synthesis pass -- overtime rows (`period > 4`) are selected internally, so the full drives frame can be passed as-is. |
-| `scoring_summary` | `Optional[DataFrame]` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_scoring_summary` frame -- running-score checkpoints for the synthesized OT rows and the final-drive snap. |
+| `season` | `int \| None` | `None` | Season year (2025 = fall-2025), written to `season`/`year`. |
+| `week` | `int \| None` | `None` | Optional week number (from the schedule master). |
+| `drives` | `DataFrame \| None` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_drives` frame -- refines `period` per drive when quarter markers are missing from the pbp page. |
+| `linescore` | `DataFrame \| None` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_linescore` frame -- provides `home`/`away` team names and the official per-team finals. |
+| `drive_titles` | `DataFrame \| None` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_pbp.parse_cfb_ncaa_drive_titles` frame -- authoritative per-drive team labels (fixes graduated-parser team truncation) and running-score checkpoints the play-level score snaps to at each drive boundary (self-heals OT scoring rules + missed events). |
+| `ot_drives` | `DataFrame \| None` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_drives` frame for the OT-synthesis pass -- overtime rows (`period > 4`) are selected internally, so the full drives frame can be passed as-is. |
+| `scoring_summary` | `DataFrame \| None` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_scoring_summary` frame -- running-score checkpoints for the synthesized OT rows and the final-drive snap. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of `polars`. |
 
 **Returns**

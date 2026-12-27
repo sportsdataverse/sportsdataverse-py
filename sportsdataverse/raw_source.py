@@ -32,7 +32,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, RawStoreMissError
 
@@ -90,7 +90,7 @@ def remember(root: str, name: str) -> None:
     _LAST_HIT_GZ[(root, name.rpartition("/")[0])] = name.endswith(".gz")
 
 
-def stored_path(path: Path) -> Optional[Path]:
+def stored_path(path: Path) -> Path | None:
     """The file holding the capture named ``path``: ``path.gz`` when that is on disk, else ``path``, else ``None``.
 
     The order is :func:`candidates`', so the file this names is the one a reader takes. Resume checks ask this
@@ -114,7 +114,7 @@ def _env_name(repo: str) -> str:
     return "SDV_RAW_" + re.sub(r"[^A-Za-z0-9]", "_", repo).upper()
 
 
-def _roots(repo: str) -> tuple[Optional[Path], str]:
+def _roots(repo: str) -> tuple[Path | None, str]:
     """The local checkout set for ``repo`` (``None`` without one) and the URL base that serves it."""
     url = f"{GITHUB_RAW}/{repo}/{BRANCH}"
     own = os.environ.get(_env_name(repo), "").strip()
@@ -124,7 +124,7 @@ def _roots(repo: str) -> tuple[Optional[Path], str]:
     return (Path(shared) / repo if shared else None), url
 
 
-def _read_local(root: Path, relpath: str) -> Optional[bytes]:
+def _read_local(root: Path, relpath: str) -> bytes | None:
     for name in candidates(str(root), relpath):
         path = root / name
         if path.is_file():
@@ -132,7 +132,7 @@ def _read_local(root: Path, relpath: str) -> Optional[bytes]:
     return None
 
 
-def _read_http(base: str, relpath: str) -> Optional[bytes]:
+def _read_http(base: str, relpath: str) -> bytes | None:
     from sportsdataverse.dl_utils import download
 
     for name in candidates(base, relpath):
@@ -148,7 +148,7 @@ def _read_http(base: str, relpath: str) -> Optional[bytes]:
     return None
 
 
-def raw_read(repo: str, relpath: str) -> Optional[bytes]:
+def raw_read(repo: str, relpath: str) -> bytes | None:
     """Read one committed file of an SDV ``-raw`` repo, decompressed.
 
     Args:
@@ -241,7 +241,7 @@ def _pull_lock() -> Iterator[None]:
         yield
 
 
-def raw_checkout(repo: str) -> Optional[RawCheckout]:
+def raw_checkout(repo: str) -> RawCheckout | None:
     """Bring the local checkout of ``repo`` up to ``origin/main`` before a build reads it, and say what it is on.
 
     Call it once at the start of a build. A checkout behind GitHub is pulled, fast-forward only. One that is

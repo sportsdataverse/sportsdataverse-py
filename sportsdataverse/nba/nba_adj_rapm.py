@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, Tuple, Union
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -188,7 +188,7 @@ class AdjRapmModel:
             print(report.calibration.coverage)      # non-None: the prior model has a posterior
     """
 
-    prior: Dict[int, Tuple[float, float]]
+    prior: dict[int, tuple[float, float]]
     alphas: np.ndarray = field(default_factory=lambda: DEFAULT_RAPM_ALPHAS)
     n_samples: int = 200
     seed: int = 0
@@ -215,7 +215,7 @@ class AdjRapmModel:
         )
 
     @classmethod
-    def from_spm(cls, spm: pl.DataFrame, **kw: Any) -> "AdjRapmModel":
+    def from_spm(cls, spm: pl.DataFrame, **kw: Any) -> AdjRapmModel:
         """Construct from an SPM output frame (``ospm`` / ``dspm`` columns).
 
         Args:
@@ -226,13 +226,13 @@ class AdjRapmModel:
         Returns:
             ``AdjRapmModel`` whose ``prior`` maps each player_id to ``(ospm, dspm)``.
         """
-        prior: Dict[int, Tuple[float, float]] = {
+        prior: dict[int, tuple[float, float]] = {
             int(r["player_id"]): (float(r["ospm"]), float(r["dspm"])) for r in spm.iter_rows(named=True)
         }
         return cls(prior, **kw)
 
     @classmethod
-    def from_bpm(cls, bpm: pl.DataFrame, **kw: Any) -> "AdjRapmModel":
+    def from_bpm(cls, bpm: pl.DataFrame, **kw: Any) -> AdjRapmModel:
         """Construct from a BPM output frame (``obpm`` / ``dbpm`` columns).
 
         Args:
@@ -243,7 +243,7 @@ class AdjRapmModel:
         Returns:
             ``AdjRapmModel`` whose ``prior`` maps each player_id to ``(obpm, dbpm)``.
         """
-        prior: Dict[int, Tuple[float, float]] = {
+        prior: dict[int, tuple[float, float]] = {
             int(r["player_id"]): (float(r["obpm"]), float(r["dbpm"])) for r in bpm.iter_rows(named=True)
         }
         return cls(prior, **kw)
@@ -268,7 +268,7 @@ def _penalty(league: str, alpha: float | None, alphas: np.ndarray | None) -> flo
 
 def nba_adj_rapm(
     possessions: pl.DataFrame,
-    prior: Dict[int, Tuple[float, float]],
+    prior: dict[int, tuple[float, float]],
     *,
     league_id: str | None = None,
     alpha: float | None = None,
@@ -277,7 +277,7 @@ def nba_adj_rapm(
     n_samples: int = 200,
     seed: int = 0,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """One-shot prior-informed RAPM over a possession frame -> per-player ratings.
 
     Builds the sparse design matrix via

@@ -25,13 +25,13 @@ Requests to the shared host are spaced at least one second apart
 from __future__ import annotations
 
 import re
-from typing import Any, List, Optional
+from typing import Any
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.hockey import euro_hockey_runtime as _eh
 
-__all__: List[str] = []
+__all__: list[str] = []
 
 #: A 200 whose keys are all of these is an error envelope, not data (refs capture.py).
 ERROR_KEYS = frozenset({"error", "errors", "message", "code", "detail", "status"})
@@ -116,7 +116,7 @@ def _check(url: str, body: Any) -> None:
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a bucket key as JSON, throttled, and refuse a body without rows for the request.
 
     Args:

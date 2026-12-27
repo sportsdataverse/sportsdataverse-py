@@ -43,8 +43,9 @@ violation; a caller who passes a partial box (the offline sweep passes
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 import polars as pl
 

@@ -95,6 +95,18 @@ def test_first_full_push_after_matrix_repair_keeps_the_quality_failure():
         incomplete = [dict(j) for j in jobs]
         del incomplete[0][key]
         assert first_integration(commits, runs, lambda _: incomplete) is None
+    from tools.main_checks import integration_history
+
+    # Preserve the first failed attempt while seeking a complete replacement.
+    failed = dict(runs[0], conclusion="failure")
+    failed_jobs = [dict(job, head_sha=merge, run_id=failed["id"], conclusion="failure") for job in jobs]
+    first, recovery = integration_history(
+        commits, [failed, *runs[1:]], lambda r: failed_jobs if r["head_sha"] == merge else jobs
+    )
+    assert first["revision"] == merge and first["run"] == failed["id"]
+    assert recovery["revision"] == checked and recovery["attempt"] == 1
+    assert recovery["checks"]["quality"]["status"] == "failure"
+    assert integration_history(commits, runs, lambda _: jobs[:1]) == (None, None)
     jobs[1]["run_attempt"] = 2
     assert first_integration(commits, runs, lambda _: jobs) is None
 
@@ -158,3 +170,34 @@ def test_test_only_push_after_2020_keeps_previous_docs_evidence_separate(monkeyp
         assert check["status"] == "path-filtered"
         assert check["previous_run"]["revision"] == parent
         assert "url" not in check
+
+
+def test_waiting_and_superseded_pushes_are_visible_without_certifying_either():
+    from tools.main_checks import integration_history, observed_test_runs
+
+    # GitHub push listing while #2185 waited behind the previous main job.
+    earlier = "10f466f0e0862e6531ab651316b3780c46745d26"
+    later = "ddf2ed08f50184b037a57a70eb82721d6e284084"
+    runs = [
+        dict(
+            event="push",
+            head_branch="main",
+            head_sha=sha,
+            id=rid,
+            run_attempt=1,
+            path=".github/workflows/tests.yml",
+            status=status,
+            conclusion=conclusion,
+        )
+        for sha, rid, status, conclusion in (
+            (later, 52138257157, "pending", None),
+            (earlier, 52137496096, "completed", "cancelled"),
+        )
+    ]
+    commits = [earlier, later]
+    assert integration_history(commits, runs, lambda _: []) == (None, None)
+    assert observed_test_runs(commits, runs) == [
+        dict(revision=earlier, run=52137496096, attempt=1, workflow_status="cancelled"),
+        dict(revision=later, run=52138257157, attempt=1, workflow_status="pending"),
+    ]
+    assert not observed_test_runs(commits, runs + runs)

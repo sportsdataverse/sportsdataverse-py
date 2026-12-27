@@ -34,7 +34,7 @@ class ShotQualityConstants:
             until fit).
     """
 
-    arc_radius_by_season: "dict[tuple[int, int], float]" = field(default_factory=dict)
+    arc_radius_by_season: dict[tuple[int, int], float] = field(default_factory=dict)
     paint_radius_ft: float = 15.0
     rim_radius_ft: float = 4.0
     corner_x_ft: float = 21.0
@@ -43,7 +43,7 @@ class ShotQualityConstants:
     shrink_k_talent: float = 0.0
 
 
-LEAGUE_CONSTANTS: "dict[str, ShotQualityConstants]" = {
+LEAGUE_CONSTANTS: dict[str, ShotQualityConstants] = {
     "mens": ShotQualityConstants(
         arc_radius_by_season={(2009, 2019): ARC_OLD_FT, (2020, 2100): ARC_NEW_FT},
         # split-half fit on the 2025 train fixture (dev/mbb_shot_quality/
@@ -60,7 +60,7 @@ LEAGUE_CONSTANTS: "dict[str, ShotQualityConstants]" = {
 
 # methodology references (Hoop-Math / Barttorvik zone splits) — oracle
 # tolerance targets only, cited in the oracle test
-PUBLISHED_ZONE_BASELINES: "dict[str, dict[str, float]]" = {
+PUBLISHED_ZONE_BASELINES: dict[str, dict[str, float]] = {
     "mens": {"rim": 0.62, "paint": 0.40, "mid": 0.36, "corner3": 0.38, "abovebreak3": 0.34},
     "womens": {"rim": 0.55, "paint": 0.38, "mid": 0.35, "corner3": 0.33, "abovebreak3": 0.30},
 }
@@ -72,7 +72,7 @@ PUBLISHED_ZONE_BASELINES: "dict[str, dict[str, float]]" = {
 # floor -- n_att 2P=435,079 3P=223,495). These are the hard external
 # calibration anchors for the shot-quality oracle gates
 # (PUBLISHED_ZONE_BASELINES above are literature ESTIMATES, sanity-band only).
-BART_NATIONAL_SPLITS: "dict[str, dict[str, float]]" = {
+BART_NATIONAL_SPLITS: dict[str, dict[str, float]] = {
     "mens": {"fg2_pct": 0.5082, "fg3_pct": 0.3376},
     "womens": {"fg2_pct": 0.4547, "fg3_pct": 0.3087},
 }

@@ -130,13 +130,19 @@ def test_enrich_pbp_fetch_errors_propagate(monkeypatch):
         enrich_pbp(df, "pwhl", 42, meta_payload=meta)  # shifts fetched live
 
 
-def test_pwhl_streaks_makes_no_request(monkeypatch):
+@pytest.mark.parametrize("pandas", [False, True])
+def test_pwhl_streaks_makes_no_request(monkeypatch, pandas):
     """The view does not exist; the deprecated wrapper returns empty without asking."""
+    import pandas as pd
+    import polars as pl
+
     from sportsdataverse.pwhl import pwhl_api
 
     _patch_all(monkeypatch, _raiser(AssertionError("no request expected")))
     with pytest.warns(DeprecationWarning):
-        assert pwhl_api.pwhl_streaks().height == 0
+        frame = pwhl_api.pwhl_streaks(return_as_pandas=pandas)
+    assert isinstance(frame, pd.DataFrame if pandas else pl.DataFrame)
+    assert frame.shape == (0, 0)
 
 
 # ---------------------------------------------------------------------------

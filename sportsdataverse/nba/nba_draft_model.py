@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import json
 from importlib import resources
-from typing import Literal, Optional, Union, overload
+from typing import Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -214,10 +214,10 @@ def _fetch_gleague_bridge(draft_years: list[int]) -> pl.DataFrame:
 
 
 def _board(
-    draft_year: "Union[int, list[int]]",
+    draft_year: int | list[int],
     league: str,
     pre_draft_features: bool,
-    college_prior: "Optional[pl.DataFrame]",
+    college_prior: pl.DataFrame | None,
     gleague_bridge: bool,
 ) -> pl.DataFrame:
     """The polars body of :func:`nba_draft_model`: load, score, add the optional columns, sort."""
@@ -232,11 +232,11 @@ def _board(
 
 @overload
 def nba_draft_model(
-    draft_year: "Union[int, list[int]]",
+    draft_year: int | list[int],
     *,
     league: str = "nba",
     pre_draft_features: bool = False,
-    college_prior: "Optional[pl.DataFrame]" = None,
+    college_prior: pl.DataFrame | None = None,
     gleague_bridge: bool = False,
     return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
@@ -244,25 +244,25 @@ def nba_draft_model(
 
 @overload
 def nba_draft_model(
-    draft_year: "Union[int, list[int]]",
+    draft_year: int | list[int],
     *,
     league: str = "nba",
     pre_draft_features: bool = False,
-    college_prior: "Optional[pl.DataFrame]" = None,
+    college_prior: pl.DataFrame | None = None,
     gleague_bridge: bool = False,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
 
 def nba_draft_model(
-    draft_year: "Union[int, list[int]]",
+    draft_year: int | list[int],
     *,
     league: str = "nba",
     pre_draft_features: bool = False,
-    college_prior: "Optional[pl.DataFrame]" = None,
+    college_prior: pl.DataFrame | None = None,
     gleague_bridge: bool = False,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Project each draft pick's NBA career value from where he was picked.
 
     Reads the class from the ``nba_stats_draft`` release (no stats.nba.com call) and applies the

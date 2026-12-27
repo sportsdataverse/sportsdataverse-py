@@ -7,7 +7,7 @@ four-factors endpoints are **CSV with a header row** (``text/csv`` or
 shared no-auth runtime (:mod:`sportsdataverse._codegen_runtime`) decodes JSON only
 and raises ``AssetFetchError`` on a non-JSON 2xx body, so no CSV payload would ever
 reach its parser. This module supplies a drop-in ``_get`` that
-returns the parsed JSON ``dict`` for JSON bodies and the **raw text** for
+returns the parsed JSON ``dict`` or ``list`` for JSON bodies and the **raw text** for
 everything else, so the registered parsers receive the shape they expect.
 
 Both ``tools/codegen/endpoints/torvik.yaml`` (men's, ``sportsdataverse.mbb``)
@@ -22,7 +22,7 @@ HTTP client.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 from sportsdataverse._codegen_runtime import _check_response, _json_body, _text_body, _transport_errors
 from sportsdataverse.dl_utils import download
@@ -30,11 +30,11 @@ from sportsdataverse.dl_utils import download
 _UA = "Mozilla/5.0 (sportsdataverse-py; +https://py.sportsdataverse.org)"
 
 
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, str]:
-    """GET ``url`` and return JSON (``dict``) or raw text (``str``).
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list | str:
+    """GET ``url`` and return JSON (``dict`` or ``list``) or raw text (``str``).
 
     Content-type drives the shape: ``application/json`` bodies are parsed to a
-    ``dict``; anything else (CSV / HTML / text) is returned as raw response
+    ``dict`` or ``list``; anything else (CSV / HTML / text) is returned as raw response
     text. ``None`` params are stripped.
 
     Args:
@@ -43,7 +43,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, 
         **kwargs: Forwarded to :func:`sportsdataverse.dl_utils.download`.
 
     Returns:
-        ``dict`` for JSON responses, ``str`` for CSV/HTML responses.
+        ``dict`` or ``list`` for JSON responses, ``str`` for CSV/HTML responses.
 
     Raises:
         NoDataError: barttorvik.com answered 404.
