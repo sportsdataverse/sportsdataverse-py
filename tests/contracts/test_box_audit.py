@@ -33,6 +33,12 @@ def test_detail_keeps_existing_rates(league, tmp_path, monkeypatch):
     team = pl.read_parquet(tmp_path / f"ESPN {league}-team.parquet")
     player = pl.read_parquet(tmp_path / f"ESPN {league}-player.parquet")
     assert team.height and "player_id" in player
+    inactive = pl.read_parquet(FIX / f"{league}_player_box.parquet").filter(pl.col("did_not_play"))
+    keys = ["game_id", "team_id", "player_id"]
+    assert player.join(inactive.rename({"athlete_id": "player_id"}), on=keys).is_empty()
+    monkeypatch.setattr(bb, "read_box", lambda *_: None)
+    bb.measure_frame(plays, league)
+    assert not list(tmp_path.glob(f"ESPN {league}-*"))
     if league == "wbb":
         assert set(
             team.filter((pl.col("game_id") == 401806600) & (pl.col("stat") == "fgm"))
@@ -151,6 +157,18 @@ def test_weekly_nfl_partial_passing_line(tmp_path, monkeypatch):
     assert set(missing["stat"]) == {"completions", "pass_attempts", "pass_yards", "pass_tds", "interceptions"}
     rush = rows.filter((pl.col("stat") == "rush_yards") & (pl.col("player_id") == 4696044))
     assert rush.select("official", "rebuilt").rows() == [("65", "66")]
+    lines = lines.with_columns(rushingYards=pl.lit("??"))
+    box_report.main(["--out", str(tmp_path / "summary.json"), "--audit-dir", str(tmp_path)])
+    rows = pl.read_parquet(tmp_path / f"{name}-player.parquet")
+    assert rows.filter(kind="invalid_count", official="??").height
+    assert "error" in json.loads((tmp_path / "summary.json").read_text())["sources"][name]
+
+    def failed(*args):
+        raise OSError
+
+    monkeypatch.setattr(box_report, "_load", failed)
+    box_report.main(["--out", str(tmp_path / "summary.json"), "--audit-dir", str(tmp_path)])
+    assert not list(tmp_path.glob(f"{name}-*"))
 
 
 def test_whole_key_missing_and_no_games_on_either_side():
@@ -164,3 +182,15 @@ def test_whole_key_missing_and_no_games_on_either_side():
     rows = qa.audit(box.clear(), box.clear(), ["team_score"], expected=finals)
     assert rows.height == 2 * finals.height
     assert set(rows["kind"]) == {"missing_rebuilt_game", "missing_official_game"}
+
+
+def test_present_game_with_unusable_keys_and_one_sided_counts():
+    df = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    finals = df.select("game_id").unique()
+    for bad in (pl.concat([df, df]), df.with_columns(team_id=pl.lit(None))):
+        findings = qa.audit(bad, df, ["team_score"], expected=finals)
+        assert findings.height and "missing_rebuilt_game" not in findings["kind"]
+    bad = df.with_columns(team_score=pl.lit("??"))
+    for left, right in [(bad, df.clear()), (df.clear(), bad)]:
+        issues = qa.audit(left, right, ["team_score"])
+        assert issues.filter(kind="invalid_count").height == df.height

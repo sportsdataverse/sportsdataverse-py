@@ -28,6 +28,16 @@ def optional_detail(source: str, level: str) -> Iterator[None]:
         logging.getLogger(__name__).warning("No %s %s detail (%s)", source, level, type(exc).__name__)
 
 
+def start_source(folder: Path, source: str) -> None:
+    """Invalidate only this source's prior diagnostic files, even if loading fails."""
+    if Path(source).name != source or "/" in source or "\\" in source:
+        raise ValueError("Expected a source label")
+    for level in ("team", "player"):
+        with optional_detail(source, level):
+            for ext in ("json", "parquet"):
+                (folder / f"{source}-{level}.{ext}").unlink(missing_ok=True)
+
+
 def _bad_key(keys: list[str], frame: pl.DataFrame) -> pl.Expr:
     checks = []
     for key in keys:
@@ -112,8 +122,8 @@ def audit(
             or expected.filter(_bad_key(["game_id"], expected)).height
         ):
             raise ValueError("Expected games must be nonempty with one valid id per final")
-        for side, frame in [("rebuilt", left), ("official", right)]:
-            games = frame.select("game_id").unique()
+        for side, frame in [("rebuilt", rebuilt), ("official", official)]:
+            games = frame.filter(~_bad_key(["game_id"], frame)).select("game_id").unique()
             finals = expected.select("game_id")
             record(finals.join(games, on="game_id", how="anti"), f"missing_{side}_game")
             record(games.join(finals, on="game_id", how="anti"), f"unexpected_{side}_game")
@@ -122,7 +132,21 @@ def audit(
     # Exclude all occurrences of ambiguous identities before joining. Never
     # compare a duplicate to an arbitrary first/last row or fan out the join.
     for side, one, other in [("official", left, official), ("rebuilt", right, rebuilt)]:
-        record(one.join(other.select(keys), on=keys, how="anti"), f"missing_{side}_row")
+        unmatched = one.join(other.select(keys), on=keys, how="anti")
+        record(unmatched, f"missing_{side}_row")
+        if unmatched.height:
+            for s in stats:
+                bad_count = unmatched.filter(c(s).is_not_null() & _number(s, unmatched.schema[s]).is_null())
+                raw = c(s)
+                record(
+                    bad_count.select(
+                        *keys,
+                        _pbp=raw if side == "official" else pl.lit(None),
+                        _box=raw if side == "rebuilt" else pl.lit(None),
+                    ),
+                    "invalid_count",
+                    s,
+                )
     paired = left.select(*keys, *(c(s).alias(f"_v{i}") for i, s in enumerate(stats))).join(
         right.select(
             *keys,
