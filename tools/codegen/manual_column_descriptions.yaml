@@ -30828,7 +30828,8 @@ lnp_game:
   home_team_id: The site's team id of the home team; null when the site gives names
     only (before 2016-17, clock rounds).
   overtimes: Number of overtimes played, from the period line. Where the line is level
-    after four quarters and prints fewer, from the minutes both teams played.
+    after four quarters and prints fewer, or there is no whole line, from the minutes
+    both teams played.
   periods_match_final: Whether the points by period add up to the final score; null
     without a whole period line.
   season: Season END year (2026 = 2025-26).

@@ -325,8 +325,7 @@ def _match(season: int, competition: str, game_id: str, plays: bool) -> dict[str
 
     def proof(name: str, ask: Callable[[], dict[str, Any] | None]) -> dict[str, Any] | None:
         try:
-            with _rt._no_content_unknown(path):
-                return ask()
+            return ask()
         except (NoDataError, ValueError) as exc:  # the plays are there and the arguments right: neither is the answer
             raise AssetFetchError(f"{path}: needs the {name}: {exc}") from None
 

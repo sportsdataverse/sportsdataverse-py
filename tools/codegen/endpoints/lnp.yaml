@@ -24,8 +24,9 @@ docstring:
     period line merges or leaves out, a period line with a blank fourth quarter, or
     plays without the row that ends the game. The last also need the schedule, one
     request a round up to the game''s own. lnp_pbp refuses these games until their
-    day is over (in UTC), and so do the four parsers of the box score page where the
-    period line does not add up to the final score.'
+    day is over (in UTC). So do lnp_game, lnp_periods, lnp_box_players and lnp_box_teams
+    where the period line has a blank fourth quarter or does not add up to the final
+    score.'
   raises:
   - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP
     404, a season it does not list, no such game, a game without the box score or

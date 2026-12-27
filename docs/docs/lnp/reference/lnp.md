@@ -17,7 +17,7 @@ toc_max_heading_level: 2
 
 > **Note:** lnp_schedule asks for one file or page a round: about 47 requests (8 minutes) for 2025-26, up to about 80 for a season before 2016-17. Cups, all-star games and the third level are left out.
 
-> **Note:** A game takes two requests. One box score page feeds lnp_game, lnp_periods, lnp_box_players and lnp_box_teams: fetch it once with `return_parsed=False` and hand it to the four parsers. For a few games lnp_pbp asks for that page too: overtimes that the period line merges or leaves out, a period line with a blank fourth quarter, or plays without the row that ends the game. The last also need the schedule, one request a round up to the game's own. lnp_pbp refuses these games until their day is over (in UTC), and so do the four parsers of the box score page where the period line does not add up to the final score.
+> **Note:** A game takes two requests. One box score page feeds lnp_game, lnp_periods, lnp_box_players and lnp_box_teams: fetch it once with `return_parsed=False` and hand it to the four parsers. For a few games lnp_pbp asks for that page too: overtimes that the period line merges or leaves out, a period line with a blank fourth quarter, or plays without the row that ends the game. The last also need the schedule, one request a round up to the game's own. lnp_pbp refuses these games until their day is over (in UTC). So do lnp_game, lnp_periods, lnp_box_players and lnp_box_teams where the period line has a blank fourth quarter or does not add up to the final score.
 
 **See also** (this API family):
 
@@ -162,7 +162,7 @@ One game's header: date, teams, final score and overtimes (2001-02 on).
 | `away_team` | String | Away team name of that season. |
 | `home_score` | Int64 | Final points of the home team; null until the game is finished. |
 | `away_score` | Int64 | Final points of the away team; null until the game is finished. |
-| `overtimes` | Int64 | Number of overtimes played, from the period line. Where the line is level after four quarters and prints fewer, from the minutes both teams played. |
+| `overtimes` | Int64 | Number of overtimes played, from the period line. Where the line is level after four quarters and prints fewer, or there is no whole line, from the minutes both teams played. |
 | `periods_match_final` | Boolean | Whether the points by period add up to the final score; null without a whole period line. |
 
 **`return_parsed=False`** — the raw record (`dict`): `{'rows': <the games, table rows, players or page record>, '_request': {...}}`.

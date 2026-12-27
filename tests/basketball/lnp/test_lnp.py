@@ -666,10 +666,10 @@ def test_the_box_score_page_must_be_of_the_same_game(site, game, why):
 
 
 @pytest.mark.parametrize("proof", ["box", "schedule"])
-@pytest.mark.parametrize("status,why", [(204, "unknown"), (400, "needs the")])
-def test_a_proof_page_that_fails_is_not_an_answer(site, proof, status, why):
+@pytest.mark.parametrize("status", [204, 400])
+def test_a_proof_page_that_fails_is_not_an_answer(site, proof, status):
     site(_saved(NO_END, status={proof: status}))
-    with pytest.raises(AssetFetchError, match=why):
+    with pytest.raises(AssetFetchError, match="needs the"):
         pkg.lnp_pbp(**_args(NO_END))
 
 
@@ -795,6 +795,15 @@ def test_plays_that_stop_before_the_last_minute_ask_for_no_proof(site):
     with pytest.raises(P._NotParsed, match="stop before the end"):
         P._last_period(_head(4), 2339, lambda: asked.append("box"), lambda: asked.append("schedule"))
     assert not asked
+
+
+def test_a_blank_fourth_quarter_without_tables_is_not_an_empty_answer(site):
+    """A game under way whose box score or plays are not there yet: unfinished, not "the site has nothing"."""
+    no_rows = _swap("<tr data-period", "<tr data-x")
+    site(_saved(BROKEN_LINE, box=_swap("table-left", "table-x"), plays=no_rows))
+    for func in (pkg.lnp_game, pkg.lnp_pbp):
+        with pytest.raises(AssetFetchError, match="not finished"):
+            func(**_args(BROKEN_LINE))
 
 
 @pytest.mark.parametrize("minutes", ["199", "225", ""])
