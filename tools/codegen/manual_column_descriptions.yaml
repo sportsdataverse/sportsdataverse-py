@@ -106545,7 +106545,6 @@ load_nfl_espn_pbp:
   safety: 'True on: safety.'
   fumble_vec: True when the text of the ruling that stands mentions a fumble -- a fumble the replay reversed ("... the play
     was REVERSED.") is none. A muff is not one.
-  forced_fumble: True when the defense forced a fumble on the play.
   kickoff_play: True when ESPN's play type is a kickoff type (kickoff, kickoff return or touchdown, kicking-team recovery,
     kickoff safety, kickoff penalty).
   kickoff_tb: True on a kickoff whose text says touchback (or ends in "kickoff").
@@ -106806,6 +106805,7 @@ load_nfl_espn_pbp:
   TFL_pass: True when the play was a tackle for loss on a pass play (a sack).
   TFL_rush: True when the play was a tackle for loss on a rush play.
   havoc: 'True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble.'
+  forced_fumble: True when the defense forced a fumble on the play.
   first_down_yards: Whether the play gained enough yardage to earn a first down.
   first_down_penalty: 'True on: first down awarded by penalty.'
   first_down_earned: Whether the play earned a first down, by yards or by penalty.
@@ -107118,6 +107118,8 @@ load_nfl_espn_pbp:
     when the play was not reviewed or ESPN attaches no review object.
   review.upheld: True when ESPN records the reviewed ruling as upheld, False when reversed; null when the play was not reviewed
     or ESPN attaches no review object.
+  air_yards_source: 'Where air_yards and yards_after_catch come from on the pass: nfl (the NFL''s own charting, 2006 on)
+    or espn (worked out from ESPN''s yardsAfterCatch, since 2025). Null on every other play and without air yards.'
   text_source: 'Where the play text came from: "espn", or "nfl_gsis" for the 2005-08 games ESPN lists without text.'
   season_type: 'ESPN season type: 1 preseason, 2 regular season, 3 postseason.'
 load_mlb_depth_charts:

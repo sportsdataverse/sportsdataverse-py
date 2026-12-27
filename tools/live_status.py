@@ -76,6 +76,9 @@ def live_report(run, jobs, notebook):
     result = scheduled_result(run, matching)
     steps = [s for job in matching for s in job["steps"] if s["name"] == "Run remaining live tests"]
     live = steps[0]["conclusion"] if len(steps) == 1 else None
+    # The live job skips tests/mlb since the MLB job runs it, so a run without that job verified no MLB test.
+    mlb_jobs = [job for job in jobs if job["name"] == "MLB live tests"]
+    mlb = mlb_jobs[0]["conclusion"] if len(mlb_jobs) == 1 else None
     separate = [job for job in jobs if job["name"] == "example notebooks"]
     # Older schedules ran nbmake inside the live job.
     owners = separate or matching
@@ -96,6 +99,7 @@ def live_report(run, jobs, notebook):
         and result["suite"] == "success"
         and result["torvik"] == "passed"
         and live == "success"
+        and mlb == "success"
         and notebook.get("passed") is True
         and notebook_status == "success"
         and owners[0]["conclusion"] == "success"
@@ -108,6 +112,7 @@ def live_report(run, jobs, notebook):
         includes_wbb_export_repair=includes_wbb,
         wbb_export=export,
         live=live,
+        mlb=mlb,
         notebook=notebook,
         notebook_step=notebook_status,
         job_seconds=elapsed,
