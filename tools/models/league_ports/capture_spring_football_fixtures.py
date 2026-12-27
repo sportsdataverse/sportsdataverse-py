@@ -14,7 +14,9 @@ note in ``tests/fixtures/league_ports/README.md``:
    has no ``drives`` key at all). The UFL fixture is therefore a REAL
    no-play-by-play capture, kept deliberately (the tests pin that finding).
    ``xfl_overtime_<event_id>.json`` are the three 2023 XFL overtime games (the
-   only ones ESPN has play-by-play for), cut to ``header`` and ``drives``.
+   only ones ESPN has play-by-play for), and ``xfl_end_of_half_401517751.json``
+   one of the seven games with an "End of Half" row, all cut to ``header`` and
+   ``drives``.
 2. A probe of ``espn_{ufl,xfl}_game_probabilities`` — both return HTTP 400
    ("Probabilities are not supported for sport: football, league: ...");
    printed as evidence for ``FEASIBILITY.md`` (nothing is written).
@@ -57,6 +59,7 @@ OVERTIME_EVENTS: list[str] = [
     "401517784",  # 2023-04-09 Houston 17, San Antonio 15
     "401517788",  # 2023-04-16 DC 28, Arlington 26
 ]
+END_OF_HALF_EVENT = "401517751"
 
 NFL_PARITY_GAME = "2023_01_ARI_WAS"
 NFL_PARITY_OUT = "nfl_parity_2023_game.parquet"
@@ -82,12 +85,14 @@ def capture_summaries() -> None:
         print(f"[{league}] event_id={event_id} plays={_n_plays(summary)} -> {out_path}")
 
 
-def capture_overtime() -> None:
+def capture_trimmed() -> None:
     from sportsdataverse.football.xfl import espn_xfl_summary
 
-    for event_id in OVERTIME_EVENTS:
+    names = {event_id: f"xfl_overtime_{event_id}.json" for event_id in OVERTIME_EVENTS}
+    names[END_OF_HALF_EVENT] = f"xfl_end_of_half_{END_OF_HALF_EVENT}.json"
+    for event_id, name in names.items():
         summary = espn_xfl_summary(event_id, return_parsed=False)
-        out_path = FIXTURE_DIR / f"xfl_overtime_{event_id}.json"
+        out_path = FIXTURE_DIR / name
         kept = {key: summary[key] for key in ("header", "drives")}
         out_path.write_text(json.dumps(kept, separators=(",", ":")) + "\n", encoding="utf-8")
         print(f"[xfl] event_id={event_id} plays={_n_plays(summary)} -> {out_path}")
@@ -140,7 +145,7 @@ def main() -> None:
         print("Set SDV_PY_LIVE_TESTS=1 to run this capture script.")
         sys.exit(1)
     capture_summaries()
-    capture_overtime()
+    capture_trimmed()
     probe_probabilities()
     build_nfl_parity_fixture()
 

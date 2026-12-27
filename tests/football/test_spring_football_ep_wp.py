@@ -308,23 +308,21 @@ def test_overtime_comes_after_regulation(overtime_game):
     assert {last["posteam"]: last["posteam_score"], last["defteam"]: last["defteam_score"]} == final
 
 
+def _attempts(out: pl.DataFrame) -> list[tuple[str, int, str]]:
+    """``(team, points, play type)`` of each overtime attempt, the points from the next row's score."""
+    home = pl.when(pl.col("home") == 1).then(pl.col("posteam_score")).otherwise(pl.col("defteam_score"))
+    away = pl.when(pl.col("home") == 1).then(pl.col("defteam_score")).otherwise(pl.col("posteam_score"))
+    after = pl.when(pl.col("home") == 1).then(home.shift(-1)).otherwise(away.shift(-1))
+    rows = out.with_columns(points=after - pl.col("posteam_score")).filter(pl.col("overtime_attempt") == 1)
+    return rows.select("posteam", "points", "play_type").rows()
+
+
 def test_overtime_attempts_carry_their_team_and_points(overtime_game):
     event_id, _, out = overtime_game
-    after = out.with_columns(
-        home_after=pl.when(pl.col("home") == 1)
-        .then(pl.col("posteam_score"))
-        .otherwise(pl.col("defteam_score"))
-        .shift(-1),
-        away_after=pl.when(pl.col("home") == 1)
-        .then(pl.col("defteam_score"))
-        .otherwise(pl.col("posteam_score"))
-        .shift(-1),
-    ).filter(pl.col("overtime_attempt") == 1)
-    scored = pl.when(pl.col("home") == 1).then(pl.col("home_after")).otherwise(pl.col("away_after"))
-    attempts = after.select("posteam", scored - pl.col("posteam_score"), "play_type").rows()
-    assert attempts == _OVERTIME_ATTEMPTS[event_id]
-    assert after.filter(pl.col("posteam") == pl.col("defteam")).height == 0
-    assert after["defteam"].null_count() == 0
+    assert _attempts(out) == _OVERTIME_ATTEMPTS[event_id]
+    attempts = out.filter(pl.col("overtime_attempt") == 1)
+    assert attempts.filter(pl.col("posteam") == pl.col("defteam")).height == 0
+    assert attempts["defteam"].null_count() == 0
 
 
 def test_overtime_attempts_are_untimed_snaps_from_the_five(overtime_game):
@@ -347,7 +345,7 @@ def test_overtime_games_end_under_the_three_round_rule(event_id):
         could = {t: points[t] + 2 * (rounds - sum(team == t for team, _, _ in attempts)) for t in teams}
         return any(points[a] > could[b] for a in teams for b in teams - {a})
 
-    attempts = _OVERTIME_ATTEMPTS[event_id]
+    attempts = _attempts(build_spring_football_pbp(_load_fixture(f"xfl_overtime_{event_id}.json"), league="xfl"))
     assert get_sf_constants("xfl", season=2020).overtime_rounds == 5
     rounds = get_sf_constants("xfl", season=2023).overtime_rounds
     assert rounds == 3
@@ -402,3 +400,35 @@ def test_scoring_plays_earn_their_points(name):
         tries = out.filter((pl.col("overtime_attempt") == 1) & (pl.col("posteam") == team["id"])).height
         conversions = int(team["score"]) - 6 * tds - 3 * fgs
         assert 0 <= conversions <= 3 * tds + 2 * tries, team["id"]
+
+
+def test_a_half_ends_with_the_points_it_made():
+    """The last play before halftime earns ``0 - ep``, also where ESPN puts an "End of Half" row after it.
+
+    That row hid the half's end in seven of the 31 games ESPN has plays for: the last rush of
+    401517751 got +1.88 EPA for a possession the other team started in the third quarter.
+    """
+    summary = _load_fixture("xfl_end_of_half_401517751.json")
+    assert any(p["type"]["text"] == "End of Half" for d in summary["drives"]["previous"] for p in d["plays"])
+    out = enrich_spring_football_pbp(build_spring_football_pbp(summary, league="xfl"), league="xfl")
+    last = out.filter(pl.col("qtr") == 2).row(-1, named=True)
+    assert last["play_type"] == "run"
+    assert last["epa"] == pytest.approx(-last["ep"])
+
+
+def test_a_late_try_does_not_make_its_kickoff_a_score():
+    """ESPN posts some conversions on the kickoff after them, one each in 401517780 and 401517747."""
+    for name in ("xfl_summary.json", "xfl_summary_2.json"):
+        out = build_spring_football_pbp(_load_fixture(name), league="xfl")
+        assert (
+            out.filter((pl.col("play_type") == "kickoff") & (pl.col("sp") == 1) & pl.col("td_team").is_null()).height
+            == 0
+        )
+
+
+def test_build_without_periods_does_not_raise():
+    summary = _load_fixture("xfl_overtime_401517788.json")
+    for drive in summary["drives"]["previous"]:
+        for play in drive["plays"]:
+            play.pop("period")
+    assert build_spring_football_pbp(summary, league="xfl").height == 165

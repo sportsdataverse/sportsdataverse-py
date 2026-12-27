@@ -171,7 +171,7 @@ def _overtime_columns(type_text: pl.Expr, text: pl.Expr, period: pl.Expr, spot: 
     An attempt is every overtime row but a penalty, a timeout and the end-of-game marker. ESPN puts
     some attempts at the 0; the rule puts them all at ``spot``.
     """
-    attempt = (period > 4) & (type_text.is_in(["Penalty", "Official Timeout", "End of Half", "End of Game"]) == False)  # noqa: E712
+    attempt = (period > 4) & (type_text.is_in(["Penalty", "Official Timeout", "End of Game"]) == False)  # noqa: E712
     attempt = attempt.fill_null(period > 4)  # an attempt ESPN gives no type
     kind = pl.when(text.str.contains(r"(?i)\bpass\b")).then(pl.lit("pass"))
     kind = kind.when(text.str.contains(r"(?i)\b(?:run|rush)\b")).then(pl.lit("run"))
@@ -202,7 +202,8 @@ def _score_columns(type_text: pl.Expr, text: pl.Expr) -> list[pl.Expr]:
         type_text.replace_strict(
             {"Field Goal Good": "made", "Field Goal Missed": "missed"}, default=None, return_dtype=pl.Utf8
         ).alias("field_goal_result"),
-        (pl.max_horizontal(home_points, away_points) > 0).cast(pl.Int8).alias("sp"),
+        # points on a plain kickoff are the try's, posted late
+        ((pl.max_horizontal(home_points, away_points) > 0) & type_text.ne_missing("Kickoff")).cast(pl.Int8).alias("sp"),
     ]
 
 
@@ -229,7 +230,7 @@ def build_spring_football_pbp(summary: dict, *, league: str) -> pl.DataFrame:
             ``"cfl"`` is refused: no CFL pipeline ships.
 
     Returns:
-        One row per play with every ``NFLVERSE_FRAME_CONTRACT`` column
+        One row per play (and per timeout or end-of-game note) with every ``NFLVERSE_FRAME_CONTRACT`` column
         (ids ``Utf8``), plus ``qtr``, ``play_type``, ``kickoff_attempt``,
         ``air_yards`` (all null), ``overtime_attempt`` and the scoring results
         ``td_team``, ``field_goal_result`` and ``sp``. Zero rows, with the
@@ -284,11 +285,17 @@ def build_spring_football_pbp(summary: dict, *, league: str) -> pl.DataFrame:
 
     # ESPN files some overtime attempts under the game's first drive, which put them before the opening
     # kickoff with the final score on the board. Overtime goes last, in sequence order.
+    # The "End of Half" note a few games carry is not a play; left in, it hides the half's last play.
     is_ot = (_col_or("period_number", pl.Int64).cast(pl.Int64, strict=False) > 4).fill_null(False)
-    sort_cols = [is_ot, pl.when(is_ot).then(None).otherwise(pl.col("drive_sequence"))]
-    if "sequence_number" in df.columns:
-        sort_cols.append(pl.col("sequence_number").cast(pl.Int64, strict=False))
-    df = df.sort(sort_cols, maintain_order=True)
+    df = (
+        df.filter(_col_or("type_text", pl.Utf8).cast(pl.Utf8).ne_missing("End of Half"))
+        .with_columns(
+            _ot=is_ot,
+            _drive=pl.when(is_ot).then(None).otherwise(pl.col("drive_sequence")),
+            _seq=_col_or("sequence_number", pl.Int64).cast(pl.Int64, strict=False),
+        )
+        .sort("_ot", "_drive", "_seq", maintain_order=True)
+    )
 
     # ESPN marks kickoffs / non-play markers with start.down == 0 -- map to
     # null so `_apply_feature_substitution` / `_is_real_play_expr` in
@@ -424,7 +431,7 @@ def enrich_spring_football_pbp(
     threaded in: the kickoff-touchback spot (``touchback_yardline``) and the
     EP point vector (``ep_point_values``).  ``ep``, ``epa``, ``wp``, ``wpa`` and
     ``vegas_wp`` are null in overtime: it is a shootout of attempts from the 5,
-    which no NFL model describes.  The regulation play before it earns ``0 - ep``.
+    which no NFL model describes.  The play before it earns ``0 - ep`` unless it scored.
 
     Args:
         pbp: Output of :func:`build_spring_football_pbp`.

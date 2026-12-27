@@ -92,11 +92,12 @@ leagues) live in [`FEASIBILITY.md`](FEASIBILITY.md).
 | `xfl_overtime_401517782.json` | xfl | 401517782 | 2023-04-08 | 160, 5 in overtime |
 | `xfl_overtime_401517784.json` | xfl | 401517784 | 2023-04-09 | 164, 3 in overtime |
 | `xfl_overtime_401517788.json` | xfl | 401517788 | 2023-04-16 | 165, 6 in overtime |
+| `xfl_end_of_half_401517751.json` | xfl | 401517751 | 2023-04-29 | 155, one an "End of Half" row |
 
-The `xfl_overtime_*` files were captured **2026-12-26** and keep only `header` and
+The last four files were captured **2026-12-26** and keep only `header` and
 `drives` (see Finding 4 in [`FEASIBILITY.md`](FEASIBILITY.md)).
 
-All eight are regenerated together by ONE run of
+All nine are regenerated together by ONE run of
 `tools/models/league_ports/capture_spring_football_fixtures.py` (`SDV_PY_LIVE_TESTS=1`;
 the NFL slice additionally needs the local nfl-data checkout at
 `$SDV_VALIDATION_NFL_DATA_ROOT`). The gate floors in
