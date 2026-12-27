@@ -17,6 +17,7 @@ from polars.testing import assert_frame_equal
 from sportsdataverse.hockeytech._parsers import parse_player_game_log
 from sportsdataverse.pwhl import pwhl_api
 from tests.conftest import load_fixture
+from tools.codegen import generate
 
 
 def _serve(monkeypatch, stem: str) -> None:
@@ -55,6 +56,17 @@ def test_playoff_bracket_one_row_per_series(monkeypatch):
     assert df.height == 3  # 2 semifinals + the final
     for col in ("round", "round_name", "series_letter", "team1", "team2", "team1_wins", "team2_wins", "winner"):
         assert col in df.columns
+
+
+def test_playoff_bracket_columns_match_the_documented_table(monkeypatch):
+    """The committed returns table lists what the function gives on the captured bracket, in order."""
+    _serve(monkeypatch, "pwhl_brackets_9")
+    df = pwhl_api.pwhl_playoff_bracket(season_id=9)
+    documented = generate._autodoc_return_columns("pwhl", "pwhl_playoff_bracket")
+    kinds = {pl.Int64: "integer", pl.String: "character", pl.List: "list"}
+    assert [(c["name"], c["type"]) for c in documented] == [
+        (name, kinds[dtype.base_type()]) for name, dtype in df.schema.items()
+    ]
 
 
 @pytest.mark.parametrize(

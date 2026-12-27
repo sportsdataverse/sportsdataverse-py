@@ -3,7 +3,7 @@ kind: dataframe
 columns:
 - name: team_code
   type: character
-  description: League abbreviation for the team
+  description: ''
 - name: wins
   type: character
   description: Wins
@@ -24,7 +24,7 @@ columns:
   description: Regulation wins
 - name: row
   type: character
-  description: Row in the standings feed
+  description: ''
 - name: points
   type: integer
   description: Standings points
@@ -48,10 +48,10 @@ columns:
   description: Games played
 - name: team_rank
   type: integer
-  description: Rank in the standings
+  description: ''
 - name: past_10
   type: character
-  description: Record in the last ten games
+  description: ''
 - name: team
   type: character
-  description: Team name
+  description: ''

@@ -402,6 +402,122 @@ def _echoed(raw: Any) -> dict[str, int | None]:
     return out
 
 
+def _summary_rows(raw: dict[str, Any]) -> dict[int, str]:
+    """Index the highlighted summary styles by zero-based row number."""
+    summary: dict[int, str] = {}
+    for hp in _list(raw.get("highlightedPositions")):
+        if isinstance(hp, dict) and isinstance(hp.get("style"), str) and hp["style"] in _SUMMARY_STYLES:
+            for r in _list(hp.get("rows")):
+                if isinstance(r, int):
+                    summary[r - 1] = str(hp["style"])  # rows are 1-based
+    return summary
+
+
+def _mark_summary(row: dict[str, Any], style: str | None) -> None:
+    """Keep pseudo-team identities out of player and team joins."""
+    # A pseudo-team row is a summary row even when highlightedPositions does not tag it, and its
+    # team id (100000) and acronym are not a team's: null them so they never join to one.
+    team_name = row.get("team_name")
+    name = team_name if isinstance(team_name, str) else ""
+    pseudo = row.get("team_id") == _PSEUDO_TEAM_ID or name in _PSEUDO_TEAM_NAMES
+    row["row_type"] = style or (_PSEUDO_TEAM_NAMES.get(name, "average") if pseudo else "data")
+    if pseudo:
+        row.update({c: None for c in ("team_id", "team_acronym") if c in row})
+
+
+def _goal_details(e: dict[str, Any], text: str) -> dict[str, Any]:
+    """Read scoreboard tags and the on-ice players for a confirmed goal."""
+    row: dict[str, Any] = {}
+    m = _GOAL_HEAD.match(text)
+    if m:
+        tags = m.group("tags").strip()
+        row |= {
+            "goal_tags": tags or None,
+            "strength": tags.split(",")[0].strip() or None,
+            "score_home": int(m.group("home")),
+            "score_away": int(m.group("away")),
+        }
+    row["plus_player_ids"] = [n for i in range(1, 7) if (n := _licence(e.get(f"p{i}LicenceNr")))]
+    row["minus_player_ids"] = [n for i in range(1, 7) if (n := _licence(e.get(f"m{i}LicenceNr")))]
+    return row
+
+
+def _period_event(
+    e: dict[str, Any],
+    kind: str,
+    number: int,
+    period: dict[str, Any],
+    sides: dict[int, str],
+    roster: dict[int, Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Resolve one event with the roster of this game. Only confirmed goals carry a score."""
+
+    def who(prefix: str, licence: Any) -> dict[str, Any]:
+        return _person(roster, licence, prefix)
+
+    tid = _licence(e.get("teamId"))
+    raw_text = e.get("text")
+    text = raw_text if isinstance(raw_text, str) else ""
+    row: dict[str, Any] = {
+        "period_number": number + 1,
+        "period": period.get("name"),
+        "event_type": kind,
+        "time": e.get("time"),
+        "team_id": tid,
+        "team_side": sides.get(tid) if tid is not None else None,
+        "text": text,
+        "_order": (_TYPE_ORDER[kind], _int(e.get("sortOrder")) or 0),
+    }
+    if kind in ("goal", "revoked_goal"):
+        row |= who("player", e.get("scorerLicenceNr"))
+        row |= who("assist1_player", e.get("assist1LicenceNr"))
+        row |= who("assist2_player", e.get("assist2LicenceNr"))
+    if kind == "goal":
+        row.update(_goal_details(e, text))
+    elif kind == "revoked_goal":
+        m = _FIRST_BOLD.match(text)
+        row["revoke_reason"] = m.group("reason").strip() if m else None
+    elif kind == "penalty":
+        row |= who("player", e.get("playerLicenceNr"))
+        row |= {
+            "penalty_id": _int(e.get("id")),
+            "penalty_name": e.get("name"),
+            "penalty_minutes": _int(e.get("minutes")),
+            "penalty_start": e.get("startTime"),
+            "penalty_end": e.get("endTime"),
+        }
+    else:  # goalie
+        row |= who("player", e.get("playerLicenceNr"))
+        m = _GOALIE_CHANGE.search(text)
+        row["goalie_change"] = m.group(1).lower() if m else None
+    return row
+
+
+def _absentee_rows(
+    groups: Any, roster: dict[int, Mapping[str, Any]], gid: int | None, side: str, tid: int | None
+) -> list[dict[str, Any]]:
+    """Keep listed absences separate from on-ice assignments."""
+    rows: list[dict[str, Any]] = []
+    for group in _list(groups):
+        if not isinstance(group, dict):
+            continue
+        for licence in _list(group.get("absentees")):
+            who = _person(roster, licence)
+            if who["player_id"] is None:
+                continue
+            rows.append(
+                {
+                    "game_id": gid,
+                    "team_side": side,
+                    "team_id": tid,
+                    **who,
+                    "absence_code": group.get("acronym"),
+                    "absence_reason": group.get("name"),
+                }
+            )
+    return rows
+
+
 def _table_frame(raw: Any, extra: Mapping[str, Any] | None = None) -> pl.DataFrame:
     """A SIHF table object -> polars frame (zero rows, no columns, when unusable)."""
     if not isinstance(raw, dict):
@@ -411,28 +527,16 @@ def _table_frame(raw: Any, extra: Mapping[str, Any] | None = None) -> pl.DataFra
     if not header or not isinstance(data, list):
         return pl.DataFrame()
     aliases = {str(h.get("alias")): _col(str(h.get("alias"))) for h in header}
-    summary: dict[int, str] = {}
-    for hp in _list(raw.get("highlightedPositions")):
-        if isinstance(hp, dict) and isinstance(hp.get("style"), str) and hp["style"] in _SUMMARY_STYLES:
-            for r in _list(hp.get("rows")):
-                if isinstance(r, int):
-                    summary[r - 1] = str(hp["style"])  # rows are 1-based
+    summary = _summary_rows(raw)
     prefix = dict(extra or {})
     rows: list[dict[str, Any]] = []
     for i, cells in enumerate(data):
         if not isinstance(cells, list):
             continue
         row: dict[str, Any] = dict(prefix)
-        for h, value in zip(header, cells):
+        for h, value in zip(header, cells, strict=False):
             row.update(_expand_cell(aliases[str(h.get("alias"))], value))
-        # A pseudo-team row is a summary row even when highlightedPositions does not tag it, and its
-        # team id (100000) and acronym are not a team's: null them so they never join to one.
-        team_name = row.get("team_name")
-        name = team_name if isinstance(team_name, str) else ""
-        pseudo = row.get("team_id") == _PSEUDO_TEAM_ID or name in _PSEUDO_TEAM_NAMES
-        row["row_type"] = summary.get(i) or (_PSEUDO_TEAM_NAMES.get(name, "average") if pseudo else "data")
-        if pseudo:
-            row.update({c: None for c in ("team_id", "team_acronym") if c in row})
+        _mark_summary(row, summary.get(i))
         # A cell of the wrong type (a list where a string belongs) becomes null; header string
         # cells stay strings, which _typed casts afterwards.
         rows.append({c: _coerce(v, _raw_cell_dtype(c)) for c, v in row.items()})
@@ -769,52 +873,7 @@ def parse_sihf_pbp(
             for e in _list(period.get(key)):
                 if not isinstance(e, dict):
                     continue
-                tid = _licence(e.get("teamId"))
-                raw_text = e.get("text")
-                text = raw_text if isinstance(raw_text, str) else ""
-                row: dict[str, Any] = {
-                    "period_number": number + 1,
-                    "period": period.get("name"),
-                    "event_type": kind,
-                    "time": e.get("time"),
-                    "team_id": tid,
-                    "team_side": sides.get(tid) if tid is not None else None,
-                    "text": text,
-                    "_order": (_TYPE_ORDER[kind], _int(e.get("sortOrder")) or 0),
-                }
-                if kind in ("goal", "revoked_goal"):
-                    row |= who("player", e.get("scorerLicenceNr"))
-                    row |= who("assist1_player", e.get("assist1LicenceNr"))
-                    row |= who("assist2_player", e.get("assist2LicenceNr"))
-                if kind == "goal":
-                    m = _GOAL_HEAD.match(text)
-                    if m:
-                        tags = m.group("tags").strip()
-                        row |= {
-                            "goal_tags": tags or None,
-                            "strength": tags.split(",")[0].strip() or None,
-                            "score_home": int(m.group("home")),
-                            "score_away": int(m.group("away")),
-                        }
-                    row["plus_player_ids"] = [n for i in range(1, 7) if (n := _licence(e.get(f"p{i}LicenceNr")))]
-                    row["minus_player_ids"] = [n for i in range(1, 7) if (n := _licence(e.get(f"m{i}LicenceNr")))]
-                elif kind == "revoked_goal":
-                    m = _FIRST_BOLD.match(text)
-                    row["revoke_reason"] = m.group("reason").strip() if m else None
-                elif kind == "penalty":
-                    row |= who("player", e.get("playerLicenceNr"))
-                    row |= {
-                        "penalty_id": _int(e.get("id")),
-                        "penalty_name": e.get("name"),
-                        "penalty_minutes": _int(e.get("minutes")),
-                        "penalty_start": e.get("startTime"),
-                        "penalty_end": e.get("endTime"),
-                    }
-                else:  # goalie
-                    row |= who("player", e.get("playerLicenceNr"))
-                    m = _GOALIE_CHANGE.search(text)
-                    row["goalie_change"] = m.group(1).lower() if m else None
-                events.append(row)
+                events.append(_period_event(e, kind, number, period, sides, roster))
     events.sort(key=lambda r: (_clock_seconds(r["time"]) is None, _clock_seconds(r["time"]) or 0, r["_order"]))
     shootout = _obj(_obj(game.get("summary")).get("shootout"))
     for s in _list(shootout.get("shoots")):
@@ -1333,21 +1392,5 @@ def parse_sihf_game_lineups(
                             "is_first_goalkeeper": who["player_id"] in first_goalies,
                         }
                     )
-        for group in _list(details.get(f"{side}Absentees")):
-            if not isinstance(group, dict):
-                continue
-            for licence in _list(group.get("absentees")):
-                who = _person(roster, licence)
-                if who["player_id"] is None:
-                    continue
-                rows.append(
-                    {
-                        "game_id": gid,
-                        "team_side": side,
-                        "team_id": tid,
-                        **who,
-                        "absence_code": group.get("acronym"),
-                        "absence_reason": group.get("name"),
-                    }
-                )
+        rows.extend(_absentee_rows(details.get(f"{side}Absentees"), roster, gid, side, tid))
     return _out(_frame(rows, _LINEUP_SCHEMA), return_as_pandas)

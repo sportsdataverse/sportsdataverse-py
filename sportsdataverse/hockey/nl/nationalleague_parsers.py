@@ -137,29 +137,38 @@ def _infer(name: str, values: Sequence[Any]) -> pl.DataType:
     return pl.String()
 
 
+def _integer_cell(value: Any) -> int | None:
+    """Accept integral numbers and signed decimal strings without truncating fractions."""
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value) if value.is_integer() else None
+    if isinstance(value, str):
+        text = value.strip()
+        return int(text) if re.fullmatch(r"-?\d+", text) else None
+    return None
+
+
+def _text_cell(value: Any) -> str:
+    if isinstance(value, (list, dict)):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, bool):
+        return str(value).lower()
+    return str(value)
+
+
 def _coerce(value: Any, dtype: pl.DataType) -> Any:
     """``value`` as a Python value of ``dtype``; anything that does not fit becomes None."""
     if value is None:
         return None
     if dtype == pl.String:
-        if isinstance(value, (list, dict)):
-            return json.dumps(value, ensure_ascii=False)
-        if isinstance(value, bool):
-            return str(value).lower()
-        return str(value)
+        return _text_cell(value)
     if dtype == pl.Boolean:
         return value if isinstance(value, bool) else None
     if isinstance(value, bool):
         return None
     if dtype == pl.Int64:
-        if isinstance(value, int):
-            return value
-        if isinstance(value, float):
-            return int(value) if value.is_integer() else None
-        if isinstance(value, str):
-            text = value.strip()
-            return int(text) if re.fullmatch(r"-?\d+", text) else None
-        return None
+        return _integer_cell(value)
     if isinstance(value, (int, float)):
         return float(value)
     if isinstance(value, str):
@@ -185,7 +194,9 @@ def _frame(
         values = [row.get(name) for row in rows]
         dtype = schema.get(name) or _infer(name, values)
         cells = [_coerce(v, dtype) for v in values]
-        if not _is_id(name) and any(c is None and v is not None and v != "" for c, v in zip(cells, values)):
+        if not _is_id(name) and any(
+            c is None and v is not None and v != "" for c, v in zip(cells, values, strict=True)
+        ):
             # A value the documented dtype cannot hold (2.5 in an Int64 column): never drop it.
             # An id stays Int64 whatever arrives (a join key never flips dtype); a misfit is null.
             dtype = _infer(name, values) if dtype != _infer(name, values) else pl.String()

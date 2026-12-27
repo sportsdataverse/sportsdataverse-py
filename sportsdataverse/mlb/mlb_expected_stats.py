@@ -210,6 +210,134 @@ def predict_contact_value(batted_balls: pl.DataFrame, grid: pl.DataFrame, *, val
     return out[value]
 
 
+def _contact_values(pitches: pl.DataFrame, fit_rows: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Separate completed plate appearances and predict contact from the fitting sample."""
+    # The outcome grid's cell means likewise use only PA-ending batted balls —
+    # an events-less "batted ball" row carries no realized outcome to average.
+    grid = build_outcome_grid(fit_rows.filter(pl.col("events").is_not_null() & (pl.col("events") != "")))
+
+    bip_mask = (pl.col("type") == "X") & pl.col("launch_speed").is_not_null() & pl.col("launch_angle").is_not_null()
+    # PA-ender discipline: pa / ab / the wOBA denominator count only rows that
+    # END a plate appearance (``events`` non-null and non-empty). A Statcast
+    # search pull carries EVERY PITCH; counting raw non-BIP pitch rows (the
+    # pre-fix behavior) inflated pa/ab by the pitch count and, on cache
+    # vintages with degenerate ``woba_value``/``woba_denom`` semantics,
+    # corrupted the xwOBA scale itself. Denominators are DERIVED from events
+    # (vintage-proof) rather than trusted from ``woba_denom``.
+    pa_end_mask = pl.col("events").is_not_null() & (pl.col("events") != "")
+
+    # A batted-ball row must ALSO be a PA ender: a type=="X" row with launch
+    # data but a null/empty ``events`` is a feed artifact, and without this
+    # gate it would count toward pa while the events-derived masks exclude it
+    # from every denominator (the inconsistency this fix exists to remove).
+    bip = pitches.filter(bip_mask & pa_end_mask)
+    non_bip_pa = pitches.filter(~bip_mask & pa_end_mask)
+
+    if bip.height > 0:
+        if grid.height == 0:
+            warnings.warn(
+                f"the fit holds no batted balls to build the grid; {bip.height} batted balls get null predictions",
+                UserWarning,
+                stacklevel=3,
+            )
+        bip = bip.with_columns(
+            predict_contact_value(bip, grid, value="woba").alias("_pred_woba"),
+            predict_contact_value(bip, grid, value="ba").alias("_pred_ba"),
+            predict_contact_value(bip, grid, value="slg").alias("_pred_slg"),
+        )
+    else:
+        bip = bip.with_columns(
+            pl.lit(None, dtype=pl.Float64).alias("_pred_woba"),
+            pl.lit(None, dtype=pl.Float64).alias("_pred_ba"),
+            pl.lit(None, dtype=pl.Float64).alias("_pred_slg"),
+        )
+    return bip, non_bip_pa
+
+
+def _batter_totals(bip: pl.DataFrame, non_bip_pa: pl.DataFrame) -> pl.DataFrame:
+    """Combine modeled contact and realized outcomes with distinct at-bat and wOBA denominators."""
+    zero_denom = pl.col("events").is_in(list(_WOBA_DENOM_ZERO_EVENTS))
+    non_ab = pl.col("events").is_in(list(_NON_AB_EVENTS))
+    #: realized wOBA value with the vintage null-fill -- shared by the observed
+    #: ``woba`` column and by the untracked-batted-ball fallback below.
+    realized_woba = pl.coalesce(
+        pl.col("woba_value"),
+        pl.col("events").replace_strict(_WOBA_VALUE_FALLBACK, default=0.0, return_dtype=pl.Float64),
+    )
+
+    bip_agg = bip.group_by("batter", "season").agg(
+        pl.col("_pred_woba").filter(~zero_denom).sum().alias("_bip_woba_sum"),
+        pl.col("_pred_ba").filter(~non_ab).sum().alias("_bip_ba_sum"),
+        pl.col("_pred_slg").filter(~non_ab).sum().alias("_bip_slg_sum"),
+        realized_woba.filter(~zero_denom).sum().alias("_bip_obs_woba_sum"),
+        pl.col("_hit").filter(~non_ab).sum().alias("_bip_obs_ba_sum"),
+        (~zero_denom).sum().cast(pl.Float64).alias("_bip_denom"),
+        (~non_ab).sum().alias("_ab_from_bip"),
+        pl.len().alias("_pa_from_bip"),
+    )
+
+    # UNTRACKED-BATTED-BALL SYMMETRY (2026-09 follow-up to the #421 PA-ender
+    # fix): 8-19% of PA-ending balls in play carry no launch_speed/launch_angle
+    # and so cannot be predicted from the grid. They land here, in non_bip_pa.
+    # xwOBA has always given them their REALIZED woba_value; xBA/xSLG did not,
+    # counting them in the `ab` denominator with a zero numerator contribution.
+    # That deflated league-mean xBA by almost exactly the untracked share times
+    # the hit rate (2015: 19.4% untracked -> mean xBA .2026 vs observed BA
+    # .2556; 2021: 8.3% -> .2198 vs .2442), and untracked balls are NOT
+    # degenerate -- their hit rate matches tracked balls to 3 decimals (.325 vs
+    # .324 in 2015). So they take the same realized-outcome fallback xwOBA
+    # already uses. A strikeout/field_out contributes a realized 0, exactly as
+    # before; only untracked batted balls change.
+    non_bip_agg = non_bip_pa.group_by("batter", "season").agg(
+        realized_woba.filter(~zero_denom).sum().alias("_non_bip_woba_sum"),
+        pl.col("_hit").filter(~non_ab).sum().alias("_non_bip_ba_sum"),
+        pl.col("_total_bases").filter(~non_ab).sum().alias("_non_bip_slg_sum"),
+        (~zero_denom).sum().cast(pl.Float64).alias("_non_bip_denom"),
+        (~non_ab).sum().alias("_ab_from_non_bip"),
+        pl.len().alias("_pa_from_non_bip"),
+    )
+
+    merged = bip_agg.join(non_bip_agg, on=["batter", "season"], how="full", coalesce=True)
+    return merged.fill_null(0)
+
+
+def _expected_rates(merged: pl.DataFrame) -> pl.DataFrame:
+    """Compute observed and expected rates using the same eligible batters."""
+    return (
+        merged.with_columns(
+            (pl.col("_pa_from_bip") + pl.col("_pa_from_non_bip")).alias("pa"),
+            (pl.col("_ab_from_bip") + pl.col("_ab_from_non_bip")).alias("ab"),
+            (pl.col("_bip_denom") + pl.col("_non_bip_denom")).alias("_woba_denom"),
+        )
+        .with_columns(
+            pl.when(pl.col("_woba_denom") > 0)
+            .then((pl.col("_bip_woba_sum") + pl.col("_non_bip_woba_sum")) / pl.col("_woba_denom"))
+            .otherwise(None)
+            .alias("xwoba"),
+            pl.when(pl.col("ab") > 0)
+            .then((pl.col("_bip_ba_sum") + pl.col("_non_bip_ba_sum")) / pl.col("ab"))
+            .otherwise(None)
+            .alias("xba"),
+            pl.when(pl.col("ab") > 0)
+            .then((pl.col("_bip_slg_sum") + pl.col("_non_bip_slg_sum")) / pl.col("ab"))
+            .otherwise(None)
+            .alias("xslg"),
+            # Observed counterparts on the SAME denominators, so a luck-vs-skill
+            # delta is `xwoba - woba` / `xba - ba` with no second source.
+            pl.when(pl.col("_woba_denom") > 0)
+            .then((pl.col("_bip_obs_woba_sum") + pl.col("_non_bip_woba_sum")) / pl.col("_woba_denom"))
+            .otherwise(None)
+            .alias("woba"),
+            pl.when(pl.col("ab") > 0)
+            .then((pl.col("_bip_obs_ba_sum") + pl.col("_non_bip_ba_sum")) / pl.col("ab"))
+            .otherwise(None)
+            .alias("ba"),
+        )
+        .select("batter", "season", "pa", "ab", "xwoba", "xba", "xslg", "woba", "ba")
+        .cast(_EXPECTED_STATS_SCHEMA)
+    )
+
+
 @overload
 def mlb_expected_stats(
     start_dt: str,
@@ -340,125 +468,8 @@ def mlb_expected_stats(
             return empty.to_pandas()
         return empty
     fit_rows = season_type_fit_frame(pitches, season_type)
-    pitches = scored
-
-    # The outcome grid's cell means likewise use only PA-ending batted balls —
-    # an events-less "batted ball" row carries no realized outcome to average.
-    grid = build_outcome_grid(fit_rows.filter(pl.col("events").is_not_null() & (pl.col("events") != "")))
-
-    bip_mask = (pl.col("type") == "X") & pl.col("launch_speed").is_not_null() & pl.col("launch_angle").is_not_null()
-    # PA-ender discipline: pa / ab / the wOBA denominator count only rows that
-    # END a plate appearance (``events`` non-null and non-empty). A Statcast
-    # search pull carries EVERY PITCH; counting raw non-BIP pitch rows (the
-    # pre-fix behavior) inflated pa/ab by the pitch count and, on cache
-    # vintages with degenerate ``woba_value``/``woba_denom`` semantics,
-    # corrupted the xwOBA scale itself. Denominators are DERIVED from events
-    # (vintage-proof) rather than trusted from ``woba_denom``.
-    pa_end_mask = pl.col("events").is_not_null() & (pl.col("events") != "")
-    zero_denom = pl.col("events").is_in(list(_WOBA_DENOM_ZERO_EVENTS))
-    non_ab = pl.col("events").is_in(list(_NON_AB_EVENTS))
-
-    # A batted-ball row must ALSO be a PA ender: a type=="X" row with launch
-    # data but a null/empty ``events`` is a feed artifact, and without this
-    # gate it would count toward pa while the events-derived masks exclude it
-    # from every denominator (the inconsistency this fix exists to remove).
-    bip = pitches.filter(bip_mask & pa_end_mask)
-    non_bip_pa = pitches.filter(~bip_mask & pa_end_mask)
-
-    if bip.height > 0:
-        if grid.height == 0:
-            warnings.warn(
-                f"the fit holds no batted balls to build the grid; {bip.height} batted balls get null predictions",
-                UserWarning,
-                stacklevel=2,
-            )
-        bip = bip.with_columns(
-            predict_contact_value(bip, grid, value="woba").alias("_pred_woba"),
-            predict_contact_value(bip, grid, value="ba").alias("_pred_ba"),
-            predict_contact_value(bip, grid, value="slg").alias("_pred_slg"),
-        )
-    else:
-        bip = bip.with_columns(
-            pl.lit(None, dtype=pl.Float64).alias("_pred_woba"),
-            pl.lit(None, dtype=pl.Float64).alias("_pred_ba"),
-            pl.lit(None, dtype=pl.Float64).alias("_pred_slg"),
-        )
-
-    #: realized wOBA value with the vintage null-fill -- shared by the observed
-    #: ``woba`` column and by the untracked-batted-ball fallback below.
-    realized_woba = pl.coalesce(
-        pl.col("woba_value"),
-        pl.col("events").replace_strict(_WOBA_VALUE_FALLBACK, default=0.0, return_dtype=pl.Float64),
-    )
-
-    bip_agg = bip.group_by("batter", "season").agg(
-        pl.col("_pred_woba").filter(~zero_denom).sum().alias("_bip_woba_sum"),
-        pl.col("_pred_ba").filter(~non_ab).sum().alias("_bip_ba_sum"),
-        pl.col("_pred_slg").filter(~non_ab).sum().alias("_bip_slg_sum"),
-        realized_woba.filter(~zero_denom).sum().alias("_bip_obs_woba_sum"),
-        pl.col("_hit").filter(~non_ab).sum().alias("_bip_obs_ba_sum"),
-        (~zero_denom).sum().cast(pl.Float64).alias("_bip_denom"),
-        (~non_ab).sum().alias("_ab_from_bip"),
-        pl.len().alias("_pa_from_bip"),
-    )
-
-    # UNTRACKED-BATTED-BALL SYMMETRY (2026-09 follow-up to the #421 PA-ender
-    # fix): 8-19% of PA-ending balls in play carry no launch_speed/launch_angle
-    # and so cannot be predicted from the grid. They land here, in non_bip_pa.
-    # xwOBA has always given them their REALIZED woba_value; xBA/xSLG did not,
-    # counting them in the `ab` denominator with a zero numerator contribution.
-    # That deflated league-mean xBA by almost exactly the untracked share times
-    # the hit rate (2015: 19.4% untracked -> mean xBA .2026 vs observed BA
-    # .2556; 2021: 8.3% -> .2198 vs .2442), and untracked balls are NOT
-    # degenerate -- their hit rate matches tracked balls to 3 decimals (.325 vs
-    # .324 in 2015). So they take the same realized-outcome fallback xwOBA
-    # already uses. A strikeout/field_out contributes a realized 0, exactly as
-    # before; only untracked batted balls change.
-    non_bip_agg = non_bip_pa.group_by("batter", "season").agg(
-        realized_woba.filter(~zero_denom).sum().alias("_non_bip_woba_sum"),
-        pl.col("_hit").filter(~non_ab).sum().alias("_non_bip_ba_sum"),
-        pl.col("_total_bases").filter(~non_ab).sum().alias("_non_bip_slg_sum"),
-        (~zero_denom).sum().cast(pl.Float64).alias("_non_bip_denom"),
-        (~non_ab).sum().alias("_ab_from_non_bip"),
-        pl.len().alias("_pa_from_non_bip"),
-    )
-
-    merged = bip_agg.join(non_bip_agg, on=["batter", "season"], how="full", coalesce=True)
-    merged = merged.fill_null(0)
-
-    result = (
-        merged.with_columns(
-            (pl.col("_pa_from_bip") + pl.col("_pa_from_non_bip")).alias("pa"),
-            (pl.col("_ab_from_bip") + pl.col("_ab_from_non_bip")).alias("ab"),
-            (pl.col("_bip_denom") + pl.col("_non_bip_denom")).alias("_woba_denom"),
-        )
-        .with_columns(
-            pl.when(pl.col("_woba_denom") > 0)
-            .then((pl.col("_bip_woba_sum") + pl.col("_non_bip_woba_sum")) / pl.col("_woba_denom"))
-            .otherwise(None)
-            .alias("xwoba"),
-            pl.when(pl.col("ab") > 0)
-            .then((pl.col("_bip_ba_sum") + pl.col("_non_bip_ba_sum")) / pl.col("ab"))
-            .otherwise(None)
-            .alias("xba"),
-            pl.when(pl.col("ab") > 0)
-            .then((pl.col("_bip_slg_sum") + pl.col("_non_bip_slg_sum")) / pl.col("ab"))
-            .otherwise(None)
-            .alias("xslg"),
-            # Observed counterparts on the SAME denominators, so a luck-vs-skill
-            # delta is `xwoba - woba` / `xba - ba` with no second source.
-            pl.when(pl.col("_woba_denom") > 0)
-            .then((pl.col("_bip_obs_woba_sum") + pl.col("_non_bip_woba_sum")) / pl.col("_woba_denom"))
-            .otherwise(None)
-            .alias("woba"),
-            pl.when(pl.col("ab") > 0)
-            .then((pl.col("_bip_obs_ba_sum") + pl.col("_non_bip_ba_sum")) / pl.col("ab"))
-            .otherwise(None)
-            .alias("ba"),
-        )
-        .select("batter", "season", "pa", "ab", "xwoba", "xba", "xslg", "woba", "ba")
-        .cast(_EXPECTED_STATS_SCHEMA)
-    )
+    bip, non_bip_pa = _contact_values(scored, fit_rows)
+    result = _expected_rates(_batter_totals(bip, non_bip_pa))
 
     if return_as_pandas:
         return result.to_pandas()

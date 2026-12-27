@@ -260,14 +260,14 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 
 | col_name | type | description |
 |---|---|---|
-| `team_code` | String | League abbreviation for the team |
+| `team_code` | String | Team abbreviation, with the feed's clinch marker before it once a place is settled, for example 'x - PRI' |
 | `wins` | String | Wins |
 | `losses` | String | Losses |
 | `ties` | String | Tied games |
 | `ot_losses` | String | Overtime losses |
 | `shootout_losses` | String | Shootout losses |
 | `regulation_wins` | String | Regulation wins |
-| `row` | String | Row in the standings feed |
+| `row` | String | Games won in regulation or overtime, so shootout wins are left out |
 | `points` | Int64 | Standings points |
 | `penalty_minutes` | String | Total penalty minutes |
 | `goals_for` | String | Goals scored |
@@ -275,9 +275,9 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `goals_diff` | String | Goals scored minus goals conceded |
 | `percentage` | String | Standings percentage reported by the league |
 | `games_played` | String | Games played |
-| `team_rank` | Int64 | Rank in the standings |
-| `past_10` | String | Record in the last ten games |
-| `team` | String | Team name |
+| `team_rank` | Int64 | Place in the team's division, counted from 1 |
+| `past_10` | String | Record over the last ten games as wins, losses, overtime losses and shootout losses, for example '7-3-0-0'. Seasons through 2020 read wins, losses, ties and overtime losses |
+| `team` | String | Team name, with the same clinch marker as team_code, for example 'x - Princeton Posse' |
 
 **Raises**
 

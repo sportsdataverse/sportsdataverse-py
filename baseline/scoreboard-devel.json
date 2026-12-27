@@ -13,12 +13,12 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 295,
+      "value": 266,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
     "functions_over_200_lines": {
-      "value": 39,
+      "value": 24,
       "better": "lower",
       "label": "Functions over 200 lines"
     },
@@ -38,7 +38,7 @@
       "label": "Entries in the mypy file list (all packages)"
     },
     "lint_outdated_syntax": {
-      "value": 4456,
+      "value": 4452,
       "better": "lower",
       "label": "Outdated syntax a newer Python spells shorter (ruff UP)"
     },
@@ -48,32 +48,32 @@
       "label": "Loops and calls that should be comprehensions (ruff C4)"
     },
     "lint_simplifiable_code": {
-      "value": 84,
+      "value": 83,
       "better": "lower",
       "label": "Code with a simpler equivalent (ruff SIM)"
     },
     "lint_likely_bugs": {
-      "value": 97,
+      "value": 86,
       "better": "lower",
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
     "lint_return_style": {
-      "value": 97,
+      "value": 94,
       "better": "lower",
       "label": "Redundant or inconsistent returns (ruff RET)"
     },
     "lint_unnecessary_code": {
-      "value": 8,
+      "value": 7,
       "better": "lower",
       "label": "Unnecessary statements and calls (ruff PIE)"
     },
     "lint_performance_patterns": {
-      "value": 140,
+      "value": 139,
       "better": "lower",
       "label": "Slow loop patterns (ruff PERF)"
     },
     "lint_ruff_specific": {
-      "value": 618,
+      "value": 615,
       "better": "lower",
       "label": "Ruff-specific correctness and style rules (ruff RUF, without RUF100)"
     },
@@ -98,17 +98,17 @@
       "label": "Local variables assigned but never used (ruff F841)"
     },
     "lint_too_complex_functions": {
-      "value": 181,
+      "value": 145,
       "better": "lower",
       "label": "Functions over complexity 10 (ruff C901)"
     },
     "lint_too_many_branches": {
-      "value": 86,
+      "value": 63,
       "better": "lower",
       "label": "Functions with over 12 branches (ruff PLR0912)"
     },
     "lint_too_many_statements": {
-      "value": 50,
+      "value": 29,
       "better": "lower",
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
