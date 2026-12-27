@@ -1,0 +1,70 @@
+{
+ "playoffBrackets": {
+  "playoffBracket": [
+   {
+    "bracketWinnerTitle": "(omitted)",
+    "name": "(omitted)",
+    "id": "1",
+    "startWeek": "16",
+    "startWeekGames": "1",
+    "teamsInvolved": "2"
+   },
+   {
+    "name": "(omitted)",
+    "bracketWinnerTitle": "(omitted)",
+    "teamsInvolved": "2",
+    "startWeekGames": "1",
+    "startWeek": "16",
+    "id": "2"
+   },
+   {
+    "bracketWinnerTitle": "(omitted)",
+    "name": "(omitted)",
+    "id": "3",
+    "startWeek": "16",
+    "startWeekGames": "1",
+    "teamsInvolved": "2"
+   },
+   {
+    "id": "4",
+    "startWeek": "14",
+    "startWeekGames": "6",
+    "teamsInvolved": "6",
+    "bracketWinnerTitle": "",
+    "name": "(omitted)"
+   },
+   {
+    "name": "(omitted)",
+    "bracketWinnerTitle": "",
+    "teamsInvolved": "4",
+    "startWeekGames": "4",
+    "id": "5",
+    "startWeek": "15"
+   },
+   {
+    "bracketWinnerTitle": "",
+    "name": "(omitted)",
+    "startWeekGames": "8",
+    "startWeek": "14",
+    "id": "6",
+    "teamsInvolved": "8"
+   },
+   {
+    "teamsInvolved": "5",
+    "startWeekGames": "5",
+    "startWeek": "15",
+    "id": "7",
+    "name": "(omitted)",
+    "bracketWinnerTitle": ""
+   }
+  ]
+ },
+ "version": "1.0",
+ "encoding": "utf-8",
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "TYPE": "playoffBrackets",
+  "JSON": "1"
+ }
+}

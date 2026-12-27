@@ -1,0 +1,1303 @@
+{
+ "groups": [
+  {
+   "group": "START",
+   "slots": [
+    {
+     "position": {
+      "label": "QB",
+      "group": "START",
+      "eligibility": [
+       "QB"
+      ],
+      "min": 1,
+      "max": 3,
+      "start": 1
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 12919,
+       "nameFull": "Deshaun Watson",
+       "proTeamAbbreviation": "CLE",
+       "position": "QB",
+       "nflByeWeek": 11,
+       "injury": {
+        "typeAbbreviaition": "IR",
+        "description": "Knee",
+        "severity": "OUT",
+        "typeFull": "Injured Reserve"
+       },
+       "positionEligibility": [
+        "QB"
+       ],
+       "percentOwnedRatio": 0.31
+      },
+      "requestedGames": [
+       {}
+      ],
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "RB",
+      "group": "START",
+      "eligibility": [
+       "RB"
+      ],
+      "min": 2,
+      "max": 15,
+      "start": 2
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 11724,
+       "nameFull": "Malcolm Brown",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "RB",
+      "group": "START",
+      "eligibility": [
+       "RB"
+      ],
+      "min": 2,
+      "max": 15,
+      "start": 2
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 12934,
+       "nameFull": "Kareem Hunt",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.05
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "WR",
+      "group": "START",
+      "eligibility": [
+       "WR"
+      ],
+      "min": 2,
+      "max": 15,
+      "start": 2
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 11329,
+       "nameFull": "Stefon Diggs",
+       "proTeamAbbreviation": "WAS",
+       "position": "WR",
+       "nflByeWeek": 7,
+       "hasLockedPremiumContent": true,
+       "positionEligibility": [
+        "WR"
+       ],
+       "percentOwnedRatio": 0.92
+      },
+      "requestedGames": [
+       {
+        "pointsProjected": {
+         "value": 10.0199995,
+         "formatted": "10.02"
+        }
+       }
+      ],
+      "viewingProjectedPoints": {
+       "value": 10.0199995,
+       "formatted": "10.02"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "WR",
+      "group": "START",
+      "eligibility": [
+       "WR"
+      ],
+      "min": 2,
+      "max": 15,
+      "start": 2
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 14725,
+       "nameFull": "Mecole Hardman",
+       "proTeamAbbreviation": "IND",
+       "position": "WR",
+       "nflByeWeek": 13,
+       "positionEligibility": [
+        "WR"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "requestedGames": [
+       {}
+      ],
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "RB/WR/TE",
+      "group": "START",
+      "eligibility": [
+       "RB",
+       "WR",
+       "TE"
+      ],
+      "start": 1
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 8493,
+       "nameFull": "T.Y. Hilton",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "TE",
+      "group": "START",
+      "eligibility": [
+       "TE"
+      ],
+      "min": 1,
+      "max": 15,
+      "start": 1
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 13853,
+       "nameFull": "Dalton Schultz",
+       "proTeamAbbreviation": "HOU",
+       "position": "TE",
+       "nflByeWeek": 8,
+       "positionEligibility": [
+        "TE"
+       ],
+       "percentOwnedRatio": 0.52
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "formatted": "0"
+        },
+        "pointsProjected": {
+         "value": 6.7399993,
+         "formatted": "6.74"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "formatted": "0"
+      },
+      "viewingProjectedPoints": {
+       "value": 6.7399993,
+       "formatted": "6.74"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "K",
+      "group": "START",
+      "eligibility": [
+       "K"
+      ],
+      "min": 1,
+      "max": 2,
+      "start": 1
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 12611,
+       "nameFull": "Wil Lutz",
+       "proTeamAbbreviation": "DEN",
+       "position": "K",
+       "nflByeWeek": 10,
+       "positionEligibility": [
+        "K"
+       ],
+       "percentOwnedRatio": 0.26
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 13.0,
+         "formatted": "13"
+        },
+        "pointsProjected": {
+         "value": 9.53,
+         "formatted": "9.53"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 13.0,
+       "formatted": "13"
+      },
+      "viewingProjectedPoints": {
+       "value": 9.53,
+       "formatted": "9.53"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "DB",
+      "group": "START",
+      "eligibility": [
+       "CB",
+       "S"
+      ],
+      "start": 2
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 6570,
+       "nameFull": "Devin McCourty",
+       "proTeamAbbreviation": "FA",
+       "position": "S",
+       "positionEligibility": [
+        "S"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "DB",
+      "group": "START",
+      "eligibility": [
+       "CB",
+       "S"
+      ],
+      "start": 2
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 13004,
+       "nameFull": "Eddie Jackson",
+       "proTeamAbbreviation": "FA",
+       "position": "S",
+       "positionEligibility": [
+        "S"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "DB/EDR/IL/LB",
+      "group": "START",
+      "eligibility": [
+       "CB",
+       "S",
+       "EDR",
+       "IL",
+       "LB"
+      ],
+      "start": 2
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 14764,
+       "nameFull": "Ugo Amadi",
+       "proTeamAbbreviation": "FA",
+       "position": "S",
+       "positionEligibility": [
+        "S"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "EDR/IL",
+      "group": "START",
+      "eligibility": [
+       "EDR",
+       "IL"
+      ],
+      "start": 2
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 14656,
+       "nameFull": "Jeffery Simmons",
+       "proTeamAbbreviation": "CHI",
+       "position": "IL",
+       "nflByeWeek": 10,
+       "positionEligibility": [
+        "IL",
+        "DT"
+       ],
+       "percentOwnedRatio": 0.92
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 16.5,
+         "formatted": "16.5"
+        },
+        "pointsProjected": {
+         "value": 6.45,
+         "formatted": "6.45"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 16.5,
+       "formatted": "16.5"
+      },
+      "viewingProjectedPoints": {
+       "value": 6.45,
+       "formatted": "6.45"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "slots": [
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 10240,
+       "nameFull": "Teddy Bridgewater",
+       "proTeamAbbreviation": "FA",
+       "position": "QB",
+       "positionEligibility": [
+        "QB"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 11455,
+       "nameFull": "Raheem Mostert",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.02
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 12834,
+       "nameFull": "Troymaine Pope",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 12987,
+       "nameFull": "D'Onta Foreman",
+       "proTeamAbbreviation": "FA",
+       "position": "RB",
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 15568,
+       "nameFull": "A.J. Dillon",
+       "proTeamAbbreviation": "PHI",
+       "position": "RB",
+       "nflByeWeek": 10,
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.05
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "value": 9.8,
+         "formatted": "9.8"
+        },
+        "pointsProjected": {
+         "value": 4.3199997,
+         "formatted": "4.32"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "value": 9.8,
+       "formatted": "9.8"
+      },
+      "viewingProjectedPoints": {
+       "value": 4.3199997,
+       "formatted": "4.32"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 15680,
+       "nameFull": "DeeJay Dallas",
+       "proTeamAbbreviation": "MIN",
+       "position": "RB",
+       "nflByeWeek": 6,
+       "positionEligibility": [
+        "RB"
+       ],
+       "percentOwnedRatio": 0.02
+      },
+      "requestedGames": [
+       {
+        "pointsProjected": {
+         "value": 0.85,
+         "formatted": "0.85"
+        }
+       }
+      ],
+      "viewingProjectedPoints": {
+       "value": 0.85,
+       "formatted": "0.85"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 11826,
+       "nameFull": "Adam Humphries",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 12051,
+       "nameFull": "Tyler Boyd",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 15154,
+       "nameFull": "Deonte Harty",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 15642,
+       "nameFull": "Donovan Peoples-Jones",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 15681,
+       "nameFull": "Freddie Swain",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "BN",
+      "max": 24
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 4828,
+       "nameFull": "Greg Olsen",
+       "proTeamAbbreviation": "FA",
+       "position": "TE",
+       "positionEligibility": [
+        "TE"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    }
+   ]
+  },
+  {
+   "group": "INJURED",
+   "slots": [
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 25
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 5324,
+       "nameFull": "DeSean Jackson",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 25
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 9337,
+       "nameFull": "Marquise Goodwin",
+       "proTeamAbbreviation": "FA",
+       "position": "WR",
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 25
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 11167,
+       "nameFull": "Phillip Dorsett",
+       "proTeamAbbreviation": "ARI",
+       "position": "WR",
+       "nflByeWeek": 14,
+       "positionEligibility": [
+        "WR"
+       ]
+      },
+      "requestedGames": [
+       {
+        "pointsProjected": {
+         "formatted": "0"
+        }
+       }
+      ],
+      "viewingProjectedPoints": {
+       "formatted": "0"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 25
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 14749,
+       "nameFull": "Josh Oliver",
+       "proTeamAbbreviation": "MIN",
+       "position": "TE",
+       "nflByeWeek": 6,
+       "injury": {
+        "typeAbbreviaition": "OUT",
+        "description": "Biceps",
+        "severity": "OUT",
+        "typeFull": "Out"
+       },
+       "positionEligibility": [
+        "TE"
+       ],
+       "percentOwnedRatio": 0.02
+      },
+      "requestedGames": [
+       {
+        "pointsProjected": {
+         "formatted": "0"
+        }
+       }
+      ],
+      "viewingProjectedPoints": {
+       "formatted": "0"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 25
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 15569,
+       "nameFull": "Trevon Diggs",
+       "proTeamAbbreviation": "SEA",
+       "position": "CB",
+       "nflByeWeek": 11,
+       "positionEligibility": [
+        "CB"
+       ],
+       "percentOwnedRatio": 0.04
+      },
+      "requestedGames": [
+       {
+        "pointsActual": {
+         "formatted": "—"
+        },
+        "pointsProjected": {
+         "value": 1.5699999,
+         "formatted": "1.57"
+        }
+       }
+      ],
+      "viewingActualPoints": {
+       "formatted": "—"
+      },
+      "viewingProjectedPoints": {
+       "value": 1.5699999,
+       "formatted": "1.57"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 25
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 12143,
+       "nameFull": "Matt Ioannidis",
+       "proTeamAbbreviation": "FA",
+       "position": "IL",
+       "positionEligibility": [
+        "IL",
+        "DT"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 25
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 12179,
+       "nameFull": "DJ Reader",
+       "proTeamAbbreviation": "NYG",
+       "position": "IL",
+       "nflByeWeek": 8,
+       "positionEligibility": [
+        "IL",
+        "DT"
+       ],
+       "percentOwnedRatio": 0.09
+      },
+      "requestedGames": [
+       {
+        "pointsProjected": {
+         "value": 2.6299999,
+         "formatted": "2.63"
+        }
+       }
+      ],
+      "viewingProjectedPoints": {
+       "value": 2.6299999,
+       "formatted": "2.63"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 25
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 13917,
+       "nameFull": "Leon Jacobs",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      },
+      "isKeeper": true
+     }
+    },
+    {
+     "position": {
+      "label": "IR",
+      "group": "INJURED",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 25
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 15578,
+       "nameFull": "Tanner Muse",
+       "proTeamAbbreviation": "FA",
+       "position": "LB",
+       "positionEligibility": [
+        "LB",
+        "LB"
+       ]
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "TAXI",
+   "slots": [
+    {
+     "position": {
+      "label": "TAXI",
+      "group": "TAXI",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 3
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 15542,
+       "nameFull": "Jeff Okudah",
+       "proTeamAbbreviation": "FA",
+       "position": "CB",
+       "positionEligibility": [
+        "CB"
+       ],
+       "percentOwnedRatio": 0.01
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "TAXI",
+      "group": "TAXI",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 3
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 15596,
+       "nameFull": "Alex Highsmith",
+       "proTeamAbbreviation": "PIT",
+       "position": "EDR",
+       "nflByeWeek": 9,
+       "positionEligibility": [
+        "EDR",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.45
+      },
+      "requestedGames": [
+       {
+        "pointsProjected": {
+         "value": 4.47,
+         "formatted": "4.47"
+        }
+       }
+      ],
+      "viewingProjectedPoints": {
+       "value": 4.47,
+       "formatted": "4.47"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    },
+    {
+     "position": {
+      "label": "TAXI",
+      "group": "TAXI",
+      "eligibility": [
+       "QB",
+       "RB",
+       "WR",
+       "TE",
+       "K",
+       "P",
+       "D/ST",
+       "CB",
+       "S",
+       "EDR",
+       "DE",
+       "IL"
+      ],
+      "start": 3
+     },
+     "leaguePlayer": {
+      "proPlayer": {
+       "id": 15617,
+       "nameFull": "Anfernee Jennings",
+       "proTeamAbbreviation": "NO",
+       "position": "EDR",
+       "nflByeWeek": 8,
+       "injury": {
+        "typeAbbreviaition": "OUT",
+        "description": "Hamstring",
+        "severity": "OUT",
+        "typeFull": "Out"
+       },
+       "positionEligibility": [
+        "EDR",
+        "LB"
+       ],
+       "percentOwnedRatio": 0.03
+      },
+      "requestedGames": [
+       {
+        "pointsProjected": {
+         "formatted": "0"
+        }
+       }
+      ],
+      "viewingProjectedPoints": {
+       "formatted": "0"
+      },
+      "owner": {
+       "id": 1373501,
+       "name": "Team 1373501"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "lineupPeriod": {
+  "ordinal": 16,
+  "low": {
+   "ordinal": 16,
+   "startEpochMilli": "1797937200000",
+   "isNow": true
+  },
+  "containsNow": true,
+  "value": 16
+ },
+ "_request": {
+  "league_id": "206154",
+  "team_id": "1373501",
+  "sport": "NFL"
+ }
+}

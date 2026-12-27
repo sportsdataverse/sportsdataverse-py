@@ -1,0 +1,71 @@
+{
+ "players": {
+  "timestamp": "1798101423",
+  "player": [
+   {
+    "stats_global_id": "0",
+    "cbs_id": "425",
+    "id": "0531",
+    "name": "Ravens, Baltimore",
+    "team": "BAL",
+    "stats_id": "33",
+    "draft_team": "BAL",
+    "draft_year": "1970",
+    "fleaflicker_id": "2330",
+    "position": "Def"
+   },
+   {
+    "draft_round": "1",
+    "team": "DEN",
+    "birthdate": "778482000",
+    "draft_pick": "23",
+    "sportsdata_id": "e21365af-8d66-416e-b0a5-8816d18fcfd9",
+    "cbs_id": "2079887",
+    "id": "13189",
+    "name": "Engram, Evan",
+    "stats_global_id": "749185",
+    "espn_id": "3051876",
+    "college": "Mississippi",
+    "position": "TE",
+    "weight": "240",
+    "draft_year": "2017",
+    "height": "75",
+    "jersey": "1",
+    "stats_id": "30136",
+    "rotowire_id": "11805",
+    "draft_team": "NYG",
+    "rotoworld_id": "12205"
+   },
+   {
+    "stats_id": "32692",
+    "rotowire_id": "14509",
+    "draft_team": "MIN",
+    "height": "73",
+    "jersey": "18",
+    "draft_year": "2020",
+    "espn_id": "4262921",
+    "college": "LSU",
+    "position": "WR",
+    "weight": "195",
+    "stats_global_id": "0",
+    "draft_pick": "22",
+    "sportsdata_id": "4131d4ee-0318-4bb5-832a-4dec80668a4f",
+    "cbs_id": "2871343",
+    "id": "14836",
+    "name": "Jefferson, Justin",
+    "draft_round": "1",
+    "birthdate": "929509200",
+    "team": "MIN"
+   }
+  ]
+ },
+ "encoding": "utf-8",
+ "version": "1.0",
+ "_request": {
+  "season": "2026",
+  "DETAILS": "1",
+  "PLAYERS": "13189,0531,14836",
+  "TYPE": "players",
+  "JSON": "1"
+ }
+}

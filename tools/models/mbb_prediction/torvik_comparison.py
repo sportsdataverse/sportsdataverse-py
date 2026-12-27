@@ -70,7 +70,7 @@ def daily_ratings(bundle: Path, teams: pl.DataFrame) -> pl.DataFrame:
     )
     ids = team_ids(raw["team"].unique().sort().to_list(), teams)
     # the last days of a file can list next season's new Division I teams, 0-0 (three of them from 2022-04-05)
-    raw = raw.filter(pl.col("team").is_in(list(ids)) | (pl.col("counted").max().over("team") > 0))
+    raw = raw.filter(pl.col("team").is_in(list(ids)) | (pl.col("counted").max().over("team").fill_null(1) > 0))
     unknown = sorted(set(raw["team"].to_list()) - set(ids))
     if unknown:
         raise ValueError(f"{bundle.name}: no ESPN team for {unknown}; add them to NAMES")

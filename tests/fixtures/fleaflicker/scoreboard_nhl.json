@@ -1,0 +1,865 @@
+{
+ "schedulePeriod": {
+  "ordinal": 13,
+  "low": {
+   "duration": "DAY",
+   "ordinal": 84,
+   "startEpochMilli": "1797850800000"
+  },
+  "high": {
+   "duration": "DAY",
+   "ordinal": 90,
+   "startEpochMilli": "1798369200000"
+  },
+  "containsNow": true,
+  "value": 89
+ },
+ "games": [
+  {
+   "id": "3604880",
+   "away": {
+    "id": 63292,
+    "name": "Team 63292",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 2,
+     "losses": 10,
+     "winPercentage": {
+      "value": 0.16666667,
+      "formatted": ".167"
+     },
+     "rank": 13,
+     "formatted": "2-10"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 13,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 1728.95,
+     "formatted": "1,728.95"
+    },
+    "pointsAgainst": {
+     "value": 2074.1,
+     "formatted": "2,074.1"
+    },
+    "streak": {
+     "value": -6.0,
+     "formatted": "L6"
+    },
+    "waiverPosition": 4
+   },
+   "home": {
+    "id": 63256,
+    "name": "Team 63256",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 3,
+     "losses": 9,
+     "winPercentage": {
+      "value": 0.25,
+      "formatted": ".250"
+     },
+     "rank": 11,
+     "formatted": "3-9"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 11,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 1667.9,
+     "formatted": "1,667.9"
+    },
+    "pointsAgainst": {
+     "value": 1953.35,
+     "formatted": "1,953.35"
+    },
+    "streak": {
+     "value": -1.0,
+     "formatted": "L1"
+    },
+    "waiverPosition": 3
+   },
+   "awayScore": {
+    "yetToPlay": 1,
+    "inPlay": 9,
+    "score": {
+     "value": 23.7,
+     "formatted": "23.7"
+    },
+    "yetToPlayPositions": [
+     "FLEX"
+    ],
+    "inPlayPositions": [
+     "C",
+     "C",
+     "LW",
+     "LW",
+     "G",
+     "F",
+     "RW",
+     "D",
+     "D"
+    ]
+   },
+   "homeScore": {
+    "yetToPlay": 7,
+    "inPlay": 3,
+    "score": {
+     "value": 60.100002,
+     "formatted": "60.1"
+    },
+    "yetToPlayPositions": [
+     "RW",
+     "RW",
+     "FLEX",
+     "C",
+     "D",
+     "D",
+     "LW"
+    ],
+    "inPlayPositions": [
+     "G",
+     "C",
+     "F"
+    ]
+   },
+   "isInProgress": true
+  },
+  {
+   "id": "3604884",
+   "away": {
+    "id": 63299,
+    "name": "Team 63299",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 9,
+     "losses": 3,
+     "winPercentage": {
+      "value": 0.75,
+      "formatted": ".750"
+     },
+     "rank": 3,
+     "formatted": "9-3"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 3,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 2429.1,
+     "formatted": "2,429.1"
+    },
+    "pointsAgainst": {
+     "value": 2030.3,
+     "formatted": "2,030.3"
+    },
+    "streak": {
+     "value": 5.0,
+     "formatted": "W5"
+    },
+    "waiverPosition": 13
+   },
+   "home": {
+    "id": 63278,
+    "name": "Team 63278",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 2,
+     "losses": 10,
+     "winPercentage": {
+      "value": 0.16666667,
+      "formatted": ".167"
+     },
+     "rank": 14,
+     "formatted": "2-10"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 14,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 1703.85,
+     "formatted": "1,703.85"
+    },
+    "pointsAgainst": {
+     "value": 2107.7,
+     "formatted": "2,107.7"
+    },
+    "streak": {
+     "value": -7.0,
+     "formatted": "L7"
+    },
+    "waiverPosition": 10
+   },
+   "awayScore": {
+    "yetToPlay": 5,
+    "inPlay": 8,
+    "score": {
+     "value": 64.65,
+     "formatted": "64.65"
+    },
+    "yetToPlayPositions": [
+     "FLEX",
+     "D",
+     "LW",
+     "C",
+     "F"
+    ],
+    "inPlayPositions": [
+     "LW",
+     "C",
+     "RW",
+     "RW",
+     "G",
+     "G",
+     "D",
+     "D"
+    ]
+   },
+   "homeScore": {
+    "yetToPlay": 8,
+    "inPlay": 5,
+    "score": {
+     "value": 63.2,
+     "formatted": "63.2"
+    },
+    "yetToPlayPositions": [
+     "LW",
+     "LW",
+     "RW",
+     "G",
+     "D",
+     "D",
+     "C",
+     "C"
+    ],
+    "inPlayPositions": [
+     "G",
+     "D",
+     "D",
+     "RW",
+     "FLEX"
+    ]
+   },
+   "isInProgress": true
+  },
+  {
+   "id": "3604883",
+   "away": {
+    "id": 63411,
+    "name": "Team 63411",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 8,
+     "losses": 4,
+     "winPercentage": {
+      "value": 0.6666667,
+      "formatted": ".667"
+     },
+     "rank": 6,
+     "formatted": "8-4"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 6,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 2514.1,
+     "formatted": "2,514.1"
+    },
+    "pointsAgainst": {
+     "value": 2245.35,
+     "formatted": "2,245.35"
+    },
+    "streak": {
+     "value": 1.0,
+     "formatted": "W1"
+    },
+    "waiverPosition": 9
+   },
+   "home": {
+    "id": 63271,
+    "name": "Team 63271",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 8,
+     "losses": 3,
+     "ties": 1,
+     "winPercentage": {
+      "value": 0.7083333,
+      "formatted": ".708"
+     },
+     "rank": 4,
+     "formatted": "8-3-1"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 4,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 2286.8,
+     "formatted": "2,286.8"
+    },
+    "pointsAgainst": {
+     "value": 1955.25,
+     "formatted": "1,955.25"
+    },
+    "streak": {
+     "value": 3.0,
+     "formatted": "W3"
+    },
+    "waiverPosition": 5
+   },
+   "awayScore": {
+    "yetToPlay": 4,
+    "inPlay": 6,
+    "score": {
+     "value": 72.350006,
+     "formatted": "72.35"
+    },
+    "yetToPlayPositions": [
+     "D",
+     "G",
+     "RW",
+     "C"
+    ],
+    "inPlayPositions": [
+     "C",
+     "RW",
+     "D",
+     "D",
+     "D",
+     "F"
+    ]
+   },
+   "homeScore": {
+    "yetToPlay": 5,
+    "inPlay": 6,
+    "score": {
+     "value": 35.4,
+     "formatted": "35.4"
+    },
+    "yetToPlayPositions": [
+     "RW",
+     "RW",
+     "D",
+     "FLEX",
+     "C"
+    ],
+    "inPlayPositions": [
+     "LW",
+     "LW",
+     "C",
+     "G",
+     "G",
+     "D"
+    ]
+   },
+   "isInProgress": true
+  },
+  {
+   "id": "3604882",
+   "away": {
+    "id": 63595,
+    "name": "Team 63595",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 9,
+     "losses": 2,
+     "ties": 1,
+     "winPercentage": {
+      "value": 0.7916667,
+      "formatted": ".792"
+     },
+     "rank": 2,
+     "formatted": "9-2-1"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 2,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 2460.0,
+     "formatted": "2,460"
+    },
+    "pointsAgainst": {
+     "value": 2071.0,
+     "formatted": "2,071"
+    },
+    "streak": {
+     "value": 3.0,
+     "formatted": "W3"
+    },
+    "waiverPosition": 12
+   },
+   "home": {
+    "id": 63268,
+    "name": "Team 63268",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 6,
+     "losses": 6,
+     "winPercentage": {
+      "value": 0.5,
+      "formatted": ".500"
+     },
+     "rank": 8,
+     "formatted": "6-6"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 8,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 1665.0,
+     "formatted": "1,665"
+    },
+    "pointsAgainst": {
+     "value": 1967.5,
+     "formatted": "1,967.5"
+    },
+    "streak": {
+     "value": -2.0,
+     "formatted": "L2"
+    },
+    "waiverPosition": 2
+   },
+   "awayScore": {
+    "yetToPlay": 2,
+    "inPlay": 7,
+    "score": {
+     "value": 67.95,
+     "formatted": "67.95"
+    },
+    "yetToPlayPositions": [
+     "G",
+     "RW"
+    ],
+    "inPlayPositions": [
+     "D",
+     "D",
+     "D",
+     "D",
+     "FLEX",
+     "RW",
+     "LW"
+    ]
+   },
+   "homeScore": {
+    "yetToPlay": 2,
+    "inPlay": 8,
+    "score": {
+     "value": 48.15,
+     "formatted": "48.15"
+    },
+    "yetToPlayPositions": [
+     "D",
+     "D"
+    ],
+    "inPlayPositions": [
+     "C",
+     "C",
+     "LW",
+     "LW",
+     "D",
+     "FLEX",
+     "RW",
+     "F"
+    ]
+   },
+   "isInProgress": true
+  },
+  {
+   "id": "3604881",
+   "away": {
+    "id": 63599,
+    "name": "Team 63599",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 8,
+     "losses": 4,
+     "winPercentage": {
+      "value": 0.6666667,
+      "formatted": ".667"
+     },
+     "rank": 5,
+     "formatted": "8-4"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 5,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 2540.55,
+     "formatted": "2,540.55"
+    },
+    "pointsAgainst": {
+     "value": 2239.9,
+     "formatted": "2,239.9"
+    },
+    "streak": {
+     "value": -1.0,
+     "formatted": "L1"
+    },
+    "waiverPosition": 1
+   },
+   "home": {
+    "id": 63260,
+    "name": "Team 63260",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 6,
+     "losses": 6,
+     "winPercentage": {
+      "value": 0.5,
+      "formatted": ".500"
+     },
+     "rank": 7,
+     "formatted": "6-6"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 7,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 2006.55,
+     "formatted": "2,006.55"
+    },
+    "pointsAgainst": {
+     "value": 2061.0,
+     "formatted": "2,061"
+    },
+    "streak": {
+     "value": 2.0,
+     "formatted": "W2"
+    },
+    "waiverPosition": 11
+   },
+   "awayScore": {
+    "yetToPlay": 5,
+    "inPlay": 8,
+    "score": {
+     "value": 74.950005,
+     "formatted": "74.95"
+    },
+    "yetToPlayPositions": [
+     "D",
+     "D",
+     "C",
+     "G",
+     "RW"
+    ],
+    "inPlayPositions": [
+     "D",
+     "D",
+     "C",
+     "LW",
+     "LW",
+     "F",
+     "FLEX",
+     "RW"
+    ]
+   },
+   "homeScore": {
+    "yetToPlay": 2,
+    "inPlay": 11,
+    "score": {
+     "value": 78.05,
+     "formatted": "78.05"
+    },
+    "yetToPlayPositions": [
+     "D",
+     "LW"
+    ],
+    "inPlayPositions": [
+     "RW",
+     "RW",
+     "G",
+     "G",
+     "FLEX",
+     "C",
+     "C",
+     "F",
+     "D",
+     "D",
+     "LW"
+    ]
+   },
+   "isInProgress": true
+  },
+  {
+   "id": "3604879",
+   "away": {
+    "id": 63602,
+    "name": "Team 63602",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 2,
+     "losses": 10,
+     "winPercentage": {
+      "value": 0.16666667,
+      "formatted": ".167"
+     },
+     "rank": 12,
+     "formatted": "2-10"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 12,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 1921.8,
+     "formatted": "1,921.8"
+    },
+    "pointsAgainst": {
+     "value": 2219.65,
+     "formatted": "2,219.65"
+    },
+    "streak": {
+     "value": -5.0,
+     "formatted": "L5"
+    },
+    "waiverPosition": 7
+   },
+   "home": {
+    "id": 63240,
+    "name": "Team 63240",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 5,
+     "losses": 7,
+     "winPercentage": {
+      "value": 0.41666666,
+      "formatted": ".417"
+     },
+     "rank": 9,
+     "formatted": "5-7"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 9,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 1908.05,
+     "formatted": "1,908.05"
+    },
+    "pointsAgainst": {
+     "value": 2083.1,
+     "formatted": "2,083.1"
+    },
+    "streak": {
+     "value": -4.0,
+     "formatted": "L4"
+    },
+    "waiverPosition": 6
+   },
+   "awayScore": {
+    "yetToPlay": 2,
+    "inPlay": 8,
+    "score": {
+     "value": 43.65,
+     "formatted": "43.65"
+    },
+    "yetToPlayPositions": [
+     "D",
+     "FLEX"
+    ],
+    "inPlayPositions": [
+     "D",
+     "D",
+     "LW",
+     "RW",
+     "RW",
+     "C",
+     "C",
+     "G"
+    ]
+   },
+   "homeScore": {
+    "yetToPlay": 3,
+    "inPlay": 5,
+    "score": {
+     "value": 43.3,
+     "formatted": "43.3"
+    },
+    "yetToPlayPositions": [
+     "LW",
+     "D",
+     "D"
+    ],
+    "inPlayPositions": [
+     "D",
+     "C",
+     "RW",
+     "F",
+     "FLEX"
+    ]
+   },
+   "isInProgress": true
+  },
+  {
+   "id": "3604885",
+   "away": {
+    "id": 63699,
+    "name": "Team 63699",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 10,
+     "losses": 2,
+     "winPercentage": {
+      "value": 0.8333333,
+      "formatted": ".833"
+     },
+     "rank": 1,
+     "formatted": "10-2"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 1,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 2413.55,
+     "formatted": "2,413.55"
+    },
+    "pointsAgainst": {
+     "value": 1974.0,
+     "formatted": "1,974"
+    },
+    "streak": {
+     "value": 4.0,
+     "formatted": "W4"
+    },
+    "waiverPosition": 14
+   },
+   "home": {
+    "id": 63774,
+    "name": "Team 63774",
+    "sport": "NHL",
+    "recordOverall": {
+     "wins": 5,
+     "losses": 7,
+     "winPercentage": {
+      "value": 0.41666666,
+      "formatted": ".417"
+     },
+     "rank": 10,
+     "formatted": "5-7"
+    },
+    "recordPostseason": {
+     "winPercentage": {
+      "formatted": ".000"
+     },
+     "rank": 10,
+     "formatted": "0-0"
+    },
+    "pointsFor": {
+     "value": 1843.65,
+     "formatted": "1,843.65"
+    },
+    "pointsAgainst": {
+     "value": 2107.65,
+     "formatted": "2,107.65"
+    },
+    "streak": {
+     "value": 1.0,
+     "formatted": "W1"
+    },
+    "waiverPosition": 8
+   },
+   "awayScore": {
+    "yetToPlay": 4,
+    "inPlay": 8,
+    "score": {
+     "value": 77.200005,
+     "formatted": "77.2"
+    },
+    "yetToPlayPositions": [
+     "FLEX",
+     "D",
+     "D",
+     "LW"
+    ],
+    "inPlayPositions": [
+     "RW",
+     "RW",
+     "D",
+     "C",
+     "C",
+     "LW",
+     "F",
+     "G"
+    ]
+   },
+   "homeScore": {
+    "yetToPlay": 4,
+    "inPlay": 7,
+    "score": {
+     "value": 37.55,
+     "formatted": "37.55"
+    },
+    "yetToPlayPositions": [
+     "F",
+     "LW",
+     "C",
+     "G"
+    ],
+    "inPlayPositions": [
+     "LW",
+     "D",
+     "D",
+     "D",
+     "D",
+     "RW",
+     "G"
+    ]
+   },
+   "isInProgress": true
+  }
+ ],
+ "isInProgress": true,
+ "_request": {
+  "league_id": "12100",
+  "sport": "NHL"
+ }
+}

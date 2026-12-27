@@ -19,7 +19,9 @@ from sportsdataverse.soccer.uefa_parsers import *  # noqa: F401,F403
 # Hand-written modules homed directly at ``sportsdataverse.soccer``.
 from sportsdataverse.soccer.soccer_events import *  # noqa: F401,F403
 from sportsdataverse.soccer.spadl import *  # noqa: F401,F403
+from sportsdataverse.soccer.spadl_wyscout import *  # noqa: F401,F403
 from sportsdataverse.soccer.xthreat import *  # noqa: F401,F403
+from sportsdataverse.soccer.vaep import *  # noqa: F401,F403
 from sportsdataverse.soccer.match_measures import *  # noqa: F401,F403
 from sportsdataverse.soccer.team_xg import *  # noqa: F401,F403
 from sportsdataverse.soccer.soccer_reep_crosswalk import *  # noqa: F401,F403

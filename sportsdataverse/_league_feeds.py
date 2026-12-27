@@ -62,14 +62,20 @@ class LeagueFeed:
             arguments that go into the stamp (``{"season": "2026", "race_id": "5596"}``).
         headers: Headers every request carries; a caller's ``headers`` win key by key.
         min_interval: Seconds kept between the end of one request and the start of the next.
+        retry: Statuses asked again, after a pause. Leave 429 out for a host that asks callers not to.
     """
 
     def __init__(
-        self, routes: Iterable[str] = (), headers: Mapping[str, str] | None = None, min_interval: float = 0.5
+        self,
+        routes: Iterable[str] = (),
+        headers: Mapping[str, str] | None = None,
+        min_interval: float = 0.5,
+        retry: frozenset[int] = _RETRY,
     ) -> None:
         self.routes = [re.compile(r) for r in routes]
         self.headers = {"Accept": "application/json", **(headers or {})}
         self.min_interval = min_interval
+        self.retry = retry
         self._lock = threading.Lock()
         self._last = 0.0
 
@@ -117,7 +123,7 @@ class LeagueFeed:
                 params=wire,
                 headers=headers,
                 transport=_rt._no_content_transport(),
-                retry_statuses=_RETRY,
+                retry_statuses=self.retry,
                 **kwargs,
             )
         request = {**self.path_args(url), **wire} if stamp is None else stamp

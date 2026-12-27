@@ -52,7 +52,7 @@ from sportsdataverse.nba.nba_game_impact import (
     nba_impact_rows,
 )
 from sportsdataverse.nba.nba_lineup_seasons import nba_lineup_count_rows
-from sportsdataverse.nba.nba_possession_flags import POSSESSION_FLAGS_SCHEMA, add_possession_flags
+from sportsdataverse.nba.nba_possession_flags import _PLAY_POINT_COLS, POSSESSION_FLAGS_SCHEMA, add_possession_flags
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -188,7 +188,8 @@ def nba_box_events(pbp: pl.DataFrame, schedule: pl.DataFrame) -> pl.DataFrame:
 def _garbage_from(pbp: pl.DataFrame, possessions: pl.DataFrame, games: pl.DataFrame) -> pl.DataFrame:
     """Per game with possessions: the ``order_index`` garbage time starts at (null when it never does)."""
     poss = possessions.with_columns(pl.col("game_id").cast(pl.Utf8)).join(games, on="game_id", how="semi")
-    events = pbp.select(_FLAG_PBP).with_columns(pl.col("game_id").cast(pl.Utf8)).join(games, on="game_id", how="semi")
+    cols = [*_FLAG_PBP, *(c for c in _PLAY_POINT_COLS if c in pbp.columns)]
+    events = pbp.select(cols).with_columns(pl.col("game_id").cast(pl.Utf8)).join(games, on="game_id", how="semi")
     # a release that already carries BB-D7's flags is re-flagged, as the situational splits do
     flagged = add_possession_flags(poss.drop(*POSSESSION_FLAGS_SCHEMA, strict=False), events)
     start = pl.col("start_order_index").cast(pl.Int64)
@@ -237,7 +238,8 @@ def nba_stint_rows(
     Args:
         pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows (``game_id``, ``order_index``,
             ``action_number``, ``period``, ``seconds_remaining``, ``score_home``, ``score_away``,
-            ``is_free_throw``, ``is_foul``, ``event_type``, ``season``).
+            ``is_free_throw``, ``is_foul``, ``event_type``, ``season``; ``location``, ``shot_value`` and
+            ``sub_type`` keep wrong posted scores out of the garbage-time margin).
         game_lineups: ``load_nba_stats_game_lineups`` / ``load_wnba_stats_game_lineups`` rows.
         possessions: ``load_nba_stats_possessions`` / ``load_wnba_stats_possessions`` rows, every
             possession of each game (the columns BB-D7's

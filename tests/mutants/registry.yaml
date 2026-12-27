@@ -19254,6 +19254,16 @@
   expected: kill
   note: A kickoff sits in the receiving team's drive, so a returner keeping his own fumble would count as a takeaway.
 
+- id: cfb-ncaa-tacklers-cut-inside-a-three-word-name
+  group: cfb-ncaa-defense
+  finding: ACC-2026-0276
+  file: sportsdataverse/cfb/cfb_ncaa_pbp.py
+  snippet: "if joins == _joins(names, 3) or not any("
+  mutant: "if joins or not any("
+  test: tests/cfb/test_cfb_ncaa_pbp.py -k "run_together"
+  expected: kill
+  note: '"Dan DelGrosso Carter Raleigh" would be read as Dan Del and Grosso Carter Raleigh.'
+
 - id: nhl-unlisted-skater-read-as-forward
   group: nhl-unlisted-skaters
   finding: NM-0816
@@ -19313,6 +19323,46 @@
   test: tests/nhl/test_nhl_player_projection.py::test_seasons_count_regular_season_games_only
   expected: kill
   note: Playoff games would count as regular-season games.
+
+- id: nhl-projection-late-season-window
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '    late = pl.col("date") > pl.col("date").max().over("season") - pl.duration(days=LATE_DAYS)'
+  mutant: '    late = pl.col("date") > pl.col("date").max() - pl.duration(days=LATE_DAYS)'
+  test: tests/nhl/test_nhl_player_projection.py::test_each_season_has_its_own_end
+  expected: kill
+  note: Only the latest season read would have a last month, so every earlier one would count as missed.
+
+- id: nhl-projection-role-of-the-latest-season
+  group: nhl-player-projection
+  finding: ACC-2026-0263
+  file: sportsdataverse/nhl/nhl_player_projection.py
+  snippet: '    role = (pl.col("hours") / pl.col("gp") / pl.col("league_toi")).first()  # sorted by lag: his latest season'
+  mutant: '    role = (pl.col("hours") / pl.col("gp") / pl.col("league_toi")).last()  # sorted by lag: his latest season'
+  test: tests/nhl/test_nhl_player_projection.py::test_the_fit_reads_what_the_projection_reads
+  expected: kill
+  note: A skater's place in the lineup would be three seasons old.
+
+- id: hockey-translation-level-upside-down
+  group: hockey-league-translation
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_translation.py
+  snippet: '        moved = pl.col(f"{stat}_per_game") * pl.col("level_to") / pl.col("level_from")'
+  mutant: '        moved = pl.col(f"{stat}_per_game") * pl.col("level_from") / pl.col("level_to")'
+  test: tests/hockeytech/test_translation.py::test_one_skater_by_hand
+  expected: kill
+  note: A skater called up would be expected to score more than he did below.
+
+- id: hockey-translation-goalies-in
+  group: hockey-league-translation
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_translation.py
+  snippet: '        crosswalk.filter(position.is_not_null() & ~position.str.starts_with("G"))'
+  mutant: '        crosswalk.filter(position.is_not_null())'
+  test: tests/hockeytech/test_translation.py::test_who_is_translated
+  expected: kill
+  note: Goalies would count as forwards who never score and pull every league's numbers down.
 
 - id: espn-wrong-team-not-corrected
   group: espn-basketball-wrong-teams
@@ -19444,3 +19494,64 @@
   test: tests/soccer/test_mls_match_report.py -k without_a_single_xg
   expected: kill
   note: MLS NEXT Pro shots carry no xG; a total of zero would read as a measurement.
+
+# --- NM-0925: possession points and margins from the plays, not the posted score ------------------
+- id: posted-score-decides-points
+  group: posted-score
+  finding: NM-0925
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: 'pl.when(agree).then(played[s])'
+  mutant: 'pl.when(False).then(played[s])'
+  test: tests/nba/test_nba_posted_score.py -k takes_the_jump
+  expected: kill
+  note: One wrong score in the feed made single WNBA possessions worth 32 to 64 points.
+
+- id: posted-score-no-fallback
+  group: posted-score
+  finding: NM-0925
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: 'pl.when(agree).then(played[s])'
+  mutant: 'pl.when(True).then(played[s])'
+  test: tests/nba/test_nba_posted_score.py -k 0020900216
+  expected: kill
+  note: A made free throw filed as an untyped row would drop out of its team's points.
+
+- id: posted-score-single-free-throw
+  group: posted-score
+  finding: NM-0925
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: '.then(pl.col("sub_type").cast(pl.Utf8).str.extract(_SINGLE_FT_POINTS, 1).cast(pl.Int64).fill_null(1))'
+  mutant: '.then(1)'
+  test: tests/nba/test_nba_posted_score.py -k g_league
+  expected: kill
+  note: A G League "Free Throw 2PT" is one attempt worth two points.
+
+- id: posted-score-margin
+  group: posted-score
+  finding: NM-0925
+  file: sportsdataverse/nba/nba_possession_flags.py
+  snippet: 'score = ev.select("game_id", "order_index", (pl.col("_home") - pl.col("_away")).alias("_hma"))'
+  mutant: 'score = ev.select("game_id", "order_index", (_running_score("score_home") - _running_score("score_away")).alias("_hma"))'
+  test: tests/nba/test_nba_posted_score.py -k margin_at_change
+  expected: kill
+  note: The margin at a change of possession would follow the wrong posted score.
+
+- id: hockey-crosswalk-one-candidate
+  group: hockey-crosswalk
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_crosswalk.py
+  snippet: '                if a < b and found[b] == {a} and not groups.clash(a, b):'
+  mutant: '                if a < b and found[b] == {a}:'
+  test: tests/hockeytech/test_crosswalk.py -k "two_ids_in_one_season"
+  expected: kill
+  note: Two players of one league with one birth date and like names would become one person.
+
+- id: hockey-crosswalk-junior-ages
+  group: hockey-crosswalk
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_crosswalk.py
+  snippet: '    ids = ids.with_columns(born=pl.when(likely).then(pl.col("born")))'
+  mutant: '    ids = ids.with_columns(born=pl.col("born"))'
+  test: tests/hockeytech/test_crosswalk.py -k "junior_of_26"
+  expected: kill
+  note: A junior whose feed carries an NHL player's birth date would become that NHL player.
