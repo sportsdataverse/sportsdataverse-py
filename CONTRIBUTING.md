@@ -678,8 +678,8 @@ uv run python tools/codegen/generate.py && uv run python tools/codegen/generate.
 ```
 
 **4. Snapshot the docs.** Freeze a permanent snapshot of the docs for that release, and keep going.
-Only the three newest snapshots are built
-(`VERSIONS_TO_KEEP=3` in `docusaurus.config.ts`), so `/docs/0.0.50/` is no longer
+Only the two newest snapshots are built
+(`VERSIONS_TO_KEEP=2` in `docusaurus.config.ts`), so `/docs/0.0.50/` is no longer
 served:
 
 ```sh
