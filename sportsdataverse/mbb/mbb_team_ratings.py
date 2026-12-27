@@ -792,16 +792,26 @@ def _filled_team_box_loader(
     """
 
     def load(seasons: list[int]) -> pl.DataFrame:
-        raw_schedule = load_schedule(seasons)
-        team_box = fill_from_ncaa_box(load_team_box(seasons), raw_schedule, league=league)
-        missing = _finished_games_without_box(_normalize_schedule(raw_schedule), team_box)
-        for season in missing["season"].unique().sort().to_list() if missing.height else []:
-            # one season at a time: a player box is ~200k rows, and only a few games of it are kept
-            games = missing.filter(pl.col("season") == season)
-            team_box = _fill_missing_team_box(team_box, games, load_player_box([season]))
-        return team_box
+        return _filled_team_box(load_team_box(seasons), load_schedule(seasons), load_player_box, league=league)
 
     return load
+
+
+def _filled_team_box(
+    team_box: pl.DataFrame, schedule: pl.DataFrame, load_player_box: _SeasonListLoader, *, league: str
+) -> pl.DataFrame:
+    """``team_box`` plus the finished games of ``schedule`` (release rows) it lacks: the fill of :func:`_league_loaders`.
+
+    For a caller that holds the frames, such as the producer of the play-by-play releases, so its ratings
+    count the same games as every function that loads them.
+    """
+    team_box = fill_from_ncaa_box(team_box, schedule, league=league)
+    missing = _finished_games_without_box(_normalize_schedule(schedule), team_box)
+    for season in missing["season"].unique().sort().to_list() if missing.height else []:
+        # one season at a time: a player box is ~200k rows, and only a few games of it are kept
+        games = missing.filter(pl.col("season") == season)
+        team_box = _fill_missing_team_box(team_box, games, load_player_box([season]))
+    return team_box
 
 
 _FILL_SUMS = ("field_goals_attempted", "offensive_rebounds", "turnovers", "free_throws_attempted")
