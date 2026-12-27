@@ -402,7 +402,7 @@ def test_scoring_plays_earn_their_points(name):
         assert 0 <= conversions <= 3 * tds + 2 * tries, team["id"]
 
 
-def test_a_half_ends_with_the_points_it_made():
+def test_the_first_half_ends_with_the_points_it_made():
     """The last play before halftime earns ``0 - ep``, also where ESPN puts an "End of Half" row after it.
 
     That row hid the half's end in seven of the 31 games ESPN has plays for: the last rush of
