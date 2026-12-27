@@ -98,7 +98,11 @@ the season's points, which a prior built from the same games does have.
 With a box-score prior and one college season it brings split-half coverage of
 the offense rating to about 0.92, where 0.95 is nominal and a fit without the
 term has 0.69 to 0.82, so read those intervals as still slightly narrow
-(``tools/models/cbb_rapm_prior_se/check.py``).
+(``tools/models/cbb_rapm_prior_se/check.py``). Pooled over three seasons, with
+the box prior and the term, offense coverage is 0.93 to 0.94 in all 22 seasons
+checked; on 2013 that prior also lowered the average miss on held-out game
+margins against the same fit without it, for men and women (``compare.py``
+beside it).
 """
 
 from __future__ import annotations
