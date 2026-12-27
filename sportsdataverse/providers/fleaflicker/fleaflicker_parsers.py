@@ -487,7 +487,7 @@ def parse_fleaflicker_transactions(raw: Any, return_as_pandas: bool = False) -> 
 
 
 def parse_fleaflicker_trades(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player or draft pick that changes hands, under the team that gets it.
+    """One row per player or draft pick that changes hands, under the team that gets it, and per player it lets go.
 
     Args:
         raw: The ``FetchTrades`` answer.
@@ -506,7 +506,11 @@ def parse_fleaflicker_trades(raw: Any, return_as_pandas: bool = False) -> pl.Dat
             "approved_at": int(trade["approvedOn"]) if trade.get("approvedOn") else None,
         }
         for side in nodes(trade, "teams"):
-            for asset, key in (("player", "playersObtained"), ("pick", "picksObtained")):
+            for asset, key in (
+                ("player", "playersObtained"),
+                ("pick", "picksObtained"),
+                ("released", "playersReleased"),
+            ):
                 rows += [{**got, **shared, "receiver": side.get("team"), "asset": asset} for got in nodes(side, key)]
     return table(rows, TRADES, return_as_pandas)
 

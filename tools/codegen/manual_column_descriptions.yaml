@@ -131647,10 +131647,10 @@ mfl_schedule:
   league_id: MyFantasyLeague id of the league, as text.
   week: Week of the season.
   franchise_id: Id of the franchise in the league, text with leading zeros.
-  opponent_id: Id of the franchise on the other side.
+  opponent_id: Id of the franchise on the other side; null for a franchise without an opponent that week.
   is_home: True for the home franchise.
   score: Points the franchise scored.
-  result: W, L or T; null before the game is over.
+  result: W, L or T; null before the game is over and for a franchise without an opponent.
 mfl_standings:
   season: Season year, such as 2026.
   league_id: MyFantasyLeague id of the league, as text.
@@ -131676,11 +131676,11 @@ mfl_weekly_results:
   week: Week of the season.
   regular_season: True for a regular season game.
   franchise_id: Id of the franchise in the league, text with leading zeros.
-  opponent_id: Id of the franchise on the other side.
+  opponent_id: Id of the franchise on the other side; null for a franchise without an opponent that week.
   is_home: True for the home franchise.
   score: Points the franchise scored.
   best_score: Points the best lineup would have scored.
-  result: W, L or T; null before the game is over.
+  result: W, L or T; null before the game is over and for a franchise without an opponent.
   starters: Player ids of the starters.
   bench: Player ids of the players who did not start.
   best_lineup: Player ids of the lineup that would have scored most.
@@ -131698,7 +131698,7 @@ mfl_live_scoring:
   league_id: MyFantasyLeague id of the league, as text.
   week: Week of the season.
   franchise_id: Id of the franchise in the league, text with leading zeros.
-  opponent_id: Id of the franchise on the other side.
+  opponent_id: Id of the franchise on the other side; null for a franchise without an opponent that week.
   is_home: True for the home franchise.
   score: Points the franchise scored.
   seconds_remaining: Seconds of NFL games left for the franchise's starters.
@@ -131740,9 +131740,11 @@ mfl_transactions:
   timestamp: When the transaction was made, UTC.
   type: Kind of transaction, such as FREE_AGENT, BBID_WAIVER, TRADE, IR or TAXI.
   franchise_id: Id of the franchise in the league, text with leading zeros.
-  added: Player ids added; null for a kind that adds none.
+  added: Player ids added; null for a kind that adds none, auction bids included.
   dropped: Player ids dropped; null for a kind that drops none.
-  bid: Winning blind bid; null for another kind.
+  bid: 'Amount bid: the winning blind bid of a waiver, or an auction''s opening, later or winning bid; null for another
+    kind.'
+  bid_player_id: Player an auction bid is for; null for another kind.
   trade_partner_id: Id of the other franchise in a trade.
   gave_up: Ids of the players and picks franchise_id gave in a trade; a pick starts with DP or FP.
   received: Ids of the players and picks franchise_id got in a trade; a pick starts with DP or FP.
@@ -132069,7 +132071,7 @@ fleaflicker_trades:
   approved_at: When the trade was approved, UTC.
   team_id: Fleaflicker id of the team that gets the player or pick.
   team: Name of the team that gets the player or pick.
-  asset: What changes hands, player or pick.
+  asset: player or pick for what the team gets, released for a player it lets go to make room.
   player_id: Fleaflicker id of the player; ids are per sport.
   player: Full name of the player.
   position: Position of the player.

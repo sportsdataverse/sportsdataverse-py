@@ -42,4 +42,8 @@ member wrote by `(omitted)`, and logos, addresses and owners are removed. Nothin
 | `injuries.json` | `/{season}/export` | `season=2026, week=10` |
 | `nfl_schedule.json` | `/{season}/export` | `season=2026, week=3` |
 | `nfl_bye_weeks.json` | `/{season}/export` | `season=2026` |
+| `weekly_results_week14.json` | `/2020/export` | `league_id=54040, season=2020, week=14` |
+| `weekly_results_week16.json` | `/2020/export` | `league_id=54040, season=2020, week=16` |
+| `live_scoring_week16.json` | `/2020/export` | `league_id=54040, season=2020, week=16` |
+| `transactions_auction.json` | `/2020/export` | `league_id=37920, season=2020` |
 | `standings_other_columns.json` | `/2020/export` | `league_id=37920, season=2020` |

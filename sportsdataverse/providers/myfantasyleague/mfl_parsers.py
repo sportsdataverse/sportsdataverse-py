@@ -88,23 +88,34 @@ def _starters(row: dict[str, Any]) -> str | None:
 
 
 def _moves(row: dict[str, Any]) -> list[str]:
-    """The parts of ``"added,|dropped,"`` or, with a bid, ``"added,|12.00|dropped,"``."""
+    """The parts of ``"added,|dropped,"``, ``"added,|12.00|dropped,"`` or, in an auction, ``"player|12|comment"``."""
     return str(row.get("transaction") or "").split("|")
 
 
+def _in_auction(row: dict[str, Any]) -> bool:
+    return str(row.get("type") or "").startswith("AUCTION_")
+
+
 def _added(row: dict[str, Any]) -> list[str] | None:
+    """The players a move adds. An auction adds one when it is won, not with each bid."""
     parts = _moves(row)
-    return _split(parts[0]) if len(parts) > 1 else None
+    if len(parts) < 2 or (_in_auction(row) and row.get("type") != "AUCTION_WON"):
+        return None
+    return _split(parts[0])
 
 
 def _dropped(row: dict[str, Any]) -> list[str] | None:
     parts = _moves(row)
-    return _split(parts[-1]) if len(parts) > 1 else None
+    return None if len(parts) < 2 or _in_auction(row) else _split(parts[-1])
 
 
 def _bid(row: dict[str, Any]) -> str | None:
     parts = _moves(row)
     return parts[1] if len(parts) > 2 else None
+
+
+def _bid_player(row: dict[str, Any]) -> str | None:
+    return _moves(row)[0] or None if _in_auction(row) else None
 
 
 def _of_league(raw: Any) -> dict[str, Any]:
@@ -114,13 +125,30 @@ def _of_league(raw: Any) -> dict[str, Any]:
 
 
 def _sides(raw: Any, matchup: dict[str, Any]) -> list[dict[str, Any]]:
-    """A matchup's franchises, each with the other one's id."""
+    """A matchup's franchises, each with the other one's id.
+
+    A franchise without an opponent is matched with itself and called a tie: it is one row, with no opponent or result.
+    """
     sides = nodes(matchup, "franchise")
     ids = [side.get("id") for side in sides]
+    if len(ids) == 2 and ids[0] == ids[1]:
+        return [{**_of_league(raw), **sides[0], "opponent_id": None, "result": None, "isHome": None}]
     return [
         {**_of_league(raw), **side, "opponent_id": ids[1 - i] if len(ids) == 2 else None}
         for i, side in enumerate(sides)
     ]
+
+
+def _week_sides(raw: Any, path: str) -> list[dict[str, Any]]:
+    """A week's franchises: those in a matchup, then those the answer lists beside the matchups, who had none."""
+    week = at(raw, path)
+    paired = [
+        {**side, "regularSeason": matchup.get("regularSeason")}
+        for matchup in nodes(raw, f"{path}.matchup")
+        for side in _sides(raw, matchup)
+    ]
+    alone = [{**_of_league(raw), **side} for side in nodes(raw, f"{path}.franchise")]
+    return [{**side, "week": week.get("week")} for side in [*paired, *alone]]
 
 
 _LEAGUE = {"season": INT, "league_id": STR}
@@ -211,7 +239,7 @@ STANDINGS = {
 WEEKLY_RESULTS = {
     **_LEAGUE,
     "week": INT,
-    "regular_season": BOOL,
+    "regular_season": ("regularSeason", BOOL),
     "franchise_id": ("id", STR),
     "opponent_id": STR,
     "is_home": ("isHome", BOOL),
@@ -275,6 +303,7 @@ TRANSACTIONS = {
     "added": (_added, STRS),
     "dropped": (_dropped, STRS),
     "bid": (_bid, FLOAT),
+    "bid_player_id": (_bid_player, STR),
     "trade_partner_id": ("franchise2", STR),
     "gave_up": (_ids("franchise1_gave_up"), STRS),
     "received": (_ids("franchise2_gave_up"), STRS),
@@ -538,7 +567,7 @@ def parse_mfl_standings(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
 
 def parse_mfl_weekly_results(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per franchise per game of a week.
+    """One row per franchise per game of a week, and one for a franchise without a game.
 
     Args:
         raw: The ``weeklyResults`` answer.
@@ -547,12 +576,7 @@ def parse_mfl_weekly_results(raw: Any, return_as_pandas: bool = False) -> pl.Dat
     Returns:
         A frame with :data:`WEEKLY_RESULTS` columns.
     """
-    rows = [
-        {**side, "week": at(raw, "weeklyResults.week"), "regular_season": matchup.get("regularSeason")}
-        for matchup in nodes(raw, "weeklyResults.matchup")
-        for side in _sides(raw, matchup)
-    ]
-    return table(rows, WEEKLY_RESULTS, return_as_pandas)
+    return table(_week_sides(raw, "weeklyResults"), WEEKLY_RESULTS, return_as_pandas)
 
 
 def parse_mfl_weekly_players(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
@@ -566,16 +590,15 @@ def parse_mfl_weekly_players(raw: Any, return_as_pandas: bool = False) -> pl.Dat
         A frame with :data:`WEEKLY_PLAYERS` columns.
     """
     rows = [
-        {**player, **_of_league(raw), "week": at(raw, "weeklyResults.week"), "franchise_id": team.get("id")}
-        for matchup in [*nodes(raw, "weeklyResults.matchup"), at(raw, "weeklyResults")]
-        for team in nodes(matchup, "franchise")
+        {**player, **_of_league(raw), "week": team["week"], "franchise_id": team.get("id")}
+        for team in _week_sides(raw, "weeklyResults")
         for player in nodes(team, "player")
     ]
     return table(rows, WEEKLY_PLAYERS, return_as_pandas)
 
 
 def parse_mfl_live_scoring(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per franchise per game of a week, as it stands.
+    """One row per franchise per game of a week, as it stands, and one for a franchise without a game.
 
     Args:
         raw: The ``liveScoring`` answer.
@@ -584,12 +607,7 @@ def parse_mfl_live_scoring(raw: Any, return_as_pandas: bool = False) -> pl.DataF
     Returns:
         A frame with :data:`LIVE_SCORING` columns.
     """
-    rows = [
-        {**side, "week": at(raw, "liveScoring.week")}
-        for matchup in nodes(raw, "liveScoring.matchup")
-        for side in _sides(raw, matchup)
-    ]
-    return table(rows, LIVE_SCORING, return_as_pandas)
+    return table(_week_sides(raw, "liveScoring"), LIVE_SCORING, return_as_pandas)
 
 
 def parse_mfl_player_scores(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
@@ -696,7 +714,7 @@ def parse_mfl_player_roster_status(raw: Any, return_as_pandas: bool = False) -> 
         A frame with :data:`ROSTER_STATUS` columns.
     """
     rows = [
-        {**where, **_of_league(raw), "player_id": player.get("id"), "is_free_agent": bool(player.get("is_fa"))}
+        {**where, **_of_league(raw), "player_id": player.get("id"), "is_free_agent": player.get("is_fa") or False}
         for player in nodes(raw, "playerRosterStatuses.playerStatus")
         for where in nodes(player, "roster_franchise") or [{}]
     ]

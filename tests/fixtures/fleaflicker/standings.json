@@ -818,7 +818,6 @@
   "defaultWaiverBudget": 100,
   "size": 16,
   "capacity": 16,
-  "initials": "JD",
   "description": "16-Team 50-Keeper",
   "draftSecondsPerSelection": 90,
   "draftSnakeAt": -1

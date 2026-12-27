@@ -3727,7 +3727,6 @@
   "singleDivision": true,
   "size": 16,
   "capacity": 16,
-  "initials": "TS",
   "description": "16-Team Redraft",
   "draftSecondsPerSelection": 60
  },

@@ -45,6 +45,25 @@ def test_mfl_three_requests_agree_on_the_week():
     assert results.join(live, on=keys).height == results.height
 
 
+def test_mfl_a_franchise_matched_with_itself_is_one_row_without_an_opponent():
+    raw = _load("mfl", "weekly_results_week14")
+    asked = [side["id"] for matchup in raw["weeklyResults"]["matchup"] for side in matchup["franchise"]]
+    results = mfl.parse_mfl_weekly_results(raw)
+    assert len(asked) == 4 and results["franchise_id"].to_list() == asked[::2]
+    assert results["opponent_id"].null_count() == results["result"].null_count() == results.height
+    assert results["regular_season"].all() and results["score"].null_count() == 0
+    players = mfl.parse_mfl_weekly_players(raw)
+    assert players.height == players.unique(["franchise_id", "player_id"]).height == 6
+
+
+@pytest.mark.parametrize("name", ["weekly_results", "live_scoring"])
+def test_mfl_a_franchise_outside_the_matchups_keeps_its_row(name):
+    rows = getattr(mfl, f"parse_mfl_{name}")(_load("mfl", f"{name}_week16"))
+    assert rows.height == rows["franchise_id"].n_unique() == 6
+    assert rows["week"].to_list() == [16] * 6
+    assert rows["opponent_id"].is_null().to_list() == [False] * 4 + [True] * 2
+
+
 def test_mfl_starters_add_up_to_the_score():
     results = mfl.parse_mfl_weekly_results(_load("mfl", "weekly_results"))
     players = mfl.parse_mfl_weekly_players(_load("mfl", "weekly_players"))
@@ -80,6 +99,15 @@ def test_mfl_transactions_split_the_text_by_kind():
     assert (trade["gave_up"], trade["received"]) == (["14113"], ["13157", "FP_0006_2021_4"])
     assert trade["added"] is None and first["IR"]["deactivated"] == ["12658"]
     assert (first["TAXI"]["promoted"], first["TAXI"]["demoted"]) == (["13919"], ["14936"])
+
+
+def test_mfl_an_auction_adds_a_player_only_when_it_is_won():
+    moves = mfl.parse_mfl_transactions(_load("mfl", "transactions_auction"))
+    assert moves["bid"].null_count() == moves["bid_player_id"].null_count() == 0
+    assert moves["dropped"].null_count() == moves.height
+    won = moves.filter(pl.col("type") == "AUCTION_WON")
+    assert won.height == 3 and won["added"].list.first().to_list() == won["bid_player_id"].to_list()
+    assert moves.filter(pl.col("type") != "AUCTION_WON")["added"].null_count() == 6
 
 
 def test_mfl_playoff_winner_plays_on():
@@ -166,6 +194,12 @@ def test_fleaflicker_a_pick_in_a_trade_has_no_player():
         picks.height > 0 and picks["player_id"].null_count() == picks.height and picks["pick_round"].null_count() == 0
     )
     assert trades.filter(pl.col("asset") == "player")["player_id"].null_count() == 0
+
+
+def test_fleaflicker_trades_keep_the_players_let_go():
+    trades = flea.parse_fleaflicker_trades(_load("fleaflicker", "trades"))
+    released = trades.filter(pl.col("asset") == "released")
+    assert released["player_id"].to_list() == [14660, 13665, 8432, 15580]
 
 
 def test_fleaflicker_players_tell_the_listed_points_from_the_scored():

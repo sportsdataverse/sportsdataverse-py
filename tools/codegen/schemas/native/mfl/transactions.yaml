@@ -25,6 +25,9 @@ columns:
 - name: bid
   type: numeric
   description: ''
+- name: bid_player_id
+  type: character
+  description: ''
 - name: trade_partner_id
   type: character
   description: ''
