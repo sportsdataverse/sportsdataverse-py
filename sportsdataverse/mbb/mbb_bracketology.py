@@ -16,7 +16,7 @@ from typing import Literal, overload
 import pandas as pd
 import polars as pl
 
-from sportsdataverse.mbb.mbb_college_season import _seed_field, tournament_field_size
+from sportsdataverse.mbb.mbb_ncaa_tournament import _seed_field, tournament_field_size
 
 __all__ = [
     "mbb_bracketology",
