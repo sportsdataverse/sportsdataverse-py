@@ -1045,6 +1045,13 @@ providers:
       - sportsdataverse.soccer.xthreat
       - sportsdataverse.soccer.match_measures
 
+  wyscout_open:
+    label: Wyscout open event data
+    home: https://doi.org/10.6084/m9.figshare.c.4415000
+    auth: none (files you download, CC BY 4.0, credit Pappalardo and others, 2019)
+    modules:
+      - sportsdataverse.soccer.spadl_wyscout
+
   reep:
     label: reep football id register
     home: https://github.com/withqwerty/reep
@@ -1403,6 +1410,7 @@ categories:
       - sportsdataverse.nhl.nhl_player_props
       - sportsdataverse.nhl.nhl_player_projection
       - sportsdataverse.soccer.team_xg
+      - sportsdataverse.soccer.vaep
       - sportsdataverse.nhl.nhl_starting_goalies
       - sportsdataverse.pwhl.pwhl_player_props
       - sportsdataverse.nba.nba_availability

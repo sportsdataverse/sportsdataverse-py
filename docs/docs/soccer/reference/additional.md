@@ -26,6 +26,13 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [soccer_xthreat_rate](additional/kloppy-open-event-data.md#soccer_xthreat_rate) | Append `xt_value` (Expected Threat added by each successful pass, dribble or cross) to a SPADL frame. |
 | [soccer_xthreat_timeline](additional/kloppy-open-event-data.md#soccer_xthreat_timeline) | Expected Threat each team created through the match, in slices of `minutes`. |
 
+## Wyscout open event data
+
+| Function | Summary |
+|---|---|
+| [soccer_wyscout_minutes](additional/wyscout-open-event-data.md#soccer_wyscout_minutes) | Minutes each player played in the open Wyscout matches, stoppage time included. |
+| [soccer_wyscout_spadl](additional/wyscout-open-event-data.md#soccer_wyscout_spadl) | Convert the open Wyscout events of one or more matches to SPADL actions. |
+
 ## reep football id register
 
 | Function | Summary |
@@ -48,5 +55,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [SoccerVAEP](additional/analytics.md#SoccerVAEP) | Value every action by how much it changes the chance to score and to concede in the next ten actions. |
+| [soccer_atomic_spadl](additional/analytics.md#soccer_atomic_spadl) | Split SPADL actions into atomic actions, which have a place and a direction but no result. |
 | [soccer_game_story](additional/analytics.md#soccer_game_story) | How the winner won it, for one or many soccer matches: edges in goals, the moment, halves, runs, performers. |
+| [soccer_player_rating](additional/analytics.md#soccer_player_rating) | Add up what each player's actions were worth, per 90 minutes. |
 | [soccer_team_xg](additional/analytics.md#soccer_team_xg) | Estimate each team's expected goals from its box score. |

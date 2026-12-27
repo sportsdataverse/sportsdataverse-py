@@ -127,6 +127,7 @@ const sidebars: SidebarsConfig = {
         {type: 'doc', id: 'architecture/nhl-player-projections', label: 'NHL player projections'},
         {type: 'doc', id: 'architecture/hockey-player-crosswalk', label: 'Hockey players across leagues'},
         {type: 'doc', id: 'architecture/soccer-team-xg', label: 'Soccer team expected goals'},
+        {type: 'doc', id: 'architecture/soccer-player-rating', label: 'Soccer possession value and rating'},
         {type: 'doc', id: 'parsers/index', label: 'Parser layer'},
         {type: 'doc', id: 'reference/parameters', label: 'Parameter reference'},
         {
