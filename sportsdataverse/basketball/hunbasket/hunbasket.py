@@ -400,7 +400,7 @@ def hunbasket_schedule(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every game of one season, played and unplayed, with clubs, score, arena and officials. A game that a later stage lists again comes once, with the stage that has its date.
+    """Every game of one season, played and unplayed, with clubs, score, arena and officials. Without ``stage``, a game that a later stage lists again comes once, with the stage that has its date.
 
     Endpoint: ``GET https://hunbasket.hu/menetrend-teljes/{season}``
     Example URL: https://hunbasket.hu/menetrend-teljes/2026?league=hun
@@ -1078,7 +1078,7 @@ def hunbasket_player_career(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season-by-season totals of one player, by club and part of the season.
+    """Season-by-season totals of one player, by club and part of the season. Empty for a player without statistics.
 
     Endpoint: ``GET https://hunbasket.hu/jatekos/{season}/{player_id}``
     Example URL: https://hunbasket.hu/jatekos/2026/A53266?league=hun

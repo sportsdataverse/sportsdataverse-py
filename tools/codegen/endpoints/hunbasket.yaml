@@ -93,8 +93,8 @@ endpoints:
   returns_schema: native/hunbasket/schedule
   short: schedule
   summary: Every game of one season, played and unplayed, with clubs, score, arena
-    and officials. A game that a later stage lists again comes once, with the stage
-    that has its date.
+    and officials. Without ``stage``, a game that a later stage lists again comes
+    once, with the stage that has its date.
 - example_args:
     season: 2026
   extra_params:
@@ -352,6 +352,7 @@ endpoints:
   returns_schema: native/hunbasket/player_career
   short: player_career
   summary: Season-by-season totals of one player, by club and part of the season.
+    Empty for a player without statistics.
 getter_module: sportsdataverse.basketball.hunbasket.hunbasket_runtime
 host: https://hunbasket.hu
 module: hunbasket

@@ -447,7 +447,7 @@ def test_the_site_answers_an_unknown_season_with_the_current_one(site):
 
 
 def test_an_unknown_game_or_club_has_no_data(site):
-    with pytest.raises(NoDataError, match="no game hun_999999"):
+    with pytest.raises(NoDataError, match="no page for game hun_999999 in stage hun"):
         hb.hunbasket_game(season=2026, game_code="hun_999999")
     with pytest.raises(NoDataError, match="roster is empty"):
         hb.hunbasket_roster(season=2026, team_id=99999)

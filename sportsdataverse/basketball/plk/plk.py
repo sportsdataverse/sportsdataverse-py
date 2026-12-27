@@ -60,7 +60,7 @@ def plk_games(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -121,7 +121,7 @@ def plk_standings(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -182,7 +182,7 @@ def plk_players(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -243,7 +243,7 @@ def plk_game(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -304,7 +304,7 @@ def plk_box_players(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -365,7 +365,7 @@ def plk_box_teams(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -426,7 +426,7 @@ def plk_pbp(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -487,7 +487,7 @@ def plk_shots(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::

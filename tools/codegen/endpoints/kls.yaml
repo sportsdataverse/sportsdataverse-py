@@ -33,7 +33,7 @@ docstring:
     one asked for, or the game has not ended.'
   - 'ValueError: a season, phase or id that is not one, or a request the site rejects
     (HTTP 400 or 422).'
-  - 'TypeError: a query in ``params``.'
+  - 'TypeError: a query in ``params``, or an unsupported keyword argument.'
   raw_doc: 'the raw record (``dict``): ``{''rows'': <rows, or a page''s parts>, ''_request'':
     {...}}``'
   see_also:

@@ -74,7 +74,7 @@ A season's schedule and results: every league, Polish Cup and Supercup game, pla
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#plk_games-example}
 
@@ -129,7 +129,7 @@ A season's league table (2004-05 on).
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#plk_standings-example}
 
@@ -179,7 +179,7 @@ A season's players with club, birth date, height, nationality and positions (200
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#plk_players-example}
 
@@ -242,7 +242,7 @@ One game's header: teams, score, attendance, arena, coaches and referees.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#plk_game-example}
 
@@ -312,7 +312,7 @@ One game's player box score (2003-04 on).
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#plk_box_players-example}
 
@@ -393,7 +393,7 @@ One game's team box score, with points by source from the end of 2019-20.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#plk_box_teams-example}
 
@@ -451,7 +451,7 @@ One game's play-by-play, one row per event (2005-06 on).
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#plk_pbp-example}
 
@@ -506,7 +506,7 @@ One game's field-goal attempts with court position (2012-13 on).
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season before 2003-04, a page that lists nothing). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another season, another game, a game that is not finished, an unreadable body). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or game id that is not an integer. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#plk_shots-example}
 

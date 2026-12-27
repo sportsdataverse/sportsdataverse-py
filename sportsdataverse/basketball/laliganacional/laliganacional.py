@@ -66,7 +66,7 @@ def laliganacional_schedule(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -132,7 +132,7 @@ def laliganacional_game(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -198,7 +198,7 @@ def laliganacional_periods(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -264,7 +264,7 @@ def laliganacional_box_players(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -330,7 +330,7 @@ def laliganacional_box_teams(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -396,7 +396,7 @@ def laliganacional_pbp(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -462,7 +462,7 @@ def laliganacional_shots(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -526,7 +526,7 @@ def laliganacional_phases(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -590,7 +590,7 @@ def laliganacional_groups(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -656,7 +656,7 @@ def laliganacional_standings(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::
@@ -724,7 +724,7 @@ def laliganacional_roster(
         NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, an empty list, a phase that is a bracket, a game that is not finished).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the page is not the one asked for.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. An unknown league, an id that is not an integer, or a malformed token.
-        TypeError: A query in ``params``.
+        TypeError: A query in ``params``, or an unsupported keyword argument.
 
     Example:
         Quick start::

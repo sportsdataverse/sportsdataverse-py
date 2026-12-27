@@ -328,6 +328,10 @@ def test_the_updates_of_a_live_game_are_not_part_of_the_history(site):
     # each update can also be an answer of its own, more often than a history is read
     site.pages["history"] = ["40\x1e" + live[0], *live * 2, body]
     assert proa.proa_pbp(game_id=2005820, return_parsed=False) == alone
+    # an id in another spelling could be the game asked for, so it is refused, not left out
+    for event in ("2005820", '"02005820"'):
+        with pytest.raises(P._NotParsed, match="not of game 2005820"):
+            P.packets(f"42[{event},[20]]", 2005820)
 
 
 @pytest.mark.parametrize("short", GAME_WRAPPERS)

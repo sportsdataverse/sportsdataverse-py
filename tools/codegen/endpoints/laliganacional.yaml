@@ -23,7 +23,7 @@ docstring:
   - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the page is not the
     one asked for.'
   - 'ValueError: an unknown league, an id that is not an integer, or a malformed token.'
-  - 'TypeError: a query in ``params``.'
+  - 'TypeError: a query in ``params``, or an unsupported keyword argument.'
   raw_doc: 'the raw record (``dict``): ``{''rows'': <rows, or a game''s parts>, ''_request'':
     {...}}``'
   see_also:

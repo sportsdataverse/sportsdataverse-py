@@ -164,7 +164,8 @@ def packets(body: str, game_id: int) -> list[list[Any]]:
         event, *data = json.loads(packet[2:])
         if str(event).startswith("forecastTable"):  # the current standings, sent to every visitor
             continue
-        if event != str(game_id) and re.fullmatch(r"\d+", str(event)):  # a live game's update, sent to every visitor
+        # a live game's update, sent to every visitor; any other spelling of an id is refused below
+        if isinstance(event, str) and event != str(game_id) and re.fullmatch(r"[1-9][0-9]*", event):
             continue
         _need(event == str(game_id), f"a packet of {event!r}, not of game {game_id}")
         _need(len(data) == 1, f"a packet with {len(data)} values")

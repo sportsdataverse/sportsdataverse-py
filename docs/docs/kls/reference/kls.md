@@ -72,7 +72,7 @@ Every game of a season, played or not: regular season and playoffs.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422). |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#kls_schedule-example}
 
@@ -122,7 +122,7 @@ One game: teams, final score, attendance and officials.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422). |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#kls_game-example}
 
@@ -166,7 +166,7 @@ Points by period of one game.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422). |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#kls_periods-example}
 
@@ -230,7 +230,7 @@ Box score of one game by player.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422). |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#kls_box_players-example}
 
@@ -290,7 +290,7 @@ Box score of one game by team.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422). |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#kls_box_teams-example}
 
@@ -350,7 +350,7 @@ Play-by-play of one game, with players and the court zone of each shot.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422). |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#kls_pbp-example}
 
@@ -396,7 +396,7 @@ The regular season's table.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422). |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#kls_standings-example}
 
@@ -457,7 +457,7 @@ One team's totals in each game of a season's phase.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422). |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#kls_team_games-example}
 
@@ -520,7 +520,7 @@ Season totals of one team's players in a season's phase.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422). |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#kls_player_season_stats-example}
 
@@ -582,7 +582,7 @@ One player's line in each game of a season's phase.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a game the season does not have, a game that has not been played). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed, the page is not the one asked for, or the game has not ended. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season, phase or id that is not one, or a request the site rejects (HTTP 400 or 422). |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#kls_player_games-example}
 

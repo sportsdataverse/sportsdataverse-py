@@ -69,7 +69,7 @@ A season's schedule and results, every stage: regular season, second phases, pla
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#lnp_schedule-example}
 
@@ -123,7 +123,7 @@ The standings of one regular-season or second-phase competition.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#lnp_standings-example}
 
@@ -174,7 +174,7 @@ One game's header: date, teams, final score and overtimes (2001-02 on).
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#lnp_game-example}
 
@@ -218,7 +218,7 @@ One game's points by period.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#lnp_periods-example}
 
@@ -288,7 +288,7 @@ One game's player box score (2001-02 on).
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#lnp_box_players-example}
 
@@ -354,7 +354,7 @@ One game's team box score (2001-02 on).
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#lnp_box_teams-example}
 
@@ -416,7 +416,7 @@ One game's play-by-play, one row per event (2017-18 on).
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#lnp_pbp-example}
 
@@ -463,7 +463,7 @@ A team's current roster.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#lnp_roster-example}
 
@@ -509,7 +509,7 @@ A player's profile.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#lnp_player-example}
 
@@ -571,7 +571,7 @@ A player's career totals by competition and club.
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (HTTP 404, a season it does not list, no such game, a game without the box score or plays). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game or season, a game that is not finished, a changed layout, plays or box score that do not add up to the final score). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. A season or id of the wrong form. |
-| `TypeError` | A query in `params`. |
+| `TypeError` | A query in `params`, or an unsupported keyword argument. |
 
 ### Example {#lnp_player_seasons-example}
 

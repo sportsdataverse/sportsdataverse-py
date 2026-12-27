@@ -73,7 +73,7 @@ hunbasket_stages(season=2026)
 
 ## hunbasket_schedule
 
-Every game of one season, played and unplayed, with clubs, score, arena and officials. A game that a later stage lists again comes once, with the stage that has its date.
+Every game of one season, played and unplayed, with clubs, score, arena and officials. Without `stage`, a game that a later stage lists again comes once, with the stage that has its date.
 
 **Endpoint URL:** `GET https://hunbasket.hu/menetrend-teljes/{season}`
 
@@ -649,7 +649,7 @@ hunbasket_player(player_id='A53266', season=2026)
 
 ## hunbasket_player_career
 
-Season-by-season totals of one player, by club and part of the season.
+Season-by-season totals of one player, by club and part of the season. Empty for a player without statistics.
 
 **Endpoint URL:** `GET https://hunbasket.hu/jatekos/{season}/{player_id}`
 

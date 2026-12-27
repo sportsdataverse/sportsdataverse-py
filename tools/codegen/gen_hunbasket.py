@@ -94,8 +94,8 @@ ENDPOINTS: Dict[str, Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], Dict
         [SEASON],
         [LEAGUE, _stage(_EVERY)],
         _S26,
-        "Every game of one season, played and unplayed, with clubs, score, arena and officials. A game that a later "
-        "stage lists again comes once, with the stage that has its date.",
+        "Every game of one season, played and unplayed, with clubs, score, arena and officials. Without ``stage``, a "
+        "game that a later stage lists again comes once, with the stage that has its date.",
     ),
     "standings": (
         "/tabella/{season}",
