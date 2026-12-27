@@ -256,7 +256,8 @@ _PASSER_PREAMBLE = (
     r"|(?i:fake (?:punt|field goal|fg)))),\s*)+"
 )
 
-_FUMBLER_NAME = r"(?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){0,2})"
+# Preserve a surname particle between name tokens ("Jayden de Laura fumbled").
+_FUMBLER_NAME = r"(?-i:[A-Z][\w'.\-]*(?:\s(?:de\s(?:la\s)?|del\s|van\s|von\s)?[A-Z][\w'.\-]*){0,2})"
 #: stats.ncaa's "Last,First" ("fumbled by Ivey,Trexler", "fumble by Davis, Nate"), read back as "First Last".
 _FUMBLER_LAST_FIRST = r"(?i)fumbled? by\s+(?:#\d+\s+)?(?-i:([A-Z][\w'\-]*),\s?([A-Z][\w'\-]*))"
 #: The ball carrier of ESPN's own ", fumbled," line (2005-13, and the 2014+ "X run for 13 yds to the UConn 11
@@ -847,6 +848,7 @@ from sportsdataverse.cfb.model_vars import (
     CFB_MODEL_ERA_CUTS,
     OT_SHOOTOUT_FROM_PERIOD,
     OT_SHARED_TIMEOUT_FROM,
+    TWO_MINUTE_TIMEOUT_FROM,
     int_vec,
     cfb_kickoff_out_of_bounds_spot_expr as cfb_kickoff_out_of_bounds_spot_expr,
     kickoff_turnovers,
@@ -2774,6 +2776,18 @@ def _parse_penalty_team_side(row: _TextRow) -> _Side | None:
     for rx, direction in _PENALTY_TOKEN_RES:
         for m in rx.finditer(text):
             words = m.group(1).split()
+            # "recovered by LSU ARKANSAS Penalty," names two schools. The first
+            # token belongs to the recovery. Do not let its code win the foul.
+            if (
+                direction == "suffix"
+                and len(words) > 1
+                and re.search(r"(?i)\brecovered by\s+$", text[: m.start(1)])
+                and not _spelled_side(_squash_team(" ".join(words)), row)
+                and _recovery_token_side(words[0], row)
+                and all(word.isupper() for word in words[1:])
+                and (foul := _penalty_run_side(words[1:], direction, row))
+            ):
+                return foul
             if side := _penalty_run_side(words, direction, row):
                 return side
     return None
@@ -3744,7 +3758,9 @@ def _anchor_regulation_kicks(
     return regulation
 
 
-def _verified_ot_ledger(df: pl.DataFrame, summary: list, order: list[int], scoring: list, offenses: list) -> bool:
+def _verified_ot_ledger(
+    df: pl.DataFrame, summary: list, order: list[int], scoring: list, offenses: list, *, ot_scores: int = 2
+) -> bool:
     ids = df["id"].to_list()
     events = [i for i in order if scoring[i]]
     if len(set(ids)) != len(ids) or [str(ids[i]) for i in events] != [str(s.get("id")) for s in summary]:
@@ -3754,7 +3770,7 @@ def _verified_ot_ledger(df: pl.DataFrame, summary: list, order: list[int], scori
         return False
     board = (0, 0)
     for index, event in enumerate(summary):
-        if index == len(summary) - 2 and board[0] != board[1]:
+        if index == len(summary) - ot_scores and board[0] != board[1]:
             return False
         scorer = str((event.get("team") or {}).get("id"))
         kind = (event.get("scoringType") or {}).get("abbreviation")
@@ -3892,6 +3908,7 @@ from sportsdataverse.cfb.cfb_actor_details import ACTOR_ROLES as _ACTOR_ROLES
 from sportsdataverse.cfb.cfb_actor_details import add_actor_jersey_position as _add_actor_jersey_position
 from sportsdataverse.cfb.cfb_actor_details import game_athletes as _game_athletes
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants  # noqa: E402
+from sportsdataverse.cfb.cfb_ncaa_tackles import _supplement_tackles
 from sportsdataverse.cfb.cfb_player_ids import _drop_contradicted_ids, _fill_sole_passer, _name_parts
 from sportsdataverse.cfb.cfb_player_slots import (
     _RECOVERED_BY_JERSEY_RE,
@@ -4796,6 +4813,62 @@ def _place_opening_flags(rows: _OvertimeRows, snaps: list[int], derived: dict[in
             derived[j] = max(derived[j], derived[i])
 
 
+def _restore_ot_reply(df: pl.DataFrame, summary: list | None) -> tuple[pl.DataFrame, pl.Series | None]:
+    """Recover a second overtime when the only OT2 label is the opening team's late-filed score.
+
+    In 401525529 two tying field goals are followed by Miami and Clemson each starting at
+    the 25. Miami's touchdown is filed after Clemson's reply. Require the independent ledger,
+    four consecutive drives in alternating round order and both actual starts. A drive result
+    alone (401532574) is not evidence of a snap.
+    """
+    if not summary or "drive.id" not in df.columns:
+        return df, None
+    labels = df["period.number"].to_list()
+    ot = [i for i, p in enumerate(labels) if p is not None and p >= 5]
+    scoring = df["scoringPlay"].to_list()
+    events = [i for i in ot if scoring[i]]
+    if len(events) != 3 or [labels[i] for i in events] != [5, 5, 6] or events[-1] != ot[-1]:
+        return df, None
+    if sum(labels[i] > 5 for i in ot) != 1:
+        return df, None
+    drive = df["drive.id"].cast(pl.Int64, strict=False).to_list()
+    ids = list(dict.fromkeys(drive[i] for i in ot))
+    if len(ids) != 4 or None in ids or ids != list(range(ids[0], ids[0] + 4)):
+        return df, None
+    groups = [[i for i in ot if drive[i] == d] for d in ids]
+    # Only move the trailing score. Interleaved drives require independent evidence.
+    if [group[-1] for group in groups[:3]] != events or groups[0] + groups[1] + groups[2][:-1] + groups[3] != ot[:-1]:
+        return df, None
+    teams = df["start.pos_team.id"].to_list()
+    types = df["type.text"].to_list()
+    first, second = (teams[i] for i in events[:2])
+    if first == second or None in (first, second):
+        return df, None
+    for index, (group, team) in enumerate(zip(groups, (first, second, second, first), strict=True)):
+        snaps = [i for i in group if types[i] is not None and types[i] not in _OT_NOT_A_SNAP]
+        if not snaps or any(teams[i] != team for i in snaps):
+            return df, None
+        if index >= 2 and (df["start.down"][snaps[0]], df["start.yardsToEndzone"][snaps[0]]) != (1, 25):
+            return df, None
+    if [str((event.get("team") or {}).get("id")) for event in summary[-3:]] != [str(first), str(second), str(second)]:
+        return df, None
+    if summary[-2].get("homeScore") != summary[-2].get("awayScore"):
+        return df, None
+    order = list(range(ot[0])) + [i for group in groups for i in group]
+    if len(order) != df.height or not _verified_ot_ledger(df, summary, order, scoring, [first, second], ot_scores=3):
+        return df, None
+    # Carry the validated final board onto the reply without touching any regulation score.
+    ordered = df[order].with_columns(
+        pl.when(pl.col("drive.id").cast(pl.Int64, strict=False) == ids[3])
+        .then(pl.lit(summary[-1][key], dtype=df.schema[key]))
+        .otherwise(pl.col(key))
+        .alias(key)
+        for key in ("homeScore", "awayScore")
+    )
+    periods = [6 if drive[i] in ids[2:] and i >= ot[0] else labels[i] for i in order]
+    return ordered, pl.Series("period", periods, dtype=df.schema["period.number"])
+
+
 def _ot_possession_periods(df: pl.DataFrame, overtimes: int | None = None) -> pl.Series | None:
     """Each row's overtime period from the possession sequence, when ESPN files later overtimes under period 5.
 
@@ -5407,6 +5480,24 @@ def _repair_play_teams(plays: pl.DataFrame, try_team: pl.Expr) -> pl.DataFrame:
     )
 
 
+def _opening_ot_offense() -> pl.Expr:
+    """An opening overtime timeout belongs to the first offense, even if the defense called it.
+
+    ESPN files 401677087's three leading timeouts under San José State. There is no prior
+    snap to bracket them. Stop at the first snap even when its team is unknown, and never
+    borrow the next period's offense if a possession is missing.
+    """
+    period = pl.col("period.number")
+    snap = ((period >= 5) & ~pl.col("type.text").is_in(_OT_NOT_A_SNAP)).fill_null(False)
+    first = pl.when(snap).then(pl.struct("period.number", "start.pos_team.id")).backward_fill()
+    return pl.when(
+        (pl.col("type.text") == "Timeout")
+        & (period == 5)
+        & (snap.cast(pl.Int64).cum_sum() == 0)
+        & (first.struct.field("period.number") == period)
+    ).then(first.struct.field("start.pos_team.id"))
+
+
 def _resolve_play_teams(plays: pl.DataFrame, init: dict, scoring_plays: list[dict] | None) -> pl.DataFrame:
     """Assign the offense and defense before counting timeouts in play order."""
     return (
@@ -5460,15 +5551,19 @@ def _resolve_play_teams(plays: pl.DataFrame, init: dict, scoring_plays: list[dic
         )
         .drop("_so_attempt", "_ot_try_team")
         .with_columns(
+            # Leave start.team.id and the caller in the text intact for timeout accounting.
+            pl.coalesce(_opening_ot_offense(), pl.col("start.pos_team.id")).alias("start.pos_team.id"),
+            pl.coalesce(_opening_ot_offense(), pl.col("end.team.id")).alias("end.pos_team.id"),
+        )
+        .with_columns(
             pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
             .then(init["awayTeamId"])
             .otherwise(init["homeTeamId"])
             .alias("start.def_pos_team.id"),
-            pl.when(pl.col("end.team.id") == init["homeTeamId"])
+            pl.when(pl.col("end.pos_team.id") == init["homeTeamId"])
             .then(init["awayTeamId"])
             .otherwise(init["homeTeamId"])
             .alias("end.def_pos_team.id"),
-            pl.col("end.team.id").alias("end.pos_team.id"),
         )
         .with_columns(
             pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
@@ -5727,6 +5822,25 @@ def _attach_ep(
     )
 
 
+def _two_minute_timeout(season: int) -> pl.Expr:
+    """The row of each second and fourth quarter that is the automatic two-minute timeout, from 2024.
+
+    ESPN logs it as "Timeout <team>", nearly always under the home team (2024 and 2025) or either one (2026).
+    It stops the clock at the first dead ball at or under 2:00, so it is the quarter's first timeout from 2:00
+    down to 1:50, unless an earlier play already ended inside that window. Include unnamed timeout rows:
+    401756930's blank timeout at 2:00 must not erase Baylor's actual timeout at 1:51.
+    """
+    if season < TWO_MINUTE_TIMEOUT_FROM:
+        return pl.lit(False)
+    clock = pl.col("clock.displayValue").str.extract_groups(r"^(\d+):(\d+)")
+    left = clock.struct[0].cast(pl.Int64) * 60 + clock.struct[1].cast(pl.Int64)
+    named = pl.col("text").str.contains(r"(?i)^two[- ]minute timeout")  # ten rows of 2024, no team in them
+    near = (pl.col("period.number").is_in([2, 4]) & left.is_between(110, 120)).fill_null(False)
+    at = pl.when(near).then(left)
+    first = ((pl.col("type.text") == "Timeout") | named) & (at == at.max().over("period.number"))
+    return (first & (first.cast(pl.Int64).cum_sum().over("period.number") == 1)).fill_null(False)
+
+
 def _team_timeout_windows(plays: pl.DataFrame, season: int, init: dict) -> tuple[pl.DataFrame, dict]:
     """Charge timeouts by team in game order. Keep all rows, including repeated descriptions."""
     # Timeouts remaining. The text says neither which "Timeout <team>" rows were charged (22-24%
@@ -5742,6 +5856,11 @@ def _team_timeout_windows(plays: pl.DataFrame, season: int, init: dict) -> tuple
     window = pl.when(period <= 2).then(1).when(period <= 4).then(2).otherwise(ot_window)
     allotted = pl.when(period <= 4).then(3).otherwise(1)
     repeat = (pl.col("text") == pl.col("text").shift(1)).fill_null(False)
+    automatic = _two_minute_timeout(season)
+    plays = plays.with_columns(
+        (pl.col("homeTimeoutCalled") & (automatic == False)).alias("homeTimeoutCalled"),
+        (pl.col("awayTimeoutCalled") & (automatic == False)).alias("awayTimeoutCalled"),
+    )
     home_used = ((pl.col("homeTimeoutCalled") == True) & (repeat == False)).cast(pl.Int64)
     away_used = ((pl.col("awayTimeoutCalled") == True) & (repeat == False)).cast(pl.Int64)
     # The payload's per-team lists hold exactly the rows that decremented a count: "1" / "2" the
@@ -7332,6 +7451,34 @@ def _fumble_recovery_name_expr() -> pl.Expr:
     )
 
 
+# Some ESPN summaries append a second rendering before the first clause ends.
+# "recovered by NMSU Chris Bellamy PAVIA, Diego pass ..." has a recoverer.
+# "recovered by ORST UIAGALELEI, DJ pass ..." has only the school.
+_REPEATED_PASS = (
+    r"(?i:recovered by)\s+[A-Z]{2,6}\s+"
+    r"(?:([A-Z][\w'.\-]*(?:\s+[A-Z][\w'.\-]*){1,2})\s+)?"
+    r"[A-Z][A-Z'.\-]+,\s+[A-Z][\w'.\-]*\s+pass\b"
+)
+
+
+def _recovery_name() -> pl.Expr:
+    text = pl.col("text")
+    return (
+        pl.when((pl.col("type.text") == "Penalty") | text.str.contains(_RECOVERED_BY_TEAM_ONLY_RE))
+        .then(None)
+        .when(text.str.contains(_REPEATED_PASS))
+        .then(text.str.extract(_REPEATED_PASS, 1))
+        .otherwise(
+            pl.coalesce(
+                text.str.extract(_RECOVERED_BY_JERSEY_RE, 1),
+                _recoverer_after_team(),
+                text.str.extract(_RECOVERED_BY_NAME_RE, 1),
+                pl.col("fumble_recovered_player"),
+            )
+        )
+    )
+
+
 def _credit_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
     return (
         play_df.with_columns(
@@ -7401,25 +7548,7 @@ def _credit_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
             fumble_recovered_player=_fumble_recovery_name_expr(),
         )
         .with_columns(
-            # Name-shaped recovered-by capture with an optional leading
-            # ALL-CAPS team token ("recovered by SAC Noah St-Juste") -- the
-            # abbr previously stayed glued to the name and the roster
-            # attach failed. Legacy chain remains the fallback.
-            fumble_recovered_player=pl.when(
-                # "recovered by IowSt IOWA ST Penalty, Unnecessary Roughness" names the team twice and no player
-                (pl.col("type.text") == "Penalty") | pl.col("text").str.contains(_RECOVERED_BY_TEAM_ONLY_RE)
-            )
-            .then(None)
-            .otherwise(
-                pl.coalesce(
-                    # the jersey-anchored capture first (a two-token team is never the player, a full name is never
-                    # cut to one token), main's team-or-name capture only where the text has no jersey
-                    pl.col("text").str.extract(_RECOVERED_BY_JERSEY_RE, 1),
-                    _recoverer_after_team(),
-                    pl.col("text").str.extract(_RECOVERED_BY_NAME_RE, 1),
-                    pl.col("fumble_recovered_player"),
-                )
-            ),
+            fumble_recovered_player=_recovery_name(),
         )
     )
 
@@ -7748,6 +7877,7 @@ class CFBPlayProcess:
         participants: dict | list | pl.DataFrame | None = None,
         join_participants: bool = True,
         resolve_missing: bool = True,
+        ncaa_plays: pl.DataFrame | None = None,
         **kwargs: object,
     ) -> None:
         """CFBPlayProcess.
@@ -7789,6 +7919,9 @@ class CFBPlayProcess:
                 CPOE are unaffected (the models key on game state, not player
                 identity); the cost is that ``{type}_player_id`` columns go null and
                 names fall back to regex-from-text instead of clean ESPN displays.
+            ncaa_plays: optional full NCAA PBP for this one game, with espn_game_id
+                and contest_id. Fill missing tackle slots only for unique plays
+                and unique ESPN defenders. No NCAA requests are made.
             resolve_missing: passed to
                 :func:`~sportsdataverse.cfb.cfb_play_participants.espn_cfb_play_participants`
                 when the pipeline fetches participants. True (default) fetches each athlete
@@ -7822,6 +7955,7 @@ class CFBPlayProcess:
         self.participants = participants
         self.join_participants = bool(join_participants)
         self.resolve_missing = bool(resolve_missing)
+        self.ncaa_plays = ncaa_plays
 
     def espn_cfb_pbp(self, summary: dict | None = None, **kwargs: object) -> dict:
         """espn_cfb_pbp() - Pull the game by id. Data from API endpoints: `college-football/playbyplay`,
@@ -8298,6 +8432,10 @@ class CFBPlayProcess:
             pl.col("type.text").str.contains("(?i)end of|(?i)coin toss|(?i)end period|(?i)wins toss") == False,
             ~_note_only(),
         )
+        overtimes = _linescore_overtimes((self.json or {}).get("header"))
+        ot_periods = None
+        if overtimes == 2:
+            play_df, ot_periods = _restore_ot_reply(play_df, (self.json or {}).get("scoringPlays"))
         _warn_period_steps_back(play_df, self.gameId)
         play_df = _restore_confirmed_first_downs(play_df)
         # ACC-0348 (R905-4): a Timeout row is the state between two snaps, but ESPN files the caller's stale
@@ -8326,7 +8464,8 @@ class CFBPlayProcess:
         next_period = pl.when(half_play).then(pl.col("period")).shift(-1).backward_fill()
         # ``period`` is the overtime a row belongs to by the possession sequence where ESPN files later
         # overtimes under period 5; ``period.number`` keeps ESPN's label
-        ot_periods = _ot_possession_periods(play_df, _linescore_overtimes((self.json or {}).get("header")))
+        if ot_periods is None:
+            ot_periods = _ot_possession_periods(play_df, overtimes)
         play_df = (
             play_df.with_columns(
                 period=pl.col("period.number") if ot_periods is None else ot_periods,
@@ -11534,6 +11673,13 @@ class CFBPlayProcess:
                 self.plays_json = self.plays_json.pipe(self.__join_participants)
                 self.plays_json = self.plays_json.pipe(self.__attach_player_ids)
                 self.plays_json = self.plays_json.pipe(self.__add_player_slots)
+                if getattr(self, "ncaa_plays", None) is not None:
+                    self.plays_json = _supplement_tackles(
+                        self.plays_json,
+                        self.ncaa_plays,
+                        self.__roster_records(self.game_roster) + self.__boxscore_records(),
+                        _norm_player_name,
+                    )
                 self.plays_json = self.plays_json.pipe(self.__add_actor_jersey_position)
                 # after the actor positions: CFB's fake punt / field goal reads the passer's or rusher's position
                 self.plays_json = self.plays_json.pipe(_add_play_flags)

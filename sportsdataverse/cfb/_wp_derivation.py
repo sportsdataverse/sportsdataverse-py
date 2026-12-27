@@ -390,6 +390,16 @@ def _after_snap(
         # left unknown on purpose: not borrowed from a later row past the null boards
         .when(pl.lit(wp_after_raw).is_nan())
         .then(None)
+        # A penalty assessed on the kickoff may carry a distinct touchback board
+        # before enforcement (401762792). Hand the score to that board first so
+        # the yardage is counted only on the penalty. Skip timeouts as above.
+        .when(
+            kickoff.after_try
+            & _next(pl.col("type.text") == "Penalty", pl.col("type.text") == "Timeout")
+            & lead_has_board
+            & lead_team.is_not_null()
+        )
+        .then(pl.when(team == lead_team).then(pl.col(lwb)).otherwise(1 - pl.col(lwb)))
         .when(kickoff.after_try)
         .then(kickoff.board)
         # the play that ends a half borrows the next real play's wp_before, past a Timeout
