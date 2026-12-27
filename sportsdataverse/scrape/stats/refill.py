@@ -32,13 +32,16 @@ Usage (from an owning ``-raw`` repo's ``python/refill_empty.py`` shim)
     python python/refill_empty.py --endpoint matchupsrollup
 """
 
+from __future__ import annotations
+
 import argparse
 import datetime
 import importlib
 import os
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Callable, NamedTuple, Optional
+from typing import Any, NamedTuple
+from collections.abc import Callable
 
 from ... import raw_source
 from .endpoints import answers_other_season
@@ -76,9 +79,9 @@ def _is_contentless_file(fp: Path) -> bool:
         return False
 
 
-def find_empty(root: Path) -> "dict[int, set[tuple[str, Optional[str]]]]":
+def find_empty(root: Path) -> dict[int, set[tuple[str, str | None]]]:
     """``season -> {(endpoint, variant)}`` for every contentless payload on disk."""
-    out: dict[int, set[tuple[str, Optional[str]]]] = defaultdict(set)
+    out: dict[int, set[tuple[str, str | None]]] = defaultdict(set)
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if not d.startswith(".")]
         for fn in filenames:
@@ -104,14 +107,12 @@ def find_empty(root: Path) -> "dict[int, set[tuple[str, Optional[str]]]]":
 class _Refill(NamedTuple):
     season: int
     endpoint: str
-    variant: Optional[str]
+    variant: str | None
     path: Path
     kwargs: dict[str, Any]
 
 
-def _select_empty(
-    root: Path, seasons: Optional[str], endpoint: Optional[str]
-) -> dict[int, set[tuple[str, Optional[str]]]]:
+def _select_empty(root: Path, seasons: str | None, endpoint: str | None) -> dict[int, set[tuple[str, str | None]]]:
     empty = find_empty(root)
     if seasons:
         lo, _, hi = seasons.partition(":")
@@ -125,7 +126,7 @@ def _select_empty(
 
 
 def _refill_plan(
-    root: Path, cfg: LeagueConfig, stats: Any, empty: dict[int, set[tuple[str, Optional[str]]]]
+    root: Path, cfg: LeagueConfig, stats: Any, empty: dict[int, set[tuple[str, str | None]]]
 ) -> list[_Refill]:
     """Resolve every gap against the capture matrix before making a request."""
     plan: list[_Refill] = []
@@ -183,7 +184,7 @@ def _execute(plan: list[_Refill], fetch: Callable[[str, dict], object]) -> None:
     _log(f"refill complete: {refilled} refilled | {still_empty} still empty | {failed} failed")
 
 
-def _report_census(empty: dict[int, set[tuple[str, Optional[str]]]]) -> None:
+def _report_census(empty: dict[int, set[tuple[str, str | None]]]) -> None:
     per_endpoint: dict[str, int] = defaultdict(int)
     for pairs in empty.values():
         for endpoint, _v in pairs:
@@ -195,7 +196,7 @@ def _report_census(empty: dict[int, set[tuple[str, Optional[str]]]]) -> None:
         _log(f"  {n:>6}  {endpoint}")
 
 
-def main(cfg: LeagueConfig, argv: "Optional[list[str]]" = None, *, default_root: Path) -> int:
+def main(cfg: LeagueConfig, argv: list[str] | None = None, *, default_root: Path) -> int:
     """Run the refill for one league. Returns a process exit code.
 
     ``default_root`` is the owning repo's on-disk store location (the shim
@@ -230,7 +231,7 @@ def main(cfg: LeagueConfig, argv: "Optional[list[str]]" = None, *, default_root:
 
     pool = load_proxies()
     timeout = os.environ.get("SDV_PY_NBA_STATS_TIMEOUT", "30")
-    transport: Optional[SessionTransport]
+    transport: SessionTransport | None
     health = ProxyHealth(error_log=os.environ.get("STATS_ERROR_LOG", "logs/errors.jsonl"))
     if pool:
         _log(f"proxy pool: {len(pool)} entries | timeout={timeout}s")
