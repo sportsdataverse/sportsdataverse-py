@@ -84,8 +84,9 @@ NOTES_TEXT = [
     "season before 2016-17. Cups, all-star games and the third level are left out.",
     "A game takes two requests. One box score page feeds lnp_game, lnp_periods, lnp_box_players and lnp_box_teams: "
     "fetch it once with ``return_parsed=False`` and hand it to the four parsers. For a few games lnp_pbp asks for that "
-    "page too: overtimes that the period line merges or leaves out, or plays without the row that ends the game. The "
-    "latter also need the schedule, one request a round up to the game's own.",
+    "page too: overtimes that the period line merges or leaves out, a period line with a blank fourth quarter, or plays "
+    "without the row that ends the game. The last also need the schedule, one request a round up to the game's own. "
+    "These games are refused until their day is over (in UTC).",
 ]
 
 _KEYS = {

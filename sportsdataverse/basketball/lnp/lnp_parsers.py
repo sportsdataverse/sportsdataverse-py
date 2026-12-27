@@ -26,10 +26,11 @@ plays add up to, and when the plays do not give the page's own period line.
 the minutes both teams played, the periods of the plays come from the clock as always, and ``lnp_periods`` keeps the
 line as printed. A line with a blank fourth quarter is left out.
 
-**A finished game.** Plays must reach the end of the last period. Two exceptions need the box score page as proof, with
-the exact minutes for both teams: overtimes that the period line merges or leaves out, and plays that stop in the last
-minute without the row that ends the game. The second kind also needs the game's entry in the schedule, finished at the
-same score, and its day to be over, so a game under way is refused.
+**A finished game.** Plays must reach the end of the last period. Three kinds of games need the box score page as proof,
+with the exact minutes for both teams, and a day that is over (in UTC), so a game under way is refused: overtimes that the
+period line merges or leaves out, a line with a blank fourth quarter, and plays that stop in the last minute without the
+row that ends the game. The last kind also needs the game's entry in the schedule feed, finished at the same score. A
+box score page with a blank fourth quarter needs the same minutes and day.
 """
 
 from __future__ import annotations
@@ -525,6 +526,11 @@ def _by_period(plays: list[Row], last: int) -> list[list[int]]:
     return points
 
 
+def _after(by_period: list[list[int]]) -> list[list[int]]:
+    """The score after each period."""
+    return [[sum(p[side] for p in by_period[:n]) for side in (0, 1)] for n in range(1, len(by_period) + 1)]
+
+
 def _files_later(label: int, period: int, inside: Counter[tuple[int, int]]) -> bool:
     """True when the page's period ``label`` covers the period after ``period``: a real share of its rows lie there.
 
@@ -541,7 +547,7 @@ def _last_period(head: Row, end: int, box: _Proof, listed: _Proof) -> int:
     must show the same game with exactly the minutes of the period the plays stop in, which is how overtimes that the
     line merges or leaves out are told from plays that do not belong there. Plays that stop within the last minute,
     without the row that ends the game, also need its entry in the schedule (``listed``) to be finished at the same
-    score, and its day to be over: a game under way is refused.
+    score, and in every case the game's day must be over: a game under way is refused.
     """
     line, period = head["periods"], _period_at(end)
     last = max(4, len(line) or period)
@@ -550,12 +556,13 @@ def _last_period(head: Row, end: int, box: _Proof, listed: _Proof) -> int:
     early = "the plays stop before the end: the game is not finished"
     why = early if period <= last else "plays in a period the game did not have"
     _need(period >= last and end >= _period_end(period) - 60, why)
+    _need(_day_is_over(head), f"{why} (its day is not over, so it can be a game that is not finished)")
     page = box()
     _need(page is not None and page["game"] == head, why)
     assert page is not None
     _need(_periods_by_minutes(page["sides"]) == _periods_played(head, page["sides"]) == period, why)
     if end < _period_end(period):
-        game = (listed() if _day_is_over(head) else None) or {"is_finished": False}
+        game = listed() or {"is_finished": False}
         _need(game["is_finished"] and [game["home_score"], game["away_score"]] == head["score"], early)
     return period
 
@@ -601,13 +608,19 @@ def _opens_next(rows: list[Row], later: list[Row], period: int, line: list[list[
     others = [p for p in later if p["text"] != "Cambio"]
     target = [sum(points[side] for points in line[:period]) for side in (0, 1)]
     score = [sum(_points(p) for p in rows if p["side"] == side and p["period"] <= period) for side in (0, 1)]
-    if period > len(line) or score == target:
+    if period > len(line) and period < 4:
+        return subs
+
+    def right() -> bool:  # a period after the fourth that is not the last ends level, whatever the line says
+        return score == target if period <= len(line) else score[0] == score[1]
+
+    if right():
         return subs
     for at in range(len(others) - 1, -1, -1):
         if not _points(others[at]):
             continue
         score[others[at]["side"]] -= _points(others[at])
-        if score == target:
+        if right():
             if _event(others[at]["text"])[0] == "free_throw":
                 trip = ("free_throw", "foul", "foul_drawn", "technical_foul")
                 while at and not _points(others[at - 1]) and _event(others[at - 1]["text"])[0] in trip:
@@ -673,9 +686,10 @@ def _plays_page(html: str, path: str, box: _Proof = _no_proof, listed: _Proof = 
     if line:
         _need(all(1 <= p["period"] <= last for p in plays), "plays in a period the game did not have")
         by_period = _by_period(plays, last)
+        level = all(home == away for home, away in _after(by_period)[3:-1])
         if len(line) == 5:  # the one row for all overtimes
             by_period[4:] = [[sum(p[i] for p in by_period[4:]) for i in (0, 1)]]
-        if by_period[: len(line)] != line:
+        if by_period[: len(line)] != line or not level:
             warnings.warn(f"{path}: the plays give {by_period} by period, the page's own line {line}", stacklevel=2)
     if differ:
         warnings.warn(f"{path}: {differ} printed running scores are not what the plays add up to", stacklevel=2)

@@ -547,14 +547,19 @@ def _saved(
     box: Callable[[str], str] = str,
     plays: Callable[[str], str] = str,
     entry: Dict[str, Any] = {},
+    status: Dict[str, int] = {},
 ) -> Callable[..., Answer]:
     """The saved pages of a game and its schedule file, changed by the functions and with ``entry`` in the schedule."""
 
     def answer(path: str, fields: Dict[str, str]) -> Answer:
         if fields.get("task") == "schedule":
+            if "schedule" in status:
+                return status["schedule"], ""
             rows = json.loads(gen.text("feed_x1819_ita2_ply.json"))
             return 200, json.dumps([{**r, **entry} if r["gameid"] == game[2] else r for r in rows])
         kind, change = ("plays", plays) if path.endswith("/play-by-play") else ("box", box)
+        if kind in status:
+            return status[kind], ""
         html = gen.text(f"{kind}_{P.season_code(game[0])}_{game[2]}.html")
         changed = change(html)
         assert change is str or changed != html
@@ -642,9 +647,110 @@ def _on(monkeypatch: pytest.MonkeyPatch, day: str) -> None:
 )
 def test_a_game_under_way_is_refused_near_its_end(site, changes):
     """The plays stop at 39:41 and add up to the score of the moment, as they would in a game under way."""
-    site(_saved(NO_END, **changes))
+    adapter = site(_saved(NO_END, **changes))
     with pytest.raises(AssetFetchError, match="not finished"):
         pkg.lnp_pbp(**_args(NO_END))
+    assert len(adapter.calls) == (3 if "entry" in changes else 2)  # a playoff has one file, asked for once
+
+
+@pytest.mark.parametrize(
+    "game,why", [(NO_END, "not finished"), (MERGED, "a period the game did not have"), (BROKEN_LINE, "not finished")]
+)
+def test_the_box_score_page_must_be_of_the_same_game(site, game, why):
+    score = {NO_END: "77", MERGED: "94", BROKEN_LINE: "79"}[game]
+    day = re.search(r"(\d\d/\d\d/20\d\d) \d\d:\d\d", _saved(game)("box", {})[1])[1]
+    site(_saved(game, box=_swap(day, "03/03/20" + day[-2:], 1)))
+    with pytest.raises(AssetFetchError, match=why):
+        pkg.lnp_pbp(**_args(game))
+
+
+@pytest.mark.parametrize("proof", ["box", "schedule"])
+def test_a_proof_page_without_content_is_not_an_empty_answer(site, proof):
+    site(_saved(NO_END, status={proof: 204}))
+    with pytest.raises(AssetFetchError, match="unknown"):
+        pkg.lnp_pbp(**_args(NO_END))
+
+
+def _proven(monkeypatch: pytest.MonkeyPatch, minutes: str) -> Callable[[Dict[str, Any], int], int]:
+    side = {"totals": {"minutes": minutes}}
+    return lambda head, end: P._last_period(head, end, lambda: {"game": head, "sides": [side, side]}, P._no_proof)
+
+
+def test_overtime_plays_need_a_line_that_is_level_after_four_quarters(monkeypatch):
+    head = {**_head(4), "score": [90, 88]}
+    assert _proven(monkeypatch, "225")(head, 2700) == 5
+    for line in ([[0, 0]] * 3 + [[2, 0]], [[0, 0]] * 4 + [[1, 0]]):
+        with pytest.raises(P._NotParsed, match="a period the game did not have"):
+            _proven(monkeypatch, "250")({**head, "periods": line}, 3000)
+    long = {"periods": [[0, 0]] * 6, "score": [0, 0]}
+    side = {"totals": {"minutes": "275"}}
+    assert P._periods_played(long, [side, side]) == 6
+
+
+def test_overtimes_of_a_game_of_today_are_refused(site, monkeypatch):
+    """A technical free throw between two overtimes: the score is not level, the minutes are right, the game goes on."""
+    adapter = site(_saved(OMITTED))
+    day = P._plays_page(gen.text("plays_x1718_ita2_b_5.html"), _path(OMITTED), *_proof(OMITTED))["game"]["game_date"]
+    _on(monkeypatch, f"{day}T23:59")
+    with pytest.raises(AssetFetchError, match="not finished"):
+        pkg.lnp_pbp(**_args(OMITTED))
+    assert len(adapter.calls) == 1
+
+
+def _path(game: Tuple[int, str, str]) -> str:
+    return f"/wp/match/{game[2]}/{game[1]}/{P.season_code(game[0])}/play-by-play"
+
+
+def _proof(game: Tuple[int, str, str]) -> Tuple[Callable[[], Any], Callable[[], Any]]:
+    return lambda: gen.game_raw(*game)["rows"], P._no_proof
+
+
+def test_points_between_merged_overtimes_open_the_next_one():
+    """A free throw of 45:11, moved to the buzzer of the first overtime and filed under the second one."""
+    html = gen.text("plays_x1718_ita2_a_207.html")
+    row = next(
+        m[0] for m in re.finditer(r"<tr data-period.*?</tr>", html, re.S) if ">45:11<" in m[0] and "segnato" in m[0]
+    )
+    moved = html.replace(row, re.sub(r'data-period="\d+"', 'data-period="6"', row.replace("45:11", "45:00")), 1)
+    assert moved != html
+    plays = P._plays_page(moved, _path(MERGED), *_proof(MERGED))["plays"]
+    after = P._after(P._by_period(plays, 6))
+    assert after[3][0] == after[3][1] and after[4][0] == after[4][1] and after[5] == [94, 87]
+
+
+def test_an_overtime_that_is_not_the_last_and_does_not_end_level_warns():
+    html = gen.text("plays_x1718_ita2_a_207.html")
+    row = next(
+        m[0] for m in re.finditer(r"<tr data-period.*?</tr>", html, re.S) if ">45:11<" in m[0] and "segnato" in m[0]
+    )
+    with pytest.warns(UserWarning, match="the plays give"):
+        P._plays_page(html.replace(row, row.replace("45:11", "44:50"), 1), _path(MERGED), *_proof(MERGED))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda rows: rows[:3],  # no fourth row
+        lambda rows: [rows[3], *rows[:3]],  # another row is blank
+        lambda rows: [*rows, rows[3]],  # two blank rows
+    ],
+)
+def test_only_a_blank_fourth_row_is_a_line_that_lost_a_quarter(site, change):
+    def cut(html):
+        line = html[html.index("match-result-periods") :]
+        rows = [r for r in re.findall(r"<tr.*?</tr>", line, re.S) if "<td" in r][:4]
+        both = html[html.index(rows[0]) : html.index(rows[3], html.index(rows[2])) + len(rows[3])]
+        return html.replace(both, "".join(change(rows)), 1)
+
+    site(_saved(BROKEN_LINE, box=cut))
+    with pytest.raises(AssetFetchError, match="3 periods played"):
+        pkg.lnp_game(**_args(BROKEN_LINE))
+
+
+def test_plays_without_a_clock_do_not_prove_a_blank_fourth_quarter(site):
+    site(_saved(BROKEN_LINE, plays=lambda html: re.sub(r">\d+:\d\d<", ">0:00<", html)))
+    with pytest.raises(AssetFetchError, match="not finished"):
+        pkg.lnp_pbp(**_args(BROKEN_LINE))
 
 
 def test_a_game_of_today_without_its_end_mark_is_refused(site, monkeypatch):
@@ -653,7 +759,7 @@ def test_a_game_of_today_without_its_end_mark_is_refused(site, monkeypatch):
     _on(monkeypatch, "2019-05-12T23:59")
     with pytest.raises(AssetFetchError, match="not finished"):
         pkg.lnp_pbp(**_args(NO_END))
-    assert len(adapter.calls) == 2
+    assert len(adapter.calls) == 1
     _on(monkeypatch, "2019-05-13T00:00")
     assert pkg.lnp_pbp(**_args(NO_END)).height
 
