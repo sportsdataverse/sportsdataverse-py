@@ -169,6 +169,8 @@ from sportsdataverse.f1 import (  # noqa: F401,E402
     f1_season_results,
     parse_f1_mrdata,
 )
+from sportsdataverse.f1.openf1 import *
+from sportsdataverse.f1.openf1_parsers import *
 
 # --- ESPN additional leagues — sport param-families stay top-level; minor/alias
 #     leagues are nested under sport-group packages (0.0.65+). ---
@@ -184,6 +186,8 @@ from sportsdataverse.tennis import *
 from sportsdataverse.racing import *
 from sportsdataverse.mma import *
 from sportsdataverse.boxing import *
+from sportsdataverse.sumo import *
+from sportsdataverse.ultimate import *
 from sportsdataverse.rugby import *
 from sportsdataverse.rugby_league import *
 from sportsdataverse.australian_football import *

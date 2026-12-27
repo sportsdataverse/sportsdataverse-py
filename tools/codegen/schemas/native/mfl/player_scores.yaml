@@ -1,0 +1,21 @@
+schema: mfl_player_scores
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: league_id
+  type: character
+  description: ''
+- name: week
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: score
+  type: numeric
+  description: ''
+- name: available
+  type: logical
+  description: ''

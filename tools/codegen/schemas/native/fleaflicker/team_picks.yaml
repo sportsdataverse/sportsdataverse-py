@@ -1,0 +1,33 @@
+schema: fleaflicker_team_picks
+kind: dataframe
+columns:
+- name: sport
+  type: character
+  description: ''
+- name: league_id
+  type: integer
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: round
+  type: integer
+  description: ''
+- name: slot
+  type: integer
+  description: ''
+- name: overall
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: original_team_id
+  type: integer
+  description: ''
+- name: original_team
+  type: character
+  description: ''

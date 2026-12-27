@@ -1,0 +1,296 @@
+api: sumo
+docstring:
+  example_import: true
+  notes:
+  - Sumo data provided by Sumo-API (https://www.sumo-api.com). It is free for sumo projects, commercial
+    ones included; a page or screen that shows the data must show that credit with the link.
+  - Sumo-API may be cached and stored, and asks callers not to burst. No key. Calls from one process are
+    spaced half a second apart.
+  see_also:
+  - name: Sumo-API
+    note: the source, with its API guide
+    url: https://www.sumo-api.com/api-guide
+endpoints:
+- example_args:
+    heya: Isegahama
+  extra_params:
+  - description: Ring name in English.
+    name: shikona
+    query_key: shikonaEn
+    type: str
+  - description: Stable, by its full English name, such as Isegahama.
+    name: heya
+    query_key: heya
+    type: str
+  - description: SumoDB id of the wrestler.
+    name: sumodb_id
+    query_key: sumodbId
+    type: int
+  - description: The Japan Sumo Association's id of the wrestler.
+    name: nsk_id
+    query_key: nskId
+    type: int
+  - description: True adds the retired wrestlers, about 8,500 more.
+    name: include_retired
+    query_key: intai
+    type: bool
+  - description: Most rows to return, 1000 at most; omitted, every row, read 1000 at a time.
+    name: limit
+    query_key: limit
+    type: int
+  - description: Rows to skip.
+    name: skip
+    query_key: skip
+    type: int
+  parser: parse_sumo_rikishis
+  path: /api/rikishis
+  returns_schema: native/sumo/rikishis
+  short: rikishis
+  summary: Sumo wrestlers with ring name, rank, stable, birth date, birthplace, height, weight and debut.
+- example_args:
+    rikishi_id: 19
+  parser: parse_sumo_rikishi
+  path: /api/rikishi/{rikishi_id}
+  path_params:
+  - description: Sumo-API wrestler id, from ``sumo_rikishis()``.
+    name: rikishi_id
+    type: int
+  returns_schema: native/sumo/rikishi
+  short: rikishi
+  summary: One sumo wrestler. An id nobody has gives no rows.
+- example_args:
+    rikishi_id: 19
+  parser: parse_sumo_rikishi_stats
+  path: /api/rikishi/{rikishi_id}/stats
+  path_params:
+  - description: Sumo-API wrestler id, from ``sumo_rikishis()``.
+    name: rikishi_id
+    type: int
+  returns_schema: native/sumo/rikishi_stats
+  short: rikishi_stats
+  summary: A wrestler's career record by division, with tournaments won.
+- example_args:
+    basho_id: 202511
+    rikishi_id: 19
+  extra_params:
+  - description: Only this tournament, as year and month (202511).
+    name: basho_id
+    query_key: bashoId
+    type: int
+  - description: Most rows to return; omitted, every bout.
+    name: limit
+    query_key: limit
+    type: int
+  - description: Rows to skip.
+    name: skip
+    query_key: skip
+    type: int
+  parser: parse_sumo_bouts
+  path: /api/rikishi/{rikishi_id}/matches
+  path_params:
+  - description: Sumo-API wrestler id, from ``sumo_rikishis()``.
+    name: rikishi_id
+    type: int
+  returns_schema: native/sumo/rikishi_matches
+  short: rikishi_matches
+  summary: A wrestler's bouts, newest first.
+- example_args:
+    opponent_id: 22
+    rikishi_id: 19
+  extra_params:
+  - description: Only this tournament, as year and month (202511).
+    name: basho_id
+    query_key: bashoId
+    type: int
+  parser: parse_sumo_head_to_head
+  path: /api/rikishi/{rikishi_id}/matches/{opponent_id}
+  path_params:
+  - description: Sumo-API wrestler id, from ``sumo_rikishis()``.
+    name: rikishi_id
+    type: int
+  - description: The other wrestler's Sumo-API id.
+    name: opponent_id
+    type: int
+  returns_schema: native/sumo/head_to_head
+  short: head_to_head
+  summary: Every bout between two wrestlers, newest first.
+- example_args:
+    basho_id: 202511
+  parser: parse_sumo_basho
+  path: /api/basho/{basho_id}
+  path_params:
+  - description: Tournament as year and month, such as 202511. The six tournaments are in the odd months.
+    name: basho_id
+    type: int
+  returns_schema: native/sumo/basho
+  short: basho
+  summary: A tournament's division champions and special prizes, with its dates.
+- example_args:
+    basho_id: 202511
+    division: Makuuchi
+  parser: parse_sumo_banzuke
+  path: /api/basho/{basho_id}/banzuke/{division}
+  path_params:
+  - description: Tournament as year and month, such as 202511. The six tournaments are in the odd months.
+    name: basho_id
+    type: int
+  - description: 'Division: ``Makuuchi`` (the highest), ``Juryo``, ``Makushita``, ``Sandanme``, ``Jonidan``
+      or ``Jonokuchi``.'
+    name: division
+    type: str
+  returns_schema: native/sumo/banzuke
+  short: banzuke
+  summary: A division's ranking sheet for a tournament, with each wrestler's record.
+- example_args:
+    basho_id: 202511
+    day: 15
+    division: Makuuchi
+  parser: parse_sumo_bouts
+  path: /api/basho/{basho_id}/torikumi/{division}/{day}
+  path_params:
+  - description: Tournament as year and month, such as 202511. The six tournaments are in the odd months.
+    name: basho_id
+    type: int
+  - description: 'Division: ``Makuuchi`` (the highest), ``Juryo``, ``Makushita``, ``Sandanme``, ``Jonidan``
+      or ``Jonokuchi``.'
+    name: division
+    type: str
+  - description: Day of the tournament, 1 to 15; a playoff is day 16.
+    name: day
+    type: int
+  returns_schema: native/sumo/torikumi
+  short: torikumi
+  summary: A division's bouts on one day of a tournament.
+- extra_params:
+  - default: count
+    description: 'Column to sort by: ``count``, ``kimarite`` or ``lastUsage``.'
+    name: sort
+    query_key: sortField
+    type: str
+  - default: desc
+    description: '``asc`` or ``desc``.'
+    name: order
+    query_key: sortOrder
+    type: str
+  - description: Most rows to return, 1000 at most.
+    name: limit
+    query_key: limit
+    type: int
+  - description: Rows to skip.
+    name: skip
+    query_key: skip
+    type: int
+  parser: parse_sumo_kimarite
+  path: /api/kimarite
+  returns_schema: native/sumo/kimarite
+  short: kimarite
+  summary: Winning techniques, with how often each was used and when last.
+- example_args:
+    kimarite: yorikiri
+    limit: 100
+  extra_params:
+  - default: desc
+    description: '``asc`` or ``desc``, by tournament and day.'
+    name: order
+    query_key: sortOrder
+    type: str
+  - description: Most rows to return, 1000 at most, which is also the default.
+    name: limit
+    query_key: limit
+    type: int
+  - description: Rows to skip.
+    name: skip
+    query_key: skip
+    type: int
+  parser: parse_sumo_bouts
+  path: /api/kimarite/{kimarite}
+  path_params:
+  - description: Technique in lower case, such as yorikiri.
+    name: kimarite
+    type: str
+  returns_schema: native/sumo/kimarite_matches
+  short: kimarite_matches
+  summary: The bouts won by one technique. The common ones have over 100,000, so page with ``limit`` and
+    ``skip``.
+- example_args:
+    rikishi_id: 19
+  extra_params:
+  - description: Only this wrestler. Give this or ``basho_id``.
+    name: rikishi_id
+    query_key: rikishiId
+    type: int
+  - description: Only this tournament, as year and month (202511).
+    name: basho_id
+    query_key: bashoId
+    type: int
+  - description: Most rows to return, 100 at most; omitted, every row, read 100 at a time.
+    name: limit
+    query_key: limit
+    type: int
+  - description: Rows to skip.
+    name: skip
+    query_key: skip
+    type: int
+  parser: parse_sumo_measurements
+  path: /api/measurements
+  returns_schema: native/sumo/measurements
+  short: measurements
+  summary: Heights and weights as they were recorded, by wrestler or tournament.
+- example_args:
+    rikishi_id: 19
+  extra_params:
+  - description: Only this wrestler. Give this or ``basho_id``.
+    name: rikishi_id
+    query_key: rikishiId
+    type: int
+  - description: Only this tournament, as year and month (202511).
+    name: basho_id
+    query_key: bashoId
+    type: int
+  - description: Most rows to return, 100 at most; omitted, every row, read 100 at a time.
+    name: limit
+    query_key: limit
+    type: int
+  - description: Rows to skip.
+    name: skip
+    query_key: skip
+    type: int
+  parser: parse_sumo_ranks
+  path: /api/ranks
+  returns_schema: native/sumo/ranks
+  short: ranks
+  summary: The rank held in each tournament, by wrestler or tournament.
+- example_args:
+    rikishi_id: 19
+  extra_params:
+  - description: Only this wrestler. Give this or ``basho_id``.
+    name: rikishi_id
+    query_key: rikishiId
+    type: int
+  - description: Only this tournament, as year and month (202511).
+    name: basho_id
+    query_key: bashoId
+    type: int
+  - description: Most rows to return, 100 at most; omitted, every row, read 100 at a time.
+    name: limit
+    query_key: limit
+    type: int
+  - description: Rows to skip.
+    name: skip
+    query_key: skip
+    type: int
+  parser: parse_sumo_shikonas
+  path: /api/shikonas
+  returns_schema: native/sumo/shikonas
+  short: shikonas
+  summary: Ring names and the tournament each was first used in, by wrestler or tournament.
+getter_module: sportsdataverse.sumo.sumo_runtime
+host: https://www.sumo-api.com
+module: sumo
+name_pattern: sumo_{short}
+parser_module: sumo.sumo_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: sumo_

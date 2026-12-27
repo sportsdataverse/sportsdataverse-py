@@ -1,0 +1,150 @@
+{
+ "weeklyResults": {
+  "week": "1",
+  "matchup": [
+   {
+    "regularSeason": "1",
+    "franchise": [
+     {
+      "isHome": "0",
+      "result": "W",
+      "id": "0013",
+      "opt_pts": "152.8",
+      "score": "152.8",
+      "comments": "(omitted)",
+      "starters": "14056,13132,12447,13668,14833,14280,12176,13680,11647,",
+      "optimal": "14056,12447,11647,14280,13668,13132,12176,14833,13680,",
+      "player": [
+       {
+        "status": "starter",
+        "shouldStart": "1",
+        "id": "14056",
+        "score": "30.30"
+       },
+       {
+        "id": "13132",
+        "score": "21.70",
+        "shouldStart": "1",
+        "status": "starter"
+       },
+       {
+        "status": "starter",
+        "shouldStart": "1",
+        "score": "27.10",
+        "id": "12447"
+       }
+      ],
+      "nonstarters": "13131,14840,12261,14821,13880,13427,"
+     },
+     {
+      "result": "L",
+      "isHome": "1",
+      "starters": "13113,12630,13850,12634,14073,12785,12652,11337,13674,",
+      "comments": "(omitted)",
+      "score": "144.32",
+      "id": "0012",
+      "opt_pts": "144.32",
+      "player": [
+       {
+        "status": "starter",
+        "shouldStart": "1",
+        "score": "23.82",
+        "id": "13113"
+       },
+       {
+        "status": "starter",
+        "shouldStart": "1",
+        "score": "18.50",
+        "id": "12630"
+       },
+       {
+        "status": "starter",
+        "shouldStart": "1",
+        "id": "13850",
+        "score": "2.70"
+       }
+      ],
+      "optimal": "14073,13674,13113,12785,12652,12630,12634,11337,13850,",
+      "nonstarters": "13116,12257,14107,12206,13776,9448,"
+     }
+    ]
+   },
+   {
+    "franchise": [
+     {
+      "nonstarters": "10699,5848,13916,8673,14097,14464,",
+      "optimal": "12625,13115,12801,14104,13919,12637,14802,13623,11257,",
+      "player": [
+       {
+        "score": "24.28",
+        "id": "13115",
+        "status": "starter",
+        "shouldStart": "1"
+       },
+       {
+        "status": "starter",
+        "shouldStart": "1",
+        "id": "12637",
+        "score": "17.90"
+       },
+       {
+        "status": "starter",
+        "shouldStart": "1",
+        "id": "12625",
+        "score": "33.70"
+       }
+      ],
+      "opt_pts": "124.58",
+      "id": "0005",
+      "score": "124.58",
+      "comments": "(omitted)",
+      "starters": "13115,12637,12625,14802,13623,14104,12801,13919,11257,",
+      "isHome": "0",
+      "result": "L"
+     },
+     {
+      "comments": "(omitted)",
+      "starters": "14056,13132,12447,13668,14833,14280,12176,13680,11647,",
+      "opt_pts": "152.8",
+      "id": "0013",
+      "score": "152.8",
+      "result": "W",
+      "isHome": "1",
+      "nonstarters": "13131,14840,12261,14821,13880,13427,",
+      "player": [
+       {
+        "score": "30.30",
+        "id": "14056",
+        "shouldStart": "1",
+        "status": "starter"
+       },
+       {
+        "shouldStart": "1",
+        "status": "starter",
+        "id": "13132",
+        "score": "21.70"
+       },
+       {
+        "id": "12447",
+        "score": "27.10",
+        "shouldStart": "1",
+        "status": "starter"
+       }
+      ],
+      "optimal": "14056,12447,11647,14280,13668,13132,12176,14833,13680,"
+     }
+    ],
+    "regularSeason": "1"
+   }
+  ]
+ },
+ "version": "1.0",
+ "encoding": "utf-8",
+ "_request": {
+  "season": "2020",
+  "JSON": "1",
+  "TYPE": "weeklyResults",
+  "L": "37920",
+  "W": "1"
+ }
+}
