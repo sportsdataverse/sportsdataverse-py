@@ -834,7 +834,8 @@ def pwhl_team_game_xg_rates(
         ValueError: If ``xg_method`` is not ``"coords"`` or ``"quality"``.
 
     Returns:
-        One row per (game, team), both home and away.
+        One row per (game, team), both home and away, for each regular-season
+        game with plays in ``pbp``.
 
         |col_name     |type   |
         |:------------|:------|
@@ -908,7 +909,12 @@ def pwhl_team_game_xg_rates(
         pl.col("xg").sum().alias("xgf"), pl.col("_goal_i").sum().alias("gf")
     )
 
-    sched = schedule.filter(pl.col("game_type") == "regular").select(
+    # The schedule lists games to come: only those with plays have rates. One without a shot
+    # at even strength counts as 0 to 0.
+    played = pbp.get_column("game_id").cast(pl.Int64).unique()
+    sched = schedule.filter(
+        (pl.col("game_type") == "regular") & pl.col("game_id").cast(pl.Int64).is_in(played.implode())
+    ).select(
         pl.col("game_id").cast(pl.Int64),
         pl.col("season").cast(pl.Int64),
         pl.col("home_team_id").cast(pl.Int64),

@@ -83,6 +83,21 @@ def test_seasons_count_regular_season_games_only(boxscores):
     assert nazar["hours"] == pytest.approx((20 * 60 + 14) / 3600)
 
 
+def test_the_team_is_the_one_of_the_last_game_played(boxscores):
+    """The same skaters in both games for two clubs, and the game with the lower id put off until April."""
+    first = boxscores.filter(pl.col("game_id") == 2025020001).with_columns(team_abbrev=pl.lit("AAA"))
+    second = first.with_columns(game_id=pl.lit(2025020002).cast(first.schema["game_id"]), team_abbrev=pl.lit("BBB"))
+    put_off = first.with_columns(game_date=pl.lit("2026-04-16").cast(first.schema["game_date"]))
+    assert set(skater_seasons(pl.concat([first, second]))["team_abbrev"]) == {"BBB"}
+    assert set(skater_seasons(pl.concat([put_off, second]))["team_abbrev"]) == {"AAA"}
+
+
+def test_a_season_without_a_single_hit_projects_none(boxscores, births):
+    soft = boxscores.with_columns(hits=pl.lit(0).cast(boxscores.schema["hits"]))
+    projection = nhl_player_projection(2027, boxscores=soft, births=births)
+    assert projection.height == 72 and (projection["hits"] == 0).all()
+
+
 def test_the_end_of_a_season_is_its_last_30_days(boxscores):
     """The sample's two games moved: one on the last day, one 30 days before it, which is just outside."""
     day = pl.when(pl.col("game_id") == 2025020001).then(pl.lit("2026-03-17")).otherwise(pl.lit("2026-04-16"))

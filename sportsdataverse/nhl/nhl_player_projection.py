@@ -131,7 +131,7 @@ def skater_seasons(boxscores: pl.DataFrame) -> pl.DataFrame:
         late_games=a_game.filter(pl.col("late")).n_unique() / pl.col("team_id").filter(pl.col("late")).n_unique(),
     )
     return (
-        regular.sort("game_id")
+        regular.sort("date", "game_id")
         .group_by("season", "player_id")
         .agg(
             pl.col("player_name").last(),
@@ -163,6 +163,11 @@ def _of_lag(column: str, lag: int) -> pl.Expr:
     return pl.col(column).filter(pl.col("lag") == lag).sum()
 
 
+def _index(stat: str) -> pl.Expr:
+    """``stat`` over the league's rate, 0 when the skater has none, so a season without any in the league is 0 too."""
+    return pl.when(pl.col(stat) == 0).then(0.0).otherwise(pl.col(stat) / pl.col(f"league_{stat}"))
+
+
 def games_terms(role: pl.Expr) -> list[pl.Expr]:
     """What the games of a skater depend on, in the order of ``GAMES_COEFFICIENTS`` after the intercept."""
     age = (pl.col("age").first().fill_null(AGE_CENTER) - AGE_CENTER) / 10
@@ -190,7 +195,7 @@ def _project_group(history: pl.DataFrame, group: str) -> pl.DataFrame:
             "lag", league_toi="toi_per_game", **{f"league_{stat}": pl.col(f"{stat}_per_60") for stat in STATS}
         ),
         on="lag",
-    ).with_columns(**{f"index_{stat}": pl.col(stat) / pl.col(f"league_{stat}") for stat in STATS})
+    ).with_columns(**{f"index_{stat}": _index(stat) for stat in STATS})
     toi = TOI_WEIGHTS[group]
     per_60 = {
         f"{stat}_per_60": last[f"{stat}_per_60"]

@@ -194,6 +194,9 @@ def _flurries(p: pl.DataFrame) -> pl.DataFrame:
     # against the team that took the last shot, before this row
     q = q.with_columns(_last=pl.col("_side").shift(1).over(g), _scored=pl.col("_goal").shift(1).over(g))
     left = pl.col("_shot").not_() & (pl.col("x_fixed") * pl.col("_last") < _BLUE_LINE_X).fill_null(False)
+    # the other team's shot ends it also without an xG, which it lacks when the feed gives no location
+    theirs = pl.col("_shot").not_() & pl.col("event_type").is_in(_UNBLOCKED) & (pl.col("_own") != pl.col("_last"))
+    left = left | theirs.fill_null(False)
     q = q.with_columns(_brk=(pl.col("_dead") | left).cast(pl.Int64).cum_sum().over(g))
     s = q.filter("_shot").with_columns(_pbrk=pl.col("_brk").shift(1).over(g))
     new = (
