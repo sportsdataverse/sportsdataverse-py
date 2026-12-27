@@ -26,7 +26,7 @@ appended -- the enrich-in-place shape that overwrites the season's
 |---|---|---|---|
 | `season` | `int` |  | Season year (e.g. `2024`); bounded by `load_mbb_pbp` release availability (`>= 2002`). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the loaders + constants). |
-| `pregame` | `Literal['weekly', 'projection']` | `'projection'` | The pregame anchor. `"projection"` (default) is `~sportsdataverse.mbb.mbb_pregame_projection.mbb_pregame_projections`' `rated_home_prob`, which blends in a preseason prior and rates day by day; the prior loads the previous season too. `"weekly"` rates on this season's games before the game's week and nothing else, so it is over-confident early (2023-2026 calibration slope with a team under five games: 0.27 men, 0.38 women; 1 is calibrated). A women's season through 2008, whose box has no turnovers, uses `"weekly"` either way. |
+| `pregame` | `Literal['weekly', 'projection']` | `'projection'` | The pregame anchor. `"projection"` (default) is `~sportsdataverse.mbb.mbb_pregame_projection.mbb_pregame_projections`' `rated_home_prob`, which blends in a preseason prior and rates day by day; the prior loads the previous season too. `"weekly"` rates on this season's games before the game's week and nothing else, so it is over-confident early (2023-2026 calibration slope with a team under five games: 0.27 men, 0.38 women; 1 is calibrated). A women's season through 2008, whose box has no turnovers, uses `"weekly"` either way, and women's 2009 has no season before it to take a prior from, so it stays over-confident early. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

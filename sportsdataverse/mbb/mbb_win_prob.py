@@ -16,7 +16,8 @@ Pure cores + a loader wrapper (mirrors ``mbb_team_ratings`` /
   ``rated_home_prob`` from
   :func:`~sportsdataverse.mbb.mbb_pregame_projection.college_pregame_projections`,
   rated on the games before its date with a preseason prior blended in. ``None``
-  for a women's season through 2008, which keeps the weekly anchor.
+  for a women's season through 2008, which keeps the weekly anchor. Women's 2009
+  has no rated season before it, so its projection has no prior.
 * :func:`_pregame_probs` -- the weekly anchor (``pregame="weekly"``), built from
   opponent-adjusted ratings computed on games **strictly before the Monday of
   each game's week** (``date.dt.truncate("1w")``). This is the same
@@ -381,7 +382,8 @@ def build_mbb_season_wp(
             loads the previous season too. ``"weekly"`` rates on this season's games before the
             game's week and nothing else, so it is over-confident early (2023-2026 calibration slope
             with a team under five games: 0.27 men, 0.38 women; 1 is calibrated). A women's season
-            through 2008, whose box has no turnovers, uses ``"weekly"`` either way.
+            through 2008, whose box has no turnovers, uses ``"weekly"`` either way, and women's 2009
+            has no season before it to take a prior from, so it stays over-confident early.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
