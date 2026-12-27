@@ -1188,10 +1188,33 @@ def test_espn_golf_scoreboard_answers(league):
 @pytest.mark.parametrize("league, min_teams", [("tgl", 6), ("wtgl", 5)])
 def test_espn_golf_team_format_teams_and_standings(league, min_teams):
     # TGL / WTGL are team match play: the team surface answers only for them.
-    from sportsdataverse.golf import espn_golf_standings, espn_golf_teams_site
+    import datetime
+
+    from sportsdataverse.golf import espn_golf_scoreboard, espn_golf_standings, espn_golf_teams_site
 
     assert espn_golf_teams_site(league=league).height >= min_teams
-    assert espn_golf_standings(league=league).height >= min_teams
+    standings = espn_golf_standings(league=league)
+    if standings.height >= min_teams:
+        return
+    # ESPN adds a team to a season's table once it has played, so an opening week holds fewer (TGL, 2026-12-27: 2 teams
+    # after the first match, 4 after the second). Then the season's own matches say who must be in the table, with a
+    # day for ESPN to add them, and last season's table must be whole.
+    season = espn_golf_scoreboard(league=league, return_parsed=False)["leagues"][0]["season"]["year"]
+    now = datetime.datetime.now(datetime.timezone.utc)
+    settled = (now - datetime.timedelta(days=1)).strftime("%Y-%m-%dT%H:%MZ")  # ESPN's own format compares as text
+    begun, due = set(), set()
+    for year in (season - 1, season):  # a season's matches run from December to March
+        for event in espn_golf_scoreboard(league=league, dates=year, return_parsed=False)["events"]:
+            if event["season"]["year"] != season or event["status"]["type"]["state"] == "pre":
+                continue
+            teams = {int(side["id"]) for side in event["competitions"][0]["competitors"]}
+            begun |= teams
+            due |= teams if event["date"] < settled and event["status"]["type"]["completed"] else set()
+    listed = set(standings["team_id"].to_list())
+    assert listed <= begun, f"{league}: teams in the {season} table that have not played: {listed - begun}"
+    assert due <= listed, f"{league}: teams that have played but are not in the {season} table: {due - listed}"
+    assert len(due) < min_teams, f"{league}: every team has played, but the {season} table is short"
+    assert espn_golf_standings(league=league, season=season - 1).height >= min_teams
 
 
 @pytest.mark.parametrize("league, ranking_id", [("atp", 1), ("wta", 2)])
