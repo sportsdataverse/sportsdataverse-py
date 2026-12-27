@@ -1129,8 +1129,8 @@ def parse_genius_schedule(
         ``away_team_id`` are the global Genius team ids. Scores are null before tip-off and for some completed games whose score the page does not print. ``date_time`` is the
         page's text (``'Oct 10, 2026, 6:00 PM'``, local time, zone not stated). ``link_match_id`` is null for
         orgs that hide match pages (FFBB); ``venue_id`` is null when the venue is plain text.
-        LKL's page names no team and no venue: its rows have the match id, the time, the status and the scores.
-        ``org`` is there the ORG you asked for; nothing on the page confirms it.
+        LKL's ``embednf`` page names no team and no venue: its rows have the match id, the time, the status and the scores.
+        ``org`` is there the ORG you asked for; nothing on that page confirms it.
         A malformed record gives a zero-row frame.
 
     Example:

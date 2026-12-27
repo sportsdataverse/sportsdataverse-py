@@ -35,7 +35,8 @@ failure, which means the answer is unknown, not empty:
   shell for another match, a competition chooser or schedule for another ORG or competition, a schedule block whose
   link names another match, a widget whose games belong to another webcast ORG. A schedule page is checked by its
   hidden ``competitionId`` field too: the blocks of some ORGs' pages (LKL) link no team, match or competition.
-  Such a page is refused when its other links name another ORG; LKL's have none, so there no link confirms the ORG;
+  Such a page is refused when its other links name another ORG; LKL's ``embednf`` pages have none, so there no link
+  confirms the ORG. A page that has a game inside an HTML comment is refused, not read in part;
 * an unfinished game: ``data.json`` is final once its play-by-play holds the ``game`` / ``end`` row, or its newest row
   ends the last regulation period or an overtime with the score not tied. Anything else is refused, so a half-played
   box score is never read as the result. A game that has just ended reads the same until its scorer closes it: the
