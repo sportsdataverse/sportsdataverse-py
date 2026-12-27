@@ -587,8 +587,8 @@ Merge `obj` into `mutable_acc` with possession weighting.
 Faithful port of `LineupUtils.weightedAvg` (`LineupUtils.ts:645`).
 Mutates `mutable_acc` in place (matching the upstream mutable-state
 contract) and returns `None`. Each call accumulates a **weighted
-sum**, not a weighted average -- the companion `completeWeightedAvg`
-(upstream `LineupUtils.ts:752`, not yet ported) divides by the
+sum**, not a weighted average -- the companion `complete_weighted_avg`
+(upstream `LineupUtils.ts:752`) divides by the
 accumulated weight totals to finish the average. The per-field weight
 used at each merge step is derived from `obj`'s *own* totals (e.g.
 that single lineup's `total_off_fga`), not from any running total on
@@ -628,6 +628,5 @@ print(acc["off_poss"]["value"])  # plain sum (SUM_FIELDS)
 acc = {}
 for lineup in three_lineups:
     weighted_avg(acc, lineup)
-# acc now holds weighted SUMS; complete_weighted_avg (not yet
-# ported) is required to turn these into rate-stat averages.
+# Call complete_weighted_avg(acc) to turn weighted sums into rates.
 ```

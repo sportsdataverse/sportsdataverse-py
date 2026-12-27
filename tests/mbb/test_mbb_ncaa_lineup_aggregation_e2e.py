@@ -30,11 +30,17 @@ from pathlib import Path
 import pytest
 
 from sportsdataverse.mbb import mbb_ncaa_lineup_aggregation as agg
-from sportsdataverse.mbb.mbb_lineup_stats import calculate_aggregated_lineup_stats, lineup_to_team_report
+from sportsdataverse.mbb import mbb_ncaa_lineup_enrich as enrich
+from sportsdataverse.mbb.mbb_lineup_stats import (
+    calculate_aggregated_lineup_stats,
+    complete_weighted_avg,
+    lineup_to_team_report,
+    weighted_avg,
+)
 from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import get_box_lineup
 from sportsdataverse.mbb.mbb_ncaa_data_quality import ParseError
 from sportsdataverse.mbb.mbb_ncaa_lineup_enrich import create_player_events
-from sportsdataverse.mbb.mbb_ncaa_models import LineupEvent, TeamId
+from sportsdataverse.mbb.mbb_ncaa_models import Direction, LineupEvent, PossessionEvent, TeamId
 from sportsdataverse.mbb.mbb_ncaa_pbp_parser import create_lineup_data
 from sportsdataverse.mbb.mbb_ratings import build_o_rtg
 from sportsdataverse.mbb.mbb_rapm import (
@@ -191,3 +197,55 @@ def test_ordered_event_trace(monkeypatch: pytest.MonkeyPatch) -> None:
     assert sum(map(len, traces)) == 498
     payload = json.dumps(traces, sort_keys=True, default=str).encode()
     assert hashlib.sha256(payload).hexdigest() == "753961438bd5e27ca196ec1a841a0f20ec8e1755f1a52a1b174278ac0149c309"
+
+
+def test_captured_first_play_and_transition_rules() -> None:
+    """Game 5722355 has substitutions between free throws and a turnover listed before a second chance."""
+    stints = _load_and_enrich_one_game()
+    parser = PossessionEvent(Direction.TEAM)
+
+    def clumps_at(index: int, clock: str):
+        raw = [enrich.ensure_ev_uniqueness(c) for c in enrich.lineup_as_raw_clumps(stints[index])]
+        clumps = list(enrich.concurrent_event_handler(raw))
+        pos = next(i for i, c in enumerate(clumps) if c.evs[0].info.startswith(clock))
+        return clumps[pos], clumps[:pos][::-1]
+
+    foul, previous = clumps_at(2, "03:48:00,8-10,")
+    transition, tag = enrich.is_transition(foul, previous, parser, player_version=False)
+    assert tag == "1a.a"
+    offense = [ev for ev in foul.evs if enrich._is_off_ev(ev, parser)]
+    pair, descriptions, context = enrich._get_first_off_ev_set(
+        foul, parser, offense, allow_tos=False, skip_2nd_chance=True
+    )
+    assert context == "(free throws)"
+    assert descriptions == [
+        "03:48:00,8-10,MiLaysia Fulwiley, freethrow 1of2 missed",
+        "03:48:00,8-11,MiLaysia Fulwiley, freethrow 2of2 made",
+    ]
+    assert all(transition(ev, is_scramble=False) for ev in pair)
+    assert not any(transition(ev, is_scramble=True) for ev in pair)
+
+    rebound, _ = clumps_at(10, "05:39:00,20-31,")
+    offense = [ev for ev in rebound.evs if enrich._is_off_ev(ev, parser)]
+    # Relax the second-chance filter before allowing a turnover as the first play.
+    _, first, _ = enrich._get_first_off_ev_set(rebound, parser, offense, allow_tos=False, skip_2nd_chance=True)
+    assert first == ["05:39:00,20-31,Bree Hall, 2pt jumpshot 2ndchance;pointsinthepaint; missed"]
+    _, first, _ = enrich._get_first_off_ev_set(rebound, parser, offense, allow_tos=True, skip_2nd_chance=True)
+    assert first == ["05:39:00,20-31,Sania Feagin, turnover lostball"]
+
+
+@pytest.mark.parametrize("regression", [0.0, 25.0])
+def test_lineup_weights_preserve_attempt_and_possession_denominators(regression: float) -> None:
+    """Game 5722355 has 67 offensive possessions, 65 field goals attempted and 41 two-point attempts."""
+    totals = {}
+    for bucket in agg.lineup_stats_buckets(_load_and_enrich_one_game()):
+        weighted_avg(totals, bucket)
+
+    assert totals["off_2p"]["value"] == pytest.approx(23)
+    assert totals["off_ftr"]["value"] == pytest.approx(18)
+    complete_weighted_avg(totals, regress_diffs=regression)
+    extra_attempts = 0.8 * regression
+    assert totals["off_2p"]["value"] == pytest.approx(23 / (41 + extra_attempts * 2 / 3))
+    assert totals["off_ppp"]["value"] == pytest.approx(9000 / (67 + regression))
+    assert totals["off_ftr"]["value"] == pytest.approx(18 / (65 + extra_attempts))
+    assert totals["def_ftr"]["value"] == pytest.approx(7 / (60 + extra_attempts))

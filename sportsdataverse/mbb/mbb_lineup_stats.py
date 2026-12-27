@@ -144,7 +144,7 @@ Deliberately NOT ported:
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, NamedTuple as _NamedTuple
 
 from sportsdataverse._common.possessions import COLLEGE_FT_POSSESSION_WEIGHT
 
@@ -235,12 +235,18 @@ def _regression_weights(regress: float, poss: float) -> dict[str, float]:
     }
 
 
-def _get_simple_weights(obj: LineupStatSet, default_val: float, regress_diffs: float = 0.0) -> dict[str, Any]:
+class _LineupWeights(_NamedTuple):
+    possession: dict[str, float]
+    unadjusted: dict[str, float]
+    field_goals: dict[str, float]
+    shot_regression: dict[str, float]
+
+
+def _get_simple_weights(obj: LineupStatSet, default_val: float, regress_diffs: float = 0.0) -> _LineupWeights:
     """Port of ``LineupUtils.getSimpleWeights`` (``LineupUtils.ts:562``).
 
     Returns the per-field-family possession/rebound/FT/assist weight
-    tables used by both :func:`weighted_avg` (this task) and
-    ``completeWeightedAvg`` (deferred; not yet ported).
+    tables used by both :func:`weighted_avg` and :func:`complete_weighted_avg`.
     """
     off_regress = _regression_weights(regress_diffs, _num(obj, "off_poss", default_val))
     def_regress = _regression_weights(regress_diffs, _num(obj, "def_poss", default_val))
@@ -281,14 +287,40 @@ def _get_simple_weights(obj: LineupStatSet, default_val: float, regress_diffs: f
         "off_ft": off_regress["fta"] + _num(obj, "total_off_fta", default_val),
         "def_ft": def_regress["fta"] + _num(obj, "total_def_fta", default_val),
     }
-    return {
-        "ppp_totals": ppp_totals,
-        "orb_totals": orb_totals,
-        "ast_totals": ast_totals,
-        "fga_totals": fga_totals,
-        "fta_totals": fta_totals,
-        "regress": {"off": off_regress, "def": def_regress},
-    }
+    return _LineupWeights(
+        ppp_totals,
+        {**orb_totals, **fta_totals, **ast_totals},
+        fga_totals,
+        {"off": off_regress["fga"], "def": def_regress["fga"]},
+    )
+
+
+def _rate_weight(
+    key: str, stats: LineupStatSet, weights: _LineupWeights, *, finishing: bool
+) -> tuple[float, bool] | None:
+    """Return the weight and whether to apply it to a luck-adjusted old value.
+
+    Volume totals are summed separately. Transition and scramble rates are
+    rebuilt from those totals, so neither pass should weight them here.
+    """
+    shot_total = _get_shot_type_field(key)
+    if shot_total:
+        count = _num(stats, shot_total)
+        if not finishing:
+            return count, True
+        # Combined two-pointers cover two shot zones. Every other field covers one.
+        regression = weights.shot_regression[key[:3]]
+        adjustment = regression * 2.0 / 3 if key.endswith("2p") else regression / 3
+        return (adjustment + count) or 1, True
+    if key in weights.possession:
+        return weights.possession[key], True
+    if key in weights.unadjusted:
+        return weights.unadjusted[key], False
+    if key.startswith(("off_trans_", "def_trans_", "off_scramble_", "def_scramble_")):
+        return None
+    if key.startswith(("off_", "def_")):
+        return weights.field_goals[key[:3]], True
+    return None
 
 
 def weighted_avg(mutable_acc: LineupStatSet, obj: LineupStatSet) -> None:
@@ -297,8 +329,8 @@ def weighted_avg(mutable_acc: LineupStatSet, obj: LineupStatSet) -> None:
     Faithful port of ``LineupUtils.weightedAvg`` (``LineupUtils.ts:645``).
     Mutates ``mutable_acc`` in place (matching the upstream mutable-state
     contract) and returns ``None``. Each call accumulates a **weighted
-    sum**, not a weighted average -- the companion ``completeWeightedAvg``
-    (upstream ``LineupUtils.ts:752``, not yet ported) divides by the
+    sum**, not a weighted average -- the companion :func:`complete_weighted_avg`
+    (upstream ``LineupUtils.ts:752``) divides by the
     accumulated weight totals to finish the average. The per-field weight
     used at each merge step is derived from ``obj``'s *own* totals (e.g.
     that single lineup's ``total_off_fga``), not from any running total on
@@ -336,8 +368,7 @@ def weighted_avg(mutable_acc: LineupStatSet, obj: LineupStatSet) -> None:
             acc = {}
             for lineup in three_lineups:
                 weighted_avg(acc, lineup)
-            # acc now holds weighted SUMS; complete_weighted_avg (not yet
-            # ported) is required to turn these into rate-stat averages.
+            # Call complete_weighted_avg(acc) to turn weighted sums into rates.
 
     See Also:
         * `hoopR`_ -- R-side college basketball data + on/off analysis.
@@ -347,12 +378,6 @@ def weighted_avg(mutable_acc: LineupStatSet, obj: LineupStatSet) -> None:
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
     weights = _get_simple_weights(obj, 0.0)
-    ppp_totals = weights["ppp_totals"]
-    orb_totals = weights["orb_totals"]
-    ast_totals = weights["ast_totals"]
-    fta_totals = weights["fta_totals"]
-    fga_totals = weights["fga_totals"]
-
     for key, field in obj.items():
         if key in IGNORE_FIELDS:
             if key == "game_info":
@@ -366,61 +391,24 @@ def weighted_avg(mutable_acc: LineupStatSet, obj: LineupStatSet) -> None:
                 )
             continue
 
-        val = _field_val(field, "value", 0.0)
-        old_val = _field_val(field, "old_value", 0.0)
-        old_val_override = field.get("override") if isinstance(field, dict) else None
+        target = mutable_acc.setdefault(key, {"value": 0.0})
+        override = field.get("override") if isinstance(field, dict) else None
+        if override and not target.get("override"):
+            target["old_value"] = 0.0
+            target["override"] = override
 
-        total_shot_type_key = _get_shot_type_field(key)
+        value = _field_val(field)
+        if key.startswith("total_") or key in SUM_FIELDS:
+            target["value"] += value
+            continue
 
-        if key not in mutable_acc:
-            # (init if necessary)
-            mutable_acc[key] = {"value": 0.0}
-            if old_val_override:
-                # (luck adjustment)
-                mutable_acc[key]["old_value"] = 0.0
-                mutable_acc[key]["override"] = old_val_override
-        elif old_val_override and not mutable_acc[key].get("override"):
-            # (was init'd without override)
-            mutable_acc[key]["old_value"] = 0.0
-            mutable_acc[key]["override"] = old_val_override
-
-        if total_shot_type_key:
-            weight = _num(obj, total_shot_type_key, 0.0)
-            mutable_acc[key]["value"] += val * weight
-            if old_val_override:
-                mutable_acc[key]["old_value"] += old_val * weight
-        elif key in ppp_totals:
-            weight = ppp_totals[key]
-            mutable_acc[key]["value"] += val * weight
-            if old_val_override:
-                mutable_acc[key]["old_value"] += old_val * weight
-        elif key in orb_totals:
-            mutable_acc[key]["value"] += val * orb_totals[key]
-            # (no luck adjustment currently)
-        elif key in fta_totals:
-            mutable_acc[key]["value"] += val * fta_totals[key]
-            # (no luck adjustment currently)
-        elif key in ast_totals:
-            mutable_acc[key]["value"] += val * ast_totals[key]
-            # (no luck adjustment currently)
-        elif key.startswith("total_") or key in SUM_FIELDS:
-            mutable_acc[key]["value"] += val
-            # (no luck adjustment currently)
-            # (note includes total_X_(trans|scramble)_poss, which is
-            # recalc'd by recalculatePlayTypePoss -- not yet ported)
-        elif key.startswith("off_trans_") or key.startswith("def_trans_"):
-            pass  # Ignore for now (ppp handled by recalculatePlayTypePoss)
-        elif key.startswith("off_scramble_") or key.startswith("def_scramble_"):
-            pass  # Ignore for now (ppp handled by recalculatePlayTypePoss)
-        elif key.startswith("off_"):
-            # everything else if off/def FGA
-            mutable_acc[key]["value"] += val * fga_totals["off"]
-            if old_val_override:
-                mutable_acc[key]["old_value"] += old_val * fga_totals["off"]
-        elif key.startswith("def_"):
-            mutable_acc[key]["value"] += val * fga_totals["def"]
-            if old_val_override:
-                mutable_acc[key]["old_value"] += old_val * fga_totals["def"]
+        rate = _rate_weight(key, obj, weights, finishing=False)
+        if rate is None:
+            continue
+        weight, adjust_old = rate
+        target["value"] += value * weight
+        if adjust_old and override:
+            target["old_value"] += _field_val(field, "old_value") * weight
 
 
 def _recalculate_play_type_poss(mutable_stats: LineupStatSet) -> None:
@@ -530,75 +518,11 @@ def complete_weighted_avg(
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
     weights = _get_simple_weights(mutable_acc, 1.0, regress_diffs)
-    ppp_totals = weights["ppp_totals"]
-    orb_totals = weights["orb_totals"]
-    ast_totals = weights["ast_totals"]
-    fta_totals = weights["fta_totals"]
-    fga_totals = weights["fga_totals"]
-    regress = weights["regress"]
-
     if not harmonic_weighting:
         _recalculate_play_type_poss(mutable_acc)
 
-    for key, field in list(mutable_acc.items()):
-        total_shot_type_key = _get_shot_type_field(key)
-
-        if key not in IGNORE_FIELDS:
-            val = _field_val(field, "value", 0.0)
-            old_val = _field_val(field, "old_value", 0.0)
-            old_val_override = field.get("override") if isinstance(field, dict) else None
-
-            if total_shot_type_key:
-                off_or_def_weight = regress["off"]["fga"] if key.startswith("off_") else regress["def"]["fga"]
-                # (3P, 2P mid, 2P rim == 1/3rd each, 2p == 2p rim + 2p mid so 2/3s)
-                adj_reg_weight = off_or_def_weight * 2.0 / 3 if key.endswith("2p") else off_or_def_weight / 3
-                denom = adj_reg_weight + _num(mutable_acc, total_shot_type_key, 0.0)
-                denom = denom or 1
-                mutable_acc[key]["value"] = (1.0 * val) / denom
-                if old_val_override:
-                    mutable_acc[key]["old_value"] = (1.0 * old_val) / denom
-            elif key in ppp_totals:
-                mutable_acc[key]["value"] = (1.0 * val) / ppp_totals[key]
-                if old_val_override:
-                    mutable_acc[key]["old_value"] = (1.0 * old_val) / ppp_totals[key]
-            elif key in orb_totals:
-                mutable_acc[key]["value"] = (1.0 * val) / orb_totals[key]
-                # (no luck adjustment for these stats)
-            elif key in fta_totals:
-                mutable_acc[key]["value"] = (1.0 * val) / fta_totals[key]
-                # (no luck adjustment for these stats)
-            elif key in ast_totals:
-                mutable_acc[key]["value"] = (1.0 * val) / ast_totals[key]
-                # (no luck adjustment for these stats)
-            elif key.startswith("total_") or key in SUM_FIELDS:
-                pass  # (nothing to do; includes total_X_(trans|scramble)_poss, recalc'd above)
-            elif key == "off_ftr":
-                # FTR is a special case because you can have a FT but 0 FGA
-                if harmonic_weighting:
-                    mutable_acc[key]["value"] = (1.0 * val) / fga_totals["off"]
-                else:
-                    mutable_acc[key]["value"] = (1.0 * _num(mutable_acc, "total_off_fta", 0.0)) / fga_totals["off"]
-                # (no luck adjustment for these stats)
-            elif key == "def_ftr":
-                if harmonic_weighting:
-                    mutable_acc[key]["value"] = (1.0 * val) / fga_totals["def"]
-                else:
-                    mutable_acc[key]["value"] = (1.0 * _num(mutable_acc, "total_def_fta", 0.0)) / fga_totals["def"]
-                # (no luck adjustment for these stats)
-            elif key.startswith("off_trans_") or key.startswith("def_trans_"):
-                pass  # Ignore for now (ppp handled by _recalculate_play_type_poss, above)
-            elif key.startswith("off_scramble_") or key.startswith("def_scramble_"):
-                pass  # Ignore for now (ppp handled by _recalculate_play_type_poss, above)
-            elif key.startswith("off_"):
-                # everything else if off/def FGA
-                mutable_acc[key]["value"] = (1.0 * val) / fga_totals["off"]
-                if old_val_override:
-                    mutable_acc[key]["old_value"] = (1.0 * old_val) / fga_totals["off"]
-            elif key.startswith("def_"):
-                mutable_acc[key]["value"] = (1.0 * val) / fga_totals["def"]
-                if old_val_override:
-                    mutable_acc[key]["old_value"] = (1.0 * old_val) / fga_totals["def"]
-        elif key == "game_info":
+    for key, field in mutable_acc.items():
+        if key == "game_info":
             raise NotImplementedError(
                 "complete_weighted_avg: the 'game_info' finishing branch "
                 "(LineupUtils.ts:860-865, associative-array -> list "
@@ -609,6 +533,22 @@ def complete_weighted_avg(
                 "land in the accumulator; a later task must implement it if "
                 "that upstream guard is ever relaxed."
             )
+        if key in IGNORE_FIELDS or key.startswith("total_") or key in SUM_FIELDS:
+            continue
+        rate = _rate_weight(key, mutable_acc, weights, finishing=True)
+        if rate is None:
+            continue
+        denominator, adjust_old = rate
+        value = _field_val(field)
+        if key in ("off_ftr", "def_ftr"):
+            # A lineup can attempt free throws without a field goal. Recover
+            # those attempts from the raw total except for harmonic splits.
+            if not harmonic_weighting:
+                value = _num(mutable_acc, f"total_{key[:3]}_fta")
+            adjust_old = False
+        field["value"] = (1.0 * value) / denominator
+        if adjust_old and field.get("override"):
+            field["old_value"] = (1.0 * _field_val(field, "old_value")) / denominator
 
 
 def build_efficiency_margins(

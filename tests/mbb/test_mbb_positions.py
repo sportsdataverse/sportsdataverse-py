@@ -1,6 +1,6 @@
 """Oracle-replay tests for ``sportsdataverse.mbb.mbb_positions`` (Tasks 4.2-4.3).
 
-Every assertion here replays an inline literal from the upstream jest suite
+The original tests replay inline literals from the upstream jest suite
 ``cbb-on-off-analyzer/src/utils/stats/__tests__/PositionUtils.test.ts`` (382
 LOC, 9 ``test()`` blocks, **no snapshot file** -- all oracles are inline
 ``.toEqual`` / ``.toFixed(n)`` / ``.toBe`` literals). Fixture provenance and
@@ -145,6 +145,16 @@ def test_build_position_confidences_player1() -> None:
     """buckets[1] (Wiggins) -- confidences only."""
     real_confidences2, _ = build_position_confidences(_baseline_buckets()[1], None)
     assert list(_tidy_obj(real_confidences2).values()) == ["0.02", "0.39", "0.42", "0.18", "0.00"]
+
+
+def test_classify_captured_maryland_player_buckets() -> None:
+    """Use unrounded model scores from the two Maryland player records."""
+    cowan, wiggins = _baseline_buckets()
+    assert (cowan["key"], wiggins["key"]) == ("Cowan, Anthony", "Wiggins, Aaron")
+    guard, _ = build_position_confidences(cowan)
+    wing, _ = build_position_confidences(wiggins)
+    assert build_position(guard, None, cowan, "") == ("s-PG", "(P[PG] >= 50%)")
+    assert build_position(wing, None, wiggins, "") == ("WG", "(Max[P] == SF) AND (P[PG] + P[SG] >= P[PF] + P[C])")
 
 
 # --- Test 5: PositionUtils - regressShotQuality (jest :173-205) ------------

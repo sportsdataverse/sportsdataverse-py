@@ -2045,6 +2045,35 @@ def parse_event_competitor_linescores(payload: dict, return_as_pandas: bool = Fa
 # ===========================================================================
 
 
+def _event_play_row(play: dict) -> dict:
+    """Flatten scalar values up to three levels, retaining lists only at the root."""
+    row: dict = {}
+
+    def collect(values: dict, prefix: str, depth: int) -> None:
+        for key, value in values.items():
+            if depth == 1 and key in {"participants", "athletesInvolved", "drive"}:
+                continue
+            column = f"{prefix}{key}"
+            if value is None or isinstance(value, (str, int, float, bool)):
+                row[column] = value
+            elif depth < 3 and isinstance(value, dict):
+                collect(value, f"{column}_", depth + 1)
+            elif depth == 1 and isinstance(value, list):
+                row[column] = str(value)
+
+    collect(play, "", 1)
+    return row
+
+
+def _event_play_links(play: dict, links: dict[str, list[int | None]]) -> None:
+    """Append one id per column without moving a later athlete into a missing slot."""
+    people = play.get("participants")
+    people = [p.get("athlete") for p in people if isinstance(p, dict)] if isinstance(people, list) else []
+    links["team_id"].append(_ref_id(play.get("team"), "teams"))
+    for i, col in enumerate(("athlete_id", "athlete2_id")):
+        links[col].append(_ref_id(people[i], "athletes") if len(people) > i else None)
+
+
 @_documented_frame
 @_documented_empty("event_plays")
 @_zero_rows_unless_dict
@@ -2091,34 +2120,11 @@ def parse_event_plays(payload: dict, return_as_pandas: bool = False) -> pl.DataF
             stacklevel=4,  # past the two wrappers to the parser's caller
         )
 
-    # Drop keys that are too deeply nested or too large for a flat frame
-    _skip = {"participants", "athletesInvolved", "drive"}
-
     rows: list[dict] = []
-    links: dict[str, list] = {"team_id": [], "athlete_id": [], "athlete2_id": []}
+    links: dict[str, list[int | None]] = {"team_id": [], "athlete_id": [], "athlete2_id": []}
     for play in items:
-        row: dict = {}
-        for k, v in play.items():
-            if k in _skip:
-                continue
-            if isinstance(v, (str, int, float, bool)) or v is None:
-                row[k] = v
-            elif isinstance(v, dict):
-                for k2, v2 in v.items():
-                    if isinstance(v2, (str, int, float, bool)) or v2 is None:
-                        row[f"{k}_{k2}"] = v2
-                    elif isinstance(v2, dict):
-                        for k3, v3 in v2.items():
-                            if isinstance(v3, (str, int, float, bool)) or v3 is None:
-                                row[f"{k}_{k2}_{k3}"] = v3
-            elif isinstance(v, list):
-                row[k] = str(v)
-        people = play.get("participants")
-        people = [p.get("athlete") for p in people if isinstance(p, dict)] if isinstance(people, list) else []
-        links["team_id"].append(_ref_id(play.get("team"), "teams"))
-        for i, col in enumerate(("athlete_id", "athlete2_id")):
-            links[col].append(_ref_id(people[i], "athletes") if len(people) > i else None)
-        rows.append(row)
+        rows.append(_event_play_row(play))
+        _event_play_links(play, links)
 
     df = _snake_columns(_rows_frame(rows))
     for col, ids in links.items():

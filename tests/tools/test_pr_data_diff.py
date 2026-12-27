@@ -869,6 +869,7 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
     "plan",
     [
         {"version": dd.PLAN_VERSION + 1, "replay_cases": []},
+        {"version": dd.PLAN_VERSION, "replay_cases": [{"id": "cfb.clean_plays"}]},
         {"version": 6, "replay_cases": [{"invoke": "cfb.clean_plays"}]},
         {"version": dd.PLAN_VERSION, "replay_cases": [{"invoke": "unknown"}]},
         {"version": dd.PLAN_VERSION, "replay_cases": [{"invoke": "ncaa.parse_bundle", "mode": "polars"}]},
@@ -1020,3 +1021,36 @@ def test_replay_provenance_rejects_broken_references_and_drift(issue):
         del alias["same_payload_as"]
     with pytest.raises(ValueError, match=issue):
         dd.verify_replay_sources(ROOT, sources)
+
+
+def test_explicit_plan_cannot_silently_replace_a_repeated_case(tmp_path):
+    case = dd._complete_plan([next(iter(dd._producer_cases(ROOT)))], {}, set())["replay_cases"][0]
+    path = tmp_path / "plan.json"
+    path.write_text(
+        json.dumps({"version": dd.PLAN_VERSION, "replay_cases": [case, case], "mapped": {}, "uncovered": []})
+    )
+    with pytest.raises(SystemExit, match="duplicate case id"):
+        dd.profile(ROOT, ROOT, tmp_path / "profile", path)
+    assert not (tmp_path / "profile").exists()
+
+
+def test_a_replaced_or_missing_schedule_cannot_certify_an_unchanged_crosswalk(tmp_path):
+    cases = [c for c in dd._producer_cases(ROOT) if c["invoke"] == "ncaa.build_season_xwalk"]
+    cases = dd._complete_plan(cases, {}, set())["replay_cases"]
+    results = dd.run_cases(cases, ROOT, ROOT)
+    assert len(results) == 1 and not next(iter(results.values()))["error"]
+    index = dd._fixture_index(ROOT, cases)
+    meta = {"mapped": {}, "uncovered": [], "fixture_index": index}
+    base, head = tmp_path / "base", tmp_path / "head"
+    dd.write_profile(base, results, meta)
+    dd.write_profile(head, results, meta)
+    paired = dd.diff_profiles(base, head)
+    assert paired.n_compared > 0 and not paired.not_compared
+    schedule = index[dd._XWALK_SCHEDULE]
+    for digest in (dd._capture_digest(ROOT / cases[0]["fixture"]), None):
+        schedule["sha256"] = digest
+        dd.write_profile(head, results, meta)
+        mismatch = dd.diff_profiles(base, head)
+        assert mismatch.n_compared == 0 and mismatch.failure
+        assert dd._XWALK_SCHEDULE in mismatch.not_compared[0][1]
+        assert "No change" not in dd.render(mismatch)

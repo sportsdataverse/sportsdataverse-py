@@ -908,6 +908,65 @@ def _is_off_ev(ev: RawGameEvent, event_parser: PossessionEvent) -> bool:
     )
 
 
+def _first_offensive_event(
+    events: list[RawGameEvent], event_parser: PossessionEvent, allow_tos: bool, skip_2nd_chance: bool
+) -> RawGameEvent | None:
+    for ev in events:
+        if skip_2nd_chance and "2ndchance" in ev.info:
+            continue
+        if not allow_tos:
+            text = event_parser.attacking_team(ev)
+            if text is not None and parse_turnover(text) is not None:
+                continue
+        return ev
+    return None
+
+
+def _free_throw_series(
+    clump: ConcurrentClump, event_parser: PossessionEvent, text: str, player: str, skip_2nd_chance: bool
+) -> list[RawGameEvent]:
+    """Keep the shooter's numbered attempts, or stop at the first live rebound on older feeds."""
+    gen2 = parse_free_throw_event_attempt_gen2(text)
+    if gen2 is not None:
+        _, attempt, total = gen2
+        if attempt == total == 1 and skip_2nd_chance:
+            # An and-one belongs to the made shot, so it cannot start this play.
+            return []
+
+    matching = []
+    for ev in clump.evs:
+        attacking = event_parser.attacking_team(ev)
+        if attacking is None:
+            continue
+        if gen2 is None and parse_live_offensive_rebound(attacking) is not None:
+            break
+        if parse_free_throw_attempt(attacking) == player:
+            matching.append(ev)
+    return matching if gen2 is None else matching[: gen2[2]]
+
+
+def _first_play_events(
+    clump: ConcurrentClump, event_parser: PossessionEvent, head: RawGameEvent | None, skip_2nd_chance: bool
+) -> tuple[list[RawGameEvent], str]:
+    if head is None:
+        return [], "(missed shots, turnovers)"
+    text = event_parser.attacking_team(head)
+    if text is not None and parse_shot_made(text) is not None:
+        # Include assists and and-one attempts even if they precede the shot in this clump.
+        collected = [head]
+        for ev in clump.evs:
+            attacking = event_parser.attacking_team(ev)
+            if attacking is not None and (
+                parse_free_throw_attempt(attacking) is not None or parse_assist(attacking) is not None
+            ):
+                collected.append(ev)
+        return collected, "(made shot)"
+    player = parse_free_throw_attempt(text) if text is not None else None
+    if text is not None and player is not None:
+        return _free_throw_series(clump, event_parser, text, player, skip_2nd_chance), "(free throws)"
+    return [head], "(missed shots, turnovers)"
+
+
 def _get_first_off_ev_set(
     curr_clump: ConcurrentClump,
     event_parser: PossessionEvent,
@@ -940,78 +999,8 @@ def _get_first_off_ev_set(
         turnovers)"``).
     """
 
-    def is_to_or_maybe_2ndchance(ev: RawGameEvent) -> bool:
-        if skip_2nd_chance and "2ndchance" in ev.info:
-            return True
-        if not allow_tos:
-            s = event_parser.attacking_team(ev)
-            if s is not None and parse_turnover(s) is not None:
-                return True
-        return False
-
-    head: RawGameEvent | None = None
-    for ev in off_evs:
-        if not is_to_or_maybe_2ndchance(ev):
-            head = ev
-            break
-
-    ev_list: list[RawGameEvent]
-    debug_context: str
-
-    if head is None:
-        ev_list = []
-        debug_context = "(missed shots, turnovers)"
-    else:
-        s = event_parser.attacking_team(head)
-        made_player = parse_shot_made(s) if s is not None else None
-        ft_player = parse_free_throw_attempt(s) if s is not None and made_player is None else None
-
-        if made_player is not None:
-            # made-shot branch: co-located FT attempts + assists (check for and-1/assists)
-            collected = [head]
-            for ev2 in curr_clump.evs:
-                t = event_parser.attacking_team(ev2)
-                if t is None:
-                    continue
-                if parse_free_throw_attempt(t) is not None or parse_assist(t) is not None:
-                    collected.append(ev2)
-            ev_list = collected
-            debug_context = "(made shot)"
-        elif ft_player is not None:
-            gen2 = parse_free_throw_event_attempt_gen2(s) if s is not None else None
-            if gen2 is not None:
-                _, attempt_no, total_fts = gen2
-                if attempt_no == 1 and total_fts == 1 and skip_2nd_chance:
-                    # this is an and-1 so it can't start the event, will just bypass
-                    ev_list = []
-                else:
-                    # new format, can infer the right number of FT events to take
-                    matching: list[RawGameEvent] = []
-                    for ev2 in curr_clump.evs:
-                        t = event_parser.attacking_team(ev2)
-                        if t is not None and parse_free_throw_attempt(t) == ft_player:
-                            matching.append(ev2)
-                    ev_list = matching[:total_fts]
-            else:
-                # old gen... keep going until you see a (live) rebound
-                prefix: list[RawGameEvent] = []
-                for ev2 in curr_clump.evs:
-                    t = event_parser.attacking_team(ev2)
-                    if t is not None and parse_live_offensive_rebound(t) is not None:
-                        break
-                    prefix.append(ev2)
-                gen1_matching: list[RawGameEvent] = []
-                for ev2 in prefix:
-                    t = event_parser.attacking_team(ev2)
-                    if t is not None and parse_free_throw_attempt(t) == ft_player:
-                        gen1_matching.append(ev2)
-                ev_list = gen1_matching
-            debug_context = "(free throws)"
-        else:
-            # just this event (missed shots, turnovers)
-            ev_list = [head]
-            debug_context = "(missed shots, turnovers)"
-
+    head = _first_offensive_event(off_evs, event_parser, allow_tos, skip_2nd_chance)
+    ev_list, debug_context = _first_play_events(curr_clump, event_parser, head, skip_2nd_chance)
     if not ev_list and skip_2nd_chance:
         # try again but allowing 2nd chance this time
         return _get_first_off_ev_set(curr_clump, event_parser, off_evs, allow_tos, skip_2nd_chance=False)
@@ -1221,6 +1210,57 @@ def is_end_of_game_fouling_vs_fastbreak(curr_clump: ConcurrentClump, event_parse
 # ---------------------------------------------------------------------------
 
 
+def _transition_source(
+    previous: ConcurrentClump, current: ConcurrentClump, parser: PossessionEvent
+) -> tuple[RawGameEvent | None, bool]:
+    """Find the prior change of possession and flag rebounds grouped with the next play."""
+    for ev in previous.evs:
+        defending = parser.defending_team(ev)
+        if defending is not None and (
+            parse_turnover(defending) is not None
+            or parse_shot_made(defending) is not None
+            or parse_free_throw_attempt(defending) is not None
+        ):
+            return ev, False
+        attacking = parser.attacking_team(ev)
+        if attacking is not None and parse_defensive_rebound(attacking) is not None:
+            return ev, False
+
+    if _clump_has_event(current.evs, parser, parse_defensive_rebound):
+        for ev in previous.evs:
+            defending = parser.defending_team(ev)
+            if defending is not None and parse_shot_missed(defending) is not None:
+                return ev, True
+    return None, False
+
+
+def _first_team_offense_info(clump: ConcurrentClump, parser: PossessionEvent) -> str | None:
+    for ev in clump.evs:
+        text = parser.attacking_team(ev)
+        if text is not None and parse_offensive_event(text) is not None:
+            return ev.info
+    return None
+
+
+def _dangling_fastbreak_ft(clump: ConcurrentClump, parser: PossessionEvent) -> bool:
+    """Only the first numbered fast-break foul shot can qualify as a split pair or and-one."""
+    for ev in clump.evs:
+        text = parser.attacking_team(ev)
+        if text is None:
+            continue
+        gen2 = parse_free_throw_event_attempt_gen2(text)
+        if gen2 is not None and "fastbreak" in ev.info:
+            _, attempt, total = gen2
+            return attempt > 1 or total == 1
+    return False
+
+
+def _never_transition(ev: RawGameEvent, is_scramble: bool) -> bool:
+    """Reject every event when the clump cannot qualify for transition credit."""
+    del ev, is_scramble
+    return False
+
+
 def is_transition(
     curr_clump: ConcurrentClump,
     prev_clumps: list[ConcurrentClump],
@@ -1264,101 +1304,39 @@ def is_transition(
 
     if not prev_clumps:
         # (if a lineup change has occurred we don't include it as transition by policy)
-        return (lambda ev, is_scramble: False, "N/A")
+        return (_never_transition, "N/A")
 
     prev_clump = prev_clumps[0]
 
     if is_end_of_game_fouling_vs_fastbreak(curr_clump, event_parser):
-        return (lambda ev, is_scramble: False, "0a.X")
+        return (_never_transition, "0a.X")
 
     threshold = (7.5 if curr_clump.evs and is_gen2(curr_clump.evs[0]) else 10.5) / 60.0
     # (Based on analysis of events marked as fastbreak, this should be in the
     # 7-9 range; more conservative if we have fastbreak indications.)
 
-    # Category 1a: quick shot/rebound following opponent offense.
-    def _is_oppo_shot_or_team_rebound(ev: RawGameEvent) -> bool:
-        d = event_parser.defending_team(ev)
-        if d is not None and (
-            parse_turnover(d) is not None or parse_shot_made(d) is not None or parse_free_throw_attempt(d) is not None
-        ):
-            return True
-        a = event_parser.attacking_team(ev)
-        return a is not None and parse_defensive_rebound(a) is not None
-
-    candidate: RawGameEvent | None = None
-    for ev in prev_clump.evs:
-        if _is_oppo_shot_or_team_rebound(ev):
-            candidate = ev
-            break
-
-    def _attacking_is_drb(ev: RawGameEvent) -> bool:
-        a = event_parser.attacking_team(ev)
-        return a is not None and parse_defensive_rebound(a) is not None
-
-    # 1a.b special case: the miss and its rebound land in different clumps.
-    rebound_special_case: RawGameEvent | None = None
-    if candidate is None and any(_attacking_is_drb(ev) for ev in curr_clump.evs):
-        for ev in prev_clump.evs:
-            d = event_parser.defending_team(ev)
-            if d is not None and parse_shot_missed(d) is not None:
-                rebound_special_case = ev
-                break
-
-    quick_candidate = candidate if candidate is not None else rebound_special_case
+    source, split_rebound = _transition_source(prev_clump, curr_clump, event_parser)
     curr_min = curr_clump.min if curr_clump.min is not None else 0.0
-    quick_shot_taken = quick_candidate is not None and (curr_min - quick_candidate.min) < threshold
+    quick = source is not None and (curr_min - source.min) < threshold
+    first_offense = _first_team_offense_info(curr_clump, event_parser)
+    marked = first_offense is not None and "fastbreak" in first_offense
 
-    # Category 1b: "fastbreak"-marked plays (new-format PbP).
-    def _first_team_offense_info(clump: ConcurrentClump) -> str | None:
-        for ev in clump.evs:
-            s = event_parser.attacking_team(ev)
-            if s is not None and parse_offensive_event(s) is not None:
-                return ev.info
-        return None
-
-    first_off_ev = _first_team_offense_info(curr_clump)
-    play_is_fastbreak = first_off_ev is not None and "fastbreak" in first_off_ev
-    # (don't require candidate.nonEmpty because the existence of the fastbreak
-    # in the 1st event trumps that -- but blocks certain prev-clump categories.)
-    is_fastbreak_override_allowed = candidate is not None or _first_team_offense_info(prev_clump) is None
-
-    is_transition_event_standard = (quick_shot_taken and first_off_ev is not None) or (  # (1b.a)
-        play_is_fastbreak and is_fastbreak_override_allowed  # (1b.b, see above)
-    )
-
-    # Special case (also seen in is_scramble): the 2nd half of a FT pair.
-    is_transition_event_dangling_ft = False
-    if candidate is None:
-        for ev in curr_clump.evs:
-            s = event_parser.attacking_team(ev)
-            if s is None:
-                continue
-            gen2 = parse_free_throw_event_attempt_gen2(s)
-            if gen2 is not None and "fastbreak" in ev.info:
-                _, attempt, total = gen2
-                # (if attempts==1 should be 1b if anything, unless it's an +1)
-                is_transition_event_dangling_ft = attempt > 1 or total == 1
-                break
-
-    is_transition_event = is_transition_event_standard or is_transition_event_dangling_ft
-
-    debug_context: str
-    if is_transition_event_standard and quick_shot_taken and rebound_special_case is not None:
-        debug_context = "1a.b"  # short gap (RB in wrong clump)
-    elif is_transition_event_standard and quick_shot_taken:
-        debug_context = "1a.a"  # short gap
-    elif is_transition_event_standard and not is_transition_event_dangling_ft:
-        debug_context = "1b.a"  # play is fast break
-    elif is_transition_event_dangling_ft:
-        debug_context = "1b.b"  # "dangling FT" special case
-    elif not is_transition_event_standard and play_is_fastbreak:
-        debug_context = "1b.X"  # (fastbreak override REJECTED)
+    # A split rebound can qualify on time, but the previous miss alone
+    # cannot authorize the fastbreak override.
+    direct_source = source is not None and not split_rebound
+    if quick and first_offense is not None:
+        debug_context = "1a.b" if split_rebound else "1a.a"
+    elif not direct_source and _dangling_fastbreak_ft(curr_clump, event_parser):
+        debug_context = "1b.b"
+    elif marked and (direct_source or _first_team_offense_info(prev_clump, event_parser) is None):
+        debug_context = "1b.a"
     else:
-        debug_context = "NOT"  # not a transition event
+        debug_context = "1b.X" if marked else "NOT"
+        return (_never_transition, debug_context)
 
     def _predicate(ev: RawGameEvent, is_scramble: bool) -> bool:
         del ev  # ponytail: only feeds a dead debug println (check_for_fastbreak).
-        return not is_scramble and is_transition_event
+        return not is_scramble
 
     return (_predicate, debug_context)
 

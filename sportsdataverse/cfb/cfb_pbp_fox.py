@@ -130,25 +130,21 @@ def _event_texts(play: dict[str, Any]) -> list[str]:
     return [e.get("text", "").upper() for e in (mp.get("events") or [])]
 
 
-def _espn_type_text(play: dict[str, Any], parsed: dict[str, Any]) -> str:
-    """Resolve ESPN ``type.text`` from the Fox event set + title + description."""
-    evs = set(_event_texts(play))
-    desc = (play.get("playDescription") or "").lower()
-    if parsed["admin"]:
-        a = parsed["admin"].lower()
-        if "timeout" in a:
-            return "Timeout"
-        if "two minute" in a:
-            return "Two-minute warning"
-        if "period" in a or "quarter" in a:
-            return "End Period"
-        if "game" in a:
-            return "End of Game"
-    td = "TD" in evs
-    if "INT" in evs:
-        return "Interception Return Touchdown" if td else "Pass Interception Return"
-    if "SACK" in evs:
-        return "Sack"
+def _admin_type_text(admin: str) -> str | None:
+    """A recognized stoppage takes precedence over any accompanying event tags."""
+    a = admin.lower()
+    if "timeout" in a:
+        return "Timeout"
+    if "two minute" in a:
+        return "Two-minute warning"
+    if "period" in a or "quarter" in a:
+        return "End Period"
+    if "game" in a:
+        return "End of Game"
+    return None
+
+
+def _kick_type_text(evs: set[str], desc: str, td: bool) -> str | None:
     if "FG - GOOD" in evs or "FG-GOOD" in evs:
         return "Field Goal Good"
     if ("fg" in desc and "missed" in desc) or "FG - NO" in evs:
@@ -159,6 +155,34 @@ def _espn_type_text(play: dict[str, Any], parsed: dict[str, Any]) -> str:
         return "Punt Return Touchdown" if td else "Punt"
     if "KICK" in evs:
         return "Kickoff Return Touchdown" if td else "Kickoff"
+    return None
+
+
+def _description_type_text(desc: str) -> str:
+    if "pass" in desc and ("incomplete" in desc or "no gain" in desc):
+        return "Pass Incompletion"
+    if "pass" in desc:
+        return "Pass Reception"
+    if "rush" in desc or "run" in desc:
+        return "Rush"
+    return "No Play"
+
+
+def _espn_type_text(play: dict[str, Any], parsed: dict[str, Any]) -> str:
+    """Resolve ESPN ``type.text`` from the Fox event set + title + description."""
+    evs = set(_event_texts(play))
+    desc = (play.get("playDescription") or "").lower()
+    admin = _admin_type_text(parsed["admin"] or "")
+    if admin:
+        return admin
+    td = "TD" in evs
+    if "INT" in evs:
+        return "Interception Return Touchdown" if td else "Pass Interception Return"
+    if "SACK" in evs:
+        return "Sack"
+    kick = _kick_type_text(evs, desc, td)
+    if kick:
+        return kick
     if "INC" in evs:
         return "Pass Incompletion"
     if "PASS" in evs:
@@ -167,13 +191,7 @@ def _espn_type_text(play: dict[str, Any], parsed: dict[str, Any]) -> str:
         return "Rushing Touchdown" if td else "Rush"
     if "PEN" in evs or desc.startswith("penalty"):
         return "Penalty"
-    if "pass" in desc and ("incomplete" in desc or "no gain" in desc):
-        return "Pass Incompletion"
-    if "pass" in desc:
-        return "Pass Reception"
-    if "rush" in desc or "run" in desc:
-        return "Rush"
-    return "No Play"
+    return _description_type_text(desc)
 
 
 def _period_num(s: str | None) -> int | None:

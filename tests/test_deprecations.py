@@ -78,6 +78,20 @@ def test_dl_utils_espn_response_still_works() -> None:
     assert response.get_dict() == {"a": 1} and response.valid_json() and response.get_url() == "https://x"
 
 
+@pytest.mark.parametrize("fixture", ["event_plays_nba.json", "australian_football/event_plays_by_era.json"])
+def test_legacy_espn_response_roundtrips_objects_and_arrays(fixture: str) -> None:
+    import json
+    from pathlib import Path
+
+    from sportsdataverse import dl_utils
+
+    content = (Path(__file__).parent / "fixtures" / "espn" / fixture).read_text(encoding="utf8")
+    with pytest.warns(DeprecationWarning):
+        response = dl_utils.ESPNResponse(content, 200, fixture)
+    assert response.valid_json()
+    assert response.get_dict() == json.loads(content) == json.loads(response.get_json())
+
+
 @pytest.mark.parametrize(
     ("method", "expected"),
     [("to_pascal_case", ["GameId"]), ("to_camel_case", ["gameId"]), ("to_kebab_case", ["game-id"])],
@@ -161,3 +175,43 @@ def test_config_live_urls_do_not_warn() -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error", DeprecationWarning)
         assert config.CFB_BETTING_LINES_URL and config.CFB_ROSTERS_CROSSWALK_URL and config.NFL_BASE_URL
+
+
+def test_legacy_espn_client_preserves_query_order_and_response(monkeypatch: pytest.MonkeyPatch) -> None:
+    import json
+    from pathlib import Path
+
+    import requests
+
+    from sportsdataverse import dl_utils
+
+    content = (Path(__file__).parent / "fixtures/espn/event_plays_nba.json").read_bytes()
+    url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary"
+    seen = []
+
+    def get(**kwargs):
+        seen.append(kwargs)
+        raw = requests.Response()
+        raw.status_code = 200
+        raw.url = url
+        raw.encoding = "utf-8"
+        raw._content = content
+        return raw
+
+    monkeypatch.setattr(requests, "get", get)
+    with pytest.warns(DeprecationWarning):
+        client = dl_utils.ESPNHTTP()
+    client.base_url = url.removesuffix("summary") + "{endpoint}"
+    data = client.send_api_request(
+        "summary", {"lang": "en", "region": "us", "limit": 100}, timeout=10, referer=url, raise_exception_on_error=True
+    )
+    assert seen == [
+        {
+            "url": url,
+            "params": [("lang", "en"), ("limit", 100), ("region", "us")],
+            "headers": {"Referer": url},
+            "timeout": 10,
+        }
+    ]
+    assert data.get_url() == url
+    assert data.get_dict() == json.loads(content)

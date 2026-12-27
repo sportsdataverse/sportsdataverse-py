@@ -273,6 +273,15 @@ def test_the_no_next_snap_end_state_is_derived_not_copied():
     assert punt["end"]["yardsToEndzone"] == 60
 
 
+def test_drive_uses_the_first_snap_team_when_the_opening_kickoff_is_reframed():
+    drive = summary("final_fbs_6386337")["drives"]["previous"][0]
+    kickoff, snap = drive["plays"][:2]
+    assert kickoff["type"]["text"] == "Kickoff"
+    assert kickoff["start"]["team"]["id"] == "2226"  # Florida Atlantic
+    assert snap["start"]["team"]["id"] == "202"
+    assert drive["team"]["displayName"] == "Tulsa"
+
+
 def test_a_kickoff_is_framed_on_the_kicking_team_like_espns_own_feed():
     """The frame's internal consistency only -- ``start.yardLine`` agrees with whichever club
     ``start.team.id`` names, and the spot is the mapper's. That holds with or without the

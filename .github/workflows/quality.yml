@@ -269,6 +269,15 @@ jobs:
           tests/tools/test_pr_data_diff.py::test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths
           tests/tools/test_pr_data_diff.py::test_replay_provenance_includes_both_crosswalk_inputs_and_provider_modes
           tests/mbb/test_mbb_ncaa_lineup_aggregation_e2e.py::test_ordered_event_trace
+          tests/mbb/test_mbb_ncaa_lineup_aggregation_e2e.py::test_captured_first_play_and_transition_rules
+          tests/mbb/test_mbb_ncaa_lineup_aggregation_e2e.py::test_lineup_weights_preserve_attempt_and_possession_denominators
+          tests/mbb/test_mbb_positions.py::test_classify_captured_maryland_player_buckets
+          tests/cfb/test_cfb_ncaa_cfbfastr.py::test_recovered_fumble_precedes_the_scrimmage_label
+          tests/cfb/test_cfb_pbp_fox_offline.py::test_fox_event_tags_take_precedence_over_pass_and_penalty_text
+          tests/cfb/ncaa_pbp/test_to_espn_summary.py::test_drive_uses_the_first_snap_team_when_the_opening_kickoff_is_reframed
+          tests/validation/test_box_reconcile.py::test_missing_cfb_total_still_counts_the_comparison
+          tests/tools/test_pr_data_diff.py::test_a_replaced_or_missing_schedule_cannot_certify_an_unchanged_crosswalk
+          tests/tools/test_pr_data_diff.py::test_explicit_plan_cannot_silently_replace_a_repeated_case
           tests/test_download_replay.py
           tests/tools/test_live_inventory.py
 

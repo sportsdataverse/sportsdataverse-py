@@ -1342,8 +1342,8 @@
   group: provider-gates
   finding: test-harness R1 (progress.md 10-11 06:52)
   file: sportsdataverse/dl_utils.py
-  snippet: 'response = send(fetch_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)'
-  mutant: 'response = send(fetch_url, params=params, proxies=proxy, headers=headers, **body)'
+  snippet: 'route.fetch_url, params=params, proxies=route.proxy, headers=headers, timeout=timeout, **body'
+  mutant: 'route.fetch_url, params=params, proxies=route.proxy, headers=headers, **body'
   test: tests/test_dl_utils.py::TestDownload::test_download_valid_url_with_short_timeout
   expected: kill
   note: the short-timeout test is now offline and deterministic (an injected session raises the Timeout)
@@ -1351,7 +1351,7 @@
   group: provider-gates
   finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
   file: sportsdataverse/dl_utils.py
-  snippet: 'if status == 403 and twin_url is not None:'
+  snippet: 'if self.twin_url is not None:'
   mutant: 'if False:'
   test: tests/test_dl_utils.py -k "site_api_403_is_tried_once"
   expected: kill
@@ -1402,19 +1402,19 @@
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
   snippet: |-
-    proxy_url = None
-                    if alt is not None:
+    self.proxy_url = None
+                if alt is not None:
   mutant: |-
     pass
-                    if alt is not None:
+                if alt is not None:
   test: tests/test_dl_utils.py -k "every_leg_refusing"
   expected: kill
 - id: download-espn-proxy-leg-not-sticky
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: 'sticky = None if proxy is not None else _espn_sticky_proxy(url)'
-  mutant: 'sticky = None'
+  snippet: 'self.sticky = None if proxy is not None else _espn_sticky_proxy(url)'
+  mutant: 'self.sticky = None'
   test: tests/test_dl_utils.py -k "answering_leg_is_used_first"
   expected: kill
 - id: download-espn-proxy-any-host
@@ -1437,7 +1437,7 @@
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: 'if sticky is not None and proxy is sticky:'
+  snippet: 'if self.sticky is not None and self.proxy is self.sticky:'
   mutant: 'if False:'
   test: tests/test_dl_utils.py -k "sticky_leg_that_dies"
   expected: kill
@@ -1445,7 +1445,7 @@
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: 'proxy = None  # a sticky leg that answered 403 must not carry this call''s retries'
+  snippet: 'self.proxy = None  # a sticky leg that answered 403 must not carry this call''s retries'
   mutant: 'pass'
   test: tests/test_dl_utils.py -k "sticky_leg_answering_403"
   expected: kill
@@ -1477,15 +1477,21 @@
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: 'proxy_url = url if proxy is None else None'
-  mutant: 'proxy_url = url'
+  snippet: 'self.proxy_url = url if proxy is None else None'
+  mutant: 'self.proxy_url = url'
   test: tests/test_dl_utils.py -k "callers_own_proxy"
   expected: kill
 - id: download-espn-sticky-non-answer-kept
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: 'if sticky is not None and proxy is sticky and status != 403 and not _is_espn_answer(fetch_url, response):'
+  snippet: |-
+    if (
+                self.sticky is not None
+                and self.proxy is self.sticky
+                and status != 403
+                and not _is_espn_answer(self.fetch_url, response)
+            ):
   mutant: 'if False:'
   test: tests/test_dl_utils.py -k "stops_answering_with_data"
   expected: kill
