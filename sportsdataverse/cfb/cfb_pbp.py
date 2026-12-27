@@ -1292,6 +1292,20 @@ def _reconcile_play_scores(play_df: pl.DataFrame) -> pl.DataFrame:
     # it, so the game still ends at its final; a lower score on a marker is a glitch and is
     # ignored.
     marker = pl.col("type.text").str.contains("(?i)end of|(?i)end period") | _note_only()
+    # A premature End of Game can sit between the tying touchdown and the
+    # actual winner (401525495, 401525905). Do not move the winning points
+    # into the previous round when the next score confirms both totals.
+    period = pl.col("period.number")
+    later_score = (
+        (period >= 5)
+        & (pl.col("type.text") == "End of Game")
+        & (pl.col("homeScore").shift(1) == pl.col("awayScore").shift(1))
+        & (period.shift(-1) == period + 1)
+        & pl.col("scoringPlay").shift(-1)
+        & (pl.col("homeScore") == pl.col("homeScore").shift(-1))
+        & (pl.col("awayScore") == pl.col("awayScore").shift(-1))
+    )
+    marker = marker & ~later_score.fill_null(False)
     play_df = play_df.with_columns(
         *[
             pl.when(marker.shift(-1).fill_null(False) & (pl.col(c).shift(-1) > pl.col(c)))
