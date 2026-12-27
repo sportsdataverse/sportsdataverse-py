@@ -34,8 +34,8 @@
 #   33096, NZNBL 8192, all ?roundNumber=-1) and the WBBL 2121 embednf URL answered 200, while one ESAKE URL answered
 #   the same 500 four times over two minutes. No URL, header, cookie or comp-id change was needed.
 #   live_org_older (optional) = the LiveStats ORG of older games where it changed: Sweden's shells sit under SBBF up to
-#   2020-21 and under SBF from 2021-22 (first and last game of each men's season checked on 2026-12-27). A few games of
-#   autumn 2015 (243682) have no shell under either, so only the unchecked genius_* functions read them.
+#   2020-21 and under SBF from 2021-22 (first and last game of each men's season checked on 2026-12-27). The first
+#   games of autumn 2015 (243682, 243683) have neither a shell nor a data.json, so nothing reads them.
 #   example_season (optional) = the season of the docstring example where the league has no 2026.
 #   comp_exclude (optional) = comp ids that pass the label rule and are not the league's season: 29908 and 27502 are
 #   empty duplicates of Sweden's 2021-22, 49088 is a two-game exhibition of June 2026.
