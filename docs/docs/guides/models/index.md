@@ -20,8 +20,8 @@ model that failed its own test gets a page too, and the page says so.
 | [NHL player projections](../../architecture/nhl-player-projections.md) | `nhl_player_projection` | Better than last season's rate at every rate projected |
 | [Soccer team expected goals](../../architecture/soccer-team-xg.md) | `soccer_team_xg` | A count of shots, close enough to use over several matches |
 
-The [Model lineage](../../architecture/model-lineage.md) page lists the script behind every bundled model and constant,
-and the few whose script is lost.
+The [Model lineage](../../architecture/model-lineage.md) page lists the script behind each bundled model and constant,
+or says so where the script is lost.
 
 ## How to read the numbers
 

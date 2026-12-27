@@ -92,7 +92,11 @@ def _live_win_probability() -> Iterator[str]:
         yield _row(label, f"{by['n']:,}", f"{by['brier']:.3f}")
     extra, women = nba["by_period"]["ot"], cards["wbb"]["holdout_metrics"]["rated"]["by_period"]["ot"]
     yield f"The calibration slope there is {extra['calibration_slope']:.2f}, from {extra['n']:,} plays"
-    yield f"{women['calibration_slope']:.2f}, from {women['n']:,} plays"
+    yield f"{women['calibration_slope']:.2f}, from {women['n']:,} plays, in the women's college game with a team rating"
+    men, wnba = (
+        cards[lg]["holdout_metrics"][k]["by_period"]["ot"] for lg, k in (("mbb", "rated"), ("wnba", "line_or_rated"))
+    )
+    yield f"The men's college model is closer ({men['calibration_slope']:.2f}), and {wnba['n']} plays are too few"
     # a check that a shipped model missed has to be on the page
     gates = {lg: cards[lg]["holdout_gate"]["by_prior"] for lg in ("mbb", "wbb")}
     missed = [
@@ -100,6 +104,7 @@ def _live_win_probability() -> Iterator[str]:
     ]
     assert missed == [("mbb", "rated", "abs_citl:1")]
     first_half = gates["mbb"]["rated"]["abs_citl:1"]
+    yield "The men's college model missed one of its checks"
     yield f"({first_half['shipped']:.3f} against {first_half['replaced']:.3f})"
     refit = _read("tools/models/mbb_prediction/in_game_wp_mbb_clock_refit.json")
     assert refit["adopted"] is False
@@ -134,7 +139,8 @@ def _possession_value() -> Iterator[str]:
     yield f"another {share['nba']:.1%} in the NBA and up to {share['wbb']:.1%} in the women's college game"
     limit = {lg: r["gates"]["max_large_bias"] for lg, r in reports.items()}
     assert limit["nba"] == limit["mbb"] == limit["wbb"] == 0.02
-    yield f"({limit['wnba']:.3f} against {limit['nba']})"
+    yield f"The WNBA's limit was set wider than the others' after that miss ({limit['wnba']:.3f} against {limit['nba']})"
+    assert abs(reports["wnba"]["seasons"]["2026"]["large_bias"]) < limit["nba"], "the page says inside 0.02 too"
     low = {lg: -reports[lg]["seasons"]["2026"]["large_bias_without_level"] for lg in ("wnba", "mbb")}
     yield f"{low['wnba']:.3f} points low in 2026 and the men's college model's {low['mbb']:.3f}"
     nba = reports["nba"]["seasons"]["2026"]
@@ -185,8 +191,9 @@ def _mlb_player_value() -> Iterator[str]:
     yield _row("Returning players' value, all twelve parts", f"{test['rmse_wins']:.2f}")
     yield _row("The same guess for every club", f"{test['same_guess_for_all_rmse_wins']:.2f}")
     low, high = test["gap_80"]
-    yield f"runs from {-low:.2f} wins better to {high:.2f} wins worse"
-    assert test["chance_better"] == 0.2, "the page says one in five"
+    yield f"ran from {-low:.2f} wins better to {high:.2f} wins worse"
+    assert round(test["chance_better"], 1) == 0.2
+    yield "came out better about one time in five"
     yield f"That is {test['club_seasons']} club seasons"
     names = {"arm": "Outfield arms", "extra_bases": "Extra bases taken", "double_plays": "Double plays"}
     assert len(test["without"]) == 12
@@ -194,6 +201,7 @@ def _mlb_player_value() -> Iterator[str]:
         change = f"{miss - test['rmse_wins']:+.3f}".replace("-0.000", "0.000")
         yield _row(names.get(part, part.capitalize()), f"{miss:.3f}", change, "yes" if part in kept else "no")
     assert len(kept) == 7
+    yield f"they miss by {rule['not_part_of_the_rule']['team_rmse_runs_passing_parts_only']}"
     seven = rule["not_part_of_the_rule"]["returning_players_passing_parts_only"]
     yield f"the miss is {seven['rmse_wins']:.2f} wins"
 

@@ -52,8 +52,9 @@ positions and pitching.
 Three rules. The second and third are scored on 2024 to 2026.
 
 **1. It has to add up: passed.** Each part sums to zero across the league. Clubs' runs above average typically missed
-their real run difference by 18.6 runs a season (root mean square, 2015 to 2026), under the limit of 25. Pitching and
-fielding match a club's runs allowed by construction, so this really tests the batting side.
+their real run difference by 18.6 runs a season (root mean square, 2015 to 2026), under the limit of 25. With
+only the seven parts the total keeps, they miss by 19.4. Pitching and fielding match a club's runs allowed by
+construction, so this really tests the batting side.
 
 **2. It has to predict: failed.** Take the players who stayed with their club, add up last season's value for that club,
 and predict the club's wins. Then compare with a prediction from last season's run difference alone.
@@ -64,8 +65,9 @@ and predict the club's wins. Then compare with a prediction from last season's r
 | Returning players' value, all twelve parts | 8.99 |
 | The same guess for every club | 11.56 |
 
-That is 90 club seasons, which is few. The 80% range of the gap runs from 0.11 wins better to 0.52 wins worse, so the
-player value may really be a little better. It came out better in one of every five redraws of the clubs.
+That is 90 club seasons, which is few. We drew 90 of them at random again and again: the gap mostly ran from 0.11 wins
+better to 0.52 wins worse (80% range), and the player value came out better about one time in five. So it may really be
+a little better, but this test doesn't show it.
 
 **3. Each part has to earn its place.** Take a part out of the total. If the prediction doesn't get worse, the part is
 still returned as a column but left out of the total.

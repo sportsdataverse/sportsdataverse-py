@@ -72,11 +72,13 @@ women's college game, 2026 is the fairer test. For the other two it is not quite
   until it goes in, wherever it came from.
 - **It counts luck.** A made three is worth its three points, however lucky. Over a few games a player's total is mostly
   whether shots fell.
-- **Passers and players who draw fouls get nothing.** Only the shooter, the rebounder, the fouler and so on do.
+- **Passers and players who draw fouls get nothing**, because the plays the credit comes from don't name them. It goes
+  to players such as the shooter, the rebounder, the fouler and whoever steals or blocks the ball.
 - **The WNBA and college models also follow the season's scoring level**, from earlier dates only. That part was added
-  after the WNBA model had missed its limit in 2026. Without it, the WNBA's predictions would have been 0.029 points low
-  in 2026 and the men's college model's 0.031. The WNBA's limit is also wider than the others' (0.033 against 0.02). The
-  first clean test of this part is 2027.
+  after an earlier WNBA model had missed its limit in 2026. Without it, the WNBA's predictions would have been 0.029
+  points low in 2026 and the men's college model's 0.031, past the men's limit of 0.02. The WNBA's limit was set wider
+  than the others' after that miss (0.033 against 0.02), because its scoring moves more from year to year. With this
+  part it is inside 0.02 too. The first clean test of this part is 2027.
 
 ## Where it comes from
 

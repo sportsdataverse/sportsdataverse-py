@@ -28,7 +28,8 @@ print(wp.select("sec_left", "score_diff", "home_win_prob").tail(3))
 `wnba_in_game_win_prob`, `mbb_in_game_win_prob` and `wbb_in_game_win_prob` work the same way. They need XGBoost
 (`pip install "sportsdataverse[models]"`). `build_wnba_season_wp`, `build_mbb_season_wp` and `build_wbb_season_wp` score a
 whole season and work out the pregame number themselves. For a college season, pass `pregame="projection"`: the default
-number uses this season's games alone and is far too sure of itself in the first weeks.
+number uses this season's games alone and is far too sure of itself in the first weeks. The college team rating rows
+below are for that default. The projection isn't scored on this page.
 
 ## What goes in
 
@@ -97,8 +98,9 @@ the WNBA (home court only). A later scoring gave the slightly different numbers 
 
 - **It doesn't see** fouls, timeouts, the bonus or who is on the floor. For the college models we tried the bonus and the
   timeouts left. They missed the gain our rule asked for, so they stayed out.
-- **It is too sure of itself in overtime.** The calibration slope there is 0.70, from 3,846 plays, in the NBA with the
-  betting line, and 0.71, from 18,699 plays, in the women's college game with a team rating.
+- **It is too sure of itself in NBA and women's college overtime.** The calibration slope there is 0.70, from 3,846
+  plays, in the NBA with the betting line, and 0.71, from 18,699 plays, in the women's college game with a team rating.
+  The men's college model is closer (0.90), and 431 plays are too few to say for the WNBA.
 - **The men's college model missed one of its checks.** With a team rating, its average in the first half is further off
   than that of the model it replaced (0.011 against 0.007). Its Brier score was better, and it shipped as an accepted
   exception.
