@@ -1,0 +1,27 @@
+schema: mfl_playoff_brackets
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: league_id
+  type: character
+  description: ''
+- name: bracket_id
+  type: integer
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: winner_title
+  type: character
+  description: ''
+- name: teams
+  type: integer
+  description: ''
+- name: start_week
+  type: integer
+  description: ''
+- name: start_week_games
+  type: integer
+  description: ''

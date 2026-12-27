@@ -1,0 +1,130 @@
+{
+ "encoding": "utf-8",
+ "schedule": {
+  "weeklySchedule": {
+   "week": "3",
+   "matchup": [
+    {
+     "franchise": [
+      {
+       "score": "147.03",
+       "id": "0008",
+       "isHome": "0",
+       "result": "L"
+      },
+      {
+       "score": "209.4",
+       "id": "0014",
+       "result": "W",
+       "isHome": "1"
+      }
+     ]
+    },
+    {
+     "franchise": [
+      {
+       "isHome": "0",
+       "result": "W",
+       "id": "0006",
+       "score": "193.15"
+      },
+      {
+       "result": "L",
+       "isHome": "1",
+       "id": "0007",
+       "score": "170.33"
+      }
+     ]
+    },
+    {
+     "franchise": [
+      {
+       "score": "125.09",
+       "id": "0010",
+       "result": "L",
+       "isHome": "0"
+      },
+      {
+       "id": "0009",
+       "score": "166.59",
+       "result": "W",
+       "isHome": "1"
+      }
+     ]
+    },
+    {
+     "franchise": [
+      {
+       "isHome": "0",
+       "result": "W",
+       "id": "0005",
+       "score": "121.8"
+      },
+      {
+       "isHome": "1",
+       "result": "L",
+       "id": "0001",
+       "score": "121.23"
+      }
+     ]
+    },
+    {
+     "franchise": [
+      {
+       "isHome": "0",
+       "result": "L",
+       "id": "0003",
+       "score": "159.24"
+      },
+      {
+       "result": "W",
+       "isHome": "1",
+       "id": "0011",
+       "score": "205.6"
+      }
+     ]
+    },
+    {
+     "franchise": [
+      {
+       "result": "L",
+       "isHome": "0",
+       "id": "0013",
+       "score": "98.8"
+      },
+      {
+       "isHome": "1",
+       "result": "W",
+       "score": "163.57",
+       "id": "0004"
+      }
+     ]
+    },
+    {
+     "franchise": [
+      {
+       "result": "W",
+       "isHome": "0",
+       "id": "0012",
+       "score": "136.85"
+      },
+      {
+       "score": "135.02",
+       "id": "0002",
+       "result": "L",
+       "isHome": "1"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "version": "1.0",
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "W": "3",
+  "TYPE": "schedule",
+  "JSON": "1"
+ }
+}

@@ -1,0 +1,21 @@
+schema: openf1_overtakes
+kind: dataframe
+columns:
+- name: session_key
+  type: integer
+  description: ''
+- name: meeting_key
+  type: integer
+  description: ''
+- name: date
+  type: datetime
+  description: ''
+- name: overtaking_driver_number
+  type: integer
+  description: ''
+- name: overtaken_driver_number
+  type: integer
+  description: ''
+- name: position
+  type: integer
+  description: ''

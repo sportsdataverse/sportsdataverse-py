@@ -236,14 +236,17 @@ sportsdataverse/
   nbagl/      # NBA G League: ESPN wrappers, nbagl_stats (stats.nba.com, LeagueID=20) and engine helpers
   providers/  # cross-sport sources: cbs/ (CBS NAPI), fox/ (Fox Sports API), yahoo/ (Yahoo Shangrila),
               #   espn_content/ (ESPN news), espn_fantasy/ (ESPN Fantasy, public leagues only), thesportsdb/ (TheSportsDB),
-              #   champion_data/ (netball + rugby league match centre), ncaa_gql/ (NCAA.com scoreboards)
+              #   champion_data/ (netball + rugby league match centre), ncaa_gql/ (NCAA.com scoreboards),
+              #   myfantasyleague/ (mfl_*) + fleaflicker/ (public fantasy leagues; runtime only)
   analytics/  # rolling_windows, metric_curves, defense_vs_position, chain_maps, fantasy_luck (ESPN/Sleeper), paper_index (Paper Index + deserved wins)
   registry/   # metric registry: resolver + TypeScript render
   validation/ # pbp/box invariant sweeps + per-game gate (validate_game, GameReport)
   wexp/       # win-expectancy engines, baselines, backtests
   scrape/     # capture/persist layers: espn/, ncaa/, stats/
   parsed/     # DEPRECATED per-league alias modules (generated)
-  f1/         # Formula 1 (Jolpica)
+  f1/         # Formula 1 (Jolpica) + openf1_* (OpenF1, CC BY-NC-SA: credit, no commercial use)
+  sumo/       # sumo_* (Sumo-API; needs a visible credit line; long lists are cut silently, so sumo_runtime pages them)
+  ultimate/   # ufa_* (Ultimate Frisbee Association, runtime only)
   _common/    # shared metric + rating helpers
   schemas/    # bundled raw-payload schemas (schemas/raw/*.yaml)
   cli.py                  # the classic argparse `sdv` CLI, the fallback on Python 3.10 (frozen)
@@ -323,7 +326,7 @@ The rest follow the same contract, one per provider family, among them `provider
 `hockeytech/_parsers.py`, `odds/the_odds_api_parsers.py`,
 `mlb/mlb_statcast_parsers.py`, `soccer/` (`soccer_espn`, `asa`, `fotmob`, `uefa`,
 `fifa`, `mls/mls_api`, `nwsl/nwsl_api`), `basketball/euroleague/euroleague_parsers.py`,
-`cricket/cricket_espn_parsers.py`, `golf/golf_espn_parsers.py` + `golf/pgatour_parsers.py`, `lacrosse/pll_parsers.py`, `tennis/tennis_espn_parsers.py`, `racing/racing_espn_parsers.py`, `mma/mma_espn_parsers.py` (the last three share `_espn_nodes.py`), the twenty-two league-feed parsers built on `_league_feeds.py` (`golf/{lpga,dpworld,wagr,let}_parsers.py`, `lacrosse/nll_parsers.py`, `cricket/cricsheet_parsers.py`, `tennis/wta_parsers.py`, `basketball/unrivaled/unrivaled_parsers.py`, `baseball/wpbl/wpbl_parsers.py`, `racing/{nascar,indycar,motogp}_parsers.py`, `mma/ufc_parsers.py`, `boxing/{boxerbook,open_boxing}_parsers.py`, `rugby/world_rugby_parsers.py`, `rugby_league/nrl_parsers.py`, `australian_football/{afl,squiggle}_parsers.py`, `volleyball/fivb_parsers.py`, `providers/{champion_data,ncaa_gql}/*_parsers.py`), and the NCAA HTML parsers
+`cricket/cricket_espn_parsers.py`, `golf/golf_espn_parsers.py` + `golf/pgatour_parsers.py`, `lacrosse/pll_parsers.py`, `tennis/tennis_espn_parsers.py`, `racing/racing_espn_parsers.py`, `mma/mma_espn_parsers.py` (the last three share `_espn_nodes.py`), the twenty-seven league-feed parsers built on `_league_feeds.py` (`golf/{lpga,dpworld,wagr,let}_parsers.py`, `lacrosse/nll_parsers.py`, `cricket/cricsheet_parsers.py`, `tennis/wta_parsers.py`, `basketball/unrivaled/unrivaled_parsers.py`, `baseball/wpbl/wpbl_parsers.py`, `racing/{nascar,indycar,motogp}_parsers.py`, `mma/ufc_parsers.py`, `boxing/{boxerbook,open_boxing}_parsers.py`, `rugby/world_rugby_parsers.py`, `rugby_league/nrl_parsers.py`, `australian_football/{afl,squiggle}_parsers.py`, `volleyball/fivb_parsers.py`, `providers/{champion_data,ncaa_gql,myfantasyleague,fleaflicker}/*_parsers.py`, `f1/openf1_parsers.py`, `sumo/sumo_parsers.py`, `ultimate/ufa_parsers.py`), and the NCAA HTML parsers
 `mbb/mbb_ncaa_team_parsers.py` + `wbb/wbb_ncaa_team_parsers.py`, plus the international
 basketball and European hockey families under `basketball/` and `hockey/`.
 
@@ -1441,7 +1444,7 @@ builds), TheSportsDB (`thesportsdb`), `euroleague`, SIHF (`sihf`), Jolpica (`f1`
 Mesonet `iem`, NOAA's `ncei_ghcnh` station list, ERA5 reanalysis `arco_era5`), the PGA TOUR
 GraphQL API (`pgatour`), the Premier Lacrosse League stats API (`pll`), the leagues' own feeds (NASCAR `nascar`,
 IndyCar `indycar`, MotoGP `motogp`, UFC `ufc`, World Rugby `world_rugby`, NRL `nrl`, AFL `afl`, FIVB `fivb`, NCAA.com `ncaa_gql`,
-Champion Data `champion_data`, LPGA and Epson Tour `lpga`, DP World Tour `dpworld`, WTA `wta`, Unrivaled `unrivaled`, Women's Pro Baseball League `wpbl`, National Lacrosse League `nll`, World Amateur Golf Ranking `wagr`, Ladies European Tour `let`) with Cricsheet (`cricsheet`, open data), Squiggle (`squiggle`), Boxerbook (`boxerbook`) and Open Boxing (`open_boxing`): live calls
+Champion Data `champion_data`, LPGA and Epson Tour `lpga`, DP World Tour `dpworld`, WTA `wta`, Unrivaled `unrivaled`, Women's Pro Baseball League `wpbl`, National Lacrosse League `nll`, World Amateur Golf Ranking `wagr`, Ladies European Tour `let`) with Cricsheet (`cricsheet`, open data), Squiggle (`squiggle`), Boxerbook (`boxerbook`) and Open Boxing (`open_boxing`), OpenF1 (`openf1`), Sumo-API (`sumo`), Ultimate Frisbee Association (`ufa`), MyFantasyLeague (`mfl`: one second between requests, never retry a 429) and Fleaflicker (`fleaflicker`): live calls
 only, never bulk-pulled or published; `cbs_napi`, `yahoo_shangrila`, `fox_api`,
 HockeyTech, the European hockey leagues (the eSports
 hokejovyzapis S3 feeds `del_esports` / `icehl_esports` / `eihl_esports` / `metal_esports`,
@@ -1490,7 +1493,7 @@ The parts worth repeating here:
 - **Schema sources are four shapes**: `schemas/<name>.yaml`,
   `schemas/<name>/<league>.yaml`, `schemas/native/<stem>/` and
   `schemas/autodoc/<league>/`.
-- **`FLAT_APIS` has 112 families**, not three.
+- **`FLAT_APIS` has 117 families**, not three.
 - **The documented leagues come from `docs/src/data/leagues.json`**, written by
   `render_leagues_json()`; `docs/sidebars.ts` reads that file and hard-codes nothing.
 - **Returns-table descriptions go in `manual_column_descriptions.yaml`**, never in

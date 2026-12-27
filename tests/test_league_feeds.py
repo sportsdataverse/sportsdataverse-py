@@ -51,6 +51,11 @@ FAMILIES = (
     "wagr",
     "let",
     "cricsheet",
+    "openf1",
+    "sumo",
+    "ufa",
+    "mfl",
+    "fleaflicker",
 )
 _DOCS = {
     stem: yaml.safe_load((ROOT / "tools" / "codegen" / "endpoints" / f"{stem}.yaml").read_text(encoding="utf-8"))

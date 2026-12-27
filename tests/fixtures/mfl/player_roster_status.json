@@ -1,0 +1,30 @@
+{
+ "playerRosterStatuses": {
+  "playerStatus": [
+   {
+    "roster_franchise": {
+     "status": "S",
+     "franchise_id": "0001"
+    },
+    "id": "13189"
+   },
+   {
+    "roster_franchise": {
+     "franchise_id": "0008",
+     "status": "S"
+    },
+    "id": "12620"
+   }
+  ]
+ },
+ "version": "1.0",
+ "encoding": "utf-8",
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "P": "13189,12620",
+  "W": "3",
+  "TYPE": "playerRosterStatus",
+  "JSON": "1"
+ }
+}
