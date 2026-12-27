@@ -248,6 +248,71 @@ players = hockey_player_crosswalk([2025, 2026], leagues=["ahl", "echl", "sphl"])
 print(hockey_league_overlap(players, min_games=10))
 ```
 
+### hockey_league_translation {#hockey_league_translation}
+
+`hockey_league_translation(crosswalk: 'pl.DataFrame', league: 'str', season: 'int', *, min_games: 'int' = 20, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Translate every skater's scoring last season into what he should score in another league this season.
+
+The answer is his expected rate if he plays there: his own rate moved to the new league's level, averaged with what
+newcomers usually score there. It does not say whether he will play there, and it does not know his age, his new
+team or his ice time. It is an average over players who did move, and those were chosen by their clubs: a skater
+nobody would have moved should do worse than his number.
+
+It covers the NHL and 18 of the HockeyTech leagues. The PWHL shares no players with the others, and the `"chl"`
+feed holds only the Memorial Cup.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `crosswalk` | `DataFrame` |  | What `hockey_player_crosswalk` returned for a range with `season - 1` in it, as polars. |
+| `league` | `str` |  | League code to translate to, such as `"ahl"` or `"nhl"`. |
+| `season` | `int` |  | Season he would play there, as the year it ends in (2027 is 2026-27); the season before is read. |
+| `min_games` | `int` | `20` | Leave out a season of fewer games in the old league. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per skater and league he played in the season before, other than `league`; most translated points a game first.
+
+| col_name | type | description |
+|---|---|---|
+| `hockey_id` | String | The person: the NHL player id if there is one (nhl:8478402), else the id in the first league he was found in. |
+| `player_name` | String | Name in the feed of the league he played in the season before. |
+| `position_group` | String | F for forwards, D for defensemen. |
+| `season` | Int64 | Season translated to, as the year it ends in. |
+| `to_league` | String | League code translated to. |
+| `from_league` | String | League code he played in the season before. |
+| `games` | Int64 | Regular-season games he played in from_league the season before. |
+| `goals_per_game` | Float64 | His goals a game in from_league. |
+| `assists_per_game` | Float64 | His assists a game in from_league. |
+| `points_per_game` | Float64 | His points a game in from_league. |
+| `translated_goals_per_game` | Float64 | Goals a game expected of him in to_league. |
+| `translated_assists_per_game` | Float64 | Assists a game expected of him in to_league. |
+| `translated_points_per_game` | Float64 | Points a game expected of him in to_league: translated goals plus translated assists. |
+| `past_moves` | Int64 | Moves from from_league to to_league the fit saw; a small number means the comparison runs through other leagues. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `league` is not one of the leagues covered, or `crosswalk` has no such league's season before. |
+
+**Example**
+
+```python
+from sportsdataverse.hockeytech import hockey_league_translation, hockey_player_crosswalk
+players = hockey_player_crosswalk(2026, leagues=["ahl", "ohl", "whl", "qmjhl"])
+nhl = hockey_league_translation(players, "nhl", 2027)
+print(nhl.select("player_name", "from_league", "points_per_game", "translated_points_per_game").head())
+
+# Over a full season
+
+import polars as pl
+nhl.with_columns(points_82=82 * pl.col("translated_points_per_game")).head()
+```
+
 ### hockey_player_crosswalk {#hockey_player_crosswalk}
 
 `hockey_player_crosswalk(seasons: 'int | Iterable[int]', leagues: 'Iterable[str] | None' = None, *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
