@@ -25,14 +25,18 @@ def ref() -> pl.DataFrame:
 
 @pytest.fixture(scope="module")
 def inputs() -> dict[str, pl.DataFrame]:
-    espn = pl.read_csv(FIX / "espn_rows.csv", infer_schema=False).with_columns(pl.col("dob").str.to_date())
+    espn = pl.read_csv(FIX / "espn_rows.csv", infer_schema=False).with_columns(
+        pl.col("espn_athlete_id", "espn_team_id").cast(pl.Int64), pl.col("dob").str.to_date()
+    )
     players = pl.read_csv(FIX / "tm_players.csv", infer_schema=False).with_columns(
         pl.col("player_id", "current_club_id").cast(pl.Int64), pl.col("date_of_birth").str.to_date()
     )
     transfers = pl.read_csv(FIX / "tm_transfers.csv", infer_schema=False).with_columns(
         pl.col("player_id", "to_club_id").cast(pl.Int64), pl.col("transfer_date").str.to_date()
     )
-    team_club = pl.read_csv(FIX / "team_club.csv", infer_schema=False).with_columns(pl.col("club_id").cast(pl.Int64))
+    team_club = pl.read_csv(FIX / "team_club.csv", infer_schema=False).with_columns(
+        pl.col("espn_team_id", "club_id").cast(pl.Int64)
+    )
     return {"espn": espn, "players": players, "transfers": transfers, "team_club": team_club}
 
 
@@ -69,8 +73,8 @@ def test_the_matcher_on_real_rows_reproduces_the_bundled_rows(inputs, xw) -> Non
 def test_a_1_january_date_needs_club_or_nationality(inputs) -> None:
     got = {r["espn_athlete_id"]: r for r in _resolve(inputs).iter_rows(named=True)}
     # two ESPN López born 2006-01-01, one Transfermarkt Eder López (FC Juárez) of that date
-    assert got["259983"]["player_id"] == 1235196 and got["259983"]["match_method"] == "name_jan1_club"  # FC Juárez
-    assert got["397289"]["player_id"] is None  # Espanyol: same name and date, no club or nationality evidence
+    assert got[259983]["player_id"] == 1235196 and got[259983]["match_method"] == "name_jan1_club"  # FC Juárez
+    assert got[397289]["player_id"] is None  # Espanyol: same name and date, no club or nationality evidence
 
 
 def test_the_gate_fails_when_a_player_takes_two_athletes(xw, ref) -> None:
@@ -115,11 +119,11 @@ def test_the_gate_thresholds_are_the_pre_registered_ones() -> None:
 
 def test_ambiguous_and_uncorroborated_athletes_stay_unmatched(inputs) -> None:
     got = {r["espn_athlete_id"]: r for r in _resolve(inputs).iter_rows(named=True)}
-    for athlete in ("334227", "281323", "258855"):  # several same-date same-name players, none with the citizenship
+    for athlete in (334227, 281323, 258855):  # several same-date same-name players, none with the citizenship
         assert got[athlete]["match_method"] == "unmatched", athlete
-    for athlete in ("172836", "324433", "323273"):  # several, two or more with the citizenship: no tie-break
+    for athlete in (172836, 324433, 323273):  # several, two or more with the citizenship: no tie-break
         assert got[athlete]["match_method"] == "unmatched", athlete
-    assert got["242439"]["match_method"] == "unmatched"  # a lone 1 January candidate with no club or nationality
+    assert got[242439]["match_method"] == "unmatched"  # a lone 1 January candidate with no club or nationality
 
 
 def test_a_transfer_into_the_club_corroborates_a_1_january_date(inputs) -> None:
@@ -133,8 +137,8 @@ def test_a_transfer_into_the_club_corroborates_a_1_january_date(inputs) -> None:
         pl.when(pl.col("player_id") == 1235196).then(None).otherwise(pl.col("current_club_id")).alias("current_club_id")
     )
     got = build.resolve(inputs["espn"], players, inputs["team_club"], inputs["transfers"])
-    row = got.filter(pl.col("espn_athlete_id") == "259983").row(0, named=True)
-    assert team == ["17851"] and row["player_id"] == 1235196 and row["match_method"] == "name_jan1_club"
+    row = got.filter(pl.col("espn_athlete_id") == 259983).row(0, named=True)
+    assert team == [17851] and row["player_id"] == 1235196 and row["match_method"] == "name_jan1_club"
     # and with no club, no transfer and no citizenship evidence, the date and name alone are not enough
     stateless = players.with_columns(
         pl.when(pl.col("player_id") == 1235196)
@@ -143,7 +147,7 @@ def test_a_transfer_into_the_club_corroborates_a_1_january_date(inputs) -> None:
         .alias("country_of_citizenship")
     )
     got = build.resolve(inputs["espn"], stateless, inputs["team_club"], inputs["transfers"].head(0))
-    assert got.filter(pl.col("espn_athlete_id") == "259983")["player_id"].to_list() == [None]
+    assert got.filter(pl.col("espn_athlete_id") == 259983)["player_id"].to_list() == [None]
 
 
 def test_espn_frame_on_a_real_roster() -> None:
@@ -155,8 +159,8 @@ def test_espn_frame_on_a_real_roster() -> None:
         Path(__file__).resolve().parents[1] / "fixtures" / "espn" / "soccer" / "eng.1" / "site-v2" / "team_roster.json"
     )
     roster = parse_soccer_team_roster(json.loads(fix.read_text(encoding="utf-8")))
-    frame = build.espn_frame(pl.concat([roster, roster.head(2)]), "349", "eng.1")  # a repeated athlete is kept once
+    frame = build.espn_frame(pl.concat([roster, roster.head(2)]), 349, "eng.1")  # a repeated athlete is kept once
     assert frame["espn_athlete_id"].n_unique() == frame.height == roster["athlete_id"].n_unique()
     assert frame.schema["dob"] == pl.Date and frame["dob"].null_count() < frame.height
     blank = roster.head(1).with_columns(pl.lit("").alias("last_name"))
-    assert build.espn_frame(blank, "349", "eng.1")["espn_last"][0] == roster["display_name"][0]
+    assert build.espn_frame(blank, 349, "eng.1")["espn_last"][0] == roster["display_name"][0]

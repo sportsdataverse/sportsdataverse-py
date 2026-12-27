@@ -280,6 +280,53 @@ def _prepare_oaa_frame(bip: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _score_balls_in_play(
+    bip: pl.DataFrame, *, l2: float, min_fit: int, season_type: str, stacklevel: int
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """One row per ball in play with ``p_catch`` and ``out_gain`` (is_out - p_catch), and the rows the fit used."""
+    # Select the season type by Savant game_type, never by date, and score its
+    # balls in play against a catch model fit on the regular season.
+    f = _prepare_oaa_frame(filter_season_type(bip, season_type))
+    if f.height == 0:
+        return f, f
+    f_fit = f if season_type == "regular" else _prepare_oaa_frame(season_type_fit_frame(bip, season_type))
+
+    # Per-position smooth logistic P(out | trajectory). Expected out probability
+    # is deliberately position-scoped (an infielder's and a center fielder's
+    # catch surfaces are unrelated); the fielder's own outs above that surface
+    # are the OAA signal. For the regular season the fit and scored frames are
+    # the same rows, so each ball's p_catch is its in-sample fitted value.
+    ev_fill = _ev_fill(f_fit)
+    x = _oaa_feature_matrix(f, ev_fill)
+    x_fit = x if f_fit is f else _oaa_feature_matrix(f_fit, ev_fill)
+    y = f["is_out"].to_numpy().astype(float)
+    y_fit = f_fit["is_out"].to_numpy().astype(float)
+    pos = f["position"].to_numpy()
+    pos_fit = f_fit["position"].to_numpy()
+    p_catch: np.ndarray = np.empty(len(y), dtype=float)
+    for pv in np.unique(pos):
+        mask = pos == pv
+        fit_mask = pos_fit == pv
+        if fit_mask.sum() >= min_fit:
+            p_catch[mask] = _predict_catch(x[mask], _fit_catch_params(x_fit[fit_mask], y_fit[fit_mask], l2))
+        elif fit_mask.any():
+            p_catch[mask] = y_fit[fit_mask].mean()
+        else:
+            # Only a postseason can reach this: the position never appears in the fit.
+            warnings.warn(
+                f"season_type={season_type!r}: position {pv} has no regular-season fit rows; "
+                "its fielders are scored against the position's own out rate, so its OAA sums to zero",
+                UserWarning,
+                stacklevel=stacklevel + 1,
+            )
+            p_catch[mask] = y[mask].mean()
+
+    scored = f.with_columns(pl.Series("p_catch", p_catch)).with_columns(
+        (pl.col("is_out") - pl.col("p_catch")).alias("out_gain")
+    )
+    return scored, f_fit
+
+
 def mlb_fielding_oaa(
     bip: pl.DataFrame,
     *,
@@ -375,46 +422,9 @@ def mlb_fielding_oaa(
     if bip.height == 0:
         return empty.to_pandas() if return_as_pandas else empty
 
-    # Select the season type by Savant game_type, never by date, and score its
-    # balls in play against a catch model fit on the regular season.
-    f = _prepare_oaa_frame(filter_season_type(bip, season_type))
-    if f.height == 0:
+    scored, f_fit = _score_balls_in_play(bip, l2=l2, min_fit=min_fit, season_type=season_type, stacklevel=2)
+    if scored.height == 0:
         return empty.to_pandas() if return_as_pandas else empty
-    f_fit = f if season_type == "regular" else _prepare_oaa_frame(season_type_fit_frame(bip, season_type))
-
-    # Per-position smooth logistic P(out | trajectory). Expected out probability
-    # is deliberately position-scoped (an infielder's and a center fielder's
-    # catch surfaces are unrelated); the fielder's own outs above that surface
-    # are the OAA signal. For the regular season the fit and scored frames are
-    # the same rows, so each ball's p_catch is its in-sample fitted value.
-    ev_fill = _ev_fill(f_fit)
-    x = _oaa_feature_matrix(f, ev_fill)
-    x_fit = x if f_fit is f else _oaa_feature_matrix(f_fit, ev_fill)
-    y = f["is_out"].to_numpy().astype(float)
-    y_fit = f_fit["is_out"].to_numpy().astype(float)
-    pos = f["position"].to_numpy()
-    pos_fit = f_fit["position"].to_numpy()
-    p_catch: np.ndarray = np.empty(len(y), dtype=float)
-    for pv in np.unique(pos):
-        mask = pos == pv
-        fit_mask = pos_fit == pv
-        if fit_mask.sum() >= min_fit:
-            p_catch[mask] = _predict_catch(x[mask], _fit_catch_params(x_fit[fit_mask], y_fit[fit_mask], l2))
-        elif fit_mask.any():
-            p_catch[mask] = y_fit[fit_mask].mean()
-        else:
-            # Only a postseason can reach this: the position never appears in the fit.
-            warnings.warn(
-                f"season_type={season_type!r}: position {pv} has no regular-season fit rows; "
-                "its fielders are scored against the position's own out rate, so its OAA sums to zero",
-                UserWarning,
-                stacklevel=2,
-            )
-            p_catch[mask] = y[mask].mean()
-
-    scored = f.with_columns(pl.Series("p_catch", p_catch)).with_columns(
-        (pl.col("is_out") - pl.col("p_catch")).alias("out_gain")
-    )
 
     keys = ["fielder_id", "position"]
     if by_direction:

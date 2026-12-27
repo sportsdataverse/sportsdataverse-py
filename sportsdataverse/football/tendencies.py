@@ -38,8 +38,10 @@ allowed while the group's DEFENSE was on the field):
 * game context (optional, :data:`CONTEXTS`) -- when the plays carry a Boolean
   ``ctx_{c}`` column (``home``, ``away``, ``neutral_site``, ``vs_ranked``,
   ``after_bye``, ``opener``, ``one_score_game``), the split ``c`` plus
-  ``games_{c}`` and, with ``ctx_win``, ``wins_{c}`` / ``win_rate_{c}``. The
-  defense reads ``def_ctx_{c}`` / ``def_ctx_win``: the DEFENDING team's
+  ``games_{c}``, with ``ctx_win`` ``wins_{c}`` / ``win_rate_{c}``, and with
+  ``ctx_tie`` ``ties_{c}``, so losses are ``games - wins - ties``
+  (``win_rate_{c}`` stays wins over games: a tie is not a win). The defense
+  reads ``def_ctx_{c}`` / ``def_ctx_win`` / ``def_ctx_tie``: the DEFENDING team's
   context. An absent column emits nothing; the data-repo wrappers join them.
   A null value is not true. An all-null column is fine when it is Boolean, but
   a ``Null``-dtype column (``pl.lit(None)``) raises ``TypeError``: build
@@ -117,7 +119,7 @@ SPLITS: tuple[str, ...] = (
     "one_score",
 )
 #: game-context splits, each read from an optional Boolean ``ctx_{c}`` input column
-#: (``def_ctx_{c}`` for the defense: the DEFENDING team's context); ``ctx_win`` adds wins
+#: (``def_ctx_{c}`` for the defense: the DEFENDING team's context); ``ctx_win`` adds wins, ``ctx_tie`` ties
 CONTEXTS: tuple[str, ...] = ("home", "away", "neutral_site", "vs_ranked", "after_bye", "opener", "one_score_game")
 
 
@@ -477,9 +479,10 @@ def _offense_counts(df: pl.DataFrame, keys: list[str], ctx: str = "ctx_") -> pl.
             continue
         m = pl.col(f"{ctx}{c}").fill_null(False)
         context += [*_split(c, m), pl.col("game_id").filter(m).n_unique().alias(f"games_{c}")]
-        if f"{ctx}win" in p.columns:
-            won = m & pl.col(f"{ctx}win").fill_null(False)
-            context.append(pl.col("game_id").filter(won).n_unique().alias(f"wins_{c}"))
+        for result, count in (("win", "wins"), ("tie", "ties")):
+            if f"{ctx}{result}" in p.columns:
+                hit = m & pl.col(f"{ctx}{result}").fill_null(False)
+                context.append(pl.col("game_id").filter(hit).n_unique().alias(f"{count}_{c}"))
 
     aggs: list[pl.Expr] = [
         pl.col("game_id").n_unique().alias("games"),
@@ -643,7 +646,7 @@ def tendencies(
             of games / seasons), optionally with extra grouping columns joined
             on (a ``coach`` on the offense side, a ``def_coach`` on the defense)
             and Boolean game-context columns (``ctx_{c}`` / ``def_ctx_{c}``,
-            ``c`` in :data:`CONTEXTS` or ``win``). Pass every play of each game in
+            ``c`` in :data:`CONTEXTS`, ``win`` or ``tie``). Pass every play of each game in
             feed order, not only scrimmage plays: the drive points read the field
             goals, kickoffs and scoreboard rows too.
         league: ``"cfb"`` or ``"nfl"`` -- selects the bundled third-down curve.
@@ -736,7 +739,8 @@ def aggregate_tendencies(frames: list[pl.DataFrame], keys: tuple[str, ...] = ("c
     Returns:
         One row per key with summed counts, ``seasons`` / ``first_season`` /
         ``last_season`` when a ``season`` column was present, and the rates
-        recomputed from the sums. Empty input -> empty frame.
+        recomputed from the sums. A ``ties_*`` sum is null when one of the
+        key's rows has no ties count (that season was built without ``ctx_tie``). Empty input -> empty frame.
 
     Example:
         Careers from per-season coach rows::
@@ -765,6 +769,9 @@ def aggregate_tendencies(frames: list[pl.DataFrame], keys: tuple[str, ...] = ("c
         (
             pl.when(pl.col(c).is_not_null().any()).then(pl.col(c).sum()).otherwise(None).alias(c)
             if c.endswith("third_down_expected")
+            # a season built without ctx_tie has no ties column: its ties are unknown, not 0
+            else pl.when(pl.col(c).is_not_null().all()).then(pl.col(c).sum()).alias(c)
+            if c.startswith(("ties_", "def_ties_"))
             else pl.col(c).sum()
         )
         for c in counts

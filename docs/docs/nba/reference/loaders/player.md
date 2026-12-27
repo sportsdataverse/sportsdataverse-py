@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Player"
 sidebar_label: "Player"
-sidebar_position: 2
+sidebar_position: 3
 description: "NBA dataset loaders — Player — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -44,9 +44,9 @@ Release: [espn_nba_player_boxscores](https://github.com/sportsdataverse/sportsda
 | `points` | Int32 | Points scored. |
 | `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
 | `ejected` | Boolean | TRUE if the player was ejected from the game. |
-| `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
-| `reason` | String | Reason. |
-| `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
+| `did_not_play` | Boolean | True when ESPN lists the player and they did not play; such a row has no minutes. To find who played, check minutes too: up to 300 rows a season (6,600 to 10,900 in 2006 to 2012) are false with no minutes. |
+| `reason` | String | ESPN's reason for not playing, such as an injury. Read it only when did_not_play is true: ESPN writes COACH'S DECISION for nearly every player who did play. Only 2013 on. |
+| `active` | Boolean | True for the players ESPN has on the floor when the game ended, normally five a team. It does not mean active for the game: a player who finished on the bench is false. Nobody is marked before 2002, nor in more than half of the 2002 team-games. |
 | `athlete_jersey` | String | Athlete jersey number. |
 | `athlete_short_name` | String | Athlete short display name. |
 | `athlete_headshot_href` | String | Athlete headshot image URL. |
@@ -71,6 +71,17 @@ Release: [espn_nba_player_boxscores](https://github.com/sportsdataverse/sportsda
 | `opponent_team_color` | String | Opponent team primary color (hex). |
 | `opponent_team_alternate_color` | String | Opponent team alternate color (hex). |
 | `opponent_team_score` | Int32 | Opponent team's score. |
+| `sc_fga` | Int64 | Second-chance field-goal attempts: the offense's attempts after its first offensive rebound of the possession (a missed end-of-period heave left out, as the box leaves it out). |
+| `sc_fgm` | Int64 | Second-chance field goals made. |
+| `sc_fg3a` | Int64 | Second-chance three-point attempts. |
+| `sc_fg3m` | Int64 | Second-chance threes made. |
+| `sc_fta` | Int64 | Second-chance free-throw attempts (the offense's technical free throws in the window included). |
+| `sc_ftm` | Int64 | Second-chance free throws made. |
+| `sc_fg_pts` | Int64 | Second-chance field-goal points: 2 * sc_fgm + sc_fg3m. |
+| `sc_ft_pts` | Int64 | Second-chance free-throw points: sc_ftm. |
+| `sc_pts` | Int64 | The player's second-chance points: sc_fg_pts + sc_ft_pts. |
+| `sc_ast` | Int64 | Second-chance field goals the player assisted (the make's play text names them as the passer). |
+| `sc_fg_pct` | Float64 | sc_fgm / sc_fga; null without an attempt. |
 
 ```python
 load_nba_player_boxscore(seasons=2024)
@@ -280,9 +291,59 @@ The BOBAN (Bayesian Online Box-Augmented Net) columns boban_filtered_skill, boba
 | `boban_filtered_skill_pct` | Float64 | Percentile of boban_filtered_skill_rank, 100 * (n + 1 - rank) / (n + 1) over the n ranked players of the season and season type; null where the rank is. |
 | `boban_projected_rating_pct` | Float64 | Percentile of boban_projected_rating_rank, 100 * (n + 1 - rank) / (n + 1) over the n ranked players of the season and season type; null where the rank is. |
 | `boban_projected_sd_pct` | Float64 | Percentile of boban_projected_sd_rank, 100 * (n + 1 - rank) / (n + 1): high means a more certain projection (a smaller sd), not a larger one; null where the rank is. |
+| `o_box_prior` | Float64 | Offensive box-score prior, points per 100 possessions: the impact a model trained on other seasons expects from the player's box-score profile. Regular Season rows only; null on Playoffs rows and in a season with no box prior model. |
+| `d_box_prior` | Float64 | Defensive box-score prior, points per 100 possessions, positive for a better defender: the impact a model trained on other seasons expects from the player's box-score profile. Regular Season rows only; null on Playoffs rows and in a season with no box prior model. |
+| `box_prior` | Float64 | Box-score prior, points per 100 possessions: o_box_prior + d_box_prior. Regular Season rows only; null on Playoffs rows and in a season with no box prior model. |
+| `o_reml_rapm` | Float64 | Offensive RAPM shrunk toward o_box_prior instead of toward 0, points per 100 possessions. Regular Season rows only; null on Playoffs rows and in a season with no box prior model. |
+| `d_reml_rapm` | Float64 | Defensive RAPM shrunk toward d_box_prior instead of toward 0, points per 100 possessions, positive for a better defender. Regular Season rows only; null on Playoffs rows and in a season with no box prior model. |
+| `reml_rapm` | Float64 | RAPM shrunk toward the box-score prior instead of toward 0, points per 100 possessions: o_reml_rapm + d_reml_rapm. Regular Season rows only; null on Playoffs rows and in a season with no box prior model. |
 
 ```python
 load_nba_player_impact(seasons=2024)
+```
+
+## load_nba_players_from_college
+
+Release: [nba_college_to_pro](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_college_to_pro) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_college_to_pro/nba_players_from_college.parquet`
+
+:::caution[Coverage]
+One season-less file: one row per NBA person, every draft pick from 2003 on plus every undrafted player first seen in the NBA from 2003-04 on, with the ESPN college id where one was found and NBA regular-season totals. ESPN hardly covers college basketball in 2002-03 and 2003-04, so those drafts are mostly unlinked. load_nba_college_seasons has the linked college seasons. The ids are text: cast nba_id to Int64 to join player_id in the nba_stats loaders.
+:::
+
+### Returns {#load_nba_players_from_college-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `nba_id` | String | stats.nba.com player identifier as text; cast it before joining to the nba_stats loaders. |
+| `player_name` | String | Player's full name. |
+| `draft_year` | Int64 | Year of the NBA draft the player was picked in; null if undrafted. |
+| `draft_round` | Int64 | Draft round; null if undrafted. |
+| `overall_pick` | Int64 | Overall draft pick; null if undrafted. |
+| `draft_team` | String | Abbreviation of the team that made the pick; null if undrafted. |
+| `organization` | String | College, club or school the player was drafted from, as the NBA lists it. |
+| `organization_type` | String | Kind of organization, e.g. 'College/University', 'Other Team/Club' or 'High School'. |
+| `country` | String | Player's country as stats.nba.com lists it. |
+| `drafted` | Boolean | True if the player was picked in an NBA draft. |
+| `school` | String | College stats.nba.com lists for the player; null for a player who didn't go to one. |
+| `class_year` | Int64 | Draft year, or for an undrafted player the year before the first NBA season. |
+| `college_espn_id` | String | ESPN college player id as text (espn_id of load_nba_college_seasons); null when not linked. |
+| `college_match` | String | How the college and NBA player were linked: 'espn_id', 'draft_slot', 'name_school', 'name_variant' or 'name_only'; null when not linked. |
+| `first_college_season` | Int64 | First college season found (END year); null when not linked. |
+| `last_college_season` | Int64 | Last college season found (END year); null when not linked. |
+| `college_history_complete` | Boolean | True when the first college season found is 2005-06 or later, so earlier ones can't be missing; null when not linked. |
+| `first_nba_season` | Int64 | First NBA regular season played (END year); null if none. |
+| `last_nba_season` | Int64 | Last NBA regular season played (END year); null if none. |
+| `nba_seasons` | Int64 | NBA regular seasons played, through the last finished one. |
+| `nba_games` | Int64 | NBA regular-season games played. |
+| `nba_minutes` | Float64 | NBA regular-season minutes played. |
+| `nba_war` | Float64 | Wins above replacement summed over the NBA regular seasons, from load_nba_player_impact. |
+| `first4_minutes` | Float64 | NBA regular-season minutes in the four seasons after the class year. |
+| `first4_war` | Float64 | Wins above replacement in the four seasons after the class year. |
+| `best_adj_rapm` | Float64 | Best single-season adjusted plus-minus (adj_rapm of load_nba_player_impact) with at least 1,000 offensive possessions; null without such a season. |
+| `first4_complete` | Boolean | True when all of the four seasons after the class year have been played. Don't train on career totals where it is False. |
+
+```python
+load_nba_players_from_college()
 ```
 
 ## load_nba_player_aliases

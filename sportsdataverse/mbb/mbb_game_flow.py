@@ -140,7 +140,7 @@ _NCAA_EVENT_TYPES = {
     "Second Timeout": "ShortTimeOut",
     "Team Timeout": "ShortTimeOut",
 }
-# the field-goal event types (``mbb_ncaa_game_pbp._FG_TYPES``)
+# the field-goal event types (``mbb_ncaa_pbp_order._FG_TYPES``)
 _NCAA_SHOTS = ("Three Point Jumper", "Two Point Jumper", "Layup", "Dunk", "Hook", "Tip In")
 
 

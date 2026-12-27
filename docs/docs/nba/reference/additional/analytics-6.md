@@ -1,10 +1,246 @@
 ---
-title: "NBA — additional Python functions — Analytics: nba_player–nba_score"
-sidebar_label: "Analytics: nba_player–nba_score"
-sidebar_position: 23
-description: "NBA — additional Python functions — Analytics: nba_player–nba_score — function reference in sdv-py, the SportsDataverse Python package."
+title: "NBA — additional Python functions — Analytics: nba_player–nba_pregame"
+sidebar_label: "Analytics: nba_player–nba_pregame"
+sidebar_position: 25
+description: "NBA — additional Python functions — Analytics: nba_player–nba_pregame — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: nba_player–nba_score
+# NBA — additional Python functions — Analytics: nba_player–nba_pregame
+
+### nba_player_season_ranks {#nba_player_season_ranks}
+
+`nba_player_season_ranks(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+NBA player leaderboards: per-game, per-36 and shooting rates ranked over a minutes minimum.
+
+One row per player over every regular-season game (All-Star weekend and the NBA Cup final are left out),
+from ESPN's player box. A player is `qualified` with a quarter of the 48 minutes a game of a
+full team-season to date (`min_minutes`: 984 minutes in a finished 82-game season). Only
+qualified players are ranked, and each rate also needs its own sample: the games, minutes or attempts at
+which it is half signal on odd / even games. `fg3_pct` never reaches that within a season, so it
+is given without a rank.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (2026 is 2025-26). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(season, athlete_id)` (the ESPN id): `team_id` (the last game's team), `games`, `minutes`, `min_minutes`, `qualified`, then per game (`_pg`) minutes, points, rebounds, assists, steals, blocks, turnovers and threes made, the same per 36 minutes (`_per36`), `fg_pct` / `fg3_pct` / `ft_pct` / `efg_pct` / `ts_pct` as fractions and `usg_pct` in percent, each with `_n` (its games, minutes or attempts), `_rank` (1 is best; fewest for turnovers) and `_pct`. A season without a release returns that schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `athlete_id` | Int64 | ESPN athlete id of the player, the join key to the player box score. |
+| `team_id` | Int64 | ESPN team id of the player's last game of the season (a traded player has one row). |
+| `games` | Int64 | Games played (the pros' regular season, every college game). |
+| `minutes` | Float64 | Minutes played in those games. |
+| `min_minutes` | Float64 | Minutes a player needs to be ranked: 0.25 x the minutes of a game without overtime (48 NBA, 40 elsewhere) x the typical team's games so far. |
+| `qualified` | Boolean | True when minutes reach min_minutes; no other player has a rank. |
+| `min_pg` | Float64 | Minutes per game played. |
+| `min_pg_n` | Int64 | Games behind min_pg. |
+| `min_pg_rank` | Float64 | Rank of min_pg in the league-season (1 best, average ties) among qualified players whose min_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `min_pg_pct` | Float64 | Percentile of min_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `pts_pg` | Float64 | Points per game played. |
+| `pts_pg_n` | Int64 | Games behind pts_pg. |
+| `pts_pg_rank` | Float64 | Rank of pts_pg in the league-season (1 best, average ties) among qualified players whose pts_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `pts_pg_pct` | Float64 | Percentile of pts_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `reb_pg` | Float64 | Rebounds per game played. |
+| `reb_pg_n` | Int64 | Games behind reb_pg. |
+| `reb_pg_rank` | Float64 | Rank of reb_pg in the league-season (1 best, average ties) among qualified players whose reb_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `reb_pg_pct` | Float64 | Percentile of reb_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `ast_pg` | Float64 | Assists per game played. |
+| `ast_pg_n` | Int64 | Games behind ast_pg. |
+| `ast_pg_rank` | Float64 | Rank of ast_pg in the league-season (1 best, average ties) among qualified players whose ast_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `ast_pg_pct` | Float64 | Percentile of ast_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `stl_pg` | Float64 | Steals per game played. |
+| `stl_pg_n` | Int64 | Games behind stl_pg. |
+| `stl_pg_rank` | Float64 | Rank of stl_pg in the league-season (1 best, average ties) among qualified players whose stl_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `stl_pg_pct` | Float64 | Percentile of stl_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `blk_pg` | Float64 | Blocks per game played. |
+| `blk_pg_n` | Int64 | Games behind blk_pg. |
+| `blk_pg_rank` | Float64 | Rank of blk_pg in the league-season (1 best, average ties) among qualified players whose blk_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `blk_pg_pct` | Float64 | Percentile of blk_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `tov_pg` | Float64 | Turnovers per game played. |
+| `tov_pg_n` | Int64 | Games behind tov_pg. |
+| `tov_pg_rank` | Float64 | Rank of tov_pg in the league-season (fewest first, average ties) among qualified players whose tov_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `tov_pg_pct` | Float64 | Percentile of tov_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `fg3m_pg` | Float64 | Three-pointers made per game played. |
+| `fg3m_pg_n` | Int64 | Games behind fg3m_pg. |
+| `fg3m_pg_rank` | Float64 | Rank of fg3m_pg in the league-season (1 best, average ties) among qualified players whose fg3m_pg_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `fg3m_pg_pct` | Float64 | Percentile of fg3m_pg among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `pts_per36` | Float64 | Points per 36 minutes. |
+| `pts_per36_n` | Int64 | Minutes behind pts_per36. |
+| `pts_per36_rank` | Float64 | Rank of pts_per36 in the league-season (1 best, average ties) among qualified players whose pts_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `pts_per36_pct` | Float64 | Percentile of pts_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `reb_per36` | Float64 | Rebounds per 36 minutes. |
+| `reb_per36_n` | Int64 | Minutes behind reb_per36. |
+| `reb_per36_rank` | Float64 | Rank of reb_per36 in the league-season (1 best, average ties) among qualified players whose reb_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `reb_per36_pct` | Float64 | Percentile of reb_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `ast_per36` | Float64 | Assists per 36 minutes. |
+| `ast_per36_n` | Int64 | Minutes behind ast_per36. |
+| `ast_per36_rank` | Float64 | Rank of ast_per36 in the league-season (1 best, average ties) among qualified players whose ast_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `ast_per36_pct` | Float64 | Percentile of ast_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `stl_per36` | Float64 | Steals per 36 minutes. |
+| `stl_per36_n` | Int64 | Minutes behind stl_per36. |
+| `stl_per36_rank` | Float64 | Rank of stl_per36 in the league-season (1 best, average ties) among qualified players whose stl_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `stl_per36_pct` | Float64 | Percentile of stl_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `blk_per36` | Float64 | Blocks per 36 minutes. |
+| `blk_per36_n` | Int64 | Minutes behind blk_per36. |
+| `blk_per36_rank` | Float64 | Rank of blk_per36 in the league-season (1 best, average ties) among qualified players whose blk_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `blk_per36_pct` | Float64 | Percentile of blk_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `tov_per36` | Float64 | Turnovers per 36 minutes. |
+| `tov_per36_n` | Int64 | Minutes behind tov_per36. |
+| `tov_per36_rank` | Float64 | Rank of tov_per36 in the league-season (fewest first, average ties) among qualified players whose tov_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `tov_per36_pct` | Float64 | Percentile of tov_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `fg3m_per36` | Float64 | Three-pointers made per 36 minutes. |
+| `fg3m_per36_n` | Int64 | Minutes behind fg3m_per36. |
+| `fg3m_per36_rank` | Float64 | Rank of fg3m_per36 in the league-season (1 best, average ties) among qualified players whose fg3m_per36_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `fg3m_per36_pct` | Float64 | Percentile of fg3m_per36 among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `fg_pct` | Float64 | Field goal percentage as a fraction: FGM / FGA. |
+| `fg_pct_n` | Int64 | Field goal attempts behind fg_pct. |
+| `fg_pct_rank` | Float64 | Rank of fg_pct in the league-season (1 best, average ties) among qualified players whose fg_pct_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `fg_pct_pct` | Float64 | Percentile of fg_pct among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `fg3_pct` | Float64 | Three-point percentage as a fraction: 3PM / 3PA. |
+| `fg3_pct_n` | Int64 | Three-point attempts behind fg3_pct. |
+| `fg3_pct_rank` | Float64 | Always null: three-point percentage is mostly noise over one season, so it is not ranked. |
+| `fg3_pct_pct` | Float64 | Always null, as fg3_pct_rank. |
+| `ft_pct` | Float64 | Free throw percentage as a fraction: FTM / FTA. |
+| `ft_pct_n` | Int64 | Free throw attempts behind ft_pct. |
+| `ft_pct_rank` | Float64 | Rank of ft_pct in the league-season (1 best, average ties) among qualified players whose ft_pct_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `ft_pct_pct` | Float64 | Percentile of ft_pct among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `efg_pct` | Float64 | Effective field goal percentage as a fraction: (FGM + 0.5 x 3PM) / FGA. |
+| `efg_pct_n` | Int64 | Field goal attempts behind efg_pct. |
+| `efg_pct_rank` | Float64 | Rank of efg_pct in the league-season (1 best, average ties) among qualified players whose efg_pct_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `efg_pct_pct` | Float64 | Percentile of efg_pct among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `ts_pct` | Float64 | True shooting percentage as a fraction: points / (2 x (FGA + 0.44 x FTA)). |
+| `ts_pct_n` | Int64 | True shooting attempts (FGA + 0.44 x FTA) behind ts_pct. |
+| `ts_pct_rank` | Float64 | Rank of ts_pct in the league-season (1 best, average ties) among qualified players whose ts_pct_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `ts_pct_pct` | Float64 | Percentile of ts_pct among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+| `usg_pct` | Float64 | Season usage in percent: 100 x sum(uses) / sum(minutes x team uses / (team minutes / 5)), uses = FGA + 0.44 FTA + TOV. |
+| `usg_pct_n` | Int64 | Minutes of the games with a usage behind usg_pct. |
+| `usg_pct_rank` | Float64 | Rank of usg_pct in the league-season (1 best, average ties) among qualified players whose usg_pct_n reaches its gate (split-half r = 0.5); null otherwise or with fewer than 10 ranked. |
+| `usg_pct_pct` | Float64 | Percentile of usg_pct among the ranked players, 100 (n + 1 - rank) / (n + 1). |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_player_box_expected import nba_player_season_ranks
+ranks = nba_player_season_ranks(2026)
+ranks.sort("pts_pg_rank").select("athlete_id", "games", "pts_pg", "pts_pg_rank").head(10)
+```
+
+### nba_player_shot_zones {#nba_player_shot_zones}
+
+`nba_player_shot_zones(seasons: 'int | list[int]', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3.
+
+One row per player, team and season over the regular season (a traded player has a row per
+team). Zones and the unlocated attempts are as in the module docstring.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). The WNBA season is its calendar year. |
+| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(season, team_id, player_id)` (stats.nba.com ids, Int64) with `player_name`, `games`, `fga`, `fgm`, `unlocated_fga` and, for each zone `z` (`rim`, `mid`, `corner_3`, `above_break_3`), `{z}_fga`, `{z}_fgm`, `{z}_ast` (assisted makes), `{z}_fg_pct`, `{z}_freq` (share of the located attempts) and `{z}_ast_pct` (share of the makes assisted). The four `{z}_fga` plus `unlocated_fga` add up to `fga`. Every rate has `<m>_n` (its denominator), `<m>_rank` (1 = highest) and `<m>_pct` (the Weibull percentile), ranked within the season among players whose `<m>_n` reaches the rate's gate and null under ten players. Empty input returns that schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
+| `team_id` | Int64 | stats.nba.com team id. |
+| `player_id` | Int64 | stats.nba.com player (person) id. |
+| `player_name` | String | Player name as the shots release spells it. |
+| `games` | Int64 | The player's regular-season games with at least one field-goal attempt for this team. |
+| `fga` | Int64 | Field-goal attempts by the player (regular-season games). |
+| `fgm` | Int64 | Field goals made by the player. |
+| `unlocated_fga` | Int64 | Attempts by the player with no real location (the WNBA's 1997-2010 hoop-center placeholders; 0 elsewhere): counted in fga, in no zone. |
+| `rim_fga` | Int64 | Attempts by the player at the rim (the restricted area: shot_distance under 4 ft). |
+| `rim_fgm` | Int64 | Makes by the player at the rim (the restricted area: shot_distance under 4 ft). |
+| `rim_ast` | Int64 | Assisted makes by the player at the rim (the restricted area: shot_distance under 4 ft). |
+| `mid_fga` | Int64 | Attempts by the player in the mid zone (every other two: the paint outside the restricted area and the mid-range). |
+| `mid_fgm` | Int64 | Makes by the player in the mid zone (every other two: the paint outside the restricted area and the mid-range). |
+| `mid_ast` | Int64 | Assisted makes by the player in the mid zone (every other two: the paint outside the restricted area and the mid-range). |
+| `corner_3_fga` | Int64 | Attempts by the player from the corner (a three from the baseline band, y_legacy <= 87.5, below the break). |
+| `corner_3_fgm` | Int64 | Makes by the player from the corner (a three from the baseline band, y_legacy <= 87.5, below the break). |
+| `corner_3_ast` | Int64 | Assisted makes by the player from the corner (a three from the baseline band, y_legacy <= 87.5, below the break). |
+| `above_break_3_fga` | Int64 | Attempts by the player from above the break (every other three). |
+| `above_break_3_fgm` | Int64 | Makes by the player from above the break (every other three). |
+| `above_break_3_ast` | Int64 | Assisted makes by the player from above the break (every other three). |
+| `rim_fg_pct` | Float64 | rim_fgm / rim_fga; null with no attempt. |
+| `rim_freq` | Float64 | rim_fga / (fga - unlocated_fga): the zone's share of the located attempts (the four zones add up to 1); null with none. |
+| `rim_ast_pct` | Float64 | Share of rim_fgm that were assisted, over the makes (every make's assist is in its description); null with none. |
+| `mid_fg_pct` | Float64 | mid_fgm / mid_fga; null with no attempt. |
+| `mid_freq` | Float64 | mid_fga / (fga - unlocated_fga): the zone's share of the located attempts (the four zones add up to 1); null with none. |
+| `mid_ast_pct` | Float64 | Share of mid_fgm that were assisted, over the makes (every make's assist is in its description); null with none. |
+| `corner_3_fg_pct` | Float64 | corner_3_fgm / corner_3_fga; null with no attempt. |
+| `corner_3_freq` | Float64 | corner_3_fga / (fga - unlocated_fga): the zone's share of the located attempts (the four zones add up to 1); null with none. |
+| `corner_3_ast_pct` | Float64 | Share of corner_3_fgm that were assisted, over the makes (every make's assist is in its description); null with none. |
+| `above_break_3_fg_pct` | Float64 | above_break_3_fgm / above_break_3_fga; null with no attempt. |
+| `above_break_3_freq` | Float64 | above_break_3_fga / (fga - unlocated_fga): the zone's share of the located attempts (the four zones add up to 1); null with none. |
+| `above_break_3_ast_pct` | Float64 | Share of above_break_3_fgm that were assisted, over the makes (every make's assist is in its description); null with none. |
+| `rim_fg_pct_n` | Int64 | Sample size of rim_fg_pct: rim_fga. |
+| `rim_freq_n` | Int64 | Sample size of rim_freq: located attempts (fga - unlocated_fga). |
+| `rim_ast_pct_n` | Int64 | Sample size of rim_ast_pct: makes in the zone. |
+| `mid_fg_pct_n` | Int64 | Sample size of mid_fg_pct: mid_fga. |
+| `mid_freq_n` | Int64 | Sample size of mid_freq: located attempts (fga - unlocated_fga). |
+| `mid_ast_pct_n` | Int64 | Sample size of mid_ast_pct: makes in the zone. |
+| `corner_3_fg_pct_n` | Int64 | Sample size of corner_3_fg_pct: corner_3_fga. |
+| `corner_3_freq_n` | Int64 | Sample size of corner_3_freq: located attempts (fga - unlocated_fga). |
+| `corner_3_ast_pct_n` | Int64 | Sample size of corner_3_ast_pct: makes in the zone. |
+| `above_break_3_fg_pct_n` | Int64 | Sample size of above_break_3_fg_pct: above_break_3_fga. |
+| `above_break_3_freq_n` | Int64 | Sample size of above_break_3_freq: located attempts (fga - unlocated_fga). |
+| `above_break_3_ast_pct_n` | Int64 | Sample size of above_break_3_ast_pct: makes in the zone. |
+| `rim_fg_pct_rank` | Float64 | Rank of rim_fg_pct within the season (the highest ranks 1; ties average), among players whose rim_fg_pct_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `rim_freq_rank` | Float64 | Rank of rim_freq within the season (the highest ranks 1; ties average), among players whose rim_freq_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `rim_ast_pct_rank` | Float64 | Rank of rim_ast_pct within the season (the highest ranks 1; ties average), among players whose rim_ast_pct_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `mid_fg_pct_rank` | Float64 | Rank of mid_fg_pct within the season (the highest ranks 1; ties average), among players whose mid_fg_pct_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `mid_freq_rank` | Float64 | Rank of mid_freq within the season (the highest ranks 1; ties average), among players whose mid_freq_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `mid_ast_pct_rank` | Float64 | Rank of mid_ast_pct within the season (the highest ranks 1; ties average), among players whose mid_ast_pct_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `corner_3_fg_pct_rank` | Float64 | Rank of corner_3_fg_pct within the season (the highest ranks 1; ties average), among players whose corner_3_fg_pct_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `corner_3_freq_rank` | Float64 | Rank of corner_3_freq within the season (the highest ranks 1; ties average), among players whose corner_3_freq_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `corner_3_ast_pct_rank` | Float64 | Rank of corner_3_ast_pct within the season (the highest ranks 1; ties average), among players whose corner_3_ast_pct_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `above_break_3_fg_pct_rank` | Float64 | Rank of above_break_3_fg_pct within the season (the highest ranks 1; ties average), among players whose above_break_3_fg_pct_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `above_break_3_freq_rank` | Float64 | Rank of above_break_3_freq within the season (the highest ranks 1; ties average), among players whose above_break_3_freq_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `above_break_3_ast_pct_rank` | Float64 | Rank of above_break_3_ast_pct within the season (the highest ranks 1; ties average), among players whose above_break_3_ast_pct_n reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or with fewer than ten players ranked. |
+| `rim_fg_pct_pct` | Float64 | Percentile of rim_fg_pct within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+| `rim_freq_pct` | Float64 | Percentile of rim_freq within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+| `rim_ast_pct_pct` | Float64 | Percentile of rim_ast_pct within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+| `mid_fg_pct_pct` | Float64 | Percentile of mid_fg_pct within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+| `mid_freq_pct` | Float64 | Percentile of mid_freq within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+| `mid_ast_pct_pct` | Float64 | Percentile of mid_ast_pct within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+| `corner_3_fg_pct_pct` | Float64 | Percentile of corner_3_fg_pct within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+| `corner_3_freq_pct` | Float64 | Percentile of corner_3_freq within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+| `corner_3_ast_pct_pct` | Float64 | Percentile of corner_3_ast_pct within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+| `above_break_3_fg_pct_pct` | Float64 | Percentile of above_break_3_fg_pct within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+| `above_break_3_freq_pct` | Float64 | Percentile of above_break_3_freq within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+| `above_break_3_ast_pct_pct` | Float64 | Percentile of above_break_3_ast_pct within the season among the same ranked rows: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null when the rank is null. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league_id` is not `"00"` or `"10"` (checked before any data is loaded). |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_shot_zone_profiles import nba_player_shot_zones
+zones = nba_player_shot_zones(2025)
+zones.sort("corner_3_fga", descending=True).select("player_name", "corner_3_fga", "corner_3_fg_pct").head()
+
+# WNBA via ``league_id``
+
+wnba = nba_player_shot_zones(2025, league_id="10")
+```
 
 ### nba_player_war {#nba_player_war}
 
@@ -562,311 +798,4 @@ out.select("game_id", "game_date", "exp_home_margin", "rated_home_prob").head()
 # WNBA
 
 nba_pregame_projections(2025, league_id="10")
-```
-
-### nba_rated_priors {#nba_rated_priors}
-
-`nba_rated_priors(season: 'int', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Rated pregame home win probability for every ESPN game of a season, as of each game's date.
-
-The in-game win-probability prior when a game has no betting line
-(`~sportsdataverse.nba.nba_game_page.home_prior`'s `rated_home_prob`); see the module
-docstring for the model and the as-of boundary.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `int` |  | The season, named by the year it ends (`2026` is 2025-26); the WNBA season is its calendar year. |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per game of the season in the ESPN schedule release (scheduled games included; a row the release labels with another season is dropped): `season`, `game_id`, `game_date`, `home_team_id`, `away_team_id` (ESPN ids, Int32, as in the pbp release), `neutral_site`, `stats_game_id`, the two teams' adjusted net ratings before the game (`home_adj_net_rtg`, `away_adj_net_rtg`, per 100), the home term `hfa` (per 100, applied to both offenses), `exp_home_margin` (points) and `rated_home_prob`. The last six are null for a game with no stats.nba.com match (All-Star games and the WNBA Commissioner's Cup final).
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | Int32 | ESPN game id (Int32, as in the pbp release). |
-| `game_date` | Date | Game date (ESPN schedule); the ratings use the games dated strictly before it. |
-| `home_team_id` | Int64 | ESPN home team id. |
-| `away_team_id` | Int64 | ESPN away team id. |
-| `neutral_site` | Boolean | ESPN's neutral-site flag; a neutral game gets no home term. |
-| `stats_game_id` | String | The stats.nba.com / stats.wnba.com game id matched on date and team names; null for a game with no match (All-Star games). |
-| `home_adj_net_rtg` | Float64 | Home team's adjusted net rating before the game, points per 100 over an average opponent on a neutral court (the season sim's as-of possession ridge, shrunk toward last season's regressed rating). |
-| `away_adj_net_rtg` | Float64 | Away team's adjusted net rating before the game, points per 100, on the same basis. |
-| `hfa` | Float64 | The as-of ridge's home term, points per 100 for the home offense over a neutral court (applied to both offenses). |
-| `exp_home_margin` | Float64 | Expected home margin in points: (home_adj_net_rtg - away_adj_net_rtg + 2 * hfa) * possessions per game / 100, without the home term at a neutral site. |
-| `rated_home_prob` | Float64 | Rated pregame home win probability: Phi(exp_home_margin / margin_sd) with the season sim's probit scale. Pass it to score_win_prob / game_page_tables as rated_home_prob to make it the prior of a game with no line; without it that game gets home-court advantage (0.5 at a neutral site). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not `"00"` or `"10"`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_rated_prior import nba_rated_priors
-priors = nba_rated_priors(2026)
-priors.select("game_id", "game_date", "exp_home_margin", "rated_home_prob").head()
-
-# WNBA
-
-nba_rated_priors(2025, league_id="10")
-```
-
-### nba_ratings_panel {#nba_ratings_panel}
-
-`nba_ratings_panel(model: 'AnyModel', possessions: 'pl.DataFrame', dates: 'Optional[Sequence[datetime.date]]' = None, *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Player-ratings-through-date long panel: one row per (player_id, date).
-
-Refit-per-checkpoint (v1; no warm-start incrementality) — each date's row
-calls `ratings_as_of` independently, so the panel is leakage-free by
-construction: a possession dated after a given checkpoint can never affect
-that checkpoint's row, no matter what other dates are also being computed
-or what future rows exist in `possessions`. Cost is a full refit per
-checkpoint date; for a season's sparse RAPM-family design this is seconds
-per date, not minutes — acceptable for a nightly/daily cadence but not for
-live in-game updating (out of scope; see spec non-goals).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `model` | `AnyModel` |  | A harness model conforming to `nba_model_validation.AnyModel`. |
-| `possessions` | `DataFrame` |  | A possession+lineup frame with a `game_date` (`pl.Date`) column (as emitted by `compile_nba_season`). |
-| `dates` | `Optional[Sequence[date]]` | `None` | Checkpoint dates to compute. `None` (default) uses every distinct `game_date` present in `possessions`, sorted ascending — a rating for every game day, matching what EPM/LEBRON publish nightly. Duplicates are deduped; input order does not matter (the output is always sorted by date). |
-| `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
-
-**Returns**
-
-Long frame with `RATINGS_PANEL_SCHEMA` columns (`player_id`, `date`, `o_rating`, `d_rating`, `rating`). Zero-row (that schema) when `possessions` is empty or no date yields any players.
-
-No returns table is published for this function: no capture: its possessions input needs a game_date column, and neither nba_possessions nor the released possessions carry one.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `possessions` (non-empty) lacks a `game_date` column. |
-
-**Example**
-
-```python
-import datetime
-from sportsdataverse.nba.nba_model_validation import RidgeRapmModel
-from sportsdataverse.nba.nba_ratings_panel import nba_ratings_panel
-
-checkpoints = [datetime.date(2023, 11, 1), datetime.date(2023, 12, 1)]
-panel = nba_ratings_panel(RidgeRapmModel(), season_poss, dates=checkpoints)
-print(panel.filter(pl.col("player_id") == 201939).sort("date"))
-
-# Every game day, no explicit grid
-
-panel = nba_ratings_panel(RidgeRapmModel(), season_poss)
-```
-
-### nba_raw_store_season_frame {#nba_raw_store_season_frame}
-
-`nba_raw_store_season_frame(endpoint: 'str', season: 'int', variant: 'Optional[str]' = None, *, result_set: 'Optional[str]' = None, raw_store_dir: 'RawStoreDir' = None) -> "Optional['pl.DataFrame']"`
-
-Read a committed SEASON-LEVEL capture from the raw store, parsed to a frame.
-
-The per-game half of the store is served by the read-through per-game path;
-this is the season-keyed half (`leaguegamelog`, `playerindex`,
-`leaguedashplayerbiostats`, ...) that the `-raw` scraper writes as
-
-* `{endpoint}/{season}/{variant}.json` -- parameterized captures, where
-  *variant* is the slugified parameter sweep (e.g. `"regular-season"`,
-  `"regular-season_totals"`), and
-* `{endpoint}/{season}.json` -- unparameterized captures (e.g.
-  `playerindex`), i.e. `variant=None`.
-
-Roots may be a local checkout or an `http(s)://` base (the raw repo served
-over raw.githubusercontent / a CDN), so a consumer -- notably the
-`hoopR-nba-stats-data` model producer -- runs clone-free in CI against the
-same committed tree the per-game compile reads.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `endpoint` | `str` |  | stats.nba.com endpoint slug (the store subdirectory). |
-| `season` | `int` |  | Season **END** year (2024 = 2023-24) -- the key both halves of the store are filed under. |
-| `variant` | `Optional[str]` | `None` | Capture variant slug, or `None` for an unparameterized capture. |
-| `result_set` | `Optional[str]` | `None` | Named result set to return when the payload carries several; defaults to the first frame that parses. |
-| `raw_store_dir` | `RawStoreDir` | `None` | Store root spec (dir or URL base) or per-endpoint mapping; `None` falls back to the env vars, `""` disables. |
-
-**Returns**
-
-The parsed `polars.DataFrame`, or `None` when the store is unset, the capture is absent, or the payload carries no usable frame -- so a caller can cleanly fall back to a live fetch.
-
-| col_name | type | description |
-|---|---|---|
-| `season_id` | String | Unique season identifier. |
-| `team_id` | Int64 | Unique team identifier. |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `game_id` | String | Unique game identifier. |
-| `game_date` | String | Game date (YYYY-MM-DD). |
-| `matchup` | String | Matchup. |
-| `wl` | String | Wl. |
-| `min` | Int64 | Minutes played. |
-| `fgm` | Int64 | Field goals made. |
-| `fga` | Int64 | Field goal attempts. |
-| `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `fg3_m` | Int64 | Three-point field goals made. |
-| `fg3_a` | Int64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 | Three-point field goal percentage (0-1). |
-| `ftm` | Int64 | Free throws made. |
-| `fta` | Int64 | Free throw attempts. |
-| `ft_pct` | Float64 | Free throw percentage (0-1). |
-| `oreb` | Int64 | Offensive rebounds. |
-| `dreb` | Int64 | Defensive rebounds. |
-| `reb` | Int64 | Rebounds per game. |
-| `ast` | Int64 | Assists. |
-| `stl` | Int64 | Steals. |
-| `blk` | Int64 | Blocks. |
-| `tov` | Int64 | Turnovers. |
-| `pf` | Int64 | Personal fouls. |
-| `pts` | Int64 | Points scored. |
-| `plus_minus` | Int64 | Plus/minus point differential while on court. |
-| `video_available` | Int64 | Video available. |
-
-**Example**
-
-```python
-from sportsdataverse.nba import nba_raw_store_season_frame
-base = "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-raw/main/nba_stats/json"
-logs = nba_raw_store_season_frame("leaguegamelog", 2024, "regular-season", raw_store_dir=base)
-
-# Fall back to a live fetch when the capture is absent
-
-frame = nba_raw_store_season_frame("playerindex", 2024, raw_store_dir=base)
-positions = frame if frame is not None else nba_stats_playerindex(season="2023-24")
-```
-
-### nba_referee_assignments {#nba_referee_assignments}
-
-`nba_referee_assignments(date: 'str | _dt.date', *, league: 'str' = 'nba', raw: 'bool' = False, return_as_pandas: 'bool' = False, proxy: 'dict | None' = None) -> 'dict[str, Any]'`
-
-Fetch and parse NBA referee assignments for a given date from official.nba.com.
-
-Retrieves one league's referee crew assignments and replay-center officials for a
-date: NBA, G-League or WNBA, picked by `league` (`raw=True` returns all three
-leagues' blocks). The `crew_position` column (1–4) represents the feed's slot
-order; slot 1 is inferred to be the crew chief. The `season` column converts
-from the feed's format to an END year: START+1 for NBA/G-League
-(two-calendar-year seasons) and START unchanged for WNBA.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `date` | `str \| date` |  | The date to fetch assignments for (str in "YYYY-MM-DD" format or datetime.date). |
-| `league` | `str` | `'nba'` | The league to extract ("nba", "gl", or "wnba"). Defaults to "nba". |
-| `raw` | `bool` | `False` | If True, return the raw JSON payload (dict) with all three leagues instead of parsed DataFrames. |
-| `return_as_pandas` | `bool` | `False` | If True, return pandas DataFrames instead of polars. |
-| `proxy` | `dict \| None` | `None` | Optional proxy dict passed through to the HTTP layer. |
-
-**Returns**
-
-If `raw=True`, the raw JSON dict with keys "nba", "gl", "wnba". Otherwise, a dict with keys `"officials"` and `"replay_center"` mapping to DataFrames as documented in `parse_nba_referee_assignments`.
-
-| col_name | type | description |
-|---|---|---|
-| `officials.league` | String | League the assignment belongs to: nba, gl (G League), or wnba. |
-| `officials.game_id` | String | 10-digit game id (zero-padded) for the assigned game. |
-| `officials.game_date` | Date | Game date parsed from the feed's MM/DD/YYYY format. |
-| `officials.season` | Int64 | Season end year, converted from the feed's <season-type digit><start year> code: start year + 1 for NBA/G League's two-calendar-year seasons, start year unchanged for WNBA's single-year seasons. |
-| `officials.season_type` | String | Season type decoded from the feed's season code first digit: preseason, regular, all-star, playoffs, play-in, or nba-cup-final. |
-| `officials.game_code` | String | League game code in YYYYMMDD/AWYHOM format, matching the away and home team abbreviations. |
-| `officials.home_team_id` | Int64 | 10-digit team id of the home team. |
-| `officials.home_team_abbr` | String | Three-letter abbreviation of the home team. |
-| `officials.away_team_id` | Int64 | 10-digit team id of the away team. |
-| `officials.away_team_abbr` | String | Three-letter abbreviation of the away team. |
-| `officials.crew_position` | Int64 | Feed's official slot order (1-4); slot 1 is inferred to be the crew chief since the API does not label roles. |
-| `officials.official_id` | Int64 | Numeric official id from the feed (source field official{n}_code); expected to match stats.nba.com's OFFICIAL_ID. |
-| `officials.official_name` | String | Official's display name for this crew slot. |
-| `officials.jersey_num` | String | Official's jersey number as a string, from the feed's official{n}_JNum field. |
-| `replay_center.league` | String | League the replay-center staffing belongs to: nba, gl, or wnba. |
-| `replay_center.game_date` | Date | Date the replay-center official worked; a date-level staffing record, not tied to one game. |
-| `replay_center.official_id` | Int64 | Numeric replay-center official id from the feed. |
-| `replay_center.official_name` | String | Replay-center official's display name for that date. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If league is not "nba", "gl", or "wnba", or date is not a valid "YYYY-MM-DD" date (checked before any request). |
-| `NoDataError` | Official.nba.com answered 404, or 403 with S3's `AccessDenied` body. A date without games is not this: it comes back as a 200 with empty `rows` (see the Note). |
-| `AssetFetchError` | The fetch failed (network error, rate limit, or Akamai WAF block), the 200 body is not a JSON object, or the league's `Table`/`Table1` rows are missing or malformed (a `Table` row without a 10-digit `game_id`, or a `Table1` row without a `replaycenter_official` name, included). With `raw=True` all three leagues are checked, since the whole payload is returned. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_officiating import nba_referee_assignments
-result = nba_referee_assignments("2026-06-13")
-officials = result["officials"]
-print(f"Found {officials.height} official slots")
-
-# Fetch WNBA assignments for the same date
-
-result = nba_referee_assignments("2026-06-13", league="wnba")
-wnba_officials = result["officials"]
-```
-
-### nba_score_rows {#nba_score_rows}
-
-`nba_score_rows(pbp: 'pl.DataFrame', schedule: 'pl.DataFrame', *, league_id: 'str' = '00', season_type: 'str' = 'regular-season') -> 'pl.DataFrame'`
-
-Map the stats.nba.com play-by-play onto the game-flow score rows.
-
-Keeps the completed games of `schedule` whose `season_type` matches.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows (`game_id`, `order_index`, `period`, `seconds_remaining`, `event_type`, `team_id`, `shot_value`, `score_home`, `score_away`, `season`). |
-| `schedule` | `DataFrame` |  | `load_nba_stats_schedules` / `load_wnba_stats_schedules` rows (`game_id`, `season_type`, `home_team_id`, `away_team_id`, `home_pts`). |
-| `league_id` | `str` | `'00'` | `"00"` NBA (12-minute quarters) or `"10"` WNBA (10-minute quarters). |
-| `season_type` | `str` | `'regular-season'` | The schedule `season_type` to keep (see `~sportsdataverse.nba.nba_team_season_rates.nba_possession_rate_rows`). |
-
-**Returns**
-
-Rows in `~sportsdataverse._common.game_flow.SCORE_ROWS_SCHEMA`, without `home_wp`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
-| `order` | Int64 | The play's position in its game (the pbp order_index, or the release row order for college). |
-| `home_team_id` | Int64 | The home team's id (stats.nba.com, or the ESPN team id for college; null for a non-D1 host). |
-| `away_team_id` | Int64 | The away team's id (stats.nba.com, or the ESPN team id for college; null for a non-D1 visitor). |
-| `neutral_site` | Boolean | True for a neutral-site game (no home-court prior); always False in the NBA / WNBA stats schedule, which carries no venue. |
-| `elapsed` | Float64 | Game-clock seconds run when the play happens, counted from the tip. |
-| `sec_left` | Float64 | The win-probability clock: seconds left in regulation, or in the overtime period. |
-| `game_seconds` | Float64 | Game length in seconds: regulation plus the overtimes played. |
-| `event_team_id` | Int64 | The play's team (the model's ball side); 0 or null for a team-less play. |
-| `home_score` | Int64 | Home running score after the play. |
-| `away_score` | Int64 | Away running score after the play. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` or `season_type` is unknown. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_loaders import load_nba_stats_pbp, load_nba_stats_schedules
-from sportsdataverse.nba.nba_game_flow import nba_score_rows
-rows = nba_score_rows(load_nba_stats_pbp(2025), load_nba_stats_schedules(2025))
 ```

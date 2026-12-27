@@ -106,6 +106,10 @@ TOUCHBACK_YARDLINE_2025: int = 65
 #: (32 rows in 2024, nflverse ``touchdown`` 0), so ``nfl_pbp._touchdown_did_not_stand`` clears it.
 ESPN_FULL_KICK_TEXT_FROM: int = 2009
 
+#: First season where a snap ESPN types "Penalty" whose text never gets to the foul is a No Play. The league's file
+#: agrees on all 23 of 2009 on; ESPN's own 2005-08 text is missing, so nothing was measured before.
+ESPN_UNTOLD_NO_PLAY_FROM: int = 2009
+
 #: First season whose ESPN NFL ``period.number`` is not repaired from its neighbors. Not a playing
 #: rule: a feed era (finding R832-10). Before it ESPN files a play under a LATER period than the plays
 #: on both sides of it in id order while the clock runs on (261022011's Q2 kickoff at 0:08 as period

@@ -7,6 +7,7 @@
   - [`paper_index_parity_cfb.json`](#paper_index_parity_cfbjson)
   - [`oracle_games_pbp_cfb.parquet` and `oracle_games_pbp_nfl.parquet`](#oracle_games_pbp_cfbparquet-and-oracle_games_pbp_nflparquet)
   - [`gop_compute_cfb.json` and `gop_compute_nfl.json`](#gop_compute_cfbjson-and-gop_compute_nfljson)
+  - [`final_score_slice.parquet`](#final_score_sliceparquet)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -126,3 +127,10 @@ for lg, (fx, src) in SRC.items():
     pl.concat(frames).sort("game_id", "game_play_number").write_parquet(f"oracle_games_pbp_{lg}.parquet")
     json.dump({"league": lg, "games": oracle}, open(f"gop_compute_{lg}.json", "w"), indent=1)
 ```
+
+## `final_score_slice.parquet`
+
+Every play of three released college games whose last play does not carry the final score (`espn_cfb_pbp`, 496 rows,
+`PBP_COLUMNS` plus `FINAL_SCORE_COLUMNS`), copied from `cfbfastR-cfb-data`'s own Paper Index fixtures (`b6e50fe`):
+282852084 (2008) and 401643846 (2024) end on a score that credits the loser, 401416568 (2022) on a level one. Read by
+`test_the_final_score_decides_the_winner_where_the_last_play_stops_short`.

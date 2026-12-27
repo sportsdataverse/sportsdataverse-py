@@ -28,7 +28,7 @@ slot-only one below (the NBA side no longer has one either: its models are pick
 curves, ``tools/models/nba_draft/fit_pick_curve.py``).
 
 **Phase 5 re-fit (2026-07-11, genuine WNBA data, replacing the T3.4 seeds):**
-``dev/wnba_draft/`` captures the real WNBA draft-history + career corpus
+``tools/models/wnba_draft/`` captures the real WNBA draft-history + career corpus
 (``capture_corpus.py``, 1201 draftees across 29 classes 1997-2025) and fits
 all four bundled artifacts on it (``fit_aging_curve.py``, ``fit_draft_model.py``,
 ``fit_availability.py``, ``fit_rookie_residual.py``) -- see each script's module

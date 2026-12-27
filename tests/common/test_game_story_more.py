@@ -238,13 +238,7 @@ def test_mlb_automatic_runner_who_scores_starts_on_second() -> None:
         _read("mlb_schedule_716356.parquet"),
         _read("mlb_re24_2023.parquet"),
     )
-    games = sched.select(
-        pl.col("game_pk").cast(pl.Int64).alias("game_id"),
-        pl.col("season").cast(pl.Int64),
-        pl.col("home_team_id").cast(pl.Int64),
-        pl.col("away_team_id").cast(pl.Int64),
-    )
-    st = mod._states(pbp, re24, games)
+    st = mod._states(pbp, re24, mod._games(sched))
     opens = st.filter(
         (pl.col("inning") > 9) & (pl.col("at_bat_index") == pl.col("at_bat_index").min().over("inning", "half"))
     )
@@ -257,18 +251,60 @@ def test_mlb_automatic_runner_who_scores_starts_on_second() -> None:
     assert reg_opens["base_state"].unique().to_list() == ["___"]
     # a World Series game has no automatic runner: its extra halves open empty
     pbp, sched = _read("mlb_pbp_748542.parquet"), _read("mlb_schedule_748542.parquet")
-    ws_games = sched.select(
-        pl.col("game_pk").cast(pl.Int64).alias("game_id"),
-        pl.col("season").cast(pl.Int64),
-        pl.col("home_team_id").cast(pl.Int64),
-        pl.col("away_team_id").cast(pl.Int64),
-    )
-    ws = mod._states(pbp, re24, ws_games)
+    ws = mod._states(pbp, re24, mod._games(sched))
     ws_opens = ws.filter(
         (pl.col("inning") > 9) & (pl.col("at_bat_index") == pl.col("at_bat_index").min().over("inning", "half"))
     )
     assert ws_opens.height == 4
     assert ws_opens["base_state"].unique().to_list() == ["___"]
+
+
+def _mlb_632666() -> tuple[pl.DataFrame, ...]:
+    """Marlins 1 at Mets 2 on 2021-09-28, 9 innings of a 7-inning game first listed, without a score, on 09-01."""
+    return (*(_read(f"mlb_{k}_632666.parquet") for k in ("pbp", "schedule", "wpa")), _read("mlb_re24_2021.parquet"))
+
+
+def test_mlb_postponed_listing_gives_way_to_the_final() -> None:
+    pbp, sched, wpa, re24 = _mlb_632666()
+    assert sched["home_score"].to_list() == [None, 2]
+    want = mlb_game_story(pbp, sched.drop_nulls("home_score"), wpa, re24)
+    assert want["summary"].select("home_score", "away_score", "periods_agree").rows() == [(2, 1, True)]
+    for rows in (sched, sched.reverse()):
+        got = mlb_game_story(pbp, rows, wpa, re24)
+        for k in want:
+            assert got[k].equals(want[k]), k
+
+
+def test_mlb_seven_inning_game_goes_to_extras_in_the_8th() -> None:
+    import importlib
+
+    mod = importlib.import_module("sportsdataverse.mlb.mlb_game_story")
+    pbp, sched, wpa, re24 = _mlb_632666()
+    per = mlb_game_story(pbp, sched, wpa, re24)["periods"]
+    assert per.filter(pl.col("is_overtime"))["period_label"].to_list() == ["8", "9"]
+    # the 8th opens on a double play that puts out the runner placed on 2nd: no base shows him after it
+    st = mod._states(pbp, re24, mod._games(sched))
+    opens = st.filter(pl.col("at_bat_index") == pl.col("at_bat_index").min().over("inning", "half"))
+    assert opens.filter(pl.col("inning") > 7)["base_state"].to_list() == ["_2_"] * 4
+    assert opens.filter(pl.col("inning") <= 7)["base_state"].unique().to_list() == ["___"]
+
+
+def test_mlb_regulation_innings_match_the_stats_api() -> None:
+    """Every doubleheader, 7-inning and postseason final of 2019 to 2022, against the API's ``scheduledInnings``."""
+    import importlib
+
+    mod = importlib.import_module("sportsdataverse.mlb.mlb_game_story")
+    sched = _read("mlb_schedule_doubleheaders_2019_2022.parquet")
+    want = sched.select(pl.col("game_pk").alias("game_id"), "api_scheduled_innings").unique()
+    got = mod._games(sched).join(want, on="game_id")
+    assert got.height == want.height == sched["game_pk"].n_unique()
+    assert got.filter(pl.col("api_scheduled_innings") == 7).height == 232
+    assert got.filter(pl.col("regulation_periods") != pl.col("api_scheduled_innings")).height == 0
+    # a schedule that carries the API's own field is taken at its word
+    own = mod._games(
+        sched.rename({"api_scheduled_innings": "scheduled_innings"}).with_columns(double_header=pl.lit("N"))
+    )
+    assert own.sort("game_id")["regulation_periods"].equals(got.sort("game_id")["regulation_periods"])
 
 
 def test_soccer_summary_passed_twice_counts_once() -> None:

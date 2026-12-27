@@ -22,3 +22,56 @@ def test_both_pillow_paths_are_checked_against_alert_161():
     assert not resolution_report(dict(alert, state="fixed"), captured)["alert_fixed_and_lock_clear"]
     with pytest.raises(ValueError):
         resolution_report(alert, [])
+
+
+def test_wheel_compatibility_is_independent_of_alert_status():
+    # PyPI release JSON on December 24, projected to x64 Windows and manylinux wheels.
+    import json
+
+    from tools.pillow_status import wheel_matrix
+
+    captures = json.loads((Path(__file__).parents[1] / "fixtures/ci/pillow-wheels.json").read_bytes())
+    older = wheel_matrix(captures["12.3.0"])
+    newer = wheel_matrix(captures["13.0.0"])
+    assert all(older["3.10"].values())
+    assert not any(newer["3.10"].values())
+    assert all(newer["3.13"].values())
+    with pytest.raises(ValueError, match="unexpected Pillow wheel"):
+        wheel_matrix(dict(captures["13.0.0"], urls=captures["12.3.0"]["urls"]))
+
+
+def test_wheel_gaps_cover_both_platforms_even_when_a_lane_is_absent():
+    import json
+    from tools.pillow_status import missing_wheels, wheel_matrix
+
+    releases = json.loads((Path(__file__).parents[1] / "fixtures/ci/pillow-wheels.json").read_bytes())
+    lanes = wheel_matrix(releases["13.0.0"])
+    gaps = missing_wheels(lanes)
+    assert {"3.10/linux_x86_64", "3.10/windows_x86_64"} <= set(gaps)
+    assert not any(lane.startswith("3.13/") for lane in gaps)
+    del lanes["3.13"]
+    assert set(missing_wheels(lanes)) - set(gaps) == {"3.13/linux_x86_64", "3.13/windows_x86_64"}
+
+
+def test_lock_lanes_are_evaluated_on_the_target_not_the_host():
+    import json
+    from tools.pillow_status import locked_wheel_gaps, wheel_matrix
+
+    captures = json.loads((Path(__file__).parents[1] / "fixtures/ci/pillow-wheels.json").read_bytes())
+
+    def lookup(version):
+        return wheel_matrix(captures[version])
+
+    # The two resolution families in the Dec 25 lock, projected to the x64 lanes.
+    legacy = {"version": "12.3.0", "markers": ["python_full_version < '3.11'"]}
+    current = {
+        "version": "13.0.0",
+        "markers": [
+            "python_full_version >= '3.11' and sys_platform == 'win32'",
+            "python_full_version >= '3.11' and sys_platform != 'win32'",
+        ],
+    }
+    assert not locked_wheel_gaps([legacy, current], lookup)
+    assert locked_wheel_gaps([current], lookup)["3.10/linux_x86_64"] == "missing resolution"
+    assert locked_wheel_gaps([legacy, legacy, current], lookup)["3.10/windows_x86_64"] == "ambiguous resolution"
+    assert locked_wheel_gaps([dict(current, markers=[])], lookup)["3.10/windows_x86_64"] == "missing wheel for 13.0.0"

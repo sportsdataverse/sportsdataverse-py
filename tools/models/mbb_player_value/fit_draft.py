@@ -190,10 +190,17 @@ def main() -> None:
         pred_pick = np.hstack([np.ones((dr_te.sum(), 1)), Z[dr_te]]) @ bp
         r_pick = spearman_corr(pred_pick, picks[dr_te].astype(float))
         bpb = ridge_fit(Zb[dr_tr], picks[dr_tr].astype(float), LAM_PICK)
-        r_pick_b = spearman_corr(np.hstack([np.ones((dr_te.sum(), 1)), Zb[dr_te]]) @ bpb, picks[dr_te].astype(float))
+        # The historical WBB recruiting baseline predicts the same pick for
+        # every player in a fold. There is no ranking to correlate in that case.
+        base_pick = np.hstack([np.ones((dr_te.sum(), 1)), Zb[dr_te]]) @ bpb
+        r_pick_b = (
+            f"{spearman_corr(base_pick, picks[dr_te].astype(float)):.4f}"
+            if np.ptp(base_pick)
+            else "undefined (constant)"
+        )
         print(
             f"held-out {s}: AUC={auc:.4f} (baseline {auc_b:.4f}) | "
-            f"pick spearman={r_pick:.4f} (baseline {r_pick_b:.4f}) n_drafted={int(dr_te.sum())}"
+            f"pick spearman={r_pick:.4f} (baseline {r_pick_b}) n_drafted={int(dr_te.sum())}"
         )
 
     prob_coef = logistic_fit(Z, y, LAM_PROB)

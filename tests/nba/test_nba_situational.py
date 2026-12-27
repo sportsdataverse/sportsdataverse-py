@@ -8,8 +8,8 @@ Fixtures (none synthetic; README in ``tests/fixtures/bb_situational``):
   same release rows, column-split across the three files.
 * Oracles, stats.nba.com 2023-24 Regular Season: the team clutch dashboard
   (``nba_prediction/clutch_team_2024``), the player clutch dashboard (``nba_player_clutch_2024``),
-  team points by quarter (``nba_team_period_2024``) and second-chance points
-  (``nba_team_misc_2024``).
+  team points by quarter (``nba_team_period_2024``), second-chance points
+  (``nba_team_misc_2024``) and the team totals (``nba_team_base_2024``).
 * WNBA 2002, 30 games of the two-halves era (``wnba_possessions_2002`` / ``wnba_schedule_2002`` and
   BB-D7's ``wnba_pbp_2002``).
 
@@ -27,6 +27,7 @@ import pytest
 
 from sportsdataverse._common.situational_splits import (
     FAMILIES,
+    SHOOTING_COUNTS,
     situation_row_schema,
     situational_lineup_schema,
     situational_player_schema,
@@ -54,6 +55,7 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 SIT = FIXTURES / "bb_situational"
 KEY = ["game_id", "period", "possession_number"]
 SUMS = ["poss", "opp_poss", "pts", "opp_pts", "seconds"]
+SHOOTING = [*SHOOTING_COUNTS, *(f"opp_{c}" for c in SHOOTING_COUNTS)]
 _FG = ["fg2a", "fg2m", "fg3a", "fg3m", "fta", "ftm", "oreb", "dreb", "tov"]
 
 
@@ -276,6 +278,55 @@ def test_second_chance_against_stats_nba(tables: dict[str, pl.DataFrame]) -> Non
     assert j.select(pl.corr("opp_pts", "opp_pts_2nd_chance")).item() >= 0.995
     ratio = j["pts"].sum() / j["pts_2nd_chance"].sum()
     assert 1.0 <= ratio <= 1.03, ratio
+
+
+def test_shots_and_turnovers_against_stats_nba(tables: dict[str, pl.DataFrame]) -> None:
+    """The ``all`` row's counts vs the season totals: at most 9 of a team's 7,000 shots short, never over.
+
+    The free throws run 4 to 21 a team short: a technical's belong to no possession.
+    """
+    oracle = pl.read_parquet(SIT / "nba_team_base_2024.parquet")
+    whole = tables["team"].filter(family="all").with_columns(pl.col("season").cast(oracle.schema["season"]))
+    j = whole.join(oracle, on=["season", "team_id"], suffix="_o", validate="1:1")
+    assert j.height == 30
+    short = {"fga": 9, "fgm": 4, "fg3a": 5, "fg3m": 2, "fta": 21, "ftm": 15, "tov": 2}
+    for c in SHOOTING_COUNTS:
+        gap = j[f"{c}_o"] - j[c]
+        assert 0 <= gap.min() <= gap.max() <= short[c], c
+
+
+def test_shots_and_turnovers_add_up(tables: dict[str, pl.DataFrame]) -> None:
+    """Every family's counts sum to the ``all`` row, make its points, and are the opponents' other way round."""
+    team = tables["team"]
+    parts = team.filter(pl.col("family") != "all").group_by("team_id", "family").agg(pl.col(SHOOTING).sum())
+    j = parts.join(team.filter(family="all"), on="team_id", suffix="_all", validate="m:1")
+    assert j.height == 30 * (len(FAMILIES) - 1)
+    for c in SHOOTING:
+        assert (j[c] == j[f"{c}_all"]).all(), c
+    assert (team["pts"] == 2 * team["fgm"] + team["fg3m"] + team["ftm"]).all()
+    league = team.filter(family="play_type").group_by("split").agg(pl.col(SHOOTING).sum())
+    for c in SHOOTING_COUNTS:
+        assert (league[c] == league[f"opp_{c}"]).all(), c
+    # a fast break is a better shot and hardly ever a turnover (it takes a shot in 8 seconds to be one)
+    efg = pl.col("fgm") + pl.col("fg3m") / 2
+    rate = {
+        r["split"]: (r["efg"], r["tov"])
+        for r in league.select("split", (efg / pl.col("fga")).alias("efg"), "tov").iter_rows(named=True)
+    }
+    assert rate["transition"][0] > rate["half_court"][0] + 0.05
+    assert rate["transition"][1] < rate["half_court"][1] / 20
+
+
+def test_counts_a_source_lacks_are_null(releases: tuple[pl.DataFrame, ...]) -> None:
+    """No count is null, not zero shots; a split without a possession on that end is zero."""
+    rows = nba_situation_rows(*releases).filter(pl.col("game_id").is_in(["0022300061", "0022300062"]))
+    bare = rows.with_columns(pl.lit(None, dtype=pl.Float64).alias(c) for c in SHOOTING_COUNTS)
+    none_rated = pl.DataFrame(schema={"season": pl.Int64, "team_id": pl.Int64, "adj_net_rtg": pl.Float64})
+    team = situational_team(bare, none_rated, top_n=10)
+    assert team.height > 0
+    for c in SHOOTING_COUNTS:
+        assert team.filter(pl.col("poss") > 0)[c].null_count() == team.filter(pl.col("poss") > 0).height, c
+        assert (team.filter(poss=0)[c] == 0).all(), c
 
 
 def test_score_family_is_the_two_sides(tables: dict[str, pl.DataFrame]) -> None:

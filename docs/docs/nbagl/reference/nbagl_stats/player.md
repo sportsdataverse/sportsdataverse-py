@@ -900,7 +900,7 @@ Player game logs.
 | `Location` | `location_nullable` |  |  | `Y` |  |
 | `MeasureType` | `measure_type_player_game_logs_nullable` |  |  | `Y` |  |
 | `Month` | `month_nullable` |  |  | `Y` |  |
-| `OppTeamID` | `oppteamid` |  |  | `Y` |  |
+| `OpponentTeamID` | `oppteamid` |  |  | `Y` |  |
 | `Outcome` | `outcome_nullable` |  |  | `Y` |  |
 | `PORound` | `po_round_nullable` |  |  | `Y` |  |
 | `PerMode` | `per_mode_simple_nullable` |  |  | `Y` |  |

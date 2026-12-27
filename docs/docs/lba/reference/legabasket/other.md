@@ -63,7 +63,7 @@ lba_championships(season=2027)
 
 ## lba_calendar
 
-Games of one round of a championship: teams, score, venue, referees and broadcasters.
+Games of one round of a championship, or of one stage of its playoffs: teams, score, venue, referees and broadcasters.
 
 **Endpoint URL:** `GET https://www.legabasket.it/api/championships/get-championships-calendar-by-id`
 
@@ -72,7 +72,8 @@ Games of one round of a championship: teams, score, venue, referees and broadcas
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `id` | `championship_id` |  | `Y` |  | Championship id (championship_id in lba_championships): one season AND one phase. |
-| `d` | `round` |  |  | `Y` | Round number (day_serial, 1, 2, ...). Omitted = the current round (the last played for a finished championship). |
+| `d` | `round` |  |  | `Y` | Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, 4001 = finals game 1 in the playoffs). Omitted = the current round. A finished championship has none (NoDataError, which lists the rounds and stages); return_parsed=False then still has them in filters.days and filters.phases. The 2023-24 playoffs number the games of every stage from 1, so a round needs its stage there (AssetFetchError without). |
+| `ph_id` | `stage` |  |  | `Y` | Stage of the playoffs: 5 = quarterfinals, 6 = semifinals, 7 = finals. Without a round: all of its games. Omitted: the round alone decides, and a round that several stages share needs a stage. |
 
 ### Returns {#lba_calendar-returns}
 
@@ -86,7 +87,7 @@ Games of one round of a championship: teams, score, venue, referees and broadcas
 | `championship_id` | Int64 | Championship id (season + phase) of the game. |
 | `championships_day_id` | Int64 | Round id (`championships_day_id` key space: one round of one championship; joins `filters.days[].id` and standings `championships_day_id`; not the `d` param). |
 | `year` | Int64 | Season START year (2026 = 2026-27); sdv END year = year + 1. |
-| `number` | Int64 | Round number of the game, equal to `day_serial` (the `d` echo the capture checks). |
+| `number` | Int64 | Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5). |
 | `match_datetime` | String | Tip-off, ISO-8601 with the Italian offset (1995-96: midnight, no time kept). |
 | `match_hh` | Int64 | Tip-off hour, local time. |
 | `match_mm` | Int64 | Tip-off minute, local time. |
@@ -160,7 +161,7 @@ Game header: teams, venue, quarter scores, coaches, referees and broadcasters.
 | `competition_name` | String | Championship full name, e.g. `Regular Season 2026/27`. |
 | `championships_day_id` | Int64 | Round id (`championships_day_id` key space: one round of one championship; joins `filters.days[].id` and standings `championships_day_id`; not the `d` param). |
 | `year` | Int64 | Season START year (2026 = 2026-27); sdv END year = year + 1. |
-| `number` | Int64 | Round number of the game, equal to `day_serial` (the `d` echo the capture checks). |
+| `number` | Int64 | Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5). |
 | `match_datetime` | String | Tip-off, ISO-8601 with the Italian offset (1995-96: midnight, no time kept). |
 | `match_hh` | Int64 | Tip-off hour, local time. |
 | `match_mm` | Int64 | Tip-off minute, local time. |
@@ -329,8 +330,8 @@ Play-by-play of a final game (2017-18 on), one row per action with x/y; coordina
 | `home_team_id` | Int64 | Home team-season id of the game (the play-by-play ht_id). |
 | `visitor_team_id` | Int64 | Visitor team-season id of the game (the play-by-play vt_id). |
 | `team_side` | String | Side of the acting team, home or visitor; null for a clock action without a team. |
-| `home_score` | Int64 | Home points after the action, parsed from the score text (2021-22 on; else null). |
-| `visitor_score` | Int64 | Visitor points after the action, parsed from the score text (2021-22 on; else null). |
+| `home_score` | Int64 | Home points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null). |
+| `visitor_score` | Int64 | Visitor points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null). |
 | `coord_frame` | String | Frame of x and y: half_court_px (2017-18 and 2018-19 image pixels) or court_pct (2019-20 on, 0-100). |
 | `action_id` | Int64 | Action id within the game (ascending in time from 2021-22; not ordered before). |
 | `description` | String | Action type in Italian, e.g. `2 punti segnato` (2-pointer made); full translation table in the Divergence notes. |
@@ -730,8 +731,8 @@ A player's game log for one season, one row per game.
 | `fouls_first_category` | Int64 | Category-1 technical fouls (null in old seasons; reading inferred). |
 | `fouls_flagrant` | Int64 | Unsportsmanlike / flagrant fouls. |
 | `championship_day_name` | String | Round code, number sent as a string. |
-| `home_score` | Int64 | Home points after the action, parsed from the score text (2021-22 on; else null). |
-| `visitor_score` | Int64 | Visitor points after the action, parsed from the score text (2021-22 on; else null). |
+| `home_score` | Int64 | Final points of the home team. |
+| `visitor_score` | Int64 | Final points of the visiting team. |
 | `match_date` | String | Tip-off in UTC, ISO-8601 `Z` (local time in `match_hh` / `match_mm`). |
 | `match_hh` | Int64 | Tip-off hour, local time. |
 | `match_mm` | Int64 | Tip-off minute, local time. |

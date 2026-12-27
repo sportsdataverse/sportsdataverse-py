@@ -51,6 +51,22 @@ def test_format_guard_silent_on_supported_page() -> None:
     assert got.height > 0
 
 
+def test_v2_shot_result_and_qualifiers_stay_with_the_player() -> None:
+    from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
+
+    # The made hook has two qualifiers between its type and result.
+    html = (HTML_DIR / "pbp_6470186.html").read_text(encoding="utf-8")
+    shots = parse_ncaa_bb_game_pbp(html, "6470186", mens=True).filter(
+        pl.col("period") == 1,
+        pl.col("clock").is_in(["19:45", "18:57"]),
+        pl.col("event_result").is_not_null(),
+    )
+    assert shots.select("clock", "player_1", "event_type", "event_result", "home_score", "away_score").rows() == [
+        ("19:45", "KOBE.BUTLER", "Two Point Jumper", "missed", 0, 0),
+        ("18:57", "TOMISLAV.IVISIC", "Hook", "made", 2, 0),
+    ]
+
+
 def test_truncated_capture_keeps_the_empty_schema() -> None:
     from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
 

@@ -9,6 +9,7 @@ the bottom (``SDV_PY_LIVE_TESTS=1``; one request per host).
 
 from __future__ import annotations
 
+import gzip
 import inspect
 import json
 import re
@@ -598,3 +599,147 @@ def test_each_overtime_is_its_own_period_and_the_end_game_row_stays_in_the_last(
     assert extra.filter(pl.col("playtype").str.strip_chars() == "EP")["quarter"].to_list() == [5, 6, 7]
     assert extra["playtype"].str.strip_chars().to_list()[-1] == "EG"
     assert df.filter(pl.col("quarter") <= 4)["quarter"].unique().sort().to_list() == [1, 2, 3, 4]
+
+
+def _full_pbp(stem: str) -> pl.DataFrame:
+    body = gzip.decompress((FIXTURES / "full" / f"{stem}.json.gz").read_bytes())
+    df = parse_euroleague_pbp(json.loads(body))
+    mark = pl.col("markertime").str.extract_groups(r"^(\d{2}):(\d{2})$").struct
+    return df.with_columns(
+        raw=mark[0].cast(pl.Int64) * 60 + mark[1].cast(pl.Int64), code=pl.col("playtype").str.strip_chars()
+    )
+
+
+def test_clock_of_a_eurocup_game_whose_minute_is_frozen() -> None:
+    """EuroCup 2013-14 game 61 (two overtimes): ``markertime`` reads ``10:ss`` or ``11:00`` in periods 2-4."""
+    df = _full_pbp("PlayByPlay__U2013_61").filter(pl.col("raw").is_not_null())
+    late = df.filter(pl.col("quarter").is_between(2, 4))
+    assert set(late["markertime"].str.slice(0, 2)) == {"10", "11"}  # the fault itself
+    # One play stays null: a shot in the last minute printed 06:00, between plays at 0:23 and 0:01.
+    unsettled = df.filter(pl.col("clock_seconds").is_null())
+    assert unsettled.select("quarter", "markertime").rows() == [(6, "06:00")]
+    # The first period's minute is right in the feed: every reading between two minutes survives unchanged.
+    first = df.filter((pl.col("quarter") == 1) & (pl.col("raw") % 60 > 0))
+    assert first.height > 50 and (first["clock_seconds"] == first["raw"]).all()
+    assert (df["clock_seconds"] % 60 == df["raw"] % 60).all()  # the seconds always come from the feed
+    assert sorted(df["quarter"].unique()) == [1, 2, 3, 4, 5, 6]
+    for (quarter,), rows in df.group_by("quarter"):
+        full = 600 if quarter <= 4 else 300
+        assert full - 60 < rows["clock_seconds"].max() <= full and rows["clock_seconds"].min() < 60
+    timed = df.filter(pl.col("clock_seconds").is_not_null())
+    assert timed["clock"].to_list() == [f"{s // 60:02d}:{s % 60:02d}" for s in timed["clock_seconds"]]
+    assert df["clock"].null_count() == 1
+
+
+@pytest.mark.parametrize(("stem", "typos"), [("PlayByPlay__U2013_61", 0), ("PlayByPlay__E2015_1", 1)])
+def test_clock_puts_the_baskets_in_scoring_order(stem: str, typos: int) -> None:
+    """The running score is independent of the clock, so sorting by the clock must not make it fall.
+
+    The 2015-16 game holds one typo of its own: play 358 is stamped 4:59 among plays at 4:16 to 4:35.
+    """
+    made = _full_pbp(stem).filter(pl.col("code").is_in(["2FGM", "3FGM", "FTM"]))
+    made = made.with_columns(total=pl.col("points_a") + pl.col("points_b"))
+    falls = {}
+    for clock in ("raw", "clock_seconds"):
+        by_clock = made.sort(["quarter", clock, "total"], descending=[False, True, False])
+        falls[clock] = by_clock.filter(pl.col("total") < pl.col("total").shift(1)).height
+    assert made.height > 50 and falls["clock_seconds"] == typos < falls["raw"]
+
+
+def test_clock_on_the_exact_minute_is_not_one_minute_high() -> None:
+    """EuroLeague 2015-16 game 1: plays at ``mm:00`` print a minute too high, the period openings ``11:00``."""
+    df = _full_pbp("PlayByPlay__E2015_1").filter(pl.col("raw").is_not_null())
+    between = df.filter(pl.col("raw") % 60 > 0)
+    assert between.height > 400 and (between["clock_seconds"] == between["raw"]).all()
+    on_minute = df.filter(pl.col("raw") % 60 == 0)
+    assert (on_minute["raw"] - on_minute["clock_seconds"]).drop_nulls().unique().to_list() == [60]
+    assert (on_minute.filter(pl.col("raw") == 660)["clock_seconds"].drop_nulls() == 600).all()
+
+
+def test_clock_is_null_when_the_feed_recorded_no_seconds() -> None:
+    """EuroCup 2010-11 game 1: every reading ends in ``:00``, so only the minute is known and no time is made up."""
+    df = _full_pbp("PlayByPlay__U2010_1")
+    marked = df.filter(pl.col("raw").is_not_null())
+    assert marked.height > 400 and (marked["raw"] % 60 == 0).all()
+    assert df["clock"].null_count() == df["clock_seconds"].null_count() == df.height
+    assert df["minute"].null_count() < df.height
+    assert (df.schema["clock"], df.schema["clock_seconds"]) == (pl.String, pl.Int64)
+
+
+def test_clock_equals_the_feed_in_a_recent_game() -> None:
+    """EuroLeague 2025-26 game 1: the feed is right, so nothing may change, plays on the exact minute included."""
+    df = _full_pbp("PlayByPlay__E2025_1").filter(pl.col("raw").is_not_null())
+    assert df.height > 400 and (df["raw"] % 60 == 0).sum() > 10
+    assert (df["clock"] == df["markertime"]).all() and df["clock"].null_count() == 0
+
+
+@pytest.mark.parametrize(
+    ("minute", "mark", "code", "expected"),
+    [
+        (3, "08:00", "2FGM", None),  # alone in its minute: 8:00 and 7:00 fit equally
+        (3, "07:00", "2FGM", 420),  # the minute agrees with MINUTE: kept as printed
+        (31, "10:15", "2FGM", None),  # MINUTE outside the period
+        (0, "07:10", "2FGM", None),
+        (11, "00:10", "2FGM", None),
+        (3, "07:60", "2FGM", None),
+        (3, "ND", "2FGM", None),
+        (3, None, None, None),
+        (None, "07:10", "2FGM", None),
+        ("3", "07:10", "2FGM", None),
+        (True, "07:10", "2FGM", None),
+    ],
+)
+def test_clock_of_a_single_row(minute: Any, mark: Any, code: Any, expected: Any) -> None:
+    play = {"PLAYTYPE": code, "MINUTE": minute, "MARKERTIME": mark}
+    timed = {"PLAYTYPE": "AS", "MINUTE": 5, "MARKERTIME": "05:30"}
+    df = parse_euroleague_pbp({"FirstQuarter": [play, timed]})
+    assert df["clock_seconds"].to_list() == [expected, 330]
+
+
+def test_clock_is_null_when_timed_plays_sit_on_both_sides() -> None:
+    """EuroCup 2012-13 game 157: the feed's own order does not say if the 11:00 play is at 7:00 or 6:00."""
+    rows = [("ST", "10:59"), ("2FGA", "10:58"), ("D", "11:00"), ("IN", "10:58"), ("2FGA", "10:45")]
+    plays = [{"PLAYTYPE": code, "MINUTE": 24, "MARKERTIME": mark} for code, mark in rows]
+    df = parse_euroleague_pbp({"ThirdQuarter": plays})
+    assert df["clock"].to_list() == ["06:59", "06:58", None, "06:58", "06:45"]
+
+
+def test_clock_is_null_when_the_order_contradicts_the_feed() -> None:
+    """EuroCup 2020-21 game 139: a play printed 2:00, with ``MINUTE`` agreeing, sits before one at 2:58."""
+    rows = [
+        ("D", 42, "03:09"),
+        ("AG", 43, "02:00"),
+        ("3FGA", 43, "02:00"),
+        ("FV", 43, "02:00"),
+        ("D", 43, "02:58"),
+        ("CM", 43, "02:58"),
+    ]
+    plays = [{"PLAYTYPE": code, "MINUTE": minute, "MARKERTIME": mark} for code, minute, mark in rows]
+    df = parse_euroleague_pbp({"ExtraTime": plays})
+    assert df["clock"].to_list() == ["03:09", None, None, None, "02:58", "02:58"]
+
+
+def test_clock_keeps_an_exact_minute_the_feed_agrees_on() -> None:
+    """EuroCup 2025-26 game 1: print and ``MINUTE`` agree, so a play entered late after it changes nothing."""
+    rows = [("TO", 31, "09:14"), ("2FGA", 31, "09:00"), ("D", 31, "09:57")]
+    plays = [{"PLAYTYPE": code, "MINUTE": minute, "MARKERTIME": mark} for code, minute, mark in rows]
+    df = parse_euroleague_pbp({"ForthQuarter": plays})
+    assert df["clock"].to_list() == [mark for _, _, mark in rows]
+
+
+def test_clock_needs_one_timed_play_in_the_game() -> None:
+    """No play with seconds means the game was recorded without them, so even an agreeing 07:00 says nothing."""
+    play = {"PLAYTYPE": "2FGM", "MINUTE": 3, "MARKERTIME": "07:00"}
+    df = parse_euroleague_pbp({"FirstQuarter": [play]})
+    assert df["clock"].to_list() == [None] and df["clock_seconds"].to_list() == [None]
+
+
+def test_clock_of_a_minute_outside_a_five_minute_overtime() -> None:
+    df = parse_euroleague_pbp({"ExtraTime": [{"PLAYTYPE": "2FGM", "MINUTE": 38, "MARKERTIME": "07:10"}]})
+    assert (df["quarter"][0], df["clock"][0]) == (5, None)
+
+
+def test_the_period_is_ours_even_if_a_play_carries_one() -> None:
+    play = {"PLAYTYPE": "AS", "MINUTE": 15, "MARKERTIME": "05:30", "Quarter": "1"}
+    df = parse_euroleague_pbp({"SecondQuarter": [play]})
+    assert (df["quarter"][0], df["clock"][0]) == (2, "05:30")

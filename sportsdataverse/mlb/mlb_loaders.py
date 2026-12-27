@@ -58,9 +58,47 @@ __all__ = [
     "load_ncaa_baseball_team_group_seasons",
     "load_mlb_team_aliases",
     "load_mlb_park_dimensions",
+    "load_mlb_park_outlines",
     "load_mlb_depth_charts",
     "load_ncaa_softball_espn_team_crosswalk",
     "load_ncaa_softball_espn_schools",
+    "load_mlb_lahman_people",
+    "load_mlb_lahman_teams",
+    "load_mlb_lahman_teams_franchises",
+    "load_mlb_lahman_teams_half",
+    "load_mlb_lahman_parks",
+    "load_mlb_lahman_home_games",
+    "load_mlb_lahman_batting",
+    "load_mlb_lahman_pitching",
+    "load_mlb_lahman_fielding",
+    "load_mlb_lahman_fielding_of",
+    "load_mlb_lahman_fielding_of_split",
+    "load_mlb_lahman_appearances",
+    "load_mlb_lahman_managers",
+    "load_mlb_lahman_managers_half",
+    "load_mlb_lahman_batting_post",
+    "load_mlb_lahman_pitching_post",
+    "load_mlb_lahman_fielding_post",
+    "load_mlb_lahman_series_post",
+    "load_mlb_lahman_all_star",
+    "load_mlb_lahman_awards_players",
+    "load_mlb_lahman_awards_managers",
+    "load_mlb_lahman_awards_share_players",
+    "load_mlb_lahman_awards_share_managers",
+    "load_mlb_lahman_hall_of_fame",
+    "load_mlb_lahman_college_playing",
+    "load_mlb_lahman_schools",
+    "load_mlb_lahman_salaries",
+    "load_ncaa_softball_groups",
+    "load_ncaa_softball_group_seasons",
+    "load_ncaa_softball_group_aliases",
+    "load_ncaa_softball_team_group_seasons",
+    "load_mlb_coaches",
+    "load_mlb_futures",
+    "load_mlb_injuries",
+    "load_mlb_transactions",
+    "load_ncaa_baseball_espn_team_crosswalk",
+    "load_ncaa_baseball_espn_schools",
 ]
 
 
@@ -140,13 +178,14 @@ def load_mlb_we_table(seasons, return_as_pandas: bool = False):
         |base_state        |String  |
         |outs_start        |Int64   |
         |score_diff_bucket |Int64   |
+        |scheduled_innings |Int64   |
         |home_win_exp      |Float64 |
         |n                 |UInt32  |
         |thin              |Boolean |
         |season            |Int64   |
 
     Note:
-        One row per observed state bucket (inning capped at 9, half, base state, outs, score difference clipped to +-6); a bucket no plate appearance reached has no row (2026: 4,970 of 5,616). sdv-py's WE lookup (mlb_win_expectancy, leverage_index) scores a bucket missing from the table it is given with a logistic prior in the score difference, not null.
+        One row per observed state bucket (inning, half, base state, outs, score difference clipped to +-6, scheduled innings); a bucket no plate appearance reached has no row (2026: 5,194 of 6,240). inning_capped 10 holds every inning past the scheduled ones, and the seven-inning doubleheader games of 2020 and 2021 have rows of their own. In files from before the December 2026 rebuild inning_capped stops at 9, which mixes the 9th with extra innings, and there is no scheduled_innings: download them again. sdv-py's WE lookup (mlb_win_expectancy, leverage_index) scores a bucket missing from the table it is given with a logistic prior in the score difference, not null.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -199,7 +238,7 @@ def load_mlb_wpa(seasons, return_as_pandas: bool = False):
         |season       |Int64   |
 
     Note:
-        One row per plate appearance, each value on its own play. Files downloaded before December 23, 2026 were wrong: each value sat one plate appearance late, with an extra closing row per game, so download them again (a cached copy too). game_id is text here and is the game_pk of the other MLB tables: cast it to Int64 before joining them.
+        One row per plate appearance, each value on its own play, for the regular season and the postseason: join load_mlb_pbp's game_type to tell them apart. Files downloaded before December 27, 2026 hold the regular season only. Files downloaded before December 23, 2026 were wrong: each value sat one plate appearance late, with an extra closing row per game, so download them again (a cached copy too). game_id is text here and is the game_pk of the other MLB tables: cast it to Int64 before joining them.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -249,13 +288,14 @@ def load_mlb_leverage_index(seasons, return_as_pandas: bool = False):
         |base_state        |String  |
         |outs_start        |Int64   |
         |score_diff_bucket |Int64   |
+        |scheduled_innings |Int64   |
         |leverage_index    |Float64 |
         |n                 |UInt32  |
         |thin              |Boolean |
         |season            |Int64   |
 
     Note:
-        Published 2015-2026, one row per load_mlb_we_table state bucket; extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons and averaged over the season's own PAs (rebuilt 2026-11-27).
+        Published 2015-2026, one row per load_mlb_we_table state bucket; from 2020 on extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons (extra innings over the seasons with the same rule for them) and averaged over the season's own PAs. A seven-inning game is read as the nine-inning one with as many innings left.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -324,9 +364,6 @@ def load_mlb_pbp(seasons, return_as_pandas: bool = False):
         |post_on_second_id |Int64   |
         |post_on_third_id  |Int64   |
         |game_type         |String  |
-
-    Note:
-        game_type comes from the same season's mlb_schedules release: one more small download a season.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1988.
@@ -399,9 +436,10 @@ def load_mlb_pitches(seasons, return_as_pandas: bool = False):
         |total_distance   |Float64 |
         |trajectory       |String  |
         |hardness         |String  |
+        |is_placeholder   |Boolean |
 
     Note:
-        Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. In about 1,090 games nearly every plate appearance is like that, and about 210 more (mostly 1999) have long stretches of it. Leave a game out of pitch counts when over 60% of its plate appearances, or 10 in a row, have the fewest pitches their result allows. No game from 2000 on does.
+        Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. In about 1,080 games nearly every plate appearance is like that, and about 270 more (mostly 1999) have a long stretch of it or extra innings like that. is_placeholder marks them: leave those rows out of pitch counts. It is a SportsDataverse rule, not an MLB field, and False means the rule did not find the pitch, not that the pitch is real. No pitch from 2000 on is marked.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1988.
@@ -1165,13 +1203,14 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_
         |col_name       |type    |
         |:--------------|:-------|
         |catcher_id     |String  |
+        |abs_era        |Boolean |
         |takes          |UInt32  |
         |framing_runs   |Float64 |
         |strikes_gained |Float64 |
         |season         |Int64   |
 
     Note:
-        Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither. catcher_id is the MLB person id as text: cast it to Int64 before joining load_mlb_pbp or the other id tables.
+        Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither. catcher_id is the MLB person id as text: cast it to Int64 before joining load_mlb_pbp or the other id tables. Files built before the runs were centered (December 2026) add up to about -250 to -375 runs a season: subtract the season's framing_runs per take, times each catcher's takes, to center them.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1499,7 +1538,7 @@ def load_ncaa_baseball_pbp(seasons, return_as_pandas: bool = False):
         |season           |Int64        |
 
     Note:
-        The published files were classified by an earlier parser: most 2026 sacrifices have play_type unknown, sacrifice flies before 2026 have is_sacrifice false, and a runner caught stealing or picked off is a plain out. decompose_college_baseball_plays on one game's rows re-classifies them from the description.
+        All seasons were classified again from the play text on 2026-12-23. That was before a fix to scoring_runners and runs_scored in a few hundred plays. The 1,687 games with no play text (1,641 in 2019, 46 in 2017) have one row each and no plays. In 2023, more than 1,000 games appear twice, under two contest_id values. To parse them again with the installed version, pass one game's rows at a time to decompose_college_baseball_plays: it judges the page's tense from the whole list.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2012.
@@ -2628,7 +2667,7 @@ def load_mlb_park_dimensions(return_as_pandas: bool = False):
         |notes           |String  |
 
     Note:
-        One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows.
+        One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (such as Camden Yards, Kauffman Stadium, Petco Park, T-Mobile Park, Comerica Park and Citizens Bank Park), and lidar readings of which way Target Field and Truist Park face and of where Sutter Health Park is, are applied and described in notes, which is null on uncorrected rows.
 
     Example:
         Quick start::
@@ -2644,6 +2683,57 @@ def load_mlb_park_dimensions(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_park_dimensions: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_park_dimensions")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_park_outlines(return_as_pandas: bool = False):
+    """Load mlb_parks (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_parks
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |league         |String  |
+        |venue_id       |Int64   |
+        |valid_from     |Int32   |
+        |valid_to       |Int32   |
+        |bearing_deg    |Float64 |
+        |distance_ft    |Float64 |
+        |x_ft           |Float64 |
+        |y_ft           |Float64 |
+        |returns        |Int32   |
+        |survey         |String  |
+        |surveyed_on    |Date    |
+        |left_pole_ft   |Float64 |
+        |right_pole_ft  |Float64 |
+        |home_latitude  |Float64 |
+        |home_longitude |Float64 |
+        |azimuth_deg    |Float64 |
+
+    Note:
+        One season-less file: the shape of the outfield wall in fair territory at 21 MLB parks, one row per half degree from the left-field line (-45) to the right-field line (45), measured in USGS 3DEP airborne lidar (public domain). An outline is one survey, and holds for the seasons around it in which the park's posted distances did not change, valid_from to valid_to; a park whose wall moved can have two (Camden Yards, Oracle Park), and parks or seasons with no usable survey are absent. To pick one, filter venue_id and valid_from <= season <= valid_to. Good to about 3 ft; no wall heights, no foul territory. x_ft and y_ft are feet from home plate, y toward second base, ready to draw under a spray chart. venue_id joins load_mlb_park_dimensions and load_mlb_schedule.
+
+    Example:
+        Quick start::
+
+            load_mlb_park_outlines()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_parks/mlb_park_outlines.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_park_outlines: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_park_outlines")
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2802,5 +2892,1853 @@ def load_ncaa_softball_espn_schools(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_softball_espn_schools: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_softball_espn_schools")
+    out = _cast_ids_int64(out, ["espn_team_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_people(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name      |type   |
+        |:-------------|:------|
+        |id            |Int64  |
+        |player_id     |String |
+        |birth_year    |Int64  |
+        |birth_month   |Int64  |
+        |birth_day     |Int64  |
+        |birth_city    |String |
+        |birth_country |String |
+        |birth_state   |String |
+        |death_year    |Int64  |
+        |death_month   |Int64  |
+        |death_day     |Int64  |
+        |death_country |String |
+        |death_state   |String |
+        |death_city    |String |
+        |name_first    |String |
+        |name_last     |String |
+        |name_given    |String |
+        |weight        |Int64  |
+        |height        |Int64  |
+        |bats          |String |
+        |throws        |String |
+        |debut         |Date   |
+        |bbref_id      |String |
+        |final_game    |Date   |
+        |retro_id      |String |
+
+    Note:
+        One season-less file: every person in the database, with birth, death, size, hands and career dates, and their Retrosheet and Baseball Reference ids. For MLB player ids, join load_mlb_chadwick_register() with left_on='retro_id', right_on='key_retro'. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_people()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/people.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_people: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_people")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_teams(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name         |type    |
+        |:----------------|:-------|
+        |year_id          |Int64   |
+        |lg_id            |String  |
+        |team_id          |String  |
+        |franch_id        |String  |
+        |div_id           |String  |
+        |rank             |Int64   |
+        |g                |Int64   |
+        |g_home           |Int64   |
+        |w                |Int64   |
+        |l                |Int64   |
+        |div_win          |Boolean |
+        |wc_win           |Boolean |
+        |lg_win           |Boolean |
+        |ws_win           |Boolean |
+        |r                |Int64   |
+        |ab               |Int64   |
+        |h                |Int64   |
+        |doubles          |Int64   |
+        |triples          |Int64   |
+        |hr               |Int64   |
+        |bb               |Int64   |
+        |so               |Int64   |
+        |sb               |Int64   |
+        |cs               |Int64   |
+        |hbp              |Int64   |
+        |sf               |Int64   |
+        |ra               |Int64   |
+        |er               |Int64   |
+        |era              |Float64 |
+        |cg               |Int64   |
+        |sho              |Int64   |
+        |sv               |Int64   |
+        |ip_outs          |Int64   |
+        |ha               |Int64   |
+        |hra              |Int64   |
+        |bba              |Int64   |
+        |soa              |Int64   |
+        |e                |Int64   |
+        |dp               |Int64   |
+        |fp               |Float64 |
+        |name             |String  |
+        |park             |String  |
+        |attendance       |Int64   |
+        |bpf              |Int64   |
+        |ppf              |Int64   |
+        |team_id_br       |String  |
+        |team_id_lahman45 |String  |
+        |team_id_retro    |String  |
+
+    Note:
+        One season-less file: one row per team and season, 1871 on, with standings, team batting, pitching and fielding totals, attendance and park factors. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_teams()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/teams.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_teams: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_teams")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_teams_franchises(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name    |type   |
+        |:-----------|:------|
+        |franch_id   |String |
+        |franch_name |String |
+        |active      |String |
+        |na_assoc    |String |
+
+    Note:
+        One season-less file: one row per franchise, tying together the team ids it has used. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_teams_franchises()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/teams_franchises.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_teams_franchises: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_teams_franchises")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_teams_half(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name |type    |
+        |:--------|:-------|
+        |year_id  |Int64   |
+        |lg_id    |String  |
+        |team_id  |String  |
+        |half     |Int64   |
+        |div_id   |String  |
+        |div_win  |Boolean |
+        |rank     |Int64   |
+        |g        |Int64   |
+        |w        |Int64   |
+        |l        |Int64   |
+
+    Note:
+        One season-less file: team records by half for the split seasons, 1892 to 1981. Negro League rows cover only the half's first-place team, without a record. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_teams_half()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/teams_half.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_teams_half: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_teams_half")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_parks(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |id         |Int64  |
+        |park_alias |String |
+        |park_key   |String |
+        |park_name  |String |
+        |city       |String |
+        |state      |String |
+        |country    |String |
+
+    Note:
+        One season-less file: one row per major league ballpark. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_parks()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/parks.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_parks: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_parks")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_home_games(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |year_id    |Int64  |
+        |lg_id      |String |
+        |team_id    |String |
+        |park_key   |String |
+        |span_first |Date   |
+        |span_last  |Date   |
+        |games      |Int64  |
+        |openings   |Int64  |
+        |attendance |Int64  |
+
+    Note:
+        One season-less file: one row per team, season and ballpark: home games played there, with dates and attendance. AL, NL, FL and the 19th-century leagues, without the Negro Leagues. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_home_games()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/home_games.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_home_games: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_home_games")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_batting(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type   |
+        |:---------|:------|
+        |player_id |String |
+        |year_id   |Int64  |
+        |stint     |Int64  |
+        |team_id   |String |
+        |lg_id     |String |
+        |g         |Int64  |
+        |ab        |Int64  |
+        |r         |Int64  |
+        |h         |Int64  |
+        |doubles   |Int64  |
+        |triples   |Int64  |
+        |hr        |Int64  |
+        |rbi       |Int64  |
+        |sb        |Int64  |
+        |cs        |Int64  |
+        |bb        |Int64  |
+        |so        |Int64  |
+        |ibb       |Int64  |
+        |hbp       |Int64  |
+        |sh        |Int64  |
+        |sf        |Int64  |
+        |gidp      |Int64  |
+
+    Note:
+        One season-less file: one row per player, season and stint with a team, 1871 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_batting()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/batting.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_batting: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_batting")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_pitching(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type    |
+        |:---------|:-------|
+        |player_id |String  |
+        |year_id   |Int64   |
+        |stint     |Int64   |
+        |team_id   |String  |
+        |lg_id     |String  |
+        |w         |Int64   |
+        |l         |Int64   |
+        |g         |Int64   |
+        |gs        |Int64   |
+        |cg        |Int64   |
+        |sho       |Int64   |
+        |sv        |Int64   |
+        |ip_outs   |Int64   |
+        |h         |Int64   |
+        |er        |Int64   |
+        |hr        |Int64   |
+        |bb        |Int64   |
+        |so        |Int64   |
+        |ba_opp    |Float64 |
+        |era       |Float64 |
+        |ibb       |Int64   |
+        |wp        |Int64   |
+        |hbp       |Int64   |
+        |bk        |Int64   |
+        |bfp       |Int64   |
+        |gf        |Int64   |
+        |r         |Int64   |
+        |sh        |Int64   |
+        |sf        |Int64   |
+        |gidp      |Int64   |
+
+    Note:
+        One season-less file: one row per pitcher, season and stint with a team, 1871 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_pitching()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/pitching.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_pitching: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_pitching")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_fielding(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type   |
+        |:---------|:------|
+        |player_id |String |
+        |year_id   |Int64  |
+        |stint     |Int64  |
+        |team_id   |String |
+        |lg_id     |String |
+        |pos       |String |
+        |g         |Int64  |
+        |gs        |Int64  |
+        |inn_outs  |Int64  |
+        |po        |Int64  |
+        |a         |Int64  |
+        |e         |Int64  |
+        |dp        |Int64  |
+        |pb        |Int64  |
+        |wp        |Int64  |
+        |sb        |Int64  |
+        |cs        |Int64  |
+        |zr        |Int64  |
+
+    Note:
+        One season-less file: one row per player, season, stint and position, 1871 on. Outfield positions are one row, OF: see load_mlb_lahman_fielding_of_split. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_fielding()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_fielding: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_fielding")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_fielding_of(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type   |
+        |:---------|:------|
+        |player_id |String |
+        |year_id   |Int64  |
+        |stint     |Int64  |
+        |g_lf      |Int64  |
+        |g_cf      |Int64  |
+        |g_rf      |Int64  |
+
+    Note:
+        One season-less file: games by outfield position, 1871 to 1955, without the Negro Leagues. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_fielding_of()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding_of.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_fielding_of: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_fielding_of")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_fielding_of_split(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type   |
+        |:---------|:------|
+        |player_id |String |
+        |year_id   |Int64  |
+        |stint     |Int64  |
+        |team_id   |String |
+        |lg_id     |String |
+        |pos       |String |
+        |g         |Int64  |
+        |gs        |Int64  |
+        |inn_outs  |Int64  |
+        |po        |Int64  |
+        |a         |Int64  |
+        |e         |Int64  |
+        |dp        |Int64  |
+        |pb        |Int64  |
+        |wp        |Int64  |
+        |sb        |Int64  |
+        |cs        |Int64  |
+        |zr        |Int64  |
+
+    Note:
+        One season-less file: fielding at LF, CF and RF, 1891 on, for the seasons in which the position is known: AL and NL from 1954, Negro Leagues and independent teams 1891 to 1948. For earlier AL and NL seasons see load_mlb_lahman_fielding_of. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_fielding_of_split()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding_of_split.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_fielding_of_split: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_fielding_of_split")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_appearances(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type   |
+        |:---------|:------|
+        |year_id   |Int64  |
+        |team_id   |String |
+        |lg_id     |String |
+        |player_id |String |
+        |g_all     |Int64  |
+        |gs        |Int64  |
+        |g_batting |Int64  |
+        |g_defense |Int64  |
+        |g_p       |Int64  |
+        |g_c       |Int64  |
+        |g_1b      |Int64  |
+        |g_2b      |Int64  |
+        |g_3b      |Int64  |
+        |g_ss      |Int64  |
+        |g_lf      |Int64  |
+        |g_cf      |Int64  |
+        |g_rf      |Int64  |
+        |g_of      |Int64  |
+        |g_dh      |Int64  |
+        |g_ph      |Int64  |
+        |g_pr      |Int64  |
+
+    Note:
+        One season-less file: one row per player, season and team: games at each position. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_appearances()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/appearances.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_appearances: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_appearances")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_managers(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type    |
+        |:---------|:-------|
+        |player_id |String  |
+        |year_id   |Int64   |
+        |team_id   |String  |
+        |lg_id     |String  |
+        |inseason  |Int64   |
+        |g         |Int64   |
+        |w         |Int64   |
+        |l         |Int64   |
+        |rank      |Int64   |
+        |plyr_mgr  |Boolean |
+
+    Note:
+        One season-less file: one row per manager, team and season, in order of service. A few Negro League teams have no known manager. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_managers()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/managers.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_managers: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_managers")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_managers_half(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type   |
+        |:---------|:------|
+        |player_id |String |
+        |year_id   |Int64  |
+        |team_id   |String |
+        |lg_id     |String |
+        |inseason  |Int64  |
+        |half      |Int64  |
+        |g         |Int64  |
+        |w         |Int64  |
+        |l         |Int64  |
+        |rank      |Int64  |
+
+    Note:
+        One season-less file: manager records by half for the split seasons, 1892 to 1981. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_managers_half()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/managers_half.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_managers_half: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_managers_half")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_batting_post(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type   |
+        |:---------|:------|
+        |year_id   |Int64  |
+        |round     |String |
+        |player_id |String |
+        |team_id   |String |
+        |lg_id     |String |
+        |g         |Int64  |
+        |ab        |Int64  |
+        |r         |Int64  |
+        |h         |Int64  |
+        |doubles   |Int64  |
+        |triples   |Int64  |
+        |hr        |Int64  |
+        |rbi       |Int64  |
+        |sb        |Int64  |
+        |cs        |Int64  |
+        |bb        |Int64  |
+        |so        |Int64  |
+        |ibb       |Int64  |
+        |hbp       |Int64  |
+        |sh        |Int64  |
+        |sf        |Int64  |
+        |gidp      |Int64  |
+
+    Note:
+        One season-less file: postseason batting, one row per player, team and round, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_batting_post()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/batting_post.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_batting_post: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_batting_post")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_pitching_post(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type    |
+        |:---------|:-------|
+        |player_id |String  |
+        |year_id   |Int64   |
+        |round     |String  |
+        |team_id   |String  |
+        |lg_id     |String  |
+        |w         |Int64   |
+        |l         |Int64   |
+        |g         |Int64   |
+        |gs        |Int64   |
+        |cg        |Int64   |
+        |sho       |Int64   |
+        |sv        |Int64   |
+        |ip_outs   |Int64   |
+        |h         |Int64   |
+        |er        |Int64   |
+        |hr        |Int64   |
+        |bb        |Int64   |
+        |so        |Int64   |
+        |ba_opp    |Float64 |
+        |era       |Float64 |
+        |ibb       |Int64   |
+        |wp        |Int64   |
+        |hbp       |Int64   |
+        |bk        |Int64   |
+        |bfp       |Int64   |
+        |gf        |Int64   |
+        |r         |Int64   |
+        |sh        |Int64   |
+        |sf        |Int64   |
+        |gidp      |Int64   |
+
+    Note:
+        One season-less file: postseason pitching, one row per pitcher, team and round, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_pitching_post()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/pitching_post.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_pitching_post: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_pitching_post")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_fielding_post(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type   |
+        |:---------|:------|
+        |player_id |String |
+        |year_id   |Int64  |
+        |team_id   |String |
+        |lg_id     |String |
+        |round     |String |
+        |pos       |String |
+        |g         |Int64  |
+        |gs        |Int64  |
+        |inn_outs  |Int64  |
+        |po        |Int64  |
+        |a         |Int64  |
+        |e         |Int64  |
+        |dp        |Int64  |
+        |tp        |Int64  |
+        |pb        |Int64  |
+        |sb        |Int64  |
+        |cs        |Int64  |
+
+    Note:
+        One season-less file: postseason fielding, one row per player, team, round and position, 1903 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_fielding_post()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding_post.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_fielding_post: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_fielding_post")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_series_post(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name       |type   |
+        |:--------------|:------|
+        |year_id        |Int64  |
+        |round          |String |
+        |team_id_winner |String |
+        |lg_id_winner   |String |
+        |team_id_loser  |String |
+        |lg_id_loser    |String |
+        |wins           |Int64  |
+        |losses         |Int64  |
+        |ties           |Int64  |
+
+    Note:
+        One season-less file: one row per postseason series, 1884 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_series_post()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/series_post.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_series_post: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_series_post")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_all_star(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name     |type   |
+        |:------------|:------|
+        |player_id    |String |
+        |year_id      |Int64  |
+        |game_num     |Int64  |
+        |game_id      |String |
+        |team_id      |String |
+        |lg_id        |String |
+        |gp           |Int64  |
+        |starting_pos |String |
+
+    Note:
+        One season-less file: All-Star rosters, 1933 on, East-West and other Negro League All-Star games included. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_all_star()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/all_star.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_all_star: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_all_star")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_awards_players(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type    |
+        |:---------|:-------|
+        |player_id |String  |
+        |award_id  |String  |
+        |year_id   |Int64   |
+        |lg_id     |String  |
+        |tie       |Boolean |
+        |notes     |String  |
+
+    Note:
+        One season-less file: awards won by players: MVP, Cy Young, Gold Glove, Silver Slugger, player of the week and many more. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_awards_players()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_players.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_awards_players: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_awards_players")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_awards_managers(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type    |
+        |:---------|:-------|
+        |player_id |String  |
+        |award_id  |String  |
+        |year_id   |Int64   |
+        |lg_id     |String  |
+        |tie       |Boolean |
+        |notes     |String  |
+
+    Note:
+        One season-less file: awards won by managers. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_awards_managers()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_managers.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_awards_managers: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_awards_managers")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_awards_share_players(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name    |type   |
+        |:-----------|:------|
+        |award_id    |String |
+        |year_id     |Int64  |
+        |lg_id       |String |
+        |player_id   |String |
+        |points_won  |Int64  |
+        |points_max  |Int64  |
+        |votes_first |Int64  |
+
+    Note:
+        One season-less file: voting results for player awards, one row per candidate. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_awards_share_players()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_share_players.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_awards_share_players: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_awards_share_players")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_awards_share_managers(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name    |type   |
+        |:-----------|:------|
+        |award_id    |String |
+        |year_id     |Int64  |
+        |lg_id       |String |
+        |player_id   |String |
+        |points_won  |Int64  |
+        |points_max  |Int64  |
+        |votes_first |Int64  |
+
+    Note:
+        One season-less file: voting results for manager awards, one row per candidate. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_awards_share_managers()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_share_managers.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_awards_share_managers: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_awards_share_managers")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_hall_of_fame(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name    |type    |
+        |:-----------|:-------|
+        |player_id   |String  |
+        |year_id     |Int64   |
+        |voted_by    |String  |
+        |ballots     |Int64   |
+        |needed      |Int64   |
+        |votes       |Int64   |
+        |inducted    |Boolean |
+        |category    |String  |
+        |needed_note |String  |
+
+    Note:
+        One season-less file: Hall of Fame voting, one row per candidate and ballot, 1936 on. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_hall_of_fame()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/hall_of_fame.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_hall_of_fame: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_hall_of_fame")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_college_playing(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type   |
+        |:---------|:------|
+        |player_id |String |
+        |school_id |String |
+        |year_id   |Int64  |
+
+    Note:
+        One season-less file: the colleges players played for. Seasons end in 2014; colleges of Negro League players have no year. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_college_playing()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/college_playing.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_college_playing: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_college_playing")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_schools(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type   |
+        |:---------|:------|
+        |school_id |String |
+        |name_full |String |
+        |city      |String |
+        |state     |String |
+        |country   |String |
+
+    Note:
+        One season-less file: one row per college. load_mlb_lahman_college_playing uses all but 165 of the 1,287. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_schools()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/schools.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_schools: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_schools")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_lahman_salaries(return_as_pandas: bool = False):
+    """Load mlb_lahman (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name  |type   |
+        |:---------|:------|
+        |year_id   |Int64  |
+        |team_id   |String |
+        |lg_id     |String |
+        |player_id |String |
+        |salary    |Int64  |
+
+    Note:
+        One season-less file: player salaries by season, 1985 to 2016, where the source stopped. From the Lahman Baseball Database (https://sabr.org/lahman-database/), copyright SABR, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): credit SABR, and share anything you adapt from the data under the same license.
+
+    Example:
+        Quick start::
+
+            load_mlb_lahman_salaries()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/salaries.parquet"
+    )
+    if df is None:
+        cli_warn("load_mlb_lahman_salaries: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_salaries")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_softball_groups(return_as_pandas: bool = False):
+    """Load ncaa_softball_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name     |type   |
+        |:------------|:------|
+        |league       |String |
+        |group_id     |String |
+        |level        |String |
+        |first_season |Int32  |
+        |last_season  |Int32  |
+        |notes        |String |
+
+    Note:
+        One season-less file: one row per group lineage (the league, subdivisions, conferences, divisions) with the first and last season it had members. group_id is SDV's own id (e.g. ncaa_softball:acc) and names a lineage: a rename that keeps continuity keeps the id, a new body gets a new one, and notes records each call. Seasons are the calendar year.
+
+    Example:
+        Quick start::
+
+            load_ncaa_softball_groups()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_groups/ncaa_softball_groups.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_softball_groups: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_softball_groups")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_softball_group_seasons(return_as_pandas: bool = False):
+    """Load ncaa_softball_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name        |type   |
+        |:---------------|:------|
+        |league          |String |
+        |group_id        |String |
+        |season          |Int32  |
+        |level           |String |
+        |name            |String |
+        |short_name      |String |
+        |abbreviation    |String |
+        |parent_group_id |String |
+        |n_teams         |Int32  |
+
+    Note:
+        One season-less file: one row per group per season it existed, with its name, short name, abbreviation and parent group AS OF that season (never today's label applied to the past) and its member count. season is the calendar year.
+
+    Example:
+        Quick start::
+
+            load_ncaa_softball_group_seasons()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_groups/ncaa_softball_group_seasons.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_softball_group_seasons: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_softball_group_seasons")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_softball_group_aliases(return_as_pandas: bool = False):
+    """Load ncaa_softball_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |league     |String |
+        |group_id   |String |
+        |source     |String |
+        |source_id  |String |
+        |name_kind  |String |
+        |value      |String |
+        |valid_from |Int32  |
+        |valid_to   |Int32  |
+
+    Note:
+        One season-less file: every name, abbreviation, slug and source id that a source (ncaa, sdv) uses for a group, each with the seasons it is valid for (valid_from / valid_to, inclusive; null = unbounded). Match a source's conference or division label here to reach group_id.
+
+    Example:
+        Quick start::
+
+            load_ncaa_softball_group_aliases()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_groups/ncaa_softball_group_aliases.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_softball_group_aliases: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_softball_group_aliases")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_softball_team_group_seasons(seasons, return_as_pandas: bool = False):
+    """Load ncaa_softball_groups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1982).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |league         |String  |
+        |season         |Int32   |
+        |team_id        |String  |
+        |team_id_source |String  |
+        |team_name      |String  |
+        |subdivision_id |String  |
+        |conference_id  |String  |
+        |division_id    |String  |
+        |source         |String  |
+        |sources_agree  |Boolean |
+        |notes          |String  |
+
+    Note:
+        One row per team, id space and season: the SDV subdivision, conference and division group ids the team belonged to that season (null where a level does not apply), the team name as of that season, where the membership came from, and whether a second source agreed. team_id is a string in the id space team_id_source names: every team has an ncaa_org row (the stats.ncaa.org org id) and, where the ncaa_softball_crosswalk maps the school, a copy under its ESPN college-softball team id (team_id_source espn, notes ncaa_org_id=N). The two id spaces overlap (an ESPN id can be another school's NCAA org id), so filter on team_id_source before joining on team_id. The source gives no conference for most teams in the earliest seasons, and the 2026 memberships are carried from stats.ncaa.org's 2026 baseball lists. season is the calendar year; seasons 1982-2026.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1982.
+
+    Example:
+        Quick start::
+
+            load_ncaa_softball_team_group_seasons(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1982:
+            raise SeasonNotFoundError("season cannot be less than 1982")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_softball_groups/ncaa_softball_team_group_seasons_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn(
+            "load_ncaa_softball_team_group_seasons: no data for season(s) {missing} (skipped)".format(missing=missing)
+        )
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_softball_team_group_seasons")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_coaches(seasons, return_as_pandas: bool = False):
+    """Load espn_mlb_coaches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_coaches
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |as_of_date |Date   |
+        |league     |String |
+        |season     |Int64  |
+        |coach_id   |Int64  |
+        |first_name |String |
+        |last_name  |String |
+        |team_id    |Int64  |
+        |experience |Int64  |
+
+    Note:
+        ESPN's MLB managers as captured daily: one row per (snapshot day, manager), 30 a day. ESPN names no team for one manager a day so far, so team_id is null there. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_mlb_coaches(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_coaches/coaches_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mlb_coaches: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_coaches")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_futures(seasons, return_as_pandas: bool = False):
+    """Load espn_mlb_futures (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_futures
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type   |
+        |:-------------|:------|
+        |as_of_date    |Date   |
+        |league        |String |
+        |season        |Int64  |
+        |future_id     |Int64  |
+        |future_name   |String |
+        |provider_id   |Int64  |
+        |provider_name |String |
+        |athlete_id    |Int64  |
+        |team_id       |Int64  |
+        |value         |String |
+        |odds_american |Int64  |
+
+    Note:
+        ESPN's MLB futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Every market so far is a team market, priced by ESPN BET. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_mlb_futures(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_futures/futures_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mlb_futures: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_futures")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_injuries(seasons, return_as_pandas: bool = False):
+    """Load espn_mlb_injuries (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_injuries
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type   |
+        |:---------------------|:------|
+        |as_of_date            |Date   |
+        |league                |String |
+        |season                |Int64  |
+        |team_id               |Int64  |
+        |team_display_name     |String |
+        |injury_id             |Int64  |
+        |athlete_id            |Int64  |
+        |athlete_display_name  |String |
+        |athlete_short_name    |String |
+        |athlete_position      |String |
+        |athlete_position_name |String |
+        |status                |String |
+        |injury_date           |String |
+        |type_id               |Int64  |
+        |type_name             |String |
+        |type_abbreviation     |String |
+        |type_description      |String |
+        |detail_type           |String |
+        |detail_location       |String |
+        |detail_detail         |String |
+        |detail_side           |String |
+        |detail_return_date    |String |
+        |detail_fantasy_status |String |
+        |short_comment         |String |
+        |long_comment          |String |
+        |source_id             |Int64  |
+        |source_description    |String |
+
+    Note:
+        ESPN's MLB injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_mlb_injuries(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_injuries/injuries_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mlb_injuries: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_injuries")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_transactions(seasons, return_as_pandas: bool = False):
+    """Load espn_mlb_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type                                      |
+        |:-----------------|:-----------------------------------------|
+        |as_of_date        |Date                                      |
+        |league            |String                                    |
+        |season            |Int64                                     |
+        |transaction_date  |Datetime(time_unit='us', time_zone='UTC') |
+        |team_id           |Int64                                     |
+        |team_abbreviation |String                                    |
+        |team_display_name |String                                    |
+        |description       |String                                    |
+        |transaction_key   |String                                    |
+
+    Note:
+        ESPN's MLB transactions feed as captured daily since December 16, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN's feed reached back to the start of January 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_mlb_transactions(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_transactions/transactions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mlb_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mlb_transactions")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_baseball_espn_team_crosswalk(return_as_pandas: bool = False):
+    """Load ncaa_baseball_crosswalk (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_crosswalk
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name            |type   |
+        |:-------------------|:------|
+        |season              |Int64  |
+        |ncaa_team_id        |Int64  |
+        |ncaa_season_team_id |Int64  |
+        |ncaa_team           |String |
+        |ncaa_conference     |String |
+        |conference_id       |String |
+        |espn_team_id        |Int64  |
+        |espn_display_name   |String |
+        |espn_location       |String |
+        |espn_mascot         |String |
+        |espn_abbreviation   |String |
+        |match_method        |String |
+
+    Note:
+        One season-less file: one row per stats.ncaa.org D-I baseball team-season (unique season, ncaa_team_id), 2010-2026, each mapped to ESPN's college-baseball team id, a separate ESPN id system (Alabama: 148 in baseball, 560 in softball, 333 in football and basketball). espn_team_id is published as a numeric string and cast to Int64.
+
+    Example:
+        Quick start::
+
+            load_ncaa_baseball_espn_team_crosswalk()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_crosswalk/ncaa_baseball_espn_team_crosswalk.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_baseball_espn_team_crosswalk: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_baseball_espn_team_crosswalk")
+    out = _cast_ids_int64(out, ["espn_team_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_baseball_espn_schools(return_as_pandas: bool = False):
+    """Load ncaa_baseball_crosswalk (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_crosswalk
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name          |type   |
+        |:-----------------|:------|
+        |ncaa_team_id      |Int64  |
+        |ncaa_team         |String |
+        |first_season      |Int64  |
+        |last_season       |Int64  |
+        |espn_team_id      |Int64  |
+        |espn_display_name |String |
+
+    Note:
+        One row per NCAA school (ncaa_team_id) that played D-I baseball in 2010-2026 (323 schools): its latest stats.ncaa.org name, first and last D-I season, and its one ESPN college-baseball team id, the school-level roll-up of load_ncaa_baseball_espn_team_crosswalk. espn_team_id is published as a numeric string and cast to Int64.
+
+    Example:
+        Quick start::
+
+            load_ncaa_baseball_espn_schools()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_crosswalk/ncaa_baseball_espn_schools.parquet"
+    )
+    if df is None:
+        cli_warn("load_ncaa_baseball_espn_schools: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_baseball_espn_schools")
     out = _cast_ids_int64(out, ["espn_team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

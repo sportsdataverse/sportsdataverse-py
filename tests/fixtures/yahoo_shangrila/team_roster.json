@@ -1,0 +1,94 @@
+{
+ "data": {
+  "teams": [
+   {
+    "league": {
+     "currentSeason": 2026
+    },
+    "roster": [
+     {
+      "playerId": "nfl.p.4897",
+      "displayName": "Rondel Menendez",
+      "alias": null,
+      "firstName": "Rondel",
+      "lastName": "Menendez",
+      "suggestedHeadshot": null,
+      "positions": [
+       {
+        "positionId": "WIDE_RECEIVER",
+        "name": "Wide Receiver",
+        "abbreviation": "WR",
+        "positionGroup": {
+         "positionGroupId": "WIDE_RECEIVERS",
+         "displayName": "Wide Receivers"
+        }
+       }
+      ],
+      "age": null,
+      "active": false,
+      "status": null,
+      "uniformNumber": "01",
+      "displayHeight": "5'9\"",
+      "birthDate": null,
+      "birthCity": "Louisville",
+      "birthState": "Kentucky",
+      "birthCountry": "United States",
+      "college": "Eastern Kentucky",
+      "injury": null,
+      "weight": 183,
+      "firstYear": 1999,
+      "lastYear": null,
+      "experienceInYears": null,
+      "collegeExperience": null
+     },
+     {
+      "playerId": "nfl.p.26627",
+      "displayName": "Lane Johnson",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/players/26627/"
+      },
+      "firstName": "Lane",
+      "lastName": "Johnson",
+      "suggestedHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/hy5xf9aT1k7IPomBdcRf0Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTk2O3c9OTY-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08212026/26627.1.png.cf.webp"
+      },
+      "positions": [
+       {
+        "positionId": "TACKLE",
+        "name": "Tackle",
+        "abbreviation": "T",
+        "positionGroup": {
+         "positionGroupId": "OFFENSIVE_LINE",
+         "displayName": "Offensive Line"
+        }
+       }
+      ],
+      "age": 36,
+      "active": false,
+      "status": {
+       "playerStatusId": "RETIRED",
+       "displayAbbreviation": "RET"
+      },
+      "uniformNumber": null,
+      "displayHeight": "6'6\"",
+      "birthDate": "1990-05-08",
+      "birthCity": "Groveton",
+      "birthState": "Texas",
+      "birthCountry": "United States",
+      "college": "Oklahoma",
+      "injury": {
+       "typeName": "Out",
+       "typeAbbr": "O"
+      },
+      "weight": 325,
+      "firstYear": 2013,
+      "lastYear": 2026,
+      "experienceInYears": 14,
+      "collegeExperience": null
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

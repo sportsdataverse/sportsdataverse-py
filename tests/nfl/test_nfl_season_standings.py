@@ -252,3 +252,41 @@ class TestConfTiebreakers:
         kept = afc.filter(pl.col("conf_rank").is_not_null() == True)  # noqa: E712
         assert kept.height == 2
         assert set(kept["conf_rank"].to_list()) == {1, 2}
+
+
+class TestDivisionsBefore2002:
+    """1999-2001 had six divisions: three winners and three wild cards a conference (nflverse games)."""
+
+    @staticmethod
+    def _games() -> pl.DataFrame:
+        return pl.read_parquet(FIXTURE_DIR / "games_1999_2001.parquet")
+
+    def test_the_divisions_match_the_published_membership(self) -> None:
+        from sportsdataverse.nfl.nfl_season_standings import _season_teams, _teams_frame
+
+        want = pl.read_csv(FIXTURE_DIR / "nfl_divisions_1999_2001.csv")
+        got = _season_teams(_teams_frame(), want["season"])
+        j = want.join(got, on=["season", "team"], how="inner")
+        assert j.height == want.height == 93
+        slug = pl.lit("nfl:") + pl.col("division").str.to_lowercase().str.replace(" ", "-")
+        assert j.select((slug == pl.col("division_id")).all()).item()
+        assert j.select((pl.lit("nfl:") + pl.col("conf").str.to_lowercase() == pl.col("conference_id")).all()).item()
+
+    @pytest.mark.parametrize("season", [1999, 2000, 2001])
+    def test_the_seeds_are_the_real_playoff_field_and_pairings(self, season: int) -> None:
+        from sportsdataverse.nfl import nfl_season_standings
+
+        games = self._games().filter(pl.col("season") == season)
+        st = nfl_season_standings(games, playoff_seeds=6)
+        seeds = {r["team"]: r["conf_rank"] for r in st.iter_rows(named=True) if (r["conf_rank"] or 99) <= 6}
+        post = games.filter(pl.col("game_type") != "REG")
+        assert set(seeds) == set(post["home_team"]) | set(post["away_team"])
+        wild_card = post.filter(pl.col("game_type") == "WC").select("home_team", "away_team").rows()
+        assert sorted((seeds[h], seeds[a]) for h, a in wild_card) == [(3, 6), (3, 6), (4, 5), (4, 5)]
+
+    def test_a_sim_keyed_frame_keeps_todays_divisions(self) -> None:
+        from sportsdataverse.nfl import nfl_season_standings
+
+        games = self._games().filter(pl.col("season") == 2001).drop("season").with_columns(sim=pl.lit(1))
+        tb = nfl_season_standings(games, ranks="DIV").filter(pl.col("team") == "TB")
+        assert tb["division"].item() == "NFC South"

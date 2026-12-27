@@ -9,6 +9,7 @@ import numpy as np
 import polars as pl
 
 from sportsdataverse.mlb.mlb_pitching_constants import (
+    SIERA_COEF_FITTED,
     as_of_split,
     calibration_table,
     get_baselines,
@@ -21,7 +22,7 @@ from sportsdataverse.mlb.mlb_pitching_constants import (
 def test_get_baselines_resolves_known_season():
     b = get_baselines(2024)
     assert abs(b.league_era - 4.15) < 1e-9
-    assert b.siera_coef == [6.0, -12.0, 8.0, -3.0, 2.0, 1.0]
+    assert b.siera_coef == SIERA_COEF_FITTED
 
 
 def test_get_baselines_unknown_season_falls_back_to_nearest():

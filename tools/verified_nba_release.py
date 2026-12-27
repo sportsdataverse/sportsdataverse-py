@@ -1,6 +1,9 @@
 """Read one producer-stamped regular-season release with matching input hashes.
 
 Run python -m tools.verified_nba_release DIRECTORY END_YEAR --published.
+Use --retained-possessions FILE with --published to replay an earlier public
+possession file named by the impact card when a later refresh has replaced it.
+No automatic fallback or change to the published files occurs.
 Omit --published to allow local rehearsals and alternate lineup builds. The card must
 come from the trusted producer. Hashes establish file consistency only.
 """
@@ -81,8 +84,12 @@ def _check_players(rows: pl.DataFrame, impact: pl.DataFrame, expected: int) -> N
             raise ValueError(f"Regular-season player {name} differ from the fit")
 
 
-def load(directory: Path, year: int, *, published: bool = False) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+def load(
+    directory: Path, year: int, *, published: bool = False, retained_possessions: Path | None = None
+) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     """Return the regular-season possessions, played schedule and impact, or fail closed."""
+    if retained_possessions is not None and not published:
+        raise ValueError("Retained possessions require a published fit")
     card = json.loads((directory / "nba_player_impact_card.json").read_text(encoding="utf8"))
     info = alignment(card, year)
     if published and (card.get("local_rehearsal") or info.get("fit_source") != "release"):
@@ -92,7 +99,10 @@ def load(directory: Path, year: int, *, published: bool = False) -> tuple[pl.Dat
 
     def read(name: str) -> pl.DataFrame:
         filename = f"nba_{name}_{year}.parquet"
-        blob = (directory / filename).read_bytes()
+        path = (
+            retained_possessions if name == "possessions" and retained_possessions is not None else directory / filename
+        )
+        blob = path.read_bytes()
         if hashlib.sha256(blob).hexdigest() != info.get("sha256", {}).get(filename):
             raise ValueError(f"Unverified or changed file: {filename}")
         frame = pl.read_parquet(blob)
@@ -135,6 +145,13 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("year", type=int)
     parser.add_argument("--published", action="store_true", help="Require a producer fit from released possessions")
+    parser.add_argument(
+        "--retained-possessions", type=Path, help="Use the archived possession file matching the published card"
+    )
     args = parser.parse_args()
-    rows, games, players = load(args.directory, args.year, published=args.published)
+    rows, games, players = load(
+        args.directory, args.year, published=args.published, retained_possessions=args.retained_possessions
+    )
+    if args.retained_possessions is not None:
+        print("Historical replay using retained possessions. This does not validate the current public combination.")
     print(f"{args.year}: {len(rows)} possessions, {len(games)} games, {len(players)} players")

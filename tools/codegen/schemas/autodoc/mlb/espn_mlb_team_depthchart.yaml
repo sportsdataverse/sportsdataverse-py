@@ -1,0 +1,33 @@
+schema: espn_mlb_team_depthchart
+kind: dataframe
+columns:
+- name: league
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: depthchart_id
+  type: integer
+  description: ''
+- name: depthchart_name
+  type: character
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: rank
+  type: integer
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: athlete_ref
+  type: character
+  description: ''
+- name: position_ref
+  type: character
+  description: ''

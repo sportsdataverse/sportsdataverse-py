@@ -50,12 +50,13 @@ def test_one_row_per_espn_team_and_no_reep_row_twice(xw: pl.DataFrame) -> None:
     assert xw["espn_team_id"].n_unique() == xw.height
     claimed = xw["reep_id"].drop_nulls()
     assert claimed.n_unique() == claimed.len()
-    assert xw["espn_team_id"].str.contains(r"^[0-9]+$").all()
+    assert (xw["espn_team_id"] > 0).all()
 
 
-def test_schema_is_text_and_joins_the_espn_teams_parser(xw: pl.DataFrame) -> None:
+def test_schema_and_joins_the_espn_teams_parser(xw: pl.DataFrame) -> None:
     assert list(xw.columns) == list(build.OUT_COLS)
-    assert set(xw.schema.values()) == {pl.Utf8}
+    assert xw.schema["espn_team_id"] == pl.Int64
+    assert set(xw.drop("espn_team_id").schema.values()) == {pl.Utf8}
     espn = parse_soccer_teams(json.loads((FIX / "espn/soccer/eng.1/site-v2/teams.json").read_text(encoding="utf-8")))
     assert espn.schema["team_id"] == xw.schema["espn_team_id"]
     joined = espn.join(xw, left_on="team_id", right_on="espn_team_id", how="inner")
@@ -71,10 +72,10 @@ def test_match_methods_and_nulls_agree(xw: pl.DataFrame) -> None:
 
 def test_known_clubs(xw: pl.DataFrame) -> None:
     row = {r["espn_team_id"]: r for r in xw.iter_rows(named=True)}
-    assert row["360"]["match_method"] == "key_espn" and row["360"]["key_transfermarkt"] == "985"  # Man United
-    assert row["382"]["key_transfermarkt"] == "281"  # Manchester City, matched by name
-    assert row["364"]["reep_id"] == "reep_td5dab25f" and row["364"]["match_method"] == "review"  # not A.F.C. Liverpool
-    assert row["170"]["reep_name"] == "ES Troyes AC"  # the review overrules the location match to AS Troyes
+    assert row[360]["match_method"] == "key_espn" and row[360]["key_transfermarkt"] == "985"  # Man United
+    assert row[382]["key_transfermarkt"] == "281"  # Manchester City, matched by name
+    assert row[364]["reep_id"] == "reep_td5dab25f" and row[364]["match_method"] == "review"  # not A.F.C. Liverpool
+    assert row[170]["reep_name"] == "ES Troyes AC"  # the review overrules the location match to AS Troyes
 
 
 def test_league_filter(xw: pl.DataFrame) -> None:
@@ -89,7 +90,7 @@ def test_league_filter(xw: pl.DataFrame) -> None:
 def test_matcher_on_real_fixtures_reproduces_the_bundled_rows(fixture_match, xw: pl.DataFrame) -> None:
     got, review = fixture_match
     assert review == []
-    both = got.join(xw, on="espn_team_id", suffix="_bundled")
+    both = got.with_columns(pl.col("espn_team_id").cast(pl.Int64)).join(xw, on="espn_team_id", suffix="_bundled")
     assert both.height >= 40
     assert (both["reep_id"] == both["reep_id_bundled"]).all()
     assert both.filter(pl.col("reep_id").is_null() != pl.col("reep_id_bundled").is_null()).height == 0
@@ -106,7 +107,7 @@ def test_ambiguous_names_need_a_review(inputs) -> None:
 
 def test_gate_fails_on_a_shared_reep_row_and_on_lost_coverage(xw: pl.DataFrame) -> None:
     dup = xw.with_columns(
-        pl.when(pl.col("espn_team_id") == "382")
+        pl.when(pl.col("espn_team_id") == 382)
         .then(pl.lit("reep_td5dab25f"))
         .otherwise(pl.col("reep_id"))
         .alias("reep_id")
@@ -125,7 +126,7 @@ def test_a_null_or_non_numeric_espn_id_is_refused(xw: pl.DataFrame) -> None:
         build.espn_frame(parsed.with_columns(pl.lit(None, dtype=pl.Utf8).alias("team_id")), "eng.1")
     assert "null espn_team_id" in build.gate_failures(
         xw.with_columns(
-            pl.when(pl.col("espn_team_id") == "360").then(None).otherwise(pl.col("espn_team_id")).alias("espn_team_id")
+            pl.when(pl.col("espn_team_id") == 360).then(None).otherwise(pl.col("espn_team_id")).alias("espn_team_id")
         )
     )
 
@@ -133,7 +134,7 @@ def test_a_null_or_non_numeric_espn_id_is_refused(xw: pl.DataFrame) -> None:
 def test_a_provider_id_on_two_espn_teams_fails_the_gate(xw: pl.DataFrame) -> None:
     # two reep rows of one club share a Transfermarkt id (reep holds some clubs twice): reep_id stays unique
     shared = xw.with_columns(
-        pl.when(pl.col("espn_team_id") == "382")
+        pl.when(pl.col("espn_team_id") == 382)
         .then(pl.lit("985"))
         .otherwise(pl.col("key_transfermarkt"))
         .alias("key_transfermarkt")

@@ -9,7 +9,7 @@ Fixtures (``tests/fixtures/espn/basketball_pbp/final/``, provenance in that dire
   the same game as the 2024 release publishes it (score rebuilt in array order);
 * ``wbb_final_401582323`` (WBB 2023-24): one and-one basket keyed after its free throw and a turnover (R1;
   a turnover does not stop the search);
-* ``wbb_final_401588218`` (WBB 2023-24): an R1 pattern in a game that keeps ESPN's posted scores, so the
+* ``wbb_final_401588218`` (WBB 2023-24): an R1 pattern in a game that follows ESPN's posted scores, so the
   builder leaves it in array order;
 * ``mbb_final_401582162`` (MBB 2023-24): an and-one already in order (basket, foul, free throw) followed by
   a turnover, a steal and the same shooter's second basket at the same tick: R1 must not move that basket;
@@ -41,6 +41,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse._espn_basketball_pbp import release_frame
+from sportsdataverse._returns_schemas import SCHEMAS
 from sportsdataverse.basketball.espn_order_repairs import (
     _POSITIONAL,
     ORDER_COLUMNS,
@@ -238,11 +239,11 @@ def test_a_game_with_nothing_to_repair_is_unchanged(name: str) -> None:
     assert repair_espn_pbp_order(off)["order_repair"].null_count() == off.height
 
 
-def test_a_game_that_keeps_espn_scores_is_not_repaired() -> None:
-    # WBB 401588218 keeps ESPN's posted scores; moving its and-one basket ahead of the free throw
+def test_a_game_that_follows_espn_scores_is_not_repaired() -> None:
+    # WBB 401588218 is missing scoring plays, so its score follows ESPN's posted one; moving its and-one basket ahead of the free throw
     # would carry the posted 33-29 above the free throw's 33-26 and make the score dip
     off, on = _build("wbb_final_401588218", False), _build("wbb_final_401588218", True)
-    assert off["score_source"][0] == "espn"
+    assert off["score_source"][0] == "patched"
     assert on.drop(*ORDER_COLUMNS).equals(off)
     assert on["order_repair"].null_count() == on.height
     # a repair applies but the builder kept the array order for the posted scores: a distinct provenance
@@ -321,10 +322,12 @@ def test_empty_frame_schema(lg: str) -> None:
     on = helper(final, order_repairs=True)
     assert on.height == 0 and on.schema == pl.Schema(ORDER_COLUMNS)
     assert repair_espn_pbp_order(pl.DataFrame()).schema == pl.Schema(ORDER_COLUMNS)
-    # the release-shaped empty frame puts the order columns after score_source, as a game's frame does
-    off_cols = release_frame(helper(final), final, f"load_{lg}_pbp").columns
-    at = off_cols.index("score_source") + 1
-    assert release_frame(on, final, f"load_{lg}_pbp").columns == [*off_cols[:at], *ORDER_COLUMNS, *off_cols[at:]]
+    # the release carries the order columns, so the release-shaped empty frame has them, where the
+    # release puts them, with or without ``order_repairs``
+    cols = release_frame(on, final, f"load_{lg}_pbp").columns
+    release = list(SCHEMAS[f"loader_schemas:load_{lg}_pbp"])
+    assert set(ORDER_COLUMNS) <= set(release) and cols[: len(release)] == release
+    assert release_frame(helper(final), final, f"load_{lg}_pbp").columns == cols
 
 
 def test_missing_tick_columns_raise() -> None:

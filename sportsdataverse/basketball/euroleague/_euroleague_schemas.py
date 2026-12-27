@@ -115,6 +115,8 @@ SCHEMAS: Dict[str, Dict[str, str]] = {
         "points_b": "Int64",
         "comment": "String",
         "playinfo": "String",
+        "clock": "String",
+        "clock_seconds": "Int64",
     },
     "game_points": {
         "num_anot": "Int64",

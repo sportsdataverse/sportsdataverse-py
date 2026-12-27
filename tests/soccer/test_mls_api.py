@@ -1,6 +1,6 @@
 """Offline tests for the official MLS web API (``mls_api``) stem.
 
-Asserts the four parsers against the real trimmed captures in
+Asserts the five parsers against the real trimmed captures in
 ``tests/fixtures/mls_api/`` (never synthetic payloads), plus the three-host URL
 construction of the generated wrappers and the empty/malformed contract.
 No network.
@@ -22,6 +22,8 @@ from sportsdataverse.soccer.mls.mls_api_parsers import (
     parse_mls_api,
     parse_mls_entity,
     parse_mls_match,
+    parse_mls_match_commentary,
+    parse_mls_match_events,
     parse_mls_standings,
 )
 
@@ -197,6 +199,177 @@ def test_parse_mls_match_empty_keeps_every_key(raw: Any) -> None:
 
 
 # ---------------------------------------------------------------------------
+# parse_mls_match_events -- shots, events and the match (Inter Miami 3-2 Chicago Fire)
+# ---------------------------------------------------------------------------
+
+
+def test_parse_mls_match_events_goals_add_up_to_the_final_score() -> None:
+    """Shots that scored plus the opponent's own goals are the score the feed states."""
+    tables = parse_mls_match_events(_load("match_events"))
+    info, shots, events = tables["match_info"], tables["shots"], tables["events"]
+    assert (info.height, shots.height, events.height) == (1, 29, 84)
+    own = events.filter(pl.col("event_type") == "own_goals")
+    assert own.select("side", "player_name", "result").row(0) == ("home", "Rocco Ríos Novo", "0:1")
+    goals = {side: shots.filter(pl.col("side") == side)["is_goal"].sum() for side in ("home", "away")}
+    assert (goals["home"], goals["away"] + own.height) == (3, 2)
+    assert info.select("home_team_goals", "away_team_goals").row(0) == (3, 2)
+
+
+# (event_id, side of the box, side of the goal) in the words of MLS's own commentary on the same shots.
+_MLS_WORDS = [
+    ("1229800000234", "left", None),  # "from the left side of the box", away, first half
+    ("1229800000480", "left", None),  # the same words, home, first half
+    ("1229800000649", "right", "right"),  # "from the right half-space ... goes over to the right"
+    ("1229800000334", None, "right"),  # "misses to the right"
+    ("1229800000385", None, "left"),  # penalty "to the bottom left corner"
+    ("1229800000769", None, "left"),  # "to the lower left zone", home, second half
+    ("1229800000996", None, "right"),  # "to the middle right zone", away, second half
+    ("1229800001033", "right", "left"),  # "from the right side of the box ... misses to the left"
+    ("1229800001154", None, "left"),  # "goes over to the left"
+    ("1229800001213", None, "right"),  # "to the lower right zone"
+]
+
+
+@pytest.mark.parametrize(("event_id", "box_side", "goal_side"), _MLS_WORDS)
+def test_parse_mls_match_events_sides_agree_with_the_commentary(event_id: str, box_side: Any, goal_side: Any) -> None:
+    shot = parse_mls_match_events(_load("match_events"))["shots"].row(
+        by_predicate=pl.col("event_id") == event_id, named=True
+    )
+    if box_side:
+        assert ("left" if shot["y"] > 34 else "right") == box_side
+    if goal_side:
+        assert ("right" if shot["goal_mouth_y"] > 0 else "left") == goal_side
+
+
+def test_parse_mls_match_events_turns_every_shot_to_one_goal() -> None:
+    """Both teams shoot at each end over the match; ``x`` / ``y`` put every shot at the far goal."""
+    shots = parse_mls_match_events(_load("match_events"))["shots"]
+    raw_ends = shots.group_by("side", "game_section").agg((pl.col("position_x") > 52.5).unique().alias("high"))
+    assert raw_ends["high"].list.len().to_list() == [1, 1, 1, 1]
+    assert raw_ends["high"].list.first().sum() == 2
+    computed = ((105 - pl.col("x")) ** 2 + (34 - pl.col("y")) ** 2).sqrt()
+    # The feed measures its distance apart from its position: 0.6 meters off at the median, 3.7 at most here.
+    # The wrong goal would be 60 or more meters out.
+    assert shots.select((computed - pl.col("distance_to_goal")).abs().max()).item() < 5
+    in_box = (pl.col("x") >= 88.5) & pl.col("y").is_between(13.84, 54.16)
+    assert shots.select((in_box == pl.col("inside_box")).all()).item()
+
+
+def test_parse_mls_match_events_penalty_carries_its_nested_shot() -> None:
+    shots = parse_mls_match_events(_load("match_events"))["shots"]
+    penalty = shots.filter("is_penalty").row(0, named=True)
+    assert (penalty["player_name"], penalty["xg"], penalty["is_goal"], penalty["is_shootout"]) == (
+        "Luis Suárez",
+        0.767,
+        True,
+        False,
+    )
+    assert (penalty["x"], penalty["y"], penalty["distance_to_goal"]) == (94.0, 34.0, 11.0)
+
+
+def test_parse_mls_match_events_people_and_minutes() -> None:
+    events = parse_mls_match_events(_load("match_events"))["events"]
+    assert events["event_time"].is_sorted()
+    assert events["minute"].null_count() == 0
+    assert set(events["side"].drop_nulls()) == {"home", "away"}
+    subs = events.filter(pl.col("event_type") == "substitutions")
+    assert subs.select(pl.col("player_id", "other_player_id").null_count()).row(0) == (0, 0)
+    fouls = events.filter(pl.col("event_type") == "fouls")
+    assert fouls["team_id"].null_count() == 0
+    late = events.filter(pl.col("stoppage_minute").is_not_null())
+    assert set(late["minute"]) <= {45, 90}
+
+
+@pytest.mark.parametrize("raw", [None, {}, "nope", [], {"events": [], "match_info": {}}, {"events": [{}, None]}])
+def test_parse_mls_match_events_empty_keeps_every_key(raw: Any) -> None:
+    tables = parse_mls_match_events(raw)
+    assert set(tables) == {"match_info", "shots", "events"}
+    assert all(t.height == 0 for t in tables.values())
+
+
+def test_parse_mls_match_events_without_shots_or_positions() -> None:
+    """A match with no location (the Canadian Championship) keeps the columns, null."""
+    body = _load("match_events")
+    for record in body["events"]:
+        for key in ("position_x", "position_y", "distance_to_goal", "xG"):
+            record["event"].pop(key, None)
+            (record["event"].get("shot_at_goal") or {}).pop(key, None)
+    shots = parse_mls_match_events(body)["shots"]
+    assert shots.height == 29
+    assert shots.select(pl.col("x", "y", "xg").null_count()).row(0) == (29, 29, 29)
+    assert shots.schema["x"] == pl.Float64
+    body["events"] = [r for r in body["events"] if r["type"] == "fouls"]
+    tables = parse_mls_match_events(body)
+    assert tables["shots"].height == 0 and tables["events"].height > 0
+
+
+def test_match_events_asks_for_the_whole_match(recorder: _Recorder) -> None:
+    recorder.payload = _load("match_events")
+    tables = mls_api.mls_match_events(match_id="MLS-MAT-0009HM")
+    assert recorder.url == "https://stats-api.mlssoccer.com/matches/MLS-MAT-0009HM/key_events"
+    assert recorder.params["per_page"] == 1000
+    assert tables["shots"].height == 29
+
+
+# ---------------------------------------------------------------------------
+# parse_mls_match_commentary -- the same match in MLS's own words
+# ---------------------------------------------------------------------------
+
+
+def test_parse_mls_match_commentary_reads_first_item_first() -> None:
+    tables = parse_mls_match_commentary(_load("match_commentary"))
+    info, text = tables["match_info"], tables["commentary"]
+    assert (info.height, text.height) == (1, 87)
+    assert info.select("match_title", "result").row(0) == ("Inter Miami CF:Chicago Fire FC", "3:2")
+    assert text["event_time"].is_sorted()
+    assert text["event_type"].to_list()[:2] == ["Lineups", "KickOff"]
+    # the last whistle and the end of the match share a second, and the feed lists them either way round
+    assert text["commentary"].to_list()[-1] == "End of match."
+    assert text["commentary"].to_list()[-2] == "Second half ends, Inter Miami CF 3, Chicago Fire FC 2."
+    goals = text.filter(pl.col("event_type") == "Goal")["commentary"].str.extract(r"oal! (\d:\d)\.")
+    assert goals.to_list() == ["0:1", "1:1", "2:1", "2:2", "3:2"]
+
+
+def test_parse_mls_match_commentary_joins_the_key_events() -> None:
+    """Every key event has its sentence, at the same minute, for the same team and player."""
+    text = parse_mls_match_commentary(_load("match_commentary"))["commentary"]
+    events = parse_mls_match_events(_load("match_events"))["events"]
+    both = events.join(text, on="event_id", suffix="_text")
+    assert both.height == events.height == 84
+    assert set(text["event_id"]) - set(events["event_id"]) == {"000000000001", "1229800001360", "999999999999"}
+    for column in ("minute", "stoppage_minute", "game_section"):
+        assert both.select(pl.col(column).eq_missing(pl.col(f"{column}_text")).all()).item(), column
+    both = both.filter(pl.col("event_type") != "kick_off")  # its sentence names neither the team nor the player
+    for column in ("team_id", "player_id"):
+        assert both.select(pl.col(column).eq_missing(pl.col(f"{column}_text")).all()).item(), column
+    named = both.filter(pl.col("player_name").is_not_null())
+    assert named.height == 80
+    assert named.select(pl.col("commentary").str.contains(pl.col("player_name"), literal=True).all()).item()
+
+
+def test_parse_mls_match_commentary_clock_runs_through_stoppage_time() -> None:
+    text = parse_mls_match_commentary(_load("match_commentary"))["commentary"]
+    last = text.filter(pl.col("event_type") == "MatchEnd").row(0, named=True)
+    assert (last["minute"], last["stoppage_minute"], last["clock_seconds"]) == (90, 9, 98 * 60 + 12)
+    starts = text.filter(pl.col("event_type") == "KickOff")["clock_seconds"].to_list()
+    assert starts == [0, 45 * 60]
+
+
+@pytest.mark.parametrize("raw", [None, {}, [], {"commentary": []}, {"commentary": None, "match_info": None}])
+def test_parse_mls_match_commentary_empty(raw: Any) -> None:
+    tables = parse_mls_match_commentary(raw)
+    assert set(tables) == {"match_info", "commentary"} and all(t.height == 0 for t in tables.values())
+
+
+def test_mls_match_commentary_asks_for_the_whole_match(recorder: _Recorder) -> None:
+    recorder.payload = _load("match_commentary")
+    tables = mls_api.mls_match_commentary(match_id="MLS-MAT-0009HM", return_as_pandas=True)
+    assert recorder.url == "https://stats-api.mlssoccer.com/matches/MLS-MAT-0009HM/commentary"
+    assert recorder.params["per_page"] == 1000
+    assert len(tables["commentary"]) == 87
+
+
+# ---------------------------------------------------------------------------
 # generated wrappers -- three hosts
 # ---------------------------------------------------------------------------
 
@@ -250,7 +423,7 @@ def test_wrapper_returns_raw_when_not_parsed(recorder: _Recorder) -> None:
 
 
 def test_wrapper_count() -> None:
-    assert len(mls_api.__all__) == 12
+    assert len(mls_api.__all__) == 14
 
 
 # ---------------------------------------------------------------------------

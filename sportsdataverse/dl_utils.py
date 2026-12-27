@@ -25,9 +25,9 @@ from typing import (
 import numpy as np
 import polars as pl
 import requests
-from requests.adapters import HTTPAdapter
 
 from sportsdataverse._deprecation import warn_deprecated
+from sportsdataverse._proxy_connect import ProxyHostAdapter
 from sportsdataverse.errors import NoDataError, _is_data_body, _may_be_json, _redact_secrets, no_espn_data
 
 
@@ -138,7 +138,7 @@ def _redact_exception(exc: BaseException) -> None:
 # ``session=``.
 _SHARED_SESSION = requests.Session()
 for _scheme in ("https://", "http://"):
-    _SHARED_SESSION.mount(_scheme, HTTPAdapter(pool_connections=16, pool_maxsize=32))
+    _SHARED_SESSION.mount(_scheme, ProxyHostAdapter(pool_connections=16, pool_maxsize=32))
 
 
 # Hard ceiling (seconds) on an honored ``Retry-After``. RFC 7231 lets a server
@@ -154,9 +154,12 @@ _MAX_RETRY_AFTER = 120.0
 _RETRYABLE_STATUS = frozenset({403, 408, 429, 500, 502, 503, 504})
 
 # Hosts whose 403 is a real "forbidden" (a bearer token, a session cookie or a
-# subscription the caller lacks), so a retry only burns the backoff (A-L19). Their
-# getters call ``download`` with the default ``retry_statuses``.
-_PERMANENT_403_HOSTS = frozenset({"api.nfl.com", "premium.pff.com", "comp.uefa.com", "kenpom.com", "herhoopstats.com"})
+# subscription the caller lacks, or a site that refuses scripts: FotMob), so a retry
+# only burns the backoff (A-L19). Their getters call ``download`` with the default
+# ``retry_statuses``.
+_PERMANENT_403_HOSTS = frozenset(
+    {"api.nfl.com", "premium.pff.com", "comp.uefa.com", "kenpom.com", "herhoopstats.com", "www.fotmob.com"}
+)
 
 # Total seconds one ``download`` call may sleep between retries (A-N11).
 # ``_MAX_RETRY_AFTER`` bounds ONE honored ``Retry-After``; without a total, four of
@@ -219,6 +222,29 @@ def _is_espn_answer(url: str, response: Any) -> bool:
         return _is_data_body(url, response.json())
     except ValueError:
         return False
+
+
+def _espn_via_twin(
+    send: _Callable[..., requests.Response], fetch_url: str, twin_url: str, logger: logging.Logger, **kwargs: object
+) -> requests.Response | None:
+    """Accept and remember the other host only if it supplied a usable data response."""
+    denied = (urlsplit(fetch_url).hostname or "").lower()
+    other = urlsplit(twin_url).hostname or ""
+    logger.warning("HTTP 403 from %s; trying %s", denied, other)
+    try:
+        alt = no_espn_data(send(twin_url, **kwargs))
+    except (NoDataError, OSError, ValueError) as e:
+        _redact_exception(e)
+        logger.warning("%s did not answer: %r", other, e)
+        return None
+    if alt is None:
+        return None
+    if _is_espn_answer(twin_url, alt):
+        _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
+        _espn_403_until.pop(other.lower(), None)
+        return alt
+    logger.warning("%s answered HTTP %s without data; keeping the 403", other, alt.status_code)
+    return None
 
 
 # When BOTH ESPN Site API hosts refuse (or the twin swap is off), the request goes through the owner's
@@ -297,7 +323,7 @@ def _espn_via_proxy(send: Any, url: str, logger: logging.Logger, **kwargs: Any) 
             alt = no_espn_data(send(url, proxies={"http": proxy, "https": proxy}, **kwargs))
         except NoDataError:
             raise  # the leg reached ESPN: this URL has no data, and the next leg would only pay to hear it again
-        except Exception as e:  # noqa: BLE001 -- a leg is a bonus: its failure is logged, not raised
+        except (OSError, ValueError) as e:
             logger.warning("%s via %s did not answer (%s)", host, name, type(e).__name__)
             continue
         if _is_espn_answer(url, alt):
@@ -365,6 +391,19 @@ def _retry_delay(
     return delay
 
 
+def _retryable_status(status: int | None, retry_statuses: _Container[int], permanent_403: bool) -> bool:
+    """A permanent refusal rules out only a 403, even on a host that also throttles."""
+    return status in retry_statuses and not (status == 403 and permanent_403)
+
+
+def _retry_wait(response: object, attempt: int, *, remaining: int, waited: float, max_wait: float) -> float | None:
+    """Apply the shared time budget to a status or transport retry. Zero means retry immediately."""
+    delay = _retry_delay(response, attempt)
+    if remaining > 0 and waited + delay <= max_wait:
+        return delay
+    return None
+
+
 def _wait(delay: float, url: str, logger: logging.Logger) -> float:
     """Sleep ``delay`` seconds before a retry (at WARNING when it is long); returns ``delay``."""
     if delay > _LONG_RETRY_WAIT:
@@ -427,6 +466,22 @@ def _env_int(name: str, default: int) -> int:
     except (TypeError, ValueError):
         return default
     return value if value > 0 else default
+
+
+def _cache_json(
+    response: requests.Response, url: str, params: dict[str, object], ttl: _timedelta | float | None
+) -> None:
+    """Store a candidate JSON response only when the endpoint would accept its body."""
+    from sportsdataverse.cache import cache_set
+
+    try:
+        body = response.json()
+        # Caching a 2xx error envelope or refused scalar would replay the error for the whole TTL.
+        if _is_data_body(url, body):
+            cache_set(url, params, body, ttl=ttl)
+    except (ValueError, OSError):
+        # Non-JSON bytes or an unavailable cache must not prevent returning the original response.
+        pass
 
 
 class _Session(_Protocol):
@@ -597,6 +652,11 @@ def download(
         rather than raising -- this runs on every request, so a typo must not take
         the process down.
 
+        Transport failures (``OSError``, including requests connection errors)
+        use the retry budget. An unexpected adapter failure such as an
+        ``AttributeError`` propagates immediately, including on a fallback
+        host. The adapter never gets another attempt for that error.
+
         The waits between retries share one budget of
         :data:`_MAX_TOTAL_RETRY_WAIT` seconds per call (``SDV_PY_HTTP_MAX_WAIT``,
         whole seconds, overrides it; a single ``Retry-After`` is capped at :data:`_MAX_RETRY_AFTER`);
@@ -671,7 +731,6 @@ def download(
         CachedResponse,
         _resolve_ttl,
         cache_get,
-        cache_set,
         get_cache_mode,
     )
 
@@ -733,26 +792,20 @@ def download(
                 if attempt < attempts - 1:
                     continue
             if status == 403 and twin_url is not None:
-                # The other ESPN host, once, with no wait, inside this same attempt: a different edge,
-                # not a retry, so the retry budget is unchanged. Only a twin that answers 2xx is used and
-                # remembered; any other answer (403, 404, 5xx, an error body, no connection) leaves this
-                # call exactly as it was without the swap.
-                denied, other = (urlsplit(fetch_url).hostname or "").lower(), (urlsplit(twin_url).hostname or "")
-                logger.warning("HTTP 403 from %s; trying %s", denied, other)
-                try:
-                    alt = no_espn_data(
-                        send(twin_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
-                    )
-                except Exception as e:  # noqa: BLE001 -- the twin is a bonus: its failure is logged, not raised
-                    _redact_exception(e)
-                    logger.warning("%s did not answer: %r", other, e)
-                    alt = None
-                if alt is not None and _is_espn_answer(twin_url, alt):
-                    _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
-                    _espn_403_until.pop(other.lower(), None)
+                # One alternate response within this attempt. A failed swap preserves the original 403.
+                alt = _espn_via_twin(
+                    send,
+                    fetch_url,
+                    twin_url,
+                    logger,
+                    params=params,
+                    proxies=proxy,
+                    headers=headers,
+                    timeout=timeout,
+                    **body,
+                )
+                if alt is not None:
                     response, status = alt, alt.status_code
-                elif alt is not None:
-                    logger.warning("%s answered HTTP %s without data; keeping the 403", other, alt.status_code)
                 twin_url = None
             if status == 403 and proxy_url is not None:  # no direct answer: the proxy chain, once
                 alt = _espn_via_proxy(send, proxy_url, logger, params=params, headers=headers, timeout=timeout, **body)
@@ -761,15 +814,18 @@ def download(
                     response, status = alt, alt.status_code
                 else:
                     proxy = None  # a sticky leg that answered 403 must not carry this call's retries
-            retryable = status in retry_statuses and not (status == 403 and permanent_403)
-            # `attempt < attempts - 1` is load-bearing, not redundant with the
-            # budget: when status_budget == attempts-1 (small num_retries) a
-            # status retry could otherwise `continue` on the FINAL iteration,
-            # exhausting the loop into the post-loop `raise last_exc` — which
-            # would raise a STALE connection exception from an earlier attempt
-            # instead of returning this response. Never retry on the last attempt.
-            delay = _retry_delay(response, attempt) if retryable else 0.0
-            if retryable and status_retries < status_budget and attempt < attempts - 1 and waited + delay <= max_wait:
+            retryable = _retryable_status(status, retry_statuses, permanent_403)
+            delay = None
+            if retryable:
+                # A transport failure can spend the final attempt before the status budget runs out.
+                delay = _retry_wait(
+                    response,
+                    attempt,
+                    remaining=min(attempts - attempt - 1, status_budget - status_retries),
+                    waited=waited,
+                    max_wait=max_wait,
+                )
+            if delay is not None:
                 status_retries += 1
                 logger.warning(
                     "retryable status %s - %s for url (%s) [status retry %d/%d]",
@@ -791,18 +847,9 @@ def download(
                     "y" if status_retries == 1 else "ies",
                     _redact_secrets(str(getattr(response, "url", url))),
                 )
-            # Persist only successful (2xx) responses to the cache — never cache a
-            # 429/5xx body. Catches any body-parse error so a cache write never
-            # breaks the call.
+            # Only cacheable 2xx JSON candidates need decoding. Table readers consume the original bytes.
             if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
-                try:
-                    body = response.json()
-                    # A 2xx error envelope or JSON scalar is a failed fetch the chokepoint raises on; cached,
-                    # it would re-raise for the whole TTL instead of being fetched again (R880-4).
-                    if _is_data_body(url, body):
-                        cache_set(url, _cache_params, body, ttl=cache_ttl)
-                except (ValueError, OSError):  # a body that is not JSON, or a cache that cannot be written
-                    pass
+                _cache_json(response, url, _cache_params, cache_ttl)
             return response
         except NoDataError:
             # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"
@@ -823,9 +870,13 @@ def download(
             if isinstance(e, TypeError) and json_body is None:
                 raise
             raise ValueError(f"the request body is not valid JSON: {e}") from e
-        except Exception as e:  # noqa: BLE001 -- the retry loop: redacted, retried, and the last one raised after the loop
+        except Exception as e:
             # Before anything logs or re-raises it: requests quotes the URL, key and all.
             _redact_exception(e)
+            # requests.RequestException inherits OSError. Do not replay implementation
+            # defects, especially after a write may already have reached the provider.
+            if not isinstance(e, OSError):
+                raise
             last_exc = e
             remaining = attempts - attempt - 1
             if fetch_url != url:
@@ -843,8 +894,8 @@ def download(
             if getattr(e, "code", None) == 404:
                 logger.error(_redact_secrets(f"404: {url} \nparams: {params}"))
 
-            delay = _retry_delay(response, attempt)
-            if remaining <= 0 or waited + delay > max_wait:
+            delay = _retry_wait(response, attempt, remaining=remaining, waited=waited, max_wait=max_wait)
+            if delay is None:
                 logger.error(_redact_secrets(f"Retry Limit Exceeded: {url} \nparams: {params}\n {e}"))
                 break
 

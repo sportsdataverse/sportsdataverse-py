@@ -1,0 +1,24 @@
+schema: soccer_xthreat_timeline
+kind: dataframe
+columns:
+- name: game_id
+  type: character
+  description: ''
+- name: period_id
+  type: integer
+  description: ''
+- name: minute
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: xt_created
+  type: double
+  description: ''
+- name: shots
+  type: integer
+  description: ''
+- name: goals
+  type: integer
+  description: ''

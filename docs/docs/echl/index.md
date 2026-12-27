@@ -9,14 +9,14 @@ description: "sdv-py ECHL: endpoint references, dataset loaders and parsers for 
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [HockeyTech / LeagueStat](#hockeytech-leaguestat) | `lscluster.hockeytech.com` | 12 | per-league public key (SDV_<LEAGUE>_API_KEY) |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 14 | — |
+| [HockeyTech / LeagueStat](#hockeytech-leaguestat) | `lscluster.hockeytech.com` | 17 | per-league public key (SDV_<LEAGUE>_API_KEY) |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 19 | — |
 
 ## HockeyTech / LeagueStat {#hockeytech-leaguestat}
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional) | 12 |
+| [Hand-written wrappers](reference/additional) | 17 |
 ## Tools and helpers
 
 ### Dates and seasons {#dates-and-seasons}

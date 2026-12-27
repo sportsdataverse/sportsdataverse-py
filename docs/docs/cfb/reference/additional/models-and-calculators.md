@@ -37,15 +37,15 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `pos_team_id` | Int64 | Team id of the offense (possession team) on the play. |
 | `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
 | `def_pos_team_id` | Int64 | Team id of the defense on the play. |
-| `def_pos_team` | String | Team name on defense at the start of the play. |
+| `def_pos_team` | String | Name of the team on defense at the start of the play. |
 | `pos_team_score` | Int64 | Score for the team in possession at the start of the play. |
 | `def_pos_team_score` | Int64 | Score for the defensive team at the start of the play. |
-| `half` | Int64 | Half indicator (1 or 2). |
+| `half` | Int64 | Half of the game: 1 or 2. Overtime counts as 2. |
 | `period` | Int64 | Period (quarter) number. |
-| `down` | Int64 | Down of the play (1-4). |
+| `down` | Int64 | Down of the play, 1 to 4; 0 or -1 on plays without a down, such as kickoffs. |
 | `distance` | Int64 | Yards to gain for a first down (or to the goal line in goal-to-go situations). |
 | `EPA` | Float64 | Expected Points Added on the play (cfbfastR EPA model output). |
-| `wpa` | Float64 | Win Probability Added on the play (cfbfastR WP model output). |
+| `wpa` | Float64 | Win probability added on the play for the team in possession, from the SportsDataverse model. |
 | `wp_before` | Float64 | Win probability for the possession team before the play (0-1). |
 | `wp_after` | Float64 | Win probability for the possession team after the play (0-1). |
 | `def_wp_before` | Float64 | Win probability for the defensive team before the play (0-1). |
@@ -59,8 +59,8 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `firstD_by_penalty` | Boolean | Binary flag for a new first down via penalty. |
 | `firstD_by_yards` | Boolean | Binary flag for a new first down via yards gained. |
 | `def_EPA` | Float64 | EPA for the defensive team on the play (sign-flipped offense EPA). |
-| `rz_play` | Boolean | Binary flag for a red-zone play (yards_to_goal <= 20). |
-| `scoring_opp` | Boolean | Binary flag for a scoring opportunity (yards_to_goal <= 40). |
+| `rz_play` | Boolean | True when the play started 20 yards or fewer from the opponent's end zone. |
+| `scoring_opp` | Boolean | True when the play started 40 yards or fewer from the opponent's end zone. |
 | `middle_8` | Boolean | TRUE for plays in the middle-8 window (final 4 min of 1H, first 4 min of 2H). |
 | `stuffed_run` | Boolean | True on a rush (any play type the processor counts as a rush, not a kneel) that gained zero or fewer yards; its mean over scrimmage rushes (rush and scrimmage_play) is the stuff rate. |
 | `change_of_pos_team` | Boolean | Binary flag for change of possession-team on the play. |
@@ -72,11 +72,11 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `home_wp_after` | Float64 | Home team win probability after the play (0-1). |
 | `away_wp_after` | Float64 | Away team win probability after the play (0-1). |
 | `end_of_half` | Boolean | Binary flag for the last play of a half. |
-| `orig_play_type` | String | Original CFBD play type label before cfbfastR cleaning. |
+| `orig_play_type` | String | ESPN's play type before SportsDataverse corrected it. |
 | `offense_score_play` | Boolean | Binary flag for an offensive scoring play. |
 | `defense_score_play` | Boolean | Binary flag for a defensive scoring play. |
 | `pos_score_diff` | Int64 | Score differential from the possession team's perspective. |
-| `change_of_poss` | Boolean | Binary flag for change of possession on the play (CFBD offense field). |
+| `change_of_poss` | Boolean | True when the team in possession after the play differs from the one before it. |
 | `rusher_player_name` | String | Name of the rusher on a rushing play. |
 | `yds_rushed` | Int64 | Rushing yards gained on the play. |
 | `passer_player_name` | String | Name of the passer on a passing play: ESPN's participant from 2014, else the play text. Text with no passer ("pass incomplete to X", mostly 2021-24) is filled from the box score when the team has exactly one passer there and the throws fit his official attempts. Else it reads TEAM, always so with two or more box passers. |
@@ -93,10 +93,10 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `fumble_forced_player_name` | String | Name of the player who forced the fumble. |
 | `fumble_recovered_player_name` | String | Name of the player who recovered the fumble. |
 | `yds_fumble_return` | Int64 | Yards gained on a fumble return. |
-| `punter_player_name` | String | Name of the punter. |
+| `punter_player_name` | String | Name of the player who punted. |
 | `yds_punted` | Int64 | Yards the ball traveled on the punt. |
 | `yds_punt_return` | Int64 | Yards gained on the punt return. |
-| `yds_punt_gained` | Int64 | Net yards gained on the punt (punt distance minus return). |
+| `yds_punt_gained` | Int64 | ESPN's yardage for the punt play (its `statYardage`). When the punt is returned this is the return yardage, so it is not the net punting distance. |
 | `punt_block_player_name` | String | Name of the player credited with blocking the punt. |
 | `punt_block_return_player_name` | String | Name of the player returning a blocked punt. |
 | `fg_kicker_player_name` | String | Name of the field goal kicker. |
@@ -115,7 +115,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `target` | Boolean | Binary flag for a targeted receiver on the play. |
 | `sack` | Boolean | Binary flag for a sack (duplicate of sack_vec for downstream use). |
 | `int` | Boolean | Binary flag for an interception. |
-| `int_td` | Boolean | Binary flag for an interception returned for a touchdown. |
+| `int_td` | Boolean | True when the play had both an interception and a touchdown. |
 | `turnover_vec` | Boolean | Binary flag for any play classified as a turnover. |
 | `kickoff_play` | Boolean | Binary flag for a kickoff play. |
 | `scoring_play` | Boolean | `TRUE` if the play resulted in a score. |
@@ -139,22 +139,22 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `punt_blocked` | Boolean | Binary flag for a blocked punt. |
 | `penalty_safety` | Boolean | Binary flag for a safety scored on a penalty. |
 | `fg_made` | Boolean | TRUE when the field goal attempt was successful. |
-| `fg_make_prob` | Float64 | Predicted probability of making the field goal (cfbfastR FG model, 0-1). |
+| `fg_make_prob` | Float64 | Modeled probability of making the field goal (0-1). |
 | `penalty_flag` | Boolean | TRUE when a penalty was flagged on the play. |
 | `penalty_declined` | Boolean | TRUE when the penalty was declined. |
 | `penalty_no_play` | Boolean | TRUE when the penalty nullified the play (no play counted). |
 | `penalty_offset` | Boolean | TRUE when offsetting penalties were called. |
-| `penalty_text` | String | TRUE when penalty information is detectable in the play text. |
+| `penalty_text` | String | The part of the play text that describes the penalty; null without one. |
 | `lead_wp_before2` | Float64 | Value of wp_before 2 plays ahead, used for sequence-aware derivations. |
 | `lead_wp_before` | Float64 | Value of wp_before on the next play, used for sequence-aware derivations. |
 | `lead_pos_team2` | Int64 | Value of pos_team 2 plays ahead, used for sequence-aware derivations. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
+| `id` | Int64 | ESPN play id, unique to each play. |
 | `sequenceNumber` | Int64 | ESPN sequence number of the play within the game; its numbering scale differs between games. |
 | `text` | String | Full play description. |
 | `awayScore` | Int64 | Away team's running score after the play -- ESPN's awayScore with feed errors repaired (a score rises only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring summary adds up to it, rebuilt from that summary. |
 | `homeScore` | Int64 | Home team's running score after the play -- ESPN's homeScore with feed errors repaired (a score rises only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring summary adds up to it, rebuilt from that summary. |
 | `scoringPlay` | Boolean | ESPN flag marking the play as a scoring play. |
-| `priority` | Boolean | `TRUE` if ESPN flags the play as a priority highlight. |
+| `priority` | Boolean | True when ESPN marks the play as a priority play. |
 | `modified` | String | ISO timestamp the play record was last modified. |
 | `wallclock` | String | Real-world ISO timestamp of the play. |
 | `teamParticipants` | String | Raw ESPN team-level participants payload carried through from the plays feed, a list as the live feed sends it, stringified in the release files. |
@@ -313,9 +313,9 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `rush_direction` | String | Rush direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it. |
 | `qb_hurry` | Boolean | Whether ESPN's play text says the quarterback was hurried into the throw ("hurried by ..."). It records hurried incompletions, not every pressure: on 2026 FBS Weeks 1-12 it is on 8.6% of dropbacks (7.7-9.7% by conference), 21.8% of incompletions, 1.0% of completions and 2.8% of sacks, and 236 of 1,517 FBS defense-games have none. A count of it is a floor, not a pressure rate. |
 | `fg_attempt` | Boolean | True when the play was a field-goal attempt. |
-| `pos_unit` | String | Possession-team unit label (offense or special teams). |
-| `def_pos_unit` | String | Defensive possession-team unit label (defense or special teams). |
-| `sp` | Boolean |  |
+| `pos_unit` | String | Unit on the field for the team in possession, for example "Offense" or "Punt Offense". |
+| `def_pos_unit` | String | Unit on the field for the other team, for example "Defense" or "Punt Return". |
+| `sp` | Boolean | True on a special teams play (kickoff, punt or field goal attempt). |
 | `play` | Boolean | Binary flag indicating the row is a counted play (excludes end markers/timeouts/penalties). |
 | `cleaned_text` | String | Play description with overturned-call prefixes stripped; the text the name and team extractors run against. |
 | `kneel_down` | Boolean | Whether the play is an offensive kneel, from explicit kneel text plus an end-of-half TEAM-rush heuristic. |
@@ -358,15 +358,15 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `is_st_turnover` | Boolean | Whether the giveaway happened on a special-teams play (kick or punt snap, or a return). |
 | `is_blocked_punt_turnover` | Boolean | Blocked-punt possession loss (blocked-punt TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
 | `is_blocked_fg_turnover` | Boolean | Blocked-field-goal possession loss (blocked-FG TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
-| `sack_team` | Int64 | Team id credited with the sack (the defense). |
-| `interception_team` | Int64 | Team id credited with the interception (the defense). |
-| `pass_breakup_team` | Int64 | Team id credited with the pass breakup (the defense). |
-| `forced_fumble_team` | Int64 | Team id credited with forcing the fumble -- the side opposite the fumbling player (the covering team on returns). |
+| `sack_team` | Int64 | ESPN team id of the defense, the side a sack is credited to. Filled on every play, not only sacks; filter on `sack`. |
+| `interception_team` | Int64 | ESPN team id of the defense, the side an interception is credited to. Filled on every play; filter on `int`. |
+| `pass_breakup_team` | Int64 | ESPN team id of the defense, the side a pass breakup is credited to. Filled on every play, not only breakups. |
+| `forced_fumble_team` | Int64 | ESPN team id of the side that would be credited with forcing a fumble. Filled on every play; filter on `fumble_vec`. |
 | `fumble_recovery_team` | Int64 | Team id that recovered the fumble or muff, from parsed text with a giveaway / own-recovery fallback. |
-| `punt_return_team` | Int64 | Team id of the punt-returning side. |
-| `kick_return_team` | Int64 | Team id of the kick-returning side. |
-| `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
-| `punt_team` | Int64 | Team id punting the ball (the kicking team). |
+| `punt_return_team` | Int64 | ESPN team id of the side receiving the kick. Filled on all kicking plays; filter on `punt`. |
+| `kick_return_team` | Int64 | ESPN team id of the side receiving the kick. Filled on all kicking plays; filter on `kickoff_play`. |
+| `fg_team` | Int64 | ESPN team id of the kicking side. Filled on all kicking plays, not only field goal attempts. |
+| `punt_team` | Int64 | ESPN team id of the kicking side. Filled on all kicking plays; filter on `punt`. |
 | `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
 | `penalty_yards_signed` | Int64 | yds_penalty as an integer, 0 when none -- signed by the fouling side in the offense's frame (positive when penalized_team is the defense, negative when it is the offense). |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
@@ -487,7 +487,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `drive_offense_yards` | Int64 | Offensive yards gained on the drive. |
 | `drive_total_yards` | Int64 | Total yards gained on the drive. |
 | `qbr_epa` | Float64 | EPA variant used as an input to the QBR calculation. |
-| `weight` | Float64 | Listed weight (lbs). |
+| `weight` | Float64 | Weight the play gets in the QBR average: 0.6 when the team's win probability before the play is below 0.1 or above 0.9, 0.9 when it is 0.1 to 0.2 or 0.8 to 0.9, and 1 otherwise. |
 | `non_fumble_sack` | Boolean | True when the play was a sack that did not produce a fumble. |
 | `sack_epa` | Float64 | EPA credited to the play when it is a sack. |
 | `pass_epa` | Float64 | EPA credited to the play when it is a pass. |
@@ -498,7 +498,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `rush_weight` | Float64 | Weighting applied to the rush component of the play. |
 | `pen_weight` | Float64 | Weighting applied to the penalty component of the play. |
 | `action_play` | Boolean | True when the play advanced the game state -- excludes timeouts, end-of-period markers and other non-action rows. |
-| `athlete_name` | String | Player full name. |
+| `athlete_name` | String | The passer on a pass play or the rusher on a run, spelled as in the play text, so it can differ from passer_player_name and rusher_player_name. |
 | `rusher_player_id` | Int64 | ESPN athlete id of the ball carrier: ESPN's participant from 2014, else the text's name matched on the game roster and box score. Null when unmatched, and when the text's first name is neither his, a form of it nor his initial, unless the box score's counts put the plays in his line (Selvin Young is not Vince Young). Every matched player id follows this rule, with two limits, both nearly all 2004-13. Where the text names one player and ESPN's box score credits a teammate, the id follows the box score (about 64 matches, 261 ids). Where nothing proves a nickname, the id stays null (about 178 correct ids, of the about 2,305 this rule leaves null). |
 | `passer_player_id` | Int64 | ESPN athlete id of the passer, matched as rusher_player_id is, with the same two limits, and filled with passer_player_name. A play filed as TEAM has a negative team id or null. |
 | `receiver_player_id` | Int64 | ESPN athlete id of the targeted receiver. Matched as rusher_player_id is, with the same two limits. |

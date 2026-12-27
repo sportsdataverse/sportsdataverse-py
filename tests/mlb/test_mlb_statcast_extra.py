@@ -158,3 +158,30 @@ def test_minors_and_wbc_chunks_take_their_own_table(monkeypatch, fn, stem, day, 
     want = documented_schema(f"autodoc/mlb/{table}")
     assert df.schema["zone"] == want["zone"] == pl.Int64 and df["zone"][0] is None
     assert df.schema["if_fielding_alignment"] == want["if_fielding_alignment"]
+
+
+@pytest.mark.parametrize(
+    ("board", "columns"),
+    [
+        ("percentile_rankings", ["arm_strength", "oaa", "bat_speed", "squared_up_rate", "swing_length"]),
+        ("exit_velocity_barrels", ["avg_hr_distance"]),
+        ("sprint_speed", ["bolts"]),
+    ],
+)
+def test_a_blank_cell_keeps_a_whole_leaderboard_column_whole(board, columns) -> None:
+    from sportsdataverse.mlb.mlb_statcast_parsers import parse_mlb_statcast_leaderboard
+    from tests.conftest import documented_schema
+
+    text = (_FIX / f"leaderboard_{board}.csv").read_text(encoding="utf-8")
+    df = parse_mlb_statcast_leaderboard(text)
+    want = documented_schema(f"native/mlb_statcast/leaderboard_{board}")
+    for col in columns:
+        assert df[col].null_count() and df.schema[col] == want[col] == pl.Int64, col
+
+
+def test_a_window_of_whole_speeds_does_not_make_the_column_whole() -> None:
+    """Savant writes 95.0 as 95, so the five exit velocities of this capture all look whole. They stay decimals."""
+    from sportsdataverse.mlb.mlb_statcast_parsers import parse_mlb_statcast_search
+
+    speeds = parse_mlb_statcast_search((_FIX / "search_wbc_2023-03-11_head.csv").read_text(encoding="utf-8"))
+    assert speeds["launch_speed"].drop_nulls().len() and speeds.schema["launch_speed"] == pl.Float64

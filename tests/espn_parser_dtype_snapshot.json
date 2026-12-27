@@ -2388,11 +2388,11 @@
    "type_text": "String",
    "valid": "Boolean",
    "wallclock": "String",
+   "short_alternative_text": "String",
+   "short_text": "String",
    "team_id": "Int64",
    "athlete_id": "Int64",
-   "athlete2_id": "Int64",
-   "short_alternative_text": "String",
-   "short_text": "String"
+   "athlete2_id": "Int64"
   }
  },
  "event_powerindex_nba": {
@@ -9281,6 +9281,39 @@
   }
  },
  "transactions_nba": {
+  "": {
+   "date": "String",
+   "description": "String",
+   "team_abbreviation": "String",
+   "team_alternate_color": "String",
+   "team_color": "String",
+   "team_display_name": "String",
+   "team_id": "Int64",
+   "team_links": "String",
+   "team_location": "String",
+   "team_logos": "String",
+   "team_name": "String"
+  }
+ },
+ "transactions_nba_2025": {
+  "": {
+   "date": "String",
+   "description": "String",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String"
+  }
+ },
+ "transactions_nba_2026": {
+  "": {
+   "date": "String",
+   "description": "String",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String"
+  }
+ },
+ "transactions_nba_2027": {
   "": {
    "date": "String",
    "description": "String",

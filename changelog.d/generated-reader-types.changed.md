@@ -1,0 +1,1 @@
+- **Typing:** Distinguish pandas and Polars results for empty tables and nullable ID conversion. (#2065)

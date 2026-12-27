@@ -1,7 +1,7 @@
 ---
 title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Season"
 sidebar_label: "Season"
-sidebar_position: 6
+sidebar_position: 7
 description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Season — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -53,7 +53,7 @@ Legacy player season Defense leaders (NCAAF)
 | `player_team_team_logo_url` | String | Image URL of the logo of the player's team. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
 | `player_alias_url` | String | Yahoo page URL of the player. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
+| `player_player_cutout` | String | Null; a cutout photo's address is in `player_player_cutout_url`. |
 | `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -113,7 +113,7 @@ Legacy player season Kicking leaders (NCAAF)
 | `player_team_team_logo_url` | String | Image URL of the logo of the player's team. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
 | `player_alias_url` | String | Yahoo page URL of the player. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
+| `player_player_cutout` | String | Null; a cutout photo's address is in `player_player_cutout_url`. |
 | `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -138,7 +138,7 @@ Legacy player season Passing leaders (NCAAF)
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonStatsFootballPassingNcaaf`
 
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonStatsFootballPassingNcaaf](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonStatsFootballPassingNcaaf)
+**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonStatsFootballPassingNcaaf?season=2025&league=ncaaf&leagueStructure=ncaaf.struct.div.1&count=25&sortStatId=PASSING_YARDS](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonStatsFootballPassingNcaaf?season=2025&league=ncaaf&leagueStructure=ncaaf.struct.div.1&count=25&sortStatId=PASSING_YARDS)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -165,13 +165,16 @@ Legacy player season Passing leaders (NCAAF)
 
 | col_name | type | description |
 |---|---|---|
+| `stats` | String | JSON-encoded list of the entry's season passing stats, each keyed by a stat id (e.g., "PASSING_YARDS") with its value as a string. |
 | `player_display_name` | String | Full display name of the leader-board entry (e.g., "Drew Mestemaker"). |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String | JSON-encoded team node for the leader-board entry, carrying the team's display name, abbreviation (e.g., "OKST") and logo image. |
+| `player_team_display_name` | String | Short name of the player's team, such as `Texas Tech`. |
+| `player_team_abbreviation` | String | Abbreviation of the player's team, such as `TTU`. |
+| `player_team_team_logo_url` | String | Image URL of the logo of the player's team. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `stats` | String | JSON-encoded list of the entry's season passing stats, each keyed by a stat id (e.g., "PASSING_YARDS") with its value as a string. |
+| `player_alias_url` | String | Yahoo page URL of the player. |
+| `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
+| `player_player_cutout` | String | Null; a cutout photo's address is in `player_player_cutout_url`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -186,7 +189,7 @@ Legacy player season Passing leaders (NCAAF)
 ### Example {#yahoo_season_stats_football_passing_ncaaf-example}
 
 ```python
-yahoo_season_stats_football_passing_ncaaf()
+yahoo_season_stats_football_passing_ncaaf(count=25, league='ncaaf', league_structure='ncaaf.struct.div.1', season=2025, sort_stat_id='PASSING_YARDS')
 ```
 
 ## yahoo_season_stats_football_punting_ncaaf
@@ -229,7 +232,7 @@ Legacy player season Punting leaders (NCAAF)
 | `player_team_abbreviation` | String | Abbreviation of the player's team, such as `TTU`. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
 | `player_alias_url` | String | Yahoo page URL of the player. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
+| `player_player_cutout` | String | Null; a cutout photo's address is in `player_player_cutout_url`. |
 | `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -289,7 +292,7 @@ Legacy player season Receiving leaders (NCAAF)
 | `player_team_team_logo_url` | String | Image URL of the logo of the player's team. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
 | `player_alias_url` | String | Yahoo page URL of the player. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
+| `player_player_cutout` | String | Null; a cutout photo's address is in `player_player_cutout_url`. |
 | `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -349,7 +352,7 @@ Legacy player season Returns leaders (NCAAF)
 | `player_team_team_logo_url` | String | Image URL of the logo of the player's team. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
 | `player_alias_url` | String | Yahoo page URL of the player. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
+| `player_player_cutout` | String | Null; a cutout photo's address is in `player_player_cutout_url`. |
 | `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -412,9 +415,9 @@ Legacy player season Rushing leaders (NCAAF)
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
 | `player_alias_url` | String | Yahoo page URL of the player. |
 | `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
-| `player_player_cutout_height` | Float64 | Height in pixels of the player's cutout photo, from the nested player object. |
-| `player_player_cutout_width` | Float64 | Width in pixels of the player's cutout photo, from the nested player object. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
+| `player_player_cutout_height` | Int64 | Height in pixels of the player's cutout photo, from the nested player object. |
+| `player_player_cutout_width` | Int64 | Width in pixels of the player's cutout photo, from the nested player object. |
+| `player_player_cutout` | String | Null; a cutout photo's address is in `player_player_cutout_url`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -819,7 +822,7 @@ Legacy team season Punting (NCAAF)
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonTeamStatsFootballPunting`
 
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonTeamStatsFootballPunting](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonTeamStatsFootballPunting)
+**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonTeamStatsFootballPunting?season=2025&league=ncaaf&leagueStructure=ncaaf.struct.div.1&count=25&sortStatId=PUNTS](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/seasonTeamStatsFootballPunting?season=2025&league=ncaaf&leagueStructure=ncaaf.struct.div.1&count=25&sortStatId=PUNTS)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -871,7 +874,7 @@ Legacy team season Punting (NCAAF)
 ### Example {#yahoo_season_team_stats_football_punting-example}
 
 ```python
-yahoo_season_team_stats_football_punting()
+yahoo_season_team_stats_football_punting(count=25, league='ncaaf', league_structure='ncaaf.struct.div.1', season=2025, sort_stat_id='PUNTS')
 ```
 
 ## yahoo_season_team_stats_football_receiving

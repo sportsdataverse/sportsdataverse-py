@@ -6527,7 +6527,7 @@ def wnba_stats_playergamelogs(
         location_nullable: Location query parameter.
         measure_type_player_game_logs_nullable: MeasureType query parameter.
         month_nullable: Month query parameter.
-        oppteamid: OppTeamID query parameter.
+        oppteamid: OpponentTeamID query parameter.
         outcome_nullable: Outcome query parameter.
         po_round_nullable: PORound query parameter.
         per_mode_simple_nullable: PerMode query parameter.
@@ -6567,7 +6567,7 @@ def wnba_stats_playergamelogs(
         "Location": location_nullable,
         "MeasureType": measure_type_player_game_logs_nullable,
         "Month": month_nullable,
-        "OppTeamID": oppteamid,
+        "OpponentTeamID": oppteamid,
         "Outcome": outcome_nullable,
         "PORound": po_round_nullable,
         "PerMode": per_mode_simple_nullable,
@@ -7010,7 +7010,7 @@ def wnba_stats_playernextngames(
         league_id: LeagueID query parameter.
         number_of_games: NumberOfGames query parameter.
         player_id: PlayerID query parameter.
-        season_all: Season year, e.g. ``2024``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. A WNBA season tips off in mid-May and becomes the default in June (``2025`` through May 2026, ``2026`` from June 2026); a draft (``drafthistory``, mid-April) in May. With season type ``Playoffs`` (or ``commonplayoffseries``) the WNBA rolls over in October, after its mid-September playoffs start; with ``All Star`` in August, after the July game. A month table cannot follow a lockout or pandemic calendar: pass a season then. Without one stats.wnba.com answers an empty HTTP 500 or every season summed.
+        season_all: Season year, e.g. ``2026``. Defaults at call time to the season still to be played: the calendar year. A finished season answers no rows.
         season_type_all_star: Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` rolls over in October, ``All Star`` in August.
         return_parsed: parse the payload through parse_wnba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -8991,7 +8991,7 @@ def wnba_stats_teamgamelogs(
     """Team game logs.
 
     Endpoint: ``GET https://stats.wnba.com/stats/teamgamelogs``
-    Example URL: https://stats.wnba.com/stats/teamgamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=10&Location=&MeasureType=Base&Month=0&OppTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=
+    Example URL: https://stats.wnba.com/stats/teamgamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=10&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -9002,7 +9002,7 @@ def wnba_stats_teamgamelogs(
         location_nullable: Location query parameter.
         measure_type_player_game_logs_nullable: MeasureType query parameter.
         month_nullable: Month query parameter.
-        opp_team_id_nullable: OppTeamID query parameter.
+        opp_team_id_nullable: OpponentTeamID query parameter.
         outcome_nullable: Outcome query parameter.
         po_round_nullable: PORound query parameter.
         per_mode_simple_nullable: PerMode query parameter.
@@ -9042,7 +9042,7 @@ def wnba_stats_teamgamelogs(
         "Location": location_nullable,
         "MeasureType": measure_type_player_game_logs_nullable,
         "Month": month_nullable,
-        "OppTeamID": opp_team_id_nullable,
+        "OpponentTeamID": opp_team_id_nullable,
         "Outcome": outcome_nullable,
         "PORound": po_round_nullable,
         "PerMode": per_mode_simple_nullable,

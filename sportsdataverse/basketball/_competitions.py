@@ -19,7 +19,7 @@ import inspect
 import re
 import time
 from collections import OrderedDict
-from typing import Any, Callable, Dict, Optional, Union
+from typing import Any, Callable, Dict, Optional, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -58,7 +58,7 @@ def _cached(key: tuple, fetch: Callable[[], Any]) -> Any:
         _CACHE.move_to_end(key)
         return hit[1]
     value = fetch()
-    if getattr(value, "height", 1):  # an empty listing is not worth remembering
+    if value.height if isinstance(value, pl.DataFrame) else value != {}:  # an empty listing or page is asked for again
         _CACHE[key] = (time.monotonic(), value)
         _CACHE.move_to_end(key)
         while len(_CACHE) > _CACHE_MAX:
@@ -367,31 +367,21 @@ def _label_rule(entry: Entry) -> pl.Expr:
     )
 
 
-def _genius_check(entry: Entry, match_id: int, base_name: str, **kw: Any) -> None:
-    """Refuse a match of another competition: ``data.json`` names none, so read the game's ``/u/`` shell.
-
-    One request per match (cached per process, so the four game frames share it). The shell exists only under
-    the game's own LiveStats ORG, and its competition name must pass the entry's label rule. The check runs after
-    the base frame was fetched; when the shell request fails (a dead connection or a 429/5xx is retried once, a
-    refusal such as the CloudFront block is not) or names no competition, the frame is NOT returned unchecked: an
-    ``AssetFetchError`` says the scope check could not run.
-    """
+def _genius_shell(org: str, label: str, match_id: int, unchecked: str, **kw: Any) -> Any:
+    """The game's ``/u/{org}/{match_id}/`` record, ``None`` (remembered like a record) when ``org`` has no such shell."""
     from sportsdataverse.basketball.genius import genius as g
 
-    org, label = entry["live_org"], entry["label"]
-    unchecked = f"read it unchecked with {base_name}(match_id=...)"
+    def fetch() -> Any:
+        try:
+            return g.genius_match_competition(org=org, match_id=match_id, return_parsed=False, **kw)
+        except NoDataError:
+            return None
+
+    rec = None
     for attempt in (1, 2):
         try:
-            rec = _cached(
-                ("genius-u", org, int(match_id)),
-                lambda: g.genius_match_competition(org=org, match_id=match_id, return_parsed=False, **kw),
-            )
+            rec = _cached(("genius-u", org, int(match_id)), fetch)
             break
-        except NoDataError:
-            raise AssetFetchError(
-                f"match {match_id} is not a {label} game: Genius has no /u/{org}/{match_id}/ shell "
-                f"(another org's game); {unchecked}"
-            ) from None
         except AssetFetchError as exc:
             transient = getattr(exc, "transient", False)  # a dead connection or 429/5xx; a refusal is final
             if attempt == 2 or not transient:
@@ -400,15 +390,53 @@ def _genius_check(entry: Entry, match_id: int, base_name: str, **kw: Any) -> Non
                     f"request failed{' twice' if transient else ''}: {exc}); the game data was fetched but is not "
                     f"returned unchecked: retry, or {unchecked}"
                 ) from None
-    name = rec.get("competition_name") if isinstance(rec, dict) else None
-    if not isinstance(name, str) or not name.strip():
+    return rec
+
+
+def _first_genius_shell(
+    orgs: Sequence[str], label: str, match_id: int, unchecked: str, **kw: Any
+) -> Tuple[str, Dict[str, Any]]:
+    """``(org, record)`` of the first of ``orgs`` with a shell of the game; a failed request never moves on to the next."""
+    for org in orgs:
+        rec = _genius_shell(org, label, match_id, unchecked, **kw)
+        if rec is not None:
+            return org, rec if isinstance(rec, dict) else {}
+    for org in orgs:  # a remembered miss must not outlive a lookup that found nothing: the next call asks all again
+        _CACHE.pop(("genius-u", org, int(match_id)), None)
+    where = " or ".join(f"/u/{org}/{match_id}/" for org in orgs)
+    raise AssetFetchError(
+        f"match {match_id} is not a {label} game: Genius has no {where} shell (another org's game, or one without a "
+        f"page); {unchecked}"
+    )
+
+
+def _genius_check(entry: Entry, match_id: int, base_name: str, **kw: Any) -> None:
+    """Refuse a match of another competition: ``data.json`` names none, so read the game's ``/u/`` shell.
+
+    One request per match (two for an older game of an org whose code changed), cached per process, so the four
+    game frames share it. The shell exists only under the game's own LiveStats ORG, and its competition name must pass the entry's label rule. The check runs after
+    the base frame was fetched; when the shell request fails (a dead connection or a 429/5xx is retried once, a
+    refusal such as the CloudFront block is not) or names no competition, the frame is NOT returned unchecked: an
+    ``AssetFetchError`` says the scope check could not run. An entry with ``live_org_older`` (an org whose code
+    changed) looks there when ``live_org`` has no shell; ``comp_exclude`` lists competitions of the right name that
+    are not the league's (an exhibition, an empty duplicate).
+    """
+    label, excluded = entry["label"], entry.get("comp_exclude", [])
+    orgs = [entry["live_org"], *([entry["live_org_older"]] if "live_org_older" in entry else [])]
+    unchecked = f"read it unchecked with {base_name}(match_id=...)"
+    org, rec = _first_genius_shell(orgs, label, match_id, unchecked, **kw)
+    name, comp_id = rec.get("competition_name"), rec.get("comp_id")
+    named = isinstance(name, str) and bool(name.strip())
+    if not named or (excluded and comp_id is None):
+        _CACHE.pop(("genius-u", org, int(match_id)), None)  # ask again next time
         raise AssetFetchError(
-            f"match {match_id}: the /u/{org}/{match_id}/ shell names no competition, so it cannot be checked as a "
-            f"{label} game; {unchecked}"
+            f"match {match_id}: the /u/{org}/{match_id}/ shell names no competition{' id' if named else ''}, so it cannot be "
+            f"checked as a {label} game; {unchecked}"
         )
-    if not pl.DataFrame({"label": [name]}, schema={"label": pl.Utf8}).filter(_label_rule(entry)).height:
+    fits = pl.DataFrame({"label": [name]}, schema={"label": pl.Utf8}).filter(_label_rule(entry)).height
+    if not fits or comp_id in excluded:
         raise AssetFetchError(
-            f"match {match_id} belongs to {name!r} (comp_id {rec.get('comp_id')}), not to {label}; "
+            f"match {match_id} belongs to {name!r} (comp_id {comp_id}), not to {label}; "
             f"read it with {base_name}(match_id=...)"
         )
 
@@ -421,6 +449,8 @@ def _genius_comp(entry: Entry, season: Optional[int], comp_id: Optional[int], **
         return int(comp_id)
     frame = _cached(("genius", entry["org"]), lambda: g.genius_competitions(org=entry["org"], **kw))
     hit = frame.filter(_label_rule(entry))
+    if entry.get("comp_exclude"):
+        hit = hit.filter(pl.col("comp_id").is_in(entry["comp_exclude"]).fill_null(False) == False)  # noqa: E712
     if season is None:
         hit = hit.filter(pl.col("season") == hit["season"].max()) if hit.height else hit
     else:
@@ -492,7 +522,7 @@ def mint_genius(entry: Entry, module: str) -> Dict[str, Callable[..., Any]]:
             "season: END-year season (see the season rule above). Omitted = the newest season the org lists.\n"
             "comp_id: Genius competition id; skips the season lookup (needed when the label rule matches several competitions).\n"
             "round_number: Round to list; -1 (default) lists every round.\n" + _FLAGS + _PANDAS + _KW,
-            f"from sportsdataverse.basketball.genius import {p}_schedule\n{p}_schedule(season=2026)\n",
+            f"from sportsdataverse.basketball.genius import {p}_schedule\n{p}_schedule(season={entry.get('example_season', 2026)})\n",
             "ValueError: The season matches several competitions (pass ``comp_id``).\nNoDataError: The org lists no matching competition.\n",
             f"The competition is picked from {org}'s chooser by the label rule include={entry['label_include']!r} "
             f"exclude={entry['label_exclude']!r}; cups and play-offs have their own comp_id.\n",

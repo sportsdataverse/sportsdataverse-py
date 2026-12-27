@@ -105,6 +105,22 @@ def test_team_stats_has_per_quarter_breakdown() -> None:
     assert {"Rushing", "Passing", "Receiving"} <= set(df.get_column("category").unique().to_list())
 
 
+def test_team_stats_overtime_rows_are_periods() -> None:
+    # The page labels overtime "1stOT", with no space: each was read as a stat of that name.
+    html = (FIX / "mfb_team_stats_6403210.html").read_text(encoding="utf-8")
+    df = parse_cfb_ncaa_team_stats(html, contest_id="6403210")
+    overtimes = ["1stOT", "2ndOT", "3rdOT", "4thOT", "5thOT"]
+    rushes = df.filter(pl.col("stat") == "Rush Attempts")
+    assert rushes.get_column("period").to_list()[-5:] == overtimes
+    assert not df.get_column("stat").str.contains("OT$").any()
+    assert df.select("category", "stat", "period").is_unique().all()
+    split = pl.col("period") != "total"
+    for side, total in (("away_value", 48), ("home_value", 30)):
+        values = rushes.with_columns(pl.col(side).cast(pl.Int64))
+        assert values.filter(~split).get_column(side).to_list() == [total]
+        assert values.filter(split).get_column(side).sum() == total
+
+
 def test_team_stats_teams_labeled() -> None:
     df = parse_cfb_ncaa_team_stats(_rd("team_stats"), contest_id="5362283")
     assert df.get_column("away_team").unique().to_list() == ["California"]
@@ -128,8 +144,31 @@ def test_player_stats_categories() -> None:
 
 
 def test_player_stats_two_teams() -> None:
+    """``team_id`` is the team's own page on stats.ncaa.org, never the per-game ``competitor_7676000`` of the table id."""
     d = parse_cfb_ncaa_player_stats(_rd("individual_stats"), contest_id="5362283")
-    assert d["rushing"].get_column("team_id").n_unique() == 2
+    for frame in d.values():
+        teams = set(frame.select("team_id", "team").unique().iter_rows())
+        assert teams == {("589036", "California"), ("589027", "Auburn")}
+
+
+def test_player_stats_player_ids() -> None:
+    """The id of the player's own page; the team's totals rows have none."""
+    d = parse_cfb_ncaa_player_stats(_rd("individual_stats"), contest_id="5362283")
+    rushing = d["rushing"]
+    assert rushing.filter(pl.col("name") == "Kadarius Calloway").get_column("player_id").to_list() == ["8906198"]
+    unlinked = rushing.filter(pl.col("player_id").is_null()).get_column("name").to_list()
+    assert unlinked and set(unlinked) <= {"TEAM", "California", "Auburn"}
+
+
+def test_player_stats_opponent_outside_the_ncaa() -> None:
+    """Virginia-Lynchburg has no team page: its heading is plain text, so its rows keep the name and no id."""
+    html = (FIX / "mfb_individual_stats_3213331.html").read_text(encoding="utf-8")
+    d = parse_cfb_ncaa_player_stats(html, contest_id="3213331")
+    assert {"rushing", "passing", "receiving"} <= set(d)
+    for frame in d.values():
+        rows = dict(frame.select("team", "team_id").unique().iter_rows())
+        assert rows.pop("Virginia-Lynchburg") is None
+        assert rows == {"South Carolina St.": "557652"}
 
 
 def test_player_stats_empty() -> None:
@@ -242,7 +281,7 @@ def test_quarter_re_and_period_num_agree_on_ot_labels() -> None:
     """A period row _QUARTER_RE classifies must also be one _period_num numbers."""
     from sportsdataverse.cfb.cfb_ncaa_box import _QUARTER_RE, _period_num
 
-    for label in ("OT", "OT2", "1OT", "2OT", "1ot", "ot"):
+    for label in ("OT", "OT2", "1OT", "2OT", "1ot", "ot", "1stOT", "2ndOT", "8thOT"):
         assert _QUARTER_RE.match(label), label
         assert _period_num(label) is not None, label
     for label in ("Total Offense", "Rushing", "Rice", "OTTO"):

@@ -343,6 +343,7 @@ def lkl_game_info(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -401,6 +402,7 @@ def lkl_game_players(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -459,6 +461,7 @@ def lkl_player_box(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -517,6 +520,7 @@ def lkl_team_box(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -575,6 +579,7 @@ def lkl_period_scores(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -633,6 +638,7 @@ def lkl_summary(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -691,6 +697,7 @@ def lkl_game_score(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -749,6 +756,7 @@ def lkl_game_stats(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -807,6 +815,7 @@ def lkl_lead_chart(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -865,6 +874,7 @@ def lkl_leaders(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -923,6 +933,7 @@ def lkl_pbp(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -981,6 +992,7 @@ def lkl_shots(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1039,6 +1051,7 @@ def lkl_results(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1099,6 +1112,7 @@ def lkl_standings(
     Notes:
         * Unofficial and unsupported: these are the routes lkl.lt's own game page calls (found in its front-end bundle) and its server-rendered pages. The site's robots.txt allows everything and sets no crawl-delay; ``lkl_runtime`` still spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
         * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the ``genius`` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
+        * The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}

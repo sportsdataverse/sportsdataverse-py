@@ -1,7 +1,7 @@
 """Venues: where games are played, how far teams travel to them, and the weather there.
 
 :func:`load_espn_venues` loads the venue table, :func:`team_game_locations` places a schedule's games on it, and
-:func:`load_game_locations` loads what it returns for every season of eight leagues. See
+:func:`load_game_locations` loads what it returns for every season of nine leagues. See
 :mod:`sportsdataverse.venues.weather` for the weather fetchers and the issued-before rule their pregame forecasts
 follow. The names load on first use, so importing :mod:`sportsdataverse.venues.geo` (as ``nba_rest_travel`` does)
 stays light.

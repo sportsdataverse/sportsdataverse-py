@@ -1,0 +1,1 @@
+- **CFB:** Keep matrix assignments visible to the shared pattern check and run it before merge. (#1946)

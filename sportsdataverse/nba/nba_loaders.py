@@ -64,6 +64,9 @@ __all__ = [
     "load_nba_team_crosswalk",
     "load_nba_player_core",
     "load_nba_player_impact",
+    "load_nba_best_stretches",
+    "load_nba_players_from_college",
+    "load_nba_college_seasons",
     "load_nba_current_impact",
     "load_nba_shot_value",
     "load_nba_shot_xfg",
@@ -88,6 +91,25 @@ __all__ = [
     "load_nba_stats_shot_quality",
     "load_nba_stats_team_strength",
     "load_nba_stats_zone_defense",
+    "load_nba_odds",
+    "load_nba_stats_gravity",
+    "load_nba_stats_leverage",
+    "load_nba_official_seasons",
+    "load_nba_game_team_splits",
+    "load_nba_game_player_splits",
+    "load_nba_shot_lineups",
+    "load_nba_coaches",
+    "load_nba_futures",
+    "load_nba_event_odds",
+    "load_nba_injuries",
+    "load_nba_transactions",
+    "load_nba_stats_game_rotations",
+    "load_nba_stats_game_hustle",
+    "load_nba_timeout_habits_team",
+    "load_nba_timeout_habits_coach",
+    "load_nba_game_stints",
+    "load_nba_game_units",
+    "load_nba_game_on_off",
 ]
 
 
@@ -176,6 +198,111 @@ def load_nba_pbp(seasons, return_as_pandas: bool = False):
         |athlete_name_3                  |String                                                 |
         |type_abbreviation               |String                                                 |
         |score_source                    |String                                                 |
+        |order_index                     |Int64                                                  |
+        |order_repair                    |String                                                 |
+        |order_source                    |String                                                 |
+        |v3_game_id                      |String                                                 |
+        |v3_action_number                |Int64                                                  |
+        |shooter_player_id               |Int32                                                  |
+        |shooter_player_name             |String                                                 |
+        |assist_player_id                |Int32                                                  |
+        |assist_player_name              |String                                                 |
+        |block_player_id                 |Int32                                                  |
+        |block_player_name               |String                                                 |
+        |steal_player_id                 |Int32                                                  |
+        |steal_player_name               |String                                                 |
+        |turnover_player_id              |Int32                                                  |
+        |turnover_player_name            |String                                                 |
+        |foul_player_id                  |Int32                                                  |
+        |foul_player_name                |String                                                 |
+        |rebound_player_id               |Int32                                                  |
+        |rebound_player_name             |String                                                 |
+        |sub_in_player_id                |Int32                                                  |
+        |sub_in_player_name              |String                                                 |
+        |sub_out_player_id               |Int32                                                  |
+        |sub_out_player_name             |String                                                 |
+        |jump_ball_winner_player_id      |Int32                                                  |
+        |jump_ball_winner_player_name    |String                                                 |
+        |jump_ball_loser_player_id       |Int32                                                  |
+        |jump_ball_loser_player_name     |String                                                 |
+        |jump_ball_recoverer_player_id   |Int32                                                  |
+        |jump_ball_recoverer_player_name |String                                                 |
+        |shot_distance                   |Float64                                                |
+        |is_field_goal                   |Boolean                                                |
+        |is_made_shot                    |Boolean                                                |
+        |is_missed_shot                  |Boolean                                                |
+        |is_free_throw                   |Boolean                                                |
+        |is_rebound                      |Boolean                                                |
+        |is_turnover                     |Boolean                                                |
+        |is_foul                         |Boolean                                                |
+        |is_substitution                 |Boolean                                                |
+        |is_jump_ball                    |Boolean                                                |
+        |is_timeout                      |Boolean                                                |
+        |is_steal                        |Boolean                                                |
+        |is_block                        |Boolean                                                |
+        |shot_family                     |String                                                 |
+        |is_driving                      |Boolean                                                |
+        |is_pullup                       |Boolean                                                |
+        |is_step_back                    |Boolean                                                |
+        |is_floater                      |Boolean                                                |
+        |is_turnaround                   |Boolean                                                |
+        |is_fadeaway                     |Boolean                                                |
+        |is_running                      |Boolean                                                |
+        |is_cutting                      |Boolean                                                |
+        |is_alley_oop                    |Boolean                                                |
+        |is_putback_type                 |Boolean                                                |
+        |is_tip                          |Boolean                                                |
+        |is_bank                         |Boolean                                                |
+        |is_reverse                      |Boolean                                                |
+        |is_finger_roll                  |Boolean                                                |
+        |is_assisted                     |Boolean                                                |
+        |is_blocked                      |Boolean                                                |
+        |ft_number                       |Int32                                                  |
+        |ft_attempts                     |Int32                                                  |
+        |ft_kind                         |String                                                 |
+        |foul_class                      |String                                                 |
+        |is_shooting_foul                |Boolean                                                |
+        |is_offensive_foul               |Boolean                                                |
+        |is_flagrant                     |Boolean                                                |
+        |is_technical                    |Boolean                                                |
+        |is_take_foul                    |Boolean                                                |
+        |is_looseball_foul               |Boolean                                                |
+        |turnover_type_std               |String                                                 |
+        |is_live_ball_turnover           |Boolean                                                |
+        |is_team_turnover                |Boolean                                                |
+        |violation_type                  |String                                                 |
+        |timeout_type                    |String                                                 |
+        |challenge_outcome               |String                                                 |
+        |is_ref_review                   |Boolean                                                |
+        |challenge_timeout_retained      |Boolean                                                |
+        |is_offensive_rebound            |Boolean                                                |
+        |is_deadball_rebound             |Boolean                                                |
+        |is_team_play                    |Boolean                                                |
+        |possession_start_type           |String                                                 |
+        |is_ato                          |Boolean                                                |
+        |seconds_into_possession         |Float64                                                |
+        |is_putback                      |Boolean                                                |
+        |is_and_one                      |Boolean                                                |
+        |ft_trip_id                      |Int32                                                  |
+        |ft_trip_kind                    |String                                                 |
+        |is_end_period_heave             |Boolean                                                |
+        |is_clutch                       |Boolean                                                |
+        |team_fouls_period               |Int32                                                  |
+        |in_penalty                      |Boolean                                                |
+        |is_foul_to_give                 |Boolean                                                |
+        |is_intentional_foul             |Boolean                                                |
+        |two_for_one                     |String                                                 |
+        |is_transition                   |Boolean                                                |
+        |is_garbage_time                 |Boolean                                                |
+        |possession_number               |Int64                                                  |
+        |offense_team_id                 |Int32                                                  |
+        |chance_number                   |Int64                                                  |
+        |is_second_chance_possession     |Boolean                                                |
+        |is_second_chance_play           |Boolean                                                |
+        |sc_play_pts                     |Int64                                                  |
+
+    Note:
+        ESPN sends made free throws with score_value 0 in every season from 2013 to 2019 and on a tenth of them in 2020; those files keep the 0 until they are next rebuilt, so count a made free throw as 1 there. ESPN also left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 16 (2013) and 19 (2016) of 40 sampled games. Files through 2019 also carry older column names not listed here (lag_game_half, lead_game_half).
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2002.
@@ -360,6 +487,17 @@ def load_nba_player_boxscore(seasons, return_as_pandas: bool = False):
         |opponent_team_color               |String                                                 |
         |opponent_team_alternate_color     |String                                                 |
         |opponent_team_score               |Int32                                                  |
+        |sc_fga                            |Int64                                                  |
+        |sc_fgm                            |Int64                                                  |
+        |sc_fg3a                           |Int64                                                  |
+        |sc_fg3m                           |Int64                                                  |
+        |sc_fta                            |Int64                                                  |
+        |sc_ftm                            |Int64                                                  |
+        |sc_fg_pts                         |Int64                                                  |
+        |sc_ft_pts                         |Int64                                                  |
+        |sc_pts                            |Int64                                                  |
+        |sc_ast                            |Int64                                                  |
+        |sc_fg_pct                         |Float64                                                |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1994.
@@ -477,6 +615,8 @@ def load_nba_schedule(seasons, return_as_pandas: bool = False):
         |game_id                   |Int32                                                  |
         |season                    |Int32                                                  |
         |season_type               |Int32                                                  |
+        |home_logo_dark            |String                                                 |
+        |away_logo_dark            |String                                                 |
         |venue_address_state       |String                                                 |
         |status_type_alt_detail    |String                                                 |
         |game_json                 |Boolean                                                |
@@ -598,6 +738,35 @@ def load_nba_team_boxscore(seasons, return_as_pandas: bool = False):
         |opponent_team_score               |Int32                                                  |
         |lead_changes                      |String                                                 |
         |lead_percentage                   |String                                                 |
+        |sc_poss                           |Int64                                                  |
+        |sc_fga                            |Int64                                                  |
+        |sc_fgm                            |Int64                                                  |
+        |sc_fg3a                           |Int64                                                  |
+        |sc_fg3m                           |Int64                                                  |
+        |sc_fta                            |Int64                                                  |
+        |sc_ftm                            |Int64                                                  |
+        |sc_fg_pts                         |Int64                                                  |
+        |sc_ft_pts                         |Int64                                                  |
+        |sc_pts                            |Int64                                                  |
+        |sc_ast                            |Int64                                                  |
+        |sc_pts_unattributed               |Int64                                                  |
+        |sc_fg_pct                         |Float64                                                |
+        |sc_fg3_pct                        |Float64                                                |
+        |sc_ft_pct                         |Float64                                                |
+        |sc_ppp                            |Float64                                                |
+        |opp_sc_poss                       |Int64                                                  |
+        |opp_sc_fga                        |Int64                                                  |
+        |opp_sc_fgm                        |Int64                                                  |
+        |opp_sc_fg3a                       |Int64                                                  |
+        |opp_sc_fg3m                       |Int64                                                  |
+        |opp_sc_fta                        |Int64                                                  |
+        |opp_sc_ftm                        |Int64                                                  |
+        |opp_sc_fg_pts                     |Int64                                                  |
+        |opp_sc_ft_pts                     |Int64                                                  |
+        |opp_sc_pts                        |Int64                                                  |
+        |opp_sc_ast                        |Int64                                                  |
+        |opp_sc_fg_pct                     |Float64                                                |
+        |opp_sc_ppp                        |Float64                                                |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1994.
@@ -1373,6 +1542,9 @@ def load_nba_stats_coaches(seasons, return_as_pandas: bool = False):
         |sub_sort_sequence |Int64  |
         |season_type       |String |
 
+    Note:
+        Each file is the staff list stats.nba.com gave when the season was captured. For a finished season that is usually after it ended, so the list can hold the next season's hires and leave out a coach replaced during the season: ``load_nba_stats_coaches(2020)`` lists Ime Udoka at Boston, who took over for 2021-22. Don't use it to say who coached a season's games; ``nba_coach_seasons`` works that out.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 1996.
 
@@ -1679,6 +1851,16 @@ def load_nba_stats_lineups(seasons, return_as_pandas: bool = False):
         |pfd_rank                |Int64   |
         |pts_rank                |Int64   |
         |plus_minus_rank         |Int64   |
+        |fta_rate                |Float64 |
+        |opp_efg_pct             |Float64 |
+        |opp_fta_rate            |Float64 |
+        |opp_tov_pct             |Float64 |
+        |opp_oreb_pct            |Float64 |
+        |fta_rate_rank           |Int64   |
+        |opp_efg_pct_rank        |Int64   |
+        |opp_fta_rate_rank       |Int64   |
+        |opp_tov_pct_rank        |Int64   |
+        |opp_oreb_pct_rank       |Int64   |
         |pts_off_tov             |Float64 |
         |pts_2nd_chance          |Float64 |
         |pts_fb                  |Float64 |
@@ -2041,57 +2223,117 @@ def load_nba_stats_pbp(seasons, return_as_pandas: bool = False):
            names a season by its STARTING year, so normalize before
            joining on ``season`` across those.
 
-        |col_name          |type    |
-        |:-----------------|:-------|
-        |order_index       |Int64   |
-        |action_number     |Int64   |
-        |clock             |String  |
-        |period            |Int64   |
-        |team_id           |Int64   |
-        |team_tricode      |String  |
-        |person_id         |Int64   |
-        |player_name       |String  |
-        |player_name_i     |String  |
-        |x_legacy          |Int64   |
-        |y_legacy          |Int64   |
-        |shot_distance     |Int64   |
-        |shot_result       |String  |
-        |is_field_goal     |Int64   |
-        |score_home        |String  |
-        |score_away        |String  |
-        |points_total      |Int64   |
-        |location          |String  |
-        |description       |String  |
-        |action_type       |String  |
-        |sub_type          |String  |
-        |video_available   |Int64   |
-        |shot_value        |Int64   |
-        |action_id         |Int64   |
-        |game_id           |String  |
-        |seconds_remaining |Float64 |
-        |event_type        |String  |
-        |is_made_shot      |Boolean |
-        |is_missed_shot    |Boolean |
-        |is_free_throw     |Boolean |
-        |is_rebound        |Boolean |
-        |is_turnover       |Boolean |
-        |is_foul           |Boolean |
-        |is_substitution   |Boolean |
-        |is_jump_ball      |Boolean |
-        |is_timeout        |Boolean |
-        |is_period         |Boolean |
-        |possession_number |Int64   |
-        |off_player_1      |Int64   |
-        |off_player_2      |Int64   |
-        |off_player_3      |Int64   |
-        |off_player_4      |Int64   |
-        |off_player_5      |Int64   |
-        |def_player_1      |Int64   |
-        |def_player_2      |Int64   |
-        |def_player_3      |Int64   |
-        |def_player_4      |Int64   |
-        |def_player_5      |Int64   |
-        |season            |Int64   |
+        |col_name                   |type    |
+        |:--------------------------|:-------|
+        |order_index                |Int64   |
+        |action_number              |Int64   |
+        |clock                      |String  |
+        |period                     |Int64   |
+        |team_id                    |Int64   |
+        |team_tricode               |String  |
+        |person_id                  |Int64   |
+        |player_name                |String  |
+        |player_name_i              |String  |
+        |x_legacy                   |Int64   |
+        |y_legacy                   |Int64   |
+        |shot_distance              |Int64   |
+        |shot_result                |String  |
+        |is_field_goal              |Int64   |
+        |score_home                 |String  |
+        |score_away                 |String  |
+        |points_total               |Int64   |
+        |location                   |String  |
+        |description                |String  |
+        |action_type                |String  |
+        |sub_type                   |String  |
+        |video_available            |Int64   |
+        |shot_value                 |Int64   |
+        |action_id                  |Int64   |
+        |game_id                    |String  |
+        |seconds_remaining          |Float64 |
+        |event_type                 |String  |
+        |is_made_shot               |Boolean |
+        |is_missed_shot             |Boolean |
+        |is_free_throw              |Boolean |
+        |is_rebound                 |Boolean |
+        |is_turnover                |Boolean |
+        |is_foul                    |Boolean |
+        |is_substitution            |Boolean |
+        |is_jump_ball               |Boolean |
+        |is_timeout                 |Boolean |
+        |is_period                  |Boolean |
+        |order_repair               |String  |
+        |is_steal                   |Boolean |
+        |is_block                   |Boolean |
+        |shot_family                |String  |
+        |is_driving                 |Boolean |
+        |is_pullup                  |Boolean |
+        |is_step_back               |Boolean |
+        |is_floater                 |Boolean |
+        |is_turnaround              |Boolean |
+        |is_fadeaway                |Boolean |
+        |is_running                 |Boolean |
+        |is_cutting                 |Boolean |
+        |is_alley_oop               |Boolean |
+        |is_putback_type            |Boolean |
+        |is_tip                     |Boolean |
+        |is_bank                    |Boolean |
+        |is_reverse                 |Boolean |
+        |is_finger_roll             |Boolean |
+        |is_assisted                |Boolean |
+        |is_blocked                 |Boolean |
+        |ft_number                  |Int32   |
+        |ft_attempts                |Int32   |
+        |ft_kind                    |String  |
+        |foul_class                 |String  |
+        |is_shooting_foul           |Boolean |
+        |is_offensive_foul          |Boolean |
+        |is_flagrant                |Boolean |
+        |is_technical               |Boolean |
+        |is_take_foul               |Boolean |
+        |is_looseball_foul          |Boolean |
+        |turnover_type_std          |String  |
+        |is_live_ball_turnover      |Boolean |
+        |is_team_turnover           |Boolean |
+        |violation_type             |String  |
+        |timeout_type               |String  |
+        |challenge_outcome          |String  |
+        |is_ref_review              |Boolean |
+        |challenge_timeout_retained |Boolean |
+        |is_offensive_rebound       |Boolean |
+        |is_deadball_rebound        |Boolean |
+        |is_team_play               |Boolean |
+        |player_fouls               |Int32   |
+        |team_fouls_period          |Int32   |
+        |in_penalty                 |Boolean |
+        |official_name              |String  |
+        |assist_player_name         |String  |
+        |timeouts_remaining_full    |Int32   |
+        |timeouts_remaining_short   |Int32   |
+        |jump_ball_recoverer_name   |String  |
+        |possession_number          |Int64   |
+        |off_player_1               |Int64   |
+        |off_player_2               |Int64   |
+        |off_player_3               |Int64   |
+        |off_player_4               |Int64   |
+        |off_player_5               |Int64   |
+        |def_player_1               |Int64   |
+        |def_player_2               |Int64   |
+        |def_player_3               |Int64   |
+        |def_player_4               |Int64   |
+        |def_player_5               |Int64   |
+        |possession_start_type      |String  |
+        |is_ato                     |Boolean |
+        |seconds_into_possession    |Float64 |
+        |is_putback                 |Boolean |
+        |is_and_one                 |Boolean |
+        |ft_trip_id                 |Int64   |
+        |ft_trip_kind               |String  |
+        |is_end_period_heave        |Boolean |
+        |is_clutch                  |Boolean |
+        |is_foul_to_give            |Boolean |
+        |is_intentional_foul        |Boolean |
+        |season                     |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1996.
@@ -2186,6 +2428,17 @@ def load_nba_stats_possessions(seasons, return_as_pandas: bool = False):
         |def_player_5            |Int64   |
         |lineup_source           |String  |
         |season                  |Int64   |
+        |seconds_to_first_shot   |Float64 |
+        |is_transition           |Boolean |
+        |is_garbage_time         |Boolean |
+        |change_clock            |Float64 |
+        |first_shot_clock        |Float64 |
+        |two_for_one             |String  |
+        |extra_possession        |Boolean |
+        |sequence_points         |Int64   |
+        |sequence_points_allowed |Int64   |
+        |sequence_net            |Int64   |
+        |margin_at_change        |Int64   |
 
     Note:
         Read possessions from here, not from the hoopR-nba-stats-data repository: the files committed there are older than this release.
@@ -2518,57 +2771,117 @@ def load_nba_stats_pbp_v3(seasons, return_as_pandas: bool = False):
            names a season by its STARTING year, so normalize before
            joining on ``season`` across those.
 
-        |col_name          |type    |
-        |:-----------------|:-------|
-        |order_index       |Int64   |
-        |action_number     |Int64   |
-        |clock             |String  |
-        |period            |Int64   |
-        |team_id           |Int64   |
-        |team_tricode      |String  |
-        |person_id         |Int64   |
-        |player_name       |String  |
-        |player_name_i     |String  |
-        |x_legacy          |Int64   |
-        |y_legacy          |Int64   |
-        |shot_distance     |Int64   |
-        |shot_result       |String  |
-        |is_field_goal     |Int64   |
-        |score_home        |String  |
-        |score_away        |String  |
-        |points_total      |Int64   |
-        |location          |String  |
-        |description       |String  |
-        |action_type       |String  |
-        |sub_type          |String  |
-        |video_available   |Int64   |
-        |shot_value        |Int64   |
-        |action_id         |Int64   |
-        |game_id           |String  |
-        |seconds_remaining |Float64 |
-        |event_type        |String  |
-        |is_made_shot      |Boolean |
-        |is_missed_shot    |Boolean |
-        |is_free_throw     |Boolean |
-        |is_rebound        |Boolean |
-        |is_turnover       |Boolean |
-        |is_foul           |Boolean |
-        |is_substitution   |Boolean |
-        |is_jump_ball      |Boolean |
-        |is_timeout        |Boolean |
-        |is_period         |Boolean |
-        |possession_number |Int64   |
-        |off_player_1      |Int64   |
-        |off_player_2      |Int64   |
-        |off_player_3      |Int64   |
-        |off_player_4      |Int64   |
-        |off_player_5      |Int64   |
-        |def_player_1      |Int64   |
-        |def_player_2      |Int64   |
-        |def_player_3      |Int64   |
-        |def_player_4      |Int64   |
-        |def_player_5      |Int64   |
-        |season            |Int64   |
+        |col_name                   |type    |
+        |:--------------------------|:-------|
+        |order_index                |Int64   |
+        |action_number              |Int64   |
+        |clock                      |String  |
+        |period                     |Int64   |
+        |team_id                    |Int64   |
+        |team_tricode               |String  |
+        |person_id                  |Int64   |
+        |player_name                |String  |
+        |player_name_i              |String  |
+        |x_legacy                   |Int64   |
+        |y_legacy                   |Int64   |
+        |shot_distance              |Int64   |
+        |shot_result                |String  |
+        |is_field_goal              |Int64   |
+        |score_home                 |String  |
+        |score_away                 |String  |
+        |points_total               |Int64   |
+        |location                   |String  |
+        |description                |String  |
+        |action_type                |String  |
+        |sub_type                   |String  |
+        |video_available            |Int64   |
+        |shot_value                 |Int64   |
+        |action_id                  |Int64   |
+        |game_id                    |String  |
+        |seconds_remaining          |Float64 |
+        |event_type                 |String  |
+        |is_made_shot               |Boolean |
+        |is_missed_shot             |Boolean |
+        |is_free_throw              |Boolean |
+        |is_rebound                 |Boolean |
+        |is_turnover                |Boolean |
+        |is_foul                    |Boolean |
+        |is_substitution            |Boolean |
+        |is_jump_ball               |Boolean |
+        |is_timeout                 |Boolean |
+        |is_period                  |Boolean |
+        |order_repair               |String  |
+        |is_steal                   |Boolean |
+        |is_block                   |Boolean |
+        |shot_family                |String  |
+        |is_driving                 |Boolean |
+        |is_pullup                  |Boolean |
+        |is_step_back               |Boolean |
+        |is_floater                 |Boolean |
+        |is_turnaround              |Boolean |
+        |is_fadeaway                |Boolean |
+        |is_running                 |Boolean |
+        |is_cutting                 |Boolean |
+        |is_alley_oop               |Boolean |
+        |is_putback_type            |Boolean |
+        |is_tip                     |Boolean |
+        |is_bank                    |Boolean |
+        |is_reverse                 |Boolean |
+        |is_finger_roll             |Boolean |
+        |is_assisted                |Boolean |
+        |is_blocked                 |Boolean |
+        |ft_number                  |Int32   |
+        |ft_attempts                |Int32   |
+        |ft_kind                    |String  |
+        |foul_class                 |String  |
+        |is_shooting_foul           |Boolean |
+        |is_offensive_foul          |Boolean |
+        |is_flagrant                |Boolean |
+        |is_technical               |Boolean |
+        |is_take_foul               |Boolean |
+        |is_looseball_foul          |Boolean |
+        |turnover_type_std          |String  |
+        |is_live_ball_turnover      |Boolean |
+        |is_team_turnover           |Boolean |
+        |violation_type             |String  |
+        |timeout_type               |String  |
+        |challenge_outcome          |String  |
+        |is_ref_review              |Boolean |
+        |challenge_timeout_retained |Boolean |
+        |is_offensive_rebound       |Boolean |
+        |is_deadball_rebound        |Boolean |
+        |is_team_play               |Boolean |
+        |player_fouls               |Int32   |
+        |team_fouls_period          |Int32   |
+        |in_penalty                 |Boolean |
+        |official_name              |String  |
+        |assist_player_name         |String  |
+        |timeouts_remaining_full    |Int32   |
+        |timeouts_remaining_short   |Int32   |
+        |jump_ball_recoverer_name   |String  |
+        |possession_number          |Int64   |
+        |off_player_1               |Int64   |
+        |off_player_2               |Int64   |
+        |off_player_3               |Int64   |
+        |off_player_4               |Int64   |
+        |off_player_5               |Int64   |
+        |def_player_1               |Int64   |
+        |def_player_2               |Int64   |
+        |def_player_3               |Int64   |
+        |def_player_4               |Int64   |
+        |def_player_5               |Int64   |
+        |possession_start_type      |String  |
+        |is_ato                     |Boolean |
+        |seconds_into_possession    |Float64 |
+        |is_putback                 |Boolean |
+        |is_and_one                 |Boolean |
+        |ft_trip_id                 |Int64   |
+        |ft_trip_kind               |String  |
+        |is_end_period_heave        |Boolean |
+        |is_clutch                  |Boolean |
+        |is_foul_to_give            |Boolean |
+        |is_intentional_foul        |Boolean |
+        |season                     |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1996.
@@ -2654,6 +2967,9 @@ def load_nba_stats_player_boxscores(seasons, return_as_pandas: bool = False):
         |game_id                   |String  |
         |season                    |Int32   |
         |season_type_id            |String  |
+
+    Note:
+        Regular season, playoffs, play-in and NBA Cup final only: no preseason or All-Star games.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1993.
@@ -3007,6 +3323,7 @@ def load_nba_stats_player_season_stats(seasons, return_as_pandas: bool = False):
         |dd2                     |Int64   |
         |td3                     |Int64   |
         |wnba_fantasy_pts        |Float64 |
+        |fp_high_score           |Float64 |
         |fg3m_rank               |Int64   |
         |fg3a_rank               |Int64   |
         |fg3_pct_rank            |Int64   |
@@ -3029,6 +3346,7 @@ def load_nba_stats_player_season_stats(seasons, return_as_pandas: bool = False):
         |dd2_rank                |Int64   |
         |td3_rank                |Int64   |
         |wnba_fantasy_pts_rank   |Int64   |
+        |fp_high_score_rank      |Int64   |
         |pct_dreb                |Float64 |
         |pct_stl                 |Float64 |
         |pct_blk                 |Float64 |
@@ -3215,6 +3533,17 @@ def load_nba_stats_possessions_v3(seasons, return_as_pandas: bool = False):
         |def_player_5            |Int64   |
         |lineup_source           |String  |
         |season                  |Int64   |
+        |seconds_to_first_shot   |Float64 |
+        |is_transition           |Boolean |
+        |is_garbage_time         |Boolean |
+        |change_clock            |Float64 |
+        |first_shot_clock        |Float64 |
+        |two_for_one             |String  |
+        |extra_possession        |Boolean |
+        |sequence_points         |Int64   |
+        |sequence_points_allowed |Int64   |
+        |sequence_net            |Int64   |
+        |margin_at_change        |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1996.
@@ -3703,6 +4032,9 @@ def load_nba_stats_team_boxscores(seasons, return_as_pandas: bool = False):
         |season                    |Int32   |
         |season_type_id            |String  |
 
+    Note:
+        Regular season, playoffs, play-in and NBA Cup final only: no preseason or All-Star games. The 2012-13 file has two blank rows with team_id 0 for game 0021201214, which was canceled and never played.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 1993.
 
@@ -3863,6 +4195,16 @@ def load_nba_stats_team_season_stats(seasons, return_as_pandas: bool = False):
         |opp_pts_2nd_chance_rank |Int64   |
         |opp_pts_fb_rank         |Int64   |
         |opp_pts_paint_rank      |Int64   |
+        |fta_rate                |Float64 |
+        |opp_efg_pct             |Float64 |
+        |opp_fta_rate            |Float64 |
+        |opp_tov_pct             |Float64 |
+        |opp_oreb_pct            |Float64 |
+        |fta_rate_rank           |Int64   |
+        |opp_efg_pct_rank        |Int64   |
+        |opp_fta_rate_rank       |Int64   |
+        |opp_tov_pct_rank        |Int64   |
+        |opp_oreb_pct_rank       |Int64   |
         |pts_off_tov             |Float64 |
         |pts_2nd_chance          |Float64 |
         |pts_fb                  |Float64 |
@@ -4388,6 +4730,12 @@ def load_nba_player_impact(seasons, return_as_pandas: bool = False):
         |boban_filtered_skill_pct    |Float64 |
         |boban_projected_rating_pct  |Float64 |
         |boban_projected_sd_pct      |Float64 |
+        |o_box_prior                 |Float64 |
+        |d_box_prior                 |Float64 |
+        |box_prior                   |Float64 |
+        |o_reml_rapm                 |Float64 |
+        |d_reml_rapm                 |Float64 |
+        |reml_rapm                   |Float64 |
 
     Note:
         The BOBAN (Bayesian Online Box-Augmented Net) columns boban_filtered_skill, boban_projected_rating and boban_projected_sd were renamed from darko_*; the loader returns both names for one release, so move to boban_* now (darko_* is deprecated and will be removed).
@@ -4439,6 +4787,181 @@ def load_nba_player_impact(seasons, return_as_pandas: bool = False):
             "boban_projected_sd": "darko_projected_sd",
         },
     )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_best_stretches(return_as_pandas: bool = False):
+    """Load nba_best_stretches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_best_stretches
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name        |type    |
+        |:---------------|:-------|
+        |n_seasons       |Int64   |
+        |first_season    |Int64   |
+        |last_season     |Int64   |
+        |decade          |Int64   |
+        |player_id       |Int64   |
+        |player_name     |String  |
+        |rating          |Float64 |
+        |o_rating        |Float64 |
+        |d_rating        |Float64 |
+        |rating_se       |Float64 |
+        |off_poss        |Int64   |
+        |def_poss        |Int64   |
+        |min_season_poss |Int64   |
+        |rating_rank     |Int64   |
+        |window_rank     |Int64   |
+        |player_best     |Boolean |
+
+    Note:
+        One season-less file: one row per player and window of one to five straight regular seasons from 1996-97, from one regularized plus-minus fit over all of the window's possessions, in points per 100 possessions. A player needs at least 2,000 offensive possessions a season on average and 1,000 in every season of the window. Compare ratings only within one n_seasons: a longer window is pulled toward zero less. The typical rating_se is about 2.3 for one season and 1.4 for five, so the top places are close to ties.
+
+    Example:
+        Quick start::
+
+            load_nba_best_stretches()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_best_stretches/nba_best_stretches.parquet"
+    )
+    if df is None:
+        cli_warn("load_nba_best_stretches: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_nba_best_stretches")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_players_from_college(return_as_pandas: bool = False):
+    """Load nba_college_to_pro (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_college_to_pro
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name                 |type    |
+        |:------------------------|:-------|
+        |nba_id                   |String  |
+        |player_name              |String  |
+        |draft_year               |Int64   |
+        |draft_round              |Int64   |
+        |overall_pick             |Int64   |
+        |draft_team               |String  |
+        |organization             |String  |
+        |organization_type        |String  |
+        |country                  |String  |
+        |drafted                  |Boolean |
+        |school                   |String  |
+        |class_year               |Int64   |
+        |college_espn_id          |String  |
+        |college_match            |String  |
+        |first_college_season     |Int64   |
+        |last_college_season      |Int64   |
+        |college_history_complete |Boolean |
+        |first_nba_season         |Int64   |
+        |last_nba_season          |Int64   |
+        |nba_seasons              |Int64   |
+        |nba_games                |Int64   |
+        |nba_minutes              |Float64 |
+        |nba_war                  |Float64 |
+        |first4_minutes           |Float64 |
+        |first4_war               |Float64 |
+        |best_adj_rapm            |Float64 |
+        |first4_complete          |Boolean |
+
+    Note:
+        One season-less file: one row per NBA person, every draft pick from 2003 on plus every undrafted player first seen in the NBA from 2003-04 on, with the ESPN college id where one was found and NBA regular-season totals. ESPN hardly covers college basketball in 2002-03 and 2003-04, so those drafts are mostly unlinked. load_nba_college_seasons has the linked college seasons. The ids are text: cast nba_id to Int64 to join player_id in the nba_stats loaders.
+
+    Example:
+        Quick start::
+
+            load_nba_players_from_college()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_college_to_pro/nba_players_from_college.parquet"
+    )
+    if df is None:
+        cli_warn("load_nba_players_from_college: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_nba_players_from_college")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_college_seasons(return_as_pandas: bool = False):
+    """Load nba_college_to_pro (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_college_to_pro
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name           |type    |
+        |:------------------|:-------|
+        |espn_id            |String  |
+        |college_name       |String  |
+        |season             |Int64   |
+        |team_id            |String  |
+        |min                |Float64 |
+        |box_obpm           |Float64 |
+        |box_dbpm           |Float64 |
+        |box_bpm            |Float64 |
+        |gp                 |Float64 |
+        |mpg                |Float64 |
+        |college_team       |String  |
+        |class_year         |Int64   |
+        |nba_id             |String  |
+        |drafted            |Boolean |
+        |draft_year         |Int64   |
+        |draft_round        |Int64   |
+        |overall_pick       |Int64   |
+        |college_match      |String  |
+        |nba_seasons        |Int64   |
+        |nba_games          |Int64   |
+        |nba_minutes        |Float64 |
+        |nba_war            |Float64 |
+        |first4_minutes     |Float64 |
+        |first4_war         |Float64 |
+        |first4_complete    |Boolean |
+        |best_adj_rapm      |Float64 |
+        |years_before_class |Int64   |
+
+    Note:
+        One season-less file: one row per men's college player and season on ESPN from 2002-03 on, with box plus-minus from 2005-06 and, where the player is linked to an NBA person, the later draft slot and NBA regular-season totals. The NBA columns are null for a player who was never linked, which is not proof of never having played in the NBA. load_nba_players_from_college has one row per NBA person.
+
+    Example:
+        Quick start::
+
+            load_nba_college_seasons()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_college_to_pro/mens_college_seasons_to_nba.parquet"
+    )
+    if df is None:
+        cli_warn("load_nba_college_seasons: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_nba_college_seasons")
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -6383,5 +6906,1524 @@ def load_nba_stats_zone_defense(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_nba_stats_zone_defense")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_odds(seasons, return_as_pandas: bool = False):
+    """Load yahoo_nba_odds (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/yahoo_nba_odds
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+            Pass the season's START year (e.g. ``2026`` for the
+            2026-27 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. note:: The ``season`` COLUMN carries the START year, the same value as
+           the ``seasons`` argument, although the asset is named for the END year.
+           Most sibling loaders stamp the END year, so normalize before joining
+           on ``season`` across the two.
+
+        |col_name             |type                                      |
+        |:--------------------|:-----------------------------------------|
+        |as_of_date           |Date                                      |
+        |league               |String                                    |
+        |yahoo_game_id        |String                                    |
+        |game_status          |String                                    |
+        |start_time           |Datetime(time_unit='us', time_zone='UTC') |
+        |season               |Int64                                     |
+        |yahoo_home_team_id   |String                                    |
+        |yahoo_away_team_id   |String                                    |
+        |espn_home_team_id    |Int64                                     |
+        |espn_away_team_id    |Int64                                     |
+        |bet_id               |Int64                                     |
+        |bet_type             |String                                    |
+        |bet_status           |String                                    |
+        |bet_event_state      |String                                    |
+        |provider             |String                                    |
+        |option_id            |Int64                                     |
+        |option_name          |String                                    |
+        |yahoo_option_team_id |String                                    |
+        |espn_option_team_id  |Int64                                     |
+        |option_key           |String                                    |
+        |option_value         |Float64                                   |
+        |odds_american        |Int64                                     |
+        |odds_decimal         |Float64                                   |
+        |wager_percentage     |Float64                                   |
+
+    Note:
+        Yahoo's NBA betting lines as captured daily: one row per (snapshot day, game, bet, option), covering money lines, spreads and totals with the share of wagers on each side where Yahoo gives it. An open bet repeats on every as_of_date. Files are named by the season's END year while the season column keeps Yahoo's START year, so seasons=2026 reads odds_2027.parquet and returns season 2026 (the 2026-27 season). Snapshots start on December 16, 2026 and are only added to, so 2026 is the first season.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_nba_odds(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/yahoo_nba_odds/odds_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_odds: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nba_odds")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_stats_gravity(seasons, return_as_pandas: bool = False):
+    """Load nba_stats_gravity (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_gravity
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2025).
+            Pass the season's START year (e.g. ``2025`` for the
+            2025-26 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nba_stats_gravity(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Every ``nba_stats`` loader stamps the END year as of the
+           2026-08-13 republish, so they agree with each other and with
+           the ``nba`` (ESPN) schema. Football (``cfb``, ``nfl``) still
+           names a season by its STARTING year, so normalize before
+           joining on ``season`` across those.
+
+        |col_name                             |type    |
+        |:------------------------------------|:-------|
+        |season                               |Int64   |
+        |season_type                          |String  |
+        |player_id                            |Int64   |
+        |first_name                           |String  |
+        |last_name                            |String  |
+        |jersey_num                           |String  |
+        |team_id                              |Int64   |
+        |team_abbreviation                    |String  |
+        |team_name                            |String  |
+        |team_city                            |String  |
+        |frames                               |Int64   |
+        |gravity_score                        |Float64 |
+        |avg_gravity_score                    |Float64 |
+        |on_ball_perimeter_frames             |Int64   |
+        |on_ball_perimeter_gravity_score      |Float64 |
+        |avg_on_ball_perimeter_gravity_score  |Float64 |
+        |off_ball_perimeter_frames            |Int64   |
+        |off_ball_perimeter_gravity_score     |Float64 |
+        |avg_off_ball_perimeter_gravity_score |Float64 |
+        |on_ball_interior_frames              |Int64   |
+        |on_ball_interior_gravity_score       |Float64 |
+        |avg_on_ball_interior_gravity_score   |Float64 |
+        |off_ball_interior_frames             |Int64   |
+        |off_ball_interior_gravity_score      |Float64 |
+        |avg_off_ball_interior_gravity_score  |Float64 |
+        |games_played                         |Int64   |
+        |minutes                              |Float64 |
+        |pts                                  |Float64 |
+        |reb                                  |Float64 |
+        |ast                                  |Float64 |
+
+    Note:
+        One row per qualified player per season type from stats.nba.com's gravityleaders endpoint: how much defensive attention the player draws on and off the ball, on the perimeter and inside. Built by hoopR-nba-stats-data. The endpoint filters to qualified players server-side (55 games and 8.4 minutes a game for the full 2025-26 season, 234 players), so a missing player was below the bar. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26); nba.com serves no earlier season, and a season with no asset is skipped. Ids are returned as published (no casts).
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2025.
+
+    Example:
+        Quick start::
+
+            load_nba_stats_gravity(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2025:
+            raise SeasonNotFoundError("season cannot be less than 2025")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_gravity/gravity_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_stats_gravity: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_stats_gravity")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_stats_leverage(seasons, return_as_pandas: bool = False):
+    """Load nba_stats_leverage (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_leverage
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2025).
+            Pass the season's START year (e.g. ``2025`` for the
+            2025-26 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nba_stats_leverage(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Every ``nba_stats`` loader stamps the END year as of the
+           2026-08-13 republish, so they agree with each other and with
+           the ``nba`` (ESPN) schema. Football (``cfb``, ``nfl``) still
+           names a season by its STARTING year, so normalize before
+           joining on ``season`` across those.
+
+        |col_name          |type    |
+        |:-----------------|:-------|
+        |season            |Int64   |
+        |season_type       |String  |
+        |player_id         |Int64   |
+        |first_name        |String  |
+        |last_name         |String  |
+        |team_id           |Int64   |
+        |team_abbreviation |String  |
+        |team_name         |String  |
+        |team_city         |String  |
+        |offense           |Float64 |
+        |defense           |Float64 |
+        |full              |Float64 |
+        |shooting          |Float64 |
+        |turnovers         |Float64 |
+        |rebounds          |Float64 |
+        |creation          |Float64 |
+        |on_ball_def       |Float64 |
+        |games_played      |Int64   |
+        |minutes           |Float64 |
+        |pts               |Float64 |
+        |reb               |Float64 |
+        |ast               |Float64 |
+
+    Note:
+        One row per qualified player per season type from stats.nba.com's leverageleaders endpoint: modeled offensive and defensive impact with its shooting, turnover, rebounding, creation and on-ball defense parts. Built by hoopR-nba-stats-data. The endpoint filters to qualified players server-side (57 games and 8.5 minutes a game for the full 2025-26 season), so a missing player was below the bar. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26); nba.com serves no earlier season, and a season with no asset is skipped. The WNBA has no such table. Ids are returned as published (no casts).
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2025.
+
+    Example:
+        Quick start::
+
+            load_nba_stats_leverage(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2025:
+            raise SeasonNotFoundError("season cannot be less than 2025")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_leverage/leverage_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_stats_leverage: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_stats_leverage")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_official_seasons(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_official_seasons (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_official_seasons
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2000).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                |type    |
+        |:-----------------------|:-------|
+        |season                  |Int64   |
+        |official_id             |Int64   |
+        |official_name           |String  |
+        |games                   |Int64   |
+        |fouls_per_game          |Float64 |
+        |fouls_per_game_n        |Int64   |
+        |fta_per_game            |Float64 |
+        |fta_per_game_n          |Int64   |
+        |pace                    |Float64 |
+        |pace_n                  |Int64   |
+        |home_win_pct            |Float64 |
+        |home_win_pct_n          |Int64   |
+        |home_minus_away_fouls   |Float64 |
+        |home_minus_away_fouls_n |Int64   |
+
+    Note:
+        One row per official and NBA season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.nba.nba_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. ESPN names the officials without an id, so official_id is null: match seasons on official_name. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2000.
+
+    Example:
+        Quick start::
+
+            load_nba_official_seasons(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2000:
+            raise SeasonNotFoundError("season cannot be less than 2000")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_official_seasons/official_seasons_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_official_seasons: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_official_seasons")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_game_team_splits(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_game_team_splits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_game_team_splits
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2007).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type    |
+        |:----------------------|:-------|
+        |game_id                |Int32   |
+        |season                 |Int32   |
+        |team_id                |Int32   |
+        |points                 |Int64   |
+        |possessions            |Int64   |
+        |ppp                    |Float64 |
+        |non_possession_points  |Int64   |
+        |avg_possession_seconds |Float64 |
+        |transition_poss        |Int64   |
+        |transition_pts         |Int64   |
+        |transition_ppp         |Float64 |
+        |half_court_poss        |Int64   |
+        |half_court_pts         |Int64   |
+        |half_court_ppp         |Float64 |
+        |second_chance_poss     |Int64   |
+        |second_chance_pts      |Int64   |
+        |second_chance_ppp      |Float64 |
+        |first_chance_poss      |Int64   |
+        |first_chance_pts       |Int64   |
+        |first_chance_ppp       |Float64 |
+        |tov                    |Int64   |
+        |live_tov               |Int64   |
+        |dead_tov               |Int64   |
+        |tov_pct                |Float64 |
+        |pts_off_live_tov       |Int64   |
+        |pts_off_dead_tov       |Int64   |
+        |fga                    |Int64   |
+        |fgm                    |Int64   |
+        |rim_fga                |Int64   |
+        |rim_fgm                |Int64   |
+        |rim_fg_pct             |Float64 |
+        |mid_fga                |Int64   |
+        |mid_fgm                |Int64   |
+        |mid_fg_pct             |Float64 |
+        |fg2_unlocated_fga      |Int64   |
+        |fg2_unlocated_fgm      |Int64   |
+        |fg2_unlocated_fg_pct   |Float64 |
+        |fg3_fga                |Int64   |
+        |fg3_fgm                |Int64   |
+        |fg3_fg_pct             |Float64 |
+        |corner3_fga            |Int64   |
+        |corner3_fgm            |Int64   |
+        |corner3_fg_pct         |Float64 |
+        |above_break3_fga       |Int64   |
+        |above_break3_fgm       |Int64   |
+        |above_break3_fg_pct    |Float64 |
+        |fg3_unlocated_fga      |Int64   |
+        |fg3_unlocated_fgm      |Int64   |
+        |fg3_unlocated_fg_pct   |Float64 |
+        |layup_dunk_fga         |Int64   |
+        |layup_dunk_fgm         |Int64   |
+        |layup_dunk_fg_pct      |Float64 |
+        |rim_rate               |Float64 |
+        |fg3a_rate              |Float64 |
+        |avg_fg2_distance       |Float64 |
+        |assisted_fgm           |Int64   |
+        |assisted_share         |Float64 |
+        |fta                    |Int64   |
+        |ftm                    |Int64   |
+        |ft_rate                |Float64 |
+        |bench_points           |Int64   |
+        |largest_lead           |Int64   |
+        |max_run                |Int64   |
+        |sc_poss                |Int64   |
+        |sc_fga                 |Int64   |
+        |sc_fgm                 |Int64   |
+        |sc_fg3a                |Int64   |
+        |sc_fg3m                |Int64   |
+        |sc_fta                 |Int64   |
+        |sc_ftm                 |Int64   |
+        |sc_fg_pts              |Int64   |
+        |sc_ft_pts              |Int64   |
+        |sc_pts                 |Int64   |
+        |sc_ast                 |Int64   |
+        |sc_pts_unattributed    |Int64   |
+        |sc_fg_pct              |Float64 |
+        |sc_fg3_pct             |Float64 |
+        |sc_ft_pct              |Float64 |
+        |sc_ppp                 |Float64 |
+        |opp_sc_poss            |Int64   |
+        |opp_sc_fga             |Int64   |
+        |opp_sc_fgm             |Int64   |
+        |opp_sc_fg3a            |Int64   |
+        |opp_sc_fg3m            |Int64   |
+        |opp_sc_fta             |Int64   |
+        |opp_sc_ftm             |Int64   |
+        |opp_sc_fg_pts          |Int64   |
+        |opp_sc_ft_pts          |Int64   |
+        |opp_sc_pts             |Int64   |
+        |opp_sc_ast             |Int64   |
+        |opp_sc_fg_pct          |Float64 |
+        |opp_sc_ppp             |Float64 |
+
+    Note:
+        One row per team and NBA game, built from ESPN's play-by-play by sportsdataverse.nba.team_game_splits: transition and half court, second chances, points off turnovers, shot zones and scoring runs. A game ESPN has no plays for has no row, and seasons before 2007 are not published because their plays miss too much of the scoring. 2016 is left out too: ESPN's plays lack about one basket per team-game that season. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2007.
+
+    Example:
+        Quick start::
+
+            load_nba_game_team_splits(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2007:
+            raise SeasonNotFoundError("season cannot be less than 2007")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_game_team_splits/game_team_splits_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_game_team_splits: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_game_team_splits")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_game_player_splits(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_game_player_splits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_game_player_splits
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2007).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name           |type    |
+        |:------------------|:-------|
+        |game_id            |Int32   |
+        |season             |Int32   |
+        |athlete_id         |Int32   |
+        |team_id            |Int32   |
+        |minutes            |Float64 |
+        |est_possessions    |Float64 |
+        |points             |Int64   |
+        |fga                |Int64   |
+        |fgm                |Int64   |
+        |assisted_fgm       |Int64   |
+        |assisted_share     |Float64 |
+        |rim_fga            |Int64   |
+        |rim_fgm            |Int64   |
+        |rim_assisted_fgm   |Int64   |
+        |rim_assisted_share |Float64 |
+        |fg3a               |Int64   |
+        |fg3m               |Int64   |
+        |fg3_assisted_fgm   |Int64   |
+        |fg3_assisted_share |Float64 |
+        |assists            |Int64   |
+        |rebounds           |Int64   |
+        |tov                |Int64   |
+        |live_tov           |Int64   |
+        |pts_per100         |Float64 |
+        |ast_per100         |Float64 |
+        |reb_per100         |Float64 |
+        |tov_per100         |Float64 |
+        |sc_fga             |Int64   |
+        |sc_fgm             |Int64   |
+        |sc_fg3a            |Int64   |
+        |sc_fg3m            |Int64   |
+        |sc_fta             |Int64   |
+        |sc_ftm             |Int64   |
+        |sc_fg_pts          |Int64   |
+        |sc_ft_pts          |Int64   |
+        |sc_pts             |Int64   |
+        |sc_ast             |Int64   |
+        |sc_fg_pct          |Float64 |
+
+    Note:
+        One row per player and NBA game, built from ESPN's play-by-play by sportsdataverse.nba.player_game_splits: shots by zone, how many were assisted, second-chance and transition scoring, and rates per 100 possessions. A game without plays or without a box score has no row, and seasons before 2007 are not published because their plays miss too much of the scoring. 2016 is left out too: ESPN's plays lack about one basket per team-game that season. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2007.
+
+    Example:
+        Quick start::
+
+            load_nba_game_player_splits(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2007:
+            raise SeasonNotFoundError("season cannot be less than 2007")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_game_player_splits/game_player_splits_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_game_player_splits: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_game_player_splits")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_shot_lineups(seasons, return_as_pandas: bool = False):
+    """Load nba_shot_lineups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_lineups
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type    |
+        |:-------------|:-------|
+        |season        |Int64   |
+        |game_id       |String  |
+        |period        |Int64   |
+        |clock_seconds |Float64 |
+        |team_id       |Int64   |
+        |opp_team_id   |Int64   |
+        |shooter_id    |Int64   |
+        |shot_value    |Int64   |
+        |made          |Boolean |
+        |x_legacy      |Int64   |
+        |y_legacy      |Int64   |
+        |off_player_1  |Int64   |
+        |off_player_2  |Int64   |
+        |off_player_3  |Int64   |
+        |off_player_4  |Int64   |
+        |off_player_5  |Int64   |
+        |def_player_1  |Int64   |
+        |def_player_2  |Int64   |
+        |def_player_3  |Int64   |
+        |def_player_4  |Int64   |
+        |def_player_5  |Int64   |
+        |matched       |Boolean |
+        |full_lineup   |Boolean |
+
+    Note:
+        One row per NBA field-goal attempt with the five players of each side on the court, built from the league's shot chart and possessions. matched is False where no possession of the shooting team holds the shot's clock, and the players are null there. game_id and the player and team ids are the league's own, not ESPN's. Season is the ending year, so 2026 is 2025-26. load_nba_stats_shots and load_nba_stats_possessions name the same season by its first year, so 2026 here is 2025 there.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_nba_shot_lineups(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_lineups/shot_lineups_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_shot_lineups: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_shot_lineups")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_coaches(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_coaches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_coaches
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |as_of_date |Date   |
+        |league     |String |
+        |season     |Int64  |
+        |coach_id   |Int64  |
+        |first_name |String |
+        |last_name  |String |
+        |team_id    |Int64  |
+        |experience |Int64  |
+
+    Note:
+        ESPN's NBA head coaches as captured daily: one row per (snapshot day, team), 30 a day. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nba_coaches(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_coaches/coaches_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_coaches: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nba_coaches")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_futures(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_futures (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_futures
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type   |
+        |:-------------|:------|
+        |as_of_date    |Date   |
+        |league        |String |
+        |season        |Int64  |
+        |future_id     |Int64  |
+        |future_name   |String |
+        |provider_id   |Int64  |
+        |provider_name |String |
+        |athlete_id    |Int64  |
+        |team_id       |Int64  |
+        |value         |String |
+        |odds_american |Int64  |
+
+    Note:
+        ESPN's NBA futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). Team markets, awards and season leaders. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nba_futures(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_futures/futures_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_futures: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nba_futures")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_event_odds(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_event_odds (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_event_odds
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type                                      |
+        |:----------------------|:-----------------------------------------|
+        |as_of_date             |Date                                      |
+        |league                 |String                                    |
+        |event_id               |Int64                                     |
+        |event_date             |Datetime(time_unit='us', time_zone='UTC') |
+        |status_state           |String                                    |
+        |provider_id            |Int64                                     |
+        |provider_name          |String                                    |
+        |details                |String                                    |
+        |spread                 |Float64                                   |
+        |over_under             |Float64                                   |
+        |home_team_id           |Int64                                     |
+        |away_team_id           |Int64                                     |
+        |home_favorite          |Boolean                                   |
+        |away_favorite          |Boolean                                   |
+        |home_moneyline_open    |Int64                                     |
+        |home_moneyline_close   |Int64                                     |
+        |away_moneyline_open    |Int64                                     |
+        |away_moneyline_close   |Int64                                     |
+        |home_spread_open       |Float64                                   |
+        |home_spread_close      |Float64                                   |
+        |home_spread_odds_open  |Int64                                     |
+        |home_spread_odds_close |Int64                                     |
+        |away_spread_odds_open  |Int64                                     |
+        |away_spread_odds_close |Int64                                     |
+        |total_open             |Float64                                   |
+        |total_close            |Float64                                   |
+        |over_odds_open         |Int64                                     |
+        |over_odds_close        |Int64                                     |
+        |under_odds_open        |Int64                                     |
+        |under_odds_close       |Int64                                     |
+
+    Note:
+        ESPN's NBA pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings'. A game still to be played repeats on every as_of_date. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the END year, so 2027 is the 2026-27 season and the first one published; the file has no season column.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nba_event_odds(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_event_odds/event_odds_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_event_odds: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_event_odds")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_injuries(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_injuries (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_injuries
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type   |
+        |:---------------------|:------|
+        |as_of_date            |Date   |
+        |league                |String |
+        |season                |Int64  |
+        |team_id               |Int64  |
+        |team_display_name     |String |
+        |injury_id             |Int64  |
+        |athlete_id            |Int64  |
+        |athlete_display_name  |String |
+        |athlete_short_name    |String |
+        |athlete_position      |String |
+        |athlete_position_name |String |
+        |status                |String |
+        |injury_date           |String |
+        |type_id               |Int64  |
+        |type_name             |String |
+        |type_abbreviation     |String |
+        |type_description      |String |
+        |detail_type           |String |
+        |detail_location       |String |
+        |detail_detail         |String |
+        |detail_side           |String |
+        |detail_return_date    |String |
+        |detail_fantasy_status |String |
+        |short_comment         |String |
+        |long_comment          |String |
+        |source_id             |Int64  |
+        |source_description    |String |
+
+    Note:
+        ESPN's NBA injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the END year like the other NBA loaders, so 2027 is the 2026-27 season and the first one published.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nba_injuries(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_injuries/injuries_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_injuries: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nba_injuries")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_transactions(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type                                      |
+        |:-----------------|:-----------------------------------------|
+        |as_of_date        |Date                                      |
+        |league            |String                                    |
+        |season            |Int64                                     |
+        |transaction_date  |Datetime(time_unit='us', time_zone='UTC') |
+        |team_id           |Int64                                     |
+        |team_abbreviation |String                                    |
+        |team_display_name |String                                    |
+        |description       |String                                    |
+        |transaction_key   |String                                    |
+
+    Note:
+        ESPN's NBA transactions feed as captured daily since December 26, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN's feed reached back to the start of January 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date. The file is named by the season's END year (2027 is 2026-27).
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nba_transactions(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_transactions/transactions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_transactions")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_stats_game_rotations(seasons, return_as_pandas: bool = False):
+    """Load nba_stats_game_rotations (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_rotations
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2015).
+            Pass the season's START year (e.g. ``2015`` for the
+            2015-16 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nba_stats_game_rotations(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Every ``nba_stats`` loader stamps the END year as of the
+           2026-08-13 republish, so they agree with each other and with
+           the ``nba`` (ESPN) schema. Football (``cfb``, ``nfl``) still
+           names a season by its STARTING year, so normalize before
+           joining on ``season`` across those.
+
+        |col_name          |type    |
+        |:-----------------|:-------|
+        |game_id           |String  |
+        |team_id           |Int64   |
+        |team_city         |String  |
+        |team_name         |String  |
+        |person_id         |Int64   |
+        |player_first      |String  |
+        |player_last       |String  |
+        |in_time_real      |Int64   |
+        |out_time_real     |Int64   |
+        |player_pts        |Int64   |
+        |pt_diff           |Int64   |
+        |usg_pct           |Float64 |
+        |season            |Int32   |
+        |season_type_id    |String  |
+        |side              |String  |
+        |rotation_complete |Boolean |
+
+    Note:
+        One row per stint of a player in a game, from stats.nba.com's gamerotation: when the player came in and went out, points and scoring margin. Times are tenths of a second of game time since the tip. The league's feed lacks stints in about one team game in 220; rotation_complete is False there. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2015.
+
+    Example:
+        Quick start::
+
+            load_nba_stats_game_rotations(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2015:
+            raise SeasonNotFoundError("season cannot be less than 2015")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_game_rotations/game_rotations_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_stats_game_rotations: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_stats_game_rotations")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_stats_game_hustle(seasons, return_as_pandas: bool = False):
+    """Load nba_stats_game_hustle (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_hustle
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2015).
+            Pass the season's START year (e.g. ``2015`` for the
+            2015-16 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nba_stats_game_hustle(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Every ``nba_stats`` loader stamps the END year as of the
+           2026-08-13 republish, so they agree with each other and with
+           the ``nba`` (ESPN) schema. Football (``cfb``, ``nfl``) still
+           names a season by its STARTING year, so normalize before
+           joining on ``season`` across those.
+
+        |col_name                  |type   |
+        |:-------------------------|:------|
+        |game_id                   |String |
+        |team_id                   |Int64  |
+        |team_abbreviation         |String |
+        |team_city                 |String |
+        |player_id                 |Int64  |
+        |player_name               |String |
+        |start_position            |String |
+        |comment                   |String |
+        |minutes                   |String |
+        |pts                       |Int64  |
+        |contested_shots           |Int64  |
+        |contested_shots_2_pt      |Int64  |
+        |contested_shots_3_pt      |Int64  |
+        |deflections               |Int64  |
+        |charges_drawn             |Int64  |
+        |screen_assists            |Int64  |
+        |screen_ast_pts            |Int64  |
+        |off_loose_balls_recovered |Int64  |
+        |def_loose_balls_recovered |Int64  |
+        |loose_balls_recovered     |Int64  |
+        |off_boxouts               |Int64  |
+        |def_boxouts               |Int64  |
+        |box_out_player_team_rebs  |Int64  |
+        |box_out_player_rebs       |Int64  |
+        |box_outs                  |Int64  |
+        |season                    |Int32  |
+        |season_type_id            |String |
+
+    Note:
+        One row per player and game from stats.nba.com's hustle box score: contested shots, deflections, screen assists, loose balls and box outs. 2015-16 is published for the playoffs only, when tracking began, and box outs start in 2017-18. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2015.
+
+    Example:
+        Quick start::
+
+            load_nba_stats_game_hustle(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2015:
+            raise SeasonNotFoundError("season cannot be less than 2015")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_game_hustle/game_hustle_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_stats_game_hustle: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_stats_game_hustle")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_timeout_habits_team(return_as_pandas: bool = False):
+    """Load nba_timeout_habits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_timeout_habits
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name                    |type    |
+        |:---------------------------|:-------|
+        |season                      |Int64   |
+        |team_id                     |Int64   |
+        |team_abbreviation           |String  |
+        |games                       |Int64   |
+        |timeouts                    |Int64   |
+        |timeouts_per_game           |Float64 |
+        |challenge_timeouts          |Int64   |
+        |first_timeout_minutes       |Float64 |
+        |early_timeout_games         |Int64   |
+        |early_timeout_share         |Float64 |
+        |possessions_down_5          |Int64   |
+        |timeouts_down_5             |Int64   |
+        |timeout_share_down_5        |Float64 |
+        |run_against_at_timeout      |Float64 |
+        |left_at_3_min               |Float64 |
+        |under_2_left_at_3_min_share |Float64 |
+
+    Note:
+        One season-less file: one row per NBA team and regular season with how it used its timeouts: how many, how early, after how large a run and how many were left late. How a team spends its timeouts depends on its games too, so these are habits, not grades. season is the END year, 1997 on. Built by hoopR-nba-stats-data from the league's play-by-play.
+
+    Example:
+        Quick start::
+
+            load_nba_timeout_habits_team()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_timeout_habits/nba_timeout_habits_team.parquet"
+    )
+    if df is None:
+        cli_warn("load_nba_timeout_habits_team: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_nba_timeout_habits_team")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_timeout_habits_coach(return_as_pandas: bool = False):
+    """Load nba_timeout_habits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_timeout_habits
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name                    |type    |
+        |:---------------------------|:-------|
+        |season                      |Int64   |
+        |team_id                     |Int64   |
+        |team_abbreviation           |String  |
+        |coach_id                    |String  |
+        |coach_name                  |String  |
+        |is_interim                  |Boolean |
+        |games                       |Int64   |
+        |timeouts                    |Int64   |
+        |timeouts_per_game           |Float64 |
+        |challenge_timeouts          |Int64   |
+        |first_timeout_minutes       |Float64 |
+        |early_timeout_games         |Int64   |
+        |early_timeout_share         |Float64 |
+        |possessions_down_5          |Int64   |
+        |timeouts_down_5             |Int64   |
+        |timeout_share_down_5        |Float64 |
+        |run_against_at_timeout      |Float64 |
+        |left_at_3_min               |Float64 |
+        |under_2_left_at_3_min_share |Float64 |
+
+    Note:
+        One season-less file: one row per NBA head coach, team and regular season with how they used timeouts: how many, how early, after how large a run and how many were left late. How a team spends its timeouts depends on its games too, so these are habits, not grades. season is the END year, 1997 on. Built by hoopR-nba-stats-data from the league's play-by-play. The coach of each game comes from Wikipedia's lists of coaching changes, so this table is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/): credit Wikipedia, and share anything you adapt from it under the same license.
+
+    Example:
+        Quick start::
+
+            load_nba_timeout_habits_coach()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_timeout_habits/nba_timeout_habits_coach.parquet"
+    )
+    if df is None:
+        cli_warn("load_nba_timeout_habits_coach: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_nba_timeout_habits_coach")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_game_stints(seasons, return_as_pandas: bool = False):
+    """Load nba_game_stints (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_stints
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name     |type    |
+        |:------------|:-------|
+        |season       |Int64   |
+        |game_id      |String  |
+        |team_id      |Int64   |
+        |opp_team_id  |Int64   |
+        |player_id    |Int64   |
+        |stint_number |Int64   |
+        |period       |Int64   |
+        |clock_in     |Float64 |
+        |clock_out    |Float64 |
+        |seconds      |Float64 |
+        |minutes      |Float64 |
+        |poss         |Int64   |
+        |opp_poss     |Int64   |
+        |pts          |Int64   |
+        |opp_pts      |Int64   |
+        |plus_minus   |Int64   |
+        |points       |Int64   |
+        |fgm          |Int64   |
+        |fga          |Int64   |
+        |fg3m         |Int64   |
+        |fg3a         |Int64   |
+        |ftm          |Int64   |
+        |fta          |Int64   |
+        |oreb         |Int64   |
+        |dreb         |Int64   |
+        |reb          |Int64   |
+        |ast          |Int64   |
+        |stl          |Int64   |
+        |blk          |Int64   |
+        |tov          |Int64   |
+        |pf           |Int64   |
+
+    Note:
+        One row per player stint, a stretch of one period with the player on the floor: the clock at both ends, points and possessions of each side, and the player's own box score in it. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_nba_game_stints(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_stints/nba_game_stints_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_game_stints: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_game_stints")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_game_units(seasons, return_as_pandas: bool = False):
+    """Load nba_game_units (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_units
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |season         |Int64   |
+        |game_id        |String  |
+        |team_id        |Int64   |
+        |opp_team_id    |Int64   |
+        |n_players      |Int64   |
+        |lineup_id      |String  |
+        |player_1       |Int64   |
+        |player_2       |Int64   |
+        |player_3       |Int64   |
+        |player_4       |Int64   |
+        |player_5       |Int64   |
+        |minutes        |Float64 |
+        |seconds        |Float64 |
+        |poss           |Int64   |
+        |opp_poss       |Int64   |
+        |pts            |Int64   |
+        |opp_pts        |Int64   |
+        |plus_minus     |Int64   |
+        |off_rtg        |Float64 |
+        |def_rtg        |Float64 |
+        |net_rtg        |Float64 |
+        |efg_pct        |Float64 |
+        |tov_pct        |Float64 |
+        |orb_pct        |Float64 |
+        |ft_rate        |Float64 |
+        |opp_efg_pct    |Float64 |
+        |opp_tov_pct    |Float64 |
+        |opp_orb_pct    |Float64 |
+        |opp_ft_rate    |Float64 |
+        |rim_rate       |Float64 |
+        |mid_rate       |Float64 |
+        |fg3_rate       |Float64 |
+        |rim_pct        |Float64 |
+        |mid_pct        |Float64 |
+        |fg3_pct        |Float64 |
+        |opp_rim_rate   |Float64 |
+        |opp_mid_rate   |Float64 |
+        |opp_fg3_rate   |Float64 |
+        |opp_rim_pct    |Float64 |
+        |opp_mid_pct    |Float64 |
+        |opp_fg3_pct    |Float64 |
+        |off_rtg_n      |Int64   |
+        |def_rtg_n      |Int64   |
+        |net_rtg_n      |Int64   |
+        |efg_pct_n      |Int64   |
+        |tov_pct_n      |Int64   |
+        |orb_pct_n      |Int64   |
+        |ft_rate_n      |Int64   |
+        |opp_efg_pct_n  |Int64   |
+        |opp_tov_pct_n  |Int64   |
+        |opp_orb_pct_n  |Int64   |
+        |opp_ft_rate_n  |Int64   |
+        |rim_rate_n     |Int64   |
+        |mid_rate_n     |Int64   |
+        |fg3_rate_n     |Int64   |
+        |rim_pct_n      |Int64   |
+        |mid_pct_n      |Int64   |
+        |fg3_pct_n      |Int64   |
+        |opp_rim_rate_n |Int64   |
+        |opp_mid_rate_n |Int64   |
+        |opp_fg3_rate_n |Int64   |
+        |opp_rim_pct_n  |Int64   |
+        |opp_mid_pct_n  |Int64   |
+        |opp_fg3_pct_n  |Int64   |
+
+    Note:
+        One row per game, team and unit of one to five players (n_players): its minutes, possessions and points for and against in that game, with shooting and four-factor rates. Keep n_players 5 for full lineups. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_nba_game_units(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_units/nba_game_units_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_game_units: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_game_units")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_game_on_off(seasons, return_as_pandas: bool = False):
+    """Load nba_game_on_off (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_on_off
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |season         |Int64   |
+        |game_id        |String  |
+        |team_id        |Int64   |
+        |opp_team_id    |Int64   |
+        |player_id      |Int64   |
+        |minutes_on     |Float64 |
+        |poss_on        |Int64   |
+        |opp_poss_on    |Int64   |
+        |pts_on         |Int64   |
+        |opp_pts_on     |Int64   |
+        |plus_minus_on  |Int64   |
+        |off_rtg_on     |Float64 |
+        |def_rtg_on     |Float64 |
+        |net_rtg_on     |Float64 |
+        |minutes_off    |Float64 |
+        |poss_off       |Int64   |
+        |opp_poss_off   |Int64   |
+        |pts_off        |Int64   |
+        |opp_pts_off    |Int64   |
+        |plus_minus_off |Int64   |
+        |off_rtg_off    |Float64 |
+        |def_rtg_off    |Float64 |
+        |net_rtg_off    |Float64 |
+        |off_rtg_diff   |Float64 |
+        |def_rtg_diff   |Float64 |
+        |net_rtg_diff   |Float64 |
+        |off_rtg_on_n   |Int64   |
+        |def_rtg_on_n   |Int64   |
+        |net_rtg_on_n   |Int64   |
+        |off_rtg_off_n  |Int64   |
+        |def_rtg_off_n  |Int64   |
+        |net_rtg_off_n  |Int64   |
+        |off_rtg_diff_n |Int64   |
+        |def_rtg_diff_n |Int64   |
+        |net_rtg_diff_n |Int64   |
+
+    Note:
+        One row per player and game: the team's points and possessions with the player on the floor and off it. Built from stats.nba.com's play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_nba_game_on_off(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_game_on_off/nba_game_on_off_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_game_on_off: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_game_on_off")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

@@ -23,6 +23,10 @@ The tests read only these files, never the maintainers' private reference checko
 | `html/hosted_ESAKE_34541_first3.html` | the first 3 real `match-wrap` blocks of ESAKE competition 34541 (the full page is 944 KB), wrapped in a minimal page | `GET /ESAKE/en/competition/34541/schedule?roundNumber=-1` |
 | `html/hosted_FFBB_21849_first3.html` | the first 3 real `match-wrap` blocks of FFBB competition 21849 (LFB 2018-19), fetched 2026-10-18, wrapped in a minimal page: block 1 is an unfilled play-off slot (`To be determined`, match 1145701) with no team or match link | `GET /FFBB/en/competition/21849/schedule?roundNumber=-1` |
 | `html/embednf_HKS_49946_first3.json` | the first 3 real match blocks of the HKS embed envelope (the full body is 2.5 MB) | `GET /embednf/HKS/en/competition/49946/schedule?roundNumber=-1` |
+| `html/embednf_LKL_28293_first3.json` | the first 3 real match blocks of the LKL embed envelope (the full body is 730 KB), fetched 2026-12-26, between the page's own opening tag and its hidden `competitionId` field: the blocks name no team, match or competition | `GET /embednf/LKL/en/competition/28293/schedule?roundNumber=-1` |
+| `html/u_IBL_253240_head.html` | the head and the `datapath` input of a real 2015-16 shell (fetched 2026-12-27): no `matchId` / `compId` inputs, no `#competitionName` | `GET /u/IBL/253240/` |
+| `captures/choosers_MPBL_IBL_SBF_KKI.json` | the complete competition lists of four orgs, as the page parser reads them (2026-12-27) | `GET /{ORG}/en/schedule` |
+| `captures/u_SBBF_1711704.json` | the `/u/` record of a Swedish game of 2020-21, when the LiveStats ORG was `SBBF` (2026-12-27) | `GET /u/SBBF/1711704/` |
 | `html/widget_ESAKE.js` | the real ESAKE results-widget script | `GET /widget/?RFJIN037I07QV520B7WEXKV1GYNA31` |
 | `spec_routes.json` | the spec's 7 routes (written by `tools/codegen/gen_genius.py`) | `genius-livestats.openapi.yaml` |
 

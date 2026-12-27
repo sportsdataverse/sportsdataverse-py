@@ -1,4 +1,4 @@
-"""WNBA cdn.wnba.com liveData play-by-play and boxscore wrappers.
+"""WNBA cdn.wnba.com liveData play-by-play, boxscore and scoreboard wrappers.
 
 Thin shim over :mod:`sportsdataverse.nba.nba_live` -- ``cdn.wnba.com`` serves the
 same liveData JSON shape as ``cdn.nba.com``, just under a different host and
@@ -7,15 +7,22 @@ impersonation -- see the ``nba_live`` module docstring for the transport-spike
 rationale) and both parsers (``parse_nba_live_pbp`` / ``parse_nba_live_boxscore``)
 are reused verbatim; this module supplies only the ``league="wnba"`` host/header
 switch, mirroring wehoop's ``wnba_live_pbp`` / ``wnba_live_boxscore``.
+``wnba_live_scoreboard`` is the same shim over :func:`sportsdataverse.nba.nba_live.nba_live_scoreboard`.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from sportsdataverse.nba.nba_live import _fetch_live, parse_nba_live_boxscore, parse_nba_live_pbp
+from sportsdataverse.nba.nba_live import (
+    _fetch_live,
+    _fetch_scoreboard,
+    parse_nba_live_boxscore,
+    parse_nba_live_pbp,
+    parse_nba_live_scoreboard,
+)
 
-__all__ = ["wnba_live_pbp", "wnba_live_boxscore"]
+__all__ = ["wnba_live_pbp", "wnba_live_boxscore", "wnba_live_scoreboard"]
 
 
 def _wnba_live(kind: str, game_id: str | int, *, proxy: dict[str, str] | None = None) -> dict[str, Any]:
@@ -147,3 +154,55 @@ def wnba_live_boxscore(
     """
     payload = _wnba_live("boxscore", game_id, proxy=proxy)
     return payload if raw else parse_nba_live_boxscore(payload, return_as_pandas=return_as_pandas)
+
+
+def wnba_live_scoreboard(
+    *,
+    raw: bool = False,
+    return_as_pandas: bool = False,
+    proxy: dict[str, str] | None = None,
+) -> Any:
+    """Fetch and parse today's WNBA scoreboard from cdn.wnba.com.
+
+    Retrieves ``https://cdn.wnba.com/static/json/liveData/scoreboard/todaysScoreboard_10.json``
+    and parses it via :func:`sportsdataverse.nba.nba_live.parse_nba_live_scoreboard`.
+    The file holds one day only, named by ``game_date``. Out of season it is still
+    published, with no games. For another date use ``wnba_stats_scoreboardv3``.
+
+    Args:
+        raw: If True, return the raw JSON payload (dict) instead of parsed DataFrames.
+        return_as_pandas: If True, return pandas DataFrames instead of polars.
+        proxy: Optional proxy dict passed through to the HTTP layer.
+
+    Returns:
+        If ``raw=True``, the raw JSON dict. Otherwise a dict of two DataFrames:
+        ``games`` (one row per game: status, clock, both teams with record and
+        score, each side's leading player) and ``periods`` (one row per game, team
+        and period). A day with no games gives zero-row frames with every core
+        column.
+
+    Raises:
+        NoDataError: The CDN has no scoreboard file.
+        AssetFetchError: The fetch failed (network error, rate limit, or a
+            bot-check block), or the 200 body is not a JSON object carrying the
+            ``scoreboard`` object -- checked with ``raw=True`` too.
+        ImportError: curl_cffi is not installed -- required for the live
+            transport (``pip install curl_cffi`` / ``sportsdataverse[all]``).
+
+    Example:
+        Today's scores::
+
+            from sportsdataverse.wnba.wnba_live import wnba_live_scoreboard
+            board = wnba_live_scoreboard()
+            print(board["games"].select("game_status_text", "away_team_tricode", "away_score",
+                                        "home_team_tricode", "home_score"))
+
+        See Also:
+            * `wehoop`_ -- R package for WNBA data access and visualization
+            * `hoopR`_ -- R package for NBA data access and visualization
+
+            .. _wehoop: https://wehoop.sportsdataverse.org
+            .. _hoopR: https://hoopR.sportsdataverse.org
+    """
+    payload = _fetch_scoreboard("wnba", proxy=proxy)
+    return payload if raw else parse_nba_live_scoreboard(payload, return_as_pandas=return_as_pandas)

@@ -1,10 +1,70 @@
 ---
-title: "Women's college basketball — additional Python functions — Models and calculators: wbb_bracket–win_prob"
-sidebar_label: "Models and calculators: wbb_bracket–win_prob"
-sidebar_position: 12
-description: "Women's college basketball — additional Python functions — Models and calculators: wbb_bracket–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+title: "Women's college basketball — additional Python functions — Models and calculators: wbb_adjustment–win_prob"
+sidebar_label: "Models and calculators: wbb_adjustment–win_prob"
+sidebar_position: 13
+description: "Women's college basketball — additional Python functions — Models and calculators: wbb_adjustment–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Models and calculators: wbb_bracket–win_prob
+# Women's college basketball — additional Python functions — Models and calculators: wbb_adjustment–win_prob
+
+### wbb_adjustment_ledger {#wbb_adjustment_ledger}
+
+`wbb_adjustment_ledger(seasons: 'Union[int, list[int]]', *, loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM.
+
+Delegates to `sportsdataverse.mbb.mbb_adjustment_ledger.mbb_adjustment_ledger`
+with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
+| `loo` | `bool` | `True` | Fill `loo_influence`. |
+| `main_group` | `bool` | `False` | Rate only each season's main schedule group (2020 raises without it). |
+| `team_names` | `bool` | `False` | Append the display names `team` and `opponent`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per (season, game_id, team_id) in `~sportsdataverse.mbb.mbb_adjustment_ledger.LEDGER_SCHEMA`, plus `team` and `opponent` with `team_names=True`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `game_id` | String | ESPN game id (text). |
+| `date` | Date | Calendar day the game was played (ESPN's game_date), the key an as-of cutoff compares against. |
+| `team_id` | String | ESPN team id (text) of the team this row describes. |
+| `opp_team_id` | String | ESPN team id (text) of its opponent. |
+| `is_home` | Boolean | True when the team is the home side. |
+| `neutral_site` | Boolean | True for a neutral-site game (no home edge). |
+| `poss` | Float64 | Possessions in the game (box estimate averaged over both teams). |
+| `off_eff` | Float64 | Points scored per 100 possessions in the game. |
+| `def_eff` | Float64 | Points allowed per 100 possessions in the game. |
+| `league_avg` | Float64 | The season's mean off_eff over every game row: the solver's baseline. |
+| `home_term` | Float64 | Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense and defense terms). |
+| `opp_adj_o` | Float64 | The opponent's season adjusted offensive efficiency (adj_o) at the fixed point. |
+| `opp_adj_d` | Float64 | The opponent's season adjusted defensive efficiency (adj_d) at the fixed point. |
+| `opp_adj_em` | Float64 | The opponent's season adjusted efficiency margin (adj_em). |
+| `game_adj_o` | Float64 | The game's offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team's adj_o is the mean of these over its games. |
+| `game_adj_d` | Float64 | The game's defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team's adj_d is the mean over its games. |
+| `game_adj_em` | Float64 | game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game's term in the season adj_em. |
+| `games` | Int64 | The team's games in the season (the solver's count). |
+| `weight` | Float64 | The game's weight in the team's season rating: 1 / games. |
+| `contribution_o` | Float64 | game_adj_o * weight: per team these sum to adj_o (to 1e-6). |
+| `contribution_d` | Float64 | game_adj_d * weight: per team these sum to adj_d (to 1e-6). |
+| `contribution_em` | Float64 | game_adj_em * weight: per team these sum to adj_em (to 1e-6). |
+| `adj_o` | Float64 | The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at 1e-4, so it can differ by about 4e-4. |
+| `adj_d` | Float64 | The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better). |
+| `adj_em` | Float64 | adj_o - adj_d: the team's season adjusted efficiency margin. |
+| `loo_influence` | Float64 | How far the team's adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact, from the graph-Laplacian form). Null for a team whose only game it is. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_adjustment_ledger import wbb_adjustment_ledger
+wbb_adjustment_ledger(2025).sort("loo_influence").head()
+```
 
 ### wbb_bracket_sim {#wbb_bracket_sim}
 
@@ -112,6 +172,56 @@ from sportsdataverse.wbb import wbb_predict_games, wbb_team_ratings
 preds = wbb_predict_games(games, wbb_team_ratings(2024))
 ```
 
+### wbb_preseason_outlook {#wbb_preseason_outlook}
+
+`wbb_preseason_outlook(season: 'int', *, n_sims: 'int' = 10000, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Every women's Division I team before its season: rating, projected wins, and an 80% range for both.
+
+Delegates to `sportsdataverse.mbb.mbb_preseason.mbb_preseason_outlook` with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | Season to look ahead to, named by the year it ends (e.g. `2027`). |
+| `n_sims` | `int` | `10000` | Simulated seasons. |
+| `seed` | `int` | `0` | RNG seed (deterministic output). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per Division I team, best rating first -- see the mbb core for the full contract.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends. |
+| `team_id` | String | ESPN team id (Utf8). |
+| `team` | String | ESPN's name for the school, without the nickname, e.g. Duke. |
+| `conference_id` | String | ESPN conference id, read off the schedule (Utf8). |
+| `conference` | String | Conference short name; null for independents. |
+| `opening_date` | Date | Date of the season's first game. No result from it on is used. |
+| `rating` | Float64 | Preseason rating: the final AdjEM (points per 100 possessions against an average team) that last season's results point to. It does not know the roster. |
+| `rating_lo` | Float64 | Low end of the 80% range for the final rating. |
+| `rating_hi` | Float64 | High end of the 80% range for the final rating. |
+| `rating_rank` | Float64 | Rank of rating within Division I, 1 is best. |
+| `rating_pct` | Float64 | Percentile of rating within Division I. |
+| `games` | Int64 | Regular-season games on the schedule, conference tournaments left out; a game called off is not one. |
+| `proj_wins` | Float64 | Projected regular-season wins: the mean over the simulated seasons. |
+| `proj_losses` | Float64 | Projected regular-season losses: games - proj_wins. |
+| `wins_lo` | Int64 | Low end of the 80% range for regular-season wins. |
+| `wins_hi` | Int64 | High end of the 80% range for regular-season wins. |
+| `conf_games` | Int64 | Regular-season conference games on the schedule. |
+| `proj_conf_wins` | Float64 | Projected regular-season conference wins: the mean over the simulated seasons. |
+| `proj_conf_losses` | Float64 | Projected regular-season conference losses. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_preseason_outlook
+wbb_preseason_outlook(2027).head(25)
+```
+
 ### wbb_season_projections {#wbb_season_projections}
 
 `wbb_season_projections(season: 'int', *, as_of_date: 'datetime.date | None' = None, n_sims: 'int' = 10000, seed: 'int' = 0, ineligible: 'Iterable[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -158,7 +268,7 @@ One row per Division I team -- see the mbb core for the full contract.
 | `conf_tourney_title_prob` | Float64 | Share of sims winning the conference tournament (a played final is certain). Ineligible teams play it too, so this can differ from auto_bid_prob. |
 | `auto_bid_prob` | Float64 | Share of sims holding the conference's auto-bid: the tournament champion, or the runner-up when the champion is ineligible. |
 | `at_large_prob` | Float64 | Share of sims with an at-large bid. |
-| `bid_prob` | Float64 | Share of sims in the 68-team field (auto_bid_prob + at_large_prob). |
+| `bid_prob` | Float64 | Share of sims in the field, 68 teams or 76 from 2027 (auto_bid_prob + at_large_prob). |
 | `seed_mean` | Float64 | Mean seed line over the sims with a bid; null when never in the field. |
 | `seed_1_prob` | Float64 | Share of all sims with a 1 seed (unconditional; the 16 lines sum to bid_prob). |
 | `seed_2_prob` | Float64 | Share of all sims with a 2 seed (unconditional; the 16 lines sum to bid_prob). |
@@ -180,7 +290,7 @@ One row per Division I team -- see the mbb core for the full contract.
 | `reach_e8_prob` | Float64 | Share of all sims in which the team reaches the Elite Eight (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
 | `reach_f4_prob` | Float64 | Share of all sims in which the team reaches the Final Four (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
 | `reach_final_prob` | Float64 | Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
-| `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. The real first and second rounds are at the top-16 seeds' home courts, so the top seeds' odds run a little low. |
+| `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the opening games, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. The real first and second rounds are at the top-16 seeds' home courts, so the top seeds' odds run a little low. |
 | `n_sims` | Int64 | Simulated seasons. |
 
 **Example**
@@ -243,7 +353,7 @@ One row per (season, team_id) -- see the mbb core for the schema.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | Unique team identifier. |
 | `adj_o` | Float64 | Adj o. |
 | `adj_d` | Float64 | Adj d. |

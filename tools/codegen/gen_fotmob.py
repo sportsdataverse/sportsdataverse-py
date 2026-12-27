@@ -1,5 +1,5 @@
 """Generate the ``fotmob`` flat-API endpoint YAML + returns-schemas from the FotMob
-OpenAPI spec (``www.fotmob.com/api/data``, unofficial, keyless as of 2026-10-05).
+OpenAPI spec (``www.fotmob.com/api/data``, unofficial; keyless on 2026-10-05, a 403 on 2026-12-23).
 
 Idempotent: same spec + same captures -> byte-identical output. Modeled on
 ``gen_asa.py`` / ``gen_mls.py``, with the shared plumbing in ``gen_soccer_common.py``.
@@ -146,6 +146,12 @@ def main() -> None:
         "passthrough_query": False,
         "docstring": {
             "example_import": True,
+            "notes": [
+                "FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 "
+                "``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. "
+                "A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and "
+                "box scores.",
+            ],
             "raw_doc": (
                 "the decoded JSON body (a page object, a one-list envelope, an id-keyed map or "
                 "a list; ``{}`` or ``null`` for an unknown id)"
@@ -157,7 +163,7 @@ def main() -> None:
                 {
                     "name": "FotMob",
                     "url": "https://www.fotmob.com/",
-                    "note": "the site these routes render; unofficial JSON, keyless as of 2026-10-05",
+                    "note": "the site these routes render; unofficial JSON",
                 },
                 {
                     "name": "iamglitch404/fotmob",

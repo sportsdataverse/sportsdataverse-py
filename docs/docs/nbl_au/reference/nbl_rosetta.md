@@ -15,6 +15,8 @@ toc_max_heading_level: 2
 
 > **Note:** Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
 
+> **Note:** Older plays are thinner. NBL: many plays name no player or team in 2011-12 (about half) and 2012-13 (about a fifth), and the matches sampled in 2023-24 had no plays. NBL1: from 2021 to 2024 no play names a team, and the only player key is rosetta_player_id, which does not match the box score's ids.
+
 > **Note:** One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
 
 > **Note:** Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).

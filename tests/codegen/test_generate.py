@@ -351,6 +351,77 @@ def test_loader_schema_refresh_captures_the_richest_season(tmp_path, monkeypatch
     assert [c["name"] for c in written["load_tie"]] == ["a", "new"], "tie did not go to the newest season"
 
 
+def _fake_releases(monkeypatch, tmp_path, files, fns):
+    """Point the loader-schema refresh at ``files`` (asset name -> columns), one loader per ``load_<n>``."""
+    import polars as pl
+
+    from tools.codegen import spec
+
+    def fake_schema(url):
+        name = url.rsplit("/", 1)[-1]
+        if name not in files:
+            raise FileNotFoundError(url)
+        return {c: pl.Int64 for c in files[name]}
+
+    rel = spec.ReleasesConfig(
+        bases={"b": "https://example.invalid/"},
+        loaders=[spec.Loader(fn=fn, league="nfl", base="b", url=f"{fn}_{{season}}.parquet", tag="t") for fn in fns],
+    )
+    (tmp_path / "schemas").mkdir()
+    monkeypatch.setattr(generate, "ENDPOINTS", tmp_path / "endpoints")
+    monkeypatch.setattr(generate.spec, "load_releases", lambda path: rel)
+    monkeypatch.setattr(generate, "_remote_parquet_schema", fake_schema)
+    generate.loader_schemas.cache_clear()  # read the tmp file, not the warm repo one
+    return tmp_path / "schemas" / "loader_schemas.yaml"
+
+
+def test_loader_schema_refresh_reads_a_season_named_for_next_year(tmp_path, monkeypatch):
+    """A winter season is named for the year it ends in, so in December its files carry next year's number."""
+    import yaml
+
+    this_year = generate.date.today().year
+    files = {f"load_a_{this_year}.parquet": ["a"], f"load_a_{this_year + 1}.parquet": ["a", "shot_value"]}
+    dest = _fake_releases(monkeypatch, tmp_path, files, ["load_a"])
+
+    assert generate.refresh_loader_schemas() == 0
+    assert [c["name"] for c in yaml.safe_load(dest.read_text(encoding="utf-8"))["load_a"]] == ["a", "shot_value"]
+
+
+def test_loader_schema_refresh_lists_both_depth_chart_layouts(tmp_path, monkeypatch):
+    """The 2025 depth-chart file shares only gsis_id with the older ones: the richest season alone hides the newest."""
+    import yaml
+
+    files = {
+        "load_nfl_depth_charts_2025.parquet": ["dt", "gsis_id"],
+        "load_nfl_depth_charts_2024.parquet": ["season", "week", "gsis_id"],
+    }
+    dest = _fake_releases(monkeypatch, tmp_path, files, ["load_nfl_depth_charts"])
+
+    assert generate.refresh_loader_schemas() == 0
+    written = yaml.safe_load(dest.read_text(encoding="utf-8"))["load_nfl_depth_charts"]
+    assert [c["name"] for c in written] == ["dt", "gsis_id", "season", "week"]
+
+
+def test_audit_loader_columns_names_an_unlisted_published_column(tmp_path, monkeypatch, capsys):
+    """A column in the published file but not in loader_schemas.yaml is reported; the file is left alone."""
+    import yaml
+
+    files = {"load_a_2026.parquet": ["a", "added"], "load_b_2026.parquet": ["a"]}
+    dest = _fake_releases(monkeypatch, tmp_path, files, ["load_a", "load_b"])
+    committed = yaml.safe_dump({fn: [{"name": "a", "type": "Int64"}] for fn in ("load_a", "load_b")})
+    dest.write_text(committed, encoding="utf-8")
+
+    assert generate.audit_loader_columns() == 1
+    said = capsys.readouterr()
+    assert "load_a: 1 unlisted: added" in said.err and "load_b" not in said.err
+    assert "1 unlisted in 1 of 2 loaders" in said.out
+    assert dest.read_text(encoding="utf-8") == committed
+
+    files["load_a_2026.parquet"].remove("added")
+    assert generate.audit_loader_columns() == 0
+    generate.loader_schemas.cache_clear()  # the audit read the tmp file
+
+
 def test_loader_schema_refresh_failed_read_is_not_an_absent_season(tmp_path, monkeypatch):
     """A-L11: a 403 / 5xx / dead connection on a footer is unknown, not absent.
 

@@ -1,0 +1,174 @@
+{
+ "liveScoring": {
+  "week": "16",
+  "matchup": [
+   {
+    "franchise": [
+     {
+      "gameSecondsRemaining": "0",
+      "isHome": "0",
+      "playersYetToPlay": "0",
+      "id": "0009",
+      "playersCurrentlyPlaying": "0",
+      "score": "166.26",
+      "players": {
+       "player": [
+        {
+         "id": "11675",
+         "score": "42.20",
+         "status": "starter",
+         "gameSecondsRemaining": "0",
+         "updatedStats": ""
+        },
+        {
+         "updatedStats": "",
+         "gameSecondsRemaining": "0",
+         "status": "starter",
+         "score": "17.50",
+         "id": "13128"
+        },
+        {
+         "status": "starter",
+         "gameSecondsRemaining": "0",
+         "updatedStats": "",
+         "id": "13632",
+         "score": "3.40"
+        }
+       ]
+      }
+     },
+     {
+      "id": "0010",
+      "playersCurrentlyPlaying": "0",
+      "players": {
+       "player": [
+        {
+         "status": "starter",
+         "gameSecondsRemaining": "0",
+         "updatedStats": "",
+         "id": "14846",
+         "score": "0.00"
+        },
+        {
+         "id": "13680",
+         "score": "16.70",
+         "status": "starter",
+         "gameSecondsRemaining": "0",
+         "updatedStats": ""
+        },
+        {
+         "gameSecondsRemaining": "0",
+         "status": "starter",
+         "updatedStats": "",
+         "id": "14337",
+         "score": "6.80"
+        }
+       ]
+      },
+      "score": "151.00",
+      "playersYetToPlay": "0",
+      "gameSecondsRemaining": "0",
+      "isHome": "1"
+     }
+    ]
+   },
+   {
+    "franchise": [
+     {
+      "playersYetToPlay": "0",
+      "id": "0003",
+      "playersCurrentlyPlaying": "0",
+      "score": "127.80",
+      "players": {
+       "player": [
+        {
+         "updatedStats": "",
+         "status": "starter",
+         "gameSecondsRemaining": "0",
+         "score": "9.00",
+         "id": "13590"
+        },
+        {
+         "score": "33.90",
+         "id": "14081",
+         "updatedStats": "",
+         "gameSecondsRemaining": "0",
+         "status": "starter"
+        },
+        {
+         "id": "14208",
+         "score": "18.60",
+         "gameSecondsRemaining": "0",
+         "status": "starter",
+         "updatedStats": ""
+        }
+       ]
+      },
+      "gameSecondsRemaining": "0",
+      "isHome": "0"
+     },
+     {
+      "gameSecondsRemaining": "0",
+      "isHome": "1",
+      "playersCurrentlyPlaying": "0",
+      "id": "0014",
+      "players": {
+       "player": [
+        {
+         "updatedStats": "",
+         "status": "starter",
+         "gameSecondsRemaining": "0",
+         "score": "14.90",
+         "id": "12930"
+        },
+        {
+         "status": "starter",
+         "gameSecondsRemaining": "0",
+         "updatedStats": "",
+         "id": "10703",
+         "score": "22.40"
+        },
+        {
+         "gameSecondsRemaining": "0",
+         "status": "starter",
+         "updatedStats": "",
+         "id": "12187",
+         "score": "7.40"
+        }
+       ]
+      },
+      "score": "169.10",
+      "playersYetToPlay": "0"
+     }
+    ]
+   }
+  ],
+  "franchise": [
+   {
+    "gameSecondsRemaining": "0",
+    "playersYetToPlay": "0",
+    "score": "0.00",
+    "players": {},
+    "playersCurrentlyPlaying": "0",
+    "id": "0001"
+   },
+   {
+    "score": "0.00",
+    "players": {},
+    "id": "0002",
+    "playersCurrentlyPlaying": "0",
+    "playersYetToPlay": "0",
+    "gameSecondsRemaining": "0"
+   }
+  ]
+ },
+ "version": "1.0",
+ "encoding": "utf-8",
+ "_request": {
+  "season": "2020",
+  "JSON": "1",
+  "TYPE": "liveScoring",
+  "L": "54040",
+  "W": "16"
+ }
+}

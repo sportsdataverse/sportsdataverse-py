@@ -1,0 +1,18 @@
+{
+ "timestamp": "2026-12-25T06:11:57Z",
+ "status": "success",
+ "season": {
+  "year": 2027,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026-27"
+ },
+ "requestedYear": {
+  "year": 2027,
+  "displayName": "2027"
+ },
+ "count": 0,
+ "pageIndex": 0,
+ "pageSize": 25,
+ "pageCount": 0
+}

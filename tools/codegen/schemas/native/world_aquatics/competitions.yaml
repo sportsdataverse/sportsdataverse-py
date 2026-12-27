@@ -1,0 +1,30 @@
+schema: world_aquatics_competitions
+kind: dataframe
+columns:
+- name: competition_id
+  type: integer
+  description: ''
+- name: competition
+  type: character
+  description: ''
+- name: competition_type
+  type: character
+  description: ''
+- name: start_date
+  type: date
+  description: ''
+- name: end_date
+  type: date
+  description: ''
+- name: city
+  type: character
+  description: ''
+- name: country_code
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: disciplines
+  type: list
+  description: ''

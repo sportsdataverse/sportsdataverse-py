@@ -1,0 +1,1636 @@
+{
+ "rosterPositions": [
+  {
+   "label": "QB",
+   "group": "START",
+   "eligibility": [
+    "QB"
+   ],
+   "min": 1,
+   "max": 3,
+   "start": 1
+  },
+  {
+   "label": "RB",
+   "group": "START",
+   "eligibility": [
+    "RB"
+   ],
+   "min": 2,
+   "max": 15,
+   "start": 2
+  },
+  {
+   "label": "WR",
+   "group": "START",
+   "eligibility": [
+    "WR"
+   ],
+   "min": 2,
+   "max": 15,
+   "start": 2
+  },
+  {
+   "label": "TE",
+   "group": "START",
+   "eligibility": [
+    "TE"
+   ],
+   "min": 1,
+   "max": 15,
+   "start": 1
+  },
+  {
+   "label": "RB/WR/TE",
+   "group": "START",
+   "eligibility": [
+    "RB",
+    "WR",
+    "TE"
+   ],
+   "start": 1
+  },
+  {
+   "label": "K",
+   "group": "START",
+   "eligibility": [
+    "K"
+   ],
+   "min": 1,
+   "max": 2,
+   "start": 1
+  },
+  {
+   "label": "CB",
+   "group": "START",
+   "eligibility": [
+    "CB"
+   ],
+   "max": 15
+  },
+  {
+   "label": "S",
+   "group": "START",
+   "eligibility": [
+    "S"
+   ],
+   "max": 15
+  },
+  {
+   "label": "DB",
+   "group": "START",
+   "eligibility": [
+    "CB",
+    "S"
+   ],
+   "start": 2
+  },
+  {
+   "label": "EDR",
+   "group": "START",
+   "eligibility": [
+    "EDR"
+   ],
+   "max": 15
+  },
+  {
+   "label": "IL",
+   "group": "START",
+   "eligibility": [
+    "IL"
+   ],
+   "max": 15
+  },
+  {
+   "label": "EDR/IL",
+   "group": "START",
+   "eligibility": [
+    "EDR",
+    "IL"
+   ],
+   "start": 2
+  },
+  {
+   "label": "LB",
+   "group": "START",
+   "eligibility": [
+    "LB"
+   ],
+   "min": 2,
+   "max": 15,
+   "start": 2
+  },
+  {
+   "label": "DB/EDR/IL/LB",
+   "group": "START",
+   "eligibility": [
+    "CB",
+    "S",
+    "EDR",
+    "IL",
+    "LB"
+   ],
+   "start": 2
+  },
+  {
+   "label": "IR",
+   "group": "INJURED",
+   "eligibility": [
+    "QB",
+    "RB",
+    "WR",
+    "TE",
+    "K",
+    "P",
+    "D/ST",
+    "CB",
+    "S",
+    "EDR",
+    "DE",
+    "IL",
+    "DT",
+    "LB",
+    "LB"
+   ],
+   "start": 25
+  },
+  {
+   "label": "TAXI",
+   "group": "TAXI",
+   "eligibility": [
+    "QB",
+    "RB",
+    "WR",
+    "TE",
+    "K",
+    "P",
+    "D/ST",
+    "CB",
+    "S",
+    "EDR",
+    "DE",
+    "IL",
+    "DT",
+    "LB",
+    "LB"
+   ],
+   "start": 3
+  },
+  {
+   "label": "BN",
+   "max": 24
+  },
+  {
+   "label": "P",
+   "group": "START",
+   "eligibility": [
+    "P"
+   ],
+   "max": 1
+  },
+  {
+   "label": "D/ST",
+   "group": "START",
+   "eligibility": [
+    "D/ST"
+   ],
+   "max": 1
+  }
+ ],
+ "groups": [
+  {
+   "label": "Passing",
+   "scoringRules": [
+    {
+     "category": {
+      "id": 3,
+      "abbreviation": "Yd",
+      "nameSingular": "Passing Yard",
+      "namePlural": "Passing Yards",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 25,
+     "description": "1 point for every 25 Passing Yards (0.04 per)",
+     "pointsPer": {
+      "value": 0.04,
+      "formatted": "0.04"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    },
+    {
+     "category": {
+      "id": 5,
+      "abbreviation": "TD",
+      "nameSingular": "Passing TD",
+      "namePlural": "Passing TDs",
+      "isAddable": true
+     },
+     "points": {
+      "value": 6.0,
+      "formatted": "6"
+     },
+     "forEvery": 1,
+     "description": "6 points for every Passing TD",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 4,
+      "abbreviation": "2PC",
+      "nameSingular": "2 Pt Conversion Passing",
+      "namePlural": "2 Pt Conversions Passing",
+      "isAddable": true
+     },
+     "points": {
+      "value": 2.0,
+      "formatted": "2"
+     },
+     "forEvery": 1,
+     "description": "2 points for every 2 Pt Conversion Passing",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 7,
+      "abbreviation": "INT",
+      "nameSingular": "Interception",
+      "namePlural": "Interceptions",
+      "lowerIsBetter": true,
+      "isAddable": true
+     },
+     "points": {
+      "value": -4.0,
+      "formatted": "-4"
+     },
+     "forEvery": 1,
+     "description": "-4 points for every Interception",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 11,
+      "abbreviation": "Rat",
+      "nameSingular": "QB Rating",
+      "namePlural": "QB Rating"
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 10,
+     "boundLower": 100,
+     "description": "1 point for every 10 QB Rating points after reaching 100 total QB Rating (0.1 per)",
+     "pointsPer": {
+      "value": 0.1,
+      "formatted": "0.1"
+     },
+     "applyTo": [
+      "QB"
+     ],
+     "template": "${points} point for every ${forEvery} ${categoryPlural} points after reaching ${boundLower} total ${categoryPlural} (${pointsPer} per)",
+     "rangeType": "RANGE_LOWER_BOUND"
+    },
+    {
+     "category": {
+      "id": 11,
+      "abbreviation": "Rat",
+      "nameSingular": "QB Rating",
+      "namePlural": "QB Rating"
+     },
+     "points": {
+      "value": -1.0,
+      "formatted": "-1"
+     },
+     "boundUpper": 49,
+     "description": "-1 extra point when total QB Rating points is less than or equal to 49",
+     "applyTo": [
+      "QB"
+     ],
+     "isBonus": true,
+     "template": "${points} extra point when total ${categoryPlural} points is less than or equal to ${boundUpper}",
+     "rangeType": "RANGE_UPPER_BOUND"
+    },
+    {
+     "category": {
+      "id": 11,
+      "abbreviation": "Rat",
+      "nameSingular": "QB Rating",
+      "namePlural": "QB Rating"
+     },
+     "points": {
+      "value": -1.0,
+      "formatted": "-1"
+     },
+     "boundUpper": 59,
+     "description": "-1 extra point when total QB Rating points is less than or equal to 59",
+     "applyTo": [
+      "QB"
+     ],
+     "isBonus": true,
+     "template": "${points} extra point when total ${categoryPlural} points is less than or equal to ${boundUpper}",
+     "rangeType": "RANGE_UPPER_BOUND"
+    },
+    {
+     "category": {
+      "id": 11,
+      "abbreviation": "Rat",
+      "nameSingular": "QB Rating",
+      "namePlural": "QB Rating"
+     },
+     "points": {
+      "value": -1.0,
+      "formatted": "-1"
+     },
+     "boundUpper": 69,
+     "description": "-1 extra point when total QB Rating points is less than or equal to 69",
+     "applyTo": [
+      "QB"
+     ],
+     "isBonus": true,
+     "template": "${points} extra point when total ${categoryPlural} points is less than or equal to ${boundUpper}",
+     "rangeType": "RANGE_UPPER_BOUND"
+    },
+    {
+     "category": {
+      "id": 11,
+      "abbreviation": "Rat",
+      "nameSingular": "QB Rating",
+      "namePlural": "QB Rating"
+     },
+     "points": {
+      "value": -1.0,
+      "formatted": "-1"
+     },
+     "boundUpper": 79,
+     "description": "-1 extra point when total QB Rating points is less than or equal to 79",
+     "applyTo": [
+      "QB"
+     ],
+     "isBonus": true,
+     "template": "${points} extra point when total ${categoryPlural} points is less than or equal to ${boundUpper}",
+     "rangeType": "RANGE_UPPER_BOUND"
+    },
+    {
+     "category": {
+      "id": 11,
+      "abbreviation": "Rat",
+      "nameSingular": "QB Rating",
+      "namePlural": "QB Rating"
+     },
+     "points": {
+      "value": -1.0,
+      "formatted": "-1"
+     },
+     "boundUpper": 89,
+     "description": "-1 extra point when total QB Rating points is less than or equal to 89",
+     "applyTo": [
+      "QB"
+     ],
+     "isBonus": true,
+     "template": "${points} extra point when total ${categoryPlural} points is less than or equal to ${boundUpper}",
+     "rangeType": "RANGE_UPPER_BOUND"
+    },
+    {
+     "category": {
+      "id": 11,
+      "abbreviation": "Rat",
+      "nameSingular": "QB Rating",
+      "namePlural": "QB Rating"
+     },
+     "points": {
+      "value": -1.0,
+      "formatted": "-1"
+     },
+     "boundUpper": 39,
+     "description": "-1 extra point when total QB Rating points is less than or equal to 39",
+     "applyTo": [
+      "QB"
+     ],
+     "isBonus": true,
+     "template": "${points} extra point when total ${categoryPlural} points is less than or equal to ${boundUpper}",
+     "rangeType": "RANGE_UPPER_BOUND"
+    }
+   ]
+  },
+  {
+   "label": "Rushing",
+   "scoringRules": [
+    {
+     "category": {
+      "id": 22,
+      "abbreviation": "Yd",
+      "nameSingular": "Rushing Yard",
+      "namePlural": "Rushing Yards",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 10,
+     "description": "1 point for every 10 Rushing Yards (0.1 per)",
+     "pointsPer": {
+      "value": 0.1,
+      "formatted": "0.1"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    },
+    {
+     "category": {
+      "id": 23,
+      "abbreviation": "2PC",
+      "nameSingular": "2 Pt Conversion Rushing",
+      "namePlural": "2 Pt Conversions Rushing",
+      "isAddable": true
+     },
+     "points": {
+      "value": 2.0,
+      "formatted": "2"
+     },
+     "forEvery": 1,
+     "description": "2 points for every 2 Pt Conversion Rushing",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 24,
+      "abbreviation": "TD",
+      "nameSingular": "Rushing TD",
+      "namePlural": "Rushing TDs",
+      "isAddable": true
+     },
+     "points": {
+      "value": 6.0,
+      "formatted": "6"
+     },
+     "forEvery": 1,
+     "description": "6 points for every Rushing TD",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 132,
+      "abbreviation": "FD",
+      "nameSingular": "Rushing First Down",
+      "namePlural": "Rushing First Downs",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 2,
+     "description": "1 point for every 2 Rushing First Downs (0.5 per)",
+     "pointsPer": {
+      "value": 0.5,
+      "formatted": "0.5"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    }
+   ]
+  },
+  {
+   "label": "Receiving",
+   "scoringRules": [
+    {
+     "category": {
+      "id": 41,
+      "abbreviation": "Rec",
+      "nameSingular": "Catch",
+      "namePlural": "Catches",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 1,
+     "description": "1 point for every Catch",
+     "applyTo": [
+      "TE"
+     ],
+     "template": "${points} point for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 41,
+      "abbreviation": "Rec",
+      "nameSingular": "Catch",
+      "namePlural": "Catches",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 2,
+     "description": "1 point for every 2 Catches (0.5 per)",
+     "pointsPer": {
+      "value": 0.5,
+      "formatted": "0.5"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "template": "${points} point for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    },
+    {
+     "category": {
+      "id": 42,
+      "abbreviation": "Yd",
+      "nameSingular": "Receiving Yard",
+      "namePlural": "Receiving Yards",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 10,
+     "description": "1 point for every 10 Receiving Yards (0.1 per)",
+     "pointsPer": {
+      "value": 0.1,
+      "formatted": "0.1"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    },
+    {
+     "category": {
+      "id": 43,
+      "abbreviation": "2PC",
+      "nameSingular": "2 Pt Conversion Receiving",
+      "namePlural": "2 Pt Conversions Receiving",
+      "isAddable": true
+     },
+     "points": {
+      "value": 2.0,
+      "formatted": "2"
+     },
+     "forEvery": 1,
+     "description": "2 points for every 2 Pt Conversion Receiving",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 44,
+      "abbreviation": "TD",
+      "nameSingular": "Receiving TD",
+      "namePlural": "Receiving TDs",
+      "isAddable": true
+     },
+     "points": {
+      "value": 6.0,
+      "formatted": "6"
+     },
+     "forEvery": 1,
+     "description": "6 points for every Receiving TD",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 131,
+      "abbreviation": "FD",
+      "nameSingular": "Receiving First Down",
+      "namePlural": "Receiving First Downs",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 2,
+     "description": "1 point for every 2 Receiving First Downs (0.5 per)",
+     "pointsPer": {
+      "value": 0.5,
+      "formatted": "0.5"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    }
+   ]
+  },
+  {
+   "label": "Misc",
+   "scoringRules": [
+    {
+     "category": {
+      "id": 26,
+      "abbreviation": "Fum",
+      "nameSingular": "Fumble",
+      "namePlural": "Fumbles",
+      "lowerIsBetter": true,
+      "isAddable": true
+     },
+     "points": {
+      "value": -1.0,
+      "formatted": "-1"
+     },
+     "forEvery": 1,
+     "description": "-1 point for every Fumble",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 27,
+      "abbreviation": "Lost",
+      "nameSingular": "Fumble Lost",
+      "namePlural": "Fumbles Lost",
+      "lowerIsBetter": true,
+      "isAddable": true
+     },
+     "points": {
+      "value": -1.0,
+      "formatted": "-1"
+     },
+     "forEvery": 1,
+     "description": "-1 point for every Fumble Lost",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${categorySingular}"
+    }
+   ]
+  },
+  {
+   "label": "Kicking",
+   "scoringRules": [
+    {
+     "category": {
+      "id": 101,
+      "abbreviation": "FG",
+      "nameSingular": "Field Goal Made",
+      "namePlural": "Field Goals Made",
+      "isAddable": true
+     },
+     "points": {
+      "value": 3.0,
+      "formatted": "3"
+     },
+     "forEvery": 1,
+     "description": "3 points for every Field Goal Made",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 102,
+      "abbreviation": "FY",
+      "nameSingular": "Field Goal Made",
+      "namePlural": "Field Goals Made",
+      "multiValue": true,
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "boundLower": 40,
+     "boundUpper": 49,
+     "description": "1 extra point for every Field Goal Made between 40 and 49 yards (inclusive)",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "isBonus": true,
+     "template": "${points} extra point for every ${categorySingular} between ${boundLower} and ${boundUpper} yards (inclusive)",
+     "rangeType": "RANGE_DOUBLE_BOUND"
+    },
+    {
+     "category": {
+      "id": 102,
+      "abbreviation": "FY",
+      "nameSingular": "Field Goal Made",
+      "namePlural": "Field Goals Made",
+      "multiValue": true,
+      "isAddable": true
+     },
+     "points": {
+      "value": 2.0,
+      "formatted": "2"
+     },
+     "boundLower": 50,
+     "boundUpper": 59,
+     "description": "2 extra points for every Field Goal Made between 50 and 59 yards (inclusive)",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "isBonus": true,
+     "template": "${points} extra points for every ${categorySingular} between ${boundLower} and ${boundUpper} yards (inclusive)",
+     "rangeType": "RANGE_DOUBLE_BOUND"
+    },
+    {
+     "category": {
+      "id": 102,
+      "abbreviation": "FY",
+      "nameSingular": "Field Goal Made",
+      "namePlural": "Field Goals Made",
+      "multiValue": true,
+      "isAddable": true
+     },
+     "points": {
+      "value": 3.0,
+      "formatted": "3"
+     },
+     "boundLower": 60,
+     "boundUpper": 100,
+     "description": "3 extra points for every Field Goal Made between 60 and 100 yards (inclusive)",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "isBonus": true,
+     "template": "${points} extra points for every ${categorySingular} between ${boundLower} and ${boundUpper} yards (inclusive)",
+     "rangeType": "RANGE_DOUBLE_BOUND"
+    },
+    {
+     "category": {
+      "id": 106,
+      "abbreviation": "FMY",
+      "nameSingular": "Field Goal Missed",
+      "namePlural": "Field Goals Missed",
+      "multiValue": true,
+      "isAddable": true
+     },
+     "points": {
+      "value": -2.0,
+      "formatted": "-2"
+     },
+     "boundUpper": 40,
+     "description": "-2 extra points for every Field Goal Missed of 40 or less yards",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "isBonus": true,
+     "template": "${points} extra points for every ${categorySingular} of ${boundUpper} or less yards",
+     "rangeType": "RANGE_UPPER_BOUND"
+    },
+    {
+     "category": {
+      "id": 104,
+      "abbreviation": "XP",
+      "nameSingular": "XP",
+      "namePlural": "XPs",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 1,
+     "description": "1 point for every XP",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 105,
+      "abbreviation": "XM",
+      "nameSingular": "XP Missed",
+      "namePlural": "XPs Missed",
+      "lowerIsBetter": true,
+      "isAddable": true
+     },
+     "points": {
+      "value": -1.0,
+      "formatted": "-1"
+     },
+     "forEvery": 1,
+     "description": "-1 point for every XP Missed",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${categorySingular}"
+    }
+   ]
+  },
+  {
+   "label": "Returning",
+   "scoringRules": [
+    {
+     "category": {
+      "id": 62,
+      "abbreviation": "Yd",
+      "nameSingular": "Kick Return Yard",
+      "namePlural": "Kick Return Yards",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 20,
+     "description": "1 point for every 20 Kick Return Yards (0.05 per)",
+     "pointsPer": {
+      "value": 0.05,
+      "formatted": "0.05"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    },
+    {
+     "category": {
+      "id": 63,
+      "abbreviation": "TD",
+      "nameSingular": "Kick Return TD",
+      "namePlural": "Kick Return TDs",
+      "isAddable": true
+     },
+     "points": {
+      "value": 6.0,
+      "formatted": "6"
+     },
+     "forEvery": 1,
+     "description": "6 points for every Kick Return TD",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 66,
+      "abbreviation": "Yd",
+      "nameSingular": "Punt Return Yard",
+      "namePlural": "Punt Return Yards",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 20,
+     "description": "1 point for every 20 Punt Return Yards (0.05 per)",
+     "pointsPer": {
+      "value": 0.05,
+      "formatted": "0.05"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    },
+    {
+     "category": {
+      "id": 67,
+      "abbreviation": "TD",
+      "nameSingular": "Punt Return TD",
+      "namePlural": "Punt Return TDs",
+      "isAddable": true
+     },
+     "points": {
+      "value": 6.0,
+      "formatted": "6"
+     },
+     "forEvery": 1,
+     "description": "6 points for every Punt Return TD",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    }
+   ]
+  },
+  {
+   "label": "Defense",
+   "scoringRules": [
+    {
+     "category": {
+      "id": 82,
+      "abbreviation": "Ast",
+      "nameSingular": "Assisted Tackle",
+      "namePlural": "Assisted Tackles",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 2,
+     "description": "1 point for every 2 Assisted Tackles (0.5 per)",
+     "pointsPer": {
+      "value": 0.5,
+      "formatted": "0.5"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    },
+    {
+     "category": {
+      "id": 83,
+      "abbreviation": "Solo",
+      "nameSingular": "Solo Tackle",
+      "namePlural": "Solo Tackles",
+      "isAddable": true
+     },
+     "points": {
+      "value": 3.0,
+      "formatted": "3"
+     },
+     "forEvery": 2,
+     "description": "3 points for every 2 Solo Tackles (1.5 per)",
+     "pointsPer": {
+      "value": 1.5,
+      "formatted": "1.5"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    },
+    {
+     "category": {
+      "id": 124,
+      "abbreviation": "TFL",
+      "nameSingular": "Tackle for Loss",
+      "namePlural": "Tackles for Loss",
+      "isAddable": true
+     },
+     "points": {
+      "value": 4.0,
+      "formatted": "4"
+     },
+     "forEvery": 1,
+     "description": "4 points for every Tackle for Loss",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 84,
+      "abbreviation": "INT",
+      "nameSingular": "Interception",
+      "namePlural": "Interceptions",
+      "isAddable": true
+     },
+     "points": {
+      "value": 6.0,
+      "formatted": "6"
+     },
+     "forEvery": 1,
+     "description": "6 points for every Interception",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 85,
+      "abbreviation": "Sack",
+      "nameSingular": "Sack",
+      "namePlural": "Sacks",
+      "isAddable": true
+     },
+     "points": {
+      "value": 6.0,
+      "formatted": "6"
+     },
+     "forEvery": 1,
+     "description": "6 points for every Sack",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 86,
+      "abbreviation": "FF",
+      "nameSingular": "Fumble Forced",
+      "namePlural": "Fumbles Forced",
+      "isAddable": true
+     },
+     "points": {
+      "value": 3.0,
+      "formatted": "3"
+     },
+     "forEvery": 1,
+     "description": "3 points for every Fumble Forced",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 87,
+      "abbreviation": "FR",
+      "nameSingular": "Fumble Recovered",
+      "namePlural": "Fumbles Recovered",
+      "isAddable": true
+     },
+     "points": {
+      "value": 3.0,
+      "formatted": "3"
+     },
+     "forEvery": 1,
+     "description": "3 points for every Fumble Recovered",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 88,
+      "abbreviation": "Saf",
+      "nameSingular": "Safety",
+      "namePlural": "Safeties",
+      "isAddable": true
+     },
+     "points": {
+      "value": 6.0,
+      "formatted": "6"
+     },
+     "forEvery": 1,
+     "description": "6 points for every Safety",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 89,
+      "abbreviation": "TD",
+      "nameSingular": "Defensive TD",
+      "namePlural": "Defensive TDs",
+      "isAddable": true
+     },
+     "points": {
+      "value": 6.0,
+      "formatted": "6"
+     },
+     "forEvery": 1,
+     "description": "6 points for every Defensive TD",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 91,
+      "abbreviation": "XB",
+      "nameSingular": "XP Blocked",
+      "namePlural": "XPs Blocked",
+      "isAddable": true
+     },
+     "points": {
+      "value": 4.0,
+      "formatted": "4"
+     },
+     "forEvery": 1,
+     "description": "4 points for every XP Blocked",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 92,
+      "abbreviation": "FB",
+      "nameSingular": "FG Blocked",
+      "namePlural": "FGs Blocked",
+      "isAddable": true
+     },
+     "points": {
+      "value": 6.0,
+      "formatted": "6"
+     },
+     "forEvery": 1,
+     "description": "6 points for every FG Blocked",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 96,
+      "abbreviation": "PD",
+      "nameSingular": "Pass Defended",
+      "namePlural": "Passes Defended",
+      "isAddable": true
+     },
+     "points": {
+      "value": 4.0,
+      "formatted": "4"
+     },
+     "forEvery": 1,
+     "description": "4 points for every Pass Defended",
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} points for every ${categorySingular}"
+    },
+    {
+     "category": {
+      "id": 128,
+      "abbreviation": "IRY",
+      "nameSingular": "Interception Return Yard",
+      "namePlural": "Interception Return Yards",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 10,
+     "description": "1 point for every 10 Interception Return Yards (0.1 per)",
+     "pointsPer": {
+      "value": 0.1,
+      "formatted": "0.1"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    },
+    {
+     "category": {
+      "id": 129,
+      "abbreviation": "OFRY",
+      "nameSingular": "Fumble Return Yard",
+      "namePlural": "Fumble Return Yards",
+      "isAddable": true
+     },
+     "points": {
+      "value": 1.0,
+      "formatted": "1"
+     },
+     "forEvery": 10,
+     "description": "1 point for every 10 Fumble Return Yards (0.1 per)",
+     "pointsPer": {
+      "value": 0.1,
+      "formatted": "0.1"
+     },
+     "applyTo": [
+      "QB",
+      "RB",
+      "WR",
+      "TE",
+      "K",
+      "CB",
+      "S",
+      "EDR",
+      "IL",
+      "LB"
+     ],
+     "applyToAll": true,
+     "template": "${points} point for every ${forEvery} ${categoryPlural} (${pointsPer} per)"
+    }
+   ]
+  },
+  {
+   "label": "Punting"
+  }
+ ],
+ "numStarters": 16,
+ "numBench": 24,
+ "maxActive": 40,
+ "maxRosterSize": 68,
+ "_request": {
+  "league_id": "206154",
+  "sport": "NFL"
+ }
+}

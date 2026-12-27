@@ -10,6 +10,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._espn_basketball_pbp import release_frame as _release_frame
+from sportsdataverse._espn_basketball_pbp import club_team_ids as _club_team_ids
 from sportsdataverse._espn_basketball_pbp import hoopr_coordinates as _hoopr_coordinates
 from sportsdataverse._espn_basketball_pbp import period_end_seconds as _period_end_seconds
 from sportsdataverse._espn_basketball_pbp import pickcenter_odds as _pickcenter_odds
@@ -55,21 +56,21 @@ def espn_nba_pbp(
         v3_placement (bool): If True, place the rows inside each clock tick by the stats.nba.com v3
             event order (:func:`~sportsdataverse.basketball.espn_v3_placement.place_espn_by_v3`; see
             ``helper_nba_play_by_play``), falling back to R1 / R2. Reads the season's v3 release and
-            schedule crosswalk. A game that keeps ESPN's posted scores (``score_source`` ``"espn"``)
+            schedule crosswalk. A game whose ESPN scores are kept or patched (``score_source`` ``"espn"`` / ``"patched"``)
             stays in array order even where placement or a repair would move a row (``order_source``
             ``"espn_array+scores_kept"``). Default False.
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release
-        (``load_nba_pbp``) for that season, then the labeled actor roles
+        (``load_nba_pbp``), the labeled actor roles
         (``{role}_player_id`` / ``{role}_player_name`` for the shooter, assist, block, steal,
         turnover, foul, rebound, sub in / out and jump-ball winner / loser / recoverer) and
-        ``shot_distance`` (feet), which the published releases predate; a pandas frame with
+        ``shot_distance`` (feet) among them, then any column the release lacks; a pandas frame with
         ``return_as_pandas=True``.
-        Zero rows, with the release's columns and the role columns, when ESPN has no play-by-play for the game
-        (``playByPlaySource == "none"``) or 10 or fewer plays (hoopR returns NULL).
+        Zero rows, with every column of the release, when ESPN has 10 or fewer plays for the game (hoopR
+        returns NULL), or marks it ``playByPlaySource == "none"`` and its plays do not reach the final score.
         With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
-        ``order_repair`` and ``order_source`` (String) after ``score_source`` (also on the zero-row frame).
+        ``order_repair`` and ``order_source`` (String) where the release has them (a zero-row frame always has them).
         With ``v3_placement=True``, the rows in the placed order, with those three and ``v3_game_id`` (String)
         and ``v3_action_number`` (Int64) after ``score_source``.
 
@@ -125,7 +126,7 @@ def espn_nba_pbp(
 
 def _espn_nba_summary_json(game_id: int | str, **kwargs: object) -> dict:
     """The raw ESPN ``summary`` payload for one game (the one request every per-game wrapper makes)."""
-    summary_url = f"http://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={game_id}"
+    summary_url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={game_id}"
     return _download_json(download, summary_url, **kwargs)
 
 
@@ -350,7 +351,9 @@ def helper_nba_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _A
     """
     init = helper_nba_pickcenter(pbp_txt)
     pbp_txt, init = helper_nba_game_data(pbp_txt, init)
-    if pbp_txt.get("plays") and pbp_txt["header"]["competitions"][0].get("playByPlaySource") != "none":
+    # ESPN writes playByPlaySource "none" on some games it still sends plays for; keep them here, and
+    # helper_nba_play_by_play leaves the game out when they do not reach the final score
+    if pbp_txt.get("plays"):
         pbp_txt = helper_nba_pbp_features(game_id, pbp_txt, init)
     else:
         pbp_txt["plays"] = pl.DataFrame()
@@ -483,7 +486,7 @@ def helper_nba_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: 
         pbp_txt["plays_mod"].append(p)
     pbp_txt["plays"] = pl.from_pandas(_json_normalize(pbp_txt, "plays_mod"))
     # hoopR / wehoop shot coordinates; ESPN's values kept as coordinate.{x,y}.raw (C-M20)
-    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])
+    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])
     pbp_txt["plays"] = (
         pbp_txt["plays"]
         .with_columns(

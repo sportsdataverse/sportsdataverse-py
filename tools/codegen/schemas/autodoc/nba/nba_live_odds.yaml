@@ -1,0 +1,62 @@
+schema: nba_live_odds
+kind: dataframe
+hand_authored: true
+description: One row per game, market, sportsbook, sportsbook country and outcome; core columns first, then any column a real capture adds.
+columns:
+- name: game_id
+  type: character
+  description: ''
+- name: home_team_id
+  type: integer
+  description: ''
+- name: away_team_id
+  type: integer
+  description: ''
+- name: sr_id
+  type: character
+  description: ''
+- name: sr_match_id
+  type: integer
+  description: ''
+- name: market_name
+  type: character
+  description: ''
+- name: market_odds_type_id
+  type: integer
+  description: ''
+- name: market_group_name
+  type: character
+  description: ''
+- name: book_id
+  type: character
+  description: ''
+- name: book_name
+  type: character
+  description: ''
+- name: book_country_code
+  type: character
+  description: ''
+- name: book_url
+  type: character
+  description: ''
+- name: odds_field_id
+  type: integer
+  description: ''
+- name: type
+  type: character
+  description: ''
+- name: odds
+  type: double
+  description: ''
+- name: opening_odds
+  type: double
+  description: ''
+- name: odds_trend
+  type: character
+  description: ''
+- name: spread
+  type: double
+  description: ''
+- name: opening_spread
+  type: double
+  description: ''

@@ -1,0 +1,62 @@
+{
+ "resource": "playernextngames",
+ "parameters": {
+  "LeagueID": "00",
+  "Season": "2026-27",
+  "SeasonType": "Regular Season",
+  "PlayerID": 1628378,
+  "NumberOfGames": 2147483647
+ },
+ "resultSets": [
+  {
+   "name": "NextNGames",
+   "headers": [
+    "GAME_ID",
+    "GAME_DATE",
+    "HOME_TEAM_ID",
+    "VISITOR_TEAM_ID",
+    "HOME_TEAM_NAME",
+    "VISITOR_TEAM_NAME",
+    "HOME_TEAM_ABBREVIATION",
+    "VISITOR_TEAM_ABBREVIATION",
+    "HOME_TEAM_NICKNAME",
+    "VISITOR_TEAM_NICKNAME",
+    "GAME_TIME",
+    "HOME_WL",
+    "VISITOR_WL"
+   ],
+   "rowSet": [
+    [
+     "0022600447",
+     "DEC 27, 2026",
+     1610612739,
+     1610612764,
+     "Cleveland",
+     "Washington",
+     "CLE",
+     "WAS",
+     "Cavaliers",
+     "Wizards",
+     "06:00 PM",
+     "14-17",
+     "11-20"
+    ],
+    [
+     "0022600459",
+     "DEC 28, 2026",
+     1610612738,
+     1610612739,
+     "Boston",
+     "Cleveland",
+     "BOS",
+     "CLE",
+     "Celtics",
+     "Cavaliers",
+     "08:00 PM",
+     "22-8",
+     "14-17"
+    ]
+   ]
+  }
+ ]
+}

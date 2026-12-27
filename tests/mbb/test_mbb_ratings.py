@@ -150,6 +150,23 @@ def test_build_o_rtg_baseline_call(player_info, inputs, snap):
     assert o_rtg_diags["adjPossFactor"] == 1
 
 
+def test_build_o_rtg_sparse_assist_targets(inputs):
+    """The captured off-court split has only three attempts and two assist targets for Mona."""
+    players = inputs["samplePlayerStatsResponse"]["responses"][0]["aggregations"]["tri_filter"]["buckets"]["off"][
+        "player"
+    ]["buckets"]
+    roster = {p["key"]: p for p in players}
+    rating, _, _, _, diag = build_o_rtg(roster["Mona, Reese"], roster, {}, 100.0, True, False)
+    assert diag["rawFga"] == 3
+    assert diag["rawAssistInfo"] == ["1", "0", "1"]
+    assert diag["otherEfgInfo"] == ["51.7", "0.0", "52.0"]
+    assert diag["ppFgTeamAstPct"] == pytest.approx(0.2354166666666666)
+    assert diag["teamAssistedEfg"] == pytest.approx(0.70625)
+    assert (diag["fgPart"], diag["astPart"]) == pytest.approx((2.29375, 0.51875))
+    assert (diag["ppFg"], diag["ppAssist"]) == pytest.approx((5.38125, 1.29625))
+    assert rating["value"] == pytest.approx(189.41534390714207)
+
+
 def test_build_o_rtg_override_call(player_info, inputs):
     """Call 2 (``calc_diags=False, override_adjusted=True``), on top of a
     mutated ``off_3p`` override (``RatingUtils.test.ts:50-63``): manual

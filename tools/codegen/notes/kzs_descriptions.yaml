@@ -750,7 +750,7 @@ kzs_team_box_score:
     + shots blocked + fouls committed)).
   plus: 'The team''s points scored on court (0 in every sample: not computed).'
   plus_minus: 'The team''s plus-minus: points scored minus allowed while on court
-    (team line: the final margin).'
+    (team line: the players'' sum divided by five, close to the final margin).'
   points: The team's points.
   points_fast_break: The team's fast-break points.
   points_from_turnovers: Points off opponent turnovers.

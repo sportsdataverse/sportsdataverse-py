@@ -368,6 +368,7 @@ View team stats.
 | `order` | `order` |  |  | `Y` | order query parameter. |
 | `sortStat` | `sort_stat` |  |  | `Y` | sortStat query parameter. |
 | `fields` | `fields` |  |  | `Y` | fields query parameter. |
+| `sitCodes` | `sit_codes` |  |  | `Y` | Situations to split by, comma-separated (`vl` is against left-handers); needs `stats='statSplits'`. |
 
 ### Returns {#mlb_teams_stats-returns}
 

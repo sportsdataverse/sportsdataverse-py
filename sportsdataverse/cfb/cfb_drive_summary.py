@@ -328,6 +328,84 @@ def _overtime_drives(drives: list[dict], ot: pl.DataFrame) -> list[dict]:
     return [part for drive in drives for part in _ot_parts(drive, members)]
 
 
+def _regulation_segments(frame: pl.DataFrame, final_score: tuple[int, int]) -> list[tuple[float, float, int, int]]:
+    """Build intervals (start, end, home score, away score) on the countdown clock.
+
+    The next snap's start score applies to the stretch after a play. Use the whole
+    game before clipping: a drive starting in Q2 can score in Q3, so drive outcomes
+    alone cannot determine the score at a window boundary.
+    """
+    reg_all = (
+        frame.filter((pl.col("scrimmage_play") == True) & (pl.col("period") <= 4))  # noqa: E712
+        .sort("game_play_number")
+        .select(["start.adj_TimeSecsRem", "start.homeScore", "start.awayScore"])
+        .to_dicts()
+    )
+    final_h, final_a = final_score
+    segments: list[tuple[float, float, int, int]] = []
+    if reg_all:
+        first_rem = reg_all[0].get("start.adj_TimeSecsRem")
+        if first_rem is not None and first_rem < _REG_SECONDS:
+            # kickoff to the first snap, at 0-0
+            segments.append((_REG_SECONDS, first_rem, 0, 0))
+        for j, r in enumerate(reg_all):
+            t0 = r.get("start.adj_TimeSecsRem")
+            if t0 is None:
+                continue
+            if j + 1 < len(reg_all):
+                nxt = reg_all[j + 1]
+                t1 = nxt.get("start.adj_TimeSecsRem")
+                sh = nxt.get("start.homeScore") or 0
+                sa = nxt.get("start.awayScore") or 0
+            else:
+                t1, sh, sa = 0, final_h, final_a
+            if t1 is not None and t0 > t1:
+                segments.append((t0, t1, sh, sa))
+    return segments
+
+
+def _score_clock(
+    frame: pl.DataFrame,
+    home_id: str,
+    away_id: str,
+    *,
+    periods: set[int] | str | None,
+    final_score: tuple[int, int],
+    win_open: tuple[int, int] | None,
+    win_close: tuple[int, int],
+) -> dict[str, dict[str, int]]:
+    """Return each team's lead and regulation clock totals for the selected window."""
+    lead = {home_id: 0, away_id: 0}
+    clockstate = {home_id: 0.0, away_id: 0.0, "tied": 0.0}
+    intervals = _clock_intervals(periods)
+    segments = _regulation_segments(frame, final_score)
+    if intervals is not None:
+        for hi, lo in intervals:
+            for t0, t1, sh, sa in segments:
+                overlap = min(t0, hi) - max(t1, lo)
+                if overlap <= 0:
+                    continue
+                key = home_id if sh > sa else away_id if sa > sh else "tied"
+                clockstate[key] += overlap
+                # only states the window actually saw can set its largest lead
+                lead[home_id] = max(lead[home_id], sh - sa)
+                lead[away_id] = max(lead[away_id], sa - sh)
+    else:
+        # overtime: no clock axis, so the lead comes from the drive boundaries
+        open_h, open_a = win_open if win_open is not None else (0, 0)
+        for ph, pa in ((open_h, open_a), win_close):
+            lead[home_id] = max(lead[home_id], ph - pa)
+            lead[away_id] = max(lead[away_id], pa - ph)
+
+    result = {tid: {"largest_lead": value} for tid, value in lead.items()}
+    if intervals is not None:
+        tied_s = round(clockstate["tied"])
+        for tid, stats in result.items():
+            stats["time_leading_seconds"] = round(clockstate[tid])
+            stats["time_tied_seconds"] = tied_s
+    return result
+
+
 def create_drive_summary(
     drives: list[dict] | dict,
     frame: pl.DataFrame,
@@ -607,74 +685,11 @@ def create_drive_summary(
             t["avg_start_text"] = None
         del t["success_fd"], t["success_ay"], t["start_yte_sum"], t["start_yte_n"]
 
-    # largest lead + seconds leading/trailing/tied from the score-state clock.
-    #
-    # Built from the WHOLE regulation sequence, not the windowed one. A drive
-    # books to the quarter it started in, so a drive that starts in Q2 and
-    # scores in Q3 is out of a Q3 window while its points land inside it --
-    # taking the boundary score from drive outcomes would credit those points
-    # to the wrong side of the edge. Play start scores do not have that problem.
-    #
-    # Each consecutive pair of plays defines an interval whose score state is
-    # the LATER play's start score: the stretch after a play belongs to that
-    # play's outcome, so a go-ahead score counts its own aftermath as leading.
-    # The window then just clips those intervals.
-    reg_all = (
-        frame.filter((pl.col("scrimmage_play") == True) & (pl.col("period") <= 4))  # noqa: E712
-        .sort("game_play_number")
-        .select(["start.adj_TimeSecsRem", "start.homeScore", "start.awayScore"])
-        .to_dicts()
+    clock = _score_clock(
+        frame, home_id, away_id, periods=periods, final_score=(h, a), win_open=win_open, win_close=win_close
     )
-    final_h, final_a = h, a  # running score after the chart walk = final score
-    segments: list[tuple[float, float, int, int]] = []
-    if reg_all:
-        first_rem = reg_all[0].get("start.adj_TimeSecsRem")
-        if first_rem is not None and first_rem < _REG_SECONDS:
-            # kickoff to the first snap, at 0-0
-            segments.append((_REG_SECONDS, first_rem, 0, 0))
-        for j, r in enumerate(reg_all):
-            t0 = r.get("start.adj_TimeSecsRem")
-            if t0 is None:
-                continue
-            if j + 1 < len(reg_all):
-                nxt = reg_all[j + 1]
-                t1 = nxt.get("start.adj_TimeSecsRem")
-                sh = nxt.get("start.homeScore") or 0
-                sa = nxt.get("start.awayScore") or 0
-            else:
-                t1, sh, sa = 0, final_h, final_a
-            if t1 is not None and t0 > t1:
-                segments.append((t0, t1, sh, sa))
-
-    lead = {home_id: 0, away_id: 0}
-    clockstate = {home_id: 0.0, away_id: 0.0, "tied": 0.0}
-    intervals = _clock_intervals(periods)
-    if intervals is not None:
-        for hi, lo in intervals:
-            for t0, t1, sh, sa in segments:
-                overlap = min(t0, hi) - max(t1, lo)
-                if overlap <= 0:
-                    continue
-                key = home_id if sh > sa else away_id if sa > sh else "tied"
-                clockstate[key] += overlap
-                # only states the window actually saw can set its largest lead
-                lead[home_id] = max(lead[home_id], sh - sa)
-                lead[away_id] = max(lead[away_id], sa - sh)
-    else:
-        # overtime: no clock axis, so the lead comes from the drive boundaries
-        open_h, open_a = win_open if win_open is not None else (0, 0)
-        for ph, pa in ((open_h, open_a), win_close):
-            lead[home_id] = max(lead[home_id], ph - pa)
-            lead[away_id] = max(lead[away_id], pa - ph)
-
     for tid, t in teams.items():
-        t["largest_lead"] = lead[tid]
-    if intervals is not None:
-        for tid, t in teams.items():
-            t["time_leading_seconds"] = round(clockstate[tid])
-        tied_s = round(clockstate["tied"])
-        for t in teams.values():
-            t["time_tied_seconds"] = tied_s
+        t.update(clock[tid])
 
     # long plays: top 5 scrimmage gains per team
     long_plays = {}

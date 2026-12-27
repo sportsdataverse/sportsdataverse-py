@@ -12,6 +12,9 @@ and writes what it returns, one file per league and season. What each league nee
   each game takes the venue of the same game on ESPN's scoreboard.
 * **MLB:** the ``mlb_schedules`` release and its StatsAPI venue ids, placed by ``tools/data/mlb_venues.csv``. A game is
   neutral when the park is a regular home of neither club.
+* **PWHL:** HockeyTech's schedule feed and its venue ids, placed by ``tools/data/pwhl_venues.csv``. The feed marks no
+  neutral games: a game :data:`PWHL_NEUTRAL_KM` or more from the host's usual rink is one, which finds the Takeover
+  Tour (:data:`PWHL_NEUTRAL` names the one played closer).
 
 **Home venues.** A few seasons put some games in a third club's building (:data:`WRONG_BUILDINGS`); those count
 as unnamed. Where a season names the venue of fewer than half of a team's home games, ESPN's own fallback is
@@ -39,9 +42,12 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _download_json, _read_release_parquet
 from sportsdataverse.dl_utils import download
-from sportsdataverse.errors import AssetFetchError
+from sportsdataverse.errors import SportsDataverseError
+from sportsdataverse.hockeytech import hockeytech_api
+from sportsdataverse.hockeytech._parsers import parse_seasons
 from sportsdataverse.release import DEFAULT_REPO, _GhCliError, _invoke_gh, sportsdataverse_upload
 from sportsdataverse.venues import load_espn_venues, team_game_locations
+from sportsdataverse.venues.geo import _haversine_km
 from sportsdataverse.venues.locations import MIN_PLACED, NOT_PLAYED
 from sportsdataverse.venues.venues_loaders import FIRST_SEASONS
 
@@ -51,10 +57,12 @@ RELEASES: Final = f"https://github.com/{REPO}/releases/download"
 NOTES: Final = (
     "Where each team played each game: site, distance and elevation against home, rest and travel. One row per team "
     "and game, one file per league and season: {league}_game_locations_{season}.parquet for nba, wnba "
-    "and mbb (2002 on), wbb (2012 on), cfb and mlb (2001 on), nfl (2006 on) and nhl (2011 on). Ids are those of the league's schedule release (ESPN's; the NHL's "
-    "and MLB's own for those two). Venues come from the venues release; MLB's from its Stats API ids."
+    "and mbb (2002 on), wbb (2012 on), cfb and mlb (2001 on), nfl (2006 on), nhl (2011 on) and pwhl (2024 on). Ids are those of the league's schedule (ESPN's; the "
+    "NHL's, MLB's and PWHL's own for those three). Venues come from the venues release; MLB's from its Stats API ids "
+    "and the PWHL's from its HockeyTech ids."
 )
-MLB_VENUES: Final = Path(__file__).parent / "data" / "mlb_venues.csv"
+#: Leagues whose venue ids are their own, not ESPN's, and the table that places them.
+OWN_VENUES: Final = {lg: Path(__file__).parent / "data" / f"{lg}_venues.csv" for lg in ("mlb", "pwhl")}
 SCOREBOARD: Final = "https://site.web.api.espn.com/apis/site/v2/sports/{path}/scoreboard"
 
 #: Share of games whose site the venue table may lack: it is refreshed weekly, so a new venue is missing for days.
@@ -86,6 +94,7 @@ class League(NamedTuple):
     months: str  #: calendar months it plays in, in season order
     schedule: str = ""  #: release tag/file of the schedule
     scoreboard: str = ""  #: ESPN sport/league path, where the schedule has no venue ids
+    hockeytech: str = ""  #: HockeyTech league, where its feed is the schedule
     pro: bool = True
 
 
@@ -98,7 +107,18 @@ LEAGUES: Final[dict[str, League]] = {
     "nfl": League(False, "9 10 11 12 1 2", scoreboard="football/nfl"),
     "nhl": League(True, "9 10 11 12 1 2 3 4 5 6 7 8", "nhl_schedules/nhl_schedule", "hockey/nhl"),
     "mlb": League(False, "3 4 5 6 7 8 9 10 11", "mlb_schedules/mlb_schedule"),
+    "pwhl": League(True, "11 12 1 2 3 4 5 6", hockeytech="pwhl"),
 }
+
+#: A PWHL game this far (km) from the host's usual rink is neutral. Through 2026-27 the clubs' own second rinks are at
+#: most 68 km out (Bridgeport) and the Takeover Tour's stops, but for one, at least 237 (Quebec City).
+PWHL_NEUTRAL_KM: Final = 100
+
+#: The Takeover Tour stop nearer than that: Toronto and Seattle in Hamilton on January 3, 2026.
+PWHL_NEUTRAL: Final = (245,)
+
+#: HockeyTech's venue id of a game whose rink is not announced ("TBD").
+PWHL_TBD: Final = 10
 
 #: Bubble sites ESPN lists as ordinary home games: league, season, venue ids, first day.
 BUBBLES: Final = (
@@ -130,8 +150,8 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         313300239: 3687,  # Baylor and Texas Tech at the Cowboys' stadium, listed in Waco
         401553037: 7513,  # Eastern (PA), listed at Eastern New Mexico's field
         401777990: 11539,  # Jamestown (ND), listed at John Carroll's stadium in Ohio
-        # Webber International's Legion Field is in Florida and not in the venue table; listed in Birmingham's
-        **dict.fromkeys((283202691, 292482691)),
+        # Webber International's Legion Field, in Lake Wales, FL; listed at Birmingham's
+        **dict.fromkeys((283202691, 292482691), 3804),
         # at War Memorial Stadium in Little Rock, listed at the one in Laramie
         **dict.fromkeys((401834154, 401834155, 401834156, 401934267, 401934269, 401934270), 3983),
         # bowls of the 2002 season
@@ -140,7 +160,7 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         223620275: 3604,  # Alamo, San Antonio
         223640135: 3810,  # Music City, Nashville
         223650068: 3653,  # Humanitarian, Boise
-        223650259: None,  # San Francisco, in the baseball park
+        223650259: 4112,  # San Francisco, in the baseball park
         # bowls of the 2003 season
         233500249: 3493,  # New Orleans
         233520097: 3797,  # GMAC, Mobile
@@ -163,7 +183,7 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         243622649: 3727,  # Motor City
         243630066: 3766,  # Independence, Shreveport
         243650153: 3628,  # Continental Tire
-        243652426: None,  # Emerald, in San Francisco's baseball park
+        243652426: 4112,  # Emerald, in San Francisco's baseball park
         243650025: 3932,  # Holiday, San Diego
         250010130: 1056,  # Rose, Pasadena
         250010275: 3886,  # Outback
@@ -215,10 +235,13 @@ PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
         2011020022: 11593,  # Buffalo and Los Angeles in Berlin (now the Uber Arena), listed in San Antonio
         # listed in Edmonton's Rogers Place, which opened in September 2016
         **dict.fromkeys((2015020140, 2015020160, 2015021139, 2015021140, 2015021158)),
-        # outdoors, with no site on ESPN; Calgary 2011, Denver 2016 and Regina 2019 are not in the venue table
+        # outdoors, with no site on ESPN
         2010020566: 3752,  # Pittsburgh's football stadium
+        2010020890: 1009,  # McMahon Stadium, Calgary
         2015020565: 3738,  # Foxborough
         2015020884: 3953,  # the University of Minnesota's stadium
+        2015020927: 4259,  # Coors Field, Denver
+        2019020168: 3845,  # Mosaic Stadium, Regina
         2019020626: 499,  # the Cotton Bowl
         2019020902: 3713,  # the Air Force Academy
     },
@@ -234,7 +257,6 @@ WRONG_ARENAS: Final[tuple[tuple[str, int, int, int | None, int, int | None], ...
     ("cfb", 326, 3643, 3644, 2004, 2008),  # Texas State: Bobcat Stadiums, in Bozeman and San Marcos
     ("cfb", 2448, 3601, 3603, 2004, 2008),  # North Carolina A&T: in Las Cruces and Greensboro
     ("cfb", 2586, 3878, None, 2021, None),  # Southwest Baptist (Bolivar, MO), listed at Missouri State's stadium
-    ("cfb", 2612, 3778, None, 2003, 2005),  # Saint Peter's: JFK Stadiums, in Springfield, MO and New Jersey
     ("cfb", 2803, 3660, 3661, 2009, 2009),  # Bryant: Bulldog Stadiums, in Fresno and Smithfield, RI
     ("cfb", 2911, 3990, 4753, 2026, None),  # William Jewell: both are Greene Stadiums, in Washington and Liberty, MO
     ("cfb", 101161, 3877, None, 2024, None),  # Lyon (Batesville, AR): Pioneer Stadiums, listed at Alfred State's
@@ -269,6 +291,12 @@ WRONG_ARENAS: Final[tuple[tuple[str, int, int, int | None, int, int | None], ...
     ("wbb", 2649, 684, 2116, 2012, 2013),  # Toledo
     ("wbb", 2674, 3373, 2159, 2012, 2013),  # Valparaiso
     ("wbb", 2934, 4042, 2112, 2012, 2013),  # Cal State Bakersfield
+)
+
+#: Homes that a team's nearest named season gets wrong, because it had moved by then: league, team, venue, first and last
+#: season.
+FORMER_HOMES: Final[tuple[tuple[str, int, int, int, int], ...]] = (
+    ("nfl", 11, 3888, 2006, 2007),  # Indianapolis: the RCA Dome. ESPN names 1 of its 19 home games there
 )
 
 #: ESPN's abbreviations for NHL clubs that differ from the NHL's; a club that moved keeps one name on both sides.
@@ -429,6 +457,69 @@ def _mlb(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def hockeytech_games(payloads: dict[int, dict]) -> pl.DataFrame:
+    """One row per game of HockeyTech ``modulekit/schedule`` answers, keyed by season type (2 or 3)."""
+    rows = [
+        {
+            "game_id": int(g["game_id"]),
+            "season_type": season_type,
+            "date": g["GameDateISO8601"],
+            "game_date": dt.date.fromisoformat(g["date_played"]),
+            "home_id": int(g["home_team"]),
+            "away_id": int(g["visiting_team"]),
+            "venue_id": int(g["location"]),
+        }
+        for season_type, payload in payloads.items()
+        for g in payload["SiteKit"]["Schedule"]
+    ]
+    columns = ("game_id", "season_type", "date", "game_date", "home_id", "away_id", "venue_id")
+    df = pl.DataFrame(rows, schema={c: COLUMNS[c] for c in columns})
+    start = pl.col("date").str.to_datetime("%Y-%m-%dT%H:%M:%S%z", time_zone="UTC")
+    return df.with_columns(start.dt.strftime("%Y-%m-%dT%H:%MZ").alias("date"))
+
+
+def _hockeytech_season(league: str, season: int) -> pl.DataFrame:
+    """The regular season and playoffs, two feeds; no rows when neither is listed."""
+    seasons = parse_seasons(hockeytech_api(league, "modulekit", "seasons", {}))
+    assert isinstance(seasons, pl.DataFrame)
+    if seasons.is_empty():  # HockeyTech answers a refused key with nothing, which is not "no such season"
+        raise ValueError(f"HockeyTech lists no {league} seasons")
+    types = {"regular": 2, "playoffs": 3}
+    listed = seasons.filter(pl.col("season_yr") == season, pl.col("game_type_label").is_in(list(types)))
+    return hockeytech_games(
+        {
+            types[label]: hockeytech_api(league, "modulekit", "schedule", {"season_id": sid})
+            for sid, label in listed.select("season_id", "game_type_label").iter_rows()
+        }
+    ).with_columns(pl.lit(season, pl.Int64).alias("season"))
+
+
+def _pwhl(df: pl.DataFrame) -> pl.DataFrame:
+    """HockeyTech's schedule with the neutral games marked.
+
+    Raises:
+        ValueError: If a game is at a rink the venue table lacks.
+    """
+    df = df.with_columns(pl.col("venue_id").replace(PWHL_TBD, None))
+    site = own_venues("pwhl").select("venue_id", "latitude", "longitude")
+    new = set(df["venue_id"].drop_nulls()) - set(site["venue_id"])
+    if new:  # unplaced, a tour stop would pass for a home game
+        raise ValueError(f"add HockeyTech venues {sorted(new)} to {OWN_VENUES['pwhl'].name}")
+    usual = (
+        _host_homes(df.with_columns(pl.lit(False).alias("neutral_site")))
+        .join(site, on="venue_id", how="left", validate="m:1")
+        .select(home_id="team_id", home_lat="latitude", home_lon="longitude")
+    )
+    away = _haversine_km(pl.col("home_lat"), pl.col("home_lon"), pl.col("latitude"), pl.col("longitude"))
+    return (
+        df.join(site, on="venue_id", how="left", validate="m:1")
+        .join(usual, on="home_id", how="left", validate="m:1")
+        .with_columns(
+            ((away >= PWHL_NEUTRAL_KM).fill_null(False) | pl.col("game_id").is_in(PWHL_NEUTRAL)).alias("neutral_site")
+        )
+    )
+
+
 def _clubs_only(df: pl.DataFrame) -> pl.DataFrame:
     """Without exhibition sides."""
     teams = pl.concat([df["home_id"], df["away_id"]]).value_counts(name="n")
@@ -458,7 +549,8 @@ def shape(league: str, season: int, schedule: pl.DataFrame, espn: pl.DataFrame |
     Args:
         league: A key of :data:`LEAGUES`.
         season: The season the schedule is of.
-        schedule: The published schedule (for the NFL, :func:`scoreboard_games`).
+        schedule: The published schedule (for the NFL, :func:`scoreboard_games`; for the PWHL,
+            :func:`hockeytech_games`).
         espn: ESPN's scoreboard of the same season; the NHL needs it.
 
     Returns:
@@ -471,7 +563,7 @@ def shape(league: str, season: int, schedule: pl.DataFrame, espn: pl.DataFrame |
     elif league == "nfl":
         df = schedule
     else:
-        df = {"cfb": _cfb, "mlb": _mlb}.get(league, _espn)(schedule)
+        df = {"cfb": _cfb, "mlb": _mlb, "pwhl": _pwhl}.get(league, _espn)(schedule)
     df = df.select((pl.col(c) if c in df.columns else pl.lit(None)).cast(t).alias(c) for c, t in COLUMNS.items())
     # a bracket game whose teams are not known yet has placeholder ids
     df = df.filter(pl.col("home_id") > 0, pl.col("away_id") > 0)
@@ -512,7 +604,7 @@ class Schedules:
         lg = LEAGUES[league]
         if season < FIRST_SEASONS[league]:
             return None
-        games = None
+        games = _hockeytech_season(lg.hockeytech, season) if lg.hockeytech else None
         if lg.schedule:
             games = _read_release_parquet(f"{RELEASES}/{lg.schedule}_{season}.parquet")
             if games is None:
@@ -541,6 +633,8 @@ def _host_homes(games: pl.DataFrame) -> pl.DataFrame:
 def carried_homes(league: str, season: int, schedules: Schedules, reach: int = 10) -> pl.DataFrame:
     """Home venues for the teams whose own season does not name them, from their nearest season that does.
 
+    A team in :data:`FORMER_HOMES` takes that home instead.
+
     Args:
         league: A key of :data:`LEAGUES`.
         season: The season to fill.
@@ -559,6 +653,8 @@ def carried_homes(league: str, season: int, schedules: Schedules, reach: int = 1
         hosts = set(games.filter(~pl.col("neutral_site").fill_null(False))["home_id"])
         listed = set(games.drop_nulls("home_venue_id")["home_id"]) | set(games.drop_nulls("away_venue_id")["away_id"])
         need -= listed - hosts
+        found |= {team: own for lg, team, own, first, last in FORMER_HOMES if lg == league and first <= season <= last}
+        need -= set(found)
         for step in range(1, reach + 1):
             for other in (season + step, season - step):
                 near = schedules.get(league, other) if need else None
@@ -573,9 +669,9 @@ def carried_homes(league: str, season: int, schedules: Schedules, reach: int = 1
     )
 
 
-def mlb_venues() -> pl.DataFrame:
-    """MLB's parks by StatsAPI venue id, in the columns ``team_game_locations`` reads."""
-    return pl.read_csv(MLB_VENUES, schema_overrides={"venue_id": pl.Int64, "elevation_m": pl.Float64})
+def own_venues(league: str) -> pl.DataFrame:
+    """The venues of a league in :data:`OWN_VENUES` by its own ids, in the columns ``team_game_locations`` reads."""
+    return pl.read_csv(OWN_VENUES[league], schema_overrides={"venue_id": pl.Int64, "elevation_m": pl.Float64})
 
 
 def build(league: str, season: int, schedules: Schedules, venues: pl.DataFrame) -> pl.DataFrame | None:
@@ -661,9 +757,13 @@ def main(argv: list[str] | None = None) -> int:
         seasons = args.season or ([now] if args.current else range(FIRST_SEASONS[league], now + 1))
         for season in seasons:
             try:
-                df = build(league, season, schedules, mlb_venues() if league == "mlb" else espn_venues)
-            except (AssetFetchError, ValueError) as exc:  # the other files still go out; the job ends red
-                print(f"::error::{league} {season}: {exc}", flush=True)
+                df = build(league, season, schedules, own_venues(league) if league in OWN_VENUES else espn_venues)
+            except (
+                SportsDataverseError,
+                LookupError,
+                ValueError,
+            ) as exc:  # the other files still go out; the job ends red
+                print(f"::error::{league} {season}: {exc!r}", flush=True)
                 failed += 1
                 continue
             if df is None:

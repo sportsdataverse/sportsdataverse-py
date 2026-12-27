@@ -111,6 +111,7 @@ __all__ = [
     "nba_stats_playergamelogs",
     "nba_stats_playergamestreakfinder",
     "nba_stats_playerindex",
+    "nba_stats_playernextngames",
     "nba_stats_playerprofilev2",
     "nba_stats_playervsplayer",
     "nba_stats_playoffpicture",
@@ -2911,6 +2912,7 @@ def nba_stats_leaguedashlineups(
     team_id_nullable: Optional[str] = "0",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -2919,7 +2921,7 @@ def nba_stats_leaguedashlineups(
     """League dash lineups.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashlineups``
-    Example URL: https://stats.nba.com/stats/leaguedashlineups?Conference=&DateFrom=&DateTo=&Division=&GameSegment=&GroupQuantity=5&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=0&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/leaguedashlineups?Conference=&DateFrom=&DateTo=&Division=&GameSegment=&GroupQuantity=5&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=0&VsConference=&VsDivision=&ISTRound=
 
     Args:
         conference_nullable: Conference query parameter.
@@ -2948,6 +2950,7 @@ def nba_stats_leaguedashlineups(
         team_id_nullable: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -2993,6 +2996,7 @@ def nba_stats_leaguedashlineups(
         "TeamID": team_id_nullable,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -3162,6 +3166,7 @@ def nba_stats_leaguedashplayerbiostats(
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
     weight_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -3170,7 +3175,7 @@ def nba_stats_leaguedashplayerbiostats(
     """League dash player bio stats.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashplayerbiostats``
-    Example URL: https://stats.nba.com/stats/leaguedashplayerbiostats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=&PlayerExperience=&PlayerPosition=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=
+    Example URL: https://stats.nba.com/stats/leaguedashplayerbiostats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=&PlayerExperience=&PlayerPosition=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=&ISTRound=
 
     Args:
         college_nullable: College query parameter.
@@ -3204,6 +3209,7 @@ def nba_stats_leaguedashplayerbiostats(
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
         weight_nullable: Weight query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -3254,6 +3260,7 @@ def nba_stats_leaguedashplayerbiostats(
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
         "Weight": weight_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -3307,6 +3314,7 @@ def nba_stats_leaguedashplayerclutch(
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
     weight_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -3315,7 +3323,7 @@ def nba_stats_leaguedashplayerclutch(
     """League dash player clutch.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashplayerclutch``
-    Example URL: https://stats.nba.com/stats/leaguedashplayerclutch?AheadBehind=Ahead+or+Behind&ClutchTime=Last+5+Minutes&College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&PointDiff=5&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=
+    Example URL: https://stats.nba.com/stats/leaguedashplayerclutch?AheadBehind=Ahead+or+Behind&ClutchTime=Last+5+Minutes&College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&PointDiff=5&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=&ISTRound=
 
     Args:
         ahead_behind: AheadBehind query parameter.
@@ -3356,6 +3364,7 @@ def nba_stats_leaguedashplayerclutch(
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
         weight_nullable: Weight query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -3413,6 +3422,7 @@ def nba_stats_leaguedashplayerclutch(
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
         "Weight": weight_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -3463,6 +3473,7 @@ def nba_stats_leaguedashplayerptshot(
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
     weight_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -3471,7 +3482,7 @@ def nba_stats_leaguedashplayerptshot(
     """League dash player PT shot.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashplayerptshot``
-    Example URL: https://stats.nba.com/stats/leaguedashplayerptshot?CloseDefDistRange=&College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&DribbleRange=&GameSegment=&GeneralRange=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TouchTimeRange=&VsConference=&VsDivision=&Weight=
+    Example URL: https://stats.nba.com/stats/leaguedashplayerptshot?CloseDefDistRange=&College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&DribbleRange=&GameSegment=&GeneralRange=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TouchTimeRange=&VsConference=&VsDivision=&Weight=&ISTRound=
 
     Args:
         close_def_dist_range_nullable: CloseDefDistRange query parameter.
@@ -3509,6 +3520,7 @@ def nba_stats_leaguedashplayerptshot(
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
         weight_nullable: Weight query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -3563,6 +3575,7 @@ def nba_stats_leaguedashplayerptshot(
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
         "Weight": weight_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -3614,6 +3627,7 @@ def nba_stats_leaguedashplayershotlocations(
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
     weight_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -3622,7 +3636,7 @@ def nba_stats_leaguedashplayershotlocations(
     """League dash player shot locations.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashplayershotlocations``
-    Example URL: https://stats.nba.com/stats/leaguedashplayershotlocations?College=&Conference=&Country=&DateFrom=&DateTo=&DistanceRange=By+Zone&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=
+    Example URL: https://stats.nba.com/stats/leaguedashplayershotlocations?College=&Conference=&Country=&DateFrom=&DateTo=&DistanceRange=By+Zone&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=&ISTRound=
 
     Args:
         college_nullable: College query parameter.
@@ -3661,6 +3675,7 @@ def nba_stats_leaguedashplayershotlocations(
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
         weight_nullable: Weight query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -3716,6 +3731,7 @@ def nba_stats_leaguedashplayershotlocations(
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
         "Weight": weight_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -3767,6 +3783,7 @@ def nba_stats_leaguedashplayerstats(
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
     weight_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -3775,7 +3792,7 @@ def nba_stats_leaguedashplayerstats(
     """League dash player stats.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashplayerstats``
-    Example URL: https://stats.nba.com/stats/leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=&VsConference=&VsDivision=&Weight=
+    Example URL: https://stats.nba.com/stats/leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=&VsConference=&VsDivision=&Weight=&ISTRound=
 
     Args:
         college_nullable: College query parameter.
@@ -3814,6 +3831,7 @@ def nba_stats_leaguedashplayerstats(
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
         weight_nullable: Weight query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -3869,6 +3887,7 @@ def nba_stats_leaguedashplayerstats(
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
         "Weight": weight_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -3915,6 +3934,7 @@ def nba_stats_leaguedashptdefend(
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
     weight_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -3923,7 +3943,7 @@ def nba_stats_leaguedashptdefend(
     """League dash PT defend.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashptdefend``
-    Example URL: https://stats.nba.com/stats/leaguedashptdefend?College=&Conference=&Country=&DateFrom=&DateTo=&DefenseCategory=Overall&Division=&DraftPick=&DraftYear=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=&PlayerExperience=&PlayerID=&PlayerPosition=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=
+    Example URL: https://stats.nba.com/stats/leaguedashptdefend?College=&Conference=&Country=&DateFrom=&DateTo=&DefenseCategory=Overall&Division=&DraftPick=&DraftYear=&GameSegment=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=&PlayerExperience=&PlayerID=&PlayerPosition=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=&ISTRound=
 
     Args:
         college_nullable: College query parameter.
@@ -3957,6 +3977,7 @@ def nba_stats_leaguedashptdefend(
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
         weight_nullable: Weight query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -4007,6 +4028,7 @@ def nba_stats_leaguedashptdefend(
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
         "Weight": weight_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -4052,6 +4074,7 @@ def nba_stats_leaguedashptstats(
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
     weight_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -4060,7 +4083,7 @@ def nba_stats_leaguedashptstats(
     """League dash PT stats.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashptstats``
-    Example URL: https://stats.nba.com/stats/leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=PerGame&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType=Drives&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=
+    Example URL: https://stats.nba.com/stats/leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=PerGame&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType=Drives&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=&ISTRound=
 
     Args:
         college_nullable: College query parameter.
@@ -4093,6 +4116,7 @@ def nba_stats_leaguedashptstats(
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
         weight_nullable: Weight query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -4142,6 +4166,7 @@ def nba_stats_leaguedashptstats(
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
         "Weight": weight_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -4178,6 +4203,7 @@ def nba_stats_leaguedashptteamdefend(
     team_id_nullable: Optional[str] = "0",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -4186,7 +4212,7 @@ def nba_stats_leaguedashptteamdefend(
     """League dash PT team defend.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashptteamdefend``
-    Example URL: https://stats.nba.com/stats/leaguedashptteamdefend?Conference=&DateFrom=&DateTo=&DefenseCategory=Overall&Division=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=PerGame&Period=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/leaguedashptteamdefend?Conference=&DateFrom=&DateTo=&DefenseCategory=Overall&Division=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=PerGame&Period=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&ISTRound=
 
     Args:
         conference_nullable: Conference query parameter.
@@ -4210,6 +4236,7 @@ def nba_stats_leaguedashptteamdefend(
         team_id_nullable: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -4250,6 +4277,7 @@ def nba_stats_leaguedashptteamdefend(
         "TeamID": team_id_nullable,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -4297,6 +4325,7 @@ def nba_stats_leaguedashteamclutch(
     team_id_nullable: Optional[str] = "0",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -4305,7 +4334,7 @@ def nba_stats_leaguedashteamclutch(
     """League dash team clutch.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashteamclutch``
-    Example URL: https://stats.nba.com/stats/leaguedashteamclutch?AheadBehind=Ahead+or+Behind&ClutchTime=Last+5+Minutes&Conference=&DateFrom=&DateTo=&Division=&GameScope=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&PointDiff=5&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/leaguedashteamclutch?AheadBehind=Ahead+or+Behind&ClutchTime=Last+5+Minutes&Conference=&DateFrom=&DateTo=&Division=&GameScope=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&PointDiff=5&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=&ISTRound=
 
     Args:
         ahead_behind: AheadBehind query parameter.
@@ -4340,6 +4369,7 @@ def nba_stats_leaguedashteamclutch(
         team_id_nullable: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -4391,6 +4421,7 @@ def nba_stats_leaguedashteamclutch(
         "TeamID": team_id_nullable,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -4432,6 +4463,7 @@ def nba_stats_leaguedashteamptshot(
     touch_time_range_nullable: Optional[str] = "",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -4440,7 +4472,7 @@ def nba_stats_leaguedashteamptshot(
     """League dash team PT shot.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashteamptshot``
-    Example URL: https://stats.nba.com/stats/leaguedashteamptshot?CloseDefDistRange=&Conference=&DateFrom=&DateTo=&Division=&DribbleRange=&GameSegment=&GeneralRange=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=0&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=0&TouchTimeRange=&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/leaguedashteamptshot?CloseDefDistRange=&Conference=&DateFrom=&DateTo=&Division=&DribbleRange=&GameSegment=&GeneralRange=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=0&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=0&TouchTimeRange=&VsConference=&VsDivision=&ISTRound=
 
     Args:
         close_def_dist_range_nullable: CloseDefDistRange query parameter.
@@ -4469,6 +4501,7 @@ def nba_stats_leaguedashteamptshot(
         touch_time_range_nullable: TouchTimeRange query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -4514,6 +4547,7 @@ def nba_stats_leaguedashteamptshot(
         "TouchTimeRange": touch_time_range_nullable,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -4559,6 +4593,7 @@ def nba_stats_leaguedashteamshotlocations(
     team_id_nullable: Optional[str] = "0",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -4567,7 +4602,7 @@ def nba_stats_leaguedashteamshotlocations(
     """League dash team shot locations.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashteamshotlocations``
-    Example URL: https://stats.nba.com/stats/leaguedashteamshotlocations?Conference=&DateFrom=&DateTo=&DistanceRange=By+Zone&Division=&GameScope=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/leaguedashteamshotlocations?Conference=&DateFrom=&DateTo=&DistanceRange=By+Zone&Division=&GameScope=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&VsConference=&VsDivision=&ISTRound=
 
     Args:
         conference_nullable: Conference query parameter.
@@ -4600,6 +4635,7 @@ def nba_stats_leaguedashteamshotlocations(
         team_id_nullable: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -4649,6 +4685,7 @@ def nba_stats_leaguedashteamshotlocations(
         "TeamID": team_id_nullable,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -4694,6 +4731,7 @@ def nba_stats_leaguedashteamstats(
     two_way_nullable: Optional[str] = "",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -4702,7 +4740,7 @@ def nba_stats_leaguedashteamstats(
     """League dash team stats.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguedashteamstats``
-    Example URL: https://stats.nba.com/stats/leaguedashteamstats?Conference=&DateFrom=&DateTo=&Division=&GameScope=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/leaguedashteamstats?Conference=&DateFrom=&DateTo=&Division=&GameScope=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=&VsConference=&VsDivision=&ISTRound=
 
     Args:
         conference_nullable: Conference query parameter.
@@ -4735,6 +4773,7 @@ def nba_stats_leaguedashteamstats(
         two_way_nullable: TwoWay query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -4784,6 +4823,7 @@ def nba_stats_leaguedashteamstats(
         "TwoWay": two_way_nullable,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -5205,6 +5245,7 @@ def nba_stats_leaguehustlestatsplayer(
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
     weight_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -5213,7 +5254,7 @@ def nba_stats_leaguehustlestatsplayer(
     """League hustle stats player.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguehustlestatsplayer``
-    Example URL: https://stats.nba.com/stats/leaguehustlestatsplayer?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&Height=&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&PlayerExperience=&PlayerPosition=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&Weight=
+    Example URL: https://stats.nba.com/stats/leaguehustlestatsplayer?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&Height=&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&PlayerExperience=&PlayerPosition=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&Weight=&ISTRound=
 
     Args:
         college_nullable: College query parameter.
@@ -5241,6 +5282,7 @@ def nba_stats_leaguehustlestatsplayer(
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
         weight_nullable: Weight query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -5285,6 +5327,7 @@ def nba_stats_leaguehustlestatsplayer(
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
         "Weight": weight_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -5325,6 +5368,7 @@ def nba_stats_leaguehustlestatsteam(
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
     weight_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -5333,7 +5377,7 @@ def nba_stats_leaguehustlestatsteam(
     """League hustle stats team.
 
     Endpoint: ``GET https://stats.nba.com/stats/leaguehustlestatsteam``
-    Example URL: https://stats.nba.com/stats/leaguehustlestatsteam?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&Height=&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&PlayerExperience=&PlayerPosition=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&Weight=
+    Example URL: https://stats.nba.com/stats/leaguehustlestatsteam?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&Height=&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&PlayerExperience=&PlayerPosition=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&Weight=&ISTRound=
 
     Args:
         college_nullable: College query parameter.
@@ -5361,6 +5405,7 @@ def nba_stats_leaguehustlestatsteam(
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
         weight_nullable: Weight query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -5405,6 +5450,7 @@ def nba_stats_leaguehustlestatsteam(
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
         "Weight": weight_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -5633,6 +5679,7 @@ def nba_stats_leagueplayerondetails(
     team_id: Optional[str] = "1610612749",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -5641,7 +5688,7 @@ def nba_stats_leagueplayerondetails(
     """League player on details.
 
     Endpoint: ``GET https://stats.nba.com/stats/leagueplayerondetails``
-    Example URL: https://stats.nba.com/stats/leagueplayerondetails?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/leagueplayerondetails?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -5665,6 +5712,7 @@ def nba_stats_leagueplayerondetails(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -5705,6 +5753,7 @@ def nba_stats_leagueplayerondetails(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -6615,6 +6664,7 @@ def nba_stats_playerdashboardbygeneralsplits(
     shot_clock_range_nullable: Optional[str] = "",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -6623,7 +6673,7 @@ def nba_stats_playerdashboardbygeneralsplits(
     """Player dashboard by general splits.
 
     Endpoint: ``GET https://stats.nba.com/stats/playerdashboardbygeneralsplits``
-    Example URL: https://stats.nba.com/stats/playerdashboardbygeneralsplits?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerID=2544&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/playerdashboardbygeneralsplits?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerID=2544&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -6649,6 +6699,7 @@ def nba_stats_playerdashboardbygeneralsplits(
         shot_clock_range_nullable: ShotClockRange query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -6692,6 +6743,7 @@ def nba_stats_playerdashboardbygeneralsplits(
         "ShotClockRange": shot_clock_range_nullable,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -6841,6 +6893,7 @@ def nba_stats_playerdashboardbyopponent(
     shot_clock_range: Optional[str] = "",
     vs_conference: Optional[str] = "",
     vs_division: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -6849,7 +6902,7 @@ def nba_stats_playerdashboardbyopponent(
     """Player dashboard by opponent.
 
     Endpoint: ``GET https://stats.nba.com/stats/playerdashboardbyopponent``
-    Example URL: https://stats.nba.com/stats/playerdashboardbyopponent?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerID=2544&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/playerdashboardbyopponent?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerID=2544&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from: DateFrom query parameter.
@@ -6875,6 +6928,7 @@ def nba_stats_playerdashboardbyopponent(
         shot_clock_range: ShotClockRange query parameter.
         vs_conference: VsConference query parameter.
         vs_division: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -6918,6 +6972,7 @@ def nba_stats_playerdashboardbyopponent(
         "ShotClockRange": shot_clock_range,
         "VsConference": vs_conference,
         "VsDivision": vs_division,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -6954,6 +7009,7 @@ def nba_stats_playerdashboardbyshootingsplits(
     shot_clock_range_nullable: Optional[str] = "",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -6962,7 +7018,7 @@ def nba_stats_playerdashboardbyshootingsplits(
     """Player dashboard by shooting splits.
 
     Endpoint: ``GET https://stats.nba.com/stats/playerdashboardbyshootingsplits``
-    Example URL: https://stats.nba.com/stats/playerdashboardbyshootingsplits?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerID=2544&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/playerdashboardbyshootingsplits?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlayerID=2544&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -6988,6 +7044,7 @@ def nba_stats_playerdashboardbyshootingsplits(
         shot_clock_range_nullable: ShotClockRange query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -7031,6 +7088,7 @@ def nba_stats_playerdashboardbyshootingsplits(
         "ShotClockRange": shot_clock_range_nullable,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -7286,6 +7344,7 @@ def nba_stats_playerdashptpass(
     team_id: Optional[str] = "0",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -7294,7 +7353,7 @@ def nba_stats_playerdashptpass(
     """Player dash PT pass.
 
     Endpoint: ``GET https://stats.nba.com/stats/playerdashptpass``
-    Example URL: https://stats.nba.com/stats/playerdashptpass?DateFrom=&DateTo=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&PlayerID=2544&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/playerdashptpass?DateFrom=&DateTo=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&PlayerID=2544&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -7313,6 +7372,7 @@ def nba_stats_playerdashptpass(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -7349,6 +7409,7 @@ def nba_stats_playerdashptpass(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -7380,6 +7441,7 @@ def nba_stats_playerdashptreb(
     team_id: Optional[str] = "0",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -7388,7 +7450,7 @@ def nba_stats_playerdashptreb(
     """Player dash PT reb.
 
     Endpoint: ``GET https://stats.nba.com/stats/playerdashptreb``
-    Example URL: https://stats.nba.com/stats/playerdashptreb?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&Period=0&PlayerID=2544&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/playerdashptreb?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&Period=0&PlayerID=2544&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -7409,6 +7471,7 @@ def nba_stats_playerdashptreb(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -7447,6 +7510,7 @@ def nba_stats_playerdashptreb(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -7577,6 +7641,7 @@ def nba_stats_playerdashptshots(
     team_id: Optional[str] = "1610612747",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -7585,7 +7650,7 @@ def nba_stats_playerdashptshots(
     """Player dash PT shots.
 
     Endpoint: ``GET https://stats.nba.com/stats/playerdashptshots``
-    Example URL: https://stats.nba.com/stats/playerdashptshots?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&Period=0&PlayerID=2544&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612747&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/playerdashptshots?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&Period=0&PlayerID=2544&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612747&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -7606,6 +7671,7 @@ def nba_stats_playerdashptshots(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -7644,6 +7710,7 @@ def nba_stats_playerdashptshots(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -7922,6 +7989,7 @@ def nba_stats_playergamelogs(
     team_id_nullable: Optional[str] = "0",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -7930,7 +7998,7 @@ def nba_stats_playergamelogs(
     """Player game logs.
 
     Endpoint: ``GET https://stats.nba.com/stats/playergamelogs``
-    Example URL: https://stats.nba.com/stats/playergamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/playergamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -7941,7 +8009,7 @@ def nba_stats_playergamelogs(
         location_nullable: Location query parameter.
         measure_type_player_game_logs_nullable: MeasureType query parameter.
         month_nullable: Month query parameter.
-        oppteamid: OppTeamID query parameter.
+        oppteamid: OpponentTeamID query parameter.
         outcome_nullable: Outcome query parameter.
         po_round_nullable: PORound query parameter.
         per_mode_simple_nullable: PerMode query parameter.
@@ -7954,6 +8022,7 @@ def nba_stats_playergamelogs(
         team_id_nullable: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -7981,7 +8050,7 @@ def nba_stats_playergamelogs(
         "Location": location_nullable,
         "MeasureType": measure_type_player_game_logs_nullable,
         "Month": month_nullable,
-        "OppTeamID": oppteamid,
+        "OpponentTeamID": oppteamid,
         "Outcome": outcome_nullable,
         "PORound": po_round_nullable,
         "PerMode": per_mode_simple_nullable,
@@ -7994,6 +8063,7 @@ def nba_stats_playergamelogs(
         "TeamID": team_id_nullable,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -8400,6 +8470,66 @@ def nba_stats_playerindex(
     if return_parsed:
         return parse_nba_stats_result_sets(
             raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/playerindex"
+        )
+    return raw
+
+
+def nba_stats_playernextngames(
+    league_id: Optional[str] = "00",
+    number_of_games: Optional[str] = "2147483647",
+    player_id: Optional[str] = "1628378",
+    season_all: Optional[str] = None,
+    season_type_all_star: Optional[str] = "Regular Season",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Playernextngames.
+
+    Endpoint: ``GET https://stats.nba.com/stats/playernextngames``
+    Example URL: https://stats.nba.com/stats/playernextngames?LeagueID=00&NumberOfGames=2147483647&PlayerID=1628378&Season=2026-27&SeasonType=Regular+Season
+
+    Args:
+        league_id: LeagueID query parameter.
+        number_of_games: NumberOfGames query parameter.
+        player_id: PlayerID query parameter.
+        season_all: Season label, e.g. ``2026-27``. Defaults at call time to the season still to be played: the new one from August. A finished season answers no rows.
+        season_type_all_star: Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA).
+        return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        ImportError: ``curl_cffi`` is not installed -- stats.nba.com / stats.wnba.com block plain ``requests``, so the transport needs it (``pip install curl_cffi`` or ``sportsdataverse[all]``).
+
+    Example:
+        Quick start::
+
+            nba_stats_playernextngames(league_id='00', season_all='2026-27')
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "LeagueID": league_id,
+        "NumberOfGames": number_of_games,
+        "PlayerID": player_id,
+        "Season": season_latest_with_data(season_all),
+        "SeasonType": season_type_all_star,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://stats.nba.com/stats/playernextngames",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/playernextngames"
         )
     return raw
 
@@ -8855,6 +8985,7 @@ def nba_stats_shotchartdetail(
     team_id: Optional[str] = "0",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -8863,7 +8994,7 @@ def nba_stats_shotchartdetail(
     """Shot chart detail.
 
     Endpoint: ``GET https://stats.nba.com/stats/shotchartdetail``
-    Example URL: https://stats.nba.com/stats/shotchartdetail?ContextMeasure=FGA&DateFrom=&DateTo=&GameID=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&Period=0&PlayerID=202696&PlayerPosition=&RookieYear=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/shotchartdetail?ContextMeasure=FGA&DateFrom=&DateTo=&GameID=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&Period=0&PlayerID=202696&PlayerPosition=&RookieYear=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&ISTRound=
 
     Args:
         ahead_behind_nullable: AheadBehind query parameter.
@@ -8897,6 +9028,7 @@ def nba_stats_shotchartdetail(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -8948,6 +9080,7 @@ def nba_stats_shotchartdetail(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -9270,6 +9403,7 @@ def nba_stats_teamdashboardbyclutch(
     team_id: Optional[str] = "1610612749",
     vs_conference: Optional[str] = "",
     vs_division: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -9278,7 +9412,7 @@ def nba_stats_teamdashboardbyclutch(
     """Team dashboard by clutch.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashboardbyclutch``
-    Example URL: https://stats.nba.com/stats/teamdashboardbyclutch?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashboardbyclutch?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from: DateFrom query parameter.
@@ -9304,6 +9438,7 @@ def nba_stats_teamdashboardbyclutch(
         team_id: TeamID query parameter.
         vs_conference: VsConference query parameter.
         vs_division: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -9347,6 +9482,7 @@ def nba_stats_teamdashboardbyclutch(
         "TeamID": team_id,
         "VsConference": vs_conference,
         "VsDivision": vs_division,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -9383,6 +9519,7 @@ def nba_stats_teamdashboardbygamesplits(
     team_id: Optional[str] = "1610612749",
     vs_conference: Optional[str] = "",
     vs_division: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -9391,7 +9528,7 @@ def nba_stats_teamdashboardbygamesplits(
     """Team dashboard by game splits.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashboardbygamesplits``
-    Example URL: https://stats.nba.com/stats/teamdashboardbygamesplits?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashboardbygamesplits?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from: DateFrom query parameter.
@@ -9417,6 +9554,7 @@ def nba_stats_teamdashboardbygamesplits(
         team_id: TeamID query parameter.
         vs_conference: VsConference query parameter.
         vs_division: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -9460,6 +9598,7 @@ def nba_stats_teamdashboardbygamesplits(
         "TeamID": team_id,
         "VsConference": vs_conference,
         "VsDivision": vs_division,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -9496,6 +9635,7 @@ def nba_stats_teamdashboardbygeneralsplits(
     team_id: Optional[str] = "1610612749",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -9504,7 +9644,7 @@ def nba_stats_teamdashboardbygeneralsplits(
     """Team dashboard by general splits.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashboardbygeneralsplits``
-    Example URL: https://stats.nba.com/stats/teamdashboardbygeneralsplits?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashboardbygeneralsplits?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -9530,6 +9670,7 @@ def nba_stats_teamdashboardbygeneralsplits(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -9573,6 +9714,7 @@ def nba_stats_teamdashboardbygeneralsplits(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -9609,6 +9751,7 @@ def nba_stats_teamdashboardbylastngames(
     team_id: Optional[str] = "1610612749",
     vs_conference: Optional[str] = "",
     vs_division: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -9617,7 +9760,7 @@ def nba_stats_teamdashboardbylastngames(
     """Team dashboard by last n games.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashboardbylastngames``
-    Example URL: https://stats.nba.com/stats/teamdashboardbylastngames?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashboardbylastngames?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from: DateFrom query parameter.
@@ -9643,6 +9786,7 @@ def nba_stats_teamdashboardbylastngames(
         team_id: TeamID query parameter.
         vs_conference: VsConference query parameter.
         vs_division: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -9686,6 +9830,7 @@ def nba_stats_teamdashboardbylastngames(
         "TeamID": team_id,
         "VsConference": vs_conference,
         "VsDivision": vs_division,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -9722,6 +9867,7 @@ def nba_stats_teamdashboardbyopponent(
     team_id: Optional[str] = "1610612749",
     vs_conference: Optional[str] = "",
     vs_division: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -9730,7 +9876,7 @@ def nba_stats_teamdashboardbyopponent(
     """Team dashboard by opponent.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashboardbyopponent``
-    Example URL: https://stats.nba.com/stats/teamdashboardbyopponent?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashboardbyopponent?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from: DateFrom query parameter.
@@ -9756,6 +9902,7 @@ def nba_stats_teamdashboardbyopponent(
         team_id: TeamID query parameter.
         vs_conference: VsConference query parameter.
         vs_division: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -9799,6 +9946,7 @@ def nba_stats_teamdashboardbyopponent(
         "TeamID": team_id,
         "VsConference": vs_conference,
         "VsDivision": vs_division,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -9835,6 +9983,7 @@ def nba_stats_teamdashboardbyshootingsplits(
     team_id: Optional[str] = "1610612749",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -9843,7 +9992,7 @@ def nba_stats_teamdashboardbyshootingsplits(
     """Team dashboard by shooting splits.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashboardbyshootingsplits``
-    Example URL: https://stats.nba.com/stats/teamdashboardbyshootingsplits?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashboardbyshootingsplits?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -9869,6 +10018,7 @@ def nba_stats_teamdashboardbyshootingsplits(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -9912,6 +10062,7 @@ def nba_stats_teamdashboardbyshootingsplits(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -9948,6 +10099,7 @@ def nba_stats_teamdashboardbyteamperformance(
     team_id: Optional[str] = "1610612749",
     vs_conference: Optional[str] = "",
     vs_division: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -9956,7 +10108,7 @@ def nba_stats_teamdashboardbyteamperformance(
     """Team dashboard by team performance.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashboardbyteamperformance``
-    Example URL: https://stats.nba.com/stats/teamdashboardbyteamperformance?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashboardbyteamperformance?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from: DateFrom query parameter.
@@ -9982,6 +10134,7 @@ def nba_stats_teamdashboardbyteamperformance(
         team_id: TeamID query parameter.
         vs_conference: VsConference query parameter.
         vs_division: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -10025,6 +10178,7 @@ def nba_stats_teamdashboardbyteamperformance(
         "TeamID": team_id,
         "VsConference": vs_conference,
         "VsDivision": vs_division,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -10061,6 +10215,7 @@ def nba_stats_teamdashboardbyyearoveryear(
     team_id: Optional[str] = "1610612749",
     vs_conference: Optional[str] = "",
     vs_division: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -10069,7 +10224,7 @@ def nba_stats_teamdashboardbyyearoveryear(
     """Team dashboard by year over year.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashboardbyyearoveryear``
-    Example URL: https://stats.nba.com/stats/teamdashboardbyyearoveryear?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashboardbyyearoveryear?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from: DateFrom query parameter.
@@ -10095,6 +10250,7 @@ def nba_stats_teamdashboardbyyearoveryear(
         team_id: TeamID query parameter.
         vs_conference: VsConference query parameter.
         vs_division: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -10138,6 +10294,7 @@ def nba_stats_teamdashboardbyyearoveryear(
         "TeamID": team_id,
         "VsConference": vs_conference,
         "VsDivision": vs_division,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -10176,6 +10333,7 @@ def nba_stats_teamdashlineups(
     team_id: Optional[str] = "1610612749",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -10184,7 +10342,7 @@ def nba_stats_teamdashlineups(
     """Team dash lineups.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashlineups``
-    Example URL: https://stats.nba.com/stats/teamdashlineups?DateFrom=&DateTo=&GameID=&GameSegment=&GroupQuantity=5&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashlineups?DateFrom=&DateTo=&GameID=&GameSegment=&GroupQuantity=5&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -10212,6 +10370,7 @@ def nba_stats_teamdashlineups(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -10257,6 +10416,7 @@ def nba_stats_teamdashlineups(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -10285,6 +10445,7 @@ def nba_stats_teamdashptpass(
     team_id: Optional[str] = "1610612749",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -10293,7 +10454,7 @@ def nba_stats_teamdashptpass(
     """Team dash PT pass.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashptpass``
-    Example URL: https://stats.nba.com/stats/teamdashptpass?DateFrom=&DateTo=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashptpass?DateFrom=&DateTo=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -10311,6 +10472,7 @@ def nba_stats_teamdashptpass(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -10346,6 +10508,7 @@ def nba_stats_teamdashptpass(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -10376,6 +10539,7 @@ def nba_stats_teamdashptreb(
     team_id: Optional[str] = "1610612749",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -10384,7 +10548,7 @@ def nba_stats_teamdashptreb(
     """Team dash PT reb.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashptreb``
-    Example URL: https://stats.nba.com/stats/teamdashptreb?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&Period=0&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashptreb?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&Period=0&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -10404,6 +10568,7 @@ def nba_stats_teamdashptreb(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -10441,6 +10606,7 @@ def nba_stats_teamdashptreb(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -10471,6 +10637,7 @@ def nba_stats_teamdashptshots(
     team_id: Optional[str] = "1610612749",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -10479,7 +10646,7 @@ def nba_stats_teamdashptshots(
     """Team dash PT shots.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamdashptshots``
-    Example URL: https://stats.nba.com/stats/teamdashptshots?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&Period=0&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamdashptshots?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PerMode=Totals&Period=0&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -10499,6 +10666,7 @@ def nba_stats_teamdashptshots(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -10536,6 +10704,7 @@ def nba_stats_teamdashptshots(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -10734,6 +10903,7 @@ def nba_stats_teamgamelogs(
     team_id_nullable: Optional[str] = "0",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -10742,7 +10912,7 @@ def nba_stats_teamgamelogs(
     """Team game logs.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamgamelogs``
-    Example URL: https://stats.nba.com/stats/teamgamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OppTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamgamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -10753,7 +10923,7 @@ def nba_stats_teamgamelogs(
         location_nullable: Location query parameter.
         measure_type_player_game_logs_nullable: MeasureType query parameter.
         month_nullable: Month query parameter.
-        opp_team_id_nullable: OppTeamID query parameter.
+        opp_team_id_nullable: OpponentTeamID query parameter.
         outcome_nullable: Outcome query parameter.
         po_round_nullable: PORound query parameter.
         per_mode_simple_nullable: PerMode query parameter.
@@ -10766,6 +10936,7 @@ def nba_stats_teamgamelogs(
         team_id_nullable: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -10793,7 +10964,7 @@ def nba_stats_teamgamelogs(
         "Location": location_nullable,
         "MeasureType": measure_type_player_game_logs_nullable,
         "Month": month_nullable,
-        "OppTeamID": opp_team_id_nullable,
+        "OpponentTeamID": opp_team_id_nullable,
         "Outcome": outcome_nullable,
         "PORound": po_round_nullable,
         "PerMode": per_mode_simple_nullable,
@@ -10806,6 +10977,7 @@ def nba_stats_teamgamelogs(
         "TeamID": team_id_nullable,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -10900,6 +11072,7 @@ def nba_stats_teamplayerdashboard(
     team_id: Optional[str] = "1610612749",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -10908,7 +11081,7 @@ def nba_stats_teamplayerdashboard(
     """Team player dashboard.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamplayerdashboard``
-    Example URL: https://stats.nba.com/stats/teamplayerdashboard?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamplayerdashboard?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&ShotClockRange=&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -10934,6 +11107,7 @@ def nba_stats_teamplayerdashboard(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -10977,6 +11151,7 @@ def nba_stats_teamplayerdashboard(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -11011,6 +11186,7 @@ def nba_stats_teamplayeronoffdetails(
     team_id: Optional[str] = "1610612749",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -11019,7 +11195,7 @@ def nba_stats_teamplayeronoffdetails(
     """Team player on off details.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamplayeronoffdetails``
-    Example URL: https://stats.nba.com/stats/teamplayeronoffdetails?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamplayeronoffdetails?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -11043,6 +11219,7 @@ def nba_stats_teamplayeronoffdetails(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -11084,6 +11261,7 @@ def nba_stats_teamplayeronoffdetails(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -11118,6 +11296,7 @@ def nba_stats_teamplayeronoffsummary(
     team_id: Optional[str] = "1610612749",
     vs_conference_nullable: Optional[str] = "",
     vs_division_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -11126,7 +11305,7 @@ def nba_stats_teamplayeronoffsummary(
     """Team player on off summary.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamplayeronoffsummary``
-    Example URL: https://stats.nba.com/stats/teamplayeronoffsummary?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamplayeronoffsummary?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PaceAdjust=N&PerMode=Totals&Period=0&PlusMinus=N&Rank=N&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=1610612749&VsConference=&VsDivision=&ISTRound=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -11150,6 +11329,7 @@ def nba_stats_teamplayeronoffsummary(
         team_id: TeamID query parameter.
         vs_conference_nullable: VsConference query parameter.
         vs_division_nullable: VsDivision query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -11191,6 +11371,7 @@ def nba_stats_teamplayeronoffsummary(
         "TeamID": team_id,
         "VsConference": vs_conference_nullable,
         "VsDivision": vs_division_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -11404,6 +11585,7 @@ def nba_stats_videodetailsasset(
     context_filter_nullable: Optional[str] = "",
     clutch_time_nullable: Optional[str] = "",
     ahead_behind_nullable: Optional[str] = "",
+    ist_round_nullable: Optional[str] = "",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -11412,7 +11594,7 @@ def nba_stats_videodetailsasset(
     """Video details asset.
 
     Endpoint: ``GET https://stats.nba.com/stats/videodetailsasset``
-    Example URL: https://stats.nba.com/stats/videodetailsasset?ContextMeasure=FGA&LastNGames=0&Month=0&OpponentTeamID=0&Period=0&PlayerID=2544&Season=2024-25&SeasonType=Regular+Season&TeamID=1610612747&VsDivision=&VsConference=&StartRange=&StartPeriod=&SeasonSegment=&RookieYear=&RangeType=&Position=&PointDiff=&Outcome=&Location=&LeagueID=00&GameSegment=&GameID=&EndRange=&EndPeriod=&DateTo=&DateFrom=&ContextFilter=&ClutchTime=&AheadBehind=
+    Example URL: https://stats.nba.com/stats/videodetailsasset?ContextMeasure=FGA&LastNGames=0&Month=0&OpponentTeamID=0&Period=0&PlayerID=2544&Season=2024-25&SeasonType=Regular+Season&TeamID=1610612747&VsDivision=&VsConference=&StartRange=&StartPeriod=&SeasonSegment=&RookieYear=&RangeType=&Position=&PointDiff=&Outcome=&Location=&LeagueID=00&GameSegment=&GameID=&EndRange=&EndPeriod=&DateTo=&DateFrom=&ContextFilter=&ClutchTime=&AheadBehind=&ISTRound=
 
     Args:
         context_measure_detailed: ContextMeasure query parameter.
@@ -11445,6 +11627,7 @@ def nba_stats_videodetailsasset(
         context_filter_nullable: ContextFilter query parameter.
         clutch_time_nullable: ClutchTime query parameter.
         ahead_behind_nullable: AheadBehind query parameter.
+        ist_round_nullable: NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -11495,6 +11678,7 @@ def nba_stats_videodetailsasset(
         "ContextFilter": context_filter_nullable,
         "ClutchTime": clutch_time_nullable,
         "AheadBehind": ahead_behind_nullable,
+        "ISTRound": ist_round_nullable,
     }
     _params.update(_caller_params)
     raw = _get(

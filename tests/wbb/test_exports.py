@@ -25,6 +25,7 @@ def test_wbb_exposes_only_declared_imports():
                 "sportsdataverse.wbb.wbb_espn_ext",
                 "sportsdataverse.wbb.wbb_fox_ext",
                 "sportsdataverse.wbb.wbb_loaders",
+                "sportsdataverse.wbb.wbb_yahoo_ext",
             }
             assert set(provider.__all__) <= names
         else:
@@ -38,6 +39,7 @@ def test_wbb_aliases_and_flat_package_bindings():
         "espn_wbb_scoreboard",
         "espn_wbb_schedule",
         "espn_wbb_game_rosters",
+        "wbb_adjusted_breakdowns",
         "wbb_adjustment_ledger",
         "wbb_teams",
         "project_bracket",

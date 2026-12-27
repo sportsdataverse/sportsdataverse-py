@@ -10,10 +10,10 @@ docstring:
   - '``website_id`` picks the league site (12 LNB France, 14 LNBP Mexico, 3 NBL1 Australia,
     13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro); one site carries many
     competitions. Seasons are END years (``season=2026``): the site''s own year is
-    the START year on LNB and the calendar year elsewhere, and a year can hold several
-    competitions, so pair ``season`` with ``competition_id`` (see ``atrium_seasons``)
-    or pass ``season_id`` directly. ``atrium_end_year(website_id, year)`` maps a site''s
-    own year to that END year.'
+    the START year on LNB and Montenegro and the calendar year elsewhere, and a year
+    can hold several competitions, so pair ``season`` with ``competition_id`` (see
+    ``atrium_seasons``) or pass ``season_id`` directly. ``atrium_end_year(website_id,
+    year)`` maps a site''s own year to that END year.'
   - 'Columns are configured per site: a statistic one site omits is null. The player
     and team ids are shared across sites; the player stat tables carry names only,
     so ``person_id`` there is decoded from the widget link beside each name.'
@@ -38,10 +38,10 @@ endpoints:
 - example_args:
     website_id: 14
   extra_params:
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -111,10 +111,10 @@ endpoints:
 - example_args:
     website_id: 14
   extra_params:
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -328,10 +328,10 @@ endpoints:
 - example_args:
     website_id: 14
   extra_params:
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -372,10 +372,10 @@ endpoints:
 - example_args:
     website_id: 12
   extra_params:
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -410,10 +410,10 @@ endpoints:
 - example_args:
     website_id: 12
   extra_params:
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -454,10 +454,10 @@ endpoints:
     query_key: entityId
     required: true
     type: str
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -492,10 +492,10 @@ endpoints:
 - example_args:
     website_id: 12
   extra_params:
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -541,10 +541,10 @@ endpoints:
     query_key: personId
     required: true
     type: str
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -585,10 +585,10 @@ endpoints:
     query_key: personId
     required: true
     type: str
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -629,10 +629,10 @@ endpoints:
     query_key: personId
     required: true
     type: str
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -670,10 +670,10 @@ endpoints:
 - example_args:
     website_id: 12
   extra_params:
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -712,10 +712,10 @@ endpoints:
 - example_args:
     website_id: 12
   extra_params:
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int
@@ -751,10 +751,10 @@ endpoints:
 - example_args:
     website_id: 12
   extra_params:
-  - description: Season END year (2026 = 2025-26 on LNB, site 12, whose own year is
-      the START year; the calendar year on the other sites). Needs competition_id
-      when several competitions share that year (see atrium_seasons). Omit season
-      and season_id for the site's default season.
+  - description: Season END year (2026 = 2025-26 on LNB and Montenegro, sites 12 and
+      326, whose own year is the START year; the calendar year on the other sites).
+      Needs competition_id when several competitions share that year (see atrium_seasons).
+      Omit season and season_id for the site's default season.
     name: season
     query_key: season
     type: int

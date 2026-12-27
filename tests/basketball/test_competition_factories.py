@@ -28,6 +28,7 @@ from sportsdataverse.basketball.fiba_hub import fiba_gamepage, fiba_gdap
 from sportsdataverse.basketball.fiba_hub import fiba_runtime as fiba_wire
 from sportsdataverse.basketball.genius import genius as genius_api
 from sportsdataverse.basketball.genius import genius_competitions_runtime as genius_rt
+from sportsdataverse.basketball.genius import genius_parsers
 from sportsdataverse.basketball.genius import genius_runtime as genius_wire
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -51,8 +52,23 @@ FIBA_WOMEN = {"womens_world_cup", "olympics_women", "euroleague_women", "womens_
 GENIUS_ORGS = {
     "wbbl": ("WBBL", "women"), "slb": ("SLB", "men"), "bal": ("BAL", "men"), "nznbl": ("NZNBL", "men"),
     "esake": ("ESAKE", "men"), "lfb": ("FFBB", "women"), "lnbm": ("FRB", "men"), "lub": ("FUBB", "men"),
+    "mpbl": ("MPBL", "men"), "ibl": ("IBL", "men"), "sbl_herr": ("SBF", "men"), "sbl_dam": ("SBF", "women"),
+    "urvalsdeild": ("KKI", "men"),
 }  # fmt: skip
 GENIUS_LIVE_ORGS = {**{k: org for k, (org, _g) in GENIUS_ORGS.items()}, "nznbl": "NZN"}
+# The one competition of each season, from the full choosers and schedules of MPBL, IBL, SBF and KKI (2026-12-27).
+# Season = the END year of the games' dates, e.g. MPBL 40730 ("2025-2026") ran 2025-03-08 to 2025-12-16, IBL 25806
+# ("IBL Pertamax 2020", Genius year 2019) from 2020-01-10 and SBF 5992 (year 2015) 2015-10-01 to 2016-04-28.
+GENIUS_SEASONS = {
+    "mpbl": {2018: 20152, 2019: 21236, 2020: 24638, 2022: 33477, 2023: 35610, 2024: 38108, 2025: 40730, 2026: 48602},
+    "ibl": {2016: 7913, 2017: 16854, 2018: 19978, 2019: 23176, 2020: 25806, 2021: 29040, 2022: 30871, 2023: 35277,
+            2024: 37811, 2025: 40351, 2026: 47793, 2027: 50572},
+    "sbl_herr": {2016: 5992, 2017: 8527, 2018: 17836, 2019: 21058, 2020: 23733, 2021: 27485, 2022: 30968, 2023: 34040,
+                 2024: 36398, 2025: 38899, 2026: 41539, 2027: 48974},
+    "sbl_dam": {2016: 5970, 2017: 8524, 2018: 17548, 2019: 20995, 2020: 24009, 2021: 27660, 2022: 30967, 2023: 34105,
+                2024: 36406, 2025: 39557, 2026: 42013, 2027: 49288},
+    "urvalsdeild": {2025: 39008, 2027: 49040},
+}  # fmt: skip
 # atrium-embed/SITES.md websiteIds.
 ATRIUM_SITES = {"lnb": 12, "lnbp": 14, "nbl1": 3, "lmb": 13, "lpb": 22}
 # (org, season, label, comp_id) rows copied from leagues.json -> the competition the label rule must pick.
@@ -106,7 +122,8 @@ def test_every_entry_has_the_documented_fields():
         ("atrium", {"website_id"}),
     ):
         for e in REGISTRY[platform]:
-            assert set(e) == common | extra, e["key"]
+            optional = {"live_org_older", "comp_exclude", "example_season"} if platform == "genius" else set()
+            assert common | extra <= set(e) <= common | extra | optional, e["key"]
             assert e["gender"] in {"men", "women", "both"}
 
 
@@ -486,6 +503,137 @@ def test_genius_shell_is_read_under_the_livestats_org(monkeypatch):
     assert seen == [{"org": "NZN", "match_id": 2785478, "return_parsed": False}]
 
 
+def _choosers():
+    return json.loads((GFX / "captures" / "choosers_MPBL_IBL_SBF_KKI.json").read_text("utf-8"))
+
+
+@pytest.mark.parametrize("key", sorted(GENIUS_SEASONS))
+def test_genius_full_chooser_gives_one_competition_a_season(monkeypatch, key):
+    """Every season the org lists resolves to the league itself: no cup, play-off, duplicate or youth league."""
+    entry = _by_key("genius")[key]
+    raw = {**_choosers()[entry["org"]], "_request": {"org": entry["org"]}}
+    frame = genius_parsers.parse_genius_competitions(raw)
+    monkeypatch.setattr(genius_api, "genius_competitions", lambda **kw: frame)
+    want = GENIUS_SEASONS[key]
+    assert {season: C._genius_comp(entry, season, None) for season in want} == want
+    assert C._genius_comp(entry, None, None) == want[max(want)]
+    listed = frame.filter(C._label_rule(entry))["season"].to_list()
+    for season in set(listed) - set(want):  # Sweden before 2015-16: listed, one competition each
+        assert season < min(want) and C._genius_comp(entry, season, None) > 0
+
+
+def test_schedule_examples_ask_for_a_season_the_league_has():
+    for key, seasons in GENIUS_SEASONS.items():
+        asked = int(re.search(r"_schedule\(season=(\d{4})\)", genius_rt.FAMILIES[key][f"{key}_schedule"].__doc__)[1])
+        assert asked in seasons, key
+
+
+def test_mpbl_has_no_2021_season(monkeypatch):
+    raw = {**_choosers()["MPBL"], "_request": {"org": "MPBL"}}
+    monkeypatch.setattr(genius_api, "genius_competitions", lambda **kw: genius_parsers.parse_genius_competitions(raw))
+    with pytest.raises(NoDataError, match="season=2021"):
+        C._genius_comp(_by_key("genius")["mpbl"], 2021, None)
+
+
+def _swedish_game(monkeypatch, shells):
+    """genius_pbp answered, and the /u/ shells of ``shells`` ({org: record}); any other org has none."""
+    asked = []
+
+    def shell(**kw):
+        asked.append(kw["org"])
+        if kw["org"] not in shells:
+            raise NoDataError("no such object")
+        return shells[kw["org"]]
+
+    monkeypatch.setattr(genius_api, "genius_pbp", lambda **kw: "pbp")
+    monkeypatch.setattr(genius_api, "genius_match_competition", shell)
+    return asked
+
+
+def test_an_older_swedish_game_is_checked_under_the_older_livestats_org(monkeypatch):
+    rec = json.loads((GFX / "captures" / "u_SBBF_1711704.json").read_text("utf-8"))
+    asked = _swedish_game(monkeypatch, {"SBBF": rec})
+    assert genius_rt.sbl_herr_pbp(1711704) == "pbp"
+    assert genius_rt.sbl_herr_pbp(1711704) == "pbp"
+    assert asked == ["SBF", "SBBF"]  # both answers are remembered
+    with pytest.raises(AssetFetchError, match=r"'Svenska Basketliga Herr' \(comp_id 27485\)"):
+        genius_rt.sbl_dam_pbp(1711704)
+
+
+def test_a_swedish_game_without_any_shell_is_refused(monkeypatch):
+    asked = _swedish_game(monkeypatch, {})
+    with pytest.raises(AssetFetchError, match="no /u/SBF/243682/ or /u/SBBF/243682/ shell"):
+        genius_rt.sbl_herr_pbp(243682)
+    assert asked == ["SBF", "SBBF"]
+
+
+def test_a_miss_is_not_remembered_when_no_org_has_the_shell(monkeypatch):
+    shells = {}
+    asked = _swedish_game(monkeypatch, shells)
+    with pytest.raises(AssetFetchError, match="has no"):
+        genius_rt.sbl_herr_pbp(9)
+    shells["SBF"] = {"match_id": 9, "comp_id": 48974, "competition_name": "Herrar - SBL Herr"}  # published since
+    assert genius_rt.sbl_herr_pbp(9) == "pbp"
+    assert asked == ["SBF", "SBBF", "SBF"]
+
+
+def test_a_nameless_shell_says_so(monkeypatch):
+    _swedish_game(monkeypatch, {"SBF": {"match_id": 9, "comp_id": None, "competition_name": None}})
+    with pytest.raises(AssetFetchError, match="names no competition, so"):
+        genius_rt.sbl_herr_pbp(9)
+
+
+def test_an_excluded_competition_is_refused_though_its_name_matches(monkeypatch):
+    """49088 'Basketligan Herr' is a two-game exhibition of June 2026 (match 2855804)."""
+    _swedish_game(
+        monkeypatch, {"SBBF": {"match_id": 2855804, "comp_id": 49088, "competition_name": "Basketligan Herr"}}
+    )
+    with pytest.raises(AssetFetchError, match="comp_id 49088"):
+        genius_rt.sbl_herr_pbp(2855804)
+
+
+def test_a_shell_without_a_comp_id_cannot_clear_an_entry_with_exclusions(monkeypatch):
+    _swedish_game(monkeypatch, {"SBBF": {"match_id": 2855804, "comp_id": None, "competition_name": "Basketligan Herr"}})
+    with pytest.raises(AssetFetchError, match="names no competition id"):
+        genius_rt.sbl_herr_pbp(2855804)
+
+
+def test_a_failed_shell_request_never_falls_through_to_the_older_org(monkeypatch):
+    asked = []
+
+    def refused(**kw):
+        asked.append(kw["org"])
+        raise AssetFetchError("HTTP 403")
+
+    monkeypatch.setattr(genius_api, "genius_pbp", lambda **kw: "pbp")
+    monkeypatch.setattr(genius_api, "genius_match_competition", refused)
+    with pytest.raises(AssetFetchError, match="could not run"):
+        genius_rt.sbl_herr_pbp(1711704)
+    assert asked == ["SBF"]
+
+
+@pytest.mark.parametrize("key", ["esake", "sbl_herr"])
+def test_a_newest_season_without_an_id_is_an_error_not_an_older_season(monkeypatch, key):
+    label = {"esake": "STOIXIMAN BASKET LEAGUE", "sbl_herr": "SBL Herr"}[key]
+    frame = pl.DataFrame({"comp_id": [1, None], "label": [label] * 2, "season": [2024, 2025]})
+    monkeypatch.setattr(genius_api, "genius_competitions", lambda **kw: frame)
+    with pytest.raises(NoDataError, match="competition id"):
+        C._genius_comp(_by_key("genius")[key], None, None)
+
+
+@pytest.mark.parametrize(
+    ("key", "label", "is_league"),
+    [
+        ("mpbl", "2027 MPBL All Star Game", False), ("mpbl", "WMPBL 2027", False), ("mpbl", "2018-19 MPBL Datu Cup", True),
+        ("ibl", "IBL Women 2028", False), ("ibl", "IBL U-18 2027", False), ("ibl", "IBL Gopay 2028", True),
+        ("sbl_herr", "SBL Herr Slutspel", False), ("sbl_herr", "Basketligan herr-2015-2016", True),
+        ("urvalsdeild", "Bónus-deild karla ", True), ("urvalsdeild", "1. deild karla", False),
+    ],
+)  # fmt: skip
+def test_label_rules_on_likely_labels(key, label, is_league):
+    assert pl.DataFrame({"label": [label]}).filter(C._label_rule(_by_key("genius")[key])).height == is_league
+
+
 @pytest.fixture
 def gdap_competition(monkeypatch):
     """getGdapCompetitionById answered from the committed World Cup 2023 body (family 201)."""
@@ -544,6 +692,7 @@ def test_genius_shell_naming_no_competition_is_its_own_error(monkeypatch):
     with pytest.raises(AssetFetchError, match=r"names no competition.*genius_pbp\(match_id=") as err:
         genius_rt.esake_pbp(1)
     assert "None" not in str(err.value)
+    assert not [k for k in C._CACHE if k[0] == "genius-u" and k[2] == 1]  # asked again next time
 
 
 def _transient(msg):
@@ -594,6 +743,13 @@ def test_the_listing_cache_is_bounded_least_recently_used_first(monkeypatch):
     assert C._cached(("k", 0), lambda: pytest.fail("cached")) == 0  # a hit refreshes its place
     C._cached(("k", 3), lambda: 3)
     assert list(C._CACHE) == [("k", 2), ("k", 0), ("k", 3)]  # ("k", 1) was the least recently used
+
+
+@pytest.mark.parametrize("empty", [{}, pl.DataFrame()], ids=["page", "listing"])
+def test_an_empty_answer_is_not_cached(empty):
+    C._CACHE.clear()
+    assert C._cached(("e",), lambda: empty) is empty
+    assert C._cached(("e",), lambda: {"competition_name": "x"}) == {"competition_name": "x"}
 
 
 def _atrium_body(name, site=None):

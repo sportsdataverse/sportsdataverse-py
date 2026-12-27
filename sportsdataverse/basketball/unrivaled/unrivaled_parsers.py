@@ -12,6 +12,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._league_feeds import BOOL, DATE, FLOAT, INT, STR, UTC, at, nodes, request_of, table
+from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__ = [
     "parse_unrivaled_box_score",
@@ -327,9 +328,13 @@ def parse_unrivaled_players(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
 
 def parse_unrivaled_standings(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per club (``unrivaled_standings``)."""
-    rows = []
+    """One row per club (``unrivaled_standings``). The site shows one season whatever it is asked for: another is refused."""
+    rows, asked = [], request_of(raw).get("season")
     for row in _rows(raw, "Standings"):
+        if asked and not row["_season"]:
+            raise AssetFetchError(f"the site does not say of which season its standings are, {asked} was asked for")
+        if asked and str(asked) != row["_season"]:
+            raise NoDataError(f"the site shows the standings of {row['_season']} only, not of {asked}")
         # "1 PhantomX": rank, club, and X for a clinched place or E for a club that is out.
         printed = str(row.get("TEAM"))
         team = next(iter(_names(row["_row"])), "")
@@ -343,6 +348,8 @@ def parse_unrivaled_standings(raw: Any, return_as_pandas: bool = False) -> pl.Da
                 "eliminated": mark == "E",
             }
         )
+    if asked and not rows:
+        raise AssetFetchError(f"the page has no standings table with clubs, {asked} was asked for")
     return table(rows, STANDINGS, return_as_pandas)
 
 

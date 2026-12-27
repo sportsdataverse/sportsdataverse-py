@@ -30,7 +30,7 @@ from sportsdataverse._common.ratings import id_text
 from sportsdataverse.cfb.cfb_adjusted_epa import _ADJ_EPA_LAMBDA, _ADJ_REQUIRED, _fit_team_strengths, _prepare
 from sportsdataverse.cfb.cfb_game_predict import _slope_buckets
 from sportsdataverse.cfb.cfb_loaders import load_cfb_schedule
-from sportsdataverse.cfb.cfb_prediction_constants import PredictConfig, get_constants
+from sportsdataverse.cfb.cfb_prediction_constants import REFERENCE_SD_MIN_GAMES, PredictConfig, get_constants
 from sportsdataverse.cfb.cfb_ratings import cfb_ratings
 
 __all__ = ["cfb_resume", "dominance_ratings", "rating_intervals"]
@@ -202,6 +202,12 @@ def _reference_rows(
         for ref, games in (("ref", np.minimum(opp_g, top)), ("self", np.minimum(np.fmin(self_g, opp_g), top))):
             for lo, hi, s in buckets:
                 slope[ref] = np.where((games >= lo) & (games <= hi), s, slope[ref])
+    # A reference team has no rating error of its own, so its games are narrower than a forecast's once the opponent's
+    # rating rests on enough games. Fewer games, no counts or the flat slope keep the forecast width (it was fit with them).
+    ref_sd = np.full(rows.height, config.margin_sd)
+    if buckets and config.reference_margin_sd is not None:
+        settled = rows["opp_g"].cast(pl.Float64).to_numpy() >= REFERENCE_SD_MIN_GAMES
+        ref_sd = np.where(settled, config.reference_margin_sd, ref_sd)
     # An unrated opponent is a sure win only when it is not FBS (from the division columns when the schedule has
     # them); an unrated FBS opponent (say, early in a season) has no probability and is left out.
     fcs = ~rows["opp_fbs"].to_numpy() if "opp_fbs" in rows.columns else np.ones(rows.height, dtype=bool)
@@ -212,7 +218,8 @@ def _reference_rows(
             rows = rows.with_columns(pl.lit(None, dtype=pl.Float64).alias(f"_p_{ref}"))
             continue
         margin = slope["self" if ref == "self" else "ref"] * (r_ref - opp_r) + h * config.hfa_points
-        prob = np.where(np.isnan(opp_r), np.where(fcs, 1.0, np.nan), norm.cdf(margin / config.margin_sd))
+        width = config.margin_sd if ref == "self" else ref_sd
+        prob = np.where(np.isnan(opp_r), np.where(fcs, 1.0, np.nan), norm.cdf(margin / width))
         if ref == "self":
             prob = np.where(np.isnan(self_r), np.nan, prob)
         rows = rows.with_columns(pl.Series(f"_p_{ref}", prob, dtype=pl.Float64).fill_nan(None))
@@ -247,7 +254,8 @@ def _schedule_strength(
     For a reference team of rating ``r_ref`` against opponent ``j`` at the rated team's site ``h`` (+1 home, -1 away,
     0 neutral): ``P = Phi((slope * (r_ref - r_j) + h * hfa_points) / margin_sd)``, ``slope`` the games-played slope
     :func:`cfb_game_predict.predict_margin` serves for the opponent's ``games`` (the fewer of the two teams' for the
-    team's own rating; the top bucket past its bound; ``net_points_scale`` when the ratings carry no ``games``). An
+    team's own rating; the top bucket past its bound; ``net_points_scale`` when the ratings carry no ``games``), and
+    ``reference_margin_sd`` for ``margin_sd`` where the opponent's rating rests on 8 or more games. An
     unrated opponent that is not FBS is a win, ``P = 1``; an unrated FBS opponent is left out. ``past`` games are
     completed ones before ``as_of_date`` (every completed game when it is ``None``); ``remaining`` the rest of the
     schedule.
@@ -450,7 +458,9 @@ def cfb_resume(
       ``slope`` the games-played slope :func:`cfb_game_predict.predict_margin`
       uses for the opponent's games played (the fewer of the two teams' for
       ``expected_wins``; the flat ``net_points_scale`` when the ratings carry
-      no ``games``). ``as_of_date`` splits completed from remaining games for
+      no ``games``). Against an opponent rated on 8 or more games the fixed
+      reference teams use the narrower ``reference_margin_sd`` (they carry no
+      rating error of their own). ``as_of_date`` splits completed from remaining games for
       these columns only; the columns above use every completed game. The reference
       ratings come from the ratings passed in (pooled when several seasons are).
     - ``win_quality`` / ``loss_quality`` -- over the completed games, the sum

@@ -50,6 +50,14 @@ def test_nhl_predict_games_schema_and_values():
     assert out["market_edge"].null_count() == 2  # no odds supplied
 
 
+def test_nhl_predict_games_team_without_a_rating_is_null_not_nan():
+    """A season's first game has no rating yet for one side: every model column is null, and only on that row."""
+    out = nhl_predict_games(_games().with_columns(away_team=pl.Series(["UTA", "TOR"])), _ratings())
+    model = ["exp_margin", "home_win_prob", "exp_total", "home_reg_win_prob", "reg_tie_prob", "exp_home_reg_goals"]
+    assert out[0].select(model).null_count().row(0) == (1,) * len(model)
+    assert out[1].select(model).null_count().row(0) == (0,) * len(model)
+
+
 def test_nhl_predict_games_dtype_guard_raises_on_mismatch():
     games = _games().with_columns(pl.col("home_team").cast(pl.Categorical))
     # Force a genuine dtype mismatch: ratings.team stays Utf8, games.home_team becomes something else.

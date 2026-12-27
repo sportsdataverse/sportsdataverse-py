@@ -25,15 +25,19 @@ def _load(lg: str, name: str) -> pl.DataFrame:
 
 def _build(lg: str, season_type: int | None = 2) -> pl.DataFrame:
     games = core.official_game_rows(_load(lg, "team_box"), _load(lg, "schedule"), league=lg, season_type=season_type)
-    return core.official_seasons(core.officials_rows(_load(lg, "officials")), games, regulation_minutes=REG[lg])
+    rows = core.officials_rows(_load(lg, "officials"), one_id_per_name=lg == "wnba")
+    return core.official_seasons(rows, games, regulation_minutes=REG[lg])
 
 
 def _official_games(lg: str) -> pl.DataFrame:
     """(key, game_id) of every official on a completed regular-season game, straight from the raw tables."""
     sched = _load(lg, "schedule").filter((pl.col("status_type_completed") == True) & (pl.col("season_type") == 2))  # noqa: E712
     off = _load(lg, "officials")
+    ident = pl.col("official_id")
+    if lg == "wnba":  # one official under several ids
+        ident = ident.min().over("official_full_name")
     key = (
-        pl.col("official_id").cast(pl.Utf8)
+        ident.cast(pl.Utf8)
         if "official_id" in off.columns
         else pl.col("official_full_name").str.replace_all(r"\s+", " ").str.strip_chars()
     )
@@ -56,6 +60,25 @@ def test_games_match_officials_table(lg: str) -> None:
     assert both.height == out.height == want.height
     assert (both["games"] == both["want"]).all()
     assert out["games"].sum() >= out.height  # every official worked a game
+
+
+def test_wnba_official_with_two_ids_is_one_row() -> None:
+    """ESPN's 2025 WNBA officials list Catherine Chang, Gerda Gatling and Sarah Williams under two ids each."""
+    raw = _load("wnba", "officials")
+    ids = raw.group_by("official_full_name").agg(pl.col("official_id").n_unique().alias("ids"))
+    doubled = ids.filter(pl.col("ids") > 1)["official_full_name"].to_list()
+    assert sorted(doubled) == ["Catherine Chang", "Gerda Gatling", "Sarah Williams"]
+    out = _build("wnba")
+    assert out["official_name"].is_unique().all()
+    regular = _load("wnba", "schedule").filter(
+        (pl.col("status_type_completed") == True) & (pl.col("season_type") == 2)  # noqa: E712
+    )
+    regular = regular.select(pl.col("game_id").cast(pl.Int64))
+    raw = raw.with_columns(pl.col("game_id").cast(pl.Int64)).join(regular, on="game_id", how="semi")
+    for name in doubled:
+        rows = raw.filter(pl.col("official_full_name") == name)
+        got = out.filter(pl.col("official_name") == name).row(0, named=True)
+        assert (got["official_id"], got["games"]) == (rows["official_id"].min(), rows["game_id"].n_unique())
 
 
 @pytest.mark.parametrize("lg", list(LEAGUES))

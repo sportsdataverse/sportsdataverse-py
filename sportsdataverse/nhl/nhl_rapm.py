@@ -14,6 +14,7 @@ obligation (see ``NOTICE``).
 
 from __future__ import annotations
 
+import warnings
 from bisect import bisect_left, bisect_right
 from collections import Counter
 from itertools import groupby
@@ -23,13 +24,14 @@ import numpy as np
 import polars as pl
 import scipy.sparse as sp
 
+from sportsdataverse.errors import SchemaDriftWarning
+from sportsdataverse.nhl._impact_xg import score_shots, shot_model
 from sportsdataverse.nhl.nhl_gsax import _attribute_goalie  # noqa: F401  (re-export convenience)
 from sportsdataverse.nhl.nhl_player_impact_constants import (
     NHL_TEAM_FULLNAME_TO_ABBR,
     get_constants,
     weighted_ridge,
 )
-from sportsdataverse.nhl.nhl_xg import nhl_xg
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -186,8 +188,8 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
         Quick start::
 
             import polars as pl
-            from sportsdataverse.nhl.nhl_xg import nhl_xg
             from sportsdataverse.nhl.nhl_rapm import build_stints
+            from sportsdataverse.nhl.nhl_xg import nhl_xg
             pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
             shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
             scored = nhl_xg(pbp, model_dir="tests/fixtures/nhl_player_impact/xg_models")
@@ -233,6 +235,14 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
         if "team_abbr" in shifts.columns
         else pl.col("event_team").replace_strict(NHL_TEAM_FULLNAME_TO_ABBR, default=None)
     )
+    if "team_abbr" not in shifts.columns:
+        unknown = sorted(set(shifts["event_team"].drop_nulls().unique()) - set(NHL_TEAM_FULLNAME_TO_ABBR))
+        if unknown:
+            warnings.warn(
+                f"build_stints: no abbreviation for the shift-chart teams {unknown}; their shifts are left out",
+                SchemaDriftWarning,
+                stacklevel=2,
+            )
     shifts_work = shifts.with_columns(team_abbr=team_abbr).sort("game_id", "game_seconds", maintain_order=True)
 
     rows: list[dict] = []
@@ -422,6 +432,8 @@ def nhl_skater_rapm(
     strength_states: list[str] | None = None,
     return_as_pandas: bool = False,
     xg_scored: bool = False,
+    xg_model: str | None = None,
+    players: pl.DataFrame | None = None,
     _stints: pl.DataFrame | None = None,
 ) -> "pl.DataFrame | pd.DataFrame":
     """Per-skater xG-based Regularized Adjusted Plus-Minus (RAPM), per 60 minutes.
@@ -435,7 +447,7 @@ def nhl_skater_rapm(
     Args:
         pbp: a ``load_nhl_pbp_full``-shaped frame.
         shifts: a ``load_nhl_shifts``-shaped frame.
-        model_dir: passed through to ``nhl_xg``.
+        model_dir: local models for the scorer ``xg_model`` names.
         league: ``"nhl"`` or ``"pwhl"`` -- selects the ridge lambda-grid via
             ``LEAGUE_CONSTANTS`` when ``lam`` is not given.
         lam: an explicit ridge penalty; ``None`` selects via game-grouped k-fold CV over
@@ -450,6 +462,10 @@ def nhl_skater_rapm(
         return_as_pandas: return a pandas DataFrame instead of polars.
         xg_scored: ``pbp`` already carries the shot ``xg`` to use (another league's own xG
             model); skip re-scoring with the NHL boosters, which would replace it.
+        xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality``.
+            ``None`` is ``"v2"`` for the NHL and ``"v1"`` for the PWHL. With ``xg_scored=True`` it names the model
+            the ``xg`` came from, and ``None`` reads it off ``pbp``: ``"v2"`` when ``nhl_shot_quality`` scored it.
+        players: ``load_nhl_rosters``-shaped, for the ``"v2"`` model: shooters' positions and shooting sides.
         _stints: internal test hook -- inject a pre-built stints frame, bypassing
             ``pbp``/``shifts``/scoring (not part of the public contract).
 
@@ -465,7 +481,7 @@ def nhl_skater_rapm(
             from sportsdataverse.nhl.nhl_rapm import nhl_skater_rapm
             pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
             shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-            rapm = nhl_skater_rapm(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
+            rapm = nhl_skater_rapm(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
             print(rapm.sort("xg_rapm", descending=True).head(10))
 
     See Also:
@@ -474,12 +490,16 @@ def nhl_skater_rapm(
 
     .. _EvolvingHockey: https://evolving-hockey.com
     """
+    xg_model = shot_model(pbp, league=league, xg_scored=xg_scored, xg_model=xg_model)
+    cfg = get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
     if _stints is not None:
         stints = _stints
     else:
         if pbp.height == 0 or shifts.height == 0:
             return pl.DataFrame(schema=_RAPM_SCHEMA)
-        scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)
+        scored = score_shots(
+            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league
+        )
         stints = build_stints(shifts, scored, as_of=as_of)
 
     if strength_states is not None and stints.height > 0:
@@ -492,7 +512,6 @@ def nhl_skater_rapm(
     if not player_index:
         return pl.DataFrame(schema=_RAPM_SCHEMA)
 
-    cfg = get_constants(league)
     if lam is not None:
         best_lam = lam
     else:

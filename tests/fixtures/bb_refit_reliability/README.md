@@ -10,6 +10,7 @@
   - [Providers and producers](#providers-and-producers)
   - [Not covered](#not-covered)
   - [Rebuild](#rebuild)
+    - [Historical WNBA support](#historical-wnba-support)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -102,4 +103,66 @@ Four-factor RAPM, shooter talent and the on-court control did not move anywhere.
 ## Rebuild
 
 Inputs are the published `*_stats_possessions` release files, the raw stats stores, and the shot files of the sibling
-data repositories, as they were on 2026-12-22. See the tool's usage text. The player files are not committed.
+data repositories, as they were on 2026-12-22. See the tool's usage text. The full source files remain external.
+
+
+The impact gate sensitivity check uses the raw NBA and WNBA stores and six
+`{league}_stats_possessions` files pinned in `impact_sources.json`. Check out the
+listed raw revisions under the directories read by `check_refit_reliability._store`.
+Run `python -m tools.impact_intervals --data SDV_ROOT --releases DOWNLOADS --out OUTPUT`.
+The 2024 prior is refitted separately per half. The 2025 and 2026 regular-season
+games are split twice, first in alternating order and then by a fixed seeded shuffle.
+The splits reuse seasons. Neither is a new untouched holdout.
+
+`impact_pairs.parquet` contains 36,648 paired observations. A league-local cluster
+index links a player's two seasons without keeping source IDs. `impact_intervals.csv`
+reports each of the 24 league, metric and side combinations for both splits.
+Within each season and half, center on players with at least 25 possessions per
+half. The `all_` fields use that population. The last five fields describe players
+at or above the indicated minimum **in both halves**. These observed correlations
+include higher-volume players. They cannot replace the original fitted
+`holdout_r` at the exact proposed minimum.
+
+The 95% intervals use 1,000 percentile bootstrap draws over whole players with
+the fitted halves and centering held fixed. With fewer than 30 distinct players,
+report counts alone. Defensive WNBA RAPM and adjusted RAPM have only 16 and 14
+qualifying players in the two splits at the published minimum. The eight unsupported
+proposals have no fitted candidate and are shown only against the existing minimum.
+Keep all release gates unchanged until the original support and held-out checks pass.
+
+**Defense by role and period.** Append `--partial-nba SNAPSHOT` to
+the impact interval command for the separate defense study. Use the raw
+revisions and verified 2027 files in `defensive_sources.json` plus
+the original possession hashes for 2024–26. The fixture contains only
+anonymous player clusters and fitted pairs. Classify the player index's
+position number as backcourt through 2.5 or frontcourt from 3.5. Keep
+unknown positions separate. Center before selecting any role, then
+bootstrap whole players at the unchanged threshold for each split.
+Alternate and seeded assignments reuse games and must never be added.
+
+The additional period is a 434-game NBA snapshot, separate from the
+2025 and 2026 holdouts. The standard complete-lineup filter retained
+85,429 of 85,433 possessions. Neither defensive RAPM floor had an
+eligible player in this short period. Defensive SPM supported 149 and
+167 players, defensive BPM 221 and 237. Current possessions subsequently
+advanced past this snapshot's fit. Recheck the complete season against
+a synchronized card before reconsidering any public gate.
+
+No new WNBA season was available. Eight WNBA defensive RAPM rows
+still have only 5–13 eligible players each. Of the 32 WNBA backcourt
+and frontcourt rows across all defensive measures, just 14 supported
+intervals. Retain the 30-player minimum and all published eligibility
+rules.
+
+### Historical WNBA support
+
+Run `python -m tools.impact_intervals --data SDV_ROOT --releases DOWNLOADS --out DIRECTORY --wnba-history`
+with the raw revision and possession files pinned in `wnba_history_sources.json`.
+Use 2021 (192 games) for warm-up. The 2022 and 2023 seasons (216 and
+240 games) yield 2,488 anonymous defensive pairs in
+`wnba_history_pairs.parquet`. Replay the 64 rows of
+`wnba_history_roles.csv` with the same player minimum and split rules.
+Even before splitting by role, the eight defensive RAPM and adjusted
+RAPM samples contain at most ten eligible players apiece. None supports
+an interval. These earlier development seasons cannot be pooled with
+the holdouts or used to justify changing the published thresholds.

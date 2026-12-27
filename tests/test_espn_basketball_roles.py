@@ -1,7 +1,7 @@
 """The labeled actor roles and ``shot_distance`` on ``espn_{nba,wnba,mbb,wbb}_pbp``, offline.
 
-Every committed ESPN summary in ``tests/fixtures/espn/basketball_pbp/`` (real games, 2004-2026, provenance
-in its README) runs through the release frame. A role is read from the play type and the slot; the play
+Every committed ESPN summary in ``tests/fixtures/espn/basketball_pbp/`` and its ``eras/`` folder (real games,
+2002-2026, provenance in its README) runs through the release frame. A role is read from the play type and the slot; the play
 text is the check: where both name a player, the text never names a different box-score player than the
 role (a name the box does not carry, such as a married or middle name, is a spelling variant, not a
 contradiction).
@@ -18,6 +18,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse._basketball_pbp_flags import espn_descriptor_flags
 from sportsdataverse._espn_basketball_pbp import box_names, box_teams
 from sportsdataverse._espn_basketball_roles import (
     ROLE_COLUMNS,
@@ -28,6 +29,7 @@ from sportsdataverse._espn_basketball_roles import (
     shot_distance,
     text_kind,
     text_name,
+    with_flags,
 )
 from sportsdataverse.mbb import mbb_pbp
 from sportsdataverse.nba import nba_pbp
@@ -36,7 +38,12 @@ from sportsdataverse.wnba import wnba_pbp
 
 BB = Path(__file__).parent / "fixtures" / "espn" / "basketball_pbp"
 MODULES = {"nba": nba_pbp, "mbb": mbb_pbp, "wbb": wbb_pbp, "wnba": wnba_pbp}
-FIXTURES = sorted(p.name for p in BB.glob("*.json.gz"))
+ERAS = sorted(f"eras/{p.name}" for p in (BB / "eras").glob("*.json.gz"))
+FIXTURES = sorted(p.name for p in BB.glob("*.json.gz")) + ERAS
+
+# Plays where ESPN's slot and its text name two different box-score players. The slot stands: five published
+# seasons (NBA 2014, 2021, 2024, WNBA 2022, MBB 2021) have 46 such plays, and neither side is always right.
+KNOWN_CLASHES = {"eras/nba_401267363.json.gz": [("assist", "James Ennis III", "Aaron Gordon")]}
 
 
 class _Resp:
@@ -49,7 +56,7 @@ class _Resp:
 
 @functools.lru_cache(maxsize=None)
 def _parsed(name: str) -> tuple[pl.DataFrame, dict]:
-    lg = name.split("_")[0]
+    lg = Path(name).name.split("_")[0]
     with gzip.open(BB / name, "rt", encoding="utf-8") as f:
         raw = json.load(f)
     with pytest.MonkeyPatch.context() as mp:
@@ -84,16 +91,17 @@ def test_roles_never_contradict_the_text(monkeypatch: pytest.MonkeyPatch, name: 
     keys: dict[str, int] = {}
     for aid, nm in box_names(raw).items():
         keys.setdefault(name_key(nm), aid)
+    clash = []
     for r in TEXT_NAMES:
         rows = df.filter(pl.col(f"{r}_player_name").is_not_null() & text_name(r).is_not_null()).select(
             pl.col(f"{r}_player_id"), pl.col(f"{r}_player_name"), text_name(r).alias("_text")
         )
-        clash = [
+        clash += [
             (r, sn, tn)
             for aid, sn, tn in rows.iter_rows()
             if name_key(sn) != name_key(tn) and keys.get(name_key(tn), aid) != aid
         ]
-        assert clash == []
+    assert clash == KNOWN_CLASHES.get(name, [])
 
 
 @pytest.mark.parametrize("name", FIXTURES)
@@ -213,6 +221,9 @@ def test_an_existing_shot_distance_wins(monkeypatch: pytest.MonkeyPatch) -> None
 def test_jump_ball_winner_is_on_the_recoverers_team(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
     # older games (2005 / 2006 / 2017 here) do not list the winner first, so the team decides
     df, raw = _game(monkeypatch, name)
+    if "athlete_id_2" not in df.columns:  # college through 2007 ships one player a play
+        assert df["jump_ball_recoverer_player_id"].is_null().all()
+        return
     teams = box_teams(raw)
     jb = df.filter(pl.col("jump_ball_recoverer_player_id").is_not_null() & pl.col("athlete_id_2").is_not_null())
     for w, lo, r in jb.select(
@@ -344,6 +355,8 @@ def test_a_player_whose_name_starts_with_the_team_is_kept() -> None:
         # ... unless the box score has the text's own player, and never another name's
         ("Substitution", "Michael Beasley misses jumper", "Michael Doleac", {1: "Michael Doleac", 2: "Michael Beasley"}, ("shooter", 2)),
         ("Substitution", "Ed Davis misses jumper", "Kyle Lowry", {1: "Kyle Lowry"}, ("shooter", None)),
+        # the text turns the name around (WBB 2013)
+        ("Lost Ball Turnover", "Ockenden Leanne Steal.", "Leanne Ockenden", {1: "Leanne Ockenden"}, ("steal", 1)),
         # ESPN's own slip (WBB 2013, 12 plays): the slot holds another player altogether
         ("Lost Ball Turnover", "Stephanie Geehan Steal.", "Brittany  Obi-Tabot", {1: "Brittany  Obi-Tabot"}, ("steal", None)),
     ],
@@ -367,6 +380,94 @@ def test_the_slot_on_a_row_typed_as_another_event(
     assert add_roles(df, box)[f"{role}_player_id"].to_list() == [player]
 
 
+def test_two_teammates_the_text_calls_by_other_first_names_are_not_swapped() -> None:
+    """WBB 2025 (401717474, 401717469): the box score has "Katie Dike" and "Kate Novik"."""
+    box = {5242663: "Katie Dike", 5178415: "Kate Novik", 7: "Lee Ann Dike", 8: "Katie Dike"}
+    box |= {11: "Derrick Jones Jr.", 12: "Timothy Hardaway Jr.", 21: "Kateryna Dike"}
+    plays = [
+        ("Kateryna Dike made Layup. Assisted by Katie Novik.", 5242663, 5178415, (5242663, 5178415)),
+        ("Katie Novik made Three Point Jumper. Assisted by Kateryna Dike.", 5178415, 5242663, (5178415, 5242663)),
+        # two of one surname: the surname settles nothing, and slot 1 is the text's second player
+        ("Katie Dike made Layup. Assisted by Lee Ann Dike.", 7, 8, (8, 7)),
+        # "Jr." is no surname
+        ("Tim Hardaway Jr. made Layup. Assisted by Derrick Jones.", 11, 12, (12, 11)),
+        # a slot that is the other text name whole is swapped, whatever the surnames say
+        ("Kateryna Smith made Layup. Assisted by Katie Dike.", 8, 21, (21, 8)),
+    ]
+    df = pl.DataFrame(
+        {
+            "game_id": [1] * 5,
+            "season": [2025] * 5,
+            "type_text": ["LayUpShot"] * 5,
+            "text": [p[0] for p in plays],
+            "shooting_play": [True] * 5,
+            "scoring_play": [True] * 5,
+            "athlete_id_1": [p[1] for p in plays],
+            "athlete_id_2": [p[2] for p in plays],
+            "athlete_name_1": [box[p[1]] for p in plays],
+            "athlete_name_2": [box[p[2]] for p in plays],
+        }
+    )
+    out = add_roles(df, box)
+    assert out.select("shooter_player_id", "assist_player_id").rows() == [p[3] for p in plays]
+
+
+def test_a_made_shot_in_free_throw_words_is_the_shot_the_score_says() -> None:
+    """MBB 2025 401700284: "Jadis Jones made Free Throw.", typed JumpShot, takes the score from 5-4 to 7-4."""
+    rows = [
+        ("MadeFreeThrow", "Marko Maletic made Free Throw.", 5, 4),
+        ("JumpShot", "Jadis Jones made Free Throw.", 7, 4),
+        ("JumpShot", "Jadis Jones made Free Throw.", 8, 4),  # a free throw typed as a shot: the score rises by 1
+        ("JumpShot", "Jadis Jones made Free Throw.", 8, 4),  # ... or stands still
+        ("JumpShot", "Jadis Jones made 2 Free Throws.", 10, 4),
+        ("MadeFreeThrow", "Jadis Jones made Free Throw.", 12, 4),  # the type says free throw too
+        ("JumpShot", "Jadis Jones missed Free Throw.", 14, 4),
+        ("Driving Layup Shot", "DeMarre Carroll makes driving layup. Carroll makes free throw", 17, 4),  # NBA 2013
+        ("JumpShot", "Jadis Jones made Free Throw.", 20, 4),  # MBB 2012: a free throw after a make posted late
+        ("Jump Shot", "Jarrett Jack makes free throw 1 of 1", 22, 4),  # NBA 400579430: the texts are a row off
+    ]
+    df = pl.DataFrame(rows, schema=["type_text", "text", "home_score", "away_score"], orient="row").with_columns(
+        pl.lit(401700284).alias("game_id"),
+        pl.lit(True).alias("shooting_play"),
+        pl.lit(True).alias("scoring_play"),
+        pl.lit(25.0).alias("coordinate_x_raw"),
+        pl.lit(12.0).alias("coordinate_y_raw"),
+    )
+    out, _ = with_flags(df)
+    assert out["_is_fga"].to_list() == [False, True, *[False] * 8]
+    assert out["_is_ft"].to_list() == [not x for x in out["_is_fga"]]
+    assert add_roles(df, {})["shot_distance"].to_list() == [None, 12.0, *[None] * 8]
+    valued = espn_descriptor_flags(df.with_columns(pl.lit(1).alias("score_value")))
+    assert valued["shot_value"].to_list() == [None, 2, *[None] * 8]
+    three = df.with_columns(pl.lit(3).alias("points_attempted"))
+    assert espn_descriptor_flags(three)["shot_value"][1] == 2
+    # rows out of play order: the score still rises from the play before
+    mixed = df.with_row_index("game_play_number", 1).sample(fraction=1.0, shuffle=True, seed=3)
+    assert with_flags(mixed)[0].sort("game_play_number")["_is_fga"].to_list() == out["_is_fga"].to_list()
+    # the type decides even where the feed has no shooting_play, and the text still says "made"
+    bare, _ = with_flags(df.drop("shooting_play", "scoring_play"))
+    assert (bare["_is_fga"][1], bare["_is_made"][1]) == (True, True)
+    # another game's last score is no score before this row
+    two = df[:2].with_columns(pl.Series("game_id", [401700283, 401700284]))
+    assert with_flags(two)[0]["_is_ft"].to_list() == [True, True]
+
+
+def test_a_mangled_team_name_is_no_player() -> None:
+    """WBB 2008 273170104: the feed's name for one side is ";' team"."""
+    df = pl.DataFrame(
+        {
+            "game_id": [273170104] * 2,
+            "season": [2008] * 2,
+            "type_text": ["LayUpShot", "Offensive Rebound"],
+            "text": [";' team missed Two Point Layup.", ";' team Offensive Rebound."],
+            "shooting_play": [True, False],
+            "scoring_play": [False] * 2,
+        }
+    )
+    out = add_roles(df, {})
+    assert out.select("shooter_player_name", "rebound_player_name").rows() == [(None, None), (None, None)]
+
+
 def test_a_cut_off_rebound_text_still_names_the_player() -> None:
     """ESPN cut long college texts through 2013 (WBB 313170059): "Danielle Hamilton-Carter Offensive Reboun."."""
     df = pl.DataFrame({"text": ["Danielle Hamilton-Carter Offensive Reboun.", "Chris Douglas-Roberts Defensive Rebo."]})
@@ -379,9 +480,42 @@ def test_a_2018_blocking_foul_with_no_type() -> None:
     assert df.select(text_kind(df.columns).alias("k"), text_name("foul").alias("n")).row(0) == ("foul", "Kevin Love")
 
 
+def test_a_college_free_throw_type_is_a_shot_type() -> None:
+    """ "MadeFreeThrow" has no space. No released row pairs it with such a text; "Free Throw" rows do."""
+    df = pl.DataFrame({"type_text": ["MadeFreeThrow", "Free Throw - 1 of 2"], "text": ["Bob Lee technical foul"] * 2})
+    assert df.select(text_kind(df.columns).alias("k"))["k"].to_list() == ["foul", "foul"]
+
+
 def test_wnba_2012_distance_with_a_space_after_the_dash() -> None:
     df = pl.DataFrame({"type_text": ["JumpShot"], "text": ["Lauren Jackson  misses 4- foot jumper"]})
     assert df.select(shot_distance(df.columns))["shot_distance"].to_list() == [4.0]
+
+
+def test_a_free_throw_whose_text_is_on_the_challenge_row() -> None:
+    """NBA 401197813, 4th 0:00.0: the challenge row holds the free throw's text, its row the rebound's."""
+    path = BB / "final" / "nba_final_401197813.json.gz"
+    plays = json.loads(gzip.decompress(path.read_bytes()))["plays"]
+    df = pl.DataFrame(
+        [
+            {
+                "game_id": p["game_id"],
+                "type_text": p["type.text"],
+                "text": p["text"],
+                "clock_display_value": p["clock.displayValue"],
+            }
+            for p in plays
+        ],
+        infer_schema_length=None,
+    )
+    out, _ = with_flags(df)
+    end = out.filter(pl.col("clock_display_value") == "0:0.0").tail(5).head(3)
+    assert end["type_text"].to_list() == ["Coach's Challenge (Supported)", "Free Throw - 1 of 2", "Free Throw - 2 of 2"]
+    assert end["_is_ft"].to_list() == [False, True, True]
+    assert end["_is_rebound"].to_list() == [False] * 3
+    # without that challenge row the text decides, as everywhere else
+    alone, _ = with_flags(df.filter(pl.col("type_text") != "Coach's Challenge (Supported)"))
+    row = alone.filter(pl.col("type_text") == "Free Throw - 1 of 2", pl.col("text").str.contains("team rebound"))
+    assert row.select("_is_ft", "_is_rebound").rows() == [(False, True)]
 
 
 def test_a_challenge_is_not_read_as_the_call_it_quotes() -> None:
@@ -389,3 +523,90 @@ def test_a_challenge_is_not_read_as_the_call_it_quotes() -> None:
         {"type_text": ["Coach's Challenge (Overturned)"], "text": ["Coach's Challenge (foul on Bob Lee) overturned"]}
     )
     assert df.select(text_kind(df.columns).alias("k"))["k"].to_list() == [None]
+
+
+# ESPN's box score key of each role's count
+BOX_KEYS = {
+    "assist": "assists",
+    "steal": "steals",
+    "block": "blocks",
+    "turnover": "turnovers",
+    "rebound": "rebounds",
+    "foul": "fouls",
+}
+
+
+# What the plays of a game lack or name differently from its box score: ``{player: (plays, box)}``
+BOX_GAPS = {
+    # three turnovers of 28 have no play
+    "eras/nba_240118002.json.gz": {
+        "turnover": {"Bruce Bowen": (0, 1), "Mark Blount": (1, 2), "Marcus Banks": (1, 2)},
+    },
+    # the text and the box name Gordon, ESPN's slot names Ennis (KNOWN_CLASHES)
+    "eras/nba_401267363.json.gz": {"assist": {"James Ennis III": (3, 2), "Aaron Gordon": (9, 10)}},
+    # the slot and the text both name Talbot
+    "eras/wnba_401391786.json.gz": {"steal": {"Stephanie Talbot": (1, 0), "Epiphanny Prince": (0, 1)}},
+}
+
+
+def _box_gaps(name: str) -> dict[str, dict[str, tuple[int, int]]]:
+    """Per role, each player whose labeled plays and box score differ: ``{player: (plays, box)}``."""
+    df, raw = _parsed(name)
+    # a technical is no personal foul in the box score
+    df = df.filter(~pl.col("type_text").str.contains("Technical"))
+    names = box_names(raw)
+    gaps: dict[str, dict[str, tuple[int, int]]] = {}
+    for role, key in BOX_KEYS.items():
+        box = {
+            int(a["athlete"]["id"]): int(dict(zip(block["keys"], a["stats"]))[key])
+            for team in raw["boxscore"]["players"]
+            for block in team["statistics"]
+            if key in block["keys"]
+            for a in block["athletes"]
+            if a["stats"]
+        }
+        ids = df[f"{role}_player_id"].drop_nulls().value_counts()
+        plays = dict(ids.iter_rows())
+        off = {names[p]: (plays.get(p, 0), n) for p, n in box.items() if plays.get(p, 0) != n}
+        if off:
+            gaps[role] = off
+    return gaps
+
+
+@pytest.mark.parametrize("name", [n for n in ERAS if n != "eras/mbb_270402083.json.gz"])
+def test_role_counts_match_the_box_score(name: str) -> None:
+    """Every player's assists, steals, blocks, turnovers, rebounds and fouls, in games of 2004 to 2024."""
+    assert _box_gaps(name) == BOX_GAPS.get(name, {})
+
+
+@pytest.mark.parametrize("name", ERAS)
+def test_only_an_early_wbb_box_score_misses_players(name: str) -> None:
+    df, raw = _parsed(name)
+    boxed = list(box_names(raw))
+    missing = {
+        role: df.filter(pl.col(f"{role}_player_id").is_not_null() & ~pl.col(f"{role}_player_id").is_in(boxed)).height
+        for role in BOX_KEYS
+    }
+    # WBB 2006 lists five players a team; the plays of the others keep ESPN's id
+    expected = {"rebound": 14, "foul": 13} if name == "eras/wbb_260430258.json.gz" else {}
+    assert {r: n for r, n in missing.items() if n} == expected
+
+
+def test_college_2007_plays_name_one_player_and_no_turnover() -> None:
+    """MBB 2007 lists shots, rebounds and fouls only: the box score's other counts have no play to label."""
+    name = "eras/mbb_270402083.json.gz"
+    df, _ = _parsed(name)
+    assert "athlete_id_2" not in df.columns
+    assert df.filter(pl.col("text").str.contains(r"(?i)assist|steal|block|turnover")).height == 0
+    for role in ("assist", "steal", "block", "turnover"):
+        assert df[f"{role}_player_id"].is_null().all()
+    gaps = _box_gaps(name)
+    assert set(gaps) == set(BOX_KEYS)
+    # the feed and the box score credit three rebounds and fouls to other players
+    assert gaps["rebound"] == {"Eric Meister": (6, 5), "Greg McCarthy": (1, 2)}
+    assert gaps["foul"] == {
+        "Torey Thomas": (1, 2),
+        "Colin Cunningham": (2, 1),
+        "John Griffin III": (1, 0),
+        "Stephen Tyree": (1, 2),
+    }

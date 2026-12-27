@@ -283,7 +283,7 @@ def _end_location(event: Any, kd: Any) -> tuple[Optional[float], Optional[float]
 
 
 def _fix_clearances(df: pl.DataFrame) -> pl.DataFrame:
-    """A clearance ends where the next action starts (socceraction spadl/base.py:13-20)."""
+    """A clearance ends where the next action starts, the last one of a match where it was (socceraction spadl/base.py:13-20)."""
     nxt_x = pl.col("start_x").shift(-1).over("game_id")
     nxt_y = pl.col("start_y").shift(-1).over("game_id")
     is_clear = pl.col("type_id") == _TYPE["clearance"]
@@ -292,8 +292,8 @@ def _fix_clearances(df: pl.DataFrame) -> pl.DataFrame:
     nxt_x = pl.when(flip).then(FIELD_LENGTH - nxt_x).otherwise(nxt_x)
     nxt_y = pl.when(flip).then(FIELD_WIDTH - nxt_y).otherwise(nxt_y)
     return df.with_columns(
-        pl.when(is_clear & nxt_x.is_not_null()).then(nxt_x).otherwise(pl.col("end_x")).alias("end_x"),
-        pl.when(is_clear & nxt_y.is_not_null()).then(nxt_y).otherwise(pl.col("end_y")).alias("end_y"),
+        pl.when(is_clear).then(pl.coalesce(nxt_x, "start_x")).otherwise(pl.col("end_x")).alias("end_x"),
+        pl.when(is_clear).then(pl.coalesce(nxt_y, "start_y")).otherwise(pl.col("end_y")).alias("end_y"),
     )
 
 

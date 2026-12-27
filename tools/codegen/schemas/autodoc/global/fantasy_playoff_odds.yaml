@@ -1,0 +1,31 @@
+schema: fantasy_playoff_odds
+kind: dataframe
+hand_authored: true
+columns:
+- name: team_id
+  type: integer
+  description: 'The team''s id within this league.'
+- name: team_name
+  type: character
+  description: 'The team''s name in the league.'
+- name: wins
+  type: double
+  description: 'Wins so far, a tie as half, median games included where the league plays them.'
+- name: games_left
+  type: integer
+  description: 'Regular-season matchups still to finish.'
+- name: projected_points
+  type: double
+  description: 'Points the model expects in one week.'
+- name: projected_wins
+  type: double
+  description: 'Average wins at the end of the regular season.'
+- name: playoff_odds
+  type: double
+  description: 'Share of simulated seasons in the playoffs.'
+- name: top_seed_odds
+  type: double
+  description: 'Share of simulated seasons finishing first.'
+- name: average_seed
+  type: double
+  description: 'Average finishing place in the regular season.'

@@ -88,15 +88,31 @@ passed on every call, or a source-specific env var.
 | KenPom | `proxy=` | `SDV_PY_KENPOM_PROXY` | **Yes** |
 | Her Hoop Stats | `proxy=` | `SDV_PY_HERHOOPSTATS_PROXY` | **Yes** |
 | RealGM | `proxy=` | `SDV_PY_REALGM_PROXY` | **Yes** |
+| International basketball families (`sportsdataverse.basketball.*`) | `proxy=` on some, see below | `GENIUS_PROXY` (Genius), `CBA_PROXY` (CBA) | **Yes** |
 | Basketball-Reference | `proxy=` | — | No — pass `proxy=` explicitly every call |
 | stats.nba.com / stats.wnba.com | `proxy_url=` (note the different name) | — | No |
 | stats.ncaa.org (`ncaa_mbb_*`/`ncaa_wbb_*`/`cfb_ncaa_*`/college baseball) | via `update_config(proxy_url=...)` | `SDV_PY_NCAA_PROXY_URL`, plus a managed rotating pool via `SDV_PY_PROXYBONANZA_KEY`/`SDV_PY_PROXYBONANZA_PKG` | No |
 | Every ESPN cross-league wrapper + other flat-API families | `proxy=` → `download()` | — | No |
 | ESPN Site API (`site.api` / `site.web.api`), only after a 403 neither host answers with data (the twin off or failing counts) | — (a caller's `proxy=` turns it off) | `SDV_PY_ESPN_PROXY=1`, then ProxyBonanza (`SDV_PY_PROXYBONANZA_KEY`/`_PKG`, or `PROXY_KEY`/`PROXY_PKG`) and Decodo (`DECODO_USER_NAME`/`DECODO_PASSWORD`, `DECODO_ENDPOINT` default `us.decodo.com:10001`), in that order; the leg that answers is used first for 30 min | No |
 
-The KenPom/Her Hoop Stats/RealGM three are the only sources where setting one
-env var (`SDV_PY_PROXY`) transparently covers every call with no per-call
-kwarg needed.
+KenPom, Her Hoop Stats, RealGM and the international basketball families are the
+only sources where setting one env var (`SDV_PY_PROXY`) covers calls with no
+per-call kwarg needed.
+
+**International basketball without the proxy.** If `SDV_PY_PROXY` is set for
+another source, these leagues use it too. Three ways to avoid that:
+
+- Set the other source's own variable (`SDV_PY_KENPOM_PROXY`,
+  `SDV_PY_HERHOOPSTATS_PROXY`, `SDV_PY_REALGM_PROXY`) and leave `SDV_PY_PROXY`
+  unset. This works for every league.
+- Pass `proxy={}` on the call: an empty mapping means "no proxy", even when
+  `HTTP_PROXY` or `HTTPS_PROXY` is set, while `None` means "read the variable".
+  The Atrium, DBL, EASL, EuroLeague/EuroCup, FIBA, KBL, KZS, LBA, NBL, SCB, TBF,
+  Unrivaled, VTB and WJBL wrappers take it, for the lookups they make first too.
+  The other leagues raise a `TypeError` for it. (On the shared `requests`
+  session itself the argument is `proxies={}`.)
+- Set `CBA_DIRECT=1` for the CBA. It wins over `CBA_PROXY`, `SDV_PY_PROXY`,
+  `HTTP_PROXY` and `HTTPS_PROXY`.
 
 ## 3. Username/password, session-cookie auth (KenPom, Her Hoop Stats)
 
@@ -192,6 +208,11 @@ the two disagree, so a `headers=` override for these hosts should leave
 | The Odds API (`odds/the_odds_api.py`, `toa_*` functions) | `api_key=` | `ODDS_API_KEY` |
 | HockeyTech (PWHL + 19 minor/junior leagues) | — | `SDV_<LEAGUE>_API_KEY` (e.g. `SDV_PWHL_API_KEY`) overrides that league's public default key for every view; wins even over the PBP-specific key override some leagues carry |
 | Fox Sports Bifrost | — | `SDV_PY_FOX_DATA_KEY`, `SDV_PY_FOX_FEED_KEY` — override the publicly-shipped default API keys baked into the Fox web app |
+| TheSportsDB (`thesportsdb_*`) | — | `THESPORTSDB_API_KEY`; unset, the site's free test key `123` is used, which cuts most lists short |
+| PFF Developer API (`pff_api_*`) | `api_key=` | `PFF_API_KEY` or `SDV_PY_PFF_API_KEY` |
+| PGA TOUR (`pgatour_*`) | — | `PGA_API_KEY`; unset, the public key is read from pgatour.com on first use |
+| Liga ACB (`acb_*`) | — | `ACB_API_KEY` overrides the public key of acb.com's own pages |
+| SportsDataverse Data API (id maps, NCAA contest bundle) | — | `SDV_DATA_API_KEY` |
 
 ## 8. Per-family config objects
 
@@ -277,8 +298,8 @@ model-artifact download), not package-wide.
 ## Quick reference: "I need to..."
 
 - **...route one call through a proxy.** Use `proxy=` (or `proxy_url=` for
-  `nba_stats`/`wnba_stats`) on the call. For KenPom/Her Hoop Stats/RealGM,
-  setting `SDV_PY_PROXY` once covers every call instead.
+  `nba_stats`/`wnba_stats`) on the call. For KenPom, Her Hoop Stats, RealGM
+  and the international basketball families, set `SDV_PY_PROXY` once instead.
 - **...supply my own subscription login.** `email=`/`password=` on any
   KenPom/Her Hoop Stats call, or the matching env vars in §3.
 - **...authenticate against PFF Premium without Playwright.** Set

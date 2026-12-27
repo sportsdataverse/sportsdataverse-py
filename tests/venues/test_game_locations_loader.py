@@ -20,7 +20,7 @@ SCHEDULE = ROOT / "tests" / "fixtures" / "game_locations" / "mlb_schedule_2019.p
 @pytest.fixture(scope="module")
 def asset() -> pl.DataFrame:
     games = build.shape("mlb", 2019, pl.read_parquet(SCHEDULE))
-    out = venues.team_game_locations(games, build.mlb_venues())
+    out = venues.team_game_locations(games, build.own_venues("mlb"))
     assert isinstance(out, pl.DataFrame)
     return out
 
@@ -50,6 +50,6 @@ def test_reads_one_file_per_season_and_skips_an_absent_one(monkeypatch, asset):
 def test_an_unknown_league_or_an_early_season_is_refused(monkeypatch):
     monkeypatch.setattr(venues_loaders, "_read_release_parquet", lambda url: pytest.fail("no request expected"))
     with pytest.raises(ValueError, match="league must be one of nba, wnba"):
-        venues.load_game_locations("pwhl", 2025)
+        venues.load_game_locations("ahl", 2025)
     with pytest.raises(SeasonNotFoundError, match=r"nfl game locations start in 2006; asked for \[2005\]"):
         venues.load_game_locations("nfl", [2005, 2006])

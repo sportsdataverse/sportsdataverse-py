@@ -418,20 +418,23 @@ def player_game_expected_box(
 
 
 def league_player_box_expected(league: str, seasons: int | list[int]) -> dict[str, pl.DataFrame]:
-    """Load the league's ESPN player box release and build both tables.
+    """Load the league's ESPN player box release and build its three tables.
 
     Args:
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"``.
         seasons: A season or list of seasons, named by the year it ends.
 
     Returns:
-        ``{"player_season_box_rates": ..., "player_game_expected_box": ...}``.
+        ``{"player_season_box_rates": ..., "player_game_expected_box": ..., "player_season_ranks": ...}``
+        (the last from :mod:`sportsdataverse._common.player_season_ranks`).
 
     Raises:
         ValueError: If ``league`` is not one of the four, or a pro season has player box rows but
             no schedule rows.
     """
     import importlib
+
+    from sportsdataverse._common.player_season_ranks import player_season_ranks  # it imports this module
 
     _check_league(league)
     wanted = [seasons] if isinstance(seasons, int) else list(seasons)
@@ -456,4 +459,5 @@ def league_player_box_expected(league: str, seasons: int | list[int]) -> dict[st
     return {
         "player_season_box_rates": player_season_box_rates(rows, league=league),
         "player_game_expected_box": player_game_expected_box(rows, league=league),
+        "player_season_ranks": player_season_ranks(box, league=league, schedule=schedule),
     }

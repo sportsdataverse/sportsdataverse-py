@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import importlib
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
@@ -12,6 +14,7 @@ from sportsdataverse.cfb.cfb_special_teams_phase import (
     _FG_KAPPA,
     _K_PHASE,
     PHASES,
+    _fill_make_prob,
     _frame,
     _kept,
     _phase_plays,
@@ -109,11 +112,19 @@ def test_total_is_the_sum_of_phases_and_ranks_are_highest_first(board: pl.DataFr
 
 
 def test_fg_is_the_attempt_weighted_shrunk_kicker_value(board: pl.DataFrame, kept: pl.DataFrame) -> None:
-    att = kept.filter(
-        (pl.col("fg_attempt") == True)
-        & pl.col("fg_make_prob").is_not_null()
-        & pl.col("fg_kicker_player_id").is_not_null()
-    ).with_columns(d=pl.col("fg_made").cast(pl.Float64) - pl.col("fg_make_prob"))
+    # an attempt before fourth down has no fg_make_prob in the play-by-play: the bundled model scores it
+    att = kept.filter((pl.col("fg_attempt") == True) & pl.col("fg_kicker_player_id").is_not_null())
+    model = importlib.import_module("sportsdataverse.cfb.cfb_fourth_down")._fg_make_prob(
+        att.select(yards_to_goal="start.yardsToEndzone", season="season").to_pandas()
+    )
+    assert att["fg_make_prob"].null_count() > 150
+    # ESPN flags one "End of 2 OT" row a field goal with no spot: it has no probability and stays out
+    att = att.with_columns(fg_make_prob=pl.coalesce("fg_make_prob", pl.Series(model))).filter(
+        pl.col("start.yardsToEndzone") != 0
+    )
+    assert att["fg_make_prob"].null_count() == 0
+    assert board["fg_att"].sum() == att.height
+    att = att.with_columns(d=pl.col("fg_made").cast(pl.Float64) - pl.col("fg_make_prob"))
     mu = float(att["d"].mean())
     kickers = att.group_by("fg_kicker_player_id", "pos_team_id").agg(n=pl.len(), raw=pl.col("d").mean())
     kickers = kickers.with_columns(s=mu + pl.col("n") / (pl.col("n") + _FG_KAPPA) * (pl.col("raw") - mu))
@@ -128,6 +139,56 @@ def test_fg_is_the_attempt_weighted_shrunk_kicker_value(board: pl.DataFrame, kep
     )
     got = board.filter(pl.col("fg_att").is_not_null()).select(exp.columns).sort("team_id")
     assert_frame_equal(got, exp, check_dtypes=False, abs_tol=1e-12)
+
+
+def test_the_fill_reproduces_every_fourth_down_probability(plays: pl.DataFrame) -> None:
+    """Blank the fourth-down fg_make_prob the play-by-play carries: the fill gives each one back."""
+    fourth = plays.filter(
+        (pl.col("fg_attempt") == True)
+        & pl.col("fg_make_prob").is_not_null()
+        & (pl.col("start.yardsToEndzone") > 0)  # two rows of one game carry a spot of -17
+    )
+    assert fourth.height == 2353
+    blanked = fourth.with_columns(fg_make_prob=pl.lit(None, dtype=pl.Float64))
+    got = _fill_make_prob(blanked)["fg_make_prob"]
+    assert got.null_count() == 0
+    assert float((got - fourth["fg_make_prob"]).abs().max()) < 1e-6
+
+
+def test_the_fill_touches_only_unscored_field_goals(plays: pl.DataFrame) -> None:
+    out = _fill_make_prob(plays)
+    scored = plays["fg_make_prob"].is_not_null()
+    assert_frame_equal(out.filter(scored), plays.filter(scored))
+    assert_frame_equal(out.drop("fg_make_prob"), plays.drop("fg_make_prob"))
+    other = pl.col("fg_attempt") != True
+    assert_frame_equal(out.filter(other), plays.filter(other))
+    assert out["fg_make_prob"].null_count() == plays["fg_make_prob"].null_count() - 211
+
+
+@pytest.mark.parametrize("column", ["season", "start.yardsToEndzone"])
+def test_without_the_spot_or_season_early_kicks_stay_unrated_and_warn(plays: pl.DataFrame, column: str) -> None:
+    with pytest.warns(UserWarning, match=f"212 field goals .* missing: {column}"):
+        out = cfb_special_teams_phase(plays.drop(column))
+    scored = plays.with_columns(fg_attempt=(pl.col("fg_attempt") == True) & pl.col("fg_make_prob").is_not_null())
+    assert_frame_equal(out, cfb_special_teams_phase(scored))
+
+
+def test_without_the_model_early_kicks_stay_unrated_and_warn(
+    plays: pl.DataFrame, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fourth_down = importlib.import_module("sportsdataverse.cfb.cfb_fourth_down")
+    monkeypatch.setattr(fourth_down, "fg_model", None)
+    with pytest.warns(UserWarning, match="the bundled field-goal model"):
+        out = _fill_make_prob(plays)
+    assert_frame_equal(out, plays)
+
+
+def test_an_attempt_without_a_spot_stays_unrated(plays: pl.DataFrame) -> None:
+    early = plays.filter((pl.col("fg_attempt") == True) & pl.col("fg_make_prob").is_null()).head(3)
+    spots = pl.Series("start.yardsToEndzone", [None, 0, 20], dtype=plays.schema["start.yardsToEndzone"])
+    out = _fill_make_prob(early.with_columns(spots))["fg_make_prob"]
+    assert out.is_null().to_list() == [True, True, False]
+    assert np.isfinite(out[2])
 
 
 def test_missing_column_raises(plays: pl.DataFrame) -> None:

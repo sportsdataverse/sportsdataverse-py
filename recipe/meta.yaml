@@ -51,7 +51,7 @@ requirements:
     - tqdm >=4.50.0
     - scikit-learn >=1.0.0
     - threadpoolctl >=2.0.0
-    - xgboost >=2.0.0
+    - xgboost >=3.1.0
     - rapidfuzz >=3.13.0
     # pyproject's `cyclopts` / `rich` carry `python_version >= '3.11'` (the `sdv` CLI). A noarch recipe
     # lists them unconditionally, so python_min is 3.11: conda-forge has no 3.10 cyclopts, and `pip check`

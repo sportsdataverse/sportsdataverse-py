@@ -1,0 +1,1 @@
+- **Feeds:** Verify WPBL and MLS examples, Kalshi and Statcast values, and report cleanup failures. (#1976)

@@ -145,10 +145,10 @@ def _height(h: str | None) -> float | None:
         return None
 
 
-def _bio(raw: str) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """``(ages: player_id, season, age)`` over :data:`SEASONS` and ``(static: player_id, height_in, position_num)``."""
+def _bio(raw: str, seasons: range = SEASONS) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """``(ages: player_id, season, age)`` over ``seasons`` and ``(static: player_id, height_in, position_num)``."""
     rows, missing = [], []
-    for s in SEASONS:
+    for s in seasons:
         b = nba_raw_store_season_frame("leaguedashplayerbiostats", s, "regular-season_totals", raw_store_dir=raw)
         if b is None:  # absent or a failed fetch: never fill a whole season's ages silently
             missing.append(s)
@@ -161,9 +161,9 @@ def _bio(raw: str) -> tuple[pl.DataFrame, pl.DataFrame]:
     if missing:
         raise SystemExit(f"leaguedashplayerbiostats is missing for seasons {missing} in the raw store {raw}")
     ages = pl.concat(rows).unique(["player_id", "season"])
-    idx = nba_raw_store_season_frame("playerindex", max(SEASONS), None, raw_store_dir=raw)
+    idx = nba_raw_store_season_frame("playerindex", max(seasons), None, raw_store_dir=raw)
     if idx is None:
-        raise SystemExit(f"playerindex/{max(SEASONS)} is not in the raw store {raw}")
+        raise SystemExit(f"playerindex/{max(seasons)} is not in the raw store {raw}")
     static = idx.select(
         pl.col("person_id").cast(pl.Int64).alias("player_id"),
         pl.col("height").map_elements(_height, return_dtype=pl.Float64).alias("height_in"),
@@ -182,12 +182,12 @@ def _fill_ages(ages: pl.DataFrame, players: pl.DataFrame) -> pl.DataFrame:
     return near.select("player_id", "season", (pl.col("a0") + (pl.col("season") - pl.col("s0"))).alias("age"))
 
 
-def panel(out: Path, poss_dir: str | None, raw: str) -> None:
+def panel(out: Path, poss_dir: str | None, raw: str, seasons: range = SEASONS) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    ages, static = _bio(raw)
+    ages, static = _bio(raw, seasons)
     static.write_parquet(out / "static.parquet")
     seen = []
-    for s in SEASONS:
+    for s in seasons:
         g_f, f_f = out / f"gram_{s}.npz", out / f"feat_{s}.parquet"
         poss = _poss(s, poss_dir)
         players = pl.DataFrame(
@@ -535,6 +535,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("out", type=Path)
     ap.add_argument("--league", choices=sorted(LEAGUES), default="nba")
     ap.add_argument("--poss-dir", default=None)
+    ap.add_argument("--last", type=int, default=SEASONS[-1], help="last season to read (panel)")
     ap.add_argument("--raw", default=None, help="a -raw store checkout or http(s) base; default the league's on GitHub")
     ap.add_argument("--adj-prior", default=None)
     ap.add_argument("--oracle", default=None)
@@ -546,7 +547,7 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("--oracle compares against NBA player_impact files: NBA only")
     a.raw = a.raw or LG.raw
     if a.stage == "panel":
-        panel(a.out, a.poss_dir, a.raw)
+        panel(a.out, a.poss_dir, a.raw, range(SEASONS[0], a.last + 1))
     elif a.stage == "prior":
         prior(a.out)
     elif a.stage == "gate":

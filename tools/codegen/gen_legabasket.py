@@ -109,7 +109,8 @@ ENDPOINTS: Dict[str, Entry] = {
         _R_CAL,
         P.parse_lba_calendar,
         ["full/calendar__602__d1.json", *_cap(_R_CAL)],
-        "Games of one round of a championship: teams, score, venue, referees and broadcasters.",
+        "Games of one round of a championship, or of one stage of its playoffs: teams, score, venue, referees and "
+        "broadcasters.",
         {
             "extra_params": [
                 _q(
@@ -122,8 +123,18 @@ ENDPOINTS: Dict[str, Entry] = {
                 _q(
                     "round",
                     "d",
-                    "Round number (day_serial, 1, 2, ...). Omitted = the current round (the last played for a "
-                    "finished championship).",
+                    "Round number (day_serial; 1, 2, ..., and 2001 = quarterfinals game 1, 3001 = semifinals game 1, "
+                    "4001 = finals game 1 in the playoffs). Omitted = the current round. A finished "
+                    "championship has none (NoDataError, which lists the rounds and stages); return_parsed=False then "
+                    "still has them in filters.days and filters.phases. The 2023-24 playoffs number the games of every "
+                    "stage from 1, so a round needs its stage there (AssetFetchError without).",
+                    typ="int",
+                ),
+                _q(
+                    "stage",
+                    "ph_id",
+                    "Stage of the playoffs: 5 = quarterfinals, 6 = semifinals, 7 = finals. Without a round: all of its "
+                    "games. Omitted: the round alone decides, and a round that several stages share needs a stage.",
                     typ="int",
                 ),
             ],
@@ -390,8 +401,8 @@ LOCAL: Dict[str, str] = {
     "home_team_id": "Home team-season id of the game (the play-by-play ht_id).",
     "visitor_team_id": "Visitor team-season id of the game (the play-by-play vt_id).",
     "team_side": "Side of the acting team, home or visitor; null for a clock action without a team.",
-    "home_score": "Home points after the action, parsed from the score text (2021-22 on; else null).",
-    "visitor_score": "Visitor points after the action, parsed from the score text (2021-22 on; else null).",
+    "home_score": "Home points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null).",
+    "visitor_score": "Visitor points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null).",
     "coord_frame": "Frame of x and y: half_court_px (2017-18 and 2018-19 image pixels) or court_pct (2019-20 on, 0-100).",
     "code": "Qualifier code, the value of action_1_qualifier_code / action_2_qualifier_code on the actions.",
     "label": "Italian label of the qualifier code, as sent.",
@@ -409,10 +420,12 @@ _TEAM_NAME_BITS = {
     "v_team_name": "Visitor team name (the sponsor name of that season).",
     "plant_name": "Name of the arena where the game is played.",
 }
+_ROUND = "Round number of the game, equal to `day_serial`; in the playoffs, the game of the series (1 to 5)."
+
 ROUTE: Dict[str, Dict[str, str]] = {
     "championships": {"cserie_name": "Name of the championship series, e.g. Serie A."},
-    "calendar": dict(_TEAM_NAME_BITS),
-    "game": {**_TEAM_NAME_BITS, "spectators": "Attendance: spectators at the game."},
+    "calendar": {**_TEAM_NAME_BITS, "number": _ROUND},
+    "game": {**_TEAM_NAME_BITS, "number": _ROUND, "spectators": "Attendance: spectators at the game."},
     "box_score": {
         "team_id": _CTX_TEAM,
         "player_num": "Jersey number the player wore in the game.",
@@ -469,6 +482,8 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "avg_points": "The player's plus-minus in the game (the site's name is misleading).",
         "match_adp": "The player's plus-minus in the game (the site's name is misleading).",
         "championships_match_id": "Game id (global across seasons); joins lba_calendar and lba_game.",
+        "home_score": "Final points of the home team.",
+        "visitor_score": "Final points of the visiting team.",
         "number": "Jersey number the player wore in the game.",
         "player_team_name": "Short name of the player's team in the game (without the season sponsor).",
     },
@@ -614,14 +629,19 @@ NOTES = [
     "Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself "
     'calls. The site\'s terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" '
     "(copying data and information without written authorization is not allowed), except for personal, "
-    "non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not "
-    "redistributed as release assets, and any published data release of this source needs separate sign-off.",
+    "non-commercial use. Use the data accordingly, and check the terms before you republish it. Payloads are not "
+    "redistributed as release assets.",
     "robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. "
     "Crawl incrementally: fetch a final game once (keyed by game_id), find new games with one lba_calendar call per "
     "round, and do not backfill a history in a burst.",
     "Seasons are END years (2027 = 2026-27); the site sends START years and the runtime maps them. Game and player "
     "ids are global; team ids are re-issued every season (join lba_teams for the stable club_id); a championship id "
     "is one season AND one phase (Regular Season and Play Off differ).",
+    "Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays carry it in 2020-21 and "
+    "2021-22, and nearly every play does from 2022-23.",
+    "Box scores: the site can list a player who changed clubs for both when they meet. lba_box_score lists him once, "
+    "for the club whose points and minutes add up only with him, and raises AssetFetchError when they do not prove it. "
+    "One who did not play is left out. Raw payloads are as sent.",
     "Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see "
     "lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).",
 ]

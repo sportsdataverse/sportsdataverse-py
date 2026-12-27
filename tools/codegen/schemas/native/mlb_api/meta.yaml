@@ -1,3 +1,9 @@
 schema: meta
 kind: dataframe
-columns: []
+columns:
+- name: id
+  type: character
+  description: ''
+- name: description
+  type: character
+  description: ''

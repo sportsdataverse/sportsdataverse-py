@@ -51,3 +51,8 @@ captured: nothing to copy). Regenerate by re-copying from the reference repo; do
 
 `full/PlayByPlay__2026_168.json` is a live `PlayByPlay` body cut to two plays a quarter (EuroLeague 2025-26, game 168, saved 2026-12-23): it has
 all three overtimes in one `ExtraTime` array, kept with 11 rows.
+
+`full/PlayByPlay__{U2013_61,U2010_1,E2015_1,E2025_1}.json.gz` are whole live `PlayByPlay` bodies saved 2026-12-23, one per clock
+case: a EuroCup 2013-14 game with two overtimes whose clock minute is frozen, a EuroCup 2010-11 game recorded without
+seconds, a EuroLeague 2015-16 game whose plays on the exact minute print one minute too high, and a EuroLeague 2025-26
+game whose clock is right.

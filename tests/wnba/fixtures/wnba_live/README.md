@@ -14,6 +14,7 @@ Real captures backing `tests/wnba/test_wnba_live.py`.
 |---|---|---|---|
 | `playbyplay_1022600097.json` | `https://cdn.wnba.com/static/json/liveData/playbyplay/playbyplay_1022600097.json` | 2026-09-26 | curl_cffi (`impersonate="chrome"`) via `sportsdataverse.nba.nba_stats_runtime._curl_transport` |
 | `boxscore_1022600097.json` | `https://cdn.wnba.com/static/json/liveData/boxscore/boxscore_1022600097.json` | 2026-09-26 | curl_cffi (`impersonate="chrome"`) via `sportsdataverse.nba.nba_stats_runtime._curl_transport` |
+| `todaysScoreboard_10.json` | `https://cdn.wnba.com/static/json/liveData/scoreboard/todaysScoreboard_10.json` | 2026-12-24 (off-season: no games) | curl_cffi (`impersonate="chrome"`) via `sportsdataverse.nba.nba_stats_runtime._curl_transport` |
 
 Game `1022600097` (IND @ CON, 2026-06-13) was taken from the `wnba` block of
 `tests/nba/fixtures/official_nba/referee_assignments_2026-06-13.json`. Headers mirror

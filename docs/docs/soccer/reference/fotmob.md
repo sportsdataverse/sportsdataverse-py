@@ -9,9 +9,11 @@ toc_max_heading_level: 2
 
 `sportsdataverse.soccer` — 14 endpoints.
 
+> **Note:** FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 `matchDetails` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use `espn_soccer_*` for matches, events and box scores.
+
 **See also** (this API family):
 
-- [FotMob](https://www.fotmob.com/) — the site these routes render; unofficial JSON, keyless as of 2026-10-05
+- [FotMob](https://www.fotmob.com/) — the site these routes render; unofficial JSON
 - [iamglitch404/fotmob](https://github.com/iamglitch404/fotmob) — community route catalog the capture set was seeded from
 
 ## fotmob_all_leagues

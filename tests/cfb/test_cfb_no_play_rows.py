@@ -114,8 +114,8 @@ def test_a_play_nullified_by_penalty_still_stands_to_the_spot():
 
 
 def test_a_penalty_typed_run_creates_no_rushing_first_down():
-    # 401858439 #370, a run ESPN typed "Penalty" (credited 2 to the spot): it reaches the rush box, but a "Penalty" row
-    # is never a scrimmage play, so its first down stays the penalty's, out of rushing_first_downs_created
+    # 401858439 #370, a run ESPN typed "Penalty" (credited 2 to the spot): it is a scrimmage play
+    # (NM-0469) that ended 8 yards back, so it made no first down
     row = _row(401858439370)
     assert row["type.text"] == "Penalty" and row["rush"] is True
-    assert row["scrimmage_play"] is False and row["first_down_created"] is False
+    assert row["scrimmage_play"] is True and row["first_down_created"] is False

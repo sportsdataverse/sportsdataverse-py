@@ -150,7 +150,8 @@ _COMP_IDS = _p(
     "competition_ids",
     "competitionIds",
     "int",
-    "Competition id (1, 2, 3, 10) or a list of ids for several. Omitted = the API's default competition.",
+    "Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10) or a list of ids for several. Omitted = 1, "
+    "because the API sends an empty list without an id.",
 )
 
 # --- fixtures -------------------------------------------------------------------------------------------
@@ -770,10 +771,10 @@ LOCAL: Dict[str, str] = {
     "play_index": "1-based position of the event in the feed (the feed's order key is not unique).",
     "clock_seconds": "Game clock REMAINING in the period as whole seconds (minute x 60 + second; the clock counts down "
     "from 600, overtimes from 300).",
-    "play_name": "Bundle name of play_type (acb_codes.PLAY_TYPES, e.g. TWO_POINTER_MADE); null for a code outside the "
-    "enum such as the minute marker 600.",
+    "play_name": "Bundle name of play_type (acb_codes.PLAY_TYPES, e.g. TWO_POINTER_MADE); null for a code the "
+    "table lacks. Code 600 is on no ACB list; MINUTE_MARKER is our name for it.",
     "turnover_type": "Name of the turnover detail play_tag (acb_codes.PLAY_TAGS, e.g. BAD_PASS); null when there is no "
-    "tag or the tag is unmapped.",
+    "tag, and on tag 27, which the ACB's list does not name (see acb_codes).",
     "coord_system": "Shot coordinate system, told by the match id: mm = millimeters from the attacked basket (match "
     "ids from 2020-21), grid = 0-100 percent of the full court (up to 2019-20). Null when the match id is unknown.",
     "x_basket_m": "Shot x in meters from the center of the attacked basket towards midcourt, when coord_system is mm and "

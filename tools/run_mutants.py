@@ -294,7 +294,13 @@ def run_row(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> 
                 "detail": f"test is not green without the mutant: {base['tail']}",
             }
     try:
-        src.write_bytes(mutate(original.decode("utf-8"), row).encode("utf-8"))
+        # Match check_site's universal newlines. Raw CRLF bytes otherwise leave
+        # multiline snippets untouched, producing false survivors on Windows.
+        text = src.read_text(encoding="utf-8")
+        changed = mutate(text, row)
+        if changed == text:
+            return {"status": "error", "detail": "mutation did not change the source", "seconds": time.monotonic() - t0}
+        src.write_bytes(changed.encode("utf-8"))
         run = _pytest(row, root, pycache)
     finally:
         src.write_bytes(original)
@@ -471,18 +477,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     rows = shard(rows, args.shard)
     print(f"REGISTRY: {len(rows)} rows ({args.registry}){f' shard {args.shard}' if args.shard else ''}")
     if args.list or args.dry_run:
-        bad = 0
-        for r in rows:
-            exp = "kill" if r["expected"] == "kill" else f"survive_until {survive_until(r)}"
-            problem = check_site(r, args.root) if args.dry_run else None
-            bad += problem is not None
-            print(
-                f"  {r['id']:<42} {r['finding']:<8} {exp:<22} {r['file']}  ->  {r['test']}"
-                + (f"  !! {problem}" if problem else "")
-            )
+        problems = [(row, reason) for row in rows if args.dry_run and (reason := check_site(row, args.root))]
+        if problems:
+            print("Mutation sites to repair (ID, source, test and reason):")
+            for row, reason in problems:
+                print(f"  {row['id']}  {row['file']}  ->  {row['test']}  !! {reason}")
+        if args.list or not problems:
+            for r in rows:
+                exp = "kill" if r["expected"] == "kill" else f"survive_until {survive_until(r)}"
+                print(f"  {r['id']:<42} {r['finding']:<8} {exp:<22} {r['file']}  ->  {r['test']}")
         if args.dry_run:
-            print(f"DRY-RUN: {len(rows) - bad}/{len(rows)} rows applicable")
-        return 1 if bad else 0
+            print(f"DRY-RUN: {len(rows) - len(problems)}/{len(rows)} rows applicable")
+        return int(bool(problems))
 
     results = []
     with tempfile.TemporaryDirectory(prefix="run-mutants-pycache-", ignore_cleanup_errors=True) as tmp:

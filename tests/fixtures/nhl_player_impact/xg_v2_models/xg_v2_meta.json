@@ -1,0 +1,284 @@
+{
+  "xg_model_ps": 0.3120301,
+  "version": "2026-12-24",
+  "trained_at": "2026-12-24T06:47:15+00:00",
+  "recent_from": 2024,
+  "features": [
+    "distance",
+    "angle",
+    "x_attack",
+    "y_abs",
+    "is_empty_net",
+    "skaters_for",
+    "skaters_against",
+    "type_wrist",
+    "type_snap",
+    "type_slap",
+    "type_backhand",
+    "type_wrap",
+    "type_tip",
+    "type_deflect",
+    "type_poke",
+    "type_bat",
+    "type_between",
+    "type_cradle",
+    "seconds_since_last",
+    "distance_from_last",
+    "last_x_attack",
+    "last_y_side",
+    "last_same_team",
+    "puck_speed",
+    "angle_change",
+    "own_rebound",
+    "off_rush",
+    "last_faceoff",
+    "last_giveaway",
+    "last_takeaway",
+    "last_blocked_shot",
+    "last_hit",
+    "last_shot",
+    "last_missed_shot",
+    "last_goal",
+    "last_stop",
+    "last_penalty",
+    "shooter_is_defence",
+    "shooter_shoots_right",
+    "y_off_wing"
+  ],
+  "outcomes": [
+    "rebound",
+    "frozen",
+    "stopped",
+    "in_zone",
+    "out_of_zone"
+  ],
+  "info": {
+    "early": {
+      "seasons": [
+        2015
+      ],
+      "n_shots": 109630,
+      "n_games": 1319,
+      "goal": {
+        "rounds_per_fold": [
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "rounds": 40,
+        "cv_logloss": 0.2057028565608689
+      },
+      "outcome": {
+        "rounds_per_fold": [
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "rounds": 40,
+        "cv_logloss": 1.32058227389668,
+        "auc": {
+          "rebound": 0.6332920114518883,
+          "frozen": 0.612341426871724,
+          "stopped": 0.5786987597218772,
+          "in_zone": 0.6061738125551248,
+          "out_of_zone": 0.5920511139702416
+        }
+      },
+      "on_goal": {
+        "rounds_per_fold": [
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "rounds": 40,
+        "cv_logloss": 0.566838815731859,
+        "auc": 0.6322530205290108
+      }
+    },
+    "recent": {
+      "seasons": [
+        2026
+      ],
+      "n_shots": 119319,
+      "n_games": 1394,
+      "goal": {
+        "rounds_per_fold": [
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "rounds": 40,
+        "cv_logloss": 0.2239145817229356
+      },
+      "outcome": {
+        "rounds_per_fold": [
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "rounds": 40,
+        "cv_logloss": 1.3363257017908448,
+        "auc": {
+          "rebound": 0.6346862746940035,
+          "frozen": 0.6149945816251652,
+          "stopped": 0.5815177210945334,
+          "in_zone": 0.5954198026733964,
+          "out_of_zone": 0.6055976489601355
+        }
+      },
+      "on_goal": {
+        "rounds_per_fold": [
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "rounds": 40,
+        "cv_logloss": 0.6168349271708274,
+        "auc": 0.6363032708781136
+      }
+    }
+  },
+  "out_of_fold": {
+    "all": {
+      "new": {
+        "n": 225539,
+        "logloss": 0.21485028723221225,
+        "auc": 0.7729965809115958,
+        "goals_per_xg": 0.9956005600913008
+      },
+      "per_season_calibration": [
+        {
+          "season": 2014,
+          "n": 108335,
+          "goals": 6917,
+          "xg_sum": 6926.19,
+          "goal_rate": 0.0638,
+          "mean_xg": 0.0639,
+          "ratio": 0.9987,
+          "se_ratio": 0.0113,
+          "z": -0.11779576416781241,
+          "auc": 0.7709
+        },
+        {
+          "season": 2025,
+          "n": 117204,
+          "goals": 8360,
+          "xg_sum": 8418.32,
+          "goal_rate": 0.0713,
+          "mean_xg": 0.0718,
+          "ratio": 0.9931,
+          "se_ratio": 0.0102,
+          "z": -0.6784897250995556,
+          "auc": 0.7734
+        }
+      ],
+      "max_abs_season_z": 0.6784897250995556
+    },
+    "5v5": {
+      "new": {
+        "n": 176070,
+        "logloss": 0.19562679295763954,
+        "auc": 0.7727554866654914,
+        "goals_per_xg": 0.940070066247087
+      },
+      "per_season_calibration": [
+        {
+          "season": 2014,
+          "n": 84394,
+          "goals": 4696,
+          "xg_sum": 4967.15,
+          "goal_rate": 0.0556,
+          "mean_xg": 0.0589,
+          "ratio": 0.9454,
+          "se_ratio": 0.0134,
+          "z": -4.0674428749035885,
+          "auc": 0.7702
+        },
+        {
+          "season": 2025,
+          "n": 91676,
+          "goals": 5570,
+          "xg_sum": 5953.31,
+          "goal_rate": 0.0608,
+          "mean_xg": 0.0649,
+          "ratio": 0.9356,
+          "se_ratio": 0.0123,
+          "z": -5.236570898825553,
+          "auc": 0.7739
+        }
+      ],
+      "max_abs_season_z": 5.236570898825553,
+      "first_generation": {
+        "n": 36038,
+        "games": 548,
+        "logloss": 0.19444763223271863,
+        "new_logloss": 0.1986359720206924,
+        "difference": 0.004188339787973761,
+        "se": 0.0005172902800779295
+      }
+    },
+    "st": {
+      "new": {
+        "n": 49469,
+        "logloss": 0.28327052287319965,
+        "auc": 0.7523753469121274,
+        "goals_per_xg": 1.1326739241520798
+      },
+      "per_season_calibration": [
+        {
+          "season": 2014,
+          "n": 23941,
+          "goals": 2221,
+          "xg_sum": 1959.04,
+          "goal_rate": 0.0928,
+          "mean_xg": 0.0818,
+          "ratio": 1.1337,
+          "se_ratio": 0.0207,
+          "z": 6.466802192626136,
+          "auc": 0.754
+        },
+        {
+          "season": 2025,
+          "n": 25528,
+          "goals": 2790,
+          "xg_sum": 2465.01,
+          "goal_rate": 0.1093,
+          "mean_xg": 0.0966,
+          "ratio": 1.1318,
+          "se_ratio": 0.0183,
+          "z": 7.21340253413568,
+          "auc": 0.7483
+        }
+      ],
+      "max_abs_season_z": 7.21340253413568,
+      "first_generation": {
+        "n": 9609,
+        "games": 532,
+        "logloss": 0.2777636022933311,
+        "new_logloss": 0.28155513208581506,
+        "difference": 0.0037915297924839887,
+        "se": 0.001387731065409875
+      }
+    }
+  },
+  "files": {
+    "xg_v2_goal_early.json": "cfef16eda3a68e720e100a52fe77fd0acd378659b51a6b5b1c2ea973cb24ad31",
+    "xg_v2_goal_recent.json": "a143627fa88343e8d9fe64554eef4df6586ce9ce868322400ae5f49859039b7a",
+    "xg_v2_outcome_early.json": "f4b83619ade1f833b2a21fd2a46ac1498ec8248cd74e2ab7bcda7dc87e5ff5b6",
+    "xg_v2_outcome_recent.json": "f50bc4901b9d6ad749d99a8046de93152ab3f2e030802086ac9412bc62d34592",
+    "xg_v2_on_goal_early.json": "1d739968340d540c4951c32d045b85275251a1944163966f6bc26d351d76dbc4",
+    "xg_v2_on_goal_recent.json": "5dbcdf19d1139ca624a33ec4b44ed00439b8b828f2b985583199a6513e573d92"
+  }
+}

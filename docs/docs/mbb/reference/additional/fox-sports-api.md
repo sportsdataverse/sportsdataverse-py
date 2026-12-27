@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Fox Sports API"
 sidebar_label: "Fox Sports API"
-sidebar_position: 11
+sidebar_position: 12
 description: "Men's college basketball — additional Python functions — Fox Sports API — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Fox Sports API
@@ -424,6 +424,9 @@ df = fox_mbb_odds("...")
 `fox_mbb_pbp(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
 
 MBB play-by-play (one row per play; period-based).
+
+Many games have no plays. In most games checked from 2017-18 to 2019-20 the score stays 0-0. Some steals and
+rebounds are missing in any season.
 
 **Parameters**
 

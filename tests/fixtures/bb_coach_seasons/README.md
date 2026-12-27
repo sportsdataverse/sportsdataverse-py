@@ -9,14 +9,15 @@
 # BB-D8 coach-seasons corpus
 
 Real captures for `tests/nba/test_nba_coach_seasons.py` and `tests/mbb/test_mbb_coach_seasons.py`,
-built on 2026-11-04 (zstd level 19). Nothing is synthetic: every row is a release row, an API
+built on 2026-11-04 (zstd level 19); the ESPN records were read again on 2026-12-25. Nothing is synthetic: every row is a release row, an API
 answer or a parsed page, with columns dropped.
 
 | File | Rows | Source | Kept |
 |---|---:|---|---|
 | `{nba,wnba}_schedule.parquet` | 14,128 / 2,307 | `nba_stats_schedules` 2016-2026, `wnba_stats_schedules` 2016-2025 (`load_nba_stats_schedules`, `load_wnba_stats_schedules`) | regular season and playoffs; `game_id, season, season_type, game_date, {home,away}_team_id, {home,away}_team_abbreviation, {home,away}_pts` |
 | `{nba,wnba}_stats_coaches.parquet` | 2,587 / 166 | `nba_stats_coaches` files 2015-2026, `wnba_stats_coaches` 2015-2025 (one file before each season: the opener) | `team_id, season, coach_id, coach_name, coach_type, sort_sequence` (assistants kept: `head_coaches` filters them) |
-| `{nba,wnba}_espn_coach_records.parquet` | 256 / 26 | ESPN core API `seasons/{season}/coaches` -> each coach -> its `types/2` records, via `nba_coach_seasons.espn_coach_records` | `season, espn_team_id, coach, wins, losses` |
+| `{nba,wnba}_espn_coach_records.parquet` | 466 / 109 | ESPN core API: the coaches on the lists of `seasons/{season}` and of its teams, and of the season before -> `seasons/{season}/coaches/{id}` -> its `types/2` records, via `nba_coach_seasons.espn_coach_records`, 2016-2026 / 2016-2025 | `season, espn_team_id, coach, wins, losses`. ESPN's lists drop a replaced coach, so a new read can hold fewer (Brian Keefe, 2023-24 Washington, was in the November file) |
+| `nba_2027_{schedule,stats_coaches,espn_coach_records}.parquet` | 60 / 39 / 3 | the same three sources for 2026-27 Sacramento and Washington, read on 2026-12-25: both had replaced their coach that month | the columns above; the staff files of 2026 and 2027 |
 | `{nba,wnba}_team_crosswalk.parquet` | 330 / 121 | `nba_crosswalk/nba_team_crosswalk_{season}`, `wnba_crosswalk/...` releases | `season, espn_team_id, team_id` (stats.nba.com id) |
 | `bbref_coach_records.parquet` | 360 NBA + 129 WNBA | Basketball-Reference season coach pages (`leagues/NBA_{season}_coaches.html`, `wnba/years/{season}_coaches.html`), the public oracle | `league, season, coach, team` (BBRef abbreviation: BRK, CHO, PHO), `g, w, l`: the coach's regular-season games and W-L that season |
 | `ncaa_{mbb,wbb}_coaches.parquet` | 6,006 / 5,627 | every committed stats.ncaa.org roster page of `ncaa-mbb-hoops-raw` (2010-2026) / `ncaa-wbb-hoops-raw` (2011-2026), via `ncaa_team_coaches` | `NCAA_COACHES_SCHEMA`: the coach card, the NCAA team-season id and the ESPN team id from `{league}/teams/json/{season}.json` |

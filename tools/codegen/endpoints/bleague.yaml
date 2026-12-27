@@ -23,8 +23,10 @@ docstring:
     the score track; the team-rebound codes 18 / 19 are swapped between them and a
     v1 substitution is one row where v2 has two (see ``bleague_pbp``). Shot x / y
     exist from 2022-23 on v2 only, ``side`` from 2025-26; before that ``bleague_shots``
-    is empty. Player and team names are Japanese (English names only on the box score
-    and header); the code tables are in ``bleague_codes``.'
+    is empty. ``bleague_schedule`` lists B3 from 2019-20: for 2016-17 to 2018-19 the
+    site''s schedule page has no such month and the wrapper raises AssetFetchError.
+    Player and team names are Japanese (English names only on the box score and header);
+    the code tables are in ``bleague_codes``.'
   raises:
   - 'sportsdataverse.errors.NoDataError: B.LEAGUE has nothing for the request (a ScheduleKey
     no source holds, a schedule day without games, HTTP 404).'
@@ -280,9 +282,9 @@ endpoints:
     required: true
     type: int
   - description: 'Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation
-      playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation,
-      15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2
-      / 7 / 15).'
+      playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs,
+      11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league,
+      32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).'
     name: event
     query_key: event
     required: false
@@ -323,9 +325,9 @@ endpoints:
     required: true
     type: int
   - description: 'Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation
-      playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation,
-      15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2
-      / 7 / 15).'
+      playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs,
+      11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league,
+      32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).'
     name: event
     query_key: event
     required: false
@@ -366,9 +368,9 @@ endpoints:
     required: true
     type: int
   - description: 'Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation
-      playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation,
-      15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2
-      / 7 / 15).'
+      playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs,
+      11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league,
+      32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).'
     name: event
     query_key: event
     required: false
@@ -408,9 +410,9 @@ endpoints:
     required: true
     type: int
   - description: 'Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation
-      playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation,
-      15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2
-      / 7 / 15).'
+      playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs,
+      11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league,
+      32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).'
     name: event
     query_key: event
     required: false

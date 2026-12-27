@@ -1,0 +1,24 @@
+schema: grade_projected_box
+kind: dataframe
+columns:
+- name: season
+  type: Int32
+  description: ''
+- name: game_date
+  type: date
+  description: ''
+- name: stat
+  type: character
+  description: ''
+- name: n
+  type: Int32
+  description: ''
+- name: error
+  type: double
+  description: ''
+- name: avg_error
+  type: double
+  description: ''
+- name: bias
+  type: double
+  description: ''

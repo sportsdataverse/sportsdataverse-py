@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # NBA — NBA Stats API (stats.nba.com)
 
-`sportsdataverse.nba` — 135 endpoints.
+`sportsdataverse.nba` — 136 endpoints.
 
 ## Box scores
 
@@ -114,6 +114,7 @@ toc_max_heading_level: 2
 | [nba_stats_playergamelogs](nba_stats/player-2.md#nba_stats_playergamelogs) | Player game logs. |
 | [nba_stats_playergamestreakfinder](nba_stats/player-2.md#nba_stats_playergamestreakfinder) | Player game streak finder. |
 | [nba_stats_playerindex](nba_stats/player-2.md#nba_stats_playerindex) | Player index. |
+| [nba_stats_playernextngames](nba_stats/player-2.md#nba_stats_playernextngames) | Playernextngames. |
 | [nba_stats_playerprofilev2](nba_stats/player-2.md#nba_stats_playerprofilev2) | Player profile v2. |
 | [nba_stats_playervsplayer](nba_stats/player-2.md#nba_stats_playervsplayer) | Player vs player. |
 

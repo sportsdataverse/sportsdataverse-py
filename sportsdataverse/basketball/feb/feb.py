@@ -315,12 +315,12 @@ def feb_game_info(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_game_info -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
+        return_parsed: parse the payload through parse_feb_game_info -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
@@ -345,7 +345,7 @@ def feb_game_info(
     Notes:
         * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
         * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
-        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
         * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -375,12 +375,12 @@ def feb_period_scores(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_period_scores -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
+        return_parsed: parse the payload through parse_feb_period_scores -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
@@ -405,7 +405,7 @@ def feb_period_scores(
     Notes:
         * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
         * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
-        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
         * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -435,12 +435,12 @@ def feb_team_stats(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_team_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
+        return_parsed: parse the payload through parse_feb_team_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
@@ -465,7 +465,7 @@ def feb_team_stats(
     Notes:
         * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
         * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
-        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
         * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -495,12 +495,12 @@ def feb_player_box(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_player_box -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
+        return_parsed: parse the payload through parse_feb_player_box -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
@@ -525,7 +525,7 @@ def feb_player_box(
     Notes:
         * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
         * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
-        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
         * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -555,12 +555,12 @@ def feb_pbp(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
+        return_parsed: parse the payload through parse_feb_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
@@ -585,7 +585,7 @@ def feb_pbp(
     Notes:
         * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
         * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
-        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
         * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -615,12 +615,12 @@ def feb_shots(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_shots -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
+        return_parsed: parse the payload through parse_feb_shots -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
@@ -645,7 +645,7 @@ def feb_shots(
     Notes:
         * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
         * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
-        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
         * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -675,12 +675,12 @@ def feb_leaders(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
+        return_parsed: parse the payload through parse_feb_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
@@ -705,7 +705,7 @@ def feb_leaders(
     Notes:
         * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
         * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
-        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
         * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -733,12 +733,12 @@ def feb_overview(
     Example URL: https://intrafeb.feb.es/LiveStats.API/api/v1/overview
 
     Args:
-        return_parsed: parse the payload through parse_feb_overview -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
+        return_parsed: parse the payload through parse_feb_overview -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
@@ -763,7 +763,7 @@ def feb_overview(
     Notes:
         * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
         * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
-        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
         * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -782,6 +782,7 @@ def feb_overview(
 def feb_schedule(
     group: int,
     season: int,
+    phase_id: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -795,12 +796,13 @@ def feb_schedule(
     Args:
         group: Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError.
         season: Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``.
-        return_parsed: parse the payload through parse_feb_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
+        phase_id: One phase of the season (integer): a ``phase_id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError. No column names the phase: add it before you stack several. Take the id from the same function's record: the calendar (``feb_schedule``) lists the groups of the regular season only, playoffs and cups are in ``feb_results``. The ``final`` table of ``feb_standings`` is the same in every phase.
+        return_parsed: parse the payload through parse_feb_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
@@ -825,13 +827,14 @@ def feb_schedule(
     Notes:
         * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
         * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
-        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
         * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "group": group,
         "season": season,
+        "phase_id": phase_id,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -847,12 +850,14 @@ def feb_schedule(
 def feb_results(
     group: int,
     season: int,
+    phase_id: Optional[int] = None,
+    round_id: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Latest round's results and the next round's fixtures of a competition season.
+    """One round's results (the latest unless you pick another) and the next round's fixtures of a season.
 
     Endpoint: ``GET https://baloncestoenvivo.feb.es/resultados.aspx``
     Example URL: https://baloncestoenvivo.feb.es/resultados.aspx?group=1&season=2027
@@ -860,12 +865,14 @@ def feb_results(
     Args:
         group: Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError.
         season: Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``.
-        return_parsed: parse the payload through parse_feb_results -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
+        phase_id: One phase of the season (integer): a ``phase_id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError. No column names the phase: add it before you stack several. Take the id from the same function's record: the calendar (``feb_schedule``) lists the groups of the regular season only, playoffs and cups are in ``feb_results``. The ``final`` table of ``feb_standings`` is the same in every phase.
+        round_id: One round of that phase (integer): a ``round_id`` of ``rounds`` in the raw record. Omitted, the round the site shows. A round the menu lacks raises NoDataError.
+        return_parsed: parse the payload through parse_feb_results -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
@@ -890,13 +897,15 @@ def feb_results(
     Notes:
         * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
         * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
-        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
         * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "group": group,
         "season": season,
+        "phase_id": phase_id,
+        "round_id": round_id,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -912,6 +921,7 @@ def feb_results(
 def feb_standings(
     group: int,
     season: int,
+    phase_id: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -925,12 +935,13 @@ def feb_standings(
     Args:
         group: Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError.
         season: Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``.
-        return_parsed: parse the payload through parse_feb_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for).
+        phase_id: One phase of the season (integer): a ``phase_id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError. No column names the phase: add it before you stack several. Take the id from the same function's record: the calendar (``feb_schedule``) lists the groups of the regular season only, playoffs and cups are in ``feb_results``. The ``final`` table of ``feb_standings`` is the same in every phase.
+        return_parsed: parse the payload through parse_feb_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or group and season asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
@@ -955,13 +966,14 @@ def feb_standings(
     Notes:
         * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
         * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
-        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
         * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "group": group,
         "season": season,
+        "phase_id": phase_id,
     }
     _params.update(_caller_params)
     raw = _get(

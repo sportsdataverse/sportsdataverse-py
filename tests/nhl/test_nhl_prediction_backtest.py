@@ -92,6 +92,9 @@ def test_documented_empty_oracles_have_expected_schema(oracle_corpus):
 # Re-observed 2026-11-13 on the retrained xG (team_xg_2023 rebuilt) with the refitted constants:
 #   model Brier 0.2321, calibration 0.0878, favorite agreement 11/12 (0.917),
 #   total MAE 0.5208, total bias -0.4237. Floors unchanged.
+# Re-observed 2026-12-26 on shot model v2 (team_xg_2023 rebuilt) with the refitted constants:
+#   model Brier 0.2322, calibration 0.0569, favorite agreement 11/12, total bias -0.1743,
+#   P(over the closing total) Brier 0.2384. Floors unchanged.
 # Floors below are these values rounded to the safe side; never loosen without
 # a fresh observed run + a comment explaining why (binding gate rule).
 #

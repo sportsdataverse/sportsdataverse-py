@@ -24,7 +24,7 @@ Shapes and their parsers:
   :func:`parse_sportality_standings`.
 * **Stats tables** -- ``stats-info/{module}`` and the athlete career log, a one-item list
   ``[{dataColumns, stats: [...], players: {<genius id>: ...}, teams: {...}, ...}]``:
-  :func:`parse_sportality_stats_info`, one row per ``stats[]`` entry.
+  :func:`parse_sportality_stats_info`, one row per different ``stats[]`` entry.
   :func:`parse_sportality_player_crosswalk` reads the ``players{}`` map instead (Genius person
   id -> athlete uuid).
 * **Directories** -- ``layout-info`` (every ssgt): :func:`parse_sportality_layout`;
@@ -194,9 +194,9 @@ _SSGT_KEYS = ("originalSeasonSeriesGameTypeTeams", "seasonSeriesGameTypeTeams")
 
 
 def _ssgts(body: Any) -> List[Any]:
-    """The ssgt list of one layout-info item: the first of ``_SSGT_KEYS`` that holds a list."""
+    """The ssgt list of one layout-info item: the first of ``_SSGT_KEYS`` that holds rows."""
     item = _dict(body)
-    return next((item[k] for k in _SSGT_KEYS if isinstance(item.get(k), list)), [])
+    return next((item[k] for k in _SSGT_KEYS if isinstance(item.get(k), list) and item[k]), [])
 
 
 def _list(v: Any) -> List[Any]:
@@ -489,6 +489,16 @@ def _player(prefix: str, rec: Any) -> Dict[str, Any]:
     return out
 
 
+def _wrong_rebounder(ev: Mapping[str, Any]) -> bool:
+    """A team rebound that names a player of the OTHER team. The box score does not count it for that player."""
+    team, player, marks = ev.get("eventTeam"), ev.get("player"), ev.get("qualifiers")
+    if ev.get("type") != "rebound" or not isinstance(team, dict) or not isinstance(player, dict):
+        return False
+    marks = marks.split(";") if isinstance(marks, str) else marks
+    sides = [team.get("teamNumber"), player.get("teamNumber")]
+    return sides in ([1, 2], [2, 1]) and isinstance(marks, list) and "team" in marks
+
+
 # Team-block fields kept on a play-by-play line; the block's own ``id`` (a document id) and its always-empty
 # ``players`` list are dropped, ``name`` repeats ``teamName``.
 _PBP_TEAM_KEYS = ("teamId", "teamCode", "teamName", "abbreviation", "teamNumber", "place", "score")
@@ -507,6 +517,9 @@ def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
     ``is_successful`` is 1/0 on shots and absent on other events. ``qualifiers`` is
     normalized to a ``;``-joined string (the API sends a list in recent games, a ``;``-joined
     string or null in older ones). ``time`` is the clock remaining in the period.
+
+    A few team rebounds (``qualifiers`` = ``team``) name a player of the other team. The box score does not count
+    them for that player, so the rebound stays with its team and its ``player_*`` columns are null.
 
     ``game_source_id`` and ``game_id`` are the Genius match id -- a STRING in this body, cast to
     ``Int64`` like everywhere else.
@@ -537,7 +550,7 @@ def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
                 prefix = k[: -len("Team")]
                 row.update(_flatten({f: v[f] for f in _PBP_TEAM_KEYS if f in v}, prefix))
             elif k == "player":
-                row.update(_player("", v))
+                row.update({} if _wrong_rebounder(ev) else _player("", v))
             elif k == "qualifiers":
                 row[k] = ";".join(map(str, v)) if isinstance(v, list) else v
             else:
@@ -731,11 +744,14 @@ def _stats_info(info: Dict[str, Any]) -> Dict[str, Any]:
 
     Player rows spell the Genius team id ``teamCode`` (an integer) and the team uuid ``teamId``;
     both are renamed to ``teamId`` (Genius) / the existing ``team.uuid``. A team row's ``id`` is
-    its Genius team id and its record is cut to :data:`_TEAM_INFO_KEYS`.
+    its Genius team id and its record is cut to :data:`_TEAM_INFO_KEYS`. A player without a club
+    has null team fields.
     """
     info = {k: v for k, v in info.items() if k != "playerMedia"}  # portrait plumbing
     if isinstance(info.get("teamCode"), int) and not isinstance(info.get("teamCode"), bool):
         info["teamId"] = info.pop("teamCode")  # Genius team id; the old teamId (uuid) repeats team.uuid
+        if info["teamId"] == 0:  # the site gives the player no club, and spells that as a team "0" with a blank name
+            info.update(teamId=None, team=dict.fromkeys(_dict(info.get("team"))))
     elif info.get("type") == "team":
         info = {("teamId" if k == "id" else k): info[k] for k in _TEAM_INFO_KEYS if k in info}
     return info
@@ -746,7 +762,7 @@ def parse_sportality_stats_info(
 ) -> Frame:
     """Parse ``/statistics-v2/stats-info/{module}`` and the athlete career log.
 
-    One row per ``stats[]`` entry. The stat cells are the module's columns (``gp``, ``ppg``,
+    One row per ``stats[]`` entry, repeats aside. The stat cells are the module's columns (``gp``, ``ppg``,
     ``eff``, ...; see the per-module tables in the refs returns doc), ``Float64`` unless a column
     holds non-numeric text (``mins`` ``"09:07"`` stays ``Utf8``). The row's ``info`` record
     becomes ``info_*``: for player modules ``info_uuid`` is the athlete uuid, ``team_id`` the
@@ -756,7 +772,8 @@ def parse_sportality_stats_info(
     ``games_games`` carries ``info_game_id`` (the Genius match id), ``info_home_team_id`` and
     ``info_away_team_id`` and splits ``GameScore`` into ``home_score`` / ``away_score`` /
     ``decided_in``. The placeholder cells ``Rank`` (``standings_standings`` excepted), ``Player``
-    and ``Team`` are dropped. Birth dates are dropped.
+    and ``Team`` are dropped. Birth dates are dropped. A player without a club has null
+    ``info_team_*`` columns. A row the site repeats cell for cell comes once, except in a career log.
 
     Args:
         raw (Any): the decoded JSON body (a one-item list).
@@ -806,7 +823,10 @@ def parse_sportality_stats_info(
         )
         row.update(_flatten(cells))
         row.update(_flatten(info, "info"))
-        rows.append(row)
+        if (
+            body.get("type") == "athlete_single" or row not in rows
+        ):  # a repeat in a table is no second row; two equal lines of a career log may be two
+            rows.append(row)
     return _finish(_frame(rows, stats), columns, return_as_pandas)
 
 

@@ -1,10 +1,77 @@
 ---
-title: "College football — additional Python functions — Models and calculators: cfb_ratings–fit_field"
-sidebar_label: "Models and calculators: cfb_ratings–fit_field"
+title: "College football — additional Python functions — Models and calculators: cfb_predict–fit_field"
+sidebar_label: "Models and calculators: cfb_predict–fit_field"
 sidebar_position: 11
-description: "College football — additional Python functions — Models and calculators: cfb_ratings–fit_field — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: cfb_predict–fit_field — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: cfb_ratings–fit_field
+# College football — additional Python functions — Models and calculators: cfb_predict–fit_field
+
+### cfb_predict_games {#cfb_predict_games}
+
+`cfb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, era: 'str' = 'modern', model: "Literal['closed_form', 'hierarchical']" = 'closed_form', hierarchical: 'pl.DataFrame | None' = None, strict: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Predict a whole schedule of games from a ratings frame (vectorized).
+
+Applies the three closed-form predictors across every row of `games` in
+one pass. `ratings` is joined twice -- once on `home_team_id` and once on
+`away_team_id` -- so each game carries both teams' `adj_net` / `adj_off_epa`
+/ `adj_def_epa` / `off_pace`. The totals model's `game_pace` factor is
+computed here as `home_off_pace * away_off_pace / league_avg_pace`, where the
+league average is the mean `off_pace` of the passed ratings frame.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `games` | `DataFrame` |  | Schedule frame with `game_id`, `home_team_id`, `away_team_id`, and `neutral_site` columns. ESPN's `home_id` / `away_id` (what `~sportsdataverse.cfb.cfb_loaders.load_cfb_schedule` ships) are accepted, and both team ids are cast to the dtype of `ratings["team_id"]` before the join (an integer id becomes text, never through a float). |
+| `ratings` | `DataFrame` |  | A `cfb_ratings.cfb_ratings`-style frame with `team_id`, `adj_net`, `adj_off_epa`, `adj_def_epa`, and `off_pace`. |
+| `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS`. |
+| `model` | `Literal['closed_form', 'hierarchical']` | `'closed_form'` | `"closed_form"` (the default and the served path) or `"hierarchical"` (opt-in). With `"hierarchical"`, `exp_margin` is `theta_home - theta_away + hfa` off neutral sites from `hierarchical`, and `home_win_prob` is `Phi(exp_margin / HIER_MARGIN_SD)`. `exp_total` stays closed-form, since the hierarchical model has no totals. |
+| `hierarchical` | `DataFrame \| None` | `None` | The `~sportsdataverse.cfb.cfb_hierarchical.cfb_hierarchical_ratings` frame for the slot being predicted. Required when `model="hierarchical"`. When `games` carries `season`, `week` and `season_type` (schedule names; a postseason game is slot `100 + week`), every game must be at or after the fit's `(season, asof_t)`: the fit read every completed game before that slot. Without those columns the check cannot run and a `UserWarning` says so. |
+| `strict` | `bool` | `False` | Raise ValueError for a known ratings-engine mismatch. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+One row per game with `game_id`, `home_team_id`, `away_team_id`, `neutral_site`, `exp_margin`, `home_win_prob`, `exp_total`. The team ids are in the dtype of `ratings["team_id"]` (also when the input named them `home_id` / `away_id`). A game with a team missing from `ratings` has a null `exp_total`, and on the closed-form path a null `exp_margin` and `home_win_prob`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Game identifier carried through from the input schedule. |
+| `home_team_id` | String | Home team ESPN id, in the dtype of the ratings `team_id` join key (text from cfb_ratings, Int64 from load_cfb_ratings). |
+| `away_team_id` | String | Away team ESPN id, in the dtype of the ratings `team_id` join key (text from cfb_ratings, Int64 from load_cfb_ratings). |
+| `neutral_site` | Boolean | Whether the game is at a neutral site (home-field advantage is dropped when true). |
+| `exp_margin` | Float64 | Expected home scoring margin in points (net_points_scale * net rating differential + the ridge-native home-field advantage on non-neutral fields). |
+| `home_win_prob` | Float64 | Home win probability, Phi(exp_margin / margin_sd) under a Gaussian margin model. |
+| `exp_total` | Float64 | Expected combined point total from the fitted efficiency + pace totals model. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `AssertionError` | If, after the cast, a team-id join key's dtype still disagrees with `ratings["team_id"]` (an internal guard on the cast; not expected to fire). |
+| `ValueError` | If `games` has neither `home_team_id` / `away_team_id` nor `home_id` / `away_id`, or has both and a null `home_team_id` / `away_team_id` where ESPN's column has an id (a mixed concat); a team id has no safe cast to `ratings["team_id"]`'s dtype (a non-numeric text id against integer ratings, a fractional id); `model` is unknown; a `hierarchical` frame is passed without `model="hierarchical"`, or `model="hierarchical"` has no `hierarchical` frame; that frame holds more than one as-of fit; a team in `games` has no hierarchical strength; or a game is before the fit's slot (or has a null slot). It never falls back to the closed form. |
+| `polars.exceptions.InvalidOperationError` | With `model="hierarchical"`, if a `hierarchical` team id is not integer text while `ratings["team_id"]` is an integer. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb.cfb_game_predict import cfb_predict_games
+from sportsdataverse.cfb import cfb_ratings, load_cfb_schedule
+ratings = cfb_ratings(2023)
+preds = cfb_predict_games(load_cfb_schedule(2023), ratings)
+
+# Opt-in hierarchical margins (as of week 13, from completed games before it)
+
+import polars as pl
+from sportsdataverse.cfb import cfb_hierarchical_ratings, cfb_ratings, load_cfb_schedule
+hier = cfb_hierarchical_ratings(load_cfb_schedule(list(range(2014, 2027))), 2026, 13)
+week13_games = load_cfb_schedule(2026).filter(
+    (pl.col("season_type") == "regular") & (pl.col("week") == 13)
+)
+ratings_2026 = cfb_ratings(2026)  # still feeds exp_total
+preds = cfb_predict_games(week13_games, ratings_2026, model="hierarchical", hierarchical=hier)
+```
 
 ### cfb_ratings {#cfb_ratings}
 
@@ -49,7 +116,7 @@ A DataFrame with one row per `team_id`, columns in this order: `season` (Int64 -
 | `fei_off` | Float64 | Drive-based offensive FEI rating from the FEI ratings fit; higher is better, and it is 0.0 when the team has no FEI rating. |
 | `fei_def` | Float64 | Drive-based defensive FEI rating, reflecting drive EPA allowed; lower is better, and it is 0.0 when the team has no FEI rating. |
 | `fei_net` | Float64 | Net drive-based FEI rating from the FEI ratings fit; higher is better, and it is 0.0 when the team has no FEI rating. |
-| `games` | Int64 | Number of games included in the ATS summary. |
+| `games` | Int64 | Number of games the team played in the plays the ratings were fit on. |
 | `off_pace` | Float64 | Offensive tempo, measured as scrimmage plays per game; this is the pace input the totals model uses. |
 | `off_rank` | Int64 | Dense rank of adj_off_epa among the rated teams, with 1 the highest offensive rating. |
 | `def_rank` | Int64 | Dense rank of adj_def_epa in ascending order, so 1 is the team allowing the least EPA. |
@@ -86,7 +153,7 @@ ratings_pd = cfb_ratings(2023, return_as_pandas=True)
 
 ### cfb_ratings_compute_results {#cfb_ratings_compute_results}
 
-`cfb_ratings_compute_results(teams: 'pl.DataFrame', games: 'pl.DataFrame', week_num: 'int', *, ratings: 'FrameLike', rating_type: 'str' = 'points', scale: 'float | dict[str, float] | None' = None, home_field: 'float | None' = None, margin_sd: 'float | dict[str, float] | None' = None, rng: 'np.random.Generator | None' = None, **kwargs: 'Any') -> 'dict[str, pl.DataFrame]'`
+`cfb_ratings_compute_results(teams: 'pl.DataFrame', games: 'pl.DataFrame', week_num: 'int', *, ratings: 'FrameLike', rating_type: 'str' = 'points', scale: 'float | dict[str, float] | None' = None, home_field: 'float | None' = None, margin_sd: 'float | dict[str, float] | None' = None, rating_sd: 'float | dict[str, float] | str | None' = None, rng: 'np.random.Generator | None' = None, **kwargs: 'Any') -> 'dict[str, pl.DataFrame]'`
 
 Results generator driven by fixed team ratings (points, adjusted EPA or raw EPA).
 
@@ -95,6 +162,11 @@ An alternative to `cfb_compute_results` (dynamic ELO), with cfbseedR's
 game gets `Normal(scale * (rating_home - rating_away) + home_field, margin_sd)` (no home field at
 a neutral site), rounded away from zero; a postseason draw of exactly 0 is re-decided by
 `Phi(expected / margin_sd)` with a 1-point margin. Ratings are fixed; `teams` passes through.
+
+With `rating_sd` every team gets one draw of rating error per simulated season, shared by all of its
+remaining games. Without it win totals are too narrow, most of all early on: on 2024-2025 (not used in
+the fit) the 80% range of remaining wins held 71% of teams without it and 82% with it.
+
 `scale` / `margin_sd` buckets use the smaller `games` of the two teams (unrated or null counts
 skipped), then the bucket with the largest lower bound at or below it (bottom bucket below all;
 top bucket when no count). Defaults: `"adj_epa"` (the scale of `cfb_ratings` `adj_net`)
@@ -116,11 +188,12 @@ least-squares points rating); from about six games on the points rating is level
 | `scale` | `float \| dict[str, float] \| None` | `None` | Points of margin per rating unit: a number or `{"lo-hi": value}` buckets. `None` uses the default for `rating_type`. |
 | `home_field` | `float \| None` | `None` | Home-field advantage in points for non-neutral games. `None` = default. |
 | `margin_sd` | `float \| dict[str, float] \| None` | `None` | Margin SD in points (at least 0): a number or buckets. `None` = default. |
-| `rng` | `Generator \| None` | `None` | numpy Generator (seeded by `cfb_simulations`). A fresh default generator is created when omitted. |
+| `rating_sd` | `float \| dict[str, float] \| str \| None` | `None` | SD of a team's rating error in points: a number or `{"lo-hi": value}` buckets of its own `games` (no count = lowest bucket). `"fitted"` (`"adj_epa"` only) uses the 2014-2023 fit, with its game noise (14.495) as the `margin_sd` default. `None` = no rating error. |
+| `rng` | `Generator \| None` | `None` | numpy Generator (seeded by `cfb_simulations`); a fresh default one when omitted. |
 
 **Returns**
 
-`{"teams": teams, "games": games}` with `result` (Float64 home margin) filled for this week's previously unplayed games.
+`{"teams": teams, "games": games}` with `result` (Float64 home margin) filled for this week's previously unplayed games. With `rating_sd`, `teams` also carries `_rating_shock` (points), drawn on the first call and reused by later ones.
 
 | col_name | type | description |
 |---|---|---|
@@ -136,7 +209,7 @@ least-squares points rating); from about six games on the points rating is level
 
 | Exception | Description |
 |---|---|
-| `ValueError` | On an unknown `rating_type`, missing `team` / `rating` columns, a null, NaN or duplicated rating, a bad `games` count, malformed or NaN constants, or a negative `margin_sd`. |
+| `ValueError` | On an unknown `rating_type`, missing `team` / `rating` columns, a null, NaN or duplicated rating, a bad `games` count, malformed or NaN constants, a negative `margin_sd` or `rating_sd`, or `rating_sd="fitted"` with another `rating_type`. |
 
 **Example**
 
@@ -251,7 +324,7 @@ tal.sort("talent_rank").head(10)
 
 ### cfb_simulations {#cfb_simulations}
 
-`cfb_simulations(games: 'FrameLike', teams: 'FrameLike', compute_results: 'ComputeResultsFn | None' = None, *, simulations: 'int' = 10000, playoff_seeds: 'int' = 12, tiebreaker_depth: 'str' = 'SOS', sim_include: 'str' = 'POST', rankings: 'FrameLike | None' = None, tiebreaker_data: 'dict[str, FrameLike] | None' = None, seed: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | Any]'`
+`cfb_simulations(games: 'FrameLike', teams: 'FrameLike', compute_results: 'ComputeResultsFn | None' = None, *, simulations: 'int' = 10000, playoff_seeds: 'int' = 12, tiebreaker_depth: 'str' = 'SOS', sim_include: 'str' = 'POST', rankings: 'FrameLike | RankingsFn | None' = None, tiebreaker_data: 'dict[str, FrameLike] | None' = None, seed: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | Any]'`
 
 Simulate college football seasons (nflseedR-style week loop).
 
@@ -272,7 +345,7 @@ CFB simplification.
 | `playoff_seeds` | `int` | `12` | CFP field size passed to `cfb_playoff_seeds`. |
 | `tiebreaker_depth` | `str` | `'SOS'` | nflseedR depth ladder (`RANDOM` < `PRE-SOV` < `SOS` < `POINTS`) used by every standings computation. |
 | `sim_include` | `str` | `'POST'` | How deep to simulate: `"REG"` (regular season only), `"CONF"` (+ conference championships) or `"POST"` (+ CFP bracket, default). |
-| `rankings` | `FrameLike \| None` | `None` | Optional committee rankings (`team`, `rank`) forwarded to `cfb_playoff_seeds`. When None, seeding falls back to the per-sim standings ordering (documented in `cfb_playoff_seeds`). |
+| `rankings` | `FrameLike \| RankingsFn \| None` | `None` | Optional committee rankings (`team`, `rank`) forwarded to `cfb_playoff_seeds`; with a `sim` column (1 to `simulations`) each simulation is seeded from its own rows. Or a function `fn(standings, games, teams)` that returns such a frame from each simulation's results before the bracket, e.g. `cfb_committee_rankings` with its ratings bound. When None, seeding falls back to the per-sim standings ordering (documented in `cfb_playoff_seeds`). |
 | `tiebreaker_data` | `dict[str, FrameLike] \| None` | `None` | Optional tiebreaker inputs (`"analytics_ratings"`, `"cfp_rankings"`, `"apr"` frames) forwarded unchanged to every `sportsdataverse.cfb.cfb_standings` call, so the official rungs run. |
 | `seed` | `int \| None` | `None` | Seed for the numpy RNG (deterministic runs). |
 | `return_as_pandas` | `bool` | `False` | Return pandas DataFrames instead of polars. |
@@ -331,7 +404,7 @@ beta-binomial prior and combined per team by attempts. No opponent adjustment. I
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `plays` | `DataFrame \| DataFrame` |  | A cfbfastR-schema play-by-play frame (polars or pandas), one season, every play type (the punt, kickoff and FG rows are selected here) with `game_id`, `pos_team`, `pos_team_id`, `def_pos_team_id`, `EPA`, `punt`, `kickoff_play`, `fg_attempt`, `fg_made`, `fg_make_prob`, `fg_kicker_player_id`, `period` and `pos_score_diff_start`. |
+| `plays` | `DataFrame \| DataFrame` |  | A cfbfastR-schema play-by-play frame (polars or pandas), one season, every play type (the punt, kickoff and FG rows are selected here) with `game_id`, `pos_team`, `pos_team_id`, `def_pos_team_id`, `EPA`, `punt`, `kickoff_play`, `fg_attempt`, `fg_made`, `fg_make_prob`, `fg_kicker_player_id`, `period` and `pos_score_diff_start`. With `season` and `start.yardsToEndzone` the field goals tried before fourth down, which have no `fg_make_prob`, are rated too; without them they are left out, with a warning. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
 
 **Returns**
@@ -345,29 +418,29 @@ One row per team on either side of a kept punt or kickoff or with a rated FG att
 | `games` | Int64 | Games the team appears in within the input plays (the per-game denominator). |
 | `punt_n` | Int64 | Opportunities in the phase: punts outside garbage time (the n in the shrinkage); null when none. |
 | `punt_epa_raw` | Float64 | Raw value: the punting team's EPA per punt, mean over its opportunities outside garbage time. |
-| `punt_epa_shrunk` | Float64 | Display value: punt EPA per opportunity shrunk toward the league mean of the phase by n / (n + 63.1). |
+| `punt_epa_shrunk` | Float64 | Display value: punt EPA per opportunity shrunk toward the league mean of the phase by n / (n + 62.7). |
 | `punt_epa_per_game` | Float64 | The shrunk punt EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
 | `punt_rank` | Float64 | Rank of punt_epa_shrunk (highest = 1, ties averaged). |
 | `kickoff_n` | Int64 | Opportunities in the phase: kickoffs outside garbage time (the n in the shrinkage); null when none. |
 | `kickoff_epa_raw` | Float64 | Raw value: the kicking team's EPA per kickoff (the negative of the receiving team's EPA on the play), mean over its opportunities outside garbage time. |
-| `kickoff_epa_shrunk` | Float64 | Display value: kickoff EPA per opportunity shrunk toward the league mean of the phase by n / (n + 160.2). |
+| `kickoff_epa_shrunk` | Float64 | Display value: kickoff EPA per opportunity shrunk toward the league mean of the phase by n / (n + 155.4). |
 | `kickoff_epa_per_game` | Float64 | The shrunk kickoff EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
 | `kickoff_rank` | Float64 | Rank of kickoff_epa_shrunk (highest = 1, ties averaged). |
 | `punt_return_n` | Int64 | Opportunities in the phase: opponent punts received outside garbage time (the n in the shrinkage); null when none. |
 | `punt_return_epa_raw` | Float64 | Raw value: the returning team's EPA per punt received (the negative of the punting team's EPA), mean over its opportunities outside garbage time. |
-| `punt_return_epa_shrunk` | Float64 | Display value: punt return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 215.6). |
+| `punt_return_epa_shrunk` | Float64 | Display value: punt return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 216.7). |
 | `punt_return_epa_per_game` | Float64 | The shrunk punt return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
 | `punt_return_rank` | Float64 | Rank of punt_return_epa_shrunk (highest = 1, ties averaged). |
 | `kick_return_n` | Int64 | Opportunities in the phase: opponent kickoffs received outside garbage time (the n in the shrinkage); null when none. |
 | `kick_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per kickoff received, mean over its opportunities outside garbage time. |
-| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 119.5). Unlike the other three phases, its shrunk value was less reliable split-half than the raw value on 2014-2023 (.259 vs .267), so it is published labeled as noisier. |
+| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 123.5). Unlike the other three phases, its shrunk value was less reliable split-half than the raw value on 2014-2023 (.251 vs .260), so it is published labeled as noisier. |
 | `kick_return_epa_per_game` | Float64 | The shrunk kick return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
 | `kick_return_rank` | Float64 | Rank of kick_return_epa_shrunk (highest = 1, ties averaged). |
 | `st_epa_per_game` | Float64 | Special-teams EPA per game: the sum of the four phases' per-game values (a phase with no opportunities adds 0). Field goals are not included. |
 | `st_rank` | Float64 | Rank of st_epa_per_game (highest = 1, ties averaged). |
 | `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA, a make probability and a kicker id. |
 | `fg_moe_raw` | Float64 | Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team's rated attempts. |
-| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 118.6 attempts (n / (n + 118.6)), averaged over the team's kickers by attempts. |
+| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 99.1 attempts (n / (n + 99.1)), averaged over the team's kickers by attempts. |
 | `fg_rank` | Float64 | Rank of fg_moe_shrunk (highest = 1, ties averaged). |
 
 **Raises**

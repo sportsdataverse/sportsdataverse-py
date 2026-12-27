@@ -1,0 +1,171 @@
+{
+ "season_id": "c9sgab9f9yx00z75",
+ "scope": "overall",
+ "provisional": false,
+ "tie_policy": "mlb",
+ "tiebreak_policy": "unresolved",
+ "calculation_version": "baseball-v4",
+ "source_through": "2026-09-15T17:41:19Z",
+ "count": 4,
+ "standings": [
+  {
+   "rank": 1,
+   "tied": false,
+   "team_id": "vhubhz8li07tmgq8",
+   "team_name": "San Francisco Firebells",
+   "team_url": "https://www.womensprobaseballleague.com/teams/san-francisco/",
+   "logo_url": "https://static.prestosports.com/action/sports/logos?rpi=WPBL004&sport=bsb",
+   "games_played": 15,
+   "wins": 10,
+   "losses": 5,
+   "ties": 0,
+   "winning_percentage": 0.667,
+   "games_behind": 0,
+   "runs_for": 142,
+   "runs_against": 107,
+   "run_differential": 35,
+   "hits_for": 173,
+   "errors": 27,
+   "team_lob": 128,
+   "home": {
+    "wins": 6,
+    "losses": 2,
+    "ties": 0
+   },
+   "away": {
+    "wins": 4,
+    "losses": 3,
+    "ties": 0
+   },
+   "last_ten": {
+    "wins": 7,
+    "losses": 3,
+    "ties": 0
+   },
+   "streak": {
+    "type": "W",
+    "length": 1
+   }
+  },
+  {
+   "rank": 2,
+   "tied": true,
+   "team_id": "v4gisr4rbgmn67b0",
+   "team_name": "Los Angeles Queens",
+   "team_url": "https://www.womensprobaseballleague.com/teams/los-angeles/",
+   "logo_url": "https://static.prestosports.com/action/sports/logos?rpi=WPBL002&sport=bsb",
+   "games_played": 15,
+   "wins": 8,
+   "losses": 7,
+   "ties": 0,
+   "winning_percentage": 0.533,
+   "games_behind": 2,
+   "runs_for": 112,
+   "runs_against": 122,
+   "run_differential": -10,
+   "hits_for": 151,
+   "errors": 32,
+   "team_lob": 108,
+   "home": {
+    "wins": 5,
+    "losses": 2,
+    "ties": 0
+   },
+   "away": {
+    "wins": 3,
+    "losses": 5,
+    "ties": 0
+   },
+   "last_ten": {
+    "wins": 5,
+    "losses": 5,
+    "ties": 0
+   },
+   "streak": {
+    "type": "W",
+    "length": 1
+   }
+  },
+  {
+   "rank": 2,
+   "tied": true,
+   "team_id": "fttth861nft1j2s7",
+   "team_name": "New York Heights",
+   "team_url": "https://www.womensprobaseballleague.com/teams/new-york/",
+   "logo_url": "https://static.prestosports.com/action/sports/logos?rpi=WPBL003&sport=bsb",
+   "games_played": 15,
+   "wins": 8,
+   "losses": 7,
+   "ties": 0,
+   "winning_percentage": 0.533,
+   "games_behind": 2,
+   "runs_for": 135,
+   "runs_against": 112,
+   "run_differential": 23,
+   "hits_for": 170,
+   "errors": 23,
+   "team_lob": 122,
+   "home": {
+    "wins": 2,
+    "losses": 5,
+    "ties": 0
+   },
+   "away": {
+    "wins": 6,
+    "losses": 2,
+    "ties": 0
+   },
+   "last_ten": {
+    "wins": 6,
+    "losses": 4,
+    "ties": 0
+   },
+   "streak": {
+    "type": "W",
+    "length": 2
+   }
+  },
+  {
+   "rank": 4,
+   "tied": false,
+   "team_id": "9f08or2mffx81409",
+   "team_name": "Boston Hunters",
+   "team_url": "https://www.womensprobaseballleague.com/teams/boston/",
+   "logo_url": "https://static.prestosports.com/action/sports/logos?rpi=WPBL001&sport=bsb",
+   "games_played": 15,
+   "wins": 4,
+   "losses": 11,
+   "ties": 0,
+   "winning_percentage": 0.267,
+   "games_behind": 6,
+   "runs_for": 86,
+   "runs_against": 134,
+   "run_differential": -48,
+   "hits_for": 111,
+   "errors": 35,
+   "team_lob": 112,
+   "home": {
+    "wins": 1,
+    "losses": 7,
+    "ties": 0
+   },
+   "away": {
+    "wins": 3,
+    "losses": 4,
+    "ties": 0
+   },
+   "last_ten": {
+    "wins": 2,
+    "losses": 8,
+    "ties": 0
+   },
+   "streak": {
+    "type": "L",
+    "length": 5
+   }
+  }
+ ],
+ "_request": {
+  "season_id": "c9sgab9f9yx00z75"
+ }
+}

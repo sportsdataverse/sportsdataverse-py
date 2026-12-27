@@ -1,3 +1,4 @@
+import copy
 import datetime as dt
 import json
 from pathlib import Path
@@ -11,14 +12,21 @@ from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.nba import nba_live as mod
 from sportsdataverse.nba.nba_live import (
     NBA_LIVE_GAME_CORE_SCHEMA,
+    NBA_LIVE_ODDS_CORE_SCHEMA,
     NBA_LIVE_OFFICIALS_CORE_SCHEMA,
     NBA_LIVE_PBP_CORE_SCHEMA,
+    NBA_LIVE_PERIODS_CORE_SCHEMA,
     NBA_LIVE_PLAYERS_CORE_SCHEMA,
+    NBA_LIVE_SCOREBOARD_CORE_SCHEMA,
     NBA_LIVE_TEAM_CORE_SCHEMA,
     nba_live_boxscore,
+    nba_live_odds,
     nba_live_pbp,
+    nba_live_scoreboard,
     parse_nba_live_boxscore,
+    parse_nba_live_odds,
     parse_nba_live_pbp,
+    parse_nba_live_scoreboard,
 )
 from sportsdataverse.wnba.wnba_live import wnba_live_boxscore, wnba_live_pbp
 
@@ -576,3 +584,154 @@ def test_fractional_core_integers_are_null_not_truncated():
     )
     assert df["period"].to_list() == [None, 4]
     assert df.schema["period"] == pl.Int64
+
+
+# ---------------------------------------------------------------------------
+# Scoreboard and odds: the two league-wide files (captures of 2026-12-24)
+# ---------------------------------------------------------------------------
+
+BOARD_PAYLOAD = json.loads((FIX / "todaysScoreboard_00.json").read_text(encoding="utf-8"))
+ODDS_PAYLOAD = json.loads((FIX / "odds_todaysGames.json").read_text(encoding="utf-8"))
+_WNBA_BOARD = json.loads(
+    (FIX.parents[2] / "wnba" / "fixtures" / "wnba_live" / "todaysScoreboard_10.json").read_text(encoding="utf-8")
+)
+
+
+def _outcomes(payload):
+    return [(g, m, b, o) for g in payload["games"] for m in g["markets"] for b in m["books"] for o in b["outcomes"]]
+
+
+def test_scoreboard_has_one_row_per_game_and_team_period():
+    games = BOARD_PAYLOAD["scoreboard"]["games"]
+    board = parse_nba_live_scoreboard(BOARD_PAYLOAD)
+    assert list(board) == ["games", "periods"]
+    assert board["games"]["game_id"].to_list() == [g["gameId"] for g in games]
+    assert board["periods"].height == sum(len(g[t]["periods"]) for g in games for t in ("homeTeam", "awayTeam"))
+    for name, schema in (("games", NBA_LIVE_SCOREBOARD_CORE_SCHEMA), ("periods", NBA_LIVE_PERIODS_CORE_SCHEMA)):
+        assert _core(board[name], schema) == dict(schema)
+
+
+def test_scoreboard_line_score_sums_to_the_final_score_overtime_included():
+    board = parse_nba_live_scoreboard(BOARD_PAYLOAD)
+    totals = board["periods"].group_by("game_id", "home_away").agg(pl.col("score").sum())
+    finals = {(g["game_id"], side): g[f"{side}_score"] for g in board["games"].to_dicts() for side in ("home", "away")}
+    assert {(r["game_id"], r["home_away"]): r["score"] for r in totals.to_dicts()} == finals
+    assert set(board["periods"]["period_type"].unique()) == {"REGULAR", "OVERTIME"}
+
+
+def test_scoreboard_keeps_every_field_of_the_capture():
+    row = parse_nba_live_scoreboard(BOARD_PAYLOAD)["games"].row(0, named=True)
+    game = BOARD_PAYLOAD["scoreboard"]["games"][0]
+    parts = [
+        ("", game),
+        ("home_", game["homeTeam"]),
+        ("away_", game["awayTeam"]),
+        ("home_leader_", game["gameLeaders"]["homeLeaders"]),
+        ("away_leader_", game["gameLeaders"]["awayLeaders"]),
+        ("pb_odds_", game["pbOdds"]),
+    ]
+    for prefix, obj in parts:
+        for key, value in obj.items():
+            if not isinstance(value, (dict, list)):
+                assert row[f"{prefix}{underscore(key)}"] == value, (prefix, key)
+
+
+def test_odds_has_one_row_per_outcome():
+    rows = _outcomes(ODDS_PAYLOAD)
+    df = parse_nba_live_odds(ODDS_PAYLOAD)
+    assert df.height == len(rows) > 0
+    assert _core(df, NBA_LIVE_ODDS_CORE_SCHEMA) == dict(NBA_LIVE_ODDS_CORE_SCHEMA)
+    assert df["game_id"].to_list() == [g["gameId"] for g, *_ in rows]
+    assert df["book_name"].to_list() == [b["name"] for *_, b, _ in rows]
+    assert df["odds"].to_list() == [float(o["odds"]) for *_, o in rows]
+    # only the spread market carries a spread
+    assert set(df.filter(pl.col("spread").is_not_null())["market_name"].unique()) == {"spread"}
+
+
+@pytest.mark.parametrize(
+    "frame, columns_from",
+    [
+        ("nba_live_scoreboard", lambda: parse_nba_live_scoreboard(BOARD_PAYLOAD)),
+        ("nba_live_odds", lambda: {None: parse_nba_live_odds(ODDS_PAYLOAD)}),
+    ],
+)
+def test_league_wide_returns_tables_document_every_capture_column(frame, columns_from):
+    doc = yaml.safe_load((_AUTODOC / "nba" / f"{frame}.yaml").read_text(encoding="utf-8"))
+    for section, df in columns_from().items():
+        block = doc if section is None else next(f for f in doc["frames"] if f["section"] == section)
+        assert [c["name"] for c in block["columns"]] == df.columns
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [{}, None, [], {"scoreboard": None}, {"scoreboard": {"games": [None, 3, {"homeTeam": "x"}]}}, _WNBA_BOARD],
+)
+def test_scoreboard_without_usable_games_keeps_the_core_schema(payload):
+    board = parse_nba_live_scoreboard(payload)
+    assert _core(board["games"], NBA_LIVE_SCOREBOARD_CORE_SCHEMA) == dict(NBA_LIVE_SCOREBOARD_CORE_SCHEMA)
+    assert _core(board["periods"], NBA_LIVE_PERIODS_CORE_SCHEMA) == dict(NBA_LIVE_PERIODS_CORE_SCHEMA)
+    assert board["periods"].height == 0
+
+
+@pytest.mark.parametrize("flag, want", [("true", True), ("False", False), ("", None), ("yes", None), (None, None)])
+def test_scoreboard_text_flags_become_booleans_or_null(flag, want):
+    payload = copy.deepcopy(BOARD_PAYLOAD)
+    for g in payload["scoreboard"]["games"]:
+        g["isNeutral"] = flag
+    games = parse_nba_live_scoreboard(payload)["games"]
+    assert games.schema["is_neutral"] == pl.Boolean
+    assert games["is_neutral"].to_list() == [want] * 15
+
+
+def test_scoreboard_keeps_its_values_when_one_cell_does_not_fit():
+    # An integer past 64 bits makes _normalize flatten stringified leaves, the booleans included.
+    payload = copy.deepcopy(BOARD_PAYLOAD)
+    payload["scoreboard"]["games"][0]["gameStatusText"] = 10**30
+    games = parse_nba_live_scoreboard(payload)["games"]
+    want = parse_nba_live_scoreboard(BOARD_PAYLOAD)["games"]
+    core = [c for c in NBA_LIVE_SCOREBOARD_CORE_SCHEMA if c != "game_status_text"]
+    assert games.select(core).equals(want.select(core))
+
+
+@pytest.mark.parametrize("payload", [{}, None, [], {"games": None}, {"games": [{"markets": [{"books": "x"}]}]}])
+def test_odds_without_usable_outcomes_keeps_the_core_schema(payload):
+    df = parse_nba_live_odds(payload)
+    assert df.height == 0
+    assert _core(df, NBA_LIVE_ODDS_CORE_SCHEMA) == dict(NBA_LIVE_ODDS_CORE_SCHEMA)
+
+
+@pytest.mark.parametrize(
+    "fetch, payload, path",
+    [
+        (nba_live_scoreboard, BOARD_PAYLOAD, "scoreboard/todaysScoreboard_00.json"),
+        (nba_live_odds, ODDS_PAYLOAD, "odds/odds_todaysGames.json"),
+    ],
+)
+def test_league_wide_files_are_read_from_the_nba_cdn(monkeypatch, fetch, payload, path):
+    transport, seen = _fake_transport(200, json.dumps(payload))
+    monkeypatch.setattr(mod, "_curl_transport", transport)
+    assert fetch(raw=True) == payload
+    assert seen["url"] == f"https://cdn.nba.com/static/json/liveData/{path}"
+    assert seen["headers"]["Origin"] == "https://www.nba.com"
+    frames = fetch(return_as_pandas=True)
+    for frame in frames.values() if isinstance(frames, dict) else [frames]:
+        assert type(frame).__module__.startswith("pandas")
+        assert len(frame) > 0
+
+
+@pytest.mark.parametrize("raw", [False, True])
+@pytest.mark.parametrize("fetch, key", [(nba_live_scoreboard, "scoreboard"), (nba_live_odds, "games")])
+def test_league_wide_200_without_its_data_is_asset_fetch_error(monkeypatch, fetch, key, raw):
+    transport, _ = _fake_transport(200, '{"code": "rest_forbidden"}')
+    monkeypatch.setattr(mod, "_curl_transport", transport)
+    with pytest.raises(AssetFetchError, match=f"no `{key}`"):
+        fetch(raw=raw)
+
+
+@pytest.mark.parametrize("fetch", [nba_live_scoreboard, nba_live_odds])
+def test_league_wide_missing_file_is_no_data(monkeypatch, fetch):
+    body = (FIX / "playbyplay_0029999999_no_object_s3_403.xml").read_text(encoding="utf-8")
+    transport, _ = _fake_transport(403, body)
+    monkeypatch.setattr(mod, "_curl_transport", transport)
+    with pytest.raises(NoDataError, match="has no liveData"):
+        fetch()

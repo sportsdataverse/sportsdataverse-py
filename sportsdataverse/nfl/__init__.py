@@ -39,6 +39,8 @@ from sportsdataverse.nfl.nfl_espn_ext import *
 from sportsdataverse.nfl.nfl_game_rosters import *
 from sportsdataverse.nfl.nfl_games import *
 from sportsdataverse.nfl.nfl_ngs import *
+from sportsdataverse.nfl.nfl_ngs_trends import *
+from sportsdataverse.nfl.nfl_ngs_trends_parsers import *
 from sportsdataverse.nfl.sleeper import *  # noqa: F401,F403
 from sportsdataverse.nfl.sleeper_parsers import *  # noqa: F401,F403
 
@@ -67,6 +69,7 @@ from sportsdataverse.nfl.nfl_loaders import load_nfl_schedule as load_nfl_schedu
 from sportsdataverse.nfl.nfl_contracts import *
 from sportsdataverse.nfl.nfl_tag_loaders import *
 from sportsdataverse.nfl.nfl_adv_loaders import *
+from sportsdataverse.nfl.nfl_season_loaders import *
 from sportsdataverse.nfl.nfl_loaders import load_nfl_combine as load_combine
 from sportsdataverse.nfl.nfl_loaders import load_nfl_contracts as load_contracts
 from sportsdataverse.nfl.nfl_loaders import load_nfl_depth_charts as load_depth_charts
@@ -146,6 +149,7 @@ from sportsdataverse.nfl.nfl_playcall import (
     nfl_play_call_tendencies,
     playcall_features,
 )
+from sportsdataverse.nfl.nfl_play_text_cpoe import nfl_play_text_cpoe  # noqa: F401
 from sportsdataverse.nfl.nfl_gamescript import nfl_game_script, team_game_pace
 from sportsdataverse.nfl.nfl_kicker_rating import env_adjusted_make_prob, nfl_kicker_rating
 from sportsdataverse.nfl.nfl_player_war import nfl_player_war

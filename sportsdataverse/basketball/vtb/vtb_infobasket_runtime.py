@@ -4,11 +4,12 @@ Infobasket is the stats platform of the Russian basketball federation and serves
 player widgets. Every request goes through the shared :data:`sportsdataverse.basketball.basketball_runtime.SESSION`, which
 waits at least one second before **every** attempt, retries included (``dl_utils.download`` honors ``Retry-After`` on
 429 / 503). The host needs no key, cookie or proxy (probed direct from a cloud host at 1
-request per second, no throttling), so no proxy variable is read. ``org.infobasket.su/robots.txt`` is a 404 (no rules).
+request per second, no throttling); ``SDV_PY_PROXY`` is used when it is set. ``org.infobasket.su/robots.txt`` is a 404
+(no rules).
 
-**Owner flag.** The league and the platform are run from Russia and several clubs are owned or sponsored by sanctioned
-state companies (the KHL precedent). Fetching on the user's own machine is fine; a published data release, hosted mirror
-or redistribution needs owner sign-off first.
+**Terms.** The league publishes terms of use for vtb-league.com, in Russian
+(https://vtb-league.com/documents/ru/2023-2024/07/terms-of-use-07-2023.pdf). Read them before you use or
+share the data.
 
 What the live host does (probed 2026-10-12):
 
@@ -30,9 +31,10 @@ What the live host does (probed 2026-10-12):
   leader lists and code tables, ``GetTeamStats``, ``GetTeamSeasons``) are not scoped, and the ``tag`` / ``compId`` of the
   person and team routes cannot be checked either (``vtb/README.md``, "Scope checks").
 * **Games must be final.** ``GetOnline`` and ``GamePage`` need ``GameStatus`` 1 (completed); a planned (0) or live (2) game is
-  ``AssetFetchError``, and so is a ``GetOnline`` stub (fewer than two ``GameTeams``).
-* **Pages.** ``GetTeamStats`` is paged (``Count``, ``Page``, ``Pages``); a body that is not the whole single page is
-  ``AssetFetchError``.
+  ``AssetFetchError``, and so is a ``GetOnline`` stub (fewer than two ``GameTeams``) or one that lists a player twice with
+  entries that disagree on more than the shirt number and position.
+* **Pages.** ``GetTeamStats`` is paged (``Count``, ``Page``, ``Pages``), 16 clubs a page: the getter asks for the pages after
+  page 0 and answers one body. A body that still lacks clubs, or one asked for by a later ``page``, is ``AssetFetchError``.
 * **Personal data.** :func:`_scrub` removes federation license numbers, contact and operator-account fields for everyone,
   and birth dates, birth years and ages for coaches, referees and other officials, from every body before it is returned
   (so also from ``return_parsed=False``). Players' public bio (birth date, height, weight, nationality) is kept.
@@ -47,6 +49,7 @@ from urllib.parse import urlsplit
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse._codegen_runtime import _where
 from sportsdataverse.basketball import basketball_runtime as _bb
+from sportsdataverse.basketball.vtb.vtb_frames import int_or_none, same_player
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__: list = []
@@ -327,6 +330,15 @@ def _check(
         teams = _rows(body.get("GameTeams"))
         if len(teams) != 2 or not _all_int(teams, "TeamID"):
             raise AssetFetchError(f"{where}: game {ids['game_id']} has no two-team box score (a stub body)")
+        seen: Dict[int, Tuple[int, Mapping[str, Any]]] = {}
+        for side, entry in ((i, e) for i, team in enumerate(teams) for e in _rows(team.get("Players"))):
+            if who := int_or_none(entry.get("PersonID")):
+                first_side, first = seen.setdefault(who, (side, entry))
+                if side != first_side or not same_player(first, entry):
+                    raise AssetFetchError(
+                        f"{where}: game {ids['game_id']} lists person {who} twice, for both clubs or with entries "
+                        "that disagree on more than the shirt number and position"
+                    )
     elif t == "/Widget/GamePage/{game_id}":
         if not _same(body.get("GameID"), ids["game_id"]):
             raise AssetFetchError(f"{where}: asked for game {ids['game_id']}, got {body.get('GameID')!r}")
@@ -389,6 +401,27 @@ def _side_is(game_row: Mapping[str, Any], team: Any) -> bool:
     )
 
 
+def _all_pages(url: str, wire: Mapping[str, Any], body: Any, **kwargs: Any) -> Any:
+    """Page 0 of the team totals with the clubs of the later pages added; any other body as it is."""
+    pages = body.get("Pages") if isinstance(body, dict) else None
+    if not isinstance(pages, int) or pages < 2 or not _same(body.get("Page"), 0):
+        return body
+    stats = list(_rows(body.get("Stats")))
+    for n in range(1, pages):
+        try:  # page 0 held clubs, so nothing on a later page is a part missing, not "no data"
+            more = _fetch(url, {**wire, "page": n}, **kwargs)
+        except NoDataError as exc:
+            raise AssetFetchError(f"{url}: page {n} of {pages} is missing: {exc}") from exc
+        if not (isinstance(more, dict) and _same(more.get("Page"), n) and _same(more.get("Count"), body.get("Count"))):
+            raise AssetFetchError(f"{url}: asked for page {n} of {pages}, the body is another page or another table")
+        if not _rows(more.get("Stats")):
+            raise AssetFetchError(f"{url}: page {n} of {pages} has no clubs")
+        stats += _rows(more.get("Stats"))
+    if len({r.get("TeamID") for r in stats}) != len(stats):
+        raise AssetFetchError(f"{url}: a club is on two of the {pages} pages")
+    return {**body, "Pages": 1, "Stats": stats}
+
+
 # --- the getter ---------------------------------------------------------------------------------------------------------
 
 
@@ -430,6 +463,8 @@ def _get(url: str, params: Optional[Mapping[str, Any]] = None, **kwargs: Any) ->
         p[route.season] = comp
     wire = {k: v for k, v in p.items() if k != "tag" or route.template in _TAG_ROUTES}
     body = _fetch(wire_url, wire, **kwargs)
+    if route.template == "/Comp/GetTeamStats/{season}":
+        body = _all_pages(wire_url, wire, body, **kwargs)
     body = _scrub(body, whole_body_is_coach=route.template == "/Widget/CoachPage/{person_id}")
     _check(route, ids, p, comp, season, body)
     stamp: Dict[str, Any] = {**ids, "route": route.template}

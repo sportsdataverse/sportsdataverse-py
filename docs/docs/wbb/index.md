@@ -10,12 +10,13 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 40 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 50 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 114 | none (Terms gate + rate rotation) |
 | [Bart Torvik Women's T-Rank](#bart-torvik-women-s-t-rank) | `barttorvik.com` | 1 | none |
+| [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
 | [Her Hoop Stats](#her-hoop-stats) | `herhoopstats.com` | 5 | subscription |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 373 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 377 | — |
 
 ## ESPN {#espn}
 
@@ -32,7 +33,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 40 |
+| [sportsdataverse-data releases](reference/loaders) | 50 |
 
 ## stats.ncaa.org {#stats-ncaa-org}
 
@@ -45,6 +46,12 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | Reference | Functions |
 |---|---:|
 | [Bart Torvik Women's T-Rank (barttorvik.com/ncaaw)](reference/bart_wbb) | 1 |
+
+## Yahoo Sports Shangrila {#yahoo-sports-shangrila}
+
+| Reference | Functions |
+|---|---:|
+| [Hand-written wrappers](reference/additional/yahoo-sports-shangrila) | 1 |
 
 ## Fox Sports API {#fox-sports-api}
 
@@ -164,10 +171,12 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`talent_split_mse`](reference/additional/models-and-calculators-2#talent_split_mse)
 - [`three_point_radius`](reference/additional/models-and-calculators-2#three_point_radius)
 - [`transfer_cohort`](reference/additional/models-and-calculators-2#transfer_cohort)
-- [`wbb_adjustment_ledger`](reference/additional/models-and-calculators-2#wbb_adjustment_ledger)
+- [`wbb_adjusted_breakdowns`](reference/additional/models-and-calculators-2#wbb_adjusted_breakdowns)
+- [`wbb_adjustment_ledger`](reference/additional/models-and-calculators-3#wbb_adjustment_ledger)
 - [`wbb_bracket_sim`](reference/additional/models-and-calculators-3#wbb_bracket_sim)
 - [`wbb_in_game_win_prob`](reference/additional/models-and-calculators-3#wbb_in_game_win_prob)
 - [`wbb_predict_games`](reference/additional/models-and-calculators-3#wbb_predict_games)
+- [`wbb_preseason_outlook`](reference/additional/models-and-calculators-3#wbb_preseason_outlook)
 - [`wbb_season_projections`](reference/additional/models-and-calculators-3#wbb_season_projections)
 - [`wbb_season_sim`](reference/additional/models-and-calculators-3#wbb_season_sim)
 - [`wbb_team_ratings`](reference/additional/models-and-calculators-3#wbb_team_ratings)
@@ -221,7 +230,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`wbb_coach_careers`](reference/additional/analytics-2#wbb_coach_careers)
 - [`wbb_coach_seasons`](reference/additional/analytics-2#wbb_coach_seasons)
 - [`wbb_epv_lineup_games`](reference/additional/analytics-2#wbb_epv_lineup_games)
-- [`wbb_epv_player_games`](reference/additional/analytics-2#wbb_epv_player_games)
+- [`wbb_epv_player_games`](reference/additional/analytics-3#wbb_epv_player_games)
 - [`wbb_epv_plays`](reference/additional/analytics-3#wbb_epv_plays)
 - [`wbb_epv_team_games`](reference/additional/analytics-3#wbb_epv_team_games)
 - [`wbb_game_flow`](reference/additional/analytics-3#wbb_game_flow)
@@ -238,13 +247,14 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`wbb_player_game_expected_box`](reference/additional/analytics-4#wbb_player_game_expected_box)
 - [`wbb_player_on_off`](reference/additional/analytics-4#wbb_player_on_off)
 - [`wbb_player_season_box_rates`](reference/additional/analytics-4#wbb_player_season_box_rates)
+- [`wbb_player_season_ranks`](reference/additional/analytics-4#wbb_player_season_ranks)
 - [`wbb_player_shot_zones`](reference/additional/analytics-4#wbb_player_shot_zones)
 - [`wbb_player_war`](reference/additional/analytics-4#wbb_player_war)
 - [`wbb_player_wowy`](reference/additional/analytics-4#wbb_player_wowy)
 - [`wbb_situational_lineup`](reference/additional/analytics-4#wbb_situational_lineup)
 - [`wbb_situational_player`](reference/additional/analytics-4#wbb_situational_player)
-- [`wbb_situational_team`](reference/additional/analytics-4#wbb_situational_team)
-- [`wbb_situational_team_games`](reference/additional/analytics-4#wbb_situational_team_games)
+- [`wbb_situational_team`](reference/additional/analytics-5#wbb_situational_team)
+- [`wbb_situational_team_games`](reference/additional/analytics-5#wbb_situational_team_games)
 - [`wbb_strength_of_schedule`](reference/additional/analytics-5#wbb_strength_of_schedule)
 - [`wbb_team_game_four_factors`](reference/additional/analytics-5#wbb_team_game_four_factors)
 - [`wbb_team_game_possessions`](reference/additional/analytics-5#wbb_team_game_possessions)
@@ -389,21 +399,21 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`herhoopstats_team_roster`](reference/additional/her-hoop-stats#herhoopstats_team_roster) | [`hhs_team_roster`](https://wehoop.sportsdataverse.org/reference/hhs_team_roster.html) |
 | [`herhoopstats_team_stats`](reference/additional/her-hoop-stats#herhoopstats_team_stats) | [`hhs_team_stats`](https://wehoop.sportsdataverse.org/reference/hhs_team_stats.html) |
 | [`herhoopstats_teams`](reference/additional/her-hoop-stats#herhoopstats_teams) | [`hhs_teams`](https://wehoop.sportsdataverse.org/reference/hhs_teams.html) |
-| [`load_ncaa_wbb_lineups`](reference/loaders/ncaa#load_ncaa_wbb_lineups) | [`load_ncaa_wbb_lineups`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_lineups.html) |
-| [`load_ncaa_wbb_matchup_stints`](reference/loaders/ncaa#load_ncaa_wbb_matchup_stints) | [`load_ncaa_wbb_matchup_stints`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_matchup_stints.html) |
-| [`load_ncaa_wbb_metric_curves`](reference/loaders/ncaa#load_ncaa_wbb_metric_curves) | [`load_ncaa_wbb_metric_curves`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_metric_curves.html) |
+| [`load_ncaa_wbb_lineups`](reference/loaders/ncaa-2#load_ncaa_wbb_lineups) | [`load_ncaa_wbb_lineups`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_lineups.html) |
+| [`load_ncaa_wbb_matchup_stints`](reference/loaders/ncaa-2#load_ncaa_wbb_matchup_stints) | [`load_ncaa_wbb_matchup_stints`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_matchup_stints.html) |
+| [`load_ncaa_wbb_metric_curves`](reference/loaders/ncaa-2#load_ncaa_wbb_metric_curves) | [`load_ncaa_wbb_metric_curves`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_metric_curves.html) |
 | [`load_ncaa_wbb_pbp`](reference/loaders/ncaa#load_ncaa_wbb_pbp) | [`load_ncaa_wbb_pbp`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_pbp.html) |
 | [`load_ncaa_wbb_player_box`](reference/loaders/ncaa#load_ncaa_wbb_player_box) | [`load_ncaa_wbb_player_box`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_player_box.html) |
 | [`load_ncaa_wbb_possessions`](reference/loaders/ncaa#load_ncaa_wbb_possessions) | [`load_ncaa_wbb_possessions`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_possessions.html) |
 | [`load_ncaa_wbb_rapm`](reference/loaders/ncaa#load_ncaa_wbb_rapm) | [`load_ncaa_wbb_rapm`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_rapm.html) |
-| [`load_ncaa_wbb_rapm_within_team`](reference/loaders/ncaa#load_ncaa_wbb_rapm_within_team) | [`load_ncaa_wbb_rapm_within_team`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_rapm_within_team.html) |
+| [`load_ncaa_wbb_rapm_within_team`](reference/loaders/ncaa-2#load_ncaa_wbb_rapm_within_team) | [`load_ncaa_wbb_rapm_within_team`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_rapm_within_team.html) |
 | [`load_ncaa_wbb_rosters`](reference/loaders/ncaa#load_ncaa_wbb_rosters) | [`load_ncaa_wbb_rosters`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_rosters.html) |
 | [`load_ncaa_wbb_schedule`](reference/loaders/ncaa#load_ncaa_wbb_schedule) | [`load_ncaa_wbb_schedule`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_schedule.html) |
-| [`load_ncaa_wbb_shots`](reference/loaders/ncaa#load_ncaa_wbb_shots) | [`load_ncaa_wbb_shots`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_shots.html) |
+| [`load_ncaa_wbb_shots`](reference/loaders/ncaa-2#load_ncaa_wbb_shots) | [`load_ncaa_wbb_shots`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_shots.html) |
 | [`load_ncaa_wbb_team_box`](reference/loaders/ncaa#load_ncaa_wbb_team_box) | [`load_ncaa_wbb_team_box`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_team_box.html) |
 | [`load_ncaa_wbb_team_ids`](reference/loaders/ncaa#load_ncaa_wbb_team_ids) | [`load_ncaa_wbb_team_ids`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_team_ids.html) |
 | [`load_ncaa_wbb_team_rosters`](reference/loaders/ncaa#load_ncaa_wbb_team_rosters) | [`load_ncaa_wbb_team_rosters`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_team_rosters.html) |
-| [`load_wbb_game_rosters`](reference/loaders/other#load_wbb_game_rosters) | [`load_wbb_game_rosters`](https://wehoop.sportsdataverse.org/reference/load_wbb_game_rosters.html) |
+| [`load_wbb_game_rosters`](reference/loaders/game#load_wbb_game_rosters) | [`load_wbb_game_rosters`](https://wehoop.sportsdataverse.org/reference/load_wbb_game_rosters.html) |
 | [`load_wbb_group_aliases`](reference/loaders/other#load_wbb_group_aliases) | [`load_wbb_group_aliases`](https://wehoop.sportsdataverse.org/reference/load_wbb_group_aliases.html) |
 | [`load_wbb_group_seasons`](reference/loaders/other#load_wbb_group_seasons) | [`load_wbb_group_seasons`](https://wehoop.sportsdataverse.org/reference/load_wbb_group_seasons.html) |
 | [`load_wbb_groups`](reference/loaders/other#load_wbb_groups) | [`load_wbb_groups`](https://wehoop.sportsdataverse.org/reference/load_wbb_groups.html) |

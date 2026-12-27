@@ -119,6 +119,7 @@ def pwhl_player_props(seasons: Any, *, league: str = "pwhl", **kwargs: Any) -> A
         seasons: an int or iterable of seasons.
         league: league key (defaults to ``"pwhl"``).
         **kwargs: forwarded to the NHL core (``as_of_date``, ``stats``, ``return_as_pandas``).
+            ``load_skater_boxscores`` and ``team_ratings`` replace the PWHL ones bound here.
 
     Returns:
         The NHL core's per-(player, game, stat) projection frame.
@@ -129,13 +130,9 @@ def pwhl_player_props(seasons: Any, *, league: str = "pwhl", **kwargs: Any) -> A
             from sportsdataverse.pwhl.pwhl_player_props import pwhl_player_props
             props = pwhl_player_props(2025)
     """
-    return _core.nhl_player_props(
-        seasons,
-        league=league,
-        load_skater_boxscores=_pwhl_props_box,
-        team_ratings=pwhl_team_ratings,
-        **kwargs,
-    )
+    kwargs.setdefault("load_skater_boxscores", _pwhl_props_box)
+    kwargs.setdefault("team_ratings", pwhl_team_ratings)
+    return _core.nhl_player_props(seasons, league=league, **kwargs)
 
 
 def pwhl_game_total(games: Any, ratings: Any, *, league: str = "pwhl", **kwargs: Any) -> Any:

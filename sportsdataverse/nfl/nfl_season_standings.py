@@ -62,6 +62,19 @@ _DIVISIONS: Dict[str, Tuple[str, str]] = {
     "WAS": ("NFC", "NFC East"),
 }
 
+# The divisions through 2001, where they differ from today's: six of five or six teams, no Texans. Seattle was in
+# the AFC, Arizona in the NFC East and Atlanta, Carolina and New Orleans in the NFC West. nflseedR has today's only.
+# tests/nfl/test_nfl_season_standings.py holds this to the nfl_team_group_seasons release.
+_REALIGNMENT_SEASON = 2002
+_DIVISIONS_THROUGH_2001: Dict[str, Tuple[str, str]] = {
+    **dict.fromkeys(("BAL", "CIN", "CLE", "JAX", "PIT", "TEN"), ("AFC", "AFC Central")),
+    "IND": ("AFC", "AFC East"),
+    "SEA": ("AFC", "AFC West"),
+    **dict.fromkeys(("CHI", "DET", "GB", "MIN", "TB"), ("NFC", "NFC Central")),
+    "ARI": ("NFC", "NFC East"),
+    **dict.fromkeys(("ATL", "CAR", "NO"), ("NFC", "NFC West")),
+}
+
 # sims_exit_translate_to() in simulations_utils.R
 _EXIT_TO_INT: Dict[str, int] = {
     "REG": 0,
@@ -87,6 +100,26 @@ _TEAMS_DF = pl.DataFrame(
 def _teams_frame() -> pl.DataFrame:
     """Return the team -> (conf, division) lookup frame."""
     return _TEAMS_DF
+
+
+def _season_teams(teams: pl.DataFrame, seasons: pl.Series) -> pl.DataFrame:
+    """``teams`` (team, conf, division) once per season, with the divisions of 2001 and before in those seasons."""
+    old = pl.DataFrame(
+        [(t, c, d) for t, (c, d) in _DIVISIONS_THROUGH_2001.items()],
+        schema={"team": pl.Utf8, "__conf": pl.Utf8, "__div": pl.Utf8},
+        orient="row",
+    )
+    before = pl.col(seasons.name).cast(pl.Int64, strict=False) < _REALIGNMENT_SEASON
+    return (
+        pl.DataFrame({seasons.name: seasons.unique()})
+        .join(teams, how="cross")
+        .join(old, on="team", how="left")
+        .with_columns(
+            pl.when(before).then(pl.coalesce("__conf", "conf")).otherwise("conf").alias("conf"),
+            pl.when(before).then(pl.coalesce("__div", "division")).otherwise("division").alias("division"),
+        )
+        .drop("__conf", "__div")
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -249,12 +282,17 @@ def _double_games(games: pl.DataFrame, has_scores: bool) -> pl.DataFrame:
     )
 
 
-def _standings_init(dg: pl.DataFrame, has_scores: bool) -> pl.DataFrame:
-    """Port of ``standings_init`` (standings_init.R L1-87)."""
-    teams = _teams_frame()
-    dgj = dg.join(teams.rename({"conf": "__tconf", "division": "__tdiv"}), on="team", how="left").join(
+def _standings_init(dg: pl.DataFrame, has_scores: bool, by_season: bool = False) -> pl.DataFrame:
+    """Port of ``standings_init`` (standings_init.R L1-87).
+
+    ``by_season``: ``sim`` holds seasons, so a season before 2002 takes the divisions of its day.
+    """
+    teams, key = _teams_frame(), ["team"]
+    if by_season:
+        teams, key = _season_teams(teams, dg["sim"]), ["sim", "team"]
+    dgj = dg.join(teams.rename({"conf": "__tconf", "division": "__tdiv"}), on=key, how="left").join(
         teams.rename({"team": "opp", "conf": "__oconf", "division": "__odiv"}),
-        on="opp",
+        on=[*key[:-1], "opp"],
         how="left",
     )
     dgj = dgj.with_columns(
@@ -287,7 +325,7 @@ def _standings_init(dg: pl.DataFrame, has_scores: bool) -> pl.DataFrame:
         .alias("conf_pd"),
     ]
     rec = reg.group_by("sim", "team").agg(aggs)
-    rec = rec.join(teams, on="team", how="left")
+    rec = rec.join(teams, on=key, how="left")
 
     opp = reg.select("sim", "team", "opp", "outcome").join(
         rec.select(
@@ -729,7 +767,10 @@ def _add_conf_ranks(
     st = st.with_columns(
         pl.when(pl.col("__divwin") == True)  # noqa: E712
         .then(pl.col("_rk"))
-        .otherwise(pl.col("_rk") + 4)
+        # after the division winners: four a conference (R writes 4), three with the Central divisions of 2001 and before
+        .otherwise(
+            pl.col("_rk") + 4 - pl.col("division").str.ends_with("Central").any().over("sim", "conf").cast(pl.Int64)
+        )
         .alias("conf_rank")
     ).drop(["_rk", "__divwin"])
     st = st.with_columns(pl.lit(None, dtype=pl.Utf8).alias("conf_tie_broken_by"))
@@ -1097,11 +1138,12 @@ def _standings_core(
     playoff_seeds: Optional[int],
     rng: np.random.Generator,
     has_scores: bool,
+    by_season: bool = False,
 ) -> Tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     """Run the standings engine on a validated games frame (must carry a
     ``sim`` column and non-null results). Returns ``(standings, h2h, dg)``."""
     dg = _double_games(games, has_scores)
-    st = _standings_init(dg, has_scores)
+    st = _standings_init(dg, has_scores, by_season)
     h2h = _standings_h2h(dg)
     if ranks == "NONE":
         return st, h2h, dg
@@ -1165,6 +1207,9 @@ def nfl_season_standings(
     percentages, SOV and SOS from a games frame, then resolves division
     ranks, conference ranks (playoff seeds) and draft order through the
     full NFL tiebreaker cascades.
+
+    A ``season``-keyed frame takes each season's own divisions: before 2002 that is six divisions, with
+    Tampa Bay in the NFC Central and Seattle in the AFC. nflseedR puts today's divisions on every season.
 
     Args:
         games: Games frame with one row per game. Required columns:
@@ -1240,6 +1285,7 @@ def nfl_season_standings(
         playoff_seeds=playoff_seeds,
         rng=rng,
         has_scores=has_scores,
+        by_season=uses_season,
     )
     out = _finalize_standings(st, uses_season)
     if return_as_pandas:

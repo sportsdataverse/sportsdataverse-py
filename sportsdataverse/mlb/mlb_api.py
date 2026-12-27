@@ -15,9 +15,14 @@ from sportsdataverse._codegen_runtime import _get
 from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse.mlb.mlb_api_parsers import (
     parse_mlb_api_boxscore,
+    parse_mlb_api_draft,
     parse_mlb_api_draft_latest,
+    parse_mlb_api_game_content,
+    parse_mlb_api_game_context_metrics,
     parse_mlb_api_linescore,
     parse_mlb_api_list,
+    parse_mlb_api_meta,
+    parse_mlb_api_pbp,
     parse_mlb_api_play_by_play,
     parse_mlb_api_schedule,
     parse_mlb_api_team_roster,
@@ -97,6 +102,8 @@ def mlb_schedule_postseason(
     season: Optional[Union[int, str]] = None,
     sport_id: Optional[int] = 1,
     hydrate: Optional[str] = None,
+    game_types: Optional[str] = None,
+    series_number: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -109,8 +116,10 @@ def mlb_schedule_postseason(
 
     Args:
         season: season query parameter.
-        sport_id: sportId query parameter.
+        sport_id: MLB answers with its own postseason whatever the level. For a minor league's, use `mlb_schedule(season=2026, sport_id=11, game_type='F,D,L,W,C')`.
         hydrate: hydrate query parameter.
+        game_types: Rounds to keep, comma-separated: `F` wild card, `D` division series, `L` league championship, `W` World Series.
+        series_number: Number of the series within its round.
         return_parsed: parse the payload through parse_mlb_api_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -132,6 +141,8 @@ def mlb_schedule_postseason(
         "season": season,
         "sportId": sport_id,
         "hydrate": hydrate,
+        "gameTypes": game_types,
+        "seriesNumber": series_number,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -166,7 +177,7 @@ def mlb_pbp(
         timecode: timecode query parameter.
         hydrate: hydrate query parameter.
         fields: fields query parameter.
-        return_parsed: parse the payload through parse_mlb_api_list -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_mlb_api_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -196,7 +207,7 @@ def mlb_pbp(
         params=_params,
     )
     if return_parsed:
-        return parse_mlb_api_list(raw, return_as_pandas=return_as_pandas)
+        return parse_mlb_api_pbp(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -353,6 +364,7 @@ def mlb_play_by_play(
 def mlb_game_context_metrics(
     game_pk: int,
     fields: Optional[str] = None,
+    timecode: Optional[str] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -366,7 +378,8 @@ def mlb_game_context_metrics(
     Args:
         game_pk: game_pk path parameter.
         fields: fields query parameter.
-        return_parsed: parse the payload through parse_mlb_api_list -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        timecode: Moment to answer for, as `YYYYMMDD_HHMMSS` in UTC; :func:`mlb_game_timestamps` lists a game's own.
+        return_parsed: parse the payload through parse_mlb_api_game_context_metrics -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -385,6 +398,7 @@ def mlb_game_context_metrics(
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "fields": fields,
+        "timecode": timecode,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -393,13 +407,14 @@ def mlb_game_context_metrics(
         params=_params,
     )
     if return_parsed:
-        return parse_mlb_api_list(raw, return_as_pandas=return_as_pandas)
+        return parse_mlb_api_game_context_metrics(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
 def mlb_win_probability(
     game_pk: int,
     fields: Optional[str] = None,
+    timecode: Optional[str] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -413,6 +428,7 @@ def mlb_win_probability(
     Args:
         game_pk: game_pk path parameter.
         fields: fields query parameter.
+        timecode: Moment to answer for, as `YYYYMMDD_HHMMSS` in UTC; :func:`mlb_game_timestamps` lists a game's own.
         return_parsed: parse the payload through parse_mlb_api_win_probability -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -432,6 +448,7 @@ def mlb_win_probability(
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "fields": fields,
+        "timecode": timecode,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -458,7 +475,7 @@ def mlb_game_content(
 
     Args:
         game_pk: game_pk path parameter.
-        return_parsed: parse the payload through parse_mlb_api_list -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_mlb_api_game_content -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -484,7 +501,7 @@ def mlb_game_content(
         params=_params,
     )
     if return_parsed:
-        return parse_mlb_api_list(raw, return_as_pandas=return_as_pandas)
+        return parse_mlb_api_game_content(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -1063,6 +1080,7 @@ def mlb_venues(
     season: Optional[Union[int, str]] = None,
     sport_ids: Optional[Union[int, List[int]]] = None,
     hydrate: Optional[str] = None,
+    venue_ids: Optional[Union[int, List[int]]] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1077,6 +1095,7 @@ def mlb_venues(
         season: season query parameter.
         sport_ids: sportIds query parameter.
         hydrate: hydrate query parameter.
+        venue_ids: Ids of the ballparks to keep.
         return_parsed: parse the payload through parse_mlb_api_list -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1098,6 +1117,7 @@ def mlb_venues(
         "season": season,
         "sportIds": sport_ids,
         "hydrate": hydrate,
+        "venueIds": venue_ids,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -1174,7 +1194,7 @@ def mlb_meta(
 
     Args:
         meta_type: meta_type path parameter.
-        return_parsed: parse the payload through parse_mlb_api_list -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_mlb_api_meta -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1200,7 +1220,7 @@ def mlb_meta(
         params=_params,
     )
     if return_parsed:
-        return parse_mlb_api_list(raw, return_as_pandas=return_as_pandas)
+        return parse_mlb_api_meta(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -1324,7 +1344,7 @@ def mlb_draft(
         team_id: teamId query parameter.
         player_id: playerId query parameter.
         limit: limit query parameter.
-        return_parsed: parse the payload through parse_mlb_api_list -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_mlb_api_draft -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1354,11 +1374,13 @@ def mlb_draft(
         params=_params,
     )
     if return_parsed:
-        return parse_mlb_api_list(raw, return_as_pandas=return_as_pandas)
+        return parse_mlb_api_draft(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
 def mlb_umpires(
+    sport_id: Optional[int] = None,
+    date: Optional[str] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1370,6 +1392,8 @@ def mlb_umpires(
     Example URL: https://statsapi.mlb.com/api/v1/jobs/umpires
 
     Args:
+        sport_id: Level the umpires work at: 1 is MLB (the default), 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie.
+        date: Day of the assignments, as `YYYY-MM-DD`; today by default.
         return_parsed: parse the payload through parse_mlb_api_list -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1388,6 +1412,8 @@ def mlb_umpires(
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
+        "sportId": sport_id,
+        "date": date,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -3303,6 +3329,7 @@ def mlb_teams_stats(
     order: Optional[str] = None,
     sort_stat: Optional[str] = None,
     fields: Optional[str] = None,
+    sit_codes: Optional[str] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -3322,6 +3349,7 @@ def mlb_teams_stats(
         order: order query parameter.
         sort_stat: sortStat query parameter.
         fields: fields query parameter.
+        sit_codes: Situations to split by, comma-separated (`vl` is against left-handers); needs `stats='statSplits'`.
         return_parsed: parse the payload through parse_mlb_api_list -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -3348,6 +3376,7 @@ def mlb_teams_stats(
         "order": order,
         "sortStat": sort_stat,
         "fields": fields,
+        "sitCodes": sit_codes,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)

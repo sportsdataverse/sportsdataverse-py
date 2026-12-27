@@ -18,7 +18,7 @@ import polars as pl
 TEAM_TIMEOUT_TYPES = ["RegularTimeOut", "ShortTimeOut", "Full Timeout", "Short Timeout", "No Timeout", "Reset Timeout"]
 
 # A free-throw play type: NBA / WNBA "Free Throw 1 of 2", MBB / WBB "MadeFreeThrow".
-FREE_THROW = r"(?i)free ?throw"
+FREE_THROW = r"(?i)free[ _]?throw"
 
 
 def pickcenter_odds(
@@ -134,7 +134,7 @@ def hoopr_coordinates(df: pl.DataFrame, home_team_id: int | None) -> pl.DataFram
     is not flipped (R's ``case_when`` reads ``NA == id`` as false).
 
     One deliberate divergence from R: a free throw is any ``type.text`` matching
-    ``(?i)free ?throw``. From 2014 through 2026 ESPN types every MBB / WBB free throw, made or
+    ``(?i)free[ _]?throw``. From 2014 through 2026 ESPN types every MBB / WBB free throw, made or
     missed, "MadeFreeThrow"; R's case-sensitive ``str_detect(., "Free Throw")`` never matches
     it, so those published free throws keep ESPN's coordinates (the earlier "Free Throw 1 of 1"
     types were pinned). Here they sit on the line like NBA / WNBA's (owner ruling R844-3) in the
@@ -222,6 +222,138 @@ def _box_athletes(final: dict[str, Any]) -> list[tuple[int, int | None, str | No
                 except (KeyError, TypeError, ValueError):
                     continue
     return out
+
+
+#: From this many plays on, a team id that is neither club can stand in for the club with no such play of its own. One
+#: play is a line of another game: NBA 241227019 has Miami's Eddie Jones shooting in New York at Orlando.
+_STAND_IN_PLAYS = 10
+
+
+def _clubs(final: dict[str, Any]) -> list[int]:
+    """The two clubs' team ids, the home team first, from the header; empty when it does not name two."""
+    comp = ((final.get("header") or {}).get("competitions") or [{}])[0] or {}
+    ids = []
+    for c in sorted(comp.get("competitors") or [], key=lambda c: c.get("homeAway") != "home"):
+        try:
+            ids.append(int((c.get("team") or {})["id"]))
+        except (KeyError, TypeError, ValueError):
+            return []
+    return ids if len(set(ids)) == 2 else []
+
+
+def _ball_votes(texts: list[str], teams: list[int | None], own: list[int], clubs: list[int]) -> list[int]:
+    """The club each rebound and steal of the rows ``own`` points at, from the miss or turnover just before it.
+
+    An offensive rebound goes to the side that missed, a defensive rebound or a steal to the other one.
+    """
+    votes = []
+    for i in own:
+        text = texts[i].lower()
+        kind = next((k for k in ("offensive rebound", "defensive rebound", "steal") if k in text), None)
+        lost = r"\bturnover" if kind == "steal" else r"\bmiss"
+        before = next((j for j in range(i - 1, max(i - 5, -1), -1) if re.search(lost, texts[j].lower())), None)
+        loser = None if before is None else teams[before]
+        if kind is None or loser is None or loser not in clubs:
+            continue
+        side = clubs.index(loser)
+        votes.append(clubs[side if kind == "offensive rebound" else 1 - side])
+    return votes
+
+
+def club_team_ids(plays: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame:
+    """Give the plays whose ``team.id`` is neither club of the game back to the club they belong to.
+
+    ESPN's old college feeds log a player under the school of another year (Pat Forsythe's plays for Akron in
+    2012-13 carry West Virginia's 277), or a whole club under another id (Houston as 2758 in 253510006). Such a
+    play falls out of both clubs' totals, and ESPN's running score gives its points to the home side. Each wrong id
+    is read once per game, from the first of these that answers:
+
+    1. the box score's club of the players on its plays (by athlete id, else by the name the text opens with);
+    2. the club that has no play of its own of any of the same kinds (play type, with or without a player), when the
+       wrong id has at least ten plays: Houston above, or San Antonio's timeouts and team rebounds under Utah's 15
+       in WNBA 230628004;
+    3. its rebounds and steals, when two or more point at one club and none at the other: an offensive rebound goes
+       to the side that missed, a defensive rebound or a steal to the other one.
+
+    An id none of them settles keeps ESPN's value (a stray line of another game, NBA 2004-05). Points ESPN's score
+    adds to the other side on a corrected play move to the play's club, on that row and every later one.
+
+    Args:
+        plays: Plays with ESPN's dotted keys (``team.id``, ``text``, ``participants.0.athlete.id``, ``homeScore``,
+            ``awayScore``).
+        final: The game's dict (``header`` and ``boxscore`` are read).
+
+    Returns:
+        ``plays`` with ``team.id``, ``homeScore`` and ``awayScore`` corrected in place, their dtypes kept; the same
+        frame when every team is a club.
+    """
+    clubs = _clubs(final)
+    if not clubs or "team.id" not in plays.columns or "text" not in plays.columns:
+        return plays
+    teams = plays["team.id"].cast(pl.Int64, strict=False).to_list()
+    wrong = {t for t in teams if t is not None and t > 0 and t not in clubs}
+    if not wrong:
+        return plays
+    texts = [t or "" for t in plays["text"].cast(pl.Utf8).to_list()]
+    who = "participants.0.athlete.id"
+    ids = plays[who].cast(pl.Int64, strict=False).to_list() if who in plays.columns else [None] * plays.height
+    types = plays["type.text"].to_list() if "type.text" in plays.columns else [None] * plays.height
+    kinds = [(k, a is None) for k, a in zip(types, ids)]
+    by_id = {a: t for a, t, _ in _box_athletes(final) if t in clubs}
+    by_name = {" ".join(n.split()).lower(): t for _, t, n in _box_athletes(final) if n and t in clubs}
+
+    def boxed(i: int) -> int | None:
+        athlete = ids[i]
+        if athlete is not None and athlete in by_id:
+            return by_id[athlete]
+        text = " ".join(texts[i].split()).lower().removeprefix("foul on ")
+        return next((t for n, t in by_name.items() if text.startswith(n)), None)
+
+    fixed: dict[int, int] = {}
+    for w in sorted(wrong):
+        own = [i for i, t in enumerate(teams) if t == w]
+        votes = [t for t in map(boxed, own) if t is not None]
+        own_kinds = {kinds[i] for i in own}
+        silent = [c for c in clubs if not any(t == c and k in own_kinds for t, k in zip(teams, kinds))]
+        if not votes and len(silent) == 1 and len(own) >= _STAND_IN_PLAYS:
+            votes = silent
+        if not votes:
+            seen = _ball_votes(texts, teams, own, clubs)
+            votes = seen if len(seen) >= 2 else []
+        if len(set(votes)) == 1:
+            fixed[w] = votes[0]
+    club = [fixed.get(t) if t is not None else None for t in teams]
+    dtype = plays.schema["team.id"]
+    plays = plays.with_columns(
+        pl.coalesce(pl.Series(club, dtype=pl.Int64).cast(dtype), pl.col("team.id")).alias("team.id")
+    )
+    return _move_points(plays, [None if c is None else c == clubs[0] for c in club])
+
+
+def _move_points(plays: pl.DataFrame, at_home: list[bool | None]) -> pl.DataFrame:
+    """Take the points ESPN's score gave the other side on a corrected play over to the play's own side.
+
+    ``at_home`` says for each row whether its corrected club is the home team, null on a row nobody corrected.
+    """
+    sides = ["homeScore", "awayScore"]
+    if not set(sides).issubset(plays.columns):
+        return plays
+    home, away = (plays[c].cast(pl.Int64, strict=False).to_list() for c in sides)
+    to_home = 0
+    moved = []
+    for i, own_side in enumerate(at_home):
+        now = (home[i], away[i])
+        last = (home[i - 1], away[i - 1]) if i else (0, 0)
+        if own_side is not None and None not in (*now, *last):
+            other, its_own = int(own_side), int(not own_side)  # index 0 is the home score, 1 the away score
+            up = now[other] - last[other]
+            if up > 0 and now[its_own] == last[its_own]:
+                to_home += up if own_side else -up
+        moved.append(to_home)
+    shift = pl.Series(moved, dtype=pl.Int64)
+    return plays.with_columns(
+        [(pl.col(c) + sign * shift).cast(plays.schema[c]).alias(c) for c, sign in zip(sides, (1, -1))]
+    )
 
 
 def box_names(final: dict[str, Any]) -> dict[int, str]:
@@ -331,10 +463,10 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
     Appends the release's added columns (:func:`enrich_release_pbp`: athlete names, labeled actor
     roles, ``shot_distance`` and the descriptor flags), adds ``play_id`` (an Int64 copy of
     the play ``id``, right after it, as ``load_<lg>_pbp`` derives it) and puts the columns in the
-    release's order, so the frame stacks with ``load_<lg>_pbp`` output. An empty ``pbp`` (no
+    release's order, so the frame stacks with ``load_<lg>_pbp`` output (``how="diagonal"``: a game
+    lacks the columns its season does not use). An empty ``pbp`` (no
     play-by-play, or 10 or fewer plays) is the release's zero-row frame, columns and dtypes included,
-    plus any columns the empty ``pbp`` carries (the ``order_repairs`` order columns, or the ``v3_placement``
-    order and v3 columns, after ``score_source``).
+    plus any columns the release does not have (``shot_value``, and what the empty ``pbp`` carries).
 
     Args:
         pbp: ``helper_<lg>_play_by_play`` output for one game.
@@ -353,16 +485,5 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
         out = empty.with_columns([pl.lit(None, dtype=pbp.schema[c]).alias(c) for c in pbp.columns])
     else:
         out = _with_play_id(enrich_release_pbp(pbp, final))
-        order = list(SCHEMAS[f"loader_schemas:{loader}"])
-        out = out.select([c for c in order if c in out.columns] + [c for c in out.columns if c not in order])
-    return out.select(_order_columns_after_score_source(out.columns))
-
-
-def _order_columns_after_score_source(columns: list[str]) -> list[str]:
-    """``columns`` with the order (and v3 placement) columns, if any, moved to just after ``score_source``."""
-    from sportsdataverse.basketball.espn_v3_placement import PLACEMENT_COLUMNS
-
-    moved = [c for c in PLACEMENT_COLUMNS if c in columns]
-    rest = [c for c in columns if c not in moved]
-    at = rest.index("score_source") + 1 if "score_source" in rest else len(rest)
-    return [*rest[:at], *moved, *rest[at:]]
+    order = list(SCHEMAS[f"loader_schemas:{loader}"])
+    return out.select([c for c in order if c in out.columns] + [c for c in out.columns if c not in order])

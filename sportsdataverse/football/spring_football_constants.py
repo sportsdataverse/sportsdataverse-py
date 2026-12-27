@@ -27,6 +27,7 @@ ones (``get_sf_constants(league, season=)`` resolves them):
 * XFL 2020 and 2023: kickoffs from the 30, in-the-air touchback at the 35
   (``yardline_100`` = 65) rather than the NFL's 25 (``yardline_100`` = 75,
   2016+ rule); no PAT kick, conversions from the 2 (1 pt), 5 (2) or 10 (3).
+  Overtime is a shootout from the 5: five attempts a team in 2020, three in 2023.
 * UFL 2024 (the USFL+XFL merger): kickoffs from the 20, every touchback at
   the 25, the XFL conversion tiers. UFL 2025: kickoffs from the 30 with two
   touchback spots (35 in the air, 20 after a landing-zone bounce). UFL 2026:
@@ -91,6 +92,12 @@ class SpringFootballConstants:
         touchback_yardline_landing_zone: Yards-to-endzone after a kickoff that
             bounces in the landing zone before the end zone (UFL 2025+ has two
             touchback spots); ``None`` when the league has one spot.
+        overtime_spot: Yards from the goal line of every overtime attempt.
+            Overtime is a shootout: the teams take turns at one play from here,
+            two points each, with no clock.
+        overtime_rounds: Attempts each team gets before extra rounds (five in
+            the 2020 XFL, three since). The game ends once a team can't catch up.
+            ``None`` for a league without a shootout. Documented metadata only.
     """
 
     league: str
@@ -104,6 +111,8 @@ class SpringFootballConstants:
     model_dir: str
     conversion_spots: "dict[int, int] | None" = None
     touchback_yardline_landing_zone: "int | None" = None
+    overtime_spot: int = 5
+    overtime_rounds: "int | None" = None
 
 
 SPRING_FOOTBALL_CONSTANTS: dict[str, SpringFootballConstants] = {
@@ -119,6 +128,7 @@ SPRING_FOOTBALL_CONSTANTS: dict[str, SpringFootballConstants] = {
         model_dir="sportsdataverse.nfl.models",
         conversion_spots={1: 15, 2: 2, 3: 8},
         touchback_yardline_landing_zone=80,
+        overtime_rounds=3,
     ),
     "xfl": SpringFootballConstants(
         league="xfl",
@@ -131,6 +141,7 @@ SPRING_FOOTBALL_CONSTANTS: dict[str, SpringFootballConstants] = {
         kickoff_spot=30,
         model_dir="sportsdataverse.nfl.models",
         conversion_spots={1: 2, 2: 5, 3: 10},
+        overtime_rounds=3,
     ),
     "cfl": SpringFootballConstants(
         league="cfl",
@@ -166,7 +177,7 @@ SPRING_FOOTBALL_CONSTANTS: dict[str, SpringFootballConstants] = {
 # the season. Keyed by the first season each ruleset applied to. Sources:
 # the maintainers' rule-catalog ids ufl-2024-inaugural-ruleset,
 # ufl-2025-kickoff-from-30-two-touchback-spots, ufl-2026-kick-pat-four-point-fg,
-# xfl-2020-inaugural-ruleset, xfl-2023-relaunch-ruleset,
+# xfl-2020-inaugural-ruleset, xfl-2020-overtime-five-round-shootout, xfl-2023-relaunch-ruleset,
 # cfl-2015-convert-distances, cfl-2027-field-shortened-to-100-yards.
 SPRING_FOOTBALL_SEASON_OVERRIDES: dict[str, dict[int, dict[str, Any]]] = {
     "ufl": {
@@ -202,6 +213,7 @@ SPRING_FOOTBALL_SEASON_OVERRIDES: dict[str, dict[int, dict[str, Any]]] = {
             "touchback_yardline": 65,
             "pat_kick": False,
             "conversion_spots": {1: 2, 2: 5, 3: 10},
+            "overtime_rounds": 5,
         },
         2023: {
             "kickoff_spot": 30,

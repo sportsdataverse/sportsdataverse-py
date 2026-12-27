@@ -1,0 +1,132 @@
+"""Collect the four most recent weekly box reports without substituting manual runs.
+
+Run python -m tools.validation.box_history DIRECTORY with gh authenticated.
+The directory retains an immutable run manifest beside each verified report.
+The JSON summary is informational. A full window permits review, never a new floor.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import zipfile
+from datetime import date
+from pathlib import Path
+
+from tools.main_checks import timestamp
+from tools.validation.box_report import SOURCES, trend
+from tools.weekly_checks import Audit, pages
+
+
+def _report(run, audit):
+    if run["run_attempt"] != 1 or run["status"] != "completed":
+        raise ValueError("retried or incomplete run")
+    rid = run["id"]
+    files = [item for item in pages(f"runs/{rid}/artifacts", "artifacts", audit) if item["name"] == f"box-report-{rid}"]
+    if not files:
+        raise ValueError("missing report")
+    if len(files) != 1:
+        raise ValueError("duplicate report")
+    if files[0]["expired"]:
+        raise ValueError("expired report")
+    item = files[0]
+    if item["workflow_run"]["head_sha"] != run["head_sha"] or item["workflow_run"]["id"] != rid:
+        raise ValueError("report from another run")
+    raw = audit.read(f"artifacts/{item['id']}/zip")
+    if raw is None or item.get("digest") != "sha256:" + hashlib.sha256(raw).hexdigest():
+        raise ValueError("report download or digest failure")
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        if archive.namelist() != ["box_report.json"] or archive.infolist()[0].file_size > 4_000_000:
+            raise ValueError("unexpected box report archive")
+        content = archive.read("box_report.json")
+    report = json.loads(content)
+    day = date.fromisoformat(report["date"])
+    if not timestamp(run["created_at"]).date() <= day <= timestamp(run["updated_at"]).date():
+        raise ValueError("report outside run dates")
+    if not isinstance(report["complete"], bool) or set(report["sources"]) != set(SOURCES):
+        raise ValueError("inconsistent sources or completion flag")
+    return day, content, {"artifact_id": item["id"], "archive_digest": item["digest"]}
+
+
+def _retain(path, content):
+    """Never replace evidence from an earlier audit or accept a different local copy."""
+    try:
+        with path.open("xb") as stream:
+            stream.write(content)
+    except FileExistsError:
+        if path.read_bytes() != content:
+            raise ValueError(f"local copy differs: {path.name}") from None
+
+
+def collect(runs, audit, directory: Path):
+    directory.mkdir(parents=True, exist_ok=True)
+    entries = []
+    paths = []
+    seen = set()
+    for run in runs:
+        if (run["path"], run["head_branch"], run["event"]) != (
+            ".github/workflows/validation-cron.yml",
+            "main",
+            "schedule",
+        ):
+            raise ValueError("expected scheduled validation on main")
+        entry = {"run": run["id"], "revision": run["head_sha"], "created": run["created_at"]}
+        entries.append(entry)
+        try:
+            day, content, provenance = _report(run, audit)
+            if day in seen:
+                raise ValueError("duplicate report date")
+            seen.add(day)
+            path = directory / f"box-{day}-{int(run['id'])}.json"
+            _retain(path, content)
+            manifest = {
+                **entry,
+                **provenance,
+                "attempt": run["run_attempt"],
+                "date": day.isoformat(),
+                "report": path.name,
+                "sha256": hashlib.sha256(content).hexdigest(),
+            }
+            # A sidecar must not match the box-*.json report glob.
+            proof = directory / f"provenance-{int(run['id'])}.json"
+            _retain(proof, (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode())
+            paths.append(path)
+            entry.update(manifest)
+        except (ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
+            entry["unverified"] = str(exc)
+
+    result = trend(paths)
+    # Missing the newest week must not leave an earlier window looking current.
+    full = len(entries) == len(paths) == 4 and not audit.errors
+    for row in result.values():
+        row["review_eligible"] = row["review_eligible"] and full
+        row["weeks_short"] = max(0, 4 - row["comparable_weeks"])
+    # Historical observations remain useful even when the latest artifact is absent.
+    return {
+        "runs": entries,
+        "unavailable": audit.errors,
+        "sources": result,
+        "verified_reports": len(paths),
+        "unverified_runs": [entry["run"] for entry in entries if "unverified" in entry],
+        "all_artifacts_verified": full,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    args = parser.parse_args()
+    audit = Audit()
+    listing = audit.read("workflows/validation-cron.yml/runs?branch=main&event=schedule&per_page=4")
+    if listing is None:
+        raise SystemExit("scheduled validation listing unavailable")
+    runs = json.loads(listing)["workflow_runs"]
+    result = collect(runs, audit, args.directory)
+    print(json.dumps(result, indent=2))
+    return 0 if len(runs) == 4 and all(s["review_eligible"] for s in result["sources"].values()) else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

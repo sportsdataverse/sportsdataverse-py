@@ -1,0 +1,18 @@
+{
+  "nba": {
+    "raw_revision": "e4eb6da6494a28341a2b549e4359ede2962553c9",
+    "releases": {
+      "2024": "2ee739d19a8c6d933020a206a58c53b66cb49ab3de57312ad45716303e473e33",
+      "2025": "cef5d65164d898e64958951bb8309f90cada61eada3e6eec2c4a2baaeea6a572",
+      "2026": "8e147fa9b57d1016df807eda83a082292d8d0fa47808785df105e9baf3884d05"
+    }
+  },
+  "wnba": {
+    "raw_revision": "13be9de13dd76464e74721051586aeb081637e9f",
+    "releases": {
+      "2024": "5bdf570be53b6132f2fae368ec0b55d32d0b9a65f54ae25735a451e0cc1aa1a5",
+      "2025": "58fbb90dd9f689601a048f25cadc75e93b88293993aff982c88a54a4e9d0b054",
+      "2026": "2c1f4da7fcdce5b7a632a9984243b88c0e1d48e7c3da3b134623c87917095e8c"
+    }
+  }
+}

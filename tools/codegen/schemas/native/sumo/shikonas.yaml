@@ -1,0 +1,15 @@
+schema: sumo_shikonas
+kind: dataframe
+columns:
+- name: basho_id
+  type: integer
+  description: ''
+- name: rikishi_id
+  type: integer
+  description: ''
+- name: shikona
+  type: character
+  description: ''
+- name: shikona_jp
+  type: character
+  description: ''

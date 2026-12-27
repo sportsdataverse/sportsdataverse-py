@@ -1,0 +1,24 @@
+schema: nfl_ngs_trends_team_timeline
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: team_smart_id
+  type: character
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: unit
+  type: character
+  description: ''
+- name: date
+  type: date
+  description: ''
+- name: text
+  type: character
+  description: ''

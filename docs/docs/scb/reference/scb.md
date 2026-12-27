@@ -9,6 +9,8 @@ toc_max_heading_level: 2
 
 `sportsdataverse.basketball.scb` — 23 endpoints.
 
+> **Note:** Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
+
 > **Note:** Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
 
 > **Note:** Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.

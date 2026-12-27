@@ -458,7 +458,10 @@ def _offline(monkeypatch, status: int, headers: dict | None = None):
     return calls, sleeps
 
 
-@pytest.mark.parametrize("host", ["api.nfl.com", "premium.pff.com", "comp.uefa.com", "kenpom.com", "herhoopstats.com"])
+@pytest.mark.parametrize(
+    "host",
+    ["api.nfl.com", "premium.pff.com", "comp.uefa.com", "kenpom.com", "herhoopstats.com", "www.fotmob.com"],
+)
 def test_a_403_from_a_permanent_403_host_is_not_retried(monkeypatch, host):
     calls, sleeps = _offline(monkeypatch, 403)
     assert download(f"https://{host}/x", num_retries=15).status_code == 403
@@ -525,6 +528,45 @@ def test_a_site_api_403_is_tried_once_on_site_web_api(monkeypatch):
     calls, sleeps = _by_host(monkeypatch, {"site.api.espn.com": 403})
     assert download(_SITE, num_retries=3).status_code == 200
     assert (calls, sleeps) == ([_SITE, _WEB], [])  # no wait, no retry against the block
+
+
+@pytest.mark.parametrize(
+    "league,event,fixture",
+    [
+        ("nba", "401585607", "summary_nba.json"),
+        ("mens-college-basketball", "1", "error_404_body.json"),
+    ],
+)
+def test_twin_only_caches_a_data_answer_under_the_original_url(monkeypatch, league, event, fixture):
+    """A captured no-data envelope on the alternate host leaves the primary response intact."""
+    primary = f"https://site.api.espn.com/apis/site/v2/sports/basketball/{league}/summary"
+    alternate = primary.replace("site.api.", "site.web.api.")
+    payload = (Path(__file__).parent / "fixtures/espn" / fixture).read_bytes()
+    saved = []
+    calls = []
+    monkeypatch.setenv("SDV_PY_ESPN_PROXY", "0")
+    monkeypatch.setattr("sportsdataverse.cache.get_cache_mode", lambda: "memory")
+    monkeypatch.setattr("sportsdataverse.cache.cache_get", lambda *args, **kwargs: None)
+    monkeypatch.setattr("sportsdataverse.cache.cache_set", lambda *args, **kwargs: saved.append((args, kwargs)))
+
+    def get(self, url, **kwargs):
+        calls.append(url)
+        response = requests.Response()
+        response.url = url
+        response.status_code = 403 if url == primary else 200
+        response._content = b"" if url == primary else payload
+        return response
+
+    monkeypatch.setattr(requests.Session, "get", get)
+    params = {"event": event}
+    result = download(primary, params=params, cache_ttl=60, num_retries=0)
+    assert calls == [primary, alternate]
+    if fixture == "error_404_body.json":
+        assert (result.url, result.status_code, result.content) == (primary, 403, b"")
+        assert not saved
+    else:
+        assert (result.url, result.status_code, result.content) == (alternate, 200, payload)
+        assert saved == [((primary, params, json.loads(payload)), {"ttl": 60})]
 
 
 def test_the_403_host_is_skipped_for_the_sticky_window_then_tried_again(monkeypatch):
@@ -718,6 +760,36 @@ def test_max_wait_env_shrinks_the_retry_wait_budget(monkeypatch):
     calls, sleeps = _offline(monkeypatch, 429, {"Retry-After": "120"})
     assert download("https://site.api.espn.com/x", num_retries=15).status_code == 429
     assert sleeps == [] and len(calls) == 1
+
+
+@pytest.mark.parametrize("fixture", ["athlete_bio_nba.json", "error_404_body.json"])
+def test_zero_wait_retry_preserves_the_final_espn_answer(monkeypatch, fixture):
+    """Zero seconds is an immediate retry, even when no wait budget remains."""
+    payload = (Path(__file__).parent / "fixtures/espn" / fixture).read_bytes()
+    waits = []
+    monkeypatch.setenv("SDV_PY_HTTP_MAX_WAIT", "0")
+    monkeypatch.setattr("sportsdataverse.cache.get_cache_mode", lambda: "off")
+    monkeypatch.setattr("sportsdataverse.dl_utils.time.sleep", waits.append)
+    url = "https://site.api.espn.com/x"
+    calls = []
+
+    def get(self, url, **kwargs):
+        calls.append(url)
+        response = requests.Response()
+        response.url = url
+        response.status_code = 429 if len(calls) == 1 else 200
+        response.headers["Retry-After"] = "0"
+        response._content = b"" if len(calls) == 1 else payload
+        return response
+
+    monkeypatch.setattr(requests.Session, "get", get)
+    if fixture == "error_404_body.json":
+        with pytest.raises(NoDataError):
+            download(url, num_retries=2)
+    else:
+        assert download(url, num_retries=2).content == payload
+    assert calls == [url, url]
+    assert waits == [0.0]
 
 
 def test_a_connection_error_does_not_reuse_the_previous_retry_after(monkeypatch):
@@ -1000,3 +1072,27 @@ def test_missing_keys_have_independent_array_fallbacks() -> None:
     assert key_check(payload, "boxscore").flags.writeable
     assert key_check(payload, "boxscore", None) is None
     assert key_check(payload, "boxscore", first) is first
+
+
+@pytest.mark.parametrize("error_type", [AttributeError, RuntimeError, KeyError])
+def test_transport_defect_is_not_retried(monkeypatch, error_type):
+    calls = []
+
+    def broken(self, url, **kwargs):
+        calls.append(url)
+        raise error_type("provider adapter failed")
+
+    monkeypatch.setattr(requests.Session, "get", broken)
+    monkeypatch.setattr("sportsdataverse.dl_utils._wait", lambda *args: pytest.fail("unexpected retry"))
+    with pytest.raises(error_type, match="provider adapter failed"):
+        download("https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams", num_retries=3)
+    assert len(calls) == 1
+
+
+def test_adapter_error_on_twin_propagates_without_replaying_primary(monkeypatch):
+    calls, sleeps = _by_host(
+        monkeypatch, {"site.api.espn.com": 403, "site.web.api.espn.com": AttributeError("adapter error")}
+    )
+    with pytest.raises(AttributeError, match="adapter error"):
+        download(_SITE, num_retries=3)
+    assert (calls, sleeps) == ([_SITE, _WEB], [])

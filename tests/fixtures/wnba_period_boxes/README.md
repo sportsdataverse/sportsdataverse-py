@@ -22,5 +22,13 @@ The five players listed are the five the rotation has on court with the same num
 12-minute quarter's clock, not the five at the tick that was asked for. Over every stored game from 2016 on that has a
 rotation, that holds for 393 of 412 team boxes, against 43 of 412 for the tick.
 
-The stored files hold no answer to a window at 1200 (period 1) or 28800 (overtime), so those two corrected windows follow
-from the same clock and are not yet checked against a real answer.
+## The corrected windows
+
+`corrected_windows.json` holds four more real games in the shape of the payload itself, trimmed to its time, team id,
+player id and minutes:
+
+- 1020600147 (2006), 1020800182 (2008, overtime) and 1022600089 (2026, overtime): answers to windows at 1200, 8400, 15600,
+  22800 and 28800, captured 2026-12-24. `on_court` is the five the stored `gamerotation` has at that tick. Every quarter
+  lists exactly those five. In overtime one team of each game also lists a player from the end of the fourth quarter.
+- 1042600307 (2026 Finals, Game 7): the stored answers to the old windows, captured 2026-12-23. Periods 3 and 4 list five
+  players of another moment, so only `meta.time` tells them from a corrected answer.

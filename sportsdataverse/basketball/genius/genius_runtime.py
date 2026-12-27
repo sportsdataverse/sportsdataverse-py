@@ -9,7 +9,8 @@ Hosts (measured 2026-10-12):
 * ``widget.wh.geniussports.com``: a league site's results widget (JavaScript).
 
 **Proxy.** CloudFront refuses datacenter IPs on the first two hosts ("Request blocked", a ~919 byte 403).
-Set ``GENIUS_PROXY`` to an ``http(s)://user:pass@host:port`` URL and every request goes through it. The value is
+Set ``GENIUS_PROXY`` (or the package-wide ``SDV_PY_PROXY``, which it wins over) to an
+``http(s)://user:pass@host:port`` URL and every request goes through it. The value is
 read at call time by :func:`sportsdataverse.basketball.basketball_runtime.proxy_from_env`, may carry credentials,
 and is never logged, printed or put in an error message (an error names the variable and the cause class only).
 
@@ -32,12 +33,17 @@ failure, which means the answer is unknown, not empty:
   ``</html>``, a truncated ``data.json``);
 * **a body for another scope than the one asked for**: a recent-games window of another competition, a ``/u/``
   shell for another match, a competition chooser or schedule for another ORG or competition, a schedule block whose
-  link names another match, a widget whose games belong to another webcast ORG;
-* an unfinished game: ``data.json`` is final only once its play-by-play holds the ``game`` / ``end`` row. A live game
-  is refused so a half-played box score is never read as the result.
+  link names another match, a widget whose games belong to another webcast ORG. A schedule page is checked by its
+  hidden ``competitionId`` field too: pages of some ORGs (LKL) name no team, match or competition in their blocks.
+  Such a page is refused when its other links name another ORG; LKL's have none, so there no link confirms the ORG;
+* an unfinished game: ``data.json`` is final once its play-by-play holds the ``game`` / ``end`` row, or its newest row
+  ends the last regulation period or an overtime with the score not tied. Anything else is refused, so a half-played
+  box score is never read as the result. A game that has just ended reads the same until its scorer closes it: the
+  scorer may still add or correct plays, and an overtime may still follow a corrected score. When ``pbp`` has no
+  ``game`` / ``end`` row, read a recent game again later;
 
 ``data.json`` names neither its match nor its competition, so its scope cannot be checked beyond shape and the
-finished-game row; the runtime stamps ``_request`` (the ids asked for) on the body so the frames know their
+finished-game check; the runtime stamps ``_request`` (the ids asked for) on the body so the frames know their
 ``match_id``.
 
 Every attempt waits its turn on :data:`sportsdataverse.basketball.basketball_runtime.SESSION` (at least 1 s per host),
@@ -53,7 +59,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
-from sportsdataverse.basketball.genius.genius_parsers import _NotParsed, _page_record
+from sportsdataverse.basketball.genius.genius_parsers import _int, _NotParsed, _page_record
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -70,6 +76,7 @@ WIDGET = "widget.wh.geniussports.com"
 #: retry only adds load; the error is marked transient so a caller retries later.
 RETRY_STATUSES = frozenset({408, 429, 502, 503, 504})
 ATTEMPTS = 3
+_PAGE_ORG = re.compile(r"geniussports\.com\\?/(?:embednf\\?/)?(\w+)\\?/en\\?/")
 #: Public site-widget keys (embedded in each league site's page) -> the webcast ORG their games carry.
 WIDGET_KEYS: Dict[str, str] = {
     "RFJIN037I07QV520B7WEXKV1GYNA31": "ESAKE",
@@ -119,7 +126,7 @@ def _body_text(resp: Any) -> str:
 def _fetch(url: str, params: Optional[Dict[str, Any]]) -> str:
     """The body text of a 200 answer, or the error the answer calls for (see the module docstring)."""
     where = _rt._where(url)
-    proxy = _bb.proxy_from_env(PROXY_ENV)
+    proxy = _bb.proxy_from_env(PROXY_ENV, _bb.GLOBAL_PROXY_ENV)
     try:
         resp = download(
             url,
@@ -141,7 +148,11 @@ def _fetch(url: str, params: Optional[Dict[str, Any]]) -> str:
         return text
     low = text.lower()
     if status == 403 and "request blocked" in low and "cloudfront" in low:
-        via = f"the {PROXY_ENV} proxy" if proxy else f"this egress IP; set {PROXY_ENV} to an http(s) proxy URL"
+        via = (
+            f"the {PROXY_ENV} / {_bb.GLOBAL_PROXY_ENV} proxy"
+            if proxy
+            else f"this egress IP; set {PROXY_ENV} to an http(s) proxy URL"
+        )
         raise AssetFetchError(f"{where}: CloudFront refused {via} (HTTP 403 'Request blocked')")
     if status == 403 and "accessdenied" in low:
         raise NoDataError(
@@ -180,9 +191,35 @@ def _page(kind: str, url: str, text: str) -> Dict[str, Any]:
         raise AssetFetchError(f"{_rt._where(url)}: not the page asked for: {exc}") from None
 
 
+def _schedule_competitions(kind: str, text: str) -> set[int]:
+    """Only active inputs identify a page. The embed envelope was validated by _page."""
+    from bs4 import BeautifulSoup
+
+    html = json.loads(text)["html"] if kind == "embednf" else text
+    page = BeautifulSoup(html, "html.parser")
+    values = (field.get("value") for field in page.find_all("input", id="competitionId"))
+    return {int(value) for value in values if isinstance(value, str) and value.isdecimal()}
+
+
 def _finished(body: Dict[str, Any]) -> bool:
-    """True when the play-by-play holds the ``game`` / ``end`` action (pbp is newest first)."""
-    return any(isinstance(r, dict) and r.get("actionType") == "game" and r.get("subType") == "end" for r in body["pbp"])
+    """A ``game`` / ``end`` row, or a scorer who closed the last period and not the game.
+
+    ``pbp`` is newest first. Without the row, the newest play must end the last regulation period or an overtime at
+    0:00, and the score must not be tied. A game that has just ended looks the same until it is closed: its plays and
+    box score can still change (NZNBL 1659529 got 16 more rows, one made basket among them), and an overtime may still
+    follow a corrected score (LKL 335150 has 71-69 at the end of period 4, and an overtime after it).
+    """
+    rows = [r for r in body["pbp"] if isinstance(r, dict)]
+    if any(r.get("actionType") == "game" and r.get("subType") == "end" for r in rows):
+        return True
+    last = rows[0] if rows else {}
+    if (last.get("actionType"), last.get("subType"), last.get("gt")) != ("period", "end", "00:00"):
+        return False
+    # An overtime counts ``period`` from 1 again: only ``periodType`` tells it.
+    if last.get("periodType") != "OVERTIME" and (_int(last.get("period")) or 0) < (_int(body.get("periodsMax")) or 4):
+        return False
+    home, away = (_int(t.get("score")) if isinstance(t, dict) else None for t in (body["tm"]["1"], body["tm"]["2"]))
+    return None not in (home, away) and home != away
 
 
 def _same(got: Any, want: Any) -> bool:
@@ -227,7 +264,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
             )
         if not _finished(body):
             raise AssetFetchError(
-                f"{_rt._where(url)}: the game is not finished (no pbp game/end row); only final games are read"
+                f"{_rt._where(url)}: the game is not finished (no pbp game/end row, and the newest row does not end the "
+                "last period with a decided score); only final games are read"
             )
         body["_request"] = {"match_id": int(ids[0])}
         return body
@@ -263,11 +301,20 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
         rec["_request"] = {"org": org}
     else:  # schedule / embednf
         org, comp_id = ids[0], int(ids[1])
+        named = _schedule_competitions(kind, text)
+        if named - {comp_id}:
+            raise _wrong(url, "competition", sorted(named), comp_id)
         # A "To be determined" slot (an unfilled play-off game: FFBB 21849) has no team or match link, so it names
-        # no scope. It takes the one the page's other blocks prove; a page of nothing but such slots is refused.
+        # no scope. It takes the one the page or its other blocks prove; without either the page is refused.
         empty = [m for m in rec["matches"] if m.get("comp_id") is None and m.get("org") is None]
         if len(empty) == len(rec["matches"]):
-            raise AssetFetchError(f"{_rt._where(url)}: no block names a competition, so the page cannot be checked")
+            if not named:
+                raise AssetFetchError(
+                    f"{_rt._where(url)}: neither the page nor a block names a competition, so it cannot be checked"
+                )
+            orgs = set(_PAGE_ORG.findall(text))
+            if orgs - {org}:
+                raise _wrong(url, "org", sorted(orgs), org)
         for m in empty:
             m["comp_id"], m["org"] = comp_id, org
         for m in rec["matches"]:

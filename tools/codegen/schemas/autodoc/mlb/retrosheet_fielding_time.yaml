@@ -1,0 +1,21 @@
+schema: retrosheet_fielding_time
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: game_pk
+  type: integer
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: position
+  type: integer
+  description: ''
+- name: time
+  type: double
+  description: ''

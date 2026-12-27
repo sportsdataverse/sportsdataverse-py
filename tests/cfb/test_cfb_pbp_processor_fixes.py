@@ -1054,3 +1054,19 @@ def test_two_point_rush_is_not_a_scoring_play():
     row = _row(_plays(243042579), "2 point rush right side by Brent Schaeffer")
     assert row["type.text"] == "Two Point Rush"
     assert row["scoring_play"] is False
+
+
+@pytest.mark.parametrize("game_id", [243042579, 243040130])
+def test_2004_penalty_sign_follows_the_ball(game_id):
+    """2004 names the fouling team by nickname ("5 yard penalty on Volunteers."): its sign is the way the ball went."""
+    fouls = [
+        p
+        for p in _plays(game_id).to_dicts()
+        if p["type.text"] == "Penalty"
+        and p["yds_penalty"]
+        and p["start.pos_team.id"] == p["end.pos_team.id"]
+        and p["start.yardsToEndzone"] != p["end.yardsToEndzone"]
+    ]
+    forward = [p["start.yardsToEndzone"] > p["end.yardsToEndzone"] for p in fouls]
+    assert [p["yds_penalty"] > 0 for p in fouls] == forward
+    assert {True, False} == set(forward)  # a foul on each side

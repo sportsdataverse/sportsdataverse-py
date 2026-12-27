@@ -249,8 +249,8 @@ Player box score of a finished game (one row per player of each team, DNPs inclu
 | `is_home` | Boolean | True for team 1, the team listed first (team A, the home side in the calendar); the body has no explicit home flag (unverified). |
 | `person_id` | Int64 | Infobasket person id (PersonID): one person (player, coach or official) across clubs and seasons. Joins to /Widget/PlayerPage/{personId} (players) and /Widget/CoachPage/{personId} (coaches). |
 | `team_number` | Int64 | Side of the player's team: 1 team A (home), 2 team B (away). |
-| `player_number` | Int64 | Shirt number as an integer (-1 when none). |
-| `display_number` | String | Shirt number as displayed ('0' and '00' differ). |
+| `player_number` | Int64 | Shirt number as an integer (-1 when none); null when the feed lists the player twice with different ones. |
+| `display_number` | String | Shirt number as displayed ('0' and '00' differ); null when the feed lists the player twice with different ones. |
 | `last_name_ru` | String | Last name in Russian. |
 | `last_name_en` | String | Last name in English. |
 | `first_name_ru` | String | First name in Russian. |
@@ -259,7 +259,7 @@ Player box score of a finished game (one row per player of each team, DNPs inclu
 | `person_name_en` | String | Name 'Last First' in English. |
 | `is_captain` | Boolean | 1 for the team captain, else 0. |
 | `birth_date` | String | Birth date (ISO 8601 date) of a player: public bio, kept; coaches' and officials' birth data is never output. |
-| `pos_id` | Int64 | Position code: players 1 point guard, 2 shooting guard, 3 small forward, 4 power forward, 5 center; coaches 1000 head coach, 1001 assistant; officials 101-103 referees, 104 commissioner, 111-123 table officials (exact roles unverified). |
+| `pos_id` | Int64 | Position code: 1 point guard, 2 shooting guard, 3 small forward, 4 power forward, 5 center; null when the feed lists the player twice with different ones. |
 | `country_code_ioc` | String | Nationality code: ISO 3166 alpha-2 in most rows ('RU', 'US'), IOC alpha-3 in some ('BLR'). |
 | `country_name_ru` | String | Nationality code (same as CountryCodeIOC), not a name. |
 | `country_name_en` | String | Nationality code (same as CountryCodeIOC), not a name. |
@@ -310,7 +310,7 @@ vtb_infobasket_box_score(game_id=921391)
 
 ## vtb_infobasket_pbp
 
-Play-by-play of a finished game with shot x/y (2022-23 onwards; earlier games have no plays).
+Play-by-play of a finished game with shot x/y (2022-23 onwards and some 2021-22 games; other games have no plays).
 
 **Endpoint URL:** `GET https://org.infobasket.su/Widget/GetOnline/{game_id}`
 
@@ -332,13 +332,13 @@ Play-by-play of a finished game with shot x/y (2022-23 onwards; earlier games ha
 | `play_type_id` | Int64 | Play type code (see play_type; the full table is in vtb-returns.md). |
 | `play_type` | String | English label of play_type_id from the site widget's table (null for a code the table lacks). |
 | `play_period` | Int64 | Period: 1-4 quarters, 5+ overtimes. |
-| `play_second` | Int64 | Time ELAPSED in the period, in tenths of a second (6000 = 600 s = end of a 10-minute quarter). Game clock = period length - PlaySecond/10. |
+| `play_second` | Int64 | Time ELAPSED in the period, in tenths of a second (6000 = 600 s = the end of a 10-minute quarter); null for a play the feed puts after the end of its period; header (type 0), correction (69) and clock-stopped (70) rows keep the feed's time there. Game clock = period length - play_second / 10. |
 | `play_sort_order` | Int64 | Order among plays sharing the same play_second. |
 | `play_flag` | Int64 | Play flag; 0 in every sample (meaning unverified). |
 | `start_id` | Int64 | Line-up slot id within this game's line-up (0 = the placeholder row); not a person id. |
-| `team_number` | Int64 | Side (1 or 2) of the line-up slot the play belongs to; null for a play with no player. |
-| `team_id` | Int64 | Infobasket TeamID of the team the play belongs to; null for a play with no player. |
-| `person_id` | Int64 | Infobasket PersonID of the player of the line-up slot; null for a play with no player. |
+| `team_number` | Int64 | Side (1 or 2) of the line-up slot the play belongs to; null for a play of neither team. |
+| `team_id` | Int64 | Infobasket TeamID of the team the play belongs to (coach and bench fouls included); null for a play of neither team. |
+| `person_id` | Int64 | Infobasket PersonID of the player of the line-up slot; null for a play with no player, a coach or bench foul included. |
 | `play_zone` | Int64 | Court zone code of a shot: 1-3 count as paint in the site's widget, 3-pointers sit in zones 7-12; the full map is unverified. |
 | `play_x` | Int64 | Shot x in decimeters across the court, -75..75, origin at the basket center (orientation from the renderer, unverified). |
 | `play_y` | Int64 | Shot y in decimeters from the basket toward midcourt (about -16 baseline, 124 midcourt). |

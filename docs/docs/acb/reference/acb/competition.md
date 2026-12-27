@@ -23,7 +23,7 @@ Every competition edition (season) the API knows, one row per edition.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `competitionIds` | `competition_ids` |  |  | `Y` | Competition id (1, 2, 3, 10) or a list of ids for several. Omitted = the API's default competition. |
+| `competitionIds` | `competition_ids` |  |  | `Y` | Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10) or a list of ids for several. Omitted = 1, because the API sends an empty list without an id. |
 
 ### Returns {#acb_competition_editions-returns}
 
@@ -65,7 +65,7 @@ The rounds of every competition edition: the round ids to crawl.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `competitionIds` | `competition_ids` |  |  | `Y` | Competition id (1, 2, 3, 10) or a list of ids for several. Omitted = the API's default competition. |
+| `competitionIds` | `competition_ids` |  |  | `Y` | Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10) or a list of ids for several. Omitted = 1, because the API sends an empty list without an id. |
 
 ### Returns {#acb_competition_rounds-returns}
 
@@ -107,7 +107,7 @@ The weeks of every competition edition: the week ids to crawl.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `competitionIds` | `competition_ids` |  |  | `Y` | Competition id (1, 2, 3, 10) or a list of ids for several. Omitted = the API's default competition. |
+| `competitionIds` | `competition_ids` |  |  | `Y` | Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10) or a list of ids for several. Omitted = 1, because the API sends an empty list without an id. |
 
 ### Returns {#acb_competition_weeks-returns}
 
@@ -148,7 +148,7 @@ The API's current pointers: competition, edition, week, round and match.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `competitionIds` | `competition_ids` |  |  | `Y` | Competition id (1, 2, 3, 10) or a list of ids for several. Omitted = the API's default competition. |
+| `competitionIds` | `competition_ids` |  |  | `Y` | Competition id (1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10) or a list of ids for several. Omitted = 1, because the API sends an empty list without an id. |
 
 ### Returns {#acb_competition_current-returns}
 

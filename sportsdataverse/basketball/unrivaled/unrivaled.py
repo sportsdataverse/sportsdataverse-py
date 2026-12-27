@@ -61,7 +61,7 @@ def unrivaled_schedule(
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -119,7 +119,7 @@ def unrivaled_player_stats(
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -176,7 +176,7 @@ def unrivaled_team_stats(
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -231,7 +231,7 @@ def unrivaled_players(
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -271,13 +271,13 @@ def unrivaled_standings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The standings: record, games back, points for and against, streak.
+    """The standings of the season the site shows: record, games back, points for and against, streak.
 
     Endpoint: ``GET https://www.unrivaled.basketball/standings``
     Example URL: https://www.unrivaled.basketball/standings?season=2026
 
     Args:
-        season: Season, named by the year it is played in (2026 is January to March 2026); omitted, the site's own choice.
+        season: Season, named by the year it is played in (2026 is January to March 2026); omitted, the season the site shows. The site shows one season only, and the parsed table of any other is refused.
         return_parsed: parse the payload through parse_unrivaled_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -286,7 +286,7 @@ def unrivaled_standings(
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -343,7 +343,7 @@ def unrivaled_box_score(
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -398,7 +398,7 @@ def unrivaled_play_by_play(
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -453,7 +453,7 @@ def unrivaled_game_summary(
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -510,7 +510,7 @@ def unrivaled_player_games(
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data.
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 

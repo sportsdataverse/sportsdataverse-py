@@ -6,7 +6,7 @@ negated on home plays) with ESPN's values beside them as ``coordinate.{x,y}.raw`
 oracles are R's ``case_when`` written row by row from the raw capture, independent of the
 polars code under test, and the published release rows of the captured games
 (``basketball_pbp/published_coordinates.parquet``). One deliberate divergence (owner ruling
-R844-3): a free throw is ``(?i)free ?throw``, so MBB / WBB's "MadeFreeThrow" rows, which R's
+R844-3): a free throw is ``(?i)free[ _]?throw``, so MBB / WBB's "MadeFreeThrow" rows, which R's
 case-sensitive "Free Throw" never pinned, sit on the line too.
 """
 
@@ -45,7 +45,7 @@ def _hoopr(summary: dict) -> list[tuple[float, float, float, float]]:
         text = (p.get("type") or {}).get("text") or ""
         # R pins the raw pair on its case-sensitive match; R844-3 moves only the transformed pair
         x_raw, y_raw = (25.0, 13.75) if "Free Throw" in text else (x, y)
-        if re.search(r"(?i)free ?throw", text):
+        if re.search(r"(?i)free[ _]?throw", text):
             x, y = 25.0, 13.75
         team = (p.get("team") or {}).get("id")
         sign = -1 if team is not None and int(team) == home else 1
@@ -70,7 +70,7 @@ def test_coordinates_follow_the_hoopr_convention(monkeypatch, lg: str, name: str
 def test_free_throws_pinned_and_home_plays_flipped(monkeypatch, lg: str, name: str) -> None:
     summary = _summary(name)
     plays, _ = _process(monkeypatch, lg, summary)
-    ft = plays.filter(pl.col("type.text").str.contains(r"(?i)free ?throw"))
+    ft = plays.filter(pl.col("type.text").str.contains(r"(?i)free[ _]?throw"))
     assert ft.height > 0
     # the raw pair is pinned only where R's case-sensitive "Free Throw" matches: every NBA free
     # throw; MBB's "MadeFreeThrow" keeps ESPN's rim value there (R844-3 moves the transformed pair)
@@ -126,7 +126,7 @@ def test_published_rows_equal_except_ncaa_free_throws(monkeypatch, lg: str, name
     same = pl.all_horizontal(pl.col(a).eq_missing(pl.col(b)) for a, b in cols)
     diff = j.filter(~same)
     # every departure is an NCAA free throw on the line; R left those at ESPN's coordinates
-    ft = pl.col("type_text").str.contains(r"(?i)free ?throw") & ~pl.col("type_text").str.contains("Free Throw")
+    ft = pl.col("type_text").str.contains(r"(?i)free[ _]?throw") & ~pl.col("type_text").str.contains("Free Throw")
     assert diff.filter(~ft).height == 0
     # ... in the transformed pair only: the raw pair equals the published file on every row
     assert diff.filter(~pl.col("lib_x.raw").eq_missing(pl.col("coordinate_x_raw"))).height == 0

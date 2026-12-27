@@ -10,7 +10,10 @@ import polars as pl
 import pytest
 
 from sportsdataverse.hockeytech._parsers import _parse_pbp_a, parse_pbp
+from sportsdataverse.nhl import nhl_shooting_talent
+from sportsdataverse.pwhl import pwhl_shooting_talent, pwhl_shot_value
 from sportsdataverse.pwhl._impact_contract import adapt_pwhl_pbp
+from sportsdataverse.pwhl.pwhl_player_impact import PWHL_TALENT_PRIORS
 
 EVENTS = json.loads(
     (Path(__file__).parent.parent / "fixtures" / "hockeytech" / "pwhl_second_players.json").read_text(encoding="utf-8")
@@ -118,3 +121,41 @@ def test_the_impact_contract_needs_the_second_player() -> None:
     path = Path(__file__).parent.parent / "fixtures" / "pwhl_player_impact" / "play_by_play_2025_slice.parquet"
     with pytest.raises(ValueError, match="player_two_id"):
         adapt_pwhl_pbp(pl.read_parquet(path).drop("player_two_id"))
+
+
+def test_a_blocked_shot_belongs_to_the_team_that_blocked_it() -> None:
+    raw, out = _adapted("blocked_shot", pl.col("player_id").cast(pl.Int64) + 10_000)
+    # the feed's team is the shooter's; the NHL contract names the blocker's, the shooter first and the blocker second
+    shooters = pl.when(pl.col("team_id") == pl.col("home_team_id"))
+    want = raw.select(shooters.then(pl.col("away_team")).otherwise(pl.col("home_team"))).to_series().to_list()
+    assert raw.height == 107 and out["event_team_abbr"].to_list() == want
+    assert out["event_player_1_id"].to_list() == raw["player_id"].cast(pl.Int64).to_list()
+    assert out["event_player_2_id"].to_list() == [p + 10_000 for p in out["event_player_1_id"]]
+
+
+def test_autumn_games_carry_the_season_they_start() -> None:
+    path = Path(__file__).parent.parent / "fixtures" / "pwhl_player_impact" / "play_by_play_2025_slice.parquet"
+    pbp = pl.read_parquet(path)
+    assert set(pbp["game_season"].cast(pl.Int64)) == {2024}  # the year of the game date, 2024-11-30 to 2024-12-04
+    assert set(adapt_pwhl_pbp(pbp)["season"]) == {20242025}
+    spring = pbp.with_columns(pl.col("game_date").cast(pl.String).str.replace(r"^2024-1[12]", "2024-03"))
+    assert set(adapt_pwhl_pbp(spring)["season"]) == {20232024}
+
+
+def test_pwhl_shot_value_reads_the_feed_and_counts_both_sides_once() -> None:
+    path = Path(__file__).parent.parent / "fixtures" / "pwhl_player_impact" / "play_by_play_2025_slice.parquet"
+    pbp = pl.read_parquet(path)
+    shots = pwhl_shot_value(pbp)
+    raw = pbp.filter(pl.col("event").is_in(["shot", "blocked_shot"]))  # a goal has a shot row of its own as well
+    shooter = pl.when(pl.col("team_id") == pl.col("home_team_id")).then("home_team").otherwise("away_team")
+    want = raw.group_by("game_id", team=shooter).len().sort("game_id", "team")
+    got = shots.group_by("game_id", team="team_abbr").len().sort("game_id", "team")
+    assert got["len"].to_list() == want["len"].to_list() and got["team"].to_list() == want["team"].to_list()
+    assert shots["is_goal"].sum() == 25 and shots["outcome"].drop_nulls().is_in(["frozen"]).sum() == 0
+    assert 0 < shots["flurry_adjusted_xg"].sum() < shots["xg"].sum()
+
+    talent, nhl = pwhl_shooting_talent(shots), nhl_shooting_talent(shots)
+    k, mean = PWHL_TALENT_PRIORS["F"]
+    row = talent.row(0, named=True)
+    assert row["talent"] == pytest.approx((row["goals"] + k) / (row["xg"] + k / mean))
+    assert talent.height == nhl.height and talent["talent"].to_list() != nhl["talent"].to_list()

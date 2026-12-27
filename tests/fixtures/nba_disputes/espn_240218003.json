@@ -1,0 +1,58 @@
+{
+  "crosswalk": {
+    "home_espn_team_id": 3,
+    "away_espn_team_id": 27,
+    "espn_game_id": "240218003",
+    "nba_game_id": "0020300778",
+    "nba_home_team_id": "1610612740",
+    "nba_away_team_id": "1610612764"
+  },
+  "jeffries": {
+    "game_id": 240218003,
+    "team_id": 27,
+    "athlete_id": 1717,
+    "points": 5,
+    "three_point_field_goals_made": 0
+  },
+  "ending": [
+    {
+      "game_id": 240218003,
+      "id": 24021800300460,
+      "sequence_number": 416,
+      "text": "Steve Smith made Dunk. Assisted by George Lynch.",
+      "home_score": 120,
+      "away_score": 98,
+      "scoring_play": true,
+      "team_id": 3,
+      "athlete_id_1": 781,
+      "period_number": 4,
+      "clock_display_value": "0:13.9"
+    },
+    {
+      "game_id": 240218003,
+      "id": 24021800300463,
+      "sequence_number": 420,
+      "text": "End of the 4th Quarter.",
+      "home_score": 120,
+      "away_score": 98,
+      "scoring_play": false,
+      "team_id": null,
+      "athlete_id_1": null,
+      "period_number": 4,
+      "clock_display_value": "0:0.0"
+    },
+    {
+      "game_id": 240218003,
+      "id": 24021800300464,
+      "sequence_number": 419,
+      "text": "End Game",
+      "home_score": 120,
+      "away_score": 98,
+      "scoring_play": false,
+      "team_id": null,
+      "athlete_id_1": null,
+      "period_number": 4,
+      "clock_display_value": "0:0.0"
+    }
+  ]
+}

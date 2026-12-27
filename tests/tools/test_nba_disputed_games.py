@@ -4,7 +4,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from tools.nba_disputed_games import GAMES, disputed, inspect_game
+from tools.nba_disputed_games import GAMES, disputed, inspect_game, scoring_trace
 
 CAPTURE = Path(__file__).parents[1] / "fixtures" / "nba_disputes"
 LEDGER = json.loads((CAPTURE / "producer_ledger.json").read_bytes())
@@ -43,4 +43,34 @@ def test_score_reassignment_can_leave_game_totals_unchanged(tmp_path):
     assert result["review_possession_numbers"] == sorted([miss, basket])
     rows.with_columns(possession_number=pl.when(n != miss).then(n)).write_parquet(path)
     with pytest.raises(ValueError, match="possession or event key"):
+        inspect_game(tmp_path, 2004, GAMES[2004][0])
+
+
+def test_v2_and_published_scoring_changes_match_in_order():
+    traces = [scoring_trace(CAPTURE, CAPTURE, year, gid) for year, ids in GAMES.items() for gid in ids]
+    assert [len(trace) for trace in traces] == [99, 119, 99, 116]
+    assert [(r["event_num"], r["order_index"], r["possession_number"]) for r in traces[0] if r["person_id"] == 36] == [
+        (317, 321, 135),
+        (320, 324, 137),
+        (330, 335, 141),
+    ]
+    last = traces[-1][-1]
+    assert (last["event_num"], last["order_index"], last["possession_number"], last["points"]) == (462, 446, 193, 3)
+
+
+def test_v2_missing_basket_cannot_pass_on_equal_final_scores(tmp_path):
+    path = CAPTURE / "nba_v2_events.parquet"
+    events = pl.read_parquet(path)
+    events.filter(pl.col("event_num") != "317").write_parquet(tmp_path / path.name)
+    with pytest.raises(ValueError, match="scoring mismatch"):
+        scoring_trace(CAPTURE, tmp_path, 1997, GAMES[1997][0])
+
+
+def test_reordered_events_cannot_preserve_a_possession_boundary(tmp_path):
+    for path in CAPTURE.glob("*_2004.parquet"):
+        (tmp_path / path.name).write_bytes(path.read_bytes())
+    path = tmp_path / "nba_play_by_play_2004.parquet"
+    events = pl.read_parquet(path)
+    events.with_columns(pl.col("order_index").reverse()).write_parquet(path)
+    with pytest.raises(ValueError, match="possession boundary"):
         inspect_game(tmp_path, 2004, GAMES[2004][0])

@@ -33,6 +33,7 @@ from __future__ import annotations
 import gzip
 import json
 import os
+import subprocess
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -754,3 +755,43 @@ def test_rds_branch_byte_golden(tmp_path):
     write_rds(df, out, compress=False)
     expected = (FIXTURE_DIR / "rds_golden_branches.rds").read_bytes()
     assert out.read_bytes()[14:] == expected[14:]
+
+
+def _gh_answers(monkeypatch, answers):
+    asked = []
+
+    def run(cmd, **_):
+        asked.append(cmd)
+        code, err = answers.pop(0)
+        return subprocess.CompletedProcess(cmd, code, "", err)
+
+    monkeypatch.setattr(release, "gh_cli_available", lambda: True)
+    monkeypatch.setattr(release.subprocess, "run", run)
+    return asked
+
+
+@pytest.mark.parametrize(
+    ("why", "permanent"),
+    [
+        ((1, "gh: Not Found (HTTP 404)"), True),
+        ((1, "gh: API rate limit exceeded for user ID 1. (HTTP 403)"), False),
+        ((1, "gh: HTTP 502"), False),
+        ((0, ""), False),
+    ],
+)
+def test_release_not_found_is_permanent_only_after_a_404(monkeypatch, why, permanent):
+    """At the request limit gh says "release not found" of a release that exists."""
+    asked = _gh_answers(monkeypatch, [(1, "release not found"), why])
+    with pytest.raises(release._GhCliError) as info:
+        release._invoke_gh(["release", "upload", "t", "f.parquet", "-R", "o/r"])
+    assert release._gh_permanent(info.value) is permanent
+    assert asked[1] == ["gh", "api", "repos/o/r/releases/tags/t", "--silent"]
+
+
+def test_release_exists_answers_no_only_for_a_404(monkeypatch):
+    _gh_answers(monkeypatch, [(0, ""), (1, "gh: Not Found (HTTP 404)"), (1, "gh: HTTP 502"), (1, "")])
+    assert release._release_exists("t", "o/r") is True
+    assert release._release_exists("t", "o/r") is False
+    for _ in range(2):
+        with pytest.raises(release._GhCliError):
+            release._release_exists("t", "o/r")

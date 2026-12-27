@@ -1,0 +1,603 @@
+{
+ "rehearsal": false,
+ "left_out_for_coverage": [],
+ "newest_season": {
+  "season": 2026,
+  "blend_other_start": {
+   "difference": -3.4559021140178308,
+   "low": -5.207852539301511,
+   "high": -1.6799702589286225,
+   "games": 1968
+  },
+  "box_only": {
+   "difference": -1.8827164225905206,
+   "low": -3.009506807604945,
+   "high": -0.6367538612492155,
+   "games": 1968
+  },
+  "on_court_only": {
+   "difference": -7.313308750484427,
+   "low": -10.037671677025187,
+   "high": -4.461742847475048,
+   "games": 1968
+  },
+  "team_only": {
+   "difference": -8.529505543616187,
+   "low": -11.00431341876808,
+   "high": -5.785084500503874,
+   "games": 1968
+  },
+  "starting_values_only": {
+   "difference": -0.1491797333785078,
+   "low": -0.37290786641305324,
+   "high": 0.07804165741024546,
+   "games": 1968
+  }
+ },
+ "seasons": [
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "starting_values": "P1",
+ "recruiting": "not used: grades cover the 2025 and 2026 classes only",
+ "error": {
+  "blend": {
+   "per_possession": 2799.32218734565,
+   "game_margin_mae": 9.166451178907645
+  },
+  "blend_other_start": {
+   "per_possession": 2802.882981745133,
+   "game_margin_mae": 9.17600386610296
+  },
+  "box_only": {
+   "per_possession": 2800.7919837452228,
+   "game_margin_mae": 9.131267726681909
+  },
+  "on_court_only": {
+   "per_possession": 2806.2182447430355,
+   "game_margin_mae": 9.2712977087795
+  },
+  "team_only": {
+   "per_possession": 2807.573586246942,
+   "game_margin_mae": 9.140728934818641
+  },
+  "starting_values_only": {
+   "per_possession": 2799.420415486403,
+   "game_margin_mae": 9.16663516949978
+  }
+ },
+ "against": {
+  "blend_other_start": {
+   "pooled": {
+    "difference": -3.5607943994829285,
+    "low": -4.468306973952794,
+    "high": -2.6259570364030322,
+    "games": 7915
+   },
+   "by_season": {
+    "2023": {
+     "difference": -2.1742665375581587,
+     "low": -4.307377617472919,
+     "high": -0.18871805501833075,
+     "games": 1862
+    },
+    "2024": {
+     "difference": -5.290124979566785,
+     "low": -7.1968608247695425,
+     "high": -3.424381911768547,
+     "games": 2101
+    },
+    "2025": {
+     "difference": -3.1313257976985045,
+     "low": -4.988567972757115,
+     "high": -1.2943486267368733,
+     "games": 1984
+    },
+    "2026": {
+     "difference": -3.4559021140178308,
+     "low": -5.207852539301511,
+     "high": -1.6799702589286225,
+     "games": 1968
+    }
+   },
+   "seasons_won": 4,
+   "pass": true
+  },
+  "box_only": {
+   "pooled": {
+    "difference": -1.4697963995722003,
+    "low": -2.0683195597679735,
+    "high": -0.8786565797925303,
+    "games": 7915
+   },
+   "by_season": {
+    "2023": {
+     "difference": -0.07063439676167427,
+     "low": -1.3042712900600961,
+     "high": 1.1601023881677899,
+     "games": 1862
+    },
+    "2024": {
+     "difference": -2.2567609501824766,
+     "low": -3.379448480747472,
+     "high": -1.0567422503053019,
+     "games": 2101
+    },
+    "2025": {
+     "difference": -1.5406327741377457,
+     "low": -2.728760193452189,
+     "high": -0.32779798255013626,
+     "games": 1984
+    },
+    "2026": {
+     "difference": -1.8827164225905206,
+     "low": -3.009506807604945,
+     "high": -0.6367538612492155,
+     "games": 1968
+    }
+   },
+   "seasons_won": 3,
+   "pass": true
+  },
+  "on_court_only": {
+   "pooled": {
+    "difference": -6.896057397384919,
+    "low": -8.216322061675351,
+    "high": -5.554169229261176,
+    "games": 7915
+   },
+   "by_season": {
+    "2023": {
+     "difference": -5.61349832504241,
+     "low": -8.531296046352828,
+     "high": -2.6150405632775136,
+     "games": 1862
+    },
+    "2024": {
+     "difference": -8.128850823191053,
+     "low": -10.752586645404898,
+     "high": -5.63424944440282,
+     "games": 2101
+    },
+    "2025": {
+     "difference": -6.378376341071951,
+     "low": -8.986102012726155,
+     "high": -3.552864576534273,
+     "games": 1984
+    },
+    "2026": {
+     "difference": -7.313308750484427,
+     "low": -10.037671677025187,
+     "high": -4.461742847475048,
+     "games": 1968
+    }
+   },
+   "seasons_won": 4,
+   "pass": true
+  },
+  "team_only": {
+   "pooled": {
+    "difference": -8.25139890129166,
+    "low": -9.574256071325596,
+    "high": -6.919208156427774,
+    "games": 7915
+   },
+   "by_season": {
+    "2023": {
+     "difference": -7.507700967350315,
+     "low": -10.511190890314664,
+     "high": -4.549256755458226,
+     "games": 1862
+    },
+    "2024": {
+     "difference": -10.354533463945746,
+     "low": -13.09838764470677,
+     "high": -7.595293014150891,
+     "games": 2101
+    },
+    "2025": {
+     "difference": -6.438179177025946,
+     "low": -8.970867384007356,
+     "high": -3.685449343600468,
+     "games": 1984
+    },
+    "2026": {
+     "difference": -8.529505543616187,
+     "low": -11.00431341876808,
+     "high": -5.785084500503874,
+     "games": 1968
+    }
+   },
+   "seasons_won": 4,
+   "pass": true
+  },
+  "starting_values_only": {
+   "pooled": {
+    "difference": -0.0982281407527143,
+    "low": -0.2145479017771459,
+    "high": 0.011333954747742915,
+    "games": 7915
+   },
+   "by_season": {
+    "2023": {
+     "difference": 0.14186484988391346,
+     "low": -0.09401617212238832,
+     "high": 0.3637538203068052,
+     "games": 1862
+    },
+    "2024": {
+     "difference": -0.39833066191229577,
+     "low": -0.6433202543574734,
+     "high": -0.14487788617494124,
+     "games": 2101
+    },
+    "2025": {
+     "difference": 0.04547135551374355,
+     "low": -0.1860057806925552,
+     "high": 0.26857969447204044,
+     "games": 1984
+    },
+    "2026": {
+     "difference": -0.1491797333785078,
+     "low": -0.37290786641305324,
+     "high": 0.07804165741024546,
+     "games": 1968
+    }
+   },
+   "seasons_won": 1,
+   "pass": false
+  }
+ },
+ "next_season": {
+  "2023": {
+   "blend": {
+    "all": 0.5715779775282772,
+    "n_all": 3092,
+    "transfers": 0.4293351888819873,
+    "n_transfers": 893
+   },
+   "box_only": {
+    "all": 0.5567419990818061,
+    "n_all": 3092,
+    "transfers": 0.4064111485873776,
+    "n_transfers": 893
+   },
+   "on_court_only": {
+    "all": 0.5120104301988183,
+    "n_all": 3177,
+    "transfers": 0.33383209071854497,
+    "n_transfers": 893
+   }
+  },
+  "2024": {
+   "blend": {
+    "all": 0.5627620794753604,
+    "n_all": 3073,
+    "transfers": 0.471210363723615,
+    "n_transfers": 1147
+   },
+   "box_only": {
+    "all": 0.5521359702539477,
+    "n_all": 3073,
+    "transfers": 0.4550683592796866,
+    "n_transfers": 1147
+   },
+   "on_court_only": {
+    "all": 0.5097420279001198,
+    "n_all": 3191,
+    "transfers": 0.392522043103908,
+    "n_transfers": 1147
+   }
+  },
+  "2025": {
+   "blend": {
+    "all": 0.5557728403594652,
+    "n_all": 2830,
+    "transfers": 0.47922482949272444,
+    "n_transfers": 1311
+   },
+   "box_only": {
+    "all": 0.544336946602579,
+    "n_all": 2830,
+    "transfers": 0.4588742284099138,
+    "n_transfers": 1311
+   },
+   "on_court_only": {
+    "all": 0.4973333220698224,
+    "n_all": 2971,
+    "transfers": 0.3912937267546653,
+    "n_transfers": 1311
+   }
+  }
+ },
+ "next_season_mean": {
+  "blend": 0.563370965787701,
+  "box_only": 0.551071638646111,
+  "on_court_only": 0.5063619267229201
+ },
+ "range_80_next_season": {
+  "players": 5656,
+  "held": 0.1996110325318246
+ },
+ "range_80": {
+  "by_season": {
+   "2023": {
+    "players": 2448,
+    "held": 0.801062091503268,
+    "scale_for_80": 1.3034423976072194
+   },
+   "2024": {
+    "players": 2374,
+    "held": 0.7598989048020219,
+    "scale_for_80": 1.422783879051508
+   },
+   "2025": {
+    "players": 2460,
+    "held": 0.7833333333333333,
+    "scale_for_80": 1.354230918155464
+   },
+   "2026": {
+    "players": 2545,
+    "held": 0.7897838899803536,
+    "scale_for_80": 1.3429112258117561
+   }
+  },
+  "held": 0.78375903124046
+ },
+ "team_sum": {
+  "2023": {
+   "teams": 359,
+   "within_1": 1.0,
+   "median_gap": 0.07417761145340762
+  },
+  "2024": {
+   "teams": 358,
+   "within_1": 1.0,
+   "median_gap": 0.07112632902102711
+  },
+  "2025": {
+   "teams": 361,
+   "within_1": 1.0,
+   "median_gap": 0.07383216347145094
+  },
+  "2026": {
+   "teams": 365,
+   "within_1": 1.0,
+   "median_gap": 0.07652395019841585
+  }
+ },
+ "by_group": {
+  "blend": {
+   "2023": {
+    "freshman": {
+     "error": 2865.6057986895353,
+     "possessions": 33812.0
+    },
+    "new": {
+     "error": 2818.7328989971897,
+     "possessions": 27995.0
+    },
+    "returning": {
+     "error": 2688.0418994250867,
+     "possessions": 138466.2
+    },
+    "transfer": {
+     "error": 2706.367665891844,
+     "possessions": 53795.8
+    }
+   },
+   "2024": {
+    "freshman": {
+     "error": 2980.4941466197106,
+     "possessions": 35628.0
+    },
+    "new": {
+     "error": 2808.9008291573637,
+     "possessions": 34064.700000000004
+    },
+    "returning": {
+     "error": 2753.1434099730236,
+     "possessions": 148042.0
+    },
+    "transfer": {
+     "error": 2728.076700968252,
+     "possessions": 69184.3
+    }
+   },
+   "2025": {
+    "freshman": {
+     "error": 2935.230664272327,
+     "possessions": 32696.0
+    },
+    "new": {
+     "error": 2828.3372446999747,
+     "possessions": 34485.700000000004
+    },
+    "returning": {
+     "error": 2785.940912206811,
+     "possessions": 120528.1
+    },
+    "transfer": {
+     "error": 2797.650177045142,
+     "possessions": 81954.20000000001
+    }
+   },
+   "2026": {
+    "freshman": {
+     "error": 3005.4130092785517,
+     "possessions": 41416.3
+    },
+    "new": {
+     "error": 2889.5230855721275,
+     "possessions": 41392.0
+    },
+    "returning": {
+     "error": 2826.568929547607,
+     "possessions": 92138.3
+    },
+    "transfer": {
+     "error": 2843.8461431597466,
+     "possessions": 92869.40000000001
+    }
+   }
+  },
+  "box_only": {
+   "2023": {
+    "freshman": {
+     "error": 2866.029752680147,
+     "possessions": 33812.0
+    },
+    "new": {
+     "error": 2819.4279868906788,
+     "possessions": 27995.0
+    },
+    "returning": {
+     "error": 2687.8998000250526,
+     "possessions": 138466.2
+    },
+    "transfer": {
+     "error": 2706.4388286329327,
+     "possessions": 53795.8
+    }
+   },
+   "2024": {
+    "freshman": {
+     "error": 2983.255845482635,
+     "possessions": 35628.0
+    },
+    "new": {
+     "error": 2811.2436759960947,
+     "possessions": 34064.700000000004
+    },
+    "returning": {
+     "error": 2755.209065937473,
+     "possessions": 148042.0
+    },
+    "transfer": {
+     "error": 2730.4399766388988,
+     "possessions": 69184.3
+    }
+   },
+   "2025": {
+    "freshman": {
+     "error": 2939.085153006984,
+     "possessions": 32696.0
+    },
+    "new": {
+     "error": 2830.6082596756723,
+     "possessions": 34485.700000000004
+    },
+    "returning": {
+     "error": 2786.681157017503,
+     "possessions": 120528.1
+    },
+    "transfer": {
+     "error": 2799.1374588564677,
+     "possessions": 81954.20000000001
+    }
+   },
+   "2026": {
+    "freshman": {
+     "error": 3007.791929437683,
+     "possessions": 41416.3
+    },
+    "new": {
+     "error": 2891.307431150189,
+     "possessions": 41392.0
+    },
+    "returning": {
+     "error": 2828.0308780024216,
+     "possessions": 92138.3
+    },
+    "transfer": {
+     "error": 2845.9688706993293,
+     "possessions": 92869.40000000001
+    }
+   }
+  },
+  "on_court_only": {
+   "2023": {
+    "freshman": {
+     "error": 2874.1607418038643,
+     "possessions": 33812.0
+    },
+    "new": {
+     "error": 2824.395875444538,
+     "possessions": 27995.0
+    },
+    "returning": {
+     "error": 2693.4401160129773,
+     "possessions": 138466.2
+    },
+    "transfer": {
+     "error": 2710.660763234347,
+     "possessions": 53795.8
+    }
+   },
+   "2024": {
+    "freshman": {
+     "error": 2988.278853572769,
+     "possessions": 35628.0
+    },
+    "new": {
+     "error": 2818.374797309592,
+     "possessions": 34064.700000000004
+    },
+    "returning": {
+     "error": 2761.159319661048,
+     "possessions": 148042.0
+    },
+    "transfer": {
+     "error": 2735.9621464387683,
+     "possessions": 69184.3
+    }
+   },
+   "2025": {
+    "freshman": {
+     "error": 2944.7959439621113,
+     "possessions": 32696.0
+    },
+    "new": {
+     "error": 2841.2648637017596,
+     "possessions": 34485.700000000004
+    },
+    "returning": {
+     "error": 2790.9820328277033,
+     "possessions": 120528.1
+    },
+    "transfer": {
+     "error": 2801.9679229566973,
+     "possessions": 81954.20000000001
+    }
+   },
+   "2026": {
+    "freshman": {
+     "error": 3015.806370362179,
+     "possessions": 41416.3
+    },
+    "new": {
+     "error": 2894.8982947208583,
+     "possessions": 41392.0
+    },
+    "returning": {
+     "error": 2834.433385905002,
+     "possessions": 92138.3
+    },
+    "transfer": {
+     "error": 2850.102867542514,
+     "possessions": 92869.40000000001
+    }
+   }
+  }
+ },
+ "checks": {
+  "3 beats box only": true,
+  "3 beats on-court only": true,
+  "4 next season": true,
+  "6 team sum": true,
+  "5 error bars": true
+ },
+ "pass": true
+}

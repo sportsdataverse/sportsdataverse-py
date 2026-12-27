@@ -17,6 +17,8 @@ from urllib.parse import parse_qsl, urlsplit
 import polars as pl
 import pytest
 
+from sportsdataverse.errors import AssetFetchError, NoDataError
+
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "espn_baseball_parsed"
 
 #: The parity games (ESPN event ids): a regular-season, a postseason and an extra-inning game per
@@ -41,8 +43,12 @@ def _urls() -> dict[str, dict[str, Any]]:
 
 
 def payload(url: str) -> Any:
-    """The committed ESPN body for ``url``."""
+    """The committed ESPN body for ``url``; a recorded error status raises what a live download raises."""
     hit = _urls()[url_key(url)]
+    if hit["status"] == 404:
+        raise NoDataError(f"HTTP 404 for {url}")
+    if hit["status"] >= 400:
+        raise AssetFetchError(f"HTTP {hit['status']} for {url}")
     with gzip.open(FIXTURES / "espn" / hit["file"], "rt", encoding="utf-8") as fh:
         return json.load(fh)
 

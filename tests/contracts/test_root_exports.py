@@ -133,6 +133,18 @@ def test_type_only_imports_match_the_runtime_winners(startup_exports):
     expected = {name for names in _DIAGNOSTICS.values() for name in names.split()}
     # These five also need their winning type even when the losing signature is assignable.
     expected.update({"calculate_epa", "calculate_wpa", "win_prob_from_margin", "score_shot_xpoints", "shooter_talent"})
+    # PWHL builds its export list dynamically. The root readers must have the league overloads.
+    expected.update(
+        {
+            "pwhl_player_game_log",
+            "pwhl_player_stats",
+            "pwhl_schedule",
+            "pwhl_standings",
+            "pwhl_team_roster",
+            "pwhl_teams",
+            "pwhl_transactions",
+        }
+    )
     assert set(pins) == expected
     assert startup_exports["wrong_pins"] == []
     assert [line for line in _SOURCE.splitlines() if "type: ignore" in line] == [

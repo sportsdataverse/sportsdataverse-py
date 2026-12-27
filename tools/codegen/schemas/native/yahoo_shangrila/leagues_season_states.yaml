@@ -16,10 +16,10 @@ columns:
   type: character
 - description: ''
   name: current_week
-  type: numeric
+  type: integer
 - description: ''
   name: current_season
-  type: numeric
+  type: integer
 - description: ''
   name: stats_season
   type: character

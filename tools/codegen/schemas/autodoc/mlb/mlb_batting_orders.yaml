@@ -1,0 +1,30 @@
+schema: mlb_batting_orders
+kind: dataframe
+columns:
+- name: game_pk
+  type: integer
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: full_name
+  type: character
+  description: ''
+- name: abbreviation
+  type: character
+  description: ''
+- name: batting_order
+  type: integer
+  description: ''
+- name: batting_position_num
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: team_name
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''

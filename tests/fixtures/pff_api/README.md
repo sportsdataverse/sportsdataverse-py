@@ -29,5 +29,11 @@ Joe Burrow, player 28022; game 23108). None of them come from our own captures.
 | `team_rushing_direction.json` | `GET /v2/{league}/teams/{team}/reports/rushing-direction` |
 | `position_report.json` | `GET /v2/{league}/positions/reports/{report}` |
 
+On 2026-12-25 we verified that `player_offense_pass_blocking.json` matches the
+`career` example. The file with the same name under `weekly/` is the complete
+`default` example from the same operation in v2.1.0
+(`responses.200.content.application/json.examples.default.value`, formatted as JSON).
+It covers player 10855 in game 23108. Keep both shapes for separate checks.
+
 Refresh: re-extract from the PFF developer OpenAPI spec (vendored in the maintainers'
 private reference checkout) when PFF bumps `info.version`.

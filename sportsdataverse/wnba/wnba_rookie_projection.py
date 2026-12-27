@@ -42,7 +42,7 @@ _ROOKIE_AGE = 22.0  # WNBA draftees are typically 4-year college seniors
 _EXPECTED_MPG = {"lottery": 26.0, "first_round": 18.0, "second_round": 10.0, "undrafted": 5.0}
 
 
-def _load_residual_artifact() -> dict:
+def _load_projection_artifact() -> dict:
     prefix = get_constants("wnba").artifact_prefix
     path = resources.files("sportsdataverse.nba") / "models" / f"{prefix}_rookie_projection.json"
     return dict(json.loads(path.read_text(encoding="utf-8")))
@@ -94,7 +94,7 @@ def wnba_rookie_projection(
         out = pl.DataFrame(schema=_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    art = _load_residual_artifact()
+    art = _load_projection_artifact()
     rookie_fraction = float(art.get("rookie_fraction", 0.1))
     residual = {str(k): float(v) for k, v in art.get("residual", {}).items()}
 

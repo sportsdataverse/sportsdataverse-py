@@ -25,8 +25,10 @@ def test_cfb_regression_suite_includes_both_test_partitions():
     assert "tests/cfb/test_cfb_ot_wp_continuity.py" in SUITE
     assert "tests/cfb/test_cfb_ot_timeout_windows.py" in SUITE
     assert "tests/cfb/test_cfb_drive_summary.py" in SUITE
+    matrix = "tests/test_play_matrix_fields.py"
+    assert matrix + "::test_processors_read_the_shared_patterns" in selected_tests([matrix])
     for path in SUITE:
-        assert (ROOT / path).is_file(), path
+        assert (ROOT / path.partition("::")[0]).is_file(), path
 
 
 def test_selected_tests_include_only_current_cfb_modules_once(tmp_path):

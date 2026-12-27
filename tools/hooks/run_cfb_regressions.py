@@ -29,7 +29,7 @@ SUITE = tuple(
         "wp_endgame",
         "drive_summary",
     )
-)
+) + ("tests/test_play_matrix_fields.py::test_processors_read_the_shared_patterns",)
 SOURCES = (
     "sportsdataverse/cfb/",
     "sportsdataverse/football/",
@@ -41,6 +41,7 @@ SOURCES = (
 def needs_replay(paths: list[str]) -> bool:
     return any(
         path.startswith(SOURCES)
+        or path == "tests/test_play_matrix_fields.py"
         or path in {".github/workflows/quality.yml", "tools/hooks/run_cfb_regressions.py", "tests/conftest.py"}
         for path in paths
     )

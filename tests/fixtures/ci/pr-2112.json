@@ -1,0 +1,255 @@
+{
+  "quality_line": "2026-12-26T22:09:41.6952977Z     python tools/merge_inputs.py --pr 2112 main 18c7d516f04a50ce763c0e0907180f67f2c8b12c 4e0f4e274a96d1e927bb3ea9eb1e3b0a92b36f53",
+  "baseRefOid": "18c7d516f04a50ce763c0e0907180f67f2c8b12c",
+  "headRefOid": "4e0f4e274a96d1e927bb3ea9eb1e3b0a92b36f53",
+  "mergedAt": "2026-12-26T22:31:02Z",
+  "number": 2112,
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "4e0f4e274a96d1e927bb3ea9eb1e3b0a92b36f53",
+          "statusCheckRollup": {
+            "contexts": {
+              "pageInfo": {
+                "hasNextPage": false
+              },
+              "nodes": [
+                {
+                  "name": "WBB export contract",
+                  "databaseId": 160828785164,
+                  "status": "COMPLETED",
+                  "conclusion": "SKIPPED",
+                  "startedAt": "2026-12-26T22:08:48Z",
+                  "completedAt": "2026-12-26T22:08:48Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "quality"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "pytest (offline, parallel)",
+                  "databaseId": 160828795726,
+                  "status": "COMPLETED",
+                  "conclusion": "SKIPPED",
+                  "startedAt": "2026-12-26T22:08:50Z",
+                  "completedAt": "2026-12-26T22:08:50Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "tests"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "codegen --check",
+                  "databaseId": 160828783644,
+                  "status": "COMPLETED",
+                  "conclusion": "SUCCESS",
+                  "startedAt": "2026-12-26T22:08:53Z",
+                  "completedAt": "2026-12-26T22:11:21Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "codegen"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "pytest (whole-game oracles)",
+                  "databaseId": 160828795719,
+                  "status": "COMPLETED",
+                  "conclusion": "SKIPPED",
+                  "startedAt": "2026-12-26T22:08:50Z",
+                  "completedAt": "2026-12-26T22:08:50Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "tests"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "codegen tests",
+                  "databaseId": 160828784152,
+                  "status": "COMPLETED",
+                  "conclusion": "SUCCESS",
+                  "startedAt": "2026-12-26T22:08:55Z",
+                  "completedAt": "2026-12-26T22:18:42Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "codegen"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "ruff + mypy",
+                  "databaseId": 160828783685,
+                  "status": "COMPLETED",
+                  "conclusion": "SUCCESS",
+                  "startedAt": "2026-12-26T22:08:54Z",
+                  "completedAt": "2026-12-26T22:24:37Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "quality"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "coverage delta (offline suite)",
+                  "databaseId": 160828821967,
+                  "status": "COMPLETED",
+                  "conclusion": "SKIPPED",
+                  "startedAt": "2026-12-26T22:08:54Z",
+                  "completedAt": "2026-12-26T22:08:48Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "quality"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "release-manifest audit (informational)",
+                  "databaseId": 160828784066,
+                  "status": "COMPLETED",
+                  "conclusion": "SUCCESS",
+                  "startedAt": "2026-12-26T22:08:55Z",
+                  "completedAt": "2026-12-26T22:09:37Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "codegen"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "import on the 3.10 floor",
+                  "databaseId": 160828794189,
+                  "status": "COMPLETED",
+                  "conclusion": "SUCCESS",
+                  "startedAt": "2026-12-26T22:09:00Z",
+                  "completedAt": "2026-12-26T22:11:27Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "tests"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "mutation registry (${{ matrix.shard }}/${{ strategy.job-total }})",
+                  "databaseId": 160828784924,
+                  "status": "COMPLETED",
+                  "conclusion": "SKIPPED",
+                  "startedAt": "2026-12-26T22:08:48Z",
+                  "completedAt": "2026-12-26T22:08:48Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "quality"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "NCAA storage regressions on Windows",
+                  "databaseId": 160834687798,
+                  "status": "COMPLETED",
+                  "conclusion": "SUCCESS",
+                  "startedAt": "2026-12-26T22:26:43Z",
+                  "completedAt": "2026-12-26T22:28:42Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "quality"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "publish coverage badge (main only)",
+                  "databaseId": 160828785213,
+                  "status": "COMPLETED",
+                  "conclusion": "SKIPPED",
+                  "startedAt": "2026-12-26T22:08:48Z",
+                  "completedAt": "2026-12-26T22:08:48Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "quality"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "nightly red -> tracking issue",
+                  "databaseId": 160828785893,
+                  "status": "COMPLETED",
+                  "conclusion": "SKIPPED",
+                  "startedAt": "2026-12-26T22:08:48Z",
+                  "completedAt": "2026-12-26T22:08:48Z",
+                  "checkSuite": {
+                    "workflowRun": {
+                      "event": "pull_request",
+                      "workflow": {
+                        "name": "quality"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "Sourcery review",
+                  "databaseId": 160828779197,
+                  "status": "COMPLETED",
+                  "conclusion": "SKIPPED",
+                  "startedAt": "2026-12-26T22:08:47Z",
+                  "completedAt": "2026-12-26T22:08:47Z",
+                  "checkSuite": {
+                    "workflowRun": null
+                  }
+                },
+                {
+                  "name": "CodeRabbit",
+                  "databaseId": 160828996222,
+                  "status": "COMPLETED",
+                  "conclusion": "SUCCESS",
+                  "startedAt": "2026-12-26T22:09:23Z",
+                  "completedAt": "2026-12-26T22:12:41Z",
+                  "checkSuite": {
+                    "workflowRun": null
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

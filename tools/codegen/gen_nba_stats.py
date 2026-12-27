@@ -108,7 +108,9 @@ _R_COMPANION = {
 _DOCSTRING_ENDPOINTS = ("drafthistory",)
 # Curated example args for those endpoints, so the Example block is a real,
 # copy-pasteable call rather than the whole draft history.
-_EXAMPLE_ARGS = {"drafthistory": {"season_year_nullable": "2024"}}
+_EXAMPLE_ARGS: Dict[str, Dict[str, str]] = {
+    "drafthistory": {"season_year_nullable": "2024"},
+}
 # Parsed-return phrase override for endpoints whose parser returns a dict of
 # frames rather than a single DataFrame (video envelope: {Meta:{videoUrls},playlist}).
 _VIDEO_PARSED_DOC = (
@@ -409,10 +411,20 @@ _SHIPPED_PARAMS = {"leverageleaders": [{"name": "team_id", "query_key": "TeamID"
 # The documented example call passes a fixed season: the default itself depends on today's date,
 # and a docs page rendered from it would drift (and fail generate.py --check) at every rollover.
 _SEASON_EXAMPLE = {"nba_stats": "2024-25", "wnba_stats": "2024", "nbagl_stats": "2024-25"}
+# playernextngames lists games not played yet, so it answers a finished season with 0 rows: its example
+# passes the season it was measured in (2026-12-24). Still a fixed string, for the same reason.
+_SEASON_EXAMPLE_OVERRIDES = {("nba_stats", "playernextngames"): "2026-27"}
+# Measured 2026-12-24 on leaguedashteamstats, 2026-27: 30 teams for "" and Group, 8 for Knockout, 5 for one group.
+_IST_ROUND_DOC = (
+    "NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or "
+    "``Championship``. Empty (the default) for every game."
+)
 # hoopR defaults that fail once a season is sent. Measured 2026-10-05: playerdashptshots with
 # PlayerID 2544, Season 2025-26 and hoopR's TeamID "0" answered HTTP 500 (twice); with the player's
 # own team, the Lakers, 27 rows. ponytail: tied to the default player's team; re-pick if he moves.
 _DEFAULT_OVERRIDES = {
+    # Measured 2026-12-24: 51 games left in 2026-27 for this player.
+    ("nba_stats", "playernextngames", "PlayerID"): "1628378",
     ("nba_stats", "playerdashptshots", "TeamID"): "1610612747",
     # G League defaults that must agree with each other: cumestatsteam's default GameIDs (2022500137) is OSC vs
     # CPS, so its TeamID is OSC, not the sweep's Stockton; scoreboardv3's hoopR date (2023-03-26) falls in a G
@@ -429,6 +441,17 @@ _DEFAULT_OVERRIDES = {
     # dunkscoreleaders answers PlayerID="" with HTTP 400 {"playerId":["The value '' is invalid."]} (2026-12-07);
     # sent no PlayerID it answers every dunk of the season
     ("nba_stats", "dunkscoreleaders", "PlayerID"): None,
+}
+# playernextngames asks for the season still to be played, not the latest one with results.
+_NEXT_GAMES_SEASON_DOC = {
+    "nba_stats": (
+        "Season label, e.g. ``2026-27``. Defaults at call time to the season still to be played: the new one from "
+        "August. A finished season answers no rows."
+    ),
+    "wnba_stats": (
+        "Season year, e.g. ``2026``. Defaults at call time to the season still to be played: the calendar year. "
+        "A finished season answers no rows."
+    ),
 }
 _SEASON_DOC = {
     # Never name the date helpers here: generate.py treats a whole-word mention on a reference
@@ -580,6 +603,8 @@ def _endpoint_entry(
     if itg:  # TeamID came first among the id filters when these shipped, and callers may pass it by position
         params = sorted(params, key=lambda p: p["query_key"] in ("PlayerID", "GameID"))
     for p in params:
+        if p.get("leagues") and default_league not in p["leagues"]:
+            continue  # a filter only some leagues read (ISTRound, the NBA Cup round)
         if p["query_key"] == "LeagueID":
             # normalize the routing param to a clean, uniform python name + pin the stem default
             extra.append({"name": "league_id", "query_key": "LeagueID", "type": "str", "default": default_league})
@@ -608,10 +633,14 @@ def _endpoint_entry(
                 if p["query_key"] in _SEASON_KEYS:
                     # the latest season with rows, re-dated per league/endpoint by the runtime
                     param["transform"] = "season_latest_with_data"
-                    param["description"] = _SEASON_DOC[stem]
+                    param["description"] = (
+                        _NEXT_GAMES_SEASON_DOC if ep["slug"] == "playernextngames" else _SEASON_DOC
+                    )[stem]
                 default = None  # an R call has no literal; the transform (if any) resolves it per call
             if p["query_key"] == "SeasonType":
                 param["description"] = _SEASON_TYPE_DOC[stem]
+            if p["query_key"] == "ISTRound":
+                param["description"] = _IST_ROUND_DOC
             if itg:
                 if p["query_key"] in _ITG_PARAM_DOCS:
                     param["description"] = _ITG_PARAM_DOCS[p["query_key"]]
@@ -633,7 +662,11 @@ def _endpoint_entry(
             extra.append(param)
     example_args: Dict[str, Any] = {"league_id": default_league} if has_league else {}
     example_args.update(
-        {p["name"]: _SEASON_EXAMPLE[stem] for p in extra if p.get("transform") == "season_latest_with_data"}
+        {
+            p["name"]: _SEASON_EXAMPLE_OVERRIDES.get((stem, ep["slug"]), _SEASON_EXAMPLE[stem])
+            for p in extra
+            if p.get("transform") == "season_latest_with_data"
+        }
     )
     example_args.update(_EXAMPLE_ARGS.get(ep["slug"], {}))
     if ep["slug"] in _ITG_DOCS.get(stem, {}):

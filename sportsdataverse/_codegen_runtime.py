@@ -12,10 +12,12 @@ import io
 import json
 import logging
 import numbers
+import re
 import time
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from typing import Any, Callable, Dict, Iterator, List, Optional, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Callable, Dict, Iterator, List, Literal, Optional, TypeVar, cast, overload
 from urllib.parse import quote, urlsplit
 
 import polars as pl
@@ -30,6 +32,9 @@ from sportsdataverse.errors import (
     _string_route,
 )
 from sportsdataverse.errors import SeasonNotFoundError  # noqa: F401  (re-export for generated loaders)
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 logger = logging.getLogger(__name__)
 
@@ -49,13 +54,53 @@ def _is_missing(v: Any) -> bool:
     return v is None or (isinstance(v, float) and v != v) or type(v).__name__ in ("NAType", "NaTType")
 
 
-def _str_or_null(v: Any) -> Any:
+def _str_or_null(v: object) -> str | None:
     """``str(v)`` for an object cell a parser stringifies, but a missing value stays null.
 
     ``str(NaN)`` is ``"nan"``: pandas fills a missing JSON key with NaN in an object column (pandas 2.3, the
     Python 3.10 floor), and a stringified ``"nan"`` makes :func:`_cast_ids_int64` refuse the whole id column.
     """
     return None if _is_missing(v) else str(v)
+
+
+def _page_of(rows: Any) -> str:
+    """``"game_id 5: "`` for the rows of one game: Python shows a repeated warning text once, so a loop needs the id.
+
+    Rows of several games (a schedule) are ``""``: the first game's id would name the wrong one.
+    """
+    if not (isinstance(rows, (list, tuple)) and rows and all(isinstance(r, dict) for r in rows)):
+        return ""
+    for key in ("match_id", "game_id", "game_cms_id"):
+        value = rows[0].get(key)
+        if isinstance(value, (int, str)) and all(r.get(key) == value for r in rows):
+            return f"{key} {value}: "
+    return ""
+
+
+def _from_rows(rows: List[Any]) -> pl.DataFrame:
+    """Rows of a feed -> a frame with every row kept, for a table whose columns are all plain values.
+
+    polars refuses a list among plain values (and an object among numbers nulls the numbers), so one odd value would
+    cost the whole table. A list or object is null instead, with a warning. Rows that still cannot be read are an
+    empty frame, also with a warning.
+
+    Args:
+        rows: row dicts, not necessarily with the same keys.
+
+    Returns:
+        One row per dict.
+    """
+    try:
+        odd = sorted({k for r in rows for k, v in r.items() if isinstance(v, (list, dict))})
+        if odd:
+            rows = [{k: None if isinstance(v, (list, dict)) else v for k, v in r.items()} for r in rows]
+        df = pl.from_dicts(rows, infer_schema_length=None, strict=False)
+        problem = f"a list or object in {odd}, where a plain value belongs, is null" if odd else ""
+    except Exception as exc:  # noqa: BLE001 -- a malformed body parses to nothing, never raises
+        df, problem = pl.DataFrame(), f"the rows could not be read, so the table is empty ({type(exc).__name__})"
+    if problem:  # outside the try, so a warning turned into an error is not swallowed
+        warnings.warn(f"{_page_of(rows)}{problem}", stacklevel=3)
+    return df
 
 
 def _cast_ids_int64(df: pl.DataFrame, cols: List[str], dtype: Any = pl.Int64) -> pl.DataFrame:
@@ -202,7 +247,7 @@ def _cast_id_columns(df: pl.DataFrame, where: str, text_ids: Any = (), stackleve
     return out
 
 
-def _as_pandas(df: pl.DataFrame) -> Any:
+def _as_pandas(df: pl.DataFrame) -> pd.DataFrame:
     """``df.to_pandas()`` with every integer column that has a null as pandas' nullable integer (ACC-2026-0415).
 
     A plain ``to_pandas()`` makes such a column ``float64``, so one missing count turned the whole column into
@@ -217,7 +262,7 @@ def _as_pandas(df: pl.DataFrame) -> Any:
     return out
 
 
-def _pandas_ids(df: pl.DataFrame, out: Any = None) -> Any:
+def _pandas_ids(df: pl.DataFrame, out: pd.DataFrame | None = None) -> pd.DataFrame:
     """``df`` as pandas with every ``Int64`` / ``Int32`` ``id`` / ``*_id`` column as pandas' nullable integer (R981-2).
 
     A plain ``to_pandas()`` turns an integer column holding a null into ``float64`` (``5.0``), the float id
@@ -235,7 +280,19 @@ def _pandas_ids(df: pl.DataFrame, out: Any = None) -> Any:
     return out
 
 
-def _empty_from_schema(name: str, return_as_pandas: bool = False, arrow: bool = False) -> Any:
+@overload
+def _empty_from_schema(name: str, return_as_pandas: Literal[False] = False, arrow: bool = False) -> pl.DataFrame: ...
+
+
+@overload
+def _empty_from_schema(name: str, return_as_pandas: Literal[True], arrow: bool = False) -> pd.DataFrame: ...
+
+
+@overload
+def _empty_from_schema(name: str, return_as_pandas: bool, arrow: bool = False) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def _empty_from_schema(name: str, return_as_pandas: bool = False, arrow: bool = False) -> pl.DataFrame | pd.DataFrame:
     """A zero-row frame with the columns and dtypes of the returns table ``name`` (task 5.1).
 
     ``name`` is the table's path under ``tools/codegen/schemas/`` without ``.yaml`` (``scoreboard``, or a
@@ -677,6 +734,74 @@ def _get(
     return _download_json(transport or download, url, params=clean, **kwargs)
 
 
+# Requests in flight at once while following links: ESPN Core v2 answers 403 under heavier load.
+_LINK_WORKERS = 10
+
+
+def _linked_ids(detail: dict) -> dict:
+    """``detail`` with the ``id`` of each link it holds, where the link names one.
+
+    A coach's ``team`` is ``{"$ref": ".../teams/5?lang=en"}``: it becomes ``{"$ref": ..., "id": 5}``. Only a link
+    to the plural of its own key counts, so ``college`` -> ``colleges/2000`` but not ``statistics/0``.
+    """
+    out = dict(detail)
+    for key, value in detail.items():
+        if isinstance(value, dict) and "id" not in value and isinstance(value.get("$ref"), str):
+            found = re.search(rf"/{re.escape(key)}s/(\d+)$", value["$ref"].split("?", 1)[0])
+            if found:
+                out[key] = {**value, "id": int(found.group(1))}
+    return out
+
+
+def _follow_links(payload: Any, **kwargs: Any) -> Any:
+    """A Core v2 list with the resource behind each ``{"$ref": url}`` item in the item's place.
+
+    ESPN lists venues, coaches, athletes, seasons and more as links only. Each distinct link is fetched once,
+    :data:`_LINK_WORKERS` at a time, with the caller's ``download`` arguments. An item keeps its own ``$ref``
+    and its place. An item that is not a bare link, and a payload without ``items``, come back as they are.
+
+    Raises:
+        AssetFetchError: no link could be read, and at least one failed for a reason other than a 404.
+
+    Warns:
+        UserWarning: some links could not be read. Their items stay links, so their other columns are null.
+    """
+    items = payload.get("items") if isinstance(payload, dict) else None
+    if not isinstance(items, list):
+        return payload
+    links = [
+        i["$ref"] if isinstance(i, dict) and set(i) == {"$ref"} and isinstance(i["$ref"], str) else None for i in items
+    ]
+    distinct = list(dict.fromkeys(link for link in links if link))
+    if not distinct:
+        return payload
+
+    def fetch(link: str) -> dict | Exception:
+        try:
+            detail = _download_json(download, re.sub(r"^http://", "https://", link), **kwargs)
+        except (NoDataError, AssetFetchError, ValueError) as exc:
+            return exc
+        return detail if isinstance(detail, dict) else AssetFetchError(f"{_where(link)} did not answer an object")
+
+    with ThreadPoolExecutor(max_workers=min(_LINK_WORKERS, len(distinct))) as pool:
+        answers = dict(zip(distinct, pool.map(fetch, distinct)))
+    failed = [a for a in answers.values() if isinstance(a, Exception)]
+    if failed:
+        broken = next((e for e in failed if isinstance(e, AssetFetchError)), None)
+        if broken is not None and len(failed) == len(distinct):
+            raise AssetFetchError(f"none of the {len(distinct)} links in the list could be read: {broken}") from broken
+        warnings.warn(
+            f"{len(failed)} of {len(distinct)} links could not be read, so those rows hold only the link: {failed[0]}",
+            UserWarning,
+            stacklevel=3,
+        )
+    followed = []
+    for item, link in zip(items, links):
+        detail = answers.get(link) if link else None
+        followed.append({**_linked_ids(detail), "$ref": link} if isinstance(detail, dict) else item)
+    return {**payload, "items": followed}
+
+
 def _integral(value: Any) -> int | None:
     """``value`` as an ``int`` when it is a whole number (an int, a numpy integer, ``2024.0``), else ``None``.
 
@@ -998,17 +1123,20 @@ def _read_parquet_stripped_metadata(url: str) -> pl.DataFrame:
     precisely the "failed fetch wearing the wrong clothes" this module exists to
     prevent. A 404 still arrives as ``NoDataError`` from ``download``.
     """
-    import io
-
-    import pyarrow as pa
-    import pyarrow.parquet as pq
-
     with _transport_errors(url):  # A-M9: a dead connection is a failed fetch, not a requests error
         resp = download(url)
     status = getattr(resp, "status_code", None)
     if status is not None and status != 200:
         raise AssetFetchError(f"release asset fetch failed with HTTP {status}: {url}")
-    tbl = pq.read_table(io.BytesIO(resp.content))
+    return _parse_plain_parquet(resp.content)
+
+
+def _parse_plain_parquet(content: bytes) -> pl.DataFrame:
+    """Strip non-UTF-8 schema and field metadata before crossing the Arrow boundary."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    tbl = pq.read_table(io.BytesIO(content))
     plain = pa.schema([pa.field(f.name, f.type) for f in tbl.schema])
     out = pl.from_arrow(tbl.cast(plain).replace_schema_metadata(None))
     assert isinstance(out, pl.DataFrame)
@@ -1029,10 +1157,15 @@ def _fetch_csv(url: str, **read_csv_kwargs: Any) -> pl.DataFrame:
         AssetFetchError: any other non-2xx after retries, a connection failure after
             retries, or a 2xx whose body is empty or a page rather than CSV.
     """
+    return pl.read_csv(_csv_bytes(url), **read_csv_kwargs)
+
+
+def _csv_bytes(url: str) -> io.BytesIO:
+    """Validate the HTTP response before decoding, preserving the original bytes for format detection."""
     with _transport_errors(url):
         resp = download(url)
     _text_body(resp, url, html=False)
-    return pl.read_csv(io.BytesIO(resp.content), **read_csv_kwargs)
+    return io.BytesIO(resp.content)
 
 
 def format_nhl_season(season: Any) -> Optional[str]:

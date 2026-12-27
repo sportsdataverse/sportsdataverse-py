@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Models and calculators"
 sidebar_label: "Models and calculators"
-sidebar_position: 8
+sidebar_position: 10
 description: "WNBA — additional Python functions — Models and calculators — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Models and calculators
@@ -57,7 +57,7 @@ The season's `load_wnba_pbp` frame (every column preserved) with the two WP colu
 | `points_attempted` | Int64 | Point value of the shot attempted on the play, whether or not it was made. |
 | `short_description` | String | Brief label for the play's type or outcome, shorter than the full play description in `text`. |
 | `game_id` | Int64 | Unique game identifier. |
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
 | `home_team_id` | Int64 | Unique identifier for the home team. |
 | `home_team_name` | String | Home team name. |
@@ -242,7 +242,7 @@ cur = wnba_current_impact(possessions, priors, ["2026-06-15", "2026-08-01"])
 
 ### wnba_current_impact_prior {#wnba_current_impact_prior}
 
-`wnba_current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`wnba_current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, line: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The WNBA box prior v2 as of a date, from the box lines of the window before it.
 
@@ -259,6 +259,7 @@ The WNBA box prior v2 as of a date, from the box lines of the window before it.
 | `model` | `BoxPriorModel` |  | The WNBA `~sportsdataverse.nba.nba_box_prior.BoxPriorModel` for that season (trained by `tools/fit_box_prior_v2.py --league wnba` on other seasons only). |
 | `as_of` | `date \| str` |  | The date the prior is for. |
 | `window_days` | `int` | `365` | Days of box lines to score. |
+| `line` | `DataFrame \| None` | `None` | The players' filtered box line as of `as_of` (`~sportsdataverse.nba.nba_stat_memory.stat_line` at `WNBA_STAT_MEMORY`), used instead of the window's rates. `model` must be trained on features built from such lines. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -460,7 +461,7 @@ One row per (season, team_id): `season, team_id, adj_off_rtg, adj_def_rtg, adj_n
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season` | Int64 | Season, the calendar year it is played in. |
 | `team_id` | String | Unique team identifier. |
 | `adj_off_rtg` | Float64 | Opponent-adjusted offensive rating: points scored per 100 possessions after adjusting for the strength of opposing defenses faced, solved by fixed-point iteration over the season's games. |
 | `adj_def_rtg` | Float64 | Opponent-adjusted defensive rating: points allowed per 100 possessions after adjusting for the strength of opposing offenses faced; lower is better. |

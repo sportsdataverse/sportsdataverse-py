@@ -42,7 +42,7 @@ SOURCE_FAILURES = (SourceUnavailable, SportsDataverseError, OSError, RuntimeErro
 class AllSourcesFailed(Exception):
     """Every source in the fall-through order failed; ``attempts`` says why."""
 
-    def __init__(self, league: str, espn_id: int, attempts: list[Attempt]):
+    def __init__(self, league: str, espn_id: int, attempts: list[Attempt]) -> None:
         self.league, self.espn_id, self.attempts = league, espn_id, attempts
         detail = "; ".join(f"{a.source}: {a.error}" for a in attempts)
         super().__init__(f"{league} {espn_id}: no source produced a game ({detail})")

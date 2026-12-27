@@ -60,7 +60,8 @@ class LeagueConfig:
         pbp_style: Payload-dialect label, ``"hockeytech_a"`` or ``"hockeytech_b"``. Both parse
             through the same play-by-play parser onto one 600x300 canvas.
         ot_period_length: Regular-season overtime length in seconds, from the league's rulebook.
-            Informational: no parser reads it.
+            No parser reads it; the shot tables use it to tell a playoff overtime (longer, five a side)
+            from a regular-season one.
 
     Example:
         Read a league's settings::

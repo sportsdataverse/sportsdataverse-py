@@ -1,0 +1,42 @@
+schema: espn_mlb_game_info
+kind: dataframe
+columns:
+- name: game_id
+  type: integer
+  description: ''
+- name: venue_id
+  type: integer
+  description: ''
+- name: venue_name
+  type: character
+  description: ''
+- name: venue_city
+  type: character
+  description: ''
+- name: venue_state
+  type: character
+  description: ''
+- name: attendance
+  type: Int32
+  description: ''
+- name: game_duration
+  type: character
+  description: ''
+- name: home_plate_umpire
+  type: character
+  description: ''
+- name: first_base_umpire
+  type: character
+  description: ''
+- name: second_base_umpire
+  type: character
+  description: ''
+- name: third_base_umpire
+  type: character
+  description: ''
+- name: left_field_umpire
+  type: character
+  description: ''
+- name: right_field_umpire
+  type: character
+  description: ''

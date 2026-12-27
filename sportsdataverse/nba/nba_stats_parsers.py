@@ -453,11 +453,19 @@ def _to_frame(rs: dict) -> pl.DataFrame:
 
     Returns:
         A polars DataFrame with snake_cased column names (alternate spellings in
-        ``_HEADER_ALIASES`` renamed to the documented ones). Returns an empty
-        DataFrame when ``headers`` is absent, and a zero-row frame of ``Utf8``
-        columns when ``rowSet`` is empty.
+        ``_HEADER_ALIASES`` renamed to the documented ones; a header that is not
+        a string takes its text, a null one ``column_<position>``). Rows whose
+        width differs from the headers are dropped. Returns an empty DataFrame
+        when ``headers`` is absent, and a zero-row frame of ``Utf8`` columns when
+        no row is left or the frame cannot be built (duplicate headers, say),
+        the last with a schema-drift warning.
     """
-    headers = _canonical_headers([underscore(h) for h in _flatten_headers(rs.get("headers", []))])
+    headers = _canonical_headers(
+        [
+            underscore(f"column_{i}" if h is None else str(h))
+            for i, h in enumerate(_flatten_headers(rs.get("headers") or []), 1)
+        ]
+    )
     rows = rs.get("rowSet", []) or []
     if not headers:
         return pl.DataFrame()

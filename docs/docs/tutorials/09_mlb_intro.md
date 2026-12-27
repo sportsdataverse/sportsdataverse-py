@@ -350,7 +350,7 @@ that were thrown at least 500 times:
 
 ## Every plate appearance
 
-[`load_mlb_pbp`](../mlb/reference/loaders/other.md#load_mlb_pbp) has a row per plate appearance of the regular season, with MLB's own
+[`load_mlb_pbp`](../mlb/reference/loaders/other.md#load_mlb_pbp) has a row per plate appearance of the regular season and postseason, with MLB's own
 description and the score afterwards. The games that ended on the last swing are the ones where the final play is in the bottom
 half and puts the home team ahead. How do walk-offs happen?
 

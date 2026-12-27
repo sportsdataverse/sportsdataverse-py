@@ -1,0 +1,1 @@
+- **Validation:** the weekly raw-capture checks cover the NBA and WNBA stats repos. (#2106)

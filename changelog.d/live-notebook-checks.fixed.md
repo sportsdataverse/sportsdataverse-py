@@ -1,0 +1,1 @@
+- **Checks:** Keep unpriced games visible and require complete scheduled evidence before reporting success. (#2055)

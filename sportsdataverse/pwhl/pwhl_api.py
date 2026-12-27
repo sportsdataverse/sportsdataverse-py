@@ -10,8 +10,10 @@ fastRhockey; they are resolved to the integer HockeyTech ``season_id``.
 from __future__ import annotations
 
 import warnings
-from typing import Any, Optional
+from typing import Any, Literal, Optional, overload
 
+import pandas as pd
+import polars as pl
 
 from sportsdataverse.errors import NoDataError
 from sportsdataverse.hockeytech import hockeytech_api, resolve_season_id
@@ -121,11 +123,33 @@ def _sid(season: Optional[int], season_id: Optional[int]) -> int:
     return _season_id_from_payload(_LG, payload, most_recent_season_yr(P.parse_seasons(payload), _LG))
 
 
+@overload
+def pwhl_schedule(
+    season: int | None = None, season_id: int | None = None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_schedule(season: int | None, season_id: int | None, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_schedule(
+    season: int | None = None, season_id: int | None = None, *, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_schedule(
+    season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def pwhl_schedule(
     season: Optional[int] = None,
     season_id: Optional[int] = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL schedule — one row per game of one season (matches fastRhockey ``pwhl_schedule``).
 
     Args:
@@ -256,11 +280,33 @@ def pwhl_pbp(game_id: int, return_as_pandas: bool = False) -> Any:
     )
 
 
+@overload
+def pwhl_standings(
+    season: int | None = None, season_id: int | None = None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_standings(season: int | None, season_id: int | None, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_standings(
+    season: int | None = None, season_id: int | None = None, *, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_standings(
+    season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def pwhl_standings(
     season: Optional[int] = None,
     season_id: Optional[int] = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL standings — one row per team.
 
     Args:
@@ -312,11 +358,33 @@ def pwhl_standings(
     return P.parse_standings(payload, return_as_pandas)
 
 
+@overload
+def pwhl_teams(
+    season: int | None = None, season_id: int | None = None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_teams(season: int | None, season_id: int | None, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_teams(
+    season: int | None = None, season_id: int | None = None, *, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_teams(
+    season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def pwhl_teams(
     season: Optional[int] = None,
     season_id: Optional[int] = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL teams for a given season.
 
     Args:
@@ -354,12 +422,39 @@ def pwhl_teams(
     return P.parse_teams(hockeytech_api(_LG, "modulekit", "teamsbyseason", {"season": sid}), return_as_pandas)
 
 
+@overload
+def pwhl_team_roster(
+    team_id: int,
+    season: int | None = None,
+    season_id: int | None = None,
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_team_roster(
+    team_id: int, season: int | None, season_id: int | None, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_team_roster(
+    team_id: int, season: int | None = None, season_id: int | None = None, *, return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_team_roster(
+    team_id: int, season: int | None = None, season_id: int | None = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def pwhl_team_roster(
     team_id: int,
     season: Optional[int] = None,
     season_id: Optional[int] = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL team roster for a given team + season.
 
     Args:
@@ -405,7 +500,19 @@ def pwhl_team_roster(
     )
 
 
-def pwhl_player_stats(player_id: int, return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_player_stats(player_id: int, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_player_stats(player_id: int, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_player_stats(player_id: int, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_player_stats(player_id: int, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """PWHL player season stats across all seasons.
 
     Args:
@@ -726,7 +833,19 @@ def pwhl_player_info(player_id: int, return_as_pandas: bool = False) -> Any:
     )
 
 
-def pwhl_player_game_log(player_id: int, return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_player_game_log(player_id: int, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_player_game_log(player_id: int, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_player_game_log(player_id: int, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_player_game_log(player_id: int, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """PWHL player game-by-game log.
 
     Args:
@@ -738,9 +857,11 @@ def pwhl_player_game_log(player_id: int, return_as_pandas: bool = False) -> Any:
             ``home_team_code`` / ``visiting_team_code`` and names, ``player_team``, ``goals``,
             ``assists``, ``points``, ``plus_minus``, ``shots``, ``hits``, ``penalty_minutes``,
             ``ice_time_minutes_seconds``, faceoff, power-play, short-handed and shootout counts.
-            Counts arrive as strings except ``points`` and the percentages (Int64). A pandas
-            DataFrame when ``return_as_pandas`` is True; a zero-row frame for a player with no
-            games.
+            Most counts arrive as strings. The game ID and points are integers.
+            ``shooting_percentage`` is an integer for integer-only responses and a string
+            when the feed mixes formatted percentages with integers. Returns a pandas
+            DataFrame when ``return_as_pandas`` is True and a zero-row frame for a player
+            with no games.
 
     Raises:
         NoDataError: The feed answered 404.
@@ -912,7 +1033,19 @@ def pwhl_streaks(return_as_pandas: bool = False) -> Any:
     return P.parse_streaks({}, return_as_pandas)  # ponytail: no request -- the view does not exist
 
 
-def pwhl_transactions(return_as_pandas: bool = False) -> Any:
+@overload
+def pwhl_transactions(return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def pwhl_transactions(return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def pwhl_transactions(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def pwhl_transactions(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """PWHL roster transactions.
 
     Args:

@@ -5,26 +5,25 @@ from __future__ import annotations
 import json
 
 if __package__:
-    from .main_checks import api, jobs
+    from .main_checks import api, attempt_jobs, jobs
 else:
-    from main_checks import api, jobs
+    from main_checks import api, attempt_jobs, jobs
 
 
-def scheduled_result(run, attempt_jobs):
+def scheduled_result(run, rows):
     if run["event"] != "schedule" or run["head_branch"] != "main":
         raise ValueError("expected a scheduled main run")
     markers = {"Torvik ZIP passed coverage": "passed", "Torvik ZIP failed coverage": "failed"}
     observed = [
         markers[step["name"]]
-        for job in attempt_jobs
-        if job["head_sha"] == run["head_sha"]
+        for job in attempt_jobs(run, rows)
         for step in job.get("steps", [])
         if step["name"] in markers and step["conclusion"] == "success"
     ]
     return {
-        "run": run["id"],
-        "attempt": run["run_attempt"],
-        "revision": run["head_sha"],
+        "run": run.get("id"),
+        "attempt": run.get("run_attempt"),
+        "revision": run.get("head_sha"),
         "scheduled_at": run["created_at"],
         "suite": run["conclusion"] or run["status"],
         "torvik": observed[0] if len(observed) == 1 else "unverified",

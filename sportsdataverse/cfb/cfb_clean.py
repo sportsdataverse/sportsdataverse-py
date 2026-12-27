@@ -457,9 +457,11 @@ def _repair_play_ids(df: pl.DataFrame) -> pl.DataFrame:
 
 def _pass_outcome_flags(df: pl.DataFrame) -> pl.DataFrame:
     """Sacks, interceptions, completions, attempts, targets and pass or rush touchdowns."""
-    # A completion typed "Penalty" whose penalty did not wipe out the play counts.
+    # A completion typed "Penalty", or "Safety" (caught and downed in his own end zone), counts if no penalty wiped it out.
     stood = pl.col("penalty_no_play") == False if "penalty_no_play" in df.columns else pl.lit(False)
-    completed = _type_is("Penalty") & _text_has("pass complete") & stood & (pl.col("rush") == 0)
+    caught = _type_is("Penalty") & _text_has("pass complete")
+    caught = caught | (_type_is("Safety") & _ruling().str.contains("(?i)pass complete"))
+    completed = caught & stood & (pl.col("rush") == 0)
     df = df.with_columns(_stood=completed.fill_null(False)).with_columns(
         **{"pass": pl.when(pl.col("_stood")).then(pl.lit(1, pl.Int32)).otherwise(pl.col("pass"))}
     )

@@ -110,12 +110,22 @@ def lint_family(code: str) -> str | None:
 
 
 def ruff_findings(root: Path, *args: str) -> list[tuple[str, str, str]]:
-    """(repo-relative path, rule code, message) per finding. --no-fix: the repo config sets fix = true."""
+    """Preserve the scoreboard's path, code and message interface."""
+    return [(path, code, message) for path, code, message, _ in ruff_diagnostics(root, *args)]
+
+
+def ruff_diagnostics(root: Path, *args: str) -> list[tuple[str, str, str, int]]:
+    """Keep the diagnostic row for matching C901 to a qualified function name."""
     # argv is a static list (no shell=True, nothing from the environment); *args are the literal ruff flags below.
     cmd = [sys.executable, "-m", "ruff", "check", PACKAGE, "--no-fix", "--exit-zero", "--output-format", "json", *args]
     out = subprocess.run(cmd, cwd=root, capture_output=True, text=True, encoding="utf-8", check=True).stdout
     return [
-        (Path(item["filename"]).resolve().relative_to(root.resolve()).as_posix(), item["code"] or "", item["message"])
+        (
+            Path(item["filename"]).resolve().relative_to(root.resolve()).as_posix(),
+            item["code"] or "",
+            item["message"],
+            item["location"]["row"],
+        )
         for item in json.loads(out or "[]")
     ]
 
@@ -377,9 +387,17 @@ def compare(baseline: dict, current: dict, *upstream: dict) -> list[str]:
 def protect_mypy_additions(root: Path) -> None:
     """Record new checked paths without re-seeding any unrelated metric."""
     path = root / "baseline/scoreboard-devel.json"
-    board = json.loads(path.read_text(encoding="utf-8"))
+    original = path.read_text(encoding="utf-8")
+    current = projected_scoreboard(root, original, mypy_targets(root), set(handwritten_files(root)))
+    if current != original:
+        path.write_text(current, encoding="utf-8", newline="\n")
+
+
+def projected_scoreboard(root: Path, original: str, configured: list[str], files: set[str]) -> str:
+    """Return an additions-only projection, preserving every unrelated threshold."""
+    board = json.loads(original)
     details, metrics = board["details"], board["metrics"]
-    old, configured = details["mypy_targets"], mypy_targets(root)
+    old = details["mypy_targets"]
     targets = set(configured)
     if len(old) != len(set(old)) or len(targets) != len(configured):
         raise ValueError("duplicate mypy target")
@@ -389,22 +407,20 @@ def protect_mypy_additions(root: Path) -> None:
     if missing:
         raise ValueError(f"missing mypy targets: {missing}")
     total = len(targets)
-    handwritten = len(targets.intersection(handwritten_files(root)))
+    handwritten = len(targets.intersection(files))
     # Two branches can each add one path and make the same count edit.
     # Git retains both paths but only one increment when merging them.
-    changed = total != len(old)
     for key, value in (("mypy_checked_files", total), ("mypy_handwritten_files", handwritten)):
         if value < metrics[key]["value"]:
             raise ValueError(f"refusing to lower {key}")
-        changed |= value != metrics[key]["value"]
         metrics[key]["value"] = value
-    if not changed:
-        return
     details["mypy_targets"] = sorted(targets)
     details["mypy_provenance"] = (
         f"Protect all {total:,} explicit mypy targets, including {handwritten:,} handwritten library modules."
     )
-    path.write_text(json.dumps(board, indent=2) + "\n", encoding="utf-8", newline="\n")
+    if board == json.loads(original):
+        return original
+    return json.dumps(board, indent=2) + "\n"
 
 
 def main() -> int:

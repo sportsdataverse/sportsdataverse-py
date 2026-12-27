@@ -867,6 +867,9 @@ def load_pwhl_pbp(seasons, return_as_pandas: bool = False):
         |skaters_away                |Int64   |
         |strength_state              |String  |
         |strength_state_valid        |Boolean |
+        |goalie_out_id               |Int64   |
+        |goalie_out_first            |String  |
+        |goalie_out_last             |String  |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2024.

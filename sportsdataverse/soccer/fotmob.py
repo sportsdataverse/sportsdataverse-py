@@ -63,11 +63,14 @@ def fotmob_all_leagues(
             fotmob_all_leagues()
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -113,11 +116,14 @@ def fotmob_audio_matches(
             fotmob_audio_matches()
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -171,11 +177,14 @@ def fotmob_leagues(
             fotmob_leagues(id='47', tab='overview', time_zone='UTC', type='league')
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -228,11 +237,14 @@ def fotmob_match_details(
             fotmob_match_details(match_id='4813647')
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -284,11 +296,14 @@ def fotmob_matches(
             fotmob_matches(date='20260301', timezone='UTC')
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -339,11 +354,14 @@ def fotmob_player_data(
             fotmob_player_data(id='1077894')
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -395,11 +413,14 @@ def fotmob_search_suggest(
             fotmob_search_suggest(lang='en', term='haaland')
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -450,11 +471,14 @@ def fotmob_table(
             fotmob_table(url='http://data.fotmob.com/tables.ext.47.fot.gz')
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -510,11 +534,14 @@ def fotmob_teams(
             fotmob_teams(id='8650', tab='overview', time_zone='UTC', type='team')
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -571,11 +598,14 @@ def fotmob_tlnews(
             fotmob_tlnews(id='47', start_index='0', type='league')
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -625,11 +655,14 @@ def fotmob_top_transfers(
             fotmob_top_transfers()
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -679,11 +712,14 @@ def fotmob_totw_rounds(
             fotmob_totw_rounds(league_id='47', season='2025/2026')
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -734,11 +770,14 @@ def fotmob_trending_news(
             fotmob_trending_news(lang='en')
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -788,11 +827,14 @@ def fotmob_tvlistings(
             fotmob_tvlistings(country_code='GB')
 
         See Also:
-            * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
+            * `FotMob`_ - the site these routes render; unofficial JSON
             * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
+
+    Notes:
+        * FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again. A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and box scores.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {

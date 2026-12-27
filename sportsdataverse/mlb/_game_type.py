@@ -1,4 +1,4 @@
-"""``game_type`` for the MLB play release, which does not carry it."""
+"""``game_type`` for an MLB play file without it; the release files have carried it since December 24, 2026."""
 
 from __future__ import annotations
 

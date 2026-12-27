@@ -306,6 +306,14 @@ CFB_KICKOFF_START_IS_KICK_SPOT_FROM: int = 2005
 #: guaranteed the 5 highest-ranked champions instead. Read by ``cfb_standings.cfb_playoff_seeds``.
 CFB_CFP_AUTOBID_2026_FROM: int = 2026
 
+#: Last season the four highest-ranked conference champions took CFP seeds 1 to 4 and the first-round byes.
+#: The 12-team field is seeded straight by ranking from 2025. Rule-catalog id ``cfb-2025-cfp-straight-seeding``.
+CFB_CFP_CHAMPION_BYES_THROUGH: int = 2024
+
+#: Last season the Pac-12 counts as a power conference in the committee score: ten of its twelve members
+#: left before 2024.
+CFB_PAC12_POWER_CONFERENCE_THROUGH: int = 2023
+
 #: ``(first season, first period)`` from which every overtime period is a two-point shootout:
 #: one alternating two-point play per team, no possession from the 25 (ESPN period 5 is the
 #: first overtime). No shootout before 2019 (rule-catalog id

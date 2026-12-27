@@ -186,6 +186,41 @@ def test_wnba_first_half_window_is_unchanged() -> None:
     assert periods.period_start_range(1, 2005, "10") == ("0", "10")
 
 
+def test_corrected_wnba_windows_list_the_five_on_court() -> None:
+    """Real answers to the corrected windows, against the stored rotations."""
+    from sportsdataverse.nba.nba_lineups import _period_box_oncourt
+
+    games = json.loads((_WNBA_PERIOD_BOXES / "corrected_windows.json").read_text(encoding="utf-8"))
+    extras = 0
+    for game in games.values():
+        for period, on_court in game.get("on_court", {}).items():
+            got = _period_box_oncourt(game["periods"][period])
+            assert len(got) == 2
+            for team, five in on_court.items():
+                listed = got[int(team)]
+                if period == "5" and len(listed) != 5:  # the caller takes exactly five or nothing
+                    assert set(five) < set(listed)
+                    extras += 1
+                else:
+                    assert sorted(listed) == five
+    assert extras == 2
+
+
+def test_old_wnba_windows_give_nobody() -> None:
+    """Game 7's stored answers list five players of another moment in periods 3 and 4."""
+    from sportsdataverse.nba.nba_lineups import _period_box_oncourt
+
+    games = json.loads((_WNBA_PERIOD_BOXES / "corrected_windows.json").read_text(encoding="utf-8"))
+    old = games["1042600307"]["periods"]
+    assert [len(old[p]["boxScoreTraditional"]["homeTeam"]["players"]) for p in ("3", "4")] == [5, 5]
+    for payload in old.values():
+        assert not periods.window_is_corrected(payload, "10")
+        assert not any(_period_box_oncourt(payload).values())
+    assert periods.window_is_corrected(games["1020600147"]["periods"]["1"], "10")
+    assert periods.window_is_corrected(old["3"], "00")  # the NBA windows never changed
+    assert not periods.window_is_corrected({}, "10")
+
+
 def test_live_wnba_period_boxes_ask_for_wnba_windows(monkeypatch) -> None:
     from sportsdataverse.nba import nba_possessions, nba_stats
 

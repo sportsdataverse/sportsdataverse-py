@@ -1,0 +1,148 @@
+{
+  "mlb_stuff_plus": {
+    "shipped_sha256": "24d75a830838824a44391952bec10f4754f7baa2e833cda0a07bf172e24bc4e1",
+    "candidate_sha256": "13243e90ed6a75a1c10fca9c5242dcae16dd78ae396fc4b8fb254e3f353a0145",
+    "partition_sha256": "a6b1f5b0acf1acbc9bada910329dfe67250a403bf2c020fcc62950410dda2545",
+    "rank_floor": 0.2,
+    "regression": {
+      "pitches": 38480,
+      "arsenals": 42,
+      "shipped": {
+        "mean_plus": 100.06187678099519,
+        "pitcher_rho": -0.22113207316157346,
+        "legacy_negated_rho": 0.22113207316157346,
+        "calibrated": true,
+        "passes_signed_floor": false
+      },
+      "candidate": {
+        "mean_plus": 100.7024672937494,
+        "pitcher_rho": 0.16793711900169367,
+        "legacy_negated_rho": -0.16793711900169367,
+        "calibrated": false,
+        "passes_signed_floor": false
+      }
+    },
+    "2025": {
+      "reference_sha256": "ea12d6479a5cfac6c9a9792fe20175f0d9786e0899ad164f2360a1c170fe86a8",
+      "eligible": 708006,
+      "matched": 495,
+      "shipped": {
+        "mean_plus": 98.69059683260649,
+        "rmse": 0.22988489235202056,
+        "signed_rho": 0.026655733811895954,
+        "calibrated": false,
+        "passes_rank": false
+      },
+      "candidate": {
+        "mean_plus": 100.73474975533613,
+        "rmse": 0.2251775167451348,
+        "signed_rho": 0.0598125739716121,
+        "calibrated": false,
+        "passes_rank": false
+      }
+    },
+    "2026": {
+      "reference_sha256": "2d0151a9fafb98e50ee1016533be8dd92c26543a29814f45f3f435ff693d2b2b",
+      "eligible": 712566,
+      "matched": 514,
+      "shipped": {
+        "mean_plus": 98.58947910882242,
+        "rmse": 0.22883428624557708,
+        "signed_rho": 0.034381481990337845,
+        "calibrated": false,
+        "passes_rank": false
+      },
+      "candidate": {
+        "mean_plus": 100.82109949231035,
+        "rmse": 0.22441240814115096,
+        "signed_rho": 0.012904068325497906,
+        "calibrated": false,
+        "passes_rank": false
+      }
+    },
+    "forward": {
+      "returners": 324,
+      "shipped": -0.03587238584142609,
+      "candidate": 0.046681308600813244,
+      "change": 0.08255369444223934,
+      "change_interval_95": [
+        -0.046710132471206416,
+        0.20620034784094537
+      ]
+    },
+    "passes_calibration_and_rank": false
+  },
+  "mlb_command_plus": {
+    "shipped_sha256": "5aed3519c031fea50804471c13cf6cb07424d38c651ea70e7933c9af720cca9a",
+    "candidate_sha256": "56efda03ae8790f29fa76e0836833ad46faad4d011403e5314b934680b0a72e3",
+    "partition_sha256": "a6b1f5b0acf1acbc9bada910329dfe67250a403bf2c020fcc62950410dda2545",
+    "rank_floor": 0.04,
+    "regression": {
+      "pitches": 38584,
+      "arsenals": 42,
+      "shipped": {
+        "mean_plus": 99.9979348784834,
+        "pitcher_rho": -0.060249772775595546,
+        "legacy_negated_rho": 0.060249772775595546,
+        "calibrated": true,
+        "passes_signed_floor": false
+      },
+      "candidate": {
+        "mean_plus": 100.73296663551116,
+        "pitcher_rho": 0.13420373343689185,
+        "legacy_negated_rho": -0.13420373343689185,
+        "calibrated": false,
+        "passes_signed_floor": true
+      }
+    },
+    "2025": {
+      "reference_sha256": "ea12d6479a5cfac6c9a9792fe20175f0d9786e0899ad164f2360a1c170fe86a8",
+      "eligible": 709906,
+      "matched": 495,
+      "shipped": {
+        "mean_plus": 99.88811969476352,
+        "rmse": 0.22266355794068365,
+        "signed_rho": 0.07224361110878302,
+        "calibrated": true,
+        "passes_rank": true
+      },
+      "candidate": {
+        "mean_plus": 100.56775822207486,
+        "rmse": 0.22166814197130738,
+        "signed_rho": 0.13052148486016443,
+        "calibrated": false,
+        "passes_rank": true
+      }
+    },
+    "2026": {
+      "reference_sha256": "2d0151a9fafb98e50ee1016533be8dd92c26543a29814f45f3f435ff693d2b2b",
+      "eligible": 714107,
+      "matched": 514,
+      "shipped": {
+        "mean_plus": 99.12070658245597,
+        "rmse": 0.22147647819694266,
+        "signed_rho": 0.17075927260090046,
+        "calibrated": false,
+        "passes_rank": true
+      },
+      "candidate": {
+        "mean_plus": 99.77186099158354,
+        "rmse": 0.22052687506984753,
+        "signed_rho": 0.19533174593358113,
+        "calibrated": true,
+        "passes_rank": true
+      }
+    },
+    "forward": {
+      "returners": 324,
+      "shipped": 0.017438719977419668,
+      "candidate": 0.048858899385215177,
+      "change": 0.03142017940779551,
+      "change_interval_95": [
+        -0.0701678983965742,
+        0.12818672662007782
+      ]
+    },
+    "passes_calibration_and_rank": false
+  }
+}

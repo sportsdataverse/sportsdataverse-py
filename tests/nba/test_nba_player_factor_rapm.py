@@ -22,7 +22,14 @@ import polars as pl
 import pytest
 from sklearn.linear_model import Ridge
 
-from sportsdataverse._common.factor_rapm import FACTORS, factor_rapm, factor_rapm_schema, factor_targets
+from sportsdataverse._common.factor_rapm import (
+    FACTORS,
+    TRANSITION_PARTS,
+    factor_rapm,
+    factor_rapm_schema,
+    factor_targets,
+    transition_targets,
+)
 from sportsdataverse.nba import nba_loaders
 from sportsdataverse.nba.nba_rapm import DEFAULT_RAPM_ALPHAS, RAPM_PENALTY, build_rapm_design, nba_rapm
 from tests.conftest import skip_if_no_live
@@ -34,6 +41,10 @@ FIX = Path(__file__).resolve().parents[1] / "fixtures" / "bb_factor_rapm"
 _OFF = [f"o_{f}_rapm" for f in FACTORS]
 _DEF = ["d_efg_rapm", "d_tov_rapm", "d_drb_rapm", "d_ftr_rapm", "d_other_rapm"]
 _COMPONENTS = ["rapm", "o_rapm", "d_rapm", *_OFF, *_DEF]
+_OFF_TRANS = [f"o_{p}_rapm" for p in TRANSITION_PARTS]
+_DEF_TRANS = [f"d_{p}_rapm" for p in TRANSITION_PARTS]
+#: Points per possession of the flagged 2025 regular season, in transition and on the rest, as fit.
+_T25, _R25 = 1.3138087153367288, 0.9976273626402922
 
 
 def _read(name: str, season: int) -> pl.DataFrame:
@@ -48,6 +59,20 @@ def _rows(season: int, season_type: str = "regular-season") -> pl.DataFrame:
 @cache
 def _split(season: int) -> pl.DataFrame:
     return factor_rapm(_rows(season), player_dtype=pl.Int64(), min_poss=200)
+
+
+@cache
+def _flagged_rows() -> pl.DataFrame:
+    return nba_factor_rapm_rows(_read("possessions_flagged", 2025), _read("schedule", 2025), "regular-season")
+
+
+def _fit_rows() -> pl.DataFrame:
+    return _flagged_rows().drop_nulls()  # the 44,579 of 44,593 with every lineup slot known, as the fit takes them
+
+
+@cache
+def _flagged() -> pl.DataFrame:
+    return factor_rapm(_flagged_rows(), player_dtype=pl.Int64(), min_poss=200)
 
 
 def test_components_add_up_to_the_totals() -> None:
@@ -217,6 +242,85 @@ def test_each_factor_carries_signal() -> None:
     # observed max |r| 0.323: no two components are near-duplicates. A relabel keeps every |r|, so
     # test_each_component_is_its_own_ridge is what catches one.
     assert off_diag.max() < 0.4
+
+
+def test_transition_parts_add_up_to_the_totals() -> None:
+    out = _flagged()
+    for cols, total in ((_OFF_TRANS, "o_rapm"), (_DEF_TRANS, "d_rapm"), (_OFF, "o_rapm"), (_DEF, "d_rapm")):
+        # observed 7.8e-12 at most, 1.1e-12 for the transition parts (floating point): both splits are splits of the same total
+        assert out.select((pl.sum_horizontal(cols) - pl.col(total)).abs().max()).item() < 1e-9, cols
+    assert out["pts_per_trans_poss"].unique().to_list() == [pytest.approx(_T25, abs=1e-12)]
+    assert out["pts_per_nontrans_poss"].unique().to_list() == [pytest.approx(_R25, abs=1e-12)]
+    assert out.select(pl.col([*_OFF_TRANS, *_DEF_TRANS]).null_count()).sum_horizontal().item() == 0
+    # adding the split moves nothing else: the same rows without the flag give the same factors
+    plain = factor_rapm(_flagged_rows().drop("is_transition"), player_dtype=pl.Int64(), min_poss=200)
+    same = ["season", "player_id", *(f"{c}{x}" for c in _COMPONENTS for x in ("_rank", "_n"))]
+    assert out.select(same).equals(plain.select(same))
+    for c in (f"{c}{x}" for c in _COMPONENTS for x in ("", "_se")):
+        assert (out[c] - plain[c]).abs().max() < 1e-9, c
+
+
+#: Flagged 2025 fixture rows (raw release order) -> (what happened, trans_freq, trans_pts, nontrans_pts).
+_TRANS_ROWS = {
+    0: ("a made three on a set possession", _R25, 0.0, 3 - _R25),
+    3: ("a missed two in transition", _T25, -_T25, 0.0),
+    5: ("a turnover, which has no shot, so it counts with the rest", _R25, 0.0, -_R25),
+    24: ("a made two in transition", _T25, 2 - _T25, 0.0),
+}
+
+
+def test_each_transition_part_on_real_possessions() -> None:
+    parts, in_trans, rest = transition_targets(_fit_rows())
+    assert (in_trans, rest) == (pytest.approx(_T25, abs=1e-12), pytest.approx(_R25, abs=1e-12))
+    for i, (what, *want) in _TRANS_ROWS.items():
+        assert parts.row(i) == pytest.approx(tuple(want), abs=1e-12), what
+    points = _fit_rows()["points"]
+    assert (parts.sum_horizontal() - points).abs().max() < 1e-12
+    # each "how well" part is centred: it neither adds nor takes points over the season
+    assert abs(parts["trans_pts"].sum()) < 1e-6 and abs(parts["nontrans_pts"].sum()) < 1e-6
+
+
+def test_each_transition_component_is_its_own_ridge() -> None:
+    rows, out = _fit_rows(), _flagged().sort("player_id")
+    X, _, player_ids = build_rapm_design(rows)
+    assert out["player_id"].to_list() == player_ids
+    parts, _, _ = transition_targets(rows)
+    P = len(player_ids)
+    for part in TRANSITION_PARTS:
+        fit = Ridge(alpha=out["ridge_alpha"][0], solver="sparse_cg", tol=1e-12).fit(X, parts[part].to_numpy())
+        assert np.abs(100 * fit.coef_[:P] - out[f"o_{part}_rapm"].to_numpy()).max() < 1e-8, part
+        assert np.abs(-100 * fit.coef_[P:] - out[f"d_{part}_rapm"].to_numpy()).max() < 1e-8, part
+
+
+def test_transition_parts_are_null_without_a_usable_flag() -> None:
+    cols = [f"{c}{x}" for c in (*_OFF_TRANS, *_DEF_TRANS) for x in ("", "_se", "_rank", "_pct")]
+    cols += ["pts_per_trans_poss", "pts_per_nontrans_poss"]
+    out = _split(2024)  # the committed 2024 possessions have no flag
+    assert out.schema == pl.Schema(factor_rapm_schema(pl.Int64()))
+    assert out.select(pl.col(cols).is_null().all()).row(0) == (True,) * len(cols)
+    # one unknown possession is enough: a partial split would not add up to the total
+    rows = _flagged_rows()
+    hole = rows.with_columns(pl.when(pl.int_range(pl.len()) > 0).then("is_transition").alias("is_transition"))
+    for bad in (hole, rows.with_columns(pl.lit(False).alias("is_transition"))):
+        parts, in_trans, rest = transition_targets(bad)
+        assert in_trans is None and rest is None
+        assert parts.columns == list(TRANSITION_PARTS) and parts.select(pl.all().is_null().all()).row(0) == (True,) * 3
+
+
+def test_a_season_without_the_flag_does_not_cost_the_others_theirs() -> None:
+    both = factor_rapm(pl.concat([_rows(2024), _flagged_rows()]), player_dtype=pl.Int64(), min_poss=200)
+    assert both.filter(pl.col("season") == 2024).equals(_split(2024))
+    assert both.filter(pl.col("season") == 2025).equals(_flagged())
+
+
+def test_transition_parts_spread_against_their_noise() -> None:
+    out = _flagged().filter(pl.col("off_poss") + pl.col("def_poss") >= 1000)
+    spread = {c: out[c].std() / out[f"{c}_se"].median() for c in (*_OFF_TRANS, *_DEF_TRANS)}
+    # observed 2025, 133 players over 1000 possessions, sd over the median standard error: how often 1.54 / 1.27
+    # (o / d), scoring the rest of the time 1.46 / 1.16, scoring in transition only 0.99 / 1.20. The last one is
+    # close to noise, which is why the docs call it what happened and not a skill.
+    assert spread["o_trans_freq_rapm"] > 1.4 and spread["d_trans_freq_rapm"] > 1.2, spread
+    assert spread["o_trans_pts_rapm"] < 1.1, spread
 
 
 def test_seasons_are_fit_apart_and_repeat() -> None:

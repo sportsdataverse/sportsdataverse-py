@@ -15,8 +15,13 @@ Real captures backing `tests/nba/test_nba_live.py`.
 | `playbyplay_0022500001.json` | `https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_0022500001.json` | 2026-09-26 | curl_cffi (`impersonate="chrome"`) via `sportsdataverse.nba.nba_stats_runtime._curl_transport` |
 | `boxscore_0022500001.json` | `https://cdn.nba.com/static/json/liveData/boxscore/boxscore_0022500001.json` | 2026-09-26 | curl_cffi (`impersonate="chrome"`) via `sportsdataverse.nba.nba_stats_runtime._curl_transport` |
 | `playbyplay_0029999999_no_object_s3_403.xml` | `https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_0029999999.json` (nonexistent game id) | 2026-09-26 | curl_cffi (`impersonate="chrome"`) via `sportsdataverse.nba.nba_stats_runtime._curl_transport` |
+| `todaysScoreboard_00.json` | `https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json` | 2026-12-24 | curl_cffi (`impersonate="chrome"`) via `sportsdataverse.nba.nba_stats_runtime._curl_transport` |
+| `odds_todaysGames.json` | `https://cdn.nba.com/static/json/liveData/odds/odds_todaysGames.json` | 2026-12-24 | curl_cffi (`impersonate="chrome"`) via `sportsdataverse.nba.nba_stats_runtime._curl_transport` |
 
 Game `0022500001` is the 2025-26 regular-season opener. `sportsdataverse.dl_utils.download`
 (plain `requests`, Chrome UA + `Origin`/`Referer: https://www.nba.com`, matching hoopR's
 `.nba_cdn_headers()`) returned a 403 HTML body for both URLs during the transport spike;
 switching to `curl_cffi` with Chrome TLS impersonation returned 200 JSON for both.
+
+The scoreboard capture holds the 15 finished games of 2026-12-23, one of them with an overtime; the odds
+capture holds 23 games: those 15 and 8 more.

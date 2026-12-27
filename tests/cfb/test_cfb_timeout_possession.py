@@ -165,6 +165,9 @@ def test_defensive_timeout_row_keeps_the_offense_as_pos_team(game_id):
     real = frame.filter(admin == False)  # noqa: E712
     found = kept = 0
     for t in frame.filter(pl.col("type.text") == "Timeout").iter_rows(named=True):
+        # EX-3.4-b applies even when the possession oracle below is ambiguous.
+        # Timeouts 401754571416 and 401756960604 lead into the other team's kickoff.
+        assert t["change_of_pos_team"] is False, t["id"]
         before = real.filter(pl.col("game_play_number") < t["game_play_number"]).tail(1)
         after = real.filter(pl.col("game_play_number") > t["game_play_number"]).head(1)
         if before.height == 0 or after.height == 0 or {before["half"][0], after["half"][0]} != {t["half"]}:
@@ -176,8 +179,7 @@ def test_defensive_timeout_row_keeps_the_offense_as_pos_team(game_id):
         if prev_team != next_team or caller == prev_team:
             # the offense's own timeout, or one between two possessions: filed under its caller
             kept += 1
-            # EX-3.4-b: a Timeout row never carries a possession change, whoever called it
-            assert t["pos_team"] == caller and t["change_of_pos_team"] is False, (t["id"], t["pos_team"], caller)
+            assert t["pos_team"] == caller, (t["id"], t["pos_team"], caller)
             continue
         found += 1
         prev = before.row(0, named=True)

@@ -57,7 +57,7 @@ A season's games: date, start time, venue, teams and scores.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -117,7 +117,7 @@ Every player's season statistics.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -165,7 +165,7 @@ Every club's season statistics.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -207,7 +207,7 @@ The current rosters: position, height, number and club.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -219,7 +219,7 @@ unrivaled_players()
 
 ## unrivaled_standings
 
-The standings: record, games back, points for and against, streak.
+The standings of the season the site shows: record, games back, points for and against, streak.
 
 **Endpoint URL:** `GET https://www.unrivaled.basketball/standings`
 
@@ -227,7 +227,7 @@ The standings: record, games back, points for and against, streak.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `season` | `season` |  |  | `Y` | Season, named by the year it is played in (2026 is January to March 2026); omitted, the site's own choice. |
+| `season` | `season` |  |  | `Y` | Season, named by the year it is played in (2026 is January to March 2026); omitted, the season the site shows. The site shows one season only, and the parsed table of any other is refused. |
 
 ### Returns {#unrivaled_standings-returns}
 
@@ -255,7 +255,7 @@ The standings: record, games back, points for and against, streak.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -314,7 +314,7 @@ A game's player box score.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -347,7 +347,7 @@ A game's play-by-play: quarter, clock, club, text and running score.
 | `quarter` | Int64 | Quarter of the game, 1 to 4. |
 | `clock` | String | Clock as shown: time left in quarters 1 to 3, time played in quarter 4. |
 | `clock_counts_up` | Boolean | True in quarter 4, which is played to a target score. |
-| `team` | String | Club the play belongs to; missing for a neutral event. |
+| `team` | String | Club the play belongs to; missing for a neutral event. On a block it is the shooter's club, not the blocker's. |
 | `text` | String | Description of the play as published. |
 | `away_score` | Int64 | Away side's score after the play. |
 | `home_score` | Int64 | Home side's score after the play. |
@@ -358,7 +358,7 @@ A game's play-by-play: quarter, clock, club, text and running score.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -417,7 +417,7 @@ A game's team line: points by quarter and the club's totals. Its rebounds and tu
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -475,7 +475,7 @@ A player's box score in every game of a season.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. No such game or player (HTTP 404), or parsed standings of a season that the site does not show. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a refusal, a rate limit, a server error, or a page without its data. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 

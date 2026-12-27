@@ -745,6 +745,9 @@ def _shape_pbp(raw: Any) -> List[Dict[str, Any]]:
         period, label = codes.period_of(r.get("q"))
         team = _s(r.get("t"))
         m, s = _i(r.get("m")), _i(r.get("s"))
+        left = m * 60 + s if m is not None and s is not None else None
+        if left is not None and period is not None and left > (600 if period <= 4 else 300):
+            left = None  # the site has a few impossible times (10:36 left of a 10-minute quarter)
         sub, foul = _s(r.get("c")), _s(r.get("f"))
         rows.append(
             _row(
@@ -754,7 +757,7 @@ def _shape_pbp(raw: Any) -> List[Dict[str, Any]]:
                 action_number=n,
                 period=period,
                 period_label=label,
-                clock_seconds_left=m * 60 + s if m is not None and s is not None else None,
+                clock_seconds_left=left,
                 team_code=team.strip() or None if team is not None else None,
                 action=codes.ACTIONS[action][1] if action in codes.ACTIONS else None,
                 action_ko=codes.ACTIONS[action][0] if action in codes.ACTIONS else None,

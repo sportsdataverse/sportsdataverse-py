@@ -8,14 +8,14 @@ and swaps the host. Measured against the live API (2026-10-12):
 * **Two headers on every request.** ``x-api-key: publicWebUser`` (a constant) and ``x-api-secret``,
   which is the ``"key":"..."`` value embedded in an https://www.easycredit-bbl.de/ page, reversed,
   with every ``:`` turned into ``-``. The key rotates, so it is scraped once per process and again
-  after a 401 / 403 (at most one re-derive per request). **Neither value is ever logged, printed,
-  returned or put in an error message**; an echo of either in a body is replaced with
-  ``<redacted>`` before the body is parsed. A page value that is not 32-256 characters of
+  after a 401, or a 403 that says the key is not valid (at most one re-derive per request). **Neither
+  value is ever logged, printed, returned or put in an error message**; an echo of either in a body is
+  replaced with ``<redacted>`` before the body is parsed. A page value that is not 32-256 characters of
   ``[A-Za-z0-9:_-]`` is not the API key (a React ``key``) and is skipped.
 * **Throttle.** Every attempt, key-page fetch and ``download()`` retry included, goes through
   :data:`~sportsdataverse.basketball.basketball_runtime.SESSION`: at least 1 s per host, and
-  ``Retry-After`` on a 429 / 503 is honored by ``dl_utils.download``. A 403 is not retried by the
-  transport (it is an auth failure here, see above).
+  ``Retry-After`` on a 429 / 503 is honored by ``dl_utils.download``. Any other 403 is a refusal:
+  it is not asked again.
 * **Seasons.** The API's ``seasonId`` is the START year (2026 = 2026-27); the public ``season``
   argument is the END year (2026 = 2025-26), mapped by :func:`season_id` (``season - 1``) before the
   URL is built.
@@ -29,7 +29,7 @@ and swaps the host. Measured against the live API (2026-10-12):
     parses to zero rows, as every runtime answers a no-content status.
   * 404, a 400 ``"not a valid gameId"``, ``[]``, a page with no ``items``, an all-empty bracket: :class:`NoDataError`.
   * Any other 400 / 422: :class:`ValueError` (the request is wrong).
-  * 401 / 403 after one re-derive, any other non-2xx, an HTML or non-JSON body, an error envelope
+  * A refused secret after one re-derive, any other non-2xx, an HTML or non-JSON body, an error envelope
     (``{"status": "error", ...}`` or a bare string) and a truncated page: :class:`AssetFetchError`.
   * **Wrong scope** is an :class:`AssetFetchError`, never an empty frame: a game, club, player or
     season body whose id is not the one asked for, a ``/games`` or ``/standings`` row of another
@@ -54,7 +54,7 @@ from typing import Any, Dict, FrozenSet, Iterator, List, Mapping, Optional, Tupl
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse.basketball.basketball_runtime import NOREDIRECT_SESSION, SESSION
+from sportsdataverse.basketball.basketball_runtime import NOREDIRECT_SESSION, SESSION, _one_proxy
 from sportsdataverse.dl_utils import _RETRYABLE_STATUS, download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -79,8 +79,8 @@ REQUEST_KEY = "_request"
 REDACTED = "<redacted>"
 #: Retried by ``download()``: the package default minus 403 (here a refused secret, handled below).
 RETRY_STATUSES = frozenset(_RETRYABLE_STATUS) - {403}
-#: Statuses that mean "the derived secret was refused".
-_AUTH_FAILED = frozenset({401, 403})
+#: DBBL's words for a refused secret, with a 403 (BBL answers a 401).
+_BAD_KEY = "No valid api key"
 
 _KEY_RE = re.compile(r'"key":"([^"]+)"')
 _KEY_OK = re.compile(r"[A-Za-z0-9:_-]{32,256}")
@@ -195,6 +195,12 @@ def _swap_host(url: str, league: str) -> str:
     return HOSTS[league] + url[len(base) :] if url.startswith(base) else url
 
 
+def _secret_refused(resp: Any) -> bool:
+    """Whether the answer refuses the derived secret; any other 403 refuses the caller, and asking again cannot help."""
+    status = getattr(resp, "status_code", None)
+    return status == 401 or (status == 403 and _BAD_KEY in (getattr(resp, "text", "") or ""))
+
+
 def _send(url: str, params: Mapping[str, Any], **kwargs: Any) -> Any:
     """GET with the auth headers; one re-derive of the secret when the host refuses it. Returns the response."""
     kwargs.setdefault("retry_statuses", RETRY_STATUSES)
@@ -207,11 +213,11 @@ def _send(url: str, params: Mapping[str, Any], **kwargs: Any) -> Any:
                 session=NOREDIRECT_SESSION,
                 **kwargs,
             )
-        if getattr(resp, "status_code", None) not in _AUTH_FAILED:
+        if not _secret_refused(resp):
             return resp
     raise AssetFetchError(
         f"{_rt._where(url)} refused the derived x-api-secret (HTTP {resp.status_code}) after a re-derive: "
-        "the page key may have rotated, or the host blocks this address"
+        "the page's key is not the API's any more"
     )
 
 
@@ -336,6 +342,7 @@ def _stamp(body: Any, request: Mapping[str, Any]) -> Any:
     return body
 
 
+@_one_proxy
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     """GET a BBL / DBBL route as JSON: authenticate, refuse the empty / error / out-of-scope answers, stamp the request.

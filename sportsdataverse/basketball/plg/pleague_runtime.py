@@ -10,7 +10,7 @@ the play-by-play, JSON whose ``data`` is an HTML table). Measured against the li
   ``sportsdataverse[all]``). The shared ``basketball_runtime.SESSION`` is a ``requests`` session, so this runtime waits
   its turn itself: **every attempt, retries included, calls** ``_polite_wait`` (at least 1 s per host). 429 / 502 /
   503 / 504 are retried (three attempts, ``Retry-After`` honored on 429 / 503); 500 is **not** (the site answers 500
-  for an unknown id). ``robots.txt`` is only Cloudflare content-signal comment lines: no ``Crawl-delay``, nothing
+  for an unknown id), and neither is a bot-check page. ``SDV_PY_PROXY`` is used when set. ``robots.txt`` is only Cloudflare content-signal comment lines: no ``Crawl-delay``, nothing
   disallowed.
 * **Season key.** The site names seasons by slug (``"2024-25"``). The public key is the END year: ``season=2025`` ->
   ``2024-25``. The first season is 2020-21 (``season=2021``); earlier slugs redirect.
@@ -38,7 +38,7 @@ from typing import Any, Dict, Optional, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse.basketball.basketball_runtime import _polite_wait
+from sportsdataverse.basketball.basketball_runtime import _chrome_get, _polite_wait
 from sportsdataverse.basketball.plg import pleague_parsers as P
 from sportsdataverse.basketball.plg.pleague_preciser_parsers import has_secret
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -102,14 +102,7 @@ def _int_arg(value: Any, what: str) -> int:
 # ----------------------------------------------------------------------------- transport
 def _transport(url: str, params: Optional[Dict[str, Any]]) -> Any:
     """GET ``url`` with Chrome TLS (Cloudflare answers plain ``requests`` with a 403), redirects not followed."""
-    try:
-        from curl_cffi import requests as creq
-    except ImportError as exc:  # pragma: no cover - exercised only on the live path
-        raise ImportError(
-            "pleagueofficial.com sits behind Cloudflare and needs curl_cffi. Install with: pip install curl_cffi "
-            "or pip install sportsdataverse[all]"
-        ) from exc
-    return creq.get(url, params=params or None, impersonate="chrome", timeout=TIMEOUT, allow_redirects=False)
+    return _chrome_get(url, params=params or None, timeout=TIMEOUT, allow_redirects=False)
 
 
 def _retry_after(resp: Any) -> float:

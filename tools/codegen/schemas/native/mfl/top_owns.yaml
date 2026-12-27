@@ -1,0 +1,12 @@
+schema: mfl_top_owns
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: percent
+  type: numeric
+  description: ''

@@ -13,7 +13,7 @@ Player game logs.
 
 **Endpoint URL:** `GET https://stats.nba.com/stats/playergamelogs`
 
-**Valid URL:** [https://stats.nba.com/stats/playergamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=](https://stats.nba.com/stats/playergamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=)
+**Valid URL:** [https://stats.nba.com/stats/playergamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&ISTRound=](https://stats.nba.com/stats/playergamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=&ISTRound=)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -25,7 +25,7 @@ Player game logs.
 | `Location` | `location_nullable` |  |  | `Y` |  |
 | `MeasureType` | `measure_type_player_game_logs_nullable` |  |  | `Y` |  |
 | `Month` | `month_nullable` |  |  | `Y` |  |
-| `OppTeamID` | `oppteamid` |  |  | `Y` |  |
+| `OpponentTeamID` | `oppteamid` |  |  | `Y` |  |
 | `Outcome` | `outcome_nullable` |  |  | `Y` |  |
 | `PORound` | `po_round_nullable` |  |  | `Y` |  |
 | `PerMode` | `per_mode_simple_nullable` |  |  | `Y` |  |
@@ -38,6 +38,7 @@ Player game logs.
 | `TeamID` | `team_id_nullable` |  |  | `Y` |  |
 | `VsConference` | `vs_conference_nullable` |  |  | `Y` |  |
 | `VsDivision` | `vs_division_nullable` |  |  | `Y` |  |
+| `ISTRound` | `ist_round_nullable` |  |  | `Y` | NBA Cup games only, by round: ``Group``, ``East Group A`` to ``C``, ``West Group A`` to ``C``, ``Knockout`` or ``Championship``. Empty (the default) for every game. |
 
 ### Returns {#nba_stats_playergamelogs-returns}
 
@@ -338,6 +339,59 @@ Player index.
 
 ```python
 nba_stats_playerindex(league_id='00', season='2024-25')
+```
+
+## nba_stats_playernextngames
+
+Playernextngames.
+
+**Endpoint URL:** `GET https://stats.nba.com/stats/playernextngames`
+
+**Valid URL:** [https://stats.nba.com/stats/playernextngames?LeagueID=00&NumberOfGames=2147483647&PlayerID=1628378&Season=2026-27&SeasonType=Regular+Season](https://stats.nba.com/stats/playernextngames?LeagueID=00&NumberOfGames=2147483647&PlayerID=1628378&Season=2026-27&SeasonType=Regular+Season)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `LeagueID` | `league_id` |  |  | `Y` |  |
+| `NumberOfGames` | `number_of_games` |  |  | `Y` |  |
+| `PlayerID` | `player_id` |  |  | `Y` |  |
+| `Season` | `season_all` |  |  | `Y` | Season label, e.g. ``2026-27``. Defaults at call time to the season still to be played: the new one from August. A finished season answers no rows. |
+| `SeasonType` | `season_type_all_star` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
+
+### Returns {#nba_stats_playernextngames-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `game_date` | String | Scheduled date as text, e.g. 'DEC 27, 2026'. |
+| `home_team_id` | Int64 | Unique identifier for the home team. |
+| `visitor_team_id` | Int64 | Unique identifier for visitor team. |
+| `home_team_name` | String | Home team's city, without the nickname (e.g. 'Cleveland'). |
+| `visitor_team_name` | String | Visiting team's city, without the nickname (e.g. 'Washington'). |
+| `home_team_abbreviation` | String | Home team's three-letter tricode (e.g. 'LAL'). |
+| `visitor_team_abbreviation` | String | Abbreviation of the visiting team in the upcoming game. |
+| `home_team_nickname` | String | Home team's nickname (e.g. 'Lakers'). |
+| `visitor_team_nickname` | String | Nickname of the visiting team in the upcoming game. |
+| `game_time` | String | Game start time. |
+| `home_wl` | String | Home team's win-loss record at the time of the request, the same on every row of a team. |
+| `visitor_wl` | String | Visiting team's win-loss record at the time of the request, the same on every row of a team. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nba_stats_playernextngames-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
+
+### Example {#nba_stats_playernextngames-example}
+
+```python
+nba_stats_playernextngames(league_id='00', season_all='2026-27')
 ```
 
 ## nba_stats_playerprofilev2

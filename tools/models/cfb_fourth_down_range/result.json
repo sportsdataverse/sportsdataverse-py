@@ -1,0 +1,154 @@
+{
+  "files": {
+    "2014": "a57c3d3e95a92707a3e1e656aa339bc5c0ccd6f02f500c2d7a0bf855996426fb",
+    "2015": "6c520bb0436bd55b616f7746f947b08b59ddd33499e251d22089210bc836e6c5",
+    "2016": "30774b149c8a69b7c6d3ee3d396cec5223f0b8b7eb5608de5977f9404837bdcf",
+    "2017": "278cc9b4070bb37ac53df42a050a4a2fcd00ac5fb86ed2e2972b50132581b89b",
+    "2018": "99f3514a4b927a2efe9a98f140ef4292fe0accdfe0b0260cfe85209d79d619e5",
+    "2019": "c3e786c07bd557eb5f393c9cb1545efde9d7a0fdfc12864665cf45f4434d7a8b",
+    "2020": "73190ffd9d58a3fa7c496413eae4964c748b8030118bc52259b9d3dcf9fb1b8f",
+    "2021": "b1d2696dfead69a6e2c0c9b9141e6d8836cf2c9ab33cbe4cbdc8a01726473f2a",
+    "2022": "1a2ec88fe4c2917293bb91bffdaad47c87ce71bc69614acbf66e099f7481cc07",
+    "2023": "6acbbff468955b9d718c32b767a8e2b272935a0c3dda1f0d1a3283bf6d8710be",
+    "2024": "c39fdfda1ceffaed42ffbb95542bf551a1f06ffbc802ee6942cf753a3e34b08f",
+    "2025": "f0ea7e5b2257ca0bd219a2d5c86292421cfa1f44ed62819e14f5cd276e700405"
+  },
+  "choose": {
+    "season": 2025,
+    "inside_by_multiplier": {
+      "0.8": 0.6841,
+      "0.9": 0.7338,
+      "1.0": 0.782,
+      "1.1": 0.8201,
+      "1.2": 0.8527,
+      "1.3": 0.8805,
+      "1.4": 0.9008,
+      "1.5": 0.9188,
+      "1.6": 0.9319,
+      "1.7": 0.9435,
+      "1.8": 0.9542,
+      "1.9": 0.9623,
+      "2.0": 0.9687
+    },
+    "multiplier": 1.0
+  },
+  "test": {
+    "season": 2024,
+    "pooled": {
+      "plays": 14076,
+      "inside": 0.7829,
+      "inside_small_lead": 0.7562,
+      "inside_middle_lead": 0.8086,
+      "inside_large_lead": 0.7839,
+      "inside_quarters_1_to_3": 0.7925,
+      "inside_quarter_4": 0.7574,
+      "clear": 0.448,
+      "agree_when_clear": 0.8739,
+      "agree_when_not_clear": 0.6139,
+      "agree": 0.7304
+    },
+    "by_split": [
+      {
+        "plays": 4692,
+        "inside": 0.8003,
+        "inside_small_lead": 0.8082,
+        "inside_middle_lead": 0.8165,
+        "inside_large_lead": 0.7762,
+        "inside_quarters_1_to_3": 0.8019,
+        "inside_quarter_4": 0.7959,
+        "clear": 0.4488,
+        "agree_when_clear": 0.8675,
+        "agree_when_not_clear": 0.6261,
+        "agree": 0.7344
+      },
+      {
+        "plays": 4692,
+        "inside": 0.7621,
+        "inside_small_lead": 0.7008,
+        "inside_middle_lead": 0.7941,
+        "inside_large_lead": 0.7916,
+        "inside_quarters_1_to_3": 0.7656,
+        "inside_quarter_4": 0.7529,
+        "clear": 0.4604,
+        "agree_when_clear": 0.8727,
+        "agree_when_not_clear": 0.6027,
+        "agree": 0.727
+      },
+      {
+        "plays": 4692,
+        "inside": 0.7862,
+        "inside_small_lead": 0.759,
+        "inside_middle_lead": 0.8165,
+        "inside_large_lead": 0.7832,
+        "inside_quarters_1_to_3": 0.8098,
+        "inside_quarter_4": 0.7232,
+        "clear": 0.4348,
+        "agree_when_clear": 0.8819,
+        "agree_when_not_clear": 0.6127,
+        "agree": 0.7298
+      }
+    ],
+    "rule": {
+      "holds_what_it_says": true,
+      "holds_in_each_part": true,
+      "clear_means_clear": false,
+      "pass": false
+    }
+  },
+  "test_with_multiplier_1": {
+    "plays": 14076,
+    "inside": 0.7829,
+    "inside_small_lead": 0.7562,
+    "inside_middle_lead": 0.8086,
+    "inside_large_lead": 0.7839,
+    "inside_quarters_1_to_3": 0.7925,
+    "inside_quarter_4": 0.7574,
+    "clear": 0.448,
+    "agree_when_clear": 0.8739,
+    "agree_when_not_clear": 0.6139,
+    "agree": 0.7304
+  },
+  "fitted_on_all_games": {
+    "plays": 4692,
+    "clear": 0.5192,
+    "median_half_width": 0.0082,
+    "by_lead": [
+      {
+        "from": 0,
+        "to": 0.005,
+        "share_of_plays": 0.4531,
+        "clear": 0.2629
+      },
+      {
+        "from": 0.005,
+        "to": 0.01,
+        "share_of_plays": 0.1556,
+        "clear": 0.3589
+      },
+      {
+        "from": 0.01,
+        "to": 0.02,
+        "share_of_plays": 0.1726,
+        "clear": 0.7481
+      },
+      {
+        "from": 0.02,
+        "to": 0.03,
+        "share_of_plays": 0.0974,
+        "clear": 0.9694
+      },
+      {
+        "from": 0.03,
+        "to": 0.05,
+        "share_of_plays": 0.0833,
+        "clear": 0.9923
+      },
+      {
+        "from": 0.05,
+        "to": 1.01,
+        "share_of_plays": 0.0379,
+        "clear": 1.0
+      }
+    ]
+  }
+}

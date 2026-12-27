@@ -1,0 +1,19 @@
+schema: cfb_committee_rankings
+kind: dataframe
+hand_authored: true
+columns:
+- name: sim
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: rank
+  type: integer
+  description: ''
+- name: score
+  type: double
+  description: ''
+- name: wins_above
+  type: double
+  description: ''

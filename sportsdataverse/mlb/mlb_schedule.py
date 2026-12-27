@@ -49,7 +49,7 @@ def espn_mlb_schedule(
 
             espn_mlb_schedule(dates=20240328, return_as_pandas=True).head()
     """
-    url = "http://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard"
+    url = "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard"
     params: dict[str, int | str] = {"limit": limit}
     if dates is not None:
         params["dates"] = dates

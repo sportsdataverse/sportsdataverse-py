@@ -12,7 +12,8 @@ play-by-play into expected points and win probability, a validator that checks a
 processed game against invariant rules, a win-expectancy benchmarking harness, and
 a set of season analytics built on the released play-by-play. Every bundled model and
 fitted constant names the script that produced it on the
-[Model lineage](../architecture/model-lineage.md) page.
+[Model lineage](../architecture/model-lineage.md) page. The [model write-ups](./models/index.md) say how some of the
+basketball, baseball, hockey and soccer models were tested, and what they can't do.
 
 ## NFL expected points and win probability
 
@@ -132,8 +133,9 @@ print(spread_to_prob(7.0, sigma=13.45))   # a 7-point home favorite
 
 ## Season analytics on the released play-by-play
 
-Six modules turn released play-by-play, shots and box scores into season-level tables. The ones that
-read play-by-play or shots declare the columns they read as a constant, so you can load only those.
+Six modules turn released play-by-play, shots and box scores into season-level tables, and a seventh reads a
+fantasy league's weekly scores. The ones that read play-by-play or shots declare the columns they read as a
+constant, so you can load only those.
 
 | Module | Function | What it returns |
 |---|---|---|
@@ -143,6 +145,7 @@ read play-by-play or shots declare the columns they read as a constant, so you c
 | `basketball_percentiles` | `basketball_team_games`, `basketball_percentiles` | The 1st to 99th percentile of 24 team-game rates for an NBA, WNBA or college season |
 | `defense_vs_position` | `defense_vs_position` | EPA per play, success and explosive rates each defense allowed to QBs, RBs, WRs and TEs |
 | `chain_maps` | `nba_chain_steps`, `ncaa_basketball_chain_steps`, `football_chain_steps`, `nhl_chain_steps`, `mlb_inning_chain_steps`, `mlb_count_chain_steps`, then `chain_transitions`, `chain_starts`, `chain_game_check` | How a possession, drive, stretch between whistles, half-inning or at-bat moves from state to state, how often, and what each state is worth |
+| `fantasy_luck` | `espn_fantasy_season` or `sleeper_fantasy_season`, then `fantasy_luck`, `fantasy_playoff_odds` | Expected wins, luck and playoff odds for every team in a public head-to-head points fantasy league |
 
 The football functions take CFB or NFL; `shot_events` / `shot_attempts` take NBA or
 WNBA stats shots. For college basketball, `college_shot_events` takes ESPN shots, whose

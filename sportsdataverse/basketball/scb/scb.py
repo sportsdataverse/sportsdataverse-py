@@ -919,6 +919,7 @@ def scb_seasons(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -987,6 +988,7 @@ def scb_season_players(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1059,6 +1061,7 @@ def scb_season_teams(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1129,6 +1132,7 @@ def scb_playoff_series(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1201,6 +1205,7 @@ def scb_playoff_games(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1273,6 +1278,7 @@ def scb_player_statistics(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1352,6 +1358,7 @@ def scb_team_statistics(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1437,6 +1444,7 @@ def scb_games(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1513,6 +1521,7 @@ def scb_games_recent(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1582,6 +1591,7 @@ def scb_game(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1650,6 +1660,7 @@ def scb_game_players(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1718,6 +1729,7 @@ def scb_game_teams(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1786,6 +1798,7 @@ def scb_game_actions(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1856,6 +1869,7 @@ def scb_standings(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1926,6 +1940,7 @@ def scb_season_player(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -1994,6 +2009,7 @@ def scb_team(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -2062,6 +2078,7 @@ def scb_team_seasons(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -2128,6 +2145,7 @@ def scb_referees(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -2191,6 +2209,7 @@ def scb_transfers(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -2251,6 +2270,7 @@ def scb_transfers_teams(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -2313,6 +2333,7 @@ def scb_team_rosters(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -2377,6 +2398,7 @@ def scb_records_per_game(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.
@@ -2447,6 +2469,7 @@ def scb_records_season_averages(
         .. _wehoop: https://wehoop.sportsdataverse.org
 
     Notes:
+        * Players on plays: from 2017-18 to 2022-23 the API names a player only on made shots and their assists (about one play in five). Misses, rebounds, fouls, turnovers, steals, blocks and substitutions carry the team alone. Use the box score for player totals in those seasons.
         * Unofficial use of a public source: these wrappers read the front-end API of the German Bundesliga sites (easycredit-bbl.de, toyota-dbbl.de), run by SCB; payloads are not redistributed as release assets.
         * Legal notice: the BBL Impressum forbids storing BBL content (`Inhalte`) in an information system without BBL's written permission. That is a copyright term, not a robots rule (the API host has no robots.txt). The owner reviewed it and accepted the intake (2026-10-12 ruling); keep requests slow (the runtime waits at least 1 s per host) and raise any published data release with the owner. The DBBL host is the same operator and API; its site notice was not separately reviewed.
         * Both hosts need two headers: a constant `x-api-key` and an `x-api-secret` that rotates. The runtime derives the secret on first use from the key embedded in an easycredit-bbl.de page (reversed, `:` turned into `-`) and never logs or returns it. The derivation was reverse-engineered from observed requests and responses and has not been checked against the site's own front-end code; if the site changes how it signs requests, every call fails with AssetFetchError.

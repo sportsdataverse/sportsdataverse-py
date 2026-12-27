@@ -1,0 +1,1 @@
+- **CFB:** Report exact, ambiguous and absent evidence for jersey-only passers in offline replay. (#2064)

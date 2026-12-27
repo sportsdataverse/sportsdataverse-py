@@ -30,7 +30,14 @@ import polars as pl
 from bs4 import BeautifulSoup
 
 from sportsdataverse._codegen_runtime import _as_pandas
-from sportsdataverse.scrape.ncaa._box_html import _cells, _cid, _finish, _int, _rows  # B-L28: one body each
+from sportsdataverse.scrape.ncaa._box_html import (  # B-L28: one body each
+    _cells,
+    _cid,
+    _finish,
+    _int,
+    _player_stats_frames,
+    _rows,
+)
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -47,7 +54,6 @@ __all__ = [
 # a period sub-row inside team_stats: "1st Inning" / "Extra Innings" / "App" is a
 # stat, so only genuine inning/quarter labels count as period rows.
 _PERIOD_RE = re.compile(r"^(?:\d+(?:st|nd|rd|th)\s+(?:Inning|Quarter)|OT\s*\d*|Extra\s+Innings)$", re.I)
-_COMPETITOR_ID_RE = re.compile(r"competitor_(\d+)_year_stat_category_(\d+)_data_table")
 
 
 def _snake(c: str) -> str:
@@ -226,41 +232,13 @@ def parse_college_baseball_ncaa_player_stats(
 
     Returns a ``dict`` keyed by ``"batting"`` / ``"pitching"`` / ``"fielding"`` ->
     a frame of that category's player rows across both teams. Each frame carries
-    ``contest_id``, ``team_id``, ``number``, ``name``, ``position`` + the category's
-    stat columns (snake-cased). Empty input -> ``{}``.
+    ``contest_id``, ``team_id``, ``team``, ``player_id``, ``number``, ``name``, ``position`` + the category's
+    stat columns (snake-cased). ``team_id`` and ``player_id`` are the season's stats.ncaa.org ids, the ones the
+    schedule and roster pages use; both are null where the page links to none (an opponent outside the NCAA,
+    named in ``team`` only; a team's own totals row). Empty input -> ``{}``.
     """
     soup = BeautifulSoup(html or "", "html.parser")
-    cid = _cid(contest_id)
-    buckets: "dict[str, list[dict]]" = {}
-    for t in soup.find_all("table"):
-        m = _COMPETITOR_ID_RE.match(t.get("id") or "")
-        if not m:
-            continue
-        team_id = m.group(1)
-        trs = t.find_all("tr")
-        if len(trs) < 2:
-            continue
-        header = _cells(trs[0])
-        cat = _player_category(header)
-        stat_cols = [_snake(c) for c in header[3:]]
-        for r in _rows(t)[1:]:
-            if len(r) < 3 or not any(r):
-                continue
-            row = {
-                "contest_id": cid,
-                "team_id": team_id,
-                "number": r[0] or None,
-                "name": r[1] or None,
-                "position": r[2] or None,
-            }
-            for col, val in zip(stat_cols, r[3:]):
-                row[col] = val or None
-            buckets.setdefault(cat, []).append(row)
-    out: "dict" = {}
-    for cat, rows in buckets.items():
-        df = pl.DataFrame(rows, infer_schema_length=None)
-        out[cat] = _as_pandas(df) if return_as_pandas else df
-    return out
+    return _player_stats_frames(soup, _cid(contest_id), _player_category, _snake, return_as_pandas)
 
 
 # --- situational stats (batting / pitching splits) ------------------------

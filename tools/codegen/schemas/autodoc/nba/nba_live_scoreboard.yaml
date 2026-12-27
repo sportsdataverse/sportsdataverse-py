@@ -1,0 +1,210 @@
+schema: nba_live_scoreboard
+kind: frames
+hand_authored: true
+description: A dict of two DataFrames, the day's games and their line score by period; core columns first, then any column a real capture adds.
+frames:
+- section: games
+  columns:
+  - name: game_id
+    type: character
+    description: ''
+  - name: game_date
+    type: character
+    description: ''
+  - name: game_code
+    type: character
+    description: ''
+  - name: game_status
+    type: integer
+    description: ''
+  - name: game_status_text
+    type: character
+    description: ''
+  - name: period
+    type: integer
+    description: ''
+  - name: game_clock
+    type: character
+    description: ''
+  - name: game_time_utc
+    type: character
+    description: ''
+  - name: game_et
+    type: character
+    description: ''
+  - name: regulation_periods
+    type: integer
+    description: ''
+  - name: if_necessary
+    type: logical
+    description: ''
+  - name: series_game_number
+    type: character
+    description: ''
+  - name: game_label
+    type: character
+    description: ''
+  - name: game_sub_label
+    type: character
+    description: ''
+  - name: series_text
+    type: character
+    description: ''
+  - name: series_conference
+    type: character
+    description: ''
+  - name: po_round_desc
+    type: character
+    description: ''
+  - name: game_subtype
+    type: character
+    description: ''
+  - name: is_neutral
+    type: logical
+    description: ''
+  - name: home_team_id
+    type: integer
+    description: ''
+  - name: home_team_name
+    type: character
+    description: ''
+  - name: home_team_city
+    type: character
+    description: ''
+  - name: home_team_tricode
+    type: character
+    description: ''
+  - name: home_wins
+    type: integer
+    description: ''
+  - name: home_losses
+    type: integer
+    description: ''
+  - name: home_score
+    type: integer
+    description: ''
+  - name: home_seed
+    type: integer
+    description: ''
+  - name: home_in_bonus
+    type: character
+    description: ''
+  - name: home_timeouts_remaining
+    type: integer
+    description: ''
+  - name: away_team_id
+    type: integer
+    description: ''
+  - name: away_team_name
+    type: character
+    description: ''
+  - name: away_team_city
+    type: character
+    description: ''
+  - name: away_team_tricode
+    type: character
+    description: ''
+  - name: away_wins
+    type: integer
+    description: ''
+  - name: away_losses
+    type: integer
+    description: ''
+  - name: away_score
+    type: integer
+    description: ''
+  - name: away_seed
+    type: integer
+    description: ''
+  - name: away_in_bonus
+    type: character
+    description: ''
+  - name: away_timeouts_remaining
+    type: integer
+    description: ''
+  - name: home_leader_person_id
+    type: integer
+    description: ''
+  - name: home_leader_name
+    type: character
+    description: ''
+  - name: home_leader_jersey_num
+    type: character
+    description: ''
+  - name: home_leader_position
+    type: character
+    description: ''
+  - name: home_leader_team_tricode
+    type: character
+    description: ''
+  - name: home_leader_player_slug
+    type: character
+    description: ''
+  - name: home_leader_points
+    type: integer
+    description: ''
+  - name: home_leader_rebounds
+    type: integer
+    description: ''
+  - name: home_leader_assists
+    type: integer
+    description: ''
+  - name: away_leader_person_id
+    type: integer
+    description: ''
+  - name: away_leader_name
+    type: character
+    description: ''
+  - name: away_leader_jersey_num
+    type: character
+    description: ''
+  - name: away_leader_position
+    type: character
+    description: ''
+  - name: away_leader_team_tricode
+    type: character
+    description: ''
+  - name: away_leader_player_slug
+    type: character
+    description: ''
+  - name: away_leader_points
+    type: integer
+    description: ''
+  - name: away_leader_rebounds
+    type: integer
+    description: ''
+  - name: away_leader_assists
+    type: integer
+    description: ''
+  - name: pb_odds_team
+    type: character
+    description: ''
+  - name: pb_odds_odds
+    type: double
+    description: ''
+  - name: pb_odds_suspended
+    type: integer
+    description: ''
+- section: periods
+  columns:
+  - name: game_id
+    type: character
+    description: ''
+  - name: team_id
+    type: integer
+    description: ''
+  - name: team_tricode
+    type: character
+    description: ''
+  - name: home_away
+    type: character
+    description: ''
+  - name: period
+    type: integer
+    description: ''
+  - name: period_type
+    type: character
+    description: ''
+  - name: score
+    type: integer
+    description: ''

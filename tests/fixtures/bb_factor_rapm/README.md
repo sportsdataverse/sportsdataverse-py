@@ -9,6 +9,7 @@
   - [Each part's own RidgeCV penalty](#each-parts-own-ridgecv-penalty)
   - [Year over year](#year-over-year)
   - [Standard errors (WNBA 2025, on the fixture)](#standard-errors-wnba-2025-on-the-fixture)
+  - [The transition split](#the-transition-split)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -23,6 +24,7 @@ level 19). Nothing is synthetic or edited: no row is dropped and columns are onl
 | `wnba_possessions_{2024,2025}.parquet` | 41,429 / 48,401 | `wnba_stats_possessions/wnba_possessions_{2024,2025}` | Every possession of the season, every season type. Cols: `game_id, season, off_player_1..5, def_player_1..5, points, fg2a, fg2m, fg3a, fg3m, fta, oreb, tov`. |
 | `wnba_schedule_{2024,2025}.parquet` | 262 / 310 | `wnba_stats_schedules/wnba_schedule_{2024,2025}` | Every game. Cols: `game_id, season, season_type` (regular-season 240 / 286, playoffs 22 / 24). |
 | `wnba_player_impact_2024_2025.parquet` | 338 | `wnba_player_impact/wnba_player_impact_{2024,2025}` | The `Regular Season` rows of both seasons, the oracle (157 and 181 players). Cols: `season, player_id, o_rapm, d_rapm, rapm, off_poss, def_poss`. |
+| `wnba_possessions_flagged_2025.parquet` | 48,405 | `wnba_stats_possessions/wnba_possessions_2025` | Downloaded 2026-12-25, for the transition split: the columns above plus `is_transition`. A later build of the same season, so it has 4 more possessions; the file above stays because the published ratings it is compared with were fit on it. |
 
 Season naming: the WNBA season is its calendar year.
 
@@ -97,3 +99,34 @@ refits at the season's penalty, done once from these files, 400 s, not a test) g
 SEs a median 1.03 times the sandwich's (1.01 to 1.07) for the 133 players over 1,000 possessions.
 Their median `o_rapm_se` is 1.08 and `rapm_se` 1.54 per 100, against a spread (sd) across them of
 1.55 (`o_rapm`) and 2.28 (`rapm`): single-season RAPM ranks are noisy, and the components more so.
+
+## The transition split
+
+`o_rapm` / `d_rapm` split a second way, by the possessions table's `is_transition`: how often (`trans_freq`), scoring
+in transition (`trans_pts`) and scoring the rest of the time (`nontrans_pts`). Measured 2026-12-25 on the possessions
+releases by `tools/models/factor_rapm/factor_rapm_evidence.py --transition`: ten regular seasons per league, 2017 to
+2026 by end year. In all 20 the three parts add up to the total within 1.0e-11.
+
+Points per possession in transition / on the rest: NBA 1.338 to 1.431 / 1.037 to 1.102, WNBA 1.275 to 1.359 / 0.951 to
+1.041.
+
+Mean Spearman between consecutive seasons, weighted by pairs over the nine season pairs, with the range in brackets
+(NBA 2,591 pairs over 2,000 possessions, WNBA 747 over 1,000). The four factors are there to compare:
+
+| Part | NBA offense | NBA defense | WNBA offense | WNBA defense |
+|---|---:|---:|---:|---:|
+| Total | 0.315 | 0.283 | 0.345 | 0.212 |
+| Shooting | 0.294 | 0.170 | 0.286 | 0.071 |
+| Turnovers | 0.342 | 0.396 | 0.289 | 0.300 |
+| Rebounding | 0.372 | 0.205 | 0.333 | 0.165 |
+| Free throws | 0.343 | 0.237 | 0.328 | 0.250 |
+| **How often in transition** | 0.397 (0.32 to 0.49) | 0.263 (0.13 to 0.38) | 0.309 (0.01 to 0.45) | 0.254 (0.14 to 0.36) |
+| **Scoring in transition** | 0.118 (0.01 to 0.19) | 0.081 (0.00 to 0.15) | 0.154 (-0.02 to 0.44) | 0.031 (-0.13 to 0.21) |
+| **Scoring the rest of the time** | 0.290 | 0.232 | 0.279 | 0.216 |
+
+How often repeats about as well as a factor. Scoring in transition hardly repeats at all: its spread across NBA players
+is 0.48 per 100 on offense against a median standard error of 0.43, so it is close to noise in one season.
+
+A two-way split (points against the average possession, in transition and on the rest) was tried first and dropped: its
+transition half mixes how often with how well and repeats at 0.00 / 0.12 in the NBA and 0.02 / 0.25 in the WNBA
+(offense / defense).

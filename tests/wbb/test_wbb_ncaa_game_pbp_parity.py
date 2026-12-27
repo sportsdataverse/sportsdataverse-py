@@ -61,7 +61,16 @@ def _parse(game_id: str) -> pl.DataFrame:
     technical/flagrant possession rules (BUG-3), which the R oracle lacks."""
     html = (HTML_DIR / f"pbp_{game_id}.html").read_text(encoding="utf-8")
     return parse_ncaa_bb_game_pbp(
-        html, game_id, period_model=WBB_PERIOD_MODEL, fix_technicals=False, event_lineups=False, fix_transition=False
+        html,
+        game_id,
+        period_model=WBB_PERIOD_MODEL,
+        fix_technicals=False,
+        event_lineups=False,
+        fix_transition=False,
+        fix_assists=False,
+        fix_ft_trips=False,
+        fix_own_goals=False,
+        fix_score_order=False,
     )
 
 

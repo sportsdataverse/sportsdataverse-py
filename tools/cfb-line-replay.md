@@ -33,3 +33,67 @@ python -m tools.compare_cfb_lines "$CFB/betting/json" --summaries "$CFB/json/raw
 ```
 
 The offline regression fixture projects the betting fields of game 400869222 and compresses its unchanged raw summary. Both runs inject explicit inputs and disable participant fetching.
+
+**Staging the provenance check.** The 2026-12-24 rehearsal used sdv-py
+`3984a1be3f6f` on the import path of cfbfastR-cfb-raw `69ba13550106`
+and cfbfastR-cfb-data `124782b99736`. Their checked-in locks still point
+to `601239e35468` and `caa538d429fb` respectively. The processor read the archived
+`betting.odds_full` from the latter's `final_401628455.json` in place of
+its network call. The raw producer's `capture_betting`, the data producer's
+Python and R reshapers and the Python loader agreed on the ESPN BET close,
+home −48.5 and total 55.5. The test JSON retains each provider, endpoint
+reference and quote fields used in selection. The 911 rows in
+`tests/cfb/betting_2023.parquet` are the unmodified public
+`espn_cfb_betting` release. Both concatenation orders leave the legacy
+rows unlabelled.
+
+The processor request and the later `odds_full` request are separate. The
+historical exercise proves the selection on those bytes only. None of
+the 5,040 core outputs in the 23,024 raw files supplied a capture timestamp.
+The updated archive still yields the same 590 changed game IDs. Do not
+use commit time, a kickoff date, or the later request as a substitute for
+a timestamp on the exact response used to select the line.
+
+For a production candidate run
+`python -m tools.validation.cfb_betting_release 2024 2025 2026 --directory STAGED --captures DATED`.
+Each staged core game needs a trusted `DATED/GAME_ID.json` containing
+`response` (the complete ESPN core response used for that selection),
+`observed_at` (when the response was received), and `kickoff` (from the
+schedule). Both times must include UTC offsets. The check compares the
+game and book references, spread, total, favorite, availability and
+quote period, then requires observation strictly before kickoff. The
+capture collector and schedule remain trust inputs. Without
+`--captures` the command only verifies release columns and labels.
+
+On 26 December 2026 UTC, the line selections at raw revision
+`79d8134d4581` matched the frozen replay for all 590 changed games. Of the 27 without scores, 22 lacked drives, three
+were postponed and two were canceled. Use
+`python -m tools.validation.cfb_opening_review REPLAY.jsonl`
+to see those IDs separately. Each other game contributes exactly its
+first paired play. The source names describe the newly selected line.
+These comparisons measure the effect of changing selection on the
+observed games, without controlling for differences between books.
+
+| Source | Quote | Games | Old Brier | Replay Brier |
+| --- | --- | ---: | ---: | ---: |
+| 5Dimes.eu | current | 1 | 0.261843 | 0.261843 |
+| Caesars Sportsbook | current | 12 | 0.095700 | 0.091055 |
+| DraftKings | close | 10 | 0.158229 | 0.163929 |
+| DraftKings | current | 285 | 0.073878 | 0.074653 |
+| ESPN BET | close | 114 | 0.170439 | 0.168272 |
+| Westgate | current | 98 | 0.054976 | 0.055061 |
+| Eligible controls | all | 520 | 0.093972 | 0.093940 |
+| No eligible book | absent | 43 | 0.057390 | 0.223798 |
+
+Use `python -m tools.validation.cfb_opening_review REPLAY.jsonl --captures DATED`
+to audit the 43 missing prices. The command lists missing and invalid
+receipts and exits nonzero if any remain. A dated candidate still needs
+independent schedule verification and a separate replay. This audit
+leaves the original 590 games and their scores unchanged.
+
+None of those 43 historical files had a dated receipt. Keep rollout on
+hold. For future games use the raw producer's pregame quote collector
+before kickoff and verify the full response as described above.
+The 25 December 06:54 UTC receipt for 401874417 matched its schedule,
+pre-kickoff timing and processor selection (DraftKings current, home
+−2.5, total 42.5). It contributes no evidence for the historical 43.

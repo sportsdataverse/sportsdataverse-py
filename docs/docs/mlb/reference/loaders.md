@@ -52,9 +52,79 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_ncaa_baseball_team_group_seasons` | [ncaa_baseball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_groups) | — |
 | `load_mlb_team_aliases` | [mlb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_groups) | — |
 | `load_mlb_park_dimensions` | [mlb_parks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_parks) | — |
+| `load_mlb_park_outlines` | [mlb_parks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_parks) | — |
 | `load_mlb_depth_charts` | [espn_mlb_depthcharts](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_depthcharts) | — |
 | `load_ncaa_softball_espn_team_crosswalk` | [ncaa_softball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_crosswalk) | — |
 | `load_ncaa_softball_espn_schools` | [ncaa_softball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_crosswalk) | — |
+| `load_mlb_lahman_people` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_teams` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_teams_franchises` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_teams_half` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_parks` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_home_games` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_batting` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_pitching` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_fielding` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_fielding_of` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_fielding_of_split` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_appearances` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_managers` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_managers_half` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_batting_post` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_pitching_post` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_fielding_post` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_series_post` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_all_star` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_awards_players` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_awards_managers` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_awards_share_players` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_awards_share_managers` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_hall_of_fame` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_college_playing` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_schools` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_mlb_lahman_salaries` | [mlb_lahman](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_lahman) | — |
+| `load_ncaa_softball_groups` | [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) | — |
+| `load_ncaa_softball_group_seasons` | [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) | — |
+| `load_ncaa_softball_group_aliases` | [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) | — |
+| `load_ncaa_softball_team_group_seasons` | [ncaa_softball_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_softball_groups) | — |
+| `load_mlb_coaches` | [espn_mlb_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_coaches) | — |
+| `load_mlb_futures` | [espn_mlb_futures](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_futures) | — |
+| `load_mlb_injuries` | [espn_mlb_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_injuries) | — |
+| `load_mlb_transactions` | [espn_mlb_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_transactions) | — |
+| `load_ncaa_baseball_espn_team_crosswalk` | [ncaa_baseball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_crosswalk) | — |
+| `load_ncaa_baseball_espn_schools` | [ncaa_baseball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_crosswalk) | — |
+
+## Lahman
+
+| Function | Summary |
+|---|---|
+| [load_mlb_lahman_people](loaders/lahman.md#load_mlb_lahman_people) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/people.parquet` |
+| [load_mlb_lahman_teams](loaders/lahman.md#load_mlb_lahman_teams) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/teams.parquet` |
+| [load_mlb_lahman_teams_franchises](loaders/lahman.md#load_mlb_lahman_teams_franchises) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/teams_franchises.parquet` |
+| [load_mlb_lahman_teams_half](loaders/lahman.md#load_mlb_lahman_teams_half) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/teams_half.parquet` |
+| [load_mlb_lahman_parks](loaders/lahman.md#load_mlb_lahman_parks) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/parks.parquet` |
+| [load_mlb_lahman_home_games](loaders/lahman.md#load_mlb_lahman_home_games) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/home_games.parquet` |
+| [load_mlb_lahman_batting](loaders/lahman.md#load_mlb_lahman_batting) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/batting.parquet` |
+| [load_mlb_lahman_pitching](loaders/lahman.md#load_mlb_lahman_pitching) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/pitching.parquet` |
+| [load_mlb_lahman_fielding](loaders/lahman.md#load_mlb_lahman_fielding) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding.parquet` |
+| [load_mlb_lahman_fielding_of](loaders/lahman.md#load_mlb_lahman_fielding_of) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding_of.parquet` |
+| [load_mlb_lahman_fielding_of_split](loaders/lahman.md#load_mlb_lahman_fielding_of_split) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding_of_split.parquet` |
+| [load_mlb_lahman_appearances](loaders/lahman.md#load_mlb_lahman_appearances) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/appearances.parquet` |
+| [load_mlb_lahman_managers](loaders/lahman.md#load_mlb_lahman_managers) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/managers.parquet` |
+| [load_mlb_lahman_managers_half](loaders/lahman.md#load_mlb_lahman_managers_half) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/managers_half.parquet` |
+| [load_mlb_lahman_batting_post](loaders/lahman.md#load_mlb_lahman_batting_post) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/batting_post.parquet` |
+| [load_mlb_lahman_pitching_post](loaders/lahman.md#load_mlb_lahman_pitching_post) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/pitching_post.parquet` |
+| [load_mlb_lahman_fielding_post](loaders/lahman.md#load_mlb_lahman_fielding_post) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/fielding_post.parquet` |
+| [load_mlb_lahman_series_post](loaders/lahman.md#load_mlb_lahman_series_post) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/series_post.parquet` |
+| [load_mlb_lahman_all_star](loaders/lahman.md#load_mlb_lahman_all_star) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/all_star.parquet` |
+| [load_mlb_lahman_awards_players](loaders/lahman.md#load_mlb_lahman_awards_players) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_players.parquet` |
+| [load_mlb_lahman_awards_managers](loaders/lahman.md#load_mlb_lahman_awards_managers) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_managers.parquet` |
+| [load_mlb_lahman_awards_share_players](loaders/lahman.md#load_mlb_lahman_awards_share_players) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_share_players.parquet` |
+| [load_mlb_lahman_awards_share_managers](loaders/lahman.md#load_mlb_lahman_awards_share_managers) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/awards_share_managers.parquet` |
+| [load_mlb_lahman_hall_of_fame](loaders/lahman.md#load_mlb_lahman_hall_of_fame) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/hall_of_fame.parquet` |
+| [load_mlb_lahman_college_playing](loaders/lahman.md#load_mlb_lahman_college_playing) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/college_playing.parquet` |
+| [load_mlb_lahman_schools](loaders/lahman.md#load_mlb_lahman_schools) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/schools.parquet` |
+| [load_mlb_lahman_salaries](loaders/lahman.md#load_mlb_lahman_salaries) | Release: mlb_lahman · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_lahman/salaries.parquet` |
 
 ## NCAA (stats.ncaa.org)
 
@@ -76,6 +146,12 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_baseball_team_group_seasons](loaders/ncaa.md#load_ncaa_baseball_team_group_seasons) | Release: ncaa_baseball_groups · asset … |
 | [load_ncaa_softball_espn_team_crosswalk](loaders/ncaa.md#load_ncaa_softball_espn_team_crosswalk) | Release: ncaa_softball_crosswalk · asset … |
 | [load_ncaa_softball_espn_schools](loaders/ncaa.md#load_ncaa_softball_espn_schools) | Release: ncaa_softball_crosswalk · asset … |
+| [load_ncaa_softball_groups](loaders/ncaa.md#load_ncaa_softball_groups) | Release: ncaa_softball_groups · asset … |
+| [load_ncaa_softball_group_seasons](loaders/ncaa.md#load_ncaa_softball_group_seasons) | Release: ncaa_softball_groups · asset … |
+| [load_ncaa_softball_group_aliases](loaders/ncaa.md#load_ncaa_softball_group_aliases) | Release: ncaa_softball_groups · asset … |
+| [load_ncaa_softball_team_group_seasons](loaders/ncaa.md#load_ncaa_softball_team_group_seasons) | Release: ncaa_softball_groups · asset … |
+| [load_ncaa_baseball_espn_team_crosswalk](loaders/ncaa.md#load_ncaa_baseball_espn_team_crosswalk) | Release: ncaa_baseball_crosswalk · asset … |
+| [load_ncaa_baseball_espn_schools](loaders/ncaa.md#load_ncaa_baseball_espn_schools) | Release: ncaa_baseball_crosswalk · asset … |
 
 ## Other
 
@@ -106,4 +182,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_mlb_team_group_seasons](loaders/other.md#load_mlb_team_group_seasons) | Release: mlb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_groups/mlb_team_group_seasons_{season}.parquet` |
 | [load_mlb_team_aliases](loaders/other.md#load_mlb_team_aliases) | Release: mlb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_groups/mlb_team_aliases.parquet` |
 | [load_mlb_park_dimensions](loaders/other.md#load_mlb_park_dimensions) | Release: mlb_parks · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_parks/mlb_park_dimensions.parquet` |
+| [load_mlb_park_outlines](loaders/other.md#load_mlb_park_outlines) | Release: mlb_parks · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_parks/mlb_park_outlines.parquet` |
 | [load_mlb_depth_charts](loaders/other.md#load_mlb_depth_charts) | Release: espn_mlb_depthcharts · asset … |
+| [load_mlb_coaches](loaders/other.md#load_mlb_coaches) | Release: espn_mlb_coaches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_coaches/coaches_{season}.parquet` |
+| [load_mlb_futures](loaders/other.md#load_mlb_futures) | Release: espn_mlb_futures · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_futures/futures_{season}.parquet` |
+| [load_mlb_injuries](loaders/other-2.md#load_mlb_injuries) | Release: espn_mlb_injuries · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_injuries/injuries_{season}.parquet` |
+| [load_mlb_transactions](loaders/other-2.md#load_mlb_transactions) | Release: espn_mlb_transactions · asset … |

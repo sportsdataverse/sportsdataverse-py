@@ -427,6 +427,44 @@ def test_attach_possession_lineups(game_id: str) -> None:
         )
 
 
+#: Observed: shots, turnovers and rebounds by a player outside his possession's ten, of all of them. Taking the
+#: ten from each possession's first row gave 1, 6 and 4: the row was a substitution or timeout before the swap.
+OUTSIDE_THE_TEN = {"0022200001": (0, 253), "0022300001": (2, 276), "0022100001": (0, 306)}
+
+
+@pytest.mark.parametrize("game_id", GAMES)
+def test_possession_lineup_is_the_ten_on_the_floor_once_play_is_live(game_id: str) -> None:
+    home, _away = boxscore_home_away(_box(game_id))
+    oncourt, enh = _oncourt(game_id)
+    poss = attach_possession_lineups(build_possessions(enh), oncourt, enh, home_team_id=home)
+    ten = pl.concat_list(f"{s}_player_{i}" for s in ("off", "def") for i in range(1, 6)).alias("ten")
+    acts = enh.filter(
+        pl.col("event_type").is_in(["made_shot", "missed_shot", "turnover", "rebound"])
+        & pl.col("person_id").is_between(1, 1_609_999_999)  # team rows carry 0 or a team id
+    ).sort("order_index")
+    seen = acts.join_asof(
+        poss.select("start_order_index", "end_order_index", ten).sort("start_order_index"),
+        left_on="order_index",
+        right_on="start_order_index",
+    ).filter(pl.col("order_index") <= pl.col("end_order_index"))
+    outside = seen.filter(~pl.col("ten").list.contains(pl.col("person_id")))
+    assert (outside.height, seen.height) == OUTSIDE_THE_TEN[game_id]
+
+
+def test_possession_of_dead_rows_only_takes_its_first_row() -> None:
+    home, _away = boxscore_home_away(_box(GAMES[0]))
+    oncourt, enh = _oncourt(GAMES[0])
+    poss = build_possessions(enh)
+    dead = enh.with_columns(pl.lit("substitution").alias("event_type"))
+    got = attach_possession_lineups(poss, oncourt, dead, home_team_id=home)
+    want = poss.select(pl.col("start_order_index").alias("order_index")).join(
+        oncourt, on="order_index", how="left", maintain_order="left"
+    )
+    for r, w in zip(got.iter_rows(named=True), want.iter_rows(named=True)):
+        side = "home" if r["offense_team_id"] == home else "away"
+        assert [r[f"off_player_{i}"] for i in range(1, 6)] == [w[f"{side}_player_{i}"] for i in range(1, 6)]
+
+
 # ---------------------------------------------------------------------------
 # Task 4: offline monkeypatch tests for the public nba_possessions() fetcher
 # ---------------------------------------------------------------------------
@@ -975,47 +1013,36 @@ def test_start_type_ft_sandwich_technical_asymmetry():
     assert _possession_start_type(made, [made], cur_rows_to) == "OffTimeout"
 
 
-def test_forward_fill_ignores_legacy_zero_score_rows():
+def test_running_score_ignores_legacy_zero_score_rows():
     """Pre-2018 payloads report ``score_home``/``score_away`` as the literal
     string ``"0"`` on NON-scoring rows (rebounds, misses, substitutions); modern
-    ones carry the running total everywhere.
+    ones leave them blank.
 
-    ``"0"`` is truthy, so accepting any non-empty value reset the running score
-    to zero on those rows. Possession points are a score DIFFERENCE, so the
-    collapse produced possessions worth up to +/-140 points -- about 40% of
-    pre-2018 possessions -- and wrecked the RAPM fit built on them.
+    Reading ``"0"`` as a score reset the running score to zero on those rows.
+    Possession points are a score DIFFERENCE, so the collapse produced
+    possessions worth up to +/-140 points -- about 40% of pre-2018 possessions
+    -- and wrecked the RAPM fit built on them.
     """
-    from sportsdataverse.nba.nba_possessions import _forward_fill_scores
+    from sportsdataverse.nba.nba_possession_flags import _with_running_score
 
-    rows = [
-        {"score_home": "2", "score_away": "0"},  # made shot
-        {"score_home": "0", "score_away": "0"},  # legacy zero-fill on a rebound
-        {"score_home": "0", "score_away": "0"},  # legacy zero-fill on a miss
-        {"score_home": "4", "score_away": "0"},  # made shot
-        {"score_home": "0", "score_away": "0"},  # legacy zero-fill
-    ]
-    _forward_fill_scores(rows)
-    filled = [(r["_home"], r["_away"]) for r in rows]
-
-    # The score must never walk backwards -- that is the whole failure mode.
-    assert filled == [(2, 0), (2, 0), (2, 0), (4, 0), (4, 0)], filled
-    homes = [h for h, _ in filled]
-    assert homes == sorted(homes), f"running score decreased: {homes}"
+    rows = _with_running_score(
+        pl.DataFrame({"score_home": ["2", "0", "0", "4", "0"], "score_away": ["0"] * 5}).with_columns(
+            game_id=pl.lit("g")
+        )
+    )
+    assert rows.select("_home", "_away").rows() == [(2, 0), (2, 0), (2, 0), (4, 0), (4, 0)]
 
 
-def test_forward_fill_still_tracks_modern_running_scores():
-    """The modern dialect must be untouched: every row carries the running total
-    and each genuine increase is picked up."""
-    from sportsdataverse.nba.nba_possessions import _forward_fill_scores
+def test_running_score_tracks_modern_scores():
+    """Each genuine increase is picked up, blank rows carry the last score."""
+    from sportsdataverse.nba.nba_possession_flags import _with_running_score
 
-    rows = [
-        {"score_home": "0", "score_away": "0"},
-        {"score_home": "3", "score_away": "0"},
-        {"score_home": "3", "score_away": "2"},
-        {"score_home": "5", "score_away": "2"},
-    ]
-    _forward_fill_scores(rows)
-    assert [(r["_home"], r["_away"]) for r in rows] == [(0, 0), (3, 0), (3, 2), (5, 2)]
+    rows = _with_running_score(
+        pl.DataFrame({"score_home": ["0", "3", "", "3", "5"], "score_away": ["0", "0", "", "2", "2"]}).with_columns(
+            game_id=pl.lit("g")
+        )
+    )
+    assert rows.select("_home", "_away").rows() == [(0, 0), (3, 0), (3, 0), (3, 2), (5, 2)]
 
 
 LEGACY = FXROOT / "legacy_dialect"

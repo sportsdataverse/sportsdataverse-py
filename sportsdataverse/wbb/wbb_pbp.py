@@ -10,6 +10,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._espn_basketball_pbp import release_frame as _release_frame
+from sportsdataverse._espn_basketball_pbp import club_team_ids as _club_team_ids
 from sportsdataverse._espn_basketball_pbp import hoopr_coordinates as _hoopr_coordinates
 from sportsdataverse._espn_basketball_pbp import period_end_seconds as _period_end_seconds
 from sportsdataverse._espn_basketball_pbp import pickcenter_odds as _pickcenter_odds
@@ -54,15 +55,15 @@ def espn_wbb_pbp(
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release
-        (``load_wbb_pbp``) for that season, then the labeled actor roles
+        (``load_wbb_pbp``), the labeled actor roles
         (``{role}_player_id`` / ``{role}_player_name`` for the shooter, assist, block, steal,
         turnover, foul, rebound, sub in / out and jump-ball winner / loser / recoverer) and
-        ``shot_distance`` (feet), which the published releases predate; a pandas frame with
+        ``shot_distance`` (feet) among them, then any column the release lacks; a pandas frame with
         ``return_as_pandas=True``.
-        Zero rows, with the release's columns and the role columns, when ESPN has no play-by-play for the game
-        (``playByPlaySource == "none"``) or 10 or fewer plays (wehoop returns NULL).
+        Zero rows, with every column of the release, when ESPN has 10 or fewer plays for the game (wehoop
+        returns NULL), or marks it ``playByPlaySource == "none"`` and its plays do not reach the final score.
         With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
-        ``order_repair`` and ``order_source`` (String) after ``score_source`` (also on the zero-row frame).
+        ``order_repair`` and ``order_source`` (String) where the release has them (a zero-row frame always has them).
         A game with no betting line has null spread, home-favorite and home-team-spread
         values on every play and the spread-available flag False, never a default line.
 
@@ -112,7 +113,7 @@ def espn_wbb_pbp(
     pbp_txt: dict[str, _Any] = {"timeouts": {}}
     # summary endpoint for pickcenter array
     summary_url = (
-        f"http://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event={game_id}"
+        f"https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event={game_id}"
     )
     summary = _download_json(download, summary_url, **kwargs)
     incoming_keys_expected = [
@@ -199,7 +200,9 @@ def helper_wbb_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _A
     init = helper_wbb_pickcenter(pbp_txt)
     pbp_txt, init = helper_wbb_game_data(pbp_txt, init)
 
-    if pbp_txt.get("plays") and pbp_txt["header"]["competitions"][0].get("playByPlaySource") != "none":
+    # ESPN writes playByPlaySource "none" on some games it still sends plays for; keep them here, and
+    # helper_wbb_play_by_play leaves the game out when they do not reach the final score
+    if pbp_txt.get("plays"):
         pbp_txt = helper_wbb_pbp_features(game_id, pbp_txt, init)
     else:
         pbp_txt["plays"] = pl.DataFrame()
@@ -297,7 +300,7 @@ def helper_wbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: 
         pbp_txt["plays_mod"].append(p)
     pbp_txt["plays"] = pl.from_pandas(_json_normalize(pbp_txt, "plays_mod"))
     # hoopR / wehoop shot coordinates; ESPN's values kept as coordinate.{x,y}.raw (C-M20)
-    pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])
+    pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])
     # NCAA women's basketball played 2x20-minute halves through 2014-15 and
     # switched to 10-minute quarters in 2015-16 (ESPN season year 2016; OT is
     # 5:00 in both eras). Pre-2016 ESPN's period IS the half, so the

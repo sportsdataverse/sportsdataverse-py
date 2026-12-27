@@ -1,10 +1,10 @@
 ---
-title: "MLB — additional Python functions — Models and calculators: as_of–prop_over"
-sidebar_label: "Models and calculators: as_of–prop_over"
-sidebar_position: 10
-description: "MLB — additional Python functions — Models and calculators: as_of–prop_over — function reference in sdv-py, the SportsDataverse Python package."
+title: "MLB — additional Python functions — Models and calculators: as_of–pearson_corr"
+sidebar_label: "Models and calculators: as_of–pearson_corr"
+sidebar_position: 12
+description: "MLB — additional Python functions — Models and calculators: as_of–pearson_corr — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — Models and calculators: as_of–prop_over
+# MLB — additional Python functions — Models and calculators: as_of–pearson_corr
 
 ### as_of_split {#as_of_split}
 
@@ -169,20 +169,21 @@ Empirical, Laplace-smoothed home win-expectancy table.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `states` | `DataFrame` |  | Output of `pbp_base_out_states`. |
-| `results` | `DataFrame` |  | Game-level results with `game_id` (same dtype as `states`), `home_score`, `away_score`. |
+| `results` | `DataFrame` |  | Game-level results with `game_id` (same dtype as `states`), `home_score`, `away_score`. Optional `scheduled_innings`: 7 for most doubleheader games of 2020 and 2021; 9 where null or absent. |
 | `laplace` | `float` | `1.0` | Additive smoothing constant (default 1.0). |
 
 **Returns**
 
-one row per observed state bucket; a bucket no plate appearance reached has no row. `leverage_index` scores such a bucket with a logistic prior in `score_diff_bucket` (`0.5 + 0.5 * tanh(0.4 * score_diff_bucket)`), not null. | Column | Type | Description | |---|---|---| | inning_capped | Int64 | Inning, capped at 9 | | half | Utf8 | `"top"` or `"bottom"` | | base_state | Utf8 | 3-char base occupancy | | outs_start | Int64 | Outs before the play (0-2) | | score_diff_bucket | Int64 | home - away score, clipped to [-6, 6] | | home_win_exp | Float64 | Laplace-smoothed P(home wins \| state) | | n | Int64 | Plate appearances observed in this bucket |
+one row per observed state bucket; a bucket no plate appearance reached has no row. `leverage_index` scores such a bucket with a logistic prior in `score_diff_bucket` (`0.5 + 0.5 * tanh(0.4 * score_diff_bucket)`), not null. | Column | Type | Description | |---|---|---| | inning_capped | Int64 | Inning; 10 is every inning past `scheduled_innings` | | half | Utf8 | `"top"` or `"bottom"` | | base_state | Utf8 | 3-char base occupancy | | outs_start | Int64 | Outs before the play (0-2) | | score_diff_bucket | Int64 | home - away score, clipped to [-6, 6] | | scheduled_innings | Int64 | Innings the game was scheduled for: 9, or 7 | | home_win_exp | Float64 | Laplace-smoothed P(home wins \| state) | | n | Int64 | Plate appearances observed in this bucket |
 
 | col_name | type | description |
 |---|---|---|
-| `inning_capped` | Int64 | Inning number, capped at 9 (extra innings pooled with the 9th). |
+| `inning_capped` | Int64 | Inning number; 10 is every inning past the scheduled ones. |
 | `half` | String | Half-inning ("top" or "bottom"). |
 | `base_state` | String | 3-char base occupancy code. |
 | `outs_start` | Int64 | Outs before the play (0-2). |
 | `score_diff_bucket` | Int64 | home minus away score, clipped to [-6, 6]. |
+| `scheduled_innings` | Int64 | Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9. |
 | `home_win_exp` | Float64 | Laplace-smoothed empirical P(home team wins \| state bucket). |
 | `n` | Int64 | Plate appearances observed in this state bucket. |
 
@@ -262,7 +263,7 @@ rv_sb = event_run_value(pitches, ["stolen_base_2b", "stolen_base_3b"])
 
 ### leverage_index {#leverage_index}
 
-`leverage_index(states: 'pl.DataFrame', we_table: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`leverage_index(states: 'pl.DataFrame', we_table: 'pl.DataFrame', *, results: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
 
 Empirical (Tango) leverage index per base-out-score-inning state bucket.
 
@@ -280,28 +281,36 @@ if it lost, 0.5 for a game called tied), read from that PA's
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `states` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_run_expectancy.pbp_base_out_states`. |
-| `we_table` | `DataFrame` |  | Output of `build_we_table`. A single season's table is noisy to difference on low-swing states (the game's first PA moves WE by about 0.02); the published `mlb_leverage_index` tables pass one pooled across the 2015-2026 regular seasons, while the swings are still averaged over the season's own PAs. A bucket missing from this table is scored with the logistic prior `build_we_table` describes, not null. |
+| `we_table` | `DataFrame` |  | Output of `build_we_table`. A single season's table is noisy to difference on low-swing states (the game's first PA moves WE by about 0.02); the published `mlb_leverage_index` tables pass one pooled across the 2015-2026 regular seasons, while the swings are still averaged over the season's own PAs. A bucket missing from this table is scored with the logistic prior `build_we_table` describes, not null. A seven-inning game reads the cell of a nine-inning game with as many innings left. |
+| `results` | `Optional[DataFrame]` | `None` | The game-level results `build_we_table` took, for their `scheduled_innings`. Every game counts as nine innings without them. |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
 **Returns**
 
-one row per observed state bucket. | Column | Type | Description | |---|---|---| | inning_capped | Int64 | Inning, capped at 9 | | half | Utf8 | `"top"` or `"bottom"` | | base_state | Utf8 | 3-char base occupancy | | outs_start | Int64 | Outs before the play (0-2) | | score_diff_bucket | Int64 | home - away score, clipped to [-6, 6] | | leverage_index | Float64 | Mean \|delta WE\| from this state, normalized to a 1.0 league average |
+one row per observed state bucket. | Column | Type | Description | |---|---|---| | inning_capped | Int64 | Inning; 10 is every inning past `scheduled_innings` | | half | Utf8 | `"top"` or `"bottom"` | | base_state | Utf8 | 3-char base occupancy | | outs_start | Int64 | Outs before the play (0-2) | | score_diff_bucket | Int64 | home - away score, clipped to [-6, 6] | | scheduled_innings | Int64 | Innings the game was scheduled for: 9, or 7 | | leverage_index | Float64 | Mean \|delta WE\| from this state, normalized to a 1.0 league average |
 
 | col_name | type | description |
 |---|---|---|
-| `inning_capped` | Int64 | Inning of the state bucket, capped at 9 (extra innings share the ninth's bucket). |
+| `inning_capped` | Int64 | Inning of the state bucket; 10 is every inning past the scheduled ones. |
 | `half` | String | Half inning of the state bucket, top or bottom. |
 | `base_state` | String | Base occupancy of the state as three characters (first, second, third), e.g. 1_3 for runners on first and third. |
 | `outs_start` | Int64 | Outs before the play, 0-2. |
 | `score_diff_bucket` | Int64 | Home minus away score at the state, clipped to [-6, 6]. |
+| `scheduled_innings` | Int64 | Innings the game was scheduled for: 7 for most doubleheader games of 2020 and 2021, otherwise 9. |
 | `leverage_index` | Float64 | Leverage index quantifying the importance of the at-bat situation. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `we_table` lacks `scheduled_innings` (built before extra innings had their own cells), or holds seven-inning games and `results` is not given. |
 
 **Example**
 
 ```python
 from sportsdataverse.mlb.mlb_win_expectancy import build_we_table, leverage_index
 table = build_we_table(states, results)
-li = leverage_index(states, table)
+li = leverage_index(states, table, results=results)
 ```
 
 ### mae {#mae}
@@ -1308,30 +1317,4 @@ Pearson's r. `nan` if either input has zero variance.
 ```python
 from sportsdataverse.mlb.mlb_run_values import pearson_corr
 r = pearson_corr(mine["framing_runs"].to_numpy(), sav["runs_extra_strikes"].to_numpy())
-```
-
-### prop_over_prob {#prop_over_prob}
-
-`prop_over_prob(line: 'float', expected: 'float') -> 'float'`
-
-P(realized count > line) under a Poisson(expected) model.
-
-`1 - poisson.cdf(floor(line), expected)`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `line` | `float` |  | The prop betting line (e.g. 8.5 runs). |
-| `expected` | `float` |  | The Poisson mean (expected runs/strikeouts/etc.). |
-
-**Returns**
-
-P(over), in `[0, 1]`.
-
-**Example**
-
-```python
-from sportsdataverse.mlb.mlb_prop_projection import prop_over_prob
-prop_over_prob(3.5, 4.5)
 ```

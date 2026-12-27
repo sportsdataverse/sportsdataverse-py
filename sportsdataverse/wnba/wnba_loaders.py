@@ -65,6 +65,18 @@ __all__ = [
     "load_wnba_player_aliases",
     "load_wnba_stats_shot_quality",
     "load_wnba_stats_team_strength",
+    "load_wnba_stats_gravity",
+    "load_wnba_official_seasons",
+    "load_wnba_game_team_splits",
+    "load_wnba_game_player_splits",
+    "load_wnba_shot_lineups",
+    "load_wnba_coaches",
+    "load_wnba_futures",
+    "load_wnba_injuries",
+    "load_wnba_transactions",
+    "load_wnba_game_stints",
+    "load_wnba_game_units",
+    "load_wnba_game_on_off",
 ]
 
 
@@ -153,6 +165,112 @@ def load_wnba_pbp(seasons, return_as_pandas: bool = False):
         |athlete_name_3                  |String                                                 |
         |type_abbreviation               |String                                                 |
         |score_source                    |String                                                 |
+        |order_index                     |Int64                                                  |
+        |order_repair                    |String                                                 |
+        |order_source                    |String                                                 |
+        |v3_game_id                      |String                                                 |
+        |v3_action_number                |Int64                                                  |
+        |shooter_player_id               |Int32                                                  |
+        |shooter_player_name             |String                                                 |
+        |assist_player_id                |Int32                                                  |
+        |assist_player_name              |String                                                 |
+        |block_player_id                 |Int32                                                  |
+        |block_player_name               |String                                                 |
+        |steal_player_id                 |Int32                                                  |
+        |steal_player_name               |String                                                 |
+        |turnover_player_id              |Int32                                                  |
+        |turnover_player_name            |String                                                 |
+        |foul_player_id                  |Int32                                                  |
+        |foul_player_name                |String                                                 |
+        |rebound_player_id               |Int32                                                  |
+        |rebound_player_name             |String                                                 |
+        |sub_in_player_id                |Int32                                                  |
+        |sub_in_player_name              |String                                                 |
+        |sub_out_player_id               |Int32                                                  |
+        |sub_out_player_name             |String                                                 |
+        |jump_ball_winner_player_id      |Int32                                                  |
+        |jump_ball_winner_player_name    |String                                                 |
+        |jump_ball_loser_player_id       |Int32                                                  |
+        |jump_ball_loser_player_name     |String                                                 |
+        |jump_ball_recoverer_player_id   |Int32                                                  |
+        |jump_ball_recoverer_player_name |String                                                 |
+        |shot_distance                   |Float64                                                |
+        |is_field_goal                   |Boolean                                                |
+        |is_made_shot                    |Boolean                                                |
+        |is_missed_shot                  |Boolean                                                |
+        |is_free_throw                   |Boolean                                                |
+        |is_rebound                      |Boolean                                                |
+        |is_turnover                     |Boolean                                                |
+        |is_foul                         |Boolean                                                |
+        |is_substitution                 |Boolean                                                |
+        |is_jump_ball                    |Boolean                                                |
+        |is_timeout                      |Boolean                                                |
+        |is_steal                        |Boolean                                                |
+        |is_block                        |Boolean                                                |
+        |shot_family                     |String                                                 |
+        |is_driving                      |Boolean                                                |
+        |is_pullup                       |Boolean                                                |
+        |is_step_back                    |Boolean                                                |
+        |is_floater                      |Boolean                                                |
+        |is_turnaround                   |Boolean                                                |
+        |is_fadeaway                     |Boolean                                                |
+        |is_running                      |Boolean                                                |
+        |is_cutting                      |Boolean                                                |
+        |is_alley_oop                    |Boolean                                                |
+        |is_putback_type                 |Boolean                                                |
+        |is_tip                          |Boolean                                                |
+        |is_bank                         |Boolean                                                |
+        |is_reverse                      |Boolean                                                |
+        |is_finger_roll                  |Boolean                                                |
+        |is_assisted                     |Boolean                                                |
+        |is_blocked                      |Boolean                                                |
+        |ft_number                       |Int32                                                  |
+        |ft_attempts                     |Int32                                                  |
+        |ft_kind                         |String                                                 |
+        |foul_class                      |String                                                 |
+        |is_shooting_foul                |Boolean                                                |
+        |is_offensive_foul               |Boolean                                                |
+        |is_flagrant                     |Boolean                                                |
+        |is_technical                    |Boolean                                                |
+        |is_take_foul                    |Boolean                                                |
+        |is_looseball_foul               |Boolean                                                |
+        |turnover_type_std               |String                                                 |
+        |is_live_ball_turnover           |Boolean                                                |
+        |is_team_turnover                |Boolean                                                |
+        |violation_type                  |String                                                 |
+        |timeout_type                    |String                                                 |
+        |challenge_outcome               |String                                                 |
+        |is_ref_review                   |Boolean                                                |
+        |challenge_timeout_retained      |Boolean                                                |
+        |is_offensive_rebound            |Boolean                                                |
+        |is_deadball_rebound             |Boolean                                                |
+        |is_team_play                    |Boolean                                                |
+        |possession_start_type           |String                                                 |
+        |is_ato                          |Boolean                                                |
+        |seconds_into_possession         |Float64                                                |
+        |is_putback                      |Boolean                                                |
+        |is_and_one                      |Boolean                                                |
+        |ft_trip_id                      |Int32                                                  |
+        |ft_trip_kind                    |String                                                 |
+        |is_end_period_heave             |Boolean                                                |
+        |is_clutch                       |Boolean                                                |
+        |team_fouls_period               |Int32                                                  |
+        |in_penalty                      |Boolean                                                |
+        |is_foul_to_give                 |Boolean                                                |
+        |is_intentional_foul             |Boolean                                                |
+        |two_for_one                     |String                                                 |
+        |is_transition                   |Boolean                                                |
+        |is_garbage_time                 |Boolean                                                |
+        |possession_number               |Int64                                                  |
+        |offense_team_id                 |Int32                                                  |
+        |chance_number                   |Int64                                                  |
+        |is_second_chance_possession     |Boolean                                                |
+        |is_second_chance_play           |Boolean                                                |
+        |sc_play_pts                     |Int64                                                  |
+        |shot_value                      |Int32                                                  |
+
+    Note:
+        ESPN sends made free throws with score_value 0 in every season from 2013 to 2019 and on a fifth of them in 2012; those files keep the 0 until they are next rebuilt, so count a made free throw as 1 there. ESPN also left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 16 (2003) and 9 (2013) of 40 sampled games. Files from 2006 to 2022 also carry older column names not listed here (lag_game_half, lead_game_half).
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2002.
@@ -337,6 +455,17 @@ def load_wnba_player_boxscore(seasons, return_as_pandas: bool = False):
         |opponent_team_color               |String                                                 |
         |opponent_team_alternate_color     |String                                                 |
         |opponent_team_score               |Int32                                                  |
+        |sc_fga                            |Int64                                                  |
+        |sc_fgm                            |Int64                                                  |
+        |sc_fg3a                           |Int64                                                  |
+        |sc_fg3m                           |Int64                                                  |
+        |sc_fta                            |Int64                                                  |
+        |sc_ftm                            |Int64                                                  |
+        |sc_fg_pts                         |Int64                                                  |
+        |sc_ft_pts                         |Int64                                                  |
+        |sc_pts                            |Int64                                                  |
+        |sc_ast                            |Int64                                                  |
+        |sc_fg_pct                         |Float64                                                |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2002.
@@ -455,6 +584,8 @@ def load_wnba_schedule(seasons, return_as_pandas: bool = False):
         |game_id                   |Int32                                                  |
         |season                    |Int32                                                  |
         |season_type               |Int32                                                  |
+        |home_logo_dark            |String                                                 |
+        |away_logo_dark            |String                                                 |
         |status_type_alt_detail    |String                                                 |
         |game_json                 |Boolean                                                |
         |game_json_url             |String                                                 |
@@ -575,6 +706,35 @@ def load_wnba_team_boxscore(seasons, return_as_pandas: bool = False):
         |opponent_team_alternate_color     |String                                                 |
         |opponent_team_logo                |String                                                 |
         |opponent_team_score               |Int32                                                  |
+        |sc_poss                           |Int64                                                  |
+        |sc_fga                            |Int64                                                  |
+        |sc_fgm                            |Int64                                                  |
+        |sc_fg3a                           |Int64                                                  |
+        |sc_fg3m                           |Int64                                                  |
+        |sc_fta                            |Int64                                                  |
+        |sc_ftm                            |Int64                                                  |
+        |sc_fg_pts                         |Int64                                                  |
+        |sc_ft_pts                         |Int64                                                  |
+        |sc_pts                            |Int64                                                  |
+        |sc_ast                            |Int64                                                  |
+        |sc_pts_unattributed               |Int64                                                  |
+        |sc_fg_pct                         |Float64                                                |
+        |sc_fg3_pct                        |Float64                                                |
+        |sc_ft_pct                         |Float64                                                |
+        |sc_ppp                            |Float64                                                |
+        |opp_sc_poss                       |Int64                                                  |
+        |opp_sc_fga                        |Int64                                                  |
+        |opp_sc_fgm                        |Int64                                                  |
+        |opp_sc_fg3a                       |Int64                                                  |
+        |opp_sc_fg3m                       |Int64                                                  |
+        |opp_sc_fta                        |Int64                                                  |
+        |opp_sc_ftm                        |Int64                                                  |
+        |opp_sc_fg_pts                     |Int64                                                  |
+        |opp_sc_ft_pts                     |Int64                                                  |
+        |opp_sc_pts                        |Int64                                                  |
+        |opp_sc_ast                        |Int64                                                  |
+        |opp_sc_fg_pct                     |Float64                                                |
+        |opp_sc_ppp                        |Float64                                                |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2003.
@@ -1678,6 +1838,12 @@ def load_wnba_player_impact(seasons, return_as_pandas: bool = False):
         |boban_filtered_skill_pct    |Float64 |
         |boban_projected_rating_pct  |Float64 |
         |boban_projected_sd_pct      |Float64 |
+        |o_box_prior                 |Float64 |
+        |d_box_prior                 |Float64 |
+        |box_prior                   |Float64 |
+        |o_reml_rapm                 |Float64 |
+        |d_reml_rapm                 |Float64 |
+        |reml_rapm                   |Float64 |
 
     Note:
         The BOBAN (Bayesian Online Box-Augmented Net) columns boban_filtered_skill, boban_projected_rating and boban_projected_sd were renamed from darko_*; the loader returns both names for one release, so move to boban_* now (darko_* is deprecated and will be removed).
@@ -2010,7 +2176,7 @@ def load_wnba_stats_coaches(seasons, return_as_pandas: bool = False):
         |season_type       |String |
 
     Note:
-        Published seasons: every season from the floor except 2019, which the release has no asset for; a request for one is skipped with a warning.
+        Published seasons: every season from the floor except 2019, which the release has no asset for; a request for one is skipped with a warning. Each file is the staff list stats.wnba.com gave when the season was captured. For a finished season that is usually after it ended, so the list can hold the next season's hires and leave out a coach replaced during the season: 2021 lists Becky Hammon at Las Vegas, who took over for 2022. Don't use it to say who coached a season's games; ``wnba_coach_seasons`` works that out.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
@@ -2299,46 +2465,106 @@ def load_wnba_stats_pbp(seasons, return_as_pandas: bool = False):
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name          |type    |
-        |:-----------------|:-------|
-        |order_index       |Int64   |
-        |action_number     |Int64   |
-        |clock             |String  |
-        |period            |Int64   |
-        |team_id           |Int64   |
-        |team_tricode      |String  |
-        |person_id         |Int64   |
-        |player_name       |String  |
-        |player_name_i     |String  |
-        |x_legacy          |Int64   |
-        |y_legacy          |Int64   |
-        |shot_distance     |Int64   |
-        |shot_result       |String  |
-        |is_field_goal     |Int64   |
-        |score_home        |String  |
-        |score_away        |String  |
-        |points_total      |Int64   |
-        |location          |String  |
-        |description       |String  |
-        |action_type       |String  |
-        |sub_type          |String  |
-        |video_available   |Int64   |
-        |shot_value        |Int64   |
-        |action_id         |Int64   |
-        |game_id           |String  |
-        |seconds_remaining |Float64 |
-        |event_type        |String  |
-        |is_made_shot      |Boolean |
-        |is_missed_shot    |Boolean |
-        |is_free_throw     |Boolean |
-        |is_rebound        |Boolean |
-        |is_turnover       |Boolean |
-        |is_foul           |Boolean |
-        |is_substitution   |Boolean |
-        |is_jump_ball      |Boolean |
-        |is_timeout        |Boolean |
-        |is_period         |Boolean |
-        |season            |Int64   |
+        |col_name                   |type    |
+        |:--------------------------|:-------|
+        |order_index                |Int64   |
+        |action_number              |Int64   |
+        |clock                      |String  |
+        |period                     |Int64   |
+        |team_id                    |Int64   |
+        |team_tricode               |String  |
+        |person_id                  |Int64   |
+        |player_name                |String  |
+        |player_name_i              |String  |
+        |x_legacy                   |Int64   |
+        |y_legacy                   |Int64   |
+        |shot_distance              |Int64   |
+        |shot_result                |String  |
+        |is_field_goal              |Int64   |
+        |score_home                 |String  |
+        |score_away                 |String  |
+        |points_total               |Int64   |
+        |location                   |String  |
+        |description                |String  |
+        |action_type                |String  |
+        |sub_type                   |String  |
+        |video_available            |Int64   |
+        |shot_value                 |Int64   |
+        |action_id                  |Int64   |
+        |game_id                    |String  |
+        |seconds_remaining          |Float64 |
+        |event_type                 |String  |
+        |is_made_shot               |Boolean |
+        |is_missed_shot             |Boolean |
+        |is_free_throw              |Boolean |
+        |is_rebound                 |Boolean |
+        |is_turnover                |Boolean |
+        |is_foul                    |Boolean |
+        |is_substitution            |Boolean |
+        |is_jump_ball               |Boolean |
+        |is_timeout                 |Boolean |
+        |is_period                  |Boolean |
+        |order_repair               |String  |
+        |is_steal                   |Boolean |
+        |is_block                   |Boolean |
+        |shot_family                |String  |
+        |is_driving                 |Boolean |
+        |is_pullup                  |Boolean |
+        |is_step_back               |Boolean |
+        |is_floater                 |Boolean |
+        |is_turnaround              |Boolean |
+        |is_fadeaway                |Boolean |
+        |is_running                 |Boolean |
+        |is_cutting                 |Boolean |
+        |is_alley_oop               |Boolean |
+        |is_putback_type            |Boolean |
+        |is_tip                     |Boolean |
+        |is_bank                    |Boolean |
+        |is_reverse                 |Boolean |
+        |is_finger_roll             |Boolean |
+        |is_assisted                |Boolean |
+        |is_blocked                 |Boolean |
+        |ft_number                  |Int32   |
+        |ft_attempts                |Int32   |
+        |ft_kind                    |String  |
+        |foul_class                 |String  |
+        |is_shooting_foul           |Boolean |
+        |is_offensive_foul          |Boolean |
+        |is_flagrant                |Boolean |
+        |is_technical               |Boolean |
+        |is_take_foul               |Boolean |
+        |is_looseball_foul          |Boolean |
+        |turnover_type_std          |String  |
+        |is_live_ball_turnover      |Boolean |
+        |is_team_turnover           |Boolean |
+        |violation_type             |String  |
+        |timeout_type               |String  |
+        |challenge_outcome          |String  |
+        |is_ref_review              |Boolean |
+        |challenge_timeout_retained |Boolean |
+        |is_offensive_rebound       |Boolean |
+        |is_deadball_rebound        |Boolean |
+        |is_team_play               |Boolean |
+        |player_fouls               |Int32   |
+        |team_fouls_period          |Int32   |
+        |in_penalty                 |Boolean |
+        |official_name              |String  |
+        |assist_player_name         |String  |
+        |timeouts_remaining_full    |Int32   |
+        |timeouts_remaining_short   |Int32   |
+        |jump_ball_recoverer_name   |String  |
+        |possession_start_type      |String  |
+        |is_ato                     |Boolean |
+        |seconds_into_possession    |Float64 |
+        |is_putback                 |Boolean |
+        |is_and_one                 |Boolean |
+        |ft_trip_id                 |Int64   |
+        |ft_trip_kind               |String  |
+        |is_end_period_heave        |Boolean |
+        |is_clutch                  |Boolean |
+        |is_foul_to_give            |Boolean |
+        |is_intentional_foul        |Boolean |
+        |season                     |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
@@ -2421,6 +2647,17 @@ def load_wnba_stats_possessions(seasons, return_as_pandas: bool = False):
         |def_player_4            |Int64   |
         |def_player_5            |Int64   |
         |season                  |Int64   |
+        |seconds_to_first_shot   |Float64 |
+        |is_transition           |Boolean |
+        |is_garbage_time         |Boolean |
+        |change_clock            |Float64 |
+        |first_shot_clock        |Float64 |
+        |two_for_one             |String  |
+        |extra_possession        |Boolean |
+        |sequence_points         |Int64   |
+        |sequence_points_allowed |Int64   |
+        |sequence_net            |Int64   |
+        |margin_at_change        |Int64   |
 
     Note:
         Read possessions from here, not from the wehoop-wnba-stats-data repository: the files committed there are older than this release.
@@ -3558,5 +3795,993 @@ def load_wnba_stats_team_strength(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_team_strength")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_stats_gravity(seasons, return_as_pandas: bool = False):
+    """Load wnba_stats_gravity (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_gravity
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2025).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                             |type    |
+        |:------------------------------------|:-------|
+        |season                               |Int64   |
+        |season_type                          |String  |
+        |player_id                            |Int64   |
+        |first_name                           |String  |
+        |last_name                            |String  |
+        |jersey_num                           |String  |
+        |team_id                              |Int64   |
+        |team_abbreviation                    |String  |
+        |team_name                            |String  |
+        |team_city                            |String  |
+        |frames                               |Int64   |
+        |gravity_score                        |Float64 |
+        |avg_gravity_score                    |Float64 |
+        |on_ball_perimeter_frames             |Int64   |
+        |on_ball_perimeter_gravity_score      |Float64 |
+        |avg_on_ball_perimeter_gravity_score  |Float64 |
+        |off_ball_perimeter_frames            |Int64   |
+        |off_ball_perimeter_gravity_score     |Float64 |
+        |avg_off_ball_perimeter_gravity_score |Float64 |
+        |on_ball_interior_frames              |Int64   |
+        |on_ball_interior_gravity_score       |Float64 |
+        |avg_on_ball_interior_gravity_score   |Float64 |
+        |off_ball_interior_frames             |Int64   |
+        |off_ball_interior_gravity_score      |Float64 |
+        |avg_off_ball_interior_gravity_score  |Float64 |
+        |games_played                         |Int64   |
+        |minutes                              |Float64 |
+        |pts                                  |Float64 |
+        |reb                                  |Float64 |
+        |ast                                  |Float64 |
+
+    Note:
+        One row per qualified player per season type from stats.wnba.com's gravityleaders endpoint, built by wehoop-wnba-stats-data; columns match load_nba_stats_gravity. The endpoint filters to qualified players server-side, so a missing player was below the bar. Published for seasons 2025-2026 (calendar-year seasons; earlier seasons answer HTTP 500), regular season and playoffs; a season with no asset is skipped. Ids are returned as published (no casts).
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2025.
+
+    Example:
+        Quick start::
+
+            load_wnba_stats_gravity(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2025:
+            raise SeasonNotFoundError("season cannot be less than 2025")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_gravity/gravity_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_stats_gravity: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_stats_gravity")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_official_seasons(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_official_seasons (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_official_seasons
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2013).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                |type    |
+        |:-----------------------|:-------|
+        |season                  |Int64   |
+        |official_id             |Int64   |
+        |official_name           |String  |
+        |games                   |Int64   |
+        |fouls_per_game          |Float64 |
+        |fouls_per_game_n        |Int64   |
+        |fta_per_game            |Float64 |
+        |fta_per_game_n          |Int64   |
+        |pace                    |Float64 |
+        |pace_n                  |Int64   |
+        |home_win_pct            |Float64 |
+        |home_win_pct_n          |Int64   |
+        |home_minus_away_fouls   |Float64 |
+        |home_minus_away_fouls_n |Int64   |
+
+    Note:
+        One row per official and WNBA season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.wnba.wnba_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. ESPN lists some officials under two or three ids; each is one row here, under the lowest of the ids that season, so match seasons on official_name. Seasons before 2013 are not published: ESPN names the officials of too few games. Season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2013.
+
+    Example:
+        Quick start::
+
+            load_wnba_official_seasons(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2013:
+            raise SeasonNotFoundError("season cannot be less than 2013")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_official_seasons/official_seasons_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_official_seasons: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_official_seasons")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_game_team_splits(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_game_team_splits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_game_team_splits
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2007).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type    |
+        |:----------------------|:-------|
+        |game_id                |Int32   |
+        |season                 |Int32   |
+        |team_id                |Int32   |
+        |points                 |Int64   |
+        |possessions            |Int64   |
+        |ppp                    |Float64 |
+        |non_possession_points  |Int64   |
+        |avg_possession_seconds |Float64 |
+        |transition_poss        |Int64   |
+        |transition_pts         |Int64   |
+        |transition_ppp         |Float64 |
+        |half_court_poss        |Int64   |
+        |half_court_pts         |Int64   |
+        |half_court_ppp         |Float64 |
+        |second_chance_poss     |Int64   |
+        |second_chance_pts      |Int64   |
+        |second_chance_ppp      |Float64 |
+        |first_chance_poss      |Int64   |
+        |first_chance_pts       |Int64   |
+        |first_chance_ppp       |Float64 |
+        |tov                    |Int64   |
+        |live_tov               |Int64   |
+        |dead_tov               |Int64   |
+        |tov_pct                |Float64 |
+        |pts_off_live_tov       |Int64   |
+        |pts_off_dead_tov       |Int64   |
+        |fga                    |Int64   |
+        |fgm                    |Int64   |
+        |rim_fga                |Int64   |
+        |rim_fgm                |Int64   |
+        |rim_fg_pct             |Float64 |
+        |mid_fga                |Int64   |
+        |mid_fgm                |Int64   |
+        |mid_fg_pct             |Float64 |
+        |fg2_unlocated_fga      |Int64   |
+        |fg2_unlocated_fgm      |Int64   |
+        |fg2_unlocated_fg_pct   |Float64 |
+        |fg3_fga                |Int64   |
+        |fg3_fgm                |Int64   |
+        |fg3_fg_pct             |Float64 |
+        |corner3_fga            |Int64   |
+        |corner3_fgm            |Int64   |
+        |corner3_fg_pct         |Float64 |
+        |above_break3_fga       |Int64   |
+        |above_break3_fgm       |Int64   |
+        |above_break3_fg_pct    |Float64 |
+        |fg3_unlocated_fga      |Int64   |
+        |fg3_unlocated_fgm      |Int64   |
+        |fg3_unlocated_fg_pct   |Float64 |
+        |layup_dunk_fga         |Int64   |
+        |layup_dunk_fgm         |Int64   |
+        |layup_dunk_fg_pct      |Float64 |
+        |rim_rate               |Float64 |
+        |fg3a_rate              |Float64 |
+        |avg_fg2_distance       |Float64 |
+        |assisted_fgm           |Int64   |
+        |assisted_share         |Float64 |
+        |fta                    |Int64   |
+        |ftm                    |Int64   |
+        |ft_rate                |Float64 |
+        |bench_points           |Int64   |
+        |largest_lead           |Int64   |
+        |max_run                |Int64   |
+        |sc_poss                |Int64   |
+        |sc_fga                 |Int64   |
+        |sc_fgm                 |Int64   |
+        |sc_fg3a                |Int64   |
+        |sc_fg3m                |Int64   |
+        |sc_fta                 |Int64   |
+        |sc_ftm                 |Int64   |
+        |sc_fg_pts              |Int64   |
+        |sc_ft_pts              |Int64   |
+        |sc_pts                 |Int64   |
+        |sc_ast                 |Int64   |
+        |sc_pts_unattributed    |Int64   |
+        |sc_fg_pct              |Float64 |
+        |sc_fg3_pct             |Float64 |
+        |sc_ft_pct              |Float64 |
+        |sc_ppp                 |Float64 |
+        |opp_sc_poss            |Int64   |
+        |opp_sc_fga             |Int64   |
+        |opp_sc_fgm             |Int64   |
+        |opp_sc_fg3a            |Int64   |
+        |opp_sc_fg3m            |Int64   |
+        |opp_sc_fta             |Int64   |
+        |opp_sc_ftm             |Int64   |
+        |opp_sc_fg_pts          |Int64   |
+        |opp_sc_ft_pts          |Int64   |
+        |opp_sc_pts             |Int64   |
+        |opp_sc_ast             |Int64   |
+        |opp_sc_fg_pct          |Float64 |
+        |opp_sc_ppp             |Float64 |
+
+    Note:
+        One row per team and WNBA game, built from ESPN's play-by-play by sportsdataverse.nba.team_game_splits: transition and half court, second chances, points off turnovers, shot zones and scoring runs. A game ESPN has no plays for has no row, and seasons before 2007 are not published because their plays miss too much of the scoring. Season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2007.
+
+    Example:
+        Quick start::
+
+            load_wnba_game_team_splits(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2007:
+            raise SeasonNotFoundError("season cannot be less than 2007")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_game_team_splits/game_team_splits_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_game_team_splits: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_game_team_splits")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_game_player_splits(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_game_player_splits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_game_player_splits
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2007).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name           |type    |
+        |:------------------|:-------|
+        |game_id            |Int32   |
+        |season             |Int32   |
+        |athlete_id         |Int32   |
+        |team_id            |Int32   |
+        |minutes            |Float64 |
+        |est_possessions    |Float64 |
+        |points             |Int64   |
+        |fga                |Int64   |
+        |fgm                |Int64   |
+        |assisted_fgm       |Int64   |
+        |assisted_share     |Float64 |
+        |rim_fga            |Int64   |
+        |rim_fgm            |Int64   |
+        |rim_assisted_fgm   |Int64   |
+        |rim_assisted_share |Float64 |
+        |fg3a               |Int64   |
+        |fg3m               |Int64   |
+        |fg3_assisted_fgm   |Int64   |
+        |fg3_assisted_share |Float64 |
+        |assists            |Int64   |
+        |rebounds           |Int64   |
+        |tov                |Int64   |
+        |live_tov           |Int64   |
+        |pts_per100         |Float64 |
+        |ast_per100         |Float64 |
+        |reb_per100         |Float64 |
+        |tov_per100         |Float64 |
+        |sc_fga             |Int64   |
+        |sc_fgm             |Int64   |
+        |sc_fg3a            |Int64   |
+        |sc_fg3m            |Int64   |
+        |sc_fta             |Int64   |
+        |sc_ftm             |Int64   |
+        |sc_fg_pts          |Int64   |
+        |sc_ft_pts          |Int64   |
+        |sc_pts             |Int64   |
+        |sc_ast             |Int64   |
+        |sc_fg_pct          |Float64 |
+
+    Note:
+        One row per player and WNBA game, built from ESPN's play-by-play by sportsdataverse.nba.player_game_splits: shots by zone, how many were assisted, second-chance and transition scoring, and rates per 100 possessions. A game without plays or without a box score has no row, and seasons before 2007 are not published because their plays miss too much of the scoring. Season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2007.
+
+    Example:
+        Quick start::
+
+            load_wnba_game_player_splits(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2007:
+            raise SeasonNotFoundError("season cannot be less than 2007")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_game_player_splits/game_player_splits_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_game_player_splits: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_game_player_splits")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_shot_lineups(seasons, return_as_pandas: bool = False):
+    """Load wnba_shot_lineups (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_shot_lineups
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type    |
+        |:-------------|:-------|
+        |season        |Int64   |
+        |game_id       |String  |
+        |period        |Int64   |
+        |clock_seconds |Float64 |
+        |team_id       |Int64   |
+        |opp_team_id   |Int64   |
+        |shooter_id    |Int64   |
+        |shot_value    |Int64   |
+        |made          |Boolean |
+        |x_legacy      |Int64   |
+        |y_legacy      |Int64   |
+        |off_player_1  |Int64   |
+        |off_player_2  |Int64   |
+        |off_player_3  |Int64   |
+        |off_player_4  |Int64   |
+        |off_player_5  |Int64   |
+        |def_player_1  |Int64   |
+        |def_player_2  |Int64   |
+        |def_player_3  |Int64   |
+        |def_player_4  |Int64   |
+        |def_player_5  |Int64   |
+        |matched       |Boolean |
+        |full_lineup   |Boolean |
+
+    Note:
+        One row per WNBA field-goal attempt with the five players of each side on the court, built from the league's shot chart and possessions. matched is False where no possession of the shooting team holds the shot's clock, and the players are null there. game_id and the player and team ids are the league's own, not ESPN's. Season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_wnba_shot_lineups(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_shot_lineups/shot_lineups_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_shot_lineups: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_shot_lineups")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_coaches(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_coaches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_coaches
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |as_of_date |Date   |
+        |league     |String |
+        |season     |Int64  |
+        |coach_id   |Int64  |
+        |first_name |String |
+        |last_name  |String |
+        |team_id    |Int64  |
+        |experience |Int64  |
+
+    Note:
+        ESPN's WNBA head coaches as captured daily: one row per (snapshot day, coach), 13 a day. team_id is null on every row so far, because ESPN's coach record for this league names no team. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_wnba_coaches(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_coaches/coaches_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_coaches: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_coaches")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_futures(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_futures (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_futures
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type   |
+        |:-------------|:------|
+        |as_of_date    |Date   |
+        |league        |String |
+        |season        |Int64  |
+        |future_id     |Int64  |
+        |future_name   |String |
+        |provider_id   |Int64  |
+        |provider_name |String |
+        |athlete_id    |Int64  |
+        |team_id       |Int64  |
+        |value         |String |
+        |odds_american |Int64  |
+
+    Note:
+        ESPN's WNBA futures board as captured daily: one row per (snapshot day, market, sportsbook, player or team). The only market so far is the league title, priced by ESPN BET. A market still open repeats on every as_of_date, so filter to one snapshot before counting. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_wnba_futures(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_futures/futures_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_futures: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_futures")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_injuries(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_injuries (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_injuries
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type   |
+        |:---------------------|:------|
+        |as_of_date            |Date   |
+        |league                |String |
+        |season                |Int64  |
+        |team_id               |Int64  |
+        |team_display_name     |String |
+        |injury_id             |Int64  |
+        |athlete_id            |Int64  |
+        |athlete_display_name  |String |
+        |athlete_short_name    |String |
+        |athlete_position      |String |
+        |athlete_position_name |String |
+        |status                |String |
+        |injury_date           |String |
+        |type_id               |Int64  |
+        |type_name             |String |
+        |type_abbreviation     |String |
+        |type_description      |String |
+        |detail_type           |String |
+        |detail_location       |String |
+        |detail_detail         |String |
+        |detail_side           |String |
+        |detail_return_date    |String |
+        |detail_fantasy_status |String |
+        |short_comment         |String |
+        |long_comment          |String |
+        |source_id             |Int64  |
+        |source_description    |String |
+
+    Note:
+        ESPN's WNBA injury list as captured daily: one row per (snapshot day, athlete). A player still listed repeats on every as_of_date, so filter to one snapshot for the current list. Snapshots start on September 8, 2026 and are only added to: ESPN lists the present, not the past. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_wnba_injuries(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_injuries/injuries_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_injuries: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_injuries")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_transactions(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type                                      |
+        |:-----------------|:-----------------------------------------|
+        |as_of_date        |Date                                      |
+        |league            |String                                    |
+        |season            |Int64                                     |
+        |transaction_date  |Datetime(time_unit='us', time_zone='UTC') |
+        |team_id           |Int64                                     |
+        |team_abbreviation |String                                    |
+        |team_display_name |String                                    |
+        |description       |String                                    |
+        |transaction_key   |String                                    |
+
+    Note:
+        ESPN's WNBA transactions feed as captured daily since December 26, 2026: one row per team and day of moves, each kept once (unique transaction_key). ESPN's feed reached back to early April 2026 at the first capture, so moves of the season before are in the file too: go by transaction_date.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_wnba_transactions(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_transactions/transactions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_transactions")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_game_stints(seasons, return_as_pandas: bool = False):
+    """Load wnba_game_stints (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_stints
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name     |type    |
+        |:------------|:-------|
+        |season       |Int64   |
+        |game_id      |String  |
+        |team_id      |Int64   |
+        |opp_team_id  |Int64   |
+        |player_id    |Int64   |
+        |stint_number |Int64   |
+        |period       |Int64   |
+        |clock_in     |Float64 |
+        |clock_out    |Float64 |
+        |seconds      |Float64 |
+        |minutes      |Float64 |
+        |poss         |Int64   |
+        |opp_poss     |Int64   |
+        |pts          |Int64   |
+        |opp_pts      |Int64   |
+        |plus_minus   |Int64   |
+        |points       |Int64   |
+        |fgm          |Int64   |
+        |fga          |Int64   |
+        |fg3m         |Int64   |
+        |fg3a         |Int64   |
+        |ftm          |Int64   |
+        |fta          |Int64   |
+        |oreb         |Int64   |
+        |dreb         |Int64   |
+        |reb          |Int64   |
+        |ast          |Int64   |
+        |stl          |Int64   |
+        |blk          |Int64   |
+        |tov          |Int64   |
+        |pf           |Int64   |
+
+    Note:
+        One row per player stint, a stretch of one period with the player on the floor: the clock at both ends, points and possessions of each side, and the player's own box score in it. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_wnba_game_stints(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_game_stints/wnba_game_stints_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_game_stints: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_game_stints")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_game_units(seasons, return_as_pandas: bool = False):
+    """Load wnba_game_units (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_units
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |season         |Int64   |
+        |game_id        |String  |
+        |team_id        |Int64   |
+        |opp_team_id    |Int64   |
+        |n_players      |Int64   |
+        |lineup_id      |String  |
+        |player_1       |Int64   |
+        |player_2       |Int64   |
+        |player_3       |Int64   |
+        |player_4       |Int64   |
+        |player_5       |Int64   |
+        |minutes        |Float64 |
+        |seconds        |Float64 |
+        |poss           |Int64   |
+        |opp_poss       |Int64   |
+        |pts            |Int64   |
+        |opp_pts        |Int64   |
+        |plus_minus     |Int64   |
+        |off_rtg        |Float64 |
+        |def_rtg        |Float64 |
+        |net_rtg        |Float64 |
+        |efg_pct        |Float64 |
+        |tov_pct        |Float64 |
+        |orb_pct        |Float64 |
+        |ft_rate        |Float64 |
+        |opp_efg_pct    |Float64 |
+        |opp_tov_pct    |Float64 |
+        |opp_orb_pct    |Float64 |
+        |opp_ft_rate    |Float64 |
+        |rim_rate       |Float64 |
+        |mid_rate       |Float64 |
+        |fg3_rate       |Float64 |
+        |rim_pct        |Float64 |
+        |mid_pct        |Float64 |
+        |fg3_pct        |Float64 |
+        |opp_rim_rate   |Float64 |
+        |opp_mid_rate   |Float64 |
+        |opp_fg3_rate   |Float64 |
+        |opp_rim_pct    |Float64 |
+        |opp_mid_pct    |Float64 |
+        |opp_fg3_pct    |Float64 |
+        |off_rtg_n      |Int64   |
+        |def_rtg_n      |Int64   |
+        |net_rtg_n      |Int64   |
+        |efg_pct_n      |Int64   |
+        |tov_pct_n      |Int64   |
+        |orb_pct_n      |Int64   |
+        |ft_rate_n      |Int64   |
+        |opp_efg_pct_n  |Int64   |
+        |opp_tov_pct_n  |Int64   |
+        |opp_orb_pct_n  |Int64   |
+        |opp_ft_rate_n  |Int64   |
+        |rim_rate_n     |Int64   |
+        |mid_rate_n     |Int64   |
+        |fg3_rate_n     |Int64   |
+        |rim_pct_n      |Int64   |
+        |mid_pct_n      |Int64   |
+        |fg3_pct_n      |Int64   |
+        |opp_rim_rate_n |Int64   |
+        |opp_mid_rate_n |Int64   |
+        |opp_fg3_rate_n |Int64   |
+        |opp_rim_pct_n  |Int64   |
+        |opp_mid_pct_n  |Int64   |
+        |opp_fg3_pct_n  |Int64   |
+
+    Note:
+        One row per game, team and unit of one to five players (n_players): its minutes, possessions and points for and against in that game, with shooting and four-factor rates. Keep n_players 5 for full lineups. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_wnba_game_units(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_game_units/wnba_game_units_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_game_units: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_game_units")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_game_on_off(seasons, return_as_pandas: bool = False):
+    """Load wnba_game_on_off (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_on_off
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type    |
+        |:--------------|:-------|
+        |season         |Int64   |
+        |game_id        |String  |
+        |team_id        |Int64   |
+        |opp_team_id    |Int64   |
+        |player_id      |Int64   |
+        |minutes_on     |Float64 |
+        |poss_on        |Int64   |
+        |opp_poss_on    |Int64   |
+        |pts_on         |Int64   |
+        |opp_pts_on     |Int64   |
+        |plus_minus_on  |Int64   |
+        |off_rtg_on     |Float64 |
+        |def_rtg_on     |Float64 |
+        |net_rtg_on     |Float64 |
+        |minutes_off    |Float64 |
+        |poss_off       |Int64   |
+        |opp_poss_off   |Int64   |
+        |pts_off        |Int64   |
+        |opp_pts_off    |Int64   |
+        |plus_minus_off |Int64   |
+        |off_rtg_off    |Float64 |
+        |def_rtg_off    |Float64 |
+        |net_rtg_off    |Float64 |
+        |off_rtg_diff   |Float64 |
+        |def_rtg_diff   |Float64 |
+        |net_rtg_diff   |Float64 |
+        |off_rtg_on_n   |Int64   |
+        |def_rtg_on_n   |Int64   |
+        |net_rtg_on_n   |Int64   |
+        |off_rtg_off_n  |Int64   |
+        |def_rtg_off_n  |Int64   |
+        |net_rtg_off_n  |Int64   |
+        |off_rtg_diff_n |Int64   |
+        |def_rtg_diff_n |Int64   |
+        |net_rtg_diff_n |Int64   |
+
+    Note:
+        One row per player and game: the team's points and possessions with the player on the floor and off it. Built from stats.wnba.com's play-by-play by wehoop-wnba-stats-data. season is the calendar year.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_wnba_game_on_off(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_game_on_off/wnba_game_on_off_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_game_on_off: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_game_on_off")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

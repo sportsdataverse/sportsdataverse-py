@@ -1,0 +1,284 @@
+{
+ "count": 4,
+ "teams": [
+  {
+   "team_id": "9f08or2mffx81409",
+   "team_name": "Boston Hunters",
+   "team_url": "https://www.womensprobaseballleague.com/teams/boston/",
+   "season_id": "c9sgab9f9yx00z75",
+   "logo_url": "https://static.prestosports.com/action/sports/logos?rpi=WPBL001&sport=bsb",
+   "sport_id": "bsb",
+   "conference": "",
+   "division": "",
+   "region": "",
+   "color": "",
+   "rpi_id": "ub8fo4riivd5et2n",
+   "rpi_value": "WPBL001",
+   "wins": 0,
+   "losses": 0,
+   "ties": 0,
+   "record": "",
+   "conference_record": "",
+   "streak": "",
+   "presto_data": {
+    "rpi": {
+     "rpiId": "ub8fo4riivd5et2n",
+     "value": "WPBL001",
+     "teamName": "Boston WPBL",
+     "institutionId": null
+    },
+    "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL001&sport=bsb",
+    "color": null,
+    "region": null,
+    "season": {
+     "sport": {
+      "sportId": "bsb",
+      "rpiSport": {
+       "id": "d5e8rraweyackhgj",
+       "name": "Baseball",
+       "seasonSportId": "bsb"
+      },
+      "statcode": 1,
+      "sportName": "Baseball"
+     },
+     "endDate": "2026-11-15T05:00:00",
+     "seasonId": "c9sgab9f9yx00z75",
+     "startDate": "2026-03-01T05:00:00",
+     "seasonName": "Womens Pro Baseball League 2026",
+     "organization": {
+      "id": "468csop8qp31ntwr",
+      "name": "Other (unaffiliated) pro baseball leagues",
+      "shortName": "OPB"
+     },
+     "previousSeasonId": ""
+    },
+    "teamId": "9f08or2mffx81409",
+    "players": null,
+    "sportId": "bsb",
+    "division": null,
+    "seasonId": "c9sgab9f9yx00z75",
+    "teamName": "Boston Hunters",
+    "apiAccess": [
+     "READ"
+    ],
+    "conference": null,
+    "dateCreated": "2026-05-13T20:40:01",
+    "naiaDivision": null,
+    "njcaaDivision": null,
+    "naiaConference": null,
+    "njcaaConference": null
+   },
+   "updated_at": "2026-12-25T03:28:06.306705Z"
+  },
+  {
+   "team_id": "v4gisr4rbgmn67b0",
+   "team_name": "Los Angeles Queens",
+   "team_url": "https://www.womensprobaseballleague.com/teams/los-angeles/",
+   "season_id": "c9sgab9f9yx00z75",
+   "logo_url": "https://static.prestosports.com/action/sports/logos?rpi=WPBL002&sport=bsb",
+   "sport_id": "bsb",
+   "conference": "",
+   "division": "",
+   "region": "",
+   "color": "",
+   "rpi_id": "wy1jgxr0rcfgz6w9",
+   "rpi_value": "WPBL002",
+   "wins": 0,
+   "losses": 0,
+   "ties": 0,
+   "record": "",
+   "conference_record": "",
+   "streak": "",
+   "presto_data": {
+    "rpi": {
+     "rpiId": "wy1jgxr0rcfgz6w9",
+     "value": "WPBL002",
+     "teamName": "Los Angeles WPBL",
+     "institutionId": null
+    },
+    "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL002&sport=bsb",
+    "color": null,
+    "region": null,
+    "season": {
+     "sport": {
+      "sportId": "bsb",
+      "rpiSport": {
+       "id": "d5e8rraweyackhgj",
+       "name": "Baseball",
+       "seasonSportId": "bsb"
+      },
+      "statcode": 1,
+      "sportName": "Baseball"
+     },
+     "endDate": "2026-11-15T05:00:00",
+     "seasonId": "c9sgab9f9yx00z75",
+     "startDate": "2026-03-01T05:00:00",
+     "seasonName": "Womens Pro Baseball League 2026",
+     "organization": {
+      "id": "468csop8qp31ntwr",
+      "name": "Other (unaffiliated) pro baseball leagues",
+      "shortName": "OPB"
+     },
+     "previousSeasonId": ""
+    },
+    "teamId": "v4gisr4rbgmn67b0",
+    "players": null,
+    "sportId": "bsb",
+    "division": null,
+    "seasonId": "c9sgab9f9yx00z75",
+    "teamName": "Los Angeles Queens",
+    "apiAccess": [
+     "READ"
+    ],
+    "conference": null,
+    "dateCreated": "2026-05-13T20:40:21",
+    "naiaDivision": null,
+    "njcaaDivision": null,
+    "naiaConference": null,
+    "njcaaConference": null
+   },
+   "updated_at": "2026-12-25T03:28:08.272665Z"
+  },
+  {
+   "team_id": "fttth861nft1j2s7",
+   "team_name": "New York Heights",
+   "team_url": "https://www.womensprobaseballleague.com/teams/new-york/",
+   "season_id": "c9sgab9f9yx00z75",
+   "logo_url": "https://static.prestosports.com/action/sports/logos?rpi=WPBL003&sport=bsb",
+   "sport_id": "bsb",
+   "conference": "",
+   "division": "",
+   "region": "",
+   "color": "",
+   "rpi_id": "f2nlhtektoyhkuii",
+   "rpi_value": "WPBL003",
+   "wins": 0,
+   "losses": 0,
+   "ties": 0,
+   "record": "",
+   "conference_record": "",
+   "streak": "",
+   "presto_data": {
+    "rpi": {
+     "rpiId": "f2nlhtektoyhkuii",
+     "value": "WPBL003",
+     "teamName": "New York WPBL",
+     "institutionId": null
+    },
+    "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL003&sport=bsb",
+    "color": null,
+    "region": null,
+    "season": {
+     "sport": {
+      "sportId": "bsb",
+      "rpiSport": {
+       "id": "d5e8rraweyackhgj",
+       "name": "Baseball",
+       "seasonSportId": "bsb"
+      },
+      "statcode": 1,
+      "sportName": "Baseball"
+     },
+     "endDate": "2026-11-15T05:00:00",
+     "seasonId": "c9sgab9f9yx00z75",
+     "startDate": "2026-03-01T05:00:00",
+     "seasonName": "Womens Pro Baseball League 2026",
+     "organization": {
+      "id": "468csop8qp31ntwr",
+      "name": "Other (unaffiliated) pro baseball leagues",
+      "shortName": "OPB"
+     },
+     "previousSeasonId": ""
+    },
+    "teamId": "fttth861nft1j2s7",
+    "players": null,
+    "sportId": "bsb",
+    "division": null,
+    "seasonId": "c9sgab9f9yx00z75",
+    "teamName": "New York Heights",
+    "apiAccess": [
+     "READ"
+    ],
+    "conference": null,
+    "dateCreated": "2026-05-13T20:40:40",
+    "naiaDivision": null,
+    "njcaaDivision": null,
+    "naiaConference": null,
+    "njcaaConference": null
+   },
+   "updated_at": "2026-12-25T03:28:07.149781Z"
+  },
+  {
+   "team_id": "vhubhz8li07tmgq8",
+   "team_name": "San Francisco Firebells",
+   "team_url": "https://www.womensprobaseballleague.com/teams/san-francisco/",
+   "season_id": "c9sgab9f9yx00z75",
+   "logo_url": "https://static.prestosports.com/action/sports/logos?rpi=WPBL004&sport=bsb",
+   "sport_id": "bsb",
+   "conference": "",
+   "division": "",
+   "region": "",
+   "color": "",
+   "rpi_id": "3uwijcb6xp6xqkjo",
+   "rpi_value": "WPBL004",
+   "wins": 0,
+   "losses": 0,
+   "ties": 0,
+   "record": "",
+   "conference_record": "",
+   "streak": "",
+   "presto_data": {
+    "rpi": {
+     "rpiId": "3uwijcb6xp6xqkjo",
+     "value": "WPBL004",
+     "teamName": "San Francisco WPBL",
+     "institutionId": null
+    },
+    "logo": "https://static.prestosports.com/action/sports/logos?rpi=WPBL004&sport=bsb",
+    "color": null,
+    "region": null,
+    "season": {
+     "sport": {
+      "sportId": "bsb",
+      "rpiSport": {
+       "id": "d5e8rraweyackhgj",
+       "name": "Baseball",
+       "seasonSportId": "bsb"
+      },
+      "statcode": 1,
+      "sportName": "Baseball"
+     },
+     "endDate": "2026-11-15T05:00:00",
+     "seasonId": "c9sgab9f9yx00z75",
+     "startDate": "2026-03-01T05:00:00",
+     "seasonName": "Womens Pro Baseball League 2026",
+     "organization": {
+      "id": "468csop8qp31ntwr",
+      "name": "Other (unaffiliated) pro baseball leagues",
+      "shortName": "OPB"
+     },
+     "previousSeasonId": ""
+    },
+    "teamId": "vhubhz8li07tmgq8",
+    "players": null,
+    "sportId": "bsb",
+    "division": null,
+    "seasonId": "c9sgab9f9yx00z75",
+    "teamName": "San Francisco Firebells",
+    "apiAccess": [
+     "READ"
+    ],
+    "conference": null,
+    "dateCreated": "2026-05-13T20:40:57",
+    "naiaDivision": null,
+    "njcaaDivision": null,
+    "naiaConference": null,
+    "njcaaConference": null
+   },
+   "updated_at": "2026-12-25T03:28:09.14318Z"
+  }
+ ],
+ "_request": {
+  "season_id": "c9sgab9f9yx00z75"
+ }
+}

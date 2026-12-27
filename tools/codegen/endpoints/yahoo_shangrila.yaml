@@ -111,7 +111,9 @@ endpoints:
   short: combat_schedule
   summary: Yahoo shangrila persisted query `combatSchedule` -> one row per `leagues`
     entry
-- extra_params:
+- deprecated:
+    note: Yahoo answers HTTP 404 for ``common/pills`` (2026-12-23 and 2026-12-26).
+  extra_params:
   - name: add_team_logos
     query_key: addTeamLogos
     type: str
@@ -127,7 +129,10 @@ endpoints:
   short: common_pills
   summary: Yahoo shangrila persisted query `common/pills` (response body not captured;
     shape unknown)
-- extra_params:
+- deprecated:
+    note: 'Yahoo answers HTTP 400, ``Unknown Query: consensus-rankings.php`` (2026-12-23
+      and 2026-12-26).'
+  extra_params:
   - name: sport
     query_key: sport
     type: str
@@ -815,7 +820,10 @@ endpoints:
   short: league_future_odds
   summary: Yahoo shangrila persisted query `leagueFutureOdds` -> one row per `leagues`
     entry
-- extra_params:
+- example_args:
+    count: '20'
+    league: nfl
+  extra_params:
   - name: count
     query_key: count
     type: str
@@ -858,14 +866,22 @@ endpoints:
   short: league_game_ids
   summary: Yahoo shangrila persisted query `leagueGameIds` -> one row per `leagues`
     entry
-- extra_params:
+- docstring:
+    notes:
+    - A call by ``season`` and ``week`` (college football, 2026-12-26) had ``playoff_series``
+      in place of ``season_phase``.
+  example_args:
+    dates: '2026-12-24'
+    leagues: nfl
+  extra_params:
   - name: leagues
     query_key: leagues
     type: str
   - name: week
     query_key: week
     type: str
-  - name: dates
+  - description: Date (YYYY-MM-DD).
+    name: dates
     query_key: dates
     type: str
   - name: start_range
@@ -899,8 +915,7 @@ endpoints:
   path: /leagueGameIdsByDate
   returns_schema: native/yahoo_shangrila/league_game_ids_by_date
   short: league_game_ids_by_date
-  summary: Yahoo shangrila persisted query `leagueGameIdsByDate` -> one row per `leagues`
-    entry
+  summary: Yahoo shangrila persisted query `leagueGameIdsByDate` -> one row per game
 - extra_params:
   - name: league
     query_key: league
@@ -926,7 +941,9 @@ endpoints:
   returns_schema: native/yahoo_shangrila/league_info
   short: league_info
   summary: Yahoo shangrila persisted query `leagueInfo` -> one row per `leagues` entry
-- extra_params:
+- example_args:
+    league_id: nfl
+  extra_params:
   - name: league_id
     query_key: leagueId
     type: str
@@ -1244,8 +1261,16 @@ endpoints:
   summary: Yahoo shangrila persisted query `pickDistribution` -> one row per `leagues`
     entry
 - docstring:
+    notes:
+    - The columns and the two lookup tables depend on the sport. The ones below are
+      from a football response (2026-12-26, ``is_football='true'``); an NBA one (``is_pro_basketball='true'``)
+      had ``pro_basketball_positions`` and ``basketball_stat_types`` instead, and
+      in ``games`` other columns, among them ``home_bonus`` and ``away_bonus``.
     parsed_doc: A dict of polars/pandas DataFrames keyed by the payload's ``data``
       collections
+  example_args:
+    game_id: nfl.g.20261224021
+    is_football: 'true'
   extra_params:
   - name: game_id
     query_key: gameId
@@ -1417,7 +1442,15 @@ endpoints:
   short: playbook_golf_tournament
   summary: 'Yahoo shangrila persisted query `playbookGolfTournament` -> tables: stat_types,
     events'
-- extra_params:
+- docstring:
+    notes:
+    - 'The columns depend on the league. The table below is from an NFL response (2026-12-26);
+      an NBA one had no ``rank_polls`` columns, and a college football one no standings
+      records. College football also sends its list of conferences, which is not in
+      the table: ``return_parsed=False`` has it.'
+  example_args:
+    league: nfl
+  extra_params:
   - name: league
     query_key: league
     type: str
@@ -1436,12 +1469,12 @@ endpoints:
   - name: range_end_date
     query_key: rangeEndDate
     type: str
-  parser: parse_yahoo_shangrila
+  parser: parse_yahoo_league_odds
   path: /playbookLeagueOdds
   returns_schema: native/yahoo_shangrila/playbook_league_odds
   short: playbook_league_odds
-  summary: Yahoo shangrila persisted query `playbookLeagueOdds` -> one row per `leagues`
-    entry
+  summary: Yahoo shangrila persisted query `playbookLeagueOdds` -> one row per game,
+    its bets as JSON
 - docstring:
     notes:
     - The columns depend on the sport. The table below is from a baseball response
@@ -1778,7 +1811,14 @@ endpoints:
   short: racing_schedule
   summary: Yahoo shangrila persisted query `racingSchedule` -> one row per `leagues`
     entry
-- extra_params:
+- docstring:
+    notes:
+    - The columns depend on the sport. The table below is from an NFL response (2026-12-26);
+      an NBA one also had ``is_ist``, and no ``week``, ``weather_temperature``, ``rank_polls``
+      or tie columns.
+  example_args:
+    game_id: nfl.g.20261224021
+  extra_params:
   - name: game_id
     query_key: gameId
     type: str
@@ -1854,6 +1894,12 @@ endpoints:
 - docstring:
     parsed_doc: A dict of polars/pandas DataFrames keyed by the payload's ``data``
       collections
+  example_args:
+    count: 25
+    league: ncaaf
+    league_structure: ncaaf.struct.div.1
+    season: 2025
+    sort_stat_id: PASSING_YARDS
   extra_params:
   - name: season
     query_key: season
@@ -2117,11 +2163,17 @@ endpoints:
   summary: Legacy team Passing defense allowed (NCAAF)
 - docstring:
     notes:
-    - Yahoo returned no teams for this query on 2026-12-23 (NFL, 2025 season), so
-      the ``leagues`` columns below are those of the kicking, kickoff and return queries,
-      which have the same form.
+    - 'Yahoo names nine statistics here and fills one, games played: on 2026-12-26
+      punts, yards per punt and the other six were null for all 136 college teams
+      of 2025. For the NFL it listed no teams (2025 and 2026 seasons).'
     parsed_doc: A dict of polars/pandas DataFrames keyed by the payload's ``data``
       collections
+  example_args:
+    count: 25
+    league: ncaaf
+    league_structure: ncaaf.struct.div.1
+    season: 2025
+    sort_stat_id: PUNTS
   extra_params:
   - name: season
     query_key: season
@@ -2285,7 +2337,9 @@ endpoints:
   short: team_playoff_series
   summary: Yahoo shangrila persisted query `teamPlayoffSeries` -> one row per `teams.playoffSeries`
     entry
-- extra_params:
+- example_args:
+    team_id: nfl.t.21
+  extra_params:
   - name: team_id
     query_key: teamId
     type: str
@@ -2368,7 +2422,9 @@ endpoints:
   short: team_stats_leaders_v2
   summary: 'Yahoo shangrila persisted query `teamStatsLeadersV2` -> tables: teams,
     leagues'
-- extra_params:
+- example_args:
+    team_id: nfl.t.21
+  extra_params:
   - name: team_id
     query_key: teamId
     type: str

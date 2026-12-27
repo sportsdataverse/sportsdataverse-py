@@ -56,16 +56,22 @@ Example:
     Quick start::
 
         from sportsdataverse.cfb import load_cfb_pbp
-        from sportsdataverse.analytics.paper_index import PBP_COLUMNS, deserved_wins, paper_index_games
+        from sportsdataverse.analytics.paper_index import (
+            FINAL_SCORE_COLUMNS,
+            PBP_COLUMNS,
+            deserved_wins,
+            paper_index_games,
+        )
 
-        games = paper_index_games(load_cfb_pbp(2024).select(PBP_COLUMNS), "cfb")
+        pbp = load_cfb_pbp(2024).select(*PBP_COLUMNS, *FINAL_SCORE_COLUMNS)
+        games = paper_index_games(pbp, "cfb")
         luck = deserved_wins(games).sort("luck_wins", descending=True)
 """
 
 from __future__ import annotations
 
 import warnings
-from typing import Any, Optional, Union
+from typing import Any
 
 import polars as pl
 
@@ -75,6 +81,7 @@ from sportsdataverse.analytics.rolling_windows import _ID_DTYPES
 
 __all__ = [
     "DESERVED_WINS_SCHEMA",
+    "FINAL_SCORE_COLUMNS",
     "GAMES_SCHEMA",
     "HOLDOUT_SEASONS",
     "LEAGUE_PTS_PER_OPP",
@@ -170,6 +177,9 @@ PBP_COLUMNS: tuple[str, ...] = (
     "pos_score_pts",
     "fg_made",
 )
+#: columns :func:`paper_index_games` reads the winner from when a frame has them (``espn_cfb_pbp`` does):
+#: the game's final score, on every row, where the last play's score can stop short of it
+FINAL_SCORE_COLUMNS: tuple[str, ...] = ("homeFinalScore", "awayFinalScore")
 # what one team's inputs need (paper_index_game reads only these)
 _INPUT_COLUMNS = ("game_play_number", *PBP_COLUMNS[10:])
 
@@ -213,7 +223,7 @@ def _check_league(league: str) -> None:
         raise ValueError(f"league must be one of {sorted(WEIGHTS)}, got {league!r}")
 
 
-def _check_columns(pbp: pl.DataFrame, cols: tuple[str, ...], league: Optional[str] = None) -> None:
+def _check_columns(pbp: pl.DataFrame, cols: tuple[str, ...], league: str | None = None) -> None:
     # fg_made is read only by a league whose fit counts made field goals (GOP _needed)
     skip = {"fg_made"} if league is not None and not OPP_POINTS_INCLUDE_FG[league] else set()
     missing = [c for c in cols if c not in pbp.columns and c not in skip]
@@ -330,10 +340,10 @@ def _score(paired: pl.DataFrame, league: str) -> pl.DataFrame:
 
 def paper_index_game(
     pbp: pl.DataFrame,
-    home_id: Union[int, str],
-    away_id: Union[int, str],
+    home_id: int | str,
+    away_id: int | str,
     league: str,
-) -> Optional[dict[str, Any]]:
+) -> dict[str, Any] | None:
     """Paper Index of one game: each side's deserved-win share and the eight margins.
 
     The served path, as Game on Paper's ``paper_index.compute``: no snap floor and
@@ -408,12 +418,15 @@ def paper_index_games(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     (the Pro Bowl dropped). The port adds two checks of its own: the game's last
     play is marked completed (``status_type_completed``), and both sides' eight
     inputs are computable and finite (where the trainer required a finite mean EPA).
-    Final scores and the home/away ids are the last play's (by ``game_play_number``).
+    The home/away ids are the last play's (by ``game_play_number``). So is the score,
+    unless the frame has :data:`FINAL_SCORE_COLUMNS`: those decide the winner then, as a
+    feed can stop before the last score or number a play out of order.
     On the NFL seasons the fit read, this selects exactly the fit's games.
 
     Args:
         pbp: released ``espn_{cfb,nfl}_pbp`` plays, any number of games and seasons;
-            project to :data:`PBP_COLUMNS` first (``load_cfb_pbp(s).select(PBP_COLUMNS)``).
+            project to :data:`PBP_COLUMNS` first, plus :data:`FINAL_SCORE_COLUMNS` for college
+            (``load_cfb_pbp(s).select(*PBP_COLUMNS, *FINAL_SCORE_COLUMNS)``).
         league: ``"cfb"`` or ``"nfl"``.
 
     Returns:
@@ -466,6 +479,10 @@ def paper_index_games(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
         if pbp.schema[c] != pbp.schema["pos_team_id"]:
             raise TypeError(f"{c} is {pbp.schema[c]} but pos_team_id is {pbp.schema['pos_team_id']}")
     keys = ["game_id", "pos_team_id"]
+    home_score, away_score = (
+        pl.coalesce(final, running) if final in pbp.columns else pl.col(running)
+        for final, running in zip(FINAL_SCORE_COLUMNS, ("homeScore", "awayScore"))
+    )
     finals = (
         pbp.sort("game_play_number")
         .group_by("game_id")
@@ -476,8 +493,8 @@ def paper_index_games(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
             pl.col("status_type_completed").last().alias("completed"),
             pl.col("homeTeamId").last().alias("home_id"),
             pl.col("awayTeamId").last().alias("away_id"),
-            pl.col("homeScore").last().alias("home_score"),
-            pl.col("awayScore").last().alias("away_score"),
+            home_score.last().alias("home_score"),
+            away_score.last().alias("away_score"),
         )
         .filter((pl.col("completed") == True) & (pl.col("home_score") != pl.col("away_score")))  # noqa: E712
     )

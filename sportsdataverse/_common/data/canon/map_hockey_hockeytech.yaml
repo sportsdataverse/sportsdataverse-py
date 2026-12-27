@@ -1,0 +1,81 @@
+# HockeyTech's plays and shifts in the shared play-by-play record.
+# Read by sportsdataverse/hockeytech/_canon_adapt.py, whose tests fail when a column is missing here.
+version: 1
+source: hockeytech
+sport: hockey
+
+# The feed's `event` to "family.type" of vocab_hockey.yaml. A goal has two rows in the feed, the shot and the goal: they
+# become one event of the shot's type with the outcome "goal".
+events:
+  shot: shot.shot
+  goal: shot.shot
+  blocked_shot: shot.shot
+  penaltyshot: shot.penalty_shot
+  shootout: shot.shootout_attempt
+  faceoff: faceoff.faceoff
+  hit: physical.hit
+  penalty: penalty.penalty
+  goalie_change: personnel.goalie_change
+  timeout: stoppage.timeout
+
+# `event_type` of a shot to events.event_subtype. "Default" is the scorer picking none, so it has no subtype.
+shot_types: {Wrist: wrist, Snap: snap, Slap: slap, Backhand: backhand, Tip: tip}
+
+# events.event_subtype of a penalty, from its words (`text`, any case) or its `minutes`: the first rule that fits. The
+# leagues give a game misconduct 0 or 10 minutes, a match penalty 5 or 15, and a foul on a breakaway "PS_" and 0.
+penalties:
+  - {subtype: penalty_shot, text: "^ps[_ ]"}
+  - {subtype: match, text: "\\bmatch\\b"}
+  - {subtype: game_misconduct, text: "game misc|^game-"}
+  - {subtype: misconduct, text: "misconduct|^misc"}
+  - {subtype: double_minor, minutes: 4}
+  - {subtype: minor, minutes: 2}
+  - {subtype: major, minutes: 5}
+  - {subtype: misconduct, minutes: 10}
+
+# Where each column of a {league}_pbp frame goes: the first pattern that matches the whole name. "table.column" is its
+# place. "none" is a value with no place in the record, and why.
+pbp:
+  - {column: "game_id", to: games.game_key}
+  - {column: "event", to: events.event_type}
+  - {column: "event_type", to: "events.event_subtype; hockey_events.penalty_name keeps a penalty's words"}
+  - {column: "team_id", to: events.team_key}
+  - {column: "player_team_id", to: "none: the shooter's team, the same as team_id"}
+  - {column: "period_of_game", to: "events.period; the feed calls the overtimes of a blocked shot OT1, OT2 and 4, 5 elsewhere"}
+  - {column: "time_of_period", to: events.game_s_elapsed}
+  - {column: "clock|minute_start|second_start|sec_from_start", to: "none: made from time_of_period"}
+  - {column: "goal|is_goal_twin", to: events.outcome}
+  - {column: "home_win", to: event_participants.role}
+  - {column: "shot_quality", to: hockey_events.shot_quality}
+  - {column: "penalty_length", to: hockey_events.penalty_minutes}
+  - {column: "empty_net", to: hockey_events.empty_net}
+  - {column: "penalty_shot", to: events.event_type}
+  - {column: "game_winner|insurance", to: "none: they follow from the goals"}
+  - {column: "power_play|short_handed", to: "none: they follow from skaters_home and skaters_away"}
+  - {column: "(player|player_two|player_three|goalie|goalie_out)_id", to: event_participants.player_key}
+  - {column: "(player|player_two|player_three|goalie|goalie_out)_(name_)?(first|last)", to: event_participants.name_text}
+  - {column: "(player|player_two|player_three)_position", to: event_participants.position}
+  - {column: "(plus|minus)_player_.*_id", to: "hockey_events.on_ice_home and on_ice_away of a goal"}
+  - {column: "(plus|minus)_player_.*", to: "none: the names and positions belong to the player"}
+  - {column: "on_ice_(home|away)", to: "hockey_events.on_ice_home and on_ice_away, except at a goal that names its skaters"}
+  - {column: "skaters_(home|away)|strength_state|strength_state_valid", to: "none: counted from a shift chart that lacks skaters; the record replays the penalties"}
+  - {column: "(x|y)_coord_fixed", to: "hockey_events.x_ft and y_ft, the home team attacking +x"}
+  - {column: "(x|y)_coord(_original|_neutral|_right|_vertical)?", to: "none: another view of the same place"}
+  - {column: "shot_distance|shot_angle|scoring_chance", to: "none: measured to the nearest net; the record measures to the net the team attacks"}
+  - {column: "game_date", to: games.game_date}
+  - {column: "game_season", to: "none: the calendar year of the game; games.season is the year the season ends"}
+  - {column: "game_season_id", to: games.source_season_id}
+  - {column: "(home|away)_team_id", to: "games.home_team_key and away_team_key"}
+  - {column: "(home|away)_team", to: "none: the name belongs to the team"}
+
+# The same for a {league}_game_shifts frame.
+shifts:
+  - {column: "game_id", to: hockey_shifts.game_key}
+  - {column: "player_id", to: hockey_shifts.player_key}
+  - {column: "home", to: hockey_shifts.team_key}
+  - {column: "period", to: hockey_shifts.period}
+  - {column: "start_s", to: "hockey_shifts.start_s, turned from seconds left to seconds played"}
+  - {column: "end_s", to: "hockey_shifts.end_s, turned the same way; null where the chart has no end"}
+  - {column: "start_time|end_time|length", to: "none: the same times as text"}
+  - {column: "first_name|last_name|jersey_number", to: "none: they belong to the player"}
+  - {column: "goal_on_shift|penalty_on_shift", to: "none: they follow from the plays"}

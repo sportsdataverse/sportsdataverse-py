@@ -1,0 +1,42 @@
+schema: espn_mlb_team_odds_records
+kind: dataframe
+columns:
+- name: league
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: season
+  type: Int32
+  description: ''
+- name: season_type
+  type: Int32
+  description: ''
+- name: category_type
+  type: character
+  description: ''
+- name: category_abbrev
+  type: character
+  description: ''
+- name: category_short
+  type: character
+  description: ''
+- name: category_display
+  type: character
+  description: ''
+- name: stat_type
+  type: character
+  description: ''
+- name: stat_abbrev
+  type: character
+  description: ''
+- name: stat_display
+  type: character
+  description: ''
+- name: value
+  type: double
+  description: ''
+- name: display_value
+  type: character
+  description: ''

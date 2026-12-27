@@ -1,11 +1,71 @@
 ---
-title: "NFL dataset loaders — Other: rosters–receiving"
-sidebar_label: "Other: rosters–receiving"
-sidebar_position: 12
-description: "NFL dataset loaders — Other: rosters–receiving — function reference in sdv-py, the SportsDataverse Python package."
+title: "NFL dataset loaders — Other: ngs–rolling_windows"
+sidebar_label: "Other: ngs–rolling_windows"
+sidebar_position: 16
+description: "NFL dataset loaders — Other: ngs–rolling_windows — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Other: rosters–receiving
+# NFL dataset loaders — Other: ngs–rolling_windows
+
+## load_nfl_ngs
+
+Release: [nfl_ngs_passing](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_ngs_passing) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_ngs_passing/ngs_passing_{season}.parquet`
+### Returns {#load_nfl_ngs-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
+| `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
+| `week` | Int64 | Season week. |
+| `scope` | String | Aggregation scope of the row -- "season" for the season-to-date aggregate (always week 0) or "week" for a single week's statboard (week 0 is preseason week 0). |
+| `threshold` | Int64 | Minimum-attempts qualifying threshold NGS applied to the statboard the row came from (differs between weekly and season scopes). |
+| `games_played` | Int64 | Number of games the player appeared in over the row's scope (e.g., 3). |
+| `player_name` | String | Full name of player |
+| `position` | String | Primary position as reported by NFL.com |
+| `team_id` | String | NFL internal four-digit team id, as a string, of the team on this row (e.g., "0325"). |
+| `player_gsis_id` | String | Unique identifier of the player |
+| `player_display_name` | String | Full name of the player |
+| `player_short_name` | String | Short version of player's name |
+| `player_esb_id` | String | NFL Elias Sports Bureau (ESB) player id, a letter-digit key such as "MAH047439" shared across NFL data products. |
+| `player_position_group` | String | Roster position group the player is listed under (e.g. "QB", "WR", "RB"). |
+| `player_position` | String | Position of the player accordinng to NGS |
+| `player_jersey_number` | Int64 | Player's jersey number |
+| `player_current_team_id` | String | NFL internal four-digit team id, as a zero-padded string, of the player's current team (e.g., "1400"). |
+| `player_season` | Int64 | Season the embedded player record was resolved against; mirrors season. |
+| `player_gsis_it_id` | Int64 | Integer NFL GSIS "IT" player id used by the league's internal tracking systems; a second id alongside the string player_gsis_id. |
+| `player_smart_id` | String | NFL "smart id", a UUID-style player identifier shared across NFL data products. |
+| `player_first_name` | String | Player's first name |
+| `player_last_name` | String | Player's last name |
+| `player_football_name` | String | Name the player goes by on the field and in broadcasts (e.g. "Patrick"), which can differ from the legal first name. |
+| `player_ngs_position` | String | Position as classified by the Next Gen Stats tracking model, which can differ from the roster position. |
+| `player_ngs_position_group` | String | Position group the Next Gen Stats tracking model assigns the player to (e.g. "QB", "WR"). |
+| `player_uniform_number` | String | Jersey number as the zero-padded string NGS lists it (e.g. "07"). |
+| `player_status` | String | Roster status code of the player at capture time (e.g. "ACT" active, "RES" reserve, "CUT", "DEV" practice squad). |
+| `player_headshot` | String | URL template for the player's headshot image on the NFL static image host, with a literal "{formatInstructions}" placeholder to fill in with image transformation parameters before use. |
+| `attempts` | Int64 | The number of pass attempts as defined by the NFL. |
+| `completions` | Int64 | The number of completed passes. |
+| `interceptions` | Int64 | The number of interceptions thrown. |
+| `completion_percentage` | Float64 | Percentage of completed passes |
+| `expected_completion_percentage` | Float64 | Using a passer's Completion Probability on every play, determine what a passer's completion percentage is expected to be. |
+| `completion_percentage_above_expectation` | Float64 | A passer's actual completion percentage compared to their Expected Completion Percentage. |
+| `pass_yards` | Int64 | Number of yards gained on pass plays |
+| `pass_touchdowns` | Int64 | Number of touchdowns scored on pass plays |
+| `passer_rating` | Float64 | Overall NFL passer rating |
+| `avg_time_to_throw` | Float64 | Average time elapsed from the time of snap to throw on every pass attempt for a passer (sacks excluded). |
+| `avg_intended_air_yards` | Float64 | Average air yards on all attempted passes |
+| `avg_completed_air_yards` | Float64 | Average air yards on completed passes |
+| `avg_air_yards_differential` | Float64 | Air Yards Differential is calculated by subtracting the passer's average Intended Air Yards from his average Completed Air Yards. This stat indicates if he is on average attempting deep passes than he on average completes. |
+| `avg_air_distance` | Float64 | A receiver's average depth of target |
+| `max_air_distance` | Float64 | A receiver's maximum depth of target |
+| `max_completed_air_distance` | Float64 | Air Distance is the amount of yards the ball has traveled on a pass, from the point of release to the point of reception (as the crow flies). Unlike Air Yards, Air Distance measures the actual distance the passer throws the ball. |
+| `avg_air_yards_to_sticks` | Float64 | Air Yards to the Sticks shows the amount of Air Yards ahead or behind the first down marker on all attempts for a passer. The metric indicates if the passer is attempting his passes past the 1st down marker, or if he is relying on his skill position players to make yards after catch. |
+| `aggressiveness` | Float64 | Aggressiveness tracks the amount of passing attempts a quarterback makes that are into tight coverage, where there is a defender within 1 yard or less of the receiver at the time of completion or incompletion. AGG is shown as a % of attempts into tight windows over all passing attempts. |
+| `player_season_type` | String | Season type (PRE, REG, POST) of the embedded player record; mirrors season_type. |
+| `player_week` | Int64 | Week of the embedded player record; mirrors week. |
+
+```python
+load_nfl_ngs(seasons=2024)
+```
 
 ## load_nfl_rosters
 
@@ -106,6 +166,11 @@ load_nfl_weekly_rosters(seasons=2024)
 ## load_nfl_depth_charts
 
 Release: [depth_charts](https://github.com/nflverse/nflverse-data/releases/tag/depth_charts) · asset `https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_{season}.parquet`
+
+:::caution[Coverage]
+nflverse changed this file in 2025. The 2001 to 2024 files have one row per team, week and chart spot (club_code, week, depth_team); the files from 2025 on are daily ESPN charts (dt, team, pos_rank). Only gsis_id is in both.
+:::
+
 ### Returns {#load_nfl_depth_charts-returns}
 
 | col_name | type | description |
@@ -122,6 +187,20 @@ Release: [depth_charts](https://github.com/nflverse/nflverse-data/releases/tag/d
 | `pos_abb` | String | Player position abbreviation |
 | `pos_slot` | Int32 | A number assigned to each position in a formation |
 | `pos_rank` | Int32 | Player's rank on depth chart grouped by pos_slot |
+| `season` | Int32 | Season the depth chart belongs to. In the 2001 to 2024 files only. |
+| `club_code` | String | Team abbreviation; the newer files call it team. In the 2001 to 2024 files only. |
+| `week` | Int32 | Week of the season, playoffs included; null in the bye week before the Super Bowl (game_type SBBYE). In the 2001 to 2024 files only. |
+| `game_type` | String | Stage of the season: REG, WC, DIV, CON, SBBYE (the week before the Super Bowl) or SB. In the 2001 to 2024 files only. |
+| `depth_team` | String | Place on the depth chart as text: 1 is the starter, 2 the first backup. In the 2001 to 2024 files only. |
+| `last_name` | String | Player's last name. In the 2001 to 2024 files only. |
+| `first_name` | String | Player's legal first name (Christopher for Chris Lindstrom). In the 2001 to 2024 files only. |
+| `football_name` | String | First name the player goes by (Chris for Chris Lindstrom). In the 2001 to 2024 files only. |
+| `formation` | String | Unit the chart row is for: Offense, Defense or Special Teams. In the 2001 to 2024 files only. |
+| `jersey_number` | String | Player's jersey number, as text. In the 2001 to 2024 files only. |
+| `position` | String | Player's roster position (e.g. CB); depth_position is the spot on the chart. In the 2001 to 2024 files only. |
+| `elias_id` | String | Player's Elias Sports Bureau id (e.g. LIN451080). In the 2001 to 2024 files only. |
+| `depth_position` | String | Spot on the depth chart (e.g. RCB, RG or KR); blank on some rows. In the 2001 to 2024 files only. |
+| `full_name` | String | Player's full name. In the 2001 to 2024 files only. |
 
 ```python
 load_nfl_depth_charts(seasons=2024)
@@ -136,7 +215,7 @@ Release: [injuries](https://github.com/nflverse/nflverse-data/releases/tag/injur
 |---|---|---|
 | `season` | Int32 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
 | `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
-| `game_type` | String | The most recent game type of that season that a player appeared on the roster. |
+| `game_type` | String | Part of the season: REG, WC, DIV, CON or SB. |
 | `team` | String | NFL team. Uses official abbreviations as per NFL.com |
 | `week` | Int32 | Season week. |
 | `gsis_id` | String | Game Stats and Info Service ID: the primary ID for play-by-play data. |
@@ -338,41 +417,6 @@ One row per ESPN drive, unrolled from each game summary's drives block by sports
 load_nfl_drives(seasons=2026)
 ```
 
-## load_nfl_espn_depth_charts
-
-Release: [espn_nfl_depthcharts](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_depthcharts) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_depthcharts/depthcharts_{season}.parquet`
-
-:::caution[Coverage]
-ESPN NFL team depth charts, snapshotted daily by cfbfastR-cfb-data's espn_depthcharts_daily_snapshot (parser: sportsdataverse.espn_snapshots.parse_depthchart_snapshot): one row per (as_of_date, team, position slot, depth rank), so filter to one as_of_date (the latest is the current chart) before counting players. Each team lists three groups (offense, a defensive front, special teams), so one player can hold several slots. Only season 2026 is published: first snapshot 2026-09-08, 94 snapshot dates through 2026-12-15 (2026-10-05, 11-23, 11-30, 12-07 and 12-09 have no snapshot). Named load_nfl_espn_depth_charts because load_nfl_depth_charts reads nflverse's depth charts.
-:::
-
-### Returns {#load_nfl_espn_depth_charts-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `as_of_date` | Date | Date of the daily snapshot the row belongs to; one ESPN depth chart per team per as_of_date, so filter to one date (the latest is the current chart). |
-| `league` | String | League slug of the source ESPN depth chart, always 'nfl'. |
-| `season` | Int64 | ESPN season, the STARTING year (2026 = the 2026-27 season). |
-| `season_type` | Int64 | ESPN season type in the team's payload at capture (1 preseason, 2 regular season, 3 postseason); every 2026 row so far reads 2. |
-| `team_id` | Int64 | ESPN NFL team id of the depth chart (Int64, e.g. 1 for the Atlanta Falcons), the same id space as the ESPN NFL box and drives releases. |
-| `team_display_name` | String | Full team name as ESPN displays it (e.g. 'Atlanta Falcons'). |
-| `team_abbreviation` | String | ESPN team abbreviation (e.g. 'ATL'). |
-| `group_id` | Int64 | ESPN depth-chart group id: 21 offense ('3WR 1TE'), 15 or 16 defense ('Base 3-4 D' / 'Base 4-3 D'), 18 special teams. |
-| `group_name` | String | Name of the ESPN depth-chart group: '3WR 1TE', 'Base 3-4 D', 'Base 4-3 D' or 'Special Teams'. Each team lists one offense, one defensive front and special teams per day. |
-| `position_slot` | String | Lower-case ESPN key of the slot on the chart (33 in 2026, e.g. qb, lt, wr1, lde, mlb, pk, kr); it tells apart slots that share a position, such as wr1, wr2 and wr3. |
-| `position_id` | Int64 | ESPN position id of the slot (e.g. 8 QB, 2 LT, 22 PK); all three receiver slots carry 1 (WR). |
-| `position_abbreviation` | String | Upper-case position abbreviation of the slot (e.g. QB, WR, LDE, PK). |
-| `position_name` | String | Full position name of the slot (e.g. 'Quarterback', 'Left Defensive End'). |
-| `depth_rank` | Int64 | Order of the athlete within the slot, 1 = starter (up to 7 in 2026). |
-| `athlete_id` | Int64 | ESPN athlete id of the listed player (Int64). |
-| `athlete_display_name` | String | Player's full name as ESPN displays it. |
-| `athlete_short_name` | String | Player's abbreviated name as ESPN displays it (e.g. 'A. Al-Shaair'). |
-| `espn_timestamp` | String | ESPN's payload timestamp at capture, ISO 8601 UTC text. In 2026 it always falls inside that day's capture run (e.g. '2026-09-08T17:07:49Z'), so it marks when ESPN served the chart rather than when the team last edited it. |
-
-```python
-load_nfl_espn_depth_charts(seasons=2026)
-```
-
 ## load_nfl_defense_vs_position
 
 Release: [nfl_defense_vs_position](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_defense_vs_position) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_defense_vs_position/defense_vs_position_{season}.parquet`
@@ -568,4 +612,41 @@ One row per receiver per team per regular season (a player traded mid-season has
 
 ```python
 load_nfl_receiving(seasons=2026)
+```
+
+## load_nfl_rolling_windows
+
+Release: [nfl_rolling_windows](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_rolling_windows) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_rolling_windows/rolling_windows_{season}.parquet`
+
+:::caution[Coverage]
+One row per (entity, window_unit, metric, window_n): a player's last-N dropbacks / targets / carries or a team's last-N plays, EPA per play and success rate against the previous N, the season start and the career baseline, from sdv-py's rolling_windows over every espn_nfl_pbp season 2002..season (nfl-data espn stage 64), scrimmage plays on downs 1-4 with an EPA, regular season + postseason, Pro Bowl excluded. Published 2002-2026, each computed through the season's last game in the pbp (as_of_date); a season with no asset raises NoDataError. team_id (an ESPN team id, published as String) is cast to Int64; entity_id (ESPN athlete or team id) stays String, as rolling_windows emits it.
+:::
+
+### Returns {#load_nfl_rolling_windows-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (START year, Int64) the rows run through; only entities with an event in this season appear. |
+| `entity_type` | String | 'player' (dropback, target and carry windows) or 'team' (play windows). |
+| `entity_id` | String | ESPN athlete id on player rows, ESPN team id on team rows; String, as published and as rolling_windows emits it. |
+| `entity_name` | String | Name on the entity's latest event: the player's name as the ESPN pbp carries it (e.g. 'Josh Allen') or the team's display name (e.g. 'Atlanta Falcons'). |
+| `team_id` | Int64 | ESPN team id of the offense on the entity's latest event, so a traded player carries his current team (published as String, cast to Int64); equals entity_id on team rows. |
+| `metric` | String | Value the window averages: 'epa' (EPA per event) or 'success_rate' (share of events that are an EPA success, the pbp's EPA_success flag). |
+| `window_unit` | String | Event the window counts: 'dropback' (the pbp's pass flag, sacks included), 'target', 'carry' (the pbp's rush flag) or 'play' (every counted offensive play of a team). |
+| `window_n` | Int64 | Window size in window_unit events: dropback 50 / 100 / 300, target 30 / 60, carry 50 / 100, play 150 / 300 (sdv-py rolling_windows.WINDOWS). |
+| `cur` | Float64 | Mean of the entity's last window_n events through the season (over fewer when the history is shorter; see n). |
+| `prev` | Float64 | Mean of the window_n events immediately before cur's window; null unless a full window of earlier history (back to 2002) exists. |
+| `season_start` | Float64 | Mean of the window_n events immediately before the season began, the entity's form entering it (no event of this season); null unless that full window exists. |
+| `career_baseline` | Float64 | Mean of every event before cur's window back to 2002, this season's earlier events included; null unless at least window_n such events exist. |
+| `delta_prev` | Float64 | cur minus prev, rounded to 12 decimals; null when prev is. |
+| `delta_season` | Float64 | cur minus season_start, rounded to 12 decimals; null when season_start is. |
+| `delta_career` | Float64 | cur minus career_baseline, rounded to 12 decimals; null when career_baseline is. |
+| `delta_prev_rank` | Int64 | Rank of delta_prev among qualified rows with a prev that share entity_type, window_unit, window_n and metric (1 = biggest riser, ties share the lowest rank); null otherwise. |
+| `n` | Int64 | Events in cur's window: window_n, or fewer when the entity's history is shorter. |
+| `qualified` | Boolean | True when n equals window_n (the window is full); filter on it before building a hottest list. |
+| `last_event_date` | Date | Date of the entity's latest event: its game's kickoff day in US/Eastern (from nfl-raw's ESPN crosswalk). |
+| `as_of_date` | Date | Date of the season's latest event (US/Eastern kickoff day), the cutoff every row is computed through; one value per asset. |
+
+```python
+load_nfl_rolling_windows(seasons=2026)
 ```

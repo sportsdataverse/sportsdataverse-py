@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import importlib
 import math
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Mapping, Optional
 
 import polars as pl
 
@@ -615,6 +615,7 @@ def season_game_excitement(
     league_id: str | None = None,
     league: str | None = None,
     schedule: pl.DataFrame | None = None,
+    rated_home_probs: Mapping[int, float | None] | None = None,
 ) -> pl.DataFrame:
     """Every game's excitement index, lead changes and biggest swing, ranked within its season.
 
@@ -637,6 +638,12 @@ def season_game_excitement(
             give each game's neutral site for the prior (games it lacks are not neutral), and its
             ``type_abbreviation`` / ``notes_headline`` (when present) the NBA / WNBA exhibitions
             to drop. Without a schedule nothing is dropped.
+        rated_home_probs: Optional rated pregame home win probability per ``game_id`` (NBA / WNBA:
+            ``wp_prior_home_prob`` of
+            :func:`~sportsdataverse.nba.nba_pregame_projection.nba_pregame_projections`), the prior
+            of a game without a line, as :func:`score_win_prob`'s ``rated_home_prob``. Pass the ones
+            the game pages were scored with, so a game's GEI fits its win-probability chart. A game
+            it lacks, or gives as ``None``, starts from home court.
 
     Returns:
         One row per game, sorted by ``season`` then ``game_id``: ``game_id``, ``season``, ``gei``,
@@ -686,7 +693,12 @@ def season_game_excitement(
     rows = []
     for (gid,), game in pbp.group_by("game_id", maintain_order=True):
         game_id = int(gid)
-        scored = score_win_prob(game, league=lg, neutral_site=neutral.get(game_id))
+        scored = score_win_prob(
+            game,
+            league=lg,
+            neutral_site=neutral.get(game_id),
+            rated_home_prob=None if rated_home_probs is None else rated_home_probs.get(game_id),
+        )
         rows.append({"game_id": game_id, "season": _box_season(game), **game_excitement(scored, league=lg)})
     return rank_excitement(rows)
 

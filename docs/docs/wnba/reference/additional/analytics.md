@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Analytics: calculate_wnba–wnba_game"
 sidebar_label: "Analytics: calculate_wnba–wnba_game"
-sidebar_position: 9
+sidebar_position: 11
 description: "WNBA — additional Python functions — Analytics: calculate_wnba–wnba_game — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Analytics: calculate_wnba–wnba_game
@@ -19,6 +19,8 @@ players and both teams; ESPN's box scores through 2007 give a double personal fo
 counts in `technical_fouls` but not in `games`.
 
 All-Star games are left out. The Commissioner's Cup final, which the league keeps out of its own totals, is counted.
+
+A basket the feed calls a three counts as a two when the score rose by two.
 
 **Parameters**
 
@@ -102,6 +104,8 @@ players and both teams; ESPN's box scores through 2007 give a double personal fo
 Ratings are points per 100 possessions, counted from the feed's `possession_number`.
 
 All-Star games are left out. The Commissioner's Cup final, which the league keeps out of its own totals, is counted.
+
+A basket the feed calls a three counts as a two when the score rose by two.
 
 **Parameters**
 

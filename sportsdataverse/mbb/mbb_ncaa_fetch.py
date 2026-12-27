@@ -244,7 +244,7 @@ class NcaaFetchConfig:
 
 
 # ``://login:password@`` anywhere in free text (an exception message, say).
-_CREDS_RE = re.compile(r"://[^/\s:@]+:[^@\s]+@")
+_NETWORK_CODE = re.compile(r"^net::ERR_[A-Z_]{1,64}\b")
 
 
 def _redact_proxy_url(url: Optional[str]) -> str:
@@ -751,7 +751,7 @@ def _fetch_in_page(page: Any, url: str) -> "tuple[int, str]":
     except Exception as exc:  # only a dropped request is retried
         if _DROPPED_FETCH not in str(exc):
             raise
-        logger.debug("in-page fetch dropped, retrying once on the same browser: %s", url)
+        logger.debug("in-page fetch dropped, retrying once on the same browser")
         result = page.evaluate(_RAW_FETCH_JS, url)
     return int(result["status"]), str(result["text"])
 
@@ -951,8 +951,8 @@ class _PlaywrightTransport:
         try:
             if self._browser is not None:
                 self._browser.close()
-        except Exception:  # noqa: BLE001 - best-effort teardown
-            pass
+        except Exception as exc:  # noqa: BLE001 - best-effort teardown
+            logger.debug("Could not close browser context (%s)", type(exc).__name__)
         if self._temp_dir is not None:
             _keep_shared_files(self._temp_dir.name)
             try:
@@ -1038,8 +1038,8 @@ class _PlaywrightTransport:
         try:
             if self._pw is not None:
                 self._pw.stop()
-        except Exception:  # noqa: BLE001 - best-effort teardown
-            pass
+        except Exception as exc:  # noqa: BLE001 - best-effort teardown
+            logger.debug("Could not close playwright (%s)", type(exc).__name__)
         self._pw = None
 
     def __enter__(self) -> "_PlaywrightTransport":
@@ -1242,12 +1242,12 @@ class NcaaFetcher:
             except Exception as exc:  # rotate on any transport failure
                 last_err = str(exc)
                 # Which error rotated (and relaunched the browser) is otherwise
-                # invisible until the pool is exhausted. Scrub any user:pass@.
+                # invisible until the pool is exhausted. Keep only a leading browser error code.
                 logger.debug(
                     "transport error on %s: %s: %s",
                     _redact_proxy_url(proxy),
                     type(exc).__name__,
-                    _CREDS_RE.sub("://***@", str(exc))[:300],
+                    code.group() if (code := _NETWORK_CODE.match(str(exc))) else "no network code",
                 )
                 if (stop := self._after_transport_error(exc, repeats)) is not None:
                     raise stop from exc

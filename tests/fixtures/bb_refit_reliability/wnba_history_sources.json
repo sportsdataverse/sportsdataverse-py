@@ -1,0 +1,10 @@
+{
+  "wnba": {
+    "raw_revision": "21a9ca99a888be1800dd1b3dc8ae31d3304c5e9d",
+    "releases": {
+      "2021": "71da478ef872555d688b4aca7fc621b8f476bcb7c0d03f10598eaf0f7b3c9d4b",
+      "2022": "a7b33c2db3802d110c661d631f48c83cd00b673fca837648dca1aff0894d2b41",
+      "2023": "5802765ec448fde3866c6a684d598fd3ee48c290a8cb11126cb916f389ff3f6f"
+    }
+  }
+}

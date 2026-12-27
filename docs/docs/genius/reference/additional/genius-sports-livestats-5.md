@@ -1,23 +1,23 @@
 ---
-title: "Genius Sports LiveStats — additional Python functions — Genius Sports LiveStats: slb_player–wbbl_schedule"
-sidebar_label: "Genius Sports LiveStats: slb_player–wbbl_schedule"
+title: "Genius Sports LiveStats — additional Python functions — Genius Sports LiveStats: mpbl_player–nznbl_shots"
+sidebar_label: "Genius Sports LiveStats: mpbl_player–nznbl_shots"
 sidebar_position: 5
-description: "Genius Sports LiveStats — additional Python functions — Genius Sports LiveStats: slb_player–wbbl_schedule — function reference in sdv-py, the SportsDataverse Python package."
+description: "Genius Sports LiveStats — additional Python functions — Genius Sports LiveStats: mpbl_player–nznbl_shots — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Genius Sports LiveStats — additional Python functions — Genius Sports LiveStats: slb_player–wbbl_schedule
+# Genius Sports LiveStats — additional Python functions — Genius Sports LiveStats: mpbl_player–nznbl_shots
 
-### slb_player_box {#slb_player_box}
+### mpbl_player_box {#mpbl_player_box}
 
-`slb_player_box(match_id: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`mpbl_player_box(match_id: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
 
-Player box score of a finished Super League Basketball (UK) game.
+Player box score of a finished Maharlika Pilipinas Basketball League (Philippines) game.
 
-Super League Basketball (UK) (men's); season rule: END year; the label span 2025-26 = 2026.
+Maharlika Pilipinas Basketball League (Philippines) (men's); season rule: calendar year the season is played in (2025 = 2025), except 2018-19 = 2019 and 2019-20 = 2020; no 2021 season.
 
 Convenience wrapper: a thin binding of `genius_player_box` to this competition, minted from the
 competition registry (`tools/codegen/basketball_competitions.yaml`).
 
-Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Genius match ids are one global sequence shared by every customer, and data.json names no competition, so the id is checked on the game's LiveStats shell (/u/SLB/<match_id>/: one extra request per game, cached per process): its competition name must pass the label rule. genius_player_box(match_id=...) reads any game unchecked.
+Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Genius match ids are one global sequence shared by every customer, and data.json names no competition, so the id is checked on the game's LiveStats shell (/u/MPBL/<match_id>/: one extra request per game, cached per process): its competition name must pass the label rule. genius_player_box(match_id=...) reads any game unchecked.
 
 **Parameters**
 
@@ -90,29 +90,29 @@ A polars/pandas DataFrame by default; the body or page record (`dict` / `list`):
 | Exception | Description |
 |---|---|
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. Genius has nothing for the request (an unknown match id or ORG, an org without hosted pages, a competition with no games). |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed (the CloudFront block, a rate limit, a 5xx), the game is not finished, or the body is for another match, competition or ORG. The match is not a game of this competition (another org's game, or a cup or play-off of SLB), or the scope check could not run (the /u/ shell request failed twice or names no competition). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed (the CloudFront block, a rate limit, a 5xx), the game is not finished, or the body is for another match, competition or ORG. The match is not a game of this competition (another org's game, or a cup or play-off of MPBL), or the scope check could not run (the /u/ shell request failed twice or names no competition). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
 **Example**
 
 ```python
-from sportsdataverse.basketball.genius import slb_schedule, slb_player_box
-games = slb_schedule()
-slb_player_box(match_id=int(games['match_id'][0]))
+from sportsdataverse.basketball.genius import mpbl_schedule, mpbl_player_box
+games = mpbl_schedule()
+mpbl_player_box(match_id=int(games['match_id'][0]))
 ```
 
-### slb_schedule {#slb_schedule}
+### mpbl_schedule {#mpbl_schedule}
 
-`slb_schedule(season: 'Optional[int]' = None, comp_id: 'Optional[int]' = None, round_number: 'Optional[int]' = -1, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`mpbl_schedule(season: 'Optional[int]' = None, comp_id: 'Optional[int]' = None, round_number: 'Optional[int]' = -1, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
 
-Every match of one Super League Basketball (UK) season (hosted WebStats): ids, status, venue, teams and scores.
+Every match of one Maharlika Pilipinas Basketball League (Philippines) season (hosted WebStats): ids, status, venue, teams and scores.
 
-Super League Basketball (UK) (men's); season rule: END year; the label span 2025-26 = 2026.
+Maharlika Pilipinas Basketball League (Philippines) (men's); season rule: calendar year the season is played in (2025 = 2025), except 2018-19 = 2019 and 2019-20 = 2020; no 2021 season.
 
 Convenience wrapper: a thin binding of `genius_schedule` to this competition, minted from the
 competition registry (`tools/codegen/basketball_competitions.yaml`).
 
-Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. The competition is picked from SLB's chooser by the label rule include='Championship' exclude='^$'; cups and play-offs have their own comp_id.
+Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. The competition is picked from MPBL's chooser by the label rule include='.' exclude='pre[- ]?season|inaugural|all[- ]?star|invitational|wom[ae]n|wmpbl|junior|play-?offs?'; cups and play-offs have their own comp_id.
 
 **Parameters**
 
@@ -158,22 +158,22 @@ A polars/pandas DataFrame by default; the schedule page record (`dict`) when `re
 **Example**
 
 ```python
-from sportsdataverse.basketball.genius import slb_schedule
-slb_schedule(season=2026)
+from sportsdataverse.basketball.genius import mpbl_schedule
+mpbl_schedule(season=2026)
 ```
 
-### slb_shots {#slb_shots}
+### mpbl_shots {#mpbl_shots}
 
-`slb_shots(match_id: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`mpbl_shots(match_id: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
 
-Shot chart of a finished Super League Basketball (UK) game.
+Shot chart of a finished Maharlika Pilipinas Basketball League (Philippines) game.
 
-Super League Basketball (UK) (men's); season rule: END year; the label span 2025-26 = 2026.
+Maharlika Pilipinas Basketball League (Philippines) (men's); season rule: calendar year the season is played in (2025 = 2025), except 2018-19 = 2019 and 2019-20 = 2020; no 2021 season.
 
 Convenience wrapper: a thin binding of `genius_shots` to this competition, minted from the
 competition registry (`tools/codegen/basketball_competitions.yaml`).
 
-Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Genius match ids are one global sequence shared by every customer, and data.json names no competition, so the id is checked on the game's LiveStats shell (/u/SLB/<match_id>/: one extra request per game, cached per process): its competition name must pass the label rule. genius_shots(match_id=...) reads any game unchecked.
+Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Genius match ids are one global sequence shared by every customer, and data.json names no competition, so the id is checked on the game's LiveStats shell (/u/MPBL/<match_id>/: one extra request per game, cached per process): its competition name must pass the label rule. genius_shots(match_id=...) reads any game unchecked.
 
 **Parameters**
 
@@ -208,29 +208,29 @@ A polars/pandas DataFrame by default; the body or page record (`dict` / `list`):
 | Exception | Description |
 |---|---|
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. Genius has nothing for the request (an unknown match id or ORG, an org without hosted pages, a competition with no games). |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed (the CloudFront block, a rate limit, a 5xx), the game is not finished, or the body is for another match, competition or ORG. The match is not a game of this competition (another org's game, or a cup or play-off of SLB), or the scope check could not run (the /u/ shell request failed twice or names no competition). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed (the CloudFront block, a rate limit, a 5xx), the game is not finished, or the body is for another match, competition or ORG. The match is not a game of this competition (another org's game, or a cup or play-off of MPBL), or the scope check could not run (the /u/ shell request failed twice or names no competition). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
 **Example**
 
 ```python
-from sportsdataverse.basketball.genius import slb_schedule, slb_shots
-games = slb_schedule()
-slb_shots(match_id=int(games['match_id'][0]))
+from sportsdataverse.basketball.genius import mpbl_schedule, mpbl_shots
+games = mpbl_schedule()
+mpbl_shots(match_id=int(games['match_id'][0]))
 ```
 
-### slb_team_box {#slb_team_box}
+### mpbl_team_box {#mpbl_team_box}
 
-`slb_team_box(match_id: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`mpbl_team_box(match_id: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
 
-Team box score of a finished Super League Basketball (UK) game.
+Team box score of a finished Maharlika Pilipinas Basketball League (Philippines) game.
 
-Super League Basketball (UK) (men's); season rule: END year; the label span 2025-26 = 2026.
+Maharlika Pilipinas Basketball League (Philippines) (men's); season rule: calendar year the season is played in (2025 = 2025), except 2018-19 = 2019 and 2019-20 = 2020; no 2021 season.
 
 Convenience wrapper: a thin binding of `genius_team_box` to this competition, minted from the
 competition registry (`tools/codegen/basketball_competitions.yaml`).
 
-Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Genius match ids are one global sequence shared by every customer, and data.json names no competition, so the id is checked on the game's LiveStats shell (/u/SLB/<match_id>/: one extra request per game, cached per process): its competition name must pass the label rule. genius_team_box(match_id=...) reads any game unchecked.
+Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Genius match ids are one global sequence shared by every customer, and data.json names no competition, so the id is checked on the game's LiveStats shell (/u/MPBL/<match_id>/: one extra request per game, cached per process): its competition name must pass the label rule. genius_team_box(match_id=...) reads any game unchecked.
 
 **Parameters**
 
@@ -317,29 +317,29 @@ A polars/pandas DataFrame by default; the body or page record (`dict` / `list`):
 | Exception | Description |
 |---|---|
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. Genius has nothing for the request (an unknown match id or ORG, an org without hosted pages, a competition with no games). |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed (the CloudFront block, a rate limit, a 5xx), the game is not finished, or the body is for another match, competition or ORG. The match is not a game of this competition (another org's game, or a cup or play-off of SLB), or the scope check could not run (the /u/ shell request failed twice or names no competition). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed (the CloudFront block, a rate limit, a 5xx), the game is not finished, or the body is for another match, competition or ORG. The match is not a game of this competition (another org's game, or a cup or play-off of MPBL), or the scope check could not run (the /u/ shell request failed twice or names no competition). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
 **Example**
 
 ```python
-from sportsdataverse.basketball.genius import slb_schedule, slb_team_box
-games = slb_schedule()
-slb_team_box(match_id=int(games['match_id'][0]))
+from sportsdataverse.basketball.genius import mpbl_schedule, mpbl_team_box
+games = mpbl_schedule()
+mpbl_team_box(match_id=int(games['match_id'][0]))
 ```
 
-### wbbl_competitions {#wbbl_competitions}
+### nznbl_competitions {#nznbl_competitions}
 
-`wbbl_competitions(*, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`nznbl_competitions(*, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
 
-Every competition of the WBBL Genius org, with its END-year season.
+Every competition of the NZNBL Genius org, with its END-year season.
 
-Women's British Basketball League (women's); season rule: END year; the label span 2025-26 = 2026.
+New Zealand National Basketball League (men's); season rule: calendar year (2025 = 2025).
 
 Convenience wrapper: a thin binding of `genius_competitions` to this competition, minted from the
 competition registry (`tools/codegen/basketball_competitions.yaml`).
 
-Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Women's competition data: flagged for the wehoop mirror (Phase C).
+Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts.
 
 **Parameters**
 
@@ -374,22 +374,22 @@ A polars/pandas DataFrame by default; the chooser page record (`dict`) plus `_re
 **Example**
 
 ```python
-from sportsdataverse.basketball.genius import wbbl_competitions
-wbbl_competitions()
+from sportsdataverse.basketball.genius import nznbl_competitions
+nznbl_competitions()
 ```
 
-### wbbl_pbp {#wbbl_pbp}
+### nznbl_pbp {#nznbl_pbp}
 
-`wbbl_pbp(match_id: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`nznbl_pbp(match_id: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
 
-Play-by-play of a finished Women's British Basketball League game.
+Play-by-play of a finished New Zealand National Basketball League game.
 
-Women's British Basketball League (women's); season rule: END year; the label span 2025-26 = 2026.
+New Zealand National Basketball League (men's); season rule: calendar year (2025 = 2025).
 
 Convenience wrapper: a thin binding of `genius_pbp` to this competition, minted from the
 competition registry (`tools/codegen/basketball_competitions.yaml`).
 
-Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Genius match ids are one global sequence shared by every customer, and data.json names no competition, so the id is checked on the game's LiveStats shell (/u/WBBL/<match_id>/: one extra request per game, cached per process): its competition name must pass the label rule. genius_pbp(match_id=...) reads any game unchecked. Women's competition data: flagged for the wehoop mirror (Phase C).
+Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Genius match ids are one global sequence shared by every customer, and data.json names no competition, so the id is checked on the game's LiveStats shell (/u/NZN/<match_id>/: one extra request per game, cached per process): its competition name must pass the label rule. genius_pbp(match_id=...) reads any game unchecked.
 
 **Parameters**
 
@@ -436,29 +436,29 @@ A polars/pandas DataFrame by default; the body or page record (`dict` / `list`):
 | Exception | Description |
 |---|---|
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. Genius has nothing for the request (an unknown match id or ORG, an org without hosted pages, a competition with no games). |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed (the CloudFront block, a rate limit, a 5xx), the game is not finished, or the body is for another match, competition or ORG. The match is not a game of this competition (another org's game, or a cup or play-off of WBBL), or the scope check could not run (the /u/ shell request failed twice or names no competition). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed (the CloudFront block, a rate limit, a 5xx), the game is not finished, or the body is for another match, competition or ORG. The match is not a game of this competition (another org's game, or a cup or play-off of NZNBL), or the scope check could not run (the /u/ shell request failed twice or names no competition). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
 **Example**
 
 ```python
-from sportsdataverse.basketball.genius import wbbl_schedule, wbbl_pbp
-games = wbbl_schedule()
-wbbl_pbp(match_id=int(games['match_id'][0]))
+from sportsdataverse.basketball.genius import nznbl_schedule, nznbl_pbp
+games = nznbl_schedule()
+nznbl_pbp(match_id=int(games['match_id'][0]))
 ```
 
-### wbbl_player_box {#wbbl_player_box}
+### nznbl_player_box {#nznbl_player_box}
 
-`wbbl_player_box(match_id: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`nznbl_player_box(match_id: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
 
-Player box score of a finished Women's British Basketball League game.
+Player box score of a finished New Zealand National Basketball League game.
 
-Women's British Basketball League (women's); season rule: END year; the label span 2025-26 = 2026.
+New Zealand National Basketball League (men's); season rule: calendar year (2025 = 2025).
 
 Convenience wrapper: a thin binding of `genius_player_box` to this competition, minted from the
 competition registry (`tools/codegen/basketball_competitions.yaml`).
 
-Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Genius match ids are one global sequence shared by every customer, and data.json names no competition, so the id is checked on the game's LiveStats shell (/u/WBBL/<match_id>/: one extra request per game, cached per process): its competition name must pass the label rule. genius_player_box(match_id=...) reads any game unchecked. Women's competition data: flagged for the wehoop mirror (Phase C).
+Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Genius match ids are one global sequence shared by every customer, and data.json names no competition, so the id is checked on the game's LiveStats shell (/u/NZN/<match_id>/: one extra request per game, cached per process): its competition name must pass the label rule. genius_player_box(match_id=...) reads any game unchecked.
 
 **Parameters**
 
@@ -531,29 +531,29 @@ A polars/pandas DataFrame by default; the body or page record (`dict` / `list`):
 | Exception | Description |
 |---|---|
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. Genius has nothing for the request (an unknown match id or ORG, an org without hosted pages, a competition with no games). |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed (the CloudFront block, a rate limit, a 5xx), the game is not finished, or the body is for another match, competition or ORG. The match is not a game of this competition (another org's game, or a cup or play-off of WBBL), or the scope check could not run (the /u/ shell request failed twice or names no competition). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed (the CloudFront block, a rate limit, a 5xx), the game is not finished, or the body is for another match, competition or ORG. The match is not a game of this competition (another org's game, or a cup or play-off of NZNBL), or the scope check could not run (the /u/ shell request failed twice or names no competition). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
 **Example**
 
 ```python
-from sportsdataverse.basketball.genius import wbbl_schedule, wbbl_player_box
-games = wbbl_schedule()
-wbbl_player_box(match_id=int(games['match_id'][0]))
+from sportsdataverse.basketball.genius import nznbl_schedule, nznbl_player_box
+games = nznbl_schedule()
+nznbl_player_box(match_id=int(games['match_id'][0]))
 ```
 
-### wbbl_schedule {#wbbl_schedule}
+### nznbl_schedule {#nznbl_schedule}
 
-`wbbl_schedule(season: 'Optional[int]' = None, comp_id: 'Optional[int]' = None, round_number: 'Optional[int]' = -1, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+`nznbl_schedule(season: 'Optional[int]' = None, comp_id: 'Optional[int]' = None, round_number: 'Optional[int]' = -1, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
 
-Every match of one Women's British Basketball League season (hosted WebStats): ids, status, venue, teams and scores.
+Every match of one New Zealand National Basketball League season (hosted WebStats): ids, status, venue, teams and scores.
 
-Women's British Basketball League (women's); season rule: END year; the label span 2025-26 = 2026.
+New Zealand National Basketball League (men's); season rule: calendar year (2025 = 2025).
 
 Convenience wrapper: a thin binding of `genius_schedule` to this competition, minted from the
 competition registry (`tools/codegen/basketball_competitions.yaml`).
 
-Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. The competition is picked from WBBL's chooser by the label rule include='Championship' exclude='Play-?Offs'; cups and play-offs have their own comp_id. Women's competition data: flagged for the wehoop mirror (Phase C).
+Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. The competition is picked from NZNBL's chooser by the label rule include='national basketball league|sals nbl' exclude='rapid|women'; cups and play-offs have their own comp_id.
 
 **Parameters**
 
@@ -599,6 +599,63 @@ A polars/pandas DataFrame by default; the schedule page record (`dict`) when `re
 **Example**
 
 ```python
-from sportsdataverse.basketball.genius import wbbl_schedule
-wbbl_schedule(season=2026)
+from sportsdataverse.basketball.genius import nznbl_schedule
+nznbl_schedule(season=2026)
+```
+
+### nznbl_shots {#nznbl_shots}
+
+`nznbl_shots(match_id: 'int', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'Union[pl.DataFrame, pd.DataFrame, Dict]'`
+
+Shot chart of a finished New Zealand National Basketball League game.
+
+New Zealand National Basketball League (men's); season rule: calendar year (2025 = 2025).
+
+Convenience wrapper: a thin binding of `genius_shots` to this competition, minted from the
+competition registry (`tools/codegen/basketball_competitions.yaml`).
+
+Read before use: Access: the Genius hosts publish no robots.txt and no terms. CloudFront refuses datacenter IPs on the LiveStats and hosted hosts: from a server set the optional `GENIUS_PROXY` environment variable to an http(s) proxy URL (it is never logged or printed). The wrappers space requests at least one second apart and read only the Genius hosts; keep crawls slow and incremental. Some league sites (the NZ NBL) forbid AI crawlers in their own robots.txt, which does not cover these hosts. Genius match ids are one global sequence shared by every customer, and data.json names no competition, so the id is checked on the game's LiveStats shell (/u/NZN/<match_id>/: one extra request per game, cached per process): its competition name must pass the label rule. genius_shots(match_id=...) reads any game unchecked.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `match_id` | `int` |  | Genius match id (match_id in the schedule) of a game of this competition. |
+| `return_parsed` | `bool` | `True` | parse into a polars DataFrame (default True); False returns the raw body. |
+| `return_as_pandas` | `bool` | `False` | with return_parsed, return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+A polars/pandas DataFrame by default; the body or page record (`dict` / `list`): `data.json` as served plus `_request` (the match id asked for), or the parsed record of a page when `return_parsed=False`.
+
+| col_name | type | description |
+|---|---|---|
+| `match_id` | Int64 | Genius match id of the game. data.json does not carry it: it is the match_id asked for, stamped by the runtime (the global match sequence shared by every Genius customer). |
+| `tno` | Int64 | Team number within this game: 1 = the team listed first (home on the hosted schedule and widget), 2 = the other, 0 = no team. In-game only: not a team id. |
+| `pno` | Int64 | Player number within this game, the key of the team's player map; 0 = no player. In-game only: not a person id and not the shirt number. |
+| `action_number` | Int64 | Action sequence number, unique within the game (gaps where actions were deleted); a shot joins its play-by-play row on it. Null in the 2014-15 feed. |
+| `period` | Int64 | Period number; restarts at 1 for the first overtime (read it with period_type). |
+| `period_type` | String | Period type: REGULAR or OVERTIME. |
+| `action_type` | String | Shot value: 2pt or 3pt |
+| `sub_type` | String | Shot type (layup, drivinglayup, jumpshot, pullupjumpshot, dunk, ...) |
+| `result` | Int64 | Shot result: 1 = made, 0 = missed. |
+| `x` | Float64 | Court x, PERCENT of the full court length (0-100, float), along the long axis. Not normalized to one basket: a team attacks one end in periods 1-2 and the other end in periods 3-4 (ESAKE 2902690: team 1 mean x 90 and 86 in P1-P2, 11 and 19 in P3-P4). Which end x = 0 is, and which end team 1 starts at, are unverified |
+| `y` | Float64 | Court y, PERCENT of the full court width (0-100, float), across the court (observed 1.7-97.2). Origin side unverified |
+| `player` | String | Shooter's display name as the org enters it, in the local script when it uses one. |
+| `shirt_number` | String | Shooter's shirt number (string) |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. Genius has nothing for the request (an unknown match id or ORG, an org without hosted pages, a competition with no games). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed (the CloudFront block, a rate limit, a 5xx), the game is not finished, or the body is for another match, competition or ORG. The match is not a game of this competition (another org's game, or a cup or play-off of NZNBL), or the scope check could not run (the /u/ shell request failed twice or names no competition). |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+
+**Example**
+
+```python
+from sportsdataverse.basketball.genius import nznbl_schedule, nznbl_shots
+games = nznbl_schedule()
+nznbl_shots(match_id=int(games['match_id'][0]))
 ```

@@ -1,0 +1,333 @@
+schema: espn_mlb_betting
+kind: frames
+hand_authored: true
+description: 'A dict of three DataFrames: pickcenter, againstTheSpread, predictor. Zero rows where ESPN has nothing for the
+  game.'
+frames:
+- section: pickcenter
+  columns:
+  - name: details
+    type: character
+    description: ''
+  - name: over_under
+    type: double
+    description: ''
+  - name: spread
+    type: double
+    description: ''
+  - name: over_odds
+    type: double
+    description: ''
+  - name: under_odds
+    type: double
+    description: ''
+  - name: show_team_logos
+    type: logical
+    description: ''
+  - name: provider_id
+    type: integer
+    description: ''
+  - name: provider_name
+    type: character
+    description: ''
+  - name: provider_priority
+    type: Int32
+    description: ''
+  - name: provider_logos
+    type: list
+    description: ''
+  - name: away_team_odds_win_percentage
+    type: double
+    description: ''
+  - name: away_team_odds_favorite
+    type: logical
+    description: ''
+  - name: away_team_odds_underdog
+    type: logical
+    description: ''
+  - name: away_team_odds_money_line
+    type: Int32
+    description: ''
+  - name: away_team_odds_spread_odds
+    type: double
+    description: ''
+  - name: away_team_odds_team_id
+    type: integer
+    description: ''
+  - name: away_team_odds_average_score
+    type: double
+    description: ''
+  - name: away_team_odds_favorite_at_open
+    type: logical
+    description: ''
+  - name: away_team_odds_team_ref
+    type: character
+    description: ''
+  - name: away_team_odds_spread_record_wins
+    type: Int32
+    description: ''
+  - name: away_team_odds_spread_record_losses
+    type: Int32
+    description: ''
+  - name: away_team_odds_spread_record_pushes
+    type: Int32
+    description: ''
+  - name: away_team_odds_spread_record_summary
+    type: character
+    description: ''
+  - name: away_team_odds_spread_record_as_favorite_wins
+    type: Int32
+    description: ''
+  - name: away_team_odds_spread_record_as_favorite_losses
+    type: Int32
+    description: ''
+  - name: away_team_odds_spread_record_as_favorite_pushes
+    type: Int32
+    description: ''
+  - name: away_team_odds_spread_record_as_favorite_summary
+    type: character
+    description: ''
+  - name: away_team_odds_spread_record_as_underdog_wins
+    type: Int32
+    description: ''
+  - name: away_team_odds_spread_record_as_underdog_losses
+    type: Int32
+    description: ''
+  - name: away_team_odds_spread_record_as_underdog_pushes
+    type: Int32
+    description: ''
+  - name: away_team_odds_spread_record_as_underdog_summary
+    type: character
+    description: ''
+  - name: home_team_odds_win_percentage
+    type: double
+    description: ''
+  - name: home_team_odds_favorite
+    type: logical
+    description: ''
+  - name: home_team_odds_underdog
+    type: logical
+    description: ''
+  - name: home_team_odds_money_line
+    type: Int32
+    description: ''
+  - name: home_team_odds_spread_odds
+    type: double
+    description: ''
+  - name: home_team_odds_team_id
+    type: integer
+    description: ''
+  - name: home_team_odds_average_score
+    type: double
+    description: ''
+  - name: home_team_odds_favorite_at_open
+    type: logical
+    description: ''
+  - name: home_team_odds_team_ref
+    type: character
+    description: ''
+  - name: home_team_odds_spread_record_wins
+    type: Int32
+    description: ''
+  - name: home_team_odds_spread_record_losses
+    type: Int32
+    description: ''
+  - name: home_team_odds_spread_record_pushes
+    type: Int32
+    description: ''
+  - name: home_team_odds_spread_record_summary
+    type: character
+    description: ''
+  - name: home_team_odds_spread_record_as_favorite_wins
+    type: Int32
+    description: ''
+  - name: home_team_odds_spread_record_as_favorite_losses
+    type: Int32
+    description: ''
+  - name: home_team_odds_spread_record_as_favorite_pushes
+    type: Int32
+    description: ''
+  - name: home_team_odds_spread_record_as_favorite_summary
+    type: character
+    description: ''
+  - name: home_team_odds_spread_record_as_underdog_wins
+    type: Int32
+    description: ''
+  - name: home_team_odds_spread_record_as_underdog_losses
+    type: Int32
+    description: ''
+  - name: home_team_odds_spread_record_as_underdog_pushes
+    type: Int32
+    description: ''
+  - name: home_team_odds_spread_record_as_underdog_summary
+    type: character
+    description: ''
+  - name: moneyline_display_name
+    type: character
+    description: ''
+  - name: moneyline_short_display_name
+    type: character
+    description: ''
+  - name: moneyline_home_close_odds
+    type: character
+    description: ''
+  - name: moneyline_home_open_odds
+    type: character
+    description: ''
+  - name: moneyline_away_close_odds
+    type: character
+    description: ''
+  - name: moneyline_away_open_odds
+    type: character
+    description: ''
+  - name: point_spread_display_name
+    type: character
+    description: ''
+  - name: point_spread_short_display_name
+    type: character
+    description: ''
+  - name: point_spread_home_close_line
+    type: character
+    description: ''
+  - name: point_spread_home_close_odds
+    type: character
+    description: ''
+  - name: point_spread_home_open_line
+    type: character
+    description: ''
+  - name: point_spread_home_open_odds
+    type: character
+    description: ''
+  - name: point_spread_away_close_line
+    type: character
+    description: ''
+  - name: point_spread_away_close_odds
+    type: character
+    description: ''
+  - name: point_spread_away_open_line
+    type: character
+    description: ''
+  - name: point_spread_away_open_odds
+    type: character
+    description: ''
+  - name: total_display_name
+    type: character
+    description: ''
+  - name: total_short_display_name
+    type: character
+    description: ''
+  - name: total_over_close_line
+    type: character
+    description: ''
+  - name: total_over_close_odds
+    type: character
+    description: ''
+  - name: total_over_open_line
+    type: character
+    description: ''
+  - name: total_over_open_odds
+    type: character
+    description: ''
+  - name: total_under_close_line
+    type: character
+    description: ''
+  - name: total_under_close_odds
+    type: character
+    description: ''
+  - name: total_under_open_line
+    type: character
+    description: ''
+  - name: total_under_open_odds
+    type: character
+    description: ''
+  - name: link_text
+    type: character
+    description: ''
+  - name: link_language
+    type: character
+    description: ''
+  - name: link_rel
+    type: list
+    description: ''
+  - name: link_href
+    type: character
+    description: ''
+  - name: link_is_external
+    type: logical
+    description: ''
+  - name: link_is_premium
+    type: logical
+    description: ''
+  - name: header_text
+    type: character
+    description: ''
+  - name: header_logo_dark
+    type: character
+    description: ''
+  - name: header_logo_light
+    type: character
+    description: ''
+  - name: header_logo_exclusives_logo_dark
+    type: character
+    description: ''
+  - name: header_logo_exclusives_logo_light
+    type: character
+    description: ''
+  - name: footer_disclaimer
+    type: character
+    description: ''
+  - name: game_id
+    type: integer
+    description: ''
+- section: againstTheSpread
+  columns:
+  - name: id
+    type: integer
+    description: ''
+  - name: uid
+    type: character
+    description: ''
+  - name: display_name
+    type: character
+    description: ''
+  - name: abbreviation
+    type: character
+    description: ''
+  - name: logo
+    type: character
+    description: ''
+  - name: logos
+    type: list
+    description: ''
+  - name: records
+    type: list
+    description: ''
+  - name: game_id
+    type: integer
+    description: ''
+  - name: team_id
+    type: integer
+    description: ''
+- section: predictor
+  columns:
+  - name: game_id
+    type: integer
+    description: ''
+  - name: home_team_id
+    type: integer
+    description: ''
+  - name: away_team_id
+    type: integer
+    description: ''
+  - name: away_team_game_projection
+    type: double
+    description: ''
+  - name: away_team_chance_loss
+    type: double
+    description: ''
+  - name: home_team_game_projection
+    type: double
+    description: ''
+  - name: home_team_chance_loss
+    type: double
+    description: ''

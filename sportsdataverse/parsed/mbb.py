@@ -192,6 +192,7 @@ from sportsdataverse.mbb import torvik_game_stats as _raw_torvik_game_stats
 from sportsdataverse.mbb import torvik_player_stats as _raw_torvik_player_stats
 from sportsdataverse.mbb import torvik_ratings as _raw_torvik_ratings
 from sportsdataverse.mbb import torvik_team_factors as _raw_torvik_team_factors
+from sportsdataverse.mbb import yahoo_mbb_pbp as _raw_yahoo_mbb_pbp
 from sportsdataverse.mbb import AssistEvent as AssistEvent  # noqa: F401
 from sportsdataverse.mbb import AssistInfo as AssistInfo  # noqa: F401
 from sportsdataverse.mbb import BadLineupClump as BadLineupClump  # noqa: F401
@@ -261,6 +262,7 @@ from sportsdataverse.mbb import add_stats_to_lineups as add_stats_to_lineups  # 
 from sportsdataverse.mbb import adjust_efficiency as adjust_efficiency  # noqa: F401
 from sportsdataverse.mbb import adjust_off_rating_stats as adjust_off_rating_stats  # noqa: F401
 from sportsdataverse.mbb import adjust_tempo as adjust_tempo  # noqa: F401
+from sportsdataverse.mbb import adjusted_breakdowns as adjusted_breakdowns  # noqa: F401
 from sportsdataverse.mbb import adjustment_ledger as adjustment_ledger  # noqa: F401
 from sportsdataverse.mbb import aggregate_player_seasons as aggregate_player_seasons  # noqa: F401
 from sportsdataverse.mbb import aggregate_stints as aggregate_stints  # noqa: F401
@@ -452,11 +454,19 @@ from sportsdataverse.mbb import lineup_fixer as lineup_fixer  # noqa: F401
 from sportsdataverse.mbb import lineup_stats_bucket as lineup_stats_bucket  # noqa: F401
 from sportsdataverse.mbb import lineup_stats_buckets as lineup_stats_buckets  # noqa: F401
 from sportsdataverse.mbb import lineup_to_team_report as lineup_to_team_report  # noqa: F401
+from sportsdataverse.mbb import link_floor_names as link_floor_names  # noqa: F401
 from sportsdataverse.mbb import load_artifact as load_artifact  # noqa: F401
+from sportsdataverse.mbb import load_mbb_coaches as load_mbb_coaches  # noqa: F401
+from sportsdataverse.mbb import load_mbb_event_odds as load_mbb_event_odds  # noqa: F401
+from sportsdataverse.mbb import load_mbb_futures as load_mbb_futures  # noqa: F401
+from sportsdataverse.mbb import load_mbb_game_player_splits as load_mbb_game_player_splits  # noqa: F401
 from sportsdataverse.mbb import load_mbb_game_rosters as load_mbb_game_rosters  # noqa: F401
+from sportsdataverse.mbb import load_mbb_game_team_splits as load_mbb_game_team_splits  # noqa: F401
 from sportsdataverse.mbb import load_mbb_group_aliases as load_mbb_group_aliases  # noqa: F401
 from sportsdataverse.mbb import load_mbb_group_seasons as load_mbb_group_seasons  # noqa: F401
 from sportsdataverse.mbb import load_mbb_groups as load_mbb_groups  # noqa: F401
+from sportsdataverse.mbb import load_mbb_ncaa_tournament_games as load_mbb_ncaa_tournament_games  # noqa: F401
+from sportsdataverse.mbb import load_mbb_official_seasons as load_mbb_official_seasons  # noqa: F401
 from sportsdataverse.mbb import load_mbb_officials as load_mbb_officials  # noqa: F401
 from sportsdataverse.mbb import load_mbb_pbp as load_mbb_pbp  # noqa: F401
 from sportsdataverse.mbb import load_mbb_percentiles as load_mbb_percentiles  # noqa: F401
@@ -480,9 +490,12 @@ from sportsdataverse.mbb import load_mbb_team_crosswalk as load_mbb_team_crosswa
 from sportsdataverse.mbb import load_mbb_team_group_seasons as load_mbb_team_group_seasons  # noqa: F401
 from sportsdataverse.mbb import load_mbb_team_power_index as load_mbb_team_power_index  # noqa: F401
 from sportsdataverse.mbb import load_mbb_team_season_stats as load_mbb_team_season_stats  # noqa: F401
+from sportsdataverse.mbb import load_ncaa_mbb_blended_rating as load_ncaa_mbb_blended_rating  # noqa: F401
+from sportsdataverse.mbb import load_ncaa_mbb_linescore as load_ncaa_mbb_linescore  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_lineups as load_ncaa_mbb_lineups  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_matchup_stints as load_ncaa_mbb_matchup_stints  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_metric_curves as load_ncaa_mbb_metric_curves  # noqa: F401
+from sportsdataverse.mbb import load_ncaa_mbb_officials as load_ncaa_mbb_officials  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_pbp as load_ncaa_mbb_pbp  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_player_box as load_ncaa_mbb_player_box  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_possessions as load_ncaa_mbb_possessions  # noqa: F401
@@ -494,6 +507,7 @@ from sportsdataverse.mbb import load_ncaa_mbb_shots as load_ncaa_mbb_shots  # no
 from sportsdataverse.mbb import load_ncaa_mbb_team_box as load_ncaa_mbb_team_box  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_team_ids as load_ncaa_mbb_team_ids  # noqa: F401
 from sportsdataverse.mbb import load_ncaa_mbb_team_rosters as load_ncaa_mbb_team_rosters  # noqa: F401
+from sportsdataverse.mbb import load_ncaa_mbb_team_stats as load_ncaa_mbb_team_stats  # noqa: F401
 from sportsdataverse.mbb import load_preseason_prior as load_preseason_prior  # noqa: F401
 from sportsdataverse.mbb import load_proxybonanza_pool as load_proxybonanza_pool  # noqa: F401
 from sportsdataverse.mbb import log_loss_score as log_loss_score  # noqa: F401
@@ -501,6 +515,7 @@ from sportsdataverse.mbb import logistic_fit as logistic_fit  # noqa: F401
 from sportsdataverse.mbb import mae as mae  # noqa: F401
 from sportsdataverse.mbb import main_schedule_group as main_schedule_group  # noqa: F401
 from sportsdataverse.mbb import matching_player as matching_player  # noqa: F401
+from sportsdataverse.mbb import mbb_adjusted_breakdowns as mbb_adjusted_breakdowns  # noqa: F401
 from sportsdataverse.mbb import mbb_adjustment_ledger as mbb_adjustment_ledger  # noqa: F401
 from sportsdataverse.mbb import mbb_archetypes as mbb_archetypes  # noqa: F401
 from sportsdataverse.mbb import mbb_box_bpm as mbb_box_bpm  # noqa: F401
@@ -530,11 +545,13 @@ from sportsdataverse.mbb import mbb_player_crosswalk as mbb_player_crosswalk  # 
 from sportsdataverse.mbb import mbb_player_game_expected_box as mbb_player_game_expected_box  # noqa: F401
 from sportsdataverse.mbb import mbb_player_on_off as mbb_player_on_off  # noqa: F401
 from sportsdataverse.mbb import mbb_player_season_box_rates as mbb_player_season_box_rates  # noqa: F401
+from sportsdataverse.mbb import mbb_player_season_ranks as mbb_player_season_ranks  # noqa: F401
 from sportsdataverse.mbb import mbb_player_shot_zones as mbb_player_shot_zones  # noqa: F401
 from sportsdataverse.mbb import mbb_player_war as mbb_player_war  # noqa: F401
 from sportsdataverse.mbb import mbb_player_wowy as mbb_player_wowy  # noqa: F401
 from sportsdataverse.mbb import mbb_predict_games as mbb_predict_games  # noqa: F401
 from sportsdataverse.mbb import mbb_pregame_projections as mbb_pregame_projections  # noqa: F401
+from sportsdataverse.mbb import mbb_preseason_outlook as mbb_preseason_outlook  # noqa: F401
 from sportsdataverse.mbb import mbb_recruiting_projection as mbb_recruiting_projection  # noqa: F401
 from sportsdataverse.mbb import mbb_schedule_crosswalk as mbb_schedule_crosswalk  # noqa: F401
 from sportsdataverse.mbb import mbb_season_projections as mbb_season_projections  # noqa: F401
@@ -813,6 +830,7 @@ __all__ = [
     "adjust_efficiency",
     "adjust_off_rating_stats",
     "adjust_tempo",
+    "adjusted_breakdowns",
     "adjustment_ledger",
     "aggregate_player_seasons",
     "aggregate_stints",
@@ -1168,11 +1186,19 @@ __all__ = [
     "lineup_stats_bucket",
     "lineup_stats_buckets",
     "lineup_to_team_report",
+    "link_floor_names",
     "load_artifact",
+    "load_mbb_coaches",
+    "load_mbb_event_odds",
+    "load_mbb_futures",
+    "load_mbb_game_player_splits",
     "load_mbb_game_rosters",
+    "load_mbb_game_team_splits",
     "load_mbb_group_aliases",
     "load_mbb_group_seasons",
     "load_mbb_groups",
+    "load_mbb_ncaa_tournament_games",
+    "load_mbb_official_seasons",
     "load_mbb_officials",
     "load_mbb_pbp",
     "load_mbb_percentiles",
@@ -1196,9 +1222,12 @@ __all__ = [
     "load_mbb_team_group_seasons",
     "load_mbb_team_power_index",
     "load_mbb_team_season_stats",
+    "load_ncaa_mbb_blended_rating",
+    "load_ncaa_mbb_linescore",
     "load_ncaa_mbb_lineups",
     "load_ncaa_mbb_matchup_stints",
     "load_ncaa_mbb_metric_curves",
+    "load_ncaa_mbb_officials",
     "load_ncaa_mbb_pbp",
     "load_ncaa_mbb_player_box",
     "load_ncaa_mbb_possessions",
@@ -1210,6 +1239,7 @@ __all__ = [
     "load_ncaa_mbb_team_box",
     "load_ncaa_mbb_team_ids",
     "load_ncaa_mbb_team_rosters",
+    "load_ncaa_mbb_team_stats",
     "load_preseason_prior",
     "load_proxybonanza_pool",
     "log_loss_score",
@@ -1217,6 +1247,7 @@ __all__ = [
     "mae",
     "main_schedule_group",
     "matching_player",
+    "mbb_adjusted_breakdowns",
     "mbb_adjustment_ledger",
     "mbb_archetypes",
     "mbb_box_bpm",
@@ -1246,11 +1277,13 @@ __all__ = [
     "mbb_player_game_expected_box",
     "mbb_player_on_off",
     "mbb_player_season_box_rates",
+    "mbb_player_season_ranks",
     "mbb_player_shot_zones",
     "mbb_player_war",
     "mbb_player_wowy",
     "mbb_predict_games",
     "mbb_pregame_projections",
+    "mbb_preseason_outlook",
     "mbb_recruiting_projection",
     "mbb_schedule_crosswalk",
     "mbb_season_projections",
@@ -1463,6 +1496,7 @@ __all__ = [
     "validate_lineup",
     "weighted_avg",
     "win_prob_from_margin",
+    "yahoo_mbb_pbp",
 ]
 
 
@@ -3830,3 +3864,17 @@ def torvik_team_factors(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_torvik_team_factors(*args, **kwargs)
+
+
+def yahoo_mbb_pbp(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``mbb.yahoo_mbb_pbp``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.mbb.yahoo_mbb_pbp` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.mbb.yahoo_mbb_pbp` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_yahoo_mbb_pbp(*args, **kwargs)

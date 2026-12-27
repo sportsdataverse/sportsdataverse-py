@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from pathlib import Path
 from types import ModuleType
 from typing import TYPE_CHECKING, Any, Callable, Mapping
@@ -50,6 +52,7 @@ from tools.codegen import loader_render, native_schema_modules, output_plan  # n
 from tools.codegen.endpoint_docs import (  # noqa: E402
     _GETTER_RAISES,
     _VOCAB_GETTERS,
+    FOLLOW_LINKS_DOC,
     EndpointDocs,
     _choices_note,
     _humanize_slug as _humanize_slug,
@@ -253,11 +256,18 @@ _BASKETBALL_HOMES = (
     "vtb",
     "kbl",
     "bleague",
+    "kls",
     "kzs",
     "lkl",
     "tbf",
     "cebl",
     "aba",
+    "cibacopa",
+    "plk",
+    "hunbasket",
+    "proa",
+    "lnp",
+    "laliganacional",
     "easl",
     "bnxt",
     "tpbl",
@@ -282,9 +292,16 @@ _NONLEAGUE_HOMES = (
     "boxing",
     "champion_data",
     "ncaa_gql",
+    "myfantasyleague",
+    "fleaflicker",
+    "sumo",
+    "ultimate",
+    "aquatics",
     "sihf",
     *_EURO_HOCKEY_HOMES,
     *_BASKETBALL_HOMES,
+    "wpbl",
+    "ausl",
 )
 
 # Homes that live inside a sport-group container from their first release, so they have no
@@ -298,9 +315,11 @@ _NESTED_HOMES = {
     **{h: f"hockey.{h}" for h in _EURO_HOCKEY_HOMES},
     **{h: f"basketball.{h}" for h in _BASKETBALL_HOMES},
     "del": "hockey.del_",
+    "wpbl": "baseball.wpbl",
+    "ausl": "baseball.ausl",
     "unrivaled": "basketball.unrivaled",  # 3-on-3, not one of the international leagues
     # cross-sport providers born under providers/ (no top-level alias)
-    **{h: f"providers.{h}" for h in ("espn_fantasy", "champion_data", "ncaa_gql")},
+    **{h: f"providers.{h}" for h in ("espn_fantasy", "champion_data", "ncaa_gql", "myfantasyleague", "fleaflicker")},
     # moved from the top level (old paths alias through sportsdataverse._MOVED)
     "euroleague": "basketball.euroleague",
     **{h: f"providers.{h}" for h in ("cbs", "fox", "yahoo", "espn_content", "thesportsdb")},
@@ -329,6 +348,7 @@ def _home_module(prefix: str) -> str:
 _NO_R_DICT_FAMILIES = frozenset(
     {
         "espn_content",
+        "sleeper",
         "espn_fantasy",
         "thesportsdb",
         "football_data",
@@ -367,6 +387,7 @@ _NO_R_DICT_FAMILIES = frozenset(
         "vtb_league",
         "kbl",
         "bleague",
+        "kls",
         "kzs",
         "lkl",
         "tbf",
@@ -374,6 +395,12 @@ _NO_R_DICT_FAMILIES = frozenset(
         "aba",
         "easl",
         "sportpress",
+        "cibacopa",
+        "plk",
+        "hunbasket",
+        "proa",
+        "lnp",
+        "laliganacional",
         "tpbl",
         "pleague",
         "pleague_preciser",
@@ -396,11 +423,22 @@ _NO_R_DICT_FAMILIES = frozenset(
         "lpga",
         "dpworld",
         "wta",
+        "wpbl",
         "unrivaled",
+        "nfl_ngs_trends",
         "nll",
         "wagr",
         "let",
         "cricsheet",
+        "openf1",
+        "sumo",
+        "ufa",
+        "mfl",
+        "fleaflicker",
+        "lovb",
+        "mlv",
+        "ausl",
+        "world_aquatics",
     },
 )
 
@@ -626,10 +664,40 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     },
     **{f"wexp/{s}": ("nfl_market_oracle_from_schedule", frozenset()) for s in ("elo_ratings", "baseline_probs")},
     **{f"wexp/{s}": ("result_rows", frozenset()) for s in ("score_baselines", "score_probs")},
-    # baseballr's parsed ESPN box scores: the college twins return the MLB functions' frames (college
-    # ESPN sends a subset of the MLB stat columns).
+    # baseballr's parsed ESPN box scores, play-by-play and one-team tables: the college twins return the MLB
+    # functions' frames (college ESPN sends a subset of the MLB columns).
     "college_baseball/espn_college_baseball_team_box": ("espn_mlb_team_box", frozenset()),
     "college_baseball/espn_college_baseball_player_box": ("espn_mlb_player_box", frozenset()),
+    "college_baseball/espn_college_baseball_pbp": ("espn_mlb_pbp", frozenset()),
+    **{
+        f"college_baseball/espn_college_baseball_{s}": (f"espn_mlb_{s}", frozenset())
+        for s in (
+            "game_player_box",
+            "game_team_score",
+            "game_team_records",
+            "game_team_roster_entry",
+            "season_ranking",
+            "season_rankings",
+            "week_ranking",
+            "week_rankings",
+            "team_record_detail",
+            "team_season_profile",
+            "team_season_roster",
+            "team_season_statistics",
+        )
+    },
+    # The offline half of nhl_edge_season: the same rows from pages the caller already holds.
+    "nhl/nhl_edge_season_rows": ("nhl_edge_season", frozenset()),
+    # ESPN's NFL and college play participants are one parser's frame (play_participants._pivot_wide); the roles
+    # only the NFL feed carries are described under espn_nfl_play_participants.
+    "nfl/espn_nfl_play_participants": ("espn_cfb_play_participants", frozenset()),
+    # The three on-court builders return one LINEUPS_SCHEMA frame.
+    "nba/players_on_court_from_rotation": ("players_on_court_from_pbp", frozenset()),
+    "nba/players_on_court_from_quarter_boxscores": ("players_on_court_from_pbp", frozenset()),
+    # A row filter over the lineups frame.
+    "wbb/ncaa_wbb_player_lineups": ("ncaa_wbb_lineups", frozenset()),
+    # soccer_open_events loads a dataset and passes it to soccer_events_to_frame.
+    "soccer/soccer_open_events": ("soccer_events_to_frame", frozenset()),
 }
 
 # A function that returns another function's tables as named frames: ``league/schema`` -> ``{section: schema}``.
@@ -671,6 +739,22 @@ def _manual_col_desc(schema: str | None, col: str, league: str | None = None) ->
     return (d.get(f"*/{league}") or {}).get(col) or (d.get("_global") or {}).get(col, "") or ""
 
 
+#: wehoop's ``season`` text describes stats.wnba.com's text column ("4-digit year or 'YYYY-YY' string").
+#: On an integer column that is wrong, so the league's own season key is named instead.
+_SEASON_LABEL_TEXT = "'YYYY-YY' string"
+_INTEGER_SEASON_TEXT = {
+    "wbb": "Season, named by the year it ends (2026 is 2025-26).",
+    "wnba": "Season, the calendar year it is played in.",
+}
+
+
+def _integer_season(text: str, dtype: str, league: str | None) -> str:
+    """``text``, unless it offers a 'YYYY-YY' label for a column whose ``dtype`` is an integer."""
+    if _SEASON_LABEL_TEXT in text and _doc_dtype(dtype).startswith(("Int", "UInt")):
+        return _INTEGER_SEASON_TEXT.get(league or "", "Season, as a 4-digit year.")
+    return text
+
+
 def table_cell_description(
     stored: str,
     league: str | None,
@@ -678,11 +762,13 @@ def table_cell_description(
     schema: str | None = None,
     *,
     r_dict_key: str | None = None,
+    dtype: str = "",
 ) -> str:
     """A return-table description cell: stored value if non-empty, else the
     hand-curated manual dict (schema-keyed), else the R-dict fill -- and the R-dict
     fill is skipped entirely for a family with no R counterpart (see
-    :func:`_r_dict_applies`).
+    :func:`_r_dict_applies`). ``dtype`` is the column's type, so an integer season is not
+    given the R text of a text one (:func:`_integer_season`).
 
     Never overwrites a non-empty (captured) stored description. The result is
     pipe/newline-escaped so it is safe inside a single markdown table cell.
@@ -697,7 +783,7 @@ def table_cell_description(
         # hands the full ``native/<family>/<short>`` id in explicitly. ``_r_col_desc`` then
         # scopes the fill to the league's own sport and skips the aggregate families.
         if not raw and _r_dict_applies(r_dict_key if r_dict_key is not None else schema):
-            raw = _r_col_desc(league, col, schema)
+            raw = _integer_season(_r_col_desc(league, col, schema), dtype, league)
     normalized = _normalize_rst((raw or "").replace("\n", " ").strip())
     return normalized.replace("|", "\\|")
 
@@ -711,7 +797,8 @@ def column_description(
     ``person_id``, or a drive's and a play's ``plays``, are described differently."""
     stored, name = str(column.get("description") or ""), str(column.get("name", ""))
     keyed = section and table_cell_description(stored, league, f"{section}.{name}", schema, r_dict_key=r_dict_key)
-    return keyed or table_cell_description(stored, league, name, schema, r_dict_key=r_dict_key)
+    dtype = str(column.get("type") or "")
+    return keyed or table_cell_description(stored, league, name, schema, r_dict_key=r_dict_key, dtype=dtype)
 
 
 # ---------------------------------------------------------------------------
@@ -750,10 +837,17 @@ _R_PARITY_PACKAGE = {
             "vtb",
             "kbl",
             "bleague",
+            "kls",
             "kzs",
             "lkl",
             "cebl",
             "aba",
+            "cibacopa",
+            "plk",
+            "hunbasket",
+            "proa",
+            "lnp",
+            "laliganacional",
             "easl",
             "bnxt",
             "tpbl",
@@ -912,6 +1006,15 @@ def _schema_file(path: Path) -> dict:
     """``path`` parsed once: ~40 leagues fall back to the same generic schema, so ``reference_schema``'s
     ``(name, league)`` key alone parsed it once per league (A-36). Callers only read the result."""
     return _yaml_file(path)
+
+
+def _links_only(ep: spec.Endpoint, league_key: str) -> bool:
+    """True when ESPN answers ``ep`` with a list of ``{"$ref": url}`` links and nothing else, so its wrapper takes
+    ``follow_links``: the documented table is the link column, with or without the page counts."""
+    if ep.parser not in ("parse_items", "parse_coaches"):
+        return False
+    columns = {c["name"] for c in reference_schema(ep.returns_schema, league_key).get("columns") or []}
+    return "$ref" in columns and columns <= {"$ref", "count", "page_count"}
 
 
 def _documented_table(ep: spec.Endpoint, league_key: str) -> str:
@@ -1177,6 +1280,7 @@ class _EndpointView:
             curl_example=self.curl_example,
             league_doc=league_doc,
             see_also_fns=see_also_fns,
+            links_only=not flat and _links_only(ep, schema_key),
         )
 
         # ---- docs-rendering fields (consumed by _reference_block.jinja) ----
@@ -1206,6 +1310,8 @@ class _EndpointView:
         schema_doc = reference_schema(ep.returns_schema, schema_key)
         self.return_frames = schema_doc.get("kind") == "frames"
         self.documented_table = "" if flat else _documented_table(ep, schema_key)
+        self.links_only = not flat and _links_only(ep, schema_key)
+        self.follow_links_doc = FOLLOW_LINKS_DOC
         self.returns_dict = _returns_dict(schema_doc)
         # The parsed return the signature names follows the docstring: a dict of frames when the
         # docstring says one (a ``parsed_doc`` or a dict-of-frames schema), else one frame (R858-4).
@@ -1594,7 +1700,8 @@ def _league_module_source(league: spec.League, apis: list[spec.EspnApi], hosts: 
             if p.transform:
                 transforms.add(p.transform)  # a bare ``offset:`` has no name, so imports nothing
     uses_path_seg = any("_path_seg(" in f"{v.url_literal}{v.path_build_expr}" for v in views)
-    runtime_imports = ["_check_kwargs", "_get"] + (["_path_seg"] if uses_path_seg else []) + sorted(transforms)
+    runtime_imports = ["_check_kwargs"] + (["_follow_links"] if any(v.links_only for v in views) else []) + ["_get"]
+    runtime_imports += (["_path_seg"] if uses_path_seg else []) + sorted(transforms)
     template = render.ENV.get_template("espn_league_module.py.jinja")
     return template.render(
         prefix=league.prefix,
@@ -1884,6 +1991,7 @@ _EMPTY_DTYPES = {
     "integer": "Int64",
     "Int64": "Int64",
     "Int32": "Int32",
+    "Int8": "Int8",
     "UInt32": "UInt32",
     "double": "Float64",
     "numeric": "Float64",
@@ -2450,14 +2558,40 @@ def _remote_parquet_schema(url: str) -> Mapping[str, pl.DataType]:
         return pl.read_parquet_schema(fh)
 
 
-def refresh_loader_schemas() -> int:
-    """Re-introspect every non-stub loader's release parquet footer and rewrite
-    tools/codegen/schemas/loader_schemas.yaml (network; reads metadata only)."""
+# nflverse changed the whole depth-chart file in 2025 and only ``gsis_id`` is in both layouts, so no
+# one season describes the loader: every recent season's columns are listed, the newest layout first.
+_TWO_LAYOUT_LOADERS = frozenset({"load_nfl_depth_charts"})
 
+
+def _footer_or_error(url: str) -> Mapping[str, pl.DataType] | Exception:
+    """``_remote_parquet_schema(url)``, with a failure returned so that the caller sorts a 404 from the rest."""
+    try:
+        return _remote_parquet_schema(url)
+    except Exception as e:  # noqa: BLE001 -- _introspect_loader_schemas reports it
+        return e
+
+
+def _introspect_loader_schemas() -> tuple[dict[str, list[dict[str, str]]], list[str], list[str]]:
+    """Read every non-stub loader's release parquet footers (network; metadata only).
+
+    Returns:
+        The columns each loader should declare, the loaders with no readable season, and the
+        footer reads that failed (anything but a 404).
+    """
     rel = _releases_cfg()
     prev = loader_schemas()  # a loader whose footers could not be read keeps its committed schema
     out: dict = {}
     failed, errors = [], []
+    # The list starts at next year: a winter season is named for the year it ends in.
+    recent = range(date.today().year + 1, 2021, -1)
+    urls = {
+        ld.fn: {s: spec.fill_season(f"{rel.bases[ld.base]}{ld.url}", s) for s in (*recent, ld.min_season or 2024)}
+        for ld in rel.loaders
+        if not ld.stub
+    }
+    distinct = list(dict.fromkeys(url for by_season in urls.values() for url in by_season.values()))
+    with ThreadPoolExecutor(max_workers=12) as pool:  # about 3,000 footers in a minute
+        footers = dict(zip(distinct, pool.map(_footer_or_error, distinct), strict=True))
     for ld in rel.loaders:
         if ld.stub:
             continue
@@ -2473,18 +2607,19 @@ def refresh_loader_schemas() -> int:
         # last resort; a season that is not published (404) is skipped. Any other failed
         # read (403, rate limit, 5xx, a dead connection) is unknown, not absent: the
         # loader keeps its committed schema and the run exits 1 (A-L11).
-        seasons = [2026, 2025, 2024, 2023, 2022, ld.min_season or 2024]
         got = None
-        for s in dict.fromkeys(seasons):
-            try:
-                sch = _remote_parquet_schema(spec.fill_season(f"{rel.bases[ld.base]}{ld.url}", s))
-            except FileNotFoundError:  # fsspec's HTTP 404: this season is not published
+        for s, url in urls[ld.fn].items():
+            sch = footers[url]
+            if isinstance(sch, FileNotFoundError):  # fsspec's HTTP 404: this season is not published
                 continue
-            except Exception as e:  # noqa: BLE001 -- any failed read is reported and the run exits 1
-                errors.append(f"{ld.fn} {s}: {type(e).__name__}: {e}")
+            if isinstance(sch, Exception):  # any other failed read is reported and the run exits 1
+                errors.append(f"{ld.fn} {s}: {type(sch).__name__}: {sch}")
                 got = None
                 break
-            if got is None or len(sch) > len(got):
+            if got is not None and ld.fn in _TWO_LAYOUT_LOADERS:
+                listed = {entry["name"] for entry in got}
+                got += [{"name": k, "type": str(v)} for k, v in sch.items() if k not in listed]
+            elif got is None or len(sch) > len(got):
                 got = [{"name": k, "type": str(v)} for k, v in sch.items()]
         # id_int64 columns are cast at the loader boundary AFTER read, so the
         # declared type is Int64 regardless of the parquet footer (enforced by
@@ -2519,6 +2654,13 @@ def refresh_loader_schemas() -> int:
                 out[ld.fn] = prev[ld.fn]
         else:
             out[ld.fn] = got
+    return out, failed, errors
+
+
+def refresh_loader_schemas() -> int:
+    """Re-introspect every non-stub loader's release parquet footer and rewrite
+    tools/codegen/schemas/loader_schemas.yaml (network; reads metadata only)."""
+    out, failed, errors = _introspect_loader_schemas()
     dest = ENDPOINTS.parent / "schemas" / "loader_schemas.yaml"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(yaml.safe_dump(out, sort_keys=True, width=120), encoding="utf-8", newline="\n")
@@ -2527,6 +2669,24 @@ def refresh_loader_schemas() -> int:
     for error in errors:
         print(f"  footer read failed: {error}", file=sys.stderr)
     return 1 if errors else 0
+
+
+def audit_loader_columns() -> int:
+    """Report published release columns that loader_schemas.yaml does not list (network; writes nothing).
+
+    An unlisted column still reaches the caller, but it has no Returns row and no description.
+    ``--loader-schemas`` adds it. Exits 1 on a gap or a failed footer read.
+    """
+    committed = {fn: {c["name"] for c in cols} for fn, cols in loader_schemas().items()}
+    live, _, errors = _introspect_loader_schemas()
+    gaps = {fn: [c["name"] for c in cols if c["name"] not in committed.get(fn, set())] for fn, cols in live.items()}
+    gaps = {fn: names for fn, names in gaps.items() if names}
+    for fn, names in gaps.items():
+        print(f"  {fn}: {len(names)} unlisted: {', '.join(names)}", file=sys.stderr)
+    for error in errors:
+        print(f"  footer read failed: {error}", file=sys.stderr)
+    print(f"loader columns: {sum(map(len, gaps.values()))} unlisted in {len(gaps)} of {len(live)} loaders")
+    return 1 if gaps or errors else 0
 
 
 def audit_releases() -> int:
@@ -2697,11 +2857,22 @@ FLAT_APIS = [
     ("lpga", "golf"),  # LPGA and Epson Tour site data (www.lpga.com, www.epsontour.com)
     ("dpworld", "golf"),  # DP World Tour page data (www.europeantour.com)
     ("wta", "tennis"),  # WTA API (api.wtatennis.com)
+    ("wpbl", "wpbl"),  # Women's Pro Baseball League stats feed (stats.womensprobaseballleague.com)
     ("unrivaled", "unrivaled"),  # Unrivaled page data (www.unrivaled.basketball)
+    ("nfl_ngs_trends", "nfl"),  # Next Gen Stats team trends (api.nfl.com/ngs-trends)
     ("nll", "lacrosse"),  # National Lacrosse League stats feed (nllstatsapp.aordev.com)
     ("wagr", "golf"),  # World Amateur Golf Ranking (wagr.com)
     ("let", "golf"),  # Ladies European Tour data files (ladieseuropeantour.com)
     ("cricsheet", "cricket"),  # Cricsheet ball-by-ball files and registers (cricsheet.org)
+    ("openf1", "f1"),  # OpenF1 timing, telemetry and strategy (openf1.org, CC BY-NC-SA 4.0)
+    ("sumo", "sumo"),  # Sumo-API (sumo-api.com, credit with a link)
+    ("ufa", "ultimate"),  # Ultimate Frisbee Association stats API (docs.ufastats.com)
+    ("mfl", "myfantasyleague"),  # MyFantasyLeague developer API (public leagues only)
+    ("fleaflicker", "fleaflicker"),  # Fleaflicker API (fantasy leagues of four sports)
+    ("lovb", "volleyball"),  # League One Volleyball page data (lovb.com)
+    ("mlv", "volleyball"),  # Major League Volleyball site API (mlvb.com)
+    ("ausl", "ausl"),  # Athletes Unlimited Softball League tables (theausl.com)
+    ("world_aquatics", "aquatics"),  # World Aquatics site API (worldaquatics.com)
     # wave-2 intake families (espn-content, thesportsdb, football-data.co.uk, openligadb,
     # polymarket, kalshi)
     ("espn_content", "espn_content"),
@@ -2747,10 +2918,17 @@ FLAT_APIS = [
     ("vtb_league", "vtb"),
     ("kbl", "kbl"),
     ("bleague", "bleague"),
+    ("kls", "kls"),
     ("kzs", "kzs"),
     ("lkl", "lkl"),
     ("tbf", "tbf"),
     ("cebl", "cebl"),
+    ("cibacopa", "cibacopa"),
+    ("plk", "plk"),
+    ("hunbasket", "hunbasket"),
+    ("proa", "proa"),
+    ("lnp", "lnp"),
+    ("laliganacional", "laliganacional"),
     ("aba", "aba"),
     ("easl", "easl"),
     ("sportpress", "bnxt"),
@@ -2873,12 +3051,16 @@ def _flat_modules_for_prefix(prefix: str) -> list[str]:
 # ``__init__.py`` is generated, so a module listed here is the ONLY way its public
 # names reach ``sportsdataverse.<group>`` and the top-level package.
 _CONTAINER_HANDWRITTEN: dict[str, list[str]] = {
-    # kloppy event data (the optional ``soccer`` extra), the bundled ESPN <-> reep team crosswalk, the
+    # kloppy event data (the optional ``soccer`` extra) and the measures built on it, the bundled ESPN <-> reep team crosswalk, the
     # Transfermarkt dataset loaders and the game story
     "soccer": [
         "soccer_events",
         "spadl",
+        "spadl_wyscout",
         "xthreat",
+        "vaep",
+        "match_measures",
+        "team_xg",
         "soccer_reep_crosswalk",
         "soccer_transfermarkt",
         "soccer_game_story",
@@ -2933,7 +3115,7 @@ def _container_init_body(group: str, members: list[str], has_ext: bool) -> str:
     chunk_size = 4
     for i in range(0, len(members), chunk_size):
         chunk = members[i : i + chunk_size]
-        lines.append(f"from sportsdataverse.{group} import {', '.join(chunk)}  # noqa: F401,E402")
+        lines.append(f"from sportsdataverse.{group} import {', '.join(chunk)}")
     lines.append("")
     return "\n".join(lines)
 
@@ -3026,7 +3208,7 @@ _SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
         "Where games are played. `load_espn_venues` loads one row per ESPN venue with its coordinates, elevation"
         " and time zone, and `team_game_locations` puts a schedule on it: each team's distance, elevation and clock"
         " against home, its rest, and its travel since the previous game. `load_game_locations` loads that"
-        " for every season of eight leagues. The weather fetchers return observed"
+        " for every season of nine leagues. The weather fetchers return observed"
         " weather (METARs at US airports, ERA5 reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is"
         " kept only when its run's estimated publish time is before the `issued_before` cutoff. Every weather row"
         " names its `source`; `sportsdataverse.venues.weather.ATTRIBUTION` holds the credit to ship with each.",
@@ -3055,6 +3237,8 @@ _COVERAGE_LEAGUES = [
     "pwhl",
     *_HOCKEYTECH_MODULE_LEAGUES,  # ahl/ohl/whl/qmjhl + the promoted junior/minor leagues
     "odds",
+    "wpbl",
+    "ausl",
     "unrivaled",
     "euroleague",
     "f1",
@@ -3064,6 +3248,11 @@ _COVERAGE_LEAGUES = [
     "boxing",
     "champion_data",
     "ncaa_gql",
+    "myfantasyleague",
+    "fleaflicker",
+    "sumo",
+    "ultimate",
+    "aquatics",
     "sihf",
     *_EURO_HOCKEY_HOMES,
     *_BASKETBALL_HOMES,
@@ -3522,11 +3711,22 @@ _FLAT_API_DOC = {
     "lpga": "LPGA and Epson Tour site data (lpga.com, epsontour.com; runtime only, no key)",
     "dpworld": "DP World Tour page data (europeantour.com; runtime only, no key)",
     "wta": "WTA API (api.wtatennis.com; runtime only, no key)",
+    "wpbl": "Women's Pro Baseball League stats feed (stats.womensprobaseballleague.com; runtime only, no key)",
     "unrivaled": "Unrivaled page data (unrivaled.basketball; runtime only, no key)",
+    "nfl_ngs_trends": "NFL.com team trends (api.nfl.com/ngs-trends; runtime only, anonymous token)",
     "nll": "National Lacrosse League stats feed (nllstatsapp.aordev.com; runtime only, no key)",
     "wagr": "World Amateur Golf Ranking (wagr.com; runtime only, no key)",
     "let": "Ladies European Tour data files (ladieseuropeantour.com; runtime only, no key)",
     "cricsheet": "Cricsheet ball-by-ball files and registers (cricsheet.org; open data, credit Cricsheet)",
+    "openf1": "OpenF1 API (api.openf1.org; since 2023, CC BY-NC-SA 4.0, no key for sessions that are over)",
+    "sumo": "Sumo-API (sumo-api.com; free with a visible credit and link, no key)",
+    "ufa": "Ultimate Frisbee Association stats API (docs.ufastats.com; runtime only, no key)",
+    "mfl": "MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key)",
+    "fleaflicker": "Fleaflicker API (fleaflicker.com/api; runtime only, no key)",
+    "lovb": "League One Volleyball page data (lovb.com; runtime only, no key)",
+    "mlv": "Major League Volleyball site API (mlvb.com; runtime only, no key)",
+    "ausl": "Athletes Unlimited Softball League tables (theausl.com; runtime only, no key)",
+    "world_aquatics": "World Aquatics site API (api.worldaquatics.com; runtime only, no key)",
     "espn_content": "ESPN content API (content.core.api.espn.com/v1, news)",
     "espn_fantasy": "ESPN Fantasy API (lm-api-reads.fantasy.espn.com/apis/v3; public leagues, no cookies)",
     "thesportsdb": "TheSportsDB API v1 (thesportsdb.com; free test key by default, $THESPORTSDB_API_KEY to use your own)",
@@ -3560,10 +3760,17 @@ _FLAT_API_DOC = {
     "vtb_league": "VTB United League API (api.vtb-league.com)",
     "kbl": "KBL API (api.kbl.or.kr, Korea)",
     "bleague": "B.LEAGUE game contexts (S3) and pages (www.bleague.jp, Japan)",
+    "kls": "KLS statistics site (kss-live.com, Serbia)",
     "kzs": "KZS FMS public API (Basketball Federation of Slovenia)",
     "lkl": "LKL site API (lkl.lt, Lithuania)",
     "tbf": "TBF app API (miniappapi.tbf.org.tr, Turkey: BSL, TBL, KBSL)",
     "cebl": "CEBL stats API (api.data.cebl.ca, Canada)",
+    "cibacopa": "CIBACOPA site (cibacopa.mx, Mexico)",
+    "plk": "PLK site (plk.pl, Poland)",
+    "hunbasket": "Hungarian NB I/A site (hunbasket.hu, men and women)",
+    "proa": "BARMER 2. Basketball Bundesliga ProA site (2basketballbundesliga.de, Germany)",
+    "lnp": "Serie A2 (www.legapallacanestro.com, Italy)",
+    "laliganacional": "La Liga Nacional site (laliganacional.com.ar, Argentina)",
     "aba": "ABA League sites (aba-liga.com, Adriatic: ABA League and ABA League 2)",
     "easl": "EASL sync server (easl.joshricha.com, third-party over Sportradar DataCore)",
     "sportpress": "BNXT League Sportpress API (bnxt.sportpress.info, Belgium and the Netherlands)",
@@ -3609,7 +3816,7 @@ def _loader_schema_table(fn: str, league: str | None = None) -> str:
         return ""
     head = "| col_name | type | description |\n|---|---|---|\n"
     return head + "".join(
-        f"| `{c['name']}` | {_doc_dtype(c['type'])} | {table_cell_description('', league, c['name'], fn)} |\n"
+        f"| `{c['name']}` | {_doc_dtype(c['type'])} | {table_cell_description('', league, c['name'], fn, dtype=c['type'])} |\n"
         for c in cols
     )
 
@@ -4388,7 +4595,8 @@ def _merge_autodoc_columns(committed: list, df: pl.DataFrame | pd.DataFrame) -> 
         keep = (
             # The committed type in its polars form (``double`` -> ``Float64``, ``Int32`` as is), then folded the way
             # the fresh capture was: ``Int32`` matches ``integer``, but ``double`` never matches ``character``.
-            f["type"] in (c["type"], _pl_to_doc_type(_doc_dtype(c["type"])))
+            # One capture may show just one of the documented alternatives.
+            any(f["type"] in (kind, _pl_to_doc_type(_doc_dtype(kind))) for kind in c["type"].split(" / "))
             # a pandas list, dict or ``datetime.date`` column is dtype ``object``, which maps to ``character``
             or (c["type"] in ("list", "struct", "date") and f["type"] == "character")
             or all_null(c["name"])
@@ -5095,11 +5303,25 @@ _LEAGUE_GROUPS: dict[str, str] = {
     "racing": "Motorsport",
     "mma": "Combat sports",
     "boxing": "Combat sports",
+    "sumo": "Combat sports",
     **dict.fromkeys(("rugby", "rugby_league", "australian_football"), "Rugby & Australian football"),
     **dict.fromkeys(("volleyball", "field_hockey", "water_polo"), "Volleyball, field hockey & water polo"),
+    "ultimate": "Ultimate",
+    "aquatics": "Aquatics",
     "odds": "Betting & prediction markets",
     **dict.fromkeys(
-        ("cbs", "fox", "yahoo", "espn_content", "espn_fantasy", "thesportsdb", "champion_data", "ncaa_gql"),
+        (
+            "cbs",
+            "fox",
+            "yahoo",
+            "espn_content",
+            "espn_fantasy",
+            "thesportsdb",
+            "champion_data",
+            "ncaa_gql",
+            "myfantasyleague",
+            "fleaflicker",
+        ),
         "Cross-sport providers",
     ),
 }
@@ -5128,6 +5350,7 @@ _LEAGUE_LABELS = {
     "college_softball": "College softball",
     "cricket": "Cricket",
     "golf": "Golf",
+    "kls": "KLS (Serbia)",
     "lacrosse": "Lacrosse",
     "tennis": "Tennis",
     "racing": "Racing (F1, IndyCar, NASCAR)",
@@ -5151,6 +5374,8 @@ _LEAGUE_LABELS = {
     "nbasl_orl": "NBA Summer League (Orlando)",
     "nbasl_gs": "NBA Summer League (Golden State)",
     "odds": "Betting odds",
+    "wpbl": "Women's Pro Baseball League",
+    "ausl": "Athletes Unlimited Softball League",
     "unrivaled": "Unrivaled (3-on-3)",
     "euroleague": "EuroLeague",
     "f1": "Formula 1",
@@ -5160,6 +5385,11 @@ _LEAGUE_LABELS = {
     "boxing": "Boxing",
     "champion_data": "Champion Data (netball, rugby league)",
     "ncaa_gql": "NCAA.com scoreboards",
+    "myfantasyleague": "MyFantasyLeague",
+    "fleaflicker": "Fleaflicker",
+    "sumo": "Sumo",
+    "ultimate": "Ultimate (UFA)",
+    "aquatics": "Aquatics (World Aquatics)",
     "sihf": "SIHF (Swiss hockey)",
     "icehl": "ICE Hockey League",
     "metal": "Metal Ligaen",
@@ -5180,6 +5410,12 @@ _LEAGUE_LABELS = {
     "plg": "P. LEAGUE+",
     "dbl": "Basketligaen",
     "aba": "ABA League",
+    "cibacopa": "CIBACOPA",
+    "plk": "Polish Basketball League",
+    "hunbasket": "Hungarian NB I/A",
+    "proa": "ProA (Germany)",
+    "lnp": "Italian Serie A2 (LNP)",
+    "laliganacional": "Liga Nacional (Argentina)",
     "feb": "Spanish FEB",
     "ibba": "Israeli Premier League",
     "seriea": "Serie A",
@@ -5579,6 +5815,11 @@ def main(argv: list[str] | None = None) -> int:
         help="re-introspect release parquet footers -> schemas/loader_schemas.yaml (network)",
     )
     ap.add_argument(
+        "--audit-loader-columns",
+        action="store_true",
+        help="report published release columns that loader_schemas.yaml does not list (network; writes nothing)",
+    )
+    ap.add_argument(
         "--schemas",
         action="store_true",
         help="introspect parsers against captured fixtures -> per-league return schemas (offline)",
@@ -5612,6 +5853,8 @@ def main(argv: list[str] | None = None) -> int:
         return refresh_return_schemas()
     if args.loader_schemas:
         return refresh_loader_schemas()
+    if args.audit_loader_columns:
+        return audit_loader_columns()
     if args.audit_releases:
         return audit_releases()
     if args.docs:

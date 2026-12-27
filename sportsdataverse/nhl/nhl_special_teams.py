@@ -23,9 +23,9 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
+from sportsdataverse.nhl._impact_xg import score_shots, shot_model
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints
-from sportsdataverse.nhl.nhl_xg import nhl_xg
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -78,59 +78,8 @@ def special_teams_split(rec: dict) -> tuple[str, str, float] | None:
     return "away_ids", "home_ids", float(rec["xgf_away"] or 0.0)
 
 
-def nhl_special_teams_value(
-    pbp: pl.DataFrame,
-    shifts: pl.DataFrame,
-    *,
-    model_dir: "str | None" = None,
-    league: str = "nhl",
-    return_as_pandas: bool = False,
-    xg_scored: bool = False,
-    _stints: pl.DataFrame | None = None,
-) -> "pl.DataFrame | pd.DataFrame":
-    """Per-skater share of power-play/penalty-kill value (goals) above/below the league rate.
-
-    Args:
-        pbp: a ``load_nhl_pbp_full``-shaped frame.
-        shifts: a ``load_nhl_shifts``-shaped frame.
-        model_dir: passed through to ``nhl_xg``.
-        league: ``"nhl"`` or ``"pwhl"`` -- selects ``league_xg_rate_pp``/``_pk`` via
-            ``LEAGUE_CONSTANTS``.
-        return_as_pandas: return a pandas DataFrame instead of polars.
-        xg_scored: ``pbp`` already carries the shot ``xg`` to use (another league's own xG
-            model); skip re-scoring with the NHL boosters, which would replace it.
-        _stints: internal test hook -- inject a pre-built stints frame.
-
-    Returns:
-        polars.DataFrame: ``player_id:Int64, pp_toi_minutes:Float64,
-        pk_toi_minutes:Float64, pp_value:Float64, pk_value:Float64``. ``*_toi_minutes`` is
-        the skater's own time on the ice; ``pp_value``/``pk_value`` are goals above the league
-        rate, each skater carrying an equal share of their unit's (a fifth on a 5v4 power
-        play), so a unit's skaters sum to its value. Empty input returns a zero-row frame with
-        this schema.
-
-    Example:
-        Quick start::
-
-            import polars as pl
-            from sportsdataverse.nhl.nhl_special_teams import nhl_special_teams_value
-            pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
-            shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-            st = nhl_special_teams_value(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
-            print(st.sort("pp_value", descending=True).head(10))
-    """
-    if _stints is not None:
-        stints = _stints
-    else:
-        if pbp.height == 0 or shifts.height == 0:
-            return pl.DataFrame(schema=_ST_SCHEMA)
-        scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)
-        stints = build_stints(shifts, scored)
-
-    if stints.height == 0:
-        return pl.DataFrame(schema=_ST_SCHEMA)
-
-    cfg = get_constants(league)
+def _skater_shares(stints: pl.DataFrame) -> tuple[dict[int, dict[str, float]], dict[int, dict[str, float]]]:
+    """Split each special-teams stint among its skaters before applying league rates."""
     pp_stats: dict[int, dict[str, float]] = {}
     pk_stats: dict[int, dict[str, float]] = {}
 
@@ -150,7 +99,73 @@ def nhl_special_teams_value(
                 slot["toi"] += duration
                 slot["share_s"] += duration / len(ids)
                 slot["share_xg"] += xgf / len(ids)
+    return pp_stats, pk_stats
 
+
+def nhl_special_teams_value(
+    pbp: pl.DataFrame,
+    shifts: pl.DataFrame,
+    *,
+    model_dir: "str | None" = None,
+    league: str = "nhl",
+    return_as_pandas: bool = False,
+    xg_scored: bool = False,
+    xg_model: str | None = None,
+    players: pl.DataFrame | None = None,
+    _stints: pl.DataFrame | None = None,
+) -> "pl.DataFrame | pd.DataFrame":
+    """Per-skater share of power-play/penalty-kill value (goals) above/below the league rate.
+
+    Args:
+        pbp: a ``load_nhl_pbp_full``-shaped frame.
+        shifts: a ``load_nhl_shifts``-shaped frame.
+        model_dir: local models for the scorer ``xg_model`` names.
+        league: ``"nhl"`` or ``"pwhl"`` -- selects ``league_xg_rate_pp``/``_pk`` via
+            ``LEAGUE_CONSTANTS``.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+        xg_scored: ``pbp`` already carries the shot ``xg`` to use (another league's own xG
+            model); skip re-scoring with the NHL boosters, which would replace it.
+        xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality`` and
+            measures against that model's league rates.
+            ``None`` is ``"v2"`` for the NHL and ``"v1"`` for the PWHL. With ``xg_scored=True`` it names the model
+            the ``xg`` came from, and ``None`` reads it off ``pbp``: ``"v2"`` when ``nhl_shot_quality`` scored it.
+        players: ``load_nhl_rosters``-shaped, for the ``"v2"`` model: shooters' positions and shooting sides.
+        _stints: internal test hook -- inject a pre-built stints frame.
+
+    Returns:
+        polars.DataFrame: ``player_id:Int64, pp_toi_minutes:Float64,
+        pk_toi_minutes:Float64, pp_value:Float64, pk_value:Float64``. ``*_toi_minutes`` is
+        the skater's own time on the ice; ``pp_value``/``pk_value`` are goals above the league
+        rate, each skater carrying an equal share of their unit's (a fifth on a 5v4 power
+        play), so a unit's skaters sum to its value. Empty input returns a zero-row frame with
+        this schema.
+
+    Example:
+        Quick start::
+
+            import polars as pl
+            from sportsdataverse.nhl.nhl_special_teams import nhl_special_teams_value
+            pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
+            shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
+            st = nhl_special_teams_value(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_v2_models")
+            print(st.sort("pp_value", descending=True).head(10))
+    """
+    xg_model = shot_model(pbp, league=league, xg_scored=xg_scored, xg_model=xg_model)
+    cfg = get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
+    if _stints is not None:
+        stints = _stints
+    else:
+        if pbp.height == 0 or shifts.height == 0:
+            return pl.DataFrame(schema=_ST_SCHEMA)
+        scored = score_shots(
+            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league
+        )
+        stints = build_stints(shifts, scored)
+
+    if stints.height == 0:
+        return pl.DataFrame(schema=_ST_SCHEMA)
+
+    pp_stats, pk_stats = _skater_shares(stints)
     all_players = set(pp_stats) | set(pk_stats)
     if not all_players:
         return pl.DataFrame(schema=_ST_SCHEMA)

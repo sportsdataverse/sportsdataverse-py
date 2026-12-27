@@ -1,0 +1,45 @@
+schema: sumo_rikishis
+kind: dataframe
+columns:
+- name: rikishi_id
+  type: integer
+  description: ''
+- name: shikona
+  type: character
+  description: ''
+- name: shikona_jp
+  type: character
+  description: ''
+- name: current_rank
+  type: character
+  description: ''
+- name: heya
+  type: character
+  description: ''
+- name: birth_date
+  type: date
+  description: ''
+- name: shusshin
+  type: character
+  description: ''
+- name: height
+  type: numeric
+  description: ''
+- name: weight
+  type: numeric
+  description: ''
+- name: debut_basho_id
+  type: integer
+  description: ''
+- name: retired_date
+  type: date
+  description: ''
+- name: sumodb_id
+  type: integer
+  description: ''
+- name: nsk_id
+  type: integer
+  description: ''
+- name: updated_at
+  type: datetime
+  description: ''

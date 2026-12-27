@@ -1,0 +1,71 @@
+{
+ "coaches": [
+  {
+   "teamId": "1400",
+   "smartId": "4dc20d0e-02d7-498a-bfd0-22997b33e147",
+   "teamAbbr": "DEN",
+   "teamSmartId": "10401400-b89b-96e5-55d1-caa7e18de3d8",
+   "coachType": "DEFENSE",
+   "college": "Colorado",
+   "experience": 28,
+   "fullName": "Vance Joseph",
+   "headshot": "https://static.clubs.nfl.com/image/private/{formatInstructions}/broncos/aljefugdig4lmscpjzjv",
+   "lastUpdated": "2026-08-25T22:34:55.323Z",
+   "publishDate": "2018-06-06T23:58:57.3Z",
+   "role": "Defensive Coordinator",
+   "slug": "vance-joseph",
+   "summary": "Vance Joseph enters his sixth season with the Denver Broncos and fourth as defensive coordinator in 2026 after being hired by the club on Feb. 25, 2023. This marks his second stint with the Broncos after previously serving as the team’s head coach for two seasons from 2017-18.\n\nWith 27 years of cumulative coaching experience at the professional and collegiate levels, Joseph re-joined the Broncos after working as defensive coordinator for Arizona from 2019-22. His other NFL stops include Miami (2016), Cincinnati (2014-15), Houston (2011-13) and San Francisco (2005-10).",
+   "type": "coach",
+   "headCoach": false,
+   "offensePlayCaller": false,
+   "defensePlayCaller": true,
+   "offensiveCoordinator": false,
+   "defensiveCoordinator": true
+  },
+  {
+   "teamId": "1400",
+   "smartId": "200d4e7e-84ea-4b35-b021-d1eb125ec991",
+   "teamAbbr": "DEN",
+   "teamSmartId": "10401400-b89b-96e5-55d1-caa7e18de3d8",
+   "coachType": "HEAD_COACH",
+   "experience": 37,
+   "fullName": "Sean Payton",
+   "headshot": "https://static.clubs.nfl.com/image/private/{formatInstructions}/broncos/b1br0juh1rp9krapsae8",
+   "lastUpdated": "2026-08-25T22:29:40.958Z",
+   "publishDate": "2023-02-03T23:50:47.804Z",
+   "role": "Head Coach",
+   "slug": "sean-payton",
+   "summary": "Sean Payton enters his fourth season with the Denver Broncos after being named the 20th head coach in franchise history on Feb. 3, 2023, by Owner and CEO Greg Penner.\n\nOne of the winningest coaches and brightest offensive minds in NFL history, Payton enters his 19th season as a head coach, re-shaping the Broncos (2023-25) and New Orleans Saints (2006-11, ’13-21) into contenders during his time at the helm. Overseeing the Saints to a victory in Super Bowl XLIV in 2009, Payton has 194 career wins as a head coach (184 regular season, 10 playoffs), which is the 12th-most in NFL history (2nd among active HCs).",
+   "type": "coach",
+   "headCoach": true,
+   "offensePlayCaller": true,
+   "defensePlayCaller": false,
+   "offensiveCoordinator": false,
+   "defensiveCoordinator": false
+  },
+  {
+   "teamId": "1400",
+   "smartId": "0edb59e0-3202-4193-bc48-3d5ba969effc",
+   "teamAbbr": "DEN",
+   "teamSmartId": "10401400-b89b-96e5-55d1-caa7e18de3d8",
+   "coachType": "OFFENSE",
+   "experience": 4,
+   "fullName": "Davis Webb",
+   "headshot": "https://static.clubs.nfl.com/image/private/{formatInstructions}/broncos/jyqa2i3yr2d4bhpei76w",
+   "lastUpdated": "2026-08-25T22:39:40.14Z",
+   "publishDate": "2023-03-25T23:34:42.103Z",
+   "role": "Offensive Coordinator",
+   "slug": "davis-webb",
+   "summary": "Davis Webb enters his fourth season with the Denver Broncos and first as offensive coordinator in 2026. He was hired by the club on March 25, 2023.\n\n Webb joined the Broncos coaching staff after a six-year NFL playing career. He was originally drafted by the N.Y. Giants in the third round (87th overall) of the 2017 NFL Draft and spent time with the Giants (2017, ’22), Jets (2018) and Bills (2019-21).",
+   "type": "coach",
+   "headCoach": false,
+   "offensePlayCaller": false,
+   "defensePlayCaller": false,
+   "offensiveCoordinator": true,
+   "defensiveCoordinator": false
+  }
+ ],
+ "_request": {
+  "teamId": "1400"
+ }
+}

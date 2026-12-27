@@ -167,6 +167,25 @@ def test_pbp_runs_in_game_order_and_ends_on_the_final_score():
     assert pbp.filter(pl.col("player_name").is_null())["side"].null_count() > 0  # game events carry no side
 
 
+def test_minutes_leaders_read_the_clock_as_minutes():
+    body = _cap("Player__get-duration-leaders")
+    assert [r["grup"] for r in body["data"]["sum"]] == ["01:51:58", "01:33:04", "01:32:57"]
+    leaders = P.parse_tbf_leaders(body)
+    assert leaders.schema["value"] == pl.Float64 and leaders["value"].null_count() == 0
+    total, average = (leaders.filter(pl.col("kind") == k) for k in ("total", "average"))
+    assert total["value"].to_list() == pytest.approx([6718 / 60, 5584 / 60, 5577 / 60])
+    # TBF's own per-game averages, cut to whole seconds, are the totals over the games
+    assert average["person_id"].to_list() == total["person_id"].to_list()
+    gap = total["value"] / total["games"] - average["value"]
+    assert gap.min() >= -1e-9 and gap.max() < 1 / 60
+
+
+@pytest.mark.parametrize("short", [s for s in sorted(gen_tbf.ENDPOINTS) if s.startswith("leaders_")])
+def test_every_leaders_list_has_a_value(short):
+    df = gen_tbf._frame(gen_tbf.ENDPOINTS[short])
+    assert df.height and df["value"].null_count() == 0
+
+
 def test_shots_and_game_leaders_and_highlights():
     shots = P.parse_tbf_shots(_stamped("shots"))
     assert shots["x"].min() >= 0 and shots["x"].max() <= 100 and shots["y"].min() >= 0 and shots["y"].max() <= 100

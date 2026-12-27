@@ -10,6 +10,7 @@ from typing import Any
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse._site_pages import SitePages, articles, flight, tables
+from sportsdataverse.basketball.basketball_runtime import SESSION
 
 __all__: list = []
 
@@ -34,7 +35,8 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     Args:
         url: The fully built page URL.
         params: Query values.
-        **kwargs: Forwarded to :func:`sportsdataverse.dl_utils.download`.
+        **kwargs: Forwarded to :func:`sportsdataverse.dl_utils.download`; ``session`` defaults to the shared
+            basketball session, which reads ``SDV_PY_PROXY``.
 
     Returns:
         The page's data as a JSON object, stamped with the request.
@@ -44,4 +46,5 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         ValueError: HTTP 400 or 422.
         AssetFetchError: any other failed request, or a page without its data.
     """
+    kwargs.setdefault("session", SESSION)
     return FEED.get(url, params, **kwargs)

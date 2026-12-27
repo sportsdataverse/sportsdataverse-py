@@ -1,0 +1,45 @@
+columns:
+- description: ''
+  name: season
+  type: integer
+- description: ''
+  name: team_id
+  type: integer
+- description: ''
+  name: role
+  type: character
+- description: ''
+  name: player_id
+  type: integer
+- description: ''
+  name: jersey
+  type: integer
+- description: ''
+  name: first_name
+  type: character
+- description: ''
+  name: last_name
+  type: character
+- description: ''
+  name: position
+  type: character
+- description: ''
+  name: birth_date
+  type: date
+- description: ''
+  name: height_cm
+  type: integer
+- description: ''
+  name: nationality
+  type: character
+- description: ''
+  name: nationality_code
+  type: character
+- description: ''
+  name: marked
+  type: logical
+- description: ''
+  name: last_club
+  type: character
+kind: dataframe
+schema: proa_roster

@@ -61,8 +61,14 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse.basketball.basketball_runtime import SESSION
-from sportsdataverse.basketball.dbl.sportality_parsers import _scrub, _ssgts, parse_sportality_player_crosswalk
+from sportsdataverse.basketball.basketball_runtime import SESSION, _one_proxy
+from sportsdataverse.basketball.dbl.sportality_parsers import (
+    _list,
+    _scrub,
+    _ssgts,
+    _wrong_rebounder,
+    parse_sportality_player_crosswalk,
+)
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -84,7 +90,7 @@ _ERROR_KEYS = frozenset({"error", "errors", "message", "code", "detail", "status
 # Route (path below /api, ids as [^/]+) -> pluck path of the rows that must be present.
 _ROWS: Dict[str, str] = {
     r"/sports-v2/season-series-game-types-filter": "season[]",
-    r"/statistics-v2/layout-info": "[].originalSeasonSeriesGameTypeTeams[]",  # pluck has no "either key"
+    r"/statistics-v2/layout-info": "[].originalSeasonSeriesGameTypeTeams[]",  # or its old key: _check reads both
     r"/sports-v2/game-schedule": "gameInfo[]",
     r"/sports-v2/game-info/[^/]+": "gameInfo",
     r"/sports-v2/teams/[^/]+": "",
@@ -214,15 +220,15 @@ def _directory() -> Tuple[Dict[Tuple[int, str], Dict[str, Any]], str]:
     for s in _ssgts(body):
         if not isinstance(s, dict):
             continue
-        code = str((s.get("season") or {}).get("code") or "")
-        gtype = (s.get("gameType") or {}).get("code")
+        code = str(_dict(s.get("season")).get("code") or "")
+        gtype = _dict(s.get("gameType")).get("code")
         if code.isdigit() and gtype and s.get("ssgtUuid"):
-            teams = [t for t in s.get("teams") or [] if isinstance(t, dict)]
+            teams = [t for t in _list(s.get("teams")) if isinstance(t, dict)]
             out[(int(code) + 1, str(gtype))] = {
                 "ssgt": str(s["ssgtUuid"]),
-                "season": str((s.get("season") or {}).get("uuid") or ""),
-                "series": str((s.get("series") or {}).get("uuid") or ""),
-                "game_type": str((s.get("gameType") or {}).get("uuid") or ""),
+                "season": str(_dict(s.get("season")).get("uuid") or ""),
+                "series": str(_dict(s.get("series")).get("uuid") or ""),
+                "game_type": str(_dict(s.get("gameType")).get("uuid") or ""),
                 "start_year": int(code),
                 "teams": {str(t["uuid"]) for t in teams if t.get("uuid")},
                 "instances": {str(t["instanceId"]) for t in teams if t.get("instanceId")},
@@ -232,7 +238,7 @@ def _directory() -> Tuple[Dict[Tuple[int, str], Dict[str, Any]], str]:
             f"{_rt._where(BASE + '/statistics-v2/layout-info')}: {len(out)} ssgts in the body, expected the "
             f"{MIN_SSGTS}+ of 25 seasons"
         )
-    active = str(((body.get("ssgtDefaultValue") or {}).get("ssgtUuid")) or "")
+    active = str(_dict(body.get("ssgtDefaultValue")).get("ssgtUuid") or "")
     return out, active
 
 
@@ -347,7 +353,7 @@ def _check_box(where: str, raw: Any) -> None:
 
 
 def _check_pbp(where: str, raw: Any, game_uuid: str) -> None:
-    """A whole, finished feed of this game: ids agree, no player on both teams, the game-end line is newest."""
+    """A whole, finished feed of this game: ids agree, no player on both teams, and a game-end line that closes it."""
     if not isinstance(raw, list):
         _refuse(where, "play-by-play is not a list of events")
     source_ids = {str(e.get("gameSourceId")) for e in raw if isinstance(e, dict)}
@@ -365,6 +371,8 @@ def _check_pbp(where: str, raw: Any, game_uuid: str) -> None:
                 f"eventTeam {et.get('place')!r} has teamId {et.get('teamId')!r}, the {et.get('place')} block {block.get('teamId')!r}",
             )
         pid = pl_.get("playerId")
+        if _wrong_rebounder(e):  # one wrong name on a team rebound, not another game's event: the parser drops it
+            continue
         if pid is not None and side_of.setdefault(str(pid), str(et.get("place"))) != et.get("place"):
             _refuse(where, f"player {pid!r} plays for both teams: not one game's feed")
     numbered = [e for e in raw if isinstance(e, dict) and isinstance(e.get("eventId"), int)]
@@ -372,7 +380,17 @@ def _check_pbp(where: str, raw: Any, game_uuid: str) -> None:
         _refuse(where, "no numbered events")
     last = max(numbered, key=lambda e: e["eventId"])
     ends = [e for e in raw if isinstance(e, dict) and e.get("type") == "game" and e.get("subType") == "end"]
-    if ends != [last] or last.get("gameState") != "GameEnded":
+    end = ends[0] if len(ends) == 1 and ends[0] in numbered else {}
+    final = [_dict(end.get(k)).get("score") for k in ("homeTeam", "awayTeam")]
+    # A play entered after the final buzzer is numbered after the end line, with the score of its own moment.
+    late = [
+        [_dict(e.get(k)).get("score") for k in ("homeTeam", "awayTeam")]
+        for e in numbered
+        if e["eventId"] > end.get("eventId", 0)
+    ]
+    if end.get("gameState") != "GameEnded" or not all(
+        isinstance(s, int) and isinstance(f, int) and s <= f for score in late for s, f in zip(score, final)
+    ):
         _refuse(
             where,
             f"unfinished game or truncated feed: the newest event is {last.get('type')}/{last.get('subType')} "
@@ -443,7 +461,12 @@ def _check_stats_info(where: str, url: str, raw: Any, ssgt: Optional[str]) -> No
     entry = _by_ssgt(ssgt)
     if entry is not None and group != "games":
         teams = {str(t.get("uuid")) for t in _dict(rec.get("teams")).values() if isinstance(t, dict)}
-        if not teams or not teams <= entry["teams"]:
+        if group == "players":
+            teams.discard("0")  # the blank team of a player the site gives no club
+        if not teams:
+            _refuse(where, "the table names no team, so nothing shows that it is of the ssgt asked for")
+        # A subset is all a table can show: another season or stage with the same clubs would pass too.
+        if not teams <= entry["teams"]:
             _refuse(where, f"the teams {sorted(teams - entry['teams'])[:3]} are not teams of the ssgt asked for")
 
 
@@ -464,7 +487,10 @@ def _check(url: str, route: Optional[str], raw: Any, query: Dict[str, Any], ssgt
         raise NoDataError(f"{where} answered an empty body")
     if route is None:
         return
-    rows = _pluck(raw, _ROWS[route])
+    if route == r"/statistics-v2/layout-info":  # either key of the directory, in the one item the parser reads
+        rows = _ssgts(raw[0]) if isinstance(raw, list) else []
+    else:
+        rows = _pluck(raw, _ROWS[route])
     if not any(isinstance(r, dict) and any(v is not None for v in r.values()) for r in rows):
         raise NoDataError(f"{where} answered no rows at {_ROWS[route]!r}")
     segments = urlsplit(url).path.rstrip("/").split("/")
@@ -522,6 +548,7 @@ def _check_sites(where: str, raw: Any, ssgt: str) -> None:
         _refuse(where, f"the clubs {sorted(got)} are not layout-info's {sorted(entry['instances'])} for this ssgt")
 
 
+@_one_proxy
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     """GET a Basketligaen route: map the season, fetch politely, then refuse an unusable answer.

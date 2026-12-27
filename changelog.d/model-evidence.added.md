@@ -1,0 +1,1 @@
+- **Model validation:** Check pitcher value direction and reproduce basketball training designs. (#1915)

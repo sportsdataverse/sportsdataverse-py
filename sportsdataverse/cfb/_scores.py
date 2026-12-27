@@ -8,6 +8,8 @@ from typing import Any, NamedTuple
 
 import polars as pl
 
+from sportsdataverse.cfb.model_vars import CFB_ESPN_TRY_ON_TD_ROW_FROM
+
 logger = logging.getLogger("sdv.cfb_pbp")
 
 
@@ -309,7 +311,138 @@ def _credit_bundled_conversion(df: pl.DataFrame, home: list, away: list) -> None
                 scores[i:j] = [scores[j]] * (j - i)
 
 
-def repaired_running_scores(
+_OVERTIME_TRY = re.compile(r"(?i)\bextra point\b|\btwo[- ]point\b")
+
+
+def _overtime_row_points(kind: str, text: str, scored: bool | None) -> int | None:
+    """Points an overtime row states for its offense when tries are their own rows; None when it cannot be told."""
+    if re.search(r"(?i)\btwo[- ]point\b", text):
+        return 2 if scored else 0
+    if kind in ("Extra Point Good", "Extra Point Missed"):
+        return 1 if scored else 0
+    if not scored:
+        return 0
+    if kind == "Field Goal Good":
+        return 3
+    offense = kind in ("Rush", "Pass Completion", "Pass Reception", "Rushing Touchdown", "Passing Touchdown")
+    if offense and re.search(r"(?i)\btouchdown\b", text) and not re.search(r"(?i)\b(?:fumble|intercept|return)", text):
+        return 6
+    return None
+
+
+def _credit_overtime_scores(df: pl.DataFrame, home: list, away: list) -> None:
+    """Put each overtime score on its own row, through 2013, when the plays account for the final exactly.
+
+    ESPN's overtime board ran early or late in those seasons, so a made kick could move nothing or seven points:
+    313230070 shows Utah State's try at 42-35 before and after the kick, and 322590096 shows Kentucky's seven on
+    the touchdown. The board is replaced only when regulation ended tied and the plays' own points (six, three, and
+    one or two for a try after its own touchdown) carry that tie to both header totals. Otherwise the feed stands:
+    333200077 files Northwestern's kick and field goal before the touchdown, and its board is right row by row.
+    """
+    overtime = df["period.number"].fill_null(0) >= 5
+    if not overtime.any() or (df["season"].max() or CFB_ESPN_TRY_ON_TD_ROW_FROM) >= CFB_ESPN_TRY_ON_TD_ROW_FROM:
+        return
+    first = overtime.arg_max() or 0
+    if first == 0 or home[first - 1] is None or home[first - 1] != away[first - 1]:
+        return
+    board = [home[first - 1], away[first - 1]]
+    rebuilt = []
+    awaiting_try = None  # the team whose touchdown has had no try yet
+    rows = df[first:].select("type.text", "text", "scoringPlay", "start.pos_team.id", "homeTeamId", "awayTeamId")
+    for kind, text, scored, team, home_id, away_id in rows.iter_rows():
+        points = _overtime_row_points(kind or "", text or "", scored)
+        if points is None or (points and team not in (home_id, away_id)):
+            return
+        is_try = bool(_OVERTIME_TRY.search(f"{kind} {text}"))
+        if is_try and team != awaiting_try:
+            points = 0  # a repeated copy filed ahead of its touchdown (312742426); a real one leaves the total short
+        elif points and not is_try and awaiting_try is not None:
+            return
+        if is_try or points:
+            awaiting_try = team if points == 6 else None
+        if points:
+            board[0 if team == home_id else 1] += points
+        rebuilt.append(tuple(board))
+    if tuple(board) == (df["homeFinalScore"].max(), df["awayFinalScore"].max()):
+        home[first:] = [h for h, _ in rebuilt]
+        away[first:] = [a for _, a in rebuilt]
+
+
+_TOUCHDOWN = r"(?i)touchdown|\bTD\b"
+_TRY = r"(?i)extra point|two.?point|\b2.?p(?:oin)?t\b|conversion (?:attempt|good|failed)"
+_FIELD_GOAL = r"(?i)field goal|\bFG\b"
+_SAFETY = r"(?i)\bsafety\b"
+_NULLIFIED = r"(?i)no play|nullified|overturned"
+_NO_GOOD = r"(?i)\bmiss(?:ed)?\b|no good|\bfailed\b|blocked (?:field goal|FG)\b|\b(?:field goal|FG)\W+(?:is )?block"
+#: what a scoring play can add; a try adds nothing when its points already show on the touchdown
+_GAINS = {"touchdown": (6, 7, 8), "try": (0, 1, 2), "field goal": (3,), "safety": (2,), "score": (2, 3, 6, 7, 8)}
+
+
+def _hold_back_early_points(df: pl.DataFrame, home: list, away: list) -> tuple[list, list]:
+    """Through 2013, take a later score's points off the regulation plays before it.
+
+    ESPN's older boards often show a score too soon: 273210166 has New Mexico State's touchdown on the 23 plays
+    before it. The scoring plays are followed from 0-0 for as long as each adds what its kind of score can; from the
+    first that does not, the feed stands. A play that shows a coming scoring play's board gets the last score before
+    it, unless the scoring play is what is out of place: its drive is earlier, or the play is a kickoff or a try
+    of the same drive.
+    """
+    if not {"period.number", "drive.id"} <= set(df.columns):
+        return home, away
+    if (df["season"].max() or CFB_ESPN_TRY_ON_TD_ROW_FROM) >= CFB_ESPN_TRY_ON_TD_ROW_FROM:
+        return home, away
+    words = pl.concat_str("type.text", "text", separator=" ", ignore_nulls=True)
+    good = words.str.contains(_NO_GOOD) == False
+    kind = (
+        pl.when(words.str.contains(_TOUCHDOWN))
+        .then(pl.lit("touchdown"))
+        .when(good & words.str.contains(_TRY))
+        .then(pl.lit("try"))
+        .when(good & words.str.contains(_FIELD_GOAL))
+        .then(pl.lit("field goal"))
+        .when(good & words.str.contains(_SAFETY))
+        .then(pl.lit("safety"))
+    )
+    rows = df.select(
+        pl.when(pl.col("scoringPlay").fill_null(False) == True)
+        .then(kind.fill_null("score"))
+        .when(words.str.contains(_NULLIFIED) == False)
+        .then(kind),
+        pl.col("drive.id").cast(pl.Utf8).cast(pl.Int64, strict=False).alias("drive"),
+        words.str.contains(f"{_TRY}|kickoff").fill_null(False).alias("after_score"),
+        (pl.col("period.number").fill_null(5) <= 4).alias("regulation"),
+    ).rows()
+    boards = list(zip(home, away, strict=True))
+
+    def gain(board: tuple, last: tuple) -> int | None:
+        """The points one team added, or None when a score is missing, fell, or moved for both teams."""
+        if None in board or min(moved := (board[0] - last[0], board[1] - last[1])) != 0:
+            return None
+        return max(moved)
+
+    coming, last, before = [], (0, 0), None
+    for board, (scored, drive, *_) in zip(boards, rows, strict=True):
+        if scored:
+            if gain(board, last) not in _GAINS[scored]:
+                break
+            coming.append((board, drive))
+            last, before = board, scored
+        elif before == "touchdown" and gain(board, last) in (1, 2):  # its try has no row of its own
+            last = board
+    out, last, before = [], (0, 0), None
+    for board, (scored, drive, after_score, regulation) in zip(boards, rows, strict=True):
+        if scored and coming:
+            last, before = coming.pop(0)[0], scored
+        elif (scored_in := next((d for later, d in coming if later == board), None)) is None:
+            if before == "touchdown" and gain(board, last) in (1, 2):
+                last = board
+        elif regulation and drive is not None and drive + after_score <= scored_in:
+            board = last
+        out.append(board)
+    return [h for h, _ in out], [a for _, a in out]
+
+
+def _repaired_scores(
     play_df: pl.DataFrame, scoring_plays: list[dict[str, Any]] | None, game_id: int | str
 ) -> tuple[list, list]:
     """Return the (home, away) running-score lists, repaired against the header final.
@@ -362,3 +495,10 @@ def repaired_running_scores(
                 *finals,
             )
     return home, away
+
+
+def repaired_running_scores(
+    play_df: pl.DataFrame, scoring_plays: list[dict[str, Any]] | None, game_id: int | str
+) -> tuple[list, list]:
+    """Return the (home, away) running-score lists, repaired against the header final and free of early points."""
+    return _hold_back_early_points(play_df, *_repaired_scores(play_df, scoring_plays, game_id))

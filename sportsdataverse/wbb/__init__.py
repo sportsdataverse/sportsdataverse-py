@@ -6,6 +6,7 @@ to generated code. Handwritten modules expose only the names imported here.
 
 from __future__ import annotations
 
+from sportsdataverse.wbb.wbb_adjusted_breakdowns import wbb_adjusted_breakdowns
 from sportsdataverse.wbb.wbb_adjustment_ledger import wbb_adjustment_ledger
 from sportsdataverse.wbb.wbb_bracketology import project_bracket, wbb_bracketology
 from sportsdataverse.wbb.wbb_crosswalk import wbb_team_crosswalk, wbb_schedule_crosswalk, wbb_player_crosswalk
@@ -58,6 +59,7 @@ from sportsdataverse.wbb.wbb_lineup_stats import (
     get_stats_diff,
 )
 from sportsdataverse.wbb.wbb_loaders import *
+from sportsdataverse.wbb.wbb_yahoo_ext import *
 
 # The generated modules are skipped by mypy. Name the bindings used by typed callers.
 from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_team_box, load_wbb_player_boxscore, load_wbb_schedule
@@ -505,7 +507,13 @@ from sportsdataverse.wbb.wbb_season_producers import (
     helper_wbb_team_season_opponent_stats,
     helper_wbb_team_season_stats,
 )
-from sportsdataverse.wbb.wbb_season_sim import simulate_game, wbb_bracket_sim, wbb_season_projections, wbb_season_sim
+from sportsdataverse.wbb.wbb_season_sim import (
+    simulate_game,
+    wbb_bracket_sim,
+    wbb_preseason_outlook,
+    wbb_season_projections,
+    wbb_season_sim,
+)
 from sportsdataverse.wbb.wbb_standings import espn_wbb_standings
 from sportsdataverse.wbb.wbb_strength_of_schedule import strength_of_schedule, wbb_strength_of_schedule
 from sportsdataverse.wbb.wbb_team_box import helper_wbb_team_box
@@ -547,7 +555,11 @@ from sportsdataverse.wbb.wbb_player_war import wbb_player_war
 from sportsdataverse.wbb.wbb_transfer_impact import wbb_transfer_impact, wbb_transfer_moves
 from sportsdataverse.wbb.wbb_coach_seasons import wbb_coach_careers, wbb_coach_seasons
 from sportsdataverse.wbb.wbb_official_seasons import wbb_official_seasons
-from sportsdataverse.wbb.wbb_player_box_expected import wbb_player_game_expected_box, wbb_player_season_box_rates
+from sportsdataverse.wbb.wbb_player_box_expected import (
+    wbb_player_game_expected_box,
+    wbb_player_season_box_rates,
+    wbb_player_season_ranks,
+)
 from sportsdataverse.wbb.wbb_team_roster import espn_wbb_team_roster
 from sportsdataverse.wbb.wbb_team_stats import espn_wbb_team_stats
 from sportsdataverse.wbb.wbb_teams import espn_wbb_teams
@@ -621,12 +633,14 @@ from sportsdataverse.wbb import (
     wbb_team_stats,
     wbb_teams,
     wbb_win_prob,
+    wbb_yahoo_ext,
 )
 
 __all__ = [
     *wbb_espn_ext.__all__,
     *wbb_fox_ext.__all__,
     *wbb_loaders.__all__,
+    *wbb_yahoo_ext.__all__,
     "ABSOLUTE_POSITION_FIXES",
     "AFFECTED_PARTIAL_FIELDNAMES",
     "ALLOWED_ERRORS",
@@ -1059,6 +1073,7 @@ __all__ = [
     "v1_builders",
     "validate_box_score",
     "validate_lineup",
+    "wbb_adjusted_breakdowns",
     "wbb_adjustment_ledger",
     "wbb_archetypes",
     "wbb_box_bpm",
@@ -1133,6 +1148,7 @@ __all__ = [
     "wbb_player_game_expected_box",
     "wbb_player_on_off",
     "wbb_player_season_box_rates",
+    "wbb_player_season_ranks",
     "wbb_player_shot_zones",
     "wbb_player_stats",
     "wbb_player_value_constants",
@@ -1147,6 +1163,7 @@ __all__ = [
     "wbb_schedule",
     "wbb_schedule_crosswalk",
     "wbb_season_producers",
+    "wbb_preseason_outlook",
     "wbb_season_projections",
     "wbb_season_sim",
     "wbb_season_stats",
@@ -1185,6 +1202,7 @@ __all__ = [
     "wbb_transfer_moves",
     "wbb_transfer_projection",
     "wbb_win_prob",
+    "wbb_yahoo_ext",
     "weighted_avg",
     "win_prob_from_margin",
 ]

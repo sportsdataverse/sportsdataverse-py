@@ -197,7 +197,7 @@ against real captured payloads (the JSON/CSV/HTML shapes are easy to guess
 wrong); see `CLAUDE.md` → "MLB — Statcast".
 
 **NBA / WNBA / G League stats API (`nba_stats_*` / `wnba_stats_*` / `nbagl_stats_*`, 0.0.72+):** three
-codegen-generated flat-API stems — `nba_stats` (135 wrappers, `stats.nba.com`,
+codegen-generated flat-API stems — `nba_stats` (136 wrappers, `stats.nba.com`,
 `league_id="00"` NBA / `"20"` G-League / `"15"` Summer League), `wnba_stats`
 (113 wrappers, `stats.wnba.com`) and `nbagl_stats` (94 wrappers,
 `sportsdataverse.nbagl.nbagl_stats`, `stats.nba.com` with `LeagueID=20` by default). Key gotcha: **`stats.nba.com` TLS/JA3-
@@ -488,14 +488,15 @@ uv add --dev some-package           # add dev-only dep
 ## Project Structure
 
 One package per primary league (`cfb/ mbb/ mlb/ nba/ nfl/ nhl/ wbb/ wnba/ pwhl/ nbagl/ odds/`), the
-cross-sport sources under `providers/` (`cbs/ fox/ yahoo/ espn_content/ espn_fantasy/ thesportsdb/ champion_data/ ncaa_gql/`), the HockeyTech core
+cross-sport sources under `providers/` (`cbs/ fox/ yahoo/ espn_content/ espn_fantasy/ thesportsdb/ champion_data/ ncaa_gql/ myfantasyleague/ fleaflicker/`), the HockeyTech core
 (`hockeytech/`) and its 19 league families under `hockey/`, `baseball/` (college
-baseball + softball), `soccer/` (+ `mls/`, `nwsl/`), `cricket/` (+ `cricsheet_*`), `lacrosse/` (+ the PLL stats API `pll_*`, `nll_*`), `golf/` (+ the PGA TOUR GraphQL `pgatour_*`, `lpga_*`, `dpworld_*`, `wagr_*`, `let_*`), `tennis/` (+ `wta_*`), `racing/` (+ `nascar_*`, `indycar_*`, `motogp_*`), `mma/` (+ `ufc_*`), `boxing/`, `rugby/` (+ `world_rugby_*`), `rugby_league/` (+ `nrl_*`), `australian_football/` (+ `afl_*`, `squiggle_*`), `volleyball/` (+ `fivb_*`), `water_polo/`, `field_hockey/`, `football/`
+baseball + softball), `soccer/` (+ `mls/`, `nwsl/`), `cricket/` (+ `cricsheet_*`), `lacrosse/` (+ the PLL stats API `pll_*`, `nll_*`), `golf/` (+ the PGA TOUR GraphQL `pgatour_*`, `lpga_*`, `dpworld_*`, `wagr_*`, `let_*`), `tennis/` (+ `wta_*`), `racing/` (+ `nascar_*`, `indycar_*`, `motogp_*`), `mma/` (+ `ufc_*`), `boxing/`, `sumo/` (`sumo_*`), `ultimate/` (`ufa_*`), `aquatics/` (`world_aquatics_*`), `f1/` (Jolpica + `openf1_*`), `rugby/` (+ `world_rugby_*`), `rugby_league/` (+ `nrl_*`), `australian_football/` (+ `afl_*`, `squiggle_*`), `volleyball/` (+ `fivb_*`, `lovb_*`, `mlv_*`), `water_polo/`, `field_hockey/`, `football/`
 (UFL/XFL/CFL + the `sources/` adapters), `scrape/` (`espn/ ncaa/ stats/`),
 `registry/`, `validation/`, `wexp/`, `parsed/` (DEPRECATED generated aliases) and
 `sdv_docs/` (the MCP server, which must never import `sportsdataverse`). `basketball/` holds
 EuroLeague, the international families and the ESPN side leagues (`nbl/ fiba/ olympics_*/ nbasl_*/`);
-`analytics/` holds `rolling_windows`, `metric_curves`, `defense_vs_position` and `paper_index`. Top-level
+`analytics/` holds `rolling_windows`, `metric_curves`, `defense_vs_position`, `chain_maps`,
+`fantasy_luck` and `paper_index`. Top-level
 `release.py`, `dl_utils.py`,
 `errors.py` and `cli.py` (the `sdv` console script).
 

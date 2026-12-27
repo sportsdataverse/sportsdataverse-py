@@ -1186,6 +1186,69 @@ def test_an_overturned_two_point_try_keeps_only_its_last_ruling():
         )
 
 
+def test_an_overturned_kicked_try_keeps_only_its_last_ruling():
+    good, missed = "J.Tucker extra point is GOOD, Center-M.Cox.", "J.Tucker extra point is No Good, Wide Right."
+    review = "The Replay Official reviewed the kick ruling and the play was overturned."
+    for text, made in ((f"{good} {review} {missed}", 0), (f"{missed} {review} {good}", 1)):
+        plays, drives, scoreboard = _bodies(_load())
+        ordered = sorted(plays, key=lambda p: int(p["id"]))
+        types = [(p["subplays"]["subplay"] or [{}])[0].get("type") for p in ordered]
+        at = types.index("PointAfterTouchdown")
+        summary, _ = _cbs_nfl_to_espn_summary(
+            [*ordered[:at], {**ordered[at], "description": text}], drives, scoreboard, CLE_JAX_ROW
+        )
+        touchdown = next(p for d in summary["drives"]["previous"] for p in d["plays"] if "J.Tucker" in p["text"])
+        assert touchdown["pointAfterAttempt"]["value"] == made
+        assert ("is GOOD" in touchdown["text"]) == (made == 1)
+
+
+@pytest.mark.parametrize(
+    ("listed", "text", "yards"),
+    [
+        # 401326464, play 3117: CBS lists only the fumble that ended the return
+        (
+            [("FumbleReturn", "0")],
+            "C.Boswell kicks 63 yards from PIT 35 to CHI 2. J.Grant to CHI 34 for 32 yards (J.Pierre). "
+            "FUMBLES (J.Pierre) - RECOVERED by PIT-C.Boswell at CHI 42.",
+            32,
+        ),
+        # 401772882, play 2260: the returner muffs the catch, picks it up and runs
+        (
+            [("Kickoff", "50"), ("FumbleReturn", "0")],
+            "R.Fitzgerald kicks 50 yards from CAR 35 to ATL 15. N.Brooks MUFFS catch and recovers at ATL 16. "
+            "N.Brooks to ATL 27 for 11 yards (B.Martin-Scott). FUMBLES (B.Martin-Scott) RECOVERED by CAR-P.Umanmielen.",
+            11,
+        ),
+        # the same with "touched at" as 401127897 writes it, and a flag beside a lone fumble
+        (
+            [("FumbleReturn", "0"), ("Penalty", "5")],
+            "J.Elliott kicks 50 yards from CAR 35 to PHI 15. B.Scott MUFFS catch touched at PHI 7 and recovers at PHI 11. "
+            "B.Scott to PHI 22 for 11 yards (A.Smith). FUMBLES (A.Smith), recovered by PHI-B.Scott at PHI 22. "
+            "PENALTY on CAR-A.Smith, Offside, 5 yards, declined.",
+            11,
+        ),
+        # 401772773, play 3838: a teammate picks up the muff, and his run is the return
+        (
+            [("Kickoff", "66"), ("FumbleReturn", "15")],
+            "J.Myers kicks 66 yards from SEA 35 to ARI -1. E.Demercado MUFFS catch recovered by ARI-G.Dortch at ARI 1. "
+            "G.Dortch to ARI 16 for 15 yards (B.Russell; P.O'Connell).",
+            15,
+        ),
+    ],
+)
+def test_a_fumbled_kickoff_has_its_return_yards(listed, text, yards):
+    plays, drives, scoreboard = _bodies(_load())
+    kick = next(p for p in plays if (p["subplays"]["subplay"] or [{}])[0].get("type") == "Kickoff")
+    body = {"Kickoff": "kickoff", "FumbleReturn": "fumble_return", "Penalty": "penalty"}
+    kick["subplays"] = {
+        "subplay": [{"type": t, "order": str(i), body[t]: {"yards_on_play": y}} for i, (t, y) in enumerate(listed)]
+    }
+    kick["description"] = text
+    summary, _ = _cbs_nfl_to_espn_summary(plays, drives, scoreboard, CLE_JAX_ROW)
+    row = _row(summary, kick["id"])
+    assert (row["type"]["text"], row["statYardage"]) == ("Kickoff", yards)
+
+
 @pytest.mark.parametrize("first", ["FumbleReturn", "Penalty", None])
 def test_a_kickoff_is_a_kickoff_whatever_cbs_lists_first(first):
     """401438003's Cowboys kickoff lists the Buccaneers' fumble before the kick."""
@@ -1275,3 +1338,549 @@ def test_every_kickoff_row_gives_its_drive_to_the_receiving_club(types):
     }
     other = {**kick, "drive_id": "0", "team_in_possession": "415"}
     assert _drive_teams([kick, other], None, 2020, lambda play: "406") == {"5": "415"}
+
+
+def _rows(summary):
+    return [p for d in summary["drives"]["previous"] for p in d["plays"]]
+
+
+def test_a_game_that_states_where_plays_ended_starts_them_a_gain_back():
+    """Four sampled games of 2018 do ("M.Ryan pass short left to M.Sanu to PHI 10 for 10 yards" at the 10, 401030710),
+    and the 10-yard catch read as a touchdown."""
+    plays, drives, scoreboard = _bodies(_load())
+    ended, plain = [], set()
+    for play in sorted(plays, key=lambda p: int(p["id"])):
+        listed = (play.get("subplays") or {}).get("subplay") or []
+        if len(listed) == 1 and listed[0]["type"] in ("Rush", "CompletePass", "IncompletePass"):
+            name = next(k for k, v in listed[0].items() if isinstance(v, dict))
+            body = listed[0][name]
+            left = int(body["yards_to_endzone"]) - int(body.get("yards_on_play") or 0)
+            play = {**play, "subplays": {"subplay": [{**listed[0], name: {**body, "yards_to_endzone": str(left)}}]}}
+            plain.add(CLE_JAX_ROW["espn_event_id"] + str(play["id"]))
+        ended.append(play)
+    usual, usual_notes = _cbs_nfl_to_espn_summary(plays, drives, scoreboard, CLE_JAX_ROW)
+    summary, notes = _cbs_nfl_to_espn_summary(ended, drives, scoreboard, CLE_JAX_ROW)
+    starts = [
+        {p["id"]: p["start"]["yardsToEndzone"] for p in _rows(s) if p["id"] in plain and "sacked" not in p["text"]}
+        for s in (usual, summary)
+    ]
+    assert len(starts[0]) > 60
+    assert starts[0] == starts[1]
+    assert any("where each play ended" in n for n in notes) and not any(
+        "where each play ended" in n for n in usual_notes
+    )
+
+
+def test_plays_that_count_1_2_3_are_numbered_apart():
+    """Eight sampled games of 2018-19 do, which left no number free for a touchdown's try or a timeout."""
+    plays, drives, scoreboard = _bodies(_load())
+    counted = [{**p, "id": str(i)} for i, p in enumerate(sorted(plays, key=lambda p: int(p["id"])), 1)]
+    summary, notes = _cbs_nfl_to_espn_summary(counted, drives, scoreboard, CLE_JAX_ROW)
+    ids = {int(p["id"]) for p in _rows(summary)}
+    assert any("count 1, 2, 3" in n for n in notes)
+    assert (
+        not {int(p["id"]) + 1 for p in _rows(summary) if (p.get("scoringType") or {}).get("abbreviation") == "TD"} & ids
+    )
+
+
+@pytest.mark.parametrize(
+    ("kind", "text", "made"),
+    [
+        ("IncompletePass", "11-C.Wentz incomplete. Intended for 17-A.Jeffery.", 0),  # 401127863
+        ("CompletePass", "M.Schaub complete to C.Ridley. C.Ridley to SEA End Zone for 2 yards. Conversion is good.", 2),
+    ],
+)
+def test_a_try_cbs_does_not_name_is_folded_into_its_touchdown(kind, text, made):
+    plays, drives, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    usual, _ = _cbs_nfl_to_espn_summary(ordered, drives, scoreboard, CLE_JAX_ROW)
+    at = next(i for i, p in enumerate(ordered) if p["subplays"]["subplay"][0]["type"] == "PointAfterTouchdown")
+    kick = ordered[at]
+    bare = {
+        **kick,
+        "description": text,
+        "down": "0",
+        "distance": "0",
+        "yardline": "2",
+        "score_on_play": "No",
+        "subplays": {"subplay": [{"type": kind, "order": "1"}]},
+    }
+    summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], bare, *ordered[at + 1 :]], drives, scoreboard, CLE_JAX_ROW)
+    rows, before = _rows(summary), _rows(usual)
+    assert len(rows) == len(before)
+    scored = next(p for p in rows if "TWO-POINT CONVERSION ATTEMPT" in p["text"])
+    was = next(p for p in before if p["id"] == scored["id"])
+    assert scored["type"] == was["type"]
+    assert scored["homeScore"] + scored["awayScore"] == was["homeScore"] + was["awayScore"] - 1 + made
+
+
+@pytest.mark.parametrize(
+    ("types", "yards", "text", "expected"),
+    [
+        # CBS files a third of its sacks as incomplete passes for no yards (4015474992612)
+        (["IncompletePass"], [0], "M.Trubisky sacked at PIT 27 for -9 yards (J.Allen).", -9),
+        (["IncompletePass", "Sack"], [0, 0], "J.Goff sacked at DET 45 for -5 yards (N.Bosa).", -5),
+        (["Sack"], [-4], "D.Jones sacked at NYG 30 for -4 yards (A.Hutchinson).", -4),
+        (
+            ["Sack", "FumbleReturn"],
+            [0, 0],
+            "D.Jones sacked at NYG 30 for -4 yards. FUMBLES, RECOVERED by DET-A.Hutchinson.",
+            0,
+        ),
+        (["IncompletePass"], [0], "J.Goff pass incomplete short right to A.St. Brown.", 0),
+        # a blocked punt run back (401671719002487)
+        (["BlockedPunt", "BlockedPuntReturn"], [0, 21], "R.Stonehouse punt is BLOCKED by D.Hardy.", 21),
+        # a sack a replay took back
+        (
+            ["IncompletePass"],
+            [0],
+            "J.Goff sacked at DET 45 for -5 yards. The play was REVERSED. J.Goff pass incomplete short right.",
+            0,
+        ),
+        # the advance after a muff is no return (401030748003914)
+        (
+            ["Kickoff", "KickReturn", "FumbleReturn"],
+            [61, 0, -4],
+            "K.Fairbairn kicks 61 yards from HOU 35 to BUF 4. T.Jones MUFFS catch RECOVERED by HOU-L.Miller at BUF 9. "
+            "L.Miller to BUF 13 for -4 yards.",
+            0,
+        ),
+        (
+            ["Interception", "InterceptionReturn"],
+            [0, 17],
+            "J.Goff pass INTERCEPTED by K.Byard at TEN 20. K.Byard to TEN 37 for 17 yards.",
+            17,
+        ),
+        (
+            ["Kickoff", "KickReturn"],
+            [65, 22],
+            "J.Myers kicks 65 yards from SEA 35 to ATL 0. A.Smith to ATL 22 for 22 yards.",
+            22,
+        ),
+        # the return that ended in a fumble is told, not booked
+        (
+            ["Kickoff", "FumbleReturn"],
+            [62, 0],
+            "J.Myers kicks 62 yards from SEA 35 to ATL 3. A.Smith to ATL 21 for 18 yards. FUMBLES, RECOVERED by SEA-B.Wagner.",
+            18,
+        ),
+    ],
+)
+def test_stat_yardage_is_what_espn_books(types, yards, text, expected):
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _stat_yardage
+
+    subplays = [{"type": kind, "body": {"yards_on_play": str(y)}} for kind, y in zip(types, yards)]
+    assert _stat_yardage(types, subplays, "1", text) == expected
+
+
+def _told(*rows):
+    """Made-up rows in place of the stored game from its first run on: the rows they give, and the points after each.
+
+    A row is ``(description, subplay types, their clubs, fields)``. ``{offense}`` and ``{defense}`` in a description
+    are the clubs' codes, and points are ``(offense, defense)``.
+    """
+    plays, drives, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    at = next(i for i, p in enumerate(ordered) if p["subplays"]["subplay"][0]["type"] == "Rush")
+    home, away = str(scoreboard["hometeam"]["id"]), str(scoreboard["awayteam"]["id"])
+    offense = str(ordered[at]["team_in_possession"])
+    club = {"offense": offense, "defense": away if offense == home else home}
+    code = {"offense": "JAX" if offense == home else "CLE", "defense": "CLE" if offense == home else "JAX"}
+    made = []
+    for n, (description, types, clubs, fields) in enumerate(rows):
+        body = {"yards_to_endzone": "42", "yards_on_play": "0"}
+        subplays = [{"type": t, "body": {**body, "team_in_possession": club[c]}} for t, c in zip(types, clubs)]
+        row = {**ordered[at], "id": str(int(ordered[at]["id"]) + 20 * n), "description": description.format(**code)}
+        made.append({**row, "score_on_play": "No", "subplays": {"subplay": subplays}, **fields})
+        made[-1].pop("score_type", None)
+    summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], *made], drives, scoreboard, CLE_JAX_ROW)
+    told = [r for r in _rows(summary) if any(r["id"].endswith(str(m["id"])) for m in made)]
+    points = [(r["homeScore"], r["awayScore"]) for r in told]
+    return told, points if offense == home else [p[::-1] for p in points]
+
+
+def _scored(description, types, clubs, **row):
+    """One scoring row: its type, and the points after it."""
+    told, points = _told((description, types, clubs, {"score_on_play": "Yes", **row}))
+    return told[-1]["type"]["text"], points[-1]
+
+
+def test_a_strip_sack_run_back_scores_for_the_club_that_recovered():
+    """CBS names the passer's club on both subplays (401128071, 401220356 and six more sampled games)."""
+    text = "D.Haskins sacked at 50 for -8 yards (A.Maddox). FUMBLES (A.Maddox) RECOVERED by {defense}-N.Bradham at {offense} 47. "
+    kind, points = _scored(text + "N.Bradham for 47 yards TOUCHDOWN.", ["Sack", "FumbleReturn"], ["offense"] * 2)
+    assert (kind, points) == ("Sack Opp Fumble Recovery", (0, 6))
+
+
+def test_a_safety_is_against_the_club_tackled_in_its_end_zone():
+    """A punt returner fumbles into his own end zone (401326569): two points for the punting club."""
+    text = "T.Morstead punts 34 yards to {defense} 12. M.Stevenson to {defense} 12 for no gain. FUMBLES - recovered by "
+    text += "{defense}-J.Kumerow at {defense} -1. J.Kumerow tackled in End Zone - SAFETY."
+    assert _scored(text, ["Punt", "FumbleReturn"], ["offense", "defense"])[1] == (2, 0)
+
+
+def test_grounding_in_the_end_zone_is_a_safety_cbs_does_not_mark():
+    """401220166's, with score_on_play "No"."""
+    text = "P.Rivers pass incomplete short left. PENALTY on {offense}-P.Rivers, Intentional Grounding, 0 yards, enforced in End Zone"
+    row = (["IncompletePass"], ["offense"])
+    assert _scored(text + " SAFETY.", *row, score_on_play="No") == ("Safety", (0, 2))
+    assert _scored(text + ".", *row, score_on_play="No")[1] == (0, 0)
+
+
+@pytest.mark.parametrize(
+    ("types", "text", "expected"),
+    [
+        ([], "A.Rosas kicks onside 25 yards from NYG 35 to DAL 40 out of bounds.", "Kickoff"),
+        (["Penalty"], "S.Koch pass short middle to M.Andrews to HOU 39 for -2 yards (A.Moore).", "Pass Reception"),
+        (["KickReturn"], "C.Santos kicks 64 yards from CHI 35 to GB 1. K.Hill to GB 24 for 23 yards.", "Kickoff"),
+        (["PuntReturn", "Punt"], "C.Bojorquez punts 36 yards to CHI 9. J.Grant to CHI 20 for 11 yards.", "Punt"),
+        (["Penalty", "Kickoff"], "J.Fox kicks 65 yards from DET 35 to end zone - Touchback.", "Kickoff"),
+        # 401547353662
+        (["Undefined", "Touchback"], "J.Fox kicks 65 yards from DET 35 to end zone - Touchback.", "Kickoff"),
+        ([], "M.Prater 48 yard field goal is No Good Wide Left.", "Field Goal Missed"),
+        # a told foul stays the penalty
+        (["Penalty"], "PENALTY on NYG-J.Pugh, False Start, 5 yards, enforced at NYG 30 - No Play.", "Penalty"),
+        ([], "END QUARTER 1", "Penalty"),
+    ],
+)
+def test_a_row_listing_no_snap_reads_its_sentence(types, text, expected):
+    """CBS lists no snap, or only a foul or a return, on 61 plays of the 605 sampled games that the league counted."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import ESPN_PLAY_TYPES, _espn_type_id
+
+    assert ESPN_PLAY_TYPES[_espn_type_id(types, None, False, text)][0] == expected
+
+
+TOUCHDOWN = ("T.Etienne left guard for 3 yards TOUCHDOWN.", ["Rush"], ["offense"], {"score_on_play": "Yes"})
+TRY = ("C.Little extra point is GOOD Center-R.Matiscik Holder-L.Cooke.", ["PointAfterTouchdown"], ["offense"], {})
+KICKOFF = ("C.Little kicks 65 yards from {offense} 35 to end zone Touchback.", ["Kickoff"], ["offense"], {})
+
+
+def test_a_foul_in_the_end_zone_is_the_fouling_clubs_safety():
+    """401873081002014: the defense fell on the ball, and the passer's club batted it."""
+    text = "C.Williams sacked at {offense} 2 for -9 yards. FUMBLES, RECOVERED by {defense}-B.Branch at {offense} 1. "
+    text += "PENALTY on {offense}-D.Wright, Illegal Bat, 0 yards, enforced in End Zone SAFETY."
+    assert _scored(text, ["Sack", "FumbleReturn"], ["offense", "defense"])[1] == (0, 2)
+
+
+@pytest.mark.parametrize("gave_up", ["offense", "defense"])
+def test_the_free_kick_says_whose_safety_it_was(gave_up):
+    """CBS can name the sacker's club on the sack (401772854004094)."""
+    sack = ("J.Browning sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["offense"], {"score_on_play": "Yes"})
+    kick = (f"R.Rehkow kicks 60 yards from {{{gave_up}}} 20 to 50.", ["Kickoff"], [gave_up], {})
+    assert _told(sack, kick)[1][0] == ((0, 2) if gave_up == "offense" else (2, 0))
+
+
+def test_a_safety_told_twice_counts_once():
+    """401547427: the ruling, then the play as the league corrected it."""
+    text = "G.Minshew sacked in End Zone for -7 yards SAFETY."
+    row = (text, ["Sack"], ["offense"], {"score_on_play": "Yes"})
+    told, points = _told(row, ("G.Minshew sacked ob in End Zone for -1 yards SAFETY.", *row[1:]))
+    assert [r["type"]["text"] for r in told] == ["Safety"]
+    assert points == [(0, 2)]
+    assert "sacked ob" in told[0]["text"]
+
+
+def test_a_try_told_as_a_kick_is_worth_one():
+    """401128037 files "J.Elliott extra point is good." as a snap on no down from the 2, like its two-point tries."""
+    kick = ("J.Elliott extra point is good.", ["CompletePass"], ["offense"], {"down": "0", "yardline": "2"})
+    told, points = _told(TOUCHDOWN, kick)
+    assert points == [(7, 0)]
+    assert "TWO-POINT" not in told[0]["text"]
+
+
+def test_a_try_the_defense_ran_back_is_its_two_points():
+    """401128067 files it as a penalty."""
+    text = "D.Carlson extra point is Blocked (T.Kpassagnon). DEFENSIVE TWO-POINT ATTEMPT. C.Ward recovered the blocked "
+    told, points = _told(TOUCHDOWN, (text + "kick. ATTEMPT SUCCEEDS.", ["Penalty"], ["offense"], {}))
+    assert points == [(6, 2)]
+
+
+def test_a_touchdown_takes_one_good_try():
+    """CBS lists some tries twice (401030787)."""
+    assert _told(TOUCHDOWN, TRY, TRY)[1] == [(7, 0)]
+
+
+@pytest.mark.parametrize("scorer", ["offense", "defense"])
+def test_a_good_try_after_another_snap_is_of_a_touchdown_cbs_lost(scorer):
+    """The club that kicks off next scored it (401326412, 401030931)."""
+    snap = ("T.Bigsby up the middle to 50 for 2 yards.", ["Rush"], ["offense"], {})
+    kickoff = (KICKOFF[0].replace("offense", scorer), ["Kickoff"], [scorer], {})
+    points = _told(TOUCHDOWN, TRY, KICKOFF, snap, (*TRY[:2], [scorer], {}), kickoff, snap)[1]
+    assert points[:3] == [(7, 0)] * 3
+    assert points[3:] == ([(14, 0)] * 2 if scorer == "offense" else [(7, 7)] * 2)
+
+
+def test_a_lost_touchdowns_try_told_twice_counts_once():
+    snap = ("T.Bigsby up the middle to 50 for 2 yards.", ["Rush"], ["offense"], {})
+    assert _told(TOUCHDOWN, TRY, KICKOFF, snap, TRY, TRY, KICKOFF, TRY, snap)[1][-1] == (14, 0)
+
+
+def test_a_kickoff_recovered_for_a_touchdown_has_its_own_try():
+    """The same kicker's two tries read alike (401547621002825)."""
+    text = (
+        "C.Ryland kicks 66 yards from {offense} 35 to {defense} 4. M.Mims MUFFS catch - RECOVERED by {offense}-J.Doe "
+    )
+    recovered = (text + "at 4. TOUCHDOWN.", ["Kickoff"], ["offense"], {"score_on_play": "Yes"})
+    assert _told(TOUCHDOWN, TRY, recovered, TRY)[1][-1] == (14, 0)
+
+
+def test_a_lost_touchdowns_try_with_no_subplay_and_no_kickoff_yet():
+    snap = ("T.Bigsby up the middle to 50 for 2 yards.", ["Rush"], ["offense"], {})
+    assert _told(snap, (TRY[0], [], ["offense"], {}), snap)[1] == [(0, 0), (7, 0)]
+
+
+def test_a_free_kick_in_the_next_quarter_of_the_half_says_whose_safety_it_was():
+    """CBS can file the sack under the sacker's club (401772854004094)."""
+    sack = ("J.Browning sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["defense"], {"score_on_play": "Yes"})
+    kick = ("J.Moody kicks 65 yards from {offense} 20 to 50.", ["Kickoff"], ["offense"], {"quarter": "2"})
+    assert _told(sack, kick)[1][0] == (0, 2)
+
+
+def test_a_kickoff_after_halftime_says_nothing_about_a_safety():
+    sack = ("J.Dobbs sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["offense"], {"score_on_play": "Yes"})
+    third = ("J.Moody kicks 65 yards from {defense} 35 to end zone.", ["Kickoff"], ["defense"], {"quarter": "3"})
+    assert _told(sack, third)[1][0] == (0, 2)
+
+
+def test_a_touchdown_a_flag_took_back_is_no_score():
+    """401326388101280 is marked one."""
+    text = "J.Hurts pass to D.Goedert for 6 yards, TOUCHDOWN. PENALTY on {defense}-D.Sorensen, Face Mask (15 Yards), 3 "
+    assert _scored(text + "yards, enforced. No Play.", ["CompletePass"], ["offense"]) == ("Penalty", (0, 0))
+
+
+def test_a_return_listed_before_the_pass_scores_for_the_picker():
+    """401671727001496, and one in each of five other games of 2021-24."""
+    text = "D.Carr pass short left intended for C.Olave INTERCEPTED by T.Andersen at {offense} 47. T.Andersen for 47 yards "
+    kind, points = _scored(text + "- TOUCHDOWN.", ["InterceptionReturn", "IncompletePass"], ["defense", "offense"])
+    assert (kind, points) == ("Interception Return Touchdown", (0, 6))
+
+
+def test_a_punt_return_filed_under_the_punter_scores_for_the_returner():
+    """401547412001062."""
+    text = "J.Stout punts 54 yards to {defense} 19 - Center-T.Ott. C.Jones for 81 yards - TOUCHDOWN."
+    assert _scored(text, ["Punt", "PuntReturn"], ["offense", "offense"])[1] == (0, 6)
+
+
+def test_a_blocked_kick_run_in_scores_for_the_club_that_recovered():
+    """401772840004634."""
+    text = (
+        "C.McLaughlin 43 yard field goal is BLOCKED (W.McDonald). RECOVERED by {defense}-W.McDonald at 50. W.McDonald "
+    )
+    row = (["MissedFieldGoal", "BlockedFieldGoalReturn"], ["offense", "offense"])
+    assert _scored(text + "for 50 yards TOUCHDOWN.", *row)[1] == (0, 6)
+
+
+def test_a_strip_sack_run_in_without_a_club_scores_for_the_defense():
+    """401128042100340."""
+    text = "8-D.Jones sacked at {offense} 19 for -10 yards FUMBLES (40-J.Davis). 42-D.Kennard runs 13 yards for a touchdown."
+    assert _scored(text, ["Sack", "FumbleReturn"], ["offense", "offense"])[1] == (0, 6)
+
+
+def test_a_game_numbered_1_2_3_keeps_the_leagues_wording():
+    """The older vendor's rewording took the returner off 12 touchdowns (401030716)."""
+    plays, drives, scoreboard = _bodies(_load())
+    counted = [{**p, "id": str(i)} for i, p in enumerate(sorted(plays, key=lambda p: int(p["id"])), 1)]
+    text = "R.Succop kicks 67 yards from CLE 35 to JAX -2. J.Grant for 102 yards TOUCHDOWN."
+    kick = next(p for p in counted if p["subplays"]["subplay"][0]["type"] == "Kickoff")
+    kick["description"] = text
+    summary, _ = _cbs_nfl_to_espn_summary(counted, drives, scoreboard, CLE_JAX_ROW)
+    assert any((p.get("text") or "").startswith(text.rstrip(".")) for p in _rows(summary))
+
+
+def test_a_fouls_yards_go_by_the_club_the_sentence_names():
+    """A sixth of 2021's penalty rows have a player's id or 0 where the club's goes (401326442001566)."""
+    declined = " PENALTY on {%s}-J.Doe, Illegal Formation, 5 yards, declined."
+    for club, other, yards in (("offense", "defense", -10), ("defense", "offense", 10)):
+        text = f"PENALTY on {{{club}}}-T.Smith, Holding, 10 yards, enforced at 50 - No Play." + declined % other
+        foul = {"type": "Penalty", "body": {"yards_on_play": "10", "team_penalized": "2184437"}}
+        told, _ = _told((text, ["Penalty"], ["offense"], {"subplays": {"subplay": [foul]}}))
+        assert told[0]["statYardage"] == yards
+
+
+@pytest.mark.parametrize(
+    "snap, gained, returned, yards", [("CompletePass", "8", "0", 8), ("Sack", "-9", "42", 42), ("Sack", "-9", "0", -9)]
+)
+def test_a_fumble_return_listed_first_keeps_the_yards_espn_books(snap, gained, returned, yards):
+    """The snap's yards (401326429004201), but a strip sack's return (401547475002660)."""
+    listed = [
+        {"type": "FumbleReturn", "body": {"yards_on_play": returned}},
+        {"type": snap, "body": {"yards_on_play": gained}},
+    ]
+    text = f"C.Henne to 50 for {gained} yards. FUMBLES - RECOVERED by {{defense}}-R.Evans at 50."
+    told, _ = _told((text, [snap], ["offense"], {"subplays": {"subplay": listed}}))
+    assert told[0]["statYardage"] == yards
+
+
+def test_a_kick_listed_with_only_its_return_belongs_to_the_kicker():
+    """Such a row sits in the receiving club's drive (401326325000673), also with a flag (4013263941715)."""
+    text = "L.Cooke kicks 64 yards from {defense} 35 to {offense} 1. J.Waddle to {offense} 19 for 18 yards."
+    flag = " PENALTY on {offense}-D.Deablo, Offensive Holding, 8 yards, enforced at {offense} 16."
+    (run,), _ = _told(("J.Conner up the middle to 50 for 2 yards.", ["Rush"], ["offense"], {}))
+    for told, types in ((text, ["KickReturn"]), (text + flag, ["KickReturn", "Penalty"])):
+        (kick,), _ = _told((told, types, ["offense"] * len(types), {}))
+        assert kick["type"]["text"] == "Kickoff"
+        assert kick["start"]["team"]["id"] != run["start"]["team"]["id"]
+        assert kick["start"]["yardsToEndzone"] == 65
+
+
+def test_a_flagged_punt_listed_with_only_its_return_is_a_punt():
+    text = "M.Haack punts 45 yards to {defense} 20. J.Waddle to {defense} 30 for 10 yards. "
+    text += "PENALTY on {defense}-D.Deablo, Offensive Holding, 10 yards, enforced at {defense} 30."
+    (punt,), _ = _told((text, ["PuntReturn", "Penalty"], ["defense", "defense"], {}))
+    assert punt["type"]["text"] == "Punt"
+    (wiped,), _ = _told((text[:-1] + " - No Play.", ["PuntReturn", "Penalty"], ["defense", "defense"], {}))
+    assert wiped["type"]["text"] == "Penalty"
+
+
+@pytest.mark.parametrize(
+    ("types", "ordered", "expected", "text"),
+    [
+        (["Penalty", "Rush"], ["Rush", "Penalty"], "Rush", "D.Freeman left guard to {defense} 31 for 6 yards."),
+        (
+            ["Penalty", "PuntReturn", "Punt"],
+            ["Punt", "PuntReturn", "Penalty"],
+            "Punt",
+            "M.Araiza punts 51 yards to {defense} 40. D.Turner to {offense} 43 for 17 yards.",
+        ),
+    ],
+)
+def test_a_flag_listed_before_a_play_that_counted_goes_last(types, ordered, expected, text):
+    """ESPN types and measures the play (4016716712216); a wiped-out one stays the penalty."""
+    from sportsdataverse.nfl.cbs_pbp.subplays import _subplays
+
+    text += " PENALTY on {defense}-J.Tillery, Illegal Use of Hands, 5 yards, enforced at {defense} 31."
+    for told, order, kind in ((text, ordered, expected), (text[:-1] + " - No Play.", types, "Penalty")):
+        (play,), _ = _told((told, types, ["offense"] * len(types), {}))
+        assert play["type"]["text"] == kind
+        listed = {"description": told, "subplays": {"subplay": [{"type": t} for t in types]}}
+        assert [s["type"] for s in _subplays(listed)] == order
+
+
+def test_a_named_foul_outranks_the_free_kick_after_a_safety():
+    text = "J.Dobbs pass incomplete. PENALTY on {offense}-D.Wright, Offensive Holding, 5 yards, enforced in End Zone SAFETY."
+    foul = (text, ["IncompletePass", "Penalty"], ["offense", "offense"], {"score_on_play": "Yes"})
+    kick = ("J.Moody kicks 65 yards from {defense} 35 to end zone.", ["Kickoff"], ["defense"], {})
+    assert _told(foul, kick)[1][0] == (0, 2)
+
+
+def test_a_kickoff_past_another_snap_says_nothing_about_a_safety():
+    sack = ("J.Dobbs sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["offense"], {"score_on_play": "Yes"})
+    snap = "T.Bigsby up the middle to 50 for 2 yards."
+    kick = ("J.Moody kicks 65 yards from {defense} 35 to end zone.", ["Kickoff"], ["defense"], {})
+    snaps = [["Rush"], [], ["Penalty"], ["Interception"], ["InterceptionReturn"], ["BlockedPunt"], ["FieldGoal"]]
+    for types in (*snaps, ["MissedFieldGoal"], ["BlockedFieldGoal"], ["BlockedFieldGoalReturn"]):
+        # CBS can list no snap, so its sentence tells it; the rest go by their types
+        text = snap if types in ([], ["Penalty"]) else "An unread sentence."
+        assert _told(sack, (text, types, ["defense"] * len(types), {}), kick)[1][0] == (0, 2), types
+
+
+def test_a_kickoff_a_few_notes_after_a_safety_still_says_whose_it_was():
+    sack = ("J.Dobbs sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["offense"], {"score_on_play": "Yes"})
+    notes = [("An unread sentence.", ["Penalty"], ["defense"], {})] * 3
+    kick = ("J.Moody kicks 65 yards from {offense} 35 to end zone.", ["Kickoff"], ["offense"], {})
+    assert _told(sack, kick)[1][0] == _told(sack, *notes, kick)[1][0]
+    other = ("J.Moody kicks 65 yards from {defense} 35 to end zone.", ["Kickoff"], ["defense"], {})
+    assert _told(sack, *notes, other)[1][0] != _told(sack, *notes, kick)[1][0]
+
+
+def _listed(*subplays):
+    """Subplays with their own yards, for a made-up row's fields."""
+    return {"subplays": {"subplay": [{"type": t, "body": {"yards_on_play": y}} for t, y in subplays]}}
+
+
+@pytest.mark.parametrize(
+    ("text", "subplays", "expected"),
+    [
+        # 4013263941715: the return's yards, not the flag's
+        (
+            "T.Vizcaino kicks 64 yards from {defense} 35 to {offense} 1. K.Drake to {offense} 16 for 15 yards. "
+            "PENALTY on {offense}-D.Deablo, Offensive Holding, 8 yards, enforced at {offense} 16.",
+            [("Penalty", "8"), ("KickReturn", "15")],
+            ("Kickoff", 15),
+        ),
+        # 4016716712216: the punt's return
+        (
+            "M.Araiza punts 51 yards to {defense} 40. D.Turner to {offense} 43 for 17 yards. "
+            "PENALTY on {offense}-J.Williams, Unnecessary Roughness, 15 yards, enforced at {offense} 43.",
+            [("Penalty", "15"), ("Punt", "51"), ("PuntReturn", "17")],
+            ("Punt", 17),
+        ),
+        # 401128079001968: a challenged flag that was taken back
+        (
+            "K.Cousins pass deep right to L.Treadwell to {defense} 24 for 19 yards (J.Thornhill).",
+            [("Penalty", "10")],
+            ("Pass Reception", 19),
+        ),
+        ("J.Conner up the middle to 50 for no gain.", [("Penalty", "10")], ("Rush", 0)),
+        # 401873003003284: the flag comes after the return
+        (
+            "M.Haack punt is BLOCKED by J.Smith, RECOVERED by {defense}-J.Smith at {offense} 14. J.Smith to {offense} 2 "
+            "for 12 yards. PENALTY on {offense}-X.Jones, Offensive Holding, 10 yards, declined.",
+            [("Penalty", "10"), ("BlockedPunt", "0"), ("BlockedPuntReturn", "12")],
+            ("Blocked Punt", 12),
+        ),
+        # 4013264381804: grounding is an incompletion for the penalty's yards
+        (
+            "J.Allen pass incomplete short middle. PENALTY on {offense}-J.Allen, Intentional Grounding, 15 yards, "
+            "enforced at 44.",
+            [("Penalty", "15")],
+            ("Pass Incompletion", -15),
+        ),
+        (
+            "J.Conner up the middle to 50 for 2 yards. PENALTY on {offense}-D.Wright, Offensive Holding, 10 yards, "
+            "enforced at 48 - No Play.",
+            [("Penalty", "10")],
+            ("Penalty", -10),
+        ),
+    ],
+)
+def test_a_flagged_rows_yards_are_the_plays(text, subplays, expected):
+    (play,), _ = _told((text, [], [], _listed(*subplays)))
+    assert (play["type"]["text"], play["statYardage"]) == expected
+
+
+def test_a_play_whose_flag_was_taken_back_starts_where_it_was_snapped():
+    """401128079001968: CBS's penalty subplay states where the play ended."""
+    text = "K.Cousins pass deep right to L.Treadwell to {defense} 24 for 19 yards (J.Thornhill)."
+    body = {"yards_to_endzone": "24", "yards_on_play": "10"}
+    run = ("J.Conner up the middle for 1 yard.", ["Rush"], ["offense"], _listed(("Rush", "-1")))
+    flag = {"subplays": {"subplay": [{"type": "Penalty", "body": body}]}}
+    assert _told((text, [], [], flag))[0][0]["start"]["yardsToEndzone"] == 43
+    assert _told(run, (text, [], [], flag))[0][1]["start"]["yardsToEndzone"] == 43
+
+
+def test_only_a_no_play_keeps_a_penalty_row_from_its_sentence():
+    from sportsdataverse.nfl.cbs_pbp.subplays import _told_types
+
+    text = "M.Haack punts 45 yards to CLE 20. PENALTY on CLE-D.Deablo, Offensive Holding, 10 yards, enforced at CLE 20"
+    assert list(_told_types(["Penalty"], text + ".")) == ["Punt"]
+    assert list(_told_types(["Penalty"], text + " - No Play.")) == ["Penalty"]
+
+
+def test_a_muffed_punt_the_kickers_recover_keeps_the_drives_spot():
+    """CBS can state the spot from the other end, and lists only the return."""
+    run = ("J.Conner up the middle for no gain.", ["Rush"], ["offense"], {})
+    text = "M.Haack punts 40 yards to {defense} 2. J.Waddle MUFFS catch, RECOVERED by {offense}-X.Smith at {defense} 4."
+    body = {"yards_to_endzone": "58", "yards_on_play": "0"}
+    punt = (text, [], [], {"subplays": {"subplay": [{"type": "PuntReturn", "body": body}]}})
+    _, kicked = _told(run, punt)[0]
+    assert (kicked["type"]["text"], kicked["start"]["yardsToEndzone"]) == ("Punt", 42)
+
+
+def test_a_kickoff_listed_without_its_kick_votes_for_the_receivers_drive():
+    """401547534004223, with no drives resource: the kicker's club is not the drive's."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _drive_teams
+
+    def row(drive, club, kind, text):
+        listed = {"subplay": [{"type": kind, "body": {"team_in_possession": club}}]}
+        return {"drive_id": drive, "team_in_possession": club, "description": text, "subplays": listed}
+
+    rows = [row("1", "2", "Rush", "up the middle"), row("2", "1", "Touchback", "R.Bullock kicks 50 yards from NYG 50.")]
+    assert _drive_teams(rows, None, 2023, lambda play: "1") == {"1": "2", "2": "2"}
+
+
+def test_a_kickoff_from_midfield_starts_there():
+    """401547534004223: "from 50" names no club, and CBS lists only its touchback."""
+    text = "R.Bullock kicks 50 yards from 50 to end zone - Touchback."
+    (kick,), _ = _told((text, ["Undefined", "Touchback"], ["defense", "defense"], {}))
+    assert (kick["type"]["text"], kick["start"]["yardsToEndzone"]) == ("Kickoff", 50)

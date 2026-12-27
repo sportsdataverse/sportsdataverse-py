@@ -1,0 +1,80 @@
+"""Real six-feed replay from 2026-12-24. No release floor is inferred from a partial window."""
+
+from pathlib import Path
+
+from tools.validation.box_history import collect
+from tools.validation.box_report import trend
+from tools.weekly_checks import Audit
+
+
+def test_local_replay_keeps_denominators_and_exclusions():
+    path = Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json"
+    report = trend([path])
+    assert len(report) == 6
+    assert all(r["comparable_weeks"] == 1 and not r["review_eligible"] for r in report.values())
+    players = report["NCAA baseball"]["reports"][0]["levels"]["player"]
+    assert players["example_kind"] == "missing rebuilt row"
+    assert players["games"] == 8515
+    assert players["ours_only"] == 28732
+    assert players["stats"]["sb"]["nonzero_n"] > 0
+    assert report["NBA.com"]["reports"][0]["levels"]["team"]["games_without_plays"] == 1
+    assert report["ESPN NFL players"]["reports"][0]["levels"]["player"]["games"] == 273
+
+
+def test_missing_week_cannot_reuse_local_reports(tmp_path: Path):
+    run = {
+        "id": 50892489224,
+        "created_at": "2026-12-21T20:31:33Z",
+        "status": "completed",
+        "run_attempt": 1,
+        "path": ".github/workflows/validation-cron.yml",
+        "head_sha": "f1e43b2fce927b68f0dbc5130d78bf8d5abe3533",
+        "head_branch": "main",
+        "event": "schedule",
+    }
+    path = Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json"
+    (tmp_path / path.name).write_bytes(path.read_bytes())
+    audit = Audit(request=lambda _: b'{"artifacts":[{"name":"validation-findings-50892489224"}]}')
+    result = collect([run], audit, tmp_path)
+    assert "unverified" in result["runs"][0]
+    assert all(not row["reports"] and not row["review_eligible"] for row in result["sources"].values())
+
+    assert result["unverified_runs"] == [50892489224]
+    assert result["verified_reports"] == 0 and not result["all_artifacts_verified"]
+    assert all(row["weeks_short"] == 4 for row in result["sources"].values())
+
+
+def test_an_empty_listing_cannot_make_a_complete_window(tmp_path):
+    result = collect([], Audit(), tmp_path)
+    assert not result["all_artifacts_verified"]
+    assert result["verified_reports"] == 0
+    assert result["unverified_runs"] == []
+    assert all(row["weeks_short"] == 4 for row in result["sources"].values())
+
+
+def test_weekly_counts_require_consistent_game_and_stat_denominators():
+    import json
+    from tools.validation.box_report import _comparable_counts
+
+    data = json.loads((Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json").read_bytes())
+    levels = data["sources"]["NCAA baseball"]["levels"]
+    assert _comparable_counts(levels)
+    assert not _comparable_counts(dict(levels, team=dict(levels["team"], games=levels["team"]["games"] - 1)))
+    sb = levels["player"]["stats"]["sb"]
+    for count in (None, 0, -1, True, sb["n"] + 1):
+        sb["nonzero_n"] = count
+        assert not _comparable_counts(levels)
+
+
+def test_retained_report_and_provenance_are_immutable(tmp_path):
+    import pytest
+    from tools.validation.box_history import _retain
+
+    fixture = Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json"
+    content = fixture.read_bytes()
+    target = tmp_path / fixture.name
+    _retain(target, content)
+    _retain(target, content)
+    with pytest.raises(ValueError, match="local copy differs"):
+        _retain(target, content[:-1])
+    assert target.read_bytes() == content

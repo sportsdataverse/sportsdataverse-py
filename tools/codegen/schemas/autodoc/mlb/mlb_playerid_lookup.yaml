@@ -1,0 +1,39 @@
+schema: mlb_playerid_lookup
+kind: dataframe
+columns:
+- name: name_first
+  type: character
+  description: ''
+- name: name_last
+  type: character
+  description: ''
+- name: name_given
+  type: character
+  description: ''
+- name: name_suffix
+  type: character
+  description: ''
+- name: name_nick
+  type: character
+  description: ''
+- name: birth_year
+  type: integer
+  description: ''
+- name: mlb_played_first
+  type: integer
+  description: ''
+- name: mlb_played_last
+  type: integer
+  description: ''
+- name: key_mlbam
+  type: integer
+  description: ''
+- name: key_retro
+  type: character
+  description: ''
+- name: key_bbref
+  type: character
+  description: ''
+- name: key_fangraphs
+  type: integer
+  description: ''

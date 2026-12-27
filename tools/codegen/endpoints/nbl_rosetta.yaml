@@ -13,6 +13,10 @@ docstring:
     that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26
     and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979
     have box scores only.'
+  - 'Older plays are thinner. NBL: many plays name no player or team in 2011-12 (about
+    half) and 2012-13 (about a fifth), and the matches sampled in 2023-24 had no plays.
+    NBL1: from 2021 to 2024 no play names a team, and the only player key is rosetta_player_id,
+    which does not match the box score''s ids.'
   - One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'.
     NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
   - Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START

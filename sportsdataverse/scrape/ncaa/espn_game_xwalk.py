@@ -13,13 +13,17 @@ hits the wire.
 
 **Both sides are already ESPN-team-id-bearing**, so no name matching is needed:
 
-* NCAA side -- ``{root}/{league}/schedules/parquet/{season}.parquet`` carries
-  ``contest_id``, ``game_date``, ``espn_team_id`` (the row's own team) and
-  ``opponent_espn_team_id``. Each contest appears twice (once per team's
+* NCAA side, the parsed game -- ``{root}/{league}/json/{contest_id}.json``:
+  the contest's own page, so its teams, date and final are the contest's.
+* NCAA side, the schedule pages -- ``{root}/{league}/schedules/parquet/{season}.parquet``
+  carries ``contest_id``, ``game_date``, ``espn_team_id`` (the row's own team)
+  and ``opponent_espn_team_id``. Each contest appears twice (once per team's
   schedule page); orientation comes from whether the row's ``team`` is the
-  ``home`` or the ``away`` name.
+  ``home`` or the ``away`` name. Used where the parsed game is absent or knows
+  less: some pages cut an opponent's name short ("Ohio" for Ohio St.) or link
+  a neighboring game's contest.
 * ESPN side -- ``load_{mbb,wbb}_schedule(seasons=[season])``: ``game_id``,
-  ``game_date``, ``home_id``, ``away_id``.
+  ``game_date``, ``home_id``, ``away_id`` and the final of a completed game.
 
 **Four tiers, tried in order, each recorded in ``match_method``.** Every tier
 drops any key resolving to more than one ESPN game before it joins, so an
@@ -36,7 +40,12 @@ ambiguous contest lands on NULL rather than a guess:
    games against a non-D-I opponent: stats.ncaa.org gives such an opponent no
    NCAA team id at all (and therefore no ESPN one), so tiers 1-3 cannot fire.
 
-A contest that survives all four keeps a NULL ``espn_game_id``. Rows are never
+Then the finals are compared (``score``, :func:`_match_finals`): a contest whose
+tiers found no game, or one with another final, takes the only ESPN game with
+the same final and the same teams, or one of them within a day. A final alone
+never drops a match, because ESPN's own is sometimes a typo.
+
+A contest that survives all of it keeps a NULL ``espn_game_id``. Rows are never
 dropped for failing to match, and an ESPN game id claimed by two different
 contests is voided on both sides rather than assigned to either.
 
@@ -77,7 +86,16 @@ __all__ = [
 ]
 
 #: Tier labels, in the order they are attempted.
-MATCH_METHODS = ("exact", "date_window", "unordered_pair", "single_team")
+MATCH_METHODS = ("exact", "date_window", "unordered_pair", "single_team", "score")
+
+_SIDE_SCHEMA = {
+    "contest_id": pl.Utf8,
+    "game_date": pl.Date,
+    "home_espn_team_id": pl.Utf8,
+    "away_espn_team_id": pl.Utf8,
+    "home_score": pl.Int64,
+    "away_score": pl.Int64,
+}
 
 _EXACT_KEYS = ["game_date", "home_espn_team_id", "away_espn_team_id"]
 _PAIR_KEYS = ["game_date", "team_lo", "team_hi"]
@@ -101,25 +119,27 @@ def _pair_bounds() -> "tuple[pl.Expr, pl.Expr]":
     )
 
 
+def _scores(frame: pl.DataFrame) -> pl.DataFrame:
+    """*frame* with Int64 ``home_score`` / ``away_score``, null where it has none (a capture taken before tip-off)."""
+    return frame.with_columns(
+        (pl.col(c) if c in frame.columns else pl.lit(None)).cast(pl.Int64).alias(c)
+        for c in ("home_score", "away_score")
+    )
+
+
 def ncaa_schedule_side(root: Union[str, Path], league: str, season: int) -> pl.DataFrame:
-    """One row per contest: ``contest_id``, ``game_date``, both ESPN team ids.
+    """One row per contest: ``contest_id``, ``game_date``, both ESPN team ids, both scores.
 
     Empty frame (documented schema) when the season's schedules tree was never
     built -- the caller then writes an empty crosswalk rather than raising.
     """
-    schema = {
-        "contest_id": pl.Utf8,
-        "game_date": pl.Date,
-        "home_espn_team_id": pl.Utf8,
-        "away_espn_team_id": pl.Utf8,
-    }
     path = Path(root) / league / "schedules" / "parquet" / f"{season}.parquet"
     if not path.is_file():
-        return pl.DataFrame(schema=schema)
+        return pl.DataFrame(schema=_SIDE_SCHEMA)
 
     is_home = pl.col("team") == pl.col("home")
     is_away = pl.col("team") == pl.col("away")
-    frame = pl.read_parquet(path).select(
+    frame = _scores(pl.read_parquet(path)).select(
         pl.col("contest_id").cast(pl.Utf8),
         pl.col("game_date").str.to_date("%m/%d/%Y", strict=False).alias("game_date"),
         pl.when(is_home)
@@ -136,6 +156,8 @@ def ncaa_schedule_side(root: Union[str, Path], league: str, season: int) -> pl.D
         .otherwise(None)
         .cast(pl.Utf8)
         .alias("away_espn_team_id"),
+        "home_score",
+        "away_score",
     )
     # Both of a contest's two schedule-page rows describe the same game; prefer
     # the one that resolved BOTH sides (a row whose own team matched neither the
@@ -166,8 +188,17 @@ def _parsed_game_date(parsed: dict) -> str | None:
     return None
 
 
+def _parsed_finals(parsed: dict) -> dict[str, int | None]:
+    """``{"home": final, "away": final}`` off the line score; a side the page gives no final is absent."""
+    return {
+        str(row.get("home_away")): row.get("final")
+        for row in parsed.get("linescore") or []
+        if isinstance(row, dict) and row.get("final") is not None
+    }
+
+
 def parsed_schedule_side(root: str | Path, league: str, season: int) -> pl.DataFrame:
-    """One row per PARSED contest of *season*: ``contest_id``, ``game_date``, both ESPN team ids.
+    """One row per PARSED contest of *season*: ``contest_id``, ``game_date``, both ESPN team ids, both scores.
 
     In season the schedule pages are captured once, before tip-off, so
     ``schedules/parquet/{season}.parquet`` has no ``contest_id`` or ESPN team id
@@ -189,15 +220,9 @@ def parsed_schedule_side(root: str | Path, league: str, season: int) -> pl.DataF
     """
     from .parse import parsed_path, read_parsed_text
 
-    schema = {
-        "contest_id": pl.Utf8,
-        "game_date": pl.Date,
-        "home_espn_team_id": pl.Utf8,
-        "away_espn_team_id": pl.Utf8,
-    }
     master = Path(root) / league / "schedule_master.parquet"
     if not master.is_file():
-        return pl.DataFrame(schema=schema)
+        return pl.DataFrame(schema=_SIDE_SCHEMA)
     ids = (
         pl.read_parquet(master, columns=["contest_id", "season"])
         .filter(pl.col("season").cast(pl.Utf8) == str(season))
@@ -218,17 +243,20 @@ def parsed_schedule_side(root: str | Path, league: str, season: int) -> pl.DataF
         except (OSError, ValueError):
             continue
         sides = {t.get("side"): t.get("espn_team_id") for t in parsed.get("teams") or [] if isinstance(t, dict)}
+        finals = _parsed_finals(parsed)
         rows.append(
             {
                 "contest_id": contest_id,
                 "game_date": _parsed_game_date(parsed),
                 "home_espn_team_id": sides.get("home"),
                 "away_espn_team_id": sides.get("away"),
+                "home_score": finals.get("home"),
+                "away_score": finals.get("away"),
             }
         )
     if not rows:
-        return pl.DataFrame(schema=schema)
-    return pl.DataFrame(rows, schema={**schema, "game_date": pl.Utf8}).with_columns(
+        return pl.DataFrame(schema=_SIDE_SCHEMA)
+    return pl.DataFrame(rows, schema={**_SIDE_SCHEMA, "game_date": pl.Utf8}).with_columns(
         pl.col("game_date").str.to_date("%m/%d/%Y", strict=False),
         _utf8_id("home_espn_team_id"),
         _utf8_id("away_espn_team_id"),
@@ -236,18 +264,18 @@ def parsed_schedule_side(root: str | Path, league: str, season: int) -> pl.DataF
 
 
 def _ncaa_side(root: str | Path, league: str, season: int) -> pl.DataFrame:
-    """Schedule-page rows, plus parsed-contest rows for contests the pages miss.
+    """Parsed-contest rows, plus schedule-page rows for contests not parsed.
 
-    Per contest the most complete row wins; on a tie the schedule page does,
-    so a season whose pages are complete builds exactly as before.
+    Per contest the most complete row wins; on a tie the parsed game does. It is
+    the contest's own page, while a team's schedule page can cut the opponent's
+    name short ("Ohio" for Ohio St., so another team's id) or link the contest
+    of a neighboring game (Morehead St., 2017-18).
     """
-    both = pl.concat([ncaa_schedule_side(root, league, season), parsed_schedule_side(root, league, season)])
-    incomplete = (
-        pl.col("game_date").is_null() | pl.col("home_espn_team_id").is_null() | pl.col("away_espn_team_id").is_null()
-    )
+    both = pl.concat([parsed_schedule_side(root, league, season), ncaa_schedule_side(root, league, season)])
+    missing = pl.sum_horizontal(pl.col("game_date", "home_espn_team_id", "away_espn_team_id").is_null())
     return (
         both.filter(pl.col("contest_id").is_not_null())
-        .sort(incomplete, maintain_order=True)
+        .sort(missing, maintain_order=True)
         .unique(subset=["contest_id"], keep="first", maintain_order=True)
         .sort("contest_id")
     )
@@ -260,6 +288,7 @@ def espn_schedule_side(league: str, season: int) -> pl.DataFrame:
     else:
         from sportsdataverse.mbb import load_mbb_schedule as _load
 
+    final = pl.when(pl.col("status_type_completed"))
     return (
         _load(seasons=[season])
         .select(
@@ -267,6 +296,8 @@ def espn_schedule_side(league: str, season: int) -> pl.DataFrame:
             as_date(pl.col("game_date")),
             _utf8_id("home_id").alias("home_espn_team_id"),
             _utf8_id("away_id").alias("away_espn_team_id"),
+            final.then(pl.col("home_score")).cast(pl.Int64).alias("home_score"),
+            final.then(pl.col("away_score")).cast(pl.Int64).alias("away_score"),
         )
         .drop_nulls("espn_game_id")
     )
@@ -299,6 +330,58 @@ def _apply_tier(
     return matched, still
 
 
+def _team_finals(frame: pl.DataFrame, key: str) -> pl.DataFrame:
+    """Two rows per game of *frame*, one per side: ``key``, ``game_date``, the team, the other team, both scores."""
+    sides = ("home", "away"), ("away", "home")
+    return pl.concat(
+        frame.select(
+            key,
+            "game_date",
+            pl.col(f"{own}_espn_team_id").alias("team"),
+            pl.col(f"{other}_espn_team_id").alias("other"),
+            pl.col(f"{own}_score").alias("points"),
+            pl.col(f"{other}_score").alias("other_points"),
+        )
+        for own, other in sides
+    ).drop_nulls(["team", "points", "other_points"])
+
+
+def _match_finals(ncaa: pl.DataFrame, espn: pl.DataFrame, result: pl.DataFrame) -> pl.DataFrame:
+    """Give a contest the one ESPN game with its teams and its final, where the tiers did not.
+
+    The tiers know teams and dates only, so they cannot tell a played game from
+    an unfinished second copy of it, or two meetings of the same teams apart
+    when a date is wrong. A contest keeps the tiers' game when the finals agree
+    and when no other single game fits: ESPN's final is sometimes a typo, and a
+    game in progress has none. Where only one team is the same (the opponent is
+    not in Division I, or ESPN files it under a second id) the game must also be
+    within a day, because one team can win by the same score twice.
+    """
+    same = _team_finals(ncaa, "contest_id").join(
+        _team_finals(espn, "espn_game_id"), on=["team", "points", "other_points"], suffix="_espn"
+    )
+    near = (pl.col("game_date") - pl.col("game_date_espn")).abs() <= pl.duration(days=1)
+    same = (
+        same.filter(near | (pl.col("other") == pl.col("other_espn")))
+        .select("contest_id", pl.col("espn_game_id").alias("same_final"))
+        .unique()
+    )
+    agreed = result.join(
+        same, left_on=["contest_id", "espn_game_id"], right_on=["contest_id", "same_final"], how="semi"
+    )
+    found = (
+        same.join(agreed, on="contest_id", how="anti")
+        .join(agreed, left_on="same_final", right_on="espn_game_id", how="anti")
+        .filter(pl.len().over("contest_id") == 1)
+    )
+    moved = pl.col("same_final").is_not_null()
+    return result.join(found, on="contest_id", how="left").select(
+        "contest_id",
+        pl.coalesce("same_final", "espn_game_id").alias("espn_game_id"),
+        pl.when(moved).then(pl.lit("score")).otherwise(pl.col("match_method")).alias("match_method"),
+    )
+
+
 def build_season_xwalk(root: Union[str, Path], league: str, season: int) -> pl.DataFrame:
     """``contest_id -> espn_game_id`` for one season, with the tier that matched it.
 
@@ -321,7 +404,7 @@ def build_season_xwalk(root: Union[str, Path], league: str, season: int) -> pl.D
         )
         return pl.DataFrame(schema=out_schema)
 
-    espn = espn_schedule_side(league, season)
+    espn = _scores(espn_schedule_side(league, season))
     if espn.height == 0:
         logger.warning("ncaa_espn_game_xwalk: %s %s -- ESPN loader returned 0 rows", league, season)
         return ncaa.select(
@@ -377,7 +460,7 @@ def build_season_xwalk(root: Union[str, Path], league: str, season: int) -> pl.D
         pl.lit(None, dtype=pl.Utf8).alias("espn_game_id"),
         pl.lit(None, dtype=pl.Utf8).alias("match_method"),
     )
-    result = pl.concat([*matched, unmatched]) if matched else unmatched
+    result = _match_finals(ncaa, espn, pl.concat([*matched, unmatched]) if matched else unmatched)
 
     # One ESPN game belongs to one contest. A collision means at least one of
     # the two is wrong and we cannot tell which -- void both rather than assign.

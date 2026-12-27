@@ -29,7 +29,8 @@
 name: quality
 on:
   pull_request:
-    branches: [main, "devel-*", "codex/sdv-*", "refactor/sdv-*"]
+    # Include numbered batches such as codex/sdv23-142 when another PR targets them.
+    branches: [main, "devel-*", "codex/sdv-*", "codex/sdv[0-9]*-*", "refactor/sdv-*"]
   push:
     branches: [main, "devel-*"]
   merge_group:
@@ -42,7 +43,7 @@ on:
     inputs:
       coverage_only:
         # `gh workflow run quality.yml --ref <branch> -f coverage_only=true` measures coverage (and uploads
-        # it to Codecov) without the 12 mutation shards: ~75 runner-minutes (plus ruff + mypy) instead of
+        # it to Codecov) without the 14 mutation shards: ~75 runner-minutes (plus ruff + mypy) instead of
         # several hours. A ref whose quality.yml predates this input rejects it (HTTP 422).
         description: "Skip the mutation registry (the coverage and lint jobs still run)"
         type: boolean
@@ -61,11 +62,31 @@ defaults:
     # has `-e`, which would let `... | tee` mask a scoreboard exit 1.
     shell: bash
 jobs:
+  wbb:
+    name: WBB export contract
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v8.1.0
+      - name: Install project and dependencies
+        run: uv sync --all-extras --all-groups --frozen --python 3.13.2
+      - name: Verify WBB export surface
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
+
   lint-typecheck:
     name: ruff + mypy
     outputs:
       ncaa: ${{ steps.providers.outputs.ncaa }}
     runs-on: ubuntu-latest
+    # Each check runs even when an earlier one failed, so one run lists everything there is to fix.
+    # tools/pr_preflight.py runs these same steps before a push.
     steps:
       - uses: actions/checkout@v5
         with:
@@ -75,25 +96,46 @@ jobs:
           # the guard tests and the touched mutation rows run PR-controlled code; no token for them
           persist-credentials: false
       - name: changelog.d fragment house style (3 lines, `- **Area:**` lead, trailing `(#PR)`)
-        # Stdlib only and first, so a fragment off the style fails in seconds.
+        # Stdlib only and first, so a fragment off the style shows in seconds.
         run: python3 tools/hooks/sync_docs_changelog.py --check
       - name: Install uv
+        if: ${{ !cancelled() }}
         uses: astral-sh/setup-uv@v8.1.0
         with:
           version: "latest"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
       - name: Set up Python
+        if: ${{ !cancelled() }}
         run: uv python install 3.13.2
       - name: Install project + extras + dep groups (fails if uv.lock is stale)
+        if: ${{ !cancelled() }}
+        id: sync
         run: uv sync --all-extras --all-groups --locked --python 3.13.2
+      - name: Show the proposed type inventory diff
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
+        run: uv run --frozen python -m tools.maintainer_inventory --check
       - name: Check the proposed inventory before measuring the scoreboard
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         # Exercise the root inventory after loading CFB and NFL provider subpackages.
         run: >-
           uv run --frozen pytest -q tests/contracts/test_mypy_inventory.py
           tests/football/test_provider_id_missing.py tests/contracts/test_root_exports.py
-          tests/mbb/test_exports.py
+          tests/mbb/test_exports.py tests/tools/test_nba_history.py
+      - name: Verify the proposed merge against the event
+        id: verify-merge-inputs
+        if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
+        env:
+          QUEUE_SHA: ${{ github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            python3 tools/merge_inputs.py --ci-base "$(git rev-parse --verify HEAD^1)"
+          else
+            python3 tools/merge_inputs.py --ci-base "${QUEUE_SHA:?missing queue base SHA}"
+          fi
       - name: Read the scoreboard from the tested base commit
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         env:
           BASE_REF: ${{ github.base_ref }}
           QUEUE_BASE: ${{ github.event.merge_group.base_ref }}
@@ -137,29 +179,32 @@ jobs:
           echo "Scoreboard $gate from $base at $sha for $head" | tee -a "$GITHUB_STEP_SUMMARY"
           BASE_REF="$base" BASE_SHA="$sha" bash "$GITHUB_WORKSPACE/tools/upstream_baseline.sh" scoreboard-devel.json "$dest/upstream-gate.json"
       - name: quality scoreboard (no metric may get worse than the base branch's baseline)
+        if: ${{ !cancelled() && steps.protected-scoreboard.outcome == 'success' }}
         run: |
           set -o pipefail
           extra=()
           if [ -f /tmp/baseline/upstream-gate.json ]; then extra=(--baseline /tmp/baseline/upstream-gate.json); fi
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/gate.json --protected-inventory /tmp/baseline/scoreboard-devel.json "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: warn when this pull request loosens baseline/scoreboard-devel.json
-        if: github.event_name == 'pull_request'
+        if: ${{ !cancelled() && steps.protected-scoreboard.outcome == 'success' && github.event_name == 'pull_request' }}
         run: |
           set -o pipefail
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/scoreboard-devel.json --current baseline/scoreboard-devel.json \
             || echo "::warning file=baseline/scoreboard-devel.json::This PR loosens the quality baseline. Reviewers: check the diff of baseline/scoreboard-devel.json."
       - name: guard tests (private references, season literals, changelog style, notebooks)
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         # The same command as the guard-tests-prepush hook. These turned main red after merges while the
         # offline suite that holds them ran on main only.
         run: uv run --frozen python tools/hooks/run_guards.py
       - name: Report changed-file quality alongside the global gate
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
         env:
           BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
         run: |
           set -o pipefail
           uv run --frozen python tools/changed_quality.py "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: mutation registry dry-run (every row's snippet occurs once, its test exists)
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen python tools/run_mutants.py --dry-run
       - name: mutation rows this change touches (source, test or registry row edited)
         # Capped by rows and by time (rows on a hot file such as nfl_pbp.py run whole-game oracles, ~30-110 s
@@ -167,7 +212,7 @@ jobs:
         # The ref: a queue entry's base_sha (HEAD^1 under the squash or merge method; under rebase it is
         # outside the depth-2 fetch, so this fails loudly rather than selecting from the last commit alone),
         # else HEAD^1, the base side of the PR merge commit.
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
         timeout-minutes: 20
         env:
           PYTHONUNBUFFERED: "1"
@@ -183,21 +228,27 @@ jobs:
           path: mutation-results.json
           retention-days: 14
       - name: ruff lint
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen ruff check --no-fix sportsdataverse/ tests/ tools/
       - name: ruff format check
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen ruff format --check sportsdataverse/ tests/ tools/
       - name: Verify lint left the submitted files unchanged
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: git diff --exit-code HEAD -- sportsdataverse tests tools
       - name: mypy (typed-module gate)
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         # File list comes from [tool.mypy] in pyproject.toml; it is a ratchet
         # that grows as modules reach clean typing.
         run: uv run --frozen mypy
       - name: Follow provider and loader imports without skipping their return types
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen --with pandas-stubs==3.1.2.261202 mypy --config-file tests/typing/imports.ini tests/typing/import_boundaries.py
       - name: Verify both frame backends on captured releases
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen pytest tests/release/test_tag_release_loaders.py -q -k test_return_as_pandas
       - name: Enable root binding diagnostics on public API changes
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
         env:
           BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
         run: |
@@ -209,15 +260,16 @@ jobs:
             echo "SDV_CHECK_ROOT_TYPES=1" >> "$GITHUB_ENV"
           fi
       - name: validation harness contract tests
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen pytest tests/contracts/ tests/test_py39_annotations.py -q
       - name: Affected NCAA, NFL and scoreboard regressions on Linux
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
         id: providers
         env:
           BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
         run: uv run --frozen python tools/hooks/run_provider_regressions.py --base "$BASE"
       - name: CFB play, scoring and overtime regressions
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
         env:
           BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
         run: uv run --frozen python tools/hooks/run_cfb_regressions.py "$BASE"
@@ -256,11 +308,13 @@ jobs:
       delta: ${{ steps.delta.outcome }}
       snapshot: ${{ steps.snapshot.outcome }}
       upload: ${{ steps.upload.outcome }}
+      scoreboard_id: ${{ steps.upload.outputs.artifact-id }}
+      scoreboard_attempt: ${{ github.run_attempt }}
       codecov: ${{ steps.codecov.outcome }}
       nodes: ${{ steps.failures.outputs.nodes }}
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120  # 36-55 min before tests/codegen ran here; 74 min with it (dispatch 47201921237)
+    timeout-minutes: 180  # 71-118 min in December 2026; stopped at 78% after 120 (nightly 51806040930)
     steps:
       - uses: actions/checkout@v5
         with:
@@ -312,14 +366,15 @@ jobs:
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/coverage-devel.json --coverage-json coverage.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: snapshot the CI numbers (re-seed baseline/ from this artifact)
         id: snapshot
-        # always(): a failed test or a failed gate still publishes what it measured (the badge shows the drop).
+        # always(): keep diagnostics for failed attempts without updating the badge.
         if: ${{ always() && hashFiles('coverage.json') != '' }}
         run: uv run --frozen python tools/quality_scoreboard.py --write scoreboard-ci.json --coverage-json coverage.json > /dev/null
       - uses: actions/upload-artifact@v7
         id: upload
         if: ${{ always() && hashFiles('coverage.json') != '' }}
         with:
-          name: coverage-scoreboard
+          name: coverage-scoreboard-${{ github.run_attempt }}
+          if-no-files-found: error
           path: |
             coverage.json
             scoreboard-ci.json
@@ -334,10 +389,13 @@ jobs:
     #   coverage-all.json = the plain pytest-cov total, generated wrappers included
     name: publish coverage badge (main only)
     needs: coverage
-    # Runs after a failed coverage job too (a failed test or gate still measured something),
-    # so the badge shows a drop instead of keeping the older, higher number. When no artifact
-    # was uploaded, download-artifact fails and nothing is published.
-    if: ${{ !cancelled() && needs.coverage.result != 'skipped' && github.ref == 'refs/heads/main' }}
+    # A timeout can leave no artifact. A partial rerun may retain an older job's outputs.
+    # Keep the previous badge until this attempt has a complete passing measurement.
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main'
+          && needs.coverage.result == 'success' && needs.coverage.outputs.upload == 'success'
+          && needs.coverage.outputs.scoreboard_id != ''
+          && needs.coverage.outputs.scoreboard_attempt == github.run_attempt }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -347,7 +405,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: coverage-scoreboard
+          artifact-ids: ${{ needs.coverage.outputs.scoreboard_id }}
+          merge-multiple: true
           path: art
       - name: Check out the badges branch
         env:
@@ -442,6 +501,10 @@ jobs:
     # pandas and the package again, twice a row, so run_mutants.py now builds one checked-hash bytecode
     # cache per shard (import-only test 17.6 s -> 5.7 s): ~22 min per shard, estimated from those
     # timings, not yet measured here. Timeout and shard count are unchanged.
+    # 2026-12-26: 1,860 rows (155 per shard) and 6.3 h of rows. 11 of 12 shards finished in 24-38 min on
+    # run 51961746033, but shard 10 got the slow NFL and CFB rows (up to 310 s each) and hit the 45-min
+    # limit with 3 rows left. Replaying those per-row times through the split puts the slowest shard at
+    # 32 min with 14 shards, so the matrix went to 14. The timeout is unchanged.
     name: mutation registry (${{ matrix.shard }}/${{ strategy.job-total }})
     # `schedule` fires on the default branch only: a devel-* topic branch gets its full run by dispatch.
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.coverage_only) }}
@@ -450,7 +513,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -487,16 +550,17 @@ jobs:
     # The nightly jobs no longer gate a merge, so a red one opens (or comments on) a single tracking
     # issue labeled `nightly:red` instead of waiting for someone to read the Actions tab.
     name: nightly red -> tracking issue
-    needs: [coverage, mutants]
+    needs: [coverage, mutants, wbb]
     # != 'success', not == 'failure': a job or shard that hits timeout-minutes ends `cancelled`, and the
     # matrix result with it. !cancelled() still skips a run canceled as a whole.
-    if: ${{ !cancelled() && github.event_name == 'schedule' && (needs.coverage.result != 'success' || needs.mutants.result != 'success') }}
+    if: ${{ !cancelled() && github.event_name == 'schedule' && (needs.coverage.result != 'success' || needs.mutants.result != 'success' || needs.wbb.result != 'success') }}
     runs-on: ubuntu-latest
     permissions:
       issues: write
     steps:
       - uses: actions/github-script@v9
         env:
+          WBB: ${{ needs.wbb.result }}
           COVERAGE: ${{ needs.coverage.result }}
           STEPS: ${{ toJSON(needs.coverage.outputs) }}
           MUTANTS: ${{ needs.mutants.result }}
@@ -513,6 +577,7 @@ jobs:
               ...['tests', 'delta', 'snapshot', 'upload', 'codecov'].map(
                 key => `  - ${key === 'codecov' ? 'Codecov (advisory)' : key}: ${steps[key] || 'unreported'}`
               ),
+              `- WBB export contract: ${process.env.WBB}`,
               `- Mutation registry: ${process.env.MUTANTS}`,
               ...(nodes ? ['', 'Failing tests (first 10, without parameters)', '```', nodes.split('|').join('\n'), '```'] : []),
             ].join('\n');

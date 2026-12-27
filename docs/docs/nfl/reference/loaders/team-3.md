@@ -1,11 +1,11 @@
 ---
-title: "NFL dataset loaders — Team: group–opponent"
-sidebar_label: "Team: group–opponent"
-sidebar_position: 9
-description: "NFL dataset loaders — Team: group–opponent — function reference in sdv-py, the SportsDataverse Python package."
+title: "NFL dataset loaders — Team: group–week"
+sidebar_label: "Team: group–week"
+sidebar_position: 12
+description: "NFL dataset loaders — Team: group–week — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Team: group–opponent
+# NFL dataset loaders — Team: group–week
 
 ## load_nfl_team_group_seasons
 
@@ -147,4 +147,145 @@ One row per team per regular-season game (two per game): the team's offensive EP
 
 ```python
 load_nfl_team_opponent_splits(seasons=2026)
+```
+
+## load_nfl_team_box
+
+Release: [espn_nfl_team_box](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_team_box) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_team_box/team_box_{season}.parquet`
+
+:::caution[Coverage]
+One row per (game, team): ESPN's team box score, with ESPN's own statistic names and text values as published. Cast the counts before arithmetic, and split the paired ones ("4-12", "16/26"). Published 2002-2026.
+:::
+
+### Returns {#load_nfl_team_box-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `firstDowns` | String | First downs, all kinds (String). |
+| `firstDownsPassing` | String | First downs by pass (String). |
+| `firstDownsRushing` | String | First downs by rush (String). |
+| `firstDownsPenalty` | String | First downs by penalty (String). |
+| `thirdDownEff` | String | Third downs converted and attempted, "4-12" (String). |
+| `fourthDownEff` | String | Fourth downs converted and attempted, "1-2" (String). |
+| `totalOffensivePlays` | String | Offensive plays: pass attempts, sacks taken and rushes (String). |
+| `totalYards` | String | Total yards: netPassingYards plus rushingYards (String). |
+| `yardsPerPlay` | String | Total yards per offensive play (String). |
+| `totalDrives` | String | Offensive drives (String). |
+| `netPassingYards` | String | Passing yards less the yards lost to sacks (String). |
+| `completionAttempts` | String | Completions and attempts, "16/26" (String). |
+| `yardsPerPass` | String | Net passing yards per pass play: netPassingYards over attempts plus sacks (String). |
+| `interceptions` | String | Interceptions the team threw (String). |
+| `sacksYardsLost` | String | Sacks taken and the yards lost, "3-10" (String). |
+| `rushingYards` | String | Rushing yards (String). |
+| `rushingAttempts` | String | Rushes (String). |
+| `yardsPerRushAttempt` | String | Rushing yards per rush (String). |
+| `redZoneAttempts` | String | Red-zone trips that scored a touchdown and all red-zone trips, "1-5" (String). |
+| `totalPenaltiesYards` | String | Penalties and penalty yards, "5-29" (String). |
+| `turnovers` | String | Turnovers: interceptions plus fumblesLost (String). |
+| `fumblesLost` | String | Fumbles lost (String). |
+| `defensiveTouchdowns` | String | Touchdowns by the defense and special teams, as ESPN counts them (String). |
+| `possessionTime` | String | Time of possession, "27:32" (String). |
+| `team_id` | Int64 | ESPN team id (Int64); joins to the ESPN NFL teams and schedule datasets. |
+| `team_abbreviation` | String | Team abbreviation as ESPN writes it. |
+| `team_name` | String | Team name as ESPN writes it. |
+| `home_away` | String | "home" or "away". |
+| `game_id` | Int64 | ESPN event id of the game (Int64); with team_id it keys the row, and it joins to the ESPN NFL schedule and play-by-play. |
+| `season` | Int64 | Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header. |
+| `week` | Int64 | ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type before week. |
+| `season_type` | Int64 | ESPN season-type code of the game (Int64): 1 preseason (only the 2026 asset carries preseason games), 2 regular season, 3 postseason, which in 2007-2019 and 2021 includes the Pro Bowl. |
+| `nflverse_game_id` | String | nflverse game id of the game (String), season_week_away_home such as "2026_06_NO_NYG" (preseason games read like "2026_PRE2_NO_LA"), from the producer's ESPN-to-nflverse crosswalk; null on Pro Bowl rows. |
+
+```python
+load_nfl_team_box(seasons=2026)
+```
+
+## load_nfl_team_week_profile
+
+Release: [nfl_team_week_profile](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_team_week_profile) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_team_week_profile/team_week_profile_{season}.parquet`
+
+:::caution[Coverage]
+One row per team, game and side of the ball (off, def): the game's EPA, success rate and explosiveness, with the team's running form before and after it. Built by nfl-data from ESPN's play-by-play; 1999 to 2002 come largely from nflverse-data plays (CC BY 4.0). season is the starting calendar year.
+:::
+
+### Returns {#load_nfl_team_week_profile-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the game. |
+| `week` | Int64 | Week of the game (nflverse numbering; the postseason continues the count). |
+| `season_type` | Int64 | nflverse season type, 'REG' or 'POST'. |
+| `game_id` | Int64 | The nflverse game id, e.g. '2024_01_BAL_KC' (season, week, away team, home team). |
+| `nflverse_game_id` | String | nflverse game id (e.g. '2025_01_ARI_NO'). |
+| `team_id` | Int64 | ESPN team id of the team (Int64). |
+| `team` | String | Team the row describes (nflverse abbreviation). |
+| `opponent_id` | Int64 | ESPN team id of the opponent (Int64). |
+| `opponent` | String | The team it played in this game. |
+| `side` | String | 'off': the team's offense; 'def': what its defense allowed (the opponent's offense in the same game). |
+| `plays` | UInt32 | Scrimmage plays on this side in the game (pass and run with an EPA and a down). |
+| `drives` | UInt32 | Drives on this side in the game (nflverse fixed_drive) with at least one scrimmage play. |
+| `games_std` | UInt32 | Games the team played this season before this one. |
+| `plays_per_game_std` | Float64 | Scrimmage plays per game on this side over the games before this one; null in the first game. |
+| `epa_per_play` | Float64 | This game: EPA per play. |
+| `epa_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per play; null in the first game. |
+| `epa_per_play_std_rank` | UInt32 | Rank of epa_per_play_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `success_rate` | Float64 | This game: success rate (share of plays with success = 1, positive EPA). |
+| `success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate (share of plays with success = 1, positive EPA); null in the first game. |
+| `success_rate_std_rank` | UInt32 | Rank of success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `early_down_epa` | Float64 | This game: EPA per first- and second-down play. |
+| `early_down_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per first- and second-down play; null in the first game. |
+| `early_down_epa_std_rank` | UInt32 | Rank of early_down_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `early_down_success_rate` | Float64 | This game: success rate on first and second downs. |
+| `early_down_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on first and second downs; null in the first game. |
+| `early_down_success_rate_std_rank` | UInt32 | Rank of early_down_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `pass_epa` | Float64 | This game: EPA per dropback (pass plays, sacks and scrambles included). |
+| `pass_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per dropback (pass plays, sacks and scrambles included); null in the first game. |
+| `pass_epa_std_rank` | UInt32 | Rank of pass_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `pass_success_rate` | Float64 | This game: success rate on dropbacks. |
+| `pass_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on dropbacks; null in the first game. |
+| `pass_success_rate_std_rank` | UInt32 | Rank of pass_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `explosive_pass_rate` | Float64 | This game: share of dropbacks gaining 20 or more yards. |
+| `explosive_pass_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of dropbacks gaining 20 or more yards; null in the first game. |
+| `explosive_pass_rate_std_rank` | UInt32 | Rank of explosive_pass_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `rush_epa` | Float64 | This game: EPA per designed run. |
+| `rush_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per designed run; null in the first game. |
+| `rush_epa_std_rank` | UInt32 | Rank of rush_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `rush_success_rate` | Float64 | This game: success rate on designed runs. |
+| `rush_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on designed runs; null in the first game. |
+| `rush_success_rate_std_rank` | UInt32 | Rank of rush_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `explosive_rush_rate` | Float64 | This game: share of designed runs gaining 10 or more yards. |
+| `explosive_rush_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of designed runs gaining 10 or more yards; null in the first game. |
+| `explosive_rush_rate_std_rank` | UInt32 | Rank of explosive_rush_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `cpoe` | Float64 | This game: mean completion percentage over expected (nflverse cpoe) over dropbacks that carry one. |
+| `cpoe_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean completion percentage over expected (nflverse cpoe) over dropbacks that carry one; null in the first game. |
+| `cpoe_std_rank` | UInt32 | Rank of cpoe_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `neutral_epa_per_play` | Float64 | This game: EPA per neutral-script play. |
+| `neutral_epa_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per neutral-script play; null in the first game. |
+| `neutral_epa_per_play_std_rank` | UInt32 | Rank of neutral_epa_per_play_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `neutral_success_rate` | Float64 | This game: success rate on neutral-script plays. |
+| `neutral_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on neutral-script plays; null in the first game. |
+| `neutral_success_rate_std_rank` | UInt32 | Rank of neutral_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `neutral_pass_rate` | Float64 | This game: share of neutral-script plays that are dropbacks. |
+| `neutral_pass_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of neutral-script plays that are dropbacks; null in the first game. |
+| `neutral_pass_rate_std_rank` | UInt32 | Rank of neutral_pass_rate_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
+| `neutral_proe` | Float64 | This game: neutral-script pass rate over expected: mean of (dropback - xpass). nflfastR's xpass runs slightly above the dropback rate, so the league mean sits a little below zero (2024: about -0.016). |
+| `neutral_proe_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): neutral-script pass rate over expected: mean of (dropback - xpass); null in the first game. |
+| `neutral_proe_std_rank` | UInt32 | Rank of neutral_proe_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
+| `neutral_shotgun_rate` | Float64 | This game: share of neutral-script snaps from shotgun. |
+| `neutral_shotgun_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of neutral-script snaps from shotgun; null in the first game. |
+| `neutral_shotgun_rate_std_rank` | UInt32 | Rank of neutral_shotgun_rate_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
+| `neutral_no_huddle_rate` | Float64 | This game: share of neutral-script snaps with no huddle. |
+| `neutral_no_huddle_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of neutral-script snaps with no huddle; null in the first game. |
+| `neutral_no_huddle_rate_std_rank` | UInt32 | Rank of neutral_no_huddle_rate_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
+| `neutral_seconds_per_play` | Float64 | This game: mean game-clock seconds since the previous scrimmage snap of the same drive, over neutral-script plays (pace). |
+| `neutral_seconds_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean game-clock seconds since the previous scrimmage snap of the same drive, over neutral-script plays (pace); null in the first game. |
+| `neutral_seconds_per_play_std_rank` | UInt32 | Rank of neutral_seconds_per_play_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
+| `epa_per_drive` | Float64 | This game: EPA per drive (sum of the drive's scrimmage-play EPA). |
+| `epa_per_drive_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per drive (sum of the drive's scrimmage-play EPA); null in the first game. |
+| `epa_per_drive_std_rank` | UInt32 | Rank of epa_per_drive_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `drive_start_yardline_100` | Float64 | This game: mean yards to the end zone the offense attacks at the drive's first scrimmage snap (its first pass or run with an EPA and a down), over drives whose first such snap has a spot; on a def row, the opposing offense's distance. |
+| `drive_start_yardline_100_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean yards to the end zone the offense attacks at the drive's first scrimmage snap (its first pass or run with an EPA and a down; on a def row, the opposing offense's distance); null in the first game. |
+| `drive_start_yardline_100_std_rank` | UInt32 | Rank of drive_start_yardline_100_std among that week's rows of the same side (1 = best: offense lowest, defense highest; ties share the lower rank). |
+
+```python
+load_nfl_team_week_profile(seasons=2026)
 ```

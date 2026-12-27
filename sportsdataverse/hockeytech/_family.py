@@ -14,12 +14,13 @@ Usage (per-league __init__.py)::
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any, Optional
 
 from sportsdataverse._codegen_runtime import _pandas_ids
 from sportsdataverse.hockeytech import hockeytech_api, resolve_season_id
 from sportsdataverse.hockeytech import _parsers as P
-from sportsdataverse.hockeytech._leagues import _season_id_from_payload, most_recent_season_yr
+from sportsdataverse.hockeytech._leagues import LeagueConfig, _season_id_from_payload, most_recent_season_yr
 from sportsdataverse.hockeytech._analytics import (
     _corsi_with_toi,
     corsi_fenwick_on_ice,
@@ -48,6 +49,269 @@ _GAME_ARGS = (
     "    return_as_pandas: Return a pandas DataFrame instead of polars.\n\n"
 )
 
+_TABLE_ARGS = (
+    "Args:\n"
+    "    pbp: ``{lg}_pbp`` output of one or more finished games, stacked in game order.\n"
+    "        Stack a whole playoff season rather than one game: the feed does not mark playoff\n"
+    "        overtime, and a single game's can be read as a three-a-side one.\n"
+    "    return_as_pandas: Return a pandas DataFrame instead of polars.\n\n"
+)
+_TABLE_RAISES = "\n\nRaises:\n    ValueError: ``pbp`` lacks a column the calculation needs."
+_SHOTS = "``xg`` comes from a model fitted on the four leagues whose feed locates every shot on goal."
+_VALUE = (
+    "``shots_on_goal``, ``goals``, ``xg``, ``flurry_adjusted_xg``, the\n"
+    "        same split by danger (``low`` / ``medium`` / ``high``) and for rebounds (``shots_on_goal`` counts a\n"
+    "        penalty shot that misses, as the feed doesn't tell it from a save)"
+)
+
+
+#: Where a flurry ends, by whether the feed lists faceoffs.
+_FLURRY = {True: "the faceoffs show where", False: "without faceoffs in the feed, 30 quiet seconds count as one"}
+
+
+def _table_docs(league: str, name: str) -> dict[str, str]:
+    """The docstrings of the shot tables, by the ending of the function's name."""
+    situations = "``all``, ``5v5``, ``5v4`` (on the power play), ``4v5`` or ``other``"
+    texts = {
+        "shot_value": (
+            f"{name} shots on goal with expected goals, danger, rebounds and flurries.\n\n{_SHOTS} The feed names no\n"
+            "skaters except at goals, so ``strength_state`` is worked out from the penalties, the goals that end them\n"
+            "and the goalie changes. A pulled goalie shows as ``empty_net`` only on goals, where the feed says so.\n\n"
+            "Two values are fixed, not the model's: 0.268 for a penalty shot, and 0.989 for a goal into an empty net.\n"
+            "The feed marks an empty net on goals alone, so leave those rows out when you judge the model.",
+            "One row per shot on goal, and per penalty shot, which the feed lists even when it misses the net;\n"
+            "        shootouts left out: who, where in the game, ``strength_state``\n"
+            "        (shooting team first), ``is_goal``, ``xg``, ``danger``, ``is_rebound``, ``flurry_id``,\n"
+            "        ``flurry_adjusted_xg``, ``rebound_xg_generated``, and ``x`` / ``y`` / ``distance`` in feet, the net\n"
+            "        shot at being at x = 89 (a negative x is most often a spot recorded at the wrong end). A flurry is one\n"
+            f"        team's run of shots without a whistle; {_FLURRY[league in ('ohl', 'qmjhl')]}.",
+            "sort('xg', descending=True).head()",
+        ),
+        "shooter_games": (
+            f"What each {name} shooter did in each game, from the shots of ``{league}_shot_value``.\n\n"
+            "A skater without a shot on goal or a penalty shot has no row, and there is no ice time: the feed has no\n"
+            "shift charts.",
+            f"One row per shooter and game: {_VALUE}.",
+            "group_by('player_id').agg(pl.col('goals', 'xg').sum())",
+        ),
+        "team_games": (
+            f"One row per {name} team, game and situation: time, shot value for and against, penalties.\n\n"
+            f"``situation`` is {situations},\nseen from the team. The four add up to ``all``.",
+            f"``ice_time`` in seconds, then ``for_*`` and ``against_*``:\n        {_VALUE},\n"
+            "        penalties, and faceoffs or hits where the feed has them. ``*_share`` is the team's part of\n"
+            "        the two; recompute it after summing.",
+            "filter(pl.col('situation') == '5v5').group_by('team_abbr').agg(pl.col('for_xg', 'against_xg').sum())",
+        ),
+        "goalie_games": (
+            f"One row per {name} goalie, game and situation: time, shots faced, goals saved above expected.\n\n"
+            f"``situation`` is {situations},\nseen from the goalie's team. Shots on an empty net are nobody's.",
+            f"``started``, ``ice_time`` in seconds, ``goals_saved_above_expected``, ``saves``, and of the\n"
+            f"        shots faced {_VALUE}.\n"
+            "        A penalty shot that misses the net counts as one faced; the feed doesn't tell it from a save.",
+            "filter(pl.col('situation') == 'all').group_by('player_id').agg(pl.col('goals_saved_above_expected').sum())",
+        ),
+        "arena_adjusted_shots": (
+            f"{name} shot locations with each arena's recording habit taken out.\n\n"
+            "Give it whole seasons: an arena is compared with the same teams' road games, and one with under 500 shots\n"
+            "stays as recorded. ``xg`` in the other tables is of the locations as recorded.",
+            "One row per shot with a location (a few penalty shots have none): ``event_id`` as in the shot values,\n"
+            "        ``distance`` as recorded, and the\n"
+            "        ``arena_adjusted_*`` distance and coordinates, in feet.",
+            "with_columns(moved=pl.col('arena_adjusted_distance') - pl.col('distance')).describe()",
+        ),
+    }
+    docs = {}
+    for table, (about, returns, then) in texts.items():
+        fn = f"{league}_{table}"
+        docs[table] = (
+            f"{about}\n\n{_TABLE_ARGS.format(lg=league)}Returns:\n    polars.DataFrame: {returns}\n        {_PANDAS}"
+            f"{_TABLE_RAISES}\n\nExample:\n    Quick start::\n\n        import polars as pl\n"
+            f"        import sportsdataverse as sdv\n        games = sdv.{league}_schedule(season=2026).head(5)\n"
+            f"        pbp = pl.concat([sdv.{league}_pbp(g) for g in games['game_id']], how='diagonal_relaxed')\n"
+            f"        rows = sdv.{fn}(pbp)\n\n    Pipeline next step (one line)::\n\n        rows.{then}"
+        )
+    return docs
+
+
+def _shot_tables(league: str, name: str) -> dict[str, Any]:
+    """The shot tables of a league whose feed locates every shot on goal; none for the others."""
+    from sportsdataverse.hockeytech._shot_model import SHOT_LEAGUES  # lazy: the NHL modules are heavy
+
+    def mint(table: str, doc: str) -> Any:
+        def fn(pbp: Any, *, return_as_pandas: bool = False) -> Any:
+            from sportsdataverse.hockeytech import _game_tables
+
+            return getattr(_game_tables, f"league_{table}")(pbp, league, return_as_pandas)
+
+        fn.__name__ = fn.__qualname__ = f"{league}_{table}"
+        fn.__doc__ = doc
+        return fn
+
+    if league not in SHOT_LEAGUES:
+        return {}
+    return {f"{league}_{table}": mint(table, doc) for table, doc in _table_docs(league, name).items()}
+
+
+def _game_feeds(
+    lg: str, cfg: LeagueConfig, resolve_season: Callable[[int | None, int | None], int]
+) -> tuple[Callable[..., Any], Callable[..., Any]]:
+    """Bind schedule and play-by-play without fetching a season at import time."""
+
+    def _schedule(
+        season: Optional[int] = None,
+        season_id: Optional[int] = None,
+        return_as_pandas: bool = False,
+    ) -> Any:
+        """Schedule — one row per game."""
+        sid = resolve_season(season, season_id)
+        payload = hockeytech_api(lg, "modulekit", "schedule", {"season_id": sid})
+        return P.parse_schedule(payload, return_as_pandas, season_id=sid)
+
+    _schedule.__name__ = f"{lg}_schedule"
+    _schedule.__qualname__ = f"{lg}_schedule"
+    _schedule.__doc__ = (
+        f"{cfg.name} schedule — one row per game of one season.\n\n" + _SEASON_ARGS + "Returns:\n"
+        "    polars.DataFrame: One row per game: ``game_id``, ``game_date``, ``game_status``,\n"
+        "        ``home_team`` / ``home_team_id`` / ``home_score``, ``away_team`` / ``away_team_id`` /\n"
+        "        ``away_score``, ``venue``, ``season_id`` and ``game_type``; the ``*_id`` columns are Int64,\n"
+        "        the rest String. Only the\n"
+        "        requested season's games: a regular season, its playoffs and its preseason are\n"
+        f"        separate season ids, so pass ``season_id`` (from ``{lg}_season_id()``) for the\n"
+        f"        playoffs. {_PANDAS}" + _RAISES + "\n"
+        "    NoDataError: With no season given, the seasons feed lists no regular season.\n"
+        "    ValueError: No season matches ``season``."
+    )
+
+    def _pbp(game_id: int, return_as_pandas: bool = False) -> Any:
+        """Play-by-play — one row per event, fully enriched."""
+        payload = hockeytech_api(
+            lg,
+            "statviewfeed",
+            "gameCenterPlayByPlay",
+            {"game_id": game_id, "league_id": ""},
+        )
+        df = P.parse_pbp(payload, pbp_style=cfg.pbp_style, game_id=game_id)
+        meta_payload = hockeytech_api(lg, "gc", "gamesummary", {"game_id": game_id})
+        shifts_payload = hockeytech_api(lg, "modulekit", "gameshifts", {"game_id": game_id})
+        return enrich_pbp(
+            df,
+            lg,
+            game_id,
+            meta_payload=meta_payload,
+            shifts_payload=shifts_payload,
+            return_as_pandas=return_as_pandas,
+        )
+
+    _pbp.__name__ = f"{lg}_pbp"
+    _pbp.__qualname__ = f"{lg}_pbp"
+    _pbp.__doc__ = (
+        f"{cfg.name} play-by-play — one row per event, fully enriched.\n\n" + _GAME_ARGS + "Returns:\n"
+        "    polars.DataFrame: One row per event (shot, goal, penalty, faceoff, hit, goalie change ...):\n"
+        "        ``game_id``, ``event``, ``team_id``, ``period_of_game``, ``time_of_period``, rink\n"
+        "        ``x_coord`` / ``y_coord`` (Float64, feet, center ice at (0, 0); the raw 600×300 feed\n"
+        "        canvas values are ``x_coord_original`` / ``y_coord_original``), the feet frames\n"
+        "        ``x_coord_fixed`` / ``y_coord_fixed`` (home team shoots right) and ``x_coord_right`` /\n"
+        "        ``y_coord_right`` (every team shoots right), the primary / second / third player and goalie\n"
+        "        ids (Int64) and names, the plus / minus skaters on a goal, game metadata from the game\n"
+        "        summary, and derived ``shot_distance`` / ``shot_angle`` / ``scoring_chance`` and the\n"
+        "        ``on_ice_home`` / ``on_ice_away`` skaters from the shift feed. Some leagues (USHL, MJHL)\n"
+        "        publish only goals, penalties and goalie changes, with no\n"
+        f"        coordinates. {_PANDAS}" + _RAISES
+    )
+
+    return _schedule, _pbp
+
+
+def _derived_game_readers(lg: str, cfg: LeagueConfig, _pbp: Callable[[int], Any]) -> dict[str, Any]:
+    """Use this league's game readers for summaries, shifts, and on-ice totals."""
+
+    def _game_summary(game_id: int) -> dict:
+        """Game summary — dict of frames (game/goals/penalties/shots_by_period/three_stars)."""
+        return P.parse_game_summary(
+            hockeytech_api(lg, "gc", "gamesummary", {"game_id": game_id}),
+            game_id=game_id,
+        )
+
+    _game_summary.__name__ = f"{lg}_game_summary"
+    _game_summary.__qualname__ = f"{lg}_game_summary"
+    _game_summary.__doc__ = (
+        f"{cfg.name} game summary — dict of frames (game/goals/penalties/shots_by_period/three_stars).\n\n"
+        "Args:\n"
+        "    game_id: The HockeyTech game id.\n\n"
+        "Returns:\n"
+        "    dict[str, polars.DataFrame]: ``game`` (one row: ``game_id``, ``date``, ``status``,\n"
+        "        ``venue``, ``attendance``, both teams and scores), ``goals`` (one row per goal with the\n"
+        "        scorer, both assists and the plus / minus skaters), ``penalties`` (one row per penalty),\n"
+        "        ``shots_by_period`` (``side``, ``period``, ``shots``) and ``three_stars``. When the league\n"
+        "        denies the summary view, the event frames are empty and ``game`` is a ``game_id`` stub row." + _RAISES
+    )
+
+    def _game_shifts(game_id: int, return_as_pandas: bool = False) -> Any:
+        """Parsed shift stints for a single game."""
+        shifts = P.parse_shifts(
+            hockeytech_api(lg, "modulekit", "gameshifts", {"game_id": game_id}),
+            game_id=game_id,
+        )
+        if return_as_pandas:
+            return _pandas_ids(shifts)
+        return shifts
+
+    _game_shifts.__name__ = f"{lg}_game_shifts"
+    _game_shifts.__qualname__ = f"{lg}_game_shifts"
+    _game_shifts.__doc__ = (
+        f"Parsed shift stints for a single {cfg.name} game.\n\n" + _GAME_ARGS + "Returns:\n"
+        "    polars.DataFrame: One row per shift: ``game_id`` and ``player_id`` (Int64),\n"
+        "        ``first_name``, ``last_name``, ``jersey_number``, ``home`` (Int64, 1 = home),\n"
+        "        ``period``, ``start_time`` / ``end_time`` / ``length`` (clock strings), ``start_s`` /\n"
+        "        ``end_s`` (Int64 seconds) and the ``goal_on_shift`` / ``penalty_on_shift`` flags.\n"
+        f"        {_PANDAS}" + _RAISES
+    )
+
+    def _player_toi(game_id: int, return_as_pandas: bool = False) -> Any:
+        """Per-player time-on-ice totals for a single game."""
+        shifts = _game_shifts(game_id)
+        toi = player_toi(shifts)
+        if return_as_pandas:
+            return _pandas_ids(toi)
+        return toi
+
+    _player_toi.__name__ = f"{lg}_player_toi"
+    _player_toi.__qualname__ = f"{lg}_player_toi"
+    _player_toi.__doc__ = (
+        f"Per-player time-on-ice totals for a single {cfg.name} game.\n\n" + _GAME_ARGS + "Returns:\n"
+        "    polars.DataFrame: One row per player: ``player_id`` (Int64), ``first_name``,\n"
+        "        ``last_name``, ``toi_seconds`` (Int64), ``num_shifts`` and ``avg_shift_s`` (Float64).\n"
+        f"        {_PANDAS}" + _RAISES
+    )
+
+    def _game_corsi(game_id: int, return_as_pandas: bool = False) -> Any:
+        """Player-level on-ice Corsi and Fenwick for a single game."""
+        pbp = _pbp(game_id)
+        corsi = corsi_fenwick_on_ice(pbp)
+
+        out = _corsi_with_toi(corsi, _player_toi(game_id))
+        if return_as_pandas:
+            return _pandas_ids(out)
+        return out
+
+    _game_corsi.__name__ = f"{lg}_game_corsi"
+    _game_corsi.__qualname__ = f"{lg}_game_corsi"
+    _game_corsi.__doc__ = (
+        f"Player-level on-ice Corsi and Fenwick for a single {cfg.name} game.\n\n" + _GAME_ARGS + "Returns:\n"
+        "    polars.DataFrame: One row per player on ice for a shot attempt: ``player_id`` (Int64),\n"
+        "        ``corsi_for`` / ``corsi_against`` / ``corsi_for_pct``, ``fenwick_for`` /\n"
+        "        ``fenwick_against`` / ``fenwick_for_pct``, ``corsi_includes_missed`` (Boolean),\n"
+        "        ``toi_seconds`` (Int64) and ``corsi_for_per60`` (Float64, null without time on ice).\n"
+        f"        {_PANDAS}" + _RAISES
+    )
+
+    return {
+        f"{lg}_game_summary": _game_summary,
+        f"{lg}_game_shifts": _game_shifts,
+        f"{lg}_player_toi": _player_toi,
+        f"{lg}_game_corsi": _game_corsi,
+    }
+
 
 def build_family(league: str) -> dict[str, Any]:
     """Return a dict of public callables for *league*.
@@ -65,7 +329,8 @@ def build_family(league: str) -> dict[str, Any]:
     Returns
     -------
     dict[str, callable]
-        Keys are the public function names (e.g. ``"ahl_schedule"``).
+        Keys are the public function names (e.g. ``"ahl_schedule"``). The AHL, OHL, QMJHL and ECHL get five shot tables
+        on top of the thirteen every league has.
     """
     from sportsdataverse.hockeytech._leagues import LEAGUES  # lazy to avoid circulars
 
@@ -116,75 +381,7 @@ def build_family(league: str) -> dict[str, Any]:
         payload = hockeytech_api(lg, "modulekit", "seasons", {})
         return _season_id_from_payload(lg, payload, most_recent_season_yr(P.parse_seasons(payload), lg))
 
-    # ------------------------------------------------------------------
-    # Schedule
-    # ------------------------------------------------------------------
-
-    def _schedule(
-        season: Optional[int] = None,
-        season_id: Optional[int] = None,
-        return_as_pandas: bool = False,
-    ) -> Any:
-        """Schedule — one row per game."""
-        sid = _sid(season, season_id)
-        payload = hockeytech_api(lg, "modulekit", "schedule", {"season_id": sid})
-        return P.parse_schedule(payload, return_as_pandas, season_id=sid)
-
-    _schedule.__name__ = f"{lg}_schedule"
-    _schedule.__qualname__ = f"{lg}_schedule"
-    _schedule.__doc__ = (
-        f"{cfg.name} schedule — one row per game of one season.\n\n" + _SEASON_ARGS + "Returns:\n"
-        "    polars.DataFrame: One row per game: ``game_id``, ``game_date``, ``game_status``,\n"
-        "        ``home_team`` / ``home_team_id`` / ``home_score``, ``away_team`` / ``away_team_id`` /\n"
-        "        ``away_score``, ``venue``, ``season_id`` and ``game_type``; the ``*_id`` columns are Int64,\n"
-        "        the rest String. Only the\n"
-        "        requested season's games: a regular season, its playoffs and its preseason are\n"
-        f"        separate season ids, so pass ``season_id`` (from ``{lg}_season_id()``) for the\n"
-        f"        playoffs. {_PANDAS}" + _RAISES + "\n"
-        "    NoDataError: With no season given, the seasons feed lists no regular season.\n"
-        "    ValueError: No season matches ``season``."
-    )
-
-    # ------------------------------------------------------------------
-    # PBP
-    # ------------------------------------------------------------------
-
-    def _pbp(game_id: int, return_as_pandas: bool = False) -> Any:
-        """Play-by-play — one row per event, fully enriched."""
-        payload = hockeytech_api(
-            lg,
-            "statviewfeed",
-            "gameCenterPlayByPlay",
-            {"game_id": game_id, "league_id": ""},
-        )
-        df = P.parse_pbp(payload, pbp_style=cfg.pbp_style, game_id=game_id)
-        meta_payload = hockeytech_api(lg, "gc", "gamesummary", {"game_id": game_id})
-        shifts_payload = hockeytech_api(lg, "modulekit", "gameshifts", {"game_id": game_id})
-        return enrich_pbp(
-            df,
-            lg,
-            game_id,
-            meta_payload=meta_payload,
-            shifts_payload=shifts_payload,
-            return_as_pandas=return_as_pandas,
-        )
-
-    _pbp.__name__ = f"{lg}_pbp"
-    _pbp.__qualname__ = f"{lg}_pbp"
-    _pbp.__doc__ = (
-        f"{cfg.name} play-by-play — one row per event, fully enriched.\n\n" + _GAME_ARGS + "Returns:\n"
-        "    polars.DataFrame: One row per event (shot, goal, penalty, faceoff, hit, goalie change ...):\n"
-        "        ``game_id``, ``event``, ``team_id``, ``period_of_game``, ``time_of_period``, rink\n"
-        "        ``x_coord`` / ``y_coord`` (Float64, feet, center ice at (0, 0); the raw 600×300 feed\n"
-        "        canvas values are ``x_coord_original`` / ``y_coord_original``), the feet frames\n"
-        "        ``x_coord_fixed`` / ``y_coord_fixed`` (home team shoots right) and ``x_coord_right`` /\n"
-        "        ``y_coord_right`` (every team shoots right), the primary / second / third player and goalie\n"
-        "        ids (Int64) and names, the plus / minus skaters on a goal, game metadata from the game\n"
-        "        summary, and derived ``shot_distance`` / ``shot_angle`` / ``scoring_chance`` and the\n"
-        "        ``on_ice_home`` / ``on_ice_away`` skaters from the shift feed. Some leagues (USHL, MJHL)\n"
-        "        publish only goals, penalties and goalie changes, with no\n"
-        f"        coordinates. {_PANDAS}" + _RAISES
-    )
+    _schedule, _pbp = _game_feeds(lg, cfg, _sid)
 
     # ------------------------------------------------------------------
     # Standings
@@ -348,102 +545,6 @@ def build_family(league: str) -> dict[str, Any]:
     )
 
     # ------------------------------------------------------------------
-    # Game summary
-    # ------------------------------------------------------------------
-
-    def _game_summary(game_id: int) -> dict:
-        """Game summary — dict of frames (game/goals/penalties/shots_by_period/three_stars)."""
-        return P.parse_game_summary(
-            hockeytech_api(lg, "gc", "gamesummary", {"game_id": game_id}),
-            game_id=game_id,
-        )
-
-    _game_summary.__name__ = f"{lg}_game_summary"
-    _game_summary.__qualname__ = f"{lg}_game_summary"
-    _game_summary.__doc__ = (
-        f"{cfg.name} game summary — dict of frames (game/goals/penalties/shots_by_period/three_stars).\n\n"
-        "Args:\n"
-        "    game_id: The HockeyTech game id.\n\n"
-        "Returns:\n"
-        "    dict[str, polars.DataFrame]: ``game`` (one row: ``game_id``, ``date``, ``status``,\n"
-        "        ``venue``, ``attendance``, both teams and scores), ``goals`` (one row per goal with the\n"
-        "        scorer, both assists and the plus / minus skaters), ``penalties`` (one row per penalty),\n"
-        "        ``shots_by_period`` (``side``, ``period``, ``shots``) and ``three_stars``. When the league\n"
-        "        denies the summary view, the event frames are empty and ``game`` is a ``game_id`` stub row." + _RAISES
-    )
-
-    # ------------------------------------------------------------------
-    # Game shifts
-    # ------------------------------------------------------------------
-
-    def _game_shifts(game_id: int, return_as_pandas: bool = False) -> Any:
-        """Parsed shift stints for a single game."""
-        shifts = P.parse_shifts(
-            hockeytech_api(lg, "modulekit", "gameshifts", {"game_id": game_id}),
-            game_id=game_id,
-        )
-        if return_as_pandas:
-            return _pandas_ids(shifts)
-        return shifts
-
-    _game_shifts.__name__ = f"{lg}_game_shifts"
-    _game_shifts.__qualname__ = f"{lg}_game_shifts"
-    _game_shifts.__doc__ = (
-        f"Parsed shift stints for a single {cfg.name} game.\n\n" + _GAME_ARGS + "Returns:\n"
-        "    polars.DataFrame: One row per shift: ``game_id`` and ``player_id`` (Int64),\n"
-        "        ``first_name``, ``last_name``, ``jersey_number``, ``home`` (Int64, 1 = home),\n"
-        "        ``period``, ``start_time`` / ``end_time`` / ``length`` (clock strings), ``start_s`` /\n"
-        "        ``end_s`` (Int64 seconds) and the ``goal_on_shift`` / ``penalty_on_shift`` flags.\n"
-        f"        {_PANDAS}" + _RAISES
-    )
-
-    # ------------------------------------------------------------------
-    # Player TOI
-    # ------------------------------------------------------------------
-
-    def _player_toi(game_id: int, return_as_pandas: bool = False) -> Any:
-        """Per-player time-on-ice totals for a single game."""
-        shifts = _game_shifts(game_id)
-        toi = player_toi(shifts)
-        if return_as_pandas:
-            return _pandas_ids(toi)
-        return toi
-
-    _player_toi.__name__ = f"{lg}_player_toi"
-    _player_toi.__qualname__ = f"{lg}_player_toi"
-    _player_toi.__doc__ = (
-        f"Per-player time-on-ice totals for a single {cfg.name} game.\n\n" + _GAME_ARGS + "Returns:\n"
-        "    polars.DataFrame: One row per player: ``player_id`` (Int64), ``first_name``,\n"
-        "        ``last_name``, ``toi_seconds`` (Int64), ``num_shifts`` and ``avg_shift_s`` (Float64).\n"
-        f"        {_PANDAS}" + _RAISES
-    )
-
-    # ------------------------------------------------------------------
-    # Game Corsi
-    # ------------------------------------------------------------------
-
-    def _game_corsi(game_id: int, return_as_pandas: bool = False) -> Any:
-        """Player-level on-ice Corsi and Fenwick for a single game."""
-        pbp = _pbp(game_id)
-        corsi = corsi_fenwick_on_ice(pbp)
-
-        out = _corsi_with_toi(corsi, _player_toi(game_id))
-        if return_as_pandas:
-            return _pandas_ids(out)
-        return out
-
-    _game_corsi.__name__ = f"{lg}_game_corsi"
-    _game_corsi.__qualname__ = f"{lg}_game_corsi"
-    _game_corsi.__doc__ = (
-        f"Player-level on-ice Corsi and Fenwick for a single {cfg.name} game.\n\n" + _GAME_ARGS + "Returns:\n"
-        "    polars.DataFrame: One row per player on ice for a shot attempt: ``player_id`` (Int64),\n"
-        "        ``corsi_for`` / ``corsi_against`` / ``corsi_for_pct``, ``fenwick_for`` /\n"
-        "        ``fenwick_against`` / ``fenwick_for_pct``, ``corsi_includes_missed`` (Boolean),\n"
-        "        ``toi_seconds`` (Int64) and ``corsi_for_per60`` (Float64, null without time on ice).\n"
-        f"        {_PANDAS}" + _RAISES
-    )
-
-    # ------------------------------------------------------------------
     # Assemble and return the family dict
     # ------------------------------------------------------------------
     return {
@@ -456,8 +557,6 @@ def build_family(league: str) -> dict[str, Any]:
         f"{lg}_team_roster": _team_roster,
         f"{lg}_player_stats": _player_stats,
         f"{lg}_leaders": _leaders,
-        f"{lg}_game_summary": _game_summary,
-        f"{lg}_game_shifts": _game_shifts,
-        f"{lg}_player_toi": _player_toi,
-        f"{lg}_game_corsi": _game_corsi,
+        **_derived_game_readers(lg, cfg, _pbp),
+        **_shot_tables(lg, cfg.name),
     }

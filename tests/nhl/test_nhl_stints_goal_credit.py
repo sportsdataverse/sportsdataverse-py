@@ -76,7 +76,9 @@ def test_pwhl_goal_on_a_change_second_credits_the_pre_change_line():
 
     assert len(got) == 296 and len(goals) == 25
     on_change = [g for g in got if g["on_change"]]
-    assert len(on_change) == 106 and sum(g["goal"] for g in on_change) == 19
+    # shifts the feed never closed end at three of them: the overtime winner of game 107 and, in 105 and 108, a play
+    # by the skater herself
+    assert len(on_change) == 109 and sum(g["goal"] for g in on_change) == 21
     # every change-second shot lands in the interval that ENDS at it (the pre-change line)
     assert all(g["ends_at_shot"] for g in on_change)
     assert sum(g["on_ice"] for g in goals) >= 22  # pre-fix: 11

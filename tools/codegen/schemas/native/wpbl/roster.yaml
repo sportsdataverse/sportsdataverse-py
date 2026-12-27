@@ -1,0 +1,39 @@
+schema: wpbl_roster
+kind: dataframe
+columns:
+- name: team_id
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: uniform
+  type: character
+  description: ''
+- name: bats
+  type: character
+  description: ''
+- name: throws
+  type: character
+  description: ''
+- name: is_active
+  type: logical
+  description: ''
+- name: player_status
+  type: character
+  description: ''
+- name: profile_url
+  type: character
+  description: ''

@@ -2,21 +2,22 @@ api: feb
 docstring:
   example_import: true
   notes:
-  - 'Legal notice: the FEB''s aviso legal asserts
-    intellectual-property rights over the site''s content and databases (the EU database
-    right). It has no explicit scraping clause and robots.txt returns 404 on both
-    hosts, but SportsDataverse has not ruled on it: fetching on your own machine is
-    fine; a published data release or a hosted mirror needs a legal sign-off first.'
+  - 'Legal notice: the FEB''s aviso legal asserts intellectual-property rights over
+    the site''s content and databases (the EU database right). It has no explicit
+    scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse
+    has not ruled on it: fetching on your own machine is fine; a published data release
+    or a hosted mirror needs a legal sign-off first.'
   - 'Unofficial and unsupported: the LiveStats API is the federation''s own widget
     backend, not a documented public API. It needs a bearer JWT, which is public:
     ``feb_runtime`` reads it from the site''s home page at run time, keeps it in memory
     for the process (24 h validity) and never prints, logs or writes it.'
   - 'Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its
     first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404,
-    as do all earlier seasons). 2020-21 play-by-play is text only. The schedule pages
-    go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB
-    groups share the same routes; ``group`` is the site''s menu group (1 Primera FEB,
-    2 Segunda FEB, 4 Liga Femenina Endesa).'
+    as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games
+    sampled): clock, side, score and Spanish text, but no player, team id, action
+    code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda
+    FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the
+    site''s menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).'
   - Seasons are END years everywhere in this package (``season=2027`` is 2026-27);
     the site's own ``t`` is the START year, so the runtime sends ``t = season - 1``
     (``t=2026`` is 2026-27).
@@ -29,7 +30,7 @@ docstring:
     for another season or group).'
   raw_doc: 'the raw body (``dict``): the LiveStats envelope (all ten blocks, only
     the route''s filled) or the schedule page record, plus ``_request`` (the game
-    id, or group and season asked for)'
+    id, or the group, season, phase and round asked for)'
   see_also:
   - name: Baloncesto en vivo
     note: the FEB site whose pages and widget API these wrappers read
@@ -162,6 +163,17 @@ endpoints:
     query_key: season
     required: true
     type: int
+  - description: 'One phase of the season (integer): a ``phase_id`` of the page''s
+      phase menu, which the raw record lists under ``phases`` (``return_parsed=False``).
+      Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError.
+      No column names the phase: add it before you stack several. Take the id from
+      the same function''s record: the calendar (``feb_schedule``) lists the groups
+      of the regular season only, playoffs and cups are in ``feb_results``. The ``final``
+      table of ``feb_standings`` is the same in every phase.'
+    name: phase_id
+    query_key: phase_id
+    required: false
+    type: int
   host: https://baloncestoenvivo.feb.es
   parser: parse_feb_schedule
   path: /calendario.aspx
@@ -187,12 +199,31 @@ endpoints:
     query_key: season
     required: true
     type: int
+  - description: 'One phase of the season (integer): a ``phase_id`` of the page''s
+      phase menu, which the raw record lists under ``phases`` (``return_parsed=False``).
+      Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError.
+      No column names the phase: add it before you stack several. Take the id from
+      the same function''s record: the calendar (``feb_schedule``) lists the groups
+      of the regular season only, playoffs and cups are in ``feb_results``. The ``final``
+      table of ``feb_standings`` is the same in every phase.'
+    name: phase_id
+    query_key: phase_id
+    required: false
+    type: int
+  - description: 'One round of that phase (integer): a ``round_id`` of ``rounds``
+      in the raw record. Omitted, the round the site shows. A round the menu lacks
+      raises NoDataError.'
+    name: round_id
+    query_key: round_id
+    required: false
+    type: int
   host: https://baloncestoenvivo.feb.es
   parser: parse_feb_results
   path: /resultados.aspx
   returns_schema: native/feb/results
   short: results
-  summary: Latest round's results and the next round's fixtures of a competition season.
+  summary: One round's results (the latest unless you pick another) and the next round's
+    fixtures of a season.
 - example_args:
     group: 1
     season: 2027
@@ -210,6 +241,17 @@ endpoints:
     name: season
     query_key: season
     required: true
+    type: int
+  - description: 'One phase of the season (integer): a ``phase_id`` of the page''s
+      phase menu, which the raw record lists under ``phases`` (``return_parsed=False``).
+      Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError.
+      No column names the phase: add it before you stack several. Take the id from
+      the same function''s record: the calendar (``feb_schedule``) lists the groups
+      of the regular season only, playoffs and cups are in ``feb_results``. The ``final``
+      table of ``feb_standings`` is the same in every phase.'
+    name: phase_id
+    query_key: phase_id
+    required: false
     type: int
   host: https://baloncestoenvivo.feb.es
   parser: parse_feb_standings

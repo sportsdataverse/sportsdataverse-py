@@ -1,0 +1,392 @@
+api: openf1
+docstring:
+  example_import: true
+  notes:
+  - 'Data from OpenF1 (https://openf1.org), an open-source project not connected to Formula 1, under CC
+    BY-NC-SA 4.0: name OpenF1, make no commercial use, and share adaptations alike.'
+  - Sessions since 2023, free and without a key once they are over. A session under way needs OpenF1's
+    paid plan, which these functions do not take.
+  - OpenF1 answers a question that matches no row with HTTP 404, so that is a ``NoDataError``, not an
+    empty frame.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no row matches the arguments, such as a session OpenF1 has not,
+    or a championship asked of a session that is not a race.'
+  - 'ValueError: an argument OpenF1 rejected (HTTP 400 or 422).'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a session under way, a rate limit,
+    a server error, or an answer that is not JSON.'
+  see_also:
+  - name: OpenF1
+    note: the source, with every field documented
+    url: https://openf1.org/docs/
+  - name: f1_schedule
+    note: Jolpica's Formula 1 results and standings since 1950
+    url: https://py.sportsdataverse.org/docs/f1/
+endpoints:
+- example_args:
+    season: 2025
+  extra_params:
+  - description: Season (YYYY), 2023 on.
+    name: season
+    query_key: year
+    type: int
+  - description: OpenF1 race weekend id from ``openf1_meetings()``, or ``latest``.
+    name: meeting_key
+    query_key: meeting_key
+    type: int|str
+  - description: Country in English, such as Singapore.
+    name: country_name
+    query_key: country_name
+    type: str
+  parser: parse_openf1_meetings
+  path: /v1/meetings
+  returns_schema: native/openf1/meetings
+  short: meetings
+  summary: Formula 1 race weekends and tests, with circuit, country and dates.
+- example_args:
+    season: 2025
+    session_name: Race
+  extra_params:
+  - description: Season (YYYY), 2023 on.
+    name: season
+    query_key: year
+    type: int
+  - description: OpenF1 race weekend id from ``openf1_meetings()``, or ``latest``.
+    name: meeting_key
+    query_key: meeting_key
+    type: int|str
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    type: int|str
+  - description: Name of the session, such as ``Practice 1``, ``Qualifying``, ``Sprint`` or ``Race``.
+    name: session_name
+    query_key: session_name
+    type: str
+  - description: Country in English, such as Singapore.
+    name: country_name
+    query_key: country_name
+    type: str
+  parser: parse_openf1_sessions
+  path: /v1/sessions
+  returns_schema: native/openf1/sessions
+  short: sessions
+  summary: Formula 1 practice, qualifying, sprint and race sessions, with circuit and times.
+- example_args: &id001
+    session_key: 9839
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    type: int
+  parser: parse_openf1_drivers
+  path: /v1/drivers
+  returns_schema: native/openf1/drivers
+  short: drivers
+  summary: The drivers in a session, with number, code, team and team color.
+- example_args: *id001
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    type: int
+  parser: parse_openf1_session_result
+  path: /v1/session_result
+  returns_schema: native/openf1/session_result
+  short: session_result
+  summary: 'A session''s classification: position, laps, points, time and gap, and each part of qualifying.'
+- example_args:
+    session_key: 9835
+  extra_params:
+  - description: OpenF1 id of the qualifying session, not of the race.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    type: int
+  parser: parse_openf1_starting_grid
+  path: /v1/starting_grid
+  returns_schema: native/openf1/starting_grid
+  short: starting_grid
+  summary: The starting grid of a race, filed under the qualifying session that set it.
+- example_args:
+    driver_number: 4
+    session_key: 9839
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    type: int
+  - description: Only this lap.
+    name: lap_number
+    query_key: lap_number
+    type: int
+  parser: parse_openf1_laps
+  path: /v1/laps
+  returns_schema: native/openf1/laps
+  short: laps
+  summary: Lap and sector times, speeds and mini-sectors of each driver.
+- example_args: *id001
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    type: int
+  parser: parse_openf1_stints
+  path: /v1/stints
+  returns_schema: native/openf1/stints
+  short: stints
+  summary: 'Tyre stints: compound, first and last lap, and age of the tyres.'
+- example_args: *id001
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    type: int
+  parser: parse_openf1_pit_stops
+  path: /v1/pit
+  returns_schema: native/openf1/pit_stops
+  short: pit_stops
+  summary: Visits to the pit lane, with the time in the lane and the time stopped.
+- example_args: *id001
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    type: int
+  parser: parse_openf1_positions
+  path: /v1/position
+  returns_schema: native/openf1/positions
+  short: positions
+  summary: Every change of a driver's position in a session.
+- example_args:
+    driver_number: 4
+    session_key: 9839
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    type: int
+  - description: Only rows from this time on, ISO 8601 in UTC.
+    name: start
+    query_key: date>
+    type: str
+  - description: Only rows up to this time, ISO 8601 in UTC.
+    name: end
+    query_key: date<
+    type: str
+  parser: parse_openf1_intervals
+  path: /v1/intervals
+  returns_schema: native/openf1/intervals
+  short: intervals
+  summary: Gaps to the leader and to the car ahead, about every four seconds of a race.
+- example_args: *id001
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver who gained the place.
+    name: overtaking_driver_number
+    query_key: overtaking_driver_number
+    type: int
+  - description: Car number of the driver who lost it.
+    name: overtaken_driver_number
+    query_key: overtaken_driver_number
+    type: int
+  parser: parse_openf1_overtakes
+  path: /v1/overtakes
+  returns_schema: native/openf1/overtakes
+  short: overtakes
+  summary: Places gained by one driver on another in a race, pit stops and penalties included.
+- example_args: *id001
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    type: int
+  - description: Flag, such as ``YELLOW``, ``RED`` or ``CHEQUERED``.
+    name: flag
+    query_key: flag
+    type: str
+  - description: Category, such as ``Flag``, ``SafetyCar`` or ``CarEvent``.
+    name: category
+    query_key: category
+    type: str
+  parser: parse_openf1_race_control
+  path: /v1/race_control
+  returns_schema: native/openf1/race_control
+  short: race_control
+  summary: 'Messages of race control: flags, safety cars, incidents and penalties.'
+- example_args: *id001
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  parser: parse_openf1_weather
+  path: /v1/weather
+  returns_schema: native/openf1/weather
+  short: weather
+  summary: 'Weather at the track, minute by minute: temperatures, humidity, pressure, rain and wind.'
+- example_args: *id001
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    type: int
+  parser: parse_openf1_team_radio
+  path: /v1/team_radio
+  returns_schema: native/openf1/team_radio
+  short: team_radio
+  summary: Links to the team radio messages that were broadcast.
+- example_args: *id001
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    type: int
+  parser: parse_openf1_championship_drivers
+  path: /v1/championship_drivers
+  returns_schema: native/openf1/championship_drivers
+  short: championship_drivers
+  summary: The drivers' championship before and after a race.
+- example_args: *id001
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Name of the team, such as McLaren.
+    name: team_name
+    query_key: team_name
+    type: str
+  parser: parse_openf1_championship_teams
+  path: /v1/championship_teams
+  returns_schema: native/openf1/championship_teams
+  short: championship_teams
+  summary: The teams' championship before and after a race.
+- example_args:
+    driver_number: 4
+    end: '2025-12-07T13:05:05'
+    session_key: 9839
+    start: '2025-12-07T13:05:00'
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    required: true
+    type: int
+  - description: Only rows from this time on, ISO 8601 in UTC.
+    name: start
+    query_key: date>
+    type: str
+  - description: Only rows up to this time, ISO 8601 in UTC.
+    name: end
+    query_key: date<
+    type: str
+  parser: parse_openf1_car_data
+  path: /v1/car_data
+  returns_schema: native/openf1/car_data
+  short: car_data
+  summary: 'A car''s telemetry about four times a second: speed, throttle, brake, gear, engine speed and
+    DRS.'
+- example_args:
+    driver_number: 4
+    end: '2025-12-07T13:05:05'
+    session_key: 9839
+    start: '2025-12-07T13:05:00'
+  extra_params:
+  - description: OpenF1 session id from ``openf1_sessions()``, or ``latest``.
+    name: session_key
+    query_key: session_key
+    required: true
+    type: int|str
+  - description: Car number of the driver.
+    name: driver_number
+    query_key: driver_number
+    required: true
+    type: int
+  - description: Only rows from this time on, ISO 8601 in UTC.
+    name: start
+    query_key: date>
+    type: str
+  - description: Only rows up to this time, ISO 8601 in UTC.
+    name: end
+    query_key: date<
+    type: str
+  parser: parse_openf1_location
+  path: /v1/location
+  returns_schema: native/openf1/location
+  short: location
+  summary: A car's place on the track about four times a second, in the circuit's own coordinates.
+getter_module: sportsdataverse.f1.openf1_runtime
+host: https://api.openf1.org
+module: openf1
+name_pattern: openf1_{short}
+parser_module: f1.openf1_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: openf1_

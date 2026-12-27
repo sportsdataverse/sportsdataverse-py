@@ -4,7 +4,7 @@ hand_authored: true
 description: 'One row per play: the load_wnba_pbp release columns (bar its season-level win-probability enrichment), then
   the labeled actor roles ({role}_player_id / {role}_player_name) and shot_distance, the descriptor flags (is_field_goal ...
   is_team_play) and the possession context and game state (possession_number ... is_garbage_time), which the published releases
-  carry once they are reprocessed.'
+  carry too.'
 columns:
 - name: game_play_number
   type: Int32

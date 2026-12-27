@@ -1,0 +1,30 @@
+schema: pwhl_shooting_talent
+kind: dataframe
+columns:
+- name: shooter_id
+  type: integer
+  description: ''
+- name: position_group
+  type: character
+  description: ''
+- name: unblocked_attempts
+  type: integer
+  description: ''
+- name: goals
+  type: integer
+  description: ''
+- name: xg
+  type: double
+  description: ''
+- name: goals_above_expected
+  type: double
+  description: ''
+- name: talent
+  type: double
+  description: ''
+- name: talent_se
+  type: double
+  description: ''
+- name: talent_adjusted_xg
+  type: double
+  description: ''

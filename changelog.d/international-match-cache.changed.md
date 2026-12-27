@@ -1,0 +1,1 @@
+- **Basketball:** Check recovery after a failed match download and compare cached pandas and Polars rows. (#2067)

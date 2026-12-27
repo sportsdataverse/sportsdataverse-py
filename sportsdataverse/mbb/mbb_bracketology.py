@@ -3,7 +3,7 @@
 Phase 5 of the MBB/WBB prediction & tournament stack. Blends the
 opponent-adjusted ratings (``mbb_team_ratings``) with the Quad/WAB résumé
 (``mbb_strength_of_schedule``) into a committee-style ``resume_score``,
-selects a 68-team field (conference auto-bids + best remaining at-larges),
+selects the season's field (68 teams, 76 from 2027: conference auto-bids + best remaining at-larges),
 and assigns NET-style projected seeds.
 """
 
@@ -16,7 +16,7 @@ from typing import Literal, overload
 import pandas as pd
 import polars as pl
 
-from sportsdataverse.mbb.mbb_college_season import _seed_field
+from sportsdataverse.mbb.mbb_ncaa_tournament import _seed_field, tournament_field_size
 
 __all__ = [
     "mbb_bracketology",
@@ -29,7 +29,6 @@ __all__ = [
 # against the bracketmatrix consensus (Task 5.3 oracle gate).
 _RESUME_WEIGHTS = {"adj_em_z": 0.35, "sos": 0.20, "wab": 0.35, "quad1_w": 0.10}
 
-_FIELD_SIZE = 68
 _SEED_CAP = 16
 
 _BRACKET_SCHEMA = {
@@ -53,35 +52,45 @@ def project_bracket(
     auto_bids: set[str],
     *,
     league: str = "mens",
-    field_size: int = _FIELD_SIZE,
+    field_size: int | None = None,
 ) -> pl.DataFrame:
     """Select and seed a tournament field from a per-team résumé frame.
 
     Args:
         resume: One row per (season, team_id) with ``adj_em_z, sos, wab,
-            quad1_w`` (the ratings + strength-of-schedule outputs joined).
+            quad1_w``: the frame ``mbb_strength_of_schedule()`` or
+            ``wbb_strength_of_schedule()`` returns. With its ``eligible`` column,
+            teams barred from the tournament are left out of the field.
         auto_bids: ``team_id`` set of conference auto-bid teams (see
             :func:`~sportsdataverse.mbb.mbb_college_season.conference_auto_bids`); always
             in the field.
-        league: ``"mens"`` or ``"womens"`` (kept for shim parity; the blend is
-            league-agnostic).
-        field_size: Tournament field size (68).
+        league: ``"mens"`` or ``"womens"``. It picks the season's field size; the
+            blend is league-agnostic.
+        field_size: Tournament field size. ``None`` (default) is the season's own: men 65
+            teams from 2001, 68 from 2011 and 76 from 2027; women 64 through 2021, 68
+            from 2022 and 76 from 2027.
 
     Returns:
         One row per input team: ``season, team_id, resume_score,
-        projected_seed`` (1-16, null outside the field; in a 68-team field the
-        last four at-large teams and the four worst auto-bids share First Four
-        slots, so every line has four slots), ``at_large_prob`` (logistic in
+        projected_seed`` (1-16, null outside the field; the lowest
+        at-large and auto-bid teams share a slot with their opening-game opponent, four
+        of each kind in a 68-team field and 12 in a 76-team field, so every line has
+        four slots), ``at_large_prob`` (logistic in
         ``resume_score`` centered on the selection cutoff -- every selected
         at-large clears 0.5), ``auto_bid``, ``at_large_rank`` (1 = the best
         résumé without an auto-bid; null for auto-bids), ``bid`` (exactly
-        ``field_size`` true).
+        ``field_size`` true, or every scored team when there are fewer). A team
+        that is not eligible, or whose résumé is still incomplete (no Division I
+        game yet), is not scored: null numbers and no bid, last in its season.
 
     Example:
         Quick start::
 
-            from sportsdataverse.mbb.mbb_bracketology import project_bracket
-            field = project_bracket(resume, auto_bids)
+            from sportsdataverse.mbb import mbb_strength_of_schedule, project_bracket
+            resume = mbb_strength_of_schedule([2025])
+            field = project_bracket(resume, auto_bids={"2", "150"})
+
+        :func:`mbb_bracketology` does both steps and works out the auto-bids itself.
     """
     if resume.height == 0:  # preseason: nobody has a résumé yet
         return pl.DataFrame(schema=_BRACKET_SCHEMA)
@@ -91,7 +100,25 @@ def project_bracket(
                 project_bracket(sub, auto_bids, league=league, field_size=field_size)
                 for _k, sub in resume.group_by("season", maintain_order=True)
             ]
-        ).sort("season", "resume_score", descending=[False, True])
+        ).sort("season", "resume_score", descending=[False, True], nulls_last=True)
+    scored = pl.all_horizontal(pl.col(c).is_not_null() for c in _RESUME_WEIGHTS)
+    if "eligible" in resume.columns:
+        scored = scored & pl.col("eligible").fill_null(True)
+    unscored = resume.filter(~scored)
+    if unscored.height:
+        blank = unscored.select(
+            pl.col("season").cast(pl.Int64),
+            pl.col("team_id").cast(pl.Utf8),
+            *(
+                (pl.lit(False) if dtype == pl.Boolean else pl.lit(None, dtype=dtype)).alias(c)
+                for c, dtype in _BRACKET_SCHEMA.items()
+                if c not in ("season", "team_id")
+            ),
+        )
+        field = project_bracket(resume.filter(scored), auto_bids, league=league, field_size=field_size)
+        return pl.concat([field.cast(dict(blank.schema)), blank.select(field.columns)])
+    if field_size is None:
+        field_size = tournament_field_size(int(resume.get_column("season")[0]), league)
     score = sum(_RESUME_WEIGHTS[c] * (pl.col(c) if c == "adj_em_z" else _z(c)) for c in _RESUME_WEIGHTS)
     df = resume.with_columns(
         score.cast(pl.Float64).alias("resume_score"),
@@ -168,7 +195,7 @@ def mbb_bracketology(
     Builds the season résumé (:func:`~sportsdataverse.mbb.mbb_college_season.season_resume`)
     from the games strictly before ``as_of_date``, gives each conference's auto-bid to its
     tournament champion (or, before the final, the conference leader still alive), and
-    selects and seeds the 68-team field with :func:`project_bracket`.
+    selects and seeds the season's field (68 teams, 76 from 2027) with :func:`project_bracket`.
 
     Args:
         season: Season to project (e.g. ``2024``).

@@ -120,6 +120,7 @@ def test_the_key_is_read_from_the_live_page_once_and_sent_as_the_apim_header(net
     _call()
     _call()
     assert [c["url"] for c in net.calls].count(rt.KEY_PAGE) == 1  # cached per process
+    assert 403 not in net.calls[0]["retry_statuses"]  # the key page's refusal is not asked again
     sent = net.gdap_calls()[0]
     assert sent["headers"][rt.KEY_HEADER] == KEY and sent["session"] is base.SESSION
     assert sent["params"] == {"gdapCompetitionId": 208182}

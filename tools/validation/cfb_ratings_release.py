@@ -25,6 +25,8 @@ def verify(frame: pl.DataFrame, season: int, *, weekly: bool) -> str:
         keys.append("through_week")
     if frame.select(keys).is_duplicated().any() or frame.drop_nulls([*keys, "adj_net"]).height != frame.height:
         raise ValueError("Missing rating, missing key or duplicate team snapshot")
+    if not frame["adj_net"].is_finite().all():
+        raise ValueError("Ratings must be finite")
     # The prediction API intentionally warns on legacy frames even with strict=True.
     # The publication gate must also refuse those, without changing the public API.
     with warnings.catch_warnings():
@@ -39,16 +41,21 @@ def main() -> int:
     parser.add_argument("--directory", type=Path)
     args = parser.parse_args()
     failed = False
+    engines: dict[str, str] = {}
     for season in args.seasons:
         for weekly, loader in ((False, load_cfb_ratings), (True, load_cfb_ratings_weekly)):
             name = f"cfb_ratings{'_weekly' if weekly else ''}_{season}.parquet"
             try:
                 frame = pl.read_parquet(args.directory / name) if args.directory else loader([season])
                 engine = verify(frame, season, weekly=weekly)
+                engines[name] = engine
                 print(name, frame.height, engine)
             except (ValueError, UserWarning, OSError, pl.exceptions.PolarsError) as exc:
                 print(name, "FAILED", exc)
                 failed = True
+    if len(set(engines.values())) > 1:
+        print("FAILED mixed rating engines across requested assets", engines)
+        failed = True
     return int(failed)
 
 

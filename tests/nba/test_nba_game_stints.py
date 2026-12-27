@@ -37,6 +37,7 @@ from sportsdataverse.nba.nba_game_stints import (
     nba_stint_rows,
 )
 from sportsdataverse.nba.nba_lineup_seasons import nba_lineup_count_rows
+from sportsdataverse.nba.nba_possessions import attach_possession_lineups
 from tests.lineup_warnings import IGNORE_IMPACT_SHORT
 
 # The NBA fixture keeps two published games whose lineups list fewer than five distinct
@@ -50,8 +51,8 @@ LEAGUES = {"nba": (2025, "00", 720.0), "wnba": (2026, "10", 600.0)}
 #: The BB-D6 games whose source lineup lists fewer than five players somewhere.
 SHORT_LINEUP_GAMES = {"nba": {"0022500559", "0022500632"}, "wnba": set()}
 #: Observed: player-games whose stint possessions (poss, opp_poss) equal the impact box's. A
-#: possession counts on the lineup at the action that starts it, which is the possession's own
-#: lineup on 99.5% of these NBA possessions and on every WNBA one.
+#: possession counts on its first action played by its own ten, which it has on 99.5% of these NBA
+#: possessions and on every WNBA one.
 OBSERVED_POSS_EQUAL = {"nba": (312, 330), "wnba": (309, 309)}
 PLAYER = pl.Int64()
 KEY = ["game_id", "team_id", "player_id"]
@@ -133,6 +134,34 @@ def test_stints_add_up_to_the_impact_box(lg: str) -> None:
     # Per team the possessions are exact: each one counts once, on five players.
     team = joined.group_by("game_id", "team_id").agg(pl.col("poss", "poss_s").sum())
     assert (_clean(team, lg)["poss"] == _clean(team, lg)["poss_s"]).all()
+
+
+@pytest.mark.parametrize("lg", list(LEAGUES))
+def test_stint_possessions_follow_the_possession_s_own_ten(lg: str) -> None:
+    """The released fixture's tens are of each possession's first row; ``attach_possession_lineups`` now passes
+    over the substitutions there, and the stints must count such a possession on the players who came on."""
+    pbp, lineups, poss, schedule = _inputs(lg)
+    ten = [f"{s}_player_{i}" for s in ("off", "def") for i in range(1, 6)]
+    homes = dict(schedule.select(pl.col("game_id").cast(pl.Utf8), pl.col("home_team_id").cast(pl.Int64)).iter_rows())
+    games = [
+        attach_possession_lineups(
+            g.drop(ten),
+            lineups.filter(pl.col("game_id") == gid),
+            pbp.filter(pl.col("game_id") == gid),
+            home_team_id=homes[gid],
+        )
+        for (gid,), g in poss.partition_by("game_id", as_dict=True, maintain_order=True).items()
+    ]
+    live = pl.concat(games)
+    assert (live.select(ten).rows() != poss.select(ten).rows()) and live.height == poss.height
+    args = (pbp, lineups, live, schedule)
+    impact = game_player_impact(nba_impact_rows(*args, league_id=LEAGUES[lg][1]), player_dtype=PLAYER)
+    stints = game_stints(nba_stint_rows(*args, league_id=LEAGUES[lg][1]), player_dtype=PLAYER)
+    summed = stints.group_by(KEY).agg(pl.col("poss", "opp_poss").sum())
+    j = impact.join(summed, on=KEY, suffix="_s", validate="1:1")
+    both = (j["poss"] == j["poss_s"]) & (j["opp_poss"] == j["opp_poss_s"])
+    # Observed: 328 of 330 NBA player-games, against 312 with the released tens.
+    assert (int(both.sum()), j.height) == {"nba": (328, 330), "wnba": (309, 309)}[lg]
 
 
 @pytest.mark.parametrize("lg", list(LEAGUES))

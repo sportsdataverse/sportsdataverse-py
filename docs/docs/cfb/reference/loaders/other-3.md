@@ -1,18 +1,18 @@
 ---
-title: "CFB dataset loaders — Other: adjusted_breakdowns–rolling_windows"
-sidebar_label: "Other: adjusted_breakdowns–rolling_windows"
-sidebar_position: 20
-description: "CFB dataset loaders — Other: adjusted_breakdowns–rolling_windows — function reference in sdv-py, the SportsDataverse Python package."
+title: "CFB dataset loaders — Other: adjusted_breakdowns–coaches"
+sidebar_label: "Other: adjusted_breakdowns–coaches"
+sidebar_position: 21
+description: "CFB dataset loaders — Other: adjusted_breakdowns–coaches — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# CFB dataset loaders — Other: adjusted_breakdowns–rolling_windows
+# CFB dataset loaders — Other: adjusted_breakdowns–coaches
 
 ## load_cfb_adjusted_breakdowns
 
 Release: [cfb_adjusted_breakdowns](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_adjusted_breakdowns) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_adjusted_breakdowns/cfb_adjusted_breakdowns_{season}.parquet`
 
 :::caution[Coverage]
-Seasons 2004+. 2004-2013 sit outside the tier fit (2014-2023): the frozen tiers and k apply to them unchanged. Play-by-play covers 67% of FBS-vs-FBS games in 2004 (50 teams have fewer than 6 games with play-by-play; 16 in 2005, 15 in 2006), 85% in 2005, 87% in 2006 and 90% in 2007 (97-100% from 2008), so before 2008 the opponent adjustment rests on partial schedules. On split-half reliability 2004 (only 20 of the 26 published breakdown-sides meet their tier's floor; standard-down defense 0.480) and 2007 (18 of 26; mean 0.492) fall below every 2014-2025 season, and success_rush offense's adjusted value is below 0.50 in 2009 (0.465) and 2010 (0.461). A 2026-10-11 audit found pre-2014 play-by-play yardage agreed poorly with the ESPN box score (2004-2006 near zero), before the 2026-11-22/23 rebuild and not re-measured since; these breakdowns use EPA, down and period, not yardage.
+Seasons 2004+. 2004-2013 sit outside the tier fit (2014-2023): the frozen tiers and k apply to them unchanged. Play-by-play covers 67% of FBS-vs-FBS games in 2004 (50 teams have fewer than 6 games with play-by-play; 16 in 2005, 15 in 2006), 85% in 2005, 87% in 2006 and 90% in 2007 (97-100% from 2008), so before 2008 the opponent adjustment rests on partial schedules. On split-half reliability 2004 (only 20 of the 26 published breakdown-sides meet their tier's floor; standard-down defense 0.480) and 2007 (18 of 26; mean 0.492) fall below every 2014-2025 season, and success_rush offense's adjusted value is below 0.50 in 2009 (0.465) and 2010 (0.461). Early play-by-play yardage agrees poorly with the ESPN box score. Measured in December 2026 on the rebuilt files, a team's rushing yards match exactly in 12% of team-games in 2004, 5% in 2005, 11% in 2006, 32% in 2007 and 63% in 2014 (within 5 yards: 56%, 50%, 59%, 72% and 87%). These breakdowns use EPA, down and period, not yardage.
 :::
 
 ### Returns {#load_cfb_adjusted_breakdowns-returns}
@@ -175,29 +175,29 @@ Every phase is low-reliability on one season (shrunk split-half .19-.41 on 2014-
 | `games` | Int64 | The team's FBS-vs-FBS games in the season's play-by-play (FCS opponents and one corrupt 2024 game are not counted): the per-game denominator. |
 | `punt_n` | Int64 | Opportunities in the phase: punts with EPA outside garbage time (the n in the shrinkage); null when none. |
 | `punt_epa_raw` | Float64 | Raw value: the punting team's EPA per punt, mean over its opportunities outside garbage time; null when none. |
-| `punt_epa_shrunk` | Float64 | Display value: punt EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 63.1); null when none. |
+| `punt_epa_shrunk` | Float64 | Display value: punt EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + k), k the phase's fixed penalty in `cfb_special_teams_phase`; null when none. |
 | `punt_epa_per_game` | Float64 | The shrunk punt EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. |
 | `punt_rank` | Float64 | Rank of punt_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on punt_n not null. |
 | `kickoff_n` | Int64 | Opportunities in the phase: kickoffs with EPA outside garbage time (the n in the shrinkage); null when none. |
 | `kickoff_epa_raw` | Float64 | Raw value: the kicking team's EPA per kickoff (the negative of the receiving team's EPA on the play), mean over its opportunities outside garbage time; null when none. |
-| `kickoff_epa_shrunk` | Float64 | Display value: kickoff EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 160.2); null when none. |
+| `kickoff_epa_shrunk` | Float64 | Display value: kickoff EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + k), k the phase's fixed penalty in `cfb_special_teams_phase`; null when none. |
 | `kickoff_epa_per_game` | Float64 | The shrunk kickoff EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. |
 | `kickoff_rank` | Float64 | Rank of kickoff_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on kickoff_n not null. |
 | `punt_return_n` | Int64 | Opportunities in the phase: opponent punts received with EPA outside garbage time (the n in the shrinkage); null when none. |
 | `punt_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per punt received (the negative of the punting team's EPA), mean over its opportunities outside garbage time; null when none. |
-| `punt_return_epa_shrunk` | Float64 | Display value: punt return EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 215.6); null when none. |
+| `punt_return_epa_shrunk` | Float64 | Display value: punt return EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + k), k the phase's fixed penalty in `cfb_special_teams_phase`; null when none. |
 | `punt_return_epa_per_game` | Float64 | The shrunk punt return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. |
 | `punt_return_rank` | Float64 | Rank of punt_return_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on punt_return_n not null. |
 | `kick_return_n` | Int64 | Opportunities in the phase: opponent kickoffs received with EPA outside garbage time (the n in the shrinkage); null when none. |
 | `kick_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per kickoff received, mean over its opportunities outside garbage time; null when none. |
-| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 119.5); null when none. Labeled noisier: kick returns are the one phase whose shrunk value was less reliable split-half than the raw value on 2014-2023 (.259 vs .267), so read it as a weak signal. |
+| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + k), k the phase's fixed penalty in `cfb_special_teams_phase`; null when none. Labeled noisier: kick returns are the one phase whose shrunk value was less reliable split-half than the raw value on 2014-2023 (.251 vs .260), so read it as a weak signal. |
 | `kick_return_epa_per_game` | Float64 | The shrunk kick return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. Noisier phase: see kick_return_epa_shrunk. |
 | `kick_return_rank` | Float64 | Rank of kick_return_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on kick_return_n not null. Noisier phase: see kick_return_epa_shrunk. |
 | `st_epa_per_game` | Float64 | Special-teams EPA per game: the sum of the four phases' per-game values (a phase with no opportunities adds 0), kick returns included. Field goals are not included. |
 | `st_rank` | Float64 | Rank of st_epa_per_game (highest = 1, ties averaged). |
 | `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA, a make probability and a kicker id; null when none. |
 | `fg_moe_raw` | Float64 | Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team's rated attempts; null when none. |
-| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 118.6 attempts (n / (n + 118.6)), averaged over the team's kickers by attempts; null when none. |
+| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with the beta-binomial prior in `cfb_special_teams_phase`, averaged over the team's kickers by attempts; null when none. |
 | `fg_rank` | Float64 | Rank of fg_moe_shrunk (highest = 1, ties averaged); a team with no rated attempt gets a trailing rank with no meaning, so filter on fg_att not null. |
 
 ```python
@@ -468,4 +468,63 @@ One row per (entity, window_unit, metric, window_n): a player's last-N dropbacks
 
 ```python
 load_cfb_rolling_windows(seasons=2026)
+```
+
+## load_cfb_paper_index_games
+
+Release: [cfb_paper_index_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_paper_index_games) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_paper_index_games/cfb_paper_index_games_{season}.parquet`
+
+:::caution[Coverage]
+One row per (game, team), two per game: the Paper Index (the win share each team's play deserved) and the eight margins it is fitted on, built from load_espn_cfb_pbp plays. Games need at least 20 scrimmage snaps on both sides. Shares are fitted on who won, so read them as a description of a finished game, not as a forecast; paper_index_span says which seasons the fit saw. Published 2004-2026.
+:::
+
+### Returns {#load_cfb_paper_index_games-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | ESPN game id, typed as the released pbp's game_id (Int64 in espn_cfb_pbp and espn_nfl_pbp). |
+| `team_id` | Int64 | ESPN id of the team the row describes, typed as the released pbp's pos_team_id (Int64 in espn_cfb_pbp and espn_nfl_pbp). |
+| `season` | Int64 | Season of the game, as the pbp keys it (CFB and NFL starting year). |
+| `season_type` | Int64 | ESPN season type of the game (seasonType): 2 regular season, 3 postseason. |
+| `week` | Int64 | ESPN week number of the game within its season type. |
+| `won` | Boolean | Whether the team outscored its opponent (final score from the game's last play). |
+| `paper_share` | Float64 | The team's Paper Index share in [0, 1]: its deserved-win probability from the eight margins through the league's fitted intercept-free logistic. |
+| `opp_share` | Float64 | The opponent's Paper Index share; paper_share + opp_share = 1. |
+| `success_margin` | Float64 | Team EPA success rate minus the opponent's, over scrimmage snaps. |
+| `explosive_margin` | Float64 | Team explosive-play rate (EPA_explosive) minus the opponent's, over scrimmage snaps. |
+| `explosive_epa_margin` | Float64 | Team explosiveness (mean EPA per successful snap) minus the opponent's. |
+| `opp_conversion_margin` | Float64 | Team scoring-opportunity conversion (share of opportunity drives that scored; 0.5 with no opportunities) minus the opponent's. |
+| `pts_per_opp_margin` | Float64 | Team points per scoring opportunity minus the opponent's (NFL counts made field goals; no opportunities takes the league's train-season average). |
+| `field_position_margin` | Float64 | Expected points of the team's average drive start on the league's bundled EP-by-yardline curve minus the opponent's. |
+| `havoc_margin` | Float64 | Havoc rate the team's defense created (havoc allowed on opponent snaps) minus the havoc rate its offense allowed. |
+| `turnovers_margin` | Float64 | Turnovers the opponent's offense committed minus the team's. |
+| `paper_index_span` | String | How the season relates to the fit: "train" (2016-2023), "holdout" (2024-2025) or "out_of_span". |
+
+```python
+load_cfb_paper_index_games(seasons=2025)
+```
+
+## load_cfb_coaches
+
+Release: [espn_cfb_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_coaches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_coaches/coaches_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's college football head coaches as captured daily: one row per (snapshot day, coach), about 270 a day. A school can have more than one row on a day, so count teams on team_id. Published from the December 21, 2026 snapshot on. Snapshots are only added to; ESPN serves no history. season is the starting calendar year.
+:::
+
+### Returns {#load_cfb_coaches-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Day of the snapshot (Date, UTC). Every coach repeats on every snapshot, so filter to one as_of_date for the current list. |
+| `league` | String | League code ("cfb" on every row). |
+| `season` | Int64 | Season of the snapshot (Int64), keyed by its starting calendar year (2026 for the season that ends in January 2027). |
+| `coach_id` | Int64 | ESPN coach id (Int64). |
+| `first_name` | String | Coach's first name. |
+| `last_name` | String | Coach's last name. |
+| `team_id` | Int64 | ESPN team id of the team they coach (Int64); joins to the ESPN college football teams and schedule datasets. |
+| `experience` | Int64 | Years of head-coaching experience as ESPN lists it (Int64); null on most rows. |
+
+```python
+load_cfb_coaches(seasons=2026)
 ```

@@ -317,7 +317,8 @@ def nhl_predict_games(
     out = joined.with_columns(exp_margin.alias("exp_margin"), exp_total.alias("exp_total"))
     # Vectorized win prob: win_prob_from_margin is just norm.cdf(m/sigma), which
     # scipy computes over the whole column at once -- no per-row UDF.
-    out = out.with_columns(pl.Series("home_win_prob", norm.cdf(out["exp_margin"].to_numpy() / const.margin_sd)))
+    win_prob = pl.Series("home_win_prob", norm.cdf(out["exp_margin"].to_numpy() / const.margin_sd))
+    out = out.with_columns(win_prob.fill_nan(None))  # a team with no rating has no win probability
 
     if odds is not None and not odds.is_empty():
         assert out.schema["game_id"] == odds.schema["game_id"], (

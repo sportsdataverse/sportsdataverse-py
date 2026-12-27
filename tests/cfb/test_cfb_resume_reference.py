@@ -6,6 +6,7 @@ Fixtures (tests/fixtures/cfb_prediction): ``pbp_2023_sample.parquet`` -> ``effic
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
 from pathlib import Path
 
@@ -15,7 +16,7 @@ import pytest
 from scipy.stats import norm
 
 from sportsdataverse.cfb.cfb_game_predict import slope_for_games
-from sportsdataverse.cfb.cfb_prediction_constants import get_constants
+from sportsdataverse.cfb.cfb_prediction_constants import REFERENCE_SD_MIN_GAMES, get_constants
 from sportsdataverse.cfb.cfb_ratings import efficiency_ratings
 from sportsdataverse.cfb.cfb_resume import (
     _REFERENCES,
@@ -47,12 +48,18 @@ def resume(ratings: pl.DataFrame, schedule: pl.DataFrame) -> pl.DataFrame:
     return _resume_core(ratings, schedule, _CFG, 2023)
 
 
+def _width(opp_games: int) -> float:
+    """A fixed reference team's margin width: the narrower one once the opponent's rating rests on 8 games."""
+    return _CFG.reference_margin_sd if opp_games >= REFERENCE_SD_MIN_GAMES else _CFG.margin_sd
+
+
 def _games(
-    ratings: pl.DataFrame, schedule: pl.DataFrame, team: str, r_ref: float, *, slope_by=None
+    ratings: pl.DataFrame, schedule: pl.DataFrame, team: str, r_ref: float, *, slope_by=None, width_by=None
 ) -> tuple[np.ndarray, int]:
     """The team's completed games: the reference team's win probability in each (written out again) and its wins.
 
     ``slope_by(team, opp)`` gives each game's points slope; the flat ``net_points_scale`` when it is ``None``.
+    ``width_by(opp)`` gives each game's margin width; ``margin_sd`` when it is ``None``.
     """
     p, wins = [], 0
     rmap = dict(zip(ratings["team_id"].to_list(), ratings["adj_net"].to_list(), strict=True))
@@ -67,7 +74,8 @@ def _games(
             p.append(1.0)
             continue
         slope = _CFG.net_points_scale if slope_by is None else slope_by(team, opp)
-        p.append(norm.cdf((slope * (r_ref - r_opp) + h * _CFG.hfa_points) / _CFG.margin_sd))
+        width = _CFG.margin_sd if width_by is None else width_by(opp)
+        p.append(norm.cdf((slope * (r_ref - r_opp) + h * _CFG.hfa_points) / width))
     return np.array(p), wins
 
 
@@ -102,11 +110,11 @@ def test_reference_slope_follows_games_played(schedule) -> None:
         if r["opp_r"] is None:  # FCS: a sure win whatever the slope
             continue
         g = gmap[r["opp_team_id"]]
-        for col, r_ref, s in (
-            ("_p_bubble", refs["bubble"], slope_for_games(min(g, _TOP))),
-            ("_p_self", r["self_r"], slope_for_games(min(g, 5))),
+        for col, r_ref, s, width in (
+            ("_p_bubble", refs["bubble"], slope_for_games(min(g, _TOP)), _width(g)),
+            ("_p_self", r["self_r"], slope_for_games(min(g, 5)), _CFG.margin_sd),
         ):
-            want = norm.cdf((s * (r_ref - r["opp_r"]) + r["h"] * _CFG.hfa_points) / _CFG.margin_sd)
+            want = norm.cdf((s * (r_ref - r["opp_r"]) + r["h"] * _CFG.hfa_points) / width)
             assert r[col] == pytest.approx(want, abs=1e-12), (g, col)
         checked += 1
     assert checked == len(opps)
@@ -119,7 +127,14 @@ def test_reference_slope_follows_games_played(schedule) -> None:
     flat = _resume_core(real.drop("games"), schedule, _CFG, 2023)
     bubble = _reference_ratings(real, schedule)["bubble"]
     for team in _TEAMS:
-        p, wins = _games(real, schedule, team, bubble, slope_by=lambda _t, o: slope_for_games(min(g0[o], _TOP)))
+        p, wins = _games(
+            real,
+            schedule,
+            team,
+            bubble,
+            slope_by=lambda _t, o: slope_for_games(min(g0[o], _TOP)),
+            width_by=lambda o: _width(g0[o]),
+        )
         row = got.filter(pl.col("team_id") == team).row(0, named=True)
         assert row["wins_above_bubble"] == pytest.approx(wins - p.sum(), abs=1e-12)
         assert row["sos_bubble_past"] == pytest.approx(p.mean(), abs=1e-12)
@@ -256,3 +271,18 @@ def test_new_columns_in_the_empty_schema() -> None:
         assert f"record_difficulty_{ref}" in _RESUME_SCHEMA
         assert all(f"sos_{ref}_{s}" in _RESUME_SCHEMA for s in ("past", "remaining", "season"))
     assert _RESUME_SCHEMA["wins_above_bubble"] == pl.Float64
+
+
+def test_reference_width_is_narrower_only_for_settled_opponents(schedule) -> None:
+    """The looking-back width moves the fixed reference teams, never the team's own expected wins, and switches off
+    with ``reference_margin_sd=None`` or while every opponent has fewer than 8 games."""
+    real = efficiency_ratings(pl.read_parquet(_FIX / "pbp_2023_sample.parquet")).select("team_id", "adj_net", "games")
+    wide = dataclasses.replace(_CFG, reference_margin_sd=None)
+    assert _CFG.reference_margin_sd < _CFG.margin_sd
+    new, old = (_resume_core(real, schedule, c, 2023).sort("team_id") for c in (_CFG, wide))
+    own = ["team_id", "expected_wins", "luck", "game_control", "wins_above_fixed_rating"]
+    assert new.select(own).equals(old.select(own))
+    assert (new["wins_above_bubble"] - old["wins_above_bubble"]).abs().max() > 0.05
+    early = real.with_columns(games=pl.lit(REFERENCE_SD_MIN_GAMES - 1, dtype=pl.Int64))
+    a, b = (_resume_core(early, schedule, c, 2023).sort("team_id") for c in (_CFG, wide))
+    assert a.equals(b)

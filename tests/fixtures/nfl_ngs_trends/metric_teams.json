@@ -1,0 +1,74 @@
+{
+ "season": 2025,
+ "throughWeek": 23,
+ "metric": "motion",
+ "unit": "offense",
+ "leagueAverages": {
+  "frequency": 0.623,
+  "avgEPA": -0.04,
+  "successRate": 0.433,
+  "explosiveRate": 0.132
+ },
+ "teams": [
+  {
+   "teamId": "0810",
+   "smartId": "10400810-db30-43d6-221c-620006f3ca19",
+   "teamAbbr": "CHI",
+   "conferenceSeed": 2,
+   "playCount": 838,
+   "eligiblePlayCount": 1261,
+   "frequency": 0.665,
+   "rank": 9,
+   "percentile": 71,
+   "avgEPA": 0.01,
+   "successRate": 0.44,
+   "explosiveRate": 0.141
+  },
+  {
+   "teamId": "1050",
+   "smartId": "10401050-5e38-b907-1be1-55b91b19c057",
+   "teamAbbr": "CLE",
+   "conferenceSeed": 13,
+   "playCount": 615,
+   "eligiblePlayCount": 1030,
+   "frequency": 0.597,
+   "rank": 20,
+   "percentile": 37,
+   "avgEPA": -0.182,
+   "successRate": 0.371,
+   "explosiveRate": 0.12
+  },
+  {
+   "teamId": "0610",
+   "smartId": "10400610-c40e-a673-1743-2ce2a5d5d731",
+   "teamAbbr": "BUF",
+   "conferenceSeed": 6,
+   "playCount": 952,
+   "eligiblePlayCount": 1222,
+   "frequency": 0.779,
+   "rank": 1,
+   "percentile": 98,
+   "avgEPA": 0.11,
+   "successRate": 0.476,
+   "explosiveRate": 0.159
+  },
+  {
+   "teamId": "4500",
+   "smartId": "10404500-e7cb-7fce-3f10-4eeb269bd179",
+   "teamAbbr": "SF",
+   "conferenceSeed": 6,
+   "playCount": 859,
+   "eligiblePlayCount": 1200,
+   "frequency": 0.716,
+   "rank": 3,
+   "percentile": 89,
+   "avgEPA": -0.036,
+   "successRate": 0.462,
+   "explosiveRate": 0.121
+  }
+ ],
+ "_request": {
+  "metric": "motion",
+  "season": 2025
+ }
+}

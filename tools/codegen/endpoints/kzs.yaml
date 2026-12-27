@@ -16,6 +16,7 @@ docstring:
     team keys are never interchangeable: the match-team id (per match and side), team_id
     (one club team in one season) and club_id (across seasons). player_id is the registry
     id, person_id the person behind it.'
+  - 'The host can refuse a script: on 2026-12-23 it answered HTTP 403 to a plain request.'
   - 'Errors are HTTP 400 for everything (an unknown id and a bad parameter alike),
     so the runtime raises ValueError for it, never an empty frame. List routes default
     to 150 rows with no truncation signal: every list wrapper asks for a large limit

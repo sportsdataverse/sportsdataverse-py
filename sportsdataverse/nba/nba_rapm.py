@@ -22,8 +22,8 @@ from sportsdataverse._deprecation import warn_deprecated
 # ---------------------------------------------------------------------------
 
 #: Alpha grid for RidgeCV (logspace 100 … 100 000, 8 points). Plain RAPM no longer picks its penalty
-#: from it (see :data:`RAPM_PENALTY`); the RAPM variants, the adjusted RAPM and the validation harness
-#: still cross-validate over it.
+#: from it (see :data:`RAPM_PENALTY`); the adjusted RAPM and the validation harness still cross-validate
+#: over it.
 DEFAULT_RAPM_ALPHAS: np.ndarray = np.logspace(2, 5, 8)
 
 #: The plain-RAPM ridge penalty per league id, one value for every season and season type. Fitted by
@@ -226,7 +226,7 @@ def _possessions_league(possessions: pl.DataFrame | None = None, league_id: str 
     return league
 
 
-def ridge_rapm_coef(X: csr_matrix, y: np.ndarray, alpha: float) -> np.ndarray:
+def ridge_rapm_coef(X: csr_matrix, y: np.ndarray, alpha: float, sample_weight: np.ndarray | None = None) -> np.ndarray:
     """The intercept-fitted ridge coefficients of ``y`` on ``X`` at ``alpha``, solved exactly.
 
     The intercept is not penalized: the design is centered through its Gram matrix (``X'X - n m m'``),
@@ -236,12 +236,15 @@ def ridge_rapm_coef(X: csr_matrix, y: np.ndarray, alpha: float) -> np.ndarray:
         X: The ``(n, 2P)`` design of :func:`build_rapm_design`.
         y: The ``(n,)`` responses, or ``(n, k)`` for several at once.
         alpha: The ridge penalty.
+        sample_weight: Optional ``(n,)`` weight of each row's squared error (one ``y`` only); ``None``
+            weighs every row 1.
 
     Returns:
         The ``(2P,)`` (or ``(2P, k)``) coefficients.
 
     Raises:
-        ValueError: If ``alpha`` is not positive (the centered Gram matrix is singular without it).
+        ValueError: If ``alpha`` is not positive (the centered Gram matrix is singular without it), or the
+            weights sum to zero.
 
     Example:
         The coefficients :func:`nba_rapm` reports, before the per-100 scaling::
@@ -252,6 +255,16 @@ def ridge_rapm_coef(X: csr_matrix, y: np.ndarray, alpha: float) -> np.ndarray:
     """
     if not alpha > 0:
         raise ValueError(f"the ridge penalty must be positive, got {alpha!r}")
+    if sample_weight is not None:
+        # Weighted centering; the penalty is not rescaled, as in sklearn's Ridge.
+        total = float(sample_weight.sum())
+        if not total > 0:
+            raise ValueError("the sample weights sum to zero")
+        w_mean = np.asarray(X.T @ sample_weight).ravel() / total
+        w_gram = (X.T @ X.multiply(sample_weight[:, None]).tocsr()).toarray() - total * np.outer(w_mean, w_mean)
+        w_gram[np.diag_indices_from(w_gram)] += alpha
+        w_y = sample_weight * y
+        return np.linalg.solve(w_gram, np.asarray(X.T @ w_y) - w_mean * w_y.sum())
     n = X.shape[0]
     mean = np.asarray(X.mean(axis=0)).ravel()
     gram = (X.T @ X).toarray() - n * np.outer(mean, mean)

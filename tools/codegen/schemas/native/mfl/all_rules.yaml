@@ -1,0 +1,21 @@
+schema: mfl_all_rules
+kind: dataframe
+columns:
+- name: event
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: description
+  type: character
+  description: ''
+- name: for_players
+  type: logical
+  description: ''
+- name: for_teams
+  type: logical
+  description: ''
+- name: for_coaches
+  type: logical
+  description: ''

@@ -4,7 +4,7 @@
 independent concepts:
 
     [def_]{plays|passes|epa|successes|pass_rate|epa_per_play|success_rate}_{split}
-    [def_]{games|wins|win_rate}_{context}
+    [def_]{games|wins|ties|win_rate}_{context}
 
 so one template per family, times a phrase per split, describes all of it. The
 split and context phrases are transcribed from the producer (``_offense_counts``
@@ -105,13 +105,14 @@ def _offense(col: str) -> str | None:
                 "epa_per_play": f"epa_{s} / plays_{s}: EPA per play {p}.{_NULL}",
                 "success_rate": f"successes_{s} / plays_{s}: success rate {p}.{_NULL}",
             }[fam]
-    for fam in ("win_rate", "games", "wins"):
+    for fam in ("win_rate", "games", "wins", "ties"):
         if col.startswith(f"{fam}_") and col[len(fam) + 1 :] in CONTEXT_GAMES:
             c = col[len(fam) + 1 :]
             g = CONTEXT_GAMES[c]
             return {
                 "games": f"Distinct {g} in which the offense ran at least one standing scrimmage play.",
                 "wins": f"Of games_{c}, the {g} the team won ({_WIN}).",
+                "ties": f"Of games_{c}, the {g} that ended level; losses are games_{c} - wins_{c} - ties_{c}.",
                 "win_rate": f"wins_{c} / games_{c}: win rate in the team's {g}.{_NULL}",
             }[fam]
     return None

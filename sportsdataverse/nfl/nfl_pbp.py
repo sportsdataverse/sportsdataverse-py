@@ -60,6 +60,7 @@ from sportsdataverse.football._qbr import add_qbr_features as _add_qbr_features
 from sportsdataverse.football.box import build_situation_box as _build_situation_box
 from sportsdataverse.football.box import _receiver_box, _team_rush_tables
 from sportsdataverse.nfl import _box_tables
+from sportsdataverse.nfl.vendor_wording import _LONG_WORDING_RE, _league_wording
 from sportsdataverse.football.box import _home_first, _ordered_rows
 from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _first_down_by_yards, _first_down_flag
 from sportsdataverse.football.box import _one_name_per_player
@@ -126,6 +127,7 @@ from sportsdataverse.nfl.ep_wp import (
 )
 from sportsdataverse.nfl.model_vars import (
     ESPN_FULL_KICK_TEXT_FROM,
+    ESPN_UNTOLD_NO_PLAY_FROM,
     FIRST_18_WEEK_SEASON,
     ESPN_PERIOD_REPAIR_BEFORE,
     SPREAD_TIME_DECAY_EXPONENT,
@@ -299,18 +301,24 @@ _NFL_LEGACY_PUNT_RETURNER_RE = (
 # for 28 yards", "33 yard field goal by Jason Elam (DEN) is good" (2005-07 drop the
 # tag), "Extra point by Jason Elam (DEN) is good", "intercepted by Montae Reagor
 # (DEN)", "Denver fumble by Mike Anderson (DEN), recovered by Larry Chester (MIA)".
+# A surname can run to three words there ("Antwaan Randle El", "Kimo von Oelhoffen", "Joe Dean Davenport");
+# ``_abbreviated_name`` drops a "Jr.".
+_NFL_TAGGED_NAME = (
+    r"([A-Z]\.[A-Z]\.|[A-Z])[A-Za-z'\-]* "
+    r"((?:St\. |(?:van|von|de|der|den) )?[A-Z][A-Za-z'\-]+(?: [A-Z][A-Za-z'\-]*){0,2})\.?"
+)
 _NFL_TEAM_TAG = r" \([A-Z]{2,3}\)"
-_NFL_TAGGED_RUSHER_RE = r"^" + _NFL_LONG_NAME + _NFL_TEAM_TAG + r" rushed"
-_NFL_TAGGED_PASSER_RE = r"^" + _NFL_LONG_NAME + _NFL_TEAM_TAG + r" (?:pass|sacked)"
-_NFL_TAGGED_RECEIVER_RE = r"complete to " + _NFL_LONG_NAME + _NFL_TEAM_TAG
-_NFL_TAGGED_PUNTER_RE = r"Punt by " + _NFL_LONG_NAME + _NFL_TEAM_TAG
-_NFL_TAGGED_PUNT_RETURNER_RE = r"returned -?\d+ yards? by " + _NFL_LONG_NAME + _NFL_TEAM_TAG
-_NFL_TAGGED_KICK_RETURNER_RE = r"Kickoff returned by " + _NFL_LONG_NAME + _NFL_TEAM_TAG
-_NFL_TAGGED_FG_KICKER_RE = r"field goal by " + _NFL_LONG_NAME
-_NFL_TAGGED_XP_KICKER_RE = r"Extra point by " + _NFL_LONG_NAME
-_NFL_TAGGED_INTERCEPTOR_RE = r"intercepted by " + _NFL_LONG_NAME
-_NFL_TAGGED_FUMBLER_RE = r"fumble by " + _NFL_LONG_NAME
-_NFL_TAGGED_RECOVERER_RE = r"recovered by " + _NFL_LONG_NAME
+_NFL_TAGGED_RUSHER_RE = r"^" + _NFL_TAGGED_NAME + _NFL_TEAM_TAG + r" rushed"
+_NFL_TAGGED_PASSER_RE = r"^" + _NFL_TAGGED_NAME + _NFL_TEAM_TAG + r" (?:pass|sacked)"
+_NFL_TAGGED_RECEIVER_RE = r"complete to " + _NFL_TAGGED_NAME + _NFL_TEAM_TAG
+_NFL_TAGGED_PUNTER_RE = r"Punt by " + _NFL_TAGGED_NAME + _NFL_TEAM_TAG
+_NFL_TAGGED_PUNT_RETURNER_RE = r"returned (?:-?\d+ yards? )?by " + _NFL_TAGGED_NAME + _NFL_TEAM_TAG
+_NFL_TAGGED_KICK_RETURNER_RE = r"Kickoff returned by " + _NFL_TAGGED_NAME + _NFL_TEAM_TAG
+_NFL_TAGGED_FG_KICKER_RE = r"field goal by " + _NFL_TAGGED_NAME
+_NFL_TAGGED_XP_KICKER_RE = r"Extra point by " + _NFL_TAGGED_NAME
+_NFL_TAGGED_INTERCEPTOR_RE = r"intercepted by " + _NFL_TAGGED_NAME
+_NFL_TAGGED_FUMBLER_RE = r"fumble by " + _NFL_TAGGED_NAME
+_NFL_TAGGED_RECOVERER_RE = r"recovered by (?:[A-Z]{2,} )*" + _NFL_TAGGED_NAME
 # "left for" / "right for": a side with no gap, as the Yahoo adapter writes it (Yahoo gives no gap).
 _NFL_RUSH_DIRECTION = r"(?:up the middle|(?:left|right) (?:end|tackle|guard|for)|scrambles|kneels)"
 # Full names in two more wordings: "Ahmad Bradshaw rush over left end for 4 yards" (ESPN 2006-13) and, in the
@@ -441,7 +449,7 @@ def _abbreviated_name(pattern: str) -> pl.Expr:
         [
             pl.col("text").str.extract(pattern, 1).str.strip_chars_end("."),
             pl.lit("."),
-            pl.col("text").str.extract(pattern, 2),
+            pl.col("text").str.extract(pattern, 2).str.replace(_NFL_NAME_SUFFIX + "$", ""),
         ],
     )
 
@@ -457,20 +465,27 @@ _NFL_SACK_SPLIT_2_RE = r"sack split by " + _NFL_NAME + r" and (" + _NFL_NAME + r
 _NFL_SACK_SOLO_RE = r"sacked[^()]*\((" + _NFL_NAME + r")"
 _NFL_INTERCEPTOR_RE = r"INTERCEPTED by (" + _NFL_NAME + r")"
 _NFL_PAREN_NAME_RE = r"\((" + _NFL_NAME + r")"
+# "FUMBLES (Aborted)" is a bad snap and "FUMBLES (Team)" names nobody: neither was forced
+_NFL_UNFORCED_FUMBLE_RE = r"FUMBLES \((?:Aborted|Team)\b"
 _NFL_FUMBLE_FORCED_RE = r"FUMBLES \((" + _NFL_NAME + r")"
 _NFL_RECOVERED_BY_RE = r"(?:RECOVERED|recovered) by [A-Z]{2,3}-(" + _NFL_NAME + r")"
 _NFL_FUMBLER_RE = r"(" + _NFL_NAME + r") (?:FUMBLES|MUFFS)"
 _NFL_PUNTER_RE = r"(" + _NFL_NAME + r") punts"
 _NFL_PUNT_BLOCK_RE = r"punt is BLOCKED by (" + _NFL_NAME + r")"
+# ESPN's long wording gives no spot and no snapper: "J.Kapinos punts 41 yards. L.Webb to BAL 32 for 3 yards".
 _NFL_PUNT_RETURNER_RE = (
-    r"Center-" + _NFL_NAME + r"\.? (" + _NFL_NAME + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|returned punt|for )"
+    r"(?:Center-"
+    + _NFL_NAME
+    + r"\.?|punts \d+ yards\.) ("
+    + _NFL_NAME
+    + r") (?:to (?:[A-Z]|50)|ran ob|pushed ob|MUFFS|returned punt|for )"
 )
 _NFL_FAIR_CATCH_RE = r"fair catch by (" + _NFL_NAME + r")"
 _NFL_KICKER_RE = r"(" + _NFL_NAME + r") kicks"
 _NFL_KICK_RETURNER_RE = (
-    r"(?:to [A-Z]{2,3} -?\d+|end zone|at [A-Z]{2,3} \d+)\. ("
+    r"(?:to (?:[A-Z]{2,3} -?\d+|50)|end zone|at [A-Z]{2,3} \d+|kicks \d+ yards)\. ("
     + _NFL_NAME
-    + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|returns the kickoff|\(didn't|for )"
+    + r") (?:to (?:[A-Z]|50)|ran ob|pushed ob|MUFFS|returns the kickoff|\(didn't|for )"
 )
 _NFL_FG_KICKER_RE = r"(" + _NFL_NAME + r") \d{1,2} yard field goal"
 # 2025 on the text puts the blocker in parentheses ("field goal is BLOCKED (J.Carter)"; nflverse's desc adds a jersey)
@@ -715,6 +730,33 @@ def _nfl_parse_penalty_team_side(row: _TextRow) -> _Side | None:
     return _nfl_side_of_abbrev(code, row["homeTeamAbbrev"], row["awayTeamAbbrev"])
 
 
+def _read_long_wording(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Put ESPN's long wording ("Eli Manning pass incomplete to Steve Smith, broken up by Cedric Griffin.") in the
+    league's for the steps that read ``text``. :func:`_restore_long_wording` gives the rows ESPN's own words back."""
+    if not play_df["text"].str.contains(_LONG_WORDING_RE).any():
+        return play_df
+    told = [text if text is None else _league_wording(text) for text in play_df["text"].to_list()]
+    # ESPN types a completion "Pass" (or, on two rows, "Pass Interception"), and the word "complete" is about to go.
+    standing = _nfl_standing_text()
+    caught = (
+        pl.col("type.text").is_in(["Pass", "Pass Interception"])
+        & standing.str.contains(r"pass (?:(?:short|deep) (?:left|middle|right) )?complete to ")
+        & ~standing.str.contains(r"(?i)\bintercepted\b")
+    )
+    return play_df.with_columns(
+        pl.when(caught).then(pl.lit("Pass Completion")).otherwise(pl.col("type.text")).alias("type.text"),
+        _espn_text=pl.col("text"),
+        text=pl.Series(told, dtype=pl.String),
+    )
+
+
+def _restore_long_wording(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Undo :func:`_read_long_wording`: ``text`` is published as ESPN wrote it."""
+    if "_espn_text" not in play_df.columns:
+        return play_df
+    return play_df.with_columns(text=pl.col("_espn_text")).drop("_espn_text")
+
+
 def _nfl_standing_text() -> pl.Expr:
     """The play's text as it stands after a replay reversal (needs ``end.down``).
 
@@ -737,8 +779,19 @@ def _nfl_no_play() -> pl.Expr:
     On a touchdown ESPN scored, the marker is the try's
     (4005542932688). Ten texts from September 2012 tell a false start and the snap before or after it on one row, typed
     as the snap, which counts (3209100132744).
+
+    ESPN's own type says it where the text can't: a snap typed "Penalty" whose text stops at 256 characters before
+    "No Play" (3312290043543), or never gets to the foul. The league called all 23 such plays since 2009 a No Play.
     """
     standing = _nfl_standing_text()
+    text = pl.col("text").fill_null("")
+    untold = (
+        (pl.col("season") >= ESPN_UNTOLD_NO_PLAY_FROM)
+        & (pl.col("orig_play_type") == "Penalty")
+        & text.str.contains(rf"{_NFL_NAME} (?:pass|sacked|scrambles|kneels|spiked|punts|kicks|{_NFL_RUSH_DIRECTION})\b")
+        & ~text.str.contains(r"(?i)\bno play\b|under review|\bend (?:of )?quarter")
+        & (~text.str.contains("(?i)penalty") | ((text.str.len_chars() == 256) & ~text.str.contains(r"[.)]\s*$")))
+    )
     marked = standing.str.contains("(?i)penalty") & standing.str.contains(
         r"(?i)\bno play\b|is good, nullified by penalty"
     )
@@ -748,7 +801,7 @@ def _nfl_no_play() -> pl.Expr:
         & (pl.col("orig_play_type") != "Penalty")
         & pl.col("text").str.contains("(?i)false start|delay of game")
     )
-    return marked & ~scored.fill_null(False) & ~two_snaps.fill_null(False)
+    return (marked & ~scored.fill_null(False) & ~two_snaps.fill_null(False)) | untold.fill_null(False)
 
 
 def _type_of_flagged_play() -> pl.Expr:
@@ -766,8 +819,23 @@ def _type_of_flagged_play() -> pl.Expr:
         & ~pl.col("text").str.contains(r"(?i)\b(?:no play|nullified|reversed|intercepted|fumbles?|touchdown|safety)\b")
     )
     snap = r"^(?:\([^)]*\)\s*)*" + _NFL_NAME
+    # A passer over the line is a runner, and his pass doesn't count: "G.Minshew II scrambles up the middle to JAX 24
+    # for 4 yards. G.Minshew II pass incomplete short right to L.Fournette. PENALTY on JAX-G.Minshew II, Illegal
+    # Forward Pass, 5 yards, enforced at JAX 24." is the league's 4-yard run. CBS types it a pass, ESPN at times
+    # "Penalty".
+    ran = (
+        pl.col("type.text").is_in(["Penalty", "Pass", "Pass Reception", "Pass Completion", "Pass Incompletion"])
+        & ~pl.col("penalty_no_play")
+        & pl.col("text").str.contains(
+            f"(?s){snap} {_NFL_RUSH_DIRECTION}[^;]* for (?:-?\\d+ yards?|no gain)\\b.*{_NFL_NAME} pass\\b.*"
+            r"PENALTY on [^,]+, Illegal Forward Pass, \d+ yards?, enforced"
+        )
+        & ~pl.col("text").str.contains(r"(?i)\b(?:no play|reversed|fumbles?|lateral|intercepted)\b")
+    )
     return (
-        pl.when(stood & play.str.contains(snap + r" sacked\b"))
+        pl.when(ran)
+        .then(pl.lit("Rush"))
+        .when(stood & play.str.contains(snap + r" sacked\b"))
         .then(pl.lit("Sack"))
         .when(stood & play.str.contains(snap + r" (?:pass incomplete|spiked)\b"))
         .then(pl.lit("Pass Incompletion"))
@@ -1843,15 +1911,49 @@ def _standing_ruling(text: pl.Expr) -> pl.Expr:
     return text.fill_null("").str.replace(r"(?s)^.*\b(?:was|and) REVERSED\b\.?", "")
 
 
+def _names_forcer(text: pl.Expr) -> pl.Expr:
+    """The text says who forced a fumble: "FUMBLES (T.Watt)" or "forced by Champ Bailey"."""
+    return text.str.contains("(?i)forced by") | (
+        text.str.replace_all(_NFL_UNFORCED_FUMBLE_RE, "").str.contains(r"FUMBLES \([A-Z]")
+    )
+
+
+def _add_forced_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Flag the fumbles somebody forced, and count the defense's as ``havoc``.
+
+    The text or, on a scoring summary ("Budda Baker 36 Yd Fumble Return"), ESPN's player list names him; that list is
+    joined late, so this runs again after it. One the replay took away, or on a play a penalty wiped out, isn't counted.
+    One forced off a returner, by a kick's coverage or after an interception, is no havoc.
+    """
+    text = pl.col("text").fill_null("")
+    # a name from the text is no proof here: it can come from before the reversal
+    listed = pl.col("fumble_forced_player_name").is_not_null() & ~_names_forcer(text)
+    return play_df.with_columns(
+        forced_fumble=(_names_forcer(_standing_ruling(text)) | listed)
+        & pl.col("fumble_vec").fill_null(False)
+        & ~pl.col("penalty_no_play").fill_null(False)
+    ).with_columns(
+        havoc=pl.col("havoc")
+        | (
+            pl.col("forced_fumble")
+            & (pl.col("forced_fumble_team") == pl.col("def_pos_team")).fill_null(False)
+            & ~pl.col("kickoff_play").fill_null(False)
+        )
+    )
+
+
 def _play_text(text: pl.Expr) -> pl.Expr:
     """The words that say what the play was and gained: the ruling that stands, or all of them where it is not restated.
 
     ESPN cuts some long texts off ("... and the play was REVERSED. L.Bl", "... REVERSED. (Shotgun)"), so a restatement
-    counts only when it tells a play and ends as a sentence does.
+    counts only when it tells a play and ends as a sentence does. A pass's result is told before either ("pass
+    incomplete d", 3210280064601; "for 6 yards (C.Culliver). Pass 6, YAC 0", 3211250183275).
     """
     ruling = _standing_ruling(text).str.strip_chars()
     told = r"(?i)\bfor (?:no gain|-?\d+ y)|incomplete|intercepted|fumbles|sacked|spiked|punts|kicks|field goal|no play"
-    return pl.when(ruling.str.contains(told) & ruling.str.contains(r"[.)]$")).then(ruling).otherwise(text.fill_null(""))
+    whole = ruling.str.contains(told) & ruling.str.contains(r"[.)]$")
+    threw = ruling.str.contains(r"\bpass (?:incomplete\b|.* to .*\bfor (?:no gain|-?\d+ yards?)\b)")
+    return pl.when(whole | threw).then(ruling).otherwise(text.fill_null(""))
 
 
 def _from_the_throw(text: pl.Expr) -> pl.Expr:
@@ -2899,6 +3001,41 @@ def _end_clock_and_timeouts(plays: pl.DataFrame, opening_kicker: int | None) -> 
     )
 
 
+def _fill_midfield_spot(plays: pl.DataFrame) -> pl.DataFrame:
+    """Give a snap at the 50 its spot where ESPN sent 0 for it (2005).
+
+    Midfield is on neither team's side, so ESPN leaves out the text naming one ("CHI 44"). In 2005 it also sent 0 for
+    ``yardLine`` and ``yardsToEndzone``, on some 30 snaps in 20 games. Read as it stands, 0 is
+    the goal line for the away offense and, turned round, 100 for the home one, and an incompletion there cost 7.5
+    points of EPA (2509180262475). A snap at any other spot names its side.
+
+    A play from such a snap that gained nothing ends at the 50 too. Any other end at 0 is a score or a period's end.
+    """
+    if "start.possessionText" not in plays.columns:  # another feed adapted to this shape
+        return plays
+    at_midfield = (
+        pl.col("start.down").is_between(1, 4)
+        & (pl.col("start.distance") > 0)
+        & (pl.col("start.yardsToEndzone") == 0)
+        & (pl.col("start.yardLine") == 0)
+        & pl.col("start.possessionText").is_null()
+    ).fill_null(False)
+    stayed = (
+        at_midfield
+        & (pl.col("statYardage") == 0)
+        & pl.col("end.down").is_between(1, 4)
+        & (pl.col("end.yardsToEndzone") == 0)
+        & (pl.col("end.yardLine") == 0)
+        & ~pl.col("type.text").is_in(punt_vec)
+        & ~pl.col("scoringPlay").fill_null(False)
+    ).fill_null(False)
+    return plays.with_columns(
+        pl.when(there).then(50).otherwise(pl.col(f"{side}.{spot}")).alias(f"{side}.{spot}")
+        for side, there in (("start", at_midfield), ("end", stayed))
+        for spot in ("yardLine", "yardsToEndzone")
+    )
+
+
 def _punt_line_of_scrimmage(init: dict) -> pl.Expr:
     # a punt a penalty wiped out is one whatever ESPN typed it (4016718372494, its own 14 read as 14 from the goal)
     wiped_punt = pl.col("penalty_no_play") & pl.col("text").str.contains(r"(?i)\bpunts -?\d+ yards?")
@@ -3312,7 +3449,7 @@ def _credit_defenders_and_punts(play_df: pl.DataFrame) -> pl.DataFrame:
 def _credit_kick_returns(play_df: pl.DataFrame) -> pl.DataFrame:
     return (
         play_df.with_columns(
-            punt_block_player=pl.when((pl.col("type.text").str.contains(r"(?i)yd return of blocked punt")))
+            punt_block_player=pl.when(pl.col("type.text").str.contains(r"(?i)yd return of blocked punt"))
             .then(
                 pl.col("text")
                 .str.extract(r"(?i)(.+) yd return of blocked")
@@ -3714,7 +3851,10 @@ def _publish_player_names(play_df: pl.DataFrame) -> pl.DataFrame:
         ## Extract player names
         passer_player_name=pl.col("pass_player").str.strip_chars(),
         rusher_player_name=_aborted_snap_carrier().str.strip_chars(),
-        receiver_player_name=pl.col("receiver_player").str.strip_chars(),
+        # "Aborted. D.Brees FUMBLES at NO 23 ... pass incomplete left" (400874717109) leaves a club's code
+        receiver_player_name=pl.when(~pl.col("receiver_player").str.contains(r"^\s*[A-Z]{2,3}\s*$")).then(
+            pl.col("receiver_player").str.strip_chars()
+        ),
         sack_player_name=pl.col("sack_player1").str.strip_chars(),
         sack_player_name2=pl.col("sack_player2").str.strip_chars(),
         pass_breakup_player_name=pl.col("pass_breakup_player").str.strip_chars(),
@@ -3817,7 +3957,7 @@ def _nfl_team_penalized_box(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-class NFLPlayProcess(object):
+class NFLPlayProcess:
     """Process ESPN NFL play-by-play feeds into a tidy game-level dictionary.
 
     Wraps the ESPN ``summary`` endpoint (or a local JSON dump) and pipes the
@@ -3970,7 +4110,7 @@ class NFLPlayProcess(object):
             cache_buster = int(time.time() * 1000)
             # summary endpoint for pickcenter array
             summary_url = (
-                f"http://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={self.gameId}&{cache_buster}"
+                f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={self.gameId}&{cache_buster}"
             )
             summary = _download_json(download, summary_url, **kwargs)
         incoming_keys_expected = _NFL_SUMMARY_KEYS
@@ -4126,6 +4266,7 @@ class NFLPlayProcess(object):
         plays = _deduplicate_drive_plays(plays)
         pbp_txt["drives"] = _repair_drive_payload(pbp_txt["drives"], plays)
 
+        plays = _fill_midfield_spot(plays)
         plays = _resolve_possession(plays, init)
         opening_kicker = _opening_kicker(plays)
         plays = _timeout_counts(plays, init, pbp_txt["timeouts"])
@@ -4530,7 +4671,6 @@ class NFLPlayProcess(object):
                 | pl.col("_untyped_safety"),
                 # the ruling that stands: a fumble the replay reversed is no fumble (14 of 100 fumble texts, 2025-26)
                 fumble_vec=_standing_ruling(pl.col("text")).str.contains("(?i)fumble"),
-                forced_fumble=pl.when(pl.col("text").str.contains("(?i)forced by")).then(True).otherwise(False),
                 # --- Kicks----
                 kickoff_play=pl.col("type.text").is_in(kickoff_vec),
             )
@@ -4969,6 +5109,10 @@ class NFLPlayProcess(object):
             * Fix play types
         """
         # --------------------------------------------------
+        ruling = _play_text(pl.col("text"))
+        untold_pick = pl.col("type.text").is_in(["Pass Interception", "Interception Return"]) & ~pl.col(
+            "text"
+        ).str.contains(r"(?i)intercept|two-point")
         play_df = (
             play_df.with_columns(
                 # --- Fix Strip Sacks to Fumbles ----
@@ -5076,21 +5220,11 @@ class NFLPlayProcess(object):
                 .alias("type.text"),
             )
             .with_columns(
-                # ESPN uses zero for a missing snap spot (2509180262475).
-                # A zero-yard incompletion there cannot be a touchdown.
                 pl.when(
-                    (pl.col("type.text") == "Pass")
-                    & (pl.col("start.yardsToEndzone") == 0)
-                    & (pl.col("statYardage") == 0)
-                    & ~pl.col("scoringPlay")
-                    & ~pl.col("td_play")
-                    & pl.col("text").str.contains("(?i)pass incomplete")
-                )
-                .then(pl.lit("Pass Incompletion"))
-                .when(
                     (pl.col("pass") == True)
                     .and_(pl.col("type.text").is_in(["Pass Reception", "Pass Completion", "Pass"]))
                     .and_(pl.col("statYardage") == pl.col("start.yardsToEndzone"))
+                    .and_(pl.col("statYardage") > 0)  # ESPN leaves both at 0 on a play it lost (3209200290119)
                     .and_(pl.col("fumble_vec") == False)
                     .and_(pl.col("type.text").is_in(int_vec) == False),
                 )
@@ -5138,15 +5272,17 @@ class NFLPlayProcess(object):
             )
             .with_columns(
                 # -- Fix generic pass plays ----
+                # Replay turned 69 incompletions into catches and two catches into incompletions, 2005-13: the ruling
+                # that stands says which it was (2811130170131, 3110020063094)
                 ##-- first one looks for complete pass
-                pl.when((pl.col("type.text") == "Pass").and_(pl.col("text").str.contains("(?i)pass complete")))
+                pl.when((pl.col("type.text") == "Pass").and_(ruling.str.contains("(?i)pass complete")))
                 .then(pl.lit("Pass Completion"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
             )
             .with_columns(
                 ##-- second one looks for incomplete pass
-                pl.when((pl.col("type.text") == "Pass").and_(pl.col("text").str.contains("(?i)pass incomplete")))
+                pl.when((pl.col("type.text") == "Pass").and_(ruling.str.contains("(?i)pass incomplete")))
                 .then(pl.lit("Pass Incompletion"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
@@ -5178,7 +5314,13 @@ class NFLPlayProcess(object):
             )
             .with_columns(
                 # --- Moving non-Touchdown pass interceptions to one play_type: "Interception Return" -----
-                pl.when(pl.col("type.text").is_in(["Interception", "Pass Interception", "Pass Interception Return"]))
+                # ESPN's label is wrong on a handful of rows whose text tells an incompletion, or a sack and a lost
+                # fumble (3111060230188, 3312220122278).
+                pl.when(untold_pick & pl.col("text").str.contains(r"\bpass incomplete\b"))
+                .then(pl.lit("Pass Incompletion"))
+                .when(untold_pick & pl.col("text").str.contains(r"\bsacked\b.*\bRECOVERED by\b"))
+                .then(pl.lit("Fumble Recovery (Opponent)"))
+                .when(pl.col("type.text").is_in(["Interception", "Pass Interception", "Pass Interception Return"]))
                 .then(pl.lit("Interception Return"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
@@ -5656,8 +5798,8 @@ class NFLPlayProcess(object):
                 .then(True)
                 .when(
                     (pl.col("type.text") == "Pass")
-                    .and_(pl.col("text").str.contains(_NFL_PASS_TYPE_COMPLETE_RE))
-                    .and_(pl.col("text").str.contains(_NFL_PASS_TYPE_NOT_COMPLETE_RE) == False),
+                    .and_(ruling.str.contains(_NFL_PASS_TYPE_COMPLETE_RE))
+                    .and_(ruling.str.contains(_NFL_PASS_TYPE_NOT_COMPLETE_RE) == False),
                 )
                 .then(True)
                 .otherwise(False),
@@ -5961,7 +6103,8 @@ class NFLPlayProcess(object):
                 | pl.col("type.text").is_in(["Extra Point Good", "Extra Point Missed"])
                 | pl.col("text").str.contains(r"\([A-Za-z' .-]+ (?:Kick|PAT)(?: [A-Za-z]+)?\)")
                 | (pl.col("type.text").str.contains("Touchdown") & (pl.col("text") == "Extra Point Missed"))
-            ).fill_null(False),
+            ).fill_null(False)
+            & ~pl.col("penalty_no_play"),  # a kick a flag wiped out is kicked again (4017728830079)
             xp_made=(
                 pl.col("text").str.contains(r"(?i)extra point (?:by .{3,40}? is |is )?good\b")
                 | (
@@ -5970,7 +6113,8 @@ class NFLPlayProcess(object):
                 )
                 | pl.col("text").str.contains(r"\([A-Za-z' .-]+ Kick\)")
                 | pl.col("text").str.contains(r"(?i)\([A-Za-z' .-]+ PAT good\)")
-            ).fill_null(False),
+            ).fill_null(False)
+            & ~pl.col("penalty_no_play"),
             # ... and so is the two-point try: "TOUCHDOWN. TWO-POINT CONVERSION
             # ATTEMPT. C.Wentz pass to J.Jefferson is complete. ATTEMPT SUCCEEDS."
             two_point_attempt=pl.col("text").str.contains("TWO-POINT CONVERSION ATTEMPT").fill_null(False),
@@ -6082,8 +6226,9 @@ class NFLPlayProcess(object):
             .then(_catch_text.str.extract(r"(?i)for (\d+)").cast(pl.Int32))
             .when(
                 (pl.col("pass") == True).and_(
-                    # a failed two-point pass written after the touchdown is not this throw
-                    pl.col("text")
+                    # a failed two-point pass written after the touchdown is not this throw, and one replay made a
+                    # catch gained its yards (2912060290837, 40)
+                    _play_text(pl.col("text"))
                     .str.replace(r"(?s)TWO-POINT CONVERSION ATTEMPT.*$", "")
                     .str.contains(r"(?i)incomplete|(?i) sacked|(?i)intercepted|(?i)pass defensed"),
                 ),
@@ -6579,6 +6724,7 @@ class NFLPlayProcess(object):
                     .then(pl.col("rusher_player_name"))
                     .otherwise(pl.col("athlete_name")),
                 )
+            joined = _add_forced_fumbles(joined)
             self._participant_names_joined = True
             return joined
         except Exception as exc:
@@ -7278,12 +7424,10 @@ class NFLPlayProcess(object):
                 .then(True)
                 .when(pl.col("int") == True)
                 .then(True)
-                .when(pl.col("forced_fumble") == True)
-                .then(True)
                 .otherwise(False),
             )
         )
-        return play_df
+        return _add_forced_fumbles(play_df)
 
     def __add_spread_time(self, play_df: pl.DataFrame) -> pl.DataFrame:
         play_df = (
@@ -7646,7 +7790,7 @@ class NFLPlayProcess(object):
             EPA_pass=pl.when(pl.col("pass") == True).then(pl.col("EPA")).otherwise(None),
             EPA_explosive=pl.when((pl.col("pass") == True).and_(pl.col("EPA") >= 2.4))
             .then(True)
-            .when(((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8)))
+            .when((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8))
             .then(True)
             .otherwise(False),
         ).with_columns(
@@ -8318,9 +8462,11 @@ class NFLPlayProcess(object):
             _n2_type=_nxt(_nxt(_t)),
             _n2=_nxt(_nxt(pl.col("_i"))),
             _n2_psd=_nxt(_nxt(pl.col("pos_score_diff_start"))),
+            _scorer_receives=(_nxt(_nxt(pl.col("start.pos_team.id"))) == pl.col("end.pos_team.id")).fill_null(False),
         )
         # The scorer's lead before the try, read off the kickoff row the try hands to: the
-        # receiver's margin there is -(lead + the try's points). Some feeds count the kick on
+        # receiver's margin there is -(lead + the try's points), or lead + the try's points when the
+        # scorer itself receives (a try that ends the first half). Some feeds count the kick on
         # the touchdown row already, so end.pos_score_diff there can sit a point high; the
         # kickoff's margin is the one the try's wp_after is restated from.
         _realised = (
@@ -8334,7 +8480,13 @@ class NFLPlayProcess(object):
         )
         _bt = _bt.with_columns(
             _lead=pl.when(_realised.is_not_null() & pl.col("_n2_psd").is_not_null())
-            .then(-pl.col("_n2_psd").cast(pl.Float64) - _realised)
+            .then(
+                pl.when(pl.col("_scorer_receives"))
+                .then(pl.col("_n2_psd"))
+                .otherwise(-pl.col("_n2_psd"))
+                .cast(pl.Float64)
+                - _realised
+            )
             .otherwise(
                 pl.when(pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
                 .then(pl.col("end.pos_score_diff"))
@@ -8354,15 +8506,16 @@ class NFLPlayProcess(object):
                 (pl.col("scoringPlay") == True) | _is_td  # noqa: E712
             )
         ).fill_null(False)
-        _rows = _bt.filter(_before_try).select("_i", "_n1_type", "_n2", "_lead")
+        _rows = _bt.filter(_before_try).select("_i", "_n1_type", "_n2", "_lead", "_scorer_receives")
         if _rows.height:
             _kick = play_df[_rows["_n2"].to_list()]
             _two = _rows["_n1_type"].is_in(["Two-Point Conversion Good", "Two-Point Conversion Missed"]).to_numpy()
             _lead_arr = _rows["_lead"].cast(pl.Float64).to_numpy()
+            _receives = _rows["_scorer_receives"].to_numpy()
 
             def _board_at(k: float) -> np.ndarray:
-                # the receiver's touchback view with the scorer's lead plus k on the board
-                view = _kick.with_columns((-(pl.Series(_lead_arr) + k)).cast(pl.Float64).alias("_o_sd"))
+                # the receiver's touchback view with the scorer's lead plus k on the board, for the scorer
+                view = _kick.with_columns(pl.Series("_o_sd", np.where(_receives, 1.0, -1.0) * (_lead_arr + k)))
                 X = _espn_wp_features(
                     view,
                     receive_ko_col="start.pos_team_receives_2H_kickoff",
@@ -8377,7 +8530,8 @@ class NFLPlayProcess(object):
                     pos_timeouts_col="start.posTeamTimeouts",
                     def_timeouts_col="start.defPosTeamTimeouts",
                 )
-                return 1 - _wp_model.predict(DMatrix(X, feature_names=WP_SPREAD_FEATURES))
+                receiver = _wp_model.predict(DMatrix(X, feature_names=WP_SPREAD_FEATURES))
+                return np.where(_receives, receiver, 1 - receiver)
 
             w0, w1, w2 = _board_at(0.0), _board_at(1.0), _board_at(2.0)
             board = np.where(_two, 0.46 * w2 + 0.54 * w0, 0.92 * w1 + 0.08 * w0).astype(WP_end.dtype)
@@ -9011,6 +9165,7 @@ class NFLPlayProcess(object):
             ):
                 self.plays_json = (
                     self.plays_json.pipe(self.__add_downs_data)
+                    .pipe(_read_long_wording)
                     .pipe(self.__add_play_type_flags)
                     .pipe(self.__add_rush_pass_flags)
                     .pipe(self.__add_team_score_variables)
@@ -9028,6 +9183,7 @@ class NFLPlayProcess(object):
                     .pipe(self.__add_series_data)
                     .pipe(self.__add_spread_time)
                     .pipe(self.__add_description_features)
+                    .pipe(_restore_long_wording)
                     .pipe(self.__process_epa)
                     .pipe(self.__process_qb_epa)
                     .pipe(self.__process_wpa)
@@ -9173,6 +9329,7 @@ class NFLPlayProcess(object):
             ):
                 self.plays_json = (
                     self.plays_json.pipe(self.__add_downs_data)
+                    .pipe(_read_long_wording)
                     .pipe(self.__add_play_type_flags)
                     .pipe(self.__add_rush_pass_flags)
                     .pipe(self.__add_team_score_variables)
@@ -9191,6 +9348,7 @@ class NFLPlayProcess(object):
                     .pipe(self.__add_series_data)
                     .pipe(self.__add_spread_time)
                     .pipe(self.__add_description_features)
+                    .pipe(_restore_long_wording)
                     # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
                     .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                 )

@@ -73,7 +73,7 @@ def _words(name: pl.Expr) -> pl.Expr:
     words = (
         pl.when(name.str.contains(rf", ?{_SUFFIX}$"))
         .then(name)
-        .otherwise(name.str.replace(r"^([^,]+(?:, (?:Jr|Sr)\.?)?), ?([^,]+)$", "$2 $1"))
+        .otherwise(name.str.replace(r"^([^,]+(?:, (?:(?:Jr|Sr)\.?|II|III|IV))?), ?([^,]+)$", "$2 $1"))
         .str.normalize("NFKD")
         .str.replace_all(r"\p{M}", "")
         .str.to_lowercase()

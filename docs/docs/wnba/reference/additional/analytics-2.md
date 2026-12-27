@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Analytics: wnba_game–wnba_play"
 sidebar_label: "Analytics: wnba_game–wnba_play"
-sidebar_position: 10
+sidebar_position: 12
 description: "WNBA — additional Python functions — Analytics: wnba_game–wnba_play — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Analytics: wnba_game–wnba_play
@@ -474,7 +474,8 @@ worked. `fouls_per_game` and `fta_per_game` are both teams' totals from ESPN's t
 minutes, over the games' minutes including overtime; `home_win_pct` and
 `home_minus_away_fouls` (home fouls less away fouls, per game) leave out neutral-site
 games. Every rate has `<m>_n`, the games it is computed over. The release keys officials by
-ESPN's `official_id`.
+ESPN's `official_id`. ESPN gives many officials two or three ids, sometimes both on one game: a
+name counts as one official here, under the lowest of them. Match seasons on the name.
 
 **Parameters**
 

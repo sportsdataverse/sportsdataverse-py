@@ -271,6 +271,38 @@ def test_putback_detected_on_real_verified_play(frames):
     assert row["shot_value"][0] == 2
 
 
+def test_putback_needs_the_shooters_own_offensive_rebound(frames):
+    """A defensive rebound run back for a layup inside two seconds is no putback.
+
+    Read off the raw plays: 0022200001 row 211 and 0022100001 rows 282 and 343 each follow the shooter's
+    own DEFENSIVE rebound. They were flagged until this rule. Putback counts observed after it: 1, 6, 13.
+    """
+    breaks = {"0022200001": [211], "0022300001": [], "0022100001": [282, 343]}
+    observed = {}
+    for gid, enh in frames.items():
+        shots = build_play_context_shots(add_play_context(enh), enh)
+        assert not shots.filter(pl.col("order_index").is_in(breaks[gid]))["is_putback"].any(), gid
+        assert shots.filter(pl.col("is_putback") & ~pl.col("is_second_chance_shot")).height == 0, gid
+        observed[gid] = shots["is_putback"].sum()
+    assert observed == {"0022200001": 1, "0022300001": 6, "0022100001": 13}
+
+
+def test_second_chance_counts_a_team_offensive_rebound(frames):
+    """A shot after a TEAM offensive rebound (``team_id`` 0) is a second chance too, as in the possessions table.
+
+    Observed: 11, 15 and 23 second-chance attempts (8, 12 and 20 when only a player's rebound counted), every
+    one inside a possession the builder itself marks ``is_second_chance``.
+    """
+    observed = {}
+    for gid, enh in frames.items():
+        poss = add_play_context(enh)
+        second = build_play_context_shots(poss, enh).filter(pl.col("is_second_chance_shot"))
+        marked = poss.filter(pl.col("is_second_chance"))["possession_number"].to_list()
+        assert set(second["possession_number"]) <= set(marked), gid
+        observed[gid] = second.height
+    assert observed == {"0022200001": 11, "0022300001": 15, "0022100001": 23}
+
+
 def test_three_pointers_are_never_putbacks(frames):
     enh = frames["0022200001"]
     shots = build_play_context_shots(add_play_context(enh), enh)

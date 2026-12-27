@@ -23,10 +23,10 @@ columns:
 - description: ''
   name: league_id
   type: character
-- description: ''
+- description: "Season year, such as `2018`."
   name: season
   type: character
-- description: ''
+- description: "Part of the season, such as `regular`."
   name: season_type
   type: character
 - description: ''
@@ -35,7 +35,7 @@ columns:
 - description: ''
   name: sport
   type: character
-- description: ''
+- description: "Scheduled start of the draft, in milliseconds since 1970-01-01 UTC."
   name: start_time
   type: integer
 - description: ''

@@ -37,7 +37,7 @@ Yahoo shangrila persisted query `gamePropBets` -> one row per `games` entry
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_lang` | String | Language/locale tag attached to the entity's Yahoo alias (e.g., "en-US"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
-| `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
+| `alias_domain` | String | Site the Yahoo page belongs to, `https://sports.yahoo.com`. |
 | `away_team_team_id` | String | Yahoo composite team id of the away team (e.g., "ncaaf.t.29"). |
 | `away_team_primary_color` | String | Primary brand color of the away team, as a hex RGB string without the leading hash. |
 | `away_team_display_name` | String | Short name of the away team, such as `Chi Cubs`. |

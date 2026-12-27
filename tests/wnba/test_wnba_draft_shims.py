@@ -102,7 +102,7 @@ def synthetic_wnba_pipeline(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(mod, "wnba_aging_curve", lambda **kw: curve)
     monkeypatch.setattr(mod, "wnba_availability", lambda seasons, **kw: avail)
     art = {"rookie_fraction": 0.1, "residual": {"lottery": 2.0, "first_round": 0.5}}
-    monkeypatch.setattr(mod, "_load_residual_artifact", lambda: art)
+    monkeypatch.setattr(mod, "_load_projection_artifact", lambda: art)
 
 
 def test_wnba_rookie_projection_composes(synthetic_wnba_pipeline: None) -> None:

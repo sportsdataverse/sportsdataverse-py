@@ -1,4 +1,4 @@
-"""NBA cdn.nba.com liveData play-by-play and boxscore wrappers.
+"""NBA cdn.nba.com liveData play-by-play, boxscore, scoreboard and odds wrappers.
 
 ``cdn.nba.com``/``cdn.wnba.com`` serve the same static liveData JSON that powers
 NBA.com's live scoreboard: per-whistle referee ids (``officialId``, populated on
@@ -22,6 +22,8 @@ for the capture record.
 Port of hoopR's ``nba_live_pbp`` / ``nba_live_boxscore`` (R/nba_stats_pbp.R) --
 the WNBA twins in :mod:`sportsdataverse.wnba.wnba_live` share this module's parser
 and fetch helper, matching wehoop's ``wnba_live_pbp`` / ``wnba_live_boxscore``.
+``nba_live_scoreboard`` and ``nba_live_odds`` read the two league-wide files the
+CDN rewrites through the day: today's scoreboard and the betting lines.
 """
 
 from __future__ import annotations
@@ -46,15 +48,23 @@ __all__ = [
     "NBA_LIVE_PLAYERS_CORE_SCHEMA",
     "NBA_LIVE_TEAM_CORE_SCHEMA",
     "NBA_LIVE_GAME_CORE_SCHEMA",
+    "NBA_LIVE_SCOREBOARD_CORE_SCHEMA",
+    "NBA_LIVE_PERIODS_CORE_SCHEMA",
+    "NBA_LIVE_ODDS_CORE_SCHEMA",
     "parse_nba_live_pbp",
     "parse_nba_live_boxscore",
+    "parse_nba_live_scoreboard",
+    "parse_nba_live_odds",
     "nba_live_pbp",
     "nba_live_boxscore",
+    "nba_live_scoreboard",
+    "nba_live_odds",
 ]
 
 Transport = Callable[[str, dict, dict, Optional[str]], tuple]
 
 _CDN_HOSTS = {"nba": "cdn.nba.com", "wnba": "cdn.wnba.com"}
+_LEAGUE_IDS = {"nba": "00", "wnba": "10"}
 _ID_COL_RE = re.compile(r"(^(official_id|person_id|team_id)$)|(_person_id$)")
 
 # Statuses worth a retry -- throttle/5xx, mirroring nba_stats_runtime._get's
@@ -125,6 +135,106 @@ NBA_LIVE_GAME_CORE_SCHEMA = pl.Schema(
         "home_team_id": pl.Int64,
         "away_team_id": pl.Int64,
         "attendance": pl.Int64,
+    }
+)
+# Every scoreboard field is in the core schema: before tip-off, or out of season, most
+# of them are null in every row, and a column inferred from nulls alone has no usable type.
+NBA_LIVE_SCOREBOARD_CORE_SCHEMA = pl.Schema(
+    {
+        "game_id": pl.Utf8,
+        "game_date": pl.Utf8,
+        "game_code": pl.Utf8,
+        "game_status": pl.Int64,
+        "game_status_text": pl.Utf8,
+        "period": pl.Int64,
+        "game_clock": pl.Utf8,
+        "game_time_utc": pl.Utf8,
+        "game_et": pl.Utf8,
+        "regulation_periods": pl.Int64,
+        "if_necessary": pl.Boolean,
+        "series_game_number": pl.Utf8,
+        "game_label": pl.Utf8,
+        "game_sub_label": pl.Utf8,
+        "series_text": pl.Utf8,
+        "series_conference": pl.Utf8,
+        "po_round_desc": pl.Utf8,
+        "game_subtype": pl.Utf8,
+        "is_neutral": pl.Boolean,
+        "home_team_id": pl.Int64,
+        "home_team_name": pl.Utf8,
+        "home_team_city": pl.Utf8,
+        "home_team_tricode": pl.Utf8,
+        "home_wins": pl.Int64,
+        "home_losses": pl.Int64,
+        "home_score": pl.Int64,
+        "home_seed": pl.Int64,
+        "home_in_bonus": pl.Utf8,
+        "home_timeouts_remaining": pl.Int64,
+        "away_team_id": pl.Int64,
+        "away_team_name": pl.Utf8,
+        "away_team_city": pl.Utf8,
+        "away_team_tricode": pl.Utf8,
+        "away_wins": pl.Int64,
+        "away_losses": pl.Int64,
+        "away_score": pl.Int64,
+        "away_seed": pl.Int64,
+        "away_in_bonus": pl.Utf8,
+        "away_timeouts_remaining": pl.Int64,
+        "home_leader_person_id": pl.Int64,
+        "home_leader_name": pl.Utf8,
+        "home_leader_jersey_num": pl.Utf8,
+        "home_leader_position": pl.Utf8,
+        "home_leader_team_tricode": pl.Utf8,
+        "home_leader_player_slug": pl.Utf8,
+        "home_leader_points": pl.Int64,
+        "home_leader_rebounds": pl.Int64,
+        "home_leader_assists": pl.Int64,
+        "away_leader_person_id": pl.Int64,
+        "away_leader_name": pl.Utf8,
+        "away_leader_jersey_num": pl.Utf8,
+        "away_leader_position": pl.Utf8,
+        "away_leader_team_tricode": pl.Utf8,
+        "away_leader_player_slug": pl.Utf8,
+        "away_leader_points": pl.Int64,
+        "away_leader_rebounds": pl.Int64,
+        "away_leader_assists": pl.Int64,
+        "pb_odds_team": pl.Utf8,
+        "pb_odds_odds": pl.Float64,
+        "pb_odds_suspended": pl.Int64,
+    }
+)
+NBA_LIVE_PERIODS_CORE_SCHEMA = pl.Schema(
+    {
+        "game_id": pl.Utf8,
+        "team_id": pl.Int64,
+        "team_tricode": pl.Utf8,
+        "home_away": pl.Utf8,
+        "period": pl.Int64,
+        "period_type": pl.Utf8,
+        "score": pl.Int64,
+    }
+)
+NBA_LIVE_ODDS_CORE_SCHEMA = pl.Schema(
+    {
+        "game_id": pl.Utf8,
+        "home_team_id": pl.Int64,
+        "away_team_id": pl.Int64,
+        "sr_id": pl.Utf8,
+        "sr_match_id": pl.Int64,
+        "market_name": pl.Utf8,
+        "market_odds_type_id": pl.Int64,
+        "market_group_name": pl.Utf8,
+        "book_id": pl.Utf8,
+        "book_name": pl.Utf8,
+        "book_country_code": pl.Utf8,
+        "book_url": pl.Utf8,
+        "odds_field_id": pl.Int64,
+        "type": pl.Utf8,
+        "odds": pl.Float64,
+        "opening_odds": pl.Float64,
+        "odds_trend": pl.Utf8,
+        "spread": pl.Float64,
+        "opening_spread": pl.Float64,
     }
 )
 
@@ -234,8 +344,52 @@ def _fetch_live(
                 return 200, '{"game": {"actions": []}}'
             payload = _fetch_live("playbyplay", "0022500001", transport=fake)
     """
+    gid = _gid(game_id)
+    return _fetch_cdn(
+        f"{kind}/{kind}_{gid}.json",
+        f"liveData {kind}",
+        f" for game {gid}",
+        required=("game", dict),
+        league=league,
+        proxy=proxy,
+        transport=transport,
+    )
+
+
+def _fetch_cdn(
+    path: str,
+    what: str,
+    where: str = "",
+    *,
+    required: tuple[str, type],
+    league: str = "nba",
+    proxy: dict[str, str] | None = None,
+    transport: Transport | None = None,
+) -> dict[str, Any]:
+    """Fetch one file under ``static/json/liveData/`` with the retries and errors of :func:`_fetch_live`.
+
+    Args:
+        path: File path under ``static/json/liveData/``.
+        what: What the file is, for error messages (``"liveData boxscore"``).
+        where: Suffix naming the game, for error messages (``" for game 0022500001"``).
+        required: ``(key, type)`` every real answer carries at the top level; a 200
+            without it is an error envelope or a changed schema, never an empty answer.
+        league: ``"nba"`` or ``"wnba"``.
+        proxy: Optional proxy dict in the ``requests`` ``proxies=`` shape.
+        transport: Injectable transport, see :func:`_fetch_live`.
+
+    Returns:
+        The parsed JSON payload (dict).
+
+    Raises:
+        NoDataError: The file does not exist.
+        AssetFetchError: The fetch failed or the body lacks *required*.
+        ValueError: The host answered HTTP 400 / 422.
+    """
     host = _CDN_HOSTS[league]
-    url = f"https://{host}/static/json/liveData/{kind}/{kind}_{_gid(game_id)}.json"
+    url = f"https://{host}/static/json/liveData/{path}"
+    key, key_type = required
+    noun = "object" if key_type is dict else "list"
     _transport = transport or _curl_transport
     headers = _cdn_headers(league)
     proxy_url = (proxy or {}).get("https") or (proxy or {}).get("http")
@@ -261,13 +415,11 @@ def _fetch_live(
             if not is_last:
                 _sleep(backoff * (attempt + 1))
                 continue
-            raise AssetFetchError(
-                f"{host} liveData {kind} fetch failed (transport error) for game {_gid(game_id)}: {exc}"
-            ) from exc
+            raise AssetFetchError(f"{host} {what} fetch failed (transport error){where}: {exc}") from exc
 
         # 204/205 is "no content": nothing there, like a 404 (a liveData answer needs a `game`).
         if status in (204, 205, 404) or (status == 403 and "<Code>AccessDenied</Code>" in text[:500]):
-            raise NoDataError(f"{host} has no liveData {kind} for game {_gid(game_id)}")
+            raise NoDataError(f"{host} has no {what}{where}")
 
         payload = None
         if status == 200 and text:
@@ -275,32 +427,32 @@ def _fetch_live(
                 payload = _json.loads(text)
             except _json.JSONDecodeError:
                 payload = None
-        # Every liveData body carries a `game` object; a 200 without one is an error
+        # Every real body carries *required* (`game` for one game); a 200 without it is an error
         # envelope or a changed schema, never an empty game (checked for raw=True too).
-        if status == 200 and isinstance(payload, dict) and isinstance(payload.get("game"), dict):
+        if status == 200 and isinstance(payload, dict) and isinstance(payload.get(key), key_type):
             return payload
 
         # "fetch failed" marks a failed fetch: the live tests skip on it, never on drift.
-        where = f"fetch failed: {host} liveData {kind} for game {_gid(game_id)}"
+        label = f"fetch failed: {host} {what}{where}"
         if not 200 <= status < 300 and status not in _RETRYABLE_STATUSES:
-            _check_status(url, status, text, label=where)  # 400/422 ValueError, else AssetFetchError
+            _check_status(url, status, text, label=label)  # 400/422 ValueError, else AssetFetchError
 
-        # Retryable: a throttle/5xx status, or a 200 without the liveData `game`
-        # object (H2) -- both a transient failure mode, never silently treated as "no
+        # Retryable: a throttle/5xx status, or a 200 without
+        # *required* (H2) -- both a transient failure mode, never silently treated as "no
         # data" the way an unguarded `dict(json.loads(blank_or_bad_text))` would.
         if not is_last:
             _sleep(backoff * (attempt + 1))
             continue
         if status == 200:
             raise AssetFetchError(
-                f"{host} liveData {kind} returned a 200 whose body is not a liveData JSON "
-                f"object (no `game` object) for game {_gid(game_id)} after exhausting the retry budget"
+                f"{host} {what} returned a 200 whose body is not a liveData JSON "
+                f"object (no `{key}` {noun}){where} after exhausting the retry budget"
             )
-        _check_status(url, status, text, label=f"{where} (retry budget exhausted)")
+        _check_status(url, status, text, label=f"{label} (retry budget exhausted)")
 
     # Unreachable under normal env values (retries >= 0 guarantees at least one
     # iteration); kept as a defensive fallback + satisfies mypy's return-path check.
-    raise AssetFetchError(f"{host} liveData {kind} fetch failed for game {_gid(game_id)}")
+    raise AssetFetchError(f"{host} {what} fetch failed{where}")
 
 
 def _stringify(v: Any) -> Any:
@@ -351,6 +503,18 @@ def _normalize(records: list[dict[str, Any]]) -> pl.DataFrame:
         return _flatten([_stringify(r) for r in records])
 
 
+def _core_cast(name: str, have: pl.DataType, want: pl.DataType) -> pl.Expr:
+    """Cast one core column to its declared dtype; a value that does not fit is null."""
+    if want == pl.Int64:
+        return _int_id(name, have)  # a plain cast truncates a fractional float (4.5 -> 4)
+    col = pl.col(name)
+    if want == pl.Boolean and have == pl.Utf8:
+        # polars has no String -> Boolean cast, not even with strict=False. _stringify writes "True" / "False".
+        text = col.str.to_lowercase()
+        return pl.when(text == "true").then(True).when(text == "false").then(False).otherwise(None).alias(name)
+    return col.cast(want, strict=False)
+
+
 def _ensure_core_schema(df: pl.DataFrame, schema: pl.Schema) -> pl.DataFrame:
     """Guarantee every column of *schema* is present with the right dtype (Ruling R4).
 
@@ -382,9 +546,8 @@ def _ensure_core_schema(df: pl.DataFrame, schema: pl.Schema) -> pl.DataFrame:
     """
     if df.height == 0:
         return pl.DataFrame(schema=schema)
-    # Int64 columns go through _int_id: a plain cast truncates a fractional float (4.5 -> 4).
     exprs = [
-        (_int_id(name, df.schema[name]) if dtype == pl.Int64 else pl.col(name).cast(dtype, strict=False))
+        _core_cast(name, df.schema[name], dtype)
         if name in df.columns and not df.schema[name].is_nested()
         else pl.lit(None, dtype=dtype).alias(name)
         for name, dtype in schema.items()
@@ -551,6 +714,147 @@ def parse_nba_live_boxscore(payload: dict[str, Any], *, return_as_pandas: bool =
     return {k: (_as_pandas(v) if return_as_pandas else v) for k, v in out.items()}
 
 
+def _prefixed(obj: dict[str, Any], prefix: str) -> dict[str, Any]:
+    """*obj*'s scalar fields, each named ``<prefix>_<snake_key>``."""
+    return {f"{prefix}_{underscore(k)}": v for k, v in obj.items() if not isinstance(v, (dict, list))}
+
+
+def parse_nba_live_scoreboard(payload: dict[str, Any], *, return_as_pandas: bool = False) -> dict[str, Any]:
+    """Parse a cdn.nba.com/cdn.wnba.com ``todaysScoreboard`` payload into two tidy frames.
+
+    ``games`` has one row per game with both teams, each side's leading player and
+    the feed's own pregame odds slot side by side (``home_*`` / ``away_*``).
+    ``periods`` is the line score: one row per game, team and period, overtime
+    included.
+
+    Args:
+        payload: The JSON payload (dict) from
+            ``liveData/scoreboard/todaysScoreboard_{league_id}.json``.
+        return_as_pandas: If True, return pandas DataFrames instead of polars.
+
+    Returns:
+        A dict with two keys, ``"games"`` and ``"periods"``. Both always carry their
+        core columns (:data:`NBA_LIVE_SCOREBOARD_CORE_SCHEMA`,
+        :data:`NBA_LIVE_PERIODS_CORE_SCHEMA`) at the declared dtypes, on a day with
+        no games too, when both have zero rows. A field the league adds later is
+        passed through, snake-cased.
+
+    Raises:
+        This function does not raise. An empty or malformed payload produces
+        zero-row frames; a cell of the wrong type becomes null.
+
+    Example:
+        Parse a saved scoreboard::
+
+            import json
+            from sportsdataverse.nba.nba_live import parse_nba_live_scoreboard
+            with open("todaysScoreboard_00.json") as f:
+                board = parse_nba_live_scoreboard(json.load(f))
+            print(board["games"].select("home_team_tricode", "home_score", "away_score"))
+
+        See Also:
+            * `hoopR`_ -- R package for NBA data access and visualization
+
+            .. _hoopR: https://hoopR.sportsdataverse.org
+    """
+    board = _as_dict(_as_dict(payload).get("scoreboard"))
+    games: list[dict[str, Any]] = []
+    periods: list[dict[str, Any]] = []
+    for g in _records(board.get("games")):
+        gid = _l2m_gid(g.get("gameId") or None)
+        row = {
+            "game_id": gid,
+            "game_date": board.get("gameDate"),
+            **{underscore(k): v for k, v in g.items() if k != "gameId" and not isinstance(v, (dict, list))},
+        }
+        leaders = _as_dict(g.get("gameLeaders"))
+        for side in ("home", "away"):
+            team = _as_dict(g.get(f"{side}Team"))
+            row.update(_prefixed(team, side))
+            periods.extend(
+                {
+                    "game_id": gid,
+                    "team_id": team.get("teamId"),
+                    "team_tricode": team.get("teamTricode"),
+                    "home_away": side,
+                    **{underscore(k): v for k, v in p.items()},
+                }
+                for p in _records(team.get("periods"))
+            )
+        for side in ("home", "away"):
+            row.update(_prefixed(_as_dict(leaders.get(f"{side}Leaders")), f"{side}_leader"))
+        row.update(_prefixed(_as_dict(g.get("pbOdds")), "pb_odds"))
+        games.append(row)
+    out = {
+        "games": _in_schema_order(games, NBA_LIVE_SCOREBOARD_CORE_SCHEMA),
+        "periods": _in_schema_order(periods, NBA_LIVE_PERIODS_CORE_SCHEMA),
+    }
+    return {k: (_as_pandas(v) if return_as_pandas else v) for k, v in out.items()}
+
+
+def _in_schema_order(records: list[dict[str, Any]], schema: pl.Schema) -> pl.DataFrame:
+    """*records* as a frame: the core columns first and in order, then whatever else the feed carries."""
+    df = _ensure_core_schema(_normalize(records), schema)
+    return df.select([*schema.names(), *(c for c in df.columns if c not in schema)])
+
+
+def parse_nba_live_odds(payload: dict[str, Any], *, return_as_pandas: bool = False) -> Any:
+    """Parse the cdn.nba.com ``odds_todaysGames`` payload into one tidy frame.
+
+    The feed nests games, markets, sportsbooks and outcomes; this returns one row
+    per outcome, so a moneyline from one book is two rows (home and away). A book can be
+    listed once per country, so ``book_country_code`` is part of the row's key.
+
+    Args:
+        payload: The JSON payload (dict) from ``liveData/odds/odds_todaysGames.json``.
+        return_as_pandas: If True, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame with one row per game, market, book, book country and outcome, carrying
+        :data:`NBA_LIVE_ODDS_CORE_SCHEMA`'s columns at their declared dtypes, a
+        zero-row frame included. ``odds`` and ``opening_odds`` are decimal prices;
+        ``spread`` and ``opening_spread`` are filled on the ``spread`` market only.
+        A field the feed adds later to an outcome is passed through, snake-cased.
+
+    Raises:
+        This function does not raise. An empty or malformed payload produces a
+        zero-row frame; a cell of the wrong type becomes null.
+
+    Example:
+        Best home moneyline per game::
+
+            import json
+            import polars as pl
+            from sportsdataverse.nba.nba_live import parse_nba_live_odds
+            with open("odds_todaysGames.json") as f:
+                odds = parse_nba_live_odds(json.load(f))
+            home = odds.filter((pl.col("market_name") == "2way") & (pl.col("type") == "home"))
+            print(home.group_by("game_id").agg(pl.col("odds").max()))
+
+        See Also:
+            * `hoopR`_ -- R package for NBA data access and visualization
+
+            .. _hoopR: https://hoopR.sportsdataverse.org
+    """
+    rows: list[dict[str, Any]] = []
+    for g in _records(_as_dict(payload).get("games")):
+        game = {underscore(k): v for k, v in g.items() if not isinstance(v, (dict, list))}
+        game["game_id"] = _l2m_gid(g.get("gameId") or None)
+        for m in _records(g.get("markets")):
+            for b in _records(m.get("books")):
+                rows.extend(
+                    {
+                        **game,
+                        **_prefixed(m, "market"),
+                        **_prefixed(b, "book"),
+                        **{underscore(k): v for k, v in o.items()},
+                    }
+                    for o in _records(b.get("outcomes"))
+                )
+    df = _in_schema_order(rows, NBA_LIVE_ODDS_CORE_SCHEMA)
+    return _as_pandas(df) if return_as_pandas else df
+
+
 def nba_live_pbp(
     game_id: str | int,
     *,
@@ -681,3 +985,117 @@ def nba_live_boxscore(
     """
     payload = _fetch_live("boxscore", game_id, league="nba", proxy=proxy)
     return payload if raw else parse_nba_live_boxscore(payload, return_as_pandas=return_as_pandas)
+
+
+def _fetch_scoreboard(league: str, *, proxy: dict[str, str] | None = None) -> dict[str, Any]:
+    """Fetch today's scoreboard file of *league* (``"nba"`` or ``"wnba"``)."""
+    return _fetch_cdn(
+        f"scoreboard/todaysScoreboard_{_LEAGUE_IDS[league]}.json",
+        "liveData scoreboard",
+        required=("scoreboard", dict),
+        league=league,
+        proxy=proxy,
+    )
+
+
+def nba_live_scoreboard(
+    *,
+    raw: bool = False,
+    return_as_pandas: bool = False,
+    proxy: dict[str, str] | None = None,
+) -> Any:
+    """Fetch and parse today's NBA scoreboard from cdn.nba.com.
+
+    Retrieves ``https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json``
+    and parses it via :func:`parse_nba_live_scoreboard`. The file holds one day only,
+    named by ``game_date``; the league moves it to the next day in the morning,
+    Eastern time, so late at night it still shows the evening's games. For another
+    date use ``nba_stats_scoreboardv3``.
+
+    Args:
+        raw: If True, return the raw JSON payload (dict) instead of parsed DataFrames.
+        return_as_pandas: If True, return pandas DataFrames instead of polars.
+        proxy: Optional proxy dict passed through to the HTTP layer.
+
+    Returns:
+        If ``raw=True``, the raw JSON dict. Otherwise a dict of two DataFrames:
+        ``games`` (one row per game: status, clock, both teams with record and
+        score, each side's leading player) and ``periods`` (one row per game, team
+        and period). A day with no games gives zero-row frames with every core
+        column.
+
+    Raises:
+        NoDataError: The CDN has no scoreboard file.
+        AssetFetchError: The fetch failed (network error, rate limit, or a
+            bot-check block), or the 200 body is not a JSON object carrying the
+            ``scoreboard`` object -- checked with ``raw=True`` too.
+        ImportError: curl_cffi is not installed -- required for the live
+            transport (``pip install curl_cffi`` / ``sportsdataverse[all]``).
+
+    Example:
+        Today's scores::
+
+            from sportsdataverse.nba.nba_live import nba_live_scoreboard
+            board = nba_live_scoreboard()
+            print(board["games"].select("game_status_text", "away_team_tricode", "away_score",
+                                        "home_team_tricode", "home_score"))
+
+        See Also:
+            * `hoopR`_ -- R package for NBA data access and visualization
+
+            .. _hoopR: https://hoopR.sportsdataverse.org
+    """
+    payload = _fetch_scoreboard("nba", proxy=proxy)
+    return payload if raw else parse_nba_live_scoreboard(payload, return_as_pandas=return_as_pandas)
+
+
+def nba_live_odds(
+    *,
+    raw: bool = False,
+    return_as_pandas: bool = False,
+    proxy: dict[str, str] | None = None,
+) -> Any:
+    """Fetch and parse the NBA betting lines file from cdn.nba.com.
+
+    Retrieves ``https://cdn.nba.com/static/json/liveData/odds/odds_todaysGames.json``
+    and parses it via :func:`parse_nba_live_odds`. Despite the file's name it is
+    not one day's games: earlier and finished games can remain and later ones can be
+    listed, so join ``game_id`` to :func:`nba_live_scoreboard` for a game's date and
+    status. The league publishes no such file for the WNBA.
+
+    Args:
+        raw: If True, return the raw JSON payload (dict) instead of a DataFrame.
+        return_as_pandas: If True, return a pandas DataFrame instead of polars.
+        proxy: Optional proxy dict passed through to the HTTP layer.
+
+    Returns:
+        If ``raw=True``, the raw JSON dict. Otherwise a DataFrame with one row per
+        game, market (``2way`` moneyline or ``spread``), sportsbook, sportsbook country and outcome, with
+        the current and the opening price in decimal odds.
+
+    Raises:
+        NoDataError: The CDN has no odds file.
+        AssetFetchError: The fetch failed (network error, rate limit, or a
+            bot-check block), or the 200 body is not a JSON object carrying the
+            ``games`` list -- checked with ``raw=True`` too.
+        ImportError: curl_cffi is not installed -- required for the live
+            transport (``pip install curl_cffi`` / ``sportsdataverse[all]``).
+
+    Example:
+        Spreads by sportsbook::
+
+            import polars as pl
+            from sportsdataverse.nba.nba_live import nba_live_odds
+            odds = nba_live_odds()
+            print(odds.filter(pl.col("market_name") == "spread")
+                      .select("game_id", "book_name", "type", "spread", "odds"))
+
+        See Also:
+            * `hoopR`_ -- R package for NBA data access and visualization
+
+            .. _hoopR: https://hoopR.sportsdataverse.org
+    """
+    payload = _fetch_cdn(
+        "odds/odds_todaysGames.json", "liveData odds", required=("games", list), league="nba", proxy=proxy
+    )
+    return payload if raw else parse_nba_live_odds(payload, return_as_pandas=return_as_pandas)

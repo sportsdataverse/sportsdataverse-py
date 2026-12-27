@@ -1,2 +1,3 @@
-- **MLB:** the `load_mlb_pitches` docs say which old games carry made-up pitches, as MLB.com sends them: nearly
-  all of about 1,090 games and parts of about 210 more, all 1988-1999. No data changed. (#1887)
+- **MLB:** `load_mlb_pitches` has a new last column, `is_placeholder`, in all 39 seasons from December 24, 2026. It
+  marks pitches that look made up in MLB's own feed: 142,311 pitches in 1,353 games, all 1988-1999. Leave them out of
+  pitch counts. No other value changed. (#1887, #1933)

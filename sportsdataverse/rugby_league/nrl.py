@@ -81,6 +81,7 @@ def nrl_schedule(
     Notes:
         * Runtime only: each call sends one GET for the data behind an nrl.com page. The routes are undocumented, so sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
         * Match functions take ``match_path`` from ``nrl_schedule``, not a number. ``champion_data_*`` has more NRL player statistics per match under other ids.
+        * Match events: from 2013 each event has its time. Before 2013 NRL.com gives no event times and names a player once per kind of event, so tries and conversions come up short: count them from ``tries`` and ``conversions`` (penalty goals included) of ``nrl_match_player_stats``. In 1998-2006 the site's own scores and player statistics often disagree.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -143,6 +144,7 @@ def nrl_ladder(
     Notes:
         * Runtime only: each call sends one GET for the data behind an nrl.com page. The routes are undocumented, so sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
         * Match functions take ``match_path`` from ``nrl_schedule``, not a number. ``champion_data_*`` has more NRL player statistics per match under other ids.
+        * Match events: from 2013 each event has its time. Before 2013 NRL.com gives no event times and names a player once per kind of event, so tries and conversions come up short: count them from ``tries`` and ``conversions`` (penalty goals included) of ``nrl_match_player_stats``. In 1998-2006 the site's own scores and player statistics often disagree.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -202,6 +204,7 @@ def nrl_match_lineups(
     Notes:
         * Runtime only: each call sends one GET for the data behind an nrl.com page. The routes are undocumented, so sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
         * Match functions take ``match_path`` from ``nrl_schedule``, not a number. ``champion_data_*`` has more NRL player statistics per match under other ids.
+        * Match events: from 2013 each event has its time. Before 2013 NRL.com gives no event times and names a player once per kind of event, so tries and conversions come up short: count them from ``tries`` and ``conversions`` (penalty goals included) of ``nrl_match_player_stats``. In 1998-2006 the site's own scores and player statistics often disagree.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -258,6 +261,7 @@ def nrl_match_timeline(
     Notes:
         * Runtime only: each call sends one GET for the data behind an nrl.com page. The routes are undocumented, so sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
         * Match functions take ``match_path`` from ``nrl_schedule``, not a number. ``champion_data_*`` has more NRL player statistics per match under other ids.
+        * Match events: from 2013 each event has its time. Before 2013 NRL.com gives no event times and names a player once per kind of event, so tries and conversions come up short: count them from ``tries`` and ``conversions`` (penalty goals included) of ``nrl_match_player_stats``. In 1998-2006 the site's own scores and player statistics often disagree.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -314,6 +318,7 @@ def nrl_match_team_stats(
     Notes:
         * Runtime only: each call sends one GET for the data behind an nrl.com page. The routes are undocumented, so sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
         * Match functions take ``match_path`` from ``nrl_schedule``, not a number. ``champion_data_*`` has more NRL player statistics per match under other ids.
+        * Match events: from 2013 each event has its time. Before 2013 NRL.com gives no event times and names a player once per kind of event, so tries and conversions come up short: count them from ``tries`` and ``conversions`` (penalty goals included) of ``nrl_match_player_stats``. In 1998-2006 the site's own scores and player statistics often disagree.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -370,6 +375,7 @@ def nrl_match_player_stats(
     Notes:
         * Runtime only: each call sends one GET for the data behind an nrl.com page. The routes are undocumented, so sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
         * Match functions take ``match_path`` from ``nrl_schedule``, not a number. ``champion_data_*`` has more NRL player statistics per match under other ids.
+        * Match events: from 2013 each event has its time. Before 2013 NRL.com gives no event times and names a player once per kind of event, so tries and conversions come up short: count them from ``tries`` and ``conversions`` (penalty goals included) of ``nrl_match_player_stats``. In 1998-2006 the site's own scores and player statistics often disagree.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -428,6 +434,7 @@ def nrl_season_leaders(
     Notes:
         * Runtime only: each call sends one GET for the data behind an nrl.com page. The routes are undocumented, so sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
         * Match functions take ``match_path`` from ``nrl_schedule``, not a number. ``champion_data_*`` has more NRL player statistics per match under other ids.
+        * Match events: from 2013 each event has its time. Before 2013 NRL.com gives no event times and names a player once per kind of event, so tries and conversions come up short: count them from ``tries`` and ``conversions`` (penalty goals included) of ``nrl_match_player_stats``. In 1998-2006 the site's own scores and player statistics often disagree.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -489,6 +496,7 @@ def nrl_players(
     Notes:
         * Runtime only: each call sends one GET for the data behind an nrl.com page. The routes are undocumented, so sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.
         * Match functions take ``match_path`` from ``nrl_schedule``, not a number. ``champion_data_*`` has more NRL player statistics per match under other ids.
+        * Match events: from 2013 each event has its time. Before 2013 NRL.com gives no event times and names a player once per kind of event, so tries and conversions come up short: count them from ``tries`` and ``conversions`` (penalty goals included) of ``nrl_match_player_stats``. In 1998-2006 the site's own scores and player statistics often disagree.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {

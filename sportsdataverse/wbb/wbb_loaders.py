@@ -48,6 +48,10 @@ __all__ = [
     "load_ncaa_wbb_team_rosters",
     "load_ncaa_wbb_team_ids",
     "load_ncaa_wbb_possessions",
+    "load_ncaa_wbb_blended_rating",
+    "load_ncaa_wbb_linescore",
+    "load_ncaa_wbb_officials",
+    "load_ncaa_wbb_team_stats",
     "load_ncaa_wbb_lineups",
     "load_ncaa_wbb_matchup_stints",
     "load_ncaa_wbb_metric_curves",
@@ -59,6 +63,12 @@ __all__ = [
     "load_wbb_team_group_seasons",
     "load_wbb_team_aliases",
     "load_wbb_player_aliases",
+    "load_wbb_ncaa_tournament_games",
+    "load_wbb_official_seasons",
+    "load_wbb_game_team_splits",
+    "load_wbb_game_player_splits",
+    "load_wbb_coaches",
+    "load_wbb_event_odds",
 ]
 
 
@@ -128,6 +138,8 @@ def load_wbb_pbp(seasons, return_as_pandas: bool = False):
         |game_half                       |Int32                                                  |
         |lag_qtr                         |Int32                                                  |
         |lead_qtr                        |Int32                                                  |
+        |lag_game_half                   |String                                                 |
+        |lead_game_half                  |String                                                 |
         |lag_half                        |Int32                                                  |
         |lead_half                       |Int32                                                  |
         |start_quarter_seconds_remaining |Int32                                                  |
@@ -150,6 +162,111 @@ def load_wbb_pbp(seasons, return_as_pandas: bool = False):
         |score_source                    |String                                                 |
         |pregame_home_prob               |Float64                                                |
         |home_win_prob                   |Float64                                                |
+        |order_index                     |Int64                                                  |
+        |order_repair                    |String                                                 |
+        |order_source                    |String                                                 |
+        |shooter_player_id               |Int32                                                  |
+        |shooter_player_name             |String                                                 |
+        |assist_player_id                |Int32                                                  |
+        |assist_player_name              |String                                                 |
+        |block_player_id                 |Int32                                                  |
+        |block_player_name               |String                                                 |
+        |steal_player_id                 |Int32                                                  |
+        |steal_player_name               |String                                                 |
+        |turnover_player_id              |Int32                                                  |
+        |turnover_player_name            |String                                                 |
+        |foul_player_id                  |Int32                                                  |
+        |foul_player_name                |String                                                 |
+        |rebound_player_id               |Int32                                                  |
+        |rebound_player_name             |String                                                 |
+        |sub_in_player_id                |Int32                                                  |
+        |sub_in_player_name              |String                                                 |
+        |sub_out_player_id               |Int32                                                  |
+        |sub_out_player_name             |String                                                 |
+        |jump_ball_winner_player_id      |Int32                                                  |
+        |jump_ball_winner_player_name    |String                                                 |
+        |jump_ball_loser_player_id       |Int32                                                  |
+        |jump_ball_loser_player_name     |String                                                 |
+        |jump_ball_recoverer_player_id   |Int32                                                  |
+        |jump_ball_recoverer_player_name |String                                                 |
+        |shot_distance                   |Float64                                                |
+        |is_field_goal                   |Boolean                                                |
+        |is_made_shot                    |Boolean                                                |
+        |is_missed_shot                  |Boolean                                                |
+        |is_free_throw                   |Boolean                                                |
+        |is_rebound                      |Boolean                                                |
+        |is_turnover                     |Boolean                                                |
+        |is_foul                         |Boolean                                                |
+        |is_substitution                 |Boolean                                                |
+        |is_jump_ball                    |Boolean                                                |
+        |is_timeout                      |Boolean                                                |
+        |is_steal                        |Boolean                                                |
+        |is_block                        |Boolean                                                |
+        |shot_family                     |String                                                 |
+        |is_driving                      |Boolean                                                |
+        |is_pullup                       |Boolean                                                |
+        |is_step_back                    |Boolean                                                |
+        |is_floater                      |Boolean                                                |
+        |is_turnaround                   |Boolean                                                |
+        |is_fadeaway                     |Boolean                                                |
+        |is_running                      |Boolean                                                |
+        |is_cutting                      |Boolean                                                |
+        |is_alley_oop                    |Boolean                                                |
+        |is_putback_type                 |Boolean                                                |
+        |is_tip                          |Boolean                                                |
+        |is_bank                         |Boolean                                                |
+        |is_reverse                      |Boolean                                                |
+        |is_finger_roll                  |Boolean                                                |
+        |is_assisted                     |Boolean                                                |
+        |is_blocked                      |Boolean                                                |
+        |ft_number                       |Int32                                                  |
+        |ft_attempts                     |Int32                                                  |
+        |ft_kind                         |String                                                 |
+        |foul_class                      |String                                                 |
+        |is_shooting_foul                |Boolean                                                |
+        |is_offensive_foul               |Boolean                                                |
+        |is_flagrant                     |Boolean                                                |
+        |is_technical                    |Boolean                                                |
+        |is_take_foul                    |Boolean                                                |
+        |is_looseball_foul               |Boolean                                                |
+        |turnover_type_std               |String                                                 |
+        |is_live_ball_turnover           |Boolean                                                |
+        |is_team_turnover                |Boolean                                                |
+        |violation_type                  |String                                                 |
+        |timeout_type                    |String                                                 |
+        |challenge_outcome               |String                                                 |
+        |is_ref_review                   |Boolean                                                |
+        |challenge_timeout_retained      |Boolean                                                |
+        |is_offensive_rebound            |Boolean                                                |
+        |is_deadball_rebound             |Boolean                                                |
+        |is_team_play                    |Boolean                                                |
+        |possession_start_type           |String                                                 |
+        |is_ato                          |Boolean                                                |
+        |seconds_into_possession         |Float64                                                |
+        |is_putback                      |Boolean                                                |
+        |is_and_one                      |Boolean                                                |
+        |ft_trip_id                      |Int32                                                  |
+        |ft_trip_kind                    |String                                                 |
+        |is_end_period_heave             |Boolean                                                |
+        |is_clutch                       |Boolean                                                |
+        |team_fouls_period               |Int32                                                  |
+        |in_penalty                      |Boolean                                                |
+        |is_foul_to_give                 |Boolean                                                |
+        |is_intentional_foul             |Boolean                                                |
+        |two_for_one                     |String                                                 |
+        |is_transition                   |Boolean                                                |
+        |is_garbage_time                 |Boolean                                                |
+        |media_id                        |Int32                                                  |
+        |possession_number               |Int64                                                  |
+        |offense_team_id                 |Int32                                                  |
+        |chance_number                   |Int64                                                  |
+        |is_second_chance_possession     |Boolean                                                |
+        |is_second_chance_play           |Boolean                                                |
+        |sc_play_pts                     |Int64                                                  |
+        |wp_pace_prior                   |Boolean                                                |
+
+    Note:
+        ESPN left some baskets and free throws out of its feed, so the plays can stop short of the final score: in 5 (2015), 6 (2021) and 9 (2023) of 40 sampled games. Through 2013 the published possession_number counts fouls as possessions, about 24% to 40% too many, until those files are next rebuilt. In 2025, 10,398 free throws have no shooter_player_id; athlete_id_1 names the shooter on nearly all of them. The 2025 file also has media_id, empty but for 19 plays.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -332,6 +449,17 @@ def load_wbb_player_boxscore(seasons, return_as_pandas: bool = False):
         |opponent_team_color               |String                                                 |
         |opponent_team_alternate_color     |String                                                 |
         |opponent_team_score               |Int32                                                  |
+        |sc_fga                            |Int64                                                  |
+        |sc_fgm                            |Int64                                                  |
+        |sc_fg3a                           |Int64                                                  |
+        |sc_fg3m                           |Int64                                                  |
+        |sc_fta                            |Int64                                                  |
+        |sc_ftm                            |Int64                                                  |
+        |sc_fg_pts                         |Int64                                                  |
+        |sc_ft_pts                         |Int64                                                  |
+        |sc_pts                            |Int64                                                  |
+        |sc_ast                            |Int64                                                  |
+        |sc_fg_pct                         |Float64                                                |
 
     Note:
         From 2004 through 2013 ESPN's own feed lists starters only: five rows for almost every team-game, so bench players are missing and a team's players do not add up to its team box. minutes is null or 0 on every one of those rows. Full rosters start in 2014. Leave those seasons out of a player model, or treat them as starters only.
@@ -457,6 +585,8 @@ def load_wbb_schedule(seasons, return_as_pandas: bool = False):
         |game_id                   |Int32                                                  |
         |season                    |Int32                                                  |
         |season_type               |Int32                                                  |
+        |home_logo_dark            |String                                                 |
+        |away_logo_dark            |String                                                 |
         |status_type_alt_detail    |String                                                 |
         |tournament_id             |Int32                                                  |
         |groups_id                 |Int32                                                  |
@@ -552,6 +682,7 @@ def load_wbb_team_boxscore(seasons, return_as_pandas: bool = False):
         |field_goal_pct                    |Float64                                                |
         |field_goals_made                  |Int32                                                  |
         |field_goals_attempted             |Int32                                                  |
+        |flagrant_fouls                    |Int32                                                  |
         |fouls                             |Int32                                                  |
         |free_throw_pct                    |Float64                                                |
         |free_throws_made                  |Int32                                                  |
@@ -582,6 +713,35 @@ def load_wbb_team_boxscore(seasons, return_as_pandas: bool = False):
         |opponent_team_alternate_color     |String                                                 |
         |opponent_team_logo                |String                                                 |
         |opponent_team_score               |Int32                                                  |
+        |sc_poss                           |Int64                                                  |
+        |sc_fga                            |Int64                                                  |
+        |sc_fgm                            |Int64                                                  |
+        |sc_fg3a                           |Int64                                                  |
+        |sc_fg3m                           |Int64                                                  |
+        |sc_fta                            |Int64                                                  |
+        |sc_ftm                            |Int64                                                  |
+        |sc_fg_pts                         |Int64                                                  |
+        |sc_ft_pts                         |Int64                                                  |
+        |sc_pts                            |Int64                                                  |
+        |sc_ast                            |Int64                                                  |
+        |sc_pts_unattributed               |Int64                                                  |
+        |sc_fg_pct                         |Float64                                                |
+        |sc_fg3_pct                        |Float64                                                |
+        |sc_ft_pct                         |Float64                                                |
+        |sc_ppp                            |Float64                                                |
+        |opp_sc_poss                       |Int64                                                  |
+        |opp_sc_fga                        |Int64                                                  |
+        |opp_sc_fgm                        |Int64                                                  |
+        |opp_sc_fg3a                       |Int64                                                  |
+        |opp_sc_fg3m                       |Int64                                                  |
+        |opp_sc_fta                        |Int64                                                  |
+        |opp_sc_ftm                        |Int64                                                  |
+        |opp_sc_fg_pts                     |Int64                                                  |
+        |opp_sc_ft_pts                     |Int64                                                  |
+        |opp_sc_pts                        |Int64                                                  |
+        |opp_sc_ast                        |Int64                                                  |
+        |opp_sc_fg_pct                     |Float64                                                |
+        |opp_sc_ppp                        |Float64                                                |
         |lead_changes                      |String                                                 |
         |lead_percentage                   |String                                                 |
 
@@ -1056,6 +1216,7 @@ def load_wbb_player_season_stats(seasons, return_as_pandas: bool = False):
         |stat_description              |String  |
         |display_value                 |String  |
         |value                         |Float64 |
+        |stat_source                   |String  |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.
@@ -1681,19 +1842,22 @@ def load_ncaa_wbb_rapm(seasons, return_as_pandas: bool = False):
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name  |type    |
-        |:---------|:-------|
-        |season    |Int32   |
-        |player_id |String  |
-        |person_id |String  |
-        |player    |String  |
-        |team      |String  |
-        |orapm     |Float64 |
-        |drapm     |Float64 |
-        |rapm_net  |Float64 |
-        |off_poss  |Int64   |
-        |def_poss  |Int64   |
-        |estimand  |String  |
+        |col_name    |type    |
+        |:-----------|:-------|
+        |season      |Int32   |
+        |player_id   |String  |
+        |person_id   |String  |
+        |player      |String  |
+        |team        |String  |
+        |orapm       |Float64 |
+        |drapm       |Float64 |
+        |rapm_net    |Float64 |
+        |off_poss    |Int64   |
+        |def_poss    |Int64   |
+        |estimand    |String  |
+        |orapm_se    |Float64 |
+        |drapm_se    |Float64 |
+        |rapm_net_se |Float64 |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2011.
@@ -1738,95 +1902,161 @@ def load_ncaa_wbb_pbp(seasons, return_as_pandas: bool = False):
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name                |type    |
-        |:-----------------------|:-------|
-        |game_date               |String  |
-        |home                    |String  |
-        |away                    |String  |
-        |period                  |Int64   |
-        |clock                   |String  |
-        |game_time               |String  |
-        |game_seconds            |Int64   |
-        |home_score              |Int64   |
-        |away_score              |Int64   |
-        |event_team              |String  |
-        |event_description       |String  |
-        |player_1                |String  |
-        |player_2                |String  |
-        |event_type              |String  |
-        |event_result            |String  |
-        |shot_value              |Int64   |
-        |event_length            |Int64   |
-        |poss_num                |Int64   |
-        |poss_team               |String  |
-        |poss_length             |Int64   |
-        |is_transition           |Boolean |
-        |home_1                  |String  |
-        |home_2                  |String  |
-        |home_3                  |String  |
-        |home_4                  |String  |
-        |home_5                  |String  |
-        |away_1                  |String  |
-        |away_2                  |String  |
-        |away_3                  |String  |
-        |away_4                  |String  |
-        |away_5                  |String  |
-        |status                  |String  |
-        |is_garbage_time         |Boolean |
-        |sub_deviate             |Int64   |
-        |contest_id              |String  |
-        |home_ncaa_team_id       |String  |
-        |home_espn_team_id       |Int32   |
-        |away_ncaa_team_id       |String  |
-        |away_espn_team_id       |Int32   |
-        |event_team_ncaa_team_id |String  |
-        |event_team_espn_team_id |Int32   |
-        |poss_team_ncaa_team_id  |String  |
-        |poss_team_espn_team_id  |Int32   |
-        |player_1_id             |String  |
-        |player_1_clean_name     |String  |
-        |player_2_id             |String  |
-        |player_2_clean_name     |String  |
-        |home_1_player_id        |String  |
-        |home_1_clean_name       |String  |
-        |home_2_player_id        |String  |
-        |home_2_clean_name       |String  |
-        |home_3_player_id        |String  |
-        |home_3_clean_name       |String  |
-        |home_4_player_id        |String  |
-        |home_4_clean_name       |String  |
-        |home_5_player_id        |String  |
-        |home_5_clean_name       |String  |
-        |away_1_player_id        |String  |
-        |away_1_clean_name       |String  |
-        |away_2_player_id        |String  |
-        |away_2_clean_name       |String  |
-        |away_3_player_id        |String  |
-        |away_3_clean_name       |String  |
-        |away_4_player_id        |String  |
-        |away_4_clean_name       |String  |
-        |away_5_player_id        |String  |
-        |away_5_clean_name       |String  |
-        |espn_game_id            |Int32   |
-        |is_fastbreak            |Boolean |
-        |is_from_turnover        |Boolean |
-        |is_paint                |Boolean |
-        |is_second_chance        |Boolean |
-        |assist_player           |String  |
-        |ft_number               |Int64   |
-        |ft_attempts             |Int64   |
-        |foul_class              |String  |
-        |is_shooting_foul        |Boolean |
-        |is_looseball_foul       |Boolean |
-        |is_one_and_one          |Boolean |
-        |is_flagrant             |Boolean |
-        |foul_tech_class         |String  |
-        |ft_awarded              |Int64   |
-        |turnover_type           |String  |
-        |is_team_turnover        |Boolean |
-        |timeout_type            |String  |
-        |challenge_outcome       |String  |
-        |season                  |Int64   |
+        |col_name                   |type    |
+        |:--------------------------|:-------|
+        |game_date                  |String  |
+        |home                       |String  |
+        |away                       |String  |
+        |period                     |Int64   |
+        |clock                      |String  |
+        |game_time                  |String  |
+        |game_seconds               |Int64   |
+        |home_score                 |Int64   |
+        |away_score                 |Int64   |
+        |event_team                 |String  |
+        |event_description          |String  |
+        |player_1                   |String  |
+        |player_2                   |String  |
+        |event_type                 |String  |
+        |event_result               |String  |
+        |shot_value                 |Int64   |
+        |event_length               |Int64   |
+        |poss_num                   |Int64   |
+        |poss_team                  |String  |
+        |poss_length                |Int64   |
+        |is_transition              |Boolean |
+        |home_1                     |String  |
+        |home_2                     |String  |
+        |home_3                     |String  |
+        |home_4                     |String  |
+        |home_5                     |String  |
+        |away_1                     |String  |
+        |away_2                     |String  |
+        |away_3                     |String  |
+        |away_4                     |String  |
+        |away_5                     |String  |
+        |status                     |String  |
+        |is_garbage_time            |Boolean |
+        |sub_deviate                |Int64   |
+        |points_in_paint            |Int64   |
+        |from_turnover              |Int64   |
+        |second_chance              |Int64   |
+        |fast_break                 |Int64   |
+        |in_penalty                 |Int8    |
+        |foul_subtype               |String  |
+        |foul_descriptor            |String  |
+        |turnover_subtype           |String  |
+        |free_throws_awarded        |Int64   |
+        |game_play_number           |Int64   |
+        |order_repair               |String  |
+        |home_running_score         |Int64   |
+        |away_running_score         |Int64   |
+        |score_source               |String  |
+        |home_score_rebuilt         |Int64   |
+        |away_score_rebuilt         |Int64   |
+        |score_rebuilt_flag         |Boolean |
+        |contest_id                 |String  |
+        |home_ncaa_team_id          |String  |
+        |home_espn_team_id          |Int32   |
+        |away_ncaa_team_id          |String  |
+        |away_espn_team_id          |Int32   |
+        |event_team_ncaa_team_id    |String  |
+        |event_team_espn_team_id    |Int32   |
+        |poss_team_ncaa_team_id     |String  |
+        |poss_team_espn_team_id     |Int32   |
+        |player_1_id                |String  |
+        |player_1_clean_name        |String  |
+        |player_2_id                |String  |
+        |player_2_clean_name        |String  |
+        |home_1_player_id           |String  |
+        |home_1_clean_name          |String  |
+        |home_2_player_id           |String  |
+        |home_2_clean_name          |String  |
+        |home_3_player_id           |String  |
+        |home_3_clean_name          |String  |
+        |home_4_player_id           |String  |
+        |home_4_clean_name          |String  |
+        |home_5_player_id           |String  |
+        |home_5_clean_name          |String  |
+        |away_1_player_id           |String  |
+        |away_1_clean_name          |String  |
+        |away_2_player_id           |String  |
+        |away_2_clean_name          |String  |
+        |away_3_player_id           |String  |
+        |away_3_clean_name          |String  |
+        |away_4_player_id           |String  |
+        |away_4_clean_name          |String  |
+        |away_5_player_id           |String  |
+        |away_5_clean_name          |String  |
+        |espn_game_id               |Int32   |
+        |is_field_goal              |Boolean |
+        |is_made_shot               |Boolean |
+        |is_missed_shot             |Boolean |
+        |is_free_throw              |Boolean |
+        |is_rebound                 |Boolean |
+        |is_turnover                |Boolean |
+        |is_foul                    |Boolean |
+        |is_substitution            |Boolean |
+        |is_jump_ball               |Boolean |
+        |is_timeout                 |Boolean |
+        |is_steal                   |Boolean |
+        |is_block                   |Boolean |
+        |shot_family                |String  |
+        |is_driving                 |Boolean |
+        |is_pullup                  |Boolean |
+        |is_step_back               |Boolean |
+        |is_floater                 |Boolean |
+        |is_turnaround              |Boolean |
+        |is_fadeaway                |Boolean |
+        |is_running                 |Boolean |
+        |is_cutting                 |Boolean |
+        |is_alley_oop               |Boolean |
+        |is_putback_type            |Boolean |
+        |is_tip                     |Boolean |
+        |is_bank                    |Boolean |
+        |is_reverse                 |Boolean |
+        |is_finger_roll             |Boolean |
+        |is_assisted                |Boolean |
+        |is_blocked                 |Boolean |
+        |ft_number                  |Int64   |
+        |ft_attempts                |Int64   |
+        |ft_kind                    |String  |
+        |foul_class                 |String  |
+        |is_shooting_foul           |Boolean |
+        |is_offensive_foul          |Boolean |
+        |is_looseball_foul          |Boolean |
+        |turnover_type_std          |String  |
+        |is_live_ball_turnover      |Boolean |
+        |is_one_and_one             |Boolean |
+        |is_flagrant                |Boolean |
+        |is_technical               |Boolean |
+        |is_take_foul               |Boolean |
+        |foul_tech_class            |String  |
+        |possession_start_type      |String  |
+        |is_ato                     |Boolean |
+        |seconds_into_possession    |Float64 |
+        |is_putback                 |Boolean |
+        |is_and_one                 |Boolean |
+        |ft_trip_id                 |Int32   |
+        |ft_trip_kind               |String  |
+        |is_end_period_heave        |Boolean |
+        |is_clutch                  |Boolean |
+        |team_fouls_period          |Int32   |
+        |is_foul_to_give            |Boolean |
+        |is_intentional_foul        |Boolean |
+        |is_team_turnover           |Boolean |
+        |violation_type             |String  |
+        |timeout_type               |String  |
+        |challenge_outcome          |String  |
+        |is_ref_review              |Boolean |
+        |challenge_timeout_retained |Boolean |
+        |is_offensive_rebound       |Boolean |
+        |is_deadball_rebound        |Boolean |
+        |is_team_play               |Boolean |
+        |season                     |Int64   |
+
+    Note:
+        stats.ncaa.org did not number free throws ("1 of 2") before 2018-19: none are numbered through 2018, about 29% in 2019 and 57% to 65% since. In the 2010 file event_type holds the whole sentence on most rows and poss_num is wrong, because it was built by an older parser; leave that season out until it is rebuilt. Older files being rebuilt one season at a time still lack the newer columns and name five of them is_fastbreak, is_from_turnover, is_paint, is_second_chance and ft_awarded instead of fast_break, from_turnover, points_in_paint, second_chance and free_throws_awarded.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.
@@ -2499,6 +2729,268 @@ def load_ncaa_wbb_possessions(seasons, return_as_pandas: bool = False):
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_game_id", "home_espn_team_id", "away_espn_team_id", "poss_team_espn_team_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_wbb_blended_rating(seasons, return_as_pandas: bool = False):
+    """Load ncaa_wbb_blended_rating (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_blended_rating
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2013).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name    |type    |
+        |:-----------|:-------|
+        |season      |Int32   |
+        |person_id   |String  |
+        |player_id   |String  |
+        |player      |String  |
+        |team_id     |String  |
+        |team        |String  |
+        |class       |String  |
+        |position    |String  |
+        |minutes     |Float64 |
+        |off_poss    |Int64   |
+        |def_poss    |Int64   |
+        |has_rating  |Boolean |
+        |offense     |Float64 |
+        |defense     |Float64 |
+        |rating      |Float64 |
+        |low_80      |Float64 |
+        |high_80     |Float64 |
+        |team_rating |Float64 |
+
+    Note:
+        One blended rating for every women's college basketball player by season: points per 100 possessions against an average Division I player, from the box score and on-court results together, for offense, defense and both (higher is better in all three). One row per person per season, with or without a rating: has_rating is true from 1,000 possessions. person_id follows a player from season to season, with about 2 in 100 links missed; player_id and team_id are stats.ncaa.org ids, kept as text, and new every season. load_ncaa_wbb_rapm is a different rating that reads on-court results only, so don't rank the two together. Season is the ending year, so 2026 is 2025-26. The 2027 file is a snapshot of games through December 23, 2026 and is not updated daily.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2013.
+
+    Example:
+        Quick start::
+
+            load_ncaa_wbb_blended_rating(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2013:
+            raise SeasonNotFoundError("season cannot be less than 2013")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_blended_rating/ncaa_wbb_blended_rating_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_ncaa_wbb_blended_rating: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_wbb_blended_rating")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_wbb_linescore(seasons, return_as_pandas: bool = False):
+    """Load ncaa_wbb_linescore (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_linescore
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type   |
+        |:-----------------|:------|
+        |contest_id        |String |
+        |team              |String |
+        |home_away         |String |
+        |period            |String |
+        |points            |Int64  |
+        |final             |Int64  |
+        |game_date         |String |
+        |venue             |String |
+        |attendance        |Int64  |
+        |team_ncaa_team_id |String |
+        |team_espn_team_id |Int32  |
+        |espn_game_id      |Int32  |
+        |season            |Int64  |
+
+    Note:
+        Points by period from the stats.ncaa.org box score of each women's college basketball game: one row per game, team and period. final, game_date, venue and attendance repeat on every row of the game, so take one row per team before adding them up. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_ncaa_wbb_linescore(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_linescore/ncaa_wbb_linescore_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_ncaa_wbb_linescore: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_wbb_linescore")
+    )
+    # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
+    # shots) ships them as, so a join on them is schema-equal; a String key raises.
+    out = _cast_ids_int32(out, ["team_espn_team_id", "espn_game_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_wbb_officials(seasons, return_as_pandas: bool = False):
+    """Load ncaa_wbb_officials (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_officials
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name     |type   |
+        |:------------|:------|
+        |contest_id   |String |
+        |role         |String |
+        |official     |String |
+        |espn_game_id |Int32  |
+        |season       |Int64  |
+
+    Note:
+        The officials who worked each women's college basketball game, from the stats.ncaa.org officials page: one row per game and official. load_wbb_officials reads ESPN's list, which goes back further and has ESPN's own official ids. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_ncaa_wbb_officials(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_officials/ncaa_wbb_officials_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_ncaa_wbb_officials: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_wbb_officials")
+    )
+    # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
+    # shots) ships them as, so a join on them is schema-equal; a String key raises.
+    out = _cast_ids_int32(out, ["espn_game_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_wbb_team_stats(seasons, return_as_pandas: bool = False):
+    """Load ncaa_wbb_team_stats (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_wbb_team_stats
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type   |
+        |:----------------------|:------|
+        |contest_id             |String |
+        |stat                   |String |
+        |period                 |String |
+        |away_team              |String |
+        |away_value             |String |
+        |home_team              |String |
+        |home_value             |String |
+        |away_team_ncaa_team_id |String |
+        |away_team_espn_team_id |Int32  |
+        |home_team_ncaa_team_id |String |
+        |home_team_espn_team_id |Int32  |
+        |espn_game_id           |Int32  |
+        |season                 |Int64  |
+
+    Note:
+        Team statistics from the stats.ncaa.org team stats page of each women's college basketball game: one row per game, statistic and period, with both teams' values as text. The period "total" is the whole game, so filter period before adding up. Games parsed before December 26, 2026 carry their overtime rows with the overtime label ("1stOT") in stat and "total" in period, so the stat name is missing there: drop rows whose stat ends in OT until the file is rebuilt. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_wbb_team_box.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_ncaa_wbb_team_stats(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_wbb_team_stats/ncaa_wbb_team_stats_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_ncaa_wbb_team_stats: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_wbb_team_stats")
+    )
+    # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
+    # shots) ships them as, so a join on them is schema-equal; a String key raises.
+    out = _cast_ids_int32(out, ["away_team_espn_team_id", "home_team_espn_team_id", "espn_game_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3186,4 +3678,490 @@ def load_wbb_player_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wbb_player_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wbb_player_aliases")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wbb_ncaa_tournament_games(return_as_pandas: bool = False):
+    """Load ncaa_tournament_games (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_tournament_games
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name     |type    |
+        |:------------|:-------|
+        |season       |Int64   |
+        |teams_left   |Int64   |
+        |winner_id    |Int64   |
+        |winner       |String  |
+        |winner_seed  |Int64   |
+        |loser_id     |Int64   |
+        |loser        |String  |
+        |loser_seed   |Int64   |
+        |winner_score |Int64   |
+        |loser_score  |Int64   |
+        |source       |String  |
+        |region       |String  |
+        |region_order |Int64   |
+        |bracket_slot |Int64   |
+        |overtimes    |Int64   |
+        |no_contest   |Boolean |
+        |game_id      |Int64   |
+
+    Note:
+        One season-less file: one row per NCAA tournament game from the first full round on, with teams, seeds, scores and the place in the bracket. The First Four and earlier play-in games are left out. 1982 to 2026; 2020 was not played. The field grew from 32 teams (1982) to 40 (1986), 48 (1989) and 64 (1994), so earlier seasons hold fewer games: 31, 39 and 47 against 63. The 1983 opening round is left out too.
+
+    Example:
+        Quick start::
+
+            load_wbb_ncaa_tournament_games()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_tournament_games/wbb_ncaa_tournament_games.parquet"
+    )
+    if df is None:
+        cli_warn("load_wbb_ncaa_tournament_games: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_wbb_ncaa_tournament_games")
+    out = _cast_ids_int64(out, ["winner_id", "loser_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wbb_official_seasons(seasons, return_as_pandas: bool = False):
+    """Load espn_womens_college_basketball_official_seasons (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_official_seasons
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2020).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                |type    |
+        |:-----------------------|:-------|
+        |season                  |Int64   |
+        |official_id             |Int64   |
+        |official_name           |String  |
+        |games                   |Int64   |
+        |fouls_per_game          |Float64 |
+        |fouls_per_game_n        |Int64   |
+        |fta_per_game            |Float64 |
+        |fta_per_game_n          |Int64   |
+        |pace                    |Float64 |
+        |pace_n                  |Int64   |
+        |home_win_pct            |Float64 |
+        |home_win_pct_n          |Int64   |
+        |home_minus_away_fouls   |Float64 |
+        |home_minus_away_fouls_n |Int64   |
+
+    Note:
+        One row per official and women's college season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.wbb.wbb_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. official_id is ESPN's; a few officials have two ids, so match seasons on official_name. Seasons before 2020 are not published: ESPN names the officials of too few games. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2020.
+
+    Example:
+        Quick start::
+
+            load_wbb_official_seasons(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2020:
+            raise SeasonNotFoundError("season cannot be less than 2020")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_womens_college_basketball_official_seasons/official_seasons_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wbb_official_seasons: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wbb_official_seasons")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wbb_game_team_splits(seasons, return_as_pandas: bool = False):
+    """Load espn_womens_college_basketball_game_team_splits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_game_team_splits
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2012).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type    |
+        |:----------------------|:-------|
+        |game_id                |Int32   |
+        |season                 |Int32   |
+        |team_id                |Int32   |
+        |points                 |Int64   |
+        |possessions            |Int64   |
+        |ppp                    |Float64 |
+        |non_possession_points  |Int64   |
+        |avg_possession_seconds |Float64 |
+        |transition_poss        |Int64   |
+        |transition_pts         |Int64   |
+        |transition_ppp         |Float64 |
+        |half_court_poss        |Int64   |
+        |half_court_pts         |Int64   |
+        |half_court_ppp         |Float64 |
+        |second_chance_poss     |Int64   |
+        |second_chance_pts      |Int64   |
+        |second_chance_ppp      |Float64 |
+        |first_chance_poss      |Int64   |
+        |first_chance_pts       |Int64   |
+        |first_chance_ppp       |Float64 |
+        |tov                    |Int64   |
+        |live_tov               |Int64   |
+        |dead_tov               |Int64   |
+        |tov_pct                |Float64 |
+        |pts_off_live_tov       |Int64   |
+        |pts_off_dead_tov       |Int64   |
+        |fga                    |Int64   |
+        |fgm                    |Int64   |
+        |rim_fga                |Int64   |
+        |rim_fgm                |Int64   |
+        |rim_fg_pct             |Float64 |
+        |mid_fga                |Int64   |
+        |mid_fgm                |Int64   |
+        |mid_fg_pct             |Float64 |
+        |fg2_unlocated_fga      |Int64   |
+        |fg2_unlocated_fgm      |Int64   |
+        |fg2_unlocated_fg_pct   |Float64 |
+        |fg3_fga                |Int64   |
+        |fg3_fgm                |Int64   |
+        |fg3_fg_pct             |Float64 |
+        |corner3_fga            |Int64   |
+        |corner3_fgm            |Int64   |
+        |corner3_fg_pct         |Float64 |
+        |above_break3_fga       |Int64   |
+        |above_break3_fgm       |Int64   |
+        |above_break3_fg_pct    |Float64 |
+        |fg3_unlocated_fga      |Int64   |
+        |fg3_unlocated_fgm      |Int64   |
+        |fg3_unlocated_fg_pct   |Float64 |
+        |layup_dunk_fga         |Int64   |
+        |layup_dunk_fgm         |Int64   |
+        |layup_dunk_fg_pct      |Float64 |
+        |rim_rate               |Float64 |
+        |fg3a_rate              |Float64 |
+        |avg_fg2_distance       |Float64 |
+        |assisted_fgm           |Int64   |
+        |assisted_share         |Float64 |
+        |fta                    |Int64   |
+        |ftm                    |Int64   |
+        |ft_rate                |Float64 |
+        |bench_points           |Int64   |
+        |largest_lead           |Int64   |
+        |max_run                |Int64   |
+        |sc_poss                |Int64   |
+        |sc_fga                 |Int64   |
+        |sc_fgm                 |Int64   |
+        |sc_fg3a                |Int64   |
+        |sc_fg3m                |Int64   |
+        |sc_fta                 |Int64   |
+        |sc_ftm                 |Int64   |
+        |sc_fg_pts              |Int64   |
+        |sc_ft_pts              |Int64   |
+        |sc_pts                 |Int64   |
+        |sc_ast                 |Int64   |
+        |sc_pts_unattributed    |Int64   |
+        |sc_fg_pct              |Float64 |
+        |sc_fg3_pct             |Float64 |
+        |sc_ft_pct              |Float64 |
+        |sc_ppp                 |Float64 |
+        |opp_sc_poss            |Int64   |
+        |opp_sc_fga             |Int64   |
+        |opp_sc_fgm             |Int64   |
+        |opp_sc_fg3a            |Int64   |
+        |opp_sc_fg3m            |Int64   |
+        |opp_sc_fta             |Int64   |
+        |opp_sc_ftm             |Int64   |
+        |opp_sc_fg_pts          |Int64   |
+        |opp_sc_ft_pts          |Int64   |
+        |opp_sc_pts             |Int64   |
+        |opp_sc_ast             |Int64   |
+        |opp_sc_fg_pct          |Float64 |
+        |opp_sc_ppp             |Float64 |
+
+    Note:
+        One row per team and women's college game, built from ESPN's play-by-play by sportsdataverse.nba.team_game_splits: transition and half court, second chances, points off turnovers, shot zones and scoring runs. A game ESPN has no plays for has no row, and seasons before 2012 are not published because their plays miss too much of the scoring. 2015 is left out too, for the same reason, and before 2020 ESPN has plays for under a third of the games. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2012.
+
+    Example:
+        Quick start::
+
+            load_wbb_game_team_splits(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2012:
+            raise SeasonNotFoundError("season cannot be less than 2012")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_womens_college_basketball_game_team_splits/game_team_splits_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wbb_game_team_splits: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wbb_game_team_splits")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wbb_game_player_splits(seasons, return_as_pandas: bool = False):
+    """Load espn_womens_college_basketball_game_player_splits (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_game_player_splits
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2012).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name           |type    |
+        |:------------------|:-------|
+        |game_id            |Int32   |
+        |season             |Int32   |
+        |athlete_id         |Int32   |
+        |team_id            |Int32   |
+        |minutes            |Float64 |
+        |est_possessions    |Float64 |
+        |points             |Int64   |
+        |fga                |Int64   |
+        |fgm                |Int64   |
+        |assisted_fgm       |Int64   |
+        |assisted_share     |Float64 |
+        |rim_fga            |Int64   |
+        |rim_fgm            |Int64   |
+        |rim_assisted_fgm   |Int64   |
+        |rim_assisted_share |Float64 |
+        |fg3a               |Int64   |
+        |fg3m               |Int64   |
+        |fg3_assisted_fgm   |Int64   |
+        |fg3_assisted_share |Float64 |
+        |assists            |Int64   |
+        |rebounds           |Int64   |
+        |tov                |Int64   |
+        |live_tov           |Int64   |
+        |pts_per100         |Float64 |
+        |ast_per100         |Float64 |
+        |reb_per100         |Float64 |
+        |tov_per100         |Float64 |
+        |sc_fga             |Int64   |
+        |sc_fgm             |Int64   |
+        |sc_fg3a            |Int64   |
+        |sc_fg3m            |Int64   |
+        |sc_fta             |Int64   |
+        |sc_ftm             |Int64   |
+        |sc_fg_pts          |Int64   |
+        |sc_ft_pts          |Int64   |
+        |sc_pts             |Int64   |
+        |sc_ast             |Int64   |
+        |sc_fg_pct          |Float64 |
+
+    Note:
+        One row per player and women's college game, built from ESPN's play-by-play by sportsdataverse.nba.player_game_splits: shots by zone, how many were assisted, second-chance and transition scoring, and rates per 100 possessions. A game without plays or without a box score has no row, and seasons before 2012 are not published because their plays miss too much of the scoring. 2015 is left out too, for the same reason, and before 2020 ESPN has plays for under a third of the games. Season is the ending year, so 2026 is 2025-26.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2012.
+
+    Example:
+        Quick start::
+
+            load_wbb_game_player_splits(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2012:
+            raise SeasonNotFoundError("season cannot be less than 2012")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_womens_college_basketball_game_player_splits/game_player_splits_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wbb_game_player_splits: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wbb_game_player_splits")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wbb_coaches(seasons, return_as_pandas: bool = False):
+    """Load espn_wbb_coaches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wbb_coaches
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |as_of_date |Date   |
+        |league     |String |
+        |season     |Int64  |
+        |coach_id   |Int64  |
+        |first_name |String |
+        |last_name  |String |
+        |team_id    |Int64  |
+        |experience |Int64  |
+
+    Note:
+        ESPN's women's college basketball head coaches as captured daily: one row per (snapshot day, coach), about 380 a day. A school can have more than one row on a day, and ESPN repeats a coach now and then, so count teams on team_id. Published from the December 21, 2026 snapshot on. Snapshots are only added to; ESPN serves no history. season is the END year like the other WBB loaders, so 2027 is the 2026-27 season and the first one published.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_wbb_coaches(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wbb_coaches/coaches_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wbb_coaches: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wbb_coaches")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wbb_event_odds(seasons, return_as_pandas: bool = False):
+    """Load espn_wbb_event_odds (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wbb_event_odds
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type                                      |
+        |:----------------------|:-----------------------------------------|
+        |as_of_date             |Date                                      |
+        |league                 |String                                    |
+        |event_id               |Int64                                     |
+        |event_date             |Datetime(time_unit='us', time_zone='UTC') |
+        |status_state           |String                                    |
+        |provider_id            |Int64                                     |
+        |provider_name          |String                                    |
+        |details                |String                                    |
+        |spread                 |Float64                                   |
+        |over_under             |Float64                                   |
+        |home_team_id           |Int64                                     |
+        |away_team_id           |Int64                                     |
+        |home_favorite          |Boolean                                   |
+        |away_favorite          |Boolean                                   |
+        |home_moneyline_open    |Int64                                     |
+        |home_moneyline_close   |Int64                                     |
+        |away_moneyline_open    |Int64                                     |
+        |away_moneyline_close   |Int64                                     |
+        |home_spread_open       |Float64                                   |
+        |home_spread_close      |Float64                                   |
+        |home_spread_odds_open  |Int64                                     |
+        |home_spread_odds_close |Int64                                     |
+        |away_spread_odds_open  |Int64                                     |
+        |away_spread_odds_close |Int64                                     |
+        |total_open             |Float64                                   |
+        |total_close            |Float64                                   |
+        |over_odds_open         |Int64                                     |
+        |over_odds_close        |Int64                                     |
+        |under_odds_open        |Int64                                     |
+        |under_odds_close       |Int64                                     |
+
+    Note:
+        ESPN's women's college basketball pregame betting lines as captured daily: one row per (snapshot day, game, sportsbook) with the moneyline, spread and total, each as opened and as it stood at the snapshot. Every line so far is DraftKings'. A game still to be played repeats on every as_of_date. Only 11 games are published so far, all on December 16. Snapshots start on December 16, 2026 and are only added to: ESPN serves no history. seasons is the END year, so 2027 is the 2026-27 season and the first one published; the file has no season column.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_wbb_event_odds(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wbb_event_odds/event_odds_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wbb_event_odds: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wbb_event_odds")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

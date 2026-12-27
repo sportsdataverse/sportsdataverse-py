@@ -1,0 +1,54 @@
+# Football's event vocabulary. A play is typed by what was attempted; what came of it is its outcome.
+#
+# families.<family>.<type>: `subtypes`, `outcomes`, and the `roles` its participants may have ("any" = every role below).
+roles:
+  [passer, rusher, receiver, target, tackler, assisted_by, sacked_by, qb_hitter, qb_hurrier, pass_defender, interceptor,
+   fumbler, forced_by, recoverer, kicker, punter, returner, lateral_receiver, holder, snapper, blocker, penalized,
+   scorer, pat_passer, pat_rusher, pat_scorer, other]
+families:
+  scrimmage:
+    pass:
+      subtypes: [dropback, screen, play_action]
+      outcomes: [complete, incomplete, intercepted, sacked]
+      roles: any
+    rush:
+      subtypes: [designed, scramble, kneel]
+      outcomes: [gain, fumble_lost]
+      roles: any
+    spike: {subtypes: [], outcomes: [incomplete], roles: [passer, penalized, other]}
+  kick:
+    kickoff: &kick
+      subtypes: [onside, squib]
+      outcomes: [returned, touchback, fair_catch, out_of_bounds, muffed, blocked, good, no_good, recovered_kicking]
+      roles: any
+    punt: {<<: *kick, subtypes: []}
+    field_goal: {<<: *kick, subtypes: []}
+    free_kick: {<<: *kick, subtypes: []}
+  try:
+    extra_point: &try {subtypes: [], outcomes: [good, no_good, blocked, returned], roles: any}
+    two_point_pass: *try
+    two_point_rush: *try
+    defensive_conversion: *try
+    # a two-point try the source does not call a pass or a rush
+    unknown: *try
+  penalty:
+    penalty: {subtypes: [], outcomes: [accepted, declined, offsetting], roles: [penalized, other]}
+  admin:
+    timeout: &admin {subtypes: [official], outcomes: [], roles: []}
+    period_start: {<<: *admin, subtypes: []}
+    period_end: {<<: *admin, subtypes: [regulation]}
+    end_of_half: {<<: *admin, subtypes: []}
+    end_of_game: {<<: *admin, subtypes: []}
+    two_minute_warning: {<<: *admin, subtypes: []}
+    coin_toss: {<<: *admin, subtypes: []}
+    review: {<<: *admin, subtypes: []}
+    injury: {<<: *admin, subtypes: []}
+    other: {<<: *admin, subtypes: []}
+  # what no rule can type yet; the source's own type stays in events.source_type_text
+  unknown:
+    unknown: {subtypes: [], outcomes: [], roles: any}
+# The families with a football_plays row.
+play_families: [scrimmage, kick, try, penalty, unknown]
+possession_starts: [kickoff, punt, turnover, downs, missed_fg, onside, safety_kick, period_start]
+possession_ends: [touchdown, field_goal, punt, turnover, downs, missed_fg, safety, end_of_half, end_of_game]
+scoring_types: [touchdown, field_goal, extra_point, two_point, safety, defensive_two_point]

@@ -152,6 +152,7 @@ from sportsdataverse.nba import fox_nba_team_roster as _raw_fox_nba_team_roster
 from sportsdataverse.nba import fox_nba_team_stats as _raw_fox_nba_team_stats
 from sportsdataverse.nba import fox_nba_teams as _raw_fox_nba_teams
 from sportsdataverse.nba import nba_stats_leaguedashptstats as _raw_nba_stats_leaguedashptstats
+from sportsdataverse.nba import yahoo_nba_pbp as _raw_yahoo_nba_pbp
 from sportsdataverse.nba import AdjRapmModel as AdjRapmModel  # noqa: F401
 from sportsdataverse.nba import AgingCurve as AgingCurve  # noqa: F401
 from sportsdataverse.nba import BoxPriorModel as BoxPriorModel  # noqa: F401
@@ -250,6 +251,7 @@ from sportsdataverse.nba import game_page_tables as game_page_tables  # noqa: F4
 from sportsdataverse.nba import game_regulation_periods as game_regulation_periods  # noqa: F401
 from sportsdataverse.nba import get_constants as get_constants  # noqa: F401
 from sportsdataverse.nba import get_shrinkage_k as get_shrinkage_k  # noqa: F401
+from sportsdataverse.nba import grade_projected_box as grade_projected_box  # noqa: F401
 from sportsdataverse.nba import helper_nba_athlete_items as helper_nba_athlete_items  # noqa: F401
 from sportsdataverse.nba import helper_nba_draft as helper_nba_draft  # noqa: F401
 from sportsdataverse.nba import helper_nba_game_data as helper_nba_game_data  # noqa: F401
@@ -280,13 +282,26 @@ from sportsdataverse.nba import load_dunks_threes_stats as load_dunks_threes_sta
 from sportsdataverse.nba import load_epm as load_epm  # noqa: F401
 from sportsdataverse.nba import load_lebron_daily as load_lebron_daily  # noqa: F401
 from sportsdataverse.nba import load_lebron_season as load_lebron_season  # noqa: F401
+from sportsdataverse.nba import load_nba_best_stretches as load_nba_best_stretches  # noqa: F401
+from sportsdataverse.nba import load_nba_coaches as load_nba_coaches  # noqa: F401
+from sportsdataverse.nba import load_nba_college_seasons as load_nba_college_seasons  # noqa: F401
 from sportsdataverse.nba import load_nba_current_impact as load_nba_current_impact  # noqa: F401
 from sportsdataverse.nba import load_nba_depth_charts as load_nba_depth_charts  # noqa: F401
 from sportsdataverse.nba import load_nba_draft as load_nba_draft  # noqa: F401
+from sportsdataverse.nba import load_nba_event_odds as load_nba_event_odds  # noqa: F401
+from sportsdataverse.nba import load_nba_futures as load_nba_futures  # noqa: F401
+from sportsdataverse.nba import load_nba_game_on_off as load_nba_game_on_off  # noqa: F401
+from sportsdataverse.nba import load_nba_game_player_splits as load_nba_game_player_splits  # noqa: F401
 from sportsdataverse.nba import load_nba_game_rosters as load_nba_game_rosters  # noqa: F401
+from sportsdataverse.nba import load_nba_game_stints as load_nba_game_stints  # noqa: F401
+from sportsdataverse.nba import load_nba_game_team_splits as load_nba_game_team_splits  # noqa: F401
+from sportsdataverse.nba import load_nba_game_units as load_nba_game_units  # noqa: F401
 from sportsdataverse.nba import load_nba_group_aliases as load_nba_group_aliases  # noqa: F401
 from sportsdataverse.nba import load_nba_group_seasons as load_nba_group_seasons  # noqa: F401
 from sportsdataverse.nba import load_nba_groups as load_nba_groups  # noqa: F401
+from sportsdataverse.nba import load_nba_injuries as load_nba_injuries  # noqa: F401
+from sportsdataverse.nba import load_nba_odds as load_nba_odds  # noqa: F401
+from sportsdataverse.nba import load_nba_official_seasons as load_nba_official_seasons  # noqa: F401
 from sportsdataverse.nba import load_nba_officials as load_nba_officials  # noqa: F401
 from sportsdataverse.nba import load_nba_pbp as load_nba_pbp  # noqa: F401
 from sportsdataverse.nba import load_nba_percentiles as load_nba_percentiles  # noqa: F401
@@ -300,10 +315,12 @@ from sportsdataverse.nba import load_nba_player_core as load_nba_player_core  # 
 from sportsdataverse.nba import load_nba_player_crosswalk as load_nba_player_crosswalk  # noqa: F401
 from sportsdataverse.nba import load_nba_player_impact as load_nba_player_impact  # noqa: F401
 from sportsdataverse.nba import load_nba_player_season_stats as load_nba_player_season_stats  # noqa: F401
+from sportsdataverse.nba import load_nba_players_from_college as load_nba_players_from_college  # noqa: F401
 from sportsdataverse.nba import load_nba_playtype as load_nba_playtype  # noqa: F401
 from sportsdataverse.nba import load_nba_rosters as load_nba_rosters  # noqa: F401
 from sportsdataverse.nba import load_nba_schedule as load_nba_schedule  # noqa: F401
 from sportsdataverse.nba import load_nba_schedule_crosswalk as load_nba_schedule_crosswalk  # noqa: F401
+from sportsdataverse.nba import load_nba_shot_lineups as load_nba_shot_lineups  # noqa: F401
 from sportsdataverse.nba import load_nba_shot_value as load_nba_shot_value  # noqa: F401
 from sportsdataverse.nba import load_nba_shot_xfg as load_nba_shot_xfg  # noqa: F401
 from sportsdataverse.nba import load_nba_shots as load_nba_shots  # noqa: F401
@@ -318,17 +335,21 @@ from sportsdataverse.nba import (
 from sportsdataverse.nba import load_nba_stats_draft_combine_spot_shooting as load_nba_stats_draft_combine_spot_shooting  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_draft_combine_stats as load_nba_stats_draft_combine_stats  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_dunk_scores as load_nba_stats_dunk_scores  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_game_hustle as load_nba_stats_game_hustle  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_game_lineups as load_nba_stats_game_lineups  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_game_matchups as load_nba_stats_game_matchups  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_game_report_moments as load_nba_stats_game_report_moments  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_game_report_shots as load_nba_stats_game_report_shots  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_game_report_spotlights as load_nba_stats_game_report_spotlights  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_game_rosters as load_nba_stats_game_rosters  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_game_rotations as load_nba_stats_game_rotations  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_gravity as load_nba_stats_gravity  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_handle_scores as load_nba_stats_handle_scores  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_hustle_player as load_nba_stats_hustle_player  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_hustle_team as load_nba_stats_hustle_team  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_injury_report as load_nba_stats_injury_report  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_leaguedash as load_nba_stats_leaguedash  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_leverage as load_nba_stats_leverage  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_lineups as load_nba_stats_lineups  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_lineups_v3 as load_nba_stats_lineups_v3  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_matchups as load_nba_stats_matchups  # noqa: F401
@@ -345,6 +366,7 @@ from sportsdataverse.nba import load_nba_stats_possessions_v3 as load_nba_stats_
 from sportsdataverse.nba import load_nba_stats_rolling_windows as load_nba_stats_rolling_windows  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_rosters as load_nba_stats_rosters  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_schedules as load_nba_stats_schedules  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_shooting as load_nba_stats_shooting  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_shot_quality as load_nba_stats_shot_quality  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_shots as load_nba_stats_shots  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_standings as load_nba_stats_standings  # noqa: F401
@@ -360,7 +382,10 @@ from sportsdataverse.nba import load_nba_team_crosswalk as load_nba_team_crosswa
 from sportsdataverse.nba import load_nba_team_group_seasons as load_nba_team_group_seasons  # noqa: F401
 from sportsdataverse.nba import load_nba_team_power_index as load_nba_team_power_index  # noqa: F401
 from sportsdataverse.nba import load_nba_team_season_stats as load_nba_team_season_stats  # noqa: F401
+from sportsdataverse.nba import load_nba_timeout_habits_coach as load_nba_timeout_habits_coach  # noqa: F401
+from sportsdataverse.nba import load_nba_timeout_habits_team as load_nba_timeout_habits_team  # noqa: F401
 from sportsdataverse.nba import load_nba_tracking_value as load_nba_tracking_value  # noqa: F401
+from sportsdataverse.nba import load_nba_transactions as load_nba_transactions  # noqa: F401
 from sportsdataverse.nba import load_rapm_ryan_davis as load_rapm_ryan_davis  # noqa: F401
 from sportsdataverse.nba import load_shot_make_model as load_shot_make_model  # noqa: F401
 from sportsdataverse.nba import luck_adjusted_response as luck_adjusted_response  # noqa: F401
@@ -414,7 +439,9 @@ from sportsdataverse.nba import nba_la_rapm as nba_la_rapm  # noqa: F401
 from sportsdataverse.nba import nba_lineup_count_rows as nba_lineup_count_rows  # noqa: F401
 from sportsdataverse.nba import nba_lineup_seasons as nba_lineup_seasons  # noqa: F401
 from sportsdataverse.nba import nba_live_boxscore as nba_live_boxscore  # noqa: F401
+from sportsdataverse.nba import nba_live_odds as nba_live_odds  # noqa: F401
 from sportsdataverse.nba import nba_live_pbp as nba_live_pbp  # noqa: F401
+from sportsdataverse.nba import nba_live_scoreboard as nba_live_scoreboard  # noqa: F401
 from sportsdataverse.nba import nba_matchup_drapm as nba_matchup_drapm  # noqa: F401
 from sportsdataverse.nba import nba_matchup_stints as nba_matchup_stints  # noqa: F401
 from sportsdataverse.nba import nba_multiseason_rapm as nba_multiseason_rapm  # noqa: F401
@@ -435,8 +462,10 @@ from sportsdataverse.nba import nba_player_impact_league_averages as nba_player_
 from sportsdataverse.nba import nba_player_on_off as nba_player_on_off  # noqa: F401
 from sportsdataverse.nba import nba_player_play_styles as nba_player_play_styles  # noqa: F401
 from sportsdataverse.nba import nba_player_positions as nba_player_positions  # noqa: F401
+from sportsdataverse.nba import nba_player_possessions_ended as nba_player_possessions_ended  # noqa: F401
 from sportsdataverse.nba import nba_player_props as nba_player_props  # noqa: F401
 from sportsdataverse.nba import nba_player_season_box_rates as nba_player_season_box_rates  # noqa: F401
+from sportsdataverse.nba import nba_player_season_ranks as nba_player_season_ranks  # noqa: F401
 from sportsdataverse.nba import nba_player_shot_zones as nba_player_shot_zones  # noqa: F401
 from sportsdataverse.nba import nba_player_stats_advanced_context as nba_player_stats_advanced_context  # noqa: F401
 from sportsdataverse.nba import nba_player_war as nba_player_war  # noqa: F401
@@ -449,6 +478,7 @@ from sportsdataverse.nba import nba_possession_rate_rows as nba_possession_rate_
 from sportsdataverse.nba import nba_possessions_canonical as nba_possessions_canonical  # noqa: F401
 from sportsdataverse.nba import nba_predict_games as nba_predict_games  # noqa: F401
 from sportsdataverse.nba import nba_pregame_projections as nba_pregame_projections  # noqa: F401
+from sportsdataverse.nba import nba_projected_box as nba_projected_box  # noqa: F401
 from sportsdataverse.nba import nba_rated_priors as nba_rated_priors  # noqa: F401
 from sportsdataverse.nba import nba_ratings_panel as nba_ratings_panel  # noqa: F401
 from sportsdataverse.nba import nba_raw_store_season_frame as nba_raw_store_season_frame  # noqa: F401
@@ -497,7 +527,9 @@ from sportsdataverse.nba import parse_nba_injury_report as parse_nba_injury_repo
 from sportsdataverse.nba import parse_nba_l2m as parse_nba_l2m  # noqa: F401
 from sportsdataverse.nba import parse_nba_l2m_games as parse_nba_l2m_games  # noqa: F401
 from sportsdataverse.nba import parse_nba_live_boxscore as parse_nba_live_boxscore  # noqa: F401
+from sportsdataverse.nba import parse_nba_live_odds as parse_nba_live_odds  # noqa: F401
 from sportsdataverse.nba import parse_nba_live_pbp as parse_nba_live_pbp  # noqa: F401
+from sportsdataverse.nba import parse_nba_live_scoreboard as parse_nba_live_scoreboard  # noqa: F401
 from sportsdataverse.nba import parse_nba_referee_assignments as parse_nba_referee_assignments  # noqa: F401
 from sportsdataverse.nba import parse_nba_stats_result_sets as parse_nba_stats_result_sets  # noqa: F401
 from sportsdataverse.nba import place_espn_by_v3 as place_espn_by_v3  # noqa: F401
@@ -514,6 +546,7 @@ from sportsdataverse.nba import players_on_court_from_rotation as players_on_cou
 from sportsdataverse.nba import predict_margin as predict_margin  # noqa: F401
 from sportsdataverse.nba import predict_total as predict_total  # noqa: F401
 from sportsdataverse.nba import prob_over as prob_over  # noqa: F401
+from sportsdataverse.nba import project_box as project_box  # noqa: F401
 from sportsdataverse.nba import project_player_line as project_player_line  # noqa: F401
 from sportsdataverse.nba import prop_distribution as prop_distribution  # noqa: F401
 from sportsdataverse.nba import ratings_as_of as ratings_as_of  # noqa: F401
@@ -797,6 +830,7 @@ __all__ = [
     "game_regulation_periods",
     "get_constants",
     "get_shrinkage_k",
+    "grade_projected_box",
     "helper_nba_athlete_items",
     "helper_nba_draft",
     "helper_nba_game_data",
@@ -827,13 +861,26 @@ __all__ = [
     "load_epm",
     "load_lebron_daily",
     "load_lebron_season",
+    "load_nba_best_stretches",
+    "load_nba_coaches",
+    "load_nba_college_seasons",
     "load_nba_current_impact",
     "load_nba_depth_charts",
     "load_nba_draft",
+    "load_nba_event_odds",
+    "load_nba_futures",
+    "load_nba_game_on_off",
+    "load_nba_game_player_splits",
     "load_nba_game_rosters",
+    "load_nba_game_stints",
+    "load_nba_game_team_splits",
+    "load_nba_game_units",
     "load_nba_group_aliases",
     "load_nba_group_seasons",
     "load_nba_groups",
+    "load_nba_injuries",
+    "load_nba_odds",
+    "load_nba_official_seasons",
     "load_nba_officials",
     "load_nba_pbp",
     "load_nba_percentiles",
@@ -847,10 +894,12 @@ __all__ = [
     "load_nba_player_crosswalk",
     "load_nba_player_impact",
     "load_nba_player_season_stats",
+    "load_nba_players_from_college",
     "load_nba_playtype",
     "load_nba_rosters",
     "load_nba_schedule",
     "load_nba_schedule_crosswalk",
+    "load_nba_shot_lineups",
     "load_nba_shot_value",
     "load_nba_shot_xfg",
     "load_nba_shots",
@@ -863,17 +912,21 @@ __all__ = [
     "load_nba_stats_draft_combine_spot_shooting",
     "load_nba_stats_draft_combine_stats",
     "load_nba_stats_dunk_scores",
+    "load_nba_stats_game_hustle",
     "load_nba_stats_game_lineups",
     "load_nba_stats_game_matchups",
     "load_nba_stats_game_report_moments",
     "load_nba_stats_game_report_shots",
     "load_nba_stats_game_report_spotlights",
     "load_nba_stats_game_rosters",
+    "load_nba_stats_game_rotations",
+    "load_nba_stats_gravity",
     "load_nba_stats_handle_scores",
     "load_nba_stats_hustle_player",
     "load_nba_stats_hustle_team",
     "load_nba_stats_injury_report",
     "load_nba_stats_leaguedash",
+    "load_nba_stats_leverage",
     "load_nba_stats_lineups",
     "load_nba_stats_lineups_v3",
     "load_nba_stats_matchups",
@@ -890,6 +943,7 @@ __all__ = [
     "load_nba_stats_rolling_windows",
     "load_nba_stats_rosters",
     "load_nba_stats_schedules",
+    "load_nba_stats_shooting",
     "load_nba_stats_shot_quality",
     "load_nba_stats_shots",
     "load_nba_stats_standings",
@@ -905,7 +959,10 @@ __all__ = [
     "load_nba_team_group_seasons",
     "load_nba_team_power_index",
     "load_nba_team_season_stats",
+    "load_nba_timeout_habits_coach",
+    "load_nba_timeout_habits_team",
     "load_nba_tracking_value",
+    "load_nba_transactions",
     "load_rapm_ryan_davis",
     "load_shot_make_model",
     "luck_adjusted_response",
@@ -959,7 +1016,9 @@ __all__ = [
     "nba_lineup_count_rows",
     "nba_lineup_seasons",
     "nba_live_boxscore",
+    "nba_live_odds",
     "nba_live_pbp",
+    "nba_live_scoreboard",
     "nba_matchup_drapm",
     "nba_matchup_stints",
     "nba_multiseason_rapm",
@@ -980,8 +1039,10 @@ __all__ = [
     "nba_player_on_off",
     "nba_player_play_styles",
     "nba_player_positions",
+    "nba_player_possessions_ended",
     "nba_player_props",
     "nba_player_season_box_rates",
+    "nba_player_season_ranks",
     "nba_player_shot_zones",
     "nba_player_stats_advanced_context",
     "nba_player_war",
@@ -994,6 +1055,7 @@ __all__ = [
     "nba_possessions_canonical",
     "nba_predict_games",
     "nba_pregame_projections",
+    "nba_projected_box",
     "nba_rated_priors",
     "nba_ratings_panel",
     "nba_raw_store_season_frame",
@@ -1043,7 +1105,9 @@ __all__ = [
     "parse_nba_l2m",
     "parse_nba_l2m_games",
     "parse_nba_live_boxscore",
+    "parse_nba_live_odds",
     "parse_nba_live_pbp",
+    "parse_nba_live_scoreboard",
     "parse_nba_referee_assignments",
     "parse_nba_stats_result_sets",
     "place_espn_by_v3",
@@ -1060,6 +1124,7 @@ __all__ = [
     "predict_margin",
     "predict_total",
     "prob_over",
+    "project_box",
     "project_player_line",
     "prop_distribution",
     "ratings_as_of",
@@ -1113,6 +1178,7 @@ __all__ = [
     "win_prob_from_margin",
     "wp_variants",
     "xpoints_baseline",
+    "yahoo_nba_pbp",
     "year_to_season",
     "zone_value_map",
 ]
@@ -2922,3 +2988,17 @@ def nba_stats_leaguedashptstats(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_nba_stats_leaguedashptstats(*args, **kwargs)
+
+
+def yahoo_nba_pbp(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nba.yahoo_nba_pbp``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nba.yahoo_nba_pbp` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nba.yahoo_nba_pbp` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_yahoo_nba_pbp(*args, **kwargs)

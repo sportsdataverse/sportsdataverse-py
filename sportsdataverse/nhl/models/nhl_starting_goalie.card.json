@@ -1,0 +1,59 @@
+{
+  "model_type": "nhl_starting_goalie",
+  "features": [
+    "last",
+    "last2",
+    "s3",
+    "s10",
+    "season_share",
+    "recent_share",
+    "prev_share",
+    "prev2_share",
+    "streak",
+    "rest",
+    "dressed_last",
+    "dressed_share5",
+    "dressed_games",
+    "relief_last",
+    "pulled",
+    "last_save_pct",
+    "last_win",
+    "last_goals_against",
+    "starts7",
+    "starts14",
+    "save_pct",
+    "shots_seen",
+    "played_yesterday",
+    "plays_tomorrow",
+    "played_two_days_ago",
+    "plays_in_two_days",
+    "team_rest",
+    "opp_win_pct",
+    "team_win_pct",
+    "playoffs",
+    "home",
+    "team_games"
+  ],
+  "num_boost_round": 400,
+  "sha256": "8a997bf1d2eadd8fcab9f729bf255c5921e5048768fe2a12a9acbd32c16f04d6",
+  "training_seasons": [
+    2011,
+    2026
+  ],
+  "gate_training_seasons": [
+    2011,
+    2024
+  ],
+  "gate_holdout_seasons": [
+    2025,
+    2027
+  ],
+  "holdout_team_games": 6737,
+  "holdout_starter_a_candidate": 0.9932,
+  "holdout_right": 0.7667,
+  "holdout_right_last_ten": 0.5908,
+  "holdout_log_loss": 0.5231,
+  "holdout_log_loss_last_ten": 0.8102,
+  "fitting_script": "tools/models/nhl_prediction/fit_starting_goalies.py",
+  "source": "The gate fits the earlier seasons and scores the holdout; the shipped booster is refitted through the last complete season"
+}

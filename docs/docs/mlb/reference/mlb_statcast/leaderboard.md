@@ -83,26 +83,26 @@ GET /leaderboard/percentile-rankings — player percentile-ranking sliders (xwOB
 | `player_name` | String | Player name. |
 | `player_id` | Int64 | MLBAM player id. |
 | `year` | Int64 | Season year. |
-| `xwoba` | Int64 | Expected wOBA. |
-| `xba` | Int64 | Expected batting average. |
-| `xslg` | Int64 | Expected slugging. |
-| `xiso` | Int64 | Expected isolated power. |
-| `xobp` | Int64 | Expected on-base percentage. |
-| `brl` | Int64 | Barrels. |
-| `brl_percent` | Int64 | Barrel rate (% of batted balls). |
-| `exit_velocity` | Int64 | Exit velocity (mph). |
-| `max_ev` | Int64 | Max ev. |
-| `hard_hit_percent` | Int64 | Hard-hit rate (95+ mph EV). |
-| `k_percent` | Int64 | Strikeout rate. |
-| `bb_percent` | Int64 | Walk rate. |
-| `whiff_percent` | Int64 | Whiff rate (swings and misses / swings). |
-| `chase_percent` | Int64 | Chase rate. |
-| `arm_strength` | Float64 | Arm strength (mph, top throws). |
-| `sprint_speed` | Int64 | Sprint speed (ft/sec, top 50% of competitive runs). |
-| `oaa` | Float64 | Outs Above Average. |
-| `bat_speed` | Float64 | Bat speed (mph). |
-| `squared_up_rate` | Float64 | Squared up rate. |
-| `swing_length` | Float64 | Swing length (ft, head travel). |
+| `xwoba` | Int64 | Percentile rank, 0 to 100, for expected wOBA. |
+| `xba` | Int64 | Percentile rank, 0 to 100, for expected batting average. |
+| `xslg` | Int64 | Percentile rank, 0 to 100, for expected slugging. |
+| `xiso` | Int64 | Percentile rank, 0 to 100, for expected isolated power. |
+| `xobp` | Int64 | Percentile rank, 0 to 100, for expected on-base percentage. |
+| `brl` | Int64 | Percentile rank, 0 to 100, for barrels. |
+| `brl_percent` | Int64 | Percentile rank, 0 to 100, for barrel rate (% of batted balls). |
+| `exit_velocity` | Int64 | Percentile rank, 0 to 100, for exit velocity. |
+| `max_ev` | Int64 | Percentile rank, 0 to 100, for maximum exit velocity. |
+| `hard_hit_percent` | Int64 | Percentile rank, 0 to 100, for hard-hit rate (95+ mph EV). |
+| `k_percent` | Int64 | Percentile rank, 0 to 100, for strikeout rate. |
+| `bb_percent` | Int64 | Percentile rank, 0 to 100, for walk rate. |
+| `whiff_percent` | Int64 | Percentile rank, 0 to 100, for whiff rate. |
+| `chase_percent` | Int64 | Percentile rank, 0 to 100, for chase rate. |
+| `arm_strength` | Int64 | Percentile rank, 0 to 100, for arm strength. |
+| `sprint_speed` | Int64 | Percentile rank, 0 to 100, for sprint speed. |
+| `oaa` | Int64 | Percentile rank, 0 to 100, for Outs Above Average. |
+| `bat_speed` | Int64 | Percentile rank, 0 to 100, for bat speed. |
+| `squared_up_rate` | Int64 | Percentile rank, 0 to 100, for squared up rate. |
+| `swing_length` | Int64 | Percentile rank, 0 to 100, for swing length. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -148,7 +148,7 @@ GET /leaderboard/sprint_speed — sprint-speed (ft/sec) leaderboard.
 | `position` | String | Position. |
 | `age` | Int64 | Player age. |
 | `competitive_runs` | Int64 | Competitive runs (qualifying sprint-speed runs). |
-| `bolts` | Float64 | Bolts. |
+| `bolts` | Int64 | Bolts. |
 | `hp_to_1b` | Float64 | Home-to-first time (s). |
 | `sprint_speed` | Float64 | Sprint speed (ft/sec, top 50% of competitive runs). |
 
@@ -485,7 +485,7 @@ GET /leaderboard/statcast — exit velocity & barrels leaderboard.
 | `gb` | Float64 | Gb. |
 | `max_distance` | Int64 | Max distance. |
 | `avg_distance` | Int64 | Avg distance. |
-| `avg_hr_distance` | Float64 | Avg hr distance. |
+| `avg_hr_distance` | Int64 | Avg hr distance. |
 | `ev95plus` | Int64 | Ev95plus. |
 | `ev95percent` | Float64 | Ev95percent. |
 | `barrels` | Int64 | Barrels. |

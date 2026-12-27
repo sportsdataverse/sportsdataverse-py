@@ -1,0 +1,359 @@
+api: fleaflicker
+docstring:
+  example_import: true
+  notes:
+  - 'Data from Fleaflicker''s documented API (https://www.fleaflicker.com/api-docs/index.html). No key.
+    sdv-py publishes no data from it: each call reads one league when you run it, and calls from one process
+    are spaced a second apart, as the site asks.'
+  - Owners' names are not returned.
+  - Ids are Fleaflicker's own. ``fleaflicker_rosters()`` adds each player's Sportradar id, and ``mfl_players()``
+    maps Fleaflicker player ids to other sites'.
+  see_also:
+  - name: Fleaflicker API
+    note: the API reference
+    url: https://www.fleaflicker.com/api-docs/index.html
+endpoints:
+- example_args: &id001
+    league_id: 206154
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  - description: Season (YYYY); omitted, the current one.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_fleaflicker_standings
+  path: /api/FetchLeagueStandings
+  returns_schema: native/fleaflicker/standings
+  short: standings
+  summary: 'A fantasy league''s standings: overall, division and postseason record, points, streak and
+    waivers.'
+- example_args:
+    league_id: 21579
+    season: 2019
+    sport: MLB
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  - description: Season (YYYY); omitted, the current one.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_fleaflicker_category_standings
+  path: /api/FetchLeagueStandings
+  returns_schema: native/fleaflicker/category_standings
+  short: category_standings
+  summary: A rotisserie league's standings by category. A league that scores points has no rows here.
+- example_args: *id001
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  parser: parse_fleaflicker_rules
+  path: /api/FetchLeagueRules
+  returns_schema: native/fleaflicker/rules
+  short: rules
+  summary: A league's scoring rules.
+- example_args: *id001
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  parser: parse_fleaflicker_roster_positions
+  path: /api/FetchLeagueRules
+  returns_schema: native/fleaflicker/roster_positions
+  short: roster_positions
+  summary: 'A league''s roster slots: how many start, and who may fill them.'
+- example_args:
+    league_id: 206154
+    period: 5
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  - description: Season (YYYY); omitted, the current one.
+    name: season
+    query_key: season
+    type: int
+  - description: Week of an NFL season, day of the others; omitted, the current one.
+    name: period
+    query_key: scoring_period
+    type: int
+  parser: parse_fleaflicker_scoreboard
+  path: /api/FetchLeagueScoreboard
+  returns_schema: native/fleaflicker/scoreboard
+  short: scoreboard
+  summary: A scoring period's games with teams, scores and results.
+- example_args:
+    game_id: 47213790
+    league_id: 206154
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - description: Fleaflicker game id, from ``fleaflicker_scoreboard()``.
+    name: game_id
+    query_key: fantasy_game_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  - description: Week of an NFL season, day of the others; omitted, the current one.
+    name: period
+    query_key: scoring_period
+    type: int
+  parser: parse_fleaflicker_boxscore
+  path: /api/FetchLeagueBoxscore
+  returns_schema: native/fleaflicker/boxscore
+  short: boxscore
+  summary: Both lineups of a fantasy game with each player's points.
+- example_args: *id001
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  - description: Season (YYYY); omitted, the current one.
+    name: season
+    query_key: season
+    type: int
+  - description: Week of an NFL season, day of the others; omitted, the current one.
+    name: period
+    query_key: scoring_period
+    type: int
+  fixed_params:
+    external_id_type: SPORTRADAR
+  parser: parse_fleaflicker_rosters
+  path: /api/FetchLeagueRosters
+  returns_schema: native/fleaflicker/rosters
+  short: rosters
+  summary: Every team's players, with injury, share of leagues that own the player, and Sportradar id.
+- example_args:
+    league_id: 206154
+    team_id: 1373501
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - description: Fleaflicker team id, from ``fleaflicker_standings()``.
+    name: team_id
+    query_key: team_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  - description: Season (YYYY); omitted, the current one.
+    name: season
+    query_key: season
+    type: int
+  - description: Week of an NFL season, day of the others; omitted, the current one.
+    name: period
+    query_key: scoring_period
+    type: int
+  parser: parse_fleaflicker_roster
+  path: /api/FetchRoster
+  returns_schema: native/fleaflicker/roster
+  short: roster
+  summary: One team's players by lineup slot, with points and projection for the period.
+- example_args:
+    league_id: 206154
+    team_id: 1373501
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - description: Fleaflicker team id, from ``fleaflicker_standings()``.
+    name: team_id
+    query_key: team_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  parser: parse_fleaflicker_team_picks
+  path: /api/FetchTeamPicks
+  returns_schema: native/fleaflicker/team_picks
+  short: team_picks
+  summary: A team's coming draft picks, and whose they were.
+- example_args:
+    league_id: 12100
+    season: 2026
+    sport: NHL
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  - description: Season (YYYY); omitted, the current one.
+    name: season
+    query_key: season
+    type: int
+  - description: Which of the season's drafts, from 1; omitted, the latest.
+    name: draft_number
+    query_key: draft_number
+    type: int
+  parser: parse_fleaflicker_draft_board
+  path: /api/FetchLeagueDraftBoard
+  returns_schema: native/fleaflicker/draft_board
+  short: draft_board
+  summary: 'A league''s draft: overall pick, round, slot, team and player.'
+- example_args: *id001
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  - description: Only this team.
+    name: team_id
+    query_key: team_id
+    type: int
+  - description: Rows to skip. The raw answer's ``resultOffsetNext`` is the next page.
+    name: offset
+    query_key: result_offset
+    type: int
+  parser: parse_fleaflicker_transactions
+  path: /api/FetchLeagueTransactions
+  returns_schema: native/fleaflicker/transactions
+  short: transactions
+  summary: A league's adds, drops, claims and trades, newest first, 30 at a time.
+- example_args: *id001
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  - default: TRADES_COMPLETED
+    description: '``TRADES_COMPLETED`` or ``TRADES_UNDER_REVIEW``.'
+    name: status
+    query_key: filter
+    type: str
+  - description: Rows to skip. The raw answer's ``resultOffsetNext`` is the next page.
+    name: offset
+    query_key: result_offset
+    type: int
+  parser: parse_fleaflicker_trades
+  path: /api/FetchTrades
+  returns_schema: native/fleaflicker/trades
+  short: trades
+  summary: A league's trades, one row per player or pick under the team that gets it, 10 trades at a time.
+- example_args:
+    league_id: 206154
+    name: Allen
+  extra_params:
+  - description: Fleaflicker league id.
+    name: league_id
+    query_key: league_id
+    required: true
+    type: int
+  - default: NFL
+    description: '``NFL``, ``MLB``, ``NBA`` or ``NHL``. A league id belongs to one sport.'
+    name: sport
+    query_key: sport
+    type: str
+  - description: 'Order: ``SORT_SEASON_TOTAL``, ``SORT_SEASON_AVERAGE``, ``SORT_DRAFT_RANKING``, ``SORT_SCORING_PERIOD``,
+      ``SORT_PROJECTIONS``, ``SORT_LAST_X_SHORT`` or ``SORT_LAST_X_LONG``.'
+    name: sort
+    query_key: sort
+    type: str
+  - description: Text of a player's name.
+    name: name
+    query_key: filter.query
+    type: str
+  - description: True for only the players no team has.
+    name: free_agents_only
+    query_key: filter.free_agent_only
+    type: bool
+  - description: Rows to skip. The raw answer's ``resultOffsetNext`` is the next page.
+    name: offset
+    query_key: result_offset
+    type: int
+  parser: parse_fleaflicker_players
+  path: /api/FetchPlayerListing
+  returns_schema: native/fleaflicker/players
+  short: players
+  summary: A league's player pool with owner, points and projection for the period, 30 players at a time.
+getter_module: sportsdataverse.providers.fleaflicker.fleaflicker_runtime
+host: https://www.fleaflicker.com
+module: fleaflicker
+name_pattern: fleaflicker_{short}
+parser_module: providers.fleaflicker.fleaflicker_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: fleaflicker_

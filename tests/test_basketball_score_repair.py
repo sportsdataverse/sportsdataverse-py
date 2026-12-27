@@ -15,6 +15,7 @@ import gzip
 import json
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
 
@@ -23,7 +24,11 @@ from sportsdataverse.mbb.mbb_play_by_play import helper_mbb_play_by_play
 from sportsdataverse.nba import nba_pbp
 from sportsdataverse.nba.nba_play_by_play import helper_nba_play_by_play
 from sportsdataverse.wbb import wbb_pbp
-from sportsdataverse.wbb.wbb_play_by_play import helper_wbb_play_by_play
+from sportsdataverse.wbb.wbb_play_by_play import (
+    _fill_free_throw_value,
+    _fill_missing_points,
+    helper_wbb_play_by_play,
+)
 from sportsdataverse.wnba import wnba_pbp
 from sportsdataverse.wnba.wnba_play_by_play import helper_wnba_play_by_play
 
@@ -122,6 +127,26 @@ def test_made_free_throws_with_zero_score_value_count_one(monkeypatch: pytest.Mo
     assert out["score_source"].unique().to_list() == ["rebuilt"]
     assert _last(out) == (114, 105) and (espn["home"][-1], espn["away"][-1]) == (112, 105)
     assert _never_falls(out)
+    made = out.filter(pl.col("scoring_play"))
+    assert set(made.filter(pl.col("type_text").str.contains("Free Throw"))["score_value"]) == {1}
+    assert made["score_value"].sum() == 114 + 105
+
+
+def test_free_throw_value_fills_only_made_free_throws_with_no_value() -> None:
+    rows = [
+        (True, 0, "Free Throw - 1 of 2", 1),
+        (True, None, "MadeFreeThrow", 1),
+        (True, 0, "Free_Throw_Clear_Path_1_of_2", 1),  # WNBA 2013-2018
+        (True, 2, "Jump Shot", 2),
+        (True, 0, "Layup Shot", 0),
+        (False, 0, "Free Throw - 2 of 2", 0),
+        (None, 0, "Free Throw - 1 of 1", 0),
+        (True, 0, None, 0),
+    ]
+    cols = {"scoring_play": pl.Boolean, "score_value": pl.Int32, "type_text": pl.String, "want": pl.Int32}
+    df = pl.DataFrame(rows, schema=cols, orient="row")
+    out = _fill_free_throw_value(df)
+    assert out["score_value"].to_list() == df["want"].to_list() and out.schema == df.schema
 
 
 def test_existing_nba_fixture_rebuilds_its_one_dip(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -139,6 +164,111 @@ def test_rebuild_that_misses_the_final_keeps_every_espn_value(monkeypatch: pytes
     assert out["score_source"].unique().to_list() == ["espn"]
     assert _changed_rows(out, espn) == 0
     assert _last(out) == (104, 140)  # ESPN's last row; the scoring plays only sum to 104-139
+
+
+# --- a feed that is missing scoring plays, whose ESPN score dips on its way to the final -------------
+
+
+def _stored(name: str) -> dict:
+    with gzip.open(BB / "final" / f"{name}.json.gz", "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _summed(out: pl.DataFrame, side: str) -> pl.Series:
+    """The side's scoring plays summed in feed order (what the rebuild gives)."""
+    ours = pl.col("scoring_play") & (pl.col("team_id") == pl.col(f"{side}_team_id"))
+    return out.select(pl.when(ours).then(pl.col("score_value")).otherwise(0).cum_sum().alias("s"))["s"]
+
+
+def _rows_off_the_league_score(out: pl.DataFrame, v3: pl.DataFrame, slack: float) -> int:
+    """Rows whose score the league's play-by-play never shows within ``slack`` seconds of their clock."""
+    steps = v3.sort("order_index").select(
+        "period", "seconds_remaining", pl.col("score_home", "score_away").cast(pl.Int64, strict=False)
+    )
+    off = 0
+    for period, clock, home, away in out.select(
+        "period_number", "clock_display_value", "home_score", "away_score"
+    ).iter_rows():
+        minutes, seconds = clock.split(":") if ":" in clock else ("0", clock)
+        left = int(minutes) * 60 + float(seconds)
+        before = pl.col("period") < period
+        low, high = (
+            [
+                value or 0
+                for value in steps.filter(before | ((pl.col("period") == period) & seen))
+                .select(pl.col("score_home", "score_away").max())
+                .row(0)
+            ]
+            for seen in (pl.col("seconds_remaining") > left + slack, pl.col("seconds_remaining") >= left - slack)
+        )
+        off += not (low[0] <= home <= high[0] and low[1] <= away <= high[1])
+    return off
+
+
+def test_a_feed_missing_plays_is_patched_where_espn_dips() -> None:
+    # WBB 401588218 (2023-24): the plays sum short of 82-55, and ESPN shows two free throws at 3rd 2:11 as
+    # 50 then 49. The patch orders them; ESPN's running maximum would call both 50.
+    final = _stored("wbb_final_401588218")
+    out, espn = helper_wbb_play_by_play(final), _espn(final)
+    assert out["score_source"].unique().to_list() == ["patched"]
+    assert out.schema["home_score"] == out.schema["away_score"] == pl.Int32
+    assert _summed(out, "home")[-1] < 82 or _summed(out, "away")[-1] < 55
+    assert _last(out) == (82, 55)
+    assert _never_falls(out)
+    changed = (out["home_score"] != espn["home"]).arg_true().to_list()
+    assert espn["home"].gather(changed).to_list() == [50, 49]
+    assert out["home_score"].gather(changed).to_list() == [49, 50]
+    assert out["away_score"].equals(espn["away"], null_equal=True)
+
+
+def test_a_patched_score_agrees_with_the_league_play_by_play() -> None:
+    # NBA 400579512 (2014-15): ESPN drops from 73 to 72 for two substitutions; the league's feed says 73
+    final = _stored("nba_final_400579512")
+    out, espn = helper_nba_play_by_play(final), _espn(final)
+    assert out["score_source"].unique().to_list() == ["patched"]
+    assert _last(out) == (95, 83)
+    assert _never_falls(out)
+    changed = (out["home_score"] != espn["home"]).arg_true().to_list()
+    assert espn["home"].gather(changed).to_list() == [72, 72]
+    assert out["home_score"].gather(changed).to_list() == [73, 73]
+
+    games = pl.read_parquet(BB / "v3" / "nba_schedule_crosswalk_2015.parquet")
+    (v3_id,) = games.filter(pl.col("espn_game_id") == "400579512")["nba_game_id"].to_list()
+    v3 = pl.read_parquet(BB / "v3" / "nba_play_by_play_2015.parquet").filter(pl.col("game_id") == v3_id)
+    # no row's score is more than a second away from a moment the league's feed shows that score
+    assert _rows_off_the_league_score(out, v3, slack=1) == 0
+    # and the league keyed both substitutions after the free throw that made it 73
+    league = v3.sort("order_index").with_columns(pl.col("score_home").cast(pl.Int64, strict=False).cum_max())
+    subs = league.with_columns(pl.col("score_home").forward_fill()).filter(
+        pl.col("description").is_in(["SUB: Miles FOR Mahinmi", "SUB: Je. Green FOR Randolph"])
+        & (pl.col("period") == 3)
+        & (pl.col("seconds_remaining") == 16.9)
+    )
+    assert subs["score_home"].to_list() == [73, 73]
+
+
+@pytest.mark.parametrize(("name", "missing"), [("nba_final_400579512", [4, 4]), ("wbb_final_401588218", [2, 0])])
+def test_missing_points_are_placed_with_the_least_disagreement(name: str, missing: list[int]) -> None:
+    # an independent way to the smallest disagreement on the real rows: |count - gap| is the sum over k of
+    # |[count >= k] - [gap >= k]|, so each missing point picks its own first row, all of them tried
+    final = _stored(name)
+    build = helper_nba_play_by_play if name.startswith("nba") else helper_wbb_play_by_play
+    out, espn = build(final), _espn(final)
+    shortfalls = []
+    for side in ("home", "away"):
+        posted, summed = espn[side].to_numpy(), _summed(out, side).to_numpy()
+        total = _last(out)[side == "away"]
+        short = int(total - summed[-1])
+        shortfalls.append(short)
+        filled = _fill_missing_points(posted, summed, total)
+        assert filled.tolist() == out[f"{side}_score"].to_list()
+        gap = posted.astype(int) - summed
+        least = np.maximum(-gap, 0).sum() + np.maximum(gap - short, 0).sum()
+        for k in range(1, short + 1):
+            seen = gap >= k
+            least += min(seen[:row].sum() + (~seen[row:]).sum() for row in range(len(gap)))
+        assert np.abs(filled - posted).sum() == least
+    assert shortfalls == missing
 
 
 def test_missing_official_final_keeps_espn(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -243,3 +373,40 @@ def test_a_stored_game_spread_is_published_signed(lg: str, monkeypatch: pytest.M
     assert BUILDERS[lg](final)["game_spread"].unique().to_list() == [-4.5]
     final["plays"] = [{**p, "gameSpread": 0.0, "homeFavorite": True} for p in no_margin]
     assert [math.copysign(1.0, v) for v in BUILDERS[lg](final)["game_spread"].unique()] == [1.0]
+
+
+@pytest.mark.parametrize(
+    ("name", "rows", "source"),
+    [
+        ("nba_401161490", 430, "rebuilt"),
+        ("nba_400578427", 440, "patched"),
+        ("wnba_290630017", 390, "rebuilt"),
+        ("nba_401810469", 0, None),  # ends 129-107 with 14.4 seconds left; the final is 138-110
+        ("wnba_401105109", 0, None),  # stops with 2:08 left
+    ],
+)
+def test_a_none_source_game_is_kept_when_its_plays_reach_the_final(
+    name: str, rows: int, source: str | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ESPN writes ``playByPlaySource: "none"`` on real games it still sends plays for."""
+    lg = name.split("_")[0]
+    raw = _raw(f"none_source/{name}.json.gz")
+    comp = raw["header"]["competitions"][0]
+    assert comp["playByPlaySource"] == "none"
+    final = _final(lg, f"none_source/{name}.json.gz", monkeypatch)
+    assert len(final["plays"]) == len(raw["plays"]) > 10  # the stored game keeps what ESPN sent either way
+    df = BUILDERS[lg](final)
+    assert df.height == rows
+    if rows:
+        score = {c["homeAway"]: int(c["score"]) for c in comp["competitors"]}
+        assert df["score_source"].unique().to_list() == [source]
+        assert df.select("home_score", "away_score").row(-1) == (score["home"], score["away"])
+
+
+@pytest.mark.parametrize("name", ["nba_401161490", "wnba_290630017"])
+def test_a_none_source_game_in_progress_stays_out(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    # the real payload with its status set back to in progress
+    lg = name.split("_")[0]
+    final = _final(lg, f"none_source/{name}.json.gz", monkeypatch)
+    final["header"]["competitions"][0]["status"]["type"]["completed"] = False
+    assert BUILDERS[lg](final).height == 0

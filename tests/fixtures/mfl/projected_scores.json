@@ -1,0 +1,37 @@
+{
+ "version": "1.0",
+ "projectedScores": {
+  "week": "3",
+  "playerScore": [
+   {
+    "id": "10703",
+    "score": "27.26"
+   },
+   {
+    "score": "25.19",
+    "id": "13593"
+   },
+   {
+    "score": "24.95",
+    "id": "12620"
+   },
+   {
+    "score": "23.73",
+    "id": "7836"
+   },
+   {
+    "score": "23.59",
+    "id": "13116"
+   }
+  ]
+ },
+ "encoding": "utf-8",
+ "_request": {
+  "season": "2020",
+  "L": "54040",
+  "W": "3",
+  "COUNT": "5",
+  "TYPE": "projectedScores",
+  "JSON": "1"
+ }
+}

@@ -1,5 +1,27 @@
 schema: project_bracket
 kind: dataframe
-columns: []
-unverified: 'no capture: it needs a resume frame (strength of schedule joined with the ratings'' adj_em_z) that no package
-  function returns'
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: resume_score
+  type: double
+  description: ''
+- name: projected_seed
+  type: integer
+  description: ''
+- name: at_large_prob
+  type: double
+  description: ''
+- name: auto_bid
+  type: logical
+  description: ''
+- name: at_large_rank
+  type: integer
+  description: ''
+- name: bid
+  type: logical
+  description: ''

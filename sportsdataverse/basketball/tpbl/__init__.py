@@ -1,8 +1,8 @@
 """TPBL (Taipei Professional Basketball League, Taiwan) wrappers over api.tpbl.basketball (codegen flat-API family ``tpbl``).
 
-One host, keyless: the Laravel JSON API the tpbl.basketball site calls (11 routes, 16 wrappers: seasons, divisions,
+One host, keyless: the Laravel JSON API the tpbl.basketball site calls (12 routes, 17 wrappers: seasons, divisions,
 teams, the season game list, standings with head-to-head records, one game and its referees, the box score as four
-frames, a team roster, two shot lists and a player's game log). There is no play-by-play route. Season-keyed wrappers
+frames, the play-by-play, a team roster, two shot lists and a player's game log). Season-keyed wrappers
 take ``season``, the END year (2026 = 2025-26), which ``tpbl_runtime`` maps to the API's own season id; every other
 wrapper takes the API's ids (``game_id``, ``division_id``, ``team_id``, ``player_id``). Game wrappers serve FINISHED
 games only. Several wrappers read the same route (the box score feeds ``tpbl_box_players``, ``tpbl_box_player_periods``,

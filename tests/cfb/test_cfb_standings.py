@@ -538,6 +538,32 @@ class TestNonFbsNotSeeded:
             cfb_playoff_seeds(st, playoff_seeds=2)
 
 
+class TestChampionByes2024:
+    """2024 gave seeds 1 to 4 to the four highest-ranked champions; 2025 seeds the field straight."""
+
+    @staticmethod
+    def _seeded(season: int, as_season: int | None = None) -> list[str]:
+        fixture = Path(__file__).resolve().parent.parent / "fixtures" / "seedr" / "cfb_committee_2024_2025"
+        games = pl.read_csv(fixture / "games.csv").filter(pl.col("season") == season)
+        teams = pl.read_csv(fixture / "teams.csv").filter(pl.col("season") == season)
+        ranks = teams.select("team", pl.col("committee_rank").alias("rank")).drop_nulls()
+        st = cfb_standings(games, teams.select("team", "conference", "division"))
+        assert isinstance(st, pl.DataFrame)
+        seeded = cfb_playoff_seeds(st, ranks, season=as_season or season)
+        kw = cfb_standings(games, teams.select("team", "conference", "division"), playoff_seeds=12, rankings=ranks)
+        if as_season is None:  # season-keyed games read the season themselves
+            assert _seeds_of(kw) == _seeds_of(seeded)
+        return seeded.filter(pl.col("seed").is_not_null()).sort("seed")["team"].to_list()
+
+    def test_the_2024_bracket(self) -> None:
+        want = ["Oregon", "Georgia", "Boise State", "Arizona State", "Texas", "Penn State", "Notre Dame"]
+        want += ["Ohio State", "Tennessee", "Indiana", "SMU", "Clemson"]
+        assert self._seeded(2024) == want
+
+    def test_2025_is_straight(self) -> None:
+        assert self._seeded(2024, as_season=2025)[:4] == ["Oregon", "Georgia", "Texas", "Penn State"]
+
+
 class TestGamesFromSchedule:
     def test_mapper_shapes_engine_schema(self) -> None:
         sched = pl.DataFrame(
@@ -1106,7 +1132,7 @@ class TestPac12_2026:
     """
 
     def test_epochs(self) -> None:
-        from sportsdataverse.cfb.cfb_standings import _GENERIC_CASCADE, _conf_rules
+        from sportsdataverse.cfb.cfb_tiebreaker_rules import _GENERIC_CASCADE, _conf_rules
 
         rungs_25, _, two_25 = _conf_rules("Pac-12", 2025)
         assert rungs_25 is _GENERIC_CASCADE and two_25 is None

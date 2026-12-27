@@ -1,0 +1,63 @@
+{
+ "player_id": "ow19tkcctx9fd643",
+ "team_id": "9f08or2mffx81409",
+ "profile_url": "https://www.womensprobaseballleague.com/players/paloma-benach/",
+ "career_id": "",
+ "first_name": "Paloma",
+ "last_name": "Benach",
+ "position": "P",
+ "uniform": "12",
+ "height": "",
+ "weight": "",
+ "hometown": "",
+ "summary": "",
+ "headshot_url": "",
+ "dob": "",
+ "year": "",
+ "is_starter": false,
+ "is_active": true,
+ "player_status": "ACTIVE",
+ "has_stats": false,
+ "stats_url": "",
+ "presto_data": {
+  "dob": "",
+  "url": null,
+  "data": {
+   "bats": "L",
+   "born": "",
+   "height": "",
+   "throws": "L",
+   "weight": "",
+   "hometown": ""
+  },
+  "show": false,
+  "year": "",
+  "active": true,
+  "height": null,
+  "teamId": "9f08or2mffx81409",
+  "weight": null,
+  "starter": false,
+  "summary": null,
+  "uniform": "12",
+  "careerId": null,
+  "hasStats": false,
+  "headshot": null,
+  "hometown": null,
+  "lastName": "Benach",
+  "playerId": "ow19tkcctx9fd643",
+  "position": "P",
+  "statsURL": null,
+  "apiAccess": [
+   "READ"
+  ],
+  "firstName": "Paloma",
+  "sportCode": 1,
+  "attributes": null,
+  "dateCreated": "2026-08-10T02:37:43",
+  "playerStatus": "ACTIVE"
+ },
+ "updated_at": "2026-12-25T03:28:07.134389Z",
+ "_request": {
+  "player_id": "ow19tkcctx9fd643"
+ }
+}

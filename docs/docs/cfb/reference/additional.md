@@ -44,6 +44,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | Function | Summary |
 |---|---|
 | [add_ep_wp](additional/stats-ncaa-org.md#add_ep_wp) | Add expected points and win probability to the NCAA cfbfastR play frame. |
+| [cfb_ncaa_player_defense](additional/stats-ncaa-org.md#cfb_ncaa_player_defense) | Tackles for loss, sacks, hurries, breakups, forced fumbles and recoveries per player, from the play text. |
 
 ## On3 Recruit Database
 
@@ -127,13 +128,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [cfb_adjusted_epa](additional/models-and-calculators-2.md#cfb_adjusted_epa) | Season opponent-adjusted per-team EPA from a season's play-by-play. |
 | [cfb_adjusted_epa_by_game](additional/models-and-calculators-2.md#cfb_adjusted_epa_by_game) | Walk-forward (point-in-time) opponent-adjusted EPA, one row per team-game. |
 | [cfb_adjusted_epa_ledger](additional/models-and-calculators-2.md#cfb_adjusted_epa_ledger) | Per-game decomposition of `cfb_adjusted_epa`'s season figure, one row per team-game. |
+| [cfb_committee_rankings](additional/models-and-calculators-2.md#cfb_committee_rankings) | Rank every simulated season's teams the way the CFP committee does. |
 | [cfb_compute_results](additional/models-and-calculators-2.md#cfb_compute_results) | Default results generator — nflseedR's dynamic ELO model for CFB. |
 | [cfb_draft_projection](additional/models-and-calculators-2.md#cfb_draft_projection) | Project NFL-draft probability per player + expected picks per team. |
 | [cfb_field_position](additional/models-and-calculators-2.md#cfb_field_position) | Team-season field-position value: avg start, drive EP, margin, pts/drive. |
 | [cfb_hierarchical_ratings](additional/models-and-calculators-2.md#cfb_hierarchical_ratings) | As-of hierarchical team strengths for slot `t` of `season`, in points. |
 | [cfb_kickoff_out_of_bounds_spot_expr](additional/models-and-calculators-2.md#cfb_kickoff_out_of_bounds_spot_expr) | The receiving team's yardline after a kickoff out of bounds: the 40 through 2011, the 35 from 2012. |
 | [cfb_player_war](additional/models-and-calculators-2.md#cfb_player_war) | Offensive player wins above replacement per season for FBS players, by the nflWAR method (naive WPA). |
-| [cfb_predict_games](additional/models-and-calculators-2.md#cfb_predict_games) | Predict a whole schedule of games from a ratings frame (vectorized). |
+| [cfb_predict_games](additional/models-and-calculators-3.md#cfb_predict_games) | Predict a whole schedule of games from a ratings frame (vectorized). |
 | [cfb_ratings](additional/models-and-calculators-3.md#cfb_ratings) | One row per team: the full CFB ratings spine (off/def/ST EPA + FEI). |
 | [cfb_ratings_compute_results](additional/models-and-calculators-3.md#cfb_ratings_compute_results) | Results generator driven by fixed team ratings (points, adjusted EPA or raw EPA). |
 | [cfb_recruiting_projection](additional/models-and-calculators-3.md#cfb_recruiting_projection) | Project team wins / scoring margin for a season from preseason roster features. |
@@ -156,9 +158,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [predict_from_card](additional/models-and-calculators-6.md#predict_from_card) | Score `df` with `booster`, validated and ordered by the model's card. |
 | [predict_margin](additional/models-and-calculators-6.md#predict_margin) | Expected home scoring margin from the two net ratings. |
 | [predict_total](additional/models-and-calculators-6.md#predict_total) | Expected combined point total from the four efficiency ratings + tempo. |
+| [project_cfb_yards](additional/models-and-calculators-6.md#project_cfb_yards) | Project passing, rushing and receiving yards for each team and its main players. |
 | [slope_for_games](additional/models-and-calculators-6.md#slope_for_games) | Points per unit of rating differential, given how many games back it. |
-| [special_teams_ratings](additional/models-and-calculators-6.md#special_teams_ratings) | One row per team: a per-unit special-teams EPA composite. |
-| [win_prob_from_margin](additional/models-and-calculators-6.md#win_prob_from_margin) | Home win probability from an expected margin via the Gaussian CDF. |
+| [special_teams_ratings](additional/models-and-calculators-7.md#special_teams_ratings) | One row per team: a per-unit special-teams EPA composite. |
+| [win_prob_from_margin](additional/models-and-calculators-7.md#win_prob_from_margin) | Home win probability from an expected margin via the Gaussian CDF. |
 
 ## Analytics
 
@@ -166,14 +169,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 |---|---|
 | [add_play_type_canonical](additional/analytics.md#add_play_type_canonical) | Append `play_type_canonical` (and optionally `play_type_family`). |
 | [calculate_cfb_player_stats](additional/analytics.md#calculate_cfb_player_stats) | Add up passing, rushing and receiving stats for each college football player from play-by-play. |
-| [calculate_cfb_team_stats](additional/analytics.md#calculate_cfb_team_stats) | Add up each college football team's offense, and what its defense allowed, from play-by-play. |
+| [calculate_cfb_team_stats](additional/analytics-2.md#calculate_cfb_team_stats) | Add up each college football team's offense, and what its defense allowed, from play-by-play. |
 | [canonical_play_type_expr](additional/analytics-2.md#canonical_play_type_expr) | Build the polars expression mapping raw `type.text` to a canonical type. |
 | [cfb_adjusted_tempo](additional/analytics-2.md#cfb_adjusted_tempo) | Team-season situation-neutral, opponent-adjusted tempo / pace. |
 | [cfb_game_excitement](additional/analytics-2.md#cfb_game_excitement) | Every college football game's excitement index, lead changes and biggest swing, ranked within its season. |
 | [cfb_game_story](additional/analytics-2.md#cfb_game_story) | How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers. |
 | [cfb_games_from_schedule](additional/analytics-2.md#cfb_games_from_schedule) | Map a `load_cfb_schedule()` frame into the seedr engine `games` schema. |
 | [cfb_player_havoc](additional/analytics-2.md#cfb_player_havoc) | CFB player havoc per season: tackles for loss, sacks, pass breakups, interceptions and forced fumbles, per game. |
-| [cfb_playoff_seeds](additional/analytics-2.md#cfb_playoff_seeds) | Assign College Football Playoff seeds (12-team straight seeding, by season). |
+| [cfb_playoff_seeds](additional/analytics-2.md#cfb_playoff_seeds) | Assign College Football Playoff seeds (12 teams, by season). |
 | [cfb_resume](additional/analytics-2.md#cfb_resume) | Rating-based résumé metrics: SoS, quality wins, game control, wins-above-bubble. |
 | [cfb_returning_production](additional/analytics-2.md#cfb_returning_production) | Returning production per team-season (offense / defense / overall). |
 | [cfb_season_odds](additional/analytics-2.md#cfb_season_odds) | Ratings-driven season Monte Carlo: conference / playoff / championship odds. |
@@ -181,8 +184,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [cfb_transfer_moves](additional/analytics-2.md#cfb_transfer_moves) | Transfer moves inferred from year-over-year roster diffs. |
 | [create_drive_summary](additional/analytics-2.md#create_drive_summary) | Build the StatBroadcast-style drive summary, chart, and long-play lists. |
 | [create_situational_stats](additional/analytics-2.md#create_situational_stats) | Build the situational team-stats block from a plays frame. |
-| [dominance_ratings](additional/analytics-2.md#dominance_ratings) | One row per team: how far ahead it kept games, by spread-neutral win probability, raw and schedule-adjusted. |
-| [make_ratings_compute_results](additional/analytics-2.md#make_ratings_compute_results) | Build a `cfb_simulations` `compute_results` closure from fixed ratings. |
+| [dominance_ratings](additional/analytics-3.md#dominance_ratings) | One row per team: how far ahead it kept games, by spread-neutral win probability, raw and schedule-adjusted. |
+| [make_ratings_compute_results](additional/analytics-3.md#make_ratings_compute_results) | Build a `cfb_simulations` `compute_results` closure from fixed ratings. |
 | [play_type_family_expr](additional/analytics-3.md#play_type_family_expr) | Build the polars expression mapping a canonical type to its phase family. |
 | [rating_intervals](additional/analytics-3.md#rating_intervals) | One row per team: the adjusted-EPA net rating with a game-resampling interval (EXPERIMENTAL). |
 

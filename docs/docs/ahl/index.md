@@ -9,14 +9,14 @@ description: "sdv-py AHL: endpoint references, dataset loaders and parsers for A
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [HockeyTech / LeagueStat](#hockeytech-leaguestat) | `lscluster.hockeytech.com` | 11 | per-league public key (SDV_<LEAGUE>_API_KEY) |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 13 | — |
+| [HockeyTech / LeagueStat](#hockeytech-leaguestat) | `lscluster.hockeytech.com` | 16 | per-league public key (SDV_<LEAGUE>_API_KEY) |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 18 | — |
 
 ## HockeyTech / LeagueStat {#hockeytech-leaguestat}
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional) | 11 |
+| [Hand-written wrappers](reference/additional) | 16 |
 ## Tools and helpers
 
 ### Dates and seasons {#dates-and-seasons}

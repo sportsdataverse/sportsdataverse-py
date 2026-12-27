@@ -85,7 +85,7 @@ def _col(df: pl.DataFrame, name: str, dtype: pl.DataType) -> pl.Expr:
 def _flags(df: pl.DataFrame) -> pl.DataFrame:
     """Add the row kinds the two repairs read (the event-order audit's ESPN definitions).
 
-    ``__ft``: a free throw (``type_text`` matches ``free ?throw``, or ``points_attempted`` is 1);
+    ``__ft``: a free throw (``type_text`` matches ``free[ _]?throw``, or ``points_attempted`` is 1);
     ``__fgm``: a made field goal (``scoring_play`` with ``score_value`` 2, 3 or null, not a free throw);
     ``__shot``: a made or missed field goal or a non-technical free throw; ``__reb``: a player rebound
     (not dead ball, ``athlete_id_1`` set); ``__reb_any``: any rebound row (team and dead-ball included);
@@ -97,7 +97,7 @@ def _flags(df: pl.DataFrame) -> pl.DataFrame:
     value = _col(df, "score_value", pl.Int32())
     attempted = _col(df, "points_attempted", pl.Int32())
     player = _col(df, "athlete_id_1", pl.Int32())
-    is_ft = tt.str.contains(r"(?i)free ?throw") | (attempted == 1).fill_null(False)
+    is_ft = tt.str.contains(r"(?i)free[ _]?throw") | (attempted == 1).fill_null(False)
     ft_tech = tt.str.contains(r"(?i)technical")
     # compares, not is_in: score_value is Float64 after a pandas round trip, and is_in([2, 3]) raises on it
     fgm = ((scoring == True) & ((value == 2) | (value == 3) | value.is_null()) & (is_ft == False)).fill_null(False)
@@ -235,9 +235,10 @@ def repair_espn_pbp_order(pbp: pl.DataFrame, *, games: Iterable[int | str] | Non
     or the frame came in another order than the array order) gets its ``home_score`` / ``away_score`` summed
     again inside each tick in the repaired order (the builders' rule, crediting ``home_team_id`` /
     ``away_team_id``), from the score entering the tick: the tick's lowest score less that row's points, so
-    the result does not depend on the order the rows came in, and the rebuilt score never dips. A game that keeps ESPN's posted scores
-    (``score_source`` ``"espn"``, or no ``score_source``) keeps its score columns: a moved basket carries the
-    score ESPN posted after its free throw, and the score dips. The ``helper_<lg>_play_by_play(...,
+    the result does not depend on the order the rows came in, and the rebuilt score never dips. A game
+    whose ESPN scores are kept or patched (``score_source`` ``"espn"`` or ``"patched"``, or no
+    ``score_source``) keeps its score columns: a moved basket carries the score of the row it was posted
+    on, after its free throw, and the score dips. The ``helper_<lg>_play_by_play(...,
     order_repairs=True)`` builders repair only rebuilt games; pass ``games=`` to do the same.
 
     Args:
@@ -365,7 +366,7 @@ def scoring_points() -> pl.Expr:
         .then(
             pl.when(pl.col("score_value") > 0)
             .then(pl.col("score_value"))
-            .when(pl.col("type_text").str.contains(r"(?i)free ?throw"))
+            .when(pl.col("type_text").str.contains(r"(?i)free[ _]?throw"))
             .then(1)
             .otherwise(0)
         )

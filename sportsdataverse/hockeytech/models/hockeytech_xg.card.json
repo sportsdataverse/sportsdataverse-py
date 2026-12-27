@@ -1,0 +1,43 @@
+{
+  "model_type": "hockeytech_shot_xg",
+  "features": [
+    "distance",
+    "angle",
+    "x",
+    "y",
+    "seconds_since_last",
+    "distance_from_last",
+    "last_x",
+    "last_y",
+    "skaters_for",
+    "skaters_against",
+    "extra_attacker",
+    "by_defenseman",
+    "last_same_team",
+    "last_was_shot",
+    "last_was_faceoff",
+    "overtime",
+    "league_ahl",
+    "league_ohl",
+    "league_qmjhl",
+    "league_echl"
+  ],
+  "num_boost_round": 428,
+  "sha256": "c3707e03c45c09cb3775384951d433760341179457a92d5b1aef9a2831e31459",
+  "training_seasons": [
+    2025,
+    2026
+  ],
+  "gate_training_seasons": [
+    2025
+  ],
+  "gate_holdout_season": 2026,
+  "leagues": [
+    "ahl",
+    "ohl",
+    "qmjhl",
+    "echl"
+  ],
+  "fitting_script": "tools/fit_hockeytech_xg.py",
+  "source": "The gate fits the earlier seasons and scores the holdout; the shipped booster is refitted on both"
+}

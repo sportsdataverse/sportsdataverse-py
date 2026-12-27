@@ -610,7 +610,7 @@ Conferences.
 | `group_id` | Int64 | Group id (echoed from arg). |
 | `name` | String | Name of the conference or division group. |
 | `abbreviation` | String | Short abbreviation of the conference or division group. |
-| `short_name` | String | Short game name. |
+| `short_name` | String | ESPN's short name for the conference or division. |
 | `is_conference` | Boolean | True when the group is a conference, false when it is a division within one. |
 | `parent_group_id` | Int64 |  |
 | `depth` | Int64 | Level of the group in the conference hierarchy, with 0 for a top-level conference and 1 for a division beneath it. |

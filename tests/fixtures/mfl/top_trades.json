@@ -1,0 +1,38 @@
+{
+ "version": "1.0",
+ "encoding": "utf-8",
+ "topTrades": {
+  "player": [
+   {
+    "id": "16166",
+    "percent": "14.83"
+   },
+   {
+    "percent": "9.15",
+    "id": "14085"
+   },
+   {
+    "percent": "6.31",
+    "id": "15261"
+   },
+   {
+    "percent": "5.36",
+    "id": "16211"
+   },
+   {
+    "id": "13635",
+    "percent": "5.36"
+   },
+   {
+    "percent": "5.05",
+    "id": "13604"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026",
+  "COUNT": "5",
+  "TYPE": "topTrades",
+  "JSON": "1"
+ }
+}

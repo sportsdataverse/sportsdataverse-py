@@ -44,6 +44,9 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
   ``OffMissedShot`` / ``OffLiveBallTurnover``), has no team timeout before its first shot (``is_ato``), and gets that first
   field-goal attempt within :data:`TRANSITION_SECONDS` of the change clock (8 for the pros, as on the NBA
   possessions release; 10 for college, hoop-math's and bigballR's; not recalibrated for a pro game in halves).
+  Its change clock is the previous possession's last play (:data:`_PLAYS`): a substitution, a TV timeout or a
+  foul logged after the hand-over does not restart it, nor does a technical free throw. A possession that opens on
+  the defensive rebound that won it counts from the row before (a miss, or the foul between the two).
 * ``is_garbage_time`` (every row of the possession): some row of it meets bigballR's margin x time-left
   bands (:data:`~sportsdataverse.nba.nba_possession_flags.GARBAGE_TIME_BANDS`). ESPN's play-by-play has no
   on-floor players, so bigballR's starters clause is not applied: a superset of the NBA and NCAA flags.
@@ -105,6 +108,9 @@ _NON_SHOOTING = ("personal", "take", "transition_take", "loose_ball", "blocking"
 #: the ball whatever the count (a plain take, the usual label for a deliberate late foul, stays)
 _GIVE = tuple(c for c in _NON_SHOOTING if c not in ("transition_take", "clear_path"))
 _TRANSITION_STARTS = ("after_made_fg", "after_made_ft", "after_def_rebound", "after_live_ball_turnover")
+#: the rows that can hand the ball over (transition's change clock is the last of them). ``is_steal`` where the
+#: source has it: ESPN's early college games log a steal and no turnover
+_PLAYS = ("is_field_goal", "is_free_throw", "is_rebound", "is_turnover", "is_jump_ball", "is_steal")
 _G = "game_id"
 
 
@@ -220,6 +226,10 @@ def _possession_flags(ev: pl.DataFrame) -> pl.DataFrame:
     end = pl.col("_sec").last().over(*poss, order_by="_ord")
     # the change clock: the previous possession's last row, in the same period (the NBA rule's, which its window
     # was calibrated on); a period's first possession counts from its own first row
+    # transition's: that possession's last play, as a substitution or a foul logged after it moves no ball
+    play = pl.any_horizontal(_true(c) for c in _PLAYS if c in ev.columns)
+    if "ft_kind" in ev.columns:  # a technical free throw hands nothing over
+        play &= (pl.col("ft_kind") != "technical").fill_null(True)
     ends = (
         ev.filter(pl.col("_poss").is_not_null())
         .group_by(*poss)
@@ -228,14 +238,23 @@ def _possession_flags(ev: pl.DataFrame) -> pl.DataFrame:
             pl.col("_period").first(),
             pl.col("_sec").sort_by("_ord").last().alias("_end"),
             pl.col("_sec").sort_by("_ord").first().alias("_own"),
+            pl.when(play).then(pl.col("_sec")).sort_by("_ord").drop_nulls().last().alias("_last_play"),
+            (_true("is_rebound") & (pl.col("possession_start_type") == "after_def_rebound"))
+            .sort_by("_ord")
+            .first()
+            .alias("_opens_on_rebound"),
         )
+        .with_columns(pl.coalesce("_last_play", "_end").alias("_last_play"))
         .with_columns(
             pl.when(pl.col("_period").shift(1).over(_G, order_by="_first") == pl.col("_period"))
-            .then(pl.col("_end").shift(1).over(_G, order_by="_first"))
+            .then(pl.col(c).shift(1).over(_G, order_by="_first"))
             .otherwise(pl.col("_own"))
-            .alias("_change")
+            .alias(name)
+            for c, name in (("_end", "_change"), ("_last_play", "_handed"))
         )
-        .select(*poss, "_change")
+        # a possession that opens on the rebound that won it: no row before it came after the hand-over
+        .with_columns(pl.when("_opens_on_rebound").then("_change").otherwise("_handed").alias("_handed"))
+        .select(*poss, "_change", "_handed")
     )
     ev = ev.join(ends, on=list(poss), how="left", maintain_order="left")
     change = pl.col("_change")
@@ -254,7 +273,7 @@ def _possession_flags(ev: pl.DataFrame) -> pl.DataFrame:
     window = pl.when(pro).then(TRANSITION_SECONDS[True]).otherwise(TRANSITION_SECONDS[False])
     # a timeout before the first shot is a stoppage: never transition
     live = pl.col("possession_start_type").is_in(_TRANSITION_STARTS) & (pl.col("is_ato") == False)
-    transition = live & (change - first_shot <= window).fill_null(False)
+    transition = live & (pl.col("_handed") - first_shot <= window).fill_null(False)
     margin = (pl.col("_home_score") - pl.col("_away_score")).forward_fill().over(_G, order_by="_ord").abs()
     last_reg = pl.col("_period") == pl.col("_reg_periods")
     band = pl.any_horizontal(

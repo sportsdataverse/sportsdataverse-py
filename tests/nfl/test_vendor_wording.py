@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from sportsdataverse.nfl.vendor_wording import _current_form, _nfl_wording
+from sportsdataverse.nfl.vendor_wording import _current_form, _league_wording, _nfl_wording
 
 SENTENCES = [
     (
@@ -154,3 +154,23 @@ def test_a_long_list_of_names_does_not_stall_the_rewriter():
     _current_form(odd)
     _nfl_wording(odd, "SF", "NO", None)
     assert time.perf_counter() - began < 2
+
+
+@pytest.mark.parametrize(
+    ("text", "told"),
+    [
+        (
+            "Schaub, Matt pass deep middle incomplete to Graham, Garrett thrown to the HOUSTON44 (Moore, Rahim).",
+            "M.Schaub pass incomplete deep middle to G.Graham (R.Moore).",
+        ),
+        # made up: the try's depth is not the touchdown's
+        (
+            "Tom Brady pass complete to Wes Welker for 5 yards to the DENVER44 for a TD, (Tom Brady pass short left "
+            "complete to Rob Gronkowski for two-point conversion)",
+            None,
+        ),
+    ],
+)
+def test_the_long_wording_keeps_the_depth_of_its_own_pass(text, told):
+    got = _league_wording(text)
+    assert got == told if told else not got.startswith("T.Brady pass short left")

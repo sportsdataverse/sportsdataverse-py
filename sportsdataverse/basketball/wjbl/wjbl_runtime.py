@@ -361,7 +361,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     """
     route = _route(url)
     wire = {k: v for k, v in (params or {}).items() if v is not None}
-    dep = {k: v for k, v in kwargs.items() if k in ("session", "retry_statuses")}
+    dep = {k: v for k, v in kwargs.items() if k in ("session", "retry_statuses", "proxy")}
     stamp: Dict[str, Any] = {}
     if "season" in wire:
         end = wire.pop("season")
