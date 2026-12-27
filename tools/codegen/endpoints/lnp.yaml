@@ -23,8 +23,9 @@ docstring:
     four parsers. For a few games lnp_pbp asks for that page too: overtimes that the
     period line merges or leaves out, a period line with a blank fourth quarter, or
     plays without the row that ends the game. The last also need the schedule, one
-    request a round up to the game''s own. These games are refused until their day
-    is over (in UTC).'
+    request a round up to the game''s own. lnp_pbp refuses these games until their
+    day is over (in UTC), and so do the four parsers of the box score page where the
+    period line does not add up to the final score.'
   raises:
   - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (HTTP
     404, a season it does not list, no such game, a game without the box score or

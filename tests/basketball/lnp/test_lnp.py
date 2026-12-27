@@ -596,7 +596,7 @@ def test_games_whose_line_or_end_mark_is_wrong(site, game, score, periods, line,
 
 
 def test_plays_by_period_where_the_line_lost_a_quarter(site):
-    """The page's line reads 8-9, 32-20, 14-17 and a blank row: the second to the fourth quarter, the first cut off."""
+    """The page's line reads 8-9, 32-20, 14-17 and a blank row: the first quarter is gone, and 18-9 lost its 1."""
     site(_saved(BROKEN_LINE))
     plays = pkg.lnp_pbp(**_args(BROKEN_LINE))
     found = [_side_points(plays.filter(pl.col("period") == n)) for n in (1, 2, 3, 4)]
@@ -621,7 +621,7 @@ def test_overtimes_off_the_line_need_a_level_score_after_four_quarters():
     merged = {"periods": [[20, 20]] * 4 + [[20, 15]], "score": [100, 95]}
     two = {"totals": {"minutes": "250"}}
     assert P._periods_played(merged, [two, two]) == 6
-    assert P._periods_played({**merged, "score": [100, 96]}, [two, two]) == 5
+    assert P._periods_played({**merged, "periods": [[20, 21], *merged["periods"][1:]]}, [two, two]) == 5
     assert P._periods_played(merged, [two, side]) == 5
 
 
@@ -640,6 +640,7 @@ def _on(monkeypatch: pytest.MonkeyPatch, day: str) -> None:
         {"entry": {"game_status": "live"}},
         {"entry": {"score_home": "76"}},
         {"entry": {"score_home": "", "score_away": ""}},
+        {"entry": {"date": "20/05/2019"}},
         {"entry": {"gameid": "ita2_ply_9999"}},
         {"box": _swap(">200<", ">199<")},
         {"box": _swap(">200<", ">199<", 1)},
@@ -665,36 +666,39 @@ def test_the_box_score_page_must_be_of_the_same_game(site, game, why):
 
 
 @pytest.mark.parametrize("proof", ["box", "schedule"])
-def test_a_proof_page_without_content_is_not_an_empty_answer(site, proof):
-    site(_saved(NO_END, status={proof: 204}))
-    with pytest.raises(AssetFetchError, match="unknown"):
+@pytest.mark.parametrize("status,why", [(204, "unknown"), (400, "needs the")])
+def test_a_proof_page_that_fails_is_not_an_answer(site, proof, status, why):
+    site(_saved(NO_END, status={proof: status}))
+    with pytest.raises(AssetFetchError, match=why):
         pkg.lnp_pbp(**_args(NO_END))
 
 
-def _proven(monkeypatch: pytest.MonkeyPatch, minutes: str) -> Callable[[Dict[str, Any], int], int]:
+def _proven(minutes: str) -> Callable[[Dict[str, Any], int], int]:
     side = {"totals": {"minutes": minutes}}
     return lambda head, end: P._last_period(head, end, lambda: {"game": head, "sides": [side, side]}, P._no_proof)
 
 
-def test_overtime_plays_need_a_line_that_is_level_after_four_quarters(monkeypatch):
+def test_overtime_plays_need_a_line_that_is_level_after_four_quarters():
     head = {**_head(4), "score": [90, 88]}
-    assert _proven(monkeypatch, "225")(head, 2700) == 5
-    for line in ([[0, 0]] * 3 + [[2, 0]], [[0, 0]] * 4 + [[1, 0]]):
-        with pytest.raises(P._NotParsed, match="a period the game did not have"):
-            _proven(monkeypatch, "250")({**head, "periods": line}, 3000)
+    assert _proven("225")(head, 2700) == 5
+    with pytest.raises(P._NotParsed, match="a period the game did not have"):
+        _proven("250")({**head, "periods": [[0, 0]] * 3 + [[2, 0]]}, 3000)
     long = {"periods": [[0, 0]] * 6, "score": [0, 0]}
     side = {"totals": {"minutes": "275"}}
     assert P._periods_played(long, [side, side]) == 6
 
 
 def test_overtimes_of_a_game_of_today_are_refused(site, monkeypatch):
-    """A technical free throw between two overtimes: the score is not level, the minutes are right, the game goes on."""
+    """In overtime or between two of them the score need not be level, and the box score can show any minutes."""
     adapter = site(_saved(OMITTED))
-    day = P._plays_page(gen.text("plays_x1718_ita2_b_5.html"), _path(OMITTED), *_proof(OMITTED))["game"]["game_date"]
-    _on(monkeypatch, f"{day}T23:59")
-    with pytest.raises(AssetFetchError, match="not finished"):
-        pkg.lnp_pbp(**_args(OMITTED))
-    assert len(adapter.calls) == 1
+    head = P._match_head(P._dom(gen.text("box_x1718_ita2_b_5.html")), "lnp-boxscore-form", _path(OMITTED)[:-13])
+    _on(monkeypatch, f"{head['game_date']}T23:59")
+    for func in (pkg.lnp_pbp, pkg.lnp_game, pkg.lnp_periods, pkg.lnp_box_players, pkg.lnp_box_teams):
+        with pytest.raises(AssetFetchError, match="not finished"):
+            func(**_args(OMITTED))
+    assert len(adapter.calls) == 5
+    with pytest.raises(P._NotParsed, match="its day is not over"):  # the plays page checks by itself too
+        P._last_period(head, 2700, P._no_proof, P._no_proof)
 
 
 def _path(game: Tuple[int, str, str]) -> str:
@@ -723,8 +727,18 @@ def test_an_overtime_that_is_not_the_last_and_does_not_end_level_warns():
     row = next(
         m[0] for m in re.finditer(r"<tr data-period.*?</tr>", html, re.S) if ">45:11<" in m[0] and "segnato" in m[0]
     )
-    with pytest.warns(UserWarning, match="the plays give"):
+    with pytest.warns(UserWarning, match="overtimes were played, but the plays give"):
         P._plays_page(html.replace(row, row.replace("45:11", "44:50"), 1), _path(MERGED), *_proof(MERGED))
+
+
+@pytest.mark.parametrize("last,line", [(6, []), (4, [])])
+def test_plays_without_a_period_line_stay_where_the_clock_puts_them(last, line):
+    """No line: nothing says that a score at the end of a period is wrong, so only substitutions open the next one."""
+    made = {"side": 0, "text": "Tiro libero segnato", "elapsed": 2400 if last > 4 else 600}
+    period = made["elapsed"] // 600
+    rows = [{**made, "period": period}, {**made, "text": "Cambio", "period": period}]
+    assert P._points(rows[0]) == 1
+    assert P._opens_next(rows, rows, period, line) == rows[1:]
 
 
 @pytest.mark.parametrize(
@@ -776,7 +790,7 @@ def test_plays_that_stop_before_the_last_minute_ask_for_no_proof(site):
     plays = [int(m) for m in re.findall(r"<tr data-period.*?>\s*(\d+):\d\d\s*<", html, re.S)]
     assert max(plays) == 38
     asked = []
-    with pytest.raises(P._NotParsed):
+    with pytest.raises(P._NotParsed, match="the plays add up to"):  # the score is checked first
         P._plays_page(html, path, lambda: asked.append("box"), lambda: asked.append("schedule"))
     with pytest.raises(P._NotParsed, match="stop before the end"):
         P._last_period(_head(4), 2339, lambda: asked.append("box"), lambda: asked.append("schedule"))

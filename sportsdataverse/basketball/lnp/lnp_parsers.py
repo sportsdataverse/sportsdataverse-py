@@ -373,15 +373,20 @@ def _match_head(root: _Node, form_id: str, path: str) -> Row:
     _need(all(len(p) == 2 and None not in p for p in cells), "unreadable period scores")
     if cells == [score]:  # some 2014-15 pages print the final score there and no periods
         cells = []
-    # Three rows and a blank fourth: a game under way, or a line that lost a quarter (ita2_a_132 of 2017-18 prints the
-    # second to the fourth quarter as the first to the third). Such a line is not used, and both match pages then ask
-    # for proof that the game is over.
+    # Three rows and a blank fourth: a game under way, or a line that lost a quarter (ita2_a_132 of 2017-18: 15-18,
+    # 18-9, 32-20, 14-17 is printed as 8-9, 32-20, 14-17). Such a line is not used, and both match pages then ask for
+    # proof that the game is over.
     incomplete = len(texts) == 4 and len(cells) == 3 and not any(texts[3])
     if incomplete:
         cells = []
     _need(not cells or len(cells) >= 4, f"{len(cells)} periods played: the game is not finished")
     when = main.find("div", "match-date-value")
     day, tipoff = _day(when.text() if when else None)
+    # Four level quarters and another final score: a finished game with its overtimes left out, or one in overtime.
+    if day and cells and [sum(p[side] for p in cells) for side in (0, 1)] != score:
+        _need(
+            _day_is_over({"game_date": day}), "the period line is not the final score today: the game is not finished"
+        )
     return {
         "game_date": day,
         "tipoff_local": tipoff,
@@ -410,21 +415,18 @@ def _periods_by_minutes(sides: list[Row]) -> int | None:
     """The periods both teams' minutes give to the minute: 200 for four quarters, 25 more an overtime. Else None."""
     minutes = {_int(side["totals"]["minutes"]) for side in sides}
     played = minutes.pop() if len(minutes) == 1 else None
-    return 4 + (played - 200) // 25 if played and played >= 200 and played % 25 == 0 else None
+    return 4 + (played - 200) // 25 if played and played % 25 == 0 else None
 
 
 def _periods_played(head: Row, sides: list[Row]) -> int:
     """The periods a finished game had.
 
     A few lines a season print all overtimes as one row, or none of them. The minutes then give the number, if the
-    line is level after four quarters and its fifth row, where there is one, leads to the final score.
+    line is level after four quarters and both teams' minutes are exact. Otherwise it is the number of rows.
     """
-    line, score = head["periods"], head["score"]
-    proven = _periods_by_minutes(sides) or 0
+    line = head["periods"]
     level = len(line) in (4, 5) and sum(home - away for home, away in line[:4]) == 0
-    if level and proven > len(line) and (len(line) == 4 or [sum(p[i] for p in line) for i in (0, 1)] == score):
-        return proven
-    return max(4, len(line))
+    return max(4, len(line), (_periods_by_minutes(sides) or 0) if level else 0)
 
 
 def _box_side(left: _Node, right: _Node) -> Row:
@@ -547,7 +549,8 @@ def _last_period(head: Row, end: int, box: _Proof, listed: _Proof) -> int:
     must show the same game with exactly the minutes of the period the plays stop in, which is how overtimes that the
     line merges or leaves out are told from plays that do not belong there. Plays that stop within the last minute,
     without the row that ends the game, also need its entry in the schedule (``listed``) to be finished at the same
-    score, and in every case the game's day must be over: a game under way is refused.
+    score on the same day. The files of 2017 to 2021 have no status, only the score, so in every case the game's day
+    must be over too: a game under way is refused.
     """
     line, period = head["periods"], _period_at(end)
     last = max(4, len(line) or period)
@@ -563,7 +566,8 @@ def _last_period(head: Row, end: int, box: _Proof, listed: _Proof) -> int:
     _need(_periods_by_minutes(page["sides"]) == _periods_played(head, page["sides"]) == period, why)
     if end < _period_end(period):
         game = listed() or {"is_finished": False}
-        _need(game["is_finished"] and [game["home_score"], game["away_score"]] == head["score"], early)
+        same = game["is_finished"] and game["game_date"] == head["game_date"]
+        _need(same and [game["home_score"], game["away_score"]] == head["score"], early)
     return period
 
 
@@ -602,16 +606,17 @@ def _opens_next(rows: list[Row], later: list[Row], period: int, line: list[list[
     """Which of the plays at the end of ``period`` that the page files under the next one do open the next one.
 
     Substitutions do. So does everything from a basket or free throw on, when only that makes the score at the end of
-    the period agree with ``line``; the foul and the missed free throws right before such a free throw go with it.
+    the period right; the fouls and the missed free throws right before such a free throw go with it. Right is what
+    ``line`` says, and for an overtime that it merges or leaves out a level score: only the last one ends otherwise.
     """
     subs = [p for p in later if p["text"] == "Cambio"]
     others = [p for p in later if p["text"] != "Cambio"]
     target = [sum(points[side] for points in line[:period]) for side in (0, 1)]
     score = [sum(_points(p) for p in rows if p["side"] == side and p["period"] <= period) for side in (0, 1)]
-    if period > len(line) and period < 4:
+    if not line:
         return subs
 
-    def right() -> bool:  # a period after the fourth that is not the last ends level, whatever the line says
+    def right() -> bool:
         return score == target if period <= len(line) else score[0] == score[1]
 
     if right():
@@ -686,10 +691,12 @@ def _plays_page(html: str, path: str, box: _Proof = _no_proof, listed: _Proof = 
     if line:
         _need(all(1 <= p["period"] <= last for p in plays), "plays in a period the game did not have")
         by_period = _by_period(plays, last)
-        level = all(home == away for home, away in _after(by_period)[3:-1])
+        after = _after(by_period)[3:-1]
+        if any(home != away for home, away in after):
+            warnings.warn(f"{path}: overtimes were played, but the plays give {after} before them", stacklevel=2)
         if len(line) == 5:  # the one row for all overtimes
             by_period[4:] = [[sum(p[i] for p in by_period[4:]) for i in (0, 1)]]
-        if by_period[: len(line)] != line or not level:
+        if by_period[: len(line)] != line:
             warnings.warn(f"{path}: the plays give {by_period} by period, the page's own line {line}", stacklevel=2)
     if differ:
         warnings.warn(f"{path}: {differ} printed running scores are not what the plays add up to", stacklevel=2)
@@ -1150,8 +1157,9 @@ def parse_lnp_periods(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
-        One row per period, overtimes after 4. Zero rows for a game whose page has no period line (2001-02), and a
-        typed zero-row frame for empty or malformed input.
+        One row per period, overtimes after 4, as the site prints them: a few games have all overtimes in one row, or
+        none. Zero rows for a game whose page has no period line (2001-02) or one that lost a quarter, and a typed
+        zero-row frame for empty or malformed input.
 
     Example:
         Quick start::

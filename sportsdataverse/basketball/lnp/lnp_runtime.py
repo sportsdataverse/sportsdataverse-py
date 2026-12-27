@@ -323,16 +323,18 @@ def _match(season: int, competition: str, game_id: str, plays: bool) -> dict[str
     path = f"/wp/match/{game_id}/{competition}/{_p.season_code(season)}" + ("/play-by-play" if plays else "")
     html = _fetch(HOST + path)
 
-    def box() -> dict[str, Any]:
+    def proof(name: str, ask: Callable[[], dict[str, Any] | None]) -> dict[str, Any] | None:
         try:
             with _rt._no_content_unknown(path):
-                return _match(season, competition, game_id, plays=False)
-        except NoDataError as exc:  # the plays are there, so this is not "no data"
-            raise AssetFetchError(f"{path}: needs the box score: {exc}") from None
+                return ask()
+        except (NoDataError, ValueError) as exc:  # the plays are there and the arguments right: neither is the answer
+            raise AssetFetchError(f"{path}: needs the {name}: {exc}") from None
+
+    def box() -> dict[str, Any] | None:
+        return proof("box score", lambda: _match(season, competition, game_id, plays=False))
 
     def listed() -> dict[str, Any] | None:
-        with _rt._no_content_unknown(path):
-            return _listed_game(season, competition, game_id)
+        return proof("schedule", lambda: _listed_game(season, competition, game_id))
 
     record = _read(path, _p._plays_page, html, path, box, listed) if plays else _read(path, _p._match_page, html, path)
     day = record["game"]["game_date"]

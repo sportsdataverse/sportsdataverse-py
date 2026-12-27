@@ -86,7 +86,8 @@ NOTES_TEXT = [
     "fetch it once with ``return_parsed=False`` and hand it to the four parsers. For a few games lnp_pbp asks for that "
     "page too: overtimes that the period line merges or leaves out, a period line with a blank fourth quarter, or plays "
     "without the row that ends the game. The last also need the schedule, one request a round up to the game's own. "
-    "These games are refused until their day is over (in UTC).",
+    "lnp_pbp refuses these games until their day is over (in UTC), and so do the four parsers of the box score page "
+    "where the period line does not add up to the final score.",
 ]
 
 _KEYS = {
@@ -185,7 +186,8 @@ LOCAL: Dict[str, Dict[str, str]] = {
     "game": {
         **_KEYS,
         **_BOTH,
-        "overtimes": "Number of overtimes played.",
+        "overtimes": "Number of overtimes played, from the period line. Where the line is level after four quarters and "
+        "prints fewer, from the minutes both teams played.",
         "periods_match_final": "Whether the points by period add up to the final score; null without a whole period line.",
     },
     "periods": {
