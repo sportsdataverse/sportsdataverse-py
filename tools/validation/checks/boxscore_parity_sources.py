@@ -572,25 +572,40 @@ def _secondary_steals(named: pl.DataFrame, player: pl.DataFrame) -> pl.DataFrame
     if plays.is_empty():
         return player
     names = named.select(*_PLAYER, runner=c("batter")).unique().filter(pl.len().over(_PLAYER) == 1)
-    credits = (
+    clauses = (
         plays.with_row_index("_play")
         .explode("clause", empty_as_null=False)
         .with_columns(runner=c("clause").str.extract(pattern, 1), steal=c("clause").str.contains("stole "))
         .with_columns(player_id=_surname(c("runner")))
-        .filter((c("subject") != c("player_id")) & (pl.len().over("_play", "player_id") == 1))
-        .join(names, on=[*_PLAYER, "runner"], how="semi")
+        .with_columns(own_clause=(c("subject") == c("player_id")).any().over("_play", "steal"))
     )
-    # "A advanced; B stole home" may be labeled stolen_base. Transfer that
-    # existing credit once. On double steals the first runner keeps theirs.
-    remove = credits.unique(["_play", "steal"]).select(
-        *_TEAM,
-        player_id="subject",
-        _sb=-(
-            c("steal") & (c("kind") == "stolen_base") & ~c("first").str.contains(r"stole (?:second|third|home)")
-        ).cast(pl.Int64),
-        _cs=-(
-            ~c("steal") & c("kind").is_in(["out", "caught_stealing"]) & ~c("first").str.contains("caught stealing")
-        ).cast(pl.Int64),
+    # A mislabeled advance loses its credit even if the recipient is absent
+    # from a partial game. The parser may select a subject after the first
+    # clause, so check every matching clause before debiting that subject.
+    others = clauses.filter(c("subject") != c("player_id"))
+    remove = (
+        others.filter(~c("own_clause"))
+        .unique(["_play", "steal"])
+        .select(
+            *_TEAM,
+            player_id="subject",
+            _sb=-(c("steal") & (c("kind") == "stolen_base") & ~c("first").str.contains(r"\bstole\b")).cast(pl.Int64),
+            _cs=-(
+                ~c("steal") & c("kind").is_in(["out", "caught_stealing"]) & ~c("first").str.contains("caught stealing")
+            ).cast(pl.Int64),
+        )
+    )
+    # A runner can steal two different bases. Repeated identical wording
+    # alone is insufficient evidence of another steal.
+    # A plate appearance may also name its own batter stealing later in
+    # the description. Include it only when the base counts gave no credit.
+    credited = (
+        pl.when(c("steal")).then(c("kind") == "stolen_base").otherwise(c("kind").is_in(["out", "caught_stealing"]))
+    )
+    credits = (
+        clauses.filter((c("subject") != c("player_id")) | ~credited)
+        .unique(["_play", "runner", "clause"])
+        .join(names, on=[*_PLAYER, "runner"], how="semi")
     )
     add = credits.select(*_PLAYER, _sb=c("steal").cast(pl.Int64), _cs=(~c("steal")).cast(pl.Int64))
     delta = pl.concat([add, remove]).group_by(_PLAYER).agg(c("_sb", "_cs").sum())
@@ -603,6 +618,10 @@ def _secondary_steals(named: pl.DataFrame, player: pl.DataFrame) -> pl.DataFrame
 
 def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Team and batter box from an ``ncaa_baseball_pbp`` release frame.
+
+    Secondary steal clauses require an exact Last,First token seen for a unique
+    surname on that team in the game. Hyphens and apostrophes are supported.
+    Dotted initials and space-separated surnames are left unattributed.
 
     Args:
         pbp: Plays of one or more games.

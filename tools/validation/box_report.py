@@ -433,6 +433,8 @@ def trend(paths: list[Path]) -> dict[str, Any]:
                 "season": source.get("season"),
                 "complete": report["complete"],
             }
+            if "runner_attribution" in source:
+                observation["runner_attribution"] = source["runner_attribution"]
             observation["levels"] = {
                 k: {
                     col: v.get(col)
@@ -477,6 +479,7 @@ def trend(paths: list[Path]) -> dict[str, Any]:
             current = (
                 source.get("season"),
                 source.get("school_labels"),
+                source.get("runner_attribution"),
                 {k: sorted(v.get("stats", {})) for k, v in levels.items()},
             )
             if not valid or current != signature or last is None or (day - last).days != 7:
@@ -551,6 +554,7 @@ def main(argv: list[str] | None = None) -> int:
                 "error": f"{type(e).__name__}: {said[0] if said else ''}"[:200].replace("|", "/")
             }
         if build is _college_baseball and "levels" in report["sources"][name]:
+            report["sources"][name]["runner_attribution"] = "secondary-clauses-v1"
             report["sources"][name]["school_labels"] = sorted(_baseball_school_names())
         report["complete"] = name == list(SOURCES)[-1]
         _write(report, args.out)

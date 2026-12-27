@@ -444,6 +444,26 @@ def test_ncaa_baseball_secondary_runners_against_official_batting_lines() -> Non
     assert player["sb"].sum() == 9 and player["cs"].sum() == 2
 
 
+def test_ncaa_baseball_preserves_an_explicit_steal_and_credits_a_batter_after_a_walk() -> None:
+    path = Path(__file__).parent / "fixtures" / "ncaa_runner_advances.json"
+    plays = pl.DataFrame(
+        json.loads(path.read_bytes()), schema_overrides={"sac_type": pl.String, "scoring_runners": pl.List(pl.String)}
+    )
+    _, player = src.ncaa_baseball_box(plays)
+    # 2026 official lines. The Fresno scoring text says "stole first base".
+    assert _row(player, game_id="6524647", player_id="young")["sb"] == 1
+    assert _row(player, game_id="6500153", player_id="pomper")["sb"] == 2
+
+
+def test_ncaa_baseball_absent_stealer_cannot_credit_an_advancing_runner() -> None:
+    partial = _runner_plays().filter((pl.col("contest_id") == "6512643") & (pl.col("play_number") != 7))
+    team, player = src.ncaa_baseball_box(partial)
+    assert team["sb"].sum() == 2
+    assert _row(player, game_id="6512643", player_id="smolinski")["sb"] == 1
+    # Kennedy still appears as a scoring runner, with no independent batter line.
+    assert _row(player, game_id="6512643", player_id="kennedy")["sb"] == 0
+
+
 def test_ncaa_baseball_partial_game_cannot_borrow_a_runner_from_another_game() -> None:
     plays = _runner_plays()
     # Smith also bats for the same team in 6515617, which cannot identify him in 6489276.
