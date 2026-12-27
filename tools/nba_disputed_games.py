@@ -186,6 +186,33 @@ def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[d
     return trace
 
 
+def disputed_credits(game: dict, trace: list[dict]) -> list[dict]:
+    """Show the observed scoring events for each disputed team/player pair.
+
+    A scorer may appear on both sides of the discrepancy. A missing basket
+    has no event ID and cannot be located from the official total alone.
+    """
+    credits = []
+    for side in ("home", "away"):
+        team = game[side]["team_id"]
+        events = [row for row in trace if row["team_id"] == team]
+        if sum(row["points"] for row in events) != game[side]["events"]:
+            raise ValueError(f"{game['game_id']}: incomplete scoring trace for {side}")
+        for player, gap in game[side]["official_minus_events_by_player"].items():
+            shots = [row for row in events if row["person_id"] == int(player)]
+            observed = sum(row["points"] for row in shots)
+            credits.append(
+                {
+                    "team_id": team,
+                    "person_id": int(player),
+                    "observed_points": observed,
+                    "official_points": observed + gap,
+                    "event_numbers": [row["event_num"] for row in shots],
+                }
+            )
+    return credits
+
+
 def quarter_trace(directory: Path, game: dict) -> list[dict]:
     """Locate score divergence between NBA v2 events and official regulation lines."""
     gid = game["game_id"]
@@ -246,6 +273,7 @@ if __name__ == "__main__":
             game["quarters"] = quarter_trace(args.v2, game)
             year = next(year for year, ids in GAMES.items() if game["game_id"] in ids)
             game["scoring_trace"] = scoring_trace(args.directory, args.v2, year, game["game_id"])
+            game["disputed_credits"] = disputed_credits(game, game["scoring_trace"])
     print(json.dumps(results, indent=2))
     unresolved = any(disputed(result) for result in results)
     if args.v2:
