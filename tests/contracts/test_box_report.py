@@ -229,3 +229,28 @@ def test_real_weekly_difference_and_comparability_controls(tmp_path: Path) -> No
     assert box_report.trend(paths)[name]["reports"][-1]["error"] == "unreadable"
     paths[-1].write_text(json.dumps({**report, "sources": {name: {**source, "season": 2025}}}))
     assert box_report.trend(paths)[name]["comparable_weeks"] == 0
+
+
+def test_runner_attribution_change_restarts_comparable_weeks(tmp_path: Path) -> None:
+    # Use the subset of two steals from the same real play in contest 6486554.
+    from tools.validation.checks.boxscore_parity_sources import ncaa_baseball_box
+
+    rows = json.loads((Path(__file__).parent / "fixtures" / "ncaa_secondary_runners.json").read_bytes())
+    plays = pl.DataFrame(rows, schema_overrides={"sac_type": pl.String, "scoring_runners": pl.List(pl.String)})
+    team, player = ncaa_baseball_box(plays.filter(pl.col("contest_id") == "6486554"))
+    levels = box_report.grade({"team": (team, team, ["sb"]), "player": (player, player, ["sb"])})
+    name = "NCAA baseball"
+    source = {"season": 2026, "newest": 2026, "levels": levels}
+    paths = []
+    for day in ("02", "09", "16", "23"):
+        path = tmp_path / (day + ".json")
+        report = {"date": "2026-12-" + day, "complete": True, "sources": {name: source}}
+        path.write_text(json.dumps(report))
+        paths.append(path)
+    assert box_report.trend(paths)[name]["review_eligible"]
+    source["runner_attribution"] = "secondary-clauses-v1"
+    paths[-1].write_text(json.dumps(report))
+    trend = box_report.trend(paths)[name]
+    assert trend["comparable_weeks"] == 1
+    assert not trend["review_eligible"]
+    assert trend["reports"][-1]["runner_attribution"] == "secondary-clauses-v1"

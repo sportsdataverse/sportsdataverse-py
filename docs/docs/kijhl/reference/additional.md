@@ -258,6 +258,27 @@ KIJHL standings — one row per team.
 
 One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `games_played`, `losses`, `regulation_wins`, `non_reg_wins`, `non_reg_losses`, `points`, `goals_for`, `goals_against`, `games_remaining`, `percentage` and `overall_rank` (String, as the feed ships them). A pandas DataFrame when `return_as_pandas` is True.
 
+| col_name | type | description |
+|---|---|---|
+| `team_code` | String | League abbreviation for the team |
+| `wins` | String | Wins |
+| `losses` | String | Losses |
+| `ties` | String | Tied games |
+| `ot_losses` | String | Overtime losses |
+| `shootout_losses` | String | Shootout losses |
+| `regulation_wins` | String | Regulation wins |
+| `row` | String | Row in the standings feed |
+| `points` | Int64 | Standings points |
+| `penalty_minutes` | String | Total penalty minutes |
+| `goals_for` | String | Goals scored |
+| `goals_against` | String | Goals conceded |
+| `goals_diff` | String | Goals scored minus goals conceded |
+| `percentage` | String | Standings percentage reported by the league |
+| `games_played` | String | Games played |
+| `team_rank` | Int64 | Rank in the standings |
+| `past_10` | String | Record in the last ten games |
+| `team` | String | Team name |
+
 **Raises**
 
 | Exception | Description |

@@ -892,6 +892,8 @@ Current PWHL player/team streaks — **non-functional: no such upstream view**.
 
 An empty frame (the upstream view does not exist).
 
+No returns table is published for this function: the deprecated reader emits a warning and returns a frame without columns because the provider has no streaks view..
+
 **Example**
 
 ```python

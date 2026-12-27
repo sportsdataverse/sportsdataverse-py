@@ -35,8 +35,8 @@ it applies:
   * :func:`mlb_box` -- one Stats API ``feed/live`` payload: ``liveData.plays.allPlays`` only.
     :func:`mlb_official_box` reads the same payload's ``liveData.boxscore``.
   * :func:`ncaa_baseball_box` -- ``ncaa_baseball_pbp`` (stats.ncaa.org text). Batters are names in whatever
-    form the scorer typed, so players are keyed by last name and teams by school name. Only the row's own
-    subject gets a steal or a caught stealing in the player box, so those two run low by design. At bats and
+    form the scorer typed, so players are keyed by last name and teams by school name. Additional runners get a steal or
+    caught stealing when a clause names an unambiguous teammate seen in the game. At bats and
     sacrifices are only as good as the parser's play types: in 2025 team at bats are exact in about half the
     rows, because many ways of writing an out are left unlabeled.
     :func:`ncaa_baseball_official_box` puts the individual stats page on the same keys.
@@ -556,8 +556,72 @@ def _surname(name: pl.Expr) -> pl.Expr:
     return last.str.replace(r"\s(jr|sr|ii|iii|iv)\.?$", "").str.replace_all(r"[^a-z]", "").replace("", None)
 
 
+def _secondary_steals(named: pl.DataFrame, player: pl.DataFrame) -> pl.DataFrame:
+    """Attribute additional NCAA runner clauses without counting the same steal twice."""
+    # Some scorers' semicolons arrive as the literal "3a". Keep punctuation in
+    # player names and require the full Last,First elsewhere on this side.
+    text = c("description").fill_null("")
+    pattern = r"(?:;|3a)\s+([\p{L}'-]+,\s*[\p{L}'-]+) (stole (?:second|third|home)|(?:is )?out caught stealing)\b"
+    plays = named.filter(text.str.contains(pattern)).select(
+        *_TEAM,
+        subject="player_id",
+        kind="play_type",
+        clause=text.str.extract_all(pattern),
+        first=text.str.replace_all(r"(?:;|3a)\s+", ";").str.split(";").list.first(),
+    )
+    if plays.is_empty():
+        return player
+    names = named.select(*_PLAYER, runner=c("batter")).unique().filter(pl.len().over(_PLAYER) == 1)
+    clauses = (
+        plays.with_row_index("_play")
+        .explode("clause", empty_as_null=False)
+        .with_columns(runner=c("clause").str.extract(pattern, 1), steal=c("clause").str.contains("stole "))
+        .with_columns(player_id=_surname(c("runner")))
+        .with_columns(own_clause=(c("subject") == c("player_id")).any().over("_play", "steal"))
+    )
+    # A mislabeled advance loses its credit even if the recipient is absent
+    # from a partial game. The parser may select a subject after the first
+    # clause, so check every matching clause before debiting that subject.
+    others = clauses.filter(c("subject") != c("player_id"))
+    remove = (
+        others.filter(~c("own_clause"))
+        .unique(["_play", "steal"])
+        .select(
+            *_TEAM,
+            player_id="subject",
+            _sb=-(c("steal") & (c("kind") == "stolen_base") & ~c("first").str.contains(r"\bstole\b")).cast(pl.Int64),
+            _cs=-(
+                ~c("steal") & c("kind").is_in(["out", "caught_stealing"]) & ~c("first").str.contains("caught stealing")
+            ).cast(pl.Int64),
+        )
+    )
+    # A runner can steal two different bases. Repeated identical wording
+    # alone is insufficient evidence of another steal.
+    # A plate appearance may also name its own batter stealing later in
+    # the description. Include it only when the base counts gave no credit.
+    credited = (
+        pl.when(c("steal")).then(c("kind") == "stolen_base").otherwise(c("kind").is_in(["out", "caught_stealing"]))
+    )
+    credits = (
+        clauses.filter((c("subject") != c("player_id")) | ~credited)
+        .unique(["_play", "runner", "clause"])
+        .join(names, on=[*_PLAYER, "runner"], how="semi")
+    )
+    add = credits.select(*_PLAYER, _sb=c("steal").cast(pl.Int64), _cs=(~c("steal")).cast(pl.Int64))
+    delta = pl.concat([add, remove]).group_by(_PLAYER).agg(c("_sb", "_cs").sum())
+    return (
+        player.join(delta, on=_PLAYER, how="left")
+        .with_columns(sb=c("sb") + c("_sb").fill_null(0), cs=c("cs") + c("_cs").fill_null(0))
+        .drop("_sb", "_cs")
+    )
+
+
 def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Team and batter box from an ``ncaa_baseball_pbp`` release frame.
+
+    Secondary steal clauses require an exact Last,First token seen for a unique
+    surname on that team in the game. Hyphens and apostrophes are supported.
+    Dotted initials and space-separated surnames are left unattributed.
 
     Args:
         pbp: Plays of one or more games.
@@ -587,8 +651,7 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         "cs": text.str.count_matches("caught stealing").cast(pl.Int64).sum(),
     }
     team = p.group_by(_TEAM).agg(**count, r=c("runs_scored").sum())
-    # A steal or an out on the bases inside another play belongs to the runner that clause names, so the
-    # player box counts only the row's own subject.
+    # Start with the row's subject, then account for runners in later clauses.
     own = {
         **count,
         "sb": _n(kind == "stolen_base"),
@@ -603,7 +666,7 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         .agg(r=pl.len().cast(pl.Int64))
     )
     player = named.group_by(_PLAYER).agg(**own).join(runs, on=_PLAYER, how="full", coalesce=True).fill_null(0)
-    return team, player
+    return team, _secondary_steals(named, player)
 
 
 def ncaa_baseball_official_box(stats: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
