@@ -100,6 +100,29 @@ def test_offensive_rebounds_agree_with_the_counters(game: str) -> None:
     assert rows.filter(pl.col("is_offensive_rebound"))["action_number"].sort().to_list() == sorted(off)
 
 
+def test_legacy_turnover_types() -> None:
+    # Projected from sportsdataverse-data releases nba_stats_pbp (2001/04/05) and
+    # wnba_stats_pbp (2004/17) on 2026-12-27. Each league's first action per
+    # action_type/sub_type, keeping the original game IDs, action numbers and input flags.
+    rows = pl.read_csv(FIXTURES / "legacy_turnovers.csv", schema_overrides={"game_id": pl.String})
+    out = add_v3_descriptors(rows)
+    turnovers = out.filter(pl.col("is_turnover"))
+    labels = turnovers.select("sub_type", "turnover_type_std").unique()
+    assert set(labels.rows()) == {
+        ("Double Personal Turnover", "double_personal"),
+        ("Opposite Basket Turnover", "opposite_basket"),
+        ("Post Up Turnover", "post_up"),
+        ("Punched Ball Turnover", "punched_ball"),
+        ("Stolen Pass Turnover", "stolen_pass"),
+        ("Swinging Elbows Turnover", "swinging_elbows"),
+        ("Bad Pass", "bad_pass"),
+        ("Foul", "offensive_foul"),
+        ("Illegal Screen Turnover", "illegal_screen"),
+        ("", "unspecified"),
+    }
+    assert out.filter(pl.col("is_foul"))["turnover_type_std"].to_list() == [None, None]
+
+
 def test_input_kept_and_second_call_replaces() -> None:
     _, df = _parse("0022500584")
     base = df.drop(list(V3_DESCRIPTOR_SCHEMA))
