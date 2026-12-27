@@ -14,7 +14,8 @@ import polars as pl
 import pytest
 
 import sportsdataverse.nfl.nfl_fourth_down as nfl_fourth_down
-from sportsdataverse.nfl import NFLPlayProcess
+from sportsdataverse.football.sources.dispatch import AdaptedGame, _run_processor
+from sportsdataverse.nfl import NFLPlayProcess, nfl_pbp
 from tests.nfl._whole_game import FIX
 
 TEXT_2014 = ("summary_400554340_trimmed.json.gz", 400554340)
@@ -37,13 +38,20 @@ SNAPS_2024 = {
 }
 
 
+def _summary(path: str) -> dict:
+    with gzip.open(FIX / path, "rt", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 @functools.cache
 def _plays(path: str, game_id: int, snaps: tuple = ()) -> pl.DataFrame:
-    with gzip.open(FIX / path, "rt", encoding="utf-8") as fh:
-        summary = json.load(fh)
+    return _process(_summary(path), game_id, dict(snaps))
+
+
+def _process(summary: dict, game_id: int, snaps: dict) -> pl.DataFrame:
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(nfl_fourth_down, "_try_load", lambda name: None)
-        proc = NFLPlayProcess(gameId=game_id, join_participants=False, snap_clocks=dict(snaps) or None)
+        proc = NFLPlayProcess(gameId=game_id, join_participants=False, snap_clocks=snaps or None)
         proc.espn_nfl_pbp(summary=summary)
         proc.run_processing_pipeline()
     return proc.plays_frame
@@ -108,3 +116,72 @@ def test_seasons_whose_clock_is_already_the_snap_do_not_move():
     scoring = before.filter(pl.col("scoringPlay") == True, pl.col("period.number") == 1)
     pid = int(str(scoring["id"][0]).removeprefix(str(game_id)))
     assert _plays(path, game_id, ((pid, (1, "14:59")),)).equals(before)
+
+
+def test_float_keys_match_and_unusable_entries_are_skipped():
+    path, game_id = FEED_2024
+    snaps = {
+        358.0: (1.0, "11:03"),  # nflverse's play_id and qtr are floats
+        663: (1, "03:57"),
+        "663": (1, "03:57"),  # the same play twice must not double its row
+        945: (None, "14:10"),
+        1407: (2, None),
+        1899: None,
+        2278.5: (3, "07:47"),
+        float("nan"): (3, "03:33"),
+        "x": (3, "01:43"),
+    }
+    espn, got = _plays(path, game_id), _process(_summary(path), game_id, snaps)
+    assert got["id"].equals(espn["id"])
+    before, after = _clocks(espn, game_id), _clocks(got, game_id)
+    assert {p: s - before[p] for p, s in after.items() if s != before[p]} == {358: 5, 663: 6}
+
+
+def test_a_score_that_is_the_newest_live_play_ends_at_espns_clock():
+    path, game_id = FEED_2024
+    summary = _summary(path)
+    drives = summary["drives"]["previous"][:5]
+    drives[-1]["plays"] = [p for p in drives[-1]["plays"] if int(p["id"]) <= int(f"{game_id}663")]
+    summary["drives"]["previous"] = drives
+    summary["header"]["competitions"][0]["status"]["type"]["completed"] = False
+    last = _process(summary, game_id, {663: (1, "03:57")}).tail(1)
+    assert last["id"].item() == int(f"{game_id}663")
+    assert last.select("start.TimeSecsRem", "end.TimeSecsRem").row(0) == (900 + 237, 900 + 231)
+    assert last.select("start.adj_TimeSecsRem", "end.adj_TimeSecsRem").row(0) == (2700 + 237, 2700 + 231)
+
+
+@pytest.mark.parametrize(
+    ("above", "expected"),
+    [
+        ("End of Game", 11),  # 400874560: END GAME sorts above the safety that ended it
+        ("Timeout", 0),  # a timeout is where it belongs: the safety can't start before it
+    ],
+)
+def test_only_an_end_of_period_row_above_a_score_is_looked_past(above, expected):
+    game_id = 400874560
+    plays = pl.DataFrame(
+        {
+            "id": [int(f"{game_id}{p}") for p in (4326, 4353, 4394)],
+            "season": [2016] * 3,
+            "period.number": [4] * 3,
+            "type.text": ["Penalty", above, "Safety"],
+            "text": ["(:11) (Punt formation) PENALTY on BLT-S.Koch", above, "S. Koch OB in end zone for a Safety"],
+            "scoringPlay": [False, False, True],
+            "clock.minutes": [0, 0, 0],
+            "clock.seconds": [55, 0, 0],
+            "start.TimeSecsRem": [55, 0, 0],
+            "start.adj_TimeSecsRem": [55, 0, 0],
+        }
+    )
+    got = nfl_pbp._scoring_snap_clock(plays, game_id, {4394: (4, "00:11")})
+    assert got["start.TimeSecsRem"].to_list() == [55, 0, expected]
+
+
+def test_another_feeds_clock_is_left_alone(monkeypatch):
+    path, game_id = TEXT_2014  # its text leads with the snap clock, which would move an ESPN score
+    monkeypatch.setattr(nfl_fourth_down, "_try_load", lambda name: None)
+    proc, _ = _run_processor("nfl", game_id, AdaptedGame(summary=_summary(path), source="shield"))
+    plays = proc.plays_frame
+    own = 60 * plays["clock.minutes"] + plays["clock.seconds"]
+    stamped = plays.select(nfl_pbp._clock_secs(pl.col("clock.displayValue"))).to_series()
+    assert plays["scoringPlay"].sum() > 5 and own.equals(stamped.cast(own.dtype), check_names=False)
