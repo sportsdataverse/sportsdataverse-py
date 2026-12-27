@@ -35,9 +35,9 @@ answers 200 with an empty body (no rules, no crawl-delay). Measured against the 
   before each play that is the sum of the plays before it, a sum that is the final score, and a second list, the
   shots with their places, that names the same shots. Only the made shots are proven to be complete: another play can
   be missing without a word.
-* **Personal data.** In the plays, a player's record is cut down to ids, name and number. Birth dates (a player's,
-  an official's) and contact fields are replaced by ``<redacted>`` by key name, at any depth, in every raw body
-  before it is returned or parsed.
+* **Personal data.** In the plays, a player's record is cut down to ids, name, number and birth date. Contact
+  fields and the birth dates of everybody but players are replaced by ``<redacted>`` by key name, at any depth, in
+  every raw body before it is returned or parsed.
 
 Every attempt, retries included, goes through the shared ``basketball_runtime.SESSION`` and so waits its turn (at
 least 1 s per host).
@@ -76,7 +76,7 @@ FINISHED = "COMPLETED"
 QUARTER, OVERTIME = 720000, 300000
 TAIPEI = timezone(timedelta(hours=8))
 
-_PERSONAL = re.compile(r"(birth|^dob$|e_?mail|phone|mobile|address|contact)", re.I)
+_PERSONAL = re.compile(r"(birth|^dob$|e[_-]?mail|phone|mobile|address|contact)", re.I)
 _SEASON_LABEL = re.compile(r"^\s*(\d{4})\s*-\s*(\d{4})")
 #: The season list, per process (re-read once when a requested year is missing).
 _SEASONS: list[dict[str, Any]] = []
@@ -84,24 +84,41 @@ _SEASONS: list[dict[str, Any]] = []
 _GAMES: dict[int, dict[str, Any]] = {}
 
 
-def _redact_personal(obj: Any) -> Any:
-    """``obj`` with birth-date and contact values replaced by ``<redacted>`` by key name, any depth."""
+def _redact(obj: Any) -> Any:
+    """``obj`` with every birth-date and contact value replaced by ``<redacted>`` by key name, any depth. A null stays."""
     if isinstance(obj, dict):
-        return {k: ("<redacted>" if _PERSONAL.search(str(k)) else _redact_personal(v)) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [_redact_personal(v) for v in obj]
-    return obj
+        hide = {k for k, v in obj.items() if v is not None and _PERSONAL.search(str(k))}
+        return {k: "<redacted>" if k in hide else _with_birthday(k, v) for k, v in obj.items()}
+    return [_redact(v) for v in obj] if isinstance(obj, list) else obj
 
 
-#: What a play keeps of its player's record; the rest is a birth date, a national identity, notes and pictures.
+def _with_birthday(key: Any, record: Any) -> Any:
+    """``record`` redacted. A ``player`` keeps the ``birthday`` in its ``meta``, where the API has it."""
+    out, day = _redact(record), _at(record, "meta", "birthday")
+    if key == "player" and isinstance(day, str):
+        out["meta"]["birthday"] = day
+    return out
+
+
+def _redact_personal(body: Any) -> Any:
+    """A raw body without contact fields and birth dates, except those of players: the ``meta.birthday`` of a
+    ``player`` record, and of the rows of a roster (a list of records with a ``gohoops_roster_id``).
+    """
+    if not isinstance(body, list):
+        return _redact(body)
+    return [_with_birthday("player" if type(_at(row, "gohoops_roster_id")) is int else None, row) for row in body]
+
+
+#: What a play keeps of its player's record, besides the birth date; the rest is a national identity, notes and pictures.
 _PLAYER_KEYS = ("id", "gohoops_id", "gohoops_roster_id", "gohoops_squad_id", "name", "number")
 
 
 def _slim_players(obj: Any) -> Any:
-    """``obj`` with every ``player`` record cut down to :data:`_PLAYER_KEYS`, any depth."""
+    """``obj`` with every ``player`` record cut down to :data:`_PLAYER_KEYS` and ``meta.birthday``, any depth."""
     if isinstance(obj, dict):
         return {
             k: {p: v[p] for p in _PLAYER_KEYS if p in v and not isinstance(v[p], (dict, list))}
+            | ({"meta": {"birthday": day}} if isinstance(day := _at(v, "meta", "birthday"), str) else {})
             if k == "player" and isinstance(v, dict)
             else _slim_players(v)
             for k, v in obj.items()
