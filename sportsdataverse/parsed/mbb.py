@@ -456,6 +456,8 @@ from sportsdataverse.mbb import lineup_stats_buckets as lineup_stats_buckets  # 
 from sportsdataverse.mbb import lineup_to_team_report as lineup_to_team_report  # noqa: F401
 from sportsdataverse.mbb import link_floor_names as link_floor_names  # noqa: F401
 from sportsdataverse.mbb import load_artifact as load_artifact  # noqa: F401
+from sportsdataverse.mbb import load_mbb_adjusted_breakdowns as load_mbb_adjusted_breakdowns  # noqa: F401
+from sportsdataverse.mbb import load_mbb_assistant_coaches as load_mbb_assistant_coaches  # noqa: F401
 from sportsdataverse.mbb import load_mbb_coaches as load_mbb_coaches  # noqa: F401
 from sportsdataverse.mbb import load_mbb_event_odds as load_mbb_event_odds  # noqa: F401
 from sportsdataverse.mbb import load_mbb_futures as load_mbb_futures  # noqa: F401
@@ -465,6 +467,7 @@ from sportsdataverse.mbb import load_mbb_game_team_splits as load_mbb_game_team_
 from sportsdataverse.mbb import load_mbb_group_aliases as load_mbb_group_aliases  # noqa: F401
 from sportsdataverse.mbb import load_mbb_group_seasons as load_mbb_group_seasons  # noqa: F401
 from sportsdataverse.mbb import load_mbb_groups as load_mbb_groups  # noqa: F401
+from sportsdataverse.mbb import load_mbb_head_coaches as load_mbb_head_coaches  # noqa: F401
 from sportsdataverse.mbb import load_mbb_ncaa_tournament_games as load_mbb_ncaa_tournament_games  # noqa: F401
 from sportsdataverse.mbb import load_mbb_official_seasons as load_mbb_official_seasons  # noqa: F401
 from sportsdataverse.mbb import load_mbb_officials as load_mbb_officials  # noqa: F401
@@ -1188,6 +1191,8 @@ __all__ = [
     "lineup_to_team_report",
     "link_floor_names",
     "load_artifact",
+    "load_mbb_adjusted_breakdowns",
+    "load_mbb_assistant_coaches",
     "load_mbb_coaches",
     "load_mbb_event_odds",
     "load_mbb_futures",
@@ -1197,6 +1202,7 @@ __all__ = [
     "load_mbb_group_aliases",
     "load_mbb_group_seasons",
     "load_mbb_groups",
+    "load_mbb_head_coaches",
     "load_mbb_ncaa_tournament_games",
     "load_mbb_official_seasons",
     "load_mbb_officials",

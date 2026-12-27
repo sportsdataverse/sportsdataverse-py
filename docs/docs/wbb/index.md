@@ -10,7 +10,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 50 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 53 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 114 | none (Terms gate + rate rotation) |
 | [Bart Torvik Women's T-Rank](#bart-torvik-women-s-t-rank) | `barttorvik.com` | 1 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
@@ -33,7 +33,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 50 |
+| [sportsdataverse-data releases](reference/loaders) | 53 |
 
 ## stats.ncaa.org {#stats-ncaa-org}
 
@@ -171,7 +171,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`talent_split_mse`](reference/additional/models-and-calculators-2#talent_split_mse)
 - [`three_point_radius`](reference/additional/models-and-calculators-2#three_point_radius)
 - [`transfer_cohort`](reference/additional/models-and-calculators-2#transfer_cohort)
-- [`wbb_adjusted_breakdowns`](reference/additional/models-and-calculators-2#wbb_adjusted_breakdowns)
+- [`wbb_adjusted_breakdowns`](reference/additional/models-and-calculators-3#wbb_adjusted_breakdowns)
 - [`wbb_adjustment_ledger`](reference/additional/models-and-calculators-3#wbb_adjustment_ledger)
 - [`wbb_bracket_sim`](reference/additional/models-and-calculators-3#wbb_bracket_sim)
 - [`wbb_in_game_win_prob`](reference/additional/models-and-calculators-3#wbb_in_game_win_prob)
@@ -414,7 +414,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`load_ncaa_wbb_team_ids`](reference/loaders/ncaa#load_ncaa_wbb_team_ids) | [`load_ncaa_wbb_team_ids`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_team_ids.html) |
 | [`load_ncaa_wbb_team_rosters`](reference/loaders/ncaa#load_ncaa_wbb_team_rosters) | [`load_ncaa_wbb_team_rosters`](https://wehoop.sportsdataverse.org/reference/load_ncaa_wbb_team_rosters.html) |
 | [`load_wbb_game_rosters`](reference/loaders/game#load_wbb_game_rosters) | [`load_wbb_game_rosters`](https://wehoop.sportsdataverse.org/reference/load_wbb_game_rosters.html) |
-| [`load_wbb_group_aliases`](reference/loaders/other#load_wbb_group_aliases) | [`load_wbb_group_aliases`](https://wehoop.sportsdataverse.org/reference/load_wbb_group_aliases.html) |
+| [`load_wbb_group_aliases`](reference/loaders/other-2#load_wbb_group_aliases) | [`load_wbb_group_aliases`](https://wehoop.sportsdataverse.org/reference/load_wbb_group_aliases.html) |
 | [`load_wbb_group_seasons`](reference/loaders/other#load_wbb_group_seasons) | [`load_wbb_group_seasons`](https://wehoop.sportsdataverse.org/reference/load_wbb_group_seasons.html) |
 | [`load_wbb_groups`](reference/loaders/other#load_wbb_groups) | [`load_wbb_groups`](https://wehoop.sportsdataverse.org/reference/load_wbb_groups.html) |
 | [`load_wbb_officials`](reference/loaders/other#load_wbb_officials) | [`load_wbb_officials`](https://wehoop.sportsdataverse.org/reference/load_wbb_officials.html) |

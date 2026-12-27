@@ -1,11 +1,11 @@
 ---
-title: "WBB dataset loaders — Other: pbp–official_seasons"
-sidebar_label: "Other: pbp–official_seasons"
+title: "WBB dataset loaders — Other: pbp–group_seasons"
+sidebar_label: "Other: pbp–group_seasons"
 sidebar_position: 7
-description: "WBB dataset loaders — Other: pbp–official_seasons — function reference in sdv-py, the SportsDataverse Python package."
+description: "WBB dataset loaders — Other: pbp–group_seasons — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# WBB dataset loaders — Other: pbp–official_seasons
+# WBB dataset loaders — Other: pbp–group_seasons
 
 ## load_wbb_pbp
 
@@ -277,6 +277,111 @@ Opponent-adjusted team ratings for women's college basketball, one row per (seas
 load_wbb_ratings(seasons=2025)
 ```
 
+## load_wbb_adjusted_breakdowns
+
+Release: [wbb_adjusted_breakdowns](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_adjusted_breakdowns) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_adjusted_breakdowns/wbb_adjusted_breakdowns_{season}.parquet`
+
+:::caution[Coverage]
+Effective field-goal and offensive rebound percentage on both sides, and the share of opponents' shots that were threes, adjusted for the opponents each women's Division I team played: one row per team and season, the table wbb_adjusted_breakdowns builds. Compare teams on the _shrunk columns. A team needs 10 rated games, so finished seasons only. The rates describe a season; they are not a forecast. Season is the ending year, so 2025 is 2024-25. Seasons before 2017 are left out, because ESPN has a team box for only a third of the games or fewer.
+:::
+
+### Returns {#load_wbb_adjusted_breakdowns-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2025 = 2024-25). |
+| `team_id` | Int64 | The team's ESPN id, a whole number (150 is Duke). |
+| `team` | String | ESPN display name (null where the schedule has none). |
+| `efg_off_raw` | Float64 | Mean effective field-goal percentage per game, in percent, before any adjustment. |
+| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `efg_off_shrunk` | Float64 | The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_off_n` | Int64 | Rated games behind the efg_off columns. |
+| `efg_off_rank` | Int64 | Rank on efg_off_shrunk within the season, highest first. |
+| `efg_def_raw` | Float64 | Mean effective field-goal percentage allowed per game, in percent, before any adjustment. |
+| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `efg_def_shrunk` | Float64 | The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_def_n` | Int64 | Rated games behind the efg_def columns. |
+| `efg_def_rank` | Int64 | Rank on efg_def_shrunk within the season, lowest first. |
+| `orb_off_raw` | Float64 | Mean offensive rebound percentage per game, in percent, before any adjustment. |
+| `orb_off_adj` | Float64 | Opponent-adjusted offensive rebound percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `orb_off_shrunk` | Float64 | The display value: orb_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `orb_off_n` | Int64 | Rated games behind the orb_off columns. |
+| `orb_off_rank` | Int64 | Rank on orb_off_shrunk within the season, highest first. |
+| `orb_def_raw` | Float64 | Mean offensive rebound percentage allowed per game, in percent, before any adjustment. |
+| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `orb_def_shrunk` | Float64 | The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `orb_def_n` | Int64 | Rated games behind the orb_def columns. |
+| `orb_def_rank` | Int64 | Rank on orb_def_shrunk within the season, lowest first. |
+| `three_share_def_raw` | Float64 | Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment. |
+| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `three_share_def_shrunk` | Float64 | The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `three_share_def_n` | Int64 | Rated games behind the three_share_def columns. |
+| `three_share_def_rank` | Int64 | Rank on three_share_def_shrunk within the season, lowest first. |
+
+```python
+load_wbb_adjusted_breakdowns(seasons=2025)
+```
+
+## load_wbb_head_coaches
+
+Release: [wbb_head_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_head_coaches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_head_coaches/wbb_head_coaches.parquet`
+
+:::caution[Coverage]
+One season-less file: the head coach or coaches of every women's Division I team, 2011 to 2026, one row per coach and spell. A team that changed coaches has a row for each. For the few team seasons two people shared or no source divides (basis co_head or unresolved), the rows are official season records and can add up to more games than the team played. Some change dates, interims and names come from Wikipedia. The table is shared under CC BY-SA 4.0: credit Wikipedia and SportsDataverse, and share anything built from it under the same license. load_wbb_coaches reads ESPN's daily list instead. Season is the ending year, so 2025 is 2024-25.
+:::
+
+### Returns {#load_wbb_head_coaches-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2025 = 2024-25). |
+| `team_id` | Int64 | The team's ESPN id, a whole number (150 is Duke). |
+| `team` | String | The team's name as ESPN displays it ("Duke Blue Devils"). |
+| `coach_id` | String | The coach's stats.ncaa.org person id, as text, or the coach's name when stats.ncaa.org has no page for them. |
+| `coach_name` | String | The coach's name. |
+| `stint_order` | Int64 | 1 for the season's first coach, 2 for the next, and so on. |
+| `is_interim` | Boolean | True where a source calls the coach an interim, false for a coach who also had the job the season before or after, null when not known. |
+| `basis` | String | How the games were assigned: season_only (one coach all season), dated_change (a source dates the change), record_split (the coaches' own records fit the results), or co_head / unresolved (the row is the coach's official season record). |
+| `start_date` | Date | Date of the coach's first game of the spell; null for co_head and unresolved rows. |
+| `end_date` | Date | Date of the coach's last game of the spell; null for co_head and unresolved rows. |
+| `games` | Int64 | Games the coach is credited with in the spell. |
+| `wins` | Int64 | Wins in those games. |
+| `losses` | Int64 | Losses in those games. |
+| `first_game_id` | Int64 | ESPN id of the spell's first game; null for co_head and unresolved rows. |
+| `last_game_id` | Int64 | ESPN id of the spell's last game; null for co_head and unresolved rows. |
+
+```python
+load_wbb_head_coaches()
+```
+
+## load_wbb_assistant_coaches
+
+Release: [wbb_assistant_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_assistant_coaches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_assistant_coaches/wbb_assistant_coaches.parquet`
+
+:::caution[Coverage]
+One season-less file: assistant coaches of women's Division I teams, 2024 to 2026, as Wikipedia's team season articles list them, one row per coach, team and season. 2026 has 314 of 363 teams, because the others have no article for that season. Names are as the article prints them, there is no person id, and a coach who left during the season may or may not be listed. Every row links to the exact revision it was read from. The table is shared under CC BY-SA 4.0: credit Wikipedia and SportsDataverse, and share anything built from it under the same license. Season is the ending year, so 2025 is 2024-25.
+:::
+
+### Returns {#load_wbb_assistant_coaches-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2025 = 2024-25). |
+| `team_id` | Int64 | The team's ESPN id, a whole number (150 is Duke). |
+| `team` | String | The team's name as ESPN displays it ("Duke Blue Devils"). |
+| `coach_order` | Int64 | Position in the article's list, from 1. |
+| `coach_name` | String | The coach's name, as the article prints it. |
+| `title` | String | `associate head coach` where the article marks one, otherwise `assistant coach`. |
+| `note` | String | What the article says in brackets after the name, such as `5th season`; null when nothing. |
+| `coach_article` | String | Title of the coach's own Wikipedia article, when the name links to one; null otherwise. |
+| `source_article` | String | Title of the Wikipedia season article the row was read from. |
+| `source_url` | String | Link to the exact revision of that article. |
+| `license` | String | License of the row: CC BY-SA 4.0. |
+
+```python
+load_wbb_assistant_coaches()
+```
+
 ## load_wbb_rolling_windows
 
 Release: [espn_womens_college_basketball_rolling_windows](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_rolling_windows) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_womens_college_basketball_rolling_windows/rolling_windows_{season}.parquet`
@@ -506,60 +611,4 @@ One season-less file: one row per group per season it existed, with its name, sh
 
 ```python
 load_wbb_group_seasons()
-```
-
-## load_wbb_group_aliases
-
-Release: [wbb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_groups/wbb_group_aliases.parquet`
-
-:::caution[Coverage]
-One season-less file: every name, abbreviation, slug and source id that a source (espn, ncaa, sdv) uses for a group, each with the seasons it is valid for (valid_from / valid_to, inclusive; null = unbounded). Match a source's conference or division label here to reach group_id.
-:::
-
-### Returns {#load_wbb_group_aliases-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `league` | String | League code of the table ("wbb"); the prefix of every group_id in it. |
-| `group_id` | String | SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one. |
-| `source` | String | Source that uses this label or id (in this table: espn, ncaa, sdv); "sdv" marks SDV's own labels. |
-| `source_id` | String | The source's own id for the group (ESPN group id, NCAA conf_id, CFBD id, MLB division id) when it has one; null otherwise. |
-| `name_kind` | String | Kind of label in value: "name", "short_name", "abbreviation", "slug" or "code". |
-| `value` | String | The label exactly as the source writes it; match a source's conference or division label against it to reach group_id. |
-| `valid_from` | Int32 | First season the alias is valid for, inclusive (ENDING year: 2025 = the 2024-25 season); null = unbounded. |
-| `valid_to` | Int32 | Last season the alias is valid for, inclusive (ENDING year: 2025 = the 2024-25 season); null = unbounded (still in use). |
-
-```python
-load_wbb_group_aliases()
-```
-
-## load_wbb_official_seasons
-
-Release: [espn_womens_college_basketball_official_seasons](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_official_seasons) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_womens_college_basketball_official_seasons/official_seasons_{season}.parquet`
-
-:::caution[Coverage]
-One row per official and women's college season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.wbb.wbb_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. official_id is ESPN's; a few officials have two ids, so match seasons on official_name. Seasons before 2020 are not published: ESPN names the officials of too few games. Season is the ending year, so 2026 is 2025-26.
-:::
-
-### Returns {#load_wbb_official_seasons-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `official_id` | Int64 | ESPN official id where the officials release carries one (WNBA, WBB); null where it has names only (NBA, MBB). |
-| `official_name` | String | Official's name, whitespace-normalized; the key when official_id is null. |
-| `games` | Int64 | Completed games of the season type the officials table lists the official on. |
-| `fouls_per_game` | Float64 | Both teams' fouls per game (ESPN team box fouls), over fouls_per_game_n games. |
-| `fouls_per_game_n` | Int64 | Games with a two-team box behind fouls_per_game. |
-| `fta_per_game` | Float64 | Both teams' free-throw attempts per game, over fta_per_game_n games. |
-| `fta_per_game_n` | Int64 | Games with a two-team box behind fta_per_game. |
-| `pace` | Float64 | Possessions (FGA - ORB + TOV + 0.44 FTA, averaged over the two teams) per regulation length (48 minutes NBA, 40 otherwise), over the games' minutes including overtime. |
-| `pace_n` | Int64 | Games with a box possession estimate and a known last period behind pace. |
-| `home_win_pct` | Float64 | Share of the official's non-neutral-site games with a recorded winner that the home team won. |
-| `home_win_pct_n` | Int64 | Non-neutral-site games with a recorded home winner behind home_win_pct. |
-| `home_minus_away_fouls` | Float64 | Home team's fouls minus the away team's, per non-neutral-site game. |
-| `home_minus_away_fouls_n` | Int64 | Non-neutral-site games with a two-team box behind home_minus_away_fouls. |
-
-```python
-load_wbb_official_seasons(seasons=2026)
 ```

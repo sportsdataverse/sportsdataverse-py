@@ -30,6 +30,9 @@ The two `{mbb,wbb}_team_adjustment_ledger` files (season 2026) were built on 202
 schedules and box scores with the producer's own call,
 `{mbb,wbb}_adjustment_ledger(2026, main_group=True, team_names=True)`, before the tags' first publish.
 
+The six `{mbb,wbb}_{adjusted_breakdowns,head_coaches,assistant_coaches}` files were cut on 2026-12-27 from the build that
+was published that day.
+
 The men's and women's college rolling windows, shot curves and percentiles and the NBA and WNBA percentiles (season 2026
 for all, the NBA included) were downloaded on 2026-12-22.
 
@@ -68,6 +71,7 @@ were downloaded again later that day, once their seasons after 2005-06 were publ
 | `espn_*_{coaches,event_odds,futures,injuries,transactions}`, `yahoo_*` | cfbfastR-cfb-data (`python/daily_snapshots.py`) |
 | `mbb_team_adjustment_ledger` | hoopR-mbb-data |
 | `wbb_team_adjustment_ledger` | wehoop-wbb-data |
+| `{mbb,wbb}_{adjusted_breakdowns,head_coaches,assistant_coaches}` | sportsdataverse-data (`.github/workflows/college-tables.yml`) |
 | `ncaa_mbb_{linescore,officials,team_stats}` | ncaa-mbb-hoops-data |
 | `ncaa_wbb_{linescore,officials,team_stats}` | ncaa-wbb-hoops-data |
 | `ncaa_{mbb,wbb}_blended_rating` | sportsdataverse-data (`.github/workflows/blended-rating.yml`) |
