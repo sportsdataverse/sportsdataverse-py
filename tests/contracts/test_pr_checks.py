@@ -98,3 +98,17 @@ def test_verify_rechecks_the_rollup_after_matching_the_actual_quality_log(monkey
     log = capture(2112)["quality_line"]
     with pytest.raises(ValueError, match="did not verify"):
         merge_inputs.verify_pr(*args)
+
+
+def test_job_replacement_during_verification_requires_another_review(monkeypatch):
+    first = capture(2075)
+    second = capture(2075)
+    job = next(c for c in contexts(second)["nodes"] if c["name"] == "codegen tests")
+    replacement = next(c for c in contexts(capture(2112))["nodes"] if c["name"] == "codegen tests")
+    job["databaseId"] = replacement["databaseId"]
+    results = iter([first, second])
+    monkeypatch.setattr(merge_inputs, "check_live", lambda *args: next(results))
+    outputs = iter([PACKAGE[0] + "\0", first["quality_line"].encode()])
+    monkeypatch.setattr(merge_inputs.subprocess, "check_output", lambda *a, **kw: next(outputs))
+    with pytest.raises(ValueError, match="Required jobs changed"):
+        merge_inputs.verify_pr("2075", "main", first["baseRefOid"], first["headRefOid"])
