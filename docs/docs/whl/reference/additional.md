@@ -252,7 +252,7 @@ One row per player: `player_id` (Int64), `first_name`, `last_name`, `toi_seconds
 
 ### whl_schedule {#whl_schedule}
 
-`whl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`whl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WHL schedule — one row per game of one season.
 

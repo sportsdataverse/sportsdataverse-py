@@ -732,3 +732,31 @@ def test_filesystem_clear_cache_skips_a_locked_entry(reset_cache, monkeypatch, t
         assert Path(caught[0].filename).resolve() == Path(__file__).resolve()
     assert [p.name for p in tmp_path.glob("*.json")] == [locked.name]
     assert cache.clear_cache(url="https://x.example/0") == 0  # already gone
+
+
+@pytest.mark.parametrize("mode", ["memory", "filesystem"])
+def test_incomplete_json_does_not_poison_the_next_read(mode, monkeypatch, tmp_cache_dir, reset_cache):
+    from pathlib import Path
+
+    from sportsdataverse import cache
+    from sportsdataverse.dl_utils import download
+
+    raw = (Path(__file__).parent / "fixtures/hockeytech/pwhl_teams_5.json").read_bytes()
+    url = "https://lscluster.hockeytech.com/feed/index.php"
+    responses = []
+    for chunk in (raw[: len(raw) // 2], raw):
+        response = requests.Response()
+        response.status_code = 200
+        response.url = url
+        response._content = chunk
+        responses.append(response)
+    get = Mock(side_effect=responses)
+    monkeypatch.setattr("requests.Session.get", get)
+    cache.set_cache_mode(mode)
+    options = {"params": {"view": "teamsbyseason", "season": 5}, "cache_ttl": timedelta(hours=1)}
+    assert download(url, **options) is responses[0]
+    assert cache.cache_stats()["entries"] == 0
+    assert download(url, **options) is responses[1]
+    hit = download(url, **options)
+    assert hit.from_cache and hit.json() == responses[1].json()
+    assert get.call_count == 2

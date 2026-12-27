@@ -11,6 +11,7 @@ offline.
 
 from __future__ import annotations
 
+import ast
 import gzip
 import importlib
 import inspect
@@ -197,6 +198,41 @@ def test_season_and_standings_readers_keep_league_and_backend(monkeypatch, leagu
         else:
             assert season_id in frame["season_id"]
         pd.testing.assert_frame_equal(reader(*args, True), parser(payload, True), check_exact=True)
+
+
+@pytest.mark.parametrize("league", LEAGUES)
+def test_static_reader_exports_match_registration(league):
+    """Type checkers and runtime callers must see precisely the same league readers."""
+    module = importlib.import_module(f"sportsdataverse.hockey.{league}")
+    module_ast = ast.parse(inspect.getsource(module))
+    declarations = next(
+        stmt.body
+        for stmt in module_ast.body
+        if isinstance(stmt, ast.If) and isinstance(stmt.test, ast.Name) and stmt.test.id == "_TYPE_CHECKING"
+    )
+    typed = [stmt.target.id for stmt in declarations if isinstance(stmt, ast.AnnAssign)]
+    exported = next(
+        ast.literal_eval(stmt.value)
+        for stmt in declarations
+        if isinstance(stmt, ast.Assign) and stmt.targets[0].id == "__all__"
+    )
+    assert typed == exported == module.__all__
+
+
+@pytest.mark.parametrize("league", LEAGUES)
+def test_family_backends_match_captured_season_tables(league, patched_api):
+    module = importlib.import_module(f"sportsdataverse.hockey.{league}")
+    for suffix, capture, parser, kwargs in (
+        ("schedule", "pwhl_schedule_8", _family.P.parse_schedule, {"season_id": 8}),
+        ("teams", "pwhl_teams_5", _family.P.parse_teams, {}),
+    ):
+        reader = getattr(module, f"{league}_{suffix}")
+        payload = load_fixture("hockeytech", capture)
+        sid = 8 if suffix == "schedule" else 5
+        assert_frame_equal(reader(season_id=sid), parser(payload, **kwargs), check_exact=True)
+        pd.testing.assert_frame_equal(
+            reader(None, sid, True), parser(payload, return_as_pandas=True, **kwargs), check_exact=True
+        )
 
 
 def test_all_four_leagues_share_one_surface():
