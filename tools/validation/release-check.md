@@ -8,7 +8,7 @@
 
 # Offline release checks
 
-Use this on one league, season and level at a time. It reads local, aligned
+Use this for two-team games, on one league, season and level at a time. It reads local, aligned
 Parquet files and writes a new report directory. It has no release or database
 credentials and makes no network requests.
 
@@ -38,6 +38,10 @@ python -m tools.validation.release_check \
   with a fresh local download of the exact candidate asset and use a new
   output directory. A byte mismatch is a finding even if the rows agree.
   This option only applies when the checked candidate itself is published.
+
+A missing baseline identity or a game without exactly two candidate teams
+requires review, even when the candidate and official inputs share the same
+gap. See lost-keys.parquet and team-counts.parquet when emitted.
 
 The exit code is 0 for a clean candidate, 1 for review and 2 for invalid
 input or output. Previous findings are shown even when the candidate fixes

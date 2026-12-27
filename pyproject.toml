@@ -1288,6 +1288,7 @@ files = [
     "tools/pr_data_diff.py",
     "tools/validation/box_audit.py",
     "tools/validation/box_audit_summary.py",
+    "tools/validation/release_check.py",
     "tools/validation/oracles.py",
     "tools/validation/registry.py",
     "tools/validation/cli.py",

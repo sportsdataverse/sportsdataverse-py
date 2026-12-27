@@ -43,7 +43,7 @@ def test_incomplete_inputs_on_both_sides(bundle, tmp_path):
         partial.write_parquet(tmp_path / name)
     assert main(args) == 1
     result = json.loads((tmp_path / "out/manifest.json").read_text())
-    assert result["controls"] == ["readback_mismatch"]
+    assert result["controls"] == ["readback_mismatch", "lost_baseline_keys"]
     assert result["findings"]["candidate"] == {"missing_official_game": 1, "missing_rebuilt_game": 1}
 
 
@@ -64,3 +64,27 @@ def test_corrupt_or_reused_source(bundle, tmp_path):
     (tmp_path / "candidate").write_bytes((tmp_path / "candidate").read_bytes()[:30])
     assert main(args) == 2
     assert not (tmp_path / "out").exists()
+
+
+def test_reader_panic_is_an_input_failure(bundle, tmp_path, monkeypatch):
+    _, args = bundle
+
+    def panic(*args, **kwargs):
+        raise pl.exceptions.PanicException("parquet decode failed")
+
+    monkeypatch.setattr(pl, "read_parquet", panic)
+    assert main(args) == 2
+    assert not (tmp_path / "out").exists()
+
+
+def test_shared_missing_side_even_with_matching_game_ids(bundle, tmp_path):
+    data, args = bundle
+    for name in ("candidate", "official", "readback"):
+        data.slice(1).write_parquet(tmp_path / name)
+    assert main(args) == 1
+    result = json.loads((tmp_path / "out/manifest.json").read_text())
+    assert not result["findings"]["candidate"]
+    assert result["controls"] == ["lost_baseline_keys", "unexpected_team_count"]
+    assert (
+        pl.read_parquet(tmp_path / "out/lost-keys.parquet").rows() == data.select("game_id", "team_id").head(1).rows()
+    )

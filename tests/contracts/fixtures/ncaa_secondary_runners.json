@@ -1,0 +1,240 @@
+[
+  {
+    "contest_id": "6486554",
+    "play_number": 5,
+    "batting": "LSU New Orleans",
+    "batter": "Newman,Kruise",
+    "play_type": "walk",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Newman,Kruise walked (3-0 BBBB)3a Biddick,Dylan advanced to second base."
+  },
+  {
+    "contest_id": "6486554",
+    "play_number": 32,
+    "batting": "LSU New Orleans",
+    "batter": "Rogers,Evan",
+    "play_type": "stolen_base",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Rogers,Evan stole second base3a Newman,Kruise stole third base."
+  },
+  {
+    "contest_id": "6486771",
+    "play_number": 16,
+    "batting": "LSU New Orleans",
+    "batter": "Biddick,Dylan",
+    "play_type": "strikeout",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Biddick,Dylan struck out swinging (2-2 KSBBFS)."
+  },
+  {
+    "contest_id": "6486771",
+    "play_number": 44,
+    "batting": "LSU New Orleans",
+    "batter": "Rogers,Evan",
+    "play_type": "stolen_base",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 1,
+    "scoring_runners": [
+      "Biddick,Dylan"
+    ],
+    "description": "Rogers,Evan stole second base, advanced to third base on a throwing error by Ayala,Bryson (E4)3a Biddick,Dylan stole home, scored."
+  },
+  {
+    "contest_id": "6489276",
+    "play_number": 1,
+    "batting": "LSU New Orleans",
+    "batter": "Smith,Owen",
+    "play_type": "popup",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Smith,Owen popped up to shallow right field putout by 2b (2-0 BB)."
+  },
+  {
+    "contest_id": "6489276",
+    "play_number": 21,
+    "batting": "LSU New Orleans",
+    "batter": "Curley,Miles",
+    "play_type": "strikeout",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Curley,Miles struck out looking (0-2 KFK)3a Smith,Owen stole second base."
+  },
+  {
+    "contest_id": "6515617",
+    "play_number": 1,
+    "batting": "LSU New Orleans",
+    "batter": "Smith,Owen",
+    "play_type": "double",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Smith,Owen doubled down the left field line (2-1 BKB)."
+  },
+  {
+    "contest_id": "6515617",
+    "play_number": 2,
+    "batting": "LSU New Orleans",
+    "batter": "Tidwell,Eli",
+    "play_type": "double",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Tidwell,Eli doubled down the left field line (0-2 SS); Smith,Owen advanced to third base."
+  },
+  {
+    "contest_id": "6515617",
+    "play_number": 48,
+    "batting": "LSU New Orleans",
+    "batter": "Curley,Miles",
+    "play_type": "strikeout",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 1,
+    "scoring_runners": [
+      "Smith,Owen"
+    ],
+    "description": "Curley,Miles struck out swinging (1-2 SFBS); Smith,Owen stole home, scored; Tidwell,Eli stole second base."
+  },
+  {
+    "contest_id": "6515624",
+    "play_number": 2,
+    "batting": "LSU New Orleans",
+    "batter": "Rogers,Evan",
+    "play_type": "strikeout",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Rogers,Evan struck out swinging (1-2 BKSS)."
+  },
+  {
+    "contest_id": "6515624",
+    "play_number": 39,
+    "batting": "LSU New Orleans",
+    "batter": "Curley,Miles",
+    "play_type": "strikeout",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Curley,Miles struck out swinging (0-2 FFS)3a Rogers,Evan is out caught stealing, in a double play."
+  },
+  {
+    "contest_id": "6512643",
+    "play_number": 7,
+    "batting": "Kansas St.",
+    "batter": "Kennedy,Dee",
+    "play_type": "groundout",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Kennedy,Dee grounded out to short, ss to 1b (0-1 F)."
+  },
+  {
+    "contest_id": "6512643",
+    "play_number": 40,
+    "batting": "Kansas St.",
+    "batter": "Smolinski,Ty",
+    "play_type": "stolen_base",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 1,
+    "scoring_runners": [
+      "Kennedy,Dee"
+    ],
+    "description": "Smolinski,Ty advanced to second base on play and error by Smaldino,Dominic (E3)3a Kennedy,Dee stole home, scored."
+  },
+  {
+    "contest_id": "6512643",
+    "play_number": 59,
+    "batting": "Kansas St.",
+    "batter": "Vasquez,Carlos",
+    "play_type": "stolen_base",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 1,
+    "scoring_runners": [
+      "Smolinski,Ty"
+    ],
+    "description": "Vasquez,Carlos advanced to second base on play and an error by Moutzouridis,PJ (E6)3a Smolinski,Ty stole home, scored."
+  },
+  {
+    "contest_id": "6516281",
+    "play_number": 17,
+    "batting": "William & Mary",
+    "batter": "Kosuda,Matthew",
+    "play_type": "groundout",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Kosuda,Matthew grounded out to third base, 3b to 1b (0-0)."
+  },
+  {
+    "contest_id": "6516281",
+    "play_number": 92,
+    "batting": "William & Mary",
+    "batter": "Ecker,Chase",
+    "play_type": "out",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Ecker,Chase out at third base, c to 3b3a Kosuda,Matthew out caught stealing at home, c to ss to c, double play."
+  },
+  {
+    "contest_id": "6491932",
+    "play_number": 3,
+    "batting": "Harvard",
+    "batter": "Colasante,Gio",
+    "play_type": "single",
+    "sac_type": null,
+    "rbi": 1,
+    "runs_scored": 1,
+    "scoring_runners": [
+      "Rickheim,Jack"
+    ],
+    "description": "Colasante,Gio singled to right field, RBI (0-0)3a Rickheim,Jack scored from second base3a Kang,Jordan advanced to second base."
+  },
+  {
+    "contest_id": "6491932",
+    "play_number": 8,
+    "batting": "Harvard",
+    "batter": "Colasante,Aidan",
+    "play_type": "triple",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Colasante,Aidan tripled to right center (0-1 F)."
+  },
+  {
+    "contest_id": "6491932",
+    "play_number": 70,
+    "batting": "Harvard",
+    "batter": "Lane,Max",
+    "play_type": "strikeout",
+    "sac_type": null,
+    "rbi": 0,
+    "runs_scored": 0,
+    "scoring_runners": [],
+    "description": "Lane,Max struck out swinging (3-2 BSFBBFS)3a Colasante,Gio stole second base."
+  }
+]

@@ -71,6 +71,18 @@ def _compare(args: argparse.Namespace) -> dict[str, Any]:
         for name in ("baseline", "candidate")
     }
     args.out.mkdir(parents=True, exist_ok=False)
+    keys = ["game_id", "team_id"] + (["player_id"] if args.player else [])
+    # Dropping the same player from both sources is invisible to a plain
+    # candidate/official join. Preserve every disappearing baseline key.
+    lost = frames["baseline"].select(keys).unique().join(frames["candidate"].select(keys), on=keys, how="anti")
+    if lost.height:
+        controls.append("lost_baseline_keys")
+        lost.sort(keys).write_parquet(args.out / "lost-keys.parquet")
+    sides = frames["candidate"].group_by("game_id").agg(pl.col("team_id").drop_nulls().n_unique().alias("teams"))
+    incomplete = sides.filter(pl.col("teams") != 2)
+    if incomplete.height:
+        controls.append("unexpected_team_count")
+        incomplete.sort("game_id").write_parquet(args.out / "team-counts.parquet")
     counts = {name: save(args.out / f"{name}.parquet", rows) for name, rows in issues.items()}
     return {
         "version": 1,
@@ -110,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
         partial = args.out / "manifest.tmp"
         partial.write_text(payload + "\n", encoding="utf-8")
         partial.replace(target)
-    except (OSError, ValueError, TypeError, pl.exceptions.PolarsError) as exc:
+    except (OSError, ValueError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
         print(f"Invalid release check: {exc}", file=sys.stderr)
         return 2
     print(json.dumps({"status": report["status"], "controls": report["controls"], "findings": report["findings"]}))
