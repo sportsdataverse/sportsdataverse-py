@@ -2901,9 +2901,9 @@ def _scoring_snap_clock(
     field goals 4, against nflverse) and most other plays with the clock at the snap. Prefer the NFL feed's
     snap for the same play id and quarter. ESPN text can repeat the preceding play's time, so use its
     leading timestamp only without a valid feed clock. With neither, or where it would start the play before the row
-    above it, ESPN's clock stays. ``clock.displayValue`` always keeps ESPN's. An end-of-period row above a
-    score that moved goes to the end of its period, so the play above ends at that snap and not at 0:00. No other
-    row changes place.
+    above it, ESPN's clock stays. ``clock.displayValue`` always keeps ESPN's. An end-of-period row right
+    above a score that moved goes to the end of its period: the play above it ends at that snap and not at 0:00 (so
+    its end spot and EPA can change), and the score ends where the row after it starts. No other row changes place.
     """
     if (plays["season"].cast(pl.Int64)[0] or 0) < 2014:  # right before then, and 2002-04 ids are not the NFL's
         return plays
@@ -2913,8 +2913,10 @@ def _scoring_snap_clock(
     above = pl.when(~ends.fill_null(False)).then(own).forward_fill().shift(1).over("period.number").fill_null(900)
     nfl = _clock_secs(pl.col("_feed"))
     in_text = _clock_secs(pl.col("text").str.extract(r"^\((\d{0,2}:\d\d)\)"))
-    # the snap of the next moved score; ESPN also types a real play "End Period" (401772919), well before that snap
-    snap = pl.when(pl.col("_late") > 0).then(own + pl.col("_late")).backward_fill().over("period.number")
+    # the next real row's snap if that row is a moved score, else -1: 401873004 has a second "END QUARTER 1" before the
+    # first snap of the 2nd quarter, and it stays. ESPN also types a real play "End Period" (401772919), before that snap
+    moved = pl.when(pl.col("_late") > 0).then(own + pl.col("_late")).otherwise(-1)
+    snap = pl.when(~ends.fill_null(False)).then(moved).backward_fill().over("period.number")
     last = pl.col("_row").max().over("period.number")  # not right below the score: a kickoff can follow it
     return (
         plays.join(_feed_clocks(game_id, snap_clocks), on="id", how="left", maintain_order="left")

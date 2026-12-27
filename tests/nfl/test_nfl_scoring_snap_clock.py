@@ -145,6 +145,8 @@ def test_float_keys_match_and_unusable_entries_are_skipped():
         1407: (2, None),
         1899: None,
         2278.5: (3, "07:47"),
+        2091: (float("inf"), "00:03"),
+        10**12: (1, "03:57"),  # too long for an ESPN play id
         float("nan"): (3, "03:33"),
         "x": (3, "01:43"),
     }
@@ -202,6 +204,8 @@ def test_only_an_end_of_period_row_above_a_score_is_looked_past(above, expected)
     plays = _rows(game_id, [(4326, 4, "Penalty", False, 55), (4353, 4, above, False, 0), (4394, 4, "Safety", True, 0)])
     got = _scoring_snap_clock(plays, game_id, {4394: (4, "00:11")})
     assert _clocks(got, game_id) == {4326: 55, 4353: 0, 4394: expected}
+    # and never past the play above that row
+    assert _scoring_snap_clock(plays, game_id, {4394: (4, "00:56")})["start.TimeSecsRem"].to_list() == [55, 0, 0]
 
 
 def test_the_play_above_an_end_of_period_row_ends_at_the_scores_snap():
@@ -233,11 +237,17 @@ def test_an_end_of_period_row_moves_only_to_the_end_of_a_period_whose_score_move
         (70, 2, "Kickoff", False, 4),  # the half goes on after the field goal
         (80, 3, "Rush", False, 20),
         (90, 3, "End Period", False, 0),
-        (100, 3, "Field Goal Good", True, 0),  # no snap clock, so nothing moves in this quarter
+        (100, 3, "Field Goal Good", True, 4),  # no snap clock, so nothing moves in this quarter
+        (110, 4, "End of Half", False, 0),  # a stray row before the first snap (401873004) ...
+        (120, 4, "Rush", False, 890),
+        (130, 4, "Field Goal Good", True, 800),
+        (140, 4, "Kickoff", False, 800),  # ... stays above, or the newest play of a live game would end at 0:00
     ]
-    got = _scoring_snap_clock(_rows(game_id, rows), game_id, {30: (2, "15:00"), 60: (2, "00:08")})
-    assert list(_clocks(got, game_id)) == [10, 20, 30, 40, 45, 60, 70, 50, 80, 90, 100]
-    assert got["start.TimeSecsRem"].to_list() == [30, 0, 900, 20, 15, 8, 4, 0, 20, 0, 0]
+    clocks = {30: (2, "15:00"), 60: (2, "00:08"), 130: (4, "13:24")}
+    got = _scoring_snap_clock(_rows(game_id, rows), game_id, clocks)
+    order = [10, 20, 30, 40, 45, 60, 70, 50, 80, 90, 100, 110, 120, 130, 140]
+    assert list(_clocks(got, game_id)) == order
+    assert got["start.TimeSecsRem"].to_list() == [30, 0, 900, 20, 15, 8, 4, 0, 20, 0, 4, 0, 890, 804, 800]
 
 
 def test_another_feeds_clock_is_left_alone(monkeypatch):
