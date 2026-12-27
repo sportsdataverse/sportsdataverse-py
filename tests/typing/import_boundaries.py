@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from typing_extensions import assert_type
 
     import sportsdataverse as sdv
+    from sportsdataverse import espn_daily_snapshots as daily
     from sportsdataverse import mlb, nba, nfl
     from sportsdataverse._codegen_runtime import _as_pandas, _empty_from_schema, _pandas_ids, _str_or_null
     from sportsdataverse._common_espn_parsers import parse_items, parse_scoreboard, parse_teams
@@ -30,6 +31,43 @@ if TYPE_CHECKING:
     from sportsdataverse.odds.market_join import join_espn_kalshi, join_espn_polymarket
     from sportsdataverse.wnba.wnba_game_predict import wnba_expected_possessions, wnba_predict_games
     from sportsdataverse.wnba.wnba_playoff_series import wnba_playoff_series
+
+    def check_daily_snapshots(flag: bool) -> None:
+        assert_type(daily._frame([], {}, False), pl.DataFrame)
+        assert_type(daily._frame([], {}, return_as_pandas=True), pd.DataFrame)
+        assert_type(daily._frame([], {}, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(daily.parse_transactions_snapshot(None, league="nba"), pl.DataFrame)
+        assert_type(daily.parse_transactions_snapshot(None, league="nba", return_as_pandas=True), pd.DataFrame)
+        assert_type(
+            daily.parse_transactions_snapshot(None, league="nba", return_as_pandas=flag), pl.DataFrame | pd.DataFrame
+        )
+        assert_type(daily.parse_coaches_snapshot(None, league="nba"), pl.DataFrame)
+        assert_type(daily.parse_coaches_snapshot(None, league="nba", return_as_pandas=True), pd.DataFrame)
+        assert_type(
+            daily.parse_coaches_snapshot(None, league="nba", return_as_pandas=flag), pl.DataFrame | pd.DataFrame
+        )
+        assert_type(daily.parse_futures_snapshot(None, league="nba"), pl.DataFrame)
+        assert_type(daily.parse_futures_snapshot(None, league="nba", return_as_pandas=True), pd.DataFrame)
+        assert_type(
+            daily.parse_futures_snapshot(None, league="nba", return_as_pandas=flag), pl.DataFrame | pd.DataFrame
+        )
+        assert_type(daily.parse_event_odds_snapshot(None, league="nba"), pl.DataFrame)
+        assert_type(daily.parse_event_odds_snapshot(None, league="nba", return_as_pandas=True), pd.DataFrame)
+        assert_type(
+            daily.parse_event_odds_snapshot(None, league="nba", return_as_pandas=flag), pl.DataFrame | pd.DataFrame
+        )
+        assert_type(sdv.espn_transactions_snapshot("nba"), pl.DataFrame)
+        assert_type(sdv.espn_transactions_snapshot("nba", return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.espn_transactions_snapshot("nba", return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.espn_coaches_snapshot("nba"), pl.DataFrame)
+        assert_type(sdv.espn_coaches_snapshot("nba", return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.espn_coaches_snapshot("nba", return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.espn_futures_snapshot("nba"), pl.DataFrame)
+        assert_type(sdv.espn_futures_snapshot("nba", return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.espn_futures_snapshot("nba", return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.espn_event_odds_snapshot("nba"), pl.DataFrame)
+        assert_type(sdv.espn_event_odds_snapshot("nba", return_as_pandas=True), pd.DataFrame)
+        assert_type(sdv.espn_event_odds_snapshot("nba", return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
 
     def check_wnba_bindings(frame: pl.DataFrame) -> None:
         assert_type(wnba_expected_possessions(78.0, 79.0), float)
@@ -125,6 +163,15 @@ if TYPE_CHECKING:
         assert_type(sdv.pwhl.pwhl_player_game_log(27, False), pl.DataFrame)
         assert_type(sdv.pwhl_player_game_log(27, True), pd.DataFrame)
         assert_type(sdv.pwhl.pwhl_player_game_log(27, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+
+    def check_basketball_exports(payload: object) -> None:
+        assert_type(sdv.parse_cibacopa_games(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_plk_games(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_hunbasket_stages(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_proa_game(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_lnp_schedule(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_laliganacional_schedule(payload), pl.DataFrame | pd.DataFrame)
+        assert_type(sdv.parse_kls_schedule(payload), pl.DataFrame | pd.DataFrame)
 
     def check_league_imports(flag: bool) -> None:
         assert_type(nba.load_nba_stats_leaguedash("player", 2025), pl.DataFrame)

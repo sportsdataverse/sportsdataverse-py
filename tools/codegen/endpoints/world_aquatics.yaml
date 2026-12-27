@@ -1,0 +1,300 @@
+api: world_aquatics
+docstring:
+  example_import: true
+  notes:
+  - 'Data from the API behind World Aquatics'' own site (https://www.worldaquatics.com). No key. Its terms
+    bar data mining and robots, so ask for what you need. sdv-py publishes no data from it: each call
+    reads the site when you run it, one request at a time.'
+  - 'Birth dates are taken out of every answer, the raw one included: many of the athletes are minors.
+    Ages at the result are kept.'
+  - '``person_id`` is the same person in results, rankings and records; ``athlete_id`` is the number the
+    athlete functions take. ``world_aquatics_athletes()`` gives both.'
+  - An artistic swimming event of more than one routine is decided by their total. ``world_aquatics_results()``
+    has it, with the medals, in the rows where ``is_summary`` is true.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: World Aquatics has no such competition, event or athlete.'
+  - 'ValueError: an argument World Aquatics rejected (HTTP 400 or 422), or a list of over 50 pages.'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed request, a ranking that did not answer included.
+    The rankings fail often, for a few minutes at a time, so try again later.'
+  see_also:
+  - name: espn_water_polo_scoreboard
+    note: ESPN's college water polo
+    url: https://py.sportsdataverse.org/docs/water_polo/
+  - name: World Aquatics
+    note: the source
+    url: https://www.worldaquatics.com
+endpoints:
+- example_args:
+    discipline: SW
+    end: '2025-08-31'
+    start: '2025-07-01'
+  extra_params:
+  - description: 'Only this discipline: ``SW`` swimming, ``OW`` open water, ``DV`` diving, ``HD`` high
+      diving, ``SY`` artistic swimming or ``WP`` water polo.'
+    name: discipline
+    query_key: disciplines
+    type: str
+  - description: Only competitions that end on this day or later (YYYY-MM-DD).
+    name: start
+    query_key: venueDateFrom
+    type: str
+  - description: Only competitions that start on this day or earlier (YYYY-MM-DD).
+    name: end
+    query_key: venueDateTo
+    type: str
+  - description: One page of 100, from 0; omitted, every page.
+    name: page
+    query_key: page
+    type: int
+  fixed_params:
+    pageSize: 100
+  parser: parse_world_aquatics_competitions
+  path: /fina/competitions
+  returns_schema: native/world_aquatics/competitions
+  short: competitions
+  summary: Swimming, diving, water polo, open water and artistic swimming competitions, with type, dates
+    and city.
+- example_args: &id001
+    competition_id: 4725
+  parser: parse_world_aquatics_events
+  path: /fina/competitions/{competition_id}/events
+  path_params:
+  - description: Competition id, from ``world_aquatics_competitions()``.
+    name: competition_id
+    type: int
+  returns_schema: native/world_aquatics/events
+  short: events
+  summary: The events of an aquatics competition by sport, with the id each result function takes.
+- example_args: *id001
+  parser: parse_world_aquatics_schedule
+  path: /fina/competitions/{competition_id}/schedule
+  path_params:
+  - description: Competition id, from ``world_aquatics_competitions()``.
+    name: competition_id
+    type: int
+  returns_schema: native/world_aquatics/schedule
+  short: schedule
+  summary: The sessions of an aquatics competition in order, with the teams of each water polo match.
+- example_args: *id001
+  parser: parse_world_aquatics_medals
+  path: /fina/competitions/{competition_id}/medals
+  path_params:
+  - description: Competition id, from ``world_aquatics_competitions()``.
+    name: competition_id
+    type: int
+  returns_schema: native/world_aquatics/medals
+  short: medals
+  summary: An aquatics competition's medal table, for all sports and for each.
+- example_args: *id001
+  parser: parse_world_aquatics_medalists
+  path: /fina/competitions/{competition_id}/medals
+  path_params:
+  - description: Competition id, from ``world_aquatics_competitions()``.
+    name: competition_id
+    type: int
+  returns_schema: native/world_aquatics/medalists
+  short: medalists
+  summary: Who won each medal of an aquatics competition, in which event.
+- example_args:
+    event_id: 6301246c-86e4-498e-b99d-b2b193d87bd1
+  parser: parse_world_aquatics_results
+  path: /fina/events/{event_id}
+  path_params:
+  - description: Event id, from ``world_aquatics_events()``.
+    name: event_id
+    type: str
+  returns_schema: native/world_aquatics/results
+  short: results
+  summary: 'Results of an aquatics event, heat by heat: rank, time or points, medal and record.'
+- example_args:
+    event_id: e2210026-833f-4022-80d7-81045556ac4e
+  parser: parse_world_aquatics_splits
+  path: /fina/events/{event_id}
+  path_params:
+  - description: Event id, from ``world_aquatics_events()``.
+    name: event_id
+    type: str
+  returns_schema: native/world_aquatics/splits
+  short: splits
+  summary: Split times of a swimming or open water event, relay legs included.
+- example_args:
+    event_id: 03f597d0-b323-4660-9be3-b65bae0c95b0
+  parser: parse_world_aquatics_dives
+  path: /fina/events/{event_id}
+  path_params:
+  - description: Event id, from ``world_aquatics_events()``.
+    name: event_id
+    type: str
+  returns_schema: native/world_aquatics/dives
+  short: dives
+  summary: Every dive of a diving or high diving event, with difficulty, points and the judges' scores.
+- example_args:
+    event_id: f88f60dc-0e85-4afe-8ab0-dc72f6c16441
+  parser: parse_world_aquatics_water_polo_matches
+  path: /fina/events/{event_id}
+  path_params:
+  - description: Event id, from ``world_aquatics_events()``.
+    name: event_id
+    type: str
+  returns_schema: native/world_aquatics/water_polo_matches
+  short: water_polo_matches
+  summary: The matches of a water polo tournament, with the score by quarter.
+- example_args:
+    name: ledecky
+  extra_params:
+  - description: Part of the name.
+    name: name
+    query_key: name
+    type: str
+  - description: Three-letter country code, such as USA.
+    name: country_code
+    query_key: nationality
+    type: str
+  - description: 'Discipline: ``SW`` swimming, ``OW`` open water, ``DV`` diving, ``HD`` high diving, ``SY``
+      artistic swimming or ``WP`` water polo.'
+    name: discipline
+    query_key: discipline
+    type: str
+  - description: '``F`` or ``M``.'
+    name: gender
+    query_key: gender
+    type: str
+  - description: One page of 100, from 0; omitted, every page.
+    name: page
+    query_key: page
+    type: int
+  fixed_params:
+    pageSize: 100
+  parser: parse_world_aquatics_athletes
+  path: /fina/athletes
+  returns_schema: native/world_aquatics/athletes
+  short: athletes
+  summary: Aquatics athletes by name, country, discipline or gender.
+- example_args:
+    athlete_id: 1002483
+  parser: parse_world_aquatics_athlete_results
+  path: /fina/athletes/{athlete_id}/results
+  path_params:
+  - description: Athlete id, from ``world_aquatics_athletes()``.
+    name: athlete_id
+    type: int
+  returns_schema: native/world_aquatics/athlete_results
+  short: athlete_results
+  summary: An aquatics athlete's results, newest first.
+- example_args:
+    athlete_id: 1002483
+  parser: parse_world_aquatics_athlete_medals
+  path: /fina/athletes/{athlete_id}/medals
+  path_params:
+  - description: Athlete id, from ``world_aquatics_athletes()``.
+    name: athlete_id
+    type: int
+  returns_schema: native/world_aquatics/athlete_medals
+  short: athlete_medals
+  summary: An aquatics athlete's medals by kind of competition.
+- example_args:
+    distance: 800
+    gender: F
+    stroke: FREESTYLE
+    year: 2025
+  extra_params:
+  - description: '``F`` or ``M``.'
+    name: gender
+    query_key: gender
+    required: true
+    type: str
+  - description: Distance in meters.
+    name: distance
+    query_key: distance
+    required: true
+    type: int
+  - description: '``FREESTYLE``, ``BACKSTROKE``, ``BREASTSTROKE``, ``BUTTERFLY`` or ``MEDLEY``.'
+    name: stroke
+    query_key: stroke
+    required: true
+    type: str
+  - default: LCM
+    description: '``LCM``, the 50 m pool, or ``SCM``, the 25 m pool.'
+    name: pool
+    query_key: poolConfiguration
+    type: str
+  - description: Year of the swims; omitted, all years.
+    name: year
+    query_key: year
+    type: int
+  - default: BEST_TIMES
+    description: '``BEST_TIMES`` for each swimmer''s best, ``ALL_TIMES`` for every swim.'
+    name: times
+    query_key: timesMode
+    type: str
+  fixed_params:
+    pageSize: 200
+  parser: parse_world_aquatics_swimming_rankings
+  path: /fina/rankings/swimming
+  returns_schema: native/world_aquatics/swimming_rankings
+  short: swimming_rankings
+  summary: The 200 fastest swims of an event, in a year or ever.
+- example_args:
+    gender: F
+  extra_params:
+  - description: '``F`` or ``M``.'
+    name: gender
+    query_key: gender
+    required: true
+    type: str
+  parser: parse_world_aquatics_open_water_rankings
+  path: /fina/rankings/openWaterSwimming
+  returns_schema: native/world_aquatics/open_water_rankings
+  short: open_water_rankings
+  summary: The current open water ranking, with the races each swimmer's points come from.
+- example_args:
+    gender: F
+  extra_params:
+  - description: '``F`` or ``M``.'
+    name: gender
+    query_key: gender
+    required: true
+    type: str
+  parser: parse_world_aquatics_water_polo_rankings
+  path: /fina/rankings/waterPolo
+  returns_schema: native/world_aquatics/water_polo_rankings
+  short: water_polo_rankings
+  summary: The current water polo ranking of national teams, with the matches each team's points come
+    from.
+- example_args:
+    gender: F
+  extra_params:
+  - description: '``F``, ``M``, or ``X`` for the mixed relays.'
+    name: gender
+    query_key: gender
+    required: true
+    type: str
+  - default: LCM
+    description: '``LCM``, the 50 m pool, or ``SCM``, the 25 m pool.'
+    name: pool
+    query_key: pool
+    type: str
+  - default: WR
+    description: '``WR`` world, ``OR`` Olympic, ``WJ`` world junior, or a continent: ``AF`` Africa, ``AM``
+      Americas, ``AS`` Asia, ``ER`` Europe, ``OC`` Oceania.'
+    name: record
+    query_key: recordCode
+    type: str
+  fixed_params:
+    pageSize: 200
+  parser: parse_world_aquatics_swimming_records
+  path: /fina/records/SW
+  returns_schema: native/world_aquatics/swimming_records
+  short: swimming_records
+  summary: 'The swimming records that stand: holder, time, date and place. A new record can be listed
+    beside the one it beats.'
+getter_module: sportsdataverse.aquatics.world_aquatics_runtime
+host: https://api.worldaquatics.com
+module: world_aquatics
+name_pattern: world_aquatics_{short}
+parser_module: aquatics.world_aquatics_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: world_aquatics_

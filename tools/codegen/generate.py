@@ -296,10 +296,12 @@ _NONLEAGUE_HOMES = (
     "fleaflicker",
     "sumo",
     "ultimate",
+    "aquatics",
     "sihf",
     *_EURO_HOCKEY_HOMES,
     *_BASKETBALL_HOMES,
     "wpbl",
+    "ausl",
 )
 
 # Homes that live inside a sport-group container from their first release, so they have no
@@ -314,6 +316,7 @@ _NESTED_HOMES = {
     **{h: f"basketball.{h}" for h in _BASKETBALL_HOMES},
     "del": "hockey.del_",
     "wpbl": "baseball.wpbl",
+    "ausl": "baseball.ausl",
     "unrivaled": "basketball.unrivaled",  # 3-on-3, not one of the international leagues
     # cross-sport providers born under providers/ (no top-level alias)
     **{h: f"providers.{h}" for h in ("espn_fantasy", "champion_data", "ncaa_gql", "myfantasyleague", "fleaflicker")},
@@ -432,6 +435,10 @@ _NO_R_DICT_FAMILIES = frozenset(
         "ufa",
         "mfl",
         "fleaflicker",
+        "lovb",
+        "mlv",
+        "ausl",
+        "world_aquatics",
     },
 )
 
@@ -2862,6 +2869,10 @@ FLAT_APIS = [
     ("ufa", "ultimate"),  # Ultimate Frisbee Association stats API (docs.ufastats.com)
     ("mfl", "myfantasyleague"),  # MyFantasyLeague developer API (public leagues only)
     ("fleaflicker", "fleaflicker"),  # Fleaflicker API (fantasy leagues of four sports)
+    ("lovb", "volleyball"),  # League One Volleyball page data (lovb.com)
+    ("mlv", "volleyball"),  # Major League Volleyball site API (mlvb.com)
+    ("ausl", "ausl"),  # Athletes Unlimited Softball League tables (theausl.com)
+    ("world_aquatics", "aquatics"),  # World Aquatics site API (worldaquatics.com)
     # wave-2 intake families (espn-content, thesportsdb, football-data.co.uk, openligadb,
     # polymarket, kalshi)
     ("espn_content", "espn_content"),
@@ -3227,6 +3238,7 @@ _COVERAGE_LEAGUES = [
     *_HOCKEYTECH_MODULE_LEAGUES,  # ahl/ohl/whl/qmjhl + the promoted junior/minor leagues
     "odds",
     "wpbl",
+    "ausl",
     "unrivaled",
     "euroleague",
     "f1",
@@ -3240,6 +3252,7 @@ _COVERAGE_LEAGUES = [
     "fleaflicker",
     "sumo",
     "ultimate",
+    "aquatics",
     "sihf",
     *_EURO_HOCKEY_HOMES,
     *_BASKETBALL_HOMES,
@@ -3710,6 +3723,10 @@ _FLAT_API_DOC = {
     "ufa": "Ultimate Frisbee Association stats API (docs.ufastats.com; runtime only, no key)",
     "mfl": "MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key)",
     "fleaflicker": "Fleaflicker API (fleaflicker.com/api; runtime only, no key)",
+    "lovb": "League One Volleyball page data (lovb.com; runtime only, no key)",
+    "mlv": "Major League Volleyball site API (mlvb.com; runtime only, no key)",
+    "ausl": "Athletes Unlimited Softball League tables (theausl.com; runtime only, no key)",
+    "world_aquatics": "World Aquatics site API (api.worldaquatics.com; runtime only, no key)",
     "espn_content": "ESPN content API (content.core.api.espn.com/v1, news)",
     "espn_fantasy": "ESPN Fantasy API (lm-api-reads.fantasy.espn.com/apis/v3; public leagues, no cookies)",
     "thesportsdb": "TheSportsDB API v1 (thesportsdb.com; free test key by default, $THESPORTSDB_API_KEY to use your own)",
@@ -5290,6 +5307,7 @@ _LEAGUE_GROUPS: dict[str, str] = {
     **dict.fromkeys(("rugby", "rugby_league", "australian_football"), "Rugby & Australian football"),
     **dict.fromkeys(("volleyball", "field_hockey", "water_polo"), "Volleyball, field hockey & water polo"),
     "ultimate": "Ultimate",
+    "aquatics": "Aquatics",
     "odds": "Betting & prediction markets",
     **dict.fromkeys(
         (
@@ -5357,6 +5375,7 @@ _LEAGUE_LABELS = {
     "nbasl_gs": "NBA Summer League (Golden State)",
     "odds": "Betting odds",
     "wpbl": "Women's Pro Baseball League",
+    "ausl": "Athletes Unlimited Softball League",
     "unrivaled": "Unrivaled (3-on-3)",
     "euroleague": "EuroLeague",
     "f1": "Formula 1",
@@ -5370,6 +5389,7 @@ _LEAGUE_LABELS = {
     "fleaflicker": "Fleaflicker",
     "sumo": "Sumo",
     "ultimate": "Ultimate (UFA)",
+    "aquatics": "Aquatics (World Aquatics)",
     "sihf": "SIHF (Swiss hockey)",
     "icehl": "ICE Hockey League",
     "metal": "Metal Ligaen",

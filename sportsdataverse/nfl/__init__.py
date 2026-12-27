@@ -149,6 +149,7 @@ from sportsdataverse.nfl.nfl_playcall import (
     nfl_play_call_tendencies,
     playcall_features,
 )
+from sportsdataverse.nfl.nfl_play_text_cpoe import nfl_play_text_cpoe  # noqa: F401
 from sportsdataverse.nfl.nfl_gamescript import nfl_game_script, team_game_pace
 from sportsdataverse.nfl.nfl_kicker_rating import env_adjusted_make_prob, nfl_kicker_rating
 from sportsdataverse.nfl.nfl_player_war import nfl_player_war

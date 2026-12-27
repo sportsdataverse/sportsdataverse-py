@@ -19645,3 +19645,53 @@
   test: tests/scrape/ncaa/test_espn_game_xwalk_in_season.py -k "real_contested"
   expected: kill
   note: A parsed game without team ids would hide the one its schedule page has.
+
+- id: pr-evidence-failure
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/pr_checks.py
+  snippet: '            elif status == "SUCCESS":'
+  mutant: '            elif status in {"SUCCESS", "FAILURE"}:'
+  test: tests/contracts/test_pr_checks.py -k "seven_leagues_were_blocked"
+  expected: kill
+  note: A failed job on the seven-league PR would count as a pass.
+
+- id: pr-evidence-missing
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/pr_checks.py
+  snippet: '    if missing:'
+  mutant: '    if missing and not passed:'
+  test: tests/contracts/test_pr_checks.py -k "earlier_green_check"
+  expected: kill
+  note: A rollup with one passing job could omit another required job.
+
+- id: pr-evidence-replacement
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/merge_inputs.py
+  snippet: '    if checked_jobs(check_live(*args), head, paths) != jobs:'
+  mutant: '    if checked_jobs(check_live(*args), head, paths).keys() != jobs.keys():'
+  test: tests/contracts/test_pr_checks.py -k "job_replacement"
+  expected: kill
+  note: A new attempt with the same job names would escape review.
+
+- id: pr-evidence-parents
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/merge_inputs.py
+  snippet: '            if [p["sha"] for p in commit["parents"]] != [base, head]:'
+  mutant: '            if len(commit["parents"]) != 2:'
+  test: tests/contracts/test_pr_checks.py -k "mixed_bases"
+  expected: kill
+  note: An older two-parent merge could pass on a different base.
+
+- id: pr-evidence-association
+  group: pr-evidence
+  finding: PR-2095
+  file: tools/merge_inputs.py
+  snippet: '            if suite["matchingPullRequests"]["nodes"] != expected:'
+  mutant: '            if not suite["matchingPullRequests"]["nodes"]:'
+  test: tests/contracts/test_merge_inputs.py -k "invalidates_after_either"
+  expected: kill
+  note: A suite belonging to a different PR would count toward the current one.

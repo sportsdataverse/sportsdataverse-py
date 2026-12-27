@@ -1,5 +1,5 @@
 {
-  "total": 124,
+  "total": 128,
   "sports": [
     {
       "label": "Football",
@@ -490,6 +490,11 @@
           "href": "https://www.womensprobaseballleague.com"
         },
         {
+          "key": "ausl",
+          "label": "AUSL site",
+          "href": "https://theausl.com"
+        },
+        {
           "key": "fox",
           "label": "Fox Sports API",
           "href": "https://api.foxsports.com"
@@ -724,6 +729,21 @@
           "key": "fleaflicker",
           "label": "Fleaflicker API",
           "href": "https://www.fleaflicker.com"
+        },
+        {
+          "key": "lovb",
+          "label": "League One Volleyball site",
+          "href": "https://www.lovb.com"
+        },
+        {
+          "key": "mlv",
+          "label": "Major League Volleyball site API",
+          "href": "https://mlvb.com"
+        },
+        {
+          "key": "world_aquatics",
+          "label": "World Aquatics site API",
+          "href": "https://www.worldaquatics.com"
         },
         {
           "key": "squiggle",

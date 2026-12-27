@@ -72,6 +72,7 @@ def test_registry_sports_and_labels():
         "fleaflicker": "Fleaflicker",
         "sumo": "Sumo",
         "ultimate": "Ultimate (UFA)",
+        "aquatics": "Aquatics (World Aquatics)",
     }
 
 

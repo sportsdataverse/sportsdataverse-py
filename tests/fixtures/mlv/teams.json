@@ -1,0 +1,127 @@
+{
+ "data": [
+  {
+   "id": 2,
+   "name": "Atlanta Vibe",
+   "slug": "atlanta-vibe",
+   "color": "#ef3340",
+   "abbreviation": "ATL",
+   "text_color": null,
+   "current_roster_id": 327,
+   "current_season_id": 102
+  },
+  {
+   "id": 3,
+   "name": "Columbus Fury",
+   "slug": "columbus-fury",
+   "color": "#ee3439",
+   "abbreviation": "CLB",
+   "text_color": "#ffffff",
+   "current_roster_id": 325,
+   "current_season_id": 102
+  },
+  {
+   "id": 4,
+   "name": "Grand Rapids Rise",
+   "slug": "grand-rapids-rise",
+   "color": "#003057",
+   "abbreviation": "GR",
+   "text_color": "#ffffff",
+   "current_roster_id": 323,
+   "current_season_id": 102
+  },
+  {
+   "id": 5,
+   "name": "Omaha Supernovas",
+   "slug": "omaha-supernovas",
+   "color": "#071d49",
+   "abbreviation": "OMA",
+   "text_color": "#ffffff",
+   "current_roster_id": 320,
+   "current_season_id": 102
+  },
+  {
+   "id": 6,
+   "name": "Orlando Valkyries",
+   "slug": "orlando-valkyries",
+   "color": "#41b6e6",
+   "abbreviation": "ORL",
+   "text_color": null,
+   "current_roster_id": 322,
+   "current_season_id": 102
+  },
+  {
+   "id": 8,
+   "name": "San Diego Mojo",
+   "slug": "san-diego-mojo",
+   "color": "#003a70",
+   "abbreviation": "SD",
+   "text_color": null,
+   "current_roster_id": 281,
+   "current_season_id": 36
+  },
+  {
+   "id": 9,
+   "name": "Vegas Thrill",
+   "slug": "vegas-thrill",
+   "color": "#000000",
+   "abbreviation": "Vegas Thrill",
+   "text_color": "#ffffff",
+   "current_roster_id": 361,
+   "current_season_id": 102
+  },
+  {
+   "id": 10,
+   "name": "Kansas City",
+   "slug": "kansas-city",
+   "color": "#f5d435",
+   "abbreviation": null,
+   "text_color": "#ffffff",
+   "current_roster_id": 110,
+   "current_season_id": 3
+  },
+  {
+   "id": 11,
+   "name": "Indy Ignite",
+   "slug": "indy-ignite",
+   "color": "#70ceea",
+   "abbreviation": "INDY",
+   "text_color": "#003c77",
+   "current_roster_id": 319,
+   "current_season_id": 102
+  },
+  {
+   "id": 12,
+   "name": "Dallas Pulse",
+   "slug": "dallas-pulse",
+   "color": "#002152",
+   "abbreviation": "DAL",
+   "text_color": "#ffffff",
+   "current_roster_id": 324,
+   "current_season_id": 102
+  },
+  {
+   "id": 13,
+   "name": "Team Shondell",
+   "slug": "team-shondell",
+   "color": "#101820",
+   "abbreviation": null,
+   "text_color": null,
+   "current_roster_id": null,
+   "current_season_id": null
+  },
+  {
+   "id": 14,
+   "name": "Team Collier",
+   "slug": "team-collier",
+   "color": "#ffd100",
+   "abbreviation": null,
+   "text_color": null,
+   "current_roster_id": 177,
+   "current_season_id": 3
+  }
+ ],
+ "_request": {
+  "per_page": "200"
+ }
+}

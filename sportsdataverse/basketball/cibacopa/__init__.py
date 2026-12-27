@@ -14,10 +14,35 @@ Unofficial use of a public source: payloads are not redistributed as release ass
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING as _TYPE_CHECKING
+
 # Nested from its first release (generate._NESTED_HOMES): the generated wrappers plus the parsers.
 from sportsdataverse.basketball.cibacopa import cibacopa as _api
 from sportsdataverse.basketball.cibacopa import cibacopa_parsers as _parsers
-from sportsdataverse.basketball.cibacopa.cibacopa import *
-from sportsdataverse.basketball.cibacopa.cibacopa_parsers import *
+from sportsdataverse.basketball.cibacopa.cibacopa import (
+    cibacopa_games,
+    cibacopa_players,
+    cibacopa_standings,
+    cibacopa_teams,
+)
+from sportsdataverse.basketball.cibacopa.cibacopa_parsers import (
+    parse_cibacopa_games,
+    parse_cibacopa_players,
+    parse_cibacopa_standings,
+    parse_cibacopa_teams,
+)
 
-__all__ = [*_api.__all__, *_parsers.__all__]
+# Static callers need literal exports. At runtime preserve the providers' original order.
+if _TYPE_CHECKING:
+    __all__ = [
+        "cibacopa_games",
+        "cibacopa_players",
+        "cibacopa_standings",
+        "cibacopa_teams",
+        "parse_cibacopa_games",
+        "parse_cibacopa_players",
+        "parse_cibacopa_standings",
+        "parse_cibacopa_teams",
+    ]
+else:
+    __all__ = [*_api.__all__, *_parsers.__all__]

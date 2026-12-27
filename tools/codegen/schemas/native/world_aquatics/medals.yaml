@@ -1,0 +1,33 @@
+schema: world_aquatics_medals
+kind: dataframe
+columns:
+- name: competition_id
+  type: integer
+  description: ''
+- name: sport_code
+  type: character
+  description: ''
+- name: is_total
+  type: logical
+  description: ''
+- name: rank
+  type: integer
+  description: ''
+- name: country_code
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: gold
+  type: integer
+  description: ''
+- name: silver
+  type: integer
+  description: ''
+- name: bronze
+  type: integer
+  description: ''
+- name: total
+  type: integer
+  description: ''

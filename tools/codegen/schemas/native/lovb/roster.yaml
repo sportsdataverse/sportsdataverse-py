@@ -1,0 +1,30 @@
+schema: lovb_roster
+kind: dataframe
+columns:
+- name: team
+  type: character
+  description: ''
+- name: person_id
+  type: integer
+  description: ''
+- name: person
+  type: character
+  description: ''
+- name: role
+  type: character
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: jersey_number
+  type: integer
+  description: ''
+- name: height_inches
+  type: integer
+  description: ''
+- name: college
+  type: character
+  description: ''
+- name: title
+  type: character
+  description: ''

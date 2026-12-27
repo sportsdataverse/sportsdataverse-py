@@ -1,0 +1,406 @@
+{
+ "totals": {
+  "rows": [
+   {
+    "id": 324,
+    "name": "Jennifer Nogueras Seilhamer",
+    "href": "/teams/lovb-nebraska-volleyball/athletes/jennifer-nogueras-seilhamer",
+    "position": "setter",
+    "teamSlug": "lovb-nebraska-volleyball",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 3,
+      "sets_played": 9,
+      "points": 0,
+      "attack_kills": 0,
+      "attack_e": 0,
+      "attack_b": 0,
+      "attack_att": 0,
+      "serving_ace": 0,
+      "serving_e": 0,
+      "serving_opp_att": 1,
+      "serving_att": 2,
+      "reception_made": 0,
+      "reception_error": 0,
+      "reception_att": 0,
+      "defense_digs": 4,
+      "defense_digs_total": 4,
+      "block_blks": 0,
+      "block_blks_good": 1,
+      "block_blks_att": 1,
+      "setting_assist": 13,
+      "setting_success": 8,
+      "setting_total": 46
+     }
+    }
+   },
+   {
+    "id": 319,
+    "name": "Kaleigh Nelson",
+    "href": "/teams/sanfranciscosignal/athletes/kaleigh-nelson",
+    "position": "opposite-hitter",
+    "teamSlug": "sanfranciscosignal",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 2,
+      "sets_played": 5,
+      "points": 3,
+      "attack_kills": 3,
+      "attack_e": 1,
+      "attack_b": 4,
+      "attack_att": 15,
+      "serving_ace": 0,
+      "serving_e": 0,
+      "serving_opp_att": 1,
+      "serving_att": 4,
+      "reception_made": 0,
+      "reception_error": 0,
+      "reception_att": 1,
+      "defense_digs": 2,
+      "defense_digs_total": 4,
+      "block_blks": 0,
+      "block_blks_good": 2,
+      "block_blks_att": 4,
+      "setting_assist": 0,
+      "setting_success": 0,
+      "setting_total": 0
+     }
+    }
+   },
+   {
+    "id": 318,
+    "name": "Ella Foti",
+    "href": "/teams/lovb-nebraska-volleyball/athletes/ella-foti",
+    "position": "setter",
+    "teamSlug": "lovb-nebraska-volleyball",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 35,
+      "sets_played": 11,
+      "points": 6,
+      "attack_kills": 3,
+      "attack_e": 1,
+      "attack_b": 0,
+      "attack_att": 10,
+      "serving_ace": 2,
+      "serving_e": 4,
+      "serving_opp_att": 26,
+      "serving_att": 41,
+      "reception_made": 0,
+      "reception_error": 0,
+      "reception_att": 0,
+      "defense_digs": 41,
+      "defense_digs_total": 45,
+      "block_blks": 1,
+      "block_blks_good": 10,
+      "block_blks_att": 24,
+      "setting_assist": 103,
+      "setting_success": 69,
+      "setting_total": 285
+     }
+    }
+   },
+   {
+    "id": 316,
+    "name": "Raymariely Santos",
+    "href": "/teams/lovb-madison-volleyball/athletes/raymariely-santos",
+    "position": "setter",
+    "teamSlug": "lovb-madison-volleyball",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 0,
+      "sets_played": 1,
+      "points": 0,
+      "attack_kills": 0,
+      "attack_e": 0,
+      "attack_b": 0,
+      "attack_att": 0,
+      "serving_ace": 0,
+      "serving_e": 1,
+      "serving_opp_att": 0,
+      "serving_att": 1,
+      "reception_made": 0,
+      "reception_error": 0,
+      "reception_att": 0,
+      "defense_digs": 0,
+      "defense_digs_total": 0,
+      "block_blks": 0,
+      "block_blks_good": 0,
+      "block_blks_att": 0,
+      "setting_assist": 0,
+      "setting_success": 0,
+      "setting_total": 0
+     }
+    }
+   },
+   {
+    "id": 315,
+    "name": "August Raskie",
+    "href": "/teams/la-orbit/athletes/august-raskie",
+    "position": "setter",
+    "teamSlug": "la-orbit",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 0,
+      "sets_played": 3,
+      "points": 0,
+      "attack_kills": 0,
+      "attack_e": 0,
+      "attack_b": 0,
+      "attack_att": 0,
+      "serving_ace": 0,
+      "serving_e": 0,
+      "serving_opp_att": 1,
+      "serving_att": 3,
+      "reception_made": 0,
+      "reception_error": 0,
+      "reception_att": 0,
+      "defense_digs": 0,
+      "defense_digs_total": 0,
+      "block_blks": 0,
+      "block_blks_good": 0,
+      "block_blks_att": 0,
+      "setting_assist": 1,
+      "setting_success": 0,
+      "setting_total": 8
+     }
+    }
+   },
+   {
+    "id": 313,
+    "name": "Elise Ferreira",
+    "href": "/teams/lovb-austin-volleyball/athletes/elise-ferreira",
+    "position": "setter",
+    "teamSlug": "lovb-austin-volleyball",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 5,
+      "sets_played": 3,
+      "points": 1,
+      "attack_kills": 1,
+      "attack_e": 0,
+      "attack_b": 0,
+      "attack_att": 2,
+      "serving_ace": 0,
+      "serving_e": 1,
+      "serving_opp_att": 2,
+      "serving_att": 4,
+      "reception_made": 0,
+      "reception_error": 0,
+      "reception_att": 0,
+      "defense_digs": 6,
+      "defense_digs_total": 8,
+      "block_blks": 0,
+      "block_blks_good": 0,
+      "block_blks_att": 2,
+      "setting_assist": 10,
+      "setting_success": 5,
+      "setting_total": 38
+     }
+    }
+   },
+   {
+    "id": 309,
+    "name": "Kim Robitaille",
+    "href": "/teams/lovb-houston-volleyball/athletes/kim-robitaille",
+    "position": "setter",
+    "teamSlug": "lovb-houston-volleyball",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 0,
+      "sets_played": 1,
+      "points": 0,
+      "attack_kills": 0,
+      "attack_e": 0,
+      "attack_b": 0,
+      "attack_att": 0,
+      "serving_ace": 0,
+      "serving_e": 0,
+      "serving_opp_att": 0,
+      "serving_att": 1,
+      "reception_made": 0,
+      "reception_error": 0,
+      "reception_att": 0,
+      "defense_digs": 0,
+      "defense_digs_total": 0,
+      "block_blks": 0,
+      "block_blks_good": 0,
+      "block_blks_att": 0,
+      "setting_assist": 0,
+      "setting_success": 0,
+      "setting_total": 1
+     }
+    }
+   },
+   {
+    "id": 306,
+    "name": "Hanna Hellvig",
+    "href": "/teams/lovb-houston-volleyball/athletes/hanna-hellvig",
+    "position": "outside-hitter",
+    "teamSlug": "lovb-houston-volleyball",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 3,
+      "sets_played": 2,
+      "points": 1,
+      "attack_kills": 1,
+      "attack_e": 4,
+      "attack_b": 0,
+      "attack_att": 12,
+      "serving_ace": 0,
+      "serving_e": 1,
+      "serving_opp_att": 2,
+      "serving_att": 4,
+      "reception_made": 3,
+      "reception_error": 0,
+      "reception_att": 8,
+      "defense_digs": 3,
+      "defense_digs_total": 5,
+      "block_blks": 0,
+      "block_blks_good": 1,
+      "block_blks_att": 3,
+      "setting_assist": 0,
+      "setting_success": 0,
+      "setting_total": 0
+     }
+    }
+   },
+   {
+    "id": 303,
+    "name": "Sasipaporn Janthawisut",
+    "href": "/teams/lovb-salt-lake-volleyball/athletes/sasipaporn-janthawisut",
+    "position": "outside-hitter",
+    "teamSlug": "lovb-salt-lake-volleyball",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 4,
+      "sets_played": 2,
+      "points": 5,
+      "attack_kills": 2,
+      "attack_e": 0,
+      "attack_b": 1,
+      "attack_att": 5,
+      "serving_ace": 3,
+      "serving_e": 0,
+      "serving_opp_att": 2,
+      "serving_att": 8,
+      "reception_made": 2,
+      "reception_error": 1,
+      "reception_att": 8,
+      "defense_digs": 5,
+      "defense_digs_total": 7,
+      "block_blks": 0,
+      "block_blks_good": 0,
+      "block_blks_att": 0,
+      "setting_assist": 0,
+      "setting_success": 0,
+      "setting_total": 0
+     }
+    }
+   },
+   {
+    "id": 302,
+    "name": "Malaya Jones",
+    "href": "/teams/lovb-madison-volleyball/athletes/malaya-jones",
+    "position": "opposite-hitter",
+    "teamSlug": "lovb-madison-volleyball",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 4,
+      "sets_played": 2,
+      "points": 2,
+      "attack_kills": 2,
+      "attack_e": 2,
+      "attack_b": 0,
+      "attack_att": 11,
+      "serving_ace": 0,
+      "serving_e": 1,
+      "serving_opp_att": 2,
+      "serving_att": 4,
+      "reception_made": 1,
+      "reception_error": 0,
+      "reception_att": 1,
+      "defense_digs": 4,
+      "defense_digs_total": 4,
+      "block_blks": 0,
+      "block_blks_good": 0,
+      "block_blks_att": 2,
+      "setting_assist": 0,
+      "setting_success": 0,
+      "setting_total": 1
+     }
+    }
+   },
+   {
+    "id": 301,
+    "name": "Brooke Mosher",
+    "href": "/teams/lovb-minnesota-volleyball/athletes/brooke-mosher",
+    "position": "setter",
+    "teamSlug": "lovb-minnesota-volleyball",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 1,
+      "sets_played": 4,
+      "points": 1,
+      "attack_kills": 0,
+      "attack_e": 0,
+      "attack_b": 0,
+      "attack_att": 0,
+      "serving_ace": 1,
+      "serving_e": 2,
+      "serving_opp_att": 1,
+      "serving_att": 7,
+      "reception_made": 0,
+      "reception_error": 0,
+      "reception_att": 0,
+      "defense_digs": 2,
+      "defense_digs_total": 2,
+      "block_blks": 0,
+      "block_blks_good": 0,
+      "block_blks_att": 0,
+      "setting_assist": 8,
+      "setting_success": 6,
+      "setting_total": 15
+     }
+    }
+   },
+   {
+    "id": 300,
+    "name": "Jaelyn Keene",
+    "href": "/teams/lovb-nebraska-volleyball/athletes/jaelyn-keene",
+    "position": "middle-blocker",
+    "teamSlug": "lovb-nebraska-volleyball",
+    "totals": {
+     "regular": {
+      "defense_digs_created": 3,
+      "sets_played": 8,
+      "points": 18,
+      "attack_kills": 17,
+      "attack_e": 0,
+      "attack_b": 2,
+      "attack_att": 31,
+      "serving_ace": 0,
+      "serving_e": 2,
+      "serving_opp_att": 12,
+      "serving_att": 21,
+      "reception_made": 1,
+      "reception_error": 0,
+      "reception_att": 1,
+      "defense_digs": 5,
+      "defense_digs_total": 6,
+      "block_blks": 1,
+      "block_blks_good": 17,
+      "block_blks_att": 25,
+      "setting_assist": 1,
+      "setting_success": 1,
+      "setting_total": 4
+     }
+    }
+   }
+  ],
+  "season": 2027
+ },
+ "_request": {
+  "season": "2027"
+ }
+}

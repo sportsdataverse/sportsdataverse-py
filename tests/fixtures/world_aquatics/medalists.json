@@ -1,0 +1,728 @@
+{
+ "Medals": {
+  "EventTypeName": "World Championships",
+  "SportMedals": [
+   {
+    "SportCode": "HD",
+    "Countries": [
+     {
+      "CountryName": "Australia",
+      "CountryCode": "AUS",
+      "Rank": 1,
+      "Gold": {
+       "Count": 1,
+       "Heats": [
+        {
+         "DisciplineName": "Women's 20m",
+         "Results": [
+          {
+           "TotalPoints": "359.25",
+           "Rank": 1,
+           "NAT": "AUS",
+           "FullName": "IFFLAND Rhiannan",
+           "AthleteResultAge": 33,
+           "PersonId": "aaf4843c-dd18-458b-b6a0-11ac166e96a2"
+          }
+         ],
+         "EventDisciplineId": "c9e5a18b-584e-413f-a27b-ab4b20eece50"
+        }
+       ]
+      },
+      "Silver": {
+       "Count": 0,
+       "Heats": []
+      },
+      "Bronze": {
+       "Count": 0,
+       "Heats": []
+      },
+      "TotalCount": 1
+     },
+     {
+      "CountryName": "Canada",
+      "CountryCode": "CAN",
+      "Rank": 2,
+      "Gold": {
+       "Count": 0,
+       "Heats": []
+      },
+      "Silver": {
+       "Count": 1,
+       "Heats": [
+        {
+         "DisciplineName": "Women's 20m",
+         "Results": [
+          {
+           "TotalPoints": "314.50",
+           "Rank": 2,
+           "NAT": "CAN",
+           "FullName": "LEATHEAD Simone",
+           "AthleteResultAge": 22,
+           "PersonId": "2552c540-40c1-4c9e-95a1-8bab62a185f0"
+          }
+         ],
+         "EventDisciplineId": "c9e5a18b-584e-413f-a27b-ab4b20eece50"
+        }
+       ]
+      },
+      "Bronze": {
+       "Count": 0,
+       "Heats": []
+      },
+      "TotalCount": 1
+     },
+     {
+      "CountryName": "United States of America",
+      "CountryCode": "USA",
+      "Rank": 3,
+      "Gold": {
+       "Count": 0,
+       "Heats": []
+      },
+      "Silver": {
+       "Count": 0,
+       "Heats": []
+      },
+      "Bronze": {
+       "Count": 1,
+       "Heats": [
+        {
+         "DisciplineName": "Women's 20m",
+         "Results": [
+          {
+           "TotalPoints": "310.00",
+           "Rank": 3,
+           "NAT": "USA",
+           "FullName": "KELLY Maya",
+           "AthleteResultAge": 18,
+           "PersonId": "54353ee8-557c-44c7-8b08-c31842c7ce4c"
+          }
+         ],
+         "EventDisciplineId": "c9e5a18b-584e-413f-a27b-ab4b20eece50"
+        }
+       ]
+      },
+      "TotalCount": 1
+     }
+    ],
+    "TotalGold": 1,
+    "TotalSilver": 1,
+    "TotalBronze": 1,
+    "OverallTotal": 3
+   },
+   {
+    "SportCode": "WP",
+    "Countries": [
+     {
+      "CountryName": "Spain",
+      "CountryCode": "ESP",
+      "Rank": 1,
+      "Gold": {
+       "Count": 1,
+       "Heats": [
+        {
+         "DisciplineName": "Men's",
+         "Results": [
+          {
+           "MatchesPlayed": 6,
+           "MatchesWon": 6,
+           "MatchesLost": 0,
+           "TeamMembers": [
+            {
+             "FullName": "AGUIRRE Unai",
+             "NAT": "Spain",
+             "AthleteResultAge": 23
+            },
+            {
+             "FullName": "BUSTOS SANCHEZ Alejandro",
+             "NAT": "Spain",
+             "AthleteResultAge": 28
+            },
+            {
+             "FullName": "BUSTOS SANCHEZ Jose Javier",
+             "NAT": "Spain",
+             "AthleteResultAge": 31
+            },
+            {
+             "FullName": "DE TORO DOMINGUEZ Miguel",
+             "NAT": "Spain",
+             "AthleteResultAge": 31
+            },
+            {
+             "FullName": "LORRIO Eduardo",
+             "NAT": "Spain",
+             "AthleteResultAge": 31
+            },
+            {
+             "FullName": "TAHULL COMPTE Roger",
+             "NAT": "Spain",
+             "AthleteResultAge": 28
+            },
+            {
+             "FullName": "SANAHUJA Bernat",
+             "NAT": "Spain",
+             "AthleteResultAge": 24
+            },
+            {
+             "FullName": "LARUMBE GONFAUS Marc",
+             "NAT": "Spain",
+             "AthleteResultAge": 31
+            },
+            {
+             "FullName": "MUNARRIZ EGANA Alberto",
+             "NAT": "Spain",
+             "AthleteResultAge": 31
+            },
+            {
+             "FullName": "CABANAS PEGADO Sergi",
+             "NAT": "Spain",
+             "AthleteResultAge": 29
+            },
+            {
+             "FullName": "BIEL LARA Unai",
+             "NAT": "Spain",
+             "AthleteResultAge": 22
+            },
+            {
+             "FullName": "VALERA Fran",
+             "NAT": "Spain",
+             "AthleteResultAge": 26
+            },
+            {
+             "FullName": "PERRONE ROCHA Felipe",
+             "NAT": "Spain",
+             "AthleteResultAge": 39
+            },
+            {
+             "FullName": "GRANADOS ORTEGA Alvaro",
+             "NAT": "Spain",
+             "AthleteResultAge": 26
+            },
+            {
+             "FullName": "GOMILA FAIGES Biel",
+             "NAT": "Spain",
+             "AthleteResultAge": 19
+            }
+           ],
+           "Rank": 1,
+           "NAT": "ESP",
+           "NATName": "Spain"
+          }
+         ],
+         "EventDisciplineId": "45275953-875a-45c6-8eee-cae1874ff5e4"
+        }
+       ]
+      },
+      "Silver": {
+       "Count": 0,
+       "Heats": []
+      },
+      "Bronze": {
+       "Count": 1,
+       "Heats": [
+        {
+         "DisciplineName": "Women's",
+         "Results": [
+          {
+           "MatchesPlayed": 6,
+           "MatchesWon": 5,
+           "MatchesLost": 1,
+           "TeamMembers": [
+            {
+             "FullName": "TERRE Martina",
+             "NAT": "Spain",
+             "AthleteResultAge": 22
+            },
+            {
+             "FullName": "MORENO PEREZ Daniela",
+             "NAT": "Spain",
+             "AthleteResultAge": 20
+            },
+            {
+             "FullName": "RUIZ BARRIL Ariadna",
+             "NAT": "Spain",
+             "AthleteResultAge": 23
+            },
+            {
+             "FullName": "CAMUS Paula",
+             "NAT": "Spain",
+             "AthleteResultAge": 23
+            },
+            {
+             "FullName": "RUIZ BARRIL Elena",
+             "NAT": "Spain",
+             "AthleteResultAge": 20
+            },
+            {
+             "FullName": "CRESPI BARRIGA Paula",
+             "NAT": "Spain",
+             "AthleteResultAge": 27
+            },
+            {
+             "FullName": "PRATS RODRIGUEZ Paula",
+             "NAT": "Spain",
+             "AthleteResultAge": 21
+            },
+            {
+             "FullName": "ESPAR LLAQUET Anni",
+             "NAT": "Spain",
+             "AthleteResultAge": 32
+            },
+            {
+             "FullName": "TERRE MARTI Mariona",
+             "NAT": "Spain",
+             "AthleteResultAge": 20
+            },
+            {
+             "FullName": "ORTIZ Bea",
+             "NAT": "Spain",
+             "AthleteResultAge": 30
+            },
+            {
+             "FullName": "PEREZ VIVAS Nona",
+             "NAT": "Spain",
+             "AthleteResultAge": 22
+            },
+            {
+             "FullName": "PENALVER GRANERO Carlota",
+             "NAT": "Spain",
+             "AthleteResultAge": 19
+            },
+            {
+             "FullName": "GONZALEZ LOPEZ Irene",
+             "NAT": "Spain",
+             "AthleteResultAge": 29
+            },
+            {
+             "FullName": "LEITON ARRONES Paula",
+             "NAT": "Spain",
+             "AthleteResultAge": 25
+            }
+           ],
+           "Rank": 3,
+           "NAT": "ESP",
+           "NATName": "Spain"
+          }
+         ],
+         "EventDisciplineId": "f88f60dc-0e85-4afe-8ab0-dc72f6c16441"
+        }
+       ]
+      },
+      "TotalCount": 2
+     },
+     {
+      "CountryName": "Greece",
+      "CountryCode": "GRE",
+      "Rank": 1,
+      "Gold": {
+       "Count": 1,
+       "Heats": [
+        {
+         "DisciplineName": "Women's",
+         "Results": [
+          {
+           "MatchesPlayed": 7,
+           "MatchesWon": 6,
+           "MatchesLost": 1,
+           "TeamMembers": [
+            {
+             "FullName": "TORNAROU Sofia",
+             "NAT": "Greece",
+             "AthleteResultAge": 21
+            },
+            {
+             "FullName": "STAMATOPOULOU Ioanna",
+             "NAT": "Greece",
+             "AthleteResultAge": 27
+            },
+            {
+             "FullName": "XENAKI Eleni",
+             "NAT": "Greece",
+             "AthleteResultAge": 28
+            },
+            {
+             "FullName": "GIANNOPOULOU Athina Dimitra",
+             "NAT": "Greece",
+             "AthleteResultAge": 23
+            },
+            {
+             "FullName": "SANTA Stefania",
+             "NAT": "Greece",
+             "AthleteResultAge": 20
+            },
+            {
+             "FullName": "SIOUTI Christina",
+             "NAT": "Greece",
+             "AthleteResultAge": 20
+            },
+            {
+             "FullName": "NINOU Eirini",
+             "NAT": "Greece",
+             "AthleteResultAge": 22
+            },
+            {
+             "FullName": "KOURETA Dionysia",
+             "NAT": "Greece",
+             "AthleteResultAge": 19
+            },
+            {
+             "FullName": "TRICHA Foteini",
+             "NAT": "Greece",
+             "AthleteResultAge": 20
+            },
+            {
+             "FullName": "KRASSA Nefeli Anna",
+             "NAT": "Greece",
+             "AthleteResultAge": 17
+            },
+            {
+             "FullName": "PLEVRITOU Vasiliki",
+             "NAT": "Greece",
+             "AthleteResultAge": 27
+            },
+            {
+             "FullName": "PLEVRITOU Eleftheria",
+             "NAT": "Greece",
+             "AthleteResultAge": 28
+            },
+            {
+             "FullName": "TZOURKA Alexia Evgenia",
+             "NAT": "Greece",
+             "AthleteResultAge": 28
+            },
+            {
+             "FullName": "PATRA Maria",
+             "NAT": "Greece",
+             "AthleteResultAge": 26
+            },
+            {
+             "FullName": "MYRIOKEFALITAKI Maria",
+             "NAT": "Greece",
+             "AthleteResultAge": 24
+            }
+           ],
+           "Rank": 1,
+           "NAT": "GRE",
+           "NATName": "Greece"
+          }
+         ],
+         "EventDisciplineId": "f88f60dc-0e85-4afe-8ab0-dc72f6c16441"
+        }
+       ]
+      },
+      "Silver": {
+       "Count": 0,
+       "Heats": []
+      },
+      "Bronze": {
+       "Count": 1,
+       "Heats": [
+        {
+         "DisciplineName": "Men's",
+         "Results": [
+          {
+           "MatchesPlayed": 7,
+           "MatchesWon": 4,
+           "MatchesLost": 3,
+           "TeamMembers": [
+            {
+             "FullName": "GARDIKAS Nikolaos",
+             "NAT": "Greece",
+             "AthleteResultAge": 26
+            },
+            {
+             "FullName": "SKOUMPAKIS Dimitrios",
+             "NAT": "Greece",
+             "AthleteResultAge": 26
+            },
+            {
+             "FullName": "ARGYROPOULOS KANAKAKIS Stylianos",
+             "NAT": "Greece",
+             "AthleteResultAge": 28
+            },
+            {
+             "FullName": "ANDREADIS Emmanouil",
+             "NAT": "Greece",
+             "AthleteResultAge": 23
+            },
+            {
+             "FullName": "GKILLAS Nikolaos",
+             "NAT": "Greece",
+             "AthleteResultAge": 22
+            },
+            {
+             "FullName": "POUROS Evangelos",
+             "NAT": "Greece",
+             "AthleteResultAge": 21
+            },
+            {
+             "FullName": "PAPANIKOLAOU Nikolaos Spyridon",
+             "NAT": "Greece",
+             "AthleteResultAge": 24
+            },
+            {
+             "FullName": "TZORTZATOS Panagiotis",
+             "NAT": "Greece",
+             "AthleteResultAge": 33
+            },
+            {
+             "FullName": "ALAFRAGKIS Ioannis",
+             "NAT": "Greece",
+             "AthleteResultAge": 26
+            },
+            {
+             "FullName": "GKIOUVETSIS Konstantinos",
+             "NAT": "Greece",
+             "AthleteResultAge": 25
+            },
+            {
+             "FullName": "GENIDOUNIAS Konstantinos",
+             "NAT": "Greece",
+             "AthleteResultAge": 32
+            },
+            {
+             "FullName": "NIKOLAIDIS Dimitrios",
+             "NAT": "Greece",
+             "AthleteResultAge": 26
+            },
+            {
+             "FullName": "KAKARIS Konstantinos",
+             "NAT": "Greece",
+             "AthleteResultAge": 26
+            },
+            {
+             "FullName": "CHALYVOPOULOS Aristeidis",
+             "NAT": "Greece",
+             "AthleteResultAge": 23
+            },
+            {
+             "FullName": "KALOGEROPOULOS Efstathios",
+             "NAT": "Greece",
+             "AthleteResultAge": 24
+            }
+           ],
+           "Rank": 3,
+           "NAT": "GRE",
+           "NATName": "Greece"
+          }
+         ],
+         "EventDisciplineId": "45275953-875a-45c6-8eee-cae1874ff5e4"
+        }
+       ]
+      },
+      "TotalCount": 2
+     },
+     {
+      "CountryName": "Hungary",
+      "CountryCode": "HUN",
+      "Rank": 3,
+      "Gold": {
+       "Count": 0,
+       "Heats": []
+      },
+      "Silver": {
+       "Count": 2,
+       "Heats": [
+        {
+         "DisciplineName": "Women's",
+         "Results": [
+          {
+           "MatchesPlayed": 6,
+           "MatchesWon": 5,
+           "MatchesLost": 1,
+           "TeamMembers": [
+            {
+             "FullName": "TIBA Panna",
+             "NAT": "Hungary",
+             "AthleteResultAge": 18
+            },
+            {
+             "FullName": "TORMA Luca",
+             "NAT": "Hungary",
+             "AthleteResultAge": 18
+            },
+            {
+             "FullName": "GARDA Krisztina",
+             "NAT": "Hungary",
+             "AthleteResultAge": 31
+            },
+            {
+             "FullName": "DOMSODI Dalma",
+             "NAT": "Hungary",
+             "AthleteResultAge": 22
+            },
+            {
+             "FullName": "KESZTHELYI Rita",
+             "NAT": "Hungary",
+             "AthleteResultAge": 33
+            },
+            {
+             "FullName": "RYBANSKA Natasa",
+             "NAT": "Hungary",
+             "AthleteResultAge": 25
+            },
+            {
+             "FullName": "VALYI Vanda",
+             "NAT": "Hungary",
+             "AthleteResultAge": 25
+            },
+            {
+             "FullName": "SZILAGYI Dorottya",
+             "NAT": "Hungary",
+             "AthleteResultAge": 28
+            },
+            {
+             "FullName": "NESZMELY Boglarka",
+             "NAT": "Hungary",
+             "AthleteResultAge": 21
+            },
+            {
+             "FullName": "PERESZTEGI-NAGY Kinga",
+             "NAT": "Hungary",
+             "AthleteResultAge": 23
+            },
+            {
+             "FullName": "LEIMETER Dora",
+             "NAT": "Hungary",
+             "AthleteResultAge": 29
+            },
+            {
+             "FullName": "VARRO Eszter",
+             "NAT": "Hungary",
+             "AthleteResultAge": 19
+            },
+            {
+             "FullName": "FARAGO Kamilla",
+             "NAT": "Hungary",
+             "AthleteResultAge": 24
+            },
+            {
+             "FullName": "SUMEGI Nora",
+             "NAT": "Hungary",
+             "AthleteResultAge": 22
+            },
+            {
+             "FullName": "HAJDU Kata",
+             "NAT": "Hungary",
+             "AthleteResultAge": 19
+            }
+           ],
+           "Rank": 2,
+           "NAT": "HUN",
+           "NATName": "Hungary"
+          }
+         ],
+         "EventDisciplineId": "f88f60dc-0e85-4afe-8ab0-dc72f6c16441"
+        },
+        {
+         "DisciplineName": "Men's",
+         "Results": [
+          {
+           "MatchesPlayed": 7,
+           "MatchesWon": 5,
+           "MatchesLost": 2,
+           "TeamMembers": [
+            {
+             "FullName": "MANHERCZ Krisztian",
+             "NAT": "Hungary",
+             "AthleteResultAge": 28
+            },
+            {
+             "FullName": "BURIAN Gergely Zoltan",
+             "NAT": "Hungary",
+             "AthleteResultAge": 27
+            },
+            {
+             "FullName": "VAMOS Marton",
+             "NAT": "Hungary",
+             "AthleteResultAge": 33
+            },
+            {
+             "FullName": "CSOMA Kristof",
+             "NAT": "Hungary",
+             "AthleteResultAge": null
+            },
+            {
+             "FullName": "NAGY Adam",
+             "NAT": "Hungary",
+             "AthleteResultAge": 27
+            },
+            {
+             "FullName": "KOVACS Peter",
+             "NAT": "Hungary",
+             "AthleteResultAge": 34
+            },
+            {
+             "FullName": "VIGVARI Vince Pal",
+             "NAT": "Hungary",
+             "AthleteResultAge": 22
+            },
+            {
+             "FullName": "MOLNAR Erik",
+             "NAT": "Hungary",
+             "AthleteResultAge": 22
+            },
+            {
+             "FullName": "ANGYAL Daniel",
+             "NAT": "Hungary",
+             "AthleteResultAge": 33
+            },
+            {
+             "FullName": "VISMEG Zsombor",
+             "NAT": "Hungary",
+             "AthleteResultAge": 22
+            },
+            {
+             "FullName": "FEKETE Gergo Janos",
+             "NAT": "Hungary",
+             "AthleteResultAge": 25
+            },
+            {
+             "FullName": "NAGY Akos",
+             "NAT": "Hungary",
+             "AthleteResultAge": 21
+            },
+            {
+             "FullName": "VIGVARI Vendel Csaba",
+             "NAT": "Hungary",
+             "AthleteResultAge": 23
+            },
+            {
+             "FullName": "MIZSEI Marton Zoltan",
+             "NAT": "Hungary",
+             "AthleteResultAge": 25
+            },
+            {
+             "FullName": "JANSIK Szilard",
+             "NAT": "Hungary",
+             "AthleteResultAge": 31
+            }
+           ],
+           "Rank": 2,
+           "NAT": "HUN",
+           "NATName": "Hungary"
+          }
+         ],
+         "EventDisciplineId": "45275953-875a-45c6-8eee-cae1874ff5e4"
+        }
+       ]
+      },
+      "Bronze": {
+       "Count": 0,
+       "Heats": []
+      },
+      "TotalCount": 2
+     }
+    ],
+    "TotalGold": 2,
+    "TotalSilver": 2,
+    "TotalBronze": 2,
+    "OverallTotal": 6
+   }
+  ],
+  "ReportActions": null
+ },
+ "_request": {
+  "competition_id": "4725"
+ }
+}

@@ -92,6 +92,46 @@ def test_no_espn_id_shared_by_two_teams_in_a_season(crosswalks, league):
     assert collisions.height == 0, collisions.to_dicts()
 
 
+#: (league, season, school, NCAA id, ESPN id): Division I members the lists lacked until 2026-12-27, most of them in the
+#: first years after a move from Division II. NCAA ids are from the season's saved opponent schedule pages, ESPN
+#: ids from the ESPN side of every captured game (ncaa-mbb-hoops-data#24).
+ADDED_MEMBERS = [
+    ("mbb", "2009-10", "Centenary (LA)", 51135, 2113),
+    ("mbb", "2009-10", "Winston-Salem", 51406, 2736),
+    ("mbb", "2010-11", "Centenary (LA)", 28293, 2113),
+    ("mbb", "2018-19", "North Ala.", 450905, 2453),
+    ("mbb", "2018-19", "California Baptist", 451095, 2856),
+    ("mbb", "2019-20", "Merrimack", 487079, 2771),
+    ("mbb", "2019-20", "North Ala.", 486750, 2453),
+    ("mbb", "2019-20", "California Baptist", 487001, 2856),
+    ("wbb", "2023-24", "East Texas A&M", 561268, 2837),
+    ("wbb", "2023-24", "Chicago St.", 560675, 2130),
+    ("wbb", "2024-25", "Chicago St.", 591715, 2130),
+    ("wbb", "2024-25", "East Texas A&M", 591978, 2837),
+    ("wbb", "2024-25", "Mercyhurst", 592223, 2385),
+    ("wbb", "2025-26", "Chicago St.", 610273, 2130),
+    ("wbb", "2025-26", "East Texas A&M", 610014, 2837),
+    ("wbb", "2025-26", "Mercyhurst", 610636, 2385),
+    ("wbb", "2025-26", "New Haven", 611189, 2441),
+]
+
+
+@pytest.mark.parametrize("lg, season, team, ncaa_id, espn_id", ADDED_MEMBERS)
+def test_members_in_transition_are_listed(crosswalks, lg, season, team, ncaa_id, espn_id):
+    row = crosswalks[lg].filter((pl.col("season") == season) & (pl.col("ncaa_team") == team))
+    assert row.select("ncaa_team_id", "espn_team_id").rows() == [(ncaa_id, espn_id)]
+
+
+@pytest.mark.parametrize(
+    "lg, season, members",
+    [("mbb", "2009-10", 347), ("mbb", "2010-11", 345), ("mbb", "2018-19", 353), ("mbb", "2019-20", 353)]
+    + [("wbb", "2023-24", 360), ("wbb", "2024-25", 362), ("wbb", "2025-26", 363)],
+)
+def test_member_counts(crosswalks, lg, season, members):
+    """The Division I member count of each season that gained a row."""
+    assert crosswalks[lg].filter(pl.col("season") == season).height == members
+
+
 def test_match_method_is_consistent_with_the_id(crosswalks, league):
     df = crosswalks[league]
     assert set(df["match_method"].unique()) <= {"exact", "dict", "alias", "unmatched"}

@@ -1542,6 +1542,9 @@ def load_nba_stats_coaches(seasons, return_as_pandas: bool = False):
         |sub_sort_sequence |Int64  |
         |season_type       |String |
 
+    Note:
+        Each file is the staff list stats.nba.com gave when the season was captured. For a finished season that is usually after it ended, so the list can hold the next season's hires and leave out a coach replaced during the season: ``load_nba_stats_coaches(2020)`` lists Ime Udoka at Boston, who took over for 2021-22. Don't use it to say who coached a season's games; ``nba_coach_seasons`` works that out.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 1996.
 

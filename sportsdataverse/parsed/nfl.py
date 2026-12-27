@@ -425,6 +425,7 @@ from sportsdataverse.nfl import nfl_ngs_statboard_leaders as nfl_ngs_statboard_l
 from sportsdataverse.nfl import nfl_ngs_yac_oe as nfl_ngs_yac_oe  # noqa: F401
 from sportsdataverse.nfl import nfl_play_call_probabilities as nfl_play_call_probabilities  # noqa: F401
 from sportsdataverse.nfl import nfl_play_call_tendencies as nfl_play_call_tendencies  # noqa: F401
+from sportsdataverse.nfl import nfl_play_text_cpoe as nfl_play_text_cpoe  # noqa: F401
 from sportsdataverse.nfl import nfl_player_projection as nfl_player_projection  # noqa: F401
 from sportsdataverse.nfl import nfl_player_props as nfl_player_props  # noqa: F401
 from sportsdataverse.nfl import nfl_player_war as nfl_player_war  # noqa: F401
@@ -863,6 +864,7 @@ __all__ = [
     "nfl_ngs_yac_oe",
     "nfl_play_call_probabilities",
     "nfl_play_call_tendencies",
+    "nfl_play_text_cpoe",
     "nfl_player_projection",
     "nfl_player_props",
     "nfl_player_war",
