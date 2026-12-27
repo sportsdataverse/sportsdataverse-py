@@ -742,6 +742,167 @@ def _finish(df: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataF
     return df
 
 
+def _action_frame(kept: list[dict], game_id: object) -> pl.DataFrame:
+    """Normalize the retained V3 actions before attaching descriptions or scores."""
+    df = pl.DataFrame(kept, infer_schema_length=None)
+    df = df.rename({column: underscore(column) for column in df.columns})
+
+    game_id_str: str | None = str(game_id) if game_id is not None else None
+    df = df.with_columns(
+        pl.lit(game_id_str, dtype=pl.Utf8).alias("game_id"),
+        pl.col("action_number").cast(pl.Int64),
+        pl.col("period").cast(pl.Int64),
+        pl.col("person_id").cast(pl.Int64),
+        pl.col("team_id").cast(pl.Int64),
+        pl.col("x_legacy").cast(pl.Int64),
+        pl.col("y_legacy").cast(pl.Int64),
+        pl.col("shot_distance").cast(pl.Int64),
+        pl.col("is_field_goal").cast(pl.Int64),
+        pl.col("points_total").cast(pl.Int64),
+        pl.col("shot_value").cast(pl.Int64),
+        pl.col("action_id").cast(pl.Int64),
+        pl.col("video_available").cast(pl.Int64, strict=False),
+        # 11 games of 2000-01 pad actionType to 40 characters, a few seasons write subType as " "
+        pl.col("action_type").cast(pl.Utf8).fill_null("").str.strip_chars(),
+        pl.col("sub_type").cast(pl.Utf8).fill_null("").str.strip_chars(),
+        pl.col("location").cast(pl.Utf8).fill_null(""),
+        pl.col("description").cast(pl.Utf8).fill_null(""),
+        pl.col("team_tricode").cast(pl.Utf8).fill_null(""),
+        pl.col("player_name").cast(pl.Utf8).fill_null(""),
+        pl.col("shot_result").cast(pl.Utf8).fill_null(""),
+        pl.col("clock").cast(pl.Utf8).fill_null(""),
+        pl.col("score_home").cast(pl.Utf8),
+        pl.col("score_away").cast(pl.Utf8),
+    )
+
+    return _classify_events(df, kept)
+
+
+def _describe_actions(
+    df: pl.DataFrame, kept: list[dict], secondary: dict[int, dict], roster: dict[int, dict]
+) -> pl.DataFrame:
+    """Resolve location-specific descriptions and the two secondary player slots."""
+    # Descriptions split by location (R 664-669). NOTE: `location` was already
+    # cast + `.fill_null("")` above (see the with_columns block that builds
+    # `game_id_str` etc.), so `location.is_null()` below is never true at this
+    # point -- it's inherited redundancy faithfully ported from the R source
+    # (which has the same is-null check after its own empty-string coercion).
+    # Dead but harmless; kept for parity rather than "fixed".
+    df = df.with_columns(
+        pl.when(pl.col("location") == "h").then(pl.col("description")).otherwise(None).alias("home_description"),
+        pl.when(pl.col("location") == "v").then(pl.col("description")).otherwise(None).alias("visitor_description"),
+        pl.when((pl.col("location") == "") | pl.col("location").is_null())
+        .then(pl.col("description"))
+        .otherwise(None)
+        .alias("neutral_description"),
+    )
+
+    # person1type (R 704-709).
+    df = df.with_columns(
+        pl.when(pl.col("location") == "h")
+        .then(pl.lit("4"))
+        .when(pl.col("location") == "v")
+        .then(pl.lit("5"))
+        .otherwise(pl.lit("0"))
+        .alias("person1type")
+    )
+
+    # player1 (R 737-743) + person2type/person3type -- hoopR never assigns
+    # these in its per-row loop (R 517-525), so they stay null (Task brief #8).
+    df = df.with_columns(
+        pl.col("person_id").cast(pl.Utf8).alias("player1_id"),
+        pl.col("player_name").alias("player1_name"),
+        pl.col("team_id").cast(pl.Utf8).alias("player1_team_id"),
+        pl.lit(None, dtype=pl.Utf8).alias("player1_team_city"),
+        pl.lit(None, dtype=pl.Utf8).alias("player1_team_nickname"),
+        pl.col("team_tricode").alias("player1_team_abbreviation"),
+        pl.lit(None, dtype=pl.Utf8).alias("person2type"),
+        pl.lit(None, dtype=pl.Utf8).alias("person3type"),
+    )
+
+    return df.with_columns(_secondary_columns(kept, secondary, roster))
+
+
+def _game_clock(df: pl.DataFrame) -> pl.DataFrame:
+    """Derive elapsed and remaining time from regulation and overtime clocks."""
+    # video_available_flag = str(video_available).
+    df = df.with_columns(pl.col("video_available").cast(pl.Utf8).alias("video_available_flag"))
+
+    # Time columns (R 606-637): parse ISO clock -> minute/second remaining in
+    # the quarter, then derive minute_game / time_remaining.
+    df = df.with_columns(
+        pl.col("clock").str.extract(_CLOCK_PATTERN, 1).cast(pl.Float64, strict=False).alias("_mins"),
+        pl.col("clock").str.extract(_CLOCK_PATTERN, 2).cast(pl.Float64, strict=False).alias("_secs"),
+    )
+    df = df.with_columns(
+        pl.col("_mins").floor().cast(pl.Int64).alias("minute_remaining_quarter"),
+        pl.col("_secs").floor().cast(pl.Int64).alias("seconds_remaining_quarter"),
+    )
+    df = df.with_columns(
+        (
+            pl.col("minute_remaining_quarter").cast(pl.Utf8).str.zfill(2)
+            + pl.lit(":")
+            + pl.col("seconds_remaining_quarter").cast(pl.Utf8).str.zfill(2)
+        ).alias("time_quarter")
+    )
+    quarter_len = pl.when(pl.col("period") <= 4).then(pl.lit(12.0)).otherwise(pl.lit(5.0))
+    elapsed_in_period = quarter_len - (
+        pl.col("minute_remaining_quarter").cast(pl.Float64)
+        + pl.col("seconds_remaining_quarter").cast(pl.Float64) / 60.0
+    )
+    df = df.with_columns(elapsed_in_period.alias("_elapsed"))
+    minute_game = (
+        pl.when(pl.col("period") <= 4)
+        .then((pl.col("period") - 1) * 12 + pl.col("_elapsed"))
+        .otherwise(48 + (pl.col("period") - 5) * 5 + pl.col("_elapsed"))
+    )
+    time_remaining = (
+        pl.when(pl.col("period") <= 4)
+        .then(
+            (4 - pl.col("period")) * 12
+            + pl.col("minute_remaining_quarter").cast(pl.Float64)
+            + pl.col("seconds_remaining_quarter").cast(pl.Float64) / 60.0
+        )
+        .otherwise(
+            pl.col("minute_remaining_quarter").cast(pl.Float64)
+            + pl.col("seconds_remaining_quarter").cast(pl.Float64) / 60.0
+        )
+    )
+    return df.with_columns(
+        minute_game.round(2).alias("minute_game"),
+        time_remaining.round(2).alias("time_remaining"),
+        pl.lit(None, dtype=pl.Utf8).alias("wc_time_string"),
+    )
+
+
+def _running_score(df: pl.DataFrame) -> pl.DataFrame:
+    """Reconstruct scores, including the legacy zero pair on nonscoring plays."""
+    # Score columns (R 639-662): cast raw string scores to nullable Int64,
+    # forward-fill (polars .forward_fill()) with an initial 0 before the
+    # first score, then derive score / score_margin / team_leading. Before 2017-18
+    # (WNBA: 2017) the feed writes "0" / "0" on every non-scoring row instead of a
+    # blank; a scoring row is never 0-0, so that pair is read as a blank.
+    legacy_blank = (pl.col("score_home").cast(pl.Utf8) == "0") & (pl.col("score_away").cast(pl.Utf8) == "0")
+    df = df.with_columns(
+        pl.when(legacy_blank).then(None).otherwise(pl.col(c)).cast(pl.Int64, strict=False).alias(a)
+        for c, a in (("score_home", "_home_num"), ("score_away", "_away_num"))
+    )
+    df = df.with_columns(
+        pl.col("_home_num").forward_fill().fill_null(0).alias("home_score"),
+        pl.col("_away_num").forward_fill().fill_null(0).alias("away_score"),
+    )
+    return df.with_columns(
+        (pl.col("away_score").cast(pl.Utf8) + pl.lit(" - ") + pl.col("home_score").cast(pl.Utf8)).alias("score"),
+        (pl.col("home_score") - pl.col("away_score")).cast(pl.Utf8).alias("score_margin"),
+        pl.when(pl.col("home_score") == pl.col("away_score"))
+        .then(pl.lit("Tie"))
+        .when(pl.col("home_score") > pl.col("away_score"))
+        .then(pl.lit("Home"))
+        .otherwise(pl.lit("Away"))
+        .alias("team_leading"),
+    )
+
+
 def nba_v3_to_v2_pbp(
     pbp_v3: dict,
     box_v3: dict,
@@ -830,152 +991,13 @@ def nba_v3_to_v2_pbp(
     if not kept:
         return _finish(_empty_v2_frame(), return_as_pandas)
 
-    df = pl.DataFrame(kept, infer_schema_length=None)
-    df = df.rename({column: underscore(column) for column in df.columns})
+    df = _action_frame(kept, game_id)
 
-    game_id_str: str | None = str(game_id) if game_id is not None else None
-    df = df.with_columns(
-        pl.lit(game_id_str, dtype=pl.Utf8).alias("game_id"),
-        pl.col("action_number").cast(pl.Int64),
-        pl.col("period").cast(pl.Int64),
-        pl.col("person_id").cast(pl.Int64),
-        pl.col("team_id").cast(pl.Int64),
-        pl.col("x_legacy").cast(pl.Int64),
-        pl.col("y_legacy").cast(pl.Int64),
-        pl.col("shot_distance").cast(pl.Int64),
-        pl.col("is_field_goal").cast(pl.Int64),
-        pl.col("points_total").cast(pl.Int64),
-        pl.col("shot_value").cast(pl.Int64),
-        pl.col("action_id").cast(pl.Int64),
-        pl.col("video_available").cast(pl.Int64, strict=False),
-        # 11 games of 2000-01 pad actionType to 40 characters, a few seasons write subType as " "
-        pl.col("action_type").cast(pl.Utf8).fill_null("").str.strip_chars(),
-        pl.col("sub_type").cast(pl.Utf8).fill_null("").str.strip_chars(),
-        pl.col("location").cast(pl.Utf8).fill_null(""),
-        pl.col("description").cast(pl.Utf8).fill_null(""),
-        pl.col("team_tricode").cast(pl.Utf8).fill_null(""),
-        pl.col("player_name").cast(pl.Utf8).fill_null(""),
-        pl.col("shot_result").cast(pl.Utf8).fill_null(""),
-        pl.col("clock").cast(pl.Utf8).fill_null(""),
-        pl.col("score_home").cast(pl.Utf8),
-        pl.col("score_away").cast(pl.Utf8),
-    )
+    df = _describe_actions(df, kept, secondary, roster)
 
-    df = _classify_events(df, kept)
+    df = _game_clock(df)
 
-    # Descriptions split by location (R 664-669). NOTE: `location` was already
-    # cast + `.fill_null("")` above (see the with_columns block that builds
-    # `game_id_str` etc.), so `location.is_null()` below is never true at this
-    # point -- it's inherited redundancy faithfully ported from the R source
-    # (which has the same is-null check after its own empty-string coercion).
-    # Dead but harmless; kept for parity rather than "fixed".
-    df = df.with_columns(
-        pl.when(pl.col("location") == "h").then(pl.col("description")).otherwise(None).alias("home_description"),
-        pl.when(pl.col("location") == "v").then(pl.col("description")).otherwise(None).alias("visitor_description"),
-        pl.when((pl.col("location") == "") | pl.col("location").is_null())
-        .then(pl.col("description"))
-        .otherwise(None)
-        .alias("neutral_description"),
-    )
-
-    # person1type (R 704-709).
-    df = df.with_columns(
-        pl.when(pl.col("location") == "h")
-        .then(pl.lit("4"))
-        .when(pl.col("location") == "v")
-        .then(pl.lit("5"))
-        .otherwise(pl.lit("0"))
-        .alias("person1type")
-    )
-
-    # player1 (R 737-743) + person2type/person3type -- hoopR never assigns
-    # these in its per-row loop (R 517-525), so they stay null (Task brief #8).
-    df = df.with_columns(
-        pl.col("person_id").cast(pl.Utf8).alias("player1_id"),
-        pl.col("player_name").alias("player1_name"),
-        pl.col("team_id").cast(pl.Utf8).alias("player1_team_id"),
-        pl.lit(None, dtype=pl.Utf8).alias("player1_team_city"),
-        pl.lit(None, dtype=pl.Utf8).alias("player1_team_nickname"),
-        pl.col("team_tricode").alias("player1_team_abbreviation"),
-        pl.lit(None, dtype=pl.Utf8).alias("person2type"),
-        pl.lit(None, dtype=pl.Utf8).alias("person3type"),
-    )
-
-    df = df.with_columns(_secondary_columns(kept, secondary, roster))
-
-    # video_available_flag = str(video_available).
-    df = df.with_columns(pl.col("video_available").cast(pl.Utf8).alias("video_available_flag"))
-
-    # Time columns (R 606-637): parse ISO clock -> minute/second remaining in
-    # the quarter, then derive minute_game / time_remaining.
-    df = df.with_columns(
-        pl.col("clock").str.extract(_CLOCK_PATTERN, 1).cast(pl.Float64, strict=False).alias("_mins"),
-        pl.col("clock").str.extract(_CLOCK_PATTERN, 2).cast(pl.Float64, strict=False).alias("_secs"),
-    )
-    df = df.with_columns(
-        pl.col("_mins").floor().cast(pl.Int64).alias("minute_remaining_quarter"),
-        pl.col("_secs").floor().cast(pl.Int64).alias("seconds_remaining_quarter"),
-    )
-    df = df.with_columns(
-        (
-            pl.col("minute_remaining_quarter").cast(pl.Utf8).str.zfill(2)
-            + pl.lit(":")
-            + pl.col("seconds_remaining_quarter").cast(pl.Utf8).str.zfill(2)
-        ).alias("time_quarter")
-    )
-    quarter_len = pl.when(pl.col("period") <= 4).then(pl.lit(12.0)).otherwise(pl.lit(5.0))
-    elapsed_in_period = quarter_len - (
-        pl.col("minute_remaining_quarter").cast(pl.Float64)
-        + pl.col("seconds_remaining_quarter").cast(pl.Float64) / 60.0
-    )
-    df = df.with_columns(elapsed_in_period.alias("_elapsed"))
-    minute_game = (
-        pl.when(pl.col("period") <= 4)
-        .then((pl.col("period") - 1) * 12 + pl.col("_elapsed"))
-        .otherwise(48 + (pl.col("period") - 5) * 5 + pl.col("_elapsed"))
-    )
-    time_remaining = (
-        pl.when(pl.col("period") <= 4)
-        .then(
-            (4 - pl.col("period")) * 12
-            + pl.col("minute_remaining_quarter").cast(pl.Float64)
-            + pl.col("seconds_remaining_quarter").cast(pl.Float64) / 60.0
-        )
-        .otherwise(
-            pl.col("minute_remaining_quarter").cast(pl.Float64)
-            + pl.col("seconds_remaining_quarter").cast(pl.Float64) / 60.0
-        )
-    )
-    df = df.with_columns(
-        minute_game.round(2).alias("minute_game"),
-        time_remaining.round(2).alias("time_remaining"),
-        pl.lit(None, dtype=pl.Utf8).alias("wc_time_string"),
-    )
-
-    # Score columns (R 639-662): cast raw string scores to nullable Int64,
-    # forward-fill (polars .forward_fill()) with an initial 0 before the
-    # first score, then derive score / score_margin / team_leading. Before 2017-18
-    # (WNBA: 2017) the feed writes "0" / "0" on every non-scoring row instead of a
-    # blank; a scoring row is never 0-0, so that pair is read as a blank.
-    legacy_blank = (pl.col("score_home").cast(pl.Utf8) == "0") & (pl.col("score_away").cast(pl.Utf8) == "0")
-    df = df.with_columns(
-        pl.when(legacy_blank).then(None).otherwise(pl.col(c)).cast(pl.Int64, strict=False).alias(a)
-        for c, a in (("score_home", "_home_num"), ("score_away", "_away_num"))
-    )
-    df = df.with_columns(
-        pl.col("_home_num").forward_fill().fill_null(0).alias("home_score"),
-        pl.col("_away_num").forward_fill().fill_null(0).alias("away_score"),
-    )
-    df = df.with_columns(
-        (pl.col("away_score").cast(pl.Utf8) + pl.lit(" - ") + pl.col("home_score").cast(pl.Utf8)).alias("score"),
-        (pl.col("home_score") - pl.col("away_score")).cast(pl.Utf8).alias("score_margin"),
-        pl.when(pl.col("home_score") == pl.col("away_score"))
-        .then(pl.lit("Tie"))
-        .when(pl.col("home_score") > pl.col("away_score"))
-        .then(pl.lit("Home"))
-        .otherwise(pl.lit("Away"))
-        .alias("team_leading"),
-    )
+    df = _running_score(df)
 
     df = df.select(_V2_COLUMNS)
     return _finish(df, return_as_pandas)

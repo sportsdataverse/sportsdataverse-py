@@ -12,6 +12,7 @@ from tools.hooks.run_provider_regressions import (
     HOCKEYTECH,
     MAIN_HISTORY,
     FEED_REPLAY,
+    SHARED_BODIES,
     WBB_EXPORTS,
     NFL,
     ROOT,
@@ -30,7 +31,7 @@ def test_provider_regressions_follow_inputs_and_callers():
     assert selected_tests(["sportsdataverse/nfl/nfl_pbp.py"]) == NFL + FOOTBALL
     assert selected_tests(["sportsdataverse/football/box.py"]) == NFL + FOOTBALL
     assert selected_tests(["sportsdataverse/tennis/tennis_espn_parsers.py"]) == BROADCAST
-    assert selected_tests(["sportsdataverse/_common_espn_parsers.py"]) == BROADCAST + BASKETBALL
+    assert selected_tests(["sportsdataverse/_common_espn_parsers.py"]) == BROADCAST + BASKETBALL + SHARED_BODIES
     assert selected_tests(["tests/fixtures/espn/tennis/atp/site-v2/scoreboard.json"]) == BROADCAST
     assert selected_tests(["tests/fixtures/bb_coach_seasons/ncaa_tree/mbb/rosters/html/2018/110938.html"]) == NCAA
     assert selected_tests(["tests/football/test_box_column_reads.py"]) == FOOTBALL
@@ -80,6 +81,7 @@ def test_provider_regression_suite_is_complete_and_present():
         + WBB_EXPORTS
         + NHL_SCORING
         + FEED_REPLAY
+        + SHARED_BODIES
         + HOCKEYTECH
         + MAIN_HISTORY
         + tuple(TOOL_TESTS.values())
@@ -156,3 +158,13 @@ def test_provider_captures_and_their_manifest_trigger_one_replay_audit():
     for path in files:
         assert selected_tests([path]) == expected
     assert selected_tests([*files, "tools/pr_data_diff.py"]) == expected
+
+
+def test_shared_body_pins_follow_owners_former_copies_and_guard_changes():
+    from tests.test_shared_private_bodies import SHARED
+
+    modules = {owner for owner, _, _, _ in SHARED}
+    modules.update(module for _, _, copies, _ in SHARED for module, _ in copies)
+    paths = [module.replace(".", "/") + ".py" for module in modules]
+    for path in (*paths, "tests/_body_key.py", *SHARED_BODIES):
+        assert "tests/test_shared_private_bodies.py" in selected_tests([path]), path

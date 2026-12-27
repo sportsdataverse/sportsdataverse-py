@@ -219,6 +219,59 @@ def _curl_transport(
     return r.status_code, r.text
 
 
+def _stats_request(path: str, host: str, params: dict | None) -> tuple[str, str, dict]:
+    """Normalize IDs and default seasons before sorting wire parameters."""
+    clean: dict = {k: v for k, v in (params or {}).items() if v is not None}
+    if "GameID" in clean:
+        clean["GameID"] = _wire_text(clean["GameID"]).zfill(10)  # 22400001.0 -> "0022400001", never "22400001.0"
+    if path.startswith(("http://", "https://")):
+        url = path
+    else:
+        url = f"https://{host}/stats/{path}"
+    host = urlparse(url).netloc or host
+    endpoint = urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
+    league = str(clean.get("LeagueID") or ("10" if "wnba" in host else "00"))
+    for key in ("Season", "SeasonYear"):
+        if isinstance(clean.get(key), _DefaultSeason):  # a wrapper's default: date it for this request
+            clean[key] = _latest_season(league, endpoint, season_type=clean.get("SeasonType"))
+    # nba_api sorts query parameters alphabetically before sending -- their
+    # source carries the comment "for some reason this matters for some
+    # requests". Dict insertion order survives all the way through curl_cffi's
+    # query string, so match that canonical order. Free insurance against the
+    # order-sensitive endpoints; a no-op for everything else.
+    clean = dict(sorted(clean.items()))
+    return url, host, clean
+
+
+def _request_with_retries(
+    url: str, clean: dict, _headers: dict, proxy_url: str | None, _transport: Transport
+) -> tuple[_JsonData, int, str]:
+    """Retry transient errors and empty replies, preserving terminal errors and the final raw status."""
+    # Optional retry-with-backoff for the throttle/slowness failure modes.
+    # stats.nba.com intermittently hangs (curl timeout), errs or returns a blank /
+    # bare ``{}`` body under load for historical endpoints even though the data
+    # exists — a retry recovers it. Defaults to 0 retries (a single shot) unless
+    # SDV_PY_NBA_STATS_RETRIES is set (back-fill sweeps set it). A 404 (NoDataError)
+    # and a 400/422 (ValueError) are answers, never retried.
+    retries = _env_number("SDV_PY_NBA_STATS_RETRIES", "0", int)
+    backoff = _env_number("SDV_PY_NBA_STATS_BACKOFF", "1.5", float)
+    for attempt in range(retries + 1):
+        try:
+            with _transport_errors(url):
+                status, text = _transport(url, clean, _headers, proxy_url)
+            payload = _json_text(url, status, text)
+        except AssetFetchError:  # 401/403/429/5xx, a blank or non-JSON 2xx, a dead connection
+            if attempt == retries:
+                raise
+        else:
+            if payload:  # a valid, non-empty envelope
+                return payload, status, text
+            if attempt == retries:  # a bare {} (or a 204/205) that outlived the retries
+                break
+        time.sleep(backoff * (attempt + 1))
+    return {}, status, text
+
+
 def _get(
     path: str,
     params: dict | None = None,
@@ -289,25 +342,7 @@ def _get(
                 transport=fake,
             )
     """
-    clean: dict = {k: v for k, v in (params or {}).items() if v is not None}
-    if "GameID" in clean:
-        clean["GameID"] = _wire_text(clean["GameID"]).zfill(10)  # 22400001.0 -> "0022400001", never "22400001.0"
-    if path.startswith("http://") or path.startswith("https://"):
-        url = path
-    else:
-        url = f"https://{host}/stats/{path}"
-    host = urlparse(url).netloc or host
-    endpoint = urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
-    league = str(clean.get("LeagueID") or ("10" if "wnba" in host else "00"))
-    for key in ("Season", "SeasonYear"):
-        if isinstance(clean.get(key), _DefaultSeason):  # a wrapper's default: date it for this request
-            clean[key] = _latest_season(league, endpoint, season_type=clean.get("SeasonType"))
-    # nba_api sorts query parameters alphabetically before sending -- their
-    # source carries the comment "for some reason this matters for some
-    # requests". Dict insertion order survives all the way through curl_cffi's
-    # query string, so match that canonical order. Free insurance against the
-    # order-sensitive endpoints; a no-op for everything else.
-    clean = dict(sorted(clean.items()))
+    url, host, clean = _stats_request(path, host, params)
 
     _transport = transport or _curl_transport
     _headers = headers or stats_headers(host)
@@ -315,28 +350,9 @@ def _get(
     if proxy_url is None:
         proxy_url = os.environ.get("SDV_PY_NBA_STATS_PROXY") or None
 
-    # Optional retry-with-backoff for the throttle/slowness failure modes.
-    # stats.nba.com intermittently hangs (curl timeout), errs or returns a blank /
-    # bare ``{}`` body under load for historical endpoints even though the data
-    # exists — a retry recovers it. Defaults to 0 retries (a single shot) unless
-    # SDV_PY_NBA_STATS_RETRIES is set (back-fill sweeps set it). A 404 (NoDataError)
-    # and a 400/422 (ValueError) are answers, never retried.
-    retries = _env_number("SDV_PY_NBA_STATS_RETRIES", "0", int)
-    backoff = _env_number("SDV_PY_NBA_STATS_BACKOFF", "1.5", float)
-    for attempt in range(retries + 1):
-        try:
-            with _transport_errors(url):
-                status, text = _transport(url, clean, _headers, proxy_url)
-            payload = _json_text(url, status, text)
-        except AssetFetchError:  # 401/403/429/5xx, a blank or non-JSON 2xx, a dead connection
-            if attempt == retries:
-                raise
-        else:
-            if payload:  # a valid, non-empty envelope
-                return payload
-            if attempt == retries:  # a bare {} (or a 204/205) that outlived the retries
-                break
-        time.sleep(backoff * (attempt + 1))
+    payload, status, text = _request_with_retries(url, clean, _headers, proxy_url, _transport)
+    if payload:
+        return payload
     if not text.strip():
         reason = " with an empty body"
     elif status != 200:

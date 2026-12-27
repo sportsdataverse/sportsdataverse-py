@@ -452,33 +452,10 @@ def _season_readers(
     return _season_id, _most_recent_season, _sid
 
 
-def build_family(league: str) -> dict[str, Any]:
-    """Return a dict of public callables for *league*.
-
-    All callables are fully independent closures over the single ``league``
-    string; none share mutable state.  The dict is ready to be spread into
-    a module namespace via ``globals().update(...)``.
-
-    Parameters
-    ----------
-    league:
-        HockeyTech league code, for example ``"ahl"``, ``"ohl"``, ``"whl"``, or
-        ``"qmjhl"``.
-
-    Returns
-    -------
-    dict[str, callable]
-        Keys are the public function names (e.g. ``"ahl_schedule"``). The AHL, OHL, QMJHL and ECHL get five shot tables
-        on top of the thirteen every league has.
-    """
-    from sportsdataverse.hockeytech._leagues import LEAGUES  # lazy to avoid circulars
-
-    cfg = LEAGUES[league]
-    lg = league  # captured in closures
-
-    _season_id, _most_recent_season, _sid = _season_readers(lg, cfg)
-    _schedule, _pbp = _game_feeds(lg, cfg, _sid)
-
+def _team_feeds(
+    lg: str, cfg: LeagueConfig, resolve_season: Callable[[int | None, int | None], int]
+) -> dict[str, Callable[..., Any]]:
+    """Bind season-scoped standings, teams and rosters."""
     # ------------------------------------------------------------------
     # Standings
     # ------------------------------------------------------------------
@@ -489,7 +466,7 @@ def build_family(league: str) -> dict[str, Any]:
         return_as_pandas: bool = False,
     ) -> pl.DataFrame | pd.DataFrame:
         """Standings — one row per team."""
-        sid = _sid(season, season_id)
+        sid = resolve_season(season, season_id)
         payload = hockeytech_api(
             lg,
             "statviewfeed",
@@ -525,7 +502,7 @@ def build_family(league: str) -> dict[str, Any]:
         return_as_pandas: bool = False,
     ) -> Any:
         """Teams for a given season."""
-        sid = _sid(season, season_id)
+        sid = resolve_season(season, season_id)
         return P.parse_teams(
             hockeytech_api(lg, "modulekit", "teamsbyseason", {"season": sid}),
             return_as_pandas,
@@ -551,7 +528,7 @@ def build_family(league: str) -> dict[str, Any]:
         return_as_pandas: bool = False,
     ) -> Any:
         """Team roster for a given team + season."""
-        sid = _sid(season, season_id)
+        sid = resolve_season(season, season_id)
         return P.parse_roster(
             hockeytech_api(lg, "modulekit", "roster", {"team_id": team_id, "season_id": sid}),
             return_as_pandas,
@@ -570,7 +547,17 @@ def build_family(league: str) -> dict[str, Any]:
         "        columns are Int64; the rest are String, as the feed ships them.\n"
         f"        {_PANDAS}" + _RAISES
     )
+    return {
+        f"{lg}_standings": _standings,
+        f"{lg}_teams": _teams,
+        f"{lg}_team_roster": _team_roster,
+    }
 
+
+def _player_feeds(
+    lg: str, cfg: LeagueConfig, resolve_season: Callable[[int | None, int | None], int]
+) -> dict[str, Callable[..., Any]]:
+    """Bind player profiles and the league leaderboard."""
     # ------------------------------------------------------------------
     # Player stats
     # ------------------------------------------------------------------
@@ -614,7 +601,7 @@ def build_family(league: str) -> dict[str, Any]:
         return_as_pandas: bool = False,
     ) -> Any:
         """Statistical leaders for a given season."""
-        sid = _sid(season, season_id)
+        sid = resolve_season(season, season_id)
         payload = hockeytech_api(
             lg,
             "statviewfeed",
@@ -639,20 +626,46 @@ def build_family(league: str) -> dict[str, Any]:
         "        the rest String), plus photo and logo\n"
         f"        URLs. {_PANDAS}" + _RAISES
     )
+    return {
+        f"{lg}_player_stats": _player_stats,
+        f"{lg}_leaders": _leaders,
+    }
 
-    # ------------------------------------------------------------------
-    # Assemble and return the family dict
-    # ------------------------------------------------------------------
+
+def build_family(league: str) -> dict[str, Any]:
+    """Return a dict of public callables for *league*.
+
+    All callables are fully independent closures over the single ``league``
+    string; none share mutable state.  The dict is ready to be spread into
+    a module namespace via ``globals().update(...)``.
+
+    Parameters
+    ----------
+    league:
+        HockeyTech league code, for example ``"ahl"``, ``"ohl"``, ``"whl"``, or
+        ``"qmjhl"``.
+
+    Returns
+    -------
+    dict[str, callable]
+        Keys are the public function names (e.g. ``"ahl_schedule"``). The AHL, OHL, QMJHL and ECHL get five shot tables
+        on top of the thirteen every league has.
+    """
+    from sportsdataverse.hockeytech._leagues import LEAGUES  # lazy to avoid circulars
+
+    cfg = LEAGUES[league]
+    lg = league  # captured in closures
+
+    _season_id, _most_recent_season, _sid = _season_readers(lg, cfg)
+    _schedule, _pbp = _game_feeds(lg, cfg, _sid)
+
     return {
         f"{lg}_season_id": _season_id,
         f"most_recent_{lg}_season": _most_recent_season,
         f"{lg}_schedule": _schedule,
         f"{lg}_pbp": _pbp,
-        f"{lg}_standings": _standings,
-        f"{lg}_teams": _teams,
-        f"{lg}_team_roster": _team_roster,
-        f"{lg}_player_stats": _player_stats,
-        f"{lg}_leaders": _leaders,
+        **_team_feeds(lg, cfg, _sid),
+        **_player_feeds(lg, cfg, _sid),
         **_derived_game_readers(lg, cfg, _pbp),
         **_shot_tables(lg, cfg.name),
     }
