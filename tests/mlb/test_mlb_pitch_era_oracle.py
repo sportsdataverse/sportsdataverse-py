@@ -6,17 +6,8 @@
 above the observed value (MAE is a "lower is better" metric — the floor here
 is a ceiling on acceptable error), rounded up to a documented margin.
 
-**SIERA next-season skill check deferred**: the plan calls for
-Spearman(``siera_like``, next-season realized ERA) >= raw-ERA's own
-autocorrelation. This needs two real, distinct seasons of the SAME pitchers
-with a realized-ERA oracle for both. The only overlap available in this
-session's captures is 4 pitchers (2023 sample season ∩ 2024 expected-stats
-leaderboard) — too small for a reliable Spearman estimate (observed 0.0 with
-n=4, which is not evidence of anything at that sample size, not a genuine
-"no skill" finding). Rather than assert a floor on a statistically
-meaningless n=4 correlation, this sub-check is deferred pending a larger
-cross-season pitcher-overlap capture. The MAE leg (a) — the primary xERA
-oracle check, and the one with real statistical power (n=15) — ships.
+The SIERA next-season check needs the same pitchers in two seasons, so it runs on
+the 2015-2026 pitcher seasons in ``tests/tools/test_fit_mlb_era_siera.py``.
 """
 
 from __future__ import annotations

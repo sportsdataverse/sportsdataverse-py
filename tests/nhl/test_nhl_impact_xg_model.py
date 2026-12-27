@@ -71,6 +71,9 @@ def _check_capture(result: pl.DataFrame, name: str, model: str) -> None:
     expected = rows.filter(pl.col("model") == model).drop("model")
     keys = {"unit_ratings": ["team", "unit_ids"], "shot_value": ["game_id", "event_id"]}.get(name, ["player_id"])
     assert expected.height > 0
+    if name == "skater_war":  # captured at 6.596 goals per win, before the refit of 2026-12-27
+        assert_frame_equal(expected.select(war=pl.col("gar") / 6.596), expected.select("war"))
+        expected = expected.with_columns(war=pl.col("gar") / get_constants("nhl").goals_per_win)
     assert_frame_equal(result.sort(keys), expected.sort(keys))
 
 

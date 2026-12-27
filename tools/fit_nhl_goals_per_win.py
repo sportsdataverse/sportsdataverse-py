@@ -4,19 +4,21 @@
 One row per club and season, ``wins = a + b * goal_diff`` by ordinary least squares, ``goals_per_win = 1 / b``.
 Wins count overtime and shootout wins, and a shootout adds its one goal to the winner, as in the standings.
 
-The shipped 6.596 was fitted on 2026-07-08 on the 2024-25 season by a script that is lost
-(``dev/nhl_player_impact/fit_goals_per_win.py``). It grouped by the schedule's team name, which then held only
-the city, so the Rangers and the Islanders became one "New York" club of 164 games. ``reproduce`` repeats that and
-gives 6.596 again; ``fit`` keeps the 32 clubs apart and prints each season and the pooled slope (one intercept per
-season). Neither changes the constant: the choice is a decision, because every published WAR divides by it.
+The shipped value is the pooled fit of ``FIT_SEASONS`` with one intercept per season (``reproduce`` checks it).
+``fit`` prints any seasons, one by one and pooled. Refit once a season is over, and republish the tables that hold
+``war`` when the value moves, because every WAR divides by it.
 
-Reads the ``nhl_schedules`` release (network, a few seconds), or the committed 2024-25 results with ``--results``.
+``previous`` repeats the value this replaced on 2026-12-27, 6.596. A script that is lost fitted it on 2024-25 alone and
+grouped by the schedule's team name, which then held only the city, so the Rangers and the Islanders became one
+"New York" club of 164 games. With the 32 clubs apart that season gives 5.772.
+
+Reads the ``nhl_schedules`` release (network, a few seconds), or the committed results with ``--results``.
 
 Usage::
 
     uv run python tools/fit_nhl_goals_per_win.py reproduce
-    uv run python tools/fit_nhl_goals_per_win.py fit --seasons 2022 2023 2024 2025 2026
-    uv run python tools/fit_nhl_goals_per_win.py fit --seasons 2025 --results tests/fixtures/nhl_player_impact/results_2025.parquet
+    uv run python tools/fit_nhl_goals_per_win.py fit --seasons 2024 2025 2026 2027
+    uv run python tools/fit_nhl_goals_per_win.py previous --results tests/fixtures/nhl_player_impact/results_2022_2026.parquet
 """
 
 from __future__ import annotations
@@ -31,7 +33,9 @@ import polars as pl
 
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 
-SHIPPED_SEASON = 2025
+FIT_SEASONS = (2022, 2023, 2024, 2025, 2026)
+#: The value shipped until 2026-12-27 and the one season it was fitted on.
+PREVIOUS_VALUE, PREVIOUS_SEASON = 6.596, 2025
 #: The two clubs the lost script could not tell apart.
 NEW_YORK = {"NYR": "New York", "NYI": "New York"}
 RESULT_COLUMNS = ("game_id", "season", "home_team_abbr", "away_team_abbr", "home_score", "away_score")
@@ -106,13 +110,13 @@ def _line(label: str, fit: GoalsPerWin, shipped: float) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    ap.add_argument("command", choices=["fit", "reproduce"])
+    ap.add_argument("command", choices=["fit", "reproduce", "previous"])
     ap.add_argument("--seasons", type=int, nargs="+", default=None, help="END years, e.g. 2025 = 2024-25 (fit only)")
     ap.add_argument("--results", type=Path, default=None, help="parquet of RESULT_COLUMNS instead of the release")
     args = ap.parse_args(argv)
-    if args.command == "reproduce" and args.seasons:
-        ap.error("reproduce always reads the season the shipped value was fitted on")
-    seasons = [SHIPPED_SEASON] if args.command == "reproduce" else sorted(set(args.seasons or [SHIPPED_SEASON]))
+    if args.command != "fit" and args.seasons:
+        ap.error(f"{args.command} always reads the seasons its value was fitted on")
+    seasons = [PREVIOUS_SEASON] if args.command == "previous" else sorted(set(args.seasons or FIT_SEASONS))
     shipped = get_constants("nhl").goals_per_win
 
     if args.results is not None:
@@ -126,16 +130,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"no regular-season results for {missing}", file=sys.stderr)
         return 1
 
-    if args.command == "reproduce":
-        fit = goals_per_win(club_seasons(results, merge_new_york=True))
-        print(_line(f"{SHIPPED_SEASON}, New York merged", fit, shipped))
-        return 0 if round(fit.value, 3) == shipped else 1
+    if args.command == "previous":
+        merged = goals_per_win(club_seasons(results, merge_new_york=True))
+        print(_line(f"{PREVIOUS_SEASON}, New York merged", merged, shipped))
+        return 0 if round(merged.value, 3) == PREVIOUS_VALUE else 1
     clubs = club_seasons(results)
     for season in seasons:
         print(_line(str(season), goals_per_win(clubs.filter(pl.col("season") == season)), shipped))
+    pooled = goals_per_win(clubs)
     if len(seasons) > 1:
-        print(_line(f"pooled {seasons[0]}-{seasons[-1]}", goals_per_win(clubs), shipped))
-    return 0
+        print(_line(f"pooled {seasons[0]}-{seasons[-1]}", pooled, shipped))
+    return 1 if args.command == "reproduce" and round(pooled.value, 3) != shipped else 0
 
 
 if __name__ == "__main__":

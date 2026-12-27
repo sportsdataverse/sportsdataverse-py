@@ -8,9 +8,9 @@ the single leakage boundary shared by the injury-risk model (Phase 8) and the
 out-of-sample skill checks in Phases 2/4.
 
 The values below come from the fitting scripts in ``tools/models/mlb_pitching``
-(``fit_stuff_plus.py``, ``fit_command_plus.py``, ``fit_fatigue.py``), except the
-``LEAGUE_BASELINES`` seeds, which ``fit_era_siera.py`` refits and compares without
-changing them — see each constant's note.
+(``fit_stuff_plus.py``, ``fit_command_plus.py``, ``fit_era_siera.py``,
+``fit_fatigue.py``), except the seeded league baselines of ``LEAGUE_BASELINES``
+— see each constant's note.
 """
 
 from __future__ import annotations
@@ -124,8 +124,7 @@ class PitchingConstants:
         pa_per_9: League-average plate appearances per 9 innings (xERA scaling).
         siera_coef: SIERA-like OLS coefficients
             ``[b0, b1_k_pct, b2_bb_pct, b3_gb_pct, b4_gb_pct_sq, b5_k_gb_interact]``
-            — seeded, not fitted. ``tools/models/mlb_pitching/fit_era_siera.py``
-            fits them and prints the two side by side; its values are not adopted.
+            — fitted by ``tools/models/mlb_pitching/fit_era_siera.py``.
         tto_penalty: Times-through-order run-value penalty per TTO level
             ``[tto1, tto2, tto3]`` (``tto1`` is the reference, typically ``0.0``)
             — seeded here, overwritten by Task 5.2's
@@ -156,19 +155,23 @@ class PitchingConstants:
 #: plan's Task 5.1/5.2 split.
 TTO_PENALTY_FITTED: List[float] = [0.0, 0.024451416002495174, 0.0436238547119437]
 
-#: The four league baselines and ``siera_coef`` are seeds from published league references (2024 MLB context);
-#: ``tto_penalty`` uses the Task 5.2 fitted value above. ``tools/models/mlb_pitching/fit_era_siera.py`` fits both
-#: (2026-12-27, not adopted). ``league_era`` is within 0.01 of the real one except 2024 (4.15 for 4.08); at the
-#: league-average expected wOBA ``x_era`` reads 0.07 to 0.24 above the league ERA. ``siera_coef`` runs low: against
-#: the next season's ERA of 2024-2026 (679 pitcher seasons) it is 0.86 runs under on average and misses by 1.39
-#: (RMSE), where the fitted coefficients miss by 1.07 and the average ERA by 1.16.
+#: ``siera_like``'s coefficients, fitted by ``tools/models/mlb_pitching/fit_era_siera.py`` (2026-12-27): OLS of a
+#: pitcher's next-season ERA on this season's K%, BB% and GB%, 1,584 pairs of seasons into 2016-2023 with 200
+#: batters faced in both. On the 679 pairs into 2024-2026, none in the fit, it misses by 1.07 runs (RMSE), where the
+#: average ERA misses by 1.16 and the seeds it replaced, [6, -12, 8, -3, 2, 1], by 1.39 (0.86 runs low on average).
+SIERA_COEF_FITTED: List[float] = [5.2285, -10.5617, 0.966, 6.431, -10.4591, 4.8734]
+
+#: The four league baselines are seeds from published league references (2024 MLB context); ``siera_coef`` and
+#: ``tto_penalty`` are the fitted values above. ``tools/models/mlb_pitching/fit_era_siera.py`` fits the baselines too
+#: (not adopted): ``league_era`` is within 0.01 of the real one except 2024 (4.15 for 4.08), and at the
+#: league-average expected wOBA ``x_era`` reads 0.07 to 0.24 above the league ERA.
 LEAGUE_BASELINES: Dict[int, PitchingConstants] = {
     2021: PitchingConstants(
         league_woba=0.312,
         woba_scale=1.25,
         league_era=4.26,
         pa_per_9=38.0,
-        siera_coef=[6.0, -12.0, 8.0, -3.0, 2.0, 1.0],
+        siera_coef=SIERA_COEF_FITTED,
         tto_penalty=TTO_PENALTY_FITTED,
     ),
     2022: PitchingConstants(
@@ -176,7 +179,7 @@ LEAGUE_BASELINES: Dict[int, PitchingConstants] = {
         woba_scale=1.25,
         league_era=3.96,
         pa_per_9=38.0,
-        siera_coef=[6.0, -12.0, 8.0, -3.0, 2.0, 1.0],
+        siera_coef=SIERA_COEF_FITTED,
         tto_penalty=TTO_PENALTY_FITTED,
     ),
     2023: PitchingConstants(
@@ -184,7 +187,7 @@ LEAGUE_BASELINES: Dict[int, PitchingConstants] = {
         woba_scale=1.25,
         league_era=4.33,
         pa_per_9=38.0,
-        siera_coef=[6.0, -12.0, 8.0, -3.0, 2.0, 1.0],
+        siera_coef=SIERA_COEF_FITTED,
         tto_penalty=TTO_PENALTY_FITTED,
     ),
     2024: PitchingConstants(
@@ -192,7 +195,7 @@ LEAGUE_BASELINES: Dict[int, PitchingConstants] = {
         woba_scale=1.25,
         league_era=4.15,
         pa_per_9=38.0,
-        siera_coef=[6.0, -12.0, 8.0, -3.0, 2.0, 1.0],
+        siera_coef=SIERA_COEF_FITTED,
         tto_penalty=TTO_PENALTY_FITTED,
     ),
 }
