@@ -114,7 +114,7 @@ def timestamp(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def first_integration(commits, runs, fetch_jobs):
+def _integrations(commits, runs, fetch_jobs):
     """Inspect oldest first. Keep failures visible even if a later push passed."""
     latest = {}
     for run in reversed(latest_attempts(runs)):
@@ -139,8 +139,26 @@ def first_integration(commits, runs, fetch_jobs):
                 evidence[name] = {"status": "not observed"}
         for job in selected:
             evidence[job["name"]] = {"status": job["conclusion"], "url": job["html_url"]}
-        return {"revision": sha, "checks": evidence}
-    return None
+        yield {"revision": sha, "run": run["id"], "attempt": run["run_attempt"], "checks": evidence}
+
+
+def first_integration(commits, runs, fetch_jobs):
+    """Keep the first complete pair among latest attempts, including failures."""
+    return next(_integrations(commits, runs, fetch_jobs), None)
+
+
+def integration_history(commits, runs, fetch_jobs):
+    """Show recovery separately. Never splice individual jobs from two attempts."""
+    attempts = _integrations(commits, runs, fetch_jobs)
+    first = next(attempts, None)
+    if first is None:
+        return None, None
+
+    def green(pair):
+        return all(pair["checks"][key]["status"] == "success" for key in (*REQUIRED, "tests"))
+
+    passing = first if green(first) else next((pair for pair in attempts if green(pair)), None)
+    return first, passing
 
 
 def _docs_filter(workflow, paths):
@@ -222,10 +240,12 @@ def report_containing(revision):
     runs = []
     for name in WORKFLOWS:
         runs.extend(api(f"actions/workflows/{name}.yml/runs?branch=main&event=push&per_page=100")["workflow_runs"])
-    result = first_integration(candidates, runs, jobs)
+    result, passing = integration_history(candidates, runs, jobs)
     if result:
         explain_docs(result, commits, runs)
-    print(json.dumps({"merge": start, "integration": result}, indent=2))
+    if passing is not None and passing is not result:
+        explain_docs(passing, commits, runs)
+    print(json.dumps({"merge": start, "integration": result, "first_passing_pair": passing}, indent=2))
     if not result:
         raise SystemExit("No completed pair observed in the available main push history.")
     if any(c["status"] not in {"success", "path-filtered"} for c in result["checks"].values()):

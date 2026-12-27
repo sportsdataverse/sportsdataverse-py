@@ -78,3 +78,35 @@ def test_retained_report_and_provenance_are_immutable(tmp_path):
     with pytest.raises(ValueError, match="local copy differs"):
         _retain(target, content[:-1])
     assert target.read_bytes() == content
+
+
+def test_detail_archive_must_match_the_observed_rows(tmp_path):
+    import io
+    import json
+    import zipfile
+
+    import polars as pl
+    import pytest
+
+    from tools.validation.box_audit import review
+    from tools.validation.box_history import SOURCES, _check_rows
+
+    data = pl.read_parquet(Path(__file__).parent / "fixtures/bball_box_parity/nba_team_box.parquet")
+    review(tmp_path, "ESPN nba", "team", data.slice(1), data, ["team_score"])
+    sources = {name: {} for name in SOURCES}
+    sources["ESPN nba"] = {"levels": {"team": {}}}
+
+    def archive():
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for path in tmp_path.iterdir():
+                z.write(path, path.name)
+        return buf.getvalue()
+
+    summary = tmp_path / "ESPN nba-team.json"
+    counts = json.loads(summary.read_bytes())
+    assert counts["counts"] == {"missing_rebuilt_row": 1}
+    assert _check_rows(archive(), sources)["ESPN nba-team"] == counts["counts"]
+    summary.write_text(json.dumps(dict(counts, counts={})))
+    with pytest.raises(ValueError, match="counts differ"):
+        _check_rows(archive(), sources)

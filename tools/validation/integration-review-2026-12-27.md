@@ -1,0 +1,88 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Validation notes for December 27, 2026](#validation-notes-for-december-27-2026)
+  - [Matching main runs and live partitions](#matching-main-runs-and-live-partitions)
+  - [Box comparison window](#box-comparison-window)
+  - [R file memory and parity](#r-file-memory-and-parity)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+# Validation notes for December 27, 2026
+
+## Matching main runs and live partitions
+
+Run `python -m tools.main_checks --contains cbec801db959`. The original
+integration remains visible if a later revision passes. Each push contributes
+only its latest attempt. A passing test pair does not clear generation or docs
+failures. The [first push](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52127512391)
+missed two PWHL tables. The [next push](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52129112167)
+also missed KIJHL standings. #2181 supplied the same verified schemas.
+Use the pre-push regeneration and coverage check in CONTRIBUTING.md.
+
+The [December 27 schedule](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52132879469)
+is the first split examined. MLB job 161203623044 and remaining job 161203622945
+each have a 240-minute limit. Both were running at review time. The WBB check,
+Torvik step and notebook job passed. Keep the earlier failed suite and any
+timeouts visible. Run `python -m tools.live_status` for job and step outcomes.
+
+Future split jobs upload hashed pytest node IDs with each outcome, including
+selected tests never reached. A missing file cannot certify a timed-out job.
+Download both inventory artifacts from the same schedule and attempt, keeping
+the original filenames. On the same revision in the runner environment,
+collect an independent reference for the combined selection. The Torvik
+test has its own step and is excluded from both sides of the comparison.
+
+```sh
+GITHUB_SHA=$(git rev-parse HEAD) SDV_TEST_PARTITION=reference SDV_PY_LIVE_TESTS=1 \
+  uv run --frozen python -m pytest -p tools.live_inventory --collect-only -q \
+  --deselect=tests/mbb/test_mbb_torvik_timemachine.py::test_live_bundle_2025
+uv run --frozen python -m tools.live_inventory
+```
+
+The comparison rejects mixed attempts, overlap and gaps against a supplied
+reference. Without the reference it checks overlap only. A local replay
+matched all six selected IDs across two test modules. An offline collection
+selected 69,966 tests with one deselection. Neither result substitutes for a
+scheduled run.
+
+The [earlier mutation run](https://github.com/sportsdataverse/sportsdataverse-py/actions/runs/52126216455)
+had 1,761 kills, one survivor and 135 missing results. The CFB interference
+test now catches the wrong side of the marker. The old edit had no effect
+on the 44 enforced cases across 23 seasons. Run `python -m tools.nightly_status`
+to check all 14 artifacts against the scheduled registry. A local kill does
+not fill the cancelled shard.
+
+## Box comparison window
+
+Run `python -m tools.validation.box_history DIRECTORY`. The four latest
+scheduled runs examined (50892489224, 49503657467, 47958125632 and 46546248914)
+had no verifiable report artifacts. Keep local replays separate. A review
+requires four complete comparable weeks with both the aggregate report and
+the matching discrepancy archive. The latter keeps individual game, team
+and player keys alongside the totals. The collector verifies archive digests
+and checks each reported finding count against the stored rows. A missing
+detail archive leaves its aggregate available for historical inspection.
+See [the independent comparison](release-review-2026-12-27.md) before changing
+a measurement method or setting a floor.
+
+## R file memory and parity
+
+Run `python tools/validation/rds_benchmark.py` with the parent of #2159
+available locally and Rscript on PATH. Each process reads the same checked-in
+Parquet bytes and uses the same basename and gzip timestamp. Peak working set
+includes Python, Polars and input data. Elapsed seconds measure writing only.
+
+| Capture | Before / after peak bytes | Before / after seconds | RDS bytes |
+| --- | ---: | ---: | ---: |
+| Wyscout 2058017, 590 columns | 91,467,776 / 89,911,296 | 0.361 / 0.374 | 139,125 |
+| NBA 2024, 598,705 plays | 428,859,392 / 157,044,736 | 7.417 / 5.575 | 1,762,427 |
+| MBB 2025 schedule | 64,770,048 / 64,618,496 | 0.013 / 0.012 | 6,852 |
+| PWHL 2025 slice | 87,171,072 / 68,517,888 | 0.124 / 0.100 | 63,698 |
+
+On Windows with Python 3.13.2 and R 4.6.1, the outputs matched byte for byte
+and read back identically in R. Checks covered dimensions, missing values,
+the schedule's Date column and valid UTF-8 text. In a second run the NBA
+capture also used less memory (427,089,920 versus 157,790,208 bytes).
+Treat timings as observations. The wide frame showed no consistent speedup.
