@@ -320,7 +320,7 @@ nhl:
   # fastRhockey names for the same api-web.nhle.com / api.nhle.com/stats/rest / records.nhl.com endpoint
   # (sdv-py says nhl_stats_rest_* where fastRhockey says nhl_stats_*); each pair checked against both
   # sources' endpoint paths (2026-11-26). Not aliased, because the R default call returns other data:
-  # nhl_web_pbp (nhl_game_pbp parses and adds shifts + xG unless raw = TRUE) and
+  # nhl_web_pbp (nhl_game_pbp, which has a function of that name here, parses and adds shifts + xG unless raw = TRUE) and
   # nhl_stats_rest_component_season (nhl_stats_misc defaults to endpoint = "glossary"),
   # nhl_club_schedule_month / _week (nhl_club_schedule defaults to view = "season"), and
   # nhl_stats_rest_shiftcharts (nhl_game_shifts returns per-player records only with detailed = TRUE).
