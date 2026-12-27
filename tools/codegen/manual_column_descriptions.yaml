@@ -30588,7 +30588,7 @@ proa_pbp:
     Süd for a ProB game id.'
   period: 'Period number: 1-4 are quarters, 5 and up overtimes.'
   play_id: The site's number of the play within the game; numbers of plays it took
-    back are missing.
+    back are missing, and a period mark can have the number of a play.
   player_id: The site's player id, the same in every season and on every page. Null
     when the site credits no player.
   player_name: Player's full name.
@@ -30601,7 +30601,7 @@ proa_pbp:
   season: Season END year (2027 = 2026-27).
   seconds_left: Seconds left in the period, counting down from 600 (300 in overtime).
   seq: Order of the row within the game, from 1, as the site sends the plays.
-  side: home or away; null on a period mark.
+  side: home or away; null on a period mark and on a play of no team.
   team_id: The site's team id, the same in every season.
 proa_periods:
   away_points: Points of the away team in the period (not cumulative).
@@ -30702,7 +30702,7 @@ proa_shots:
   made: Whether the shot went in.
   period: 'Period number: 1-4 are quarters, 5 and up overtimes.'
   play_id: The site's number of the play within the game; numbers of plays it took
-    back are missing.
+    back are missing, and a period mark can have the number of a play.
   player_id: The site's player id, the same in every season and on every page. Null
     when the site credits no player.
   player_name: Player's full name.

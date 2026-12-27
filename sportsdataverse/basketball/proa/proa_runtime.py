@@ -11,10 +11,11 @@ Three hosts, all keyless, all asked by the public pages for every visitor (measu
 * ``api``: ``/lt/info/{game_id}`` (season, league, round, date, time).
 
 One game is six requests, more while another game is played: ``init``, ``info`` and four of the socket. The raw game is
-``{"game_id": ..., "init": ..., "info": ..., "history": [[kind, ...], ...]}``, the arrays exactly as sent.
+``{"game_id": ..., "init": ..., "info": ..., "history": [[kind, ...], ...]}``, the arrays exactly as sent; plays that the
+site sends a second time after the final whistle (2015-16) are left out, and the period marks have the last score sent.
 
 **Refused** (``AssetFetchError``): a page for another season, team or player; a history of another game; an answer cut
-short; an unfinished game; a kind or code of play the site's own script does not have; a last score that differs from
+short; an unfinished game; one with many plays sent twice; a kind or code of play the site's own script does not have; a last score that differs from
 the team box score; layout drift; HTTP 403 / 429 / 5xx. **Nothing there** (``NoDataError``): HTTP 404 (an unknown game), a
 season the site does not offer, a game without live data, a team page without a roster.
 
@@ -184,7 +185,11 @@ def _get(url: str, params: dict | None = None, data: dict | None = None, **kwarg
                 "info": _json(f"{API}/lt/info/{game_id}"),
                 "history": _history(game_id),
             }
-            P.check_game(raw)
+            try:
+                raw["history"] = P.first_copy(raw["history"])
+                P.check_game(raw)
+            except (AttributeError, TypeError, ValueError, KeyError, IndexError) as exc:
+                raise AssetFetchError(f"{where}: a value of an unknown form: {exc!r}") from None
             return raw
         season = _int_arg(form.get("season", query.get("season")), "season")
         if season < FIRST_SEASON:
