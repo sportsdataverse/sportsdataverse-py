@@ -549,6 +549,44 @@ def _apply_record_vs_common_desc(
     return cands
 
 
+# Rungs with a higher-is-better value for every team. Total wins uses
+# the FCS-capped count, which equals raw wins when division is absent.
+_MAX_METRIC = {
+    "sov": "sov",
+    "sos": "sos",
+    "conf_pd": "conf_pd",
+    "opp_conf_win_pct": "opp_wp_pooled",
+    "total_wins": "capped_wins",
+}
+# Do not rank a partially observed field. Each missing value makes the
+# entire group fall through to the next rung with the reason recorded.
+_OPTIONAL_METRIC = {
+    "capped_scoring_margin": ("capped_margin", "no home_points/away_points on games"),
+    "analytics_rating": ("analytics_rating", "no tiebreaker_data.analytics_ratings supplied"),
+    "apr": ("apr", "no tiebreaker_data.apr supplied"),
+    "div_pct": ("div_pct", "no conf_division column on teams"),
+}
+
+
+def _apply_cfp_rank(cands: list[str], kind: str, metrics: _Metrics, ctx: _TieCtx) -> list[str]:
+    """Only the final-week rule requires a win and breaks equal ranks by sorted order."""
+    ranks = {c: metrics[c]["cfp_rank"] for c in cands}
+    if all(v is None for v in ranks.values()):
+        ctx.note(f"{ctx.conf_name}: {kind} skipped (no tiebreaker_data.cfp_rankings supplied, or no tied team ranked)")
+        return cands
+    if kind == "cfp_ranking":
+        return _keep_max(cands, {c: -float("inf") if r is None else -float(r) for c, r in ranks.items()})
+    # cands is sorted, so min() keeps the first of equal ranks (R's which.min)
+    rank_key = {c: float("inf") if r is None else r for c, r in ranks.items()}
+    best = min(cands, key=rank_key.__getitem__)
+    if metrics[best]["final_conf_win"]:
+        return [best]
+    ctx.note(
+        f"{ctx.conf_name}: cfp_ranked_final_week fell through (best-ranked tied team lost its final conference game)"
+    )
+    return cands
+
+
 def _apply_rung(
     cands: list[str],
     rung: _Rung,
@@ -568,66 +606,23 @@ def _apply_rung(
         return _apply_record_vs_common_desc(
             cands, rec_sim, ctx.conf_pct_by_team, common_only=bool(rung.get("common_only"))
         )
-    if kind == "sov":
-        return _keep_max(cands, {c: cast(float, metrics[c]["sov"]) for c in cands})
-    if kind == "sos":
-        return _keep_max(cands, {c: cast(float, metrics[c]["sos"]) for c in cands})
-    if kind == "conf_pd":
-        return _keep_max(cands, {c: cast(float, metrics[c]["conf_pd"]) for c in cands})
-    if kind == "opp_conf_win_pct":
-        return _keep_max(cands, {c: cast(float, metrics[c]["opp_wp_pooled"]) for c in cands})
-    if kind == "capped_scoring_margin":
-        margins = {c: metrics[c]["capped_margin"] for c in cands}
-        if any(v is None for v in margins.values()):
-            ctx.note(f"{ctx.conf_name}: capped_scoring_margin skipped (no home_points/away_points on games)")
-            return cands
-        return _keep_max(cands, cast(dict[str, float], margins))
-    if kind == "total_wins":
-        if ctx.division_absent:
+    if kind in _MAX_METRIC:
+        if kind == "total_wins" and ctx.division_absent:
             ctx.note(
                 f"{ctx.conf_name}: total_wins FCS cap not applied "
                 "(no division column on teams; using uncapped win totals)"
             )
-        return _keep_max(cands, {c: cast(float, metrics[c]["capped_wins"]) for c in cands})
-    if kind == "analytics_rating":
-        ratings = {c: metrics[c]["analytics_rating"] for c in cands}
-        if any(v is None for v in ratings.values()):
-            ctx.note(f"{ctx.conf_name}: analytics_rating skipped (no tiebreaker_data.analytics_ratings supplied)")
-            return cands
-        return _keep_max(cands, cast(dict[str, float], ratings))
-    if kind == "cfp_ranked_final_week":
-        ranks = {c: metrics[c]["cfp_rank"] for c in cands}
-        if all(v is None for v in ranks.values()):
-            ctx.note(
-                f"{ctx.conf_name}: cfp_ranked_final_week skipped "
-                "(no tiebreaker_data.cfp_rankings supplied, or no tied team ranked)"
-            )
-            return cands
-        # cands is sorted, so min() keeps the first of equal ranks (R's which.min)
-        rank_key = {c: float("inf") if r is None else r for c, r in ranks.items()}
-        best = min(cands, key=rank_key.__getitem__)
-        if metrics[best]["final_conf_win"]:
-            return [best]
-        ctx.note(
-            f"{ctx.conf_name}: cfp_ranked_final_week fell through "
-            "(best-ranked tied team lost its final conference game)"
-        )
-        return cands
-    if kind == "cfp_ranking":  # Pac-12 2026 two-team: best committee rank; unranked behind every ranked team
-        cfp = {c: metrics[c]["cfp_rank"] for c in cands}
-        if all(v is None for v in cfp.values()):
-            ctx.note(
-                f"{ctx.conf_name}: cfp_ranking skipped (no tiebreaker_data.cfp_rankings supplied, or no tied team ranked)"
-            )
-            return cands
-        return _keep_max(cands, {c: -float("inf") if r is None else -float(r) for c, r in cfp.items()})
-    if kind in ("apr", "div_pct"):
-        vals = {c: metrics[c][kind] for c in cands}
+        metric = _MAX_METRIC[kind]
+        return _keep_max(cands, {c: cast(float, metrics[c][metric]) for c in cands})
+    if kind in _OPTIONAL_METRIC:
+        metric, why = _OPTIONAL_METRIC[kind]
+        vals = {c: metrics[c][metric] for c in cands}
         if any(v is None for v in vals.values()):
-            why = "no tiebreaker_data.apr supplied" if kind == "apr" else "no conf_division column on teams"
             ctx.note(f"{ctx.conf_name}: {kind} skipped ({why})")
             return cands
         return _keep_max(cands, cast(dict[str, float], vals))
+    if kind in ("cfp_ranked_final_week", "cfp_ranking"):
+        return _apply_cfp_rank(cands, kind, metrics, ctx)
     if kind == "coin_toss":
         return [str(rng.choice(sorted(cands)))]
     raise ValueError(f"unknown tiebreak rung kind: {kind!r}")

@@ -251,6 +251,18 @@ def test_every_play_type_is_in_cfbfastrs_vocabulary() -> None:
     assert not {k: sorted(v) for k, v in emitted.items() if k not in CFBFASTR_PLAY_TYPES}
 
 
+@pytest.mark.parametrize(
+    ("cid", "prefix", "expected"),
+    [
+        ("1735539", "Tyler Pullum sacked for loss of 9 yards", "Fumble Recovery (Opponent)"),
+        ("1737981", "BACHUS, John pass complete to WILLIAMS, Terry for 8 yards", "Fumble Recovery (Own)"),
+    ],
+)
+def test_recovered_fumble_precedes_the_scrimmage_label(cid: str, prefix: str, expected: str) -> None:
+    play = _frame(cid).filter(pl.col("play_text").str.starts_with(prefix))
+    assert play["play_type"].to_list() == [expected]
+
+
 def test_a_non_touchdown_interception_takes_cfbfastrs_collapsed_label() -> None:
     """cfbfastR publishes "Interception Return", never the pre-clean "Pass Interception Return"."""
     df = _frame("5336803")

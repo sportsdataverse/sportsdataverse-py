@@ -382,7 +382,11 @@ def _recovering_team(text: str, own_side: dict[str, str], aliases: dict[str, str
 
 
 def _td_by_defense(
-    r: dict[str, Any], offense: str | None, own_side: dict[str, str], end: Any, recovered: str | None
+    r: dict[str, Any],
+    offense: str | None,
+    own_side: dict[str, str],
+    end: tuple[str | None, int] | None,
+    recovered: str | None,
 ) -> bool:
     """Whether a TOUCHDOWN row was scored by its drive's DEFENSE (a return touchdown).
 
@@ -453,37 +457,29 @@ _NO_PLAY_NULL = (
 )
 
 
-def _play_type_label(r: dict[str, Any], return_td: bool = False) -> str:
-    """Map the NCAA structural play_type to the cfbfastR play_type vocabulary.
-
-    ``return_td``: a touchdown scored by the team NOT in possession at the snap
-    (for a kickoff: by the receiving team), labeled the way cfbfastR does.
-    """
-    pt, td = r["play_type"], bool(r["is_touchdown"])
-    blocked = "blocked" in (r["play_text"] or "").lower()
-    if td and return_td and pt in ("rush", "kneel", "pass", "sack"):
+def _scrimmage_label(r: dict[str, Any], pt: str, td: bool, return_td: bool) -> str:
+    """Resolve recoveries before the offensive label, including on a kneel or sack."""
+    if td and return_td:
         if r["turnover_type"] == "interception":
             return "Interception Return Touchdown"
         return "Fumble Recovery (Opponent) Touchdown"
-    if (
-        not td
-        and r["is_fumble"]
-        and pt in ("rush", "kneel", "pass", "sack")
-        and "recovered by" in (r["play_text"] or "").lower()
-    ):
+    if not td and r["is_fumble"] and "recovered by" in (r["play_text"] or "").lower():
         return "Fumble Recovery (Opponent)" if r["turnover_type"] == "fumble" else "Fumble Recovery (Own)"
-    if pt == "rush" or pt == "kneel":
+    if pt in ("rush", "kneel"):
         return "Rushing Touchdown" if td else "Rush"
-    if pt == "pass":
-        if r["turnover_type"] == "interception":
-            # cfbfastR collapses "Interception"/"Pass Interception"/"Pass
-            # Interception Return" to one non-TD label in pbp_clean_pbp_dat.R
-            return "Interception Return Touchdown" if td else "Interception Return"
-        if r["pass_complete"]:
-            return "Passing Touchdown" if td else "Pass Reception"
-        return "Pass Incompletion"
     if pt == "sack":
         return "Sack"
+    # cfbfastR collapses interception variants to one non-TD label.
+    if r["turnover_type"] == "interception":
+        return "Interception Return Touchdown" if td else "Interception Return"
+    if r["pass_complete"]:
+        return "Passing Touchdown" if td else "Pass Reception"
+    return "Pass Incompletion"
+
+
+def _kick_label(r: dict[str, Any], pt: str, td: bool, return_td: bool) -> str:
+    """Resolve punts, kickoffs and field goals in cfbfastR's return convention."""
+    blocked = "blocked" in (r["play_text"] or "").lower()
     if pt == "punt":
         if td:
             if not return_td:
@@ -496,12 +492,24 @@ def _play_type_label(r: dict[str, Any], return_td: bool = False) -> str:
         # a returned kickoff is its own cfbfastR label; a touchback / fair
         # catch / downed / out-of-bounds kick stays "Kickoff"
         return "Kickoff Return (Offense)" if r["return_yards"] is not None else "Kickoff"
-    if pt == "field_goal":
-        if td and return_td:
-            return "Blocked Field Goal Touchdown" if blocked else "Missed Field Goal Return Touchdown"
-        if blocked:
-            return "Blocked Field Goal"
-        return "Field Goal Good" if r["fg_made"] else "Field Goal Missed"
+    if td and return_td:
+        return "Blocked Field Goal Touchdown" if blocked else "Missed Field Goal Return Touchdown"
+    if blocked:
+        return "Blocked Field Goal"
+    return "Field Goal Good" if r["fg_made"] else "Field Goal Missed"
+
+
+def _play_type_label(r: dict[str, Any], return_td: bool = False) -> str:
+    """Map the NCAA structural play_type to the cfbfastR play_type vocabulary.
+
+    ``return_td``: a touchdown scored by the team NOT in possession at the snap
+    (for a kickoff: by the receiving team), labeled the way cfbfastR does.
+    """
+    pt, td = r["play_type"], bool(r["is_touchdown"])
+    if pt in ("rush", "kneel", "pass", "sack"):
+        return _scrimmage_label(r, pt, td, return_td)
+    if pt in ("punt", "kickoff", "field_goal"):
+        return _kick_label(r, pt, td, return_td)
     if pt == "extra_point":
         return "Extra Point Good" if _KICK_GOOD_RE.search(r["play_text"] or "") else "Extra Point Missed"
     if pt == "two_point":
