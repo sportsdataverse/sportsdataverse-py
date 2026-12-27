@@ -1,1 +1,3 @@
-- `load_nba_stats_coaches()` and `load_wnba_stats_coaches()` say when each staff list was taken (usually after the season, so it can hold the next season's hires). The ESPN NBA and men's college player box and game roster loaders say what `active`, `did_not_play` and `reason` hold: `active` marks who was on the floor at the end, not who was active for the game. (#2146)
+- **Basketball loaders:** the NBA and WNBA stats coaches docs say each file is usually taken after its season, so it can
+  hold the next season's hires, and the ESPN NBA and men's college box docs explain `active` (on the floor at the end,
+  not active for the game), `did_not_play` and `reason`. (#2146)
