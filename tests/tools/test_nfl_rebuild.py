@@ -1,10 +1,12 @@
 """Full-resolution comparisons of two recorded versions of 2024 NFL plays."""
 
+import json
 from pathlib import Path
 
 import polars as pl
 import pytest
 
+from tools.validation import nfl_rebuild
 from tools.validation.nfl_rebuild import _stamp, compare, play_differences
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "nfl_producer_twins"
@@ -93,3 +95,61 @@ def test_replaced_candidate_does_not_get_credit_for_previous_rows(tmp_path, monk
     monkeypatch.setattr(pl, "read_parquet", replace_after_read)
     with pytest.raises(ValueError, match="changed during comparison"):
         compare(RELEASE, candidate, STAMP)
+
+
+class _Installed:
+    version = "0.2.0"
+
+    def __init__(self, url: str) -> None:
+        self.url = url
+
+    def read_text(self, name: str) -> str:
+        assert name == "direct_url.json"
+        return json.dumps({"url": self.url, "vcs_info": {"vcs": "git", "commit_id": "37cdc64c" + "0" * 32}})
+
+    def locate_file(self, name: str) -> Path:
+        return Path(__file__).parents[2] / name
+
+
+_REPO = "https://github.com/sportsdataverse/sportsdataverse-py"
+_PIN = ["nfl_rebuild", "pin", "--producer", "a" * 40, "--raw", "b" * 40, "--schema-rev", "16"]
+
+
+@pytest.mark.parametrize("url", [_REPO, f"{_REPO}.git"])
+def test_pin_records_the_installed_revision_and_the_packaged_punt_table(monkeypatch, capsys, url) -> None:
+    monkeypatch.setattr(nfl_rebuild.metadata, "distribution", lambda _: _Installed(url))
+    monkeypatch.setattr("sys.argv", _PIN)
+    assert nfl_rebuild.main() == 0
+    pins = json.loads(capsys.readouterr().out)
+    assert pins["processing_version"] == STAMP
+    assert (pins["producer"], pins["raw"]) == ("a" * 40, "b" * 40)
+
+
+def test_pin_from_another_source_exits_two(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(nfl_rebuild.metadata, "distribution", lambda _: _Installed("https://github.com/fork/sdv-py"))
+    monkeypatch.setattr("sys.argv", _PIN)
+    with pytest.raises(SystemExit) as stopped:
+        nfl_rebuild.main()
+    assert stopped.value.code == 2
+    assert capsys.readouterr().out == ""
+
+
+def test_compare_exits_by_result(monkeypatch, capsys, tmp_path) -> None:
+    monkeypatch.setattr(nfl_rebuild.metadata, "distribution", lambda _: _Installed(_REPO))
+    pins = tmp_path / "pins.json"
+    record = nfl_rebuild.capture("a" * 40, "b" * 40, 16)
+
+    def run(before: Path) -> int:
+        monkeypatch.setattr("sys.argv", ["nfl_rebuild", "compare", str(pins), str(before), str(RELEASE)])
+        return nfl_rebuild.main()
+
+    pins.write_text(json.dumps(record), encoding="utf-8")
+    assert run(RELEASE) == 0
+    assert json.loads(capsys.readouterr().out)["plays"] == []
+    shorter = tmp_path / "shorter.parquet"
+    pl.read_parquet(RELEASE).head(5).write_parquet(shorter, metadata=pl.read_parquet_metadata(RELEASE))
+    assert run(shorter) == 1
+    pins.write_text(json.dumps({**record, "processing_version": "0.2.0+37cdc64c.17"}), encoding="utf-8")
+    with pytest.raises(SystemExit) as stopped:
+        run(RELEASE)
+    assert stopped.value.code == 2

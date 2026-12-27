@@ -21,14 +21,17 @@ revision by themselves.
 Use the interpreter and checkouts selected for the build. The three paths below
 name the sdv-py source, the NFL producer and the NFL raw checkout respectively.
 Each input tree must be clean and kept at the recorded revision. Capture the
-pins once before processing and retain the file with the build evidence.
+pins once before processing and retain the file with the build evidence. The
+producer's jobs move its lock to the newest sdv-py first, so capture after that
+step and the installation. `PY` is the absolute path of the producer's
+interpreter.
 
 ```sh
 AUDIT="$SDV_SOURCE/tools/validation/nfl_rebuild.py"
-python "$AUDIT" pin \
+"$PY" "$AUDIT" pin \
   --producer "$(git -C "$NFL_DATA" rev-parse HEAD)" \
   --raw "$(git -C "$NFL_RAW" rev-parse HEAD)" \
-  --schema-rev "$(python -c 'from nfl_espn_build.config import SCHEMA_REV; print(SCHEMA_REV)')" \
+  --schema-rev "$(cd "$NFL_DATA/python" && "$PY" -c 'from nfl_espn_build.config import SCHEMA_REV; print(SCHEMA_REV)')" \
   > nfl-pins.json
 ```
 
@@ -45,7 +48,7 @@ Use the previous release and the complete staged season for the same year.
 Keep both input files so the digests can be checked again.
 
 ```sh
-python "$AUDIT" compare nfl-pins.json \
+"$PY" "$AUDIT" compare nfl-pins.json \
   previous/model_pbp_2024.parquet staged/model_pbp_2024.parquet \
   > nfl-2024-review.json
 ```
@@ -60,7 +63,7 @@ without rounding. Keys and row counts stay visible even when all shared
 values match.
 
 An empty play report exits zero. A difference exits one with the JSON report.
-An invalid input also fails and produces no usable report. A matching short
+An invalid input exits two and prints no report. A matching short
 stamp cannot prove the producer or raw revision. Check the full captures and
 season manifest alongside the play report. The command does not publish data.
 

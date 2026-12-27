@@ -140,14 +140,17 @@ def main() -> int:
     diff.add_argument("before", type=Path)
     diff.add_argument("after", type=Path)
     args = parser.parse_args()
-    if args.command == "pin":
-        print(json.dumps(capture(args.producer, args.raw, args.schema_rev), indent=2))
-        return 0
-    pins = json.loads(args.pins.read_text(encoding="utf-8-sig"))
-    stamp = _stamp(pins)
-    if pins.get("processing_version") != stamp:
-        raise ValueError("Inconsistent pin record")
-    report = {"pins": pins, **compare(args.before, args.after, stamp)}
+    try:
+        if args.command == "pin":
+            print(json.dumps(capture(args.producer, args.raw, args.schema_rev), indent=2))
+            return 0
+        pins = json.loads(args.pins.read_text(encoding="utf-8-sig"))
+        stamp = _stamp(pins)
+        if pins.get("processing_version") != stamp:
+            raise ValueError("Inconsistent pin record")
+        report = {"pins": pins, **compare(args.before, args.after, stamp)}
+    except ValueError as exc:
+        parser.error(str(exc))  # exit 2: 1 means that plays differ
     print(json.dumps(report, indent=2))
     return int(bool(report["plays"]))
 
