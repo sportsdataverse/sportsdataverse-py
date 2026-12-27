@@ -12,7 +12,7 @@ model that failed its own test gets a page too, and the page says so.
 
 | Model | Function | The result in a line |
 |---|---|---|
-| [Basketball live win probability](./basketball-live-win-probability.md) | `nba_in_game_win_prob` and three more | A good pregame number improves it more than the model does |
+| [Basketball live win probability](./basketball-live-win-probability.md) | `nba_in_game_win_prob` and three more | In college games, a better pregame number helps more than the model does over a plain formula |
 | [Possession value](./possession-value.md) | `nba_epv_plays` and three more | A little better than a lookup table, in all four leagues |
 | [Current player impact](./current-player-impact.md) | `load_nba_current_impact`, `load_wnba_current_impact` | Better than a season-to-date rating, most of all early in a season |
 | [MLB player value](./mlb-player-value.md) | `mlb_player_value` | Failed: a club's run difference predicts its next season better |
@@ -20,8 +20,8 @@ model that failed its own test gets a page too, and the page says so.
 | [NHL player projections](../../architecture/nhl-player-projections.md) | `nhl_player_projection` | Better than last season's rate at every rate projected |
 | [Soccer team expected goals](../../architecture/soccer-team-xg.md) | `soccer_team_xg` | A count of shots, close enough to use over several matches |
 
-The script behind every other bundled model and constant is on the
-[Model lineage](../../architecture/model-lineage.md) page.
+The [Model lineage](../../architecture/model-lineage.md) page lists the script behind every bundled model and constant,
+and the few whose script is lost.
 
 ## How to read the numbers
 
@@ -34,6 +34,6 @@ The script behind every other bundled model and constant is on the
   confident, above 1 too cautious.
 - **95% range.** Where the difference would likely land if the games had fallen differently. It comes from drawing whole
   games or whole seasons again, because the plays of one game rise and fall together. A range that includes zero is a
-  tie.
+  tie. The MLB page uses 80% ranges.
 
 Seasons are named by the year they end, so 2026 is 2025-26. A WNBA or MLB season is its calendar year.

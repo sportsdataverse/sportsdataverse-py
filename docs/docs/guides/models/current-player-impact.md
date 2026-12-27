@@ -24,10 +24,13 @@ latest = ratings.filter(pl.col("as_of") == ratings["as_of"].max())
 print(latest.select("player_id", "o_current_impact", "d_current_impact", "current_impact").head(5))
 ```
 
-`load_wnba_current_impact` has the WNBA's. `nba_current_impact` and `wnba_current_impact` compute the ratings from your own
-possessions. A rating is in points per 100 possessions, and a positive defensive rating is good defense.
+`load_wnba_current_impact` has the WNBA's. `nba_current_impact` and `wnba_current_impact` compute the ratings from your
+own possessions and box score guesses (`current_impact_prior` and `wnba_current_impact_prior` make those). A rating is
+in points per 100 possessions, and a positive defensive rating is good defense.
 
-**Never use a row dated after the decision you are testing.** The date is there for that.
+**Never use a row dated after the decision you are testing.** The date is there for that. The files list players with a
+game in the past 365 days, and the NBA's last date can fall a few days before the regular season ends. They start in 2007,
+but the settings below were fitted on 2007 to 2013, so test an idea on 2014 and later.
 
 ## How it works
 
@@ -36,8 +39,9 @@ possessions. A rating is in points per 100 possessions, and a positive defensive
 2. **A correction from results.** How the team did with the player on the floor, given the nine others there. Every game
    moves the correction a little, and it carries over from season to season.
 
-How far to trust each comes from four numbers, fitted on the 2007 to 2013 seasons: how much a new player can differ from
-the box score guess, and how much a player can change with a new season, with a new team and from day to day.
+How far to trust each comes from four numbers per league, fitted on its 2007 to 2013 seasons: how much a new player can
+differ from the box score guess, and how much a player can change with a new season, with a new team and from day to
+day.
 
 ## How it did
 
@@ -54,7 +58,8 @@ average squared miss per possession.
 The season-to-date rating is the usual one: this season's possessions with this season's box scores as the starting
 guess. *At its strongest* it gets the same 365-day guess, and its own setting was tuned on 2007 to 2013 too.
 
-The gaps are small because one possession is mostly chance. They are steady, though. In units of 0.0001:
+The gaps are small because one possession is mostly chance. In the NBA they show up every season, in the WNBA in most of
+them. In units of 0.0001:
 
 | Current impact is better than | NBA (95% range) | NBA seasons won | WNBA (95% range) | WNBA seasons won |
 |---|---|---|---|---|
@@ -77,7 +82,8 @@ The gaps are small because one possession is mostly chance. They are steady, tho
   removes, only which rating removes more.
 - **Zero is not quite the league average** in what `nba_current_impact` returns. Gaps between players on a date are fine.
   `center_current_impact` moves zero to the average.
-- **The error bars are a floor.** The `_sd` columns take the box score guess as exactly right, and it isn't.
+- **The error bars are a floor.** The `_sd` columns, which `nba_current_impact` returns and the published NBA file leaves
+  out, take the box score guess as exactly right, and it isn't.
 - **Three of the four numbers do almost nothing.** Leaving out the change with a new season, a new team or a new day moves
   the NBA error by 0.03 of the units above or less, and the WNBA error by 0.34 or less.
 - **The search for the four numbers stopped at its limit of 80 tries**, before it had settled.
@@ -85,6 +91,6 @@ The gaps are small because one possession is mostly chance. They are steady, tho
 
 ## Where it comes from
 
-Possessions and lineups come from the leagues' own play-by-play, in the SportsDataverse releases. `tools/fit_current_impact.py`
-fits and scores both leagues. The numbers on this page are in `tests/fixtures/bb_current_impact/report.json` and
-`tests/fixtures/wnba_current_impact/report.json`.
+Possessions and lineups come from the leagues' own play-by-play, in the SportsDataverse releases.
+`tools/fit_current_impact.py` fits and scores both leagues. The numbers on this page are in
+`tests/fixtures/bb_current_impact/report.json` and `tests/fixtures/wnba_current_impact/report.json`.

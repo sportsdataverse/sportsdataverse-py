@@ -34,8 +34,9 @@ for less as the game goes on. The weights are the NHL model's, fitted on 15,956 
 ## How it was chosen
 
 The rule was written on December 26, 2026, before any model was scored: compare the candidates on the 187 games of
-2023-24 and 2024-25, each game scored by a fit that had not seen it (10-fold cross-validation, 10 times), and take the simplest one within one standard
-error of the best. The log losses of the two plain guesses are there for scale. They were not candidates.
+2023-24 and 2024-25, each game scored by a fit that had not seen it (10-fold cross-validation, 10 times), and take the
+simplest one within one standard error of the best. The log losses of the two plain guesses are there for scale. They
+were not candidates.
 
 | Model | Log loss | Behind the best (standard error) |
 |---|---|---|
@@ -63,20 +64,21 @@ It passed its three tests: better than the pregame chance, no worse than the sco
 (1.00) whose 95% range holds 1.
 
 **Against a simpler model it is a tie.** One that knows only the score and the time, fitted on the PWHL, does as well on
-these games. What the NHL model adds, skaters, goalies and the pregame chance, can't be told from nothing here yet.
+these games. What the NHL model adds, the skaters, the goalies and the pregame chance, is too small to see in 162 games.
+The refit held close to the NHL's, the best in the first table, scored 0.517 here, a tie too.
 
 ## What to know before using it
 
 - **162 games is few.** The range on the calibration slope runs from 0.74 to 1.34, so the probabilities could be somewhat
   too bold or too cautious.
-- **Home teams did better than it says.** They were ahead of the model overall, 60.6% against 58.5%, which is inside what
-  chance allows.
-- **Overtime is the weak spot.** In overtime it said 51% and home teams won 59% of the plays. That is 663 plays from a
-  few games, too few to correct for.
+- **Home teams did better than it says.** Averaged over plays it gave the home team 58.5%, and 60.6% of plays came in
+  games the home team won. That is inside what chance allows.
+- **Overtime is the weak spot.** There it said 51%, and 59% of the plays came in games the home team won. That is 663
+  plays from a few games, too few to correct for.
 - **A shootout scores as tied overtime.** The last row of a shootout game is not 0 or 1.
 - The two seasons it was scored on are now used up. The next test is on games after December 23, 2026.
 
 ## Where it comes from
 
-PWHL and NHL play-by-play from the SportsDataverse releases. `tools/models/pwhl_prediction/train_pwhl_in_game_wp.py` holds the
-rule, the choice and the test, and the numbers on this page are in `in_game_wp_pwhl_holdout.json` beside it.
+PWHL and NHL play-by-play from the SportsDataverse releases. `tools/models/pwhl_prediction/train_pwhl_in_game_wp.py`
+holds the rule, the choice and the test, and the numbers on this page are in `in_game_wp_pwhl_holdout.json` beside it.

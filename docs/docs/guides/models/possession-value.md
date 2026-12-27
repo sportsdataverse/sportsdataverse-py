@@ -21,8 +21,8 @@ print(plays.select("description", "epv_before", "points", "epv_after", "epv_adde
 ```
 
 `nba_epv_plays`, `mbb_epv_plays` and `wbb_epv_plays` do the same for the other leagues. Each has a `_player_games`, a
-`_lineup_games` and a `_team_games` version that adds the plays up, such as `nba_epv_player_games(2026)`. All of them start
-with the 2022 season and need XGBoost (`pip install "sportsdataverse[models]"`).
+`_lineup_games` and a `_team_games` version that adds the plays up, such as `nba_epv_player_games(2026)`. All of them
+start with the 2022 season and need XGBoost (`pip install "sportsdataverse[models]"`).
 
 ## How it works
 
@@ -40,7 +40,7 @@ women's, over the seasons the models were fitted on (2022 to 2024).
 
 Scored on the 2026 season against two simpler guesses. *One number* is the average over all events. The *lookup table* is
 the average for the same kind of start, last event, free throws to come, transition and part of the clock. The error is
-the average squared miss in points.
+the average squared miss.
 
 | League | Games | Possessions | One number | Lookup table | Model | Model minus table (95% range) |
 |---|---|---|---|---|---|---|
@@ -49,8 +49,8 @@ the average squared miss in points.
 | Men's college | 6,297 | 880,247 | 1.023 | 0.806 | 0.796 | -0.0096 (-0.0100 to -0.0092) |
 | Women's college | 6,019 | 864,911 | 0.952 | 0.769 | 0.757 | -0.0116 (-0.0121 to -0.0112) |
 
-Knowing the state of the possession removes a fifth to a little over a quarter of the error. A lookup table gets nearly all
-of that. The model takes off another 0.7% in the NBA and up to 1.5% in the women's college game.
+Knowing the state of the possession removes a fifth to a little over a quarter of the error. A lookup table gets nearly
+all of that. The model takes off another 0.7% in the NBA and up to 1.5% in the women's college game.
 
 Its level was right to about a hundredth of a point:
 
@@ -61,21 +61,22 @@ Its level was right to about a hundredth of a point:
 | Men's college | -0.008 | 1.00 |
 | Women's college | -0.008 | 1.02 |
 
-The 2025 season came out the same way. It was used to set the limits a model has to stay inside, so 2026 is the fairer
-test.
+The 2025 season came out the same way, but it was used to set the limits a model has to stay inside. For the NBA and the
+women's college game, 2026 is the fairer test. For the other two it is not quite clean, as the last point below says.
 
 ## What to know before using it
 
-- **It says little about how a possession will go when it starts.** At that moment the NBA model's error is 1.415 against
-  1.427 for one number. Nearly all of what it knows comes later, from a miss, a foul or a free throw.
-- **It doesn't see the court.** No defenders, no spacing and no open or contested shots. Two threes from the same zone
-  count the same until one goes in.
+- **It says little about how a possession will go when it starts.** At that moment the NBA model's error is 1.415
+  against 1.427 for one number. Nearly all of what it knows comes later, from a miss, a foul or a free throw.
+- **It doesn't see the court.** No defenders, no spacing and no open or contested shots. Every three counts the same
+  until it goes in, wherever it came from.
 - **It counts luck.** A made three is worth its three points, however lucky. Over a few games a player's total is mostly
   whether shots fell.
-- **Passers and players who draw fouls get nothing.** The released NBA plays don't name them.
+- **Passers and players who draw fouls get nothing.** Only the shooter, the rebounder, the fouler and so on do.
 - **The WNBA and college models also follow the season's scoring level**, from earlier dates only. That part was added
-  after 2025 and 2026 had been looked at, and the men's college model would have missed its limit in 2026 without it.
-  2027 is its first clean test.
+  after the WNBA model had missed its limit in 2026. Without it, the WNBA's predictions would have been 0.029 points low
+  in 2026 and the men's college model's 0.031. The WNBA's limit is also wider than the others' (0.033 against 0.02). The
+  first clean test of this part is 2027.
 
 ## Where it comes from
 

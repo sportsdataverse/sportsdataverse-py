@@ -27,7 +27,8 @@ print(wp.select("sec_left", "score_diff", "home_win_prob").tail(3))
 
 `wnba_in_game_win_prob`, `mbb_in_game_win_prob` and `wbb_in_game_win_prob` work the same way. They need XGBoost
 (`pip install "sportsdataverse[models]"`). `build_wnba_season_wp`, `build_mbb_season_wp` and `build_wbb_season_wp` score a
-whole season and work out the pregame number themselves.
+whole season and work out the pregame number themselves. For a college season, pass `pregame="projection"`: the default
+number uses this season's games alone and is far too sure of itself in the first weeks.
 
 ## What goes in
 
@@ -44,7 +45,7 @@ chance.
 
 ## How it did
 
-Every play of the held-out season, once for each pregame number we could give it:
+The plays of the held-out season, scored once for each pregame number we could give them:
 
 | League | Pregame number | Games | Brier score | Log loss | Calibration slope |
 |---|---|---|---|---|---|
@@ -58,7 +59,9 @@ Every play of the held-out season, once for each pregame number we could give it
 | Women's college | Team rating | 6,011 | 0.101 | 0.313 | 1.00 |
 | Women's college | Home court only | 6,011 | 0.120 | 0.364 | 1.12 |
 
-The betting line was there for every NBA game. A team rating uses only games played before that one.
+The betting line was there for every NBA game. A team rating uses only earlier games, in
+college those before the week of the game. About one college game in ten had no rating yet, and its row uses home court
+instead. No score with a betting line is saved for the WNBA or college.
 
 Don't compare one league's scores with another's: college has more mismatches, and those are easier to call.
 
@@ -76,8 +79,9 @@ The model wins, by little, and with a rating on the women's side its Brier score
 more than the model.** In the men's game, going from home court to a team rating lowers the Brier score by 0.0123, about
 five times what the model gains on the formula.
 
-No such comparison is saved for the NBA and the WNBA. There we only know that they beat the models they replaced: log
-loss went from 0.455 to 0.437 in the NBA and from 0.553 to 0.484 in the WNBA.
+No such comparison is saved for the NBA and the WNBA. There we only have the score of the model each replaced, with no
+95% range: when they were fitted, log loss went from 0.455 to 0.437 in the NBA (betting line) and from 0.553 to 0.484 in
+the WNBA (home court only). A later scoring gave the slightly different numbers in the first table.
 
 **By quarter**, NBA with the betting line:
 
@@ -92,13 +96,17 @@ loss went from 0.455 to 0.437 in the NBA and from 0.553 to 0.484 in the WNBA.
 ## What to know before using it
 
 - **It doesn't see** fouls, timeouts, the bonus or who is on the floor. For the college models we tried the bonus and the
-  timeouts left. Neither helped enough to go in.
-- **It is too sure of itself in NBA overtime.** The calibration slope there is 0.70, from 3,846 plays.
+  timeouts left. They missed the gain our rule asked for, so they stayed out.
+- **It is too sure of itself in overtime.** The calibration slope there is 0.70, from 3,846 plays, in the NBA with the
+  betting line, and 0.71, from 18,699 plays, in the women's college game with a team rating.
+- **The men's college model missed one of its checks.** With a team rating, its average in the first half is further off
+  than that of the model it replaced (0.011 against 0.007). Its Brier score was better, and it shipped as an accepted
+  exception.
 - **NBA long shots win a little more often than it says.** On the plays where, with the betting line, it gave the home
   team under 10% (2.6% on average), the home team won 4.4% of the time. The 95% range of that gap only just leaves out
   zero.
-- **The functions don't look up a pregame number.** Bring the best one you have. `nba_rated_priors` gives the NBA and
-  WNBA team ratings used here.
+- **The functions don't look up a pregame number.** Bring the best one you have. `nba_rated_priors(2026)` gives the NBA
+  ratings used here, and `nba_rated_priors(2026, league_id="10")` the WNBA's.
 - **It never reads the result.** After the last play the number is close to 0 or 1, not exactly there.
 - **The men's college model learned 2022 from a faulty clock** that ran 10 to 20 minutes high. The refit our rule picked
   on the repaired clock did worse on 2026 with home court only and tied with a team rating, so the first fit stays.
@@ -109,6 +117,6 @@ loss went from 0.455 to 0.437 in the NBA and from 0.553 to 0.484 in the WNBA.
 ## Where it comes from
 
 The plays are the ESPN play-by-play in the SportsDataverse releases. The fitting scripts are
-`tools/models/nba_prediction/train_in_game_wp.py` and `tools/models/mbb_prediction/train_in_game_wp.py`, and the numbers on
-this page are in the model cards beside each model (`sportsdataverse/nba/models/nba_in_game_wp.card.json` and its three
-siblings) and in the `in_game_wp_*.json` reports beside the scripts.
+`tools/models/nba_prediction/train_in_game_wp.py` and `tools/models/mbb_prediction/train_in_game_wp.py`, and the numbers
+on this page are in the model cards beside each model (`sportsdataverse/nba/models/nba_in_game_wp.card.json` and its
+three siblings) and in the `in_game_wp_*.json` reports beside the scripts.

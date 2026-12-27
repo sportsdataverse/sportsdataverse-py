@@ -55,11 +55,8 @@ def _live_win_probability() -> Iterator[str]:
         "wbb": "2022, 2023, 2025",
     }.items():
         fitted = cards[lg]["training_seasons"]
-        assert (fitted[0], fitted[-1], len(fitted)) == (
-            int(seasons[:4]),
-            int(seasons[-4:]),
-            4 if "to" in seasons else 3,
-        )
+        years = [int(y) for y in re.findall(r"\d{4}", seasons)]
+        assert fitted == (list(range(years[0], years[1] + 1)) if "to" in seasons else years)
         yield _row(names[lg], f"{seasons} ({cards[lg]['n_training_rows']:,} plays)", cards[lg]["holdout_seasons"][0])
     line, rating, home = "Betting line", "Team rating", "Home court only"
     for lg, key, label in [
@@ -93,8 +90,23 @@ def _live_win_probability() -> Iterator[str]:
     for period, label in {"1": "1st", "2": "2nd", "3": "3rd", "4": "4th", "ot": "Overtime"}.items():
         by = nba["by_period"][period]
         yield _row(label, f"{by['n']:,}", f"{by['brier']:.3f}")
-    extra = nba["by_period"]["ot"]
+    extra, women = nba["by_period"]["ot"], cards["wbb"]["holdout_metrics"]["rated"]["by_period"]["ot"]
     yield f"The calibration slope there is {extra['calibration_slope']:.2f}, from {extra['n']:,} plays"
+    yield f"{women['calibration_slope']:.2f}, from {women['n']:,} plays"
+    # a check that a shipped model missed has to be on the page
+    gates = {lg: cards[lg]["holdout_gate"]["by_prior"] for lg in ("mbb", "wbb")}
+    missed = [
+        (lg, p, k) for lg, g in gates.items() for p, checks in g.items() for k, v in checks.items() if not v["pass"]
+    ]
+    assert missed == [("mbb", "rated", "abs_citl:1")]
+    first_half = gates["mbb"]["rated"]["abs_citl:1"]
+    yield f"({first_half['shipped']:.3f} against {first_half['replaced']:.3f})"
+    refit = _read("tools/models/mbb_prediction/in_game_wp_mbb_clock_refit.json")
+    assert refit["adopted"] is False
+    clock = refit["seasons"]["2026_holdout"]
+    home_gap, rated_gap = (clock[p]["share_0_minus_shipped"]["brier"]["ci95"] for p in ("hfa_prior", "rated_prior"))
+    assert home_gap[0] > 0, "the page says the refit did worse with home court only"
+    assert rated_gap[0] < 0 < rated_gap[1], "the page says the refit tied with a team rating"
     low = nba["reliability_deciles"][0]
     assert low["gap_ci"][1] < 0
     yield f"({low['mean_pred']:.1%} on average), the home team won {low['mean_actual']:.1%} of the time"
@@ -120,6 +132,11 @@ def _possession_value() -> Iterator[str]:
     assert min(share, key=share.__getitem__) == "nba"
     assert max(share, key=share.__getitem__) == "wbb"
     yield f"another {share['nba']:.1%} in the NBA and up to {share['wbb']:.1%} in the women's college game"
+    limit = {lg: r["gates"]["max_large_bias"] for lg, r in reports.items()}
+    assert limit["nba"] == limit["mbb"] == limit["wbb"] == 0.02
+    yield f"({limit['wnba']:.3f} against {limit['nba']})"
+    low = {lg: -reports[lg]["seasons"]["2026"]["large_bias_without_level"] for lg in ("wnba", "mbb")}
+    yield f"{low['wnba']:.3f} points low in 2026 and the men's college model's {low['mbb']:.3f}"
     nba = reports["nba"]["seasons"]["2026"]
     yield f"the NBA model's error is {nba['mse_start']:.3f} against {nba['mse_start_constant']:.3f} for one number"
 
@@ -174,7 +191,7 @@ def _mlb_player_value() -> Iterator[str]:
     names = {"arm": "Outfield arms", "extra_bases": "Extra bases taken", "double_plays": "Double plays"}
     assert len(test["without"]) == 12
     for part, miss in test["without"].items():
-        change = f"{miss - test['rmse_wins']:+.3f}"
+        change = f"{miss - test['rmse_wins']:+.3f}".replace("-0.000", "0.000")
         yield _row(names.get(part, part.capitalize()), f"{miss:.3f}", change, "yes" if part in kept else "no")
     assert len(kept) == 7
     seven = rule["not_part_of_the_rule"]["returning_players_passing_parts_only"]
@@ -214,13 +231,18 @@ def _pwhl_live_win_probability() -> Iterator[str]:
         gap = test["minus"][key]["log_loss"]
         scores = [f"{test['scores'][key][k]:.3f}" for k in ("log_loss", "brier")]
         yield _row(label, *scores, f"{gap['diff']:.3f} {_range(gap['ci95'], 3)}")
+    yield f"scored {test['scores'][best['model']]['log_loss']:.3f} here, a tie too"
+    low, high = test["minus"][best["model"]]["log_loss"]["ci95"]
+    assert low < 0 < high
     assert all(test["tests"].values())
     yield f"a calibration slope ({nhl['calibration_slope']:.2f}) whose 95% range holds 1"
     low, high = test["minus"]["calibration"]["slope_ci95"]
     yield f"The range on the calibration slope runs from {low:.2f} to {high:.2f}"
-    yield f"{nhl['mean_actual']:.1%} against {nhl['mean_pred']:.1%}"
+    yield f"gave the home team {nhl['mean_pred']:.1%}, and {nhl['mean_actual']:.1%} of plays"
+    low, high = test["minus"]["calibration"]["intercept_ci95"]
+    assert low < 0 < high, "the page says that gap is inside what chance allows"
     extra = nhl["by_phase"]["OT/SO"]["nhl"]
-    yield f"it said {extra['mean_pred']:.0%} and home teams won {extra['mean_actual']:.0%} of the plays"
+    yield f"it said {extra['mean_pred']:.0%}, and {extra['mean_actual']:.0%} of the plays"
     yield f"That is {extra['n']} plays"
     model = _read("sportsdataverse/nhl/models/pwhl_in_game_wp.json")
     first, last = model["trained_seasons"]
@@ -248,8 +270,8 @@ def test_every_number_row_of_a_table_is_checked(name: str) -> None:
     """A row added by hand with a number in it needs its evidence in ``LINES`` too."""
     text = (PAGES / f"{name}.md").read_text(encoding="utf-8")
     checked = set(LINES[name]())
-    rows = [" ".join(r.split()) for r in re.findall(r"^\|.*\|$", text, flags=re.M)]
-    loose = [r for r in rows if re.search(r"\d\.\d", r) and r not in checked]
+    rows = [" ".join(r.split()) for r in re.findall(r"^\|.*\|$(?!\n\|---)", text, flags=re.M)]  # not the headers
+    loose = [r for r in rows if re.search(r"\d", r) and r not in checked]
     assert not loose, f"{name}.md has table rows no check covers: {loose}"
 
 

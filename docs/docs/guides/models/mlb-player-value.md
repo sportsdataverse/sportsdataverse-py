@@ -7,8 +7,8 @@ description: "Runs and wins above replacement for MLB players from released play
 
 # MLB player value
 
-`mlb_player_value` adds up what a player did at bat, on the bases, in the field and on the mound, in runs and in wins above
-replacement. No other site's value number went into it, was a target for it or was used to check it.
+`mlb_player_value` adds up what a player did at bat, on the bases, in the field and on the mound, in runs and in wins
+above replacement. No other site's value number went into it, was a target for it or was used to check it.
 
 **It failed the test we set for it.** The rule was written before the build: a club's returning players had to predict its
 next season better than the club's own run difference does. They didn't, so there is no published table. The function is
@@ -32,8 +32,9 @@ value = mlb.mlb_player_value(parts, schedule, by_team=False)
 print(value.select("player_id", "batting", "range", "framing", "runs_above_average").head(5))
 ```
 
-A season takes about 5 GB of memory. The columns for wins above replacement are empty here, because replacement level is
-read from three seasons of playing time. Pass the parts of the two seasons before as `earlier=` to fill them.
+The 2024 season took about 5 GB of memory when we ran it. The columns for wins above replacement are empty here, because
+replacement level is read from three seasons of playing time. Pass the parts of the two seasons before as `earlier=` to
+fill them.
 
 ## What it adds up
 
@@ -48,10 +49,11 @@ positions and pitching.
 
 ## The test
 
-Three rules, scored on 2024 to 2026.
+Three rules. The second and third are scored on 2024 to 2026.
 
-**1. It has to add up: passed.** Each part sums to zero across the league. Clubs' runs above average typically missed their real
-run difference by 18.6 runs a season (root mean square, 2015 to 2026), under the limit of 25.
+**1. It has to add up: passed.** Each part sums to zero across the league. Clubs' runs above average typically missed
+their real run difference by 18.6 runs a season (root mean square, 2015 to 2026), under the limit of 25. Pitching and
+fielding match a club's runs allowed by construction, so this really tests the batting side.
 
 **2. It has to predict: failed.** Take the players who stayed with their club, add up last season's value for that club,
 and predict the club's wins. Then compare with a prediction from last season's run difference alone.
@@ -63,7 +65,7 @@ and predict the club's wins. Then compare with a prediction from last season's r
 | The same guess for every club | 11.56 |
 
 That is 90 club seasons, which is few. The 80% range of the gap runs from 0.11 wins better to 0.52 wins worse, so the
-player value may really be a little better, but we gave it a one in five chance.
+player value may really be a little better. It came out better in one of every five redraws of the clubs.
 
 **3. Each part has to earn its place.** Take a part out of the total. If the prediction doesn't get worse, the part is
 still returned as a column but left out of the total.
@@ -77,7 +79,7 @@ still returned as a column but left out of the total.
 | Framing | 9.036 | +0.050 | yes |
 | Outfield arms | 9.016 | +0.030 | yes |
 | Blocking | 8.987 | +0.001 | yes |
-| Position | 8.985 | -0.000 | no |
+| Position | 8.985 | 0.000 | no |
 | Throwing | 8.981 | -0.005 | no |
 | Leverage | 8.978 | -0.007 | no |
 | Extra bases taken | 8.960 | -0.026 | no |
@@ -88,22 +90,22 @@ total, because the same seasons picked the parts.
 
 ## What to know before using it
 
-- **Don't rank players by the total.** Pitching, batting and range carry nearly all of it.
+- **Don't rank players by the total.** Pitching, batting and range do nearly all of the predicting.
 - **The lower half of the table is close to chance.** With 90 club seasons, a change of a few hundredths of a win could
   go the other way next time. Blocking is in by 0.001.
 - **2027 is the first clean test** of the total as it stands.
 - **Relievers and other pitchers get little for playing time.** Replacement level for pitchers comes out close to
   average.
-- **There is no fielding before 2015.** Those seasons come back under other column names, ending in `_no_fielding`, and
-  don't belong in one list with later ones.
+- **There is no fielding before 2015.** For those seasons the fielding columns are 0, meaning not measured, and the
+  totals have names ending in `_no_fielding`. They don't belong in one list with later ones.
 - **The 80% range on a player's wins** comes from drawing that player's games again. It doesn't cover the fitted constants
   or the fielding model.
 
 ## Where it comes from
 
 MLB play-by-play and Statcast pitches from the SportsDataverse releases, and for fielding time before 2015, Retrosheet.
-`tools/models/mlb_player_value/fit_and_score.py` fits the constants and scores the rule, and the results on this page are in
-`pass_rule.json` beside it.
+`tools/models/mlb_player_value/fit_and_score.py` fits the constants and scores the rule, and the results on this page
+are in `pass_rule.json` beside it.
 
 > The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may
 > contact Retrosheet at "www.retrosheet.org".
