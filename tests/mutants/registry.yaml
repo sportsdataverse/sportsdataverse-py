@@ -13602,8 +13602,8 @@
   group: nhl-box-agreement
   finding: nhl-box-source-agreement
   file: sportsdataverse/_common_espn_parsers.py
-  snippet: '                for k, v in zip(keys, stats):'
-  mutant: '                for k, v in zip(keys, stats[1:] + stats[:1]):'
+  snippet: '                for k, v in zip(keys, stats, strict=False):'
+  mutant: '                for k, v in zip(keys, stats[1:] + stats[:1], strict=False):'
   test: tests/nhl/test_nhl_box_source_agreement.py::test_goals_assists_shots_and_plus_minus_agree_on_every_skater
   expected: kill
   note: ESPN boxscore stats zipped one key off would put assists under goals and so on.

@@ -784,7 +784,7 @@ def _follow_links(payload: Any, **kwargs: Any) -> Any:
         return detail if isinstance(detail, dict) else AssetFetchError(f"{_where(link)} did not answer an object")
 
     with ThreadPoolExecutor(max_workers=min(_LINK_WORKERS, len(distinct))) as pool:
-        answers = dict(zip(distinct, pool.map(fetch, distinct)))
+        answers = dict(zip(distinct, pool.map(fetch, distinct), strict=True))
     failed = [a for a in answers.values() if isinstance(a, Exception)]
     if failed:
         broken = next((e for e in failed if isinstance(e, AssetFetchError)), None)
@@ -796,7 +796,7 @@ def _follow_links(payload: Any, **kwargs: Any) -> Any:
             stacklevel=3,
         )
     followed = []
-    for item, link in zip(items, links):
+    for item, link in zip(items, links, strict=True):
         detail = answers.get(link) if link else None
         followed.append({**_linked_ids(detail), "$ref": link} if isinstance(detail, dict) else item)
     return {**payload, "items": followed}

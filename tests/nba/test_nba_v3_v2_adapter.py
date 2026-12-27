@@ -514,6 +514,21 @@ def test_v3_to_v2_pbp_event_type_values_are_within_mapped_code_set() -> None:
     assert observed <= allowed
 
 
+@pytest.mark.parametrize("game_id", sorted(_EXPECTED_MATCH_RATES))
+def test_secondary_ids_and_teams_follow_retained_event_order(game_id: str) -> None:
+    actions = _v3_actions(game_id)
+    roster = _build_roster(_box(game_id))
+    secondary = _extract_secondary_players(actions, roster)
+    kept = [a["actionNumber"] for a in actions if not _is_dropped_block_steal(a)]
+    frame = _v2_frame(game_id)
+    assert frame["event_num"].to_list() == [str(number) for number in kept]
+    for slot in ("player2", "player3"):
+        ids = [secondary.get(number, {}).get(f"{slot}_id") for number in kept]
+        teams = [roster.get(player, {}).get("team_id") for player in ids]
+        assert frame[f"{slot}_id"].to_list() == [str(player) if player is not None else None for player in ids]
+        assert frame[f"{slot}_team_id"].to_list() == [str(team) if team is not None else None for team in teams]
+
+
 def test_v3_to_v2_pbp_known_assisted_made_shot_has_player2_id_set() -> None:
     """actionNumber 7 in 0022300001: 'Turner ... (Haliburton 1 AST)' -- a Made Shot with an assist."""
     df = _v2_frame("0022300001")
