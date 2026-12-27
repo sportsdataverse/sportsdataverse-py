@@ -84,7 +84,8 @@ The Linux and Windows wheel jobs compare the seven new basketball leagues in fre
 requesting the package first and then the nested leagues first. For each league the public list
 must match the ordered wrapper and parser exports, function discovery must match that list, and
 the root must bind the exact same objects. Keep the seven league initializers explicit so strict
-type checkers can read them. Update their imports and literal `__all__` lists together.
+type checkers can read them. Update their imports and static `__all__` lists together. The runtime list keeps provider order.
+The installed checks compare object identities and the contract tests compare both lists.
 
 The [December 26 root comparison](validation/reports/installed-root-exports-2026-12-26.csv)
 records every change from `b492df8a7896` to `99b433a5c9c0`. The two installed wheels exported

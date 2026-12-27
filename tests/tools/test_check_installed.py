@@ -1,11 +1,13 @@
 """Check actual resource paths and report the missing path precisely."""
 
+import ast
+from importlib import import_module
 from pathlib import Path
 import shutil
 
 import pytest
 
-from tools.check_installed import RESOURCES, basketball_exports, check_files
+from tools.check_installed import BASKETBALL, RESOURCES, basketball_exports, check_files
 
 
 def test_wheel_resources(tmp_path):
@@ -33,3 +35,18 @@ def test_basketball_root_winners_and_discovery(monkeypatch):
     monkeypatch.setattr(plk, "__all__", plk.__all__[:-1])
     with pytest.raises(RuntimeError, match="plk exports differ"):
         basketball_exports(sdv)
+
+
+@pytest.mark.parametrize("league", BASKETBALL)
+def test_static_basketball_exports_match_runtime(league):
+    package = import_module(f"sportsdataverse.basketball.{league}")
+    tree = ast.parse(Path(package.__file__).read_bytes())
+    (declaration,) = [
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets)
+        and isinstance(node.value, ast.List)
+        and all(isinstance(element, ast.Constant) for element in node.value.elts)
+    ]
+    assert ast.literal_eval(declaration) == sorted(package.__all__)
