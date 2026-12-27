@@ -19485,3 +19485,23 @@
   test: tests/nba/test_nba_posted_score.py -k margin_at_change
   expected: kill
   note: The margin at a change of possession would follow the wrong posted score.
+
+- id: hockey-crosswalk-one-candidate
+  group: hockey-crosswalk
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_crosswalk.py
+  snippet: '                if a < b and found[b] == {a} and not groups.clash(a, b):'
+  mutant: '                if a < b and found[b] == {a}:'
+  test: tests/hockeytech/test_crosswalk.py -k "two_ids_in_one_season"
+  expected: kill
+  note: Two players of one league with one birth date and like names would become one person.
+
+- id: hockey-crosswalk-junior-ages
+  group: hockey-crosswalk
+  finding: ACC-2026-0264
+  file: sportsdataverse/hockeytech/_crosswalk.py
+  snippet: '    ids = ids.with_columns(born=pl.when(likely).then(pl.col("born")))'
+  mutant: '    ids = ids.with_columns(born=pl.col("born"))'
+  test: tests/hockeytech/test_crosswalk.py -k "junior_of_26"
+  expected: kill
+  note: A junior whose feed carries an NHL player's birth date would become that NHL player.
