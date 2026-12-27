@@ -716,7 +716,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `team_code` | String | Team abbreviation. |
 | `losses` | String | Losses. |
 | `regulation_wins` | String | Wins in regulation. |
-| `points` | Int64 | Total points (goals + assists). |
+| `points` | Int64 | Standings points earned by the team. |
 | `streak_wl` | String | Present but unpopulated in the sampled PWHL standings (empty string in every row); the name suggests a win/loss streak, but no value was observed to confirm a format. |
 | `goals_for` | String | Goals for. |
 | `goals_against` | String | Goals against. |
