@@ -27,6 +27,7 @@ from sportsdataverse.nba.nba_epv import (
     epv_team_games,
     load_epv_model,
 )
+from sportsdataverse.nba.nba_possessions import build_possessions
 from sportsdataverse.wnba import wnba_epv
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -66,7 +67,13 @@ def _plays() -> pl.DataFrame:
 
 
 def test_labels_sum_to_the_engine_points() -> None:
-    poss = _f("possessions")
+    # The published 2025 possessions give two of 1022500008's possessions a point each too many and too few: the feed
+    # lists a free throw after plays whose score already counts it (NM-0925). Its points come from the engine instead.
+    fixed = "1022500008"
+    rebuilt = build_possessions(_f("pbp").filter(pl.col("game_id") == fixed))
+    assert rebuilt.height == _f("possessions").filter(pl.col("game_id") == fixed).height
+    points = pl.coalesce("rebuilt", "points").alias("points")
+    poss = _f("possessions").join(rebuilt.select(*KEY, rebuilt="points"), on=KEY, how="left").with_columns(points)
     got = _states().filter(pl.col("step") == 0).select(*KEY, "remaining_points")
     j = got.join(poss.select(*KEY, "points"), on=KEY)
     assert j.height == poss.height and (j["remaining_points"] == j["points"]).all()

@@ -80,7 +80,7 @@ import polars as pl
 from sportsdataverse._common.game_impact import credit_free_throws_to_foul_lineup
 from sportsdataverse._common.shot_rim import is_rim, rim_distance_ft, shot_distance_ft
 from sportsdataverse.nba.nba_lineups import lineup_join_keys
-from sportsdataverse.nba.nba_possession_flags import TRANSITION_START_TYPES, add_possession_flags
+from sportsdataverse.nba.nba_possession_flags import TRANSITION_START_TYPES, _with_running_score, add_possession_flags
 from sportsdataverse.nba.nba_possession_rules import _pick_home_away, credit_defense_scoring
 
 if TYPE_CHECKING:
@@ -180,13 +180,6 @@ _PBP_COLS: Final[list[str]] = [
 _KEY: Final[list[str]] = ["game_id", "possession_number"]
 
 
-def _running(col: str) -> pl.Expr:
-    """A side's score after each event (the feed fills scoring rows only; a score never falls)."""
-    return (
-        pl.col(col).cast(pl.Int64, strict=False).cum_max().over("game_id").forward_fill().over("game_id").fill_null(0)
-    )
-
-
 def _scored_events(pbp: pl.DataFrame) -> pl.DataFrame:
     """The pbp in game order with each side's points on the event, the margin before it and the home team."""
     ev = (
@@ -200,7 +193,8 @@ def _scored_events(pbp: pl.DataFrame) -> pl.DataFrame:
             .alias("team_id"),
         )
         .sort("game_id", "order_index")
-        .with_columns(_running("score_home").alias("_h"), _running("score_away").alias("_a"))
+        .pipe(_with_running_score)
+        .rename({"_home": "_h", "_away": "_a"})
     )
     # the home team as the possession engine resolves it (the same rows, the same tie-break), so a
     # row filed under the wrong side or a tie cannot make the two disagree about who is home

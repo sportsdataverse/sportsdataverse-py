@@ -35,7 +35,7 @@ from sportsdataverse._common.situational_splits import (
     situational_team_games,
 )
 from sportsdataverse._common.team_strength import RIDGE_LAMBDA, possession_ridge_ratings
-from sportsdataverse.nba.nba_possession_flags import POSSESSION_FLAGS_SCHEMA, add_possession_flags
+from sportsdataverse.nba.nba_possession_flags import _PLAY_POINT_COLS, POSSESSION_FLAGS_SCHEMA, add_possession_flags
 from sportsdataverse.nba.nba_team_season_rates import _check_args, _regulation_periods, nba_possession_rate_rows
 
 if TYPE_CHECKING:
@@ -71,7 +71,8 @@ def nba_situation_rows(
         possessions: ``load_nba_stats_possessions`` / ``load_wnba_stats_possessions`` rows, every
             possession of each game (BB-D7 reads the previous possession and the starters).
         pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows of the same games (``game_id``,
-            ``order_index``, ``event_type``, ``seconds_remaining``, ``score_home``, ``score_away``).
+            ``order_index``, ``event_type``, ``seconds_remaining``, ``score_home``, ``score_away``;
+            ``location``, ``shot_value`` and ``sub_type`` keep wrong posted scores out of the margin).
         schedule: ``load_nba_stats_schedules`` / ``load_wnba_stats_schedules`` rows.
         league_id: ``"00"`` NBA or ``"10"`` WNBA.
         season_type: The schedule ``season_type`` to keep (as
@@ -101,9 +102,8 @@ def nba_situation_rows(
     poss = possessions.with_columns(pl.col("game_id").cast(pl.Utf8)).join(games, on="game_id", how="semi")
     if poss.height == 0:
         return pl.DataFrame(schema=_ROWS)
-    events = (
-        pbp.select(_PBP_COLUMNS).with_columns(pl.col("game_id").cast(pl.Utf8)).join(games, on="game_id", how="semi")
-    )
+    cols = [*_PBP_COLUMNS, *(c for c in _PLAY_POINT_COLS if c in pbp.columns)]
+    events = pbp.select(cols).with_columns(pl.col("game_id").cast(pl.Utf8)).join(games, on="game_id", how="semi")
     # a release that already carries BB-D7's flags is re-flagged: this version's window, never a clash
     flagged = add_possession_flags(poss.drop(*POSSESSION_FLAGS_SCHEMA, strict=False), events)
     extras = flagged.select(
