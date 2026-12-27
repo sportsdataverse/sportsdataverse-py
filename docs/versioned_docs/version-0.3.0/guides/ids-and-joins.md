@@ -146,8 +146,9 @@ game_id = int(event["id"])
 
 ### Soccer, cricket and golf ids changed in 0.3.0
 
-The ESPN soccer and cricket wrappers, and `espn_golf_leaderboard` and `espn_golf_scoreboard`, returned String ids
-through 0.2.0. From 0.3.0 they are `Int64` like the rest, so cast ids you stored with an older version before you join:
+Through 0.2.0 some ESPN wrappers returned String ids: soccer's `scoreboard`, `standings`, `summary`, `teams_site` and
+`team_roster`, cricket's `scoreboard`, `standings` and `summary`, and golf's `leaderboard` and `scoreboard`. From 0.3.0
+they are `Int64` like the rest, so cast ids you stored with an older version before you join:
 
 ```python
 import polars as pl

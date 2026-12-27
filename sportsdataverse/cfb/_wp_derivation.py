@@ -221,6 +221,23 @@ def _next_play(play_df: pl.DataFrame, suffix: str) -> _NextPlay:
         if {"period.number", "half"} <= set(play_df.columns)
         else pl.lit(True)
     )
+    # A completed pass or rush followed by a touchdown in the same drive
+    # and the same repaired round still hands off to it (401525529).
+    # A flag before a field goal is insufficient evidence (401404157).
+    if {"period", "period.number", "drive.id", "scoringPlay"} <= set(play_df.columns):
+        period = pl.col("period")
+        same_drive_score = (
+            (pl.col("period.number") >= 5)
+            & (pl.col("period.number") < period)
+            & (pl.col("period.number").shift(-1) == period)
+            & (period.shift(-1) == period)
+            & (pl.col("drive.id") == pl.col("drive.id").shift(-1))
+            & (team == team.shift(-1))
+            & t.is_in(["Rush", "Pass Reception"])
+            & t.shift(-1).str.contains("Touchdown")
+            & pl.col("scoringPlay").shift(-1)
+        )
+        lead_same_stretch = lead_same_stretch | same_drive_score.fill_null(False)
     # and the next real row has a board of its own: _next back-fills nulls, so without this a row
     # before a board-less row would borrow a later row's board but restate it for the next row's team
     lead_has_board = _next(pl.col(wb).is_not_null(), t == "Timeout")
@@ -390,6 +407,16 @@ def _after_snap(
         # left unknown on purpose: not borrowed from a later row past the null boards
         .when(pl.lit(wp_after_raw).is_nan())
         .then(None)
+        # A penalty assessed on the kickoff may carry a distinct touchback board
+        # before enforcement (401762792). Hand the score to that board first so
+        # the yardage is counted only on the penalty. Skip timeouts as above.
+        .when(
+            kickoff.after_try
+            & _next(pl.col("type.text") == "Penalty", pl.col("type.text") == "Timeout")
+            & lead_has_board
+            & lead_team.is_not_null()
+        )
+        .then(pl.when(team == lead_team).then(pl.col(lwb)).otherwise(1 - pl.col(lwb)))
         .when(kickoff.after_try)
         .then(kickoff.board)
         # the play that ends a half borrows the next real play's wp_before, past a Timeout

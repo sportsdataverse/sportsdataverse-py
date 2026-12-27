@@ -796,7 +796,7 @@ code has to change and which numbers move on their own.
 - **Validation:** Rehearse independent PRs offline and check main job provenance by run and attempt. (#2068)
 - **Validation:** the weekly `validation-cron` grades `espn_cfb_pbp` against ESPN's team and player box
   (`boxscore_parity`, `boxscore_parity_player`) and opens the drift issue below a floor or when a dataset was
-  not validated; `tools.validation.cli run --checks` picks checks (unknown names exit 2). ACC-2026-0290 (#1676)
+  not validated; `tools.validation.cli run --checks` picks checks (unknown names exit 2). (#1676)
 - **Validation:** the weekly raw capture check covers the NCAA basketball and football raw repos and errors when a
   scraper misses a day of games: ESPN's schedules say which games were played. (#2117)
 - **Validation:** the weekly raw-capture checks cover the NBA and WNBA stats repos. (#2106)
@@ -819,7 +819,7 @@ code has to change and which numbers move on their own.
   `max_station_km`. `KLRY` was once in Denver and is now in Missouri. (#1882)
 - **Venues:** the maintainers' game weather builder covers outdoor MLB games from 2010 and outdoor NHL games from 2011,
   with the roof as it was that night. No file is published yet. (#2028)
-- **WNBA current impact:** `wnba_current_impact` runs the BB-D39 filter at SDs fit on WNBA 2007-2013 over a
+- **WNBA current impact:** `wnba_current_impact` runs the NBA filter at SDs fit on WNBA 2007-2013 over a
   WNBA-only box prior; `fit_box_prior_v2.py` and `fit_current_impact.py` take `--league`. Gate on 2014-2026:
   +7.77 bp of 28-day forward error over the season-to-date rating, 13 of 13 seasons. (#1650)
 - **WNBA per-stat ratings (off by default):** `WNBA_STAT_MEMORY`, `WNBA_STAT_MEMORY_PARAMS` and
@@ -903,8 +903,8 @@ code has to change and which numbers move on their own.
 - **CFB:** Separate play clock, possession and field-position features. Compare scoring and stored NCAA IDs
   on captured games, and record replay input digests. (#1830)
 - **CFB:** Separate possession and timeout flags from the play processor. (#1757)
-- **CFB:** the curve is fitted on 2022-2025. It is 3.6 points too high on short third downs in 2004-2013, 1.4 in
-  2014-2021, and 1.2 on long ones in 2026 so far, so compare teams within a season. (#1681)
+- **CFB:** the third-down curve is fitted on 2022-2025. It is 3.6 points too high on short third downs in 2004-2013, 1.4
+  in 2014-2021, and 1.2 on long ones in 2026 so far, so compare teams within a season. (#1681)
 - **Checks:** Verify WBB exports, scheduled mutations, box denominators and locked Pillow wheels. (#1975)
 - **CI:** Expand focused tests, installed-wheel checks, compatibility reports and mutation accounting.
   Add read-only tools for checking main, worktrees and staged NBA releases. (#1833)
@@ -1094,8 +1094,8 @@ code has to change and which numbers move on their own.
 - **NHL:** the RAPM, WAR, special teams, unit rating and goalie GSAx functions and `nhl_shot_value` score shots with
   `nhl_shot_quality` by default. `xg_model="v1"` keeps `nhl_xg`; a `model_dir` with only its files needs it too. The
   PWHL doesn't change. (#2070)
-- **NHL:** with `xg_scored=True` those functions read the model from the plays: `nhl_shot_quality` when they have
-  `x_on_goal`, else `nhl_xg`, as in the published plays. `xg_model=` overrides that. (#2070)
+- **NHL:** with `xg_scored=True` the player and team value functions read the model from the plays: `nhl_shot_quality`
+  when they have `x_on_goal`, else `nhl_xg`, as in the published plays. `xg_model=` overrides that. (#2070)
 - **Odds** Replace wildcard imports while preserving package and top-level exports. (#1697)
 - **Paper Index (cfb):** `WEIGHTS["cfb"]` and `LEAGUE_PTS_PER_OPP["cfb"]` are Game on Paper's 2026-12-14 refit on
   the rev 23 `espn_cfb_pbp` (holdout 2024-2025, 1,902 games, Brier 0.0668). The cfb oracle, the parity fixture, the
@@ -1279,7 +1279,7 @@ code has to change and which numbers move on their own.
 - **CFB box score:** the team box's `penalties` / `penalty_yards` and the situational penalties count the enforced foul
   of a play that declines or offsets another, as ESPN's box does (2026 counts equal to ESPN's: 78% -> 83%). The
   situational ones need `text` and `penalty_offset`. (#1676)
-- **CFB docs:** team-summaries descriptions follow cfb-data's ACC-2026-0340 fixes: `_rank` ties take the best
+- **CFB docs:** team-summaries descriptions follow the data build's fixes: `_rank` ties take the best
   place (1, 2, 2, 4); `pts_per_drive` / `pts_per_opp` score a drive from its plays where ESPN's label misleads. (#1676)
 - **CFB NCAA cfbfastR frame:** `to_cfbfastr` puts printed overtime snaps in periods 5, 6, ... at 0:00 and walks their
   score to the final without rebuilding those drives (2014 pages), keeps every kickoff on the receiving team, and
@@ -1533,6 +1533,13 @@ code has to change and which numbers move on their own.
 - **College football:** `parse_cfb_ncaa_pbp()` names both tacklers where a stats.ncaa.org page runs their
   names together ("Kelvin UmePete Balthrop", "GOFF, TraDariuADAMS, Blake"). Of the plays of 2013 to 2026,
   about 5,500 gain a name and 1,900 lose a wrongly cut one. (#2119)
+- **College football:** Correct the opening overtime possession, late-filed second-overtime scores,
+  automatic timeouts and kick penalties. Keep recovery credit separate from penalties and repeated
+  pass descriptions, and retain compound surnames on fumbles. (#2166)
+- **College football:** Keep optional ESPN media IDs and team participant fields nullable across seasons,
+  and charge team timeouts when a recorded snap shows the automatic break has already passed. (#2166)
+- **College football:** Pass a complete NCAA game as `ncaa_plays` to `CFBPlayProcess` to fill missing
+  tackles when the play and the defenders match uniquely. Existing ESPN credit stays in place. (#2166)
 - **Croatia:** the Genius docs list the Premijer liga's `comp_id` for each season from 2016-17 (2017-18 is not on the
   site); 49946 is the second tier's 2026-27 id. (#1936)
 - **Current impact:** a player carried from an earlier season who has not played yet this season now reports
@@ -1640,8 +1647,8 @@ code has to change and which numbers move on their own.
 - **Fox:** `fox_nba_odds`, `fox_wnba_odds`, `fox_mbb_odds`, `fox_wbb_odds` and `fox_nhl_odds` return the six-pack
   (spread or puck line, to-win, total) again. The parser now reads Fox's `sectionList` `six-pack` module as well as the
   top-level `sixPack` key. (#1676)
-- **Fox:** those five, `fox_nfl_odds` and `fox_mlb_odds` return a zero-row frame with the documented columns for a game
-  with no line. (#1676)
+- **Fox:** the basketball and hockey `fox_*_odds` functions, `fox_nfl_odds` and `fox_mlb_odds` return a zero-row frame
+  with the documented columns for a game with no line. (#1676)
 - **Game locations:** six games get a location: two San Francisco bowls, Webber International's 2008 and 2009 games in
   Lake Wales, FL, and the NHL's 2011 and 2019 Heritage Classics. Saint Peter's 2003 to 2005 home games keep their own
   stadium, in Jersey City. (#1990)
@@ -1887,8 +1894,8 @@ code has to change and which numbers move on their own.
   season from 2013 to 2018. (#1863)
 - **NBA, WNBA:** `reb` in `basketball_team_games` is offensive plus defensive rebounds, the same in every season.
   (#1786)
-- **NBA, WNBA:** the same repair no longer halves a right total in other seasons, where a team's player and team
-  turnovers are equal (13 NBA and 6 WNBA team-games). (#1786)
+- **NBA, WNBA:** the repair of doubled team turnovers no longer halves a right total in other seasons, where a team's
+  player and team turnovers are equal (13 NBA and 6 WNBA team-games). (#1786)
 - **NBA/WNBA tracking value:** `nba_tracking_shot_diet_value()` (and the WNBA wrapper) joins catch-&-shoot
   and pull-up on season, player and team ids, so a player stats.nba spells two ways ("Bobby Portis" /
   "Bobby Portis Jr.") is one row with a `shot_diet_delta`, not two half-null rows. (#1658)
@@ -2078,6 +2085,8 @@ code has to change and which numbers move on their own.
 - **NFL:** compute WPA from the next live play's win probability, including after scores and across timeouts.
   Keep the model end when a kickoff follows an omitted score or inconsistent board. Resolve completed
   games from the final score on the last live play, even when a summary or timeout follows. (#1684)
+- **NFL:** ESPN's short text for a return touchdown no longer names the returner as the kicker or punter, and its punt
+  gets a length (64 of 68 match nflverse). (#1676)
 - **NFL:** Four 2012 drive openers start at the offense's 20. The overturned 2013 Schaub completion to
   Andre Johnson counts for 21 yards even though ESPN cuts the replay ruling short. (#2165)
 - **NFL:** hold early points until their scoring play when the scores reconcile with the final.
@@ -2100,8 +2109,6 @@ code has to change and which numbers move on their own.
   returns, 2005-2026) or is written out in full (143 returns, 2009-2013). (#1969)
 - **NFL:** Scoring plays from 2014 on use the snap clock from ESPN's play text or the optional
   `NFLPlayProcess(snap_clocks={play_id: (qtr, "MM:SS")})` feed. The raw display clock stays available. (#2165)
-- **NFL:** that text no longer names the returner as the kicker or punter, and its punt gets a length (64 of 68
-  match nflverse). (#1676)
 - **NFL:** the 2005-2008 play texts' code for Jacksonville, "JAC", is read as JAX, so its penalties and fumble
   recoveries go to the right team. Over its 58 games, the team box's penalties and yards match ESPN's for 107 of 116
   teams; 30 did. Series numbers and results, first downs by penalty, turnovers and rushing yards move too. (#1677)
@@ -2204,12 +2211,13 @@ code has to change and which numbers move on their own.
 - **PWHL, AHL, OHL, WHL, QMJHL and the other HockeyTech leagues:** `clock` was a minute low on a whole minute (3:00
   played read 16:00, now 17:00) and -1:00 at a period's end, and `sec_from_start` restarted at the third overtime and
   on overtime goals. Overtime goals now have the players on the ice too. (#1929)
-- **PWHL:** `fit_pwhl_coord_xg` is clearly better for it: on 2025-26, unseen, AUC goes from 0.717 to 0.746. (#1929)
+- **PWHL:** `fit_pwhl_coord_xg` is clearly better with skaters counted from the penalties: on 2025-26, unseen, AUC goes
+  from 0.717 to 0.746. (#1929)
 - **PWHL:** `pwhl_player_props()` takes the caller's own `load_skater_boxscores` and `team_ratings`; passing either
   raised a `TypeError`. (#1951)
-- **PWHL:** `pwhl_team_game_xg_rates` picks its even-strength shots by that count, so the team rates, ratings and game
-  predictions built on them move: 80% of shots are kept, not 73%, and those with an extra attacker on no longer are.
-  (#1929)
+- **PWHL:** `pwhl_team_game_xg_rates` picks its even-strength shots by the skaters on the ice, so the team rates,
+  ratings and game predictions built on them move: 80% of shots are kept, not 73%, and those with an extra attacker on
+  no longer are. (#1929)
 - **PWHL:** the impact functions credit a blocked shot to the team that took it and label autumn games with the
   season they open. Attempts, zone starts and season groups had both wrong. (#1911)
 - **PWHL:** the impact functions no longer give ice time to shifts the league never closed, unless the play-by-play

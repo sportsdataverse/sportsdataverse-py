@@ -78,7 +78,8 @@ Oracle per column
     The decomposition identity: the three pieces sum to ``yds_rushed``. Green (C-H1's CFB twin).
 ``period``
     The feed's chronology: never decreases along the emitted rows. XFAIL C-M18 on 401628439 only (the
-    period label is wrong; ``errors.PlayOrderWarning`` names it).
+    period label is wrong; ``errors.PlayOrderWarning`` names it). For 401525529, check the actual
+    possession order and independently match every original period label to its play.
 ``game_play_number``, ``lag_half``
     Recomputed after the final sort: ``game_play_number`` strictly increases along the rows and
     ``lag_half`` is the previous row's ``half`` (null on row 1). Green (C-L1, fixed in 3.4(b2)).
@@ -149,7 +150,7 @@ RUSH_YARDS_ABS_TOL = 1e-9
 #: supp-002's bound (addendum W-M6): the fixed EPA within 0.1 of the next-snap value
 SUPP_002_EPA_ABS_TOL = 0.1
 #: committed row count of tests/cfb/schema_allowlist.yaml: it may only go down
-SCHEMA_ALLOWLIST_MAX_ROWS = 17  # task 5.2 removed the 24 vs_nfl id rows
+SCHEMA_ALLOWLIST_MAX_ROWS = 15  # mediaId and teamParticipants now have stable types
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
 # tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it.
@@ -458,18 +459,18 @@ def test_first_half_kickoff_team_received_the_second_half_kickoff(game_id):
 
 
 def test_the_second_half_oracle_covers_the_fallback_captures():
-    """Guard the guard: 124 captures checked, 36 of them without an opening kickoff in period 1."""
-    assert len(_RECEIVER_DEFINED) == 124
+    """Guard the guard: 130 captures checked, 36 of them without an opening kickoff in period 1."""
+    assert len(_RECEIVER_DEFINED) == 130
     fallback = [FEEDS[g] for g in _RECEIVER_DEFINED if g not in _KICKOFF_DEFINED]
     assert len(fallback) == 36
     assert {f.second_half_receiver == f.home_id for f in fallback} == {True, False}
 
 
 def test_the_kickoff_oracle_covers_the_captures_it_should():
-    """Guard the guard: the feed names the opening kicker on 90 of the 133 captures, 44 of them home."""
+    """Guard the guard: the feed names the opening kicker on 96 of the 139 captures, 47 of them home."""
     kicked = [FEEDS[g] for g in _KICKOFF_DEFINED]
-    assert len(kicked) == 90
-    assert sum(1 for f in kicked if f.opening_kicker == f.home_id) == 44
+    assert len(kicked) == 96
+    assert sum(1 for f in kicked if f.opening_kicker == f.home_id) == 47
     # 400547866 (Kansas @ West Virginia, 2014): the away team kicks, the home team receives
     assert FEEDS[400547866].opening_kicker == 2305
     # 400559176 (West Alabama @ Jacksonville State, 2014): ESPN files the kickoff under the receiver,
@@ -969,8 +970,18 @@ def test_period_never_decreases_along_the_rows(game_id):
     test_period_monotonic_or_the_step_back_warns implies it (its exact-pair assert); this one keeps the
     provider defect visible as an open xfail.
     """
-    steps_back = _period_steps_back(_frame(game_id))
-    assert steps_back == [], f"period decreases at rows {steps_back}"
+    frame = _frame(game_id)
+    if game_id == 401525529:
+        # Miami's TD is the only snap ESPN calls period 6. Restoring it before
+        # Clemson's reply requires keeping the original labels out of order.
+        drives = _load(PATHS[game_id])["drives"]["previous"]
+        raw = {int(p["id"]): p["period"]["number"] for d in drives for p in d["plays"]}
+        assert frame["period.number"].to_list() == [raw[i] for i in frame["id"].to_list()]
+        assert frame["period"].is_sorted()
+        assert frame.filter(pl.col("period") == 6)["period.number"].to_list() == [5] * 5 + [6] + [5] * 3
+    else:
+        steps_back = _period_steps_back(frame)
+        assert steps_back == [], f"period decreases at rows {steps_back}"
 
 
 def _period_steps_back(df: pl.DataFrame) -> list[int]:
@@ -998,7 +1009,10 @@ def test_period_follows_the_possession_order(game_id):
 
 
 #: the (before, after) play ids PlayOrderWarning names where a capture's period label steps back
-_M18_WARNED = {401628439: (401628439104999901, 401628439106260230)}
+_M18_WARNED = {
+    401628439: (401628439104999901, 401628439106260230),
+    401525529: (401525529105262301, 401525529105000012),
+}
 
 
 @pytest.mark.parametrize("game_id", _params(CAPTURES))

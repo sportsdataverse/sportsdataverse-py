@@ -560,10 +560,14 @@ def test_a_second_overtime_filed_as_the_first_is_valued_as_the_second_and_its_ti
     assert first_snap["type.text"] == "Pass Reception" and first_snap["start.pos_team.id"] == 58
     for n in (199, 200, 201):
         r = rows[n]
-        assert r["type.text"] == "Timeout" and r["start.pos_team.id"] == 23 and r["period"] == 5
-        assert abs(r["wp_before"] - (1 - first_snap["wp_before"])) < 1e-6 and r["wpa"] == 0
+        assert r["type.text"] == "Timeout" and r["start.team.id"] == 23 and r["period"] == 5
+        assert r["start.pos_team.id"] == r["end.pos_team.id"] == first_snap["start.pos_team.id"]
+        assert r["start.def_pos_team.id"] == r["end.def_pos_team.id"] == 23
+        for suffix in ("", "_naive"):
+            assert abs(r["wp_before" + suffix] - first_snap["wp_before" + suffix]) < 1e-6
+            assert r["wpa" + suffix] == 0
     # the horn: the last regulation play hands its board to the first snap with no spike between
-    assert abs(rows[197]["wp_after"] - rows[199]["wp_before"]) < 1e-6
+    assert abs(rows[197]["home_wp_after"] - rows[199]["home_wp_before"]) < 1e-6
     # San José State's fourth down at the 2 in that possession gets a board: it had none as an impossible
     # state, and read FG 0.977 / go 0.765 before that
     fourth = rows[220]

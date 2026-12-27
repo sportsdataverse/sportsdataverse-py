@@ -1,0 +1,12 @@
+id_play,text,type.text,expected
+400548408104849906,"Adam Lutz punt for 34 yds , Isaiah Lewis returns for no gain to the AppSt 28 Isaiah Lewis fumbled, recovered by AppSt Isaiah Lewis",Punt,Isaiah Lewis
+400548376103998001,"Justin Worley sacked by Jalen Tabor for a loss of 13 yards to the Tenn 30 Justin Worley fumbled, recovered by Fla Jalen Tabor , return for 0 yards",Fumble Recovery (Opponent),Fla Jalen Tabor
+400548055103869901,"Greg Howell run for a loss of 2 yards to the FlAtl 19 Greg Howell fumbled, forced by Jermaine Holmes, recovered by FlAtl Greg Howell",Fumble Recovery (Own),Greg Howell
+400876092101874101,"Matthew Dayes run for 3 yds to the Vandy 20 Matthew Dayes fumbled, forced by Arnold Tarpley, recovered by Vandy Arnold Tarpley",Fumble Recovery (Opponent),Arnold Tarpley
+400945251102944603,"Khaleel Jenkins run for a loss of 2 yards to the SJSt 2 Khaleel Jenkins fumbled, forced by Owen Roberts, recovered by SJSt Owen Roberts  SAN JOSÉ ST Penalty, unsportsmanlike conduct (Frank Ginda) to the SJSt 2",Fumble Recovery (Opponent),Owen Roberts
+401098253103874304,"Joseph Charlton punt for 40 yds , Jeremiah Knight returns for no gain to the Akron 18 Jeremiah Knight fumbled, recovered by Akron Jeremiah Knight",Punt,Jeremiah Knight
+401112512102959808,"Micale Cunningham run for a loss of 6 yards to the NCSt 49 Micale Cunningham fumbled, recovered by Lvile Micale Cunningham",Fumble Recovery (Own),Lvile Micale Cunningham
+401112120104924801,"Jalen Hurts run for 32 yds to the TCU 7 Jalen Hurts fumbled, forced by Nook Bradford, recovered by TCU Nook Bradford",Fumble Recovery (Opponent),Nook Bradford
+401411101101914201,"DJ Uiagalelei run for 5 yds to the GTech 17 DJ Uiagalelei fumbled, forced by Ayinde Eley, recovered by GTech Ayinde Eley",Fumble Recovery (Opponent),Ayinde Eley
+401520372102975107,"Diego Pavia pass complete to Chris Bellamy for 12 yds Chris Bellamy fumbled, recovered by NMSU Chris Bellamy PAVIA, Diego pass short up the middle complete for 12 yards to BELLAMY, Chris caught at the NMS21, BELLAMY, Chris fumbled at NMS30 forced by FRANCIS, Drew, recovered by NMS BELLAMY, Chris at the NMS30, returned 0 yards to the NMS30, End of Play.",Fumble Recovery (Own),Chris Bellamy
+401524060103887405,"DJ Uiagalelei pass complete to Anthony Gould for no gain Anthony Gould fumbled, recovered by ORST UIAGALELEI, DJ pass to the right complete for 0 yards to GOULD, Anthony caught at the OSU40, GOULD, Anthony fumbled at OSU43 forced by JACKSON, Elijah out of bounds to the OSU41.",Fumble Recovery (Own),
