@@ -954,7 +954,9 @@ def rating_shift_sd(
     scale = pp.rating_sd if rating_sd is None else rating_sd
     w = pp.weight if weight is None else weight
     cap = np.sqrt(0.375) * c.margin_sd / c.em_scale
-    return np.minimum(scale / np.sqrt(np.maximum(np.asarray(games, dtype=np.float64) + w, 1.0)), cap)
+    exposure = np.maximum(np.asarray(games, dtype=np.float64) + w, 1.0)
+    shifts: np.ndarray[tuple[int, ...], np.dtype[np.float64]] = np.minimum(scale / np.sqrt(exposure), cap)
+    return shifts
 
 
 def game_noise_sd(tau_home: np.ndarray, tau_away: np.ndarray, league: str) -> np.ndarray:
@@ -966,7 +968,8 @@ def game_noise_sd(tau_home: np.ndarray, tau_away: np.ndarray, league: str) -> np
     """
     c = get_constants(league)
     var = c.margin_sd**2 - c.em_scale**2 * (tau_home**2 + tau_away**2)
-    return np.sqrt(np.maximum(var, 0.25 * c.margin_sd**2))
+    noise: np.ndarray = np.sqrt(np.maximum(var, 0.25 * c.margin_sd**2))
+    return noise
 
 
 def _selection_score(base: np.ndarray, t: dict[str, np.ndarray], seen: np.ndarray | None) -> np.ndarray:
@@ -974,7 +977,7 @@ def _selection_score(base: np.ndarray, t: dict[str, np.ndarray], seen: np.ndarra
     from sportsdataverse.mbb.mbb_bracketology import _RESUME_WEIGHTS as w
 
     pop = t["pop"]
-    score = base[None, :] + w["wab"] * _zscore(t["wab"], pop) + w["quad1_w"] * _zscore(t["q1"], pop)
+    score: np.ndarray = base[None, :] + w["wab"] * _zscore(t["wab"], pop) + w["quad1_w"] * _zscore(t["q1"], pop)
     if seen is not None:  # the AdjEM the committee sees has moved toward the shifted rating
         score = score + w["adj_em_z"] * (_zscore(seen, pop) - t["em_z"][None, :])
     return score
@@ -1147,7 +1150,8 @@ def _conference_tournament(
     holder = np.where(t["eligible"][champ] | (runner_up < 0), champ, runner_up)
     elig = t["eligible"][ranked]  # both finalists barred: the top-seeded eligible team takes it
     top = np.where(elig.any(axis=1), ranked[np.arange(b), np.argmax(elig, axis=1)], -1)
-    return np.where(t["eligible"][holder], holder, top)
+    qualifier: np.ndarray[tuple[int, ...], np.dtype[np.integer]] = np.where(t["eligible"][holder], holder, top)
+    return qualifier
 
 
 def _conference_bids(
@@ -1190,7 +1194,9 @@ def _zscore(x: np.ndarray, pop: np.ndarray) -> np.ndarray:
     if pop.sum() < 2:
         pop = np.ones(x.shape[-1], dtype=bool)
     sd = x[..., pop].std(axis=-1, ddof=1, keepdims=True)
-    return (x - x[..., pop].mean(axis=-1, keepdims=True)) / (sd + 1e-9)
+    centered = x - x[..., pop].mean(axis=-1, keepdims=True)
+    standardized: np.ndarray = centered / (sd + 1e-9)
+    return standardized
 
 
 def _selection_population(res: pl.DataFrame, d1_left: np.ndarray) -> np.ndarray:
@@ -1199,7 +1205,9 @@ def _selection_population(res: pl.DataFrame, d1_left: np.ndarray) -> np.ndarray:
     With nothing left to play it is exactly bracketology's population."""
     known = pl.all_horizontal(pl.col(c).is_not_null() for c in ("adj_em_z", "sos", "wab", "quad1_w"))
     eligible = res.get_column("eligible").fill_null(False).to_numpy()
-    return eligible & (res.select(known).to_series().to_numpy() | (d1_left > 0))
+    has_resume = res.select(known).to_series().to_numpy()
+    population: np.ndarray[tuple[int, ...], np.dtype[np.bool_]] = eligible & (has_resume | (d1_left > 0))
+    return population
 
 
 def _sim_table(res: pl.DataFrame, acc: dict[str, np.ndarray], seed_counts: np.ndarray, n_sims: int) -> pl.DataFrame:
