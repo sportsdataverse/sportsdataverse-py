@@ -2665,7 +2665,7 @@ def load_mlb_park_dimensions(return_as_pandas: bool = False):
         |notes           |String  |
 
     Note:
-        One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (such as Camden Yards, Kauffman Stadium, Petco Park, T-Mobile Park, Comerica Park and Citizens Bank Park) are applied and described in notes, which is null on uncorrected rows.
+        One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (such as Camden Yards, Kauffman Stadium, Petco Park, T-Mobile Park, Comerica Park and Citizens Bank Park), and lidar readings of which way Target Field and Truist Park face and of where Sutter Health Park is, are applied and described in notes, which is null on uncorrected rows.
 
     Example:
         Quick start::
@@ -2716,7 +2716,7 @@ def load_mlb_park_outlines(return_as_pandas: bool = False):
         |azimuth_deg    |Float64 |
 
     Note:
-        One season-less file: the shape of the outfield wall in fair territory at 21 MLB parks, one row per half degree from the left-field line (-45) to the right-field line (45), measured in USGS 3DEP airborne lidar (public domain). An outline holds for the seasons valid_from to valid_to; a park whose wall moved can have two (Camden Yards, Oracle Park), and parks or seasons with no usable survey are absent. To pick one, filter venue_id and valid_from <= season <= valid_to. Good to about 3 ft; no wall heights, no foul territory. x_ft and y_ft are feet from home plate, y toward second base, ready to draw under a spray chart. venue_id joins load_mlb_park_dimensions and load_mlb_schedule.
+        One season-less file: the shape of the outfield wall in fair territory at 21 MLB parks, one row per half degree from the left-field line (-45) to the right-field line (45), measured in USGS 3DEP airborne lidar (public domain). An outline is one survey, and holds for the seasons around it in which the park's posted distances did not change, valid_from to valid_to; a park whose wall moved can have two (Camden Yards, Oracle Park), and parks or seasons with no usable survey are absent. To pick one, filter venue_id and valid_from <= season <= valid_to. Good to about 3 ft; no wall heights, no foul territory. x_ft and y_ft are feet from home plate, y toward second base, ready to draw under a spray chart. venue_id joins load_mlb_park_dimensions and load_mlb_schedule.
 
     Example:
         Quick start::

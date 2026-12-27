@@ -50608,7 +50608,8 @@ load_mlb_park_dimensions:
   turf_type: 'Playing surface: "Grass" or "Artificial Turf".'
   roof_type: 'Roof: "Open", "Retractable" or "Dome".'
   azimuth_deg: 'MLB''s azimuthAngle: degrees clockwise from north of the line from home plate to center field (Fenway Park
-    45, Progressive Field 0).'
+    45, Progressive Field 0). Target Field and Truist Park are measured from USGS lidar instead, since MLB''s values for
+    them are wrong (see notes).'
   elevation_ft: Elevation of the venue in feet above sea level.
   latitude: Latitude of the venue in decimal degrees.
   longitude: Longitude of the venue in decimal degrees.
@@ -50617,7 +50618,8 @@ load_mlb_park_dimensions:
 load_mlb_park_outlines:
   league: League code of the table ("mlb").
   venue_id: MLB Stats API venue id (venue.id in MLB game feeds and schedules); joins load_mlb_park_dimensions.
-  valid_from: First season the outline holds for.
+  valid_from: First season the outline holds for, the first of the run of seasons around the survey in which the park's
+    posted distances stayed the same.
   valid_to: Last season the outline holds for; it grows each year while the park's posted distances stay the same.
   bearing_deg: Degrees from the line through home plate and second base, -45 (left-field line) to 45 (right-field line),
     every half degree.
