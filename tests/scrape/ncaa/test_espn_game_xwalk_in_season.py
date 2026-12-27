@@ -367,6 +367,16 @@ _TYPO, _NEXT_DAY = ("E1", 24, "10", "20", 70, 61), ("E2", 25, "10", "30", 70, 60
     ids=["typo", "rematch", "taken", "two-fit"],
 )
 def test_a_final_does_not_take_or_guess_another_game(contests, games, tiers, want):
+    assert _after_finals(contests, games, tiers) == want
+
+
+@pytest.mark.parametrize("method", [m for m in xwalk.MATCH_METHODS if m != "score"])
+def test_only_a_match_on_one_team_moves_to_another_opponent(method):
+    want = "E2" if method == "single_team" else "E1"
+    assert _after_finals([_C1], [_TYPO, _NEXT_DAY], {"c1": "E1"}, method) == {"c1": want}
+
+
+def _after_finals(contests, games, tiers, method="exact"):
     from datetime import date
 
     def side(rows, key):
@@ -374,9 +384,9 @@ def test_a_final_does_not_take_or_guess_another_game(contests, games, tiers, wan
         return pl.DataFrame([(i, date(2026, 11, day), *rest) for i, day, *rest in rows], schema=schema, orient="row")
 
     result = pl.DataFrame(
-        [(c, e, "exact" if e else None) for c, e in tiers.items()],
+        [(c, e, method if e else None) for c, e in tiers.items()],
         schema={"contest_id": pl.Utf8, "espn_game_id": pl.Utf8, "match_method": pl.Utf8},
         orient="row",
     )
     out = xwalk._match_finals(side(contests, "contest_id"), side(games, "espn_game_id"), result)
-    assert dict(out.select("contest_id", "espn_game_id").iter_rows()) == want
+    return dict(out.select("contest_id", "espn_game_id").iter_rows())
