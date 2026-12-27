@@ -17264,8 +17264,8 @@
   group: nfl-refiled-plays
   finding: lane-B-nfl-filed-twice
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'if getattr(self, "source", "espn") == "espn":'
-  mutant: 'if True:'
+  snippet: 'if getattr(self, "source", "espn") == "espn":  # another feed'
+  mutant: 'if True:  # another feed'
   test: tests/nfl/test_nfl_games_filed_twice.py
   expected: kill
   note: >-
@@ -17810,7 +17810,7 @@
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'pl.when(whole | threw)'
+  snippet: 'pl.when(whole | threw | caught)'
   mutant: 'pl.when(whole)'
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "overturned"
   expected: kill

@@ -106463,12 +106463,12 @@ load_nfl_espn_pbp:
   nflverse_game_id: nflverse game_id (YYYY_WW_AWAY_HOME) built from the ESPN header -- nflverse's week count and team abbreviations
     for the season; null for a game between non-NFL sides (the Pro Bowl).
   homeTeamSpread: ESPN's home-team Spread for the game, stamped on every play.
-  clock.minutes: Minutes remaining on the game clock at the play.
-  clock.seconds: Seconds component of the game clock at the play.
+  clock.minutes: Minutes on the game clock at the play. On a scoring play from 2014 on, at the snap where it is known; clock.displayValue keeps the end-of-play clock ESPN stamps.
+  clock.seconds: Seconds part of the game clock at the play, read the same way as clock.minutes.
   half: Half of the game -- 1 for periods 1-2, 2 for period 3 onward (overtime included).
   lag_half: Value of half on the previous play, used for sequence-aware derivations.
   lead_half: Value of half on the next play, used for sequence-aware derivations.
-  start.TimeSecsRem: Seconds remaining in the half when the play started; tops out at 1800.
+  start.TimeSecsRem: Seconds remaining in the half when the play started; tops out at 1800. A scoring play from 2014 on whose snap clock is not known keeps ESPN's end-of-play clock.
   start.adj_TimeSecsRem: 'Seconds left in the game when the play starts, worked out by the parser.'
   orig_play_type: ESPN's play type (type.text) as the feed sent it, before the processor re-classifies plays (only a mistyped
     two-minute warning is relabelled first).
