@@ -34,9 +34,10 @@ import warnings
 from collections.abc import Callable, Mapping, Sequence
 from datetime import date, datetime, timedelta, timezone
 from functools import partial
-from typing import Any
+from typing import Any, Literal, overload
 from zoneinfo import ZoneInfo
 
+import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _get, _pandas_ids
@@ -332,7 +333,27 @@ def _slugs(leagues: str | Sequence[str]) -> list[str]:
     return [leagues] if isinstance(leagues, str) else list(leagues)
 
 
-def _frame(frames: Sequence[pl.DataFrame], schema: Mapping[str, Any], return_as_pandas: bool) -> Any:
+@overload
+def _frame(
+    frames: Sequence[pl.DataFrame], schema: Mapping[str, Any], return_as_pandas: Literal[False]
+) -> pl.DataFrame: ...
+
+
+@overload
+def _frame(
+    frames: Sequence[pl.DataFrame], schema: Mapping[str, Any], return_as_pandas: Literal[True]
+) -> pd.DataFrame: ...
+
+
+@overload
+def _frame(
+    frames: Sequence[pl.DataFrame], schema: Mapping[str, Any], return_as_pandas: bool
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def _frame(
+    frames: Sequence[pl.DataFrame], schema: Mapping[str, Any], return_as_pandas: bool
+) -> pl.DataFrame | pd.DataFrame:
     df = pl.concat(frames, how="vertical") if frames else pl.DataFrame(schema=dict(schema))
     return _pandas_ids(df) if return_as_pandas else df
 
@@ -380,13 +401,43 @@ def _team_tag(team: Mapping[str, Any], description: str | None) -> str:
     return f"desc:{description or ''}"
 
 
+@overload
+def parse_transactions_snapshot(
+    payload: Mapping[str, Any] | None,
+    *,
+    league: str,
+    as_of_date: date | None = None,
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def parse_transactions_snapshot(
+    payload: Mapping[str, Any] | None,
+    *,
+    league: str,
+    as_of_date: date | None = None,
+    return_as_pandas: Literal[True],
+) -> pd.DataFrame: ...
+
+
+@overload
+def parse_transactions_snapshot(
+    payload: Mapping[str, Any] | None,
+    *,
+    league: str,
+    as_of_date: date | None = None,
+    return_as_pandas: bool,
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def parse_transactions_snapshot(
     payload: Mapping[str, Any] | None,
     *,
     league: str,
     as_of_date: date | None = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """Flatten one league ``transactions`` payload to one row per transaction.
 
     Args:
@@ -559,6 +610,42 @@ def _transaction_pages(
     )
 
 
+@overload
+def espn_transactions_snapshot(
+    leagues: str | Sequence[str] = ESPN_TRANSACTION_LEAGUES,
+    *,
+    as_of_date: date | None = None,
+    since_date: date | None = None,
+    max_pages: int = 20,
+    request_delay: float = 1.5,
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def espn_transactions_snapshot(
+    leagues: str | Sequence[str] = ESPN_TRANSACTION_LEAGUES,
+    *,
+    as_of_date: date | None = None,
+    since_date: date | None = None,
+    max_pages: int = 20,
+    request_delay: float = 1.5,
+    return_as_pandas: Literal[True],
+) -> pd.DataFrame: ...
+
+
+@overload
+def espn_transactions_snapshot(
+    leagues: str | Sequence[str] = ESPN_TRANSACTION_LEAGUES,
+    *,
+    as_of_date: date | None = None,
+    since_date: date | None = None,
+    max_pages: int = 20,
+    request_delay: float = 1.5,
+    return_as_pandas: bool,
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def espn_transactions_snapshot(
     leagues: str | Sequence[str] = ESPN_TRANSACTION_LEAGUES,
     *,
@@ -567,7 +654,7 @@ def espn_transactions_snapshot(
     max_pages: int = 20,
     request_delay: float = 1.5,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch the league ``transactions`` feed (500 rows a page) for one or more leagues.
 
     Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). While a
@@ -663,6 +750,39 @@ class CoachesSkippedWarning(UserWarning):
         return type(self), (self.league, self.skipped_refs, self.coaches_total, self.last_error)
 
 
+@overload
+def parse_coaches_snapshot(
+    coaches: Sequence[Mapping[str, Any]] | None,
+    *,
+    league: str,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def parse_coaches_snapshot(
+    coaches: Sequence[Mapping[str, Any]] | None,
+    *,
+    league: str,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    return_as_pandas: Literal[True],
+) -> pd.DataFrame: ...
+
+
+@overload
+def parse_coaches_snapshot(
+    coaches: Sequence[Mapping[str, Any]] | None,
+    *,
+    league: str,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    return_as_pandas: bool,
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def parse_coaches_snapshot(
     coaches: Sequence[Mapping[str, Any]] | None,
     *,
@@ -670,7 +790,7 @@ def parse_coaches_snapshot(
     season: int | None = None,
     as_of_date: date | None = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """Flatten dereferenced Core v2 coach objects to one row per coach.
 
     Args:
@@ -735,6 +855,39 @@ def _coach_frames(league: str, season: int, refs: list[str], stamp: date, delay:
     return frames
 
 
+@overload
+def espn_coaches_snapshot(
+    league: str,
+    *,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    request_delay: float | None = None,
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def espn_coaches_snapshot(
+    league: str,
+    *,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    request_delay: float | None = None,
+    return_as_pandas: Literal[True],
+) -> pd.DataFrame: ...
+
+
+@overload
+def espn_coaches_snapshot(
+    league: str,
+    *,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    request_delay: float | None = None,
+    return_as_pandas: bool,
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def espn_coaches_snapshot(
     league: str,
     *,
@@ -742,7 +895,7 @@ def espn_coaches_snapshot(
     as_of_date: date | None = None,
     request_delay: float | None = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch a season's head coaches: the Core v2 list, then each coach's ``$ref`` in turn.
 
     The list is ``$ref``-only, so a league costs one request per coach plus the list (NFL 33,
@@ -811,6 +964,39 @@ def espn_coaches_snapshot(
     return _frame(frames, COACH_SNAPSHOT_SCHEMA, return_as_pandas)
 
 
+@overload
+def parse_futures_snapshot(
+    payload: Mapping[str, Any] | None,
+    *,
+    league: str,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def parse_futures_snapshot(
+    payload: Mapping[str, Any] | None,
+    *,
+    league: str,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    return_as_pandas: Literal[True],
+) -> pd.DataFrame: ...
+
+
+@overload
+def parse_futures_snapshot(
+    payload: Mapping[str, Any] | None,
+    *,
+    league: str,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    return_as_pandas: bool,
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def parse_futures_snapshot(
     payload: Mapping[str, Any] | None,
     *,
@@ -818,7 +1004,7 @@ def parse_futures_snapshot(
     season: int | None = None,
     as_of_date: date | None = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """Flatten a Core v2 ``seasons/{season}/futures`` payload to one row per priced outcome.
 
     Args:
@@ -871,6 +1057,39 @@ def parse_futures_snapshot(
     return _pandas_ids(df) if return_as_pandas else df
 
 
+@overload
+def espn_futures_snapshot(
+    leagues: str | Sequence[str] = ESPN_FUTURES_LEAGUES,
+    *,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    request_delay: float | None = None,
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def espn_futures_snapshot(
+    leagues: str | Sequence[str] = ESPN_FUTURES_LEAGUES,
+    *,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    request_delay: float | None = None,
+    return_as_pandas: Literal[True],
+) -> pd.DataFrame: ...
+
+
+@overload
+def espn_futures_snapshot(
+    leagues: str | Sequence[str] = ESPN_FUTURES_LEAGUES,
+    *,
+    season: int | None = None,
+    as_of_date: date | None = None,
+    request_delay: float | None = None,
+    return_as_pandas: bool,
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def espn_futures_snapshot(
     leagues: str | Sequence[str] = ESPN_FUTURES_LEAGUES,
     *,
@@ -878,7 +1097,7 @@ def espn_futures_snapshot(
     as_of_date: date | None = None,
     request_delay: float | None = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch the Core v2 futures markets for one or more leagues.
 
     Markets come inline, so a league costs one request, plus one for its current season when
@@ -941,13 +1160,43 @@ def _odds_side(market: Mapping[str, Any], side: str, phase: str, field: str) -> 
     return _mapping(_mapping(_mapping(market.get(side)).get(phase))).get(field)
 
 
+@overload
+def parse_event_odds_snapshot(
+    payload: Mapping[str, Any] | None,
+    *,
+    league: str,
+    as_of_date: date | None = None,
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def parse_event_odds_snapshot(
+    payload: Mapping[str, Any] | None,
+    *,
+    league: str,
+    as_of_date: date | None = None,
+    return_as_pandas: Literal[True],
+) -> pd.DataFrame: ...
+
+
+@overload
+def parse_event_odds_snapshot(
+    payload: Mapping[str, Any] | None,
+    *,
+    league: str,
+    as_of_date: date | None = None,
+    return_as_pandas: bool,
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def parse_event_odds_snapshot(
     payload: Mapping[str, Any] | None,
     *,
     league: str,
     as_of_date: date | None = None,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """Flatten a scoreboard payload's ``competitions[0].odds`` to one row per (event, provider).
 
     Args:
@@ -1019,6 +1268,42 @@ def parse_event_odds_snapshot(
     return _pandas_ids(df) if return_as_pandas else df
 
 
+@overload
+def espn_event_odds_snapshot(
+    leagues: str | Sequence[str] = ESPN_EVENT_ODDS_LEAGUES,
+    *,
+    start_date: date | None = None,
+    days: int = 7,
+    as_of_date: date | None = None,
+    request_delay: float = 1.5,
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def espn_event_odds_snapshot(
+    leagues: str | Sequence[str] = ESPN_EVENT_ODDS_LEAGUES,
+    *,
+    start_date: date | None = None,
+    days: int = 7,
+    as_of_date: date | None = None,
+    request_delay: float = 1.5,
+    return_as_pandas: Literal[True],
+) -> pd.DataFrame: ...
+
+
+@overload
+def espn_event_odds_snapshot(
+    leagues: str | Sequence[str] = ESPN_EVENT_ODDS_LEAGUES,
+    *,
+    start_date: date | None = None,
+    days: int = 7,
+    as_of_date: date | None = None,
+    request_delay: float = 1.5,
+    return_as_pandas: bool,
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
 def espn_event_odds_snapshot(
     leagues: str | Sequence[str] = ESPN_EVENT_ODDS_LEAGUES,
     *,
@@ -1027,7 +1312,7 @@ def espn_event_odds_snapshot(
     as_of_date: date | None = None,
     request_delay: float = 1.5,
     return_as_pandas: bool = False,
-) -> Any:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch the scoreboard odds for ``start_date`` .. ``start_date + days`` in each league.
 
     ESPN rejected the ``dates=YYYYMMDD-YYYYMMDD`` range with HTTP 400 for every league on

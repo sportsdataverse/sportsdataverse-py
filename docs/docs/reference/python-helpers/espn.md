@@ -8,7 +8,7 @@ description: "Package — additional Python functions — ESPN — function refe
 
 ### espn_coaches_snapshot {#espn_coaches_snapshot}
 
-`espn_coaches_snapshot(league: 'str', *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_coaches_snapshot(league: 'str', *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch a season's head coaches: the Core v2 list, then each coach's `$ref` in turn.
 
@@ -31,6 +31,17 @@ reason (an HTTP 400 included) is skipped and the rest are kept; one
 **Returns**
 
 One frame with `COACH_SNAPSHOT_SCHEMA`'s columns.
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date |  |
+| `league` | String |  |
+| `season` | Int64 |  |
+| `coach_id` | Int64 |  |
+| `first_name` | String |  |
+| `last_name` | String |  |
+| `team_id` | Int64 |  |
+| `experience` | Int64 |  |
 
 **Raises**
 
@@ -94,7 +105,7 @@ df = espn_depthcharts_snapshot("nba", team_ids=[1, 2])
 
 ### espn_event_odds_snapshot {#espn_event_odds_snapshot}
 
-`espn_event_odds_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, start_date: 'date | None' = None, days: 'int' = 7, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_event_odds_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, start_date: 'date | None' = None, days: 'int' = 7, as_of_date: 'date | None' = None, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch the scoreboard odds for `start_date` .. `start_date + days` in each league.
 
@@ -119,6 +130,39 @@ kept once per provider.
 
 One frame with `EVENT_ODDS_SNAPSHOT_SCHEMA`'s columns, long over league.
 
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date |  |
+| `league` | String |  |
+| `event_id` | Int64 |  |
+| `event_date` | Datetime |  |
+| `status_state` | String |  |
+| `provider_id` | Int64 |  |
+| `provider_name` | String |  |
+| `details` | String |  |
+| `spread` | Float64 |  |
+| `over_under` | Float64 |  |
+| `home_team_id` | Int64 |  |
+| `away_team_id` | Int64 |  |
+| `home_favorite` | Boolean |  |
+| `away_favorite` | Boolean |  |
+| `home_moneyline_open` | Int64 |  |
+| `home_moneyline_close` | Int64 |  |
+| `away_moneyline_open` | Int64 |  |
+| `away_moneyline_close` | Int64 |  |
+| `home_spread_open` | Float64 |  |
+| `home_spread_close` | Float64 |  |
+| `home_spread_odds_open` | Int64 |  |
+| `home_spread_odds_close` | Int64 |  |
+| `away_spread_odds_open` | Int64 |  |
+| `away_spread_odds_close` | Int64 |  |
+| `total_open` | Float64 |  |
+| `total_close` | Float64 |  |
+| `over_odds_open` | Int64 |  |
+| `over_odds_close` | Int64 |  |
+| `under_odds_open` | Int64 |  |
+| `under_odds_close` | Int64 |  |
+
 **Raises**
 
 | Exception | Description |
@@ -135,7 +179,7 @@ df = espn_event_odds_snapshot("nfl")
 
 ### espn_futures_snapshot {#espn_futures_snapshot}
 
-`espn_futures_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_futures_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb', 'cfb', 'mbb', 'wbb'), *, season: 'int | None' = None, as_of_date: 'date | None' = None, request_delay: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch the Core v2 futures markets for one or more leagues.
 
@@ -155,6 +199,20 @@ Markets come inline, so a league costs one request, plus one for its current sea
 **Returns**
 
 One frame with `FUTURES_SNAPSHOT_SCHEMA`'s columns, long over league.
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date |  |
+| `league` | String |  |
+| `season` | Int64 |  |
+| `future_id` | Int64 |  |
+| `future_name` | String |  |
+| `provider_id` | Int64 |  |
+| `provider_name` | String |  |
+| `athlete_id` | Int64 |  |
+| `team_id` | Int64 |  |
+| `value` | String |  |
+| `odds_american` | Int64 |  |
 
 **Raises**
 
@@ -216,7 +274,7 @@ df = espn_injuries_snapshot(["nfl", "nba", "nhl", "mlb", "wnba", "cfb"])
 
 ### espn_transactions_snapshot {#espn_transactions_snapshot}
 
-`espn_transactions_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb'), *, as_of_date: 'date | None' = None, since_date: 'date | None' = None, max_pages: 'int' = 20, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'Any'`
+`espn_transactions_snapshot(leagues: 'str | Sequence[str]' = ('nfl', 'nba', 'wnba', 'nhl', 'mlb'), *, as_of_date: 'date | None' = None, since_date: 'date | None' = None, max_pages: 'int' = 20, request_delay: 'float' = 1.5, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch the league `transactions` feed (500 rows a page) for one or more leagues.
 
@@ -245,6 +303,18 @@ deduped on `transaction_key` and `description`.
 **Returns**
 
 One frame with `TRANSACTION_SNAPSHOT_SCHEMA`'s columns, long over league.
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date |  |
+| `league` | String |  |
+| `season` | Int64 |  |
+| `transaction_date` | Datetime |  |
+| `team_id` | Int64 |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `description` | String |  |
+| `transaction_key` | String |  |
 
 **Raises**
 
