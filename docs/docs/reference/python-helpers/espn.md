@@ -34,14 +34,14 @@ One frame with `COACH_SNAPSHOT_SCHEMA`'s columns.
 
 | col_name | type | description |
 |---|---|---|
-| `as_of_date` | Date |  |
-| `league` | String |  |
-| `season` | Int64 |  |
-| `coach_id` | Int64 |  |
-| `first_name` | String |  |
-| `last_name` | String |  |
-| `team_id` | Int64 |  |
-| `experience` | Int64 |  |
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `season` | Int64 | Season year requested for the coaching roster. |
+| `coach_id` | Int64 | ESPN identifier for the coach. |
+| `first_name` | String | Coach’s given name. |
+| `last_name` | String | Coach’s family name. |
+| `team_id` | Int64 | ESPN team identifier from the coach’s team reference. |
+| `experience` | Int64 | Years of experience reported by ESPN for the coach. |
 
 **Raises**
 
@@ -132,36 +132,36 @@ One frame with `EVENT_ODDS_SNAPSHOT_SCHEMA`'s columns, long over league.
 
 | col_name | type | description |
 |---|---|---|
-| `as_of_date` | Date |  |
-| `league` | String |  |
-| `event_id` | Int64 |  |
-| `event_date` | Datetime |  |
-| `status_state` | String |  |
-| `provider_id` | Int64 |  |
-| `provider_name` | String |  |
-| `details` | String |  |
-| `spread` | Float64 |  |
-| `over_under` | Float64 |  |
-| `home_team_id` | Int64 |  |
-| `away_team_id` | Int64 |  |
-| `home_favorite` | Boolean |  |
-| `away_favorite` | Boolean |  |
-| `home_moneyline_open` | Int64 |  |
-| `home_moneyline_close` | Int64 |  |
-| `away_moneyline_open` | Int64 |  |
-| `away_moneyline_close` | Int64 |  |
-| `home_spread_open` | Float64 |  |
-| `home_spread_close` | Float64 |  |
-| `home_spread_odds_open` | Int64 |  |
-| `home_spread_odds_close` | Int64 |  |
-| `away_spread_odds_open` | Int64 |  |
-| `away_spread_odds_close` | Int64 |  |
-| `total_open` | Float64 |  |
-| `total_close` | Float64 |  |
-| `over_odds_open` | Int64 |  |
-| `over_odds_close` | Int64 |  |
-| `under_odds_open` | Int64 |  |
-| `under_odds_close` | Int64 |  |
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `event_id` | Int64 | ESPN identifier for the game. |
+| `event_date` | Datetime | Scheduled game time in UTC. |
+| `status_state` | String | ESPN game state at collection, such as pre, in or post. |
+| `provider_id` | Int64 | ESPN identifier for the sportsbook quoting this price. |
+| `provider_name` | String | Sportsbook name as displayed by ESPN. |
+| `details` | String | Provider’s short description of the betting line. |
+| `spread` | Float64 | Spread from the provider’s summary line, with a pick’em recorded as zero. |
+| `over_under` | Float64 | Provider’s summary line for the combined score. |
+| `home_team_id` | Int64 | ESPN identifier for the home team on the odds record. |
+| `away_team_id` | Int64 | ESPN identifier for the away team on the odds record. |
+| `home_favorite` | Boolean | Whether the provider flags the home team as favored. Null when the flag is absent. |
+| `away_favorite` | Boolean | Whether the provider flags the away team as favored. Null when the flag is absent. |
+| `home_moneyline_open` | Int64 | Opening American price for the home team to win outright. |
+| `home_moneyline_close` | Int64 | Closing American price for the home team to win outright. |
+| `away_moneyline_open` | Int64 | Opening American price for the away team to win outright. |
+| `away_moneyline_close` | Int64 | Closing American price for the away team to win outright. |
+| `home_spread_open` | Float64 | Opening handicap for the home team, in scoring units. |
+| `home_spread_close` | Float64 | Closing handicap for the home team, in scoring units. |
+| `home_spread_odds_open` | Int64 | Opening American price for the home team to cover the spread. |
+| `home_spread_odds_close` | Int64 | Closing American price for the home team to cover the spread. |
+| `away_spread_odds_open` | Int64 | Opening American price for the away team to cover the spread. |
+| `away_spread_odds_close` | Int64 | Closing American price for the away team to cover the spread. |
+| `total_open` | Float64 | Opening combined score line quoted on the over side of the market. |
+| `total_close` | Float64 | Closing combined score line quoted on the over side of the market. |
+| `over_odds_open` | Int64 | Opening American price for the combined score to finish over the total. |
+| `over_odds_close` | Int64 | Closing American price for the combined score to finish over the total. |
+| `under_odds_open` | Int64 | Opening American price for the combined score to finish under the total. |
+| `under_odds_close` | Int64 | Closing American price for the combined score to finish under the total. |
 
 **Raises**
 
@@ -202,17 +202,17 @@ One frame with `FUTURES_SNAPSHOT_SCHEMA`'s columns, long over league.
 
 | col_name | type | description |
 |---|---|---|
-| `as_of_date` | Date |  |
-| `league` | String |  |
-| `season` | Int64 |  |
-| `future_id` | Int64 |  |
-| `future_name` | String |  |
-| `provider_id` | Int64 |  |
-| `provider_name` | String |  |
-| `athlete_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `value` | String |  |
-| `odds_american` | Int64 |  |
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `season` | Int64 | Season year requested for the futures market. |
+| `future_id` | Int64 | ESPN identifier for the futures market. |
+| `future_name` | String | Market title, such as the name of a championship winner market. |
+| `provider_id` | Int64 | ESPN identifier for the sportsbook quoting this price. |
+| `provider_name` | String | Sportsbook name as displayed by ESPN. |
+| `athlete_id` | Int64 | ESPN athlete identifier for a player selection, when supplied. |
+| `team_id` | Int64 | ESPN team identifier for a team selection, when supplied. |
+| `value` | String | Original sportsbook quote retained as text, including prices that cannot be parsed. |
+| `odds_american` | Int64 | Signed American price parsed from the quote. Even money is 100 and an invalid price is null. |
 
 **Raises**
 
@@ -306,15 +306,15 @@ One frame with `TRANSACTION_SNAPSHOT_SCHEMA`'s columns, long over league.
 
 | col_name | type | description |
 |---|---|---|
-| `as_of_date` | Date |  |
-| `league` | String |  |
-| `season` | Int64 |  |
-| `transaction_date` | Datetime |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `description` | String |  |
-| `transaction_key` | String |  |
+| `as_of_date` | Date | Date assigned to this snapshot. Defaults to the UTC date of collection. |
+| `league` | String | League slug used to select the ESPN feed. |
+| `season` | Int64 | Season year on the ESPN transactions feed. |
+| `transaction_date` | Datetime | Time of the reported move in UTC. |
+| `team_id` | Int64 | ESPN identifier for the team making the move. |
+| `team_abbreviation` | String | Short code for the team in the transaction report. |
+| `team_display_name` | String | Full team name shown on the transaction. |
+| `description` | String | ESPN’s text describing the roster move. |
+| `transaction_key` | String | Deduplication key based on the reported timestamp and team ID, with a team tag when the ID is missing. |
 
 **Raises**
 
