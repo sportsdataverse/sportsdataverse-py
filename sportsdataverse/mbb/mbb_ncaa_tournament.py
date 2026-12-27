@@ -136,12 +136,11 @@ def _seed_field(
 def _tally_seeds(
     score: np.ndarray, bid: np.ndarray, auto: np.ndarray, seed_counts: np.ndarray
 ) -> list[list[list[int]] | None]:
-    """Tally each simulated field's seed lines and reuse the same pairings in the tournament."""
-    sims, teams = score.shape
-    units = [_seed_units(score[s], bid[s], auto[s]) for s in range(sims)]
-    team_idx = np.arange(teams)
-    for s, field in enumerate(units):
-        seed_counts[team_idx, _seed_field(score[s], bid[s], auto[s], field)] += 1
+    """Seed each sim's field, add its seed lines to ``seed_counts`` (teams x lines), return its units."""
+    units = [_seed_units(score[s], bid[s], auto[s]) for s in range(len(score))]
+    teams = np.arange(score.shape[1])
+    for s, unit in enumerate(units):
+        seed_counts[teams, _seed_field(score[s], bid[s], auto[s], unit)] += 1
     return units
 
 
