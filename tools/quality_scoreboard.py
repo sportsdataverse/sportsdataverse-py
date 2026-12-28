@@ -441,6 +441,28 @@ def _check_handwritten_counts(snapshot: dict, checked: set[str]) -> list[str]:
     return []
 
 
+def _protected_inventories(base: dict, incoming: dict, combined: dict) -> tuple[list[set[str]], list[str]]:
+    failures = []
+    inventories = []
+    for label, snapshot in (("base", base), ("incoming", incoming), ("combined", combined)):
+        details = snapshot.get("details")
+        inventory = details.get("mypy_targets") if isinstance(details, dict) else None
+        if not isinstance(inventory, list):
+            failures.append(f"{label}: no protected mypy target inventory")
+            continue
+        if any(not isinstance(path, str) or not path.strip() for path in inventory):
+            failures.append(f"{label}: invalid protected mypy path")
+            continue
+        paths = set(inventory)
+        inventories.append(paths)
+        if len(paths) != len(inventory):
+            failures.append(f"Duplicate mypy targets in {label} inventory")
+        count = snapshot["metrics"].get("mypy_checked_files")
+        if count and count["value"] != len(paths):
+            failures.append(f"{label}: mypy_checked_files must match the {len(paths)} distinct protected paths")
+    return inventories, failures
+
+
 def reconcile(base: dict, incoming: dict, combined: dict) -> list[str]:
     """Show the strict union of both ratchets without writing a replacement baseline."""
     failures = []
@@ -462,23 +484,8 @@ def reconcile(base: dict, incoming: dict, combined: dict) -> list[str]:
         if actual is None or choose(limit, actual) != actual:
             failures.append(f"{name}: combined {actual} misses {limit}")
 
-    inventories = []
-    for label, snapshot in (("base", base), ("incoming", incoming), ("combined", combined)):
-        details = snapshot.get("details")
-        inventory = details.get("mypy_targets") if isinstance(details, dict) else None
-        if not isinstance(inventory, list):
-            failures.append(f"{label}: no protected mypy target inventory")
-            continue
-        if any(not isinstance(path, str) or not path.strip() for path in inventory):
-            failures.append(f"{label}: invalid protected mypy path")
-            continue
-        paths = set(inventory)
-        inventories.append(paths)
-        if len(paths) != len(inventory):
-            failures.append(f"Duplicate mypy targets in {label} inventory")
-        count = snapshot["metrics"].get("mypy_checked_files")
-        if count and count["value"] != len(paths):
-            failures.append(f"{label}: mypy_checked_files must match the {len(paths)} distinct protected paths")
+    inventories, issues = _protected_inventories(base, incoming, combined)
+    failures.extend(issues)
     if len(inventories) != 3:
         return failures
     left, right, present = inventories
