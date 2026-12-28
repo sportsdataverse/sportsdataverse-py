@@ -365,3 +365,47 @@ def test_autodoc_intro_names_minted_functions_only_where_there_are_some():
     assert "Hand-written wrappers" not in page(True)
     assert "per-competition functions minted from the competition registry" in page(True)
     assert "Hand-written wrappers, loaders, and helpers in `" in generate.render_autodoc_page("mbb", "")
+
+
+@pytest.mark.xdist_group("codegen_render")
+def test_changed_league_render_matches_complete_reference(first_render, tmp_path, monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    source = "sportsdataverse/nba/nba_play_context.py"
+    page = "nba/reference/additional/analytics.md"
+    full = first_render(generate._render_docs_all)
+    scopes = preview.changed_leagues([source, "docs/docs/" + page], generate._doc_leagues())
+    assert scopes == {"nba"}
+    subset = preview.render_scopes(scopes, generate._doc_leagues())
+    assert page in subset
+    assert subset == {key: text for key, text in full.items() if key.startswith("nba/")}
+
+    # Recreate the exact one-page wording drift that escaped the local checks.
+    for rel, text in subset.items():
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode())
+    (tmp_path / page).write_bytes(
+        subset[page].replace("per matched field-goal attempt", "per field-goal attempt").encode()
+    )
+    monkeypatch.setattr(generate, "DOCS", tmp_path)
+    monkeypatch.setattr(preview, "render_scopes", lambda *_: subset)
+    assert preview.check([source]) == [page]
+
+
+def test_changed_docs_fall_back_to_full_for_shared_inputs(monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    assert preview.changed_leagues(["sportsdataverse/mbb/mbb_ratings.py"], generate._doc_leagues()) == {"mbb", "wbb"}
+    marker = ["nba/reference/additional/analytics.md"]
+    monkeypatch.setattr(generate, "_docs_stale", lambda: marker)
+    for shared in ("tools/codegen/templates/autodoc_page.md.jinja", "sportsdataverse/__init__.py"):
+        assert preview.check(["sportsdataverse/nba/nba_play_context.py", shared]) == marker
+
+    # A mixed push still gets a fast diagnosis for known leagues.
+    source = r"sportsdataverse\nba\nba_play_context.py"
+    observed = []
+    monkeypatch.setattr(preview, "check", lambda paths: observed.append(paths) or marker)
+    assert preview.main(["--before-full", shared]) == 0
+    assert preview.main(["--before-full", shared, source]) == 1
+    assert observed == [[source]]

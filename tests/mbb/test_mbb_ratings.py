@@ -108,11 +108,9 @@ def test_build_o_rtg_empty_stat_set_falls_through_to_landmine():
     through and computes a degenerate result whose ``Team_FTM / Team_FTA``
     is ``0/0 = NaN`` (verified against node; the NaN is contained to the
     ``teamProbFtHitOnePlus`` diagnostic since every downstream use is behind
-    a ``Team_FTA > 0`` guard). This port matches the TS control flow
-    (``is None`` short-circuit only) but, per the module's documented
-    no-NaN-emulation policy (unguarded-division landmine 1,
-    ``RatingUtils.ts:627``), Python raises ``ZeroDivisionError`` at that
-    expression instead of degrading to NaN.
+    a ``Team_FTA > 0`` guard). An empty stat set lacks explicit zero counters,
+    so Python retains its missing-input error. See the lineup aggregation
+    replay for observed no-attempt stints.
     """
     with pytest.raises(ZeroDivisionError):
         build_o_rtg({}, {}, {}, 100.0, True, False)

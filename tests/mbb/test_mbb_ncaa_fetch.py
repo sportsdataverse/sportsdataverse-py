@@ -1794,3 +1794,26 @@ def test_malformed_browser_payload_stops_before_rotation_or_cache(
         NcaaFetcher(cfg, proxy_pool=_POOL).fetch_html(path)
     assert len(calls) == 1
     assert not cached_path(path, cache_dir=tmp_path).exists()
+
+
+def test_captured_denial_server_error_and_recovery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Replay archived responses without opening a browser or contacting the NCAA."""
+    from sportsdataverse.mbb import mbb_ncaa_fetch as fetch
+
+    captures = Path(__file__).resolve().parents[1] / "fixtures" / "ncaa" / "capture"
+    denied = (captures / "access_denied_box_score_385627.html").read_text(encoding="utf-8")
+    roster = (captures / "roster_609554_20260801.html").read_text(encoding="utf-8")
+    transport = FakeTransport([(403, denied), (500, _SERVER_ERROR), (200, roster)])
+    cfg = NcaaFetchConfig(cache_dir=tmp_path, transport=transport)
+    sleeps = []
+    monkeypatch.setattr(fetch.time, "sleep", sleeps.append)
+    fetcher = NcaaFetcher(cfg, proxy_pool=_POOL)
+    assert fetcher.fetch_html("teams/609554/roster") == roster
+    assert _proxies_used(transport) == _POOL
+    assert fetcher._dead == {_POOL[0]}
+    assert sleeps == [1.0, 1.0]
+    assert "<redacted>" in caplog.text and "u:p@" not in caplog.text
+    assert fetcher.fetch_html("teams/609554/roster") == roster
+    assert len(transport.calls) == 3

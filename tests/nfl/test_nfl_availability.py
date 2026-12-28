@@ -1,12 +1,26 @@
 """Unit + oracle tests for the availability model (Phase 4)."""
 
+import hashlib
 from pathlib import Path
 
 import polars as pl
+import pytest
 
 from sportsdataverse.nfl.nfl_availability import season_availability
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "nfl_projection"
+
+
+@pytest.fixture
+def captured_player_ids(monkeypatch):
+    """Use the same captured PFR-to-GSIS bridge as the snap tests, even for prejoined inputs."""
+    import sportsdataverse.nfl.nfl_availability as mod
+
+    bridge = FIX / "ff_playerids_bridge.parquet"
+    assert hashlib.sha256(bridge.read_bytes()).hexdigest() == (
+        "316e0e46af59c34e784298ca41412f91620d8a66a279869d670fe50ed501dad6"
+    )
+    monkeypatch.setattr(mod, "load_nfl_ff_playerids", lambda: pl.read_parquet(bridge))
 
 
 def _mini_snaps():
@@ -39,7 +53,7 @@ def test_season_availability_empty_schema():
     assert out.schema["availability_rate"] == pl.Float64
 
 
-def test_availability_projection_shrinks_toward_base(monkeypatch):
+def test_availability_projection_shrinks_toward_base(monkeypatch, captured_player_ids):
     import sportsdataverse.nfl.nfl_availability as mod
     from sportsdataverse.nfl.nfl_projection_constants import get_position_constants
 
@@ -62,7 +76,7 @@ def test_availability_projection_shrinks_toward_base(monkeypatch):
     assert abs(r["proj_games_missed"] - (17.0 - r["proj_games"])) < 1e-9
 
 
-def test_availability_projection_chronically_available_qb_near_base(monkeypatch):
+def test_availability_projection_chronically_available_qb_near_base(monkeypatch, captured_player_ids):
     import sportsdataverse.nfl.nfl_availability as mod
     from sportsdataverse.nfl.nfl_projection_constants import get_position_constants
 
@@ -85,7 +99,7 @@ def test_availability_projection_chronically_available_qb_near_base(monkeypatch)
     assert r["proj_availability"] <= 1.0
 
 
-def test_availability_leakage_boundary(monkeypatch):
+def test_availability_leakage_boundary(monkeypatch, captured_player_ids):
     import sportsdataverse.nfl.nfl_availability as mod
 
     snaps = pl.DataFrame(
@@ -113,7 +127,7 @@ def test_availability_leakage_boundary(monkeypatch):
     assert abs(a - b) < 1e-12
 
 
-def test_oracle_availability_vs_realized_2024():
+def test_oracle_availability_vs_realized_2024(captured_player_ids):
     """Availability oracle vs realized 2024 snap counts (offline fixtures).
 
     Population: "recent regulars" — players with >= 8 available games in the

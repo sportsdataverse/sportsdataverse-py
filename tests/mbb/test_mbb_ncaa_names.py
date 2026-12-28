@@ -610,3 +610,36 @@ class TestWbbShimReExports:
         from sportsdataverse.wbb import wbb_ncaa_names
 
         assert "display_name_to_roster_key" in wbb_ncaa_names.__all__
+
+
+def test_captured_duplicate_surnames_and_suffixes() -> None:
+    """Use the published 2024 conference rosters and Illinois-Maryland box score."""
+    from pathlib import Path
+    import polars as pl
+    from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import get_box_lineup
+    from sportsdataverse.mbb.mbb_ncaa_names import _resolve_player
+
+    fixtures = Path(__file__).resolve().parents[1] / "fixtures"
+    for league, team_id, surname in [("mbb", "560655", "Coleman"), ("wbb", "561032", "Reynolds")]:
+        teams = pl.read_parquet(fixtures / "ncaa_espn_player_crosswalk" / f"{league}_2024_ncaa_team_rosters.parquet")
+        names = teams.filter(pl.col("team_id") == team_id)["clean_name"].to_list()
+        decision = fuzzy_box_match(surname, names, team_id)
+        assert isinstance(decision, FuzzyMatchError)
+        assert decision.message.startswith("ERROR.1A")
+        for name in names:
+            if name.endswith(surname):
+                assert fuzzy_box_match(name, names, team_id) == name
+
+    source = fixtures / "ncaa" / "bigballr" / "html" / "individual_stats_1613299.html"
+    box = get_box_lineup(source.name, source.read_text(encoding="utf-8"), TeamId("Maryland"), format_version=1)
+    assert not isinstance(box, list)
+    ctx = build_tidy_player_context(box)
+    suffixes = [p.id.name for p in box.players if "Jr." in p.id.name]
+    assert set(suffixes) == {"Lindo Jr., Ricky", "Smith Jr., Serrel"}
+    for name in suffixes:
+        player_id = build_player_code(name, box.team.team)
+        decision = _resolve_player(player_id, ctx)
+        resolved, ctx = tidy_player(name, ctx)
+        assert resolved == name, decision
+        assert decision.reason == "code"
+        assert ctx.resolution_cache[player_id.id.name] == name

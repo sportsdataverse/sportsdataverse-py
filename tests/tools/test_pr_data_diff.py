@@ -272,6 +272,10 @@ def test_a_base_without_a_case_list_of_its_own_says_it_used_heads(tmp_path, monk
     assert none.startswith("it has no `tools/pr_data_diff.py`, so it ran head's case list: an endpoint, parser mapping")
     broken = _checkout(tmp_path / "broken", {})
     (broken / "tools" / "pr_data_diff.py").write_text("raise ValueError('no plan')\n", encoding="utf-8")
+    out = tmp_path / "strict-profile"
+    with pytest.raises(SystemExit, match="source inventory required"):
+        dd.main(["profile", "--src", str(broken), "--fixtures", str(head), "--out", str(out), "--require-source-plan"])
+    assert not out.exists()
     why = dd._plan_for(broken, head)["note"]
     assert why.startswith("its own case list could not be used (`RuntimeError: ValueError: no plan`), so it ran head's")
     ok = {"p @ f.json": pl.DataFrame({"a": [1]})}
@@ -424,6 +428,7 @@ def test_profile_runs_a_real_capture_through_the_real_parser(tmp_path):
     full = everything["replay_cases"]
     ran, gaps = {c["parser"] for c in full}, set(everything["uncovered"])
     assert not ran & gaps and ran | gaps <= set(everything["mapped"]) and len(everything["mapped"]) > 2000
+    _check_replay_coverage(tmp_path, everything, ran, gaps)
     assert "kbl.teams" in ran
     assert not any(label.startswith("kbl.") for label in gaps)
     # Missing capture directories must stay visible as coverage gaps.
@@ -1056,3 +1061,38 @@ def test_a_replaced_or_missing_schedule_cannot_certify_an_unchanged_crosswalk(tm
         assert mismatch.n_compared == 0 and mismatch.failure
         assert dd._XWALK_SCHEDULE in mismatch.not_compared[0][1]
         assert "No change" not in dd.render(mismatch)
+
+
+def _check_replay_coverage(tmp_path, plan, ran, gaps):
+    coverage = plan["coverage"]
+    reasons = coverage["gaps"]
+    assert set(reasons) == gaps
+    assert coverage["direct"] == len(ran)
+    assert len(ran) + len(gaps) + len(coverage["aliases"]) == len(plan["mapped"])
+    assert coverage["aliases"]["espn.parse_summary"] == "espn.summary"
+    assert reasons["espn.calendar"]["status"] == "deprecated"
+    assert reasons["espn.calendar_offseason"]["status"] == "retired"
+    assert reasons["espn.team_news"]["shared_target"]
+    assert all(r["owner"] and r["registry"] and r["missing"] for r in reasons.values())
+    # A dropped real KBL capture must surface as newly uncovered even with a shared target.
+    selected = "kbl.teams"
+    cases = [c for c in plan["replay_cases"] if c["parser"] == selected]
+    res = dd.run_cases(cases, ROOT, ROOT)
+    assert all(not r["error"] for r in res.values())
+    before, after = tmp_path / "before", tmp_path / "after"
+    dd.write_profile(before, res, {"mapped": plan["mapped"], "uncovered": list(gaps), "coverage": coverage})
+    missing = {
+        **plan,
+        "replay_cases": [c for c in plan["replay_cases"] if c not in cases],
+        "uncovered": sorted(gaps | {selected}),
+    }
+    changed = dd._coverage(missing, coverage["aliases"])
+    assert changed["gaps"][selected]["reader"]
+    dd.write_profile(after, {}, {"mapped": plan["mapped"], "uncovered": missing["uncovered"], "coverage": changed})
+    report = dd.diff_profiles(before, after)
+    assert report.new_active == [selected]
+    text = dd.render(report, cap=None)
+    assert text.index("Newly uncovered active readers") < text.index("Deprecated (")
+    assert all(f"| `{k}` |" in text for k in gaps)
+    with pytest.raises(ValueError, match="case labels"):
+        dd._coverage({**missing, "replay_cases": plan["replay_cases"]}, coverage["aliases"])
