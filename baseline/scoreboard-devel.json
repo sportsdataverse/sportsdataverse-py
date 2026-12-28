@@ -13,7 +13,7 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 183,
+      "value": 168,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1405,
+      "value": 1406,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -58,7 +58,7 @@
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
     "lint_return_style": {
-      "value": 91,
+      "value": 90,
       "better": "lower",
       "label": "Redundant or inconsistent returns (ruff RET)"
     },
@@ -73,7 +73,7 @@
       "label": "Slow loop patterns (ruff PERF)"
     },
     "lint_ruff_specific": {
-      "value": 612,
+      "value": 611,
       "better": "lower",
       "label": "Ruff-specific correctness and style rules (ruff RUF, without RUF100)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1323,
+      "value": 1324,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1122,6 +1122,7 @@
       "sportsdataverse/mma/ufc_parsers.py",
       "sportsdataverse/mma/ufc_runtime.py",
       "sportsdataverse/nba/__init__.py",
+      "sportsdataverse/nba/_game_page_boxes.py",
       "sportsdataverse/nba/_nba_draft_features.py",
       "sportsdataverse/nba/bref.py",
       "sportsdataverse/nba/live_pbp/__init__.py",
@@ -1810,7 +1811,7 @@
       "tools/validation/release_check.py",
       "tools/validation/situational_readback.py"
     ],
-    "mypy_provenance": "Protect all 1,405 explicit mypy targets, including 1,323 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,406 explicit mypy targets, including 1,324 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

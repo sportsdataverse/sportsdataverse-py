@@ -367,6 +367,17 @@ class TestMacCusaEpochs:
         assert [ranks[t] for t in ("Kennesaw State", "Florida International")] == [4, 5]
         assert [ranks[t] for t in ("Western Kentucky", "Missouri State")] == [8, 9]
 
+    def test_explicit_rules_override_keyed_season_and_preserve_notes(self) -> None:
+        """The 2025 CUSA tie under 2024 rules must consult APR even with a 2025 key."""
+        games = pl.read_csv(MAC_CUSA_DIR / "games.csv").filter(pl.col("season") == 2025)
+        teams = pl.read_csv(MAC_CUSA_DIR / "teams.csv").filter(pl.col("season") == 2025).drop("season")
+        expected, notes = self._ranks(2025, 0, as_season=2024)
+        assert any(n.startswith("Conference USA: apr skipped") for n in notes)
+        table = cfb_standings(games, teams, season=2024, rng=np.random.default_rng(0), return_as_pandas=True)
+        assert set(table["sim"]) == {2025}
+        assert dict(zip(table["team"], table["conf_rank"])) == expected
+        assert table.attrs["tiebreak_notes"] == notes
+
     def test_cusa_epoch_switch_by_season(self) -> None:
         # the same 2025 games keyed as 2024 take the 2024 cascade (CFP clause, APR)
         _, notes_2025 = self._ranks(2025, 0)
