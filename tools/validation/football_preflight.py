@@ -1,0 +1,541 @@
+"""Audit the frozen December 2026 football exceptions using only local evidence.
+
+Run python -m tools.validation.football_preflight --help for the input layout.
+Exit 2 means invalid or absent evidence, 1 means review required. This audit
+never authorizes a rebuild. Compare actual candidate files separately with
+tools.validation.nfl_rebuild and the producer's regression suite.
+
+Export uv.lock from DATA #228 (38f80cac5), RAW #50 (909226de8),
+DB #479 (bfc10e85f) and NFL #161 (ebe5ebef5). These are snapshot
+references. Before execution recheck the staged trees and dependencies:
+DATA must retain #259 (d71d80222) play metadata and partial-release guards.
+At the R #30 stage (f5b150a), preserve text IDs and a unique athlete-season
+roster. At Rates #255 (d83c2a84), verify catches and attempts including
+interceptions as denominators, with null rates for zero opportunities.
+
+The optional WAR assets reveal whether the collapse precedes replacement
+adjustment. All-zero QB impact per attempt means the exported player effects
+are already zero, even when attempts and receiver effects are present.
+Missing effect keys and boundary variance fits both require investigation.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import re
+import sys
+from collections import Counter
+from collections.abc import Callable
+from functools import partial
+from itertools import product
+from pathlib import Path
+from typing import Any
+
+import polars as pl
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
+
+CFB_PIN = "c92bd1b6bcb9963e35c7f0682f37813a5aafc6f9"
+NFL_PIN = "19cd0973882fe07ad8503eab2823ccc18687a8b7"
+# Require exact school names. For example, Texas is not Texas State.
+PANEL = {
+    401628396: ("Oklahoma", "South Carolina"),
+    401628492: ("Ohio State", "Marshall"),
+    401628504: ("Ohio State", "Iowa"),
+    401628508: ("Nebraska", "Rutgers"),
+    401628511: ("Illinois", "Purdue"),
+    401635541: ("California", "San Diego State"),
+    401636867: ("Texas State", "Arizona State"),
+    401641034: ("Sam Houston", "New Mexico State"),
+    401643730: ("Fresno State", "Washington State"),
+    401643737: ("Utah State", "New Mexico"),
+    401643783: ("Texas State", "UTSA"),
+    401643813: ("Old Dominion", "Texas State"),
+    401644689: ("Miami (OH)", "Kent State"),
+    401644780: ("Western Michigan", "Eastern Michigan"),
+    401778314: ("Minnesota", "New Mexico"),
+}
+PLAY_FIELDS = (
+    "game_id",
+    "year",
+    "home",
+    "away",
+    "pos_team",
+    "def_pos_team",
+    "pos_team_score",
+    "def_pos_team_score",
+    "game_row_number",
+    "id_play",
+    "period",
+    "clock_minutes",
+    "clock_seconds",
+    "play_type",
+)
+Row = dict[str, str]
+
+
+def _require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def _rows(path: Path, *keys: str) -> list[Row]:
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream, strict=True)
+        header = reader.fieldnames or []
+        rows = list(reader)
+    _require(bool(rows) and len(header) == len(set(header)), f"{path.name}: empty or duplicate headers")
+    for row in rows:
+        _require(
+            None not in row and None not in row.values() and all(row[k].strip() for k in keys),
+            f"{path.name}: malformed or unkeyed record",
+        )
+    _require(len({tuple(row[k] for k in keys) for row in rows}) == len(rows), f"{path.name}: duplicate key")
+    return rows
+
+
+def _count(row: Row, key: str) -> int:
+    value = int(row[key])
+    _require(value >= 0, f"negative {key}")
+    return value
+
+
+def _number(value: str) -> float:
+    result = float(value)
+    _require(math.isfinite(result), "nonfinite measurement")
+    return result
+
+
+def _lock(path: Path, expected: str) -> str:
+    packages = tomllib.loads(path.read_text(encoding="utf-8-sig"))["package"]
+    sources = [p["source"]["git"] for p in packages if p["name"] == "sportsdataverse"]
+    _require(
+        len(sources) == 1
+        and bool(
+            re.fullmatch(
+                r"https://github\.com/sportsdataverse/sportsdataverse-py(?:\.git)?(?:\?[^#]*)?#" + expected, sources[0]
+            )
+        ),
+        f"{path.name}: expected exactly one sportsdataverse-py lock at {expected}",
+    )
+    return expected
+
+
+def _sequence(summary: Row, frame: pl.DataFrame) -> list[str]:
+    """Test necessary conditions only. Even contiguous row numbers can hide upstream omissions."""
+    flags: set[str] = set()
+    if frame.height != _count(summary, "cfbd_r_rows"):
+        flags.add("row_count")
+    if not frame.height:
+        return sorted(flags | {"no_plays"})
+    plays = frame.sort("game_row_number").to_dicts()
+    last_period = int(summary["last_period"])
+    periods = {p["period"] for p in plays}
+    if periods != set(range(1, last_period + 1)):
+        flags.add("period_coverage")
+    ids = {p["id_play"] for p in plays}
+    if len(ids) != len(plays) or any(i is None or not math.isfinite(i) for i in ids):
+        flags.add("play_ids")
+    previous = (0, 0)
+    final = {}
+    end = []
+    for n, p in enumerate(plays, 1):
+        if p["game_id"] != int(summary["game_id"]):
+            flags.add("game_identity")
+        if p["game_row_number"] != n:
+            flags.add("ordinal")
+        h, a = p["home"], p["away"]
+        if (
+            not h
+            or not a
+            or (h, a) != PANEL[int(summary["game_id"])]
+            or p["year"] != int(summary["season"])
+            or not summary["home_team"].startswith(f"{h} ")
+            or not summary["away_team"].startswith(f"{a} ")
+            or {h, a} != {p["pos_team"], p["def_pos_team"]}
+        ):
+            flags.add("team_identity")
+        final = {p["pos_team"]: p["pos_team_score"], p["def_pos_team"]: p["def_pos_team_score"]}
+        if any(not isinstance(score, int) or score < 0 for score in final.values()):
+            flags.add("score")
+        q, m, s = p["period"], p["clock_minutes"], p["clock_seconds"]
+        if None in (q, m, s) or not (0 <= m <= 15 and 0 <= s < 60 and m * 60 + s <= 900):
+            flags.add("clock")
+        else:
+            order = (q, -m * 60 - s)
+            if order < previous:
+                flags.add("out_of_order")
+            previous = order
+        if n > 1 and (h, a) != (plays[0]["home"], plays[0]["away"]):
+            flags.add("team_identity")
+        if not p["play_type"]:
+            flags.add("missing_type")
+        if p["play_type"] == "End of Game":
+            end.append(n)
+    if len(end) > 1:
+        flags.add("multiple_end_markers")
+    if end != [len(plays)] or plays[-1]["period"] != last_period:
+        flags.add("end_marker")
+    if final != {plays[-1]["home"]: _count(summary, "home_score"), plays[-1]["away"]: _count(summary, "away_score")}:
+        flags.add("final_score")
+    return sorted(flags)
+
+
+def _coverage(csv_file: Path, directory: Path) -> dict[str, Any]:
+    records = _rows(csv_file, "game_id")
+    panel = {int(r["game_id"]): r for r in records}
+    _require(len(panel) == len(records), "duplicate CFB game")
+    _require(
+        set(panel) == set(PANEL) and {int(r["season"]) for r in panel.values()} == {2024, 2025}, "CFB panel incomplete"
+    )
+    results = {}
+    for year in (2024, 2025):
+        games = [g for g, r in panel.items() if int(r["season"]) == year]
+        frame = (
+            pl.scan_parquet(directory / f"play_by_play_{year}.parquet")
+            .filter(pl.col("game_id").is_in(games))
+            .select(*PLAY_FIELDS)
+            .collect()
+        )
+        for game in sorted(games):
+            row = panel[game]
+            _require(
+                row["status"] == "STATUS_FINAL"
+                and row["summary_teams_score_ok"] == "True"
+                and row["final_flag"] == "true"
+                and 4 <= int(row["last_period"]) <= 20
+                and all(_count(row, k) == 0 for k in ("summary_plays", "raw_drive_plays", "final_plays")),
+                f"{game}: expected confirmed final with no ESPN plays",
+            )
+            results[str(game)] = _sequence(row, frame.filter(pl.col("game_id") == game))
+    return {
+        "games": results,
+        "needs_source_confirmation": len(results),
+        "flags": dict(Counter(f for flags in results.values() for f in flags)),
+    }
+
+
+def _effects(directory: Path, row: Row) -> dict[str, Any]:
+    """Locate the collapse upstream of replacement adjustment, without a refit."""
+    asset = directory / f"nfl_player_war_{int(row['year'])}.parquet"
+    _require(
+        hashlib.sha256(asset.read_bytes()).hexdigest() == row["published_sha256"].removeprefix("sha256:"),
+        f"{asset.name}: published digest mismatch",
+    )
+    frame = pl.read_parquet(asset)
+    qbs = frame.filter(pl.col("position") == "QB")
+    part = row["component"]
+    _require(
+        qbs.height == _count(row, "group_paired")
+        and qbs["player_id"].n_unique() == qbs.height
+        and qbs[part + "_war"].to_list() == [0.0] * qbs.height,
+        "QB panel disagrees with WAR report",
+    )
+    _require(qbs[part + "_ipa"].is_finite().sum() == qbs.height, "missing QB effects")
+    other = frame.filter(pl.col("position") != "QB")[part + "_war"].abs().max()
+    _require(isinstance(other, (int, float)) and math.isfinite(other), "missing non-QB WAR comparison")
+    return {
+        "max_abs_qb_ipa": qbs[part + "_ipa"].abs().max(),
+        "pass_attempts": qbs["pass_attempts"].sum(),
+        "non_qb_max_abs_war": other,
+    }
+
+
+def _war(path: Path, assets: Path | None = None) -> dict[str, Any]:
+    rows = _rows(path, "year", "component", "group")
+    keys = {(int(r["year"]), r["component"], r["group"]) for r in rows}
+    _require(
+        keys == set(product(range(2006, 2027), ("air", "yac", "rush"), ("QB", "other"))) and len(keys) == len(rows),
+        "incomplete WAR comparison grid",
+    )
+    collapsed = []
+    all_zero = []
+    for row in rows:
+        paired = _count(row, "group_paired")
+        before, after = (_number(row[f"{side}_abs_max"]) for side in ("previous", "current"))
+        _require(0 < paired <= _count(row, "matched_players") and min(before, after) >= 0, "invalid WAR sample")
+        for side, value in (("previous", before), ("current", after)):
+            zeros = _count(row, side + "_zero")
+            _require(zeros <= paired and (zeros == paired) == (value == 0), "inconsistent WAR zeros")
+        if after == 0:
+            all_zero.append(
+                {"year": int(row["year"]), "group": row["group"], "component": row["component"], "previous_max": before}
+            )
+        # A 0.5 win movement is the saved movers report's diagnostic cutoff.
+        if after == 0 and before >= 0.5:
+            collapsed.append(
+                {
+                    "year": int(row["year"]),
+                    "component": row["component"],
+                    "group": row["group"],
+                    "players": paired,
+                    "previous_max": before,
+                    "max_mover": row["max_mover"],
+                }
+            )
+            if assets is not None and row["group"] == "QB":
+                collapsed[-1]["effects"] = _effects(assets, row)
+    return {"collapsed": collapsed, "groups": len(rows), "all_zero": all_zero}
+
+
+def _parity(directory: Path) -> dict[str, Any]:
+    warnings = _rows(directory / "parity-warnings.csv", "year", "metric")
+    missing = []
+    below = []
+    for row in warnings:
+        year = int(row["year"])
+        paired = _count(row, "paired")
+        if paired == 0:
+            _require(
+                not row["correlation"] and row["metric"] == "cp" and _count(row, "oracle_finite") == 0,
+                "unexpected unpaired warning",
+            )
+            missing.append(year)
+        else:
+            correlation = _number(row["correlation"])
+            _require(
+                -1 <= correlation < 0.99
+                and paired <= _count(row, "oracle_finite")
+                and bool(row["game"])
+                and _number(row["max_difference"]) >= 0,
+                "invalid correlation warning",
+            )
+            below.append(
+                {
+                    "year": year,
+                    "metric": row["metric"],
+                    "correlation": correlation,
+                    "game": row["game"],
+                    "play": _count(row, "play"),
+                }
+            )
+    cases = _rows(directory / "cases.csv", "game_id", "play_id", "category")
+    exceptions = []
+    placeholders = 0
+    _require(len({(r["game_id"], int(r["play_id"])) for r in cases}) == len(cases), "duplicate source play")
+    for row in cases:
+        if row["category"] in {"review_placeholder", "review_placeholder_oracle_missing"}:
+            stats = json.loads(row["raw_ids_and_stat_codes"])
+            _require(
+                isinstance(stats, list)
+                and any(isinstance(pair, list) and len(pair) == 2 and pair[1] is not None for pair in stats),
+                "review placeholder without source stats",
+            )
+            placeholders += 1
+        else:
+            exceptions.append({k: row[k] for k in ("game_id", "play_id", "category", "recommendation")})
+    _require(
+        sorted(missing) == list(range(1999, 2006))
+        and len(below) == 13
+        and len(exceptions) == 7
+        and placeholders == 129,
+        "NFL frozen warning or play panel changed",
+    )
+    return {
+        "no_cp_oracle": missing,
+        "below_floor": below,
+        "preserve_structured_stats": placeholders,
+        "source_exceptions": exceptions,
+    }
+
+
+def _clocks(path: Path) -> dict[str, Any]:
+    rows = _rows(path, "year")
+    _require(sorted(int(row["year"]) for row in rows) == list(range(2014, 2027)), "incomplete scoring seasons")
+    history: Counter[str] = Counter()
+    control: dict[str, int] = {}
+    for row in rows:
+        year = int(row["year"])
+        counts = {
+            k: _count(row, k)
+            for k in (
+                "scoring",
+                "matched",
+                "unmatched",
+                "exact_after",
+                "matched_different",
+                "oracle_feed_diff",
+                "oracle_exact",
+                "oracle_diff",
+                "oracle_unavailable",
+            )
+        }
+        _require(
+            row["sdv_py"] == NFL_PIN
+            and counts["scoring"] > 0
+            and counts["matched"] + counts["unmatched"] == counts["scoring"]
+            and counts["matched_different"] + counts["exact_after"] == counts["matched"]
+            and counts["oracle_diff"] + counts["oracle_exact"] + counts["oracle_unavailable"] == counts["scoring"]
+            and all(
+                _count(row, k) == 0
+                for k in ("strict_failures", "worse", "oracle_worse", "moved_end_markers", "missing_game_feed")
+            ),
+            f"scoring regression or inconsistent evidence in {year}",
+        )
+        if year == 2026:
+            control = counts
+        else:
+            history.update(counts)
+    _require(
+        history["scoring"] == 27945
+        and history["exact_after"] == 27751
+        and history["unmatched"] == 25
+        and history["oracle_feed_diff"] == 0
+        and control["scoring"] == 1990
+        and control["exact_after"] == 1988
+        and control["oracle_feed_diff"] == 5,
+        "scoring exception baseline changed",
+    )
+    return {"history": dict(history), "control_2026": control}
+
+
+def _non_scoring(path: Path) -> dict[str, int]:
+    rows = _rows(path, "year", "category")
+    totals: Counter[str] = Counter()
+    seasons = set(range(2014, 2027))
+    for row in rows:
+        year = int(row["year"])
+        _require(year in seasons and str(year) == row["year"], "unsupported non-scoring year")
+        size = _count(row, "rows")
+        same, early, late = (_count(row, k) for k in ("same", "early", "late"))
+        unpaired = row["category"] == "unpaired"
+        _require(
+            same + early + late == (0 if unpaired else size)
+            and late == sum(_count(row, k) for k in ("ordered_out", "over_30", "within_30")),
+            "inconsistent non-scoring counts",
+        )
+        totals["unpaired" if unpaired else "matched"] += size
+        totals["control_late" if year == 2026 else "historical_late"] += late
+    _require({int(r["year"]) for r in rows} == seasons, "incomplete non-scoring seasons")
+    _require(totals["matched"] == 527886 and totals["unpaired"] == 49904, "non-scoring sample changed")
+    return dict(totals)
+
+
+def _rating(values: list[str]) -> bool:
+    """Independently cross-check the producer's one-decimal passer rating tolerance."""
+    _require(len(values) in (7, 8), "unknown passing layout")
+    completions, attempts = map(int, values[0].split("/"))
+    yards, td, interceptions = int(values[1]), int(values[3]), int(values[4])
+    _require(
+        0 <= td <= completions <= attempts and 0 <= interceptions <= attempts - completions, "invalid passing counts"
+    )
+    terms = (
+        (
+            (completions / attempts - 0.3) * 5,
+            (yards / attempts - 3) / 4,
+            td / attempts * 20,
+            2.375 - interceptions / attempts * 25,
+        )
+        if attempts
+        else ()
+    )
+    expected = sum(max(0, min(v, 2.375)) for v in terms) * 100 / 6
+    return abs(expected - _number(values[-1])) < 0.11
+
+
+def _ratings(path: Path) -> dict[str, int]:
+    standard = [
+        "completions/passingAttempts",
+        "passingYards",
+        "yardsPerPassAttempt",
+        "passingTouchdowns",
+        "interceptions",
+        "sacks-sackYardsLost",
+        "adjQBR",
+        "QBRating",
+    ]
+    positional = [f"stat_{i}" for i in range(1, 8)]
+    frame = (
+        pl.scan_parquet(path)
+        .filter(pl.col("category") == "passing")
+        .select("game_id", "athlete_id", "season", *standard, *positional)
+        .collect()
+    )
+    _require(frame.height == 625 and frame.unique(["game_id", "athlete_id"]).height == 625, "2013 panel changed")
+    counts: Counter[str] = Counter()
+    for row in frame.iter_rows(named=True):
+        seven = row["stat_1"] is not None
+        _require(int(row["season"]) == 2013 and seven == (row["QBRating"] is None), "unknown passing layout")
+        layout = "seven" if seven else "eight"
+        counts[layout] += 1
+        if not _rating([row[k] for k in (positional if seven else standard)]):
+            counts[layout + "_invalid"] += 1
+    _require(
+        counts == {"seven": 23, "eight": 602, "seven_invalid": 17, "eight_invalid": 569}, "rating evidence changed"
+    )
+    return dict(counts)
+
+
+def assess(
+    evidence: Path,
+    *,
+    cfbd: Path | None = None,
+    clocks: Path | None = None,
+    locks: Path | None = None,
+    passers: Path | None = None,
+    war_assets: Path | None = None,
+) -> dict[str, Any]:
+    """Keep valid observations visible when another check lacks usable inputs."""
+    nfl = evidence / "nfl"
+    tasks: dict[str, Callable[[], Any]] = {
+        "cfb_coverage": lambda: _coverage(evidence / "cfb-alternatives.csv", cfbd or evidence / "cfbd"),
+        "nfl_parity": lambda: _parity(nfl),
+        "nfl_war": lambda: _war(nfl / "war-components.csv", war_assets),
+        "nfl_scoring": lambda: _clocks((clocks or evidence / "scoring-clocks") / "seasons.csv"),
+        "nfl_non_scoring": lambda: _non_scoring(nfl / "non-scoring-clocks.csv"),
+        "nfl_ratings": lambda: _ratings(passers or nfl / "player_box_2013.parquet"),
+    }
+    for name in ("cfb-data", "cfb-raw", "sdv-db", "nfl-data"):
+        tasks[name + "_pin"] = partial(
+            _lock, (locks or evidence / "locks") / (name + ".lock"), NFL_PIN if name == "nfl-data" else CFB_PIN
+        )
+    checks = {}
+    errors = {}
+    for key, run in tasks.items():
+        try:
+            checks[key] = run()
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error, pl.exceptions.PolarsError) as exc:
+            errors[key] = f"{type(exc).__name__}: {exc}"
+    return {
+        "status": "invalid" if errors else "review",
+        "checks": checks,
+        "errors": errors,
+        "outstanding": [
+            "CFB: confirm sources, DATA #259 contract, R #30 and Rates #255 stage, basketball uploads and explicit start.",
+            "CFB: preserve old baseline, verify backup digests and enforce the 40-hour stop.",
+            "NFL: after CFB and separate approval, verify installed revisions and compare candidate files.",
+            "NFL: protect 2005-08 source text. Check fumbles, legacy spots, regulation endings and the 2026 control.",
+            "NFL: reconcile exceptions with boxes and inspect fitted variance before attributing WAR changes.",
+        ],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--evidence",
+        type=Path,
+        required=True,
+        help="Directory with cfb-alternatives.csv and nfl/{war-components,cases,parity-warnings,non-scoring-clocks}.csv",
+    )
+    parser.add_argument("--cfbd", type=Path, help="Directory with play_by_play_{2024,2025}.parquet")
+    parser.add_argument("--clocks", type=Path, help="Directory with seasons.csv")
+    parser.add_argument("--passers", type=Path, help="Original player_box_2013.parquet")
+    parser.add_argument("--locks", type=Path, help="Exported {cfb-data,cfb-raw,sdv-db,nfl-data}.lock files")
+    parser.add_argument(
+        "--war-assets", type=Path, help="Directory with published nfl_player_war_YEAR.parquet for collapsed QB groups"
+    )
+    report = assess(**vars(parser.parse_args()))
+    print(json.dumps(report, indent=2, allow_nan=False))
+    return 2 if report["errors"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -538,7 +538,13 @@ def _stamp_shots(shots: list[dict], teams: _TeamIndex, codes: _PlayerIndex, stat
             stats["player_hit" if player_hit else "player_miss"] += 1
 
 
-def _stamp_game_rows(parsed: dict[str, Any], teams: _TeamIndex, names: _PlayerIndex, stats: dict[str, int]) -> None:
+def _stamp_game_rows(
+    parsed: dict[str, Any],
+    teams: _TeamIndex,
+    names: _PlayerIndex,
+    box_names: dict[str, _PlayerIndex],
+    stats: dict[str, int],
+) -> None:
     for family, columns in TEAM_COLUMNS.items():
         if family == "shots":
             continue
@@ -548,8 +554,11 @@ def _stamp_game_rows(parsed: dict[str, Any], teams: _TeamIndex, names: _PlayerIn
 
     for family, specs in PLAYER_COLUMNS.items():
         for row in parsed.get(family) or []:
+            # A scoring correction must not leave the opponent's id on
+            # the retained row. Missing or ambiguous own rosters stay null.
+            index = box_names.get(row.get("team_ncaa_team_id"), {}) if family == "player_box" else names
             for name_column, id_column, readable_column in specs:
-                _stamp_player(row, name_column, id_column, readable_column, names, stats)
+                _stamp_player(row, name_column, id_column, readable_column, index, stats)
 
 
 def enrich_parsed(
@@ -564,7 +573,8 @@ def enrich_parsed(
     Covers the ten on-court slots (``home_1``..``home_5`` / ``away_1``..
     ``away_5`` on ``pbp`` and ``possessions``) as well as the event players --
     each gets ``{slot}_player_id`` + ``{slot}_clean_name`` off the same
-    game-scoped index.
+    game-scoped index. Player boxes use only the row team's roster, so
+    a name on the opponent's roster cannot supply an id for that row.
 
     Strictly additive: existing keys are never renamed, removed or rewritten.
     The one exception is ``lineups[].players[].ncaa_id``, the parser model's own
@@ -613,7 +623,8 @@ def enrich_parsed(
         "player_miss": 0,
     }
 
-    _stamp_game_rows(parsed, teams, names, stats)
+    box_names = {t: rosters[t]["names"] for t in team_ids if t and t in rosters}
+    _stamp_game_rows(parsed, teams, names, box_names, stats)
     _stamp_shots(parsed.get("shots") or [], teams, codes, stats)
     _stamp_lineups(parsed.get("lineups") or [], teams, names, codes, stats)
 
