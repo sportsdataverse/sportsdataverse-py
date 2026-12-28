@@ -71,11 +71,16 @@ def classify(raw: bytes, endpoint: str, game: str, home: int | None, away: int |
         if "players" not in content:
             return "malformed"
         players = content.get("players")
+        nested_id = content.get("teamId")
         if players is None or players == []:
+            # The feed uses zero for an empty side. A conflicting real ID
+            # is a source mix-up even if there are no player rows.
+            if nested_id is not None and (type(nested_id) is not int or nested_id not in (0, team)):
+                return "wrong_team"
             continue
         if not isinstance(players, list):
             return "malformed"
-        if content.get("teamId") != team:
+        if not _id(nested_id) or nested_id != team:
             return "wrong_team"
         active += 1
         for player in players:

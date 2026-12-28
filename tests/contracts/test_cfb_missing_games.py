@@ -56,3 +56,14 @@ def test_team_mismatch_is_not_a_valid_contest() -> None:
     boxes = capture["espn"]["boxscore"]["teams"]
     boxes[0]["team"], boxes[1]["team"] = boxes[1]["team"], boxes[0]["team"]
     assert "espn_identity" in _compare(**capture)["flags"]
+
+
+def test_invalid_yardage_components_cannot_cancel_out() -> None:
+    capture = _capture()
+    totals = {r["stat"]: r for r in capture["tables"]["team_stats"] if r["period"] == "total"}
+    gain, loss = (totals[k] for k in ("Rush Yds Gained", "Rush Yds Lost"))
+    offset = int(loss["home_value"]) + 1
+    for row in (gain, loss):
+        row["home_value"] = str(int(row["home_value"]) - offset)
+    with pytest.raises(ValueError, match="invalid NCAA totals"):
+        _compare(**capture)

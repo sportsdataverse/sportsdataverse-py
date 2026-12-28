@@ -50,7 +50,7 @@ def _offense(rows: list[Row]) -> tuple[int, ...]:
     rushes = [p for p in rows if p["play_type"] in _RUSH]
     _require(all(isinstance(p["pass_complete"], bool) for p in passes), "unknown completion status")
     completed = [p for p in passes if p["pass_complete"]]
-    _require(all(isinstance(p["yards_gained"], int) for p in completed + rushes), "unknown yardage")
+    _require(all(type(p["yards_gained"]) is int for p in completed + rushes), "unknown yardage")
     return (
         len(passes),
         len(completed),
@@ -65,6 +65,9 @@ def _boxes(side: str, rows: list[Row], team: Row) -> tuple[tuple[int, ...], tupl
     totals = [r for r in rows if r["period"] == "total" and r["stat"] in _STATS]
     box = {r["stat"]: int(r[column]) for r in totals}
     _require(len(totals) == len(box) == len(_STATS), "missing or repeated NCAA totals")
+    _require(
+        0 <= box["Completions"] <= box["Pass Attempts"] and all(box[k] >= 0 for k in _STATS[3:]), "invalid NCAA totals"
+    )
     ncaa = tuple(box[k] for k in _STATS[:4]) + (box["Rush Yds Gained"] - box["Rush Yds Lost"],)
     espn = {r["name"]: r["displayValue"] for r in team["statistics"]}
     _require(len(espn) == len(team["statistics"]), "duplicate ESPN total")

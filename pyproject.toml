@@ -1300,6 +1300,8 @@ files = [
     "tools/validation/rds_benchmark.py",
     "tools/validation/release_check.py",
     "tools/validation/basketball_readback.py",
+    "tools/validation/basketball_tracking.py",
+    "tools/validation/cfb_missing_games.py",
     "tools/validation/college_release.py",
     "tools/validation/football_preflight.py",
     "tools/validation/situational_readback.py",

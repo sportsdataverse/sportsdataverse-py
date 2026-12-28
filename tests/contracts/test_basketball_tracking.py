@@ -85,3 +85,15 @@ def test_noncanonical_minutes_are_distinct_from_missing(captures):
         classify(json.dumps(doc).encode(), endpoint, box["gameId"], box["homeTeamId"], box["awayTeamId"])
         == "noncanonical_clock"
     )
+
+
+def test_conflicting_empty_team_cannot_enter_recovery_queue(captures):
+    game = "1022600241"
+    for name, key in ENDPOINTS.items():
+        raw = captures[game][name]
+        box = raw[key]
+        if isinstance(box["homeTeam"], dict):
+            box["homeTeam"]["teamId"] = box["awayTeamId"]
+            assert classify(json.dumps(raw).encode(), name, game, None, None) == "wrong_team"
+            return
+    pytest.fail("expected a captured empty team")
