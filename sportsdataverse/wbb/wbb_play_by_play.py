@@ -327,6 +327,8 @@ def _basketball_play_by_play(
         + [pl.col(c).cast(pl.Int64, strict=False) for c in _INT64_COLS if c in df.columns]
         + [pl.col(c).cast(pl.Float64, strict=False) for c in float64_cols if c in df.columns]
         + [pl.col(c).cast(pl.Boolean, strict=False) for c in _BOOLEAN_COLS if c in df.columns]
+        # Flattening an all-null team abbreviation loses its string dtype.
+        + [pl.col(c).cast(pl.String) for c in ("home_team_abbrev", "away_team_abbrev") if c in df.columns]
         + [pl.col(c).cast(t, strict=False) for c, t in _LIVE_DETAIL_DTYPES.items() if c in df.columns]
     )
     if comp.get("playByPlaySource") == "none" and not _reaches_final(df, comp):

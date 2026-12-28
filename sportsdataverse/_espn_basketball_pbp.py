@@ -21,6 +21,22 @@ TEAM_TIMEOUT_TYPES = ["RegularTimeOut", "ShortTimeOut", "Full Timeout", "Short T
 FREE_THROW = r"(?i)free[ _]?throw"
 
 
+def set_game_teams(competition: dict[str, Any], init: dict[str, Any]) -> None:
+    """Populate both teams even when ESPN omits a school abbreviation."""
+    first, second = competition["competitors"][:2]
+    home, away = (first, second) if first["homeAway"] == "home" else (second, first)
+    for side, competitor in (("home", home), ("away", away)):
+        team = competitor["team"]
+        competition[side] = team
+        location = str(team["location"])
+        abbreviation = team.get("abbreviation")
+        init[f"{side}TeamId"] = int(team["id"])
+        init[f"{side}TeamMascot"] = str(team["name"])
+        init[f"{side}TeamName"] = location
+        init[f"{side}TeamAbbrev"] = str(abbreviation) if abbreviation is not None else None
+        init[f"{side}TeamNameAlt"] = re.sub("Stat(.+)", "St", location)
+
+
 def pickcenter_odds(
     pickcenter: Any, default_over_under: float | None, default_spread: float | None = None
 ) -> dict[str, Any]:
@@ -509,12 +525,12 @@ def play_context(
             homeTeamId=_id_literal(init["homeTeamId"]),
             homeTeamName=pl.lit(init["homeTeamName"]),
             homeTeamMascot=pl.lit(init["homeTeamMascot"]),
-            homeTeamAbbrev=pl.lit(init["homeTeamAbbrev"]),
+            homeTeamAbbrev=pl.lit(init["homeTeamAbbrev"], dtype=pl.String),
             homeTeamNameAlt=pl.lit(init["homeTeamNameAlt"]),
             awayTeamId=_id_literal(init["awayTeamId"]),
             awayTeamName=pl.lit(init["awayTeamName"]),
             awayTeamMascot=pl.lit(init["awayTeamMascot"]),
-            awayTeamAbbrev=pl.lit(init["awayTeamAbbrev"]),
+            awayTeamAbbrev=pl.lit(init["awayTeamAbbrev"], dtype=pl.String),
             awayTeamNameAlt=pl.lit(init["awayTeamNameAlt"]),
             # Defensive cast: ESPN sometimes returns these as python floats
             # / bools (no .astype()), sometimes as numpy arrays. `.first()`
