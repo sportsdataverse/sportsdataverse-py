@@ -615,8 +615,8 @@ secondary inputs such as shift charts and model files.
 The check is informational and never fails on a diff; the job fails only when the tool itself breaks,
 no frame's values could be compared, or the comment could not be posted. A fork PR gets the job summary
 but no comment (its token is read-only). The `data-diff` artifact holds both profiles (a parquet per
-frame plus `manifest.json`) and `full.md`, the uncapped report. Run it locally with
-`uv run python tools/pr_data_diff.py profile --src <checkout> --out <dir>` on each side, then
+frame plus `manifest.json`) and `full.md`, the uncapped report. Run both profiles from the candidate checkout with
+`uv run python tools/pr_data_diff.py profile --require-source-plan --src <checkout> --out <dir>`, then
 `... diff --base <dir> --head <dir> --md out.md`; dispatch the workflow with a `base` to time it.
 
 ## Documentation & the docs site

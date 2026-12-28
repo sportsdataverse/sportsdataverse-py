@@ -272,6 +272,10 @@ def test_a_base_without_a_case_list_of_its_own_says_it_used_heads(tmp_path, monk
     assert none.startswith("it has no `tools/pr_data_diff.py`, so it ran head's case list: an endpoint, parser mapping")
     broken = _checkout(tmp_path / "broken", {})
     (broken / "tools" / "pr_data_diff.py").write_text("raise ValueError('no plan')\n", encoding="utf-8")
+    out = tmp_path / "strict-profile"
+    with pytest.raises(SystemExit, match="source inventory required"):
+        dd.main(["profile", "--src", str(broken), "--fixtures", str(head), "--out", str(out), "--require-source-plan"])
+    assert not out.exists()
     why = dd._plan_for(broken, head)["note"]
     assert why.startswith("its own case list could not be used (`RuntimeError: ValueError: no plan`), so it ran head's")
     ok = {"p @ f.json": pl.DataFrame({"a": [1]})}
