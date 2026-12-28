@@ -1,0 +1,36 @@
+{
+  "fiveStars": {
+    "drafted": 22,
+    "recruited": 32,
+    "draftedPercent": 8.560311284046692,
+    "recruitedPercent": 0.6703229737964655,
+    "draftRate": 68.75,
+    "draftRatio": 17.040178571428573
+  },
+  "fourStars": {
+    "drafted": 97,
+    "recruited": 370,
+    "draftedPercent": 37.7431906614786,
+    "recruitedPercent": 2.95551492992078,
+    "draftRate": 26.216216216216218,
+    "draftRatio": 6.497876447876449
+  },
+  "threeStars": {
+    "drafted": 110,
+    "recruited": 2186,
+    "draftedPercent": 42.80155642023346,
+    "recruitedPercent": 3.351614868982328,
+    "draftRate": 5.032021957913998,
+    "draftRatio": 1.2472225852829697
+  },
+  "zeroStars": {
+    "drafted": 28,
+    "recruited": 694,
+    "draftedPercent": 10.894941634241246,
+    "recruitedPercent": 0.8531383302864107,
+    "draftRate": 4.034582132564841,
+    "draftRatio": 0
+  },
+  "totalDrafted": 257,
+  "totalRecruited": 3282
+}
