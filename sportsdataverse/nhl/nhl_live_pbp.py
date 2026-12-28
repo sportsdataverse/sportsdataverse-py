@@ -467,9 +467,37 @@ def _strengths(rows: list[Row]) -> None:
         row["strength"] = _STRENGTHS.get(row.get("strength_code") or "")
 
 
-def _convert_one(payload: Mapping[str, Any], shifts: Iterable[_Shift]) -> pl.DataFrame:
+def _schema(source_ids: bool) -> dict[str, pl.DataType | type[pl.DataType]]:
+    return {**_SCHEMA, "source_event_id": pl.Int64} if source_ids else _SCHEMA
+
+
+def _source_game(payload: Mapping[str, Any]) -> int:
+    """Validate before coercion, matching the raw producer's native ID contract."""
+    game_id = payload.get("id")
+    if type(game_id) is not int or not 0 < game_id < 2**63:
+        raise ValueError("invalid NHL game id")
+    if not isinstance(payload.get("plays"), list):
+        raise ValueError(f"{game_id}: expected a plays list")
+    return game_id
+
+
+def _convert_one(payload: Mapping[str, Any], shifts: Iterable[_Shift], source_ids: bool) -> pl.DataFrame:
     game = _Game(payload)
-    rows = [_play_row(game, play) for play in payload["plays"]]
+    rows: list[Row] = []
+    seen: set[int] = set()
+    for play in payload["plays"]:
+        if source_ids:
+            native = play.get("eventId") if isinstance(play, Mapping) else None
+            if type(native) is not int or not 0 < native < 2**63:
+                raise ValueError(f"{payload['id']} play {len(rows)}: missing or invalid eventId")
+            if native in seen:
+                raise ValueError(f"{payload['id']}: duplicate eventId {native}")
+            seen.add(native)
+        row = _play_row(game, play)
+        if source_ids:
+            # Attach before same-clock sorting and the insertion of CHANGE rows.
+            row["source_event_id"] = play["eventId"]
+        rows.append(row)
     _turn_rink(rows)
     for row in rows:
         _measure(row)
@@ -490,7 +518,8 @@ def _convert_one(payload: Mapping[str, Any], shifts: Iterable[_Shift]) -> pl.Dat
         home = home if row.get("home_score") is None else row["home_score"]
         away = away if row.get("away_score") is None else row["away_score"]
         row |= {**game.constants, "event_idx": i, "event_id": i, "home_score": home, "away_score": away}
-    return pl.DataFrame({c: [row.get(c) for row in rows] for c in _SCHEMA}, schema=_SCHEMA)
+    schema = _schema(source_ids)
+    return pl.DataFrame({c: [row.get(c) for row in rows] for c in schema}, schema=schema)
 
 
 def _report_shifts(html: str, spots: Iterable[Mapping[str, Any]], team: int, game_id: int) -> list[Row]:
@@ -538,7 +567,8 @@ def _fetch_shifts(payload: Mapping[str, Any]) -> list[Row]:
     from sportsdataverse.nhl.nhl_stats_rest import nhl_stats_rest_shiftcharts
 
     game_id = int(payload["id"])
-    chart: list[Row] = nhl_stats_rest_shiftcharts(cayenneExp=f"gameId={game_id}", return_parsed=False).get("data") or []
+    response = nhl_stats_rest_shiftcharts(cayenneExp=f"gameId={game_id}", return_parsed=False)
+    chart: list[Row] = (response.get("data") or []) if isinstance(response, Mapping) else []
     if {int(payload[team]["id"]) for team in ("homeTeam", "awayTeam")} <= {
         shift.team for shift in _shifts(chart).get(game_id, [])
     }:
@@ -595,6 +625,7 @@ def nhl_web_pbp_to_full(
     payloads: Mapping[str, Any] | Iterable[Mapping[str, Any]],
     shifts: Iterable[Mapping[str, Any]] | None = ...,
     *,
+    include_source_event_id: bool = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 @overload
@@ -602,12 +633,14 @@ def nhl_web_pbp_to_full(
     payloads: Mapping[str, Any] | Iterable[Mapping[str, Any]],
     shifts: Iterable[Mapping[str, Any]] | None = ...,
     *,
+    include_source_event_id: bool = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 def nhl_web_pbp_to_full(
     payloads: Mapping[str, Any] | Iterable[Mapping[str, Any]],
     shifts: Iterable[Mapping[str, Any]] | None = None,
     *,
+    include_source_event_id: bool = False,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Convert raw api-web play-by-play payloads to the shape of ``load_nhl_pbp_full``, without a request.
@@ -628,6 +661,9 @@ def nhl_web_pbp_to_full(
             ``CHANGE`` row for each line change and the players on the ice at every play. A shift the chart lists twice
             counts once. The chart of a game in progress has only the shifts that are over: after the last play it
             covers, the players on the ice are null and line changes are left out.
+        include_source_event_id: Keep the NHL's positive integer eventId in an extra source_event_id column,
+            null for line changes. Missing, malformed or repeated IDs within a game raise ValueError.
+            Use game_id with source_event_id and keep event_id and event_idx as ordinal row keys.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -654,12 +690,17 @@ def nhl_web_pbp_to_full(
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
     given = [payloads] if isinstance(payloads, Mapping) else payloads
-    games = {int(payload["id"]): payload for payload in given if payload.get("plays")}
+    if include_source_event_id:
+        # A newer empty snapshot supersedes old plays, just like any other replacement.
+        latest = {_source_game(payload): payload for payload in given}
+        games = {key: payload for key, payload in latest.items() if payload["plays"]}
+    else:
+        games = {int(payload["id"]): payload for payload in given if payload.get("plays")}
     charts = _shifts(shifts or ())
     out = pl.concat(
         [
-            pl.DataFrame(schema=_SCHEMA),
-            *(_convert_one(game, charts.get(game_id, [])) for game_id, game in games.items()),
+            pl.DataFrame(schema=_schema(include_source_event_id)),
+            *(_convert_one(game, charts.get(game_id, []), include_source_event_id) for game_id, game in games.items()),
         ]
     )
     return _as_pandas(out) if return_as_pandas else out
@@ -674,6 +715,7 @@ def nhl_game_pbp(
     players: pl.DataFrame | None = ...,
     model_dir: str | Path | None = ...,
     sleep_seconds: float = ...,
+    include_source_event_id: bool = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 @overload
@@ -685,6 +727,7 @@ def nhl_game_pbp(
     players: pl.DataFrame | None = ...,
     model_dir: str | Path | None = ...,
     sleep_seconds: float = ...,
+    include_source_event_id: bool = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 def nhl_game_pbp(
@@ -695,6 +738,7 @@ def nhl_game_pbp(
     players: pl.DataFrame | None = None,
     model_dir: str | Path | None = None,
     sleep_seconds: float = 0.25,
+    include_source_event_id: bool = False,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Fetch NHL games from the league's feed, during or after play, with expected goals on the unblocked shots.
@@ -718,6 +762,9 @@ def nhl_game_pbp(
             a game. A player they do not list is scored as a shooter whose side is unknown.
         model_dir: A directory with the model files; ``None`` reads the ``nhl_xg_models`` release through its cache.
         sleep_seconds: Pause between games, in seconds.
+        include_source_event_id: Keep the NHL's positive integer eventId in an extra source_event_id column,
+            null for line changes. Missing, malformed or repeated IDs within a game raise ValueError.
+            Use game_id with source_event_id and keep event_id and event_idx as ordinal row keys.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -760,12 +807,16 @@ def nhl_game_pbp(
     model = DEFAULT_XG_MODEL["nhl"] if xg_model is None else xg_model
     if model not in ("v1", "v2"):
         raise ValueError(f"xg_model must be 'v1' or 'v2', not {xg_model!r}")
-    frames, spots = [pl.DataFrame(schema=_SCHEMA)], list[Row]()
+    frames, spots = [pl.DataFrame(schema=_schema(include_source_event_id))], list[Row]()
     ids = game_ids if isinstance(game_ids, Iterable) and not isinstance(game_ids, str) else [game_ids]
     for i, game_id in enumerate(dict.fromkeys(int(g) for g in ids)):
         if i and sleep_seconds > 0:
             time.sleep(sleep_seconds)
         payload = nhl_web_pbp(game_id, return_parsed=False)
+        if not isinstance(payload, Mapping):
+            raise ValueError(f"{game_id}: expected NHL game payload")
+        if include_source_event_id and _source_game(payload) != game_id:
+            raise ValueError(f"{game_id}: mismatched NHL game id")
         chart: list[Row] = []
         if include_shifts and payload.get("plays"):
             chart = _fetch_shifts(payload)
@@ -775,7 +826,7 @@ def nhl_game_pbp(
                     UserWarning,
                     stacklevel=2,
                 )
-        frames.append(nhl_web_pbp_to_full(payload, chart))
+        frames.append(nhl_web_pbp_to_full(payload, chart, include_source_event_id=include_source_event_id))
         spots += payload.get("rosterSpots") or []
     out = _with_xg(pl.concat(frames), spots, model, players, model_dir)
     return _as_pandas(out) if return_as_pandas else out
