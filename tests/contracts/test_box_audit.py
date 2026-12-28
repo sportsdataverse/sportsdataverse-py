@@ -1,4 +1,4 @@
-"""Regression evidence from published 2026 basketball games, see fixtures/bball_box_parity."""
+"""Regression evidence from published 2026 basketball and NCAA baseball games."""
 
 from __future__ import annotations
 
@@ -211,3 +211,56 @@ def test_ids_preserve_type_and_summary_identifies_attempt(tmp_path, monkeypatch)
     undelivered = "\n".join(summarize(tmp_path))
     assert "No detail upload confirmed" in undelivered
     assert "box-audit-52108383619-2" not in undelivered
+
+
+def test_verified_details_cannot_turn_partial_data_into_a_clean_week(tmp_path, monkeypatch, capsys):
+    from tools.validation import box_audit_summary
+
+    data = pl.read_parquet(FIX / "nba_team_box.parquet")
+    qa.review(tmp_path, "ESPN nba", "team", data.slice(1), data, ["team_score"])
+    path = tmp_path / "ESPN nba-team.json"
+    raw = json.loads(path.read_bytes())
+    rows = (tmp_path / "ESPN nba-team.parquet").read_bytes()
+    assert qa.verified_detail(raw, rows, "team", "ESPN nba-team")[1] == {"missing_rebuilt_row": 1}
+    for invalid in (
+        dict(raw, counts={}),
+        dict(raw, official=True),
+        dict(raw, rebuilt=-1),
+        {k: v for k, v in raw.items() if k != "sha256"},
+        dict(raw, sha256=""),
+        dict(raw, error="OSError"),
+    ):
+        path.write_text(json.dumps(invalid))
+        assert any("ESPN nba | team | | | Not validated" in line for line in box_audit_summary.summarize(tmp_path))
+    path.write_text(json.dumps(raw))
+    qa.review(tmp_path, "ESPN nba", "team", data.slice(0, data.height - 1), data, ["team_score"])
+    other = (tmp_path / "ESPN nba-team.parquet").read_bytes()
+    with pytest.raises(ValueError, match="digest"):
+        qa.verified_detail(raw, other, "team", "ESPN nba-team")
+    (tmp_path / "ESPN nba-team.parquet").write_bytes(rows[:25])
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    assert box_audit_summary.main([str(tmp_path), "--require-complete"]) == 2
+    captured = capsys.readouterr().out
+    assert "ESPN nba-team was not validated" in captured
+    assert "\n| ESPN nba | team | | | Not validated |\n" in captured
+
+
+def test_suffix_alignment_preserves_collisions_and_mismatches():
+    # Six complete games projected from ncaa_baseball_{pbp,player_stats}_2026
+    # (batting category only). Keep all peers, even those with no steals.
+    plays = pl.read_parquet(FIX.parent / "ncaa_suffix_plays.parquet")
+    stats = pl.read_parquet(FIX.parent / "ncaa_suffix_stats.parquet")
+    ours, ref, _ = box_report._college_baseball(plays, stats)["player"]
+    _, previous = box_report.src.ncaa_baseball_box(plays)
+    assert_frame_equal(ours.drop("player_id"), previous.drop("player_id"), check_row_order=False)
+    keys = ["game_id", "team_id", "player_id"]
+    assert not ours.select(keys).is_duplicated().any()
+    matched = ours.join(ref, on=keys, suffix="_official")
+    for team, player, total in [("Milwaukee", "hadleyvi", 1), ("UCF", "smith", 1), ("UNLV", "burns", 3)]:
+        linked = matched.filter((pl.col("team_id") == team) & (pl.col("player_id") == player))
+        assert linked["sb"].sum() == linked["sb_official"].sum() == total
+    assert set(
+        ours.filter((pl.col("team_id") == "Memphis") & pl.col("player_id").str.starts_with("smith"))["player_id"]
+    ) == {"smith", "smithiv"}
+    assert matched.filter(pl.col("player_id") == "jamie").select("sb", "sb_official").rows() == [(1, 2)]
+    assert matched.filter(pl.col("player_id") == "soukup").select("sf", "sf_official").rows() == [(0, 1)]

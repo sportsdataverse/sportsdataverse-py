@@ -8,6 +8,8 @@ game to catch games missing on BOTH sides. No network, writes only to --out.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import io
 import json
 import logging
 from collections.abc import Iterator
@@ -224,6 +226,31 @@ def main(argv: list[str] | None = None) -> int:
     return int(bool(counts))
 
 
+def verified_detail(
+    summary: dict, data: bytes, level: str, stem: str, *, legacy: bool = False
+) -> tuple[pl.DataFrame, dict[str, int]]:
+    """Compare the detail file and its summary before reporting an apparent zero."""
+    keys = ["game_id", "team_id"] + (["player_id"] if level == "player" else [])
+    rows = pl.read_parquet(io.BytesIO(data), columns=[*keys, "kind", "stat", "official", "rebuilt"])
+    if not isinstance(summary, dict) or "error" in summary or not isinstance(summary.get("counts"), dict):
+        raise ValueError(f"missing counts for {stem}")
+    if (not legacy or "sha256" in summary) and summary.get("sha256") != hashlib.sha256(data).hexdigest():
+        raise ValueError(f"detail digest mismatch for {stem}")
+    for side in ("official", "rebuilt"):
+        if type(summary.get(side)) is not int or summary[side] < 0:
+            raise ValueError(f"invalid denominator for {stem}")
+    if not summary["official"] and not summary["rebuilt"]:
+        raise ValueError(f"both sources empty for {stem}")
+    if any(not isinstance(kind, str) or not kind.strip() for kind in rows["kind"].unique()):
+        raise ValueError(f"missing finding kind for {stem}")
+    observed = dict(rows.group_by("kind").len().iter_rows())
+    if observed != summary["counts"] or any(type(v) is not int for v in summary["counts"].values()):
+        raise ValueError(f"row counts differ for {stem}")
+    if not observed and (not summary["official"] or not summary["rebuilt"]):
+        raise ValueError(f"empty source without findings for {stem}")
+    return rows, observed
+
+
 def review(
     folder: Path,
     source: str,
@@ -239,8 +266,10 @@ def review(
     folder.mkdir(parents=True, exist_ok=True)
     try:
         rows = audit(rebuilt, official, stats, player=level == "player", sparse=sparse)
+        detail = Path(str(stem) + ".parquet")
         result = {
-            "counts": save(Path(str(stem) + ".parquet"), rows),
+            "counts": save(detail, rows),
+            "sha256": hashlib.sha256(detail.read_bytes()).hexdigest(),
             "official": official.height,
             "rebuilt": rebuilt.height,
         }

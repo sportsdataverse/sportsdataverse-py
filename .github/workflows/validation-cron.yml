@@ -813,7 +813,7 @@ jobs:
         continue-on-error: true
         env:
           SDV_BOX_DELIVERED: ${{ steps.box_detail.outcome == 'success' && steps.box_detail.outputs.artifact-id != '' }}
-        run: uv run --frozen python -m tools.validation.box_audit_summary box-audit
+        run: uv run --frozen python -m tools.validation.box_audit_summary box-audit --require-complete
 
       - name: Upload the box-score report
         if: always()
