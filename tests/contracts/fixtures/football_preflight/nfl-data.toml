@@ -1,4 +1,4 @@
 [[package]]
 name = "sportsdataverse"
 version = "0.2.0"
-source = { git = "https://github.com/sportsdataverse/sportsdataverse-py?rev=main#19cd0973882fe07ad8503eab2823ccc18687a8b7" }
+source = { git = "https://github.com/sportsdataverse/sportsdataverse-py?rev=main#bbe42204f67dde3c7539b1e59f35090366c551ec" }

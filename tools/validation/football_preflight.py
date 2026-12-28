@@ -6,7 +6,7 @@ never authorizes a rebuild. Compare actual candidate files separately with
 tools.validation.nfl_rebuild and the producer's regression suite.
 
 Export uv.lock from DATA #228 (38f80cac5), RAW #50 (909226de8),
-DB #479 (bfc10e85f) and NFL #161 (ebe5ebef5). These are snapshot
+DB #479 (bfc10e85f) and NFL post-#161 (45494bcc). These are snapshot
 references. Before execution recheck the staged trees and dependencies:
 DATA must retain #259 (d71d80222) play metadata and partial-release guards.
 At the R #30 stage (f5b150a), preserve text IDs and a unique athlete-season
@@ -43,7 +43,9 @@ else:
     import tomli as tomllib
 
 CFB_PIN = "c92bd1b6bcb9963e35c7f0682f37813a5aafc6f9"
-NFL_PIN = "19cd0973882fe07ad8503eab2823ccc18687a8b7"
+# The archived clock audit predates the producer bump. Never relabel those measurements.
+CLOCK_PIN = "19cd0973882fe07ad8503eab2823ccc18687a8b7"
+NFL_PIN = "bbe42204f67dde3c7539b1e59f35090366c551ec"
 # Require exact school names. For example, Texas is not Texas State.
 PANEL = {
     401628396: ("Oklahoma", "South Carolina"),
@@ -125,6 +127,25 @@ def _lock(path: Path, expected: str) -> str:
         ),
         f"{path.name}: expected exactly one sportsdataverse-py lock at {expected}",
     )
+    return expected
+
+
+def _installed_nfl(site_packages: Path, expected: str) -> str:
+    """Check the producer environment without importing code from it or exposing its URL."""
+    installs = list(site_packages.glob("sportsdataverse-*.dist-info"))
+    _require(len(installs) == 1, "expected exactly one sportsdataverse installation")
+    metadata = json.loads((installs[0] / "direct_url.json").read_bytes())
+    vcs = metadata.get("vcs_info", {})
+    _require(
+        metadata.get("url")
+        in (
+            "https://github.com/sportsdataverse/sportsdataverse-py",
+            "https://github.com/sportsdataverse/sportsdataverse-py.git",
+        )
+        and vcs.get("vcs") == "git",
+        "unverified sportsdataverse-py installation origin",
+    )
+    _require(vcs.get("commit_id") == expected, f"NFL producer installation does not match {expected}")
     return expected
 
 
@@ -368,7 +389,7 @@ def _clocks(path: Path) -> dict[str, Any]:
             )
         }
         _require(
-            row["sdv_py"] == NFL_PIN
+            row["sdv_py"] == CLOCK_PIN
             and counts["scoring"] > 0
             and counts["matched"] + counts["unmatched"] == counts["scoring"]
             and counts["matched_different"] + counts["exact_after"] == counts["matched"]
@@ -481,6 +502,7 @@ def assess(
     locks: Path | None = None,
     passers: Path | None = None,
     war_assets: Path | None = None,
+    nfl_install: Path | None = None,
 ) -> dict[str, Any]:
     """Keep valid observations visible when another check lacks usable inputs."""
     nfl = evidence / "nfl"
@@ -496,6 +518,8 @@ def assess(
         tasks[name + "_pin"] = partial(
             _lock, (locks or evidence / "locks") / (name + ".lock"), NFL_PIN if name == "nfl-data" else CFB_PIN
         )
+    if nfl_install is not None:
+        tasks["nfl_installed_pin"] = partial(_installed_nfl, nfl_install, NFL_PIN)
     checks = {}
     errors = {}
     for key, run in tasks.items():
@@ -531,6 +555,11 @@ def main() -> int:
     parser.add_argument("--locks", type=Path, help="Exported {cfb-data,cfb-raw,sdv-db,nfl-data}.lock files")
     parser.add_argument(
         "--war-assets", type=Path, help="Directory with published nfl_player_war_YEAR.parquet for collapsed QB groups"
+    )
+    parser.add_argument(
+        "--nfl-install",
+        type=Path,
+        help="Optional producer site-packages directory for the NFL installed revision check",
     )
     report = assess(**vars(parser.parse_args()))
     print(json.dumps(report, indent=2, allow_nan=False))

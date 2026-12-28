@@ -90,13 +90,33 @@ def prepare_start(play_df: pl.DataFrame) -> pl.DataFrame:
     # the repair and none after (mean |EPA| 2.2, max 8.0 on the unflagged), and
     # flagged 6 extra-point rows that merely mention a penalty. Timeouts and
     # extra-point rows are not Penalty rows and stay out.
-    play_df = play_df.with_columns(
-        penalty_assessed_on_kickoff=(
-            _SCORED_OR_TWO_POINT_RUSH.shift(1)
-            .and_(pl.col("kickoff_play").shift(-1) == True)
-            .and_(pl.col("type.text") == "Penalty")
-        ).fill_null(False),
-    )
+    kind = pl.col("type.text")
+    kick = pl.col("kickoff_play") == True
+    adjacent = _SCORED_OR_TWO_POINT_RUSH.shift(1) & kick.shift(-1)
+    # A second flag or a timeout can separate the foul from the score or
+    # kick (400945252, 401013188). Only extend this to clear kickoff spots,
+    # never the same sequence on a try at the three.
+    if {"period", "text"} <= set(play_df.columns):
+        period = pl.col("period")
+        gap = kind.is_in(["Penalty", "Timeout"])
+        additional = (
+            (gap.shift(1) & _SCORED_OR_TWO_POINT_RUSH.shift(2) & kick.shift(-1))
+            & (period.shift(2) == period)
+            & (period.shift(1) == period)
+            & (period.shift(-1) == period)
+        ) | (
+            (gap.shift(-1) & _SCORED_OR_TWO_POINT_RUSH.shift(1) & kick.shift(-2))
+            & (period.shift(-2) == period)
+            & (period.shift(1) == period)
+            & (period.shift(-1) == period)
+        )
+        adjacent |= (
+            additional
+            & pl.col("start.yardsToEndzone").is_between(50, 99)
+            & pl.col("text").str.contains(r"(?i)\bpenalty\b")
+            & ~pl.col("text").str.contains(r"(?i)\b(?:attempt|kickoff|conversion)\b")
+        )
+    play_df = play_df.with_columns(penalty_assessed_on_kickoff=(adjacent & (kind == "Penalty")).fill_null(False))
     # treat the flagged penalty like a kickoff for the start-state substitution
     kick_mask = (pl.col("type.text").is_in(kickoff_vec)).or_(pl.col("penalty_assessed_on_kickoff") == True)
     return (

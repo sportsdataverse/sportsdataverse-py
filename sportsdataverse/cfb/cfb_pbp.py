@@ -6644,6 +6644,69 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     ).drop("_declined", "_was")
 
 
+def _distinct_two_point_try(own_row: pl.Expr, text: pl.Expr, columns: list[str]) -> pl.Expr:
+    """Count a separately filed try once, allowing the same wording after a new score."""
+    # a try ESPN files twice, again after the kickoff, counts once (313090197: "Two-point conversion
+    # attempt, Brandon Weeden pass to Justin Blackmon GOOD." on both rows, the score unmoved by the second;
+    # 312670328 files a second-overtime try twice under one label). A two-point shootout attempt is always
+    # its own try, even when ESPN files the shootout under one period label and words every miss alike:
+    # 401628439 labels nine of its twelve attempts period 5, each "Two-Point Conversion failed".
+    prev_try = pl.when(own_row).then(text).forward_fill().shift(1)
+    prev_try_period = pl.when(own_row).then(pl.col("period.number")).forward_fill().shift(1)
+    repeat = (
+        (prev_try == text)
+        & (prev_try_period == pl.col("period.number"))
+        # A fresh touchdown starts a separate attempt, even with identical copy text.
+        & ~pl.col("td_play").shift(1).fill_null(False)
+        & ~_ot_no_touchdown_before(columns)
+    )
+    return (own_row & (repeat == False).fill_null(True)).fill_null(False)
+
+
+def _separate_folded_try(plays: pl.DataFrame) -> pl.DataFrame:
+    """Recognize a copy of a folded two-point try filed as first-and-goal.
+
+    A three-yard spot alone is not evidence. Require an explicit conversion
+    in the immediately preceding offensive touchdown and the ensuing kick.
+    The feed's scoreboard on the copy can lag the touchdown or double-count
+    the try, and the clocks can disagree (401636866).
+    """
+    if not {"start.down", "start.yardsToEndzone", "start.team.id"} <= set(plays.columns):
+        return plays
+    kind = pl.col("type.text")
+    period = pl.col("period.number")
+    text = pl.col("text")
+    previous = text.shift(1)
+    attempt = previous.str.extract(r"(?i)\(([^()]*\btwo[- ]point (?:run |pass |rush )?conversion[^()]*)\)\s*$", 1)
+    missed = attempt.str.contains(r"(?i)\b(?:failed|no good|unsuccessful)\b")
+    good = attempt.str.contains(r"(?i)\b(?:for two[- ]point conversion|conversion (?:good|successful))\s*$")
+    matched = (
+        kind.is_in(["Pass Reception", "Pass Completion", "Pass Incompletion", "Rush"])
+        & kind.shift(1).is_in(["Passing Touchdown", "Rushing Touchdown"])
+        & kind.shift(-1).is_in(kickoff_vec)
+        & (pl.col("start.team.id") == pl.col("start.team.id").shift(1))
+        & (pl.col("start.yardsToEndzone") == 3)
+        & (pl.col("start.down") == 1)
+        & (pl.col("scoringPlay") == False)
+        & (period == period.shift(1))
+        & (period == period.shift(-1))
+        & period.is_between(1, 4)
+        & (text.str.strip_chars().str.len_chars() > 0)
+        & ~text.str.contains(r"(?i)\b(?:penalty|no play|touchdown|intercepted)\b")
+        & (missed | good)
+    ).fill_null(False)
+    # The normal try path counts the attempt once, with no scrimmage down.
+    return plays.with_columns(
+        pl.when(matched & missed)
+        .then(pl.lit("Two-Point Conversion Missed"))
+        .when(matched & good)
+        .then(pl.lit("Two-Point Conversion Good"))
+        .otherwise(kind)
+        .alias("type.text"),
+        pl.when(matched).then(0).otherwise(pl.col("start.down")).alias("start.down"),
+    )
+
+
 def _resolve_try_types(plays: pl.DataFrame) -> pl.DataFrame:
     """Use optional scoring labels and the preceding touchdown to identify extra points and tries."""
     if "scoringType.displayName" in plays.columns:
@@ -6874,6 +6937,23 @@ def _apply_snap_rulings(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _punt_touchdown_from_try() -> pl.Expr:
+    # 332782638134 was filed as its own PAT. Recover the punt only when
+    # the preceding snap hands the same team an exact down, distance and
+    # spot. Never default a punt to first down on incomplete evidence.
+    return (
+        pl.col("orig_play_type").is_in(["Extra Point Good", "Extra Point Missed"])
+        & (pl.col("type.text") == "Punt Team Fumble Recovery Touchdown")
+        & (pl.col("start.down") == -1)
+        & (pl.col("start.distance") == -1)
+        & (pl.col("start.pos_team.id") == pl.col("end.pos_team.id").shift(1))
+        & (pl.col("period.number") == pl.col("period.number").shift(1))
+        & (pl.col("start.yardsToEndzone") == pl.col("end.yardsToEndzone").shift(1))
+        & (pl.col("end.down").shift(1) == 4)
+        & (pl.col("end.distance").shift(1) > 0)
+    ).fill_null(False)
+
+
 def _restore_touchdown_start(plays: pl.DataFrame) -> pl.DataFrame:
     """Infer missing down and distance from a previous real play only when the spots agree."""
 
@@ -6886,7 +6966,8 @@ def _restore_touchdown_start(plays: pl.DataFrame) -> pl.DataFrame:
     # snap ESPN itself filed with the try's no-down sentinel (-1, -1): a pass completion, an
     # interception-return or fumble-recovery touchdown (NM-0293: 9 rows the repair missed)
     _merged_td = pl.when(
-        (
+        _punt_touchdown_from_try()
+        | (
             pl.col("orig_play_type").is_in(["Extra Point Good", "Extra Point Missed", "2pt Conversion"])
             & pl.col("type.text").is_in(["Pass Completion", "Rush"])
         )
@@ -9016,6 +9097,7 @@ class CFBPlayProcess:
             .pipe(_resolve_kickoff_penalties)
             .pipe(_return_spot_context)
             .pipe(_resolve_return_spots)
+            .pipe(_separate_folded_try)
             .pipe(_resolve_try_types)
             .pipe(_resolve_merged_touchdowns)
             .pipe(_apply_snap_rulings)
@@ -10418,19 +10500,7 @@ class CFBPlayProcess:
             & text.str.contains(r"(?i)(?:pass|rush) attempt")
             & (pl.col("td_play") == False).fill_null(True)
         )
-        # a try ESPN files twice, again after the kickoff, counts once (313090197: "Two-point conversion
-        # attempt, Brandon Weeden pass to Justin Blackmon GOOD." on both rows, the score unmoved by the second;
-        # 312670328 files a second-overtime try twice under one label). A two-point shootout attempt is always
-        # its own try, even when ESPN files the shootout under one period label and words every miss alike:
-        # 401628439 labels nine of its twelve attempts period 5, each "Two-Point Conversion failed".
-        prev_try = pl.when(own_row).then(text).forward_fill().shift(1)
-        prev_try_period = pl.when(own_row).then(pl.col("period.number")).forward_fill().shift(1)
-        repeat = (
-            (prev_try == text)
-            & (prev_try_period == pl.col("period.number"))
-            & ~_ot_no_touchdown_before(play_df.columns)
-        )
-        own_try = (own_row & (repeat == False).fill_null(True)).fill_null(False)
+        own_try = _distinct_two_point_try(own_row, text, play_df.columns)
         # the try has its own row right after, in the same period: an overtime touchdown's try is not the
         # shootout attempt that opens the next period (401524025), and the last row has no next row
         try_row_next = (

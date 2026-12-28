@@ -18254,8 +18254,8 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "            & (prev_try_period == pl.col(\"period.number\"))\n            & ~_ot_no_touchdown_before(play_df.columns)"
-  mutant: "            & (prev_try_period == pl.col(\"period.number\"))"
+  snippet: "        & ~pl.col(\"td_play\").shift(1).fill_null(False)\n        & ~_ot_no_touchdown_before(columns)"
+  mutant: "        & ~pl.col(\"td_play\").shift(1).fill_null(False)"
   test: tests/cfb/test_cfb_two_point_flags.py -k "shootout_counts_every_attempt or 401628439"
   expected: kill
   note: >-
