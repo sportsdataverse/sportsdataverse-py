@@ -490,9 +490,9 @@ def _record_duration(t: dict, d: dict, top: int | None, period: int | None) -> N
 
 def _finishing_play(d: dict) -> str | None:
     """Prefer a scoring play over trailing penalties and PAT notes."""
-    last = None
+    last: str | None = None
     for play in reversed(d.get("plays") or []):
-        text = play.get("text")
+        text: str | None = play.get("text")
         if text and play.get("scoringPlay"):
             return text
         if text and last is None:
