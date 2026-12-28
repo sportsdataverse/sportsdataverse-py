@@ -19,6 +19,7 @@ from datetime import date
 from pathlib import Path
 
 from tools.main_checks import timestamp
+from tools.validation.box_audit import verified_detail
 from tools.validation.box_report import SOURCES, trend
 from tools.weekly_checks import Audit, artifact, pages
 
@@ -55,19 +56,8 @@ def _check_rows(raw: bytes, sources: dict, ledger: Ledger | None = None) -> dict
                 stem = f"{name}-{level}"
                 summary = json.loads(archive.read(stem + ".json"))
                 keys = ["game_id", "team_id"] + (["player_id"] if level == "player" else [])
-                columns = [*keys, "kind", "stat", "official", "rebuilt"]
-                rows = pl.read_parquet(io.BytesIO(archive.read(stem + ".parquet")), columns=columns)
-                if not isinstance(summary, dict) or not isinstance(summary.get("counts"), dict):
-                    raise ValueError(f"missing counts for {stem}")
-                for side in ("official", "rebuilt"):
-                    if type(summary.get(side)) is not int or summary[side] < 0:
-                        raise ValueError(f"invalid denominator for {stem}")
-                if any(not isinstance(kind, str) or not kind.strip() for kind in rows["kind"].unique()):
-                    raise ValueError(f"missing finding kind for {stem}")
-                observed = dict(rows.group_by("kind").len().iter_rows())
-                if observed != summary["counts"] or any(type(v) is not int for v in summary["counts"].values()):
-                    raise ValueError(f"row counts differ for {stem}")
-                counts[stem] = observed
+                # Older archives carry the verified run digest only.
+                rows, counts[stem] = verified_detail(summary, archive.read(stem + ".parquet"), level, stem, legacy=True)
                 if ledger is not None:
                     # Review identity is independent of changes to the reported
                     # values. Never combine players, teams or finding kinds.
@@ -112,7 +102,15 @@ def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[d
         )
         _retain(directory / f"details-{rid}.json", (json.dumps(verified, indent=2, sort_keys=True) + "\n").encode())
         provenance["details"] = verified
-    except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, pl.exceptions.PolarsError) as exc:
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        zipfile.BadZipFile,
+        pl.exceptions.PolarsError,
+        pl.exceptions.PanicException,
+    ) as exc:
         provenance["details_unverified"] = str(exc)
     return day, content, provenance
 

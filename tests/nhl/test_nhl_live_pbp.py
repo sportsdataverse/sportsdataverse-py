@@ -318,3 +318,80 @@ def test_live() -> None:
     got = nhl_game_pbp(2026020001, include_shifts=True)
     assert got["xg"].count() == 55
     assert got["home_goalie"].count() > 800
+
+
+@pytest.mark.parametrize("game_id", GAMES)
+def test_native_id_preserves_released_ordinals_and_shifts(game_id: int) -> None:
+    capture = _canon(game_id)
+    raw, shifts = capture["pbp"], capture["shifts"]
+    expected = {p["sortOrder"]: p["eventId"] for p in raw["plays"]}
+    plain = nhl_web_pbp_to_full(raw, shifts)
+    enriched = nhl_web_pbp_to_full(raw, shifts, include_source_event_id=True)
+    assert_frame_equal(plain, enriched.drop("source_event_id"), check_exact=True)
+    assert enriched.schema["source_event_id"] == pl.Int64
+    assert enriched["event_idx"].equals(enriched["event_id"])
+    assert enriched["event_idx"].to_list() == list(range(enriched.height))
+    assert enriched.height > len(expected) == len(raw["plays"]) == _plays(enriched).height
+    for kind, order, native in enriched.select("event_type", "sort_order", "source_event_id").iter_rows():
+        assert native == (None if kind == "CHANGE" else expected[order])
+
+
+@pytest.mark.parametrize("model", ["v1", "v2"])
+def test_native_id_with_expected_goals(feed: dict[str, list[Any]], players: pl.DataFrame, model: str) -> None:
+    games = GAMES[:2]
+    enriched = nhl_game_pbp(
+        games,
+        players=players,
+        model_dir=MODELS[model],
+        xg_model=model,
+        include_shifts=True,
+        include_source_event_id=True,
+    )
+    plain = nhl_game_pbp(games, players=players, model_dir=MODELS[model], xg_model=model, include_shifts=True)
+    assert_frame_equal(plain, enriched.drop("source_event_id"), check_exact=True)
+    assert not _plays(enriched).select("game_id", "source_event_id").is_duplicated().any()
+
+
+@pytest.mark.parametrize("bad", [None, True, 1.0, "1", 0, -1, 2**63])
+def test_native_id_rejects_malformed_before_coercion(bad: Any) -> None:
+    raw = _canon(GAMES[0])["pbp"]
+    raw["plays"][0]["eventId"] = bad
+    with pytest.raises(ValueError, match="invalid eventId"):
+        nhl_web_pbp_to_full(raw, include_source_event_id=True)
+
+
+def test_native_id_duplicates_empty_snapshot_and_live_chart() -> None:
+    raw = _live()
+    live = nhl_web_pbp_to_full(raw, include_source_event_id=True, return_as_pandas=True)
+    assert set(live["source_event_id"]) == {p["eventId"] for p in raw["plays"]}
+    empty = nhl_web_pbp_to_full([raw, {**raw, "plays": []}], include_source_event_id=True)
+    assert empty.is_empty() and empty.schema["source_event_id"] == pl.Int64
+    with pytest.raises(ValueError, match="expected a plays list"):
+        nhl_web_pbp_to_full({**raw, "plays": None}, include_source_event_id=True)
+    raw["plays"][0]["eventId"] = raw["plays"][1]["eventId"]
+    with pytest.raises(ValueError, match="duplicate eventId"):
+        nhl_web_pbp_to_full(raw, include_source_event_id=True)
+
+
+def test_native_game_lookup_cannot_accept_another_game(monkeypatch: pytest.MonkeyPatch) -> None:
+    module = importlib.import_module("sportsdataverse.nhl.nhl_api_web")
+    payload = _canon(GAMES[0])["pbp"]
+    monkeypatch.setattr(module, "nhl_web_pbp", lambda *args, **kwargs: payload)
+    with pytest.raises(ValueError, match="mismatched NHL game id"):
+        nhl_game_pbp(GAMES[1], include_source_event_id=True)
+    with pytest.raises(ValueError, match="invalid NHL game id"):
+        nhl_web_pbp_to_full({**payload, "id": float(payload["id"])}, include_source_event_id=True)
+
+
+def test_native_id_pandas_shift_nulls_and_payload_precedence() -> None:
+    capture = _canon(GAMES[0])
+    raw = capture["pbp"]
+    got = nhl_web_pbp_to_full(
+        [{**raw, "plays": raw["plays"][:8]}, raw],
+        capture["shifts"],
+        include_source_event_id=True,
+        return_as_pandas=True,
+    )
+    assert str(got["source_event_id"].dtype) == "Int64"
+    assert got["source_event_id"].isna().equals(got["event_type"] == "CHANGE")
+    assert set(got["source_event_id"].dropna()) == {play["eventId"] for play in raw["plays"]}

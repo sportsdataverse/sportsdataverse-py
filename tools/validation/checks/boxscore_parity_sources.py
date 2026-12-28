@@ -669,6 +669,81 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     return team, _secondary_steals(named, player)
 
 
+def align_ncaa_suffixes(
+    plays: pl.DataFrame, stats: pl.DataFrame, rebuilt: pl.DataFrame, official: pl.DataFrame
+) -> pl.DataFrame:
+    """Match a unique scorer spelling to the official batter without using any counts.
+
+    For example, the plays write SmithIII,John for John Smith III. Refuse
+    collisions in either source, including an existing row under the other key.
+    A partial name or a match on a different team is not enough.
+    """
+    batting = stats.filter(c("category") == "batting").rename({"contest_id": "game_id"})
+    total = c("position").is_null() & c("number").is_null()
+    teams = batting.filter(total).select("game_id", "team_id", school="name")
+    names = (
+        batting.filter(~total)
+        .join(teams, on=["game_id", "team_id"])
+        .select("game_id", team_id="school", name=_fold(c("name")))
+    )
+    # Keep suffix-free peers in the ambiguity test. Two different players
+    # called Smith and Smith III on one side must never borrow each other's line.
+    base = c("name").str.replace(r"\s+(?:jr|sr|ii|iii|iv|v|vi)\.?$", "")
+    candidates = (
+        names.with_columns(base=base, target=_surname(c("name")))
+        .with_columns(family=c("base").str.extract(r"^\S+\s+([\p{L}'-]+)$"))
+        .filter((pl.len().over(*_TEAM, "family") == 1) & (c("base") != c("name")))
+        .with_columns(
+            given=c("base").str.extract(r"^([\p{L}'-]+)\s"),
+            suffix=c("name").str.extract(r"\s+(jr|sr|ii|iii|iv|v|vi)\.?$"),
+        )
+        .select(
+            *_TEAM,
+            "target",
+            token=pl.concat_list(
+                pl.concat_str("family", "suffix", pl.lit(","), "given"),
+                pl.concat_str("family", pl.lit(","), "given"),
+            ),
+        )
+        .explode("token", empty_as_null=False)
+    )
+    # Runs enter the same surname aggregate, including runners who never
+    # batted. Require one identity across both role sets and an actual batter.
+    batters = plays.select(game_id="contest_id", team_id="batting", raw="batter").unique()
+    runners = (
+        plays.select(game_id="contest_id", team_id="batting", raw="scoring_runners")
+        .explode("raw", empty_as_null=False)
+        .drop_nulls("raw")
+        .unique()
+    )
+    seen = (
+        pl.concat(
+            [batters.with_columns(batted=pl.lit(True)), runners.with_columns(batted=pl.lit(False))],
+            how="vertical_relaxed",
+        )
+        .with_columns(player_id=_surname(c("raw")), token=_fold(c("raw")).str.replace(r",\s+", ","))
+        .group_by(_PLAYER)
+        .agg(batted=c("batted").any(), identities=c("token").n_unique(), token=c("token").first())
+        .filter(c("batted") & (c("identities") == 1))
+    )
+    mapping = (
+        seen.join(candidates, on=[*_TEAM, "token"])
+        .filter(c("player_id") != c("target"))
+        .join(official, on=_PLAYER, how="anti")
+        .join(official.select(*_TEAM, target="player_id"), on=[*_TEAM, "target"], how="semi")
+        .join(rebuilt.select(*_TEAM, target="player_id"), on=[*_TEAM, "target"], how="anti")
+        .filter((pl.len().over(_PLAYER) == 1) & (pl.len().over(*_TEAM, "target") == 1))
+        .select(*_PLAYER, "target")
+    )
+    if mapping.is_empty():
+        return rebuilt
+    return (
+        rebuilt.join(mapping, on=_PLAYER, how="left", validate="m:1", maintain_order="left")
+        .with_columns(player_id=pl.coalesce("target", "player_id"))
+        .drop("target")
+    )
+
+
 def ncaa_baseball_official_box(stats: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """The individual stats page's batting lines on the keys of :func:`ncaa_baseball_box`.
 

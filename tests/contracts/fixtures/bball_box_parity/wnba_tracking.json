@@ -1,0 +1,191 @@
+{
+  "1022600001": {
+    "schedule": {
+      "game_id": "1022600001",
+      "home_team_id": 1611661313,
+      "away_team_id": 1611661323,
+      "season": "2026",
+      "season_type": "regular_season",
+      "has_boxscoredefensivev2": true,
+      "has_boxscoreplayertrackv3": true,
+      "has_boxscorematchupsv3": true
+    },
+    "boxscoredefensivev2": {
+      "boxScoreDefensive": {
+        "gameId": "1022600001",
+        "awayTeamId": 1611661323,
+        "homeTeamId": 1611661313,
+        "homeTeam": {
+          "teamId": 1611661313,
+          "players": [
+            {
+              "personId": 204335,
+              "statistics": {
+                "matchupMinutes": "11:54"
+              }
+            }
+          ]
+        },
+        "awayTeam": {
+          "teamId": 1611661323,
+          "players": [
+            {
+              "personId": 1629568,
+              "statistics": {
+                "matchupMinutes": "8:45"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "boxscoreplayertrackv3": {
+      "boxScorePlayerTrack": {
+        "gameId": "1022600001",
+        "awayTeamId": 1611661323,
+        "homeTeamId": 1611661313,
+        "homeTeam": {
+          "teamId": 1611661313,
+          "players": [
+            {
+              "personId": 204335,
+              "statistics": {
+                "minutes": "28:29"
+              }
+            }
+          ]
+        },
+        "awayTeam": {
+          "teamId": 1611661323,
+          "players": [
+            {
+              "personId": 1629568,
+              "statistics": {
+                "minutes": "24:29"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "boxscorematchupsv3": {
+      "boxScoreMatchups": {
+        "gameId": "1022600001",
+        "awayTeamId": 1611661323,
+        "homeTeamId": 1611661313,
+        "homeTeam": {
+          "teamId": 1611661313,
+          "players": [
+            {
+              "personId": 204335,
+              "matchups": [
+                {
+                  "personId": 1643441,
+                  "statistics": {
+                    "matchupMinutes": "0:05"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "awayTeam": {
+          "teamId": 1611661323,
+          "players": [
+            {
+              "personId": 1629568,
+              "matchups": [
+                {
+                  "personId": 1631136,
+                  "statistics": {
+                    "matchupMinutes": "2:22"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "1022600241": {
+    "schedule": {
+      "game_id": "1022600241",
+      "home_team_id": 1611661324,
+      "away_team_id": 1611661321,
+      "season": "2026",
+      "season_type": "regular_season",
+      "has_boxscoredefensivev2": true,
+      "has_boxscoreplayertrackv3": true,
+      "has_boxscorematchupsv3": true
+    },
+    "boxscoredefensivev2": {
+      "boxScoreDefensive": {
+        "gameId": "1022600241",
+        "awayTeamId": 1611661321,
+        "homeTeamId": 1611661324,
+        "homeTeam": null,
+        "awayTeam": null
+      }
+    },
+    "boxscoreplayertrackv3": {
+      "boxScorePlayerTrack": {
+        "gameId": "1022600241",
+        "awayTeamId": 1611661321,
+        "homeTeamId": 1611661324,
+        "homeTeam": {
+          "teamId": 0,
+          "players": []
+        },
+        "awayTeam": {
+          "teamId": 0,
+          "players": []
+        }
+      }
+    },
+    "boxscorematchupsv3": {
+      "boxScoreMatchups": {
+        "gameId": "1022600241",
+        "awayTeamId": 1611661321,
+        "homeTeamId": 1611661324,
+        "homeTeam": {
+          "teamId": 0,
+          "players": []
+        },
+        "awayTeam": {
+          "teamId": 0,
+          "players": []
+        }
+      }
+    }
+  },
+  "clock_capture": {
+    "boxScoreDefensive": {
+      "gameId": "1022600003",
+      "awayTeamId": 1611661331,
+      "homeTeamId": 1611661328,
+      "homeTeam": {
+        "teamId": 1611661328,
+        "players": [
+          {
+            "personId": 1641651,
+            "statistics": {
+              "matchupMinutes": "7:45"
+            }
+          }
+        ]
+      },
+      "awayTeam": {
+        "teamId": 1611661331,
+        "players": [
+          {
+            "personId": 1641656,
+            "statistics": {
+              "matchupMinutes": "5:60"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

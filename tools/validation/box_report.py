@@ -166,7 +166,19 @@ def _align_baseball(ours: pl.DataFrame, players: pl.DataFrame, box: pl.DataFrame
 def _college_baseball(plays: pl.DataFrame, stats: pl.DataFrame) -> dict[str, Pair]:
     ours_team, ours_player = src.ncaa_baseball_box(plays)
     team, player = src.ncaa_baseball_official_box(stats)
+    original = ours_team.select(_TEAM)
     ours_team, ours_player = _align_baseball(ours_team, ours_player, team)
+    # _align_baseball preserves team order. Use the same proven aliases for
+    # batter tokens, without copying the season's full play descriptions.
+    tokens = plays.select("contest_id", "batting", "batter", "scoring_runners")
+    aliases = original.with_columns(school=ours_team["team_id"]).filter(c("team_id") != c("school"))
+    if not aliases.is_empty():
+        tokens = (
+            tokens.join(aliases, left_on=["contest_id", "batting"], right_on=_TEAM, how="left", validate="m:1")
+            .with_columns(batting=pl.coalesce("school", "batting"))
+            .drop("school")
+        )
+    ours_player = src.align_ncaa_suffixes(tokens, stats, ours_player, player)
     names = list(src.NCAA_BATTING)
     return {"team": (ours_team, team, names), "player": (ours_player, player, names)}
 
@@ -559,7 +571,7 @@ def main(argv: list[str] | None = None) -> int:
                 "error": f"{type(e).__name__}: {said[0] if said else ''}"[:200].replace("|", "/")
             }
         if build is _college_baseball and "levels" in report["sources"][name]:
-            report["sources"][name]["runner_attribution"] = "secondary-clauses-v1"
+            report["sources"][name]["runner_attribution"] = "secondary-clauses-v2-suffixes"
             report["sources"][name]["school_labels"] = sorted(_baseball_school_names())
         report["complete"] = name == list(SOURCES)[-1]
         _write(report, args.out)

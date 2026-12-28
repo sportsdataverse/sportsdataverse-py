@@ -8,7 +8,7 @@ description: "NHL — additional Python functions — Play-by-play processing �
 
 ### nhl_game_pbp {#nhl_game_pbp}
 
-`nhl_game_pbp(game_ids: 'int | Iterable[int]', *, include_shifts: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, model_dir: 'str | Path | None' = None, sleep_seconds: 'float' = 0.25, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`nhl_game_pbp(game_ids: 'int | Iterable[int]', *, include_shifts: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, model_dir: 'str | Path | None' = None, sleep_seconds: 'float' = 0.25, include_source_event_id: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch NHL games from the league's feed, during or after play, with expected goals on the unblocked shots.
 
@@ -26,6 +26,7 @@ of `load_nhl_pbp_full`, which has the same plays from the morning after a game. 
 | `players` | `DataFrame \| None` | `None` | `player_id`, `position_code` and `shoots_catches` for the second model, such as `load_nhl_rosters`. `None` loads that season's rosters: pass them when you call this over and over during a game. A player they do not list is scored as a shooter whose side is unknown. |
 | `model_dir` | `str \| Path \| None` | `None` | A directory with the model files; `None` reads the `nhl_xg_models` release through its cache. |
 | `sleep_seconds` | `float` | `0.25` | Pause between games, in seconds. |
+| `include_source_event_id` | `bool` | `False` | Keep the NHL's positive integer eventId in an extra source_event_id column, null for line changes. Missing, malformed or repeated IDs within a game raise ValueError. Use game_id with source_event_id and keep event_id and event_idx as ordinal row keys. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -267,7 +268,7 @@ The payload exactly as saved (the raw ESPN summary JSON), ready for `helper_nhl_
 
 ### nhl_web_pbp_to_full {#nhl_web_pbp_to_full}
 
-`nhl_web_pbp_to_full(payloads: 'Mapping[str, Any] | Iterable[Mapping[str, Any]]', shifts: 'Iterable[Mapping[str, Any]] | None' = None, *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`nhl_web_pbp_to_full(payloads: 'Mapping[str, Any] | Iterable[Mapping[str, Any]]', shifts: 'Iterable[Mapping[str, Any]] | None' = None, *, include_source_event_id: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Convert raw api-web play-by-play payloads to the shape of `load_nhl_pbp_full`, without a request.
 
@@ -286,6 +287,7 @@ for good, so replace the whole game at each read instead of adding the new rows.
 |---|---|---|---|
 | `payloads` | `Mapping[str, Any] \| Iterable[Mapping[str, Any]]` |  | One payload of `nhl_web_pbp(game_id, return_parsed=False)`, or an iterable of them. |
 | `shifts` | `Iterable[Mapping[str, Any]] \| None` | `None` | The rows (`"data"`) of the games' shift charts, from `nhl_stats_rest_shiftcharts(cayenneExp="gameId=...", return_parsed=False)`. With them the frame has a `CHANGE` row for each line change and the players on the ice at every play. A shift the chart lists twice counts once. The chart of a game in progress has only the shifts that are over: after the last play it covers, the players on the ice are null and line changes are left out. |
+| `include_source_event_id` | `bool` | `False` | Keep the NHL's positive integer eventId in an extra source_event_id column, null for line changes. Missing, malformed or repeated IDs within a game raise ValueError. Use game_id with source_event_id and keep event_id and event_idx as ordinal row keys. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

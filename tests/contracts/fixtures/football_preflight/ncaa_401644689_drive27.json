@@ -1,0 +1,148 @@
+{
+  "drive": {
+    "n_plays": 10,
+    "end_how": "DOWNS"
+  },
+  "plays": [
+    {
+      "play_number": 1,
+      "play_type": "drive_start",
+      "no_play": null,
+      "down": 1,
+      "turnover_type": null,
+      "is_touchdown": null,
+      "fg_made": null,
+      "penalty_flag": null
+    },
+    {
+      "play_number": 2,
+      "play_type": "rush",
+      "no_play": false,
+      "down": 1,
+      "turnover_type": null,
+      "is_touchdown": false,
+      "fg_made": null,
+      "penalty_flag": false
+    },
+    {
+      "play_number": 3,
+      "play_type": "rush",
+      "no_play": false,
+      "down": 2,
+      "turnover_type": null,
+      "is_touchdown": false,
+      "fg_made": null,
+      "penalty_flag": false
+    },
+    {
+      "play_number": 4,
+      "play_type": "pass",
+      "no_play": false,
+      "down": 1,
+      "turnover_type": null,
+      "is_touchdown": false,
+      "fg_made": null,
+      "penalty_flag": false
+    },
+    {
+      "play_number": 5,
+      "play_type": "rush",
+      "no_play": false,
+      "down": 2,
+      "turnover_type": null,
+      "is_touchdown": false,
+      "fg_made": null,
+      "penalty_flag": true
+    },
+    {
+      "play_number": 6,
+      "play_type": "rush",
+      "no_play": false,
+      "down": 1,
+      "turnover_type": null,
+      "is_touchdown": false,
+      "fg_made": null,
+      "penalty_flag": false
+    },
+    {
+      "play_number": 7,
+      "play_type": "timeout",
+      "no_play": null,
+      "down": 2,
+      "turnover_type": null,
+      "is_touchdown": null,
+      "fg_made": null,
+      "penalty_flag": null
+    },
+    {
+      "play_number": 8,
+      "play_type": "pass",
+      "no_play": false,
+      "down": 2,
+      "turnover_type": null,
+      "is_touchdown": false,
+      "fg_made": null,
+      "penalty_flag": false
+    },
+    {
+      "play_number": 9,
+      "play_type": "rush",
+      "no_play": false,
+      "down": 3,
+      "turnover_type": null,
+      "is_touchdown": false,
+      "fg_made": null,
+      "penalty_flag": false
+    },
+    {
+      "play_number": 10,
+      "play_type": "rush",
+      "no_play": false,
+      "down": 1,
+      "turnover_type": null,
+      "is_touchdown": false,
+      "fg_made": null,
+      "penalty_flag": false
+    },
+    {
+      "play_number": 11,
+      "play_type": "sack",
+      "no_play": false,
+      "down": 2,
+      "turnover_type": null,
+      "is_touchdown": false,
+      "fg_made": null,
+      "penalty_flag": false
+    },
+    {
+      "play_number": 12,
+      "play_type": "rush",
+      "no_play": false,
+      "down": 3,
+      "turnover_type": null,
+      "is_touchdown": false,
+      "fg_made": null,
+      "penalty_flag": false
+    },
+    {
+      "play_number": 13,
+      "play_type": "pass",
+      "no_play": true,
+      "down": 4,
+      "turnover_type": "downs",
+      "is_touchdown": false,
+      "fg_made": null,
+      "penalty_flag": true
+    },
+    {
+      "play_number": 14,
+      "play_type": "drive_start",
+      "no_play": null,
+      "down": 4,
+      "turnover_type": null,
+      "is_touchdown": null,
+      "fg_made": null,
+      "penalty_flag": null
+    }
+  ]
+}
