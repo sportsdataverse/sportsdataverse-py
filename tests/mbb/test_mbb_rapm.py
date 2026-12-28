@@ -125,6 +125,7 @@ from sportsdataverse.mbb.mbb_lineup_stats import lineup_to_team_report
 from sportsdataverse.mbb.mbb_rapm import (
     DEFAULT_RAPM_CONFIG,
     build_player_context,
+    build_priors,
     build_weak_prior_from_rapm,
     calc_collinearity_diag,
     calc_lineup_outputs,
@@ -347,6 +348,23 @@ def test_build_player_context_matches_snapshot(
     # the same values ("filtering now v rare").
     assert len(results["filtered_lineups"]("off")) == 5
     assert results["team_info"]["off_poss"]["value"] == 959
+
+
+def test_prior_columns_follow_ids_after_reordering_and_missing_history(rating_inputs: dict) -> None:
+    """Removing one captured baseline must not shift either projection onto a teammate."""
+    buckets = rating_inputs["samplePlayerStatsResponse"]["responses"][0]["aggregations"]["tri_filter"]["buckets"]
+    players = buckets["baseline"]["player"]["buckets"]
+    history = {p["key"]: p for p in players}
+    first, second = list(history)[:2]
+    original = build_priors(history, {}, 100.0, [first, second], -1)
+    reversed_history = dict(reversed(list(history.items())))
+    reordered = build_priors(reversed_history, {}, 100.0, [first, second], -1)
+    assert original == reordered
+    missing = build_priors({first: history[first]}, {}, 100.0, [second, first], -1)
+    absent = build_priors({}, {}, 100.0, [second], -1)
+    for projection in ("players_weak", "players_strong"):
+        assert missing[projection][1] == original[projection][0]
+        assert missing[projection][0] == absent[projection][0]
 
 
 def test_default_rapm_config_verbatim() -> None:

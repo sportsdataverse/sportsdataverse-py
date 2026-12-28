@@ -457,28 +457,54 @@ def _env_int(name: str, default: int) -> int:
     return value if value > 0 else default
 
 
-def _cache_decision(
+@_dataclass(frozen=True, repr=False)
+class _DownloadCache:
+    """Keep the eligibility and normalized key identical on lookup and completion."""
+
+    url: str
+    params: dict[str, object]
+    ttl: _timedelta | float | None
+    cacheable: bool
+
+    def lookup(self) -> _CachedResponse | None:
+        if not self.cacheable:
+            return None
+        from sportsdataverse.cache import CachedResponse, cache_get
+
+        cached = cache_get(self.url, self.params, ttl=self.ttl)
+        if cached is None:
+            return None
+        return CachedResponse(cached, url=self.url, status_code=200, from_cache=True)
+
+    def finish(self, response: requests.Response, status: int | None) -> requests.Response:
+        """Leave the original response and its stream with the caller, including on a cache write."""
+        cacheable = self.cacheable
+        if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
+            _cache_json(response, self.url, self.params, self.ttl)
+        return response
+
+
+def _prepare_download_cache(
     url: str,
     params: _Mapping[str, object],
     ttl: _timedelta | float | None,
     *,
-    enabled: bool,
     credentialed: bool,
     has_body: bool,
-) -> tuple[bool, dict[str, object]]:
-    """Return eligibility and the same normalized parameters for reads and writes."""
-    from sportsdataverse.cache import _resolve_ttl
+) -> _DownloadCache:
+    """Prepare request-local cache policy before any transport or retry attempts."""
+    from sportsdataverse.cache import _resolve_ttl, get_cache_mode
 
     # Requests omits None-valued parameters. Neither credentials nor a body
     # are part of the cache key, so their responses must never be shared.
     cache_params = {k: v for k, v in params.items() if v is not None}
     cacheable = (
-        enabled
+        get_cache_mode() != "off"
         and not credentialed
         and not has_body
         and _resolve_ttl(url, ttl, params=cache_params).total_seconds() > 0
     )
-    return cacheable, cache_params
+    return _DownloadCache(url, cache_params, ttl, cacheable)
 
 
 def _cache_payload(response: requests.Response, url: str) -> object | None:
@@ -695,19 +721,6 @@ class _RetryBudget:
         return True
 
 
-def _store_download(
-    response: requests.Response,
-    status: int | None,
-    url: str,
-    cacheable: bool,
-    cache_params: dict[str, object],
-    cache_ttl: _timedelta | float | None,
-) -> None:
-    """Decode only cacheable 2xx JSON candidates. Table readers consume the original bytes."""
-    if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
-        _cache_json(response, url, cache_params, cache_ttl)
-
-
 @_dataclass(frozen=True, repr=False)
 class _DownloadPlan:
     """Transport settings resolved once, before the first network attempt."""
@@ -720,9 +733,7 @@ class _DownloadPlan:
     attempts: int
     retry_statuses: _Container[int]
     body: dict[str, object]
-    cacheable: bool
-    cache_params: dict[str, object]
-    cache_ttl: _timedelta | float | None
+    cache: _DownloadCache
 
     def request_args(self) -> dict[str, object]:
         """Use the original request parameters and payload on every fallback leg."""
@@ -767,8 +778,7 @@ def _execute_download(plan: _DownloadPlan, session: _Session, logger: logging.Lo
                 response, status, attempt
             ):
                 continue
-            _store_download(response, status, url, plan.cacheable, plan.cache_params, plan.cache_ttl)
-            return response
+            return plan.cache.finish(response, status)
         except NoDataError:
             # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"
             # answer — retrying cannot change it and only amplifies load against a
@@ -981,15 +991,11 @@ def download(
     credentialed = _carries_credential(headers, session)
     session, params, logger = init_request_settings(params, session, logger)
 
-    from sportsdataverse.cache import CachedResponse, cache_get, get_cache_mode
-
     body = {k: v for k, v in (("data", data), ("json", json_body)) if v is not None}
-    cacheable, cache_params = _cache_decision(
-        url, params, cache_ttl, enabled=get_cache_mode() != "off", credentialed=credentialed, has_body=bool(body)
-    )
-    cached = cache_get(url, cache_params, ttl=cache_ttl) if cacheable else None
+    cache = _prepare_download_cache(url, params, cache_ttl, credentialed=credentialed, has_body=bool(body))
+    cached = cache.lookup()
     if cached is not None:
-        return CachedResponse(cached, url=url, status_code=200, from_cache=True)
+        return cached
 
     plan = _DownloadPlan(
         url=url,
@@ -1000,9 +1006,7 @@ def download(
         attempts=max(int(num_retries), 0) + 1,
         retry_statuses=retry_statuses,
         body=body,
-        cacheable=cacheable,
-        cache_params=cache_params,
-        cache_ttl=cache_ttl,
+        cache=cache,
     )
     return _execute_download(plan, session, logger)
 
