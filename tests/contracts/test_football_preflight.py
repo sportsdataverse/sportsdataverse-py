@@ -82,3 +82,14 @@ def test_pins_are_league_specific() -> None:
 )
 def test_original_2013_passing_rows(values: list[str], valid: bool) -> None:
     assert audit._rating(values) is valid
+
+
+@pytest.mark.parametrize("year", ["bad-year", "2030", "2026 ", "2013", "02026"])
+def test_non_scoring_rejects_corrupt_control_year(tmp_path: Path, year: str) -> None:
+    # Change only the year in the actual published comparison counts.
+    capture = DATA / "non-scoring-clocks.csv"
+    assert audit._non_scoring(capture)["control_late"] > 0
+    path = tmp_path / capture.name
+    path.write_text(capture.read_text().replace("2026,", year + ",", 1))
+    with pytest.raises(ValueError):
+        audit._non_scoring(path)

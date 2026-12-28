@@ -123,3 +123,10 @@ sums to that row. Inspect each difference, including technical free
 throws outside possessions. A missing column or a partial season needs
 investigation even when the remaining totals reconcile. Exit 0 means
 the supplied inputs agree, 1 flags differences and 2 means invalid input.
+
+For college games with non-Division I opponents, add `--scoped` and a
+Boolean `audit_team` on each independent schedule side. Set it from the
+season's eligibility list before reading the table. Keep both box sides.
+A false side may have a null ID if the same side is unidentified in both
+files. Identified teams must have consistent membership across games.
+Every game must include an audited team. Missing eligible teams still fail.

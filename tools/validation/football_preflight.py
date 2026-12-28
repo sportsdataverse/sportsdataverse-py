@@ -399,7 +399,10 @@ def _clocks(path: Path) -> dict[str, Any]:
 def _non_scoring(path: Path) -> dict[str, int]:
     rows = _rows(path, "year", "category")
     totals: Counter[str] = Counter()
+    seasons = set(range(2014, 2027))
     for row in rows:
+        year = int(row["year"])
+        _require(year in seasons and str(year) == row["year"], "unsupported non-scoring year")
         size = _count(row, "rows")
         same, early, late = (_count(row, k) for k in ("same", "early", "late"))
         unpaired = row["category"] == "unpaired"
@@ -409,7 +412,8 @@ def _non_scoring(path: Path) -> dict[str, int]:
             "inconsistent non-scoring counts",
         )
         totals["unpaired" if unpaired else "matched"] += size
-        totals["control_late" if row["year"] == "2026" else "historical_late"] += late
+        totals["control_late" if year == 2026 else "historical_late"] += late
+    _require({int(r["year"]) for r in rows} == seasons, "incomplete non-scoring seasons")
     _require(totals["matched"] == 527886 and totals["unpaired"] == 49904, "non-scoring sample changed")
     return dict(totals)
 

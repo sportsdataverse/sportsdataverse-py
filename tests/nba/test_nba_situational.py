@@ -302,6 +302,25 @@ def test_situational_readback(tables: dict[str, pl.DataFrame]) -> None:
     result = assess(table, box, finals, 2024)
     assert result["games"] == 1230
     assert result["differences"] == []
+    # Withhold one real opponent from the audited league, retaining both
+    # game-box sides. Missing an eligible team must still fail.
+    other = table["team_id"][0]
+    eligible = pl.col("team_id") != other
+    scope = finals.with_columns(eligible.alias("audit_team"))
+    subset = table.filter(eligible)
+    assert not assess(subset, box, scope, 2024, scoped=True)["differences"]
+    mask = pl.when(eligible).then(pl.col("team_id")).alias("team_id")
+    unknown = scope.with_columns(mask)
+    masked = box.with_columns(mask)
+    assert not assess(subset, masked, unknown, 2024, scoped=True)["differences"]
+    with pytest.raises(ValueError, match="coverage"):
+        assess(subset.filter(pl.col("team_id") != subset["team_id"][0]), masked, unknown, 2024, scoped=True)
+    with pytest.raises(ValueError, match="identity"):
+        assess(subset, masked, unknown.with_columns(pl.lit(True).alias("audit_team")), 2024, scoped=True)
+    with pytest.raises(ValueError, match="audit_team"):
+        assess(subset, box, finals, 2024, scoped=True)
+    with pytest.raises(ValueError, match="null"):
+        assess(subset, masked, unknown, 2024)
     with pytest.raises(ValueError, match="duplicate"):
         assess(table, pl.concat([box, box.head(1)]), finals, 2024)
     with pytest.raises(ValueError, match="disagree"):
