@@ -27,6 +27,7 @@ intercepts, pooled past ``depth["rec_targets"] x n_teams`` by targets.
 
 from __future__ import annotations
 
+import logging
 import warnings
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -338,8 +339,42 @@ def _factor_levels(values: pl.Series, reference: str | None = None) -> list[str]
     return levels
 
 
+def _report_passer_fit(
+    name: str, response: str, frame: pl.DataFrame, fitted_levels: int, fit: VaryingInterceptFit
+) -> None:
+    """Record the full sample only. A boundary optimum need not be an optimizer failure."""
+    effects = fit.effects[0]
+    absent = frame["passer_level"].drop_nulls().n_unique() - fitted_levels
+    level = logging.WARNING if absent or not np.any(effects) or not fit.converged else logging.INFO
+    logging.getLogger(__name__).log(
+        level,
+        "%s season=%s response=%s passer fit rows=%d/%d levels=%d omitted_levels=%d "
+        "nonzero_effects=%d theta=%.17g sd=%.17g sigma=%.17g reml=%.17g converged=%s",
+        name,
+        frame["season"][0],
+        response,
+        fit.n_obs,
+        frame.height,
+        fitted_levels,
+        absent,
+        np.count_nonzero(effects),
+        fit.theta[0],
+        fit.sd[0],
+        fit.sigma,
+        fit.reml,
+        fit.converged,
+    )
+
+
 def _fit(
-    df: pl.DataFrame, y: str, X: np.ndarray, group_cols: list[str], fitter: Fitter, name: str
+    df: pl.DataFrame,
+    y: str,
+    X: np.ndarray,
+    group_cols: list[str],
+    fitter: Fitter,
+    name: str,
+    *,
+    pass_sample: pl.DataFrame | None = None,
 ) -> dict[str, dict[str, float]]:
     """Fit one model; return each grouping factor's ``{level: intercept}``.
 
@@ -357,6 +392,8 @@ def _fit(
         codes.append(np.array([index[v] for v in df[g].to_list()], dtype=np.int64))
         labels.append(levels)
     fit = fitter(df[y].to_numpy().astype(np.float64), X, codes)
+    if pass_sample is not None and group_cols[0] == "passer_level":
+        _report_passer_fit(name, y, pass_sample, len(labels[0]), fit)
     if not fit.converged:
         warnings.warn(f"{name}: the {y} model ({df.height} plays) did not converge", RuntimeWarning, stacklevel=2)
     return {g: dict(zip(labels[k], fit.effects[k].tolist(), strict=True)) for k, g in enumerate(group_cols)}
@@ -371,14 +408,19 @@ def _base(df: pl.DataFrame, cols: tuple[str, ...]) -> list[np.ndarray]:
 
 
 def _value_added(
-    pass_df: pl.DataFrame, rush_df: pl.DataFrame, spec: PlayerWarSpec, fitter: Fitter = fit_varying_intercepts
+    pass_df: pl.DataFrame,
+    rush_df: pl.DataFrame,
+    spec: PlayerWarSpec,
+    fitter: Fitter = fit_varying_intercepts,
+    *,
+    report: bool = False,
 ) -> Effects:
     """nflWAR ``estimate_player_value_added`` with the WPA formulas: each model's ``{group: {level:
     intercept}}``. ``split`` fits ``air``, ``yac``, ``qb_rush`` and ``main_rush``; ``pass`` fits ``pass``,
     ``qb_rush`` and ``main_rush``; ``qb`` fits ``pass`` and ``qb_rush``."""
 
     def fit(df: pl.DataFrame, y: str, X: np.ndarray, groups: list[str]) -> dict[str, dict[str, float]]:
-        return _fit(df, y, X, groups, fitter, spec.name)
+        return _fit(df, y, X, groups, fitter, spec.name, pass_sample=pass_df if report else None)
 
     pass_terms = (*spec.covariates, *spec.pass_covariates)
     groups = ["passer_level", "receiver_level", "defteam"]
@@ -542,10 +584,12 @@ def season_war(
     """
     pass_df, rush_df = _with_team_rates(pass_df, rush_df)
     tables = _position_tables(pass_df, rush_df, spec.model_set)
+    report = repl is None and spec.name == "nfl_player_war"
     if repl is None:
         repl = find_replacement(pass_df, rush_df, tables, spec)
     pass_df, rush_df = _relabel(pass_df, rush_df, repl)
-    return _war(tables, repl, _value_added(pass_df, rush_df, spec, fitter), spec.model_set, spec.qbs_only), repl
+    effects = _value_added(pass_df, rush_df, spec, fitter, report=report)
+    return _war(tables, repl, effects, spec.model_set, spec.qbs_only), repl
 
 
 def resample(pbp: pl.DataFrame, rng: np.random.Generator, spec: PlayerWarSpec) -> pl.DataFrame:

@@ -2,7 +2,8 @@
 
 The fixtures contain ESPN final summaries, CFBD play_by_play_2024 game 401643737,
 2014-26 scoring audit counts, 2006-26 paired WAR group summaries and the
-sportsdataverse entries from CFB DATA #228 and NFL DATA #161 uv.lock.
+sportsdataverse entries from CFB DATA #228 and NFL DATA 45494bcc uv.lock.
+The installed metadata captures an earlier local producer environment.
 Failure cases drop or duplicate real rows rather than invent game data.
 """
 
@@ -93,3 +94,29 @@ def test_non_scoring_rejects_corrupt_control_year(tmp_path: Path, year: str) -> 
     path.write_text(capture.read_text().replace("2026,", year + ",", 1))
     with pytest.raises(ValueError):
         audit._non_scoring(path)
+
+
+def test_producer_install_must_match_the_reviewed_revision(tmp_path: Path) -> None:
+    info = tmp_path / "sportsdataverse-0.2.0.dist-info"
+    info.mkdir()
+    stale = (DATA / "nfl-install.json").read_bytes()
+    (info / "direct_url.json").write_bytes(stale)
+    actual = "ebb9d9fd88c9dd4f93f5ff4570c0e21f513c0299"
+    assert audit._installed_nfl(tmp_path, actual) == actual
+    with pytest.raises(ValueError, match="does not match"):
+        audit._installed_nfl(tmp_path, audit.NFL_PIN)
+    assert "nfl_installed_pin" in audit.assess(tmp_path, nfl_install=tmp_path)["errors"]
+    (info / "direct_url.json").write_bytes(stale.replace(b"sportsdataverse-py", b"other"))
+    with pytest.raises(ValueError, match="origin"):
+        audit._installed_nfl(tmp_path, actual)
+    (tmp_path / "sportsdataverse-0.1.0.dist-info").mkdir()
+    with pytest.raises(ValueError, match="exactly one"):
+        audit._installed_nfl(tmp_path, actual)
+
+
+def test_clock_snapshot_cannot_be_relabelled_to_a_newer_producer(tmp_path: Path) -> None:
+    capture = (DATA / "seasons.csv").read_text()
+    file = tmp_path / "seasons.csv"
+    file.write_text(capture.replace(audit.CLOCK_PIN, audit.NFL_PIN, 1))
+    with pytest.raises(ValueError, match="inconsistent evidence"):
+        audit._clocks(file)
