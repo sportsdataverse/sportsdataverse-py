@@ -21,7 +21,7 @@ holdout that shows this prior beats the home-court fallback is
 
 **ESPN games.** The ratings use the stats.nba.com / stats.wnba.com possessions; the game pages use
 ESPN ids. Games are matched on (date, home team name, away team name), which the two sources
-share but for two teams (:data:`_NAME_ALIASES`). A matched game takes
+share but for three teams (:data:`_NAME_ALIASES`). A matched game takes
 :mod:`sportsdataverse.nba.nba_neutral_site`'s flag, not ESPN's, which misses the 2020 bubble and the
 2023-24 Cup semifinals; an unmatched game keeps ESPN's. An ESPN game with no stats match gets a null
 probability and the game page falls back to home-court advantage: the All-Star games, and the WNBA
@@ -145,11 +145,12 @@ def rated_home_probs(
     return pl.concat(out).sort("game_date", maintain_order=True)
 
 
-#: The stats name of a team ESPN names differently, both lower case: the Clippers through 2014-15 (both sources
-#: say "LA Clippers" since) and the 2005-06 and 2006-07 Hornets.
+#: The stats name of a team ESPN names differently, both lower case: the Clippers from 2001-02 to 2014-15 (the
+#: two sources agree before and since), the 2005-06 and 2006-07 Hornets, and the WNBA's 1997 Charlotte Sting.
 _NAME_ALIASES = {
     "los angeles clippers": "la clippers",
     "new orleans/oklahoma city hornets": "no/oklahoma city hornets",
+    "charlotte sting": "charlotte",
 }
 
 
