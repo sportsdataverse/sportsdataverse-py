@@ -237,34 +237,30 @@ df.sort("pts_per_g", descending=True).head()
 
 `compile_nba_season(season: 'int', season_type: 'str' = 'Regular Season', *, resume: 'bool' = True, cache_dir: 'str | None' = None, delay_s: 'float' = 0.6, lineup_source: 'str' = 'auto', proxy_provider: 'Callable[[], str | None] | None' = None, raw_store_dir: 'RawStoreDir' = None, raw_store_readonly: 'bool | None' = None, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Compile a full season's possession stint matrix (cached + resumable + throttled).
+Compile the season's possession stints, resuming from the per-game cache.
 
-Discovers game ids, dedupes, then per game loads the cached parquet if present
-(`resume`), else fetches via `_fetch_possessions`, caches it, and sleeps
-`delay_s` (throttle; only on live fetches). A game that errors or returns no
-possessions is logged and skipped (best-effort — a per-game failure never
-raises; see `Raises` for the game_date integrity error). The assembled
-frame is tagged with a `season` column.
+Discover games once and process each distinct ID in schedule order. A failed or
+empty game is logged and skipped. A missing date on a compiled game is an error.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `int` |  | Season END year (e.g. 2024 for 2023-24). |
+| `season` | `int` |  | End year (2024 for 2023-24), or calendar year for the WNBA. |
 | `season_type` | `str` | `'Regular Season'` | `"Regular Season"` (default) or `"Playoffs"`. |
-| `resume` | `bool` | `True` | Reuse per-game cached parquet when present. |
-| `cache_dir` | `str \| None` | `None` | Cache root; defaults to `SDV_PY_NBA_CACHE_DIR` or `~/.sdv_py_nba_cache/possessions`. |
-| `delay_s` | `float` | `0.6` | Seconds to sleep after each live fetch (rate-limit throttle). |
-| `lineup_source` | `str` | `'auto'` | Which on-court lineup producer to use — `"auto"` (default; tries rotation then falls back to pbp), `"rotation"` (gamerotation endpoint only), or `"pbp"` (pbp-derived, no gamerotation fetch — useful when the gamerotation endpoint is throttled or unavailable). |
-| `proxy_provider` | `Callable[[], str \| None] \| None` | `None` | Optional zero-arg callable returning a proxy URL (or `None`). **Called once for game discovery, then once per game** (`N + 1` calls for an `N`-game season), so a rotating pool spreads a season's fetches across many exit IPs rather than hammering `stats.nba.com` from one address. `stats.nba.com` rejects or hangs on datacenter/cloud IPs, so an unattended host (CI, a droplet) MUST supply one — a proxied request is judged on the proxy's exit IP, which is what makes such a host viable at all. Note discovery is proxied too: an unproxied index call returns no rows there, compiling the season to zero games without an error. Any `() -> str \| None` works; a round-robin pool's `.next` matches the signature directly:: compile_nba_season(2024, proxy_provider=round_robin.next) |
-| `raw_store_dir` | `RawStoreDir` | `None` | Explicit raw JSON store root forwarded to every per-game fetch — a single path, or a per-endpoint mapping (`"*"` default key) so payload families can live in independent trees. `None` -> env vars (per-endpoint `SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}`, then the generic `SDV_PY_NBA_RAW_JSON_DIR`); `""` force-disables. Same spirit as `cache_dir`'s arg-over-env precedence. |
-| `raw_store_readonly` | `bool \| None` | `None` | If `True`, per-game fetches are fully offline — the store is the only source, and a game with no capture raises `~sportsdataverse.errors.RawStoreMissError`, which this loop's per-game handler logs and skips (so an uncaptured game is visibly skipped instead of silently completed from the live API). Discovery is offline too: with no committed leaguegamelog for the season and league, the compile raises `RawStoreMissError`. `None` defers to `SDV_PY_NBA_RAW_JSON_READONLY`. |
-| `league_id` | `str` | `'00'` | stats `LeagueID` sent to game discovery and every per-game fetch: `"00"` NBA (default), `"10"` WNBA (`season` is then the calendar year; discovery reads stats.wnba.com), `"20"` G League. |
+| `resume` | `bool` | `True` | Reuse existing per-game parquet files. |
+| `cache_dir` | `str \| None` | `None` | Cache root. Defaults to `SDV_PY_NBA_CACHE_DIR`, then `~/.sdv_py_nba_cache/possessions`. |
+| `delay_s` | `float` | `0.6` | Seconds to sleep after a successful fetch. Cache hits and failures skip it. |
+| `lineup_source` | `str` | `'auto'` | `"auto"` tries rotation then play-by-play. `"rotation"` uses gamerotation only and `"pbp"` avoids that endpoint entirely. |
+| `proxy_provider` | `Callable[[], str \| None] \| None` | `None` | Zero-argument callback returning a proxy URL or `None`. Called once for discovery and once per uncached game. Hosts without direct stats access need a working route for discovery as well, or the index may be empty. A rotating pool can supply `round_robin.next`. |
+| `raw_store_dir` | `RawStoreDir` | `None` | Raw JSON root or endpoint-to-root mapping (`"*"` for a default). `""` disables the store. `None` checks `SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}`, then `SDV_PY_NBA_RAW_JSON_DIR`. |
+| `raw_store_readonly` | `bool \| None` | `None` | Read only captured data for discovery and per-game fetches. Missing game captures are logged and skipped. A missing index stops the compile. `None` defers to `SDV_PY_NBA_RAW_JSON_READONLY`. |
+| `league_id` | `str` | `'00'` | Stats LeagueID for discovery and games. `"00"` selects the NBA, `"10"` the WNBA (stats.wnba.com), and `"20"` the G League. |
 | `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
 
 **Returns**
 
-The season possession frame (+ `season` and `game_date` cols). Empty typed frame if no games.
+Possessions with `season` and `game_date`, or a typed empty frame.
 
 No returns table is published for this function: no capture: it reads stats.nba.com (HTTP 403 to the datacenter IP the docs are built on), and compiling a season from the raw store takes far longer than the capture allows.
 
@@ -272,8 +268,8 @@ No returns table is published for this function: no capture: it reads stats.nba.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `league_id` is not one of `"00"`, `"10"`, `"20"`. If any compiled possession's `game_id` is missing (or has a null) `game_date` in the season index — surfaced as an explicit error rather than silently emitting null dates. |
-| `RawStoreMissError` | Read-only (`raw_store_readonly` or the env var) and the store holds no leaguegamelog for this season and league. |
+| `ValueError` | Unsupported league or missing game date in the season index. |
+| `RawStoreMissError` | Read-only discovery lacks a leaguegamelog capture. |
 
 **Example**
 
@@ -281,24 +277,8 @@ No returns table is published for this function: no capture: it reads stats.nba.
 from sportsdataverse.nba.nba_season_compile import compile_nba_season
 
 poss = compile_nba_season(2024)
-print(poss.shape)          # (n_possessions, n_cols)
-print(poss["season"][0])   # 2024
-
-# Resume a partially completed run and return as pandas
-
 poss_pd = compile_nba_season(2024, resume=True, return_as_pandas=True)
-print(type(poss_pd))       # <class 'pandas.core.frame.DataFrame'>
-
-# Compile Playoffs with a custom cache directory
-
-poss = compile_nba_season(
-    2024,
-    season_type="Playoffs",
-    cache_dir="/tmp/nba_cache",
-)
-
-# Compile a G League season from the same pipeline
-
+playoffs = compile_nba_season(2024, season_type="Playoffs", cache_dir="/tmp/nba_cache")
 gl = compile_nba_season(2024, league_id="20")
 ```
 
