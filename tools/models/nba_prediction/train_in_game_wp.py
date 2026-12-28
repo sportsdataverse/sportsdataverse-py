@@ -1,4 +1,4 @@
-"""Fit, gate and bundle the NBA / WNBA in-game win-probability booster (model 4).
+"""Fit, gate and bundle the NBA / WNBA in-game win-probability model (model 4).
 
 Run (any IP: the ESPN pbp releases, no stats.nba.com)::
 
@@ -7,14 +7,23 @@ Run (any IP: the ESPN pbp releases, no stats.nba.com)::
 
 Defaults (train and holdout seasons disjoint):
 
-* NBA  ``00``: train 2022, 2023, 2025; holdout 2026. 2024 is left out so the ``pbp_sample_2024``
+* NBA  ``00``: a logistic formula (:class:`~sportsdataverse.nba.nba_game_predict._ClockFormula`), train
+  2013-2023 and 2025, every season with real lines; holdout 2026. 2024 is left out so the ``pbp_sample_2024``
   calibration gate (tests/nba/test_nba_in_game_wp.py) stays out-of-sample.
-* WNBA ``10``: train 2021-2024; holdout 2025. 2024 is IN training: without it the 2025 holdout
+* WNBA ``10``: an xgboost booster, train 2021-2024; holdout 2025. 2024 is IN training: without it the 2025 holdout
   calibration slope was 0.79-0.85 (worse than the baseline's 1.12 by distance from 1); with it
   0.92. So the ``wnba_pbp_sample_2024`` Brier gate (tests/wnba/test_wnba_win_prob.py) is in-sample
   for this booster; the 2025 holdout gate is the out-of-sample one.
 
-What changed from the 2026-07 single-season fit (the late-game flatness, BB-D28 finding 1):
+NBA, 2026-12-28: why a formula. The pregame logit is one number a game, but the trees count plays, so the
+booster's leaves past a 17% or 91% start held a handful of games that had all ended one way. It answered 0.04%
+or 99.7% there whatever the score: a home side that started at 10% and led by 25 with five minutes left showed
+15%. The design comparison (``in_game_wp_design.py`` beside this script, with the rule it was held to and the
+check it missed) picked five terms over more seasons, larger leaves and trees on top of the formula. Each
+game weighs the same in the fit.
+
+What changed from the 2026-07 single-season fit (the late-game flatness, BB-D28 finding 1). Points 3 to 5 are
+the WNBA booster's; the formula keeps the clock rule of 3 and the direction rule of 4 by construction:
 
 1. Prior. The old fit encoded each game's FULL-SEASON-ratings pregame probability, a per-game
    continuous constant fit on the same results it labels. The trees split on it ~2x as often as
@@ -42,7 +51,7 @@ ties the shipped booster on the holdout (Brier: NBA 2026 -0.00008, 95% interval 
 2025 +0.0002, [-0.0001, +0.0005]), so the boosters were kept.
 
 The holdout is scored through the serving path (``score_win_prob`` with the booster swapped in),
-for the new booster and for the baseline booster read from git (``--baseline-ref``). Metrics go to
+for the new model and for the one it replaced, read from git (``LEAGUES[...]["baseline"]``). Metrics go to
 ``in_game_wp_<lg>_holdout.json`` beside this script; the late-game rows of the holdout go to the
 offline test fixture ``tests/fixtures/nba_prediction/<lg>_late_game_<season>.parquet``.
 """
@@ -63,7 +72,7 @@ import xgboost as xgb
 from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
 from sportsdataverse.nba import nba_game_predict
 from sportsdataverse.nba.nba_game_page import game_regulation_periods, home_prior, ot_adjusted_seconds, score_win_prob
-from sportsdataverse.nba.nba_game_predict import _IN_GAME_FEATURES, in_game_features
+from sportsdataverse.nba.nba_game_predict import _IN_GAME_FEATURES, _ClockFormula, in_game_features
 
 REPO = Path(__file__).resolve().parents[3]
 MODELS_DIR = REPO / "sportsdataverse" / "nba" / "models"
@@ -71,11 +80,23 @@ FIXTURE_DIR = REPO / "tests" / "fixtures" / "nba_prediction"
 HERE = Path(__file__).resolve().parent
 
 LEAGUES: dict[str, dict[str, Any]] = {
-    "00": {"lg": "nba", "artifact": "nba_in_game_wp.ubj", "train": [2022, 2023, 2025], "holdout": 2026},
-    "10": {"lg": "wnba", "artifact": "wnba_in_game_wp.ubj", "train": [2021, 2022, 2023, 2024], "holdout": 2025},
+    "00": {
+        "lg": "nba",
+        "artifact": "nba_in_game_wp.json",
+        "train": [*range(2013, 2024), 2025],
+        "holdout": 2026,
+        # the model it replaced: the booster of #1075, as shipped until this fit
+        "baseline": ("27f962545e", "nba_in_game_wp.ubj"),
+    },
+    "10": {
+        "lg": "wnba",
+        "artifact": "wnba_in_game_wp.ubj",
+        "train": [2021, 2022, 2023, 2024],
+        "holdout": 2025,
+        "baseline": ("3e967eb40d", "wnba_in_game_wp.ubj"),
+    },
 }
-# The commit before this refit: the baseline the holdout gate compares against.
-BASELINE_REF = "3e967eb40d"
+REGULATION_SECONDS = {"00": 2880.0, "10": 2400.0}
 
 # monotone constraint per _IN_GAME_FEATURES entry (+1 = home WP non-decreasing in the feature)
 _MONOTONE = {"score_diff": 1, "sqrt_sec_left_60": 0, "pregame_logit": 1, "home_has_ball": 1, "margin_per_sqrt_sec": 1}
@@ -152,8 +173,33 @@ def season_frame(league_id: str, season: int) -> pl.DataFrame:
     out = []
     for (gid,), g in tagged.join(finals, on="game_id").group_by("game_id", maintain_order=True):
         f = in_game_features(g, priors[gid])
-        out.append(f.select(_IN_GAME_FEATURES).with_columns(g["home_win"], pl.lit(season).alias("season")))
+        keep = f.select(*_IN_GAME_FEATURES, "sec_left")
+        out.append(keep.with_columns(g["home_win"], pl.lit(season).alias("season"), pl.lit(gid).alias("game_id")))
     return pl.concat(out)
+
+
+def fit_formula(plays: pl.DataFrame, regulation_seconds: float) -> tuple[float, ...]:
+    """The formula's coefficients: a logistic without intercept (IRLS), every game weighing one."""
+    x = _ClockFormula.terms(plays.select(_ClockFormula.feature_names).to_numpy(), regulation_seconds)
+    y = plays["home_win"].to_numpy()
+    w = 1.0 / plays.select(pl.len().over("season", "game_id")).to_series().to_numpy()
+    beta = np.zeros(x.shape[1])
+    for _ in range(60):
+        p = 1.0 / (1.0 + np.exp(-x @ beta))
+        step = np.linalg.solve((x * (w * p * (1.0 - p))[:, None]).T @ x, x.T @ (w * (y - p)))
+        beta += step
+        if np.abs(step).max() < 1e-10:
+            return tuple(float(b) for b in beta)
+    raise RuntimeError("the formula fit did not converge")
+
+
+def load_model(path: Path) -> Any:
+    """A bundled in-game model from its file: the formula (``.json``) or a booster (``.ubj``)."""
+    if path.suffix == ".json":
+        return _ClockFormula.from_json(json.loads(path.read_text(encoding="utf-8")))
+    b = xgb.Booster()
+    b.load_model(str(path))
+    return b
 
 
 def _dmat(df: pl.DataFrame) -> xgb.DMatrix:
@@ -190,7 +236,7 @@ def calibration_line(y: np.ndarray, p: np.ndarray) -> tuple[float, float]:
     return float(beta[0]), float(beta[1])
 
 
-def _swap(booster: xgb.Booster) -> Any:
+def _swap(booster: Any) -> Any:
     """Point the serving path at ``booster``; returns the original loader to restore."""
     orig = nba_game_predict._load_in_game_artifact
     art = {"kind": "xgboost", "booster": booster, "features": booster.feature_names}
@@ -198,7 +244,7 @@ def _swap(booster: xgb.Booster) -> Any:
     return orig
 
 
-def serve(league_id: str, pbp: pl.DataFrame, booster: xgb.Booster | None = None) -> pl.DataFrame:
+def serve(league_id: str, pbp: pl.DataFrame, booster: Any | None = None) -> pl.DataFrame:
     """Every game of ``pbp`` through ``score_win_prob`` (optionally with ``booster`` swapped in), plus labels."""
     lg = LEAGUES[league_id]["lg"]
     orig = _swap(booster) if booster is not None else None
@@ -262,7 +308,7 @@ def late_game_metrics(scored: pl.DataFrame, reg: int, possession: str | None = N
     }
 
 
-def holdout_metrics(league_id: str, pbp: pl.DataFrame, booster: xgb.Booster) -> dict[str, float]:
+def holdout_metrics(league_id: str, pbp: pl.DataFrame, booster: Any) -> dict[str, float]:
     lg = LEAGUES[league_id]["lg"]
     season = int(pbp["season"][0])
     reg = game_regulation_periods(lg, season=season)
@@ -291,7 +337,7 @@ def holdout_metrics(league_id: str, pbp: pl.DataFrame, booster: xgb.Booster) -> 
     }
 
 
-def _baseline(artifact: str, ref: str) -> xgb.Booster:
+def _baseline(ref: str, artifact: str) -> xgb.Booster:
     raw = subprocess.run(
         ["git", "show", f"{ref}:sportsdataverse/nba/models/{artifact}"], cwd=REPO, capture_output=True, check=True
     ).stdout
@@ -300,12 +346,12 @@ def _baseline(artifact: str, ref: str) -> xgb.Booster:
     return b
 
 
-def grid_monotone_violations(booster: xgb.Booster) -> int:
+def grid_monotone_violations(booster: Any) -> int:
     """Count final-minute grid steps where WP moves away from the leader as the clock runs down."""
     secs = np.round(np.arange(60.0, 0.0, -0.1), 1)
     bad = 0
     for lead in [*range(-15, 0), *range(1, 16)]:
-        for logit in (-1.5, 0.0, 1.5):
+        for logit in (-3.5, -1.5, 0.0, 1.5, 3.5):
             for hb in (0, 1):
                 f = pl.DataFrame(
                     {"score_diff": float(lead), "sec_left": secs, "pregame_logit": logit, "home_has_ball": hb}
@@ -319,38 +365,78 @@ def grid_monotone_violations(booster: xgb.Booster) -> int:
     return bad
 
 
-def train(league_id: str, train_seasons: list[int], holdout: int, artifact: str, baseline_ref: str) -> dict[str, Any]:
-    lg = LEAGUES[league_id]["lg"]
+def _fit(league_id: str, frames: dict[int, pl.DataFrame], attributes: dict[str, str]) -> tuple[Any, dict[str, Any]]:
+    """The league's model and the report's fit block."""
+    if LEAGUES[league_id]["artifact"].endswith(".json"):
+        secs = REGULATION_SECONDS[league_id]
+        coef = fit_formula(pl.concat(frames.values()), secs)
+        model = _ClockFormula(secs, coef, attributes)
+        return model, {
+            "form": "logistic, no intercept, each game weighing one",
+            "terms": _ClockFormula.TERMS,
+            "coef": list(coef),
+            "regulation_seconds": secs,
+            "features": _ClockFormula.feature_names,
+        }
+    *fit_s, val_s = sorted(frames)
+    rounds = _early_stop_rounds(pl.concat([frames[s] for s in fit_s]), frames[val_s])
+    booster = xgb.train(_XGB_PARAMS, _dmat(pl.concat(frames.values())), num_boost_round=rounds)
+    booster.set_attr(**attributes)
+    return booster, {
+        "validation_season": val_s,
+        "rounds": rounds,
+        "params": _XGB_PARAMS,
+        "features": _IN_GAME_FEATURES,
+    }
+
+
+def _save(model: Any, path: Path) -> None:
+    if not isinstance(model, _ClockFormula):
+        model.save_model(str(path))
+        return
+    block = {
+        "model_type": "clock_formula",
+        "regulation_seconds": model.regulation_seconds,
+        "features": model.feature_names,
+        "terms": model.TERMS,
+        "coef": list(model.coef),
+        "attributes": model.attributes,
+    }
+    path.write_text(json.dumps(block, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def train(league_id: str, train_seasons: list[int], holdout: int) -> dict[str, Any]:
+    cfg = LEAGUES[league_id]
+    lg = cfg["lg"]
     assert holdout not in train_seasons, "train and holdout seasons must be disjoint"
     if len(train_seasons) < 2:
         raise ValueError(f"need at least two training seasons (fit + early-stopping validation), got {train_seasons}")
     frames = {s: season_frame(league_id, s) for s in train_seasons}
-    *fit_s, val_s = sorted(train_seasons)
-    rounds = _early_stop_rounds(pl.concat([frames[s] for s in fit_s]), frames[val_s])
-    booster = xgb.train(_XGB_PARAMS, _dmat(pl.concat(frames.values())), num_boost_round=rounds)
-    booster.set_attr(
-        train_seasons=",".join(map(str, train_seasons)),
-        holdout_season=str(holdout),
-        fitting_script="tools/models/nba_prediction/train_in_game_wp.py",
+    model, block = _fit(
+        league_id,
+        frames,
+        {
+            "train_seasons": ",".join(map(str, train_seasons)),
+            "holdout_season": str(holdout),
+            "fitting_script": "tools/models/nba_prediction/train_in_game_wp.py",
+        },
     )
 
     hold = _load_pbp(league_id, holdout)
-    base = _baseline(artifact, baseline_ref)
+    ref, artifact = cfg["baseline"]
+    base = _baseline(ref, artifact)
     report = {
         "league_id": league_id,
         "league": lg,
         "train_seasons": train_seasons,
-        "validation_season": val_s,
         "holdout_season": holdout,
-        "baseline_ref": baseline_ref,
+        "baseline_ref": ref,
         "n_train_plays": int(sum(f.height for f in frames.values())),
-        "rounds": rounds,
-        "params": _XGB_PARAMS,
-        "features": _IN_GAME_FEATURES,
+        **block,
         "baseline": holdout_metrics(league_id, hold, base) | {"grid_violations": grid_monotone_violations(base)},
-        "refit": holdout_metrics(league_id, hold, booster) | {"grid_violations": grid_monotone_violations(booster)},
+        "refit": holdout_metrics(league_id, hold, model) | {"grid_violations": grid_monotone_violations(model)},
     }
-    booster.save_model(str(MODELS_DIR / artifact))
+    _save(model, MODELS_DIR / cfg["artifact"])
     (HERE / f"in_game_wp_{lg}_holdout.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     reg = game_regulation_periods(lg, season=holdout)
@@ -359,7 +445,7 @@ def train(league_id: str, train_seasons: list[int], holdout: int, artifact: str,
         | ((pl.col("period_number") == reg) & (pl.col("start_game_seconds_remaining") <= LATE_SECONDS))
     ).select(FIXTURE_COLS)
     late.write_parquet(FIXTURE_DIR / f"{lg}_late_game_{holdout}.parquet", compression="zstd")
-    print(json.dumps({k: report[k] for k in ("rounds", "n_train_plays", "baseline", "refit")}, indent=2))
+    print(json.dumps({k: report[k] for k in ("n_train_plays", "baseline", "refit")}, indent=2))
     return report
 
 
@@ -368,13 +454,6 @@ if __name__ == "__main__":
     ap.add_argument("--league-id", default="00", choices=sorted(LEAGUES))
     ap.add_argument("--train-seasons", type=int, nargs="+")
     ap.add_argument("--holdout-season", type=int)
-    ap.add_argument("--baseline-ref", default=BASELINE_REF)
     args = ap.parse_args()
     cfg = LEAGUES[args.league_id]
-    train(
-        args.league_id,
-        args.train_seasons or cfg["train"],
-        args.holdout_season or cfg["holdout"],
-        cfg["artifact"],
-        args.baseline_ref,
-    )
+    train(args.league_id, args.train_seasons or cfg["train"], args.holdout_season or cfg["holdout"])

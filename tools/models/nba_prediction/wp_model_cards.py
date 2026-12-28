@@ -79,9 +79,10 @@ PRIOR_HOLDOUT = {"nba": [2024, 2025, 2026], "wnba": [2024, 2025]}
 PRIORS = ("hfa", "line_or_hfa", "rated", "line_or_rated")
 GAME_COLS = ["season", "game_id", "neutral_site", "home_team_spread", "game_spread_available", "rated_home_prob", "y"]
 CAVEATS = [
-    "Inputs are the margin, the clock, possession and the pregame prior only: no fouls, timeouts, bonus or lineups.",
+    "Inputs are the margin, the clock and the pregame prior (and, for the WNBA booster, possession) only: no "
+    "fouls, timeouts, bonus or lineups.",
     "The prior is a single number per game; injuries and rest after the line or rating are not seen.",
-    "NBA trains on the spread prior; a lineless NBA game gets the rated prior, which the booster saw only "
+    "NBA trains on the spread prior; a lineless NBA game gets the rated prior, which the model saw only "
     "through the spread's scale.",
     "WNBA trains on the weekly box-ratings prior and serves the possession-ridge rated prior: same scale, "
     "different estimator.",
@@ -475,15 +476,12 @@ def write_asof_fixture() -> Path:
 
 
 def build_card(lg: str) -> dict[str, Any]:
-    """The card, from the committed holdout json, card-metrics json and booster only (no network)."""
+    """The card, from the committed holdout json, card-metrics json and model file only (no network)."""
     lid = LEAGUE_IDS[lg]
     artifact = MODELS_DIR / fit.LEAGUES[lid]["artifact"]
     fitted = json.loads((HERE / f"in_game_wp_{lg}_holdout.json").read_text(encoding="utf-8"))
     metrics = json.loads((HERE / f"in_game_wp_{lg}_card_metrics.json").read_text(encoding="utf-8"))
-    import xgboost as xgb
-
-    booster = xgb.Booster()
-    booster.load_model(str(artifact))
+    booster = fit.load_model(artifact)  # the NBA formula or the WNBA booster; both answer attr / feature_names
     _require(
         booster.attr("holdout_season") == str(fitted["holdout_season"]) == str(metrics["booster_holdout_season"]),
         f"{lg}: the booster, fit report and card metrics name different holdout seasons",
@@ -494,20 +492,35 @@ def build_card(lg: str) -> dict[str, Any]:
     _require(metrics["fit_report_sha256"] == _sha(HERE / f"in_game_wp_{lg}_holdout.json"), "fit report changed")
     missing = [k for _, on, commit in SECTIONS.values() for k in (on, commit) if k not in metrics]
     _require(not missing, f"{lg} card metrics lack {missing}: run `wp_model_cards.py stamp`")
-    params = fitted["params"]
+    if "coef" in fitted:
+        _require(list(booster.coef) == fitted["coef"], f"{lg}: the bundled coefficients are not the fit report's")
+        form = {k: fitted[k] for k in ("form", "terms", "coef", "regulation_seconds")}
+    else:
+        form = {"xgboost_version": metrics["xgboost_version"], "objective": fitted["params"]["objective"]}
     return {
         "model_type": f"{lg}_in_game_wp",
-        "xgboost_version": metrics["xgboost_version"],
-        "objective": params["objective"],
+        **form,
         "features": fitted["features"],
         "n_features": len(fitted["features"]),
         "label": "home team won (ties dropped)",
         "training_seasons": fitted["train_seasons"],
-        "early_stopping": {"validation_season": fitted["validation_season"], "refit_on_all_training_seasons": True},
+        **(
+            {}
+            if "coef" in fitted
+            else {
+                "early_stopping": {
+                    "validation_season": fitted["validation_season"],
+                    "refit_on_all_training_seasons": True,
+                }
+            }
+        ),
         "holdout_seasons": [fitted["holdout_season"]],
         "n_training_rows": fitted["n_train_plays"],
-        "hyperparameters": params,
-        "num_boost_round": fitted["rounds"],
+        **(
+            {"design_comparison": f"tools/models/nba_prediction/in_game_wp_{lg}_design.json"}
+            if "coef" in fitted
+            else {"hyperparameters": fitted["params"], "num_boost_round": fitted["rounds"]}
+        ),
         "source": f"sportsdataverse-data espn_{lg}_pbp releases (published)",
         "fitting_script": booster.attr("fitting_script"),
         "card_script": "tools/models/nba_prediction/wp_model_cards.py",

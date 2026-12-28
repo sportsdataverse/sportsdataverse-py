@@ -1,0 +1,143 @@
+{
+  "rule": "see the docstring of in_game_wp_design.py; written before any candidate was scored",
+  "folds": {
+    "formula": {
+      "games": 3969,
+      "new": 0.4519,
+      "old": 0.45557,
+      "difference": -0.00368,
+      "se": 0.00112,
+      "difference_plus_2se": -0.00144,
+      "shape": {
+        "2022": {
+          "largest_opening_gap": 0.0441,
+          "underdog_up_25_5_min": 0.9966,
+          "favorite_down_25_5_min": 0.0034
+        },
+        "2023": {
+          "largest_opening_gap": 0.0432,
+          "underdog_up_25_5_min": 0.9966,
+          "favorite_down_25_5_min": 0.0034
+        },
+        "2025": {
+          "largest_opening_gap": 0.0385,
+          "underdog_up_25_5_min": 0.9965,
+          "favorite_down_25_5_min": 0.0035
+        }
+      }
+    },
+    "booster_all_seasons": {
+      "games": 3969,
+      "new": 0.45545,
+      "old": 0.45557,
+      "difference": -0.00012,
+      "se": 0.00086,
+      "difference_plus_2se": 0.00161,
+      "shape": {
+        "2022": {
+          "largest_opening_gap": 0.1255,
+          "underdog_up_25_5_min": 0.9922,
+          "favorite_down_25_5_min": 0.078
+        },
+        "2023": {
+          "largest_opening_gap": 0.0787,
+          "underdog_up_25_5_min": 0.9973,
+          "favorite_down_25_5_min": 0.0376
+        },
+        "2025": {
+          "largest_opening_gap": 0.1949,
+          "underdog_up_25_5_min": 0.9855,
+          "favorite_down_25_5_min": 0.0481
+        }
+      }
+    },
+    "booster_all_seasons_by_game": {
+      "games": 3969,
+      "new": 0.45556,
+      "old": 0.45557,
+      "difference": -1e-05,
+      "se": 0.00084,
+      "difference_plus_2se": 0.00166,
+      "shape": {
+        "2022": {
+          "largest_opening_gap": 0.1284,
+          "underdog_up_25_5_min": 0.993,
+          "favorite_down_25_5_min": 0.1005
+        },
+        "2023": {
+          "largest_opening_gap": 0.1182,
+          "underdog_up_25_5_min": 0.9949,
+          "favorite_down_25_5_min": 0.0859
+        },
+        "2025": {
+          "largest_opening_gap": 0.2018,
+          "underdog_up_25_5_min": 0.9852,
+          "favorite_down_25_5_min": 0.0579
+        }
+      }
+    },
+    "booster_three_seasons": {
+      "games": 3969,
+      "new": 0.45557,
+      "old": 0.45557,
+      "difference": 0.0,
+      "se": 0.0,
+      "difference_plus_2se": 0.0,
+      "shape": {
+        "2022": {
+          "largest_opening_gap": 0.0686,
+          "underdog_up_25_5_min": 0.9726,
+          "favorite_down_25_5_min": 0.0099
+        },
+        "2023": {
+          "largest_opening_gap": 0.1264,
+          "underdog_up_25_5_min": 0.9874,
+          "favorite_down_25_5_min": 0.0077
+        },
+        "2025": {
+          "largest_opening_gap": 0.1673,
+          "underdog_up_25_5_min": 0.991,
+          "favorite_down_25_5_min": 0.0232
+        }
+      }
+    }
+  },
+  "against_the_shipped_booster": {
+    "2026": {
+      "games": 1325,
+      "new": 0.42569,
+      "old": 0.4309,
+      "difference": -0.00521,
+      "se": 0.00445,
+      "difference_plus_2se": 0.00369
+    },
+    "2027": {
+      "games": 478,
+      "new": 0.44326,
+      "old": 0.44603,
+      "difference": -0.00277,
+      "se": 0.00295,
+      "difference_plus_2se": 0.00314
+    },
+    "2024": {
+      "games": 1320,
+      "new": 0.42392,
+      "old": 0.43495,
+      "difference": -0.01103,
+      "se": 0.00471,
+      "difference_plus_2se": -0.00161
+    }
+  },
+  "shipped_booster_shape": {
+    "largest_opening_gap": 0.1496,
+    "underdog_up_25_5_min": 0.1462,
+    "favorite_down_25_5_min": 0.0023
+  },
+  "formula_shape": {
+    "largest_opening_gap": 0.0371,
+    "underdog_up_25_5_min": 0.9965,
+    "favorite_down_25_5_min": 0.0035
+  },
+  "check_1_limit": 0.002,
+  "check_1_passed": false
+}

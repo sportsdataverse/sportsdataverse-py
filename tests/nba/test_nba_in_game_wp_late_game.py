@@ -1,4 +1,4 @@
-"""Final-minute gates for the NBA / WNBA in-game WP booster (BB-D28 finding 1).
+"""Final-minute gates for the NBA / WNBA in-game WP models (BB-D28 finding 1), and the NBA's at extreme starts.
 
 The pre-refit boosters (``baseline_in_game_wp/*_3e967eb40d.ubj``, the bundled models at 3e967eb40d)
 held home WP constant from 0.1 s to 60 s at a fixed margin (WNBA: home +2 with 0.1 s left = 0.279),
@@ -14,6 +14,11 @@ Observed values (2026-11-03, ``in_game_wp_<lg>_holdout.json``, baseline -> refit
 |---|---|---|---|---|
 | NBA 2026 | 0.15223 -> 0.14467 | 0.9158 -> 0.9264 | 0.1370 -> 0.0008 | 0.000 / 0.000 -> 0.437 / 0.000 |
 | WNBA 2025 | 0.18958 -> 0.16454 | 1.1220 -> 0.9186 | 0.2917 -> 0.0000 | 0.000 / 0.000 -> 0.231 / 0.000 |
+
+The NBA booster of that refit was replaced on 2026-12-28 by a five-term formula: it had answered by the pregame
+number alone at the extremes (``test_nba_extreme_starts_follow_the_score``; design and rule in
+``tools/models/nba_prediction/in_game_wp_design.py``). NBA 2026, booster -> formula: Brier 0.14539 -> 0.14435,
+slope 0.9170 -> 0.9477, horn-jump share 0.0008 both, toward 0.437 -> 0.802, away 0 both.
 
 Gates are those observed values with the margin stated at each assert, never lowered. The full-season
 Brier / slope gates need the release download and run under ``SDV_PY_LIVE_TESTS=1``.
@@ -57,10 +62,25 @@ def _shipped(lg: str) -> Any:
     return nba_game_predict._load_in_game_artifact(LEAGUES[lg][0])["booster"]
 
 
-def _baseline(lg: str) -> Any:
+def _baseline(lg: str, ref: str = "3e967eb40d") -> Any:
     b = xgb.Booster()
-    b.load_model(bytearray((FIX / "baseline_in_game_wp" / f"{lg}_in_game_wp_3e967eb40d.ubj").read_bytes()))
+    b.load_model(bytearray((FIX / "baseline_in_game_wp" / f"{lg}_in_game_wp_{ref}.ubj").read_bytes()))
     return b
+
+
+def _wp(model: Any, start: float, lead: list[int], secs: list[float]) -> np.ndarray:
+    """Home win probability for a pregame ``start`` at each home lead and clock, away team's event."""
+    f = pl.DataFrame(
+        {
+            "start_game_seconds_remaining": secs,
+            "home_score": [100 + d for d in lead],
+            "away_score": [100] * len(lead),
+            "team_id": ["B"] * len(lead),
+            "home_team_id": ["A"] * len(lead),
+        }
+    )
+    x = nba_game_predict.in_game_features(f, start).select(model.feature_names).to_numpy()
+    return model.inplace_predict(x)
 
 
 def _late(fit: Any, lg: str, booster: Any) -> dict[str, float]:
@@ -72,7 +92,7 @@ def _late(fit: Any, lg: str, booster: Any) -> dict[str, float]:
 
 @pytest.mark.parametrize("lg", sorted(LEAGUES))
 def test_shipped_booster_lineage(lg: str) -> None:
-    """The bundled booster names its fitting script, and its train / holdout seasons are disjoint."""
+    """The bundled model names its fitting script, and its train / holdout seasons are disjoint."""
     b = _shipped(lg)
     assert b.attr("fitting_script") == "tools/models/nba_prediction/train_in_game_wp.py"
     train = {int(s) for s in b.attr("train_seasons").split(",")}
@@ -80,7 +100,35 @@ def test_shipped_booster_lineage(lg: str) -> None:
     assert holdout == LEAGUES[lg][1] and holdout not in train
     report = json.loads((SCRIPT.parent / f"in_game_wp_{lg}_holdout.json").read_text(encoding="utf-8"))
     assert set(report["train_seasons"]) == train and report["holdout_season"] == holdout
-    assert b.feature_names == report["features"] == nba_game_predict._IN_GAME_FEATURES
+    own = nba_game_predict._ClockFormula.feature_names if lg == "nba" else nba_game_predict._IN_GAME_FEATURES
+    assert b.feature_names == report["features"] == own
+
+
+def test_nba_extreme_starts_follow_the_score() -> None:
+    """A game opens near its pregame number and the score then decides it, however lopsided the start."""
+    new, old = _shipped("nba"), _baseline("nba", "27f962545e")
+    starts = [0.03, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.97]
+    # observed largest gap 0.037; the design rule's limit is 0.06
+    gaps = {
+        m: max(abs(float(_wp(b, s, [0], [2880.0])[0]) - s) for s in starts) for m, b in (("new", new), ("old", old))
+    }
+    assert gaps["new"] <= 0.06 < gaps["old"], gaps
+    # up 25 with five minutes left after a 10% start, and the mirror: observed 0.996 / 0.004 (booster 0.146 / 0.002)
+    assert _wp(new, 0.1, [25], [300.0])[0] >= 0.95 > _wp(old, 0.1, [25], [300.0])[0]
+    assert _wp(new, 0.9, [-25], [300.0])[0] <= 0.05
+    # a better start or a bigger lead never lowers the number, at any clock
+    for sec in (2880.0, 1440.0, 300.0, 60.0, 1.0, 0.0):
+        by_lead = np.array([_wp(new, s, list(range(-40, 41)), [sec] * 81) for s in starts])
+        assert (np.diff(by_lead, axis=0) >= -1e-12).all() and (np.diff(by_lead, axis=1) >= -1e-12).all(), sec
+    # neutral: an even matchup that is tied is exactly 50%, and swapping the sides mirrors the number
+    assert _wp(new, 0.5, [0, 0], [2880.0, 30.0]).tolist() == [0.5, 0.5]
+    assert _wp(new, 0.7, [6], [900.0])[0] == pytest.approx(1 - _wp(new, 0.3, [-6], [900.0])[0], abs=1e-12)
+
+
+def test_nba_formula_refuses_an_artifact_it_does_not_compute() -> None:
+    block = json.loads((ROOT / "sportsdataverse" / "nba" / "models" / "nba_in_game_wp.json").read_text("utf-8"))
+    with pytest.raises(ValueError, match="terms"):
+        nba_game_predict._ClockFormula.from_json(block | {"terms": block["terms"][::-1]})
 
 
 @pytest.mark.parametrize("lg", sorted(LEAGUES))

@@ -1,0 +1,28 @@
+{
+  "model_type": "clock_formula",
+  "regulation_seconds": 2880.0,
+  "features": [
+    "score_diff",
+    "sec_left",
+    "pregame_logit"
+  ],
+  "terms": [
+    "z",
+    "z_sqrt_r",
+    "z_r",
+    "logit_sqrt_r60",
+    "logit_r60"
+  ],
+  "coef": [
+    3.52336358006018,
+    6.321879018714001,
+    -7.042551827547288,
+    2.169056118856894,
+    -0.9885754594584841
+  ],
+  "attributes": {
+    "train_seasons": "2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2025",
+    "holdout_season": "2026",
+    "fitting_script": "tools/models/nba_prediction/train_in_game_wp.py"
+  }
+}

@@ -143,3 +143,10 @@ def test_gleague_in_game_missing_artifact_friendly_error() -> None:
     _load_in_game_artifact.cache_clear()
     with pytest.raises(FileNotFoundError, match="param-only"):
         _load_in_game_artifact("20")
+
+
+def test_nba_play_with_no_score_has_no_probability() -> None:
+    """The formula cannot place a play with no score, so it answers null, never NaN (which json cannot carry)."""
+    out = nba_in_game_win_prob(_synthetic_pbp().with_columns(home_score=pl.lit(None, dtype=pl.Int64)), 0.5)
+    assert out["home_win_prob"].null_count() == out.height
+    assert out["home_win_prob"].is_nan().sum() == 0

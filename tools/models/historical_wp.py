@@ -76,7 +76,7 @@ def read_games(directory: Path, league: str, year: int, full: bool) -> pl.DataFr
 def score(frame: pl.DataFrame, league: str, year: int) -> pl.DataFrame:
     """Compare live probabilities with observed outcomes before final settlement."""
     card = json.loads((ROOT / f"sportsdataverse/nba/models/{league}_in_game_wp.card.json").read_bytes())
-    if year in card["training_seasons"] or year == card["early_stopping"]["validation_season"]:
+    if year in card["training_seasons"] or year == (card.get("early_stopping") or {}).get("validation_season"):
         raise ValueError(f"{league} {year} is not held out")
     rows = frame.filter((pl.col("league") == league) & (pl.col("season") == year))
     if rows.is_empty():
