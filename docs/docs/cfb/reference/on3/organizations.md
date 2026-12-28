@@ -13,13 +13,15 @@ Organizations draft class by state.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-class-by-state`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-state](https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-state)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-state?year=2025&sportKey=1](https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-state?year=2025&sportKey=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `organization_key` | `organization_key` |  | `Y` |  | organization_key path parameter. |
 | `page` | `page` |  |  | `Y` | page query parameter. |
 | `pageSize` | `page_size` |  |  | `Y` | pageSize query parameter. |
+| `year` | `year` |  |  | `Y` | year query parameter. |
+| `sportKey` | `sport_key` |  |  | `Y` | sportKey query parameter. |
 
 ### Returns {#on3_organizations_draft_class_by_state-returns}
 
@@ -40,7 +42,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_organizations_draft_class_by_state-example}
 
 ```python
-on3_organizations_draft_class_by_state(organization_key=1867)
+on3_organizations_draft_class_by_state(organization_key=1867, sport_key=1, year=2025)
 ```
 
 ## on3_organizations_draft_class_by_year
@@ -155,12 +157,13 @@ Organizations draft ranking summary.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-ranking-summary`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/draft-ranking-summary](https://api.on3.com/public/rdb/v1/organizations/1867/draft-ranking-summary)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/draft-ranking-summary?year=2025&sportKey=1](https://api.on3.com/public/rdb/v1/organizations/1867/draft-ranking-summary?year=2025&sportKey=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `organization_key` | `organization_key` |  | `Y` |  | organization_key path parameter. |
 | `year` | `year` |  |  | `Y` | year query parameter. |
+| `sportKey` | `sport_key` |  |  | `Y` | sportKey query parameter. |
 
 ### Returns {#on3_organizations_draft_ranking_summary-returns}
 
@@ -181,7 +184,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_organizations_draft_ranking_summary-example}
 
 ```python
-on3_organizations_draft_ranking_summary(organization_key=1867)
+on3_organizations_draft_ranking_summary(organization_key=1867, sport_key=1, year=2025)
 ```
 
 ## on3_organizations_drafted_players

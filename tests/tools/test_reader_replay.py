@@ -686,3 +686,37 @@ def test_on3_draft_state_counts_span_all_classes():
     ]
     assert states["count"].sum() == classes["total"].sum() == 176
     assert classes.filter(pl.col("year") == 2025)["total"].item() == 7
+
+
+@pytest.mark.parametrize(
+    ("short", "route", "fixture", "query", "rows"),
+    [
+        (
+            "team_ranking_bluechips_team_rankings",
+            "team-ranking/1-2025/bluechips-team-rankings",
+            "team-ranking_bluechips_1",
+            {},
+            50,
+        ),
+        (
+            "organizations_draft_class_by_state",
+            "organizations/1867/draft-class-by-state",
+            "org_1867_draft-class-by-state",
+            _FOOTBALL_2025,
+            28,
+        ),
+        (
+            "organizations_draft_ranking_summary",
+            "organizations/1867/draft-ranking-summary",
+            "org_1867_draft-ranking-summary",
+            _FOOTBALL_2025,
+            1,
+        ),
+    ],
+)
+def test_on3_documented_example_requests_match_public_captures(short, route, fixture, query, rows):
+    api = yaml.safe_load((ROOT / "tools/codegen/endpoints/on3.yaml").read_bytes())
+    example = next(ep["example_args"] for ep in api["endpoints"] if ep["short"] == short)
+    payload = _load(f"reader_replay/{fixture}_2025.json")
+    result = _replay(getattr(on3, f"on3_{short}"), payload, _ON3_URL + route, query=query, **example)
+    assert result.height == rows

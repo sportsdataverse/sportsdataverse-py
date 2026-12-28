@@ -82,3 +82,4 @@ def test_idempotent(tmp_path, monkeypatch):
     second = (root / "tools/codegen/endpoints/on3.yaml").read_bytes()
     assert first == second
     assert b"api.on3.com/public/rdb/v1" in first
+    assert first == (_GEN.parent / "endpoints/on3.yaml").read_bytes()

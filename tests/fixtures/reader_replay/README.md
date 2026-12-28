@@ -88,6 +88,8 @@ Use the same public base with these paths and query parameters.
 | `organizations/1867/draft-ranking-summary` | `year=2025&sportKey=1` | 1 |
 | `organizations/1867/draft-class-by-state` | `year=2025&sportKey=1&page=1&pageSize=25` | 28 |
 
+The draft class by state example omits pagination. Its response matches the paged
+request above exactly. Both draft routes require year and sportKey.
 The blue-chip route requires the numeric sport ID. Both feeds advertise 238 teams.
 Only 177 have consensus ranks. Preserve page four with 27 rows and the empty fifth
 page of the blue-chip feed. Keep the provider spelling `dispayConsensusScore`.
