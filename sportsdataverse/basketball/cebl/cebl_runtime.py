@@ -156,6 +156,19 @@ def _read_key(*, renew: bool = False) -> str:
         return str(_key["value"])
 
 
+def _json_body(resp: Any, where: str) -> Any:
+    ctype = ((getattr(resp, "headers", None) or {}).get("content-type", "") or "").lower()
+    text = getattr(resp, "text", "") or ""
+    if "json" not in ctype:
+        raise _fail(f"{where} answered {ctype or 'no content type'}, not JSON")
+    if not text.strip():
+        raise _fail(f"{where} answered HTTP 200 with an empty body")
+    try:
+        return json.loads(text)
+    except ValueError:
+        raise _fail(f"{where} answered a body that is not JSON") from None
+
+
 def _call(path: str, params: Optional[Dict[str, Any]] = None) -> Any:
     """GET ``API + path`` with the key; one key renewal on a 401. Returns the parsed JSON body.
 
@@ -190,16 +203,7 @@ def _call(path: str, params: Optional[Dict[str, Any]] = None) -> Any:
         raise ValueError(f"{where} rejected the request: HTTP {status}")
     if status != 200:
         raise _fail(f"{where} answered HTTP {status}, not 200")
-    ctype = ((getattr(resp, "headers", None) or {}).get("content-type", "") or "").lower()
-    text = getattr(resp, "text", "") or ""
-    if "json" not in ctype:
-        raise _fail(f"{where} answered {ctype or 'no content type'}, not JSON")
-    if not text.strip():
-        raise _fail(f"{where} answered HTTP 200 with an empty body")
-    try:
-        return json.loads(text)
-    except ValueError:
-        raise _fail(f"{where} answered a body that is not JSON") from None
+    return _json_body(resp, where)
 
 
 # --------------------------------------------------------------------------------------- shape helpers
@@ -281,6 +285,106 @@ _ROUTES = [
 ]
 
 
+def _stamp_ids(g: dict[str, Any], q: dict[str, Any], stamp: dict[str, Any], send: dict[str, Any]) -> None:
+    if "season" in g:
+        stamp["season"] = _season_arg(g["season"])
+    elif "season" in q:
+        stamp["season"] = _season_arg(q["season"])
+        send["season"] = stamp["season"]
+    if "team_id" in g:
+        stamp["team_id"] = _int_arg(g["team_id"], "team_id")
+    elif "team_id" in q:
+        stamp["team_id"] = send["team_id"] = _int_arg(q["team_id"], "team_id")
+    if "player_id" in g:
+        stamp["player_id"] = _int_arg(g["player_id"], "player_id")
+
+
+def _stamp_stats(kind: str, q: dict[str, Any], stamp: dict[str, Any], send: dict[str, Any]) -> None:
+    if kind in ("team_stats", "player_stats", "leaders", "player_seasons"):
+        stamp["mode"] = send["mode"] = _choice(q.get("mode"), MODES, "mode")
+        if stamp["mode"] is None:
+            raise ValueError("mode is required: TOTALS or PER_GAME")
+    if kind in ("team_stats", "player_stats", "leaders", "player_seasons", "gamelog"):
+        stamp["competition"] = send["competition"] = _choice(q.get("competition"), COMPETITIONS, "competition")
+    if kind in ("team_stats", "player_stats"):
+        stamp["segment"] = send["segment"] = _choice(q.get("segment"), SEGMENTS, "segment")
+    if kind == "team_stats":
+        stamp["vs_conference"] = send["vs_conference"] = _choice(q.get("vs_conference"), CONFERENCES, "vs_conference")
+        if "vs_team_id" in q:
+            stamp["vs_team_id"] = send["vs_team_id"] = _int_arg(q["vs_team_id"], "vs_team_id")
+
+
+def _stamp_filters(
+    kind: str, g: dict[str, Any], q: dict[str, Any], stamp: dict[str, Any], send: dict[str, Any]
+) -> None:
+    if kind == "leaders":
+        names = [s.strip() for s in str(q.get("statistics", "")).split(",") if s.strip()]
+        if not names:
+            raise ValueError("statistics is required: a comma-separated list such as 'POINTS,REBOUNDS'")
+        stamp["statistics"] = send["statistics"] = ",".join(names)
+    if kind == "player_seasons":
+        career = q.get("career_only", False)
+        if not isinstance(career, bool):
+            raise ValueError(f"career_only must be a bool; got {career!r}")
+        stamp["career_only"] = career
+        send["career_only"] = "true" if career else "false"
+    if kind == "news":
+        stamp["language"] = g["language"]
+        if "team_source_id" in q:
+            stamp["team_source_id"] = send["team_source_id"] = _int_arg(q["team_source_id"], "team_source_id")
+
+
+def _leaders_response(body: Any, where: str, stamp: dict[str, Any]) -> dict[str, Any]:
+    if isinstance(body, dict) and _ERROR_KEYS & set(body):
+        raise _fail(f"{where}: the body is an error envelope")
+    if not isinstance(body, dict) or set(body) != set(stamp["statistics"].split(",")):
+        raise _fail(f"{where}: the body is not an object keyed by the statistics asked for")
+    lists = list(body.values())
+    if not all(isinstance(v, list) and all(isinstance(r, dict) for r in v) for v in lists):
+        raise _fail(f"{where}: a statistic is not a list of rows")
+    if not any(lists):
+        raise NoDataError(f"{where}: no leaders (an unknown season or team, or a statistic name the API lacks)")
+    for rows in lists:
+        _each(rows, _team_ok(stamp.get("team_id")), where, "team")
+    return {"rows": body, REQUEST_KEY: stamp}
+
+
+def _player_response(body: Any, where: str, stamp: dict[str, Any]) -> dict[str, Any]:
+    if isinstance(body, dict) and _ERROR_KEYS & set(body):
+        raise _fail(f"{where}: the body is an error envelope")
+    if not isinstance(body, dict):
+        raise _fail(f"{where}: not a player object")
+    if body.get("id") is None and not any(v is not None for v in body.values()):
+        raise NoDataError(f"{where}: an all-null profile (an unknown player id)")
+    if body.get("id") != stamp["player_id"]:
+        raise _fail(f"{where}: the profile is for another player than the one asked for")
+    return {"rows": body, REQUEST_KEY: stamp}
+
+
+def _table_response(body: Any, where: str, stamp: dict[str, Any], team_id: int | None) -> dict[str, Any]:
+    kind = stamp["kind"]
+    rows = _rows(body, where)
+    season = stamp.get("season")
+    if kind == "seasons":
+        _each(rows, lambda r: _is_int(r.get("year")), where, "season")
+    elif kind == "games":
+        _each(rows, lambda r: _year(r.get("start_time_utc")) == season, where, "season")
+        if team_id is not None:
+            _each(rows, lambda r: team_id in (r.get("home_team_id"), r.get("away_team_id")), where, "team")
+    elif kind == "gamelog" and season is not None:
+        _each(rows, lambda r: _year(r.get("game_date")) == season, where, "season")
+    elif kind == "team_stats":
+        if sum(1 for r in rows if r.get("id") is None) != 1:
+            raise _fail(f"{where}: a team table must hold exactly one league row")
+    elif kind == "player_stats":
+        _each(rows, _team_ok(team_id), where, "team")
+    elif kind == "player_seasons":
+        _each(rows, lambda r: r.get("id") == stamp["player_id"], where, "player")
+        if stamp["career_only"] and not (len(rows) == 1 and rows[0].get("season") is None):
+            raise _fail(f"{where}: career_only must answer the one career row")
+    return {"rows": rows, REQUEST_KEY: stamp}
+
+
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
     """GET a CEBL route, refuse every wrong answer, return ``{"rows": <body>, "_request": <stamp>}``.
@@ -319,88 +423,14 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     where = _rt._where(url)
     stamp: Dict[str, Any] = {"kind": kind}
     send: Dict[str, Any] = {}
-    team_id = player_id = None
-    if "season" in g:
-        stamp["season"] = _season_arg(g["season"])
-    elif "season" in q:
-        stamp["season"] = _season_arg(q["season"])
-        send["season"] = stamp["season"]
-    if "team_id" in g:
-        stamp["team_id"] = _int_arg(g["team_id"], "team_id")
-    elif "team_id" in q:
-        team_id = stamp["team_id"] = send["team_id"] = _int_arg(q["team_id"], "team_id")
-    if "player_id" in g:
-        player_id = stamp["player_id"] = _int_arg(g["player_id"], "player_id")
-    if kind in ("team_stats", "player_stats", "leaders", "player_seasons"):
-        stamp["mode"] = send["mode"] = _choice(q.get("mode"), MODES, "mode")
-        if stamp["mode"] is None:
-            raise ValueError("mode is required: TOTALS or PER_GAME")
-    if kind in ("team_stats", "player_stats", "leaders", "player_seasons", "gamelog"):
-        stamp["competition"] = send["competition"] = _choice(q.get("competition"), COMPETITIONS, "competition")
-    if kind in ("team_stats", "player_stats"):
-        stamp["segment"] = send["segment"] = _choice(q.get("segment"), SEGMENTS, "segment")
-    if kind == "team_stats":
-        stamp["vs_conference"] = send["vs_conference"] = _choice(q.get("vs_conference"), CONFERENCES, "vs_conference")
-        if "vs_team_id" in q:
-            stamp["vs_team_id"] = send["vs_team_id"] = _int_arg(q["vs_team_id"], "vs_team_id")
-    if kind == "leaders":
-        names = [s.strip() for s in str(q.get("statistics", "")).split(",") if s.strip()]
-        if not names:
-            raise ValueError("statistics is required: a comma-separated list such as 'POINTS,REBOUNDS'")
-        stamp["statistics"] = send["statistics"] = ",".join(names)
-    if kind == "player_seasons":
-        career = q.get("career_only", False)
-        if not isinstance(career, bool):
-            raise ValueError(f"career_only must be a bool; got {career!r}")
-        stamp["career_only"] = career
-        send["career_only"] = "true" if career else "false"
-    if kind == "news":
-        stamp["language"] = g["language"]
-        if "team_source_id" in q:
-            stamp["team_source_id"] = send["team_source_id"] = _int_arg(q["team_source_id"], "team_source_id")
+    _stamp_ids(g, q, stamp, send)
+    _stamp_stats(kind, q, stamp, send)
+    _stamp_filters(kind, g, q, stamp, send)
     body = _scrub_personal(_call(parts.path, send or None))
 
     if kind == "leaders":
-        if isinstance(body, dict) and _ERROR_KEYS & set(body):
-            raise _fail(f"{where}: the body is an error envelope")
-        if not isinstance(body, dict) or set(body) != set(stamp["statistics"].split(",")):
-            raise _fail(f"{where}: the body is not an object keyed by the statistics asked for")
-        lists = list(body.values())
-        if not all(isinstance(v, list) and all(isinstance(r, dict) for r in v) for v in lists):
-            raise _fail(f"{where}: a statistic is not a list of rows")
-        if not any(lists):
-            raise NoDataError(f"{where}: no leaders (an unknown season or team, or a statistic name the API lacks)")
-        for rows in lists:
-            _each(rows, _team_ok(team_id), where, "team")
-        return {"rows": body, REQUEST_KEY: stamp}
+        return _leaders_response(body, where, stamp)
     if kind == "player":
-        if isinstance(body, dict) and _ERROR_KEYS & set(body):
-            raise _fail(f"{where}: the body is an error envelope")
-        if not isinstance(body, dict):
-            raise _fail(f"{where}: not a player object")
-        if body.get("id") is None and not any(v is not None for v in body.values()):
-            raise NoDataError(f"{where}: an all-null profile (an unknown player id)")
-        if body.get("id") != player_id:
-            raise _fail(f"{where}: the profile is for another player than the one asked for")
-        return {"rows": body, REQUEST_KEY: stamp}
+        return _player_response(body, where, stamp)
 
-    rows = _rows(body, where)
-    season = stamp.get("season")
-    if kind == "seasons":
-        _each(rows, lambda r: _is_int(r.get("year")), where, "season")
-    elif kind == "games":
-        _each(rows, lambda r: _year(r.get("start_time_utc")) == season, where, "season")
-        if team_id is not None:
-            _each(rows, lambda r: team_id in (r.get("home_team_id"), r.get("away_team_id")), where, "team")
-    elif kind == "gamelog" and season is not None:
-        _each(rows, lambda r: _year(r.get("game_date")) == season, where, "season")
-    elif kind == "team_stats":
-        if sum(1 for r in rows if r.get("id") is None) != 1:
-            raise _fail(f"{where}: a team table must hold exactly one league row")
-    elif kind == "player_stats":
-        _each(rows, _team_ok(team_id), where, "team")
-    elif kind == "player_seasons":
-        _each(rows, lambda r: r.get("id") == player_id, where, "player")
-        if stamp["career_only"] and not (len(rows) == 1 and rows[0].get("season") is None):
-            raise _fail(f"{where}: career_only must answer the one career row")
-    return {"rows": rows, REQUEST_KEY: stamp}
+    return _table_response(body, where, stamp, send.get("team_id"))

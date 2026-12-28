@@ -71,10 +71,7 @@ def _fetch(url: str) -> Any:
         )
 
 
-def _vendor(kind: str, route: str, uuid: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
-    """One checked vendor body (the one game object) for ``kind``."""
-    url = f"{HOST}{route}{uuid}"
-    where = _rt._where(url)
+def _vendor_json(url: str, where: str) -> Any:
     resp = _fetch(url)
     status = getattr(resp, "status_code", None)
     _rt._check_no_content(status)  # a 204 / 205 is {} (EX-SYNC-a)
@@ -95,6 +92,14 @@ def _vendor(kind: str, route: str, uuid: str, ctx: Dict[str, Any]) -> Dict[str, 
         raise AssetFetchError(f"{where} answered a body that is not JSON") from None
     if body == []:
         raise NoDataError(f"{where}: the vendor answered [] (an unknown uuid, or a game with no data)")
+    return body
+
+
+def _vendor(kind: str, route: str, uuid: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
+    """One checked vendor body (the one game object) for ``kind``."""
+    url = f"{HOST}{route}{uuid}"
+    where = _rt._where(url)
+    body = _vendor_json(url, where)
     body = V.scrub(body)
     if V.has_secret(body):
         raise AssetFetchError(f"{where}: a vendor access key survived in the body")

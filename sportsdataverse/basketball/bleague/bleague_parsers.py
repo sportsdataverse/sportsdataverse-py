@@ -1149,13 +1149,7 @@ def _club(name: Optional[str], by_name: Mapping[str, str]) -> Optional[str]:
     return near.pop() if len(near) == 1 else None
 
 
-def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: int) -> Dict[str, Any]:
-    """One game day of one competition and division, as the capture record banks it. Fails closed on any scope drift.
-
-    Raises:
-        _NotParsed: another tab / year / event / month / day than asked, a paged list, layout drift, no games.
-    """
-    root = _dom(html)
+def _check_event(root: _Node, html: str, tab: int, year: int, event: int) -> None:
     _check("active tab", _active_tabs(root), {str(tab)})
     _check("selected year", _selected(root, "year"), str(year))
     # Such a page lists the season's events and selects none. A blank list, or a page cut in it, proves nothing.
@@ -1165,6 +1159,9 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
     if whole and str(event) not in held and not any(o["selected"] for o in events):
         raise _NotParsed(f"division {tab} has no event {event} in {year}: its list has {sorted(held)}", empty=True)
     _check("selected event", _selected(root, "event"), str(event))
+
+
+def _check_day(root: _Node, mon: int, day: int) -> None:
     _check("selected month", _selected(root, "mon"), f"{mon:02d}")
     current = set()
     for slide in root.findall("div", cls="is-current"):
@@ -1175,6 +1172,82 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
     _check("current day (month, day)", current, {(f"{mon:02d}", f"{day:02d}")})
     if _paged(root):
         raise _NotParsed("list is paged (a 'more' button is present): truncated, refused")
+
+
+def _schedule_teams(
+    li: _Node, key: int, event: int, by_name: Mapping[str, str]
+) -> dict[str, tuple[str | None, str | None, int | None]]:
+    teams = {}
+    cards = {s: next((n for n in li.findall("span", cls="team") if s in n.classes()), None) for s in ("home", "away")}
+    names, kinds, has_logo = {}, {}, {}
+    for side, span in cards.items():
+        logo, name_node = (span and span.find("img"), span and span.find("span", cls="team-name"))
+        names[side] = name_node.text() if name_node is not None else None
+        kind = _NO_CLUB_LOGO.search(logo.attrs.get("src") or "") if logo is not None else None
+        # both must say that a team is not known yet: a club whose logo is not there keeps its id
+        kinds[side] = kind and (kind.group(1) != "tbd" or names[side] == "未定") and kind.group(1)
+        if logo is None and names[side] == "未定":  # 2018-19 has no logo there
+            kinds[side] = "tbd"
+        has_logo[side] = logo is not None and bool(_CLUB_LOGO.search(logo.attrs.get("src") or ""))
+    no_club = all(kinds.values())  # an All-Star team against a club is a mistake; a club can wait for its opponent
+    clubs_here = {}
+    for side, name in names.items():
+        star = kinds[side] and kinds[side] != "tbd"  # _club would take 長崎 UNITED for the club 長崎
+        clubs_here[side] = None if no_club or star else _club(name, by_name)
+    for side, name in names.items():
+        club, rival = clubs_here[side], "away" if side == "home" else "home"
+        # a guest plays a club of this page: two names that it does not list are a mistake
+        promotion = event in _TWO_DIVISIONS and has_logo[side] and name != "未定"
+        guest = clubs_here[rival] is not None and (promotion or name in _GUESTS)
+        score = li.find("span", cls=f"{side}-score")
+        points = _i(score.text()) if score is not None else None
+        unknown = kinds[side] == "tbd"
+        if club is None and not (name and (no_club or unknown or guest) and not (unknown and points is not None)):
+            raise _NotParsed(f"game {key}: {side} team {name!r} not in the club select")
+        teams[side] = (club, name, points)
+    return teams
+
+
+def _schedule_game(
+    li: _Node,
+    key: int,
+    game_day: tuple[int, int, int],
+    state: _Node | None,
+    teams: dict[str, tuple[str | None, str | None, int | None]],
+) -> dict[str, Any]:
+    arena = li.find("div", cls="info-arena")
+    spans = [s.text() for s in arena.findall("span")] if arena is not None else []
+    if len(spans) < 2:
+        raise _NotParsed(f"game {key}: info-arena drift {spans!r}")
+    place = spans[1].split("|")
+    rnd = _ROUND.fullmatch(spans[0])
+    return {
+        "schedule_key": key,
+        "date": _season_date(*game_day),
+        "round_label": spans[0],
+        "round": int(rnd.group(1)) if rnd else None,
+        "home_team_id": teams["home"][0],
+        "home_team": teams["home"][1],
+        "home_score": teams["home"][2],
+        "away_team_id": teams["away"][0],
+        "away_team": teams["away"][1],
+        "away_score": teams["away"][2],
+        "prefecture": place[0].strip() if len(place) == 2 else None,
+        "venue": place[-1].strip(),
+        "tip_time": spans[2] if len(spans) > 2 and re.fullmatch(r"\d{1,2}:\d{2}", spans[2]) else None,
+        "state": (state.text() or None) if state is not None else None,
+    }
+
+
+def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: int) -> Dict[str, Any]:
+    """One game day of one competition and division, as the capture record banks it. Fails closed on any scope drift.
+
+    Raises:
+        _NotParsed: another tab / year / event / month / day than asked, a paged list, layout drift, no games.
+    """
+    root = _dom(html)
+    _check_event(root, html, tab, year, event)
+    _check_day(root, mon, day)
     clubs = [
         {"team_id": o["value"], "name": o["label"]} for o in _options(root.find("select", name="club")) if o["value"]
     ]
@@ -1195,60 +1268,8 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
             state, href = dead, href if dead is None else f"ScheduleKey={key}&"
         if key is None or f"ScheduleKey={key}&" not in href + "&":
             raise _NotParsed(f"game item {li.attrs.get('id')!r} without a matching game_detail link")
-        teams = {}
-        cards = {
-            s: next((n for n in li.findall("span", cls="team") if s in n.classes()), None) for s in ("home", "away")
-        }
-        names, kinds, has_logo = {}, {}, {}
-        for side, span in cards.items():
-            logo, name_node = (span and span.find("img"), span and span.find("span", cls="team-name"))
-            names[side] = name_node.text() if name_node is not None else None
-            kind = _NO_CLUB_LOGO.search(logo.attrs.get("src") or "") if logo is not None else None
-            # both must say that a team is not known yet: a club whose logo is not there keeps its id
-            kinds[side] = kind and (kind.group(1) != "tbd" or names[side] == "未定") and kind.group(1)
-            if logo is None and names[side] == "未定":  # 2018-19 has no logo there
-                kinds[side] = "tbd"
-            has_logo[side] = logo is not None and bool(_CLUB_LOGO.search(logo.attrs.get("src") or ""))
-        no_club = all(kinds.values())  # an All-Star team against a club is a mistake; a club can wait for its opponent
-        clubs_here = {}
-        for side, name in names.items():
-            star = kinds[side] and kinds[side] != "tbd"  # _club would take 長崎 UNITED for the club 長崎
-            clubs_here[side] = None if no_club or star else _club(name, by_name)
-        for side, name in names.items():
-            club, rival = clubs_here[side], "away" if side == "home" else "home"
-            # a guest plays a club of this page: two names that it does not list are a mistake
-            promotion = event in _TWO_DIVISIONS and has_logo[side] and name != "未定"
-            guest = clubs_here[rival] is not None and (promotion or name in _GUESTS)
-            score = li.find("span", cls=f"{side}-score")
-            points = _i(score.text()) if score is not None else None
-            unknown = kinds[side] == "tbd"
-            if club is None and not (name and (no_club or unknown or guest) and not (unknown and points is not None)):
-                raise _NotParsed(f"game {key}: {side} team {name!r} not in the club select")
-            teams[side] = (club, name, points)
-        arena = li.find("div", cls="info-arena")
-        spans = [s.text() for s in arena.findall("span")] if arena is not None else []
-        if len(spans) < 2:
-            raise _NotParsed(f"game {key}: info-arena drift {spans!r}")
-        place = spans[1].split("|")
-        rnd = _ROUND.fullmatch(spans[0])
-        games.append(
-            {
-                "schedule_key": key,
-                "date": _season_date(year, mon, day),
-                "round_label": spans[0],
-                "round": int(rnd.group(1)) if rnd else None,
-                "home_team_id": teams["home"][0],
-                "home_team": teams["home"][1],
-                "home_score": teams["home"][2],
-                "away_team_id": teams["away"][0],
-                "away_team": teams["away"][1],
-                "away_score": teams["away"][2],
-                "prefecture": place[0].strip() if len(place) == 2 else None,
-                "venue": place[-1].strip(),
-                "tip_time": spans[2] if len(spans) > 2 and re.fullmatch(r"\d{1,2}:\d{2}", spans[2]) else None,
-                "state": (state.text() or None) if state is not None else None,
-            }
-        )
+        teams = _schedule_teams(li, key, event, by_name)
+        games.append(_schedule_game(li, key, (year, mon, day), state, teams))
     if not games:
         raise _NotParsed("schedule day has zero games", empty=True)
     if len(games) >= PAGE_SIZE:  # a full first page may be a paged list whose button was renamed

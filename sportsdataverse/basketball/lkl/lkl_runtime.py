@@ -222,62 +222,50 @@ def _lines(q: Dict[str, Any]) -> List[Dict[str, Any]]:
     return [r for r in rows + list(ot if isinstance(ot, list) else []) if isinstance(r, dict)]
 
 
-def _scope_error(kind: str, body: Dict[str, Any], rec: Dict[str, Any]) -> Optional[str]:
-    """Why ``body`` is not this finished game's, or ``None``. Fails closed."""
-    gid = rec["game_id"]
-    slugs = {s: {p.get("slug") for p in _roster(rec, s)} for s in ("home", "away")}
-    pids = {s: {p.get("id") for p in _roster(rec, s)} for s in ("home", "away")}
-    if kind in ("boxscore", "summary"):
-        gs = body.get("gameStatistics")
-        want = {str(_team(rec, "home")["id"]), str(_team(rec, "away")["id"])}
-        if not isinstance(gs, dict) or set(gs) != want:
-            return f"out of scope: gameStatistics teams {sorted(gs) if isinstance(gs, dict) else gs!r}, game has {sorted(want)}"
-        for tid, row in gs.items():
-            if (
-                not isinstance(row, dict)
-                or not _same(row.get("game_id"), gid)
-                or not _same(row.get("team_id"), int(tid))
-            ):
-                return f"out of scope: gameStatistics[{tid}] is not game {gid}'s row"
-            if not isinstance(row.get("points"), int):
-                return f"game not final: team {tid} has no points"
-        if kind == "boxscore":
-            box = body.get("boxscore")
-            for side in ("home", "away"):
-                players = (box.get(side) or {}).get("players") if isinstance(box, dict) else None
-                pts = ((((box or {}).get(side) or {}).get("team") or {}).get("points") or {}).get("value")
-                if not isinstance(players, list) or not players:
-                    return f"boxscore without {side} players"
-                if not _same(pts, body["gameStatistics"][str(_team(rec, side)["id"])]["points"]):
-                    return f"out of scope: boxscore {side} points {pts!r} != gameStatistics"
-                if any(not isinstance(p, dict) or p.get("slug") not in slugs[side] for p in players):
-                    return f"out of scope: a {side} box row is not a {side} player of game {gid}"
-        return None
-    if kind == "game_score":
-        if not (isinstance(body.get("home"), int) and isinstance(body.get("away"), int)):
-            return "game not final: score line without two integer scores"
-        return None
-    if kind == "game_stats":
-        comp = body.get("comparison")
-        if (
-            not isinstance(comp, dict)
-            or not isinstance(comp.get("all"), list)
-            or not isinstance(body.get("leads"), dict)
-        ):
-            return "game-stats without comparison.all / leads (layout drift)"
-        return None
-    if kind == "leaders":
-        cats = body.get("leaders")
-        if not isinstance(cats, dict) or not cats:
-            return "leaders without categories"
-        for cat in cats.values():
-            for side in ("home", "away"):
-                lead = cat.get(side) if isinstance(cat, dict) else None
-                rows = [lead] + list(lead.get("others") or []) if isinstance(lead, dict) else [None]
-                for r in rows:
-                    if not isinstance(r, dict) or r.get("slug") not in slugs[side]:
-                        return f"out of scope: a {side} leader is not a {side} player of game {gid}"
-        return None
+def _statistics_error(body: dict[str, Any], rec: dict[str, Any], gid: int) -> str | None:
+    gs = body.get("gameStatistics")
+    want = {str(_team(rec, "home")["id"]), str(_team(rec, "away")["id"])}
+    if not isinstance(gs, dict) or set(gs) != want:
+        return f"out of scope: gameStatistics teams {sorted(gs) if isinstance(gs, dict) else gs!r}, game has {sorted(want)}"
+    for tid, row in gs.items():
+        if not isinstance(row, dict) or not _same(row.get("game_id"), gid) or not _same(row.get("team_id"), int(tid)):
+            return f"out of scope: gameStatistics[{tid}] is not game {gid}'s row"
+        if not isinstance(row.get("points"), int):
+            return f"game not final: team {tid} has no points"
+    return None
+
+
+def _box_error(body: dict[str, Any], rec: dict[str, Any], gid: int, slugs: dict[str, set[Any]]) -> str | None:
+    box = body.get("boxscore")
+    for side in ("home", "away"):
+        players = (box.get(side) or {}).get("players") if isinstance(box, dict) else None
+        pts = ((((box or {}).get(side) or {}).get("team") or {}).get("points") or {}).get("value")
+        if not isinstance(players, list) or not players:
+            return f"boxscore without {side} players"
+        if not _same(pts, body["gameStatistics"][str(_team(rec, side)["id"])]["points"]):
+            return f"out of scope: boxscore {side} points {pts!r} != gameStatistics"
+        if any(not isinstance(p, dict) or p.get("slug") not in slugs[side] for p in players):
+            return f"out of scope: a {side} box row is not a {side} player of game {gid}"
+    return None
+
+
+def _leaders_error(body: dict[str, Any], gid: int, slugs: dict[str, set[Any]]) -> str | None:
+    cats = body.get("leaders")
+    if not isinstance(cats, dict) or not cats:
+        return "leaders without categories"
+    for cat in cats.values():
+        for side in ("home", "away"):
+            lead = cat.get(side) if isinstance(cat, dict) else None
+            rows = [lead] + list(lead.get("others") or []) if isinstance(lead, dict) else [None]
+            for r in rows:
+                if not isinstance(r, dict) or r.get("slug") not in slugs[side]:
+                    return f"out of scope: a {side} leader is not a {side} player of game {gid}"
+    return None
+
+
+def _quarter_rows_error(
+    kind: str, body: dict[str, Any], gid: int, slugs: dict[str, set[Any]], pids: dict[str, set[Any]]
+) -> str | None:
     q = _quarters(body)
     if q is None:
         return "no quarters.regular / quarters.overtime (layout drift)"
@@ -298,6 +286,36 @@ def _scope_error(kind: str, body: Dict[str, Any], rec: Dict[str, Any]) -> Option
         if not end:
             return "play-by-play without a game-end line (unfinished?)"
     return None
+
+
+def _scope_error(kind: str, body: Dict[str, Any], rec: Dict[str, Any]) -> Optional[str]:
+    """Why ``body`` is not this finished game's, or ``None``. Fails closed."""
+    gid = rec["game_id"]
+    slugs = {s: {p.get("slug") for p in _roster(rec, s)} for s in ("home", "away")}
+    pids = {s: {p.get("id") for p in _roster(rec, s)} for s in ("home", "away")}
+    if kind in ("boxscore", "summary"):
+        error = _statistics_error(body, rec, gid)
+        if error:
+            return error
+        if kind == "boxscore":
+            return _box_error(body, rec, gid, slugs)
+        return None
+    if kind == "game_score":
+        if not (isinstance(body.get("home"), int) and isinstance(body.get("away"), int)):
+            return "game not final: score line without two integer scores"
+        return None
+    if kind == "game_stats":
+        comp = body.get("comparison")
+        if (
+            not isinstance(comp, dict)
+            or not isinstance(comp.get("all"), list)
+            or not isinstance(body.get("leads"), dict)
+        ):
+            return "game-stats without comparison.all / leads (layout drift)"
+        return None
+    if kind == "leaders":
+        return _leaders_error(body, gid, slugs)
+    return _quarter_rows_error(kind, body, gid, slugs, pids)
 
 
 def _api(route: str, game_id: int) -> Dict[str, Any]:

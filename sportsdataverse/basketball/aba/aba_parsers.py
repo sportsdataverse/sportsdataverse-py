@@ -604,8 +604,7 @@ def _officials(root: _Node) -> Dict[str, Any]:
     return out
 
 
-def _match_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
-    root = _dom(html)
+def _match_header(root: _Node, want: dict[str, int]) -> dict[str, Any]:
     echo = {k: _int_text(_hidden(root, f"match_data_{k}")) for k in ("id", "sez", "lea")}
     for k, w in (("id", want["game_no"]), ("sez", want["sez"]), ("lea", want["lea"])):
         _need(_same(echo[k], w), f"out of scope: match_data_{k}={echo[k]!r}, asked for {w!r}")
@@ -643,6 +642,10 @@ def _match_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
             game["venue"] = s[len("Venue:") :].strip()
         else:
             raise _NotParsed(f"unknown header line {s!r}")
+    return game
+
+
+def _read_final_score(root: _Node, game: dict[str, Any], want: dict[str, int]) -> None:
     clubs = root.find("div", id="match_clubs_and_results_info_table")
     _need(clubs is not None, "no clubs table")
     assert clubs is not None
@@ -668,7 +671,9 @@ def _match_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
         and _same(_hidden(root, "match_data_guest"), game["away_team"]),
         "match_data_home/guest differ from the header teams",
     )
-    game.update(_officials(root))
+
+
+def _read_periods(root: _Node, game: dict[str, Any]) -> list[dict[str, Any]]:
     q = root.find("table", id="match_cetrtine_rezultat")
     _need(q is not None, "no quarter table")
     assert q is not None
@@ -687,6 +692,15 @@ def _match_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
         sum(p["home"] for p in periods) == game["home_score"] and sum(p["away"] for p in periods) == game["away_score"],
         "period scores do not add up to the final score: the game is not final",
     )
+    return periods
+
+
+def _match_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
+    root = _dom(html)
+    game = _match_header(root, want)
+    _read_final_score(root, game, want)
+    game.update(_officials(root))
+    periods = _read_periods(root, game)
     box = root.find("div", id="Boxscore")
     _need(box is not None, "no #Boxscore")
     assert box is not None
@@ -915,11 +929,7 @@ _PLAYER_INFO = {
 _LOG_TOTAL_LABELS = {"Average", "Total"}
 
 
-def _player_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
-    root = _dom(html)
-    h1 = root.find("h1", cls="main_title")
-    _need(h1 is not None and h1.text(), "no player name")
-    assert h1 is not None
+def _read_player_seasons(root: _Node, want: dict[str, int]) -> list[dict[str, Any]]:
     # select#season options are '{playerId}/{sez}/{lea}/{slug}/': the selected one echoes all three request ids
     sel = root.find("select", id="season")
     _need(sel is not None, "no season select")
@@ -937,6 +947,43 @@ def _player_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
             chosen = (pid, sez, lea)
     ask = (want["player_id"], want["sez"], want["lea"])
     _need(chosen == ask, f"out of scope: selected {chosen}, asked for {ask}")
+    return seasons
+
+
+def _read_game_log(root: _Node, want: dict[str, int]) -> list[dict[str, Any]]:
+    table = root.find("table", id="player_game_stats_table")
+    _need(table is not None, "no game log")
+    assert table is not None
+    cols = _box_header(table, "game log")
+    gbody = table.find("tbody")
+    _need(gbody is not None, "game log: no tbody")
+    assert gbody is not None
+    games = []
+    for tr in gbody.kids("tr"):
+        cells = _cells(tr)
+        _need(len(cells) == 2 + len(cols), f"game log row width {len(cells)}")
+        a = cells[1].find("a")
+        m = re.search(r"/match/(\d+)/(\d+)/(\d+)/", a.attrs.get("href") or "") if a else None
+        if not m:  # only the season totals / averages row has no game link; any other linkless row is drift
+            _need(cells[1].text() in _LOG_TOTAL_LABELS, f"game log row without a game link: {cells[1].text()!r}")
+            continue
+        assert a is not None
+        gno, sez, lea = (int(x) for x in m.groups())
+        _need((sez, lea) == (want["sez"], want["lea"]), "game log: game outside sez/lea")
+        g: Dict[str, Any] = {"round_no": _int_text(cells[0].text()), "game_no": gno, "game": a.text()}
+        for (_, key, kind), cell in zip(cols, cells[2:]):
+            g[key] = _stat(cell, kind, "game log")
+        games.append(g)
+    _need(games, "player: empty game log")
+    return games
+
+
+def _player_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
+    root = _dom(html)
+    h1 = root.find("h1", cls="main_title")
+    _need(h1 is not None and h1.text(), "no player name")
+    assert h1 is not None
+    seasons = _read_player_seasons(root, want)
     info = root.find("table", id="player_basic_info_table")
     _need(info is not None, "no player info table")
     assert info is not None
@@ -974,31 +1021,7 @@ def _player_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
     assert clubs is not None
     clubs.children.remove(clubs.find("h3"))  # the 'Clubs' heading is not a career line
     p["career"] = [s for s in clubs.text(br="\n").split("\n") if s]
-    table = root.find("table", id="player_game_stats_table")
-    _need(table is not None, "no game log")
-    assert table is not None
-    cols = _box_header(table, "game log")
-    gbody = table.find("tbody")
-    _need(gbody is not None, "game log: no tbody")
-    assert gbody is not None
-    games = []
-    for tr in gbody.kids("tr"):
-        cells = _cells(tr)
-        _need(len(cells) == 2 + len(cols), f"game log row width {len(cells)}")
-        a = cells[1].find("a")
-        m = re.search(r"/match/(\d+)/(\d+)/(\d+)/", a.attrs.get("href") or "") if a else None
-        if not m:  # only the season totals / averages row has no game link; any other linkless row is drift
-            _need(cells[1].text() in _LOG_TOTAL_LABELS, f"game log row without a game link: {cells[1].text()!r}")
-            continue
-        assert a is not None
-        gno, sez, lea = (int(x) for x in m.groups())
-        _need((sez, lea) == (want["sez"], want["lea"]), "game log: game outside sez/lea")
-        g: Dict[str, Any] = {"round_no": _int_text(cells[0].text()), "game_no": gno, "game": a.text()}
-        for (_, key, kind), cell in zip(cols, cells[2:]):
-            g[key] = _stat(cell, kind, "game log")
-        games.append(g)
-    _need(games, "player: empty game log")
-    p["games"] = games
+    p["games"] = _read_game_log(root, want)
     return p
 
 
@@ -1047,6 +1070,21 @@ _SHOT_SUM_MADE_MAX = 4
 _SHOT_UNRECORDED_MAX = 3
 
 
+def _shot_tally_error(
+    box: dict[tuple[str, int], tuple[int, int]], tally: dict[tuple[str, int], list[int]]
+) -> str | None:
+    d_att = d_made = 0
+    for key, (att, made) in box.items():
+        got = tally.get(key, [0, 0])
+        if abs(got[0] - att) > _SHOT_PLAYER_SLACK or abs(got[1] - made) > _SHOT_PLAYER_SLACK:
+            return f"out of scope: player {key[1]} has {got[0]} shots / {got[1]} made on the chart, {att} / {made} in the box"
+        d_att += abs(got[0] - att)
+        d_made += abs(got[1] - made)
+    if d_att > _SHOT_SUM_ATT_MAX or d_made > _SHOT_SUM_MADE_MAX:
+        return f"out of scope: per-player differences add up to {d_att} attempts / {d_made} made against the box score"
+    return None
+
+
 def _shot_scope_error(body: List[Dict[str, Any]], match: Dict[str, Any]) -> Optional[str]:
     """Tally the chart per shooter and compare it with that shooter's box row (the chart echoes no game id).
 
@@ -1082,16 +1120,7 @@ def _shot_scope_error(body: List[Dict[str, Any]], match: Dict[str, Any]) -> Opti
         t[1] += r["koordinata_uspeh"] == "1"
     if unrecorded > _SHOT_UNRECORDED_MAX:
         return f"out of scope: {unrecorded} shots without a recorded shooter (max {_SHOT_UNRECORDED_MAX})"
-    d_att = d_made = 0
-    for key, (att, made) in box.items():
-        got = tally.get(key, [0, 0])
-        if abs(got[0] - att) > _SHOT_PLAYER_SLACK or abs(got[1] - made) > _SHOT_PLAYER_SLACK:
-            return f"out of scope: player {key[1]} has {got[0]} shots / {got[1]} made on the chart, {att} / {made} in the box"
-        d_att += abs(got[0] - att)
-        d_made += abs(got[1] - made)
-    if d_att > _SHOT_SUM_ATT_MAX or d_made > _SHOT_SUM_MADE_MAX:
-        return f"out of scope: per-player differences add up to {d_att} attempts / {d_made} made against the box score"
-    return None
+    return _shot_tally_error(box, tally)
 
 
 def helper_scope_error(kind: str, body: Any, match: Dict[str, Any]) -> Optional[str]:

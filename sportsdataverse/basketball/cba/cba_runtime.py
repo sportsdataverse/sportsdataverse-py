@@ -175,6 +175,18 @@ def _dropped_at_connect(exc: BaseException) -> bool:
 
 
 # ----------------------------------------------------------------------------- transport
+def _decode_response(resp: Any, where: str) -> Any:
+    text = getattr(resp, "text", "") or ""
+    if not text.strip():
+        raise AssetFetchError(f"{where} answered HTTP 200 with an empty body (missing or invalid request fields?)")
+    try:
+        return _redact(decrypt_body(text, _KEY))
+    except Undecryptable as exc:
+        raise AssetFetchError(
+            f"{where}: the body did not decrypt ({exc}); an error envelope or a rotated key"
+        ) from None
+
+
 def _fetch(route: str, query: Dict[str, Any]) -> Any:
     """One request through the throttled session (every attempt waits its turn); returns the decrypted JSON."""
     url = f"{API}/api/{route}"
@@ -217,15 +229,7 @@ def _fetch(route: str, query: Dict[str, Any]) -> Any:
         raise AssetFetchError(f"{where} answered HTTP 500 (the API refuses a request it dislikes; not retried)")
     if status != 200:
         raise AssetFetchError(f"{where} answered HTTP {status}, not 200")
-    text = getattr(resp, "text", "") or ""
-    if not text.strip():
-        raise AssetFetchError(f"{where} answered HTTP 200 with an empty body (missing or invalid request fields?)")
-    try:
-        return _redact(decrypt_body(text, _KEY))
-    except Undecryptable as exc:
-        raise AssetFetchError(
-            f"{where}: the body did not decrypt ({exc}); an error envelope or a rotated key"
-        ) from None
+    return _decode_response(resp, where)
 
 
 # ------------------------------------------------------------------------------ game scope
@@ -261,6 +265,72 @@ def _box(sid: int) -> Dict[str, Any]:
     return _BOX[sid]
 
 
+def _score_totals_error(body: Any, info: dict[str, Any]) -> str | None:
+    if not isinstance(body, dict):
+        return "the body is not an object"
+    for key, score in (("homeCounts", info["hostScore"]), ("visitingCounts", info["guestScore"])):
+        rows = body.get(key)
+        if not isinstance(rows, list) or not rows:
+            return f"no {key} rows"
+        pts = sum(r.get("points") or 0 for r in rows if isinstance(r, dict) and r.get("playerId") is not None)
+        if pts != score:
+            return f"out of scope: {key} points {pts} != the game score {score}"
+    return None
+
+
+def _quarter_points_error(body: Any, info: dict[str, Any]) -> str | None:
+    for key, score in (("home", info["hostScore"]), ("visiting", info["guestScore"])):
+        blk = body.get(key) if isinstance(body, dict) else None
+        if not isinstance(blk, dict) or sum(v for v in blk.values() if isinstance(v, int)) != score:
+            return f"out of scope: {key} period points do not sum to the game score {score}"
+    return None
+
+
+def _player_rows_error(short: str, body: Any, sid: int, host: int, guest: int) -> str | None:
+    keys = ("homes", "visitings") if short == "advance-count" else ("homePlayers", "visitingPlayers")
+    box = _ids(_box(sid).get("homeCounts", []) + _box(sid).get("visitingCounts", []), "playerId")
+    if not isinstance(body, dict):
+        return "the body is not an object"
+    for key, team in zip(keys, (host, guest)):
+        rows = body.get(key)
+        if not isinstance(rows, list) or not rows:
+            return f"no {key} rows"
+        if not _ids(rows, "playerId") <= box:
+            return f"out of scope: a {key} player is not in the game box score"
+        if short == "advance-count" and _ids(rows, "teamId") - {team}:
+            return f"out of scope: a {key} row is not team {team}'s"
+    return None
+
+
+def _rosters_error(body: Any, host: int, guest: int) -> str | None:
+    for key, team in (("hostPlayers", host), ("guestPlayers", guest)):
+        rows = body.get(key) if isinstance(body, dict) else None
+        if not isinstance(rows, list) or not rows or _ids(rows, "teamId") - {team}:
+            return f"out of scope: {key} is empty or not team {team}'s"
+    return None
+
+
+def _quota_error(body: Any, sid: int) -> str | None:
+    if not isinstance(body, dict):
+        return "the body is not an object"
+    box = {str(i) for i in _ids(_box(sid).get("homeCounts", []) + _box(sid).get("visitingCounts", []), "playerId")}
+    for key in ("hostTeamBestData", "guestTeamBestData"):
+        if _ids(body.get(key) or [], "playerId") - box:
+            return f"out of scope: a {key} player is not in the game box score"
+    return None
+
+
+def _schedule_table_error(short: str, body: Any, host: int, guest: int) -> str | None:
+    if short == "schedule-shoot-list":
+        rows = body if isinstance(body, list) else None
+        if not rows or _ids(rows, "teamId") - {host, guest}:
+            return "out of scope: rows are not the two teams of the game"
+        return None
+    if short == "schedule-four-elements":
+        return None if isinstance(body, list) and body else "no rows"  # unscoped: previous-season team table
+    return None
+
+
 def _scope_error(route: str, body: Any, sid: int, info: Dict[str, Any]) -> Optional[str]:
     """Why ``body`` is not game ``sid``'s answer, or ``None``. Fails closed."""
     host, guest = info["hostTeamId"], info["guestTeamId"]
@@ -275,58 +345,16 @@ def _scope_error(route: str, body: Any, sid: int, info: Dict[str, Any]) -> Optio
         )
         return None if ok else "no hostBestPlayer / guestBestPlayer object"
     if short == "data-count":
-        if not isinstance(body, dict):
-            return "the body is not an object"
-        for key, score in (("homeCounts", info["hostScore"]), ("visitingCounts", info["guestScore"])):
-            rows = body.get(key)
-            if not isinstance(rows, list) or not rows:
-                return f"no {key} rows"
-            pts = sum(r.get("points") or 0 for r in rows if isinstance(r, dict) and r.get("playerId") is not None)
-            if pts != score:
-                return f"out of scope: {key} points {pts} != the game score {score}"
-        return None
+        return _score_totals_error(body, info)
     if short == "getQuarterInfo":
-        for key, score in (("home", info["hostScore"]), ("visiting", info["guestScore"])):
-            blk = body.get(key) if isinstance(body, dict) else None
-            if not isinstance(blk, dict) or sum(v for v in blk.values() if isinstance(v, int)) != score:
-                return f"out of scope: {key} period points do not sum to the game score {score}"
-        return None
+        return _quarter_points_error(body, info)
     if short in ("advance-count", "schedule-other-data"):
-        keys = ("homes", "visitings") if short == "advance-count" else ("homePlayers", "visitingPlayers")
-        box = _ids(_box(sid).get("homeCounts", []) + _box(sid).get("visitingCounts", []), "playerId")
-        if not isinstance(body, dict):
-            return "the body is not an object"
-        for key, team in zip(keys, (host, guest)):
-            rows = body.get(key)
-            if not isinstance(rows, list) or not rows:
-                return f"no {key} rows"
-            if not _ids(rows, "playerId") <= box:
-                return f"out of scope: a {key} player is not in the game box score"
-            if short == "advance-count" and _ids(rows, "teamId") - {team}:
-                return f"out of scope: a {key} row is not team {team}'s"
-        return None
+        return _player_rows_error(short, body, sid, host, guest)
     if short == "getPlayersByScheduleId" or route.startswith("schedules/getPlayersByScheduleId"):
-        for key, team in (("hostPlayers", host), ("guestPlayers", guest)):
-            rows = body.get(key) if isinstance(body, dict) else None
-            if not isinstance(rows, list) or not rows or _ids(rows, "teamId") - {team}:
-                return f"out of scope: {key} is empty or not team {team}'s"
-        return None
+        return _rosters_error(body, host, guest)
     if route.startswith("team-match-datas/getMatchDataReport/bestDataQuota"):
-        if not isinstance(body, dict):
-            return "the body is not an object"
-        box = {str(i) for i in _ids(_box(sid).get("homeCounts", []) + _box(sid).get("visitingCounts", []), "playerId")}
-        for key in ("hostTeamBestData", "guestTeamBestData"):
-            if _ids(body.get(key) or [], "playerId") - box:
-                return f"out of scope: a {key} player is not in the game box score"
-        return None
-    if short == "schedule-shoot-list":
-        rows = body if isinstance(body, list) else None
-        if not rows or _ids(rows, "teamId") - {host, guest}:
-            return "out of scope: rows are not the two teams of the game"
-        return None
-    if short == "schedule-four-elements":
-        return None if isinstance(body, list) and body else "no rows"  # unscoped: previous-season team table
-    return None
+        return _quota_error(body, sid)
+    return _schedule_table_error(short, body, host, guest)
 
 
 def _checked(route: str, sid: int, query: Dict[str, Any], path_id: Optional[str] = None) -> Any:
@@ -338,6 +366,26 @@ def _checked(route: str, sid: int, query: Dict[str, Any], path_id: Optional[str]
     if why:
         raise AssetFetchError(f"{_rt._where(f'{API}/api/{full}')}: {why}")
     return got
+
+
+def _period_records(page: Any, where: str, q: int, sid: int, quarter: int | None) -> list[dict[str, Any]]:
+    recs = page.get("records") if isinstance(page, dict) else None
+    if not isinstance(recs, list):
+        raise AssetFetchError(f"{where}: period {q} has no records list")
+    if not recs:
+        if quarter is None and q == 1:
+            raise NoDataError(f"{where}: game {sid} has no play-by-play (the site has none for 2009-10)")
+        if quarter is not None:
+            raise NoDataError(f"{where}: game {sid} has no plays in period {q}")
+        raise AssetFetchError(f"{where}: period {q} is empty but period 1 is not (partial play-by-play)")
+    if page.get("total") not in (None, 0, len(recs)):
+        raise AssetFetchError(f"{where}: period {q} page is truncated ({len(recs)} of {page.get('total')} rows)")
+    if any(r.get("quarterNum") != q for r in recs):
+        raise AssetFetchError(f"{where}: out of scope: a row of period {q} echoes another period")
+    clock = [(r.get("minutes"), r.get("seconds")) for r in recs]
+    if not all(isinstance(x, int) for c in clock for x in c) or clock != sorted(clock, reverse=True):
+        raise AssetFetchError(f"{where}: period {q} clock does not count down")
+    return recs
 
 
 def _pbp(sid: int, quarter: Optional[int]) -> Dict[str, Any]:
@@ -356,24 +404,7 @@ def _pbp(sid: int, quarter: Optional[int]) -> Dict[str, Any]:
         # one page per period of a whole game: a 204 on one leaves it partial; one asked-for period is the route's {}
         with _rt._no_content_unknown(f"{where} (period {q} of a whole game)") if quarter is None else nullcontext():
             page = _fetch(route, {"startNum": 0, "scheduleId": str(sid), "quarterNum": q})
-        recs = page.get("records") if isinstance(page, dict) else None
-        if not isinstance(recs, list):
-            raise AssetFetchError(f"{where}: period {q} has no records list")
-        if not recs:
-            if quarter is None and q == 1:
-                raise NoDataError(f"{where}: game {sid} has no play-by-play (the site has none for 2009-10)")
-            if quarter is not None:
-                raise NoDataError(f"{where}: game {sid} has no plays in period {q}")
-            raise AssetFetchError(f"{where}: period {q} is empty but period 1 is not (partial play-by-play)")
-        if page.get("total") not in (None, 0, len(recs)):
-            raise AssetFetchError(f"{where}: period {q} page is truncated ({len(recs)} of {page.get('total')} rows)")
-        if any(r.get("quarterNum") != q for r in recs):
-            raise AssetFetchError(f"{where}: out of scope: a row of period {q} echoes another period")
-        clock = [(r.get("minutes"), r.get("seconds")) for r in recs]
-        if any(not all(isinstance(x, int) for c in clock for x in c) for _ in (0,)) or clock != sorted(
-            clock, reverse=True
-        ):
-            raise AssetFetchError(f"{where}: period {q} clock does not count down")
+        recs = _period_records(page, where, q, sid, quarter)
         rows.extend(recs)
     if quarter is None:
         home = max(r.get("homeScore") or 0 for r in rows)
@@ -450,6 +481,13 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     return out
 
 
+def _check_player_list(rows: list[dict[str, Any]], q: dict[str, Any], where: str) -> None:
+    if any(r.get("season") != q.get("season") for r in rows):
+        raise AssetFetchError(f"{where}: out of scope: a row echoes another season than {q.get('season')}")
+    if q.get("teamId") is not None and _ids(rows, "teamId") - {q["teamId"]}:
+        raise AssetFetchError(f"{where}: out of scope: a row is another team than {q['teamId']}")
+
+
 def _scope_list(route: str, body: Any, q: Dict[str, Any]) -> None:
     """Season / team / day echo checks for the non-game routes."""
     where = f"{urlsplit(API).netloc}/api/{route}"
@@ -458,10 +496,7 @@ def _scope_list(route: str, body: Any, q: Dict[str, Any]) -> None:
         if not isinstance(rows, list):
             raise AssetFetchError(f"{where}: no records list")
     if route in _PLAYER_LISTS:
-        if any(r.get("season") != q.get("season") for r in rows):
-            raise AssetFetchError(f"{where}: out of scope: a row echoes another season than {q.get('season')}")
-        if q.get("teamId") is not None and _ids(rows, "teamId") - {q["teamId"]}:
-            raise AssetFetchError(f"{where}: out of scope: a row is another team than {q['teamId']}")
+        _check_player_list(rows, q, where)
     elif route in ("team-match-datas/team-entirety-list", "team-match-datas/team-shoot-list"):
         if _ids(rows, "teamId") - {q.get("teamId")}:
             raise AssetFetchError(f"{where}: out of scope: a row is another team than {q.get('teamId')}")

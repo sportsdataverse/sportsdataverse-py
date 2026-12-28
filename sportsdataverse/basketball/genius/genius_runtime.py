@@ -253,6 +253,70 @@ def _wrong(url: str, what: str, got: Any, want: Any) -> AssetFetchError:
 
 
 # ------------------------------------------------------------------------------ the getter
+def _game_data(url: str, text: str, match: str) -> dict[str, Any]:
+    body = _json(url, text)
+    tm = body.get("tm") if isinstance(body, dict) else None
+    if not (isinstance(tm, dict) and {"1", "2"} <= set(tm) and isinstance(body.get("pbp"), list)):
+        raise AssetFetchError(f"{_rt._where(url)}: data.json without tm.1, tm.2 and pbp[] (an error envelope or stub)")
+    if not _finished(body):
+        raise AssetFetchError(
+            f"{_rt._where(url)}: the game is not finished (no pbp game/end row, and the newest row does not end the "
+            "last period with a decided score); only final games are read"
+        )
+    body["_request"] = {"match_id": int(match)}
+    return body
+
+
+def _competition_games(url: str, text: str, competition: str) -> list[dict[str, Any]]:
+    rows = _json(url, text)
+    if not isinstance(rows, list):
+        raise AssetFetchError(f"{_rt._where(url)}: expected a JSON list of games")
+    if not rows:
+        raise NoDataError(f"{_rt._where(url)}: the recent-games window is empty")
+    for r in rows:
+        if not isinstance(r, dict) or not _same(r.get("competitionId"), int(competition)):
+            raise _wrong(url, "competition", r.get("competitionId") if isinstance(r, dict) else r, int(competition))
+    return rows
+
+
+def _widget_record(url: str, text: str) -> dict[str, Any]:
+    rec = _page("widget", url, text)
+    orgs = {m.get("webcast_org") for m in rec["matches"]}
+    key = urlsplit(url).query
+    want = WIDGET_KEYS.get(key)
+    if len(orgs) != 1 or (want is not None and orgs != {want}):
+        raise _wrong(url, "widget", sorted(str(o) for o in orgs), want)
+    return rec
+
+
+def _check_schedule(kind: str, url: str, text: str, rec: dict[str, Any], ids: tuple[str, ...]) -> None:
+    org, comp_id = ids[0], int(ids[1])
+    # A "To be determined" slot (an unfilled play-off game: FFBB 21849) has no team or match link, so it names
+    # no scope. It takes the one the page or its other blocks prove; without either the page is refused.
+    empty = [m for m in rec["matches"] if m.get("comp_id") is None and m.get("org") is None]
+    _check_page(kind, url, text, org, comp_id, alone=len(empty) == len(rec["matches"]))
+    for m in empty:
+        m["comp_id"], m["org"] = comp_id, org
+    for m in rec["matches"]:
+        if not _same(m.get("comp_id"), comp_id):
+            raise _wrong(url, "competition", m.get("comp_id"), comp_id)
+        if m.get("org") != org:
+            raise _wrong(url, "org", m.get("org"), org)
+        if m.get("link_match_id") is not None and m["link_match_id"] != m["match_id"]:
+            raise AssetFetchError(f"{_rt._where(url)}: match {m['match_id']} links to {m['link_match_id']}")
+    rec["_request"] = {"org": org, "comp_id": comp_id}
+
+
+def _read_page(kind: str, url: str, text: str, ids: tuple[str, ...]) -> dict[str, Any]:
+    try:
+        rec = _page(kind, url, text)
+    except NoDataError:  # "no matches" is an answer only for the competition asked for
+        if kind in ("schedule", "embednf") and text.strip():
+            _check_page(kind, url, text, ids[0], int(ids[1]), alone=True)
+        raise
+    return rec
+
+
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     """GET a Genius route, refuse every wrong answer and return its body (or page record).
@@ -277,43 +341,12 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     kind, ids = _route(url)
     text = _fetch(url, q)
     if kind == "data":
-        body = _json(url, text)
-        tm = body.get("tm") if isinstance(body, dict) else None
-        if not (isinstance(tm, dict) and {"1", "2"} <= set(tm) and isinstance(body.get("pbp"), list)):
-            raise AssetFetchError(
-                f"{_rt._where(url)}: data.json without tm.1, tm.2 and pbp[] (an error envelope or stub)"
-            )
-        if not _finished(body):
-            raise AssetFetchError(
-                f"{_rt._where(url)}: the game is not finished (no pbp game/end row, and the newest row does not end the "
-                "last period with a decided score); only final games are read"
-            )
-        body["_request"] = {"match_id": int(ids[0])}
-        return body
+        return _game_data(url, text, ids[0])
     if kind == "competition":
-        rows = _json(url, text)
-        if not isinstance(rows, list):
-            raise AssetFetchError(f"{_rt._where(url)}: expected a JSON list of games")
-        if not rows:
-            raise NoDataError(f"{_rt._where(url)}: the recent-games window is empty")
-        for r in rows:
-            if not isinstance(r, dict) or not _same(r.get("competitionId"), int(ids[0])):
-                raise _wrong(url, "competition", r.get("competitionId") if isinstance(r, dict) else r, int(ids[0]))
-        return rows
+        return _competition_games(url, text, ids[0])
     if kind == "widget":
-        rec = _page("widget", url, text)
-        orgs = {m.get("webcast_org") for m in rec["matches"]}
-        key = urlsplit(url).query
-        want = WIDGET_KEYS.get(key)
-        if len(orgs) != 1 or (want is not None and orgs != {want}):
-            raise _wrong(url, "widget", sorted(str(o) for o in orgs), want)
-        return rec
-    try:
-        rec = _page("chooser" if kind == "chooser" else kind, url, text)
-    except NoDataError:  # "no matches" is an answer only for the competition asked for
-        if kind in ("schedule", "embednf") and text.strip():
-            _check_page(kind, url, text, ids[0], int(ids[1]), alone=True)
-        raise
+        return _widget_record(url, text)
+    rec = _read_page(kind, url, text, ids)
     if kind == "u":
         org, match_id = ids[0], int(ids[1])
         if not _same(rec["match_id"], match_id):
@@ -326,19 +359,5 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
                 raise _wrong(url, "org", c.get("org"), org)
         rec["_request"] = {"org": org}
     else:  # schedule / embednf
-        org, comp_id = ids[0], int(ids[1])
-        # A "To be determined" slot (an unfilled play-off game: FFBB 21849) has no team or match link, so it names
-        # no scope. It takes the one the page or its other blocks prove; without either the page is refused.
-        empty = [m for m in rec["matches"] if m.get("comp_id") is None and m.get("org") is None]
-        _check_page(kind, url, text, org, comp_id, alone=len(empty) == len(rec["matches"]))
-        for m in empty:
-            m["comp_id"], m["org"] = comp_id, org
-        for m in rec["matches"]:
-            if not _same(m.get("comp_id"), comp_id):
-                raise _wrong(url, "competition", m.get("comp_id"), comp_id)
-            if m.get("org") != org:
-                raise _wrong(url, "org", m.get("org"), org)
-            if m.get("link_match_id") is not None and m["link_match_id"] != m["match_id"]:
-                raise AssetFetchError(f"{_rt._where(url)}: match {m['match_id']} links to {m['link_match_id']}")
-        rec["_request"] = {"org": org, "comp_id": comp_id}
+        _check_schedule(kind, url, text, rec, ids)
     return rec

@@ -641,6 +641,62 @@ def box_seconds(box: Dict[str, Any]) -> Dict[str, int]:
     return out
 
 
+def _team_ids_error(kind: str, b: dict[str, Any], uuid: str, ctx: dict[str, Any]) -> str | None:
+    if not SITE._same(b.get("game_id"), uuid):
+        return f"{kind}: game_id {b.get('game_id')!r}, asked for {uuid!r}"
+    ids = tuple(SITE._obj(b.get(n)).get("id") for n in ("home_team", "away_team"))
+    if not all(ids):
+        return f"{kind}: a team id is missing"
+    if kind == "summary":
+        ps = b.get("pbp") or []
+        if not ps:
+            return "summary: the play log is empty"
+        game = ctx.get("game")
+        if game and (ps[-1].get("away_score"), ps[-1].get("home_score")) != (
+            game["away_score"],
+            game["home_score"],
+        ):
+            return "summary: the play log does not end on the game page's final score"
+        ctx["team_ids"] = ids  # only after every summary check passed
+    elif ctx.get("team_ids") and ids != ctx["team_ids"]:
+        return "injury: team ids differ from the summary's"
+    return None
+
+
+def _shots_error(b: dict[str, Any], ctx: dict[str, Any]) -> str | None:
+    if b.get("game_status") != "post":
+        return f"shots: game_status {b.get('game_status')!r}, not post"
+    if ctx.get("team_ids") and (b.get("home_id"), b.get("away_id")) != ctx["team_ids"]:
+        return "shots: home_id / away_id differ from the summary's teams"
+    known = {p.get("id") for p in b.get("players") or []}
+    if any(s.get("player") not in known for s in b.get("shot") or []):
+        return "shots: a shot names a player the body does not list"
+    if ctx.get("box"):
+        made = {"2pt": 0, "3pt": 0}
+        for s in b.get("shot") or []:
+            if s.get("success") is True and s.get("type") in made:
+                made[s["type"]] += 1
+        if (made["2pt"], made["3pt"]) != box_field_goals(ctx["box"]):
+            return f"shots: made 2pt/3pt {made['2pt']}/{made['3pt']} != the box's {box_field_goals(ctx['box'])}"
+    return None
+
+
+def _rotation_error(b: dict[str, Any], ctx: dict[str, Any]) -> str | None:
+    if ctx.get("box"):
+        for side, key in (("home", "homeTeam"), ("away", "awayTeam")):
+            roster = {p.get("name_alt") for p in ctx["box"][side]}
+            names = {p.get("name") for p in b.get(key) or []}
+            if not names or not names <= roster:
+                return f"rotation: {key} names {sorted(n for n in names - roster if n)[:3]} are not on the {side} box roster"
+        secs = box_seconds(ctx["box"])
+        for key in ("homeTeam", "awayTeam"):
+            for p in b.get(key) or []:
+                on = sum((st.get("endSeconds") or 0) - (st.get("startSeconds") or 0) for st in p.get("periods") or [])
+                if abs(on - secs.get(p.get("name"), -999)) > ROTATION_TOLERANCE:
+                    return f"rotation: {p.get('name')} on court {on}s != the box's {secs.get(p.get('name'))}s"
+    return None
+
+
 def vendor_error(kind: str, body: Any, uuid: str, ctx: Dict[str, Any]) -> Optional[str]:
     """Why ``body`` is not the ``kind`` body of game ``uuid`` (None when it is).
 
@@ -661,54 +717,11 @@ def vendor_error(kind: str, body: Any, uuid: str, ctx: Dict[str, Any]) -> Option
         return f"{kind}: expected a one-element list"
     b = body[0]
     if kind in ("summary", "injury"):
-        if not SITE._same(b.get("game_id"), uuid):
-            return f"{kind}: game_id {b.get('game_id')!r}, asked for {uuid!r}"
-        ids = tuple(SITE._obj(b.get(n)).get("id") for n in ("home_team", "away_team"))
-        if not all(ids):
-            return f"{kind}: a team id is missing"
-        if kind == "summary":
-            ps = b.get("pbp") or []
-            if not ps:
-                return "summary: the play log is empty"
-            game = ctx.get("game")
-            if game and (ps[-1].get("away_score"), ps[-1].get("home_score")) != (
-                game["away_score"],
-                game["home_score"],
-            ):
-                return "summary: the play log does not end on the game page's final score"
-            ctx["team_ids"] = ids  # only after every summary check passed
-        elif ctx.get("team_ids") and ids != ctx["team_ids"]:
-            return "injury: team ids differ from the summary's"
-    elif kind == "shots":
-        if b.get("game_status") != "post":
-            return f"shots: game_status {b.get('game_status')!r}, not post"
-        if ctx.get("team_ids") and (b.get("home_id"), b.get("away_id")) != ctx["team_ids"]:
-            return "shots: home_id / away_id differ from the summary's teams"
-        known = {p.get("id") for p in b.get("players") or []}
-        if any(s.get("player") not in known for s in b.get("shot") or []):
-            return "shots: a shot names a player the body does not list"
-        if ctx.get("box"):
-            made = {"2pt": 0, "3pt": 0}
-            for s in b.get("shot") or []:
-                if s.get("success") is True and s.get("type") in made:
-                    made[s["type"]] += 1
-            if (made["2pt"], made["3pt"]) != box_field_goals(ctx["box"]):
-                return f"shots: made 2pt/3pt {made['2pt']}/{made['3pt']} != the box's {box_field_goals(ctx['box'])}"
-    elif kind == "rotation":
-        if ctx.get("box"):
-            for side, key in (("home", "homeTeam"), ("away", "awayTeam")):
-                roster = {p.get("name_alt") for p in ctx["box"][side]}
-                names = {p.get("name") for p in b.get(key) or []}
-                if not names or not names <= roster:
-                    return f"rotation: {key} names {sorted(n for n in names - roster if n)[:3]} are not on the {side} box roster"
-            secs = box_seconds(ctx["box"])
-            for key in ("homeTeam", "awayTeam"):
-                for p in b.get(key) or []:
-                    on = sum(
-                        (st.get("endSeconds") or 0) - (st.get("startSeconds") or 0) for st in p.get("periods") or []
-                    )
-                    if abs(on - secs.get(p.get("name"), -999)) > ROTATION_TOLERANCE:
-                        return f"rotation: {p.get('name')} on court {on}s != the box's {secs.get(p.get('name'))}s"
+        return _team_ids_error(kind, b, uuid, ctx)
+    if kind == "shots":
+        return _shots_error(b, ctx)
+    if kind == "rotation":
+        return _rotation_error(b, ctx)
     return None
 
 

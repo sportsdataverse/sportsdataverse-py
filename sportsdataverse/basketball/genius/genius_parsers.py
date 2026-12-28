@@ -951,6 +951,13 @@ def _parse_widget(js: str) -> Dict[str, Any]:
     return {"matches": rows}
 
 
+def _check_complete_page(kind: str, text: str) -> None:
+    if not (text or "").strip():
+        raise _NotParsed("empty body (an org without hosted pages answers an empty 200)", empty=True)
+    if kind in ("u", "chooser", "schedule") and not text.rstrip().endswith("</html>"):
+        raise _NotParsed("the page is cut off (no closing </html>)")
+
+
 def _page_record(kind: str, text: str) -> Dict[str, Any]:
     """Reduce a fetched page to its record (the maintainers' capture record shape).
 
@@ -965,10 +972,7 @@ def _page_record(kind: str, text: str) -> Dict[str, Any]:
         _NotParsed: the page is empty, truncated or not the expected kind. ``empty`` is true when the answer
             is a legitimate "nothing here" (an org without hosted pages answers an empty 200).
     """
-    if not (text or "").strip():
-        raise _NotParsed("empty body (an org without hosted pages answers an empty 200)", empty=True)
-    if kind in ("u", "chooser", "schedule") and not text.rstrip().endswith("</html>"):
-        raise _NotParsed("the page is cut off (no closing </html>)")
+    _check_complete_page(kind, text)
     if kind == "u":
         rec = _parse_u(text)
         if rec["match_id"] is None or rec["comp_id"] is None:

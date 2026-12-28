@@ -131,22 +131,7 @@ def _int_arg(value: Any, what: str) -> int:
 
 
 # ------------------------------------------------------------------------------- contexts
-def _scope_error(body: Any, feed: str, key: int, season: Optional[int]) -> Optional[str]:
-    """Why ``body`` is not a final, in-scope context of game ``key``, or ``None``. Fails closed."""
-    if not isinstance(body, dict) or set(body) != FEED_KEYS[feed]:
-        return f"not a {feed} context: keys {sorted(body) if isinstance(body, dict) else type(body).__name__}"
-    if set(body) <= _ERROR_KEYS:
-        return "error envelope"
-    game = body["Game"] if isinstance(body["Game"], dict) else {}
-    if not _same(game.get("ScheduleKey"), key):
-        return f"out of scope: Game.ScheduleKey {game.get('ScheduleKey')!r}, asked for {key!r}"
-    if season is not None and not _same(game.get("Year"), season - 1):
-        return f"out of scope: Year {game.get('Year')!r}, asked for season {season} (Year {season - 1})"
-    if game.get("GameEndedFlg") is not True or game.get("RecordFixedFlg") is not True:
-        return "game not final (GameEndedFlg / RecordFixedFlg not both true)"
-    teams = {game.get("HomeTeamID"), game.get("AwayTeamID")}
-    if None in teams or len(teams) != 2:
-        return "game header without two team ids"
+def _feed_rows_error(body: dict[str, Any], key: int, teams: set[Any]) -> str | None:
     for name in ("PlayByPlays", "HomeBoxscores", "AwayBoxscores", "Summaries", "Leaders", "Points"):
         if name not in body:
             continue
@@ -163,6 +148,25 @@ def _scope_error(body: Any, feed: str, key: int, season: Optional[int]) -> Optio
                 if not totals and r.get("TeamID") not in teams:
                     return f"out of scope: {name} row of team {r.get('TeamID')!r}"
     return None
+
+
+def _scope_error(body: Any, feed: str, key: int, season: Optional[int]) -> Optional[str]:
+    """Why ``body`` is not a final, in-scope context of game ``key``, or ``None``. Fails closed."""
+    if not isinstance(body, dict) or set(body) != FEED_KEYS[feed]:
+        return f"not a {feed} context: keys {sorted(body) if isinstance(body, dict) else type(body).__name__}"
+    if set(body) <= _ERROR_KEYS:
+        return "error envelope"
+    game = body["Game"] if isinstance(body["Game"], dict) else {}
+    if not _same(game.get("ScheduleKey"), key):
+        return f"out of scope: Game.ScheduleKey {game.get('ScheduleKey')!r}, asked for {key!r}"
+    if season is not None and not _same(game.get("Year"), season - 1):
+        return f"out of scope: Year {game.get('Year')!r}, asked for season {season} (Year {season - 1})"
+    if game.get("GameEndedFlg") is not True or game.get("RecordFixedFlg") is not True:
+        return "game not final (GameEndedFlg / RecordFixedFlg not both true)"
+    teams = {game.get("HomeTeamID"), game.get("AwayTeamID")}
+    if None in teams or len(teams) != 2:
+        return "game header without two team ids"
+    return _feed_rows_error(body, key, teams)
 
 
 def _embed_body(html: str, key: int) -> Tuple[Dict[str, Any], str]:

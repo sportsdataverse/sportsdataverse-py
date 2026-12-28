@@ -360,21 +360,7 @@ def _results_page(text: str) -> Tuple[List[Dict[str, Any]], Optional[int]]:
     return games, max(pages) if pages else None
 
 
-def _results_record(season_id: int, index_html: str, pages: List[str], after: Optional[str] = None) -> Dict[str, Any]:
-    """Merge every page of one season's results; refuse a short, duplicated, unconfirmed or out-of-season list.
-
-    ``index_html`` is ``/rezultatai`` (the season select that names the season), ``pages`` are the
-    ``/loadResults`` fragments 1..last, ``after`` is page last + 1, which the walk must have fetched whenever
-    the last page is full: it has to hold no games, or the paginator understated the list.
-
-    Raises:
-        _NotParsed: ``empty`` for a season with no played games; otherwise a refusal.
-    """
-    lkl = _options(index_html, "season-lkl")
-    label = next((o["label"] for o in lkl if o["season_id"] == season_id), None)
-    window = _season_window(label)
-    if window is None:
-        raise _NotParsed(f"season {season_id} not in the /rezultatai season select (or label drift: {label!r})")
+def _result_pages(season_id: int, label: str | None, pages: list[str]) -> tuple[list[dict[str, Any]], int]:
     games: List[Dict[str, Any]] = []
     last: Optional[int] = None
     for n, page in enumerate(pages, start=1):
@@ -392,6 +378,25 @@ def _results_record(season_id: int, index_html: str, pages: List[str], after: Op
         games += rows
     if last is None or len(pages) != last:
         raise _NotParsed(f"walked {len(pages)} pages, the list has {last}")
+    return games, last
+
+
+def _results_record(season_id: int, index_html: str, pages: List[str], after: Optional[str] = None) -> Dict[str, Any]:
+    """Merge every page of one season's results; refuse a short, duplicated, unconfirmed or out-of-season list.
+
+    ``index_html`` is ``/rezultatai`` (the season select that names the season), ``pages`` are the
+    ``/loadResults`` fragments 1..last, ``after`` is page last + 1, which the walk must have fetched whenever
+    the last page is full: it has to hold no games, or the paginator understated the list.
+
+    Raises:
+        _NotParsed: ``empty`` for a season with no played games; otherwise a refusal.
+    """
+    lkl = _options(index_html, "season-lkl")
+    label = next((o["label"] for o in lkl if o["season_id"] == season_id), None)
+    window = _season_window(label)
+    if window is None:
+        raise _NotParsed(f"season {season_id} not in the /rezultatai season select (or label drift: {label!r})")
+    games, last = _result_pages(season_id, label, pages)
     if len(_results_page(pages[-1])[0]) == PAGE_SIZE:
         if after is None:
             raise _NotParsed(f"the last page ({last}) is full and page {last + 1} was not checked")
@@ -431,6 +436,41 @@ def _last5(cell: str) -> List[str]:
     return [_LAST5[c] for c in colors]
 
 
+def _standings_rows(tab: str, body: str) -> list[dict[str, Any]]:
+    head = [_text(h) for h in re.findall(r"<th\b[^>]*>(.*?)</th>", body, re.S)]
+    if head != _STANDINGS_HEADERS[tab]:
+        raise _NotParsed(f"{tab} header drift: {head}")
+    rows = []
+    for tr in re.findall(r"<tr>(.*?)</tr>", body, re.S)[1:]:
+        if _text(tr) == PREPARING:  # placeholder row of a table the site has no data for
+            continue
+        c = re.findall(r"<td\b[^>]*>(.*?)</td>", tr, re.S)
+        if len(c) != len(head):
+            raise _NotParsed(f"{tab} row width {len(c)} != {len(head)}")
+        team = _TEAM_LINK.findall(c[1])
+        if not team:
+            raise _NotParsed(f"{tab} row without a team link")
+        row: Dict[str, Any] = {
+            "position": _i(_text(c[0])),
+            "team_slug": team[0][0],
+            "team_name": _text(team[-1][1]) or None,
+        }
+        if tab != "final":
+            row |= {"played": _i(_text(c[2])), "won": _i(_text(c[3])), "lost": _i(_text(c[4]))}
+            rest = c[5:]
+            if tab == "full":
+                row |= {"win_pct": _f(_text(rest[0])), "streak": _i(_text(rest[1]))}
+                rest = rest[2:]
+            avg = re.findall(r'<span class="num base bordered[^"]*">\s*([^<]*?)\s*</span>', rest[0])
+            row |= {
+                "points_for_avg": _f(avg[0]) if len(avg) == 2 else None,
+                "points_against_avg": _f(avg[1]) if len(avg) == 2 else None,
+                "last5": _last5(rest[1]),
+            }
+        rows.append(row)
+    return rows
+
+
 def _standings_record(text: str, season_id: int, index_html: str) -> Dict[str, Any]:
     """The four standings tables of ``/loadStandings/{season_id}`` as one record.
 
@@ -454,38 +494,7 @@ def _standings_record(text: str, season_id: int, index_html: str) -> Dict[str, A
         "season_end_year": _label_end_year(label),
     }
     for tab, body in tabs:
-        head = [_text(h) for h in re.findall(r"<th\b[^>]*>(.*?)</th>", body, re.S)]
-        if head != _STANDINGS_HEADERS[tab]:
-            raise _NotParsed(f"{tab} header drift: {head}")
-        rows = []
-        for tr in re.findall(r"<tr>(.*?)</tr>", body, re.S)[1:]:
-            if _text(tr) == PREPARING:  # placeholder row of a table the site has no data for
-                continue
-            c = re.findall(r"<td\b[^>]*>(.*?)</td>", tr, re.S)
-            if len(c) != len(head):
-                raise _NotParsed(f"{tab} row width {len(c)} != {len(head)}")
-            team = _TEAM_LINK.findall(c[1])
-            if not team:
-                raise _NotParsed(f"{tab} row without a team link")
-            row: Dict[str, Any] = {
-                "position": _i(_text(c[0])),
-                "team_slug": team[0][0],
-                "team_name": _text(team[-1][1]) or None,
-            }
-            if tab != "final":
-                row |= {"played": _i(_text(c[2])), "won": _i(_text(c[3])), "lost": _i(_text(c[4]))}
-                rest = c[5:]
-                if tab == "full":
-                    row |= {"win_pct": _f(_text(rest[0])), "streak": _i(_text(rest[1]))}
-                    rest = rest[2:]
-                avg = re.findall(r'<span class="num base bordered[^"]*">\s*([^<]*?)\s*</span>', rest[0])
-                row |= {
-                    "points_for_avg": _f(avg[0]) if len(avg) == 2 else None,
-                    "points_against_avg": _f(avg[1]) if len(avg) == 2 else None,
-                    "last5": _last5(rest[1]),
-                }
-            rows.append(row)
-        rec[tab] = rows
+        rec[tab] = _standings_rows(tab, body)
     if not any(rec[t] for t in _STANDINGS_HEADERS):
         raise _NotParsed(f"standings of {label}: every table is empty", empty=True)
     return rec

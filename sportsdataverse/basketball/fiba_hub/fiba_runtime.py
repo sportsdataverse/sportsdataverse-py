@@ -326,6 +326,22 @@ _ANCHORS = {
 _FLIGHT_REF = re.compile(r"\$([0-9a-fA-F]+):(.+)")
 
 
+def _resolve_reference(obj: str, roots: Mapping[str, Any], depth: int) -> Any:
+    match = _FLIGHT_REF.fullmatch(obj)
+    segs = match.group(2).split(":") if match else []
+    if len(segs) >= 2 and segs[0] == "props" and segs[1] in roots:
+        target: Any = roots[segs[1]]
+        for seg in segs[2:]:
+            if isinstance(target, list) and seg.isdigit() and int(seg) < len(target):
+                target = target[int(seg)]
+            elif isinstance(target, dict) and seg in target:
+                target = target[seg]
+            else:
+                raise AssetFetchError(f"fiba.basketball game page: a dangling flight reference {obj!r}")
+        return _resolve(copy.deepcopy(target), roots, depth + 1)
+    raise AssetFetchError(f"fiba.basketball game page: an unhandled flight token {obj[:40]!r}")
+
+
 def _resolve(obj: Any, roots: Mapping[str, Any], depth: int = 0) -> Any:
     """Replace the React flight tokens of ``obj``; any token it does not know raises (fail closed).
 
@@ -346,19 +362,7 @@ def _resolve(obj: Any, roots: Mapping[str, Any], depth: int = 0) -> Any:
         return obj[1:]
     if obj.startswith("$D"):
         return obj[2:]
-    match = _FLIGHT_REF.fullmatch(obj)
-    segs = match.group(2).split(":") if match else []
-    if len(segs) >= 2 and segs[0] == "props" and segs[1] in roots:
-        target: Any = roots[segs[1]]
-        for seg in segs[2:]:
-            if isinstance(target, list) and seg.isdigit() and int(seg) < len(target):
-                target = target[int(seg)]
-            elif isinstance(target, dict) and seg in target:
-                target = target[seg]
-            else:
-                raise AssetFetchError(f"fiba.basketball game page: a dangling flight reference {obj!r}")
-        return _resolve(copy.deepcopy(target), roots, depth + 1)
-    raise AssetFetchError(f"fiba.basketball game page: an unhandled flight token {obj[:40]!r}")
+    return _resolve_reference(obj, roots, depth)
 
 
 def _extract_page(text: str, game_id: int, where: str) -> Dict[str, Any]:

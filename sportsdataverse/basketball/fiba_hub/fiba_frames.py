@@ -121,6 +121,36 @@ def _frame(rows: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
     return _from_rows(rows)
 
 
+def _lossless_casts(df: pl.DataFrame, pinned: dict[str, str]) -> list[pl.Expr]:
+    casts = []
+    for col in df.columns:
+        series = df[col]
+        allnull = series.null_count() == df.height
+        code = pinned.get(col)
+        if code is None:  # a column no fixture carries: keep what the body says, except rates and all-null columns
+            guess = _code_for(col)
+            if allnull or (guess == "f" and series.dtype.is_numeric()):
+                code = guess
+            else:
+                continue
+        want = _DTYPE[code]
+        if df.schema[col] == want:
+            continue
+        if allnull:
+            casts.append(pl.col(col).cast(want))
+            continue
+        if code == "i" and series.dtype == pl.String:  # "12.0" is the number 12
+            series = series.str.replace(r"^\s*([+-]?\d+)\.0+\s*$", "${1}")
+        try:
+            ok = series.cast(want, strict=True)
+        except Exception:  # noqa: BLE001 -- keep the column as parsed rather than null the values
+            continue
+        if code == "i" and not series.dtype.is_integer() and not ok.cast(series.dtype, strict=False).equals(series):
+            continue  # a fractional number is not an id
+        casts.append(pl.lit(ok).alias(col))
+    return casts
+
+
 def _finish(
     df: pl.DataFrame, parser: str, columns: Optional[Sequence[str]], return_as_pandas: bool, *, order: bool = True
 ) -> Frame:
@@ -135,32 +165,7 @@ def _finish(
     if df.width == 0:
         df = pl.DataFrame(schema={c: _DTYPE[pinned.get(c) or _code_for(c)] for c in names})
     else:
-        casts = []
-        for col in df.columns:
-            series = df[col]
-            allnull = series.null_count() == df.height
-            code = pinned.get(col)
-            if code is None:  # a column no fixture carries: keep what the body says, except rates and all-null columns
-                guess = _code_for(col)
-                if allnull or (guess == "f" and series.dtype.is_numeric()):
-                    code = guess
-                else:
-                    continue
-            want = _DTYPE[code]
-            if df.schema[col] == want:
-                continue
-            if allnull:
-                casts.append(pl.col(col).cast(want))
-                continue
-            if code == "i" and series.dtype == pl.String:  # "12.0" is the number 12
-                series = series.str.replace(r"^\s*([+-]?\d+)\.0+\s*$", "${1}")
-            try:
-                ok = series.cast(want, strict=True)
-            except Exception:  # noqa: BLE001 -- keep the column as parsed rather than null the values
-                continue
-            if code == "i" and not series.dtype.is_integer() and not ok.cast(series.dtype, strict=False).equals(series):
-                continue  # a fractional number is not an id
-            casts.append(pl.lit(ok).alias(col))
+        casts = _lossless_casts(df, pinned)
         if casts:
             df = df.with_columns(casts)
         missing = [

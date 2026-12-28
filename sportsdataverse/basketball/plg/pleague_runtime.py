@@ -266,6 +266,16 @@ def _split(path: str) -> Tuple[str, ...]:
     return tuple(s for s in path.split("/") if s)
 
 
+def _stat_player_route(season: str, stage_sn: str) -> dict[str, Any]:
+    slug = season_slug(season)
+    sn = _int_arg(stage_sn, "stage_sn")
+    if sn not in P.STAT_STAGES:
+        raise ValueError(f"stage_sn must be one of {sorted(P.STAT_STAGES)} (2 regular season, 3 playoffs, 4 finals)")
+    rec = _page(f"{HOST}/stat-player/{slug}/{sn}", "stat_player", season=slug, stage_sn=sn)
+    rec[REQUEST_KEY] = {"kind": "stat_player", "season": int(season), "season_slug": slug, "stage_sn": sn}
+    return rec
+
+
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
     """GET a P. LEAGUE+ route, refuse every wrong answer, return the record with the request stamped.
@@ -311,15 +321,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         rec[REQUEST_KEY] = {"kind": "standings", "season": int(seg[1]), "season_slug": slug}
         return rec
     if len(seg) == 3 and seg[0] == "stat-player":
-        slug = season_slug(seg[1])
-        sn = _int_arg(seg[2], "stage_sn")
-        if sn not in P.STAT_STAGES:
-            raise ValueError(
-                f"stage_sn must be one of {sorted(P.STAT_STAGES)} (2 regular season, 3 playoffs, 4 finals)"
-            )
-        rec = _page(f"{HOST}/stat-player/{slug}/{sn}", "stat_player", season=slug, stage_sn=sn)
-        rec[REQUEST_KEY] = {"kind": "stat_player", "season": int(seg[1]), "season_slug": slug, "stage_sn": sn}
-        return rec
+        return _stat_player_route(seg[1], seg[2])
     if len(seg) == 2 and seg[0] == "player":
         pid = seg[1]
         if not _PAGE_ID.match(pid):
