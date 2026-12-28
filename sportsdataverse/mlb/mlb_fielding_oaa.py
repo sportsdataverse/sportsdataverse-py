@@ -251,12 +251,7 @@ def _direction_expr() -> pl.Expr:
     )
 
 
-def _prepare_oaa_frame(bip: pl.DataFrame) -> pl.DataFrame:
-    """Trajectory features + responsible fielder id, keeping the rows the OAA model can score."""
-    if bip.height == 0:
-        return bip
-    f = bip_trajectory_features(bip)
-
+def _assign_fielder(f: pl.DataFrame) -> pl.DataFrame:
     # Resolve the responsible fielder id dynamically from fielder_{position}.
     fielder_cols = [c for c in f.columns if c.startswith("fielder_") and c[len("fielder_") :].isdigit()]
     if fielder_cols:
@@ -270,6 +265,14 @@ def _prepare_oaa_frame(bip: pl.DataFrame) -> pl.DataFrame:
         )
     else:
         f = f.with_columns(pl.lit(None, dtype=pl.Utf8).alias("fielder_id"))
+    return f
+
+
+def _prepare_oaa_frame(bip: pl.DataFrame) -> pl.DataFrame:
+    """Trajectory features + responsible fielder id, keeping the rows the OAA model can score."""
+    if bip.height == 0:
+        return bip
+    f = _assign_fielder(bip_trajectory_features(bip))
 
     return f.filter(
         pl.col("fielder_id").is_not_null()
@@ -327,6 +330,35 @@ def _score_balls_in_play(
     return scored, f_fit
 
 
+def _with_direction(scored: pl.DataFrame, f_fit: pl.DataFrame) -> pl.DataFrame:
+    # The position's typical landing spot comes from the fit rows; a
+    # position the fit rows never saw falls back to its own scored rows.
+    ref = f_fit.group_by("position").agg(
+        pl.col("hit_dist").median().alias("_ref_med_dist"),
+        pl.col("spray_angle").median().alias("_ref_med_spray"),
+    )
+    assert scored.schema["position"] == ref.schema["position"]
+    scored = scored.join(ref, on="position", how="left").with_columns(
+        pl.coalesce(pl.col("_ref_med_dist"), pl.col("hit_dist").median().over("position")).alias("_ref_med_dist"),
+        pl.coalesce(pl.col("_ref_med_spray"), pl.col("spray_angle").median().over("position")).alias("_ref_med_spray"),
+    )
+    scored = scored.with_columns(_direction_expr())
+    return scored
+
+
+def _fielding_totals(scored: pl.DataFrame, f_fit: pl.DataFrame, by_direction: bool) -> pl.DataFrame:
+    keys = ["fielder_id", "position"]
+    if by_direction:
+        scored = _with_direction(scored, f_fit)
+        keys.append("direction")
+    return (
+        scored.group_by(keys)
+        .agg(pl.len().alias("opportunities"), pl.col("out_gain").sum().alias("oaa"))
+        .sort("oaa", descending=True)
+        .select(*keys, "opportunities", "oaa")
+    )
+
+
 def mlb_fielding_oaa(
     bip: pl.DataFrame,
     *,
@@ -348,17 +380,17 @@ def mlb_fielding_oaa(
     dynamically from the responsible position's ``fielder_{position}`` column
     (cast ``Utf8`` at the boundary).
 
-    Season type: the frame is first cut to one season type by Savant's
-    ``game_type`` (:func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
-    so spring training, exhibition and All-Star balls in play never count. The
-    per-position catch logistic is always FIT on the frame's regular-season
-    balls in play. A ``season_type="postseason"`` table scores postseason
-    balls in play against that regular-season fit, and splits directions
-    against the regular-season median landing spots: a postseason has about
-    2,000 balls in play over nine positions, so a per-position fit on it would
-    be noise, and a catch's difficulty does not change in October. A frame
-    with no regular-season rows falls back to fitting on the postseason rows,
-    with a ``UserWarning``.
+    :func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type` selects balls in play by Savant's
+    ``game_type`` and excludes spring training, exhibition and All-Star games. Regular-season probabilities
+    are in-sample estimates. For ``season_type="postseason"``, pass both regular-season and postseason rows.
+    The regular season supplies a larger sample for each position's catch model and median landing spot.
+    Only about 2,000 balls in play across nine positions are available in a typical postseason.
+
+    If a position has regular-season data but fewer than ``min_fit`` observations, its regular-season out rate
+    supplies the expected probability for every ball at that position. A position missing entirely from the
+    regular-season fit uses its postseason out rate and median landing spot, with a ``UserWarning``. Its OAA
+    then sums to zero across fielders. If the entire input lacks regular-season rows, the model fits on
+    postseason balls in play with a ``UserWarning``.
 
     Args:
         bip: Balls-in-play frame with ``hc_x``/``hc_y``, ``hit_distance_sc``,
@@ -387,11 +419,7 @@ def mlb_fielding_oaa(
         pl.DataFrame: one row per ``(fielder_id, position)`` -- or per
         ``(fielder_id, position, direction)`` when ``by_direction=True`` --
         with ``opportunities`` and ``oaa``, over the chosen season type's
-        balls in play only. The rendered column table comes
-        from the committed returns schema
-        (``tools/codegen/schemas/autodoc/mlb/mlb_fielding_oaa.yaml``); a
-        Markdown table written here would be collapsed onto one line by the
-        docs renderer, which joins the lines of a ``Returns:`` block.
+        balls in play only.
 
     Raises:
         ValueError: ``season_type`` is unknown, or ``bip`` has rows but no
@@ -426,28 +454,5 @@ def mlb_fielding_oaa(
     if scored.height == 0:
         return empty.to_pandas() if return_as_pandas else empty
 
-    keys = ["fielder_id", "position"]
-    if by_direction:
-        # The position's typical landing spot comes from the fit rows; a
-        # position the fit rows never saw falls back to its own scored rows.
-        ref = f_fit.group_by("position").agg(
-            pl.col("hit_dist").median().alias("_ref_med_dist"),
-            pl.col("spray_angle").median().alias("_ref_med_spray"),
-        )
-        assert scored.schema["position"] == ref.schema["position"]
-        scored = scored.join(ref, on="position", how="left").with_columns(
-            pl.coalesce(pl.col("_ref_med_dist"), pl.col("hit_dist").median().over("position")).alias("_ref_med_dist"),
-            pl.coalesce(pl.col("_ref_med_spray"), pl.col("spray_angle").median().over("position")).alias(
-                "_ref_med_spray"
-            ),
-        )
-        scored = scored.with_columns(_direction_expr())
-        keys = ["fielder_id", "position", "direction"]
-
-    out = (
-        scored.group_by(keys)
-        .agg(pl.len().alias("opportunities"), pl.col("out_gain").sum().alias("oaa"))
-        .sort("oaa", descending=True)
-        .select(*keys, "opportunities", "oaa")
-    )
+    out = _fielding_totals(scored, f_fit, by_direction)
     return out.to_pandas() if return_as_pandas else out
