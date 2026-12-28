@@ -1,0 +1,12 @@
+{
+  "key": 10,
+  "stateKey": 10,
+  "state": {
+    "key": 10,
+    "name": "Florida",
+    "abbreviation": "FL",
+    "countryKey": 1
+  },
+  "organizationType": "HighSchool",
+  "monetizationAllowed": true
+}

@@ -888,6 +888,13 @@ def _negative_examples(fixtures: Path) -> dict[str, dict[str, str]]:
                 isinstance(w, dict) and w.get("code") == 404 for w in payload.get("warnings", [])
             )
         observations[label] = {path.stem: status if valid else "unverified"}
+    # The bare index returned an empty 404. Its season-specific siblings have real rows,
+    # but those pages cannot supply positive evidence for this distinct route.
+    receipts = fixtures / "tests/fixtures/reader_replay/on3_examples.json"
+    if receipts.is_file():
+        index = json.loads(receipts.read_bytes()).get("examples", {}).get("team_ranking", {})
+        missing = index.get("request") == "v1/team-ranking" and index.get("status") == 404
+        observations["on3.team_ranking"] = {receipts.stem: "no data" if missing else "unverified"}
     return observations
 
 

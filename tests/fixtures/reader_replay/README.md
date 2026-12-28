@@ -101,6 +101,38 @@ Keep the conference key, name and abbreviation in the draft summary. Retain stat
 rows in full. Their 176 picks span all classes even with the year query. The
 single-year draft summary counts seven picks.
 
+All 78 public Recruit Database examples were checked on 2026-12-28 UTC. The
+`on3_examples.json` ledger records the actual GET request relative to
+`https://api.on3.com/public/rdb/`, including its API version, query spelling, HTTP
+status and, for 200s, the number of observed records. Count the entries in a bare
+array or paged `list`, and one for a populated single-object envelope. Retain no
+body, headers or credentials in the ledger. An absent response is unverified.
+When refreshing, issue each example as a public GET without following redirects.
+Store the prepared request path and query, then run `tests/codegen/test_gen_on3.py`.
+It compares the ledger against both rendered examples and wrapper calls.
+
+The ledger contains 67 populated responses and five empty 200s. The primary
+recruitment evaluation returned 204. Person connection and user prediction
+examples returned 400. Person-sport profile, player-organization detail and the
+bare team ranking index returned 404. The index also returned 404 with
+`sportKey=1&year=2025`. Keep these outcomes separate from parser replay coverage.
+The quote, video and collective example keys come from the existing public
+`on3/quotes.json`, `on3/player_videos.json` and `on3/collective_groups.json` captures.
+
+Additional replay inputs from the same public gateway on 2026-12-28 UTC:
+
+| Path | Query | Preserved rows |
+| --- | --- | --- |
+| `team-ranking/football-2025/team-rankings` | No query, then `page=2` through `5` | All 238 teams with the same projection as consensus above |
+| `nil-100` | `year=2025` | All 100 public player keys, ranks and group ranks |
+| `nil-compliances/state` | `abr=AL`, `abr=FL`, `abr=TX` | Rule key, organization type, state object, state key and nullable flag |
+| `collective-groups/221` | None | Key, name, organization key, type, slug and merge target key |
+
+The team list shares all 238 organization keys with the consensus ranking. It is
+a separate season-specific route from the bare index. The state route requires
+`abr` even when a `stateKey` is supplied. The captures test field identity and
+null handling only.
+
 ## NWSL
 
 Full responses from 2026-12-28 UTC. GET

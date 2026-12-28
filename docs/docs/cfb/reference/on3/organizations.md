@@ -51,13 +51,15 @@ Organizations draft class by year.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-class-by-year`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-year](https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-year)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-year?year=2025&sportKey=1](https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-year?year=2025&sportKey=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `organization_key` | `organization_key` |  | `Y` |  | organization_key path parameter. |
 | `page` | `page` |  |  | `Y` | page query parameter. |
 | `pageSize` | `page_size` |  |  | `Y` | pageSize query parameter. |
+| `year` | `year` |  |  | `Y` | year query parameter. |
+| `sportKey` | `sport_key` |  |  | `Y` | sportKey query parameter. |
 
 ### Returns {#on3_organizations_draft_class_by_year-returns}
 
@@ -78,7 +80,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_organizations_draft_class_by_year-example}
 
 ```python
-on3_organizations_draft_class_by_year(organization_key=1867)
+on3_organizations_draft_class_by_year(organization_key=1867, sport_key=1, year=2025)
 ```
 
 ## on3_organizations_draft_count_by_stars
@@ -87,11 +89,13 @@ Organizations draft count by stars.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-count-by-stars`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-stars](https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-stars)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-stars?year=2025&sportKey=1](https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-stars?year=2025&sportKey=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `organization_key` | `organization_key` |  | `Y` |  | organization_key path parameter. |
+| `year` | `year` |  |  | `Y` | year query parameter. |
+| `sportKey` | `sport_key` |  |  | `Y` | sportKey query parameter. |
 
 ### Returns {#on3_organizations_draft_count_by_stars-returns}
 
@@ -112,7 +116,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_organizations_draft_count_by_stars-example}
 
 ```python
-on3_organizations_draft_count_by_stars(organization_key=1867)
+on3_organizations_draft_count_by_stars(organization_key=1867, sport_key=1, year=2025)
 ```
 
 ## on3_organizations_draft_count_by_year
@@ -121,13 +125,15 @@ Organizations draft count by year.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-count-by-year`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-year](https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-year)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-year?year=2025&sportKey=1](https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-year?year=2025&sportKey=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `organization_key` | `organization_key` |  | `Y` |  | organization_key path parameter. |
 | `page` | `page` |  |  | `Y` | page query parameter. |
 | `pageSize` | `page_size` |  |  | `Y` | pageSize query parameter. |
+| `year` | `year` |  |  | `Y` | year query parameter. |
+| `sportKey` | `sport_key` |  |  | `Y` | sportKey query parameter. |
 
 ### Returns {#on3_organizations_draft_count_by_year-returns}
 
@@ -148,7 +154,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_organizations_draft_count_by_year-example}
 
 ```python
-on3_organizations_draft_count_by_year(organization_key=1867)
+on3_organizations_draft_count_by_year(organization_key=1867, sport_key=1, year=2025)
 ```
 
 ## on3_organizations_draft_ranking_summary
@@ -193,13 +199,15 @@ Organizations drafted players.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/drafted-players`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/drafted-players](https://api.on3.com/public/rdb/v1/organizations/1867/drafted-players)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/drafted-players?year=2025&sportKey=1](https://api.on3.com/public/rdb/v1/organizations/1867/drafted-players?year=2025&sportKey=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `organization_key` | `organization_key` |  | `Y` |  | organization_key path parameter. |
 | `page` | `page` |  |  | `Y` | page query parameter. |
 | `pageSize` | `page_size` |  |  | `Y` | pageSize query parameter. |
+| `year` | `year` |  |  | `Y` | year query parameter. |
+| `sportKey` | `sport_key` |  |  | `Y` | sportKey query parameter. |
 
 ### Returns {#on3_organizations_drafted_players-returns}
 
@@ -220,7 +228,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_organizations_drafted_players-example}
 
 ```python
-on3_organizations_drafted_players(organization_key=1867)
+on3_organizations_drafted_players(organization_key=1867, sport_key=1, year=2025)
 ```
 
 ## on3_organizations_drafts_by_stars_summary
@@ -229,7 +237,7 @@ Organizations drafts by stars summary.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/drafts-by-stars-summary`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/drafts-by-stars-summary](https://api.on3.com/public/rdb/v1/organizations/1867/drafts-by-stars-summary)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/drafts-by-stars-summary?year=2025](https://api.on3.com/public/rdb/v1/organizations/1867/drafts-by-stars-summary?year=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -255,7 +263,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_organizations_drafts_by_stars_summary-example}
 
 ```python
-on3_organizations_drafts_by_stars_summary(organization_key=1867)
+on3_organizations_drafts_by_stars_summary(organization_key=1867, year=2025)
 ```
 
 ## on3_organizations_roster
@@ -264,7 +272,7 @@ Organizations roster.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/roster`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/roster](https://api.on3.com/public/rdb/v1/organizations/1867/roster)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/organizations/1867/roster?sportKey=1&year=2025](https://api.on3.com/public/rdb/v1/organizations/1867/roster?sportKey=1&year=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -471,7 +479,7 @@ Organizations roster.
 ### Example {#on3_organizations_roster-example}
 
 ```python
-on3_organizations_roster(organization_key=1867)
+on3_organizations_roster(organization_key=1867, sport_key=1, year=2025)
 ```
 
 ## on3_organizations_roster_header

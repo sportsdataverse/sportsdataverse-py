@@ -1901,6 +1901,86 @@
           "endpoint": "on3.organizations_draft_class_by_state"
         }
       ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "Complete 2025 team ranking pages retaining key, score and ranking fields. NIL top 100 with public player key, rank and group rank only.",
+      "captures": [
+        {
+          "event": "team-ranking_team_1_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_team_1_2025.json",
+          "sha256": "26da880f97475e1726de92260abd8ef7de91b467e9251b667fee638c12757bdc",
+          "endpoint": "on3.team_ranking_team_rankings"
+        },
+        {
+          "event": "team-ranking_team_2_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_team_2_2025.json",
+          "sha256": "5aff7e565eb0bff5f8966443dd76571282787e0528c9790154fa3febe68007c3",
+          "endpoint": "on3.team_ranking_team_rankings"
+        },
+        {
+          "event": "team-ranking_team_3_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_team_3_2025.json",
+          "sha256": "7fa62c940951fd31c19803e4032f907bf6442da9248411eee4aab86da6a20a4b",
+          "endpoint": "on3.team_ranking_team_rankings"
+        },
+        {
+          "event": "team-ranking_team_4_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_team_4_2025.json",
+          "sha256": "75ea746b2e67a09806c958c293cc93beed33591b5acde7424d2b509c41ce128a",
+          "endpoint": "on3.team_ranking_team_rankings"
+        },
+        {
+          "event": "team-ranking_team_5_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_team_5_2025.json",
+          "sha256": "2afdf45f1be86ba6a243adbcea64f6bd35e6b8c223e7744509beca3ac2478e5b",
+          "endpoint": "on3.team_ranking_team_rankings"
+        },
+        {
+          "event": "nil_100_2025.json",
+          "file": "tests/fixtures/reader_replay/nil_100_2025.json",
+          "sha256": "d993a42f9193d0c975f31430545b960b38d5800aa69aecef87239529c61e0a19",
+          "endpoint": "on3.nil_100"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Public state identifiers, organization type and nullable flag. Collective 221 identity and organization keys without contacts or financial data.",
+      "captures": [
+        {
+          "event": "nil_compliances_AL.json",
+          "file": "tests/fixtures/reader_replay/nil_compliances_AL.json",
+          "sha256": "2a9e557f7c681a04d65b75411b61cd3bd47b22987a1762a03942352552c5ac21",
+          "endpoint": "on3.nil_compliances_state"
+        },
+        {
+          "event": "nil_compliances_FL.json",
+          "file": "tests/fixtures/reader_replay/nil_compliances_FL.json",
+          "sha256": "3ae0ac45af59718e5c53d691e841512f1e46b646a816359f3ee3edddf3c82217",
+          "endpoint": "on3.nil_compliances_state"
+        },
+        {
+          "event": "nil_compliances_TX.json",
+          "file": "tests/fixtures/reader_replay/nil_compliances_TX.json",
+          "sha256": "a0d34e663438a377cbd516968490a35a1fab52149df60adcbb4bc0cc68457c72",
+          "endpoint": "on3.nil_compliances_state"
+        },
+        {
+          "event": "collective_group_221.json",
+          "file": "tests/fixtures/reader_replay/collective_group_221.json",
+          "sha256": "7fe31b72cd3005221be90fcc64cf88c99bef8b49a327bb19443e5c9ab9bfa618",
+          "endpoint": "on3.collective_groups_key"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "key": 1,
+  "stateKey": 1,
+  "state": {
+    "key": 1,
+    "name": "Alabama",
+    "abbreviation": "AL",
+    "countryKey": 1
+  },
+  "organizationType": "HighSchool",
+  "monetizationAllowed": null
+}

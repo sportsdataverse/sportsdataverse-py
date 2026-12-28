@@ -60,6 +60,8 @@ from sportsdataverse.cricket.cricket_model_constants import (
 if TYPE_CHECKING:
     import pandas as pd
 
+    from sportsdataverse.cricket.cricket_model_constants import FormatConstants
+
 # Documented match-state schema (input to cricket_win_probability).
 STATE_SCHEMA: dict[str, pl.DataType] = {
     "event_id": pl.Utf8,
@@ -301,6 +303,75 @@ _WP_ADDED: dict[str, pl.DataType] = {
 }
 
 
+def _innings_projection(
+    state: pl.DataFrame, surf_all: pl.DataFrame
+) -> tuple[pl.DataFrame, dict[tuple[str, str], FormatConstants]]:
+    """Project scores using one consistent surface, par and sigma per format and regime."""
+    if "match_date" not in state.columns:
+        df = state.with_columns(pl.lit(None, pl.Date).alias("match_date"))
+    elif state.schema["match_date"] != pl.Date:
+        df = state.with_columns(as_date(pl.col("match_date")).alias("match_date"))
+    else:
+        df = state
+    usable = _usable_regimes(surf_all)
+    df = df.with_columns(regime=_regime_expr()).with_columns(
+        surface_regime=pl.when(pl.col("regime").is_in(list(usable)) if usable else pl.lit(False))
+        .then(pl.col("regime"))
+        .otherwise(pl.lit(POOLED_REGIME))
+    )
+    # par / sigma per (fmt, regime): the regime's constants only where the regime is applied whole
+    consts = {
+        (f, r): get_format(f, r if r in usable else None)
+        for f, r in sorted(set(zip(df["fmt"].to_list(), df["regime"].to_list(), strict=True)))
+    }
+    par_expr = pl.lit(None, pl.Float64)
+    for (f, r), fc in consts.items():
+        par_expr = (
+            pl.when((pl.col("fmt") == f) & (pl.col("regime") == r)).then(pl.lit(fc.par_score)).otherwise(par_expr)
+        )
+    par_expr = par_expr.cast(pl.Float64)
+
+    surf = surf_all.rename({"regime": "surface_regime"}).select(
+        "fmt", "surface_regime", "overs_left", "wickets_left", "resource"
+    )
+    df = df.with_columns(
+        overs_left=((pl.col("balls_total") - pl.col("balls_bowled")) // 6).cast(pl.Int64),
+        wickets_left=(pl.lit(10) - pl.col("wickets")).cast(pl.Int64),
+    )
+    keys = ["fmt", "surface_regime", "overs_left", "wickets_left"]
+    for k in keys:  # join-key dtype agreement before the surface join
+        assert df.schema[k] == surf.schema[k], (
+            f"surface join-key dtype mismatch on {k}: {df.schema[k]} != {surf.schema[k]}"
+        )
+    df = df.join(surf, on=keys, how="left").drop("surface_regime")
+    df = df.with_columns(resources_left=pl.col("resource").fill_null(0.0).cast(pl.Float64)).drop("resource")
+    df = df.with_columns(proj_final=(pl.col("runs") + pl.col("resources_left") * par_expr).cast(pl.Float64))
+    is_chase = (pl.col("innings_number") == 2) & pl.col("target").is_not_null()
+    df = df.with_columns(
+        phase=pl.when(is_chase).then(pl.lit("chase")).otherwise(pl.lit("set")),
+        benchmark=pl.when(is_chase).then(pl.col("target").cast(pl.Float64)).otherwise(par_expr),
+    ).with_columns(z=(pl.col("proj_final") - pl.col("benchmark")))
+    return df, consts
+
+
+def _settle_chases(out: pl.DataFrame) -> pl.DataFrame:
+    # Terminal-state overrides — the smooth model never sees post-completion
+    # states (a chase ends the instant the target is reached / resources run out),
+    # so pin the certain outcomes: chase reached target => 1.0; chase all out or
+    # out of balls short of the target => 0.0.
+    chase = (pl.col("innings_number") == 2) & pl.col("target").is_not_null()
+    reached = chase & (pl.col("runs") >= pl.col("target"))
+    exhausted = (
+        chase
+        & (pl.col("runs") < pl.col("target"))
+        & ((pl.col("wickets") >= 10) | (pl.col("balls_bowled") >= pl.col("balls_total")))
+    )
+    return out.with_columns(
+        win_prob=pl.when(reached).then(1.0).when(exhausted).then(0.0).otherwise(pl.col("win_prob")),
+        win_prob_raw=pl.when(reached).then(1.0).when(exhausted).then(0.0).otherwise(pl.col("win_prob_raw")),
+    )
+
+
 def cricket_win_probability(state: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """In-play win probability for the batting/chasing team from match state.
 
@@ -346,50 +417,7 @@ def cricket_win_probability(state: pl.DataFrame, *, return_as_pandas: bool = Fal
     for f in fmts_present:
         get_format(f)
 
-    if "match_date" not in state.columns:
-        df = state.with_columns(pl.lit(None, pl.Date).alias("match_date"))
-    elif state.schema["match_date"] != pl.Date:
-        df = state.with_columns(as_date(pl.col("match_date")).alias("match_date"))
-    else:
-        df = state
-    usable = _usable_regimes(surf_all)
-    df = df.with_columns(regime=_regime_expr()).with_columns(
-        surface_regime=pl.when(pl.col("regime").is_in(list(usable)) if usable else pl.lit(False))
-        .then(pl.col("regime"))
-        .otherwise(pl.lit(POOLED_REGIME))
-    )
-    # par / sigma per (fmt, regime): the regime's constants only where the regime is applied whole
-    consts = {
-        (f, r): get_format(f, r if r in usable else None)
-        for f, r in sorted(set(zip(df["fmt"].to_list(), df["regime"].to_list(), strict=True)))
-    }
-    par_expr = pl.lit(None, pl.Float64)
-    for (f, r), fc in consts.items():
-        par_expr = (
-            pl.when((pl.col("fmt") == f) & (pl.col("regime") == r)).then(pl.lit(fc.par_score)).otherwise(par_expr)
-        )
-    par_expr = par_expr.cast(pl.Float64)
-
-    surf = surf_all.rename({"regime": "surface_regime"}).select(
-        "fmt", "surface_regime", "overs_left", "wickets_left", "resource"
-    )
-    df = df.with_columns(
-        overs_left=((pl.col("balls_total") - pl.col("balls_bowled")) // 6).cast(pl.Int64),
-        wickets_left=(pl.lit(10) - pl.col("wickets")).cast(pl.Int64),
-    )
-    keys = ["fmt", "surface_regime", "overs_left", "wickets_left"]
-    for k in keys:  # join-key dtype agreement before the surface join
-        assert df.schema[k] == surf.schema[k], (
-            f"surface join-key dtype mismatch on {k}: {df.schema[k]} != {surf.schema[k]}"
-        )
-    df = df.join(surf, on=keys, how="left").drop("surface_regime")
-    df = df.with_columns(resources_left=pl.col("resource").fill_null(0.0).cast(pl.Float64)).drop("resource")
-    df = df.with_columns(proj_final=(pl.col("runs") + pl.col("resources_left") * par_expr).cast(pl.Float64))
-    is_chase = (pl.col("innings_number") == 2) & pl.col("target").is_not_null()
-    df = df.with_columns(
-        phase=pl.when(is_chase).then(pl.lit("chase")).otherwise(pl.lit("set")),
-        benchmark=pl.when(is_chase).then(pl.col("target").cast(pl.Float64)).otherwise(par_expr),
-    ).with_columns(z=(pl.col("proj_final") - pl.col("benchmark")))
+    df, consts = _innings_projection(state, surf_all)
 
     fmts = df["fmt"].to_numpy()
     regimes = df["regime"].to_numpy()
@@ -414,19 +442,5 @@ def cricket_win_probability(state: pl.DataFrame, *, return_as_pandas: bool = Fal
         win_prob_raw=pl.Series("win_prob_raw", raw, dtype=pl.Float64),
         win_prob=pl.Series("win_prob", winp, dtype=pl.Float64),
     )
-    # Terminal-state overrides — the smooth model never sees post-completion
-    # states (a chase ends the instant the target is reached / resources run out),
-    # so pin the certain outcomes: chase reached target => 1.0; chase all out or
-    # out of balls short of the target => 0.0.
-    chase = (pl.col("innings_number") == 2) & pl.col("target").is_not_null()
-    reached = chase & (pl.col("runs") >= pl.col("target"))
-    exhausted = (
-        chase
-        & (pl.col("runs") < pl.col("target"))
-        & ((pl.col("wickets") >= 10) | (pl.col("balls_bowled") >= pl.col("balls_total")))
-    )
-    out = out.with_columns(
-        win_prob=pl.when(reached).then(1.0).when(exhausted).then(0.0).otherwise(pl.col("win_prob")),
-        win_prob_raw=pl.when(reached).then(1.0).when(exhausted).then(0.0).otherwise(pl.col("win_prob_raw")),
-    )
+    out = _settle_chases(out)
     return out.to_pandas() if return_as_pandas else out

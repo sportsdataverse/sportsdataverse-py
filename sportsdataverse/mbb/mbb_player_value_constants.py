@@ -457,8 +457,20 @@ def aggregate_player_seasons(seasons: list[int], *, league: str = "mens") -> pl.
     )
 
 
-def _design(X: np.ndarray) -> np.ndarray:
-    return np.hstack([np.ones((X.shape[0], 1)), np.asarray(X, float)])
+def _design(X: np.ndarray) -> np.ndarray[tuple[int, int], np.dtype[np.float64]]:
+    features = np.asarray(X, dtype=np.float64)
+    if features.ndim != 2:
+        raise ValueError(f"Expected a feature matrix, got shape {features.shape}")
+    design: np.ndarray[tuple[int, int], np.dtype[np.float64]] = np.hstack([np.ones((features.shape[0], 1)), features])
+    return design
+
+
+def _fit_vector(values: np.ndarray, size: int, name: str) -> np.ndarray[tuple[int], np.dtype[np.float64]]:
+    """Enforce one target per row and one coefficient per design column."""
+    vector: np.ndarray[tuple[int], np.dtype[np.float64]] = np.asarray(values, dtype=np.float64)
+    if vector.shape != (size,):
+        raise ValueError(f"Expected {name} with shape ({size},), got {vector.shape}")
+    return vector
 
 
 def ridge_fit(X: np.ndarray, y: np.ndarray, lam: float) -> np.ndarray:
@@ -482,7 +494,9 @@ def ridge_fit(X: np.ndarray, y: np.ndarray, lam: float) -> np.ndarray:
     Xd = _design(X)
     pen = lam * np.eye(Xd.shape[1])
     pen[0, 0] = 0.0
-    return np.asarray(np.linalg.solve(Xd.T @ Xd + pen, Xd.T @ np.asarray(y, float)))
+    yv = _fit_vector(y, Xd.shape[0], "y")
+    beta = np.linalg.solve(Xd.T @ Xd + pen, Xd.T @ yv)
+    return _fit_vector(beta, Xd.shape[1], "coefficients")
 
 
 def ridge_cv_lambda(X: np.ndarray, y: np.ndarray, groups: np.ndarray, lams: list[float]) -> float:
@@ -561,7 +575,7 @@ def logistic_fit(X: np.ndarray, y: np.ndarray, lam: float = 1.0) -> np.ndarray:
 
     Args:
         X: Feature matrix ``(n, d)``.
-        y: Binary outcomes (0/1).
+        y: Binary outcomes (0/1), shape ``(n,)``.
         lam: L2 penalty on the non-intercept coefficients.
 
     Returns:
@@ -573,7 +587,7 @@ def logistic_fit(X: np.ndarray, y: np.ndarray, lam: float = 1.0) -> np.ndarray:
             coef = logistic_fit(X, drafted, lam=1.0)
     """
     Xd = _design(X)
-    yv = np.asarray(y, float)
+    yv = _fit_vector(y, Xd.shape[0], "y")
 
     def nll(b: np.ndarray) -> float:
         z = Xd @ b
@@ -583,7 +597,7 @@ def logistic_fit(X: np.ndarray, y: np.ndarray, lam: float = 1.0) -> np.ndarray:
         return float(ll + lam * (b[1:] ** 2).sum())
 
     res = minimize(nll, np.zeros(Xd.shape[1]), method="L-BFGS-B")
-    return np.asarray(res.x)
+    return _fit_vector(res.x, Xd.shape[1], "coefficients")
 
 
 def _ari(a: np.ndarray, b: np.ndarray) -> float:

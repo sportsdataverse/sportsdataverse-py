@@ -15,6 +15,7 @@ import warnings
 import numpy as np
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
 from sportsdataverse.mlb.mlb_catcher_framing import mlb_catcher_framing
 from sportsdataverse.mlb.mlb_command_plus import mlb_command_plus
@@ -251,6 +252,38 @@ def test_fielding_oaa_postseason_scores_against_the_regular_season_fit(pitches: 
     own = own.sort("fielder_id", "position")
     assert own["opportunities"].to_list() == full["opportunities"].to_list()
     assert not np.allclose(own["oaa"].to_numpy(), full["oaa"].to_numpy())
+
+
+def test_fielding_oaa_missing_fit_position_uses_its_own_postseason_landing_spots(pitches: pl.DataFrame) -> None:
+    bip = pitches.filter(pl.col("type") == "X")
+    # Withhold only regular-season center field, leaving every other position in the fit.
+    partial = bip.filter(~((pl.col("game_type") == "R") & (pl.col("hit_location") == 8)))
+    with pytest.warns(UserWarning, match="position 8 has no regular-season fit rows"):
+        split = mlb_fielding_oaa(partial, season_type="postseason", by_direction=True)
+    with pytest.warns(UserWarning, match="no regular-season"):
+        own = mlb_fielding_oaa(_of(bip, POSTSEASON), season_type="postseason", by_direction=True)
+
+    center = split.filter(pl.col("position") == 8).sort("fielder_id", "direction")
+    assert center["opportunities"].sum() == 33
+    assert set(center["direction"]) == {"in", "back", "lateral"}
+    assert_frame_equal(
+        center,
+        own.filter(pl.col("position") == 8).sort("fielder_id", "direction"),
+        check_exact=False,
+        rel_tol=0.0,
+        abs_tol=1e-12,
+    )
+    assert center["oaa"].sum() == pytest.approx(0.0)
+
+
+def test_catcher_framing_shadow_limits_change_credit_but_keep_each_catchers_workload(pitches: pl.DataFrame) -> None:
+    full = mlb_catcher_framing(pitches).sort("catcher_id")
+    narrow = mlb_catcher_framing(pitches, shadow_lo=0.4, shadow_hi=0.6).sort("catcher_id")
+    workload = ["catcher_id", "abs_era", "takes"]
+    assert narrow.select(workload).equals(full.select(workload))
+    for column in ("framing_runs", "strikes_gained"):
+        assert not np.allclose(narrow[column].to_numpy(), full[column].to_numpy())
+        assert narrow[column].sum() == pytest.approx(0.0)
 
 
 def test_catcher_framing_takes_cover_only_the_season_type(pitches: pl.DataFrame) -> None:

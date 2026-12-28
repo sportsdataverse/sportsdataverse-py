@@ -660,6 +660,8 @@ def test_a_full_run_renders_parsed_and_docs_in_a_fresh_interpreter(monkeypatch):
         monkeypatch.setattr(generate, name, lambda _n=name: pytest.fail(f"{_n} ran in the stale process"))
     monkeypatch.setattr(generate.subprocess, "run", lambda cmd, **kw: calls.append(cmd[1:]))
     assert generate.main([]) == 0
+    assert calls[-1][:2] == ["-B", "-X"] and calls[-1][2].startswith("pycache_prefix=")
+    calls[-1] = calls[-1][3:]
     assert calls == [
         "build_live",
         "build_flat_live",
@@ -686,3 +688,30 @@ def test_check_compares_bytes_so_a_crlf_file_is_stale(tmp_path):
     f.write_bytes(b"x = 1\ny = 2\n")
     assert not generate._differs(f, "x = 1\ny = 2\n")
     assert generate._differs(tmp_path / "missing.py", "")
+
+
+def test_build_docs_after_wrapper_write_reads_from_fresh_process(monkeypatch, tmp_path):
+    import json
+
+    # A real generated module is written through the same path used by flat and parsed APIs.
+    wrapper = generate.LIVE / "cfb/on3.py"
+    monkeypatch.setattr(generate, "_ruff_format", lambda *paths: None)
+    generate._write_modules({tmp_path / wrapper.name: wrapper.read_text(encoding="utf-8")})
+    doc = generate.DOCS / "cfb/reference/on3/organizations.md"
+    monkeypatch.setattr(generate, "_render_docs_all", lambda: pytest.fail("reused the imported wrappers"))
+
+    def render(command, *, check):
+        assert check and "--docs" in command and "--written-docs" in command
+        assert any(arg.startswith("pycache_prefix=") for arg in command)
+        Path(command[-1]).write_text(json.dumps([str(doc)]), encoding="utf-8")
+
+    monkeypatch.setattr(generate.subprocess, "run", render)
+    assert generate.build_docs() == [doc]
+    assert generate.build_docs() == [doc]
+
+
+def test_request_example_transform_rejects_non_callable():
+    from tools.codegen.request_examples import _transform
+
+    with pytest.raises(ValueError, match="not callable"):
+        _transform("__name__")

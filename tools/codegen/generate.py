@@ -1109,6 +1109,15 @@ def _return_table(schema_name: str | None, league: str | None = None) -> str:
     return tbl(cols) if cols else ""
 
 
+def _doc_items(block: dict[str, object], key: str) -> list:
+    items = block.get(key)
+    if items is None:
+        return []
+    if not isinstance(items, list):
+        raise spec.SpecError(f"docstring.{key} must be a list")
+    return items
+
+
 def _choice_check(p: spec.Param, unset_ok: str) -> str:
     """The ``if ...: raise ValueError`` lines checking ``p``'s ``choices:`` before the request.
 
@@ -1164,14 +1173,11 @@ class _EndpointView:
             ep = dataclasses.replace(ep, example_args=ep.league_example_args[league.prefix])
         # So does a league-specific param description (spec.Endpoint.league_param_docs).
         if docs := ep.league_param_docs.get(league.prefix):
-            described = {
-                kind: [
-                    dataclasses.replace(p, description=docs.get(p.python_name, p.description))
-                    for p in getattr(ep, kind)
-                ]
-                for kind in ("query_params", "path_params")
-            }
-            ep = dataclasses.replace(ep, **described)
+
+            def describe(params: list[spec.Param]) -> list[spec.Param]:
+                return [dataclasses.replace(p, description=docs.get(p.python_name, p.description)) for p in params]
+
+            ep = dataclasses.replace(ep, query_params=describe(ep.query_params), path_params=describe(ep.path_params))
         # Raw (``return_parsed=False``) payload types: JSON-only unless the family's
         # getter is content-type aware (Torvik CSV data files -> ``Dict | str``).
         rt = list(raw_types or ["Dict"])
@@ -1628,7 +1634,7 @@ def _espn_endpoints(
         if renamed_from:  # say why two functions exist (R903-5)
             doc_extras = dict(ep.docstring or {})
             doc_extras["notes"] = [
-                *(doc_extras.get("notes") or []),
+                *_doc_items(doc_extras, "notes"),
                 f"``sportsdataverse.{league_module}.{renamed_from}`` is a different, hand-written "
                 f"function. This generated ESPN wrapper used that name inside ``{league.prefix}_espn_ext``; "
                 "importing it from there under the old name is deprecated.",
@@ -4004,11 +4010,11 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
         label = _FLAT_API_DOC.get(fa.module, fa.module.replace("_", " "))
         # The family's docstring ``notes`` (license, owner rulings, sanctions flags) head the page too,
         # not only every wrapper's docstring: the reference blocks have no Notes section.
-        notes = [" ".join(str(n).replace("``", "`").split()) for n in fa.docstring.get("notes") or []]
+        notes = [" ".join(str(n).replace("``", "`").split()) for n in _doc_items(fa.docstring, "notes")]
         # So do its family-level ``see_also`` links, once (and on each family page when the page is split): a
         # wrapper's block lists only links that are not the family's. A wrapper with its own ``docstring`` block
         # (``ep.docstring or api.docstring``) does not carry the family's links, hence "this API family".
-        shared = list(fa.docstring.get("see_also") or [])
+        shared = list(_doc_items(fa.docstring, "see_also"))
         see_also = _see_also_md((), shared, {})
         for v in endpoints:
             v.see_also_shared = shared
@@ -5744,7 +5750,24 @@ def _generated_docs_roots() -> set[str]:
     return set(_doc_leagues()) | {_DOCS_REFERENCE_DIR}
 
 
+def _fresh_stage(*args: str) -> None:
+    # Isolate timestamp-based bytecode even for same-size rewrites in the same second.
+    with tempfile.TemporaryDirectory() as cache:
+        subprocess.run(
+            [sys.executable, "-B", "-X", f"pycache_prefix={cache}", str(Path(__file__).resolve()), *args],
+            check=True,
+        )
+
+
 def build_docs() -> list[Path]:
+    """Render references from disk without reusing previously imported wrappers."""
+    with tempfile.TemporaryDirectory() as tmp:
+        manifest = Path(tmp) / "written.json"
+        _fresh_stage("--docs", "--written-docs", str(manifest))
+        return [Path(path) for path in json.loads(manifest.read_text(encoding="utf-8"))]
+
+
+def _write_docs_in_process() -> list[Path]:
     """Regenerate the per-league reference subtree into the live Docusaurus tree
     (docs/docs/). Full-clobbers each generated root (league dirs + reference/) and
     rewrites it from metadata; conceptual top-level pages are left untouched."""
@@ -5879,6 +5902,7 @@ def main(argv: list[str] | None = None) -> int:
         help="report user-facing functions that never reach the rendered docs (offline; report-only)",
     )
     ap.add_argument("--parsed-and-docs", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--written-docs", type=Path, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
     if args.parsed_and_docs:
         p, d = len(build_parsed_live()), len(build_docs())
@@ -5897,8 +5921,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.audit_releases:
         return audit_releases()
     if args.docs:
-        d = len(build_docs())
-        print(f"codegen --docs: wrote {d} doc files to {DOCS}")
+        written = _write_docs_in_process() if args.written_docs else build_docs()
+        if args.written_docs:
+            args.written_docs.write_text(json.dumps([str(path) for path in written]), encoding="utf-8")
+        else:
+            print(f"codegen --docs: wrote {len(written)} doc files to {DOCS}")
         return 0
     if args.check:
         rc = 0
@@ -5976,7 +6003,7 @@ def main(argv: list[str] | None = None) -> int:
     # process imported the package (and cached what it read) before the stages above rewrote it.
     # Rendering them here took a second run to converge (A-L10); a fresh interpreter reads what
     # was just written.
-    subprocess.run([sys.executable, str(Path(__file__).resolve()), "--parsed-and-docs"], check=True)
+    _fresh_stage("--parsed-and-docs")
     return 0
 
 

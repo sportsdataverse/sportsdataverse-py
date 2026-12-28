@@ -182,7 +182,7 @@ Collective groups key.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/collective-groups/{key}`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/collective-groups/1](https://api.on3.com/public/rdb/v1/collective-groups/1)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/collective-groups/221](https://api.on3.com/public/rdb/v1/collective-groups/221)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -207,5 +207,5 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_collective_groups_key-example}
 
 ```python
-on3_collective_groups_key(key=1)
+on3_collective_groups_key(key=221)
 ```
