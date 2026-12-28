@@ -935,6 +935,29 @@ def _standings_result(
     return st.sort(["sim", "conference", "conf_rank", "team"], nulls_last=True)
 
 
+def _conference_standings(
+    games: pl.DataFrame,
+    teams: pl.DataFrame,
+    depth: int,
+    rng: np.random.Generator | None,
+    season: int | None,
+    season_keyed: bool,
+    tiebreaker_data: dict[str, FrameLike] | None,
+) -> tuple[pl.DataFrame, list[str]]:
+    """Rank each conference and select champions under the same rules for each draw."""
+
+    def season_of(sim: int) -> int | None:
+        if season is not None:
+            return season
+        return sim if season_keyed else None
+
+    st, dg_conf = _standings_base(games, teams)
+    st = _with_tiebreaker_data(st, tiebreaker_data)
+    notes: list[str] = []
+    st = _add_conf_ranks(st, dg_conf, depth, rng, notes, "division" not in teams.columns, season_of)
+    return _add_conf_champ(st, games, teams, season_of), notes
+
+
 def cfb_standings(
     games: FrameLike,
     teams: FrameLike,
@@ -949,65 +972,46 @@ def cfb_standings(
 ) -> pl.DataFrame | Any:
     """Compute college football standings with conference ranks and champions.
 
-    Engine design adapted from nflseedR (MIT, Sebastian Carl & Lee Sharpe); see the module docstring for the
-    documented CFB simplifications, and its "Official per-conference tiebreakers (registry)" section for how
-    ``CONFERENCE_TIEBREAKERS`` overrides the generic cascade for the SEC, Big Ten, Big 12, ACC, MAC, American,
-    Conference USA, Mountain West, Sun Belt and (from 2026) Pac-12.
+    Adapted from nflseedR (MIT, Sebastian Carl & Lee Sharpe). The module documents CFB-specific
+    assumptions and the ``CONFERENCE_TIEBREAKERS`` rules that override the generic cascade.
 
     Args:
-        games: Game results with columns ``sim`` (or ``season``), ``week``, ``game_type`` (``REG`` |
-            ``CONF_CHAMP`` | ``POST``), ``home_team``, ``away_team``, ``result`` (home margin: home - away;
-            null = unplayed), optional ``neutral`` (0/1), and optional ``home_points``/``away_points``
-            (per-game scores — feeds the SEC capped-scoring-margin rung; :func:`cfb_games_from_schedule` emits
-            both). Either optional input absent -> that rung is skipped, not an error. Optional ``conf_game``
-            (bool; the schedule's flag, from :func:`cfb_games_from_schedule`): ``False`` keeps a
-            same-conference game out of conference play and its tiebreakers (overall record and Big 12
-            ``total_wins`` keep it).
-        teams: Team table with columns ``team`` and ``conference`` (null or ``"FBS Independents"`` marks an
-            independent), and an optional ``division`` column (``"FBS"``/``"FCS"`` or similar) that feeds the
-            Big 12 ``total_wins`` FCS cap and keeps non-FBS teams out of CFP seeding (see
-            :func:`cfb_playoff_seeds`); absent -> the cap degrades to uncapped win totals, noted in
-            ``tiebreak_notes``. Optional ``conf_division`` (in-conference division name: with two or more
-            divisions each division's best eligible team is champion and the champions take the top ranks (1-2
-            for two divisions); it also feeds the Sun Belt ``div_pct`` rung) and ``postseason_eligible``
-            (bool; an explicit ``False`` team is ranked behind every eligible one so it cannot hold a
-            championship-game berth, while its games still count).
-        tiebreaker_depth: One of ``"RANDOM"``, ``"PRE-SOV"``, ``"SOS"``, ``"POINTS"`` — the nflseedR depth
-            ladder. Steps beyond the chosen depth are skipped and remaining ties are broken by coin flip.
-            Gates ONLY the generic fallback cascade; registered official conference procedures (below) always
-            run in full.
-        playoff_seeds: If set, adds a ``seed`` column via :func:`cfb_playoff_seeds` with this field size (the
-            season's CFP selection rule, resolved like the tiebreaker epochs).
-        rankings: Optional committee-style rankings frame (``team``, ``rank``) forwarded to
-            :func:`cfb_playoff_seeds`.
+        games: One row per game with ``sim`` or ``season``, ``week``, ``game_type`` (``REG``,
+            ``CONF_CHAMP`` or ``POST``), ``home_team``, ``away_team`` and ``result`` (home margin,
+            null if unplayed). Optional columns include ``neutral`` (0/1), ``home_points`` and
+            ``away_points`` (both required for SEC capped scoring margin), and ``conf_game``.
+            A false ``conf_game`` excludes a same-conference matchup from conference records and
+            tiebreakers while preserving overall records and Big 12 ``total_wins``.
+        teams: ``team`` and ``conference`` (null or ``"FBS Independents"`` for independents).
+            Supply ``division`` (FBS/FCS) to cap Big 12 FCS wins and exclude non-FBS teams from
+            seeding. Without it, wins are uncapped and the notes explain why. When a conference
+            has multiple ``conf_division`` values, eligible division winners take the top ranks
+            and championship slots. This field also feeds the Sun Belt division percentage.
+            Teams with ``postseason_eligible=False`` rank behind eligible teams but their games count.
+        tiebreaker_depth: ``"RANDOM"``, ``"PRE-SOV"``, ``"SOS"`` or ``"POINTS"``. This controls how
+            far the generic cascade runs before a coin flip. Official conference rules run in full.
+        playoff_seeds: Optional field size for :func:`cfb_playoff_seeds`. Adds ``seed``.
+        rankings: Optional committee rankings (``team``, ``rank``) for CFP seeding.
         tiebreaker_data: Optional external inputs for the registry rungs, as a dict of frames:
             ``"analytics_ratings"`` (``team``, ``rating`` — the ``analytics_rating`` rung: Big Ten/Big
             12/ACC/MAC, and the American/CUSA/Mountain West/Sun Belt/Pac-12 metric composites),
             ``"cfp_rankings"`` (``team``, ``rank`` — the ``cfp_ranked_final_week`` clause of the
             American/CUSA/Sun Belt and the Pac-12 two-team ``cfp_ranking`` rung) and ``"apr"`` (``team``,
             ``apr`` — the CUSA ``apr`` rung). Missing -> the rung is skipped, noted.
-        season: Season whose rules apply (registry epochs and the CFP selection rule) to every sim. ``None``
-            (default): when ``games`` is keyed by ``season`` each id is its own season, otherwise (plain
-            ``sim`` ids) the current rules apply.
+        season: Override conference and CFP rules for every simulation. By default a ``season`` key
+            selects each year's rules, while a ``sim`` key selects current rules.
         return_as_pandas: Return a pandas DataFrame instead of polars.
-        rng: Optional numpy Generator used only for coin-flip tiebreaks (simulations pass their seeded
-            generator through here).
+        rng: Optional numpy generator for coin flips, shared with the simulator when supplied.
 
     Returns:
-        A polars (or pandas) DataFrame with one row per (sim, team):
-        overall record (``games``/``wins``/``losses``/``ties``/``win_pct``/
-        ``pd``), conference record (``conf_*``), ``sov``, ``sos``,
-        ``conf_rank`` (null for independents), ``conf_champ``, ``division`` (if
-        ``teams`` has it) and, with ``playoff_seeds``, ``seed``. The result also carries a
-        ``tiebreak_notes`` list of skipped-rung messages (see the module
-        docstring): ``result.tiebreak_notes`` for a polars frame,
-        ``result.attrs["tiebreak_notes"]`` for a pandas frame (pandas' own
-        metadata mechanism — avoids its "new attribute" warning).
+        One row per simulation and team with ``games``, ``wins``, ``losses``, ``ties``, ``win_pct``,
+        ``pd``, conference records (``conf_*``), ``sov``, ``sos``, ``conf_rank`` (null for independents),
+        ``conf_champ``, and optional ``division`` and ``seed``. Read skipped steps from
+        ``result.tiebreak_notes`` in polars or ``result.attrs["tiebreak_notes"]`` in pandas.
 
     Raises:
-        ValueError: If required columns are missing, ``tiebreaker_depth`` /
-            ``game_type`` values are invalid, or ``teams`` / ``rankings`` /
-            a ``tiebreaker_data`` frame has duplicate team rows.
+        ValueError: For missing columns, invalid tiebreaker depth or game type, or duplicate team
+            rows in ``teams``, ``rankings`` or any ``tiebreaker_data`` frame.
 
     Example:
         Quick start::
@@ -1024,10 +1028,6 @@ def cfb_standings(
             teams = pl.DataFrame({"team": ["A", "B"], "conference": ["X", "X"]})
             print(cfb_standings(games, teams))
 
-        With CFP seeds from committee rankings::
-
-            st = cfb_standings(games, teams, playoff_seeds=12, rankings=ranks_df)
-
         With an official-registry analytics rating input::
 
             ratings = pl.DataFrame({"team": ["A", "B"], "rating": [92.1, 88.4]})
@@ -1035,6 +1035,8 @@ def cfb_standings(
             print(st.tiebreak_notes)
 
     See Also:
+        * :func:`cfb_games_from_schedule` for the input columns.
+        * :func:`cfb_playoff_seeds` for committee rankings and field selection.
         * `nflseedR <https://nflseedr.com>`_ -- the engine this adapts.
         * `cfbfastR <https://cfbfastR.sportsdataverse.org>`_ -- CFB data in R.
     """
@@ -1042,22 +1044,9 @@ def cfb_standings(
         raise ValueError(f"`tiebreaker_depth` must be one of {sorted(TIEBREAKER_DEPTHS)}; got {tiebreaker_depth!r}")
     depth = TIEBREAKER_DEPTHS[tiebreaker_depth]
     season_keyed = "sim" not in list(games.columns) and "season" in list(games.columns)
-    g = _validate_games(games)
-    t = _validate_teams(teams)
-    st, dg_conf = _standings_base(g, t)
-    st = _with_tiebreaker_data(st, tiebreaker_data)
-    # whose rules apply: explicit season > season-keyed ids (each sim IS a season) > current
-    season_of: Callable[[int], int | None]
-    if season is not None:
-        season_of = lambda _sim: season  # noqa: E731
-    elif season_keyed:
-        season_of = lambda sim: sim  # noqa: E731
-    else:
-        season_of = lambda _sim: None  # noqa: E731
-    division_absent = "division" not in t.columns
-    notes: list[str] = []
-    st = _add_conf_ranks(st, dg_conf, depth, rng, notes, division_absent, season_of)
-    st = _add_conf_champ(st, g, t, season_of)
+    st, notes = _conference_standings(
+        _validate_games(games), _validate_teams(teams), depth, rng, season, season_keyed, tiebreaker_data
+    )
     st = _standings_result(st, playoff_seeds, rankings, season, season_keyed)
     if return_as_pandas:
         pdf = st.to_pandas(use_pyarrow_extension_array=True)
