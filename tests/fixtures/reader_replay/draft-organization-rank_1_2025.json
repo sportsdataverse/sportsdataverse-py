@@ -1,0 +1,252 @@
+{
+  "pagination": {
+    "count": 20,
+    "offset": 0,
+    "limit": 20,
+    "itemsPerPage": 20,
+    "currentPage": 1,
+    "pageCount": 1
+  },
+  "list": [
+    {
+      "organization": {
+        "key": 17954
+      },
+      "rank": 1,
+      "fiveStars": 3,
+      "fourStars": 9,
+      "threeStars": 0,
+      "total": 13,
+      "percentDrafted": 4.280155642023346,
+      "draftRate": 21.666666666666668
+    },
+    {
+      "organization": {
+        "key": 23628
+      },
+      "rank": 2,
+      "fiveStars": 2,
+      "fourStars": 7,
+      "threeStars": 3,
+      "total": 12,
+      "percentDrafted": 3.501945525291829,
+      "draftRate": 20.338983050847457
+    },
+    {
+      "organization": {
+        "key": 9533
+      },
+      "rank": 3,
+      "fiveStars": 5,
+      "fourStars": 5,
+      "threeStars": 4,
+      "total": 14,
+      "percentDrafted": 4.280155642023346,
+      "draftRate": 19.718309859154928
+    },
+    {
+      "organization": {
+        "key": 10273
+      },
+      "rank": 4,
+      "fiveStars": 1,
+      "fourStars": 4,
+      "threeStars": 3,
+      "total": 10,
+      "percentDrafted": 1.556420233463035,
+      "draftRate": 14.705882352941176
+    },
+    {
+      "organization": {
+        "key": 14458
+      },
+      "rank": 5,
+      "fiveStars": 0,
+      "fourStars": 4,
+      "threeStars": 3,
+      "total": 7,
+      "percentDrafted": 1.9455252918287937,
+      "draftRate": 13.20754716981132
+    },
+    {
+      "organization": {
+        "key": 14710
+      },
+      "rank": 6,
+      "fiveStars": 0,
+      "fourStars": 3,
+      "threeStars": 3,
+      "total": 6,
+      "percentDrafted": 1.556420233463035,
+      "draftRate": 12.244897959183673
+    },
+    {
+      "organization": {
+        "key": 15977
+      },
+      "rank": 7,
+      "fiveStars": 0,
+      "fourStars": 3,
+      "threeStars": 3,
+      "total": 7,
+      "percentDrafted": 1.1673151750972763,
+      "draftRate": 11.666666666666666
+    },
+    {
+      "organization": {
+        "key": 19488
+      },
+      "rank": 8,
+      "fiveStars": 1,
+      "fourStars": 2,
+      "threeStars": 4,
+      "total": 7,
+      "percentDrafted": 1.1673151750972763,
+      "draftRate": 10.76923076923077
+    },
+    {
+      "organization": {
+        "key": 9150
+      },
+      "rank": 9,
+      "fiveStars": 1,
+      "fourStars": 3,
+      "threeStars": 4,
+      "total": 8,
+      "percentDrafted": 0,
+      "draftRate": 10.256410256410257
+    },
+    {
+      "organization": {
+        "key": 1867
+      },
+      "rank": 10,
+      "fiveStars": 2,
+      "fourStars": 4,
+      "threeStars": 1,
+      "total": 7,
+      "percentDrafted": 2.7237354085603114,
+      "draftRate": 9.45945945945946
+    },
+    {
+      "organization": {
+        "key": 20439
+      },
+      "rank": 11,
+      "fiveStars": 0,
+      "fourStars": 1,
+      "threeStars": 3,
+      "total": 5,
+      "percentDrafted": 0.38910505836575876,
+      "draftRate": 9.433962264150944
+    },
+    {
+      "organization": {
+        "key": 8288
+      },
+      "rank": 12,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 3,
+      "total": 4,
+      "percentDrafted": 0.7782101167315175,
+      "draftRate": 8.88888888888889
+    },
+    {
+      "organization": {
+        "key": 15421
+      },
+      "rank": 13,
+      "fiveStars": 1,
+      "fourStars": 5,
+      "threeStars": 1,
+      "total": 7,
+      "percentDrafted": 1.9455252918287937,
+      "draftRate": 8.860759493670885
+    },
+    {
+      "organization": {
+        "key": 3376
+      },
+      "rank": 14,
+      "fiveStars": 0,
+      "fourStars": 1,
+      "threeStars": 2,
+      "total": 4,
+      "percentDrafted": 1.1673151750972763,
+      "draftRate": 8.333333333333334
+    },
+    {
+      "organization": {
+        "key": 16266
+      },
+      "rank": 15,
+      "fiveStars": 0,
+      "fourStars": 2,
+      "threeStars": 3,
+      "total": 5,
+      "percentDrafted": 1.1673151750972763,
+      "draftRate": 7.936507936507937
+    },
+    {
+      "organization": {
+        "key": 24635
+      },
+      "rank": 16,
+      "fiveStars": 0,
+      "fourStars": 4,
+      "threeStars": 0,
+      "total": 4,
+      "percentDrafted": 0.7782101167315175,
+      "draftRate": 7.8431372549019605
+    },
+    {
+      "organization": {
+        "key": 10179
+      },
+      "rank": 17,
+      "fiveStars": 0,
+      "fourStars": 2,
+      "threeStars": 2,
+      "total": 4,
+      "percentDrafted": 1.556420233463035,
+      "draftRate": 7.547169811320755
+    },
+    {
+      "organization": {
+        "key": 24078
+      },
+      "rank": 18,
+      "fiveStars": 0,
+      "fourStars": 2,
+      "threeStars": 2,
+      "total": 5,
+      "percentDrafted": 1.1673151750972763,
+      "draftRate": 7.462686567164179
+    },
+    {
+      "organization": {
+        "key": 24749
+      },
+      "rank": 19,
+      "fiveStars": 1,
+      "fourStars": 1,
+      "threeStars": 1,
+      "total": 4,
+      "percentDrafted": 0,
+      "draftRate": 7.017543859649122
+    },
+    {
+      "organization": {
+        "key": 23426
+      },
+      "rank": 20,
+      "fiveStars": 1,
+      "fourStars": 2,
+      "threeStars": 0,
+      "total": 3,
+      "percentDrafted": 1.1673151750972763,
+      "draftRate": 6.976744186046512
+    }
+  ]
+}

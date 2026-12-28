@@ -82,12 +82,12 @@ def test_a_source_that_fails_is_a_row_and_the_run_still_passes(
 ) -> None:
     good = {"team": (_box([(1, 10, 3)]), _box([(1, 10, 3)]), ["goals"])}
 
-    def load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int, list[dict]]:
+    def load(tags: list[str], folder: Path) -> box_report.SourceBatch:
         if tags == ["gone"]:
             raise FileNotFoundError("no season is in every release")
         if tags == ["panic"]:
             raise pl.exceptions.PanicException("index out of bounds")
-        return 2027, [], 2028, []
+        return box_report.SourceBatch(season=2027, newest=2028, frames=[], inputs=[])
 
     monkeypatch.setattr(box_report, "_load", load)
     monkeypatch.setattr(
@@ -132,8 +132,9 @@ def test_every_source_hands_its_files_to_its_function_in_the_order_of_its_tags(
 
     monkeypatch.setattr(box_report, "_gh", gh)
     for name, (tags, build) in box_report.SOURCES.items():
-        season, frames, newest, receipts = box_report._load(tags, tmp_path / name)
-        assert (season, [x["tag"] for x in receipts], newest) == (2026, tags, 2026)
+        batch = box_report._load(tags, tmp_path / name)
+        frames, receipts = batch.frames, batch.inputs
+        assert (batch.season, [x["tag"] for x in receipts], batch.newest) == (2026, tags, 2026)
         assert len(frames) == len(tags)
         for i, frame in enumerate(frames):
             assert frame.equals(pl.read_parquet(files[i]))
@@ -163,10 +164,10 @@ def test_a_stopped_run_keeps_what_was_done_and_says_what_was_not(
 ) -> None:
     good = {"team": (_box([(1, 10, 3)]), _box([(1, 10, 3)]), ["goals"])}
 
-    def load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int, list[dict]]:
+    def load(tags: list[str], folder: Path) -> box_report.SourceBatch:
         if tags == ["slow"]:
             raise KeyboardInterrupt
-        return 2027, [], 2027, []
+        return box_report.SourceBatch(season=2027, newest=2027, frames=[], inputs=[])
 
     monkeypatch.setattr(box_report, "_load", load)
     monkeypatch.setattr(box_report, "SOURCES", {"Good": (["good"], lambda: good), "Slow": (["slow"], lambda: good)})
@@ -297,3 +298,13 @@ def test_ambiguous_seasons_and_unverified_downloads_fail_closed(tmp_path, monkey
         (folder / name).write_bytes(payload)
         with pytest.raises(ValueError, match="incomplete"):
             box_report._checked_asset("nba", asset, tmp_path)
+
+
+def test_missing_asset_provenance_stops_before_download(tmp_path, monkeypatch):
+    def listing(*args):
+        assert args[1] == "view"
+        return json.dumps({"assets": [{"name": "team_box_2026.parquet", "size": 10}]})
+
+    monkeypatch.setattr(box_report, "_gh", listing)
+    with pytest.raises(ValueError, match="missing size or SHA-256"):
+        box_report._load(["team_box"], tmp_path)

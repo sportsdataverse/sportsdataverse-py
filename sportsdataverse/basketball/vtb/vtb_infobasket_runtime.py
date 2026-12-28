@@ -43,7 +43,7 @@ What the live host does (probed 2026-10-12):
 from __future__ import annotations
 
 import re
-from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Tuple
+from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -181,7 +181,7 @@ _TAG_ROUTES = frozenset(
 )
 
 
-def _route(url: str) -> Tuple[_Route, Dict[str, int]]:
+def _route(url: str) -> tuple[_Route, dict[str, int]]:
     """The route of ``url`` and its path id; ``ValueError`` for a path the family does not wrap."""
     path = urlsplit(url).path
     for route in _ROUTES:
@@ -196,7 +196,7 @@ def _same(got: Any, want: Any) -> bool:
     return type(got) is type(want) and got == want
 
 
-def _rows(value: Any) -> List[Mapping[str, Any]]:
+def _rows(value: Any) -> list[Mapping[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
@@ -251,7 +251,7 @@ def season_table(tag: str = DEFAULT_TAG, **kwargs: Any) -> Dict[int, int]:
             raise AssetFetchError(f"{_where(url)}: no season list")
         if not rows:
             raise NoDataError(f"{_where(url)}: tag {tag!r} has no seasons")
-        table: Dict[int, int] = {}
+        table: dict[int, int] = {}
         for r in _rows(rows):
             if not (isinstance(r.get("SeasonYear"), int) and isinstance(r.get("CompID"), int)):
                 raise AssetFetchError(f"{_where(url)}: a season row without integer SeasonYear and CompID")
@@ -284,17 +284,7 @@ def season_comp_id(season: Any, tag: str = DEFAULT_TAG, **kwargs: Any) -> int:
 # --- checks -------------------------------------------------------------------------------------------------------------
 
 
-def _check(
-    route: _Route,
-    ids: Mapping[str, int],
-    params: Mapping[str, Any],
-    comp: Optional[int],
-    season: Optional[int],
-    body: Any,
-) -> None:
-    """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial, non-final or out-of-scope one."""
-    where = f"org.infobasket.su{route.template}"
-    t = route.template
+def _check_shape(where: str, route: _Route, body: Any) -> None:
     if route.kind == "list":
         if not isinstance(body, list):
             raise AssetFetchError(f"{where}: expected a list, got {type(body).__name__}")
@@ -302,51 +292,33 @@ def _check(
             raise NoDataError(f"{where}: the host answered no rows")
     elif not isinstance(body, dict):
         raise AssetFetchError(f"{where}: expected an object, got {type(body).__name__}")
-    if t == "/Comp/GetCalendar/":
-        _all(
-            where,
-            body,
-            lambda r: _year(r.get("GameDate")) in (season - 1, season) if season else True,
-            "another season",
+
+
+def _check_online(where: str, game_id: int, body: Mapping[str, Any]) -> None:
+    online = body.get("Online")
+    if not (isinstance(online, dict) and _same(online.get("GameID"), game_id)):
+        raise AssetFetchError(f"{where}: asked for game {game_id}, the body is another game or a stub")
+    if not (_same(body.get("GameStatus"), 1) and _same(body.get("IsOnline"), False)):
+        raise AssetFetchError(
+            f"{where}: game {game_id} is not final (GameStatus {body.get('GameStatus')!r}, "
+            f"IsOnline {body.get('IsOnline')!r})"
         )
-    elif t == "/Comp/GetTeamStatsForPreview/{game_id}":
-        if len(body) != 2 or not _all_int(body, "TeamID"):
-            raise AssetFetchError(f"{where}: expected the two teams of game {ids['game_id']}")
-    elif t == "/Comp/GetTeamStats/{season}":
-        stats = body.get("Stats")
-        if not (isinstance(stats, list) and _same(body.get("Pages"), 1) and len(stats) == body.get("Count")):
-            raise AssetFetchError(f"{where}: partial page (Pages {body.get('Pages')!r}, Count {body.get('Count')!r})")
-        if not stats:
-            raise NoDataError(f"{where}: the season has no team totals")
-    elif t == "/Widget/GetOnline/{game_id}":
-        online = body.get("Online")
-        if not (isinstance(online, dict) and _same(online.get("GameID"), ids["game_id"])):
-            raise AssetFetchError(f"{where}: asked for game {ids['game_id']}, the body is another game or a stub")
-        if not (_same(body.get("GameStatus"), 1) and _same(body.get("IsOnline"), False)):
-            raise AssetFetchError(
-                f"{where}: game {ids['game_id']} is not final (GameStatus {body.get('GameStatus')!r}, "
-                f"IsOnline {body.get('IsOnline')!r})"
-            )
-        teams = _rows(body.get("GameTeams"))
-        if len(teams) != 2 or not _all_int(teams, "TeamID"):
-            raise AssetFetchError(f"{where}: game {ids['game_id']} has no two-team box score (a stub body)")
-        seen: Dict[int, Tuple[int, Mapping[str, Any]]] = {}
-        for side, entry in ((i, e) for i, team in enumerate(teams) for e in _rows(team.get("Players"))):
-            if who := int_or_none(entry.get("PersonID")):
-                first_side, first = seen.setdefault(who, (side, entry))
-                if side != first_side or not same_player(first, entry):
-                    raise AssetFetchError(
-                        f"{where}: game {ids['game_id']} lists person {who} twice, for both clubs or with entries "
-                        "that disagree on more than the shirt number and position"
-                    )
-    elif t == "/Widget/GamePage/{game_id}":
-        if not _same(body.get("GameID"), ids["game_id"]):
-            raise AssetFetchError(f"{where}: asked for game {ids['game_id']}, got {body.get('GameID')!r}")
-        if not _same(body.get("GameStatus"), 1):
-            raise AssetFetchError(
-                f"{where}: game {ids['game_id']} is not final (GameStatus {body.get('GameStatus')!r})"
-            )
-    elif t == "/Widget/CompIssue/{season}":
+    teams = _rows(body.get("GameTeams"))
+    if len(teams) != 2 or not _all_int(teams, "TeamID"):
+        raise AssetFetchError(f"{where}: game {game_id} has no two-team box score (a stub body)")
+    seen: dict[int, tuple[int, Mapping[str, Any]]] = {}
+    for side, entry in ((i, e) for i, team in enumerate(teams) for e in _rows(team.get("Players"))):
+        if who := int_or_none(entry.get("PersonID")):
+            first_side, first = seen.setdefault(who, (side, entry))
+            if side != first_side or not same_player(first, entry):
+                raise AssetFetchError(
+                    f"{where}: game {game_id} lists person {who} twice, for both clubs or with entries "
+                    "that disagree on more than the shirt number and position"
+                )
+
+
+def _check_competition(where: str, t: str, ids: Mapping[str, int], comp: Optional[int], body: Any) -> None:
+    if t == "/Widget/CompIssue/{season}":
         if not (
             _same(body.get("ParentCompID"), comp)
             and _all(
@@ -363,7 +335,12 @@ def _check(
         _all(where, body, lambda r: isinstance(r.get("GameID"), int), "a non-game row")
     elif t == "/Widget/PlayOff/{comp_id}":
         _all(where, body, lambda r: isinstance(r.get("Scores"), list), "a non-series row")
-    elif "{person_id}" in t:
+
+
+def _check_profile(
+    where: str, t: str, ids: Mapping[str, int], params: Mapping[str, Any], comp: Optional[int], body: Any
+) -> None:
+    if "{person_id}" in t:
         if not _same(body.get("PersonID"), ids["person_id"]):
             raise AssetFetchError(f"{where}: asked for person {ids['person_id']}, got {body.get('PersonID')!r}")
         if t == "/Widget/PlayerStats/{person_id}":
@@ -380,6 +357,53 @@ def _check(
     elif t == "/Widget/TeamGames/{team_id}":
         team = ids["team_id"]
         _all(where, body, lambda r: _same(r.get("TeamAid"), team) or _same(r.get("TeamBid"), team), "another team")
+
+
+def _check_team_totals(where: str, body: Mapping[str, Any]) -> None:
+    stats = body.get("Stats")
+    if not (isinstance(stats, list) and _same(body.get("Pages"), 1) and len(stats) == body.get("Count")):
+        raise AssetFetchError(f"{where}: partial page (Pages {body.get('Pages')!r}, Count {body.get('Count')!r})")
+    if not stats:
+        raise NoDataError(f"{where}: the season has no team totals")
+
+
+def _check(
+    route: _Route,
+    ids: Mapping[str, int],
+    params: Mapping[str, Any],
+    comp: Optional[int],
+    season: Optional[int],
+    body: Any,
+) -> None:
+    """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial, non-final or out-of-scope one."""
+    where = f"org.infobasket.su{route.template}"
+    t = route.template
+    _check_shape(where, route, body)
+    if t == "/Comp/GetCalendar/":
+        _all(
+            where,
+            body,
+            lambda r: _year(r.get("GameDate")) in (season - 1, season) if season else True,
+            "another season",
+        )
+    elif t == "/Comp/GetTeamStatsForPreview/{game_id}":
+        if len(body) != 2 or not _all_int(body, "TeamID"):
+            raise AssetFetchError(f"{where}: expected the two teams of game {ids['game_id']}")
+    elif t == "/Comp/GetTeamStats/{season}":
+        _check_team_totals(where, body)
+    elif t == "/Widget/GetOnline/{game_id}":
+        _check_online(where, ids["game_id"], body)
+    elif t == "/Widget/GamePage/{game_id}":
+        if not _same(body.get("GameID"), ids["game_id"]):
+            raise AssetFetchError(f"{where}: asked for game {ids['game_id']}, got {body.get('GameID')!r}")
+        if not _same(body.get("GameStatus"), 1):
+            raise AssetFetchError(
+                f"{where}: game {ids['game_id']} is not final (GameStatus {body.get('GameStatus')!r})"
+            )
+    elif "{person_id}" in t or "{team_id}" in t:
+        _check_profile(where, t, ids, params, comp, body)
+    else:
+        _check_competition(where, t, ids, comp, body)
 
 
 def _all_int(rows: Any, key: str) -> bool:
@@ -467,7 +491,7 @@ def _get(url: str, params: Optional[Mapping[str, Any]] = None, **kwargs: Any) ->
         body = _all_pages(wire_url, wire, body, **kwargs)
     body = _scrub(body, whole_body_is_coach=route.template == "/Widget/CoachPage/{person_id}")
     _check(route, ids, p, comp, season, body)
-    stamp: Dict[str, Any] = {**ids, "route": route.template}
+    stamp: dict[str, Any] = {**ids, "route": route.template}
     if season is not None:
         stamp.update(season=season, season_comp_id=comp)
     if "tag" in p:

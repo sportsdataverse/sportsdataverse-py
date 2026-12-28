@@ -186,7 +186,7 @@ repos:
         language: system
         files: ^(sportsdataverse/.*\.py|docs/docs/.*\.md|tools/codegen/.*)$
         require_serial: true
-        stages: [pre-push]
+        stages: [pre-commit, pre-push]
       - id: codegen-drift-prepush
         name: codegen drift and public return coverage (pre-push)
         # Use the real drift test so stale generated pages cannot hide missing tables.

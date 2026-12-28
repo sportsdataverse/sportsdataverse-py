@@ -54,6 +54,7 @@ from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
+
 from sportsdataverse._codegen_runtime import _as_pandas
 
 __all__ = [
@@ -291,8 +292,8 @@ OBSERVED_COUNTS: Dict[str, int] = {
 }
 
 
-def _actions() -> Dict[str, Tuple[str, str]]:
-    out: Dict[str, Tuple[str, str]] = {}
+def _actions() -> dict[str, tuple[str, str]]:
+    out: dict[str, tuple[str, str]] = {}
     for stems, tag, label in ((_SHOT_STYLES, "fg2", "2-point "), (_THREE_STYLES, "fg3", "3-point ")):
         for z, c, e in stems:
             for oz, oc, oe in _OUTCOMES:
@@ -474,7 +475,46 @@ _SEATS = re.compile(r"([\d,]+)\s*/\s*([\d,]+)")
 _PHASES = ("before-today", "is-today", "is-future")
 
 
-def _schedule_record(html: str, stage: str, season: str) -> Dict[str, Any]:
+def _schedule_time(row: _Node, month: str) -> tuple[str, str, str, bool]:
+    dt = _need(row.find("div", "match_row_datetime"), "datetime")
+    parts = [h.text() for h in dt.iter() if h.tag in ("h5", "h6") and h.text()]
+    star = dt.find("i", "czi-star-filled") is not None
+    if len(parts) != 3:
+        raise _NotParsed(f"layout drift: datetime block {parts}")
+    md, wd, tm = parts
+    mm = re.fullmatch(r"(\d\d)/(\d\d)", md)
+    wm = re.fullmatch(r"\((.)\)", wd)
+    if not (mm and wm and re.fullmatch(r"\d\d:\d\d", tm)):
+        raise _NotParsed(f"layout drift: datetime {md!r} {wd!r} {tm!r}")
+    if int(month[5:7]) != int(mm.group(1)):
+        raise _NotParsed(f"layout drift: month class {month} vs date {md}")
+    return f"{int(month[:4])}-{mm.group(1)}-{mm.group(2)}", wm.group(1), tm, star
+
+
+def _schedule_teams(row: _Node) -> list[tuple[str, str, str | None]]:
+    cols = [c for c in row.findall("div") if {"col-lg-3"} <= c.classes()]
+    if len(cols) != 2:
+        raise _NotParsed("layout drift: team columns")
+    teams = []
+    for col, label in zip(cols, ("客隊", "主隊")):
+        if label not in col.text():
+            raise _NotParsed(f"layout drift: team column lacks {label}")
+        zh = _need(col.find("span", "PC_only fs14"), "team name").text()
+        en = _need(col.find("span", "fs12 PC_only"), "team English name").text()
+        logo = _need(col.find("img"), "team logo").attrs.get("src")
+        teams.append((zh, en, logo))
+    return teams
+
+
+def _schedule_gid(row: _Node) -> int:
+    link = [a.attrs["href"] for a in row.findall("a") if re.fullmatch(r"/game/\d+", a.attrs.get("href", ""))]
+    track = re.search(r"trackGame\('(\d+)'", json.dumps([a.attrs.get("onclick") for a in row.findall("a")]))
+    if len(link) != 1 or not track or int(link[0][6:]) != int(track.group(1)):
+        raise _NotParsed(f"layout drift: game link {link} vs trackGame")
+    return int(link[0][6:])
+
+
+def _schedule_record(html: str, stage: str, season: str) -> dict[str, Any]:
     root = _dom(html.replace("<br />", " ").replace("<br>", " "))
     title = _need(root.find("title"), "title").text()
     m = _TITLE.match(title)
@@ -485,8 +525,8 @@ def _schedule_record(html: str, stage: str, season: str) -> Dict[str, Any]:
     rows = list(root.findall("div", "match_row justify-content-center"))
     if not rows:
         raise _NotParsed("zero games on the schedule page (a stage this season does not have)", empty=True)
-    games: List[Dict[str, Any]] = []
-    months: set = set()
+    games: list[dict[str, Any]] = []
+    months: set[str] = set()
     for row in rows:
         cls = row.classes()
         month = next((c[2:] for c in cls if re.fullmatch(r"d-\d{4}-\d{2}", c)), None)
@@ -498,29 +538,8 @@ def _schedule_record(html: str, stage: str, season: str) -> Dict[str, Any]:
         months.add(month)
         home_id = home_ids[0]
         away_id = next(i for i in ids if i != home_id)
-        dt = _need(row.find("div", "match_row_datetime"), "datetime")
-        parts = [h.text() for h in dt.iter() if h.tag in ("h5", "h6") and h.text()]
-        star = dt.find("i", "czi-star-filled") is not None
-        if len(parts) != 3:
-            raise _NotParsed(f"layout drift: datetime block {parts}")
-        md, wd, tm = parts
-        mm = re.fullmatch(r"(\d\d)/(\d\d)", md)
-        wm = re.fullmatch(r"\((.)\)", wd)
-        if not (mm and wm and re.fullmatch(r"\d\d:\d\d", tm)):
-            raise _NotParsed(f"layout drift: datetime {md!r} {wd!r} {tm!r}")
-        if int(month[5:7]) != int(mm.group(1)):
-            raise _NotParsed(f"layout drift: month class {month} vs date {md}")
-        cols = [c for c in row.findall("div") if {"col-lg-3"} <= c.classes()]
-        if len(cols) != 2:
-            raise _NotParsed("layout drift: team columns")
-        teams = []
-        for col, label in zip(cols, ("客隊", "主隊")):
-            if label not in col.text():
-                raise _NotParsed(f"layout drift: team column lacks {label}")
-            zh = _need(col.find("span", "PC_only fs14"), "team name").text()
-            en = _need(col.find("span", "fs12 PC_only"), "team English name").text()
-            logo = _need(col.find("img"), "team logo").attrs.get("src")
-            teams.append((zh, en, logo))
+        date, weekday, tm, star = _schedule_time(row, month)
+        teams = _schedule_teams(row)
         info = _need(row.find("div", "col-lg-4"), "score column")
         scores = [h.text() for h in info.findall("h6") if "PC_only" in h.classes() and "ff8bit" in h.classes()]
         if len(scores) != 2 or _int_text(scores[0]) is None or _int_text(scores[1]) is None:
@@ -528,15 +547,12 @@ def _schedule_record(html: str, stage: str, season: str) -> Dict[str, Any]:
         label = _need(info.find("h5", "fs14"), "game label").text()
         venue = _need(info.find("h5", "fs12 mb-0"), "venue").text()
         seats = _SEATS.search(info.text())
-        link = [a.attrs["href"] for a in row.findall("a") if re.fullmatch(r"/game/\d+", a.attrs.get("href", ""))]
-        track = re.search(r"trackGame\('(\d+)'", json.dumps([a.attrs.get("onclick") for a in row.findall("a")]))
-        if len(link) != 1 or not track or int(link[0][6:]) != int(track.group(1)):
-            raise _NotParsed(f"layout drift: game link {link} vs trackGame")
+        gid = _schedule_gid(row)
         games.append(
             {
-                "gid": int(link[0][6:]),
-                "date": f"{int(month[:4])}-{mm.group(1)}-{mm.group(2)}",
-                "weekday_zh": wm.group(1),
+                "gid": gid,
+                "date": date,
+                "weekday_zh": weekday,
                 "time": tm,
                 "starred": star,
                 "game_label": label,
@@ -579,7 +595,7 @@ _UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 _QUARTER_ID = re.compile(r"(q[1-4]|ot[1-9])_(away|home)")
 
 
-def _game_record(html: str, gid: int) -> Dict[str, Any]:
+def _game_uuid(html: str, gid: int) -> str | None:
     m = re.search(r'window\.gid\s*=\s*"(\d+)"', html)
     if not m:
         raise _NotParsed("layout drift: window.gid not found")
@@ -592,16 +608,11 @@ def _game_record(html: str, gid: int) -> Dict[str, Any]:
             raise _NotParsed("layout drift: the page's uuids disagree")
     if u[0] and not _UUID.fullmatch(u[0]):
         raise _NotParsed(f"uuid not a uuid: {u[0]!r}")
-    root = _dom(html)
-    head = _need(root.find("div", "card-header game_header"), "game header")
-    htext = head.text()
-    dm = re.search(r"(\d{4}-\d{2}-\d{2}) (\d\d:\d\d)", htext)
-    venue = next((a.text() for a in head.findall("a") if "google.com/maps" in a.attrs.get("href", "")), None)
-    label = next((s.text() for s in head.findall("span") if "fs16" in s.classes()), None)
-    if not (dm and venue and label):
-        raise _NotParsed("layout drift: game header date / venue / label")
-    badge = _need(root.find("span", "badge badge-secondary"), "status badge").text()
-    sides: Dict[str, Tuple[str, str, Any, int]] = {}
+    return u[0] or None
+
+
+def _game_sides(root: _Node) -> dict[str, tuple[str, str, Any, int]]:
+    sides: dict[str, tuple[str, str, Any, int]] = {}
     for side, zh in (("away", "客隊"), ("home", "主隊")):
         tag = next((s for s in root.findall("span", "fs10") if s.text() == zh), None)
         col = _need(tag, f"{zh} label").parent
@@ -622,7 +633,11 @@ def _game_record(html: str, gid: int) -> Dict[str, Any]:
         if _int_text(score) is None:
             raise _NotParsed(f"layout drift: {side} score {score!r}")
         sides[side] = (name, en, logo, int(score))
-    quarters: Dict[str, int] = {}
+    return sides
+
+
+def _game_quarters(root: _Node) -> dict[str, int]:
+    quarters: dict[str, int] = {}
     for td in root.findall("td"):
         i = td.attrs.get("id") or ""
         if _QUARTER_ID.fullmatch(i):
@@ -631,7 +646,11 @@ def _game_record(html: str, gid: int) -> Dict[str, Any]:
             quarters[i] = int(td.text())
     if not all(f"q{q}_{s}" in quarters for q in (1, 2, 3, 4) for s in ("away", "home")):
         raise _NotParsed("layout drift: quarter score cells")
-    officials: List[Dict[str, str]] = []
+    return quarters
+
+
+def _game_officials(root: _Node) -> list[dict[str, str]]:
+    officials: list[dict[str, str]] = []
     box = root.find("div", "container text-center fs12 text-light my-3")
     if box is not None:
         role = None
@@ -641,9 +660,26 @@ def _game_record(html: str, gid: int) -> Dict[str, Any]:
             elif isinstance(c, str) and c.strip() and role:
                 officials.append({"role_zh": role, "name_zh": c.strip()})
                 role = None
+    return officials
+
+
+def _game_record(html: str, gid: int) -> dict[str, Any]:
+    uuid = _game_uuid(html, gid)
+    root = _dom(html)
+    head = _need(root.find("div", "card-header game_header"), "game header")
+    htext = head.text()
+    dm = re.search(r"(\d{4}-\d{2}-\d{2}) (\d\d:\d\d)", htext)
+    venue = next((a.text() for a in head.findall("a") if "google.com/maps" in a.attrs.get("href", "")), None)
+    label = next((s.text() for s in head.findall("span") if "fs16" in s.classes()), None)
+    if not (dm and venue and label):
+        raise _NotParsed("layout drift: game header date / venue / label")
+    badge = _need(root.find("span", "badge badge-secondary"), "status badge").text()
+    sides = _game_sides(root)
+    quarters = _game_quarters(root)
+    officials = _game_officials(root)
     return {
         "gid": gid,
-        "uuid": u[0] or None,
+        "uuid": uuid,
         "status_zh": badge,
         "date": dm.group(1),
         "time": dm.group(2),
@@ -682,7 +718,7 @@ def _player(name: str, text: str) -> str:
     return name
 
 
-def _split_text(text: str, has_xy: bool) -> Tuple[Optional[str], Optional[str], str]:
+def _split_text(text: str, has_xy: bool) -> tuple[Optional[str], Optional[str], str]:
     """``'#35 辛巴 灌籃得分'`` -> ``('35', '辛巴', '灌籃得分')``; the action phrase is the longest known suffix."""
     t = text.strip()
     best = max((a for a in ACTIONS if t.endswith(a)), key=len, default=None)
@@ -704,7 +740,7 @@ def _split_text(text: str, has_xy: bool) -> Tuple[Optional[str], Optional[str], 
     return jersey, player, best
 
 
-def _video(raw: str) -> Tuple[Optional[Dict[str, Any]], bool]:
+def _video(raw: str) -> tuple[Optional[dict[str, Any]], bool]:
     if not raw:
         return None, False
     try:
@@ -725,6 +761,53 @@ def _video(raw: str) -> Tuple[Optional[Dict[str, Any]], bool]:
     )
 
 
+def _pbp_event(tr: _Node, cls: set, periods: list[str], seq: int) -> dict[str, Any]:
+    per = [c[:-3] for c in cls if _PERIOD.fullmatch(c)]
+    if len(per) != 1 or per[0] not in periods:
+        raise _NotParsed(f"layout drift: event row in period {per} (headers {periods})")
+    tds = tr.kids("td")
+    if len(tds) != 3:
+        raise _NotParsed("layout drift: event row cells")
+    side_td = [
+        (td, "away" if "bar_away" in td.classes() else "home")
+        for td in tds
+        if {"bar_away"} & td.classes() or {"bar_home"} & td.classes()
+    ]
+    if len(side_td) != 1:
+        raise _NotParsed("layout drift: event row has no single side cell")
+    td, side = side_td[0]
+    clock = _need(tr.find("span", "countdown"), "countdown").text()
+    if not re.fullmatch(r"\d\d:\d\d", clock):
+        raise _NotParsed(f"layout drift: clock {clock!r}")
+    sc = _SCORE.fullmatch(_need(tr.find("span", "match_score"), "match score").text())
+    txt = _need(td.find("b", "pbp_detail_text"), "event text")
+    act = _need(td.find("b", "pbp_detail_action"), "event points").text()
+    jersey, player, phrase = _split_text(txt.text(), bool(txt.attrs.get("data-x")))
+    video, starred = _video(td.attrs.get("data-tryspot", ""))
+    code = ACTIONS[phrase][0] if phrase else UNLABELLED[0]
+    ftm = _FT_PHRASE.fullmatch(phrase)
+    return {
+        "seq": seq,
+        "period": per[0],
+        "clock": clock,
+        "side": side,
+        "jersey": jersey,
+        "player_zh": player,
+        "action": code,
+        "action_zh": phrase,
+        "text_zh": txt.text(),
+        "ft_number": _FT_ORDINAL[ftm.group(2)] if ftm else None,
+        "ft_awarded": _FT_AWARDED.get(ftm.group(1)) if ftm and ftm.group(1) else None,
+        "points": _int_text(act.lstrip("+")) if act.startswith("+") and act != "+" else None,
+        "score_away": int(sc.group(1)) if sc else None,
+        "score_home": int(sc.group(2)) if sc else None,
+        "x": _flt_text(txt.attrs.get("data-x")),
+        "y": _flt_text(txt.attrs.get("data-y")),
+        "nice_play": bool(starred or any(c.startswith("nice_play") for c in cls)),
+        "video": video,
+    }
+
+
 def pbp_record(body: Any) -> Dict[str, Any]:
     """The play-by-play JSON body ``{error, data: '<table ...>'}`` -> ``{periods, final_score_*, events: [...]}``.
 
@@ -743,10 +826,9 @@ def pbp_record(body: Any) -> Dict[str, Any]:
         raise _NotParsed("play-by-play data is not an HTML string")
     root = _dom(html)
     table = _need(root.find("table", "pbplay"), "pbplay table")
-    events: List[Dict[str, Any]] = []
-    periods: List[str] = []
-    final: Optional[Tuple[int, int]] = None
-    seq = 0
+    events: list[dict[str, Any]] = []
+    periods: list[str] = []
+    final: Optional[tuple[int, int]] = None
     for tr in table.findall("tr"):
         cls = tr.classes()
         if "quater-tr" in cls:
@@ -761,53 +843,7 @@ def pbp_record(body: Any) -> Dict[str, Any]:
                     raise _NotParsed(f"layout drift: period row {label!r} {sorted(cls)}")
                 periods.append(label)
             continue
-        per = [c[:-3] for c in cls if _PERIOD.fullmatch(c)]
-        if len(per) != 1 or per[0] not in periods:
-            raise _NotParsed(f"layout drift: event row in period {per} (headers {periods})")
-        tds = tr.kids("td")
-        if len(tds) != 3:
-            raise _NotParsed("layout drift: event row cells")
-        side_td = [
-            (td, "away" if "bar_away" in td.classes() else "home")
-            for td in tds
-            if {"bar_away"} & td.classes() or {"bar_home"} & td.classes()
-        ]
-        if len(side_td) != 1:
-            raise _NotParsed("layout drift: event row has no single side cell")
-        td, side = side_td[0]
-        clock = _need(tr.find("span", "countdown"), "countdown").text()
-        if not re.fullmatch(r"\d\d:\d\d", clock):
-            raise _NotParsed(f"layout drift: clock {clock!r}")
-        sc = _SCORE.fullmatch(_need(tr.find("span", "match_score"), "match score").text())
-        txt = _need(td.find("b", "pbp_detail_text"), "event text")
-        act = _need(td.find("b", "pbp_detail_action"), "event points").text()
-        jersey, player, phrase = _split_text(txt.text(), bool(txt.attrs.get("data-x")))
-        video, starred = _video(td.attrs.get("data-tryspot", ""))
-        code = ACTIONS[phrase][0] if phrase else UNLABELLED[0]
-        ftm = _FT_PHRASE.fullmatch(phrase)
-        seq += 1
-        events.append(
-            {
-                "seq": seq,
-                "period": per[0],
-                "clock": clock,
-                "side": side,
-                "jersey": jersey,
-                "player_zh": player,
-                "action": code,
-                "action_zh": phrase,
-                "text_zh": txt.text(),
-                "ft_number": _FT_ORDINAL[ftm.group(2)] if ftm else None,
-                "ft_awarded": _FT_AWARDED.get(ftm.group(1)) if ftm and ftm.group(1) else None,
-                "points": _int_text(act.lstrip("+")) if act.startswith("+") and act != "+" else None,
-                "score_away": int(sc.group(1)) if sc else None,
-                "score_home": int(sc.group(2)) if sc else None,
-                "x": _flt_text(txt.attrs.get("data-x")),
-                "y": _flt_text(txt.attrs.get("data-y")),
-                "nice_play": bool(starred or any(c.startswith("nice_play") for c in cls)),
-                "video": video,
-            }
-        )
+        events.append(_pbp_event(tr, cls, periods, len(events) + 1))
     if not events or final is None or not periods:
         raise _NotParsed("play-by-play has no events, no period rows or no closing row (truncated or empty)")
     return {
@@ -859,7 +895,7 @@ _STANDINGS_TITLE = re.compile(r"^(\d{4}-\d{2}) 戰績")
 _LAST_N = re.compile(r"近(\d+)場")
 
 
-def _standings_record(html: str, season: str) -> Dict[str, Any]:
+def _standings_record(html: str, season: str) -> dict[str, Any]:
     root = _dom(html)
     m = _STANDINGS_TITLE.match(_need(root.find("title"), "title").text())
     if not m:
@@ -1007,7 +1043,35 @@ _SINGLE = frozenset({"games", "fg2_pct", "fg3_pct", "ft_pct"})
 _STAT_TITLE = re.compile(r"^(\d{4}-\d{2}) 球員數據")
 
 
-def _stat_player_record(html: str, season: str, stage_sn: int) -> Dict[str, Any]:
+def _stat_player_row(tr: _Node, board: bool) -> dict[str, Any]:
+    tds = tr.kids("td")
+    cell = tds[1] if board and len(tds) > 1 else _need(tr.find("th"), "player cell")
+    a = _need(cell.find("a"), "player link")
+    pid = re.fullmatch(r"/player/([A-Za-z0-9]+)", a.attrs.get("href", ""))
+    keys = _STAT_KEYS_BOARD if board else _STAT_KEYS
+    if not pid or len(tds) != len(keys):
+        raise _NotParsed("layout drift: stat-player row")
+    by_key = {k: td for k, td in zip(keys, tds, strict=True) if k}
+    rec: dict[str, Any] = {"name_zh": a.text(), "player_page_id": pid.group(1)}
+    for key in _STAT_KEYS:  # the record keeps the original column order on either layout
+        td = by_key[key]
+        if key in ("jersey", "team_zh"):
+            rec[key] = td.text()
+            continue
+        avg, tot = _data(td, "data-avg", key), _data(td, "data-total", key)
+        if key in _SINGLE:  # a count of games or a percentage: avg and total are the same cell
+            rec[key] = _int_text(avg) if key == "games" else _num_text(avg)
+            if avg != tot:
+                raise _NotParsed(f"layout drift: {key} avg {avg!r} != total {tot!r}")
+        else:
+            rec[key + "_avg"] = avg if key == "minutes" else _num_text(avg)
+            rec[key + "_total"] = (
+                tot if key == "minutes" else _int_text(tot) if re.fullmatch(r"\d+", tot or "") else _num_text(tot)
+            )
+    return rec
+
+
+def _stat_player_record(html: str, season: str, stage_sn: int) -> dict[str, Any]:
     root = _dom(html)
     m = _STAT_TITLE.match(_need(root.find("title"), "title").text())
     if not m:
@@ -1024,33 +1088,7 @@ def _stat_player_record(html: str, season: str, stage_sn: int) -> Dict[str, Any]
     if head not in (_STAT_HEADER, _STAT_HEADER_BOARD):
         raise _NotParsed(f"layout drift: stat-player header {head}")
     board = head == _STAT_HEADER_BOARD
-    players = []
-    for tr in _need(table.find("tbody"), "tbody").findall("tr"):
-        tds = tr.kids("td")
-        cell = tds[1] if board and len(tds) > 1 else _need(tr.find("th"), "player cell")
-        a = _need(cell.find("a"), "player link")
-        pid = re.fullmatch(r"/player/([A-Za-z0-9]+)", a.attrs.get("href", ""))
-        keys = _STAT_KEYS_BOARD if board else _STAT_KEYS
-        if not pid or len(tds) != len(keys):
-            raise _NotParsed("layout drift: stat-player row")
-        by_key = {k: td for k, td in zip(keys, tds, strict=True) if k}
-        rec: Dict[str, Any] = {"name_zh": a.text(), "player_page_id": pid.group(1)}
-        for key in _STAT_KEYS:  # the record keeps the original column order on either layout
-            td = by_key[key]
-            if key in ("jersey", "team_zh"):
-                rec[key] = td.text()
-                continue
-            avg, tot = _data(td, "data-avg", key), _data(td, "data-total", key)
-            if key in _SINGLE:  # a count of games or a percentage: avg and total are the same cell
-                rec[key] = _int_text(avg) if key == "games" else _num_text(avg)
-                if avg != tot:
-                    raise _NotParsed(f"layout drift: {key} avg {avg!r} != total {tot!r}")
-            else:
-                rec[key + "_avg"] = avg if key == "minutes" else _num_text(avg)
-                rec[key + "_total"] = (
-                    tot if key == "minutes" else _int_text(tot) if re.fullmatch(r"\d+", tot or "") else _num_text(tot)
-                )
-        players.append(rec)
+    players = [_stat_player_row(tr, board) for tr in _need(table.find("tbody"), "tbody").findall("tr")]
     if not players:
         raise _NotParsed("zero player rows", empty=True)
     ids = [p["player_page_id"] for p in players]
@@ -1083,7 +1121,7 @@ _BIO = {
 }
 
 
-def _season_rows(table: _Node, pid: str) -> List[Dict[str, Any]]:
+def _season_rows(table: _Node, pid: str) -> list[dict[str, Any]]:
     head = [th.text() for th in _need(table.find("thead"), "thead").findall("th")]
     if head != _PLAYER_HEAD:
         raise _NotParsed(f"layout drift: player table header {head}")
@@ -1099,7 +1137,7 @@ def _season_rows(table: _Node, pid: str) -> List[Dict[str, Any]]:
                 raise _NotParsed("layout drift: season link")
             _check("player page id", lm.group(1), pid)
         c = dict(zip(["season"] + _PLAYER_COLS, [t.text() for t in tds]))
-        row: Dict[str, Any] = {"season": c["season"], "games": _int_text(c["games"]), "minutes": c["minutes"]}
+        row: dict[str, Any] = {"season": c["season"], "games": _int_text(c["games"]), "minutes": c["minutes"]}
         for k in ("points", "reb", "ast", "stl", "blk", "tov", "pf"):
             row[k] = _num_text(c[k])
         for k in ("fg2", "fg3", "ft"):
@@ -1129,7 +1167,7 @@ _BIO_BOARD["綽號"] = "nickname"
 _PAGE_RID = re.compile(r'playerStatPage\s*=\s*\{"rid":"([A-Za-z0-9]+)"')
 
 
-def _career_rows_board(table: Optional[_Node], pid: str, attr: str) -> List[Dict[str, Any]]:
+def _career_rows_board(table: Optional[_Node], pid: str, attr: str) -> list[dict[str, Any]]:
     """One competition's season rows from a hero-page career table: ``attr`` is ``data-total`` or ``data-avg``."""
     if table is None:
         return []
@@ -1159,7 +1197,7 @@ def _career_rows_board(table: Optional[_Node], pid: str, attr: str) -> List[Dict
             for k, td in zip(_CAREER_KEYS_BOARD, tds, strict=True)
             if k and k != "season"
         }
-        row: Dict[str, Any] = {"season": season, "games": _int_text(c["games"]), "minutes": c["minutes"]}
+        row: dict[str, Any] = {"season": season, "games": _int_text(c["games"]), "minutes": c["minutes"]}
         for k in ("points", "reb", "ast", "stl", "blk", "tov", "pf"):
             row[k] = _num_text(c[k])
         for k in ("fg2", "fg3", "ft"):
@@ -1172,12 +1210,12 @@ def _career_rows_board(table: Optional[_Node], pid: str, attr: str) -> List[Dict
     return out
 
 
-def _player_record_board(root: _Node, html: str, pid: str) -> Dict[str, Any]:
+def _player_record_board(root: _Node, html: str, pid: str) -> dict[str, Any]:
     sec = _need(root.find("section", id="section_player"), "player section")
     track = re.search(r"trackPlayer\('(\d+)'", html)
     if not track:
         raise _NotParsed("layout drift: player member id")
-    bio: Dict[str, Optional[str]] = {}
+    bio: dict[str, Optional[str]] = {}
     for chip in [*sec.findall("div", "player-hero-chip"), *sec.findall("div", "player-hero-spec")]:
         k, v = chip.find("span", "k"), chip.find("span", "v")
         if k is None or v is None:
@@ -1231,28 +1269,8 @@ def _player_record_board(root: _Node, html: str, pid: str) -> Dict[str, Any]:
     }
 
 
-def _player_record(html: str, pid: str) -> Dict[str, Any]:
-    root = _dom(html)
-    if root.find("h1", "player-hero-name") is not None:  # the late-2026 hero layout
-        return _player_record_board(root, html, pid)
-    sec = _need(root.find("section", id="section_player"), "player section")
-    track = re.search(r"trackPlayer\('(\d+)'", html)
-    name = _need(sec.find("h1", "player_name_ch"), "player name")
-    en = _need(sec.find("h3", "player_name_en"), "player English name").text()
-    head = _need(sec.find("h5", "text-light mt-2 mb-5"), "team line").text()
-    tm = re.fullmatch(r"(.+?) (.+?) \| # (\S+) \| (\S+)", head)
-    if not (track and tm):
-        raise _NotParsed(f"layout drift: player header {head!r}")
-    bio: Dict[str, Optional[str]] = {}
-    for sp in _need(sec.find("p", "text-light opacity-9"), "bio").findall("span"):
-        k, _, v = sp.text().partition("：")
-        if k in _BIO:
-            bio[_BIO[k]] = v.strip() or None
-    if set(bio) != set(_BIO.values()):
-        raise _NotParsed(f"layout drift: bio fields {sorted(bio)}")
-    exp = sec.find("div", id="player_experience")
-    edu = [s.text() for s in exp.findall("span", "d-block")] if exp else []
-    sections: Dict[str, List[_Node]] = {"plg": [], "easl": []}  # the league's tables, then the EASL tables
+def _season_sections(root: _Node, html: str, pid: str) -> dict[str, list[_Node]]:
+    sections: dict[str, list[_Node]] = {"plg": [], "easl": []}  # the league's tables, then the EASL tables
     cur = None
     for n in root.iter():
         if n.tag == "tbody" and n.attrs.get("id") in ("match-tbody", "easl-match-tbody"):
@@ -1270,6 +1288,31 @@ def _player_record(html: str, pid: str) -> Dict[str, Any]:
         raise _NotParsed(f"out of scope: season links name {sorted(links)}, asked for {pid!r}")
     if len(sections["plg"]) != 2 or len(sections["easl"]) not in (0, 2):
         raise _NotParsed(f"layout drift: season tables {len(sections['plg'])} + {len(sections['easl'])}")
+    return sections
+
+
+def _player_record(html: str, pid: str) -> dict[str, Any]:
+    root = _dom(html)
+    if root.find("h1", "player-hero-name") is not None:  # the late-2026 hero layout
+        return _player_record_board(root, html, pid)
+    sec = _need(root.find("section", id="section_player"), "player section")
+    track = re.search(r"trackPlayer\('(\d+)'", html)
+    name = _need(sec.find("h1", "player_name_ch"), "player name")
+    en = _need(sec.find("h3", "player_name_en"), "player English name").text()
+    head = _need(sec.find("h5", "text-light mt-2 mb-5"), "team line").text()
+    tm = re.fullmatch(r"(.+?) (.+?) \| # (\S+) \| (\S+)", head)
+    if not (track and tm):
+        raise _NotParsed(f"layout drift: player header {head!r}")
+    bio: dict[str, Optional[str]] = {}
+    for sp in _need(sec.find("p", "text-light opacity-9"), "bio").findall("span"):
+        k, _, v = sp.text().partition("：")
+        if k in _BIO:
+            bio[_BIO[k]] = v.strip() or None
+    if set(bio) != set(_BIO.values()):
+        raise _NotParsed(f"layout drift: bio fields {sorted(bio)}")
+    exp = sec.find("div", id="player_experience")
+    edu = [s.text() for s in exp.findall("span", "d-block")] if exp else []
+    sections = _season_sections(root, html, pid)
     return {
         "player_page_id": pid,
         "member_id": int(track.group(1)),
@@ -1378,6 +1421,27 @@ def game_error(game: Dict[str, Any], gid: int) -> Optional[str]:
     return None
 
 
+def _box_scores_error(d: dict[str, Any], game: dict[str, Any]) -> str | None:
+    for side in ("home", "away"):
+        final = _score(d[f"score_{side}"])
+        if final is None or final != game[f"{side}_score"]:
+            return f"box {side} score {d[f'score_{side}']!r} != game page {game[f'{side}_score']}"
+        for q in (1, 2, 3, 4):
+            if _score(d[f"q{q}_{side}"]) != game["quarters"][f"q{q}_{side}"]:
+                return f"box q{q}_{side} {d[f'q{q}_{side}']!r} != game page {game['quarters'][f'q{q}_{side}']}"
+        for ot in ("ot1", "ot2"):
+            page, got = game["quarters"].get(f"{ot}_{side}"), d[f"{ot}_{side}"]
+            if (_score(got) or 0) != (page or 0) or (page is None and got not in ("-", 0, "0", None)):
+                return f"box {ot}_{side} {got!r} != game page {page!r}"
+        pts = sum(_score(p.get("points")) or 0 for p in d[side])
+        tot = _score((d.get(f"{side}_total") or {}).get("points"))
+        # The total row is the team's final. The player rows may fall a little short (gid 213: 80 of 82): points the
+        # site does not credit to a player. A body whose rows are blank (an unknown tab or id) sums to 0, far below.
+        if tot != final or not final - MAX_UNCREDITED <= pts <= final:
+            return f"box {side} player points {pts} / total row {tot} != final {final}"
+    return None
+
+
 def box_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
     """Whether ``body`` is the final box of the game whose page record is ``game``.
 
@@ -1401,24 +1465,7 @@ def box_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
         return f"box body lacks {sorted(missing)}"
     if not d["home"] or not d["away"]:
         return "box has no player rows (unknown or unplayed game id)"
-    for side in ("home", "away"):
-        final = _score(d[f"score_{side}"])
-        if final is None or final != game[f"{side}_score"]:
-            return f"box {side} score {d[f'score_{side}']!r} != game page {game[f'{side}_score']}"
-        for q in (1, 2, 3, 4):
-            if _score(d[f"q{q}_{side}"]) != game["quarters"][f"q{q}_{side}"]:
-                return f"box q{q}_{side} {d[f'q{q}_{side}']!r} != game page {game['quarters'][f'q{q}_{side}']}"
-        for ot in ("ot1", "ot2"):
-            page, got = game["quarters"].get(f"{ot}_{side}"), d[f"{ot}_{side}"]
-            if (_score(got) or 0) != (page or 0) or (page is None and got not in ("-", 0, "0", None)):
-                return f"box {ot}_{side} {got!r} != game page {page!r}"
-        pts = sum(_score(p.get("points")) or 0 for p in d[side])
-        tot = _score((d.get(f"{side}_total") or {}).get("points"))
-        # The total row is the team's final. The player rows may fall a little short (gid 213: 80 of 82): points the
-        # site does not credit to a player. A body whose rows are blank (an unknown tab or id) sums to 0, far below.
-        if tot != final or not final - MAX_UNCREDITED <= pts <= final:
-            return f"box {side} player points {pts} / total row {tot} != final {final}"
-    return None
+    return _box_scores_error(d, game)
 
 
 def expected_periods(game: Dict[str, Any]) -> List[str]:
@@ -1461,12 +1508,12 @@ def pbp_error(rec: Dict[str, Any], game: Dict[str, Any]) -> Optional[str]:
 Spec = Dict[str, pl.DataType]
 
 
-def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
     """
-    full: Dict[str, pl.DataType] = dict(spec)
+    full: dict[str, pl.DataType] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
@@ -1515,16 +1562,16 @@ def _seconds(v: Any) -> Optional[int]:
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
-def _obj(v: Any) -> Dict[str, Any]:
+def _obj(v: Any) -> dict[str, Any]:
     """``v`` when it is a dict, else an empty dict (so chained ``.get`` never meets ``None``)."""
     return v if isinstance(v, dict) else {}
 
 
-def _dicts(v: Any) -> List[Dict[str, Any]]:
+def _dicts(v: Any) -> list[dict[str, Any]]:
     return [r for r in v if isinstance(r, dict)] if isinstance(v, list) else []
 
 
-def _rec(raw: Any) -> Dict[str, Any]:
+def _rec(raw: Any) -> dict[str, Any]:
     return raw if isinstance(raw, dict) else {}
 
 
@@ -1848,12 +1895,12 @@ _BOX_PLAYER_SPEC: Spec = {
 }
 
 
-def _pair(v: Any) -> Tuple[Optional[int], Optional[int]]:
+def _pair(v: Any) -> tuple[Optional[int], Optional[int]]:
     m = _FG_PAIR.fullmatch(v) if isinstance(v, str) else None
     return (int(m.group(1)), int(m.group(2))) if m else (None, None)
 
 
-def _box_data(raw: Any) -> Dict[str, Any]:
+def _box_data(raw: Any) -> dict[str, Any]:
     d = _rec(raw).get("data")
     return d if isinstance(d, dict) else {}
 
@@ -2316,7 +2363,7 @@ def parse_pleague_stat_player(
     r = _rec(raw)
     rows = []
     for p in _dicts(r.get("players")):
-        row: Dict[str, Any] = {
+        row: dict[str, Any] = {
             "season": _i(r.get("season_sdv")),
             "season_slug": _s(r.get("season")),
             "stage_sn": _i(r.get("stage_sn")),
@@ -2469,7 +2516,7 @@ def parse_pleague_player_seasons(
         for t in _dicts(r.get(key)):
             slug = _s(t.get("season"))
             m = _SEASON_SLUG.fullmatch(slug or "")
-            row: Dict[str, Any] = {
+            row: dict[str, Any] = {
                 "player_page_id": pid,
                 "competition": comp,
                 "table": table,

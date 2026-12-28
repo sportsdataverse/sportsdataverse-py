@@ -81,6 +81,32 @@ def _told_types(types: Sequence[str], text: str) -> Sequence[str]:
     return listed
 
 
+def _kick_type_id(first: str, touchdown: bool, upper: str) -> str | None:
+    if first == "Kickoff":
+        return "32" if touchdown else "53"
+    if first in ("Punt", "BlockedPunt", "BlockedPuntReturn"):
+        if "BLOCKED" in upper:
+            return "37" if touchdown else "17"
+        return "34" if touchdown else "52"
+    if first in ("FieldGoal", "MissedFieldGoal", "BlockedFieldGoal", "BlockedFieldGoalReturn"):
+        if "BLOCKED" in upper:
+            return "38" if touchdown else "18"
+        return "59" if first == "FieldGoal" else "60"
+    return None
+
+
+def _fumble_type_id(first: str, touchdown: bool, sacked: bool, poss_changed: bool) -> str:
+    if sacked:
+        # ESPN types a strip sack 80 ("Sack Opp Fumble Recovery") only when the ball
+        # actually changed hands; a sack the offense recovered itself is a plain 9.
+        return "80" if (poss_changed or touchdown) else "9"
+    if touchdown:
+        if not poss_changed:
+            return "67" if first == "CompletePass" else "68"
+        return "39"
+    return "29" if poss_changed else "9"
+
+
 def _espn_type_id(types: Sequence[str], score_type: str | None, poss_changed: bool, text: str) -> str:
     """ESPN ``type.id`` for one CBS play, from its subplay types and its scoring type.
 
@@ -100,29 +126,14 @@ def _espn_type_id(types: Sequence[str], score_type: str | None, poss_changed: bo
         # subplay list does not always carry the Penalty row, so the "- No Play" clause the
         # GSIS text always writes is the test.
         return "8"
-    if first == "Kickoff":
-        return "32" if touchdown else "53"
-    if first in ("Punt", "BlockedPunt", "BlockedPuntReturn"):
-        if "BLOCKED" in upper:
-            return "37" if touchdown else "17"
-        return "34" if touchdown else "52"
-    if first in ("FieldGoal", "MissedFieldGoal", "BlockedFieldGoal", "BlockedFieldGoalReturn"):
-        if "BLOCKED" in upper:
-            return "38" if touchdown else "18"
-        return "59" if first == "FieldGoal" else "60"
+    kick_type = _kick_type_id(first, touchdown, upper)
+    if kick_type is not None:
+        return kick_type
     if _INTERCEPTION_SUBPLAYS.intersection(types):
         return "36" if touchdown else "26"
     sacked = first == "Sack" or bool(_SACKED_RE.search(text))
     if "FumbleReturn" in types:
-        if sacked:
-            # ESPN types a strip sack 80 ("Sack Opp Fumble Recovery") only when the ball
-            # actually changed hands; a sack the offense recovered itself is a plain 9.
-            return "80" if (poss_changed or touchdown) else "9"
-        if touchdown:
-            if not poss_changed:
-                return "67" if first == "CompletePass" else "68"
-            return "39"
-        return "29" if poss_changed else "9"
+        return _fumble_type_id(first, touchdown, sacked, poss_changed)
     if sacked:
         return "80" if touchdown else "7"
     if first == "IncompletePass":
