@@ -6644,6 +6644,50 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     ).drop("_declined", "_was")
 
 
+def _separate_folded_try(plays: pl.DataFrame) -> pl.DataFrame:
+    """Recognize a copy of a folded two-point try filed as first-and-goal.
+
+    A three-yard spot alone is not evidence. Require an explicit conversion
+    in the immediately preceding offensive touchdown and the ensuing kick.
+    The feed's scoreboard on the copy can lag the touchdown or double-count
+    the try, and the clocks can disagree (401636866).
+    """
+    if not {"start.down", "start.yardsToEndzone", "start.team.id"} <= set(plays.columns):
+        return plays
+    kind = pl.col("type.text")
+    period = pl.col("period.number")
+    text = pl.col("text")
+    previous = text.shift(1)
+    attempt = previous.str.extract(r"(?i)\(([^()]*\btwo[- ]point (?:run |pass |rush )?conversion[^()]*)\)\s*$", 1)
+    missed = attempt.str.contains(r"(?i)\b(?:failed|no good|unsuccessful)\b")
+    good = attempt.str.contains(r"(?i)\b(?:for two[- ]point conversion|conversion (?:good|successful))\s*$")
+    matched = (
+        kind.is_in(["Pass Reception", "Pass Completion", "Pass Incompletion", "Rush"])
+        & kind.shift(1).is_in(["Passing Touchdown", "Rushing Touchdown"])
+        & kind.shift(-1).is_in(kickoff_vec)
+        & (pl.col("start.team.id") == pl.col("start.team.id").shift(1))
+        & (pl.col("start.yardsToEndzone") == 3)
+        & (pl.col("start.down") == 1)
+        & (pl.col("scoringPlay") == False)
+        & (period == period.shift(1))
+        & (period == period.shift(-1))
+        & period.is_between(1, 4)
+        & (text.str.strip_chars().str.len_chars() > 0)
+        & ~text.str.contains(r"(?i)\b(?:penalty|no play|touchdown|intercepted)\b")
+        & (missed | good)
+    ).fill_null(False)
+    # The normal try path counts the attempt once, with no scrimmage down.
+    return plays.with_columns(
+        pl.when(matched & missed)
+        .then(pl.lit("Two-Point Conversion Missed"))
+        .when(matched & good)
+        .then(pl.lit("Two-Point Conversion Good"))
+        .otherwise(kind)
+        .alias("type.text"),
+        pl.when(matched).then(0).otherwise(pl.col("start.down")).alias("start.down"),
+    )
+
+
 def _resolve_try_types(plays: pl.DataFrame) -> pl.DataFrame:
     """Use optional scoring labels and the preceding touchdown to identify extra points and tries."""
     if "scoringType.displayName" in plays.columns:
@@ -9016,6 +9060,7 @@ class CFBPlayProcess:
             .pipe(_resolve_kickoff_penalties)
             .pipe(_return_spot_context)
             .pipe(_resolve_return_spots)
+            .pipe(_separate_folded_try)
             .pipe(_resolve_try_types)
             .pipe(_resolve_merged_touchdowns)
             .pipe(_apply_snap_rulings)
