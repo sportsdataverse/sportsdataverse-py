@@ -1,0 +1,348 @@
+{
+  "summary": {
+    "game_id": "401628504",
+    "home_team": "Ohio State Buckeyes",
+    "away_team": "Iowa Hawkeyes",
+    "home_score": "35",
+    "away_score": "7",
+    "last_period": "4",
+    "status": "STATUS_FINAL"
+  },
+  "espn": {
+    "header": {
+      "id": "401628504",
+      "competitions": [
+        {
+          "competitors": [
+            {
+              "team": {
+                "id": "194",
+                "displayName": "Ohio State Buckeyes"
+              },
+              "homeAway": "home",
+              "score": "35"
+            },
+            {
+              "team": {
+                "id": "2294",
+                "displayName": "Iowa Hawkeyes"
+              },
+              "homeAway": "away",
+              "score": "7"
+            }
+          ]
+        }
+      ]
+    },
+    "boxscore": {
+      "teams": [
+        {
+          "team": {
+            "id": "2294"
+          },
+          "homeAway": "away",
+          "statistics": [
+            {
+              "name": "netPassingYards",
+              "displayValue": "110"
+            },
+            {
+              "name": "completionAttempts",
+              "displayValue": "15/21"
+            },
+            {
+              "name": "rushingYards",
+              "displayValue": "116"
+            },
+            {
+              "name": "rushingAttempts",
+              "displayValue": "27"
+            }
+          ]
+        },
+        {
+          "team": {
+            "id": "194"
+          },
+          "homeAway": "home",
+          "statistics": [
+            {
+              "name": "netPassingYards",
+              "displayValue": "209"
+            },
+            {
+              "name": "completionAttempts",
+              "displayValue": "21/25"
+            },
+            {
+              "name": "rushingYards",
+              "displayValue": "203"
+            },
+            {
+              "name": "rushingAttempts",
+              "displayValue": "40"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "tables": {
+    "drives": [
+      {
+        "contest_id": "5336807",
+        "drive_number": 1,
+        "period": 1,
+        "team": "Iowa"
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 2,
+        "period": 1,
+        "team": "Ohio St."
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 3,
+        "period": 1,
+        "team": "Iowa"
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 4,
+        "period": 2,
+        "team": "Ohio St."
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 5,
+        "period": 2,
+        "team": "Iowa"
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 6,
+        "period": 2,
+        "team": "Ohio St."
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 7,
+        "period": 2,
+        "team": "Iowa"
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 8,
+        "period": 2,
+        "team": "Ohio St."
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 9,
+        "period": 2,
+        "team": "Iowa"
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 10,
+        "period": 2,
+        "team": "Ohio St."
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 11,
+        "period": 2,
+        "team": "Iowa"
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 12,
+        "period": 3,
+        "team": "Ohio St."
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 13,
+        "period": 3,
+        "team": "Iowa"
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 14,
+        "period": 3,
+        "team": "Ohio St."
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 15,
+        "period": 3,
+        "team": "Iowa"
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 16,
+        "period": 3,
+        "team": "Ohio St."
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 17,
+        "period": 3,
+        "team": "Iowa"
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 18,
+        "period": 4,
+        "team": "Ohio St."
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 19,
+        "period": 4,
+        "team": "Iowa"
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 20,
+        "period": 4,
+        "team": "Ohio St."
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 21,
+        "period": 4,
+        "team": "Iowa"
+      },
+      {
+        "contest_id": "5336807",
+        "drive_number": 22,
+        "period": 4,
+        "team": "Ohio St."
+      }
+    ],
+    "linescore": [
+      {
+        "contest_id": "5336807",
+        "team": "Iowa",
+        "home_away": "away",
+        "period": "1",
+        "points": 0,
+        "final": 7
+      },
+      {
+        "contest_id": "5336807",
+        "team": "Iowa",
+        "home_away": "away",
+        "period": "2",
+        "points": 0,
+        "final": 7
+      },
+      {
+        "contest_id": "5336807",
+        "team": "Iowa",
+        "home_away": "away",
+        "period": "3",
+        "points": 0,
+        "final": 7
+      },
+      {
+        "contest_id": "5336807",
+        "team": "Iowa",
+        "home_away": "away",
+        "period": "4",
+        "points": 7,
+        "final": 7
+      },
+      {
+        "contest_id": "5336807",
+        "team": "Ohio St.",
+        "home_away": "home",
+        "period": "1",
+        "points": 7,
+        "final": 35
+      },
+      {
+        "contest_id": "5336807",
+        "team": "Ohio St.",
+        "home_away": "home",
+        "period": "2",
+        "points": 0,
+        "final": 35
+      },
+      {
+        "contest_id": "5336807",
+        "team": "Ohio St.",
+        "home_away": "home",
+        "period": "3",
+        "points": 21,
+        "final": 35
+      },
+      {
+        "contest_id": "5336807",
+        "team": "Ohio St.",
+        "home_away": "home",
+        "period": "4",
+        "points": 7,
+        "final": 35
+      }
+    ],
+    "team_stats": [
+      {
+        "contest_id": "5336807",
+        "period": "total",
+        "stat": "Rush Attempts",
+        "home_team": "Ohio St.",
+        "away_team": "Iowa",
+        "home_value": "40",
+        "away_value": "27"
+      },
+      {
+        "contest_id": "5336807",
+        "period": "total",
+        "stat": "Rush Yds Gained",
+        "home_team": "Ohio St.",
+        "away_team": "Iowa",
+        "home_value": "212",
+        "away_value": "133"
+      },
+      {
+        "contest_id": "5336807",
+        "period": "total",
+        "stat": "Rush Yds Lost",
+        "home_team": "Ohio St.",
+        "away_team": "Iowa",
+        "home_value": "9",
+        "away_value": "17"
+      },
+      {
+        "contest_id": "5336807",
+        "period": "total",
+        "stat": "Pass Attempts",
+        "home_team": "Ohio St.",
+        "away_team": "Iowa",
+        "home_value": "25",
+        "away_value": "21"
+      },
+      {
+        "contest_id": "5336807",
+        "period": "total",
+        "stat": "Completions",
+        "home_team": "Ohio St.",
+        "away_team": "Iowa",
+        "home_value": "21",
+        "away_value": "15"
+      },
+      {
+        "contest_id": "5336807",
+        "period": "total",
+        "stat": "Pass Yards",
+        "home_team": "Ohio St.",
+        "away_team": "Iowa",
+        "home_value": "209",
+        "away_value": "110"
+      }
+    ]
+  }
+}
