@@ -147,7 +147,7 @@ def _offense_from_events(
     team about to have the ball once play resumes, so it must not drive the
     group's offense attribution any more than it may seed
     :func:`_build_possession_groups`'s ``current_offense`` (same rationale,
-    same real-fixture case — see that function's docstring/comment).
+    same real-fixture case — see :func:`_offense_seed`).
 
     A rebound that is a placeholder, or follows no missed shot or missed FT
     (``row["_offense_cue"]`` False, set by :func:`_build_possession_groups`),
@@ -541,6 +541,25 @@ def _count_as_possession(
 _OFFENSE_SEEDING_TYPES = frozenset(("missed_shot", "made_shot", "free_throw", "turnover"))
 
 
+def _starts_new_period(rows: list[dict], i: int) -> bool:
+    """Period markers are optional. A change still closes every pending possession."""
+    return i > 0 and (rows[i].get("period") or 0) != (rows[i - 1].get("period") or 0)
+
+
+def _offense_seed(row: dict, home_id: int, away_id: int) -> int:
+    """Only a shot attempt or turnover identifies the team with the ball.
+
+    Technical free throws stay in the group but can belong to the other team.
+    Using their shooter here can turn the next team's defensive rebound into
+    an offensive one, leaving the possession open.
+    """
+    event = row.get("event_type") or ""
+    if event not in _OFFENSE_SEEDING_TYPES or (event == "free_throw" and is_technical_ft_row(row)):
+        return 0
+    location = row.get("location")
+    return home_id if location == "h" else (away_id if location == "v" else 0)
+
+
 def _build_possession_groups(
     rows: list[dict],
     home_id: int,
@@ -569,7 +588,6 @@ def _build_possession_groups(
     current: list[dict] = []
     is_sc = False
     current_offense = 0
-    prev_period: int | None = None
     deferred = False  # the boundary waits one row (a rebound logged after its putback)
 
     def _flush() -> None:
@@ -584,49 +602,23 @@ def _build_possession_groups(
     ctx = build_event_context(rows)
 
     for i, row in enumerate(rows):
-        et = row.get("event_type") or ""
-        loc = row.get("location") or ""
-        period: int = row.get("period") or 0
-
-        # Period change → flush current possession
-        if prev_period is not None and period != prev_period:
+        if _starts_new_period(rows, i):
             _flush()
-        prev_period = period
+        if current_offense == 0:
+            current_offense = _offense_seed(row, home_id, away_id)
 
-        # Annotate rebound rows with the real-rebound placeholder-exclusion
-        # verdict once here, so both this scan's second-chance flagging and
-        # _event_detail's oreb/dreb attribution read the same computed value.
-        if et == "rebound":
+        # Record rebound eligibility for both this scan and _event_detail.
+        if row.get("event_type") == "rebound":
             row["_is_real_rebound"] = is_real_rebound(ctx, i)
             row["_offense_cue"] = rebound_can_set_offense(ctx, i)
+            if (
+                row["_is_real_rebound"]
+                and current_offense
+                and resolve_event_team(row, home_id, away_id) == current_offense
+            ):
+                is_sc = True
 
         current.append(row)
-
-        # Track offense team: only shot attempts and turnovers seed this —
-        # administrative events (``"other"``, ``"foul"``, ``"jump_ball"``,
-        # ``"replay"``) carry a location but do not identify the offensive team,
-        # so they must be excluded to avoid mis-classifying the subsequent
-        # rebound as offensive vs defensive. A TECHNICAL free throw is also
-        # excluded here even though it belongs to the ordinary ``"free_throw"``
-        # event category -- its shooter is whoever benefits from the opponent's
-        # technical foul, not the team about to have the ball once play resumes.
-        # Since techs are no longer isolated into their own group, seeding from
-        # one would mislabel the real shot/rebound that follows (verified
-        # against a real fixture case: a tech FT wrongly seeding the opposing
-        # team, causing the next team's own missed shot + defensive rebound to
-        # be attributed to the tech-FT shooter's team instead).
-        ev_team = home_id if loc == "h" else (away_id if loc == "v" else 0)
-        can_seed = et in _OFFENSE_SEEDING_TYPES and not (et == "free_throw" and is_technical_ft_row(row))
-        if current_offense == 0 and ev_team != 0 and can_seed:
-            current_offense = ev_team
-
-        # Second-chance flagging: a REAL offensive rebound extends the
-        # possession (the dispatcher itself never treats it as a boundary,
-        # since it only returns True for a rebound resolving to the DEFENSE).
-        if et == "rebound" and row.get("_is_real_rebound", True):
-            reb_team = resolve_event_team(row, home_id, away_id)
-            if current_offense != 0 and reb_team != 0 and reb_team == current_offense:
-                is_sc = True
 
         # A putback the pbp logs before its own offensive rebound (same team, same clock): the
         # rebound belongs to the possession the putback ends, so the boundary moves past it.

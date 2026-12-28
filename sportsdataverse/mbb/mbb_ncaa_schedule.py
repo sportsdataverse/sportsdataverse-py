@@ -184,6 +184,69 @@ def _dash_na(value: str | None) -> str | None:
     return None if value == "-" else value
 
 
+def _schedule_rows(table: Tag, data_rows: list[Tag]) -> list[dict[str, str | None]]:
+    """Read the schedule cells in page order, ignoring each game's detail row."""
+    header = [_cell(th) for th in table.find_all("th")]
+    idx = {name: header.index(name) for name in ("Date", "Opponent", "Result", "Attendance") if name in header}
+    # R :1538 -- the table ships doubled rows; keep the odd (1-based) ones.
+    data_rows = data_rows[::2]
+
+    def _at(cells: list[Tag], name: str) -> str | None:
+        i = idx.get(name)
+        if i is None or i >= len(cells):
+            return None
+        return _cell(cells[i])
+
+    rows: list[dict[str, str | None]] = []
+    for tr in data_rows:
+        cells = tr.find_all("td")
+        opponent = _at(cells, "Opponent")
+        if opponent is None:  # R :1539 -- drop is.na(Opponent) rows
+            continue
+        rows.append(
+            {
+                "date": _at(cells, "Date"),
+                "opponent": opponent,
+                "result": _at(cells, "Result"),
+                "attendance": _at(cells, "Attendance"),
+            }
+        )
+    return rows
+
+
+def _schedule_site(opp: str, team_set: set[str]) -> tuple[str | None, str | None, bool]:
+    """Keep the venue for the neutral flag, but strip it for the team lookup."""
+    with_detail = _EVENT_SUFFIX_RE.sub("", opp)
+    opp_clean = _VENUE_RE.sub("", with_detail)
+    pieces = _clean_pieces(_r_split_at(opp_clean), team_set)
+    pieces_detail = _clean_pieces(_r_split_at(with_detail), team_set)
+
+    # R :1594-1622 -- leading "@" => opponent is home; else opponent away.
+    opp_is_home = len(pieces) > 1 and pieces[0] == ""
+    home_team = pieces[1].strip() if opp_is_home else None
+    away_team = None if opp_is_home else pieces[0].strip()
+    is_neutral = len(pieces_detail) == 2 and pieces_detail[0] != ""
+    return home_team, away_team, is_neutral
+
+
+def _schedule_game(
+    row: dict[str, str | None], team_name: str | None, team_set: set[str]
+) -> dict[str, str | int | bool | None]:
+    home, away, neutral = _schedule_site(row["opponent"] or "", team_set)
+    selected, opponent, detail = _parse_result(row["result"])
+    attendance = (row["attendance"] or "").replace(",", "")
+    return {
+        "game_date": _dash_na(row["date"]),
+        "home": _dash_na(home if home is not None else team_name),
+        "home_score": _dash_na(opponent if home is not None else selected),
+        "away": _dash_na(away if away is not None else team_name),
+        "away_score": _dash_na(opponent if away is not None else selected),
+        "is_neutral": neutral,
+        "detail": _dash_na(detail),
+        "attendance": int(attendance) if attendance.isdigit() else None,
+    }
+
+
 def parse_ncaa_bb_team_schedule(html: str, team_id: int, *, league: str = "mbb") -> pl.DataFrame:
     """Parse a ``stats.ncaa.org/teams/{team_id}`` page into a schedule frame.
 
@@ -230,8 +293,6 @@ def parse_ncaa_bb_team_schedule(html: str, team_id: int, *, league: str = "mbb")
     if table is None:
         return pl.DataFrame(schema=_SCHEDULE_SCHEMA)
 
-    header = [_cell(th) for th in table.find_all("th")]
-    idx = {name: header.index(name) for name in ("Date", "Opponent", "Result", "Attendance") if name in header}
     data_rows = [tr for tr in table.find_all("tr") if tr.find("td") is not None]
     if data_rows and not any("underline_rows" in (tr.get("class") or []) for tr in data_rows):
         warnings.warn(
@@ -242,93 +303,23 @@ def parse_ncaa_bb_team_schedule(html: str, team_id: int, *, league: str = "mbb")
             stacklevel=2,
         )
         return pl.DataFrame(schema=_SCHEDULE_SCHEMA)
-    # R :1538 -- the table ships doubled rows; keep the odd (1-based) ones.
-    data_rows = data_rows[::2]
-
-    def _at(cells: list[Tag], name: str) -> str | None:
-        i = idx.get(name)
-        if i is None or i >= len(cells):
-            return None
-        return _cell(cells[i])
-
-    rows: list[dict[str, str | None]] = []
-    for tr in data_rows:
-        cells = tr.find_all("td")
-        opponent = _at(cells, "Opponent")
-        if opponent is None:  # R :1539 -- drop is.na(Opponent) rows
-            continue
-        rows.append(
-            {
-                "date": _at(cells, "Date"),
-                "opponent": opponent,
-                "result": _at(cells, "Result"),
-                "attendance": _at(cells, "Attendance"),
-            }
-        )
-
+    rows = _schedule_rows(table, data_rows)
     crosswalk = _ncaa_bb_team_ids(league)
     team_set = set(crosswalk.get_column("team").to_list())
     self_names = crosswalk.filter(pl.col("id") == int(team_id)).get_column("team")
     team_name: str | None = self_names[0] if len(self_names) > 0 else None
 
-    game_ids = _CONTEST_ID_RE.findall(html)
-
-    dates: list[str | None] = []
-    homes: list[str | None] = []
-    home_scores: list[str | None] = []
-    aways: list[str | None] = []
-    away_scores: list[str | None] = []
-    neutrals: list[bool] = []
-    details: list[str | None] = []
-    attendances: list[int | None] = []
-
-    for row in rows:
-        opp = row["opponent"] or ""
-        with_detail = _EVENT_SUFFIX_RE.sub("", opp)
-        opp_clean = _VENUE_RE.sub("", with_detail)
-        pieces = _clean_pieces(_r_split_at(opp_clean), team_set)
-        pieces_detail = _clean_pieces(_r_split_at(with_detail), team_set)
-
-        # R :1594-1622 -- leading "@" => opponent is home; else opponent away.
-        opp_is_home = len(pieces) > 1 and pieces[0] == ""
-        home_team = pieces[1].strip() if opp_is_home else None
-        away_team = None if opp_is_home else pieces[0].strip()
-        is_neutral = len(pieces_detail) == 2 and pieces_detail[0] != ""
-
-        selected, opponent_score, detail = _parse_result(row["result"])
-
-        dates.append(_dash_na(row["date"]))
-        homes.append(_dash_na(home_team if home_team is not None else team_name))
-        home_scores.append(_dash_na(opponent_score if home_team is not None else selected))
-        aways.append(_dash_na(away_team if away_team is not None else team_name))
-        away_scores.append(_dash_na(opponent_score if away_team is not None else selected))
-        neutrals.append(is_neutral)
-        details.append(_dash_na(detail))
-        att = (row["attendance"] or "").replace(",", "")
-        attendances.append(int(att) if att.isdigit() else None)
-
-    # R :1647-1650 -- positional id fill over non-Ppd/non-Canceled rows.
-    # ponytail: zip truncates when the page has more links than eligible rows
-    # (R would error); never observed on real pages.
-    game_id_col: list[str | None] = [None] * len(rows)
-    eligible = [i for i, d in enumerate(details) if d is None or d not in ("Ppd", "Canceled")]
-    for pos, gid in zip(eligible, game_ids):
-        game_id_col[pos] = gid
+    # Contest links are positional. Unplayed games can lack links, and
+    # postponed or canceled games must not consume the next game's ID.
+    game_ids = iter(_CONTEST_ID_RE.findall(html))
+    games = [_schedule_game(row, team_name, team_set) for row in rows]
+    for game in games:
+        gid = None if game["detail"] in ("Ppd", "Canceled") else next(game_ids, None)
+        game["box_id"] = game["game_id"] = gid
 
     return (
         pl.DataFrame(
-            {
-                "game_date": dates,
-                "home": homes,
-                "home_score": home_scores,
-                "away": aways,
-                "away_score": away_scores,
-                "box_id": game_id_col,
-                "game_id": game_id_col,
-                "is_neutral": neutrals,
-                "detail": details,
-                "attendance": attendances,
-            },
+            games,
             schema={**_SCHEDULE_SCHEMA, "home_score": pl.Utf8, "away_score": pl.Utf8},
         )
         .with_columns(
