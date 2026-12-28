@@ -1579,6 +1579,128 @@
           "endpoint": "bart_wbb.ratings"
         }
       ]
+    },
+    {
+      "provider": "del_esports",
+      "date": "2026-10-12",
+      "date_kind": "captured",
+      "source": "tests/fixtures/del_esports/README.md",
+      "season": 2026,
+      "transformation": "Full response",
+      "captures": [
+        {
+          "event": "matches__match_id__period-events.json",
+          "file": "tests/fixtures/del_esports/full/matches__match_id__period-events.json",
+          "sha256": "2d433fbeceaf3a1ecf0b9a8c9e86de5bd3dc078643552a687b027ee0a40b98b0",
+          "endpoint": "del_esports.pbp"
+        }
+      ]
+    },
+    {
+      "provider": "eihl_esports",
+      "date": "2026-10-12",
+      "date_kind": "captured",
+      "source": "tests/fixtures/eihl_esports/README.md",
+      "season": 2026,
+      "transformation": "Provider arrays trimmed to three entries per level as documented",
+      "captures": [
+        {
+          "event": "matches__match_id__period-events.json",
+          "file": "tests/fixtures/eihl_esports/matches__match_id__period-events.json",
+          "sha256": "64e2d7d8d08206695bf8a0ac80cea2dc35f805c1dabbd13fd1dc2872da171df1",
+          "endpoint": "eihl_esports.pbp"
+        }
+      ]
+    },
+    {
+      "provider": "icehl_esports",
+      "date": "2026-10-12",
+      "date_kind": "captured",
+      "source": "tests/fixtures/icehl_esports/README.md",
+      "season": 2026,
+      "transformation": "Provider arrays trimmed to three entries per level as documented",
+      "captures": [
+        {
+          "event": "matches__match_id__period-events.json",
+          "file": "tests/fixtures/icehl_esports/matches__match_id__period-events.json",
+          "sha256": "ac66fabe588203f20c5045f25d52d7fbf109f85fe9753dd2ba72fa275709fab2",
+          "endpoint": "icehl_esports.pbp"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Verbatim filter dictionaries. Conferences and teams for 2025, positions for football.",
+      "captures": [
+        {
+          "event": "filters_teams.json",
+          "file": "tests/fixtures/reader_replay/filters_teams.json",
+          "sha256": "07b63f15ef31c7985b5caa42249780108c417207e33610b18df7a07fcc7272fe",
+          "endpoint": "on3.filters_teams"
+        },
+        {
+          "event": "filters_years.json",
+          "file": "tests/fixtures/reader_replay/filters_years.json",
+          "sha256": "3710b74b17a6bf3f3cc151f7260f3f078e0a29347be7c27148f26ffba6e77d45",
+          "endpoint": "on3.filters_years"
+        },
+        {
+          "event": "filters_positions.json",
+          "file": "tests/fixtures/reader_replay/filters_positions.json",
+          "sha256": "978b84076771a3598075a555f9e77882bd44b8d0f992e85340e0f98c3c88717c",
+          "endpoint": "on3.filters_positions"
+        },
+        {
+          "event": "filters_sports.json",
+          "file": "tests/fixtures/reader_replay/filters_sports.json",
+          "sha256": "7cf7ccfd70003ab5e2167598236a010213f5ab0ece28be8ab9c09ef1ddbfb9b1",
+          "endpoint": "on3.filters_sports"
+        },
+        {
+          "event": "filters_conferences.json",
+          "file": "tests/fixtures/reader_replay/filters_conferences.json",
+          "sha256": "378acbd11b844af1590452f39653a559af126dbc2f4b3ddd6658be189d0f4fff",
+          "endpoint": "on3.filters_conferences"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "Organization 1867 through 2025. Player groups projected to pick, player, school, year, sport and rating keys. Aggregates verbatim.",
+      "captures": [
+        {
+          "event": "org_1867_draft-class-by-year_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_draft-class-by-year_2025.json",
+          "sha256": "4fb3b9e46f1a70f4a82a6389e1068bb55117cbefd0dc550d4db47d2e86152eff",
+          "endpoint": "on3.organizations_draft_class_by_year"
+        },
+        {
+          "event": "org_1867_draft-count-by-year_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_draft-count-by-year_2025.json",
+          "sha256": "67ee5a10b2d13d999d23b44f96eb317464146abf99f7dc37d2db268a954d42c6",
+          "endpoint": "on3.organizations_draft_count_by_year"
+        },
+        {
+          "event": "org_1867_draft-count-by-stars_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_draft-count-by-stars_2025.json",
+          "sha256": "1a727f0528a1fcfd4afde1e46715afab4a320a0b1d71894b135f23a3ab35734d",
+          "endpoint": "on3.organizations_draft_count_by_stars"
+        },
+        {
+          "event": "org_1867_drafted-players_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_drafted-players_2025.json",
+          "sha256": "7ffabddcd4f5356558ef6c4af0dd0d2c4024a2c3acbbd587ac35d86c99ece4df",
+          "endpoint": "on3.organizations_drafted_players"
+        }
+      ]
     }
   ]
 }

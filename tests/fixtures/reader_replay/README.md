@@ -19,7 +19,7 @@ The registry in `tools/_feed_replay.py` pairs each file with one endpoint. The i
 ## On3
 
 Public GET requests to `https://api.on3.com/public/rdb/v1/` on 2026-12-28 UTC. No query
-parameters. File names replace each slash in the following paths with an underscore.
+parameters for the first six routes below. File names replace each slash in the following paths with an underscore.
 
 | Path | Preserved data |
 | --- | --- |
@@ -34,7 +34,22 @@ For both commits responses keep every group, including empty ones, in provider o
 Keep each selected player's `key`, `recruitmentKey` and `commitStatus` fields `type`,
 `date`, `recruitmentYear` and `recruitmentKey`. Leave the original group counts and
 pagination in place. The nested player lists are serialized by the parser, so the trimmed
-rows test record identity and status dates, not full rosters. Other responses are verbatim.
+rows test record identity and status dates, not full rosters. The other four responses are verbatim.
+
+Additional public responses from 2026-12-28 UTC under the same base path follow.
+Files named `filters_*.json` contain the complete bodies for `filters/sports` and
+`filters/years` (no parameters), `filters/positions?sportKey=1`, and
+`filters/{conferences,teams}?sportKey=1&year=2025`. Two team records lack
+site metadata. Two position labels match despite different IDs.
+
+Files named `org_1867_*_2025.json` use `organizations/1867/{route}?year=2025&sportKey=1`.
+For `draft-class-by-year`, `draft-count-by-year` and `drafted-players`, append
+`&page=1&pageSize=25`. Both aggregate responses report a single complete page.
+The class table omits 2008, the only year with zero picks in the count table.
+`draft-count-by-stars` spans classes and accounts for 133 rated picks among 176 picks.
+The aggregate responses are verbatim. The seven 2025 players retain group and order,
+pick and player keys, year, round, overall pick, round pick, sport key, college key
+and consensus stars. Keep the recorded sport key 0 even though the query uses 1.
 
 ## NWSL
 
@@ -59,7 +74,21 @@ The game includes team and venue IDs. It does **not** supply event, entrant or v
 responses. Keep those routes uncovered. The app-only 401 and unknown-game 404 warning
 in `../cbs_napi/` are negative tests only.
 
+On 2026-12-28 UTC, `game/{boxscore,lineup,outcomes}/50027666` each returned
+HTTP 401. The lineup and outcomes bodies match `../cbs_napi/auth_401.json`.
+The box score has a different app allowlist, saved in `../cbs_napi/boxscore_auth_401.json`.
+The completed game records team IDs and the 24–23 score but carries no roster.
+
 ## Other committed captures
+
+The hockey period-event routes use [DEL](../del_esports/README.md) game 4444
+(full), [ICEHL](../icehl_esports/README.md) game 8161 and [EIHL](../eihl_esports/README.md)
+game 4440 (both trimmed as documented). Order and timing assertions apply to retained
+events only. All three captures have empty overtime and shootout arrays.
+
+GET `https://api-web.nhle.com/v1/smartlinks` with no parameters on 2026-12-28 UTC
+returned HTTP 200 and `[]` (saved with a trailing newline in `smartlinks_empty.json`).
+Keep the positive field comparison open until a populated response is available.
 
 The [SHL](../shl/README.md), [HockeyAllsvenskan](../ha/README.md) and
 [Torvik](../torvik/README.md) notes give capture dates and request parameters.

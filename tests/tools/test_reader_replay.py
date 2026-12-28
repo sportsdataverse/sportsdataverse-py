@@ -17,6 +17,11 @@ from polars.testing import assert_frame_equal
 from sportsdataverse import wbb
 from sportsdataverse.cfb import on3
 from sportsdataverse.errors import AssetFetchError
+from sportsdataverse.hockey.del_ import del_esports
+from sportsdataverse.hockey.eihl import eihl_esports
+from sportsdataverse.hockey.esports_parsers import parse_esports_pbp
+from sportsdataverse.hockey.icehl import icehl_esports
+from sportsdataverse.nhl import nhl_api_web
 from sportsdataverse.hockey.ha import ha_parsers
 from sportsdataverse.hockey.shl import shl_parsers
 from sportsdataverse.providers.cbs import cbs_napi
@@ -34,20 +39,26 @@ def _load(filename):
     return json.loads((FIX / filename).read_bytes())
 
 
-def _replay(reader, payload, url, *args, null_columns=()):
+def _replay(reader, payload, url, *args, null_columns=(), boolean_nulls=(), query=None, **kwargs):
     """Verify the exact route and equivalent public returns, including nulls and row order."""
     frames = []
     for pandas in (False, True):
         with patch(f"{reader.__module__}._get", return_value=payload) as get:
-            result = reader(*args, return_as_pandas=pandas)
+            result = reader(*args, return_as_pandas=pandas, **kwargs)
         get.assert_called_once()
         assert get.call_args.args == (url,)
         params = get.call_args.kwargs.get("params", {})
         assert {k: v for k, v in params.items() if v is not None} == (
-            {"locale": "en-US"} if "nwslsoccer" in url else {}
+            {"locale": "en-US"} if "nwslsoccer" in url else query or {}
         )
         assert isinstance(result, pd.DataFrame if pandas else pl.DataFrame)
-        if pandas and null_columns:
+        if pandas and boolean_nulls:
+            # EIHL has no penalties. Pandas stores the all-null Boolean columns as object.
+            for name in boolean_nulls:
+                assert frames[0][name].dtype == pl.Boolean and frames[0][name].null_count() == frames[0].height
+                assert str(result[name].dtype) == "object" and result[name].isna().all()
+            frames.append(pl.from_pandas(result, schema_overrides=dict.fromkeys(boolean_nulls, pl.Boolean)))
+        elif pandas and null_columns:
             assert all(str(result[name].dtype) == "object" and result[name].isna().all() for name in null_columns)
             frames.append(pl.from_pandas(result, schema_overrides=dict.fromkeys(null_columns, pl.Null)))
         else:
@@ -221,3 +232,161 @@ def test_wbb_public_ratings_match_the_womens_csv_and_schema():
     assert direct.select("rank", "team", "conf").rows() == [(int(r["rank"]), r["team"], r["conf"]) for r in source]
     assert direct["rank"].to_list() == list(range(1, 16))
     assert sum(direct.null_count().row(0)) == 0
+
+
+@pytest.mark.parametrize(
+    ("reader", "bucket", "directory", "game", "count", "penalties"),
+    [
+        (del_esports.del_pbp, "de", "del_esports/full", 4444, 27, 8),
+        (icehl_esports.icehl_pbp, "icehl", "icehl_esports", 8161, 9, 3),
+        (eihl_esports.eihl_pbp, "eihl", "eihl_esports", 4440, 8, 0),
+    ],
+)
+def test_hockey_period_records_keep_clock_order_and_player_keys(reader, bucket, directory, game, count, penalties):
+    payload = _load(directory + "/matches__match_id__period-events.json")
+    url = f"https://s3.eu-west-1.amazonaws.com/{bucket}.hokejovyzapis.cz/matches/{game}/period-events.json"
+    boolean_nulls = ("disciplined_functionary", "disciplined_bm") if reader is eihl_esports.eihl_pbp else ()
+    table = _replay(reader, payload, url, game, boolean_nulls=boolean_nulls)
+    # The public reader supplies its league-specific schema to the shared decoder.
+    schema = {
+        del_esports.del_pbp: del_esports,
+        eihl_esports.eihl_pbp: eihl_esports,
+        icehl_esports.icehl_pbp: icehl_esports,
+    }[reader]._PARSER_COLUMNS["pbp"]
+    assert_frame_equal(table, parse_esports_pbp(payload, columns=schema), check_exact=True)
+    assert payload["overtime"] == payload["shootout"] == []
+    ordered = [(period, ev) for period in ("1", "2", "3") for ev in payload[period]]
+    assert table.height == len(ordered) == count
+    assert table.select("event_index", "period", "time", "event_type").rows() == [
+        (i, period, ev["time"], ev["type"]) for i, (period, ev) in enumerate(ordered)
+    ]
+    for kind, field, column in [
+        ("goal", "scorer", "scorer_player_id"),
+        ("penalty", "disciplinedPlayer", "penalized_player_id"),
+    ]:
+        rows = table.filter(pl.col("event_type") == kind)
+        expected = [(ev["data"].get(field) or {}).get("playerId") for _, ev in ordered if ev["type"] == kind]
+        if kind == "penalty":
+            assert rows.height == penalties
+        if expected:
+            assert rows[column].to_list() == expected
+        else:
+            assert rows.is_empty()
+            assert table[column].null_count() == count
+
+
+def test_smartlinks_empty_array_does_not_certify_fields():
+    payload = _load("reader_replay/smartlinks_empty.json")
+    assert payload == []
+    table = _replay(nhl_api_web.nhl_smartlinks, payload, "https://api-web.nhle.com/v1/smartlinks")
+    assert table.is_empty()
+    assert "nhl_api_web.smartlinks" not in dict(_feed_replay.native_inputs())
+
+
+@pytest.mark.parametrize(
+    ("reader", "path"),
+    [
+        (cbs_napi.cbs_game_boxscore, "boxscore"),
+        (cbs_napi.cbs_game_lineup, "lineup"),
+        (cbs_napi.cbs_game_outcomes, "outcomes"),
+    ],
+)
+def test_cbs_unavailable_game_details_are_not_rosters(monkeypatch, reader, path):
+    game = _load("reader_replay/cbs_game_50027666.json")
+    assert game["gameId"] == 50027666 and game["gameAbbr"] == "NCAAF_20260912_OHIOST@TEXAS"
+    assert (game["homeTeamId"], game["awayTeamId"], game["winningTeamId"]) == (853, 758, 853)
+    assert (game["gameStatus"], game["homeTeamScore"], game["awayTeamScore"]) == ("F", 24, 23)
+    assert game[{"outcomes": "gameOutcomes"}.get(path, path)] is None
+    name = "boxscore_auth_401.json" if path == "boxscore" else "auth_401.json"
+    body = (FIX / "cbs_napi" / name).read_text(encoding="utf-8")
+    assert json.loads(body)["meta"]["authSettings"]["requireAuth"]
+    _serve(monkeypatch, 401, body)
+    for pandas in (False, True):
+        with pytest.raises(AssetFetchError, match=rf"resource/game/{path}/50027666.*HTTP 401"):
+            reader(game["gameId"], return_as_pandas=pandas)
+    assert "cbs_napi.game_" + path not in dict(_feed_replay.native_inputs())
+
+
+@pytest.mark.parametrize(
+    ("reader", "name", "count"),
+    [
+        (on3.on3_filters_conferences, "conferences", 19),
+        (on3.on3_filters_positions, "positions", 115),
+        (on3.on3_filters_sports, "sports", 22),
+        (on3.on3_filters_teams, "teams", 136),
+        (on3.on3_filters_years, "years", 32),
+    ],
+)
+def test_on3_filter_order_and_identity(reader, name, count):
+    payload = _load(f"reader_replay/filters_{name}.json")
+    request = {}
+    if name in ("conferences", "positions", "teams"):
+        request["sport_key"] = 1
+    if name in ("conferences", "teams"):
+        request["year"] = 2025
+    query = {("sportKey" if key == "sport_key" else key): v for key, v in request.items()}
+    rows = _replay(reader, payload, "https://api.on3.com/public/rdb/v1/filters/" + name, query=query, **request)
+    assert rows.height == len(payload) == count
+    if name == "years":
+        assert rows["value"].to_list() == [str(y) for y in payload]
+    elif name == "teams":
+        assert rows.select("org_key", "org_name", "site_slug").rows() == [
+            (r["orgKey"], r["orgName"], r["siteSlug"]) for r in payload
+        ]
+        assert rows.filter(pl.col("site_slug").is_null())["org_key"].to_list() == [3376, 14710]
+    else:
+        assert rows.select("key", "name", "abbreviation").rows() == [
+            (r["key"], r["name"], r["abbreviation"]) for r in payload
+        ]
+        if name == "positions":
+            assert rows.filter(pl.col("name") == "Player Personnel Analyst")["key"].to_list() == [85, 86]
+
+
+def _draft(reader, route):
+    payload = _load(f"reader_replay/org_1867_{route}_2025.json")
+    url = "https://api.on3.com/public/rdb/v1/organizations/1867/" + route
+    query = {"year": 2025, "sportKey": 1}
+    request = dict(query)
+    if route != "draft-count-by-stars":
+        query.update(page=1, pageSize=25)
+        request.update(page=1, page_size=25)
+    rows = _replay(reader, payload, url, 1867, query=query, **request)
+    if isinstance(payload, dict) and "pagination" in payload:
+        page = payload["pagination"]
+        assert page["currentPage"] == page["pageCount"] == 1
+        assert page["count"] == len(payload["list"]) == rows.height
+    return rows
+
+
+def test_on3_draft_cohorts_and_picks():
+    counts = _draft(on3.on3_organizations_draft_count_by_year, "draft-count-by-year")
+    classes = _draft(on3.on3_organizations_draft_class_by_year, "draft-class-by-year")
+    stars = _draft(on3.on3_organizations_draft_count_by_stars, "draft-count-by-stars")
+    grouped = _draft(on3.on3_organizations_drafted_players, "drafted-players")
+    selected = classes.filter(pl.col("year") == 2025)
+    players = [player for group in grouped["players"] for player in json.loads(group)]
+    assert len(players) == selected["total"].item() == counts.filter(pl.col("year") == 2025)["count"].item() == 7
+    # On3 echoes sportKey 0 on the records despite sportKey=1 in the request.
+    assert {(r["year"], r["sportKey"], r["collegeOrganization"]["key"]) for r in players} == {(2025, 0, 1867)}
+    assert [(r["player"]["key"], r["overallPick"]) for r in players] == [
+        (117370, 12),
+        (61554, 31),
+        (112976, 190),
+        (81442, 130),
+        (97105, 134),
+        (54407, 92),
+        (100840, 175),
+    ]
+    assert len({r["overallPick"] for r in players}) == len({r["player"]["key"] for r in players}) == 7
+    labels = ["five_stars", "four_stars", "three_stars", "zero_stars"]
+    assert selected.select(labels).row(0) == tuple(
+        sum(p["rating"]["consensusStars"] == s for p in players) for s in (5, 4, 3, 0)
+    )
+    # The star summary counts rated picks across classes. It cannot stand in for the annual total.
+    assert counts["count"].sum() == classes["total"].sum() == 176
+    # The star summary omits the 43 zero-star picks present in annual classes.
+    assert stars.select(labels).row(0) == (43, 72, 18, 0)
+    assert classes.select(labels).sum().row(0) == (43, 72, 18, 43)
+    assert stars["total"].item() == 133
+    assert counts.filter(pl.col("count") == 0)["year"].to_list() == [2008]
+    assert sorted(set(counts["year"]) - set(classes["year"])) == [2008]
