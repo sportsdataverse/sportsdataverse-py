@@ -15,7 +15,7 @@ import pytest
 from sportsdataverse._common.rate_gates import NBA_LEVEL
 from sportsdataverse._common.team_season_rates import team_season_rates
 from sportsdataverse._common.team_strength import GAMES_SCHEMA, RIDGE_LAMBDA, possession_ridge_ratings, team_strength
-from sportsdataverse.nba import nba_pregame_projection
+from sportsdataverse.nba import nba_loaders, nba_pregame_projection, nba_rated_prior
 from sportsdataverse.nba.nba_game_predict import predict_margin, win_prob_from_margin
 from sportsdataverse.nba.nba_pregame_projection import (
     PREGAME_PROJECTION_SCHEMA,
@@ -151,6 +151,34 @@ def test_another_seasons_espn_game_is_dropped(monkeypatch: pytest.MonkeyPatch) -
     full = nba_pregame_projections(2025, league_id="10")
     assert full.height == GAMES.height - 1 and 401_000_000 not in full["game_id"].to_list()
     assert (full["season"] == 2025).all()
+
+
+@pytest.mark.parametrize(
+    ("league_id", "season", "stats_id", "left_out"),
+    [
+        ("00", 2006, {3: 1610612740, 12: 1610612746}, ["western conf all-stars"]),  # Hornets, Clippers
+        ("00", 2007, {3: 1610612740, 12: 1610612746}, ["western conf all-stars"]),
+        ("10", 1997, {1: 1611661314}, []),  # Charlotte Sting
+    ],
+)
+def test_teams_the_sources_name_differently_match(
+    monkeypatch: pytest.MonkeyPatch, league_id: str, season: int, stats_id: dict[int, int], left_out: list[str]
+) -> None:
+    """Real games: ESPN's "LA Clippers", "NO/Oklahoma City Hornets" (a line break inside in 2005-06) and "Charlotte"
+    are the stats "Los Angeles Clippers", "New Orleans/Oklahoma City Hornets" and "Charlotte Sting"."""
+    from sportsdataverse.wnba import wnba_loaders
+
+    espn = pl.read_parquet(FIX / "nba_rated_prior_names_espn.parquet").filter(pl.col("season") == season)
+    stats = pl.read_parquet(FIX / "nba_rated_prior_names_stats.parquet").filter(pl.col("season") == season)
+    module, loader = (wnba_loaders, "load_wnba_schedule") if league_id == "10" else (nba_loaders, "load_nba_schedule")
+    monkeypatch.setattr(module, loader, lambda seasons: espn)
+    out = nba_rated_prior._espn_matched(season, league_id, nba_rated_prior._stats_games(stats))
+    assert out.height == espn.height
+    assert out.filter(pl.col("stats_game_id").is_null())["_h"].to_list() == left_out  # the All-Star game alone
+    for espn_col, stats_col in (("home_team_id", "_hs"), ("away_team_id", "_as")):
+        rows = out.filter(pl.col(espn_col).is_in(list(stats_id)))
+        assert rows.height == (3 if league_id == "00" else 1)
+        assert rows[stats_col].to_list() == [stats_id[i] for i in rows[espn_col].to_list()]
 
 
 def test_wp_prior_columns_are_the_boosters_prior(monkeypatch: pytest.MonkeyPatch) -> None:
