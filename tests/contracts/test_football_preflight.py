@@ -1,0 +1,84 @@
+"""Read-only projections of December 2026 published football captures.
+
+The fixtures contain ESPN final summaries, CFBD play_by_play_2024 game 401643737,
+2014-26 scoring audit counts, 2006-26 paired WAR group summaries and the
+sportsdataverse entries from CFB DATA #228 and NFL DATA #161 uv.lock.
+Failure cases drop or duplicate real rows rather than invent game data.
+"""
+
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from tools.validation import football_preflight as audit
+
+DATA = Path(__file__).parent / "fixtures" / "football_preflight"
+
+
+def test_first_quarter_capture_does_not_recover_a_game() -> None:
+    finals = {r["game_id"]: r for r in audit._rows(DATA / "finals.csv", "game_id")}
+    plays = pl.read_csv(DATA / "plays.csv")
+    row = finals["401643737"]
+    assert audit._sequence(row, plays) == ["end_marker", "final_score", "period_coverage"]
+    assert audit._sequence(finals["401778314"], plays.clear()) == ["no_plays"]
+    # File order is not game order. Negative play IDs are valid.
+    assert audit._sequence(row, plays.reverse()) == audit._sequence(row, plays)
+    repeated = pl.concat([plays, plays.head(1)])
+    assert {"ordinal", "row_count", "play_ids"} <= set(audit._sequence(row, repeated))
+    assert "team_identity" in audit._sequence(finals["401628396"], plays)
+
+
+def test_scoring_exceptions_are_not_2026_feed_changes() -> None:
+    result = audit._clocks(DATA / "seasons.csv")
+    assert result["history"]["exact_after"] == 27751
+    assert result["history"]["matched_different"] == 169
+    assert result["history"]["unmatched"] == 25
+    assert result["control_2026"]["oracle_feed_diff"] == 5
+
+
+def test_reject_duplicate_and_truncated_season_reports(tmp_path: Path) -> None:
+    rows = (DATA / "seasons.csv").read_text().splitlines()
+    path = tmp_path / "seasons.csv"
+    path.write_text("\n".join([*rows, rows[-1]]))
+    with pytest.raises(ValueError, match="duplicate"):
+        audit._clocks(path)
+    path.write_text("\n".join(rows[:-1]))
+    with pytest.raises(ValueError, match="incomplete"):
+        audit._clocks(path)
+
+
+def test_preserve_independent_results_with_partial_inputs(tmp_path: Path) -> None:
+    report = audit.assess(tmp_path, clocks=DATA)
+    assert report["status"] == "invalid"
+    assert set(report["checks"]) == {"nfl_scoring"}
+    assert "nfl_ratings" in report["errors"]
+    assert "cfb_coverage" in report["errors"]
+
+
+def test_war_detects_material_changes_and_separates_roundoff() -> None:
+    groups = audit._war(DATA / "war.csv")["collapsed"]
+    assert [(r["year"], r["group"], r["component"], r["players"]) for r in groups] == [
+        (2021, "QB", "air", 79),
+        (2023, "QB", "yac", 80),
+    ]
+
+
+def test_pins_are_league_specific() -> None:
+    assert audit._lock(DATA / "cfb-data.toml", audit.CFB_PIN) == audit.CFB_PIN
+    assert audit._lock(DATA / "nfl-data.toml", audit.NFL_PIN) == audit.NFL_PIN
+    with pytest.raises(ValueError, match="expected exactly one"):
+        audit._lock(DATA / "cfb-data.toml", audit.NFL_PIN)
+
+
+@pytest.mark.parametrize(
+    ("values", "valid"),
+    [
+        pytest.param(["9/22", "116", "5.3", "1", "1", "2-12", "54.3"], True, id="340126035-8416"),
+        pytest.param(["26/40", "327", "8.2", "2", "1", "4-23", "60.4"], False, id="330908014-4459"),
+        pytest.param(["0/1", "0", "0.0", "0", "0", "0-0", "0.1", "39.6"], True, id="330908020-14151"),
+        pytest.param(["34/62", "362", "5.8", "2", "2", "4-27", "32.1", "47.9"], False, id="330905007-11252"),
+    ],
+)
+def test_original_2013_passing_rows(values: list[str], valid: bool) -> None:
+    assert audit._rating(values) is valid
