@@ -1,0 +1,20 @@
+{
+  "conference": {
+    "key": 10,
+    "name": "Southeastern Conference",
+    "abbreviation": "SEC"
+  },
+  "yearSummary": {
+    "name": "2025",
+    "totalPicks": 7,
+    "totalPicksRank": 10,
+    "totalPicksConferenceRank": 6,
+    "firstRoundPicks": 2,
+    "firstRoundPicksRank": 6,
+    "firstRoundPicksConferenceRank": 3,
+    "firstThreeRoundPicks": 3,
+    "firstThreeRoundPicksRank": 13,
+    "firstThreeRoundPicksConferenceRank": 3
+  },
+  "spanSummary": null
+}

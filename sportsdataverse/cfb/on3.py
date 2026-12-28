@@ -1314,6 +1314,8 @@ def on3_organizations_draft_class_by_state(
     organization_key: int,
     page: Optional[int] = None,
     page_size: Optional[int] = None,
+    year: Optional[int] = None,
+    sport_key: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1322,12 +1324,14 @@ def on3_organizations_draft_class_by_state(
     """Organizations draft class by state.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-class-by-state``
-    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-state
+    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-state?year=2025&sportKey=1
 
     Args:
         organization_key: organization_key path parameter.
         page: page query parameter.
         page_size: pageSize query parameter.
+        year: year query parameter.
+        sport_key: sportKey query parameter.
         return_parsed: parse the payload through parse_on3_rdb -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1342,12 +1346,14 @@ def on3_organizations_draft_class_by_state(
     Example:
         Quick start::
 
-            on3_organizations_draft_class_by_state(organization_key=1867)
+            on3_organizations_draft_class_by_state(organization_key=1867, sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "page": page,
         "pageSize": page_size,
+        "year": year,
+        "sportKey": sport_key,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -1507,6 +1513,7 @@ def on3_organizations_draft_count_by_year(
 def on3_organizations_draft_ranking_summary(
     organization_key: int,
     year: Optional[int] = None,
+    sport_key: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1515,11 +1522,12 @@ def on3_organizations_draft_ranking_summary(
     """Organizations draft ranking summary.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-ranking-summary``
-    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-ranking-summary
+    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-ranking-summary?year=2025&sportKey=1
 
     Args:
         organization_key: organization_key path parameter.
         year: year query parameter.
+        sport_key: sportKey query parameter.
         return_parsed: parse the payload through parse_on3_rdb -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1534,11 +1542,12 @@ def on3_organizations_draft_ranking_summary(
     Example:
         Quick start::
 
-            on3_organizations_draft_ranking_summary(organization_key=1867)
+            on3_organizations_draft_ranking_summary(organization_key=1867, sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "year": year,
+        "sportKey": sport_key,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -3480,7 +3489,7 @@ def on3_team_ranking_bluechips_team_rankings(
     """Team ranking bluechips team rankings.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/team-ranking/{sport_slug}-{year}/bluechips-team-rankings``
-    Example URL: https://api.on3.com/public/rdb/v1/team-ranking/football-2025/bluechips-team-rankings
+    Example URL: https://api.on3.com/public/rdb/v1/team-ranking/1-2025/bluechips-team-rankings
 
     Args:
         sport_slug: sport_slug path parameter.
@@ -3499,7 +3508,7 @@ def on3_team_ranking_bluechips_team_rankings(
     Example:
         Quick start::
 
-            on3_team_ranking_bluechips_team_rankings(sport_slug='football', year=2025)
+            on3_team_ranking_bluechips_team_rankings(sport_slug='1', year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {

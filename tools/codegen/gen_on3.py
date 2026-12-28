@@ -278,9 +278,18 @@ def _endpoint_entry(path: str, op: dict, spec: dict) -> Dict[str, Any]:
     if pps:
         entry["path_params"] = pps
     qps = _query_params(op, path_names=path_names, pytypes=_PYTYPE, description=None)
+    example = {p["name"]: _EXAMPLE[p["name"]] for p in pps if p["name"] in _EXAMPLE}
+    # The public examples in tests/fixtures/reader_replay were verified on 2026-12-28.
+    # Both organization routes require year and sportKey, even where the spec omits them.
+    if short in {"organizations_draft_class_by_state", "organizations_draft_ranking_summary"}:
+        for name, wire in (("year", "year"), ("sport_key", "sportKey")):
+            if not any(param["query_key"] == wire for param in qps):
+                qps.append({"name": name, "query_key": wire, "type": "int"})
+        example.update(year=2025, sport_key=1)
+    if short == "team_ranking_bluechips_team_rankings":
+        example["sport_slug"] = "1"  # Only this ranking route rejects the football slug.
     if qps:
         entry["extra_params"] = qps
-    example = {p["name"]: _EXAMPLE[p["name"]] for p in pps if p["name"] in _EXAMPLE}
     if "/coaches/" in path and "person_key" in example:
         example["person_key"] = 134971  # 89617 is a player (empty coach answers); 134971 is the captured coach
     if example:

@@ -1813,6 +1813,94 @@
           "endpoint": "on3.organizations_drafts_by_stars_summary"
         }
       ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "All team consensus and blue-chip pages, including the empty fifth page. Ranking projections retain organization keys, scores and counts. Organization 1867 summaries omit staff, NIL and conference metadata. State counts span draft classes.",
+      "captures": [
+        {
+          "event": "team-ranking_consensus_1_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_consensus_1_2025.json",
+          "sha256": "8e3fb7bffe7037106590cbed5a65be3518d022c54ca38728c0266e35d59bc25d",
+          "endpoint": "on3.team_ranking_consensus_team_rankings"
+        },
+        {
+          "event": "team-ranking_consensus_2_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_consensus_2_2025.json",
+          "sha256": "5f6e2c89362d9767ffd283883fa30a8299b70dd3dc531cf08eb882afd7470983",
+          "endpoint": "on3.team_ranking_consensus_team_rankings"
+        },
+        {
+          "event": "team-ranking_consensus_3_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_consensus_3_2025.json",
+          "sha256": "14ee4b0313a4e8a0f16bad15b2556607670aaa8bf271b769063aa2b266b22732",
+          "endpoint": "on3.team_ranking_consensus_team_rankings"
+        },
+        {
+          "event": "team-ranking_consensus_4_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_consensus_4_2025.json",
+          "sha256": "15b906dc3d5b2a2d6e58f463f2a3f7d84274e19bf043fbd8eebddda0e83af4c4",
+          "endpoint": "on3.team_ranking_consensus_team_rankings"
+        },
+        {
+          "event": "team-ranking_consensus_5_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_consensus_5_2025.json",
+          "sha256": "e9dee9f0d3a1905bb75052dd7d7dd5eb175aa3de40c4736336c547dcaaf4f984",
+          "endpoint": "on3.team_ranking_consensus_team_rankings"
+        },
+        {
+          "event": "team-ranking_bluechips_1_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_bluechips_1_2025.json",
+          "sha256": "d148efb7b21651d9114c91b15691bb7c4eaddb025393b58a57b7cd71917544d6",
+          "endpoint": "on3.team_ranking_bluechips_team_rankings"
+        },
+        {
+          "event": "team-ranking_bluechips_2_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_bluechips_2_2025.json",
+          "sha256": "4b6b1e0abf07f1707dab5fbb0f22bebb7998e88dd6f99ce6c63d24b4031d3adb",
+          "endpoint": "on3.team_ranking_bluechips_team_rankings"
+        },
+        {
+          "event": "team-ranking_bluechips_3_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_bluechips_3_2025.json",
+          "sha256": "58cf777ad70084149e6c29f34062f492584f91129c972564c6ee861278551ec3",
+          "endpoint": "on3.team_ranking_bluechips_team_rankings"
+        },
+        {
+          "event": "team-ranking_bluechips_4_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_bluechips_4_2025.json",
+          "sha256": "a710347cbc2e44f24ad139b0ad0a1a25089293b38c6cb658ab6a82b02d187ba5",
+          "endpoint": "on3.team_ranking_bluechips_team_rankings"
+        },
+        {
+          "event": "team-ranking_bluechips_5_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_bluechips_5_2025.json",
+          "sha256": "bd356a47b92d67cd89984a00d6143e7518da17f6b9ad682deeaf550c95cff83b",
+          "endpoint": "on3.team_ranking_bluechips_team_rankings"
+        },
+        {
+          "event": "team-ranking_org_1867_summary_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_org_1867_summary_2025.json",
+          "sha256": "453fb820c2b5abc5580573b16b6e945556e32d1fc23af226495fbd29c1f1a3c1",
+          "endpoint": "on3.team_ranking_organizations_summary"
+        },
+        {
+          "event": "org_1867_draft-ranking-summary_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_draft-ranking-summary_2025.json",
+          "sha256": "a60498a697e97aa9120719e2221ca82ac903f287ca0e8c9aff77f00322fe55be",
+          "endpoint": "on3.organizations_draft_ranking_summary"
+        },
+        {
+          "event": "org_1867_draft-class-by-state_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_draft-class-by-state_2025.json",
+          "sha256": "ea1d1e2303e544c006acf44400b204b9a06ca4194800fff9f4b527db06ace38e",
+          "endpoint": "on3.organizations_draft_class_by_state"
+        }
+      ]
     }
   ]
 }

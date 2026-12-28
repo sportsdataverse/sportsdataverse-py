@@ -66,7 +66,10 @@ def _resolve_league_callable(league: str, fn_attr: str) -> _Callable[..., Any]:
     import importlib
 
     mod = importlib.import_module(f"sportsdataverse.{league_attr}")
-    return getattr(mod, fn_attr)
+    reader: object = getattr(mod, fn_attr)
+    if not callable(reader):
+        raise TypeError(f"{mod.__name__}.{fn_attr} is not callable")
+    return reader
 
 
 def _list_teams(league: str) -> list[dict[str, Any]]:
@@ -351,6 +354,17 @@ def find_athlete(
 # ---------------------------------------------------------------------------
 
 
+def _scoreboard_events(payload: object) -> list[Any]:
+    if payload is not None and not isinstance(payload, dict):
+        raise TypeError("Expected a scoreboard object")
+    events = (payload or {}).get("events")
+    if events is None:
+        events = []
+    if not isinstance(events, list):
+        raise TypeError("Expected a list of scoreboard events")
+    return events
+
+
 @_overload
 def find_event(
     date: str,
@@ -440,7 +454,7 @@ def find_event(
     # return_parsed=False: this resolver walks the raw scoreboard JSON, so we
     # need the raw Dict, not the parser-backed DataFrame default (0.0.54).
     payload = scoreboard_fn(dates=date_int, return_parsed=False)
-    events = (payload or {}).get("events") or []
+    events = _scoreboard_events(payload)
 
     def _team_label(competitor: dict[str, Any]) -> str:
         team = competitor.get("team") or {}
@@ -457,6 +471,8 @@ def find_event(
 
     matches: list[dict[str, Any]] = []
     for ev in events:
+        if not isinstance(ev, dict):
+            raise TypeError("Expected a scoreboard event object")
         comp = (ev.get("competitions") or [{}])[0]
         cs = comp.get("competitors") or []
         h: dict = next((c for c in cs if c.get("homeAway") == "home"), {})
