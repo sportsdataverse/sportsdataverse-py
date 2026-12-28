@@ -50,7 +50,7 @@ from __future__ import annotations
 
 import re
 import threading
-from typing import Any, Dict, FrozenSet, Iterator, List, Mapping, Optional, Tuple
+from typing import Any, Dict, FrozenSet, Iterator, Mapping, Optional, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -140,7 +140,7 @@ def _fetch_key() -> str:
     return _page_key(getattr(resp, "text", "") or "")
 
 
-def _headers(refresh: bool = False) -> Dict[str, str]:
+def _headers(refresh: bool = False) -> dict[str, str]:
     """The two auth headers; the key is scraped once per process, and again when ``refresh``."""
     with _lock:
         if refresh or "key" not in _secrets:
@@ -180,7 +180,7 @@ _ROUTES: Tuple[Tuple[str, "re.Pattern[str]"], ...] = (
 )
 
 
-def _route(url: str) -> Tuple[str, Optional[str]]:
+def _route(url: str) -> tuple[str, str | None]:
     """``(route name, the path id)`` of a request path; ``("", None)`` for a path outside the table."""
     path = urlsplit(url).path
     for name, pattern in _ROUTES:
@@ -275,9 +275,7 @@ def _truncated(url: str, body: Any) -> None:
         )
 
 
-def _scope(url: str, route: str, path_id: Optional[str], params: Mapping[str, Any], league: str, body: Any) -> None:
-    """Raise :class:`AssetFetchError` unless a body that names its scope answers the request."""
-    where = _rt._where(url)
+def _check_competition(body: Any, league: str, route: str, where: str) -> None:
     seen = set(_competitions(body))
     if seen - HOST_COMPETITIONS[league]:
         raise AssetFetchError(
@@ -285,15 +283,21 @@ def _scope(url: str, route: str, path_id: Optional[str], params: Mapping[str, An
         )
     if route in ("games", "game", "game_stats", "standings") and not seen:
         raise AssetFetchError(f"{where}: out of scope: no competition field to check against the {league} host")
-    rows: List[Any] = (
+
+
+def _scope(url: str, route: str, path_id: str | None, params: Mapping[str, Any], league: str, body: Any) -> None:
+    """Raise :class:`AssetFetchError` unless a body that names its scope answers the request."""
+    where = _rt._where(url)
+    _check_competition(body, league, route, where)
+    rows: list[Any] = (
         body["items"] if isinstance(body, dict) and "items" in body else (body if isinstance(body, list) else [body])
     )
     asked_id = params.get("seasonId")
     start = int(asked_id) if asked_id is not None else None
-    checks: List[Tuple[str, Any, Any]] = []  # (field, got, want), per row
+    checks: list[tuple[str, Any, Any]] = []  # (field, got, want), per row
     if route in ("games", "standings") and start is not None:
         checks = [("seasonId", r.get("seasonId") if isinstance(r, dict) else None, start) for r in rows]
-    elif route == "game":
+    elif route in ("game", "season_player", "team"):
         checks = [("id", r.get("id") if isinstance(r, dict) else None, path_id) for r in rows]
     elif route == "game_stats":
         checks = [("gameId", r.get("gameId") if isinstance(r, dict) else None, path_id) for r in rows]
@@ -311,8 +315,6 @@ def _scope(url: str, route: str, path_id: Optional[str], params: Mapping[str, An
             )
             for r in rows
         ]
-    elif route in ("season_player", "team"):
-        checks = [("id", r.get("id") if isinstance(r, dict) else None, path_id) for r in rows]
     elif route == "records_per_game":
         checks = [("seasonId", r.get("seasonId") if isinstance(r, dict) else None, path_id) for r in rows]
     for name, got, want in checks:
@@ -344,7 +346,7 @@ def _stamp(body: Any, request: Mapping[str, Any]) -> Any:
 
 @_one_proxy
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a BBL / DBBL route as JSON: authenticate, refuse the empty / error / out-of-scope answers, stamp the request.
 
     Args:
@@ -384,7 +386,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     _truncated(url, body)
     _scope(url, route, path_id, clean, league, body)
     _status_gate(url, route, body)
-    request: Dict[str, Any] = {"league": league}
+    request: dict[str, Any] = {"league": league}
     start = clean.get(
         "seasonId",
         path_id
@@ -398,6 +400,6 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     return _stamp(body, request)
 
 
-def _build_query(qs: Dict[str, Any]) -> Dict[str, Any]:
+def _build_query(qs: dict[str, Any]) -> dict[str, Any]:
     """The query as the API receives it: ``league`` picks the host and is never sent (docs example URLs)."""
     return {k: v for k, v in qs.items() if k != "league"}

@@ -252,7 +252,7 @@ _INT_KEYS = frozenset(
 
 
 # --------------------------------------------------------------------------------------- transport
-def _fetch(url: str, params: Optional[dict[str, Any]] = None, headers: Optional[dict[str, str]] = None) -> Any:
+def _fetch(url: str, params: dict[str, Any] | None = None, headers: dict[str, str] | None = None) -> Any:
     """GET through the throttled session; every attempt waits its turn. Returns the final response.
 
     ``dl_utils.download`` retries 429 / 5xx up to :data:`ATTEMPTS` times with a ``Retry-After``-aware delay
@@ -272,7 +272,7 @@ def _fetch(url: str, params: Optional[dict[str, Any]] = None, headers: Optional[
         )
 
 
-def _read_key_from_bundle() -> Optional[str]:
+def _read_key_from_bundle() -> str | None:
     """The key in the live acb.com bundle, or ``None`` when it cannot be read (any failure is the same answer)."""
     try:
         home = _fetch(SITE)
@@ -473,7 +473,7 @@ def _rows_involve(body: dict[str, Any], key: str, q: dict[str, Any], where: str,
 
 
 # --------------------------------------------------------------------------------------- the getter
-def _query_parameters(path: str, params: Optional[dict]) -> dict[str, Any]:
+def _query_parameters(path: str, params: dict | None) -> dict[str, Any]:
     required, _rows, _fin, _scope = _ROUTES[path]
     allowed = set(required) | set(_OPTIONAL.get(path, ()))
     given = {k: v for k, v in (params or {}).items() if v is not None}
@@ -488,7 +488,7 @@ def _query_parameters(path: str, params: Optional[dict]) -> dict[str, Any]:
     return given
 
 
-def _normalise(path: str, params: Optional[dict]) -> dict[str, Any]:
+def _normalise(path: str, params: dict | None) -> dict[str, Any]:
     """Validate and convert the caller's params to the wire query (``season`` becomes ``editionId``)."""
     given = _query_parameters(path, params)
     q: dict[str, Any] = {}
@@ -535,7 +535,7 @@ def _stamp(q: dict[str, Any]) -> dict[str, Any]:
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET an ACB route, refuse every wrong answer, return the body with the request stamped.
 
     Args:

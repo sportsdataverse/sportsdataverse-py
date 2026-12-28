@@ -117,7 +117,7 @@ _DTYPES: Dict[str, Any] = {"i": INT, "f": F, "s": S, "b": B, "t": _DT, "d": D, "
 
 
 # ------------------------------------------------------------------------------------------- casts
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     """An id / count from an int, an integral float or a numeric string, else ``None``. Never stringifies a float."""
     if isinstance(v, bool) or v is None:
         return None
@@ -130,7 +130,7 @@ def _i(v: Any) -> Optional[int]:
     return None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     """A number from a number or a numeric string (``'2,20'`` decimal comma accepted), else ``None``."""
     if isinstance(v, bool) or v is None:
         return None
@@ -141,7 +141,7 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     """A stripped non-empty string, else ``None`` (numbers are stringified; containers are not)."""
     if v is None or isinstance(v, (dict, list)):
         return None
@@ -153,11 +153,11 @@ def _s(v: Any) -> Optional[str]:
     return t or None
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     return v if isinstance(v, bool) else None
 
 
-def _utc(v: Any) -> Optional[datetime]:
+def _utc(v: Any) -> datetime | None:
     """``'2026-10-11T17:00:00Z'`` -> a naive UTC datetime."""
     if not isinstance(v, str):
         return None
@@ -167,7 +167,7 @@ def _utc(v: Any) -> Optional[datetime]:
         return None
 
 
-def _dmy(v: Any) -> Optional[date]:
+def _dmy(v: Any) -> date | None:
     """``'22-03-1992'`` (DD-MM-YYYY) -> a date."""
     m = re.fullmatch(r"\s*(\d{2})-(\d{2})-(\d{4})\s*", v) if isinstance(v, str) else None
     if not m:
@@ -178,13 +178,13 @@ def _dmy(v: Any) -> Optional[date]:
         return None
 
 
-def _mmss(v: Any) -> Optional[int]:
+def _mmss(v: Any) -> int | None:
     """``'23:42'`` -> 1422 seconds (minutes may exceed 59: ``'8665:53'``)."""
     m = re.fullmatch(r"\s*(\d+):(\d{2})\s*", v) if isinstance(v, str) else None
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
-def _pct(v: Any) -> Optional[float]:
+def _pct(v: Any) -> float | None:
     """A display value (``'79,17%'``, ``'35'``) -> a number; a ``a/b`` ratio or text -> ``None``."""
     if isinstance(v, (int, float)) and not isinstance(v, bool):
         return float(v)
@@ -192,7 +192,7 @@ def _pct(v: Any) -> Optional[float]:
     return float(m.group(1).replace(",", ".")) if m else None
 
 
-def _join(v: Any) -> Optional[str]:
+def _join(v: Any) -> str | None:
     """A list of strings joined with ``'; '``, else ``None``."""
     if not isinstance(v, list):
         return None
@@ -221,19 +221,19 @@ def _dig(d: Any, path: str) -> Any:
     return d
 
 
-def _lst(v: Any) -> List[Any]:
+def _lst(v: Any) -> list[Any]:
     return v if isinstance(v, list) else []
 
 
-def _dct(v: Any) -> Dict[str, Any]:
+def _dct(v: Any) -> dict[str, Any]:
     return v if isinstance(v, dict) else {}
 
 
-def _season(edition: Optional[int]) -> Optional[int]:
+def _season(edition: int | None) -> int | None:
     return None if edition is None else edition + _SEASON_OFFSET
 
 
-def _clock(rec: Dict[str, Any], minute: str = "minute", second: str = "second") -> Optional[int]:
+def _clock(rec: dict[str, Any], minute: str = "minute", second: str = "second") -> int | None:
     m, s = _i(rec.get(minute)), _i(rec.get(second))
     return None if m is None or s is None else m * 60 + s
 
@@ -244,11 +244,11 @@ Field = Tuple[str, str, Optional[str]]
 Pairs = Iterable[Tuple[Dict[str, Any], Dict[str, Any]]]
 
 
-def _f_(col: str, typ: str, path: Optional[str] = None) -> Field:
+def _f_(col: str, typ: str, path: str | None = None) -> Field:
     return (col, typ, path)
 
 
-def _team_cols(prefix: str = "") -> List[Field]:
+def _team_cols(prefix: str = "") -> list[Field]:
     return [
         (f"{prefix}team_id", "i", None),
         (f"{prefix}club_id", "i", None),
@@ -257,7 +257,7 @@ def _team_cols(prefix: str = "") -> List[Field]:
     ]
 
 
-def _team_from(prefix: str, path: str) -> List[Field]:
+def _team_from(prefix: str, path: str) -> list[Field]:
     return [
         (f"{prefix}team_id", "i", f"{path}.id"),
         (f"{prefix}club_id", "i", f"{path}.clubId"),
@@ -266,7 +266,7 @@ def _team_from(prefix: str, path: str) -> List[Field]:
     ]
 
 
-def _person(path: str, prefix: str = "player") -> List[Field]:
+def _person(path: str, prefix: str = "player") -> list[Field]:
     p = f"{path}." if path else ""
     return [
         (f"{prefix}_id", "i", f"{p}id"),
@@ -340,9 +340,9 @@ _LOG_STATS: Tuple[str, ...] = tuple(
 )
 
 
-def _wide(prefix_path: str = "") -> List[Field]:
+def _wide(prefix_path: str = "") -> list[Field]:
     """Season totals / averages / per-40 side by side: ``total_*`` (counts Int64), ``avg_*`` and ``per40_*`` Float64."""
-    out: List[Field] = []
+    out: list[Field] = []
     p = f"{prefix_path}." if prefix_path else ""
     for tag, block in (("total", "totals"), ("avg", "averages"), ("per40", "per40")):
         for base in SEASON_STATS:
@@ -914,28 +914,26 @@ SPECS: Dict[str, Dict[str, Any]] = {
 
 
 # ----------------------------------------------------------------------------------------- frames
-def _frame(
-    rows: List[Dict[str, Any]], spec: Dict[str, Any], columns: Optional[Sequence[str]], as_pandas: bool
-) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: dict[str, Any], columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
     """
-    full: Dict[str, Any] = dict(spec)
+    full: dict[str, Any] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
     return _as_pandas(df) if as_pandas else df
 
 
-def _emit(short: str, pairs: Pairs, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _emit(short: str, pairs: Pairs, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """Build the ``short`` frame from ``(record, extra columns)`` pairs.
 
     Source-path columns are read from the record and cast by their type letter; the columns the extractor
     derives arrive in the second element already cast.
     """
     fields = FIELDS[short]
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     try:
         for rec, ctx in pairs:
             row = {col: _CAST[typ](_dig(rec, path)) for col, typ, path in fields if path is not None}
@@ -952,19 +950,19 @@ def _emit(short: str, pairs: Pairs, columns: Optional[Sequence[str]], as_pandas:
     return _frame(rows, SPECS[short], columns, as_pandas)
 
 
-def _req(raw: Any) -> Dict[str, Any]:
+def _req(raw: Any) -> dict[str, Any]:
     return _dct(_dct(raw).get(_REQUEST))
 
 
-def _match_ctx(raw: Any) -> Dict[str, Any]:
+def _match_ctx(raw: Any) -> dict[str, Any]:
     return {"match_id": _i(_req(raw).get("match_id"))}
 
 
-def _ed_ctx(edition: Optional[int]) -> Dict[str, Any]:
+def _ed_ctx(edition: int | None) -> dict[str, Any]:
     return {"edition_id": edition, "season": _season(edition)}
 
 
-def _team_ctx(team: Any, prefix: str = "") -> Dict[str, Any]:
+def _team_ctx(team: Any, prefix: str = "") -> dict[str, Any]:
     t = _dct(team)
     return {
         f"{prefix}team_id": _i(t.get("id")),
@@ -974,14 +972,14 @@ def _team_ctx(team: Any, prefix: str = "") -> Dict[str, Any]:
     }
 
 
-def _body(raw: Any, *keys: str) -> Optional[Dict[str, Any]]:
+def _body(raw: Any, *keys: str) -> dict[str, Any] | None:
     """``raw`` when it is a dict holding a non-empty value under one of ``keys``, else ``None``."""
     if not isinstance(raw, dict):
         return None
     return raw if any(raw.get(k) not in (None, [], {}) for k in keys) else None
 
 
-def _home_edition(raw: Dict[str, Any], *paths: str) -> Optional[int]:
+def _home_edition(raw: dict[str, Any], *paths: str) -> int | None:
     for p in paths or ("homeTeam.editionId",):
         e = _i(_dig(raw, p))
         if e is not None:
@@ -1003,7 +1001,7 @@ def _x_period_scores(raw: Any) -> Pairs:
         yield _dct(q), _match_ctx(raw)
 
 
-def _box_teams(raw: Any) -> Iterator[Tuple[str, Dict[str, Any], Dict[str, Any]]]:
+def _box_teams(raw: Any) -> Iterator[tuple[str, dict[str, Any], dict[str, Any]]]:
     for idx, tb in enumerate(_lst(_dct(raw).get("teamBoxscores"))):
         tb = _dct(tb)
         yield _SIDES[idx] if idx < 2 else "", tb, _dct(tb.get("team"))
@@ -1069,7 +1067,7 @@ def _x_shots(raw: Any) -> Pairs:
     ed = _ed_ctx(_home_edition(raw, "homeTeam.editionId", "awayTeam.editionId"))
     mctx = _match_ctx(raw)
     mid = mctx["match_id"]
-    names: Dict[int, Tuple[Optional[str], Optional[str]]] = {}
+    names: dict[int, tuple[str | None, str | None]] = {}
     for key in ("homePlayerStats", "awayPlayerStats"):
         for ps in _lst(raw.get(key)):
             pid = _i(_dct(ps).get("playerLicenseId"))
@@ -1147,7 +1145,7 @@ def _x_leaders(raw: Any) -> Pairs:
                 yield _dct(r), {**ctx0, "metric": underscore(metric), "rank": rank}
 
 
-def _made(side: Dict[str, Any], k: int) -> Optional[int]:
+def _made(side: dict[str, Any], k: int) -> int | None:
     """Made (``k`` = 1) or attempted (``k`` = 2) from a bar subtitle such as ``'19/24'``."""
     m = re.fullmatch(r"\s*(\d+)/(\d+)\s*", side.get("subtitle") or "")
     return int(m.group(k)) if m else None
@@ -1177,7 +1175,7 @@ def _x_team_comparison(raw: Any) -> Pairs:
             )
 
 
-def _series_ctx(s: Dict[str, Any]) -> Dict[str, Any]:
+def _series_ctx(s: dict[str, Any]) -> dict[str, Any]:
     ed = _i(_dig(s, "homeTeam.editionId"))
     return {
         "phase_id": _i(s.get("phaseId")),
@@ -1209,7 +1207,7 @@ _STAGES = (
 )
 
 
-def _series_list(raw: Any) -> Iterator[Tuple[str, Dict[str, Any]]]:
+def _series_list(raw: Any) -> Iterator[tuple[str, dict[str, Any]]]:
     data = _dct(_dct(raw).get("data"))
     for key, stage in _STAGES:
         for s in _lst(_dct(data.get(key)).get("series")):
@@ -1242,7 +1240,7 @@ def _x_quickfacts(raw: Any) -> Pairs:
         )
 
 
-def _adv_leaves(block: Any) -> Iterator[Tuple[str, str, Dict[str, Any]]]:
+def _adv_leaves(block: Any) -> Iterator[tuple[str, str, dict[str, Any]]]:
     for group, stats in _dct(block).items():
         for stat, leaf in _dct(stats).items():
             if isinstance(leaf, dict):
@@ -1272,7 +1270,7 @@ def _x_player_advanced_stats(raw: Any) -> Pairs:
         yield leaf, {**_match_ctx(raw), "player_id": _i(req.get("player_id")), "group": group, "stat": stat}
 
 
-def _rich_matches(rows: Any, extra: Optional[Dict[str, Any]] = None) -> Pairs:
+def _rich_matches(rows: Any, extra: dict[str, Any] | None = None) -> Pairs:
     for m in _lst(rows):
         m = _dct(m)
         yield m, {"season": _season(_i(_dig(m, "homeTeam.editionId"))), **(extra or {})}
@@ -1321,8 +1319,8 @@ def _x_competition_current(raw: Any) -> Pairs:
     yield raw, {"season": _season(_i(raw.get("currentEditionId")))}
 
 
-def _team_index(raw: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
-    out: Dict[int, Dict[str, Any]] = {}
+def _team_index(raw: dict[str, Any]) -> dict[int, dict[str, Any]]:
+    out: dict[int, dict[str, Any]] = {}
     for t in _lst(raw.get("teams")):
         tid = _i(_dct(t).get("id"))
         if tid is not None:
@@ -1330,8 +1328,8 @@ def _team_index(raw: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
     return out
 
 
-def _lookup_ctx(game: Dict[str, Any], teams: Dict[int, Dict[str, Any]]) -> Dict[str, Any]:
-    out: Dict[str, Any] = {}
+def _lookup_ctx(game: dict[str, Any], teams: dict[int, dict[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
     for side in _SIDES:
         t = teams.get(_i(game.get(f"{side}TeamId")) or -1, {})
         out[f"{side}_club_id"] = _i(t.get("clubId"))
@@ -1340,7 +1338,7 @@ def _lookup_ctx(game: Dict[str, Any], teams: Dict[int, Dict[str, Any]]) -> Dict[
     return out
 
 
-def _broadcasters(game: Dict[str, Any]) -> Optional[str]:
+def _broadcasters(game: dict[str, Any]) -> str | None:
     return _join([_dct(b).get("broadcaster") for b in _lst(game.get("broadcastChannels"))])
 
 
@@ -1631,7 +1629,7 @@ _EXTRACT: Dict[str, Callable[[Any], Pairs]] = {
 }
 
 
-def _parse(short: str, raw: Any, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _parse(short: str, raw: Any, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     try:
         pairs = list(_EXTRACT[short](raw))
     except (TypeError, AttributeError, KeyError, ValueError, IndexError):  # an odd body is an empty frame

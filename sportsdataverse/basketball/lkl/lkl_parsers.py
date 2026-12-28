@@ -38,7 +38,7 @@ import html as _html
 import json
 import re
 from datetime import date
-from typing import Any, Dict, Optional, Sequence, Union
+from typing import Any, Callable, Dict, Optional, Sequence, TypedDict, Union
 
 import pandas as pd
 import polars as pl
@@ -95,7 +95,7 @@ def _same(a: Any, b: Any) -> bool:
     return type(a) is type(b) and a == b
 
 
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     """An id / count from an integer or an integer string, else ``None``. Never goes through float."""
     if isinstance(v, bool) or v is None:
         return None
@@ -106,7 +106,7 @@ def _i(v: Any) -> Optional[int]:
     return None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     """A number from a number or a decimal string (``"46.67"``, ``"71.4%"``, ``"-"`` is ``None``)."""
     if isinstance(v, bool) or v is None:
         return None
@@ -117,7 +117,7 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     """A stripped non-empty string, else ``None`` (numbers are stringified)."""
     if v is None or isinstance(v, (dict, list, bool)):
         return None
@@ -125,23 +125,23 @@ def _s(v: Any) -> Optional[str]:
     return t or None
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     return v if isinstance(v, bool) else None
 
 
-def _mmss(v: Any) -> Optional[int]:
+def _mmss(v: Any) -> int | None:
     """``"32:54"`` -> 1974 seconds (a team row sums its players: ``"225:00"`` -> 13500); else ``None``."""
     m = re.fullmatch(r"\s*(\d+):(\d{2})\s*", v) if isinstance(v, str) else None
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
-def _made_att(v: Any) -> tuple[Optional[int], Optional[int]]:
+def _made_att(v: Any) -> tuple[int | None, int | None]:
     """``"4/9"`` -> ``(4, 9)``."""
     m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", v) if isinstance(v, str) else None
     return (int(m.group(1)), int(m.group(2))) if m else (None, None)
 
 
-def _date(v: Any) -> Optional[date]:
+def _date(v: Any) -> date | None:
     try:
         return date.fromisoformat(v) if isinstance(v, str) else None
     except ValueError:
@@ -161,7 +161,7 @@ def _dict(v: Any) -> dict[str, Any]:
     return v if isinstance(v, dict) else {}
 
 
-def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
@@ -178,7 +178,7 @@ def _req(raw: Any) -> dict[str, Any]:
     return r if isinstance(r, dict) else {}
 
 
-def _team_ids(req: dict[str, Any]) -> dict[str, Optional[int]]:
+def _team_ids(req: dict[str, Any]) -> dict[str, int | None]:
     return {"home": _i(req.get("home_team_id")), "away": _i(req.get("away_team_id"))}
 
 
@@ -224,7 +224,7 @@ def _text(fragment: str) -> str:
     return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", fragment or ""))).strip()
 
 
-def _lt_date(text: str) -> Optional[str]:
+def _lt_date(text: str) -> str | None:
     """``'2026  m. Spalio 3 d.'`` (Lithuanian, month in the genitive) -> ``'2026-10-03'``."""
     m = re.search(r"(\d{4})\s+m\.\s+(\S+)\s+(\d{1,2})\s+d\.", text or "")
     if not m or m.group(2).lower() not in _MONTHS:
@@ -271,7 +271,12 @@ def _game_record(text: str, game_id: int) -> dict[str, Any]:
 
 
 # ----------------------------------------------------------------- HTML: results and standings
-def _options(text: str, select_id: str) -> list[dict[str, Any]]:
+class _SeasonOption(TypedDict):
+    season_id: int
+    label: str
+
+
+def _options(text: str, select_id: str) -> list[_SeasonOption]:
     """``<option value=id>label</option>`` of ``select#select_id`` as ``[{season_id, label}]``."""
     m = re.search(rf'<select\b[^>]*\bid="{re.escape(select_id)}".*?</select>', text or "", re.S)
     if not m:
@@ -283,7 +288,7 @@ def _options(text: str, select_id: str) -> list[dict[str, Any]]:
     ]
 
 
-def _season_window(label: Optional[str]) -> Optional[tuple[str, str]]:
+def _season_window(label: str | None) -> tuple[str, str] | None:
     """``'2025-2026 m. sezonas'`` -> ``('2025-08-01', '2026-07-31')``: the window every game of the season is in."""
     m = re.fullmatch(r"(\d{4})-(\d{4}) m\. sezonas", (label or "").strip())
     if not m or int(m.group(2)) != int(m.group(1)) + 1:
@@ -291,7 +296,7 @@ def _season_window(label: Optional[str]) -> Optional[tuple[str, str]]:
     return f"{m.group(1)}-08-01", f"{m.group(2)}-07-31"
 
 
-def _label_end_year(label: Optional[str]) -> Optional[int]:
+def _label_end_year(label: str | None) -> int | None:
     w = _season_window(label)
     return int(w[1][:4]) if w else None
 
@@ -300,7 +305,7 @@ _ITEM_SPLIT = re.compile(r'(<div class="font-semibold text-2xl[^"]*">.*?</div>)|
 _TEAM_LINK = re.compile(r'<a href="https://lkl\.lt/komandos/([^"]+)"[^>]*>(.*?)</a>', re.S)
 
 
-def _team_block(block: tuple[str, str]) -> dict[str, Optional[str]]:
+def _team_block(block: tuple[str, str]) -> dict[str, str | None]:
     slug, inner = block
     code = re.search(r"<strong[^>]*>(.*?)</strong>", inner, re.S)
     alt = re.search(r'<img[^>]*alt="([^"]*)"', inner)
@@ -311,7 +316,7 @@ def _team_block(block: tuple[str, str]) -> dict[str, Optional[str]]:
     }
 
 
-def _results_page(text: str) -> tuple[list[dict[str, Any]], Optional[int]]:
+def _results_page(text: str) -> tuple[list[dict[str, Any]], int | None]:
     """``(games, last page number)`` of one ``/loadResults`` fragment; the number is ``None`` without a paginator."""
     games: list[dict[str, Any]] = []
     day = weekday = None
@@ -363,7 +368,7 @@ def _results_page(text: str) -> tuple[list[dict[str, Any]], Optional[int]]:
 
 def _result_pages(season_id: int, label: str | None, pages: list[str]) -> tuple[list[dict[str, Any]], int]:
     games: list[dict[str, Any]] = []
-    last: Optional[int] = None
+    last: int | None = None
     for n, page in enumerate(pages, start=1):
         rows, page_last = _results_page(page)
         if n == 1:
@@ -382,7 +387,7 @@ def _result_pages(season_id: int, label: str | None, pages: list[str]) -> tuple[
     return games, last
 
 
-def _results_record(season_id: int, index_html: str, pages: list[str], after: Optional[str] = None) -> dict[str, Any]:
+def _results_record(season_id: int, index_html: str, pages: list[str], after: str | None = None) -> dict[str, Any]:
     """Merge every page of one season's results; refuse a short, duplicated, unconfirmed or out-of-season list.
 
     ``index_html`` is ``/rezultatai`` (the season select that names the season), ``pages`` are the
@@ -503,7 +508,12 @@ def _standings_record(text: str, season_id: int, index_html: str) -> dict[str, A
 
 def _page_record(kind: str, *args: Any) -> dict[str, Any]:
     """Build a page record (``game``, ``results`` or ``standings``); an odd page is a refusal, never a crash."""
-    build: Any = {"game": _game_record, "results": _results_record, "standings": _standings_record}[kind]
+    builders: dict[str, Callable[..., dict[str, Any]]] = {
+        "game": _game_record,
+        "results": _results_record,
+        "standings": _standings_record,
+    }
+    build = builders[kind]
     try:
         return build(*args)
     except _NotParsed:
@@ -817,7 +827,7 @@ _TEAM_SPEC: Spec = {
 }
 
 
-def _stats_rows(raw: Any) -> list[tuple[Optional[str], str, dict[str, Any]]]:
+def _stats_rows(raw: Any) -> list[tuple[str | None, str, dict[str, Any]]]:
     """``(side, team id key, row)`` of ``gameStatistics`` (keyed by team id), home first when the sides are known."""
     gs = raw.get("gameStatistics") if isinstance(raw, dict) else None
     if not isinstance(gs, dict):
@@ -952,7 +962,7 @@ _COMPARISON_SPEC: Spec = {
 
 
 def _comparison_rows(
-    rows: Any, gid: Optional[int], group_of: dict[str, str], group: Optional[str] = None
+    rows: Any, gid: int | None, group_of: dict[str, str], group: str | None = None
 ) -> list[dict[str, Any]]:
     out = []
     for r in rows if isinstance(rows, list) else []:

@@ -57,7 +57,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Iterable, Mapping, Optional, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -117,7 +117,7 @@ _OT = 9  # the API's result carries OT1..OT9 per side
 # --- value helpers --------------------------------------------------------------------------------
 
 
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     """An integer from an int, a whole float or a digit string (``"12000"``); else ``None``."""
     if v is None or isinstance(v, bool):
         return int(v) if isinstance(v, bool) else None
@@ -130,7 +130,7 @@ def _i(v: Any) -> Optional[int]:
     return None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     if v is None or isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
@@ -140,7 +140,7 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     if isinstance(v, bool):
         return v
     if isinstance(v, int) and v in (0, 1):
@@ -148,7 +148,7 @@ def _b(v: Any) -> Optional[bool]:
     return None
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     """A string; an integer (or whole float) id becomes its digits, never ``"123.0"``; a list or object becomes JSON."""
     if v is None:
         return None
@@ -163,9 +163,9 @@ def _s(v: Any) -> Optional[str]:
     return json.dumps(v, ensure_ascii=False, separators=(",", ":"))
 
 
-def _numify(d: Any) -> Dict[str, Any]:
+def _numify(d: Any) -> dict[str, Any]:
     """A stat block with its numeric strings made numbers (``"12000"`` -> 12000, ``""`` -> ``None``)."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for k, v in (d if isinstance(d, dict) else {}).items():
         if isinstance(v, str):
             t = v.strip()
@@ -174,7 +174,7 @@ def _numify(d: Any) -> Dict[str, Any]:
     return out
 
 
-def _period(v: Any) -> Optional[int]:
+def _period(v: Any) -> int | None:
     """Period number from ``4`` / ``"Q4"`` / ``"OT1"`` (-> 5); ``""`` and anything else -> ``None``."""
     if isinstance(v, int) and not isinstance(v, bool):
         return v
@@ -185,38 +185,40 @@ def _period(v: Any) -> Optional[int]:
     return n if m.group(1) == "Q" else 4 + n
 
 
-def _seconds_left(clock: Any) -> Optional[int]:
+def _seconds_left(clock: Any) -> int | None:
     m = _CLOCK.match(clock) if isinstance(clock, str) else None
     return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3)) if m else None
 
 
-def _obj(v: Any) -> Dict[str, Any]:
+def _obj(v: Any) -> dict[str, Any]:
     """``v`` when it is an object, else an empty one."""
     return v if isinstance(v, dict) else {}
 
 
-def _dicts(v: Any) -> List[Dict[str, Any]]:
+def _dicts(v: Any) -> list[dict[str, Any]]:
     return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
 
 
-def _request(raw: Any) -> Dict[str, Any]:
+def _request(raw: Any) -> dict[str, Any]:
     """The request the runtime stamped on a body (or on its first row)."""
-    if isinstance(raw, dict) and isinstance(raw.get(_REQUEST), dict):
-        return raw[_REQUEST]
+    if isinstance(raw, dict):
+        request = raw.get(_REQUEST)
+        if isinstance(request, dict):
+            return request
     rows = _dicts(raw)
     return _obj(rows[0].get(_REQUEST)) if rows else {}
 
 
-def _head(req: Mapping[str, Any]) -> Dict[str, Any]:
+def _head(req: Mapping[str, Any]) -> dict[str, Any]:
     return {"league": req.get("league"), "season": req.get("season")}
 
 
-def _plus1(season_id: Any) -> Optional[int]:
+def _plus1(season_id: Any) -> int | None:
     n = _i(season_id)
     return None if n is None else n + 1
 
 
-def _join(v: Any) -> Optional[str]:
+def _join(v: Any) -> str | None:
     """A list of strings as ``"a,b"``; a string as it is. Objects (``tvChannel``) join their ``name``; nulls skip."""
     if isinstance(v, list):
         parts = (x.get("name") if isinstance(x, dict) else x for x in v)
@@ -227,7 +229,7 @@ def _join(v: Any) -> Optional[str]:
 # --- frame building -------------------------------------------------------------------------------
 
 
-def _rule(name: str) -> Optional[str]:
+def _rule(name: str) -> str | None:
     """The dtype code a column name implies, or ``None`` when its values decide."""
     if name in _INT_IDS or name == "season":
         return "i"
@@ -263,9 +265,9 @@ def _code(parser: str, name: str, values: Iterable[Any] = ()) -> str:
 _COERCE = {"i": _i, "f": _f, "b": _b, "s": _s}
 
 
-def _frame(parser: str, rows: List[Dict[str, Any]], columns: Columns, return_as_pandas: bool) -> Frame:
+def _frame(parser: str, rows: list[dict[str, Any]], columns: Columns, return_as_pandas: bool) -> Frame:
     """Rows -> a frame with pinned dtypes; an empty body keeps ``columns``, a body missing one gains it as nulls."""
-    names: List[str] = list(columns or [])
+    names: list[str] = list(columns or [])
     if not names and not rows:  # no body and no ``columns=``: the parser's own documented schema
         names = list(DTYPES.get(parser, {}))
     for r in rows:
@@ -279,13 +281,13 @@ def _frame(parser: str, rows: List[Dict[str, Any]], columns: Columns, return_as_
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _row(row: Mapping[str, Any], rename: Mapping[str, str], drop: Iterable[str] = ()) -> Dict[str, Any]:
+def _row(row: Mapping[str, Any], rename: Mapping[str, str], drop: Iterable[str] = ()) -> dict[str, Any]:
     """Flatten a nested row: ``rename`` (dotted wire path -> column) first and in its order, the rest as
     ``underscore(path)``; ``drop`` paths and the request stamp are skipped. A list cell is kept here and becomes compact
     JSON text in the frame (``_s``): no column is ever a polars List."""
     skip = set(drop)
-    named: Dict[str, Any] = {out: None for out in rename.values()}
-    rest: Dict[str, Any] = {}
+    named: dict[str, Any] = {out: None for out in rename.values()}
+    rest: dict[str, Any] = {}
 
     def walk(node: Mapping[str, Any], path: str) -> None:
         for k, v in node.items():
@@ -303,7 +305,7 @@ def _row(row: Mapping[str, Any], rename: Mapping[str, str], drop: Iterable[str] 
     return {**named, **rest}
 
 
-def _fix_field_goals(row: Dict[str, Any]) -> Dict[str, Any]:
+def _fix_field_goals(row: dict[str, Any]) -> dict[str, Any]:
     """Make the 2-point, 3-point and field-goal totals agree.
 
     BBL team lines up to 2016-17 split the 2-point shots: ``twoPointShots*`` holds only some of them and
@@ -399,7 +401,7 @@ def parse_scb_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Colu
     return _frame("parse_scb_seasons", rows, columns, return_as_pandas)
 
 
-def _season_body(raw: Any) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def _season_body(raw: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     body = raw if isinstance(raw, dict) else {}
     head = {"league": _request(raw).get("league"), "season": _plus1(body.get("id")), "season_id": body.get("id")}
     return body, head
@@ -494,7 +496,7 @@ def parse_scb_season_teams(raw: Any, *, return_as_pandas: bool = False, columns:
 _ROUNDS = (("quarterFinals", "quarter_finals"), ("semiFinals", "semi_finals"), ("finals", "finals"))
 
 
-def _series(body: Mapping[str, Any]) -> Iterable[Tuple[str, int, Dict[str, Any]]]:
+def _series(body: Mapping[str, Any]) -> Iterable[tuple[str, int, dict[str, Any]]]:
     """``(round, 1-based series number, series)``; ``finals`` is one object, the others lists."""
     for key, name in _ROUNDS:
         node = body.get(key)
@@ -640,7 +642,7 @@ _TEAM_STAT_RENAME = {k: v for k, v in _PLAYER_STAT_RENAME.items() if k.startswit
 _PLAYER_STAT_DROP = ("seasonPlayer.playerId", "seasonPlayer.imageUrl", "seasonPlayer.foreignLink", "seasonTeam.logoUrl")
 
 
-def _stat_rows(raw: Any, rename: Mapping[str, str]) -> List[Dict[str, Any]]:
+def _stat_rows(raw: Any, rename: Mapping[str, str]) -> list[dict[str, Any]]:
     req = _request(raw)
     rows = []
     for r in _dicts(raw):
@@ -715,7 +717,7 @@ def parse_scb_team_statistics(raw: Any, *, return_as_pandas: bool = False, colum
 # --- games ------------------------------------------------------------------------------------------
 
 
-def _side(d: Any, p: str) -> Dict[str, Any]:
+def _side(d: Any, p: str) -> dict[str, Any]:
     d = d if isinstance(d, dict) else {}
     return {
         f"{p}_team_id": d.get("teamId"),
@@ -732,16 +734,16 @@ def _side(d: Any, p: str) -> Dict[str, Any]:
     }
 
 
-def _official(d: Any, p: str) -> Dict[str, Any]:
+def _official(d: Any, p: str) -> dict[str, Any]:
     d = d if isinstance(d, dict) else {}
     return {f"{p}_id": d.get("refId"), f"{p}_first_name": d.get("firstName"), f"{p}_last_name": d.get("lastName")}
 
 
-def _game_row(g: Mapping[str, Any], req: Mapping[str, Any], bucket: Optional[str] = None) -> Dict[str, Any]:
+def _game_row(g: Mapping[str, Any], req: Mapping[str, Any], bucket: str | None = None) -> dict[str, Any]:
     res = _obj(g.get("result"))
     venue = _obj(g.get("venue"))
     top = _obj(g.get("topScorer"))
-    row: Dict[str, Any] = {
+    row: dict[str, Any] = {
         "league": req.get("league"),
         "season": _plus1(g.get("seasonId")) or req.get("season"),
         "season_id": g.get("seasonId"),
@@ -910,7 +912,7 @@ _TEAM_DROP = ("seasonTeam.teamId", "seasonTeam.logoUrl", "gameId", "scheduledTim
 _SIDES = (("home", "homeTeam"), ("guest", "guestTeam"))
 
 
-def _game_head(body: Mapping[str, Any], req: Mapping[str, Any]) -> Dict[str, Any]:
+def _game_head(body: Mapping[str, Any], req: Mapping[str, Any]) -> dict[str, Any]:
     return {"league": req.get("league"), "game_id": body.get("gameId")}
 
 
@@ -959,7 +961,7 @@ def parse_scb_game_players(raw: Any, *, return_as_pandas: bool = False, columns:
     return _frame("parse_scb_game_players", rows, columns, return_as_pandas)
 
 
-def _numify_nested(d: Any) -> Dict[str, Any]:
+def _numify_nested(d: Any) -> dict[str, Any]:
     """:func:`_numify` the stat counters of a line, leaving nested objects (the player and team) alone."""
     return {k: (v if isinstance(v, (dict, list)) else _numify({k: v})[k]) for k, v in _obj(d).items()}
 
@@ -1360,7 +1362,7 @@ def parse_scb_referees(raw: Any, *, return_as_pandas: bool = False, columns: Col
 # --- transfers --------------------------------------------------------------------------------------
 
 
-def _transfer_row(t: Mapping[str, Any], req: Mapping[str, Any]) -> Dict[str, Any]:
+def _transfer_row(t: Mapping[str, Any], req: Mapping[str, Any]) -> dict[str, Any]:
     src = _obj(t.get("sourceTeam"))
     dst = _obj(t.get("destinationTeam"))
     p = _obj(t.get("player"))
