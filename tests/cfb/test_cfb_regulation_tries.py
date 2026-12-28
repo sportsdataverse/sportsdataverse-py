@@ -10,16 +10,26 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _separate_folded_try
-
-pytestmark = pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+from sportsdataverse.errors import DefaultOddsWarning
+from tests.cfb._captured_odds import captured_odds
 
 
 def _process(game: int) -> pl.DataFrame:
     folder = "refiled" if game == 401636866 else "try_context"
     path = Path(__file__).parent / "fixtures" / folder / f"summary_{game}_trimmed.json.gz"
     proc = CFBPlayProcess(gameId=game, join_participants=False)
-    proc.espn_cfb_pbp(summary=json.loads(gzip.decompress(path.read_bytes())))
-    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    # This capture has a spread but lacks the total. Require that warning only.
+    odds = (
+        pytest.warns(
+            DefaultOddsWarning,
+            match=r"^CFB game 400945252: no pregame total is available \(odds_source='summary_pickcenter'\)",
+        )
+        if game == 400945252
+        else captured_odds(game, has_market=game == 332782638)
+    )
+    with odds:
+        proc.espn_cfb_pbp(summary=json.loads(gzip.decompress(path.read_bytes())))
+        proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
     return pl.from_dicts(proc.plays_json, infer_schema_length=None)
 
 
@@ -80,9 +90,22 @@ def test_punt_fumble_touchdown_filed_as_its_kick_inherits_fourth_down():
 def test_2013_standalone_extra_points_keep_their_no_down_sentinel():
     raw = Path(__file__).parent / "fixtures" / "summary_332570254.json"
     proc = CFBPlayProcess(gameId=332570254, join_participants=False)
-    proc.espn_cfb_pbp(summary=json.loads(raw.read_bytes()))
-    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    with captured_odds(332570254, has_market=True):
+        proc.espn_cfb_pbp(summary=json.loads(raw.read_bytes()))
+        proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
     plays = proc.plays_frame
     tries = plays.filter(pl.col("type.text").is_in(["Extra Point Good", "Extra Point Missed"]))
     assert tries.height > 0 and (tries["start.down"] == -1).all()
     assert tries["EP_start"].to_list() == pytest.approx([0.92] * tries.height)
+
+
+def test_same_try_text_after_a_new_touchdown_counts_again():
+    path = Path(__file__).parent / "fixtures" / "try_context" / "try_window.parquet"
+    window = _separate_folded_try(pl.read_parquet(path)).with_columns(
+        (pl.col("type.text") == "Rushing Touchdown").alias("td_play"), pl.lit(2024).alias("season")
+    )
+    proc = CFBPlayProcess(gameId=401636866, join_participants=False)
+    # Replay the captured sequence twice, then repeat the vendor copy after kickoff.
+    sequence = pl.concat([window, window, window.slice(1, 1)])
+    result = proc._CFBPlayProcess__add_two_point_cols(sequence)
+    assert result["two_point_attempt"].to_list() == [False, True, False, False, True, False, False]

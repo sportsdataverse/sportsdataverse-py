@@ -55,3 +55,14 @@ def test_wrong_game_and_duplicate_play_are_not_evidence():
     result = review(raw, 400833423)
     assert "play_identity" in result["findings"]
     assert not result["corroborated_stale_marker"]
+
+
+def test_repeated_known_player_blocks_corroboration():
+    raw = _game(400833423)
+    rows = raw["boxscore"]["players"][0]["statistics"][0]["athletes"]
+    first, second, *_ = [r for r in rows if r["didNotPlay"] is False]
+    second["athlete"]["id"] = first["athlete"]["id"]
+    result = review(raw, 400833423)
+    assert result["player_totals"] == result["header"]
+    assert "duplicate_player" in result["findings"]
+    assert not result["corroborated_stale_marker"]

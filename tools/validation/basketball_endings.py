@@ -38,11 +38,14 @@ def _box_points(players: list[dict], team: str, seen: set[str], findings: list[s
             if row["didNotPlay"] is not False:
                 return None
             key = row["athlete"].get("id")
-            if not isinstance(key, str) or not key.strip() or key in seen:
+            if not isinstance(key, str) or not key.strip():
                 if "player_identity" not in findings:
                     findings.append("player_identity")
+            elif key.strip() in seen:
+                if "duplicate_player" not in findings:
+                    findings.append("duplicate_player")
             else:
-                seen.add(key)
+                seen.add(key.strip())
             active.append(_points(row["stats"][index]))
         total = _points(stats["totals"][index])
         return total if active and sum(active) == total else None

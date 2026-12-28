@@ -579,6 +579,12 @@ def season_war(
     Raises:
         ValueError: If a model frame is too small to fit (from ``fitter``).
 
+    Notes:
+        Full-sample NFL fits log passer-effect diagnostics to
+        sportsdataverse.football.player_war at INFO. Missing passer levels,
+        all-zero effects or nonconvergence raise the log level to WARNING.
+        Fits with a supplied replacement pool, including resamples, omit these diagnostics.
+
     See Also:
         :func:`with_interval` -- the drive-resampled interval around these rows.
     """

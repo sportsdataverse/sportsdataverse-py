@@ -6644,6 +6644,25 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     ).drop("_declined", "_was")
 
 
+def _distinct_two_point_try(own_row: pl.Expr, text: pl.Expr, columns: list[str]) -> pl.Expr:
+    """Count a separately filed try once, allowing the same wording after a new score."""
+    # a try ESPN files twice, again after the kickoff, counts once (313090197: "Two-point conversion
+    # attempt, Brandon Weeden pass to Justin Blackmon GOOD." on both rows, the score unmoved by the second;
+    # 312670328 files a second-overtime try twice under one label). A two-point shootout attempt is always
+    # its own try, even when ESPN files the shootout under one period label and words every miss alike:
+    # 401628439 labels nine of its twelve attempts period 5, each "Two-Point Conversion failed".
+    prev_try = pl.when(own_row).then(text).forward_fill().shift(1)
+    prev_try_period = pl.when(own_row).then(pl.col("period.number")).forward_fill().shift(1)
+    repeat = (
+        (prev_try == text)
+        & (prev_try_period == pl.col("period.number"))
+        # A fresh touchdown starts a separate attempt, even with identical copy text.
+        & ~pl.col("td_play").shift(1).fill_null(False)
+        & ~_ot_no_touchdown_before(columns)
+    )
+    return (own_row & (repeat == False).fill_null(True)).fill_null(False)
+
+
 def _separate_folded_try(plays: pl.DataFrame) -> pl.DataFrame:
     """Recognize a copy of a folded two-point try filed as first-and-goal.
 
@@ -10481,19 +10500,7 @@ class CFBPlayProcess:
             & text.str.contains(r"(?i)(?:pass|rush) attempt")
             & (pl.col("td_play") == False).fill_null(True)
         )
-        # a try ESPN files twice, again after the kickoff, counts once (313090197: "Two-point conversion
-        # attempt, Brandon Weeden pass to Justin Blackmon GOOD." on both rows, the score unmoved by the second;
-        # 312670328 files a second-overtime try twice under one label). A two-point shootout attempt is always
-        # its own try, even when ESPN files the shootout under one period label and words every miss alike:
-        # 401628439 labels nine of its twelve attempts period 5, each "Two-Point Conversion failed".
-        prev_try = pl.when(own_row).then(text).forward_fill().shift(1)
-        prev_try_period = pl.when(own_row).then(pl.col("period.number")).forward_fill().shift(1)
-        repeat = (
-            (prev_try == text)
-            & (prev_try_period == pl.col("period.number"))
-            & ~_ot_no_touchdown_before(play_df.columns)
-        )
-        own_try = (own_row & (repeat == False).fill_null(True)).fill_null(False)
+        own_try = _distinct_two_point_try(own_row, text, play_df.columns)
         # the try has its own row right after, in the same period: an overtime touchdown's try is not the
         # shootout attempt that opens the next period (401524025), and the last row has no next row
         try_row_next = (
