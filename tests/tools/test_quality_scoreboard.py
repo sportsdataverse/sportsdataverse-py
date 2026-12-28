@@ -464,3 +464,33 @@ def test_measured_paths_distinguish_legacy_information_from_protected_limits():
     current["details"]["handwritten_files_outside_mypy"] = []
     current["metrics"]["handwritten_files"]["value"] += 1
     assert qs.compare(baseline, current)
+
+
+@pytest.mark.parametrize("already_present", [True, False])
+def test_projected_measurement_tracks_both_sides_of_an_addition(already_present):
+    root = Path(qs.__file__).parents[1]
+    measured = json.loads((root / "baseline/scoreboard-devel.json").read_bytes())
+    measured["kind"] = "measurement"
+    targets = qs.mypy_targets(root)
+    library = set(qs.handwritten_files(root))
+    new = sorted(library.intersection(targets))[-1]
+    previous = library if already_present else library - {new}
+    measured["details"].update(
+        mypy_targets=sorted(set(targets) - {new}),
+        handwritten_paths=sorted(previous),
+        handwritten_files_outside_mypy=sorted(previous - (set(targets) - {new})),
+    )
+    metrics = measured["metrics"]
+    metrics["handwritten_files"]["value"] = len(previous)
+    metrics["mypy_checked_files"]["value"] = len(targets) - 1
+    metrics["mypy_handwritten_files"]["value"] = len(library.intersection(targets)) - 1
+    assert not qs._measurement_errors(measured)
+
+    result = qs.projected_scoreboard(root, json.dumps(measured), targets, library)
+    projected = json.loads(result)
+    assert not qs.compare(measured, projected)
+    assert not qs.reconcile(measured, projected, projected)
+    assert projected["details"]["handwritten_paths"] == sorted(library)
+    assert projected["details"]["handwritten_files_outside_mypy"] == sorted(library - set(targets))
+    assert projected["metrics"]["functions_over_100_lines"] == metrics["functions_over_100_lines"]
+    assert qs.projected_scoreboard(root, result, targets, library) == result

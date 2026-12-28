@@ -426,6 +426,11 @@ def projected_scoreboard(root: Path, original: str, configured: list[str], files
             raise ValueError(f"refusing to lower {key}")
         metrics[key]["value"] = value
     details["mypy_targets"] = sorted(targets)
+    if board.get("kind") == "measurement":
+        # A newly protected module may already be in the library, or new to both lists.
+        details["handwritten_paths"] = sorted(files)
+        details["handwritten_files_outside_mypy"] = sorted(files - targets)
+        metrics["handwritten_files"]["value"] = len(files)
     details["mypy_provenance"] = (
         f"Protect all {total:,} explicit mypy targets, including {handwritten:,} handwritten library modules."
     )
