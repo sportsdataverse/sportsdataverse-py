@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import csv
 from collections import Counter
+import hashlib
 import json
 import logging
 import math
@@ -316,24 +317,63 @@ def newest_season(assets: list[list[str]]) -> tuple[int, list[str], int]:
 
     Raises:
         FileNotFoundError: If no season is in all of them.
+        ValueError: If the newest common season has ambiguous file names.
     """
-    found = [{int(m[1]): n for n in names if (m := re.search(r"_(\d{4})\.parquet$", n))} for names in assets]
-    shared = set.intersection(*(set(f) for f in found))
+    found: list[dict[int, list[str]]] = []
+    for names in assets:
+        seasons: dict[int, list[str]] = {}
+        for name in names:
+            match = re.search(r"_([0-9]{4})\.parquet$", name)
+            if match:
+                seasons.setdefault(int(match[1]), []).append(name)
+        found.append(seasons)
+    shared = set.intersection(*(set(f) for f in found)) if found else set()
     if not shared:
         raise FileNotFoundError("no season is in every release")
-    return max(shared), [f[max(shared)] for f in found], max(max(f) for f in found)
+    season = max(shared)
+    if any(len(f[season]) != 1 for f in found):
+        raise ValueError(f"ambiguous assets for {season}")
+    return season, [f[season][0] for f in found], max(max(f) for f in found)
 
 
-def _load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int]:
-    names = [
-        _gh("release", "view", t, "-R", REPO, "--json", "assets", "--jq", ".assets[].name").splitlines() for t in tags
-    ]
-    season, files, newest = newest_season(names)
+def _checked_asset(tag: str, asset: dict, folder: Path) -> pl.DataFrame:
+    """Require exact byte evidence before parsing the asset selected by the release listing."""
+    name, size, digest = asset["name"], asset.get("size"), asset.get("digest")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*_[0-9]{4}\.parquet", name):
+        raise ValueError(f"unsafe asset name for {tag}")
+    if (
+        type(size) is not int
+        or size <= 0
+        or not isinstance(digest, str)
+        or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+    ):
+        raise ValueError(f"missing size or SHA-256 for {tag}/{name}")
+    path = folder / tag / name
+    _gh("release", "download", tag, "-R", REPO, "-p", name, "-D", str(path.parent), "--clobber")
+    with path.open("rb") as stream:
+        hasher = hashlib.sha256()
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            hasher.update(block)
+        if stream.tell() != size or "sha256:" + hasher.hexdigest() != digest:
+            raise ValueError(f"release changed or download incomplete for {tag}/{name}")
+        stream.seek(0)
+        frame = pl.read_parquet(stream)
+    if frame.is_empty():
+        raise ValueError(f"empty release asset for {tag}/{name}")
+    return frame
+
+
+def _load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int, list[dict]]:
+    listings = [json.loads(_gh("release", "view", tag, "-R", REPO, "--json", "assets"))["assets"] for tag in tags]
+    season, files, newest = newest_season([[item["name"] for item in listing] for listing in listings])
     frames = []
-    for tag, name in zip(tags, files):
-        _gh("release", "download", tag, "-R", REPO, "-p", name, "-D", str(folder / tag), "--clobber")
-        frames.append(pl.read_parquet(folder / tag / name))
-    return season, frames, newest
+    inputs = []
+    for tag, name, listing in zip(tags, files, listings, strict=True):
+        item = next(a for a in listing if a["name"] == name)
+        frame = _checked_asset(tag, item, folder)
+        frames.append(frame)
+        inputs.append(dict(tag=tag, name=name, size=item["size"], digest=item["digest"], rows=frame.height))
+    return season, frames, newest, inputs
 
 
 _GAPS = {
@@ -546,7 +586,7 @@ def main(argv: list[str] | None = None) -> int:
     for name, (tags, build) in SOURCES.items():
         try:
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-                season, frames, newest = _load(tags, Path(folder))
+                season, frames, newest, inputs = _load(tags, Path(folder))
                 pairs = _nfl(*frames, raw=True) if build is _nfl and args.audit_dir else build(*frames)
                 if args.audit_dir:
                     for level, (ours, box, stats) in pairs.items():
@@ -567,7 +607,7 @@ def main(argv: list[str] | None = None) -> int:
                         # Keep strict grading independent of the raw-value diagnostics.
                         ours, official, stats = pairs["player"]
                         pairs["player"] = (ours, official.with_columns(c(stats).cast(pl.Int64)), stats)
-                report["sources"][name] = {"season": season, "newest": newest, "levels": grade(pairs)}
+                report["sources"][name] = {"season": season, "newest": newest, "inputs": inputs, "levels": grade(pairs)}
         except (Exception, pl.exceptions.PanicException) as e:  # noqa: BLE001 -- one bad source must not hide the others
             said = str(getattr(e, "stderr", None) or e).strip().splitlines()
             report["sources"][name] = {

@@ -148,7 +148,7 @@ def test_weekly_nfl_partial_passing_line(tmp_path, monkeypatch):
     monkeypatch.setattr(box_report.src, "espn_nfl_box", lambda _: (None, rebuilt))
     name = "ESPN NFL players"
     monkeypatch.setattr(box_report, "SOURCES", {name: box_report.SOURCES[name]})
-    monkeypatch.setattr(box_report, "_load", lambda *_: (2026, [None, lines], 2026))
+    monkeypatch.setattr(box_report, "_load", lambda *_: (2026, [None, lines], 2026, []))
     assert box_report.main(["--out", str(tmp_path / "summary.json"), "--audit-dir", str(tmp_path)]) == 0
     assert "levels" in json.loads((tmp_path / "summary.json").read_text())["sources"][name]
     rows = pl.read_parquet(tmp_path / f"{name}-player.parquet")
