@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1398,
+      "value": 1400,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -1773,6 +1773,7 @@
       "tools/models/mbb_prediction/site_design.py",
       "tools/models/mbb_prediction/torvik_comparison.py",
       "tools/models/mlb_pitching/fit_era_siera.py",
+      "tools/models/mlb_pitching/type_ranks.py",
       "tools/nba_disputed_games.py",
       "tools/pr_data_diff.py",
       "tools/pr_preflight.py",
@@ -1782,6 +1783,7 @@
       "tools/validation/box_audit.py",
       "tools/validation/box_audit_summary.py",
       "tools/validation/cfb_overtime_ncaa.py",
+      "tools/validation/cfb_passer_trace.py",
       "tools/validation/cfb_ratings_conformal.py",
       "tools/validation/checks/boundary_leakage.py",
       "tools/validation/checks/constant_column.py",
@@ -1803,7 +1805,7 @@
       "tools/validation/release_check.py",
       "tools/validation/situational_readback.py"
     ],
-    "mypy_provenance": "Protect all 1,398 explicit mypy targets, including 1,321 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,400 explicit mypy targets, including 1,321 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

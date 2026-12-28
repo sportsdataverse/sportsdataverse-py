@@ -276,9 +276,28 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  receipts:
+    name: Verify scheduled test receipts
+    needs: [live, mlb, notebooks, wbb]
+    if: >-
+      ${{ success() && github.ref == 'refs/heads/main' && github.event_name == 'schedule'
+          && github.run_attempt == 1 }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify case inventories and notebook results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m tools.live_status --check-delivery
+
   report:
     name: drift tracking issue
-    needs: [live, mlb, notebooks, wbb]
+    needs: [live, mlb, notebooks, wbb, receipts]
     if: ${{ !cancelled() && !inputs.torvik_only }}
     runs-on: ubuntu-latest
     permissions:
@@ -359,7 +378,7 @@ jobs:
         if: >-
           ${{ github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.run_attempt == 1
           && needs.live.result == 'success' && needs.mlb.result == 'success' && needs.notebooks.result == 'success'
-          && needs.wbb.result == 'success' }}
+          && needs.wbb.result == 'success' && needs.receipts.result == 'success' }}
         uses: actions/github-script@v9
         with:
           script: |

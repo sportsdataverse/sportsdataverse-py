@@ -20,6 +20,12 @@ def test_independent_notebooks_required_for_recovery():
     assert not step.get("continue-on-error")
     assert "--check-log pytest-notebooks.log" in step["run"]
     report = jobs["report"]
+    receipts = jobs["receipts"]
+    assert "receipts" in report["needs"]
+    assert set(receipts["needs"]) == {"mlb", "live", "wbb", "notebooks"}
+    assert receipts["permissions"] == {"contents": "read", "actions": "read"}
+    assert receipts["steps"][-1]["run"] == "python3 -m tools.live_status --check-delivery"
+    assert "github.run_attempt == 1" in receipts["if"]
     assert {"notebooks", "live", "mlb"} <= set(report["needs"])
     actions = [s for s in report["steps"] if s.get("uses", "").startswith("actions/github-script")]
     opened, closed = actions
@@ -32,6 +38,8 @@ def test_independent_notebooks_required_for_recovery():
     assert "&& github.event_name == 'schedule'" in closed["if"]
     assert "&& github.run_attempt == 1" in closed["if"]
     assert "||" not in closed["if"]
+    assert "&& needs.receipts.result == 'success'" in closed["if"]
+    assert "needs.receipts" not in opened["if"]
     assert "!inputs.torvik_only" in jobs["wbb"]["if"]
     assert "||" in opened["if"]
 

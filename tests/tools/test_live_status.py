@@ -168,3 +168,23 @@ def test_downloaded_partition_receipts_require_the_exact_attempt(request):
     assert "duplicate" in inventory_result(run, audit, files + files[-1:])["unverified"]
     files[-1]["digest"] = files[0]["digest"]
     assert "digest" in inventory_result(run, audit, files)["unverified"]
+
+
+def test_preclosure_check_requires_all_receipts_on_the_first_attempt(monkeypatch):
+    from tools import live_status
+    from tools.weekly_checks import Audit
+
+    run, _, _ = json.loads((Path(__file__).parents[1] / "fixtures/ci/live-51378869830.json").read_bytes())
+    audit = Audit(request=lambda _: b'{"artifacts":[]}')
+    with pytest.raises(ValueError, match="first attempt"):
+        live_status.check_delivery(dict(run, run_attempt=2), audit)
+    first = dict(run, run_attempt=1)
+    assert not live_status.check_delivery(first, audit)["verified"]
+    good = dict(reference_checked=True, both_partitions_succeeded=True)
+    monkeypatch.setattr(live_status, "inventory_result", lambda *_: good)
+    assert not live_status.check_delivery(first, audit)["verified"]
+    result = notebook_summary(_log("32 passed in 804.37s (0:13:24)"))
+    monkeypatch.setattr(live_status, "_notebook_archive", lambda *_: result)
+    assert live_status.check_delivery(first, audit)["verified"]
+    good["reference_checked"] = False
+    assert not live_status.check_delivery(first, audit)["verified"]

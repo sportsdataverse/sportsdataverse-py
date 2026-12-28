@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
 import re
 import zipfile
 
@@ -58,6 +59,10 @@ def notebook_result(run: dict, audit: Audit, files: list[dict]) -> dict:
     # Old unscoped logs can attest only to the first attempt.
     if run["run_attempt"] == 1 and not any(item["name"] == name for item in files):
         name = "pytest-notebooks-log"
+    return _notebook_archive(run, audit, files, name)
+
+
+def _notebook_archive(run: dict, audit: Audit, files: list[dict], name: str) -> dict:
     try:
         blob, proof = artifact(run, audit, files, name)
         return {**notebook_summary(blob), **proof}
@@ -122,6 +127,14 @@ def _delivery(jobs: list[dict], label: str) -> str | None:
     return steps[0].get("conclusion") if len(steps) == 1 else None
 
 
+def _complete(inventory: dict, notebook: dict) -> bool:
+    return (
+        notebook.get("passed") is True
+        and inventory.get("reference_checked") is True
+        and inventory.get("both_partitions_succeeded") is True
+    )
+
+
 def live_report(run: dict, jobs: list[dict], notebook: dict, inventory: dict | None = None) -> dict:
     if run["path"] != ".github/workflows/live-tests-cron.yml":
         raise ValueError("unexpected live workflow")
@@ -148,8 +161,7 @@ def live_report(run: dict, jobs: list[dict], notebook: dict, inventory: dict | N
     includes_wbb = included(WBB_EXPORT_REPAIR, run.get("head_sha"))
     inventory = inventory or {}
     passed = (
-        inventory.get("both_partitions_succeeded") is True
-        and inventory.get("reference_checked") is True
+        _complete(inventory, notebook)
         and repaired
         and includes_wbb
         and export == "success"
@@ -159,7 +171,6 @@ def live_report(run: dict, jobs: list[dict], notebook: dict, inventory: dict | N
         and mlb_job is not None
         and mlb == "success"
         and mlb_job["step"] == "success"
-        and notebook.get("passed") is True
         and notebook_status == "success"
         and owners[0]["conclusion"] == "success"
         and len(matching) == 1
@@ -183,10 +194,33 @@ def live_report(run: dict, jobs: list[dict], notebook: dict, inventory: dict | N
     )
 
 
+def check_delivery(run: dict, audit: Audit) -> dict:
+    """Check this run's artifacts before closure, while the workflow is still running."""
+    if not has_attempt(run) or run["run_attempt"] != 1:
+        raise ValueError("expected a first attempt")
+    files = list(pages(f"runs/{run['id']}/artifacts", "artifacts", audit))
+    inventory = inventory_result(run, audit, files)
+    notebook = _notebook_archive(run, audit, files, f"pytest-notebooks-log-{run['id']}-1")
+    verified = not audit.errors and _complete(inventory, notebook)
+    return dict(verified=verified, inventory=inventory, notebook=notebook, unavailable=audit.errors)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-log", type=argparse.FileType("r", encoding="utf-8"))
+    parser.add_argument(
+        "--check-delivery", action="store_true", help="require this scheduled run's receipts before issue closure"
+    )
     args = parser.parse_args()
+    if args.check_delivery:
+        run = dict(
+            id=int(os.environ["GITHUB_RUN_ID"]),
+            head_sha=os.environ["GITHUB_SHA"],
+            run_attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]),
+        )
+        result = check_delivery(run, Audit())
+        print(json.dumps(result, indent=2))
+        return 0 if result["verified"] else 1
     if args.check_log:
         with args.check_log as stream:
             result = parse_summary(stream.read())
