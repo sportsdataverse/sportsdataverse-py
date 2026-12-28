@@ -893,6 +893,23 @@ def _gamelog_home_away(ev: dict, opp: dict) -> str | None:
     return None
 
 
+def _gamelog_seasons(payload: dict, top_events: Any) -> list[dict]:
+    """Wrap flat event feeds in the same hierarchy as a season-based game log."""
+    season_types: list[dict] = payload.get("seasonTypes") or []
+    if not season_types:
+        # Fallback: top-level events (a list, or the web v3 map, whose key is the event id)
+        if isinstance(top_events, dict):
+            events = [
+                {"id": k, **v} if isinstance(v, dict) and not (v.get("id") or v.get("eventId")) else v
+                for k, v in top_events.items()
+            ]
+        else:
+            events = top_events
+        if events:
+            season_types = [{"id": None, "name": None, "categories": [{"name": None, "events": events}]}]
+    return season_types
+
+
 @_documented_frame
 @_documented_empty("athlete_gamelog")
 @_zero_rows_unless_dict
@@ -924,18 +941,7 @@ def parse_athlete_gamelog(payload: dict, return_as_pandas: bool = False) -> pl.D
     # the web v3 shape: a map of event id -> game metadata
     event_meta: dict[str, dict] = top_events if isinstance(top_events, dict) else {}
 
-    season_types = payload.get("seasonTypes") or []
-    if not season_types:
-        # Fallback: top-level events (a list, or the web v3 map, whose key is the event id)
-        if isinstance(top_events, dict):
-            events = [
-                {"id": k, **v} if isinstance(v, dict) and not (v.get("id") or v.get("eventId")) else v
-                for k, v in top_events.items()
-            ]
-        else:
-            events = top_events
-        if events:
-            season_types = [{"id": None, "name": None, "categories": [{"name": None, "events": events}]}]
+    season_types = _gamelog_seasons(payload, top_events)
 
     rows: list[dict] = []
     for st in season_types:
@@ -1274,6 +1280,18 @@ def parse_draft(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame |
 # ===========================================================================
 
 
+def _roster_athlete_fields(athlete: dict) -> dict:
+    row: dict = {}
+    for k, v in athlete.items():
+        if isinstance(v, (str, int, float, bool)) or v is None:
+            row[k] = v
+        elif isinstance(v, dict):
+            for k2, v2 in v.items():
+                if isinstance(v2, (str, int, float, bool)) or v2 is None:
+                    row[f"{k}_{k2}"] = v2
+    return row
+
+
 @_documented_frame
 @_documented_empty("event_competitor_roster")
 @_zero_rows_unless_dict
@@ -1303,14 +1321,7 @@ def parse_event_competitor_roster(payload: dict, return_as_pandas: bool = False)
     rows: list[dict] = []
     for entry in entries:
         athlete = entry.get("athlete") or entry
-        row: dict = {}
-        for k, v in athlete.items():
-            if isinstance(v, (str, int, float, bool)) or v is None:
-                row[k] = v
-            elif isinstance(v, dict):
-                for k2, v2 in v.items():
-                    if isinstance(v2, (str, int, float, bool)) or v2 is None:
-                        row[f"{k}_{k2}"] = v2
+        row = _roster_athlete_fields(athlete)
         # Also carry entry-level metadata (status, active, etc.)
         for k in ("active", "starter", "didNotPlay", "ejected", "playingTime"):
             if k in entry:

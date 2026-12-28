@@ -39,6 +39,30 @@ _LIST_SECTIONS = (
 _DICT_SECTIONS = ("boxscore", "format", "gameInfo", "article", "header", "season", "standings")
 
 
+_RAW_SECTIONS = (
+    "boxscore",
+    "format",
+    "gameInfo",
+    "leaders",
+    "seasonseries",
+    "broadcasts",
+    "pickcenter",
+    "againstTheSpread",
+    "odds",
+    "winprobability",
+    "header",
+    "onIce",
+    "article",
+    "videos",
+    "plays",
+    "standings",
+    "teamInfo",
+    "espnWP",
+    "season",
+    "timeouts",
+)
+
+
 def espn_nhl_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
     """espn_nhl_pbp() - Pull the game by id. Data from API endpoints - `nhl/playbyplay`, `nhl/summary`
 
@@ -116,37 +140,8 @@ def espn_nhl_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
     for k in ["news", "shop"]:
         if k in pbp_txt.keys():
             del pbp_txt[k]
-    incoming_keys_expected = [
-        "boxscore",
-        "format",
-        "gameInfo",
-        "leaders",
-        "seasonseries",
-        "broadcasts",
-        "pickcenter",
-        "againstTheSpread",
-        "odds",
-        "winprobability",
-        "header",
-        "onIce",
-        "article",
-        "videos",
-        "plays",
-        "standings",
-        "teamInfo",
-        "espnWP",
-        "season",
-        "timeouts",
-    ]
     if raw == True:
-        # reorder keys in raw format, appending empty keys which are defined later to the end
-        pbp_json = {}
-        for k in incoming_keys_expected:
-            if k in pbp_txt.keys():
-                pbp_json[k] = pbp_txt[k]
-            else:
-                pbp_json[k] = {}
-        return pbp_json
+        return {k: pbp_txt.get(k, {}) for k in _RAW_SECTIONS}
     return helper_nhl_pbp(game_id, pbp_txt)
 
 
@@ -285,42 +280,10 @@ def helper_nhl_pickcenter(pbp_txt: dict) -> _GameData:
     }
 
 
-def helper_nhl_pbp_features(game_id: int, pbp_txt: dict, init: _GameData) -> dict:
-    pbp_txt["plays_mod"] = []
-    for play in pbp_txt["plays"]:
-        p = flatten_json_iterative(play)
-        pbp_txt["plays_mod"].append(p)
-    pbp_txt["plays"] = pl.from_pandas(_json_normalize(pbp_txt, "plays_mod"))
-    pbp_txt["plays"] = (
-        pbp_txt["plays"]
-        .with_columns(
-            game_id=pl.lit(game_id).cast(pl.Int32),
-            id=(pl.col("id").cast(pl.Int64)),
-            # 2009-10 to 2015-16 number their plays past Int32 ("100001937165130")
-            sequenceNumber=pl.col("sequenceNumber").cast(pl.Int64),
-            season=pl.lit(pbp_txt["header"]["season"]["year"]).cast(pl.Int32),
-            seasonType=pl.lit(pbp_txt["header"]["season"]["type"]),
-            homeTeamId=pl.lit(init["homeTeamId"]).cast(pl.Int32),
-            homeTeamName=pl.lit(init["homeTeamName"]),
-            homeTeamMascot=pl.lit(init["homeTeamMascot"]),
-            homeTeamAbbrev=pl.lit(init["homeTeamAbbrev"]),
-            homeTeamNameAlt=pl.lit(init["homeTeamNameAlt"]),
-            awayTeamId=pl.lit(init["awayTeamId"]).cast(pl.Int32),
-            awayTeamName=pl.lit(init["awayTeamName"]),
-            awayTeamMascot=pl.lit(init["awayTeamMascot"]),
-            awayTeamAbbrev=pl.lit(init["awayTeamAbbrev"]),
-            awayTeamNameAlt=pl.lit(init["awayTeamNameAlt"]),
-            # helper_nhl_pickcenter returns Python scalars or None (no line), so homeTeamSpread is null too.
-            gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64).abs(),
-            homeFavorite=pl.lit(init["homeFavorite"], dtype=pl.Boolean),
-            gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
-        )
-        .with_columns(
-            homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
-            .then(pl.col("gameSpread"))
-            .otherwise(-1 * pl.col("gameSpread")),
-        )
-        .with_columns(
+def _play_clock(plays: pl.DataFrame) -> pl.DataFrame:
+    """Convert ESPN elapsed clocks to regular-season and playoff remaining seconds."""
+    return (
+        plays.with_columns(
             pl.col("period.number").cast(pl.Int32).alias("period.number"),
             pl.col("period.number").cast(pl.Int32).alias("qtr"),
             pl.when(pl.col("clock.displayValue").str.contains(r":") == False)
@@ -380,6 +343,45 @@ def helper_nhl_pbp_features(game_id: int, pbp_txt: dict, init: _GameData) -> dic
             pl.col("start.game_seconds_remaining").shift(-1).alias("end.game_seconds_remaining"),
         )
     )
+
+
+def helper_nhl_pbp_features(game_id: int, pbp_txt: dict, init: _GameData) -> dict:
+    pbp_txt["plays_mod"] = []
+    for play in pbp_txt["plays"]:
+        p = flatten_json_iterative(play)
+        pbp_txt["plays_mod"].append(p)
+    pbp_txt["plays"] = pl.from_pandas(_json_normalize(pbp_txt, "plays_mod"))
+    pbp_txt["plays"] = (
+        pbp_txt["plays"]
+        .with_columns(
+            game_id=pl.lit(game_id).cast(pl.Int32),
+            id=(pl.col("id").cast(pl.Int64)),
+            # 2009-10 to 2015-16 number their plays past Int32 ("100001937165130")
+            sequenceNumber=pl.col("sequenceNumber").cast(pl.Int64),
+            season=pl.lit(pbp_txt["header"]["season"]["year"]).cast(pl.Int32),
+            seasonType=pl.lit(pbp_txt["header"]["season"]["type"]),
+            homeTeamId=pl.lit(init["homeTeamId"]).cast(pl.Int32),
+            homeTeamName=pl.lit(init["homeTeamName"]),
+            homeTeamMascot=pl.lit(init["homeTeamMascot"]),
+            homeTeamAbbrev=pl.lit(init["homeTeamAbbrev"]),
+            homeTeamNameAlt=pl.lit(init["homeTeamNameAlt"]),
+            awayTeamId=pl.lit(init["awayTeamId"]).cast(pl.Int32),
+            awayTeamName=pl.lit(init["awayTeamName"]),
+            awayTeamMascot=pl.lit(init["awayTeamMascot"]),
+            awayTeamAbbrev=pl.lit(init["awayTeamAbbrev"]),
+            awayTeamNameAlt=pl.lit(init["awayTeamNameAlt"]),
+            # helper_nhl_pickcenter returns Python scalars or None (no line), so homeTeamSpread is null too.
+            gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64).abs(),
+            homeFavorite=pl.lit(init["homeFavorite"], dtype=pl.Boolean),
+            gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
+        )
+        .with_columns(
+            homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
+            .then(pl.col("gameSpread"))
+            .otherwise(-1 * pl.col("gameSpread")),
+        )
+    )
+    pbp_txt["plays"] = _play_clock(pbp_txt["plays"])
 
     pbp_txt["plays"] = pbp_txt["plays"].with_row_index("game_play_number", offset=1)
 

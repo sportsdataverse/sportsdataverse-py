@@ -91,6 +91,50 @@ _RATINGS_SCHEMA: dict[str, pl.PolarsDataType] = {
 }
 
 
+def _schedule_rates(sched: pl.DataFrame, per_team_xg: pl.DataFrame, per_team_goals: pl.DataFrame) -> pl.DataFrame:
+    # NOTE: realized goals (gf/ga) are derived from the pbp's own GOAL events,
+    # never from the schedule loader's home_score/away_score -- those columns
+    # were found at grounding to be a placeholder constant (e.g. every 2022-23
+    # game reporting the same "2-3" score) for load_nhl_schedule(s) seasons
+    # <= 2023 (fixed from 2024 onward). Deriving from pbp sidesteps that
+    # upstream data bug entirely and is also what the ``xgf``/``xga`` sum
+    # already does, so both stats share one ground-truth source.
+    rows = []
+    for is_home, team_col, opp_col in (
+        (True, "home_abbr", "away_abbr"),
+        (False, "away_abbr", "home_abbr"),
+    ):
+        side = sched.select(
+            "game_id",
+            "season",
+            "date",
+            "neutral_site",
+            pl.col(team_col).alias("team"),
+            pl.col(opp_col).alias("opp_team"),
+            pl.lit(is_home).alias("is_home"),
+        )
+        # maintain_order="left" pins the row order to the schedule's: the
+        # opponent-adjust solve sums rows in order, so a stable order is what
+        # makes repeated calls (and nhl_team_ratings_history) bit-identical.
+        side = side.join(per_team_xg, on=["game_id", "team"], how="left", maintain_order="left")
+        opp_xg = per_team_xg.rename({"team": "opp_team", "xgf": "xga"})
+        side = side.join(opp_xg, on=["game_id", "opp_team"], how="left", maintain_order="left")
+        side = side.join(per_team_goals, on=["game_id", "team"], how="left", maintain_order="left")
+        opp_goals = per_team_goals.rename({"team": "opp_team", "gf": "ga"})
+        side = side.join(opp_goals, on=["game_id", "opp_team"], how="left", maintain_order="left")
+        rows.append(side)
+
+    out = pl.concat(rows, how="vertical_relaxed").with_columns(
+        pl.col("xgf").fill_null(0.0),
+        pl.col("xga").fill_null(0.0),
+        pl.col("gf").fill_null(0).cast(pl.Int64),
+        pl.col("ga").fill_null(0).cast(pl.Int64),
+    )
+    return out.select(
+        "game_id", "season", "date", "team", "opp_team", "is_home", "neutral_site", "xgf", "xga", "gf", "ga"
+    )
+
+
 def team_game_xg_rates(pbp: pl.DataFrame, schedule: pl.DataFrame, *, even_strength_only: bool = True) -> pl.DataFrame:
     """Per-(game, team) even-strength xG-for/against + realized goals.
 
@@ -169,47 +213,7 @@ def team_game_xg_rates(pbp: pl.DataFrame, schedule: pl.DataFrame, *, even_streng
     per_team_xg = per_team_xg.with_columns(pl.col("game_id").cast(pl.Int64).cast(pl.Utf8))
     per_team_goals = per_team_goals.with_columns(pl.col("game_id").cast(pl.Int64).cast(pl.Utf8))
 
-    # NOTE: realized goals (gf/ga) are derived from the pbp's own GOAL events,
-    # never from the schedule loader's home_score/away_score -- those columns
-    # were found at grounding to be a placeholder constant (e.g. every 2022-23
-    # game reporting the same "2-3" score) for load_nhl_schedule(s) seasons
-    # <= 2023 (fixed from 2024 onward). Deriving from pbp sidesteps that
-    # upstream data bug entirely and is also what the ``xgf``/``xga`` sum
-    # already does, so both stats share one ground-truth source.
-    rows = []
-    for is_home, team_col, opp_col in (
-        (True, "home_abbr", "away_abbr"),
-        (False, "away_abbr", "home_abbr"),
-    ):
-        side = sched.select(
-            "game_id",
-            "season",
-            "date",
-            "neutral_site",
-            pl.col(team_col).alias("team"),
-            pl.col(opp_col).alias("opp_team"),
-            pl.lit(is_home).alias("is_home"),
-        )
-        # maintain_order="left" pins the row order to the schedule's: the
-        # opponent-adjust solve sums rows in order, so a stable order is what
-        # makes repeated calls (and nhl_team_ratings_history) bit-identical.
-        side = side.join(per_team_xg, on=["game_id", "team"], how="left", maintain_order="left")
-        opp_xg = per_team_xg.rename({"team": "opp_team", "xgf": "xga"})
-        side = side.join(opp_xg, on=["game_id", "opp_team"], how="left", maintain_order="left")
-        side = side.join(per_team_goals, on=["game_id", "team"], how="left", maintain_order="left")
-        opp_goals = per_team_goals.rename({"team": "opp_team", "gf": "ga"})
-        side = side.join(opp_goals, on=["game_id", "opp_team"], how="left", maintain_order="left")
-        rows.append(side)
-
-    out = pl.concat(rows, how="vertical_relaxed").with_columns(
-        pl.col("xgf").fill_null(0.0),
-        pl.col("xga").fill_null(0.0),
-        pl.col("gf").fill_null(0).cast(pl.Int64),
-        pl.col("ga").fill_null(0).cast(pl.Int64),
-    )
-    return out.select(
-        "game_id", "season", "date", "team", "opp_team", "is_home", "neutral_site", "xgf", "xga", "gf", "ga"
-    )
+    return _schedule_rates(sched, per_team_xg, per_team_goals)
 
 
 def _linked_groups(team: np.ndarray, opponent: np.ndarray, n_teams: int) -> np.ndarray:
@@ -225,6 +229,35 @@ def _linked_groups(team: np.ndarray, opponent: np.ndarray, n_teams: int) -> np.n
         if np.array_equal(smallest, group):
             return group
         group = smallest
+
+
+def _opponent_rates(
+    ti: np.ndarray,
+    oi: np.ndarray,
+    vf: np.ndarray,
+    va: np.ndarray,
+    side: np.ndarray,
+    games: np.ndarray,
+    avg: float,
+    max_iter: int,
+    tol: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    n = len(games)
+    # Teams that games tie together are centered on ``avg``, whatever their own mean rate is.
+    group = _linked_groups(ti, oi, n)[ti]
+    level = np.bincount(group, (vf + va) / 2.0, n)[group] / np.bincount(group, minlength=n)[group] - avg
+    adj_o = np.full(n, avg)
+    adj_d = np.full(n, avg)
+    for _ in range(max_iter):
+        new_o = np.bincount(ti, vf - level - (adj_d[oi] - avg) - side, minlength=n) / np.maximum(games, 1)
+        new_d = np.bincount(ti, va - level - (adj_o[oi] - avg) + side, minlength=n) / np.maximum(games, 1)
+        delta = max(np.max(np.abs(new_o - adj_o)), np.max(np.abs(new_d - adj_d)))
+        # Half a step: with a full one, teams whose games close no odd ring (two teams that have only met each
+        # other, most of a season's first week) swap between two answers and never settle.
+        adj_o, adj_d = (adj_o + new_o) / 2.0, (adj_d + new_d) / 2.0
+        if delta < tol:
+            break
+    return adj_o, adj_d
 
 
 def adjust_rate_opponent(
@@ -299,20 +332,7 @@ def adjust_rate_opponent(
     side = np.where(neutral, 0.0, np.where(is_home, hfa / 2.0, -hfa / 2.0))
     games: np.ndarray = np.bincount(ti, minlength=n).astype(float)
 
-    # Teams that games tie together are centered on ``avg``, whatever their own mean rate is.
-    group = _linked_groups(ti, oi, n)[ti]
-    level = np.bincount(group, (vf + va) / 2.0, n)[group] / np.bincount(group, minlength=n)[group] - avg
-    adj_o = np.full(n, avg)
-    adj_d = np.full(n, avg)
-    for _ in range(max_iter):
-        new_o = np.bincount(ti, vf - level - (adj_d[oi] - avg) - side, minlength=n) / np.maximum(games, 1)
-        new_d = np.bincount(ti, va - level - (adj_o[oi] - avg) + side, minlength=n) / np.maximum(games, 1)
-        delta = max(np.max(np.abs(new_o - adj_o)), np.max(np.abs(new_d - adj_d)))
-        # Half a step: with a full one, teams whose games close no odd ring (two teams that have only met each
-        # other, most of a season's first week) swap between two answers and never settle.
-        adj_o, adj_d = (adj_o + new_o) / 2.0, (adj_d + new_d) / 2.0
-        if delta < tol:
-            break
+    adj_o, adj_d = _opponent_rates(ti, oi, vf, va, side, games, avg, max_iter, tol)
 
     shrunk_o = (games * adj_o + shrink_k * avg) / (games + shrink_k)
     shrunk_d = (games * adj_d + shrink_k * avg) / (games + shrink_k)

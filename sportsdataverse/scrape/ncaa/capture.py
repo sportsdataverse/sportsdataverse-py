@@ -146,6 +146,46 @@ def shard(contest_ids: list[str], i: int, n: int) -> list[str]:
     return [c for k, c in enumerate(sorted(contest_ids)) if k % n == i]
 
 
+def _fetch_contest_pages(
+    fetch_fn: FetchPagesFn, fetcher: Any, contest_id: str, counts: dict[str, int]
+) -> dict[str, str] | None:
+    """Keep missing contests separate from consecutive challenge failures."""
+    from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
+
+    try:
+        return fetch_fn(fetcher, contest_id)
+    except NotAvailableYetError as exc:
+        # Scheduled but not played (or not posted): an answer, so the session is healthy.
+        # Not written, so the next run asks again.
+        logger.info("contest_id=%s not ready -- %s", contest_id, exc)
+        counts["not_ready"] += 1
+        return None
+    except (NoDataError, _PageServerError) as exc:
+        # A real 404, or a page the origin 500s on every proxy: the session got an answer,
+        # so this is neither a ban nor a soft-ban step.
+        logger.warning("contest_id=%s not served by stats.ncaa.org -- bundle not written: %s", contest_id, exc)
+        counts["failed"] += 1
+        return None
+    except AssetFetchError as exc:
+        logger.error(
+            "BAN-SUSPECT: hard-stopping capture at contest_id=%s: %s",
+            contest_id,
+            exc,
+        )
+        raise SystemExit(f"BAN-SUSPECT: capture halted at contest_id={contest_id}: {exc}") from exc
+
+
+def _check_failure_limit(consecutive_failures: int, max_consecutive_failures: int, contest_id: str) -> None:
+    if max_consecutive_failures and consecutive_failures >= max_consecutive_failures:
+        msg = (
+            f"SOFT-BAN: capture halted after {consecutive_failures} consecutive "
+            f"challenge failures (last contest_id={contest_id}); the browser session "
+            f"is no longer clearing bm-verify. Cool down, then re-run to resume."
+        )
+        logger.error("%s", msg)
+        raise SystemExit(msg)
+
+
 def capture_contests(
     contest_ids: list[str],
     season: int,
@@ -211,7 +251,6 @@ def capture_contests(
         from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
 
         fetcher = NcaaFetcher.with_browser()
-    from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
 
     try:
         for contest_id in contest_ids:
@@ -219,27 +258,9 @@ def capture_contests(
                 counts["skipped"] += 1
                 continue
 
-            try:
-                pages = fetch_fn(fetcher, contest_id)
-            except NotAvailableYetError as exc:
-                # Scheduled but not played (or not posted): an answer, so the session is healthy.
-                # Not written, so the next run asks again.
-                logger.info("contest_id=%s not ready -- %s", contest_id, exc)
-                counts["not_ready"] += 1
+            pages = _fetch_contest_pages(fetch_fn, fetcher, contest_id, counts)
+            if pages is None:
                 continue
-            except (NoDataError, _PageServerError) as exc:
-                # A real 404, or a page the origin 500s on every proxy: the session got an answer,
-                # so this is neither a ban nor a soft-ban step.
-                logger.warning("contest_id=%s not served by stats.ncaa.org -- bundle not written: %s", contest_id, exc)
-                counts["failed"] += 1
-                continue
-            except AssetFetchError as exc:
-                logger.error(
-                    "BAN-SUSPECT: hard-stopping capture at contest_id=%s: %s",
-                    contest_id,
-                    exc,
-                )
-                raise SystemExit(f"BAN-SUSPECT: capture halted at contest_id={contest_id}: {exc}") from exc
 
             if not _pages_clean(pages):
                 logger.warning(
@@ -248,14 +269,7 @@ def capture_contests(
                 )
                 counts["failed"] += 1
                 consecutive_failures += 1
-                if max_consecutive_failures and consecutive_failures >= max_consecutive_failures:
-                    msg = (
-                        f"SOFT-BAN: capture halted after {consecutive_failures} consecutive "
-                        f"challenge failures (last contest_id={contest_id}); the browser session "
-                        f"is no longer clearing bm-verify. Cool down, then re-run to resume."
-                    )
-                    logger.error("%s", msg)
-                    raise SystemExit(msg)
+                _check_failure_limit(consecutive_failures, max_consecutive_failures, contest_id)
                 continue
 
             write_bundle(

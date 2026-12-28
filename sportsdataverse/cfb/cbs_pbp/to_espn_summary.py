@@ -165,6 +165,51 @@ def _receives_next(following: Sequence[Mapping[str, Any]], quarter: Any, drive_t
     return None
 
 
+def _kick_type_id(first: str, touchdown: bool, text: str) -> str | None:
+    if first == "Kickoff":
+        return "32" if touchdown else "53"
+    if first.endswith("Punt") or first.startswith("BlockedPunt"):
+        # ESPN's college feed types a **returned** punt ``Punt`` (52), not ``Punt Return``:
+        # measured over the evidence capture it emitted 52 on every punt in 2022-2025 (262
+        # rows, zero 14s) and split 57/39 in 2026 only. 14 is therefore never emitted.
+        return "34" if touchdown else "52"
+    if first.endswith("FieldGoal") or first.startswith("BlockedFieldGoal"):
+        if touchdown:
+            return "38"
+        if first == "FieldGoal":
+            return "59"
+        return "18" if _BLOCKED_RE.search(text) else "60"
+    return None
+
+
+def _turnover_type_id(types: Sequence[str], first: str, touchdown: bool, own_recovery: bool) -> str | None:
+    if "Interception" in types or "InterceptionReturn" in types:
+        return "36" if touchdown else "26"
+    if "FumbleReturn" in types or "Fumble" in types:
+        if touchdown:
+            # the offense keeping its own fumble in the end zone is still a normal score
+            if own_recovery:
+                return "67" if first == "CompletePass" else "68"
+            return "39"
+        return "9" if own_recovery else "29"
+    return None
+
+
+def _scrimmage_type_id(first: str, touchdown: bool, text: str) -> str:
+    if first == "Sack":
+        return "7"
+    if first == "IncompletePass":
+        # some sacks from 2019 on carry this type: "J.Salopek sacked at WMC 18 for -5 yards"
+        return "7" if re.search(r"(?i)\bsacked at\b", text) else "3"
+    if first == "CompletePass":
+        return "67" if touchdown else "24"
+    if first == "Rush":
+        return "68" if touchdown else "5"
+    # An unmapped CBS kind must not silently become a snap: Penalty is the processor's own
+    # neutral row (no rush/pass/kick flag fires on it), which is what an unknown row deserves.
+    return "8"
+
+
 def _espn_type_id(types: Sequence[str], score_type: str | None, own_recovery: bool, text: str) -> str:
     """ESPN ``type.id`` for one CBS play, from its subplay types and its scoring type.
 
@@ -181,42 +226,13 @@ def _espn_type_id(types: Sequence[str], score_type: str | None, own_recovery: bo
         return "20"
     if first == "Penalty":
         return "8"
-    if first == "Kickoff":
-        return "32" if touchdown else "53"
-    if first.endswith("Punt") or first.startswith("BlockedPunt"):
-        if touchdown:
-            return "34"
-        # ESPN's college feed types a **returned** punt ``Punt`` (52), not ``Punt Return``:
-        # measured over the evidence capture it emitted 52 on every punt in 2022-2025 (262
-        # rows, zero 14s) and split 57/39 in 2026 only. 14 is therefore never emitted.
-        return "52"
-    if first.endswith("FieldGoal") or first.startswith("BlockedFieldGoal"):
-        if touchdown:
-            return "38"
-        if first == "FieldGoal":
-            return "59"
-        return "18" if _BLOCKED_RE.search(text) else "60"
-    if "Interception" in types or "InterceptionReturn" in types:
-        return "36" if touchdown else "26"
-    if "FumbleReturn" in types or "Fumble" in types:
-        if touchdown:
-            # the offense keeping its own fumble in the end zone is still a normal score
-            if own_recovery:
-                return "67" if first == "CompletePass" else "68"
-            return "39"
-        return "9" if own_recovery else "29"
-    if first == "Sack":
-        return "7"
-    if first == "IncompletePass":
-        # some sacks from 2019 on carry this type: "J.Salopek sacked at WMC 18 for -5 yards"
-        return "7" if re.search(r"(?i)\bsacked at\b", text) else "3"
-    if first == "CompletePass":
-        return "67" if touchdown else "24"
-    if first == "Rush":
-        return "68" if touchdown else "5"
-    # An unmapped CBS kind must not silently become a snap: Penalty is the processor's own
-    # neutral row (no rush/pass/kick flag fires on it), which is what an unknown row deserves.
-    return "8"
+    kick = _kick_type_id(first, touchdown, text)
+    if kick is not None:
+        return kick
+    turnover = _turnover_type_id(types, first, touchdown, own_recovery)
+    if turnover is not None:
+        return turnover
+    return _scrimmage_type_id(first, touchdown, text)
 
 
 def _stat_yardage(types: Sequence[str], subplays: Sequence[Mapping[str, Any]]) -> int:
@@ -983,7 +999,7 @@ def _spot(subplays: Sequence[Mapping[str, Any]], types: Sequence[str], offense_c
         return None
     body = _subplay_body(subplays[0])
     value = _int(body.get("yards_to_endzone"), None)
-    if value is None:
+    if not isinstance(value, int):
         return None
     first = types[0] if types else ""
     if first.endswith("FieldGoal") or first.startswith("BlockedFieldGoal"):
@@ -1085,6 +1101,71 @@ def _adapted_participants(
     )
 
 
+def _cbs_source_id(
+    espn_id: int, row: Mapping[str, Any], payload: Mapping[str, Any] | None
+) -> tuple[str | None, str | None, dict[str, Any]]:
+    """Prefer the injected game, then a stored ID. Only a fetch can consult the scoreboard."""
+    from sportsdataverse.football.sources.dispatch import SourceUnavailable
+
+    # a stored id through _id_text: a NaN id-map cell is truthy and would be fetched as "nan" (#930)
+    cbs_game_id = (_id_text(payload.get("cbs_game_id")) or None) if payload is not None else None
+    resolved_by = "payload" if cbs_game_id else None
+    if cbs_game_id is None:
+        cbs_game_id, resolved_by = (stored, "idmap") if (stored := _id_text(row.get("cbs_game_id"))) else (None, None)
+    scoreboard_provenance: dict[str, Any] = {}
+    if cbs_game_id is None and payload is None:
+        from sportsdataverse.cfb.cbs_pbp.game_id import _resolve_cbs_game_id
+
+        if row.get("season") is None or row.get("week") is None:
+            raise SourceUnavailable(f"cfb {espn_id}: no season/week to look the CBS game id up with")
+        cbs_game_id, scoreboard_provenance = _resolve_cbs_game_id(
+            int(row["season"]),
+            int(row["week"]),
+            _id_text(row["home_espn_team_id"]),
+            _id_text(row["away_espn_team_id"]),
+            kickoff_utc=row.get("kickoff_utc"),
+            season_type=int(row.get("season_type") or 2),
+        )
+        resolved_by = "week_scoreboard"
+        if not cbs_game_id:
+            raise SourceUnavailable(
+                f"cfb {espn_id}: no CBS game id resolved (scoreboard unavailable or no matching card)"
+            )
+    return cbs_game_id, resolved_by, scoreboard_provenance
+
+
+def _covered_cbs_game(espn_id: int, cbs_game_id: str | None) -> Mapping[str, Any]:
+    from sportsdataverse.errors import NoDataError
+    from sportsdataverse.football.sources.dispatch import SourceUnavailable
+
+    try:
+        payload = _fetch_cbs_game(str(cbs_game_id), optional=("drives", "game"))
+    except NoDataError as exc:
+        # NAPI's own 404 envelope: CBS states it has no play-by-play for this game.
+        raise SourceUnavailable(f"cfb {espn_id}: cbs carries no play-by-play for game {cbs_game_id}") from exc
+    except Exception as exc:  # network / JSON -> the next source
+        raise SourceUnavailable(f"cbs napi fetch failed: {type(exc).__name__}: {exc}") from exc
+    if not isinstance(payload, Mapping) or not _has_coverage(payload):
+        raise SourceUnavailable(f"cfb {espn_id}: cbs carries no play-by-play for game {cbs_game_id}")
+    return payload
+
+
+def _verified_scoreboard(
+    payload: Mapping[str, Any], espn_id: int, cbs_game_id: str | None
+) -> tuple[Mapping[str, Any], str]:
+    from sportsdataverse.football.sources.dispatch import SourceUnavailable
+
+    scoreboard_body = payload.get("scoreboard")
+    scoreboard = scoreboard_body.get("scoreboard") if isinstance(scoreboard_body, Mapping) else None
+    if not scoreboard:
+        raise SourceUnavailable(f"cfb {espn_id}: cbs carries no scoreboard block for game {cbs_game_id}")
+    served = str(scoreboard.get("_id") or "")
+    if cbs_game_id and served and served != str(cbs_game_id):
+        # Serving it would file another game's plays under this ESPN event.
+        raise SourceUnavailable(f"cfb {espn_id}: cbs served game {served}, not {cbs_game_id}")
+    return scoreboard, served
+
+
 def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     """Dispatch adapter for ``source="cbs"`` (CFB). Registered in :mod:`...sources.dispatch`.
 
@@ -1114,7 +1195,6 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
             CBS served a **different** game id than the one asked for; or the drive chart it
             did serve carries no plays yet.
     """
-    from sportsdataverse.errors import NoDataError
     from sportsdataverse.football.sources.dispatch import AdaptedGame, SourceUnavailable
     from sportsdataverse.football.sources.idmap import _odds_override_from_row
 
@@ -1134,50 +1214,11 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     if not (_id_text(row.get("home_espn_team_id")) and _id_text(row.get("away_espn_team_id"))):
         raise SourceUnavailable(f"cfb {espn_id}: id-map row carries no ESPN team ids")
 
-    # a stored id through _id_text: a NaN id-map cell is truthy and would be fetched as "nan" (#930)
-    cbs_game_id = (_id_text(payload.get("cbs_game_id")) or None) if payload is not None else None
-    resolved_by = "payload" if cbs_game_id else None
-    if cbs_game_id is None:
-        cbs_game_id, resolved_by = (stored, "idmap") if (stored := _id_text(row.get("cbs_game_id"))) else (None, None)
-    scoreboard_provenance: dict[str, Any] = {}
-    if cbs_game_id is None and payload is None:
-        from sportsdataverse.cfb.cbs_pbp.game_id import _resolve_cbs_game_id
-
-        if row.get("season") is None or row.get("week") is None:
-            raise SourceUnavailable(f"cfb {espn_id}: no season/week to look the CBS game id up with")
-        cbs_game_id, scoreboard_provenance = _resolve_cbs_game_id(
-            int(row["season"]),
-            int(row["week"]),
-            _id_text(row["home_espn_team_id"]),
-            _id_text(row["away_espn_team_id"]),
-            kickoff_utc=row.get("kickoff_utc"),
-            season_type=int(row.get("season_type") or 2),
-        )
-        resolved_by = "week_scoreboard"
-        if not cbs_game_id:
-            raise SourceUnavailable(
-                f"cfb {espn_id}: no CBS game id resolved (scoreboard unavailable or no matching card)"
-            )
-
+    cbs_game_id, resolved_by, scoreboard_provenance = _cbs_source_id(espn_id, row, payload)
     if payload is None:
-        try:
-            payload = _fetch_cbs_game(str(cbs_game_id), optional=("drives", "game"))
-        except NoDataError as exc:
-            # NAPI's own 404 envelope: CBS states it has no play-by-play for this game.
-            raise SourceUnavailable(f"cfb {espn_id}: cbs carries no play-by-play for game {cbs_game_id}") from exc
-        except Exception as exc:  # network / JSON -> the next source
-            raise SourceUnavailable(f"cbs napi fetch failed: {type(exc).__name__}: {exc}") from exc
-        if not _has_coverage(payload):
-            raise SourceUnavailable(f"cfb {espn_id}: cbs carries no play-by-play for game {cbs_game_id}")
-
-    scoreboard_body = payload.get("scoreboard")
-    scoreboard = scoreboard_body.get("scoreboard") if isinstance(scoreboard_body, Mapping) else None
-    if not scoreboard:
-        raise SourceUnavailable(f"cfb {espn_id}: cbs carries no scoreboard block for game {cbs_game_id}")
-    served = str(scoreboard.get("_id") or "")
-    if cbs_game_id and served and served != str(cbs_game_id):
-        # Serving it would file another game's plays under this ESPN event.
-        raise SourceUnavailable(f"cfb {espn_id}: cbs served game {served}, not {cbs_game_id}")
+        payload = _covered_cbs_game(espn_id, cbs_game_id)
+    scoreboard, served = _verified_scoreboard(payload, espn_id, cbs_game_id)
+    collected: list[_CollectedPlay] = []
 
     game_body = payload.get("game") if isinstance(payload.get("game"), Mapping) else None
     odds = ctx.odds_override or _odds_override_from_row(ctx.idmap_row) or _odds_override_from_row(row)
@@ -1188,8 +1229,7 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         row,
         game=game_body,
         odds=odds,
-        # bound inline: _cbs_adapter sits at the PLR0915 cap of 50 statements
-        collect=(collected := list[_CollectedPlay]()),
+        collect=collected,
     )
     everything = summary["drives"]["previous"] + [d for d in (summary["drives"].get("current"),) if d]
     if not any(d.get("plays") for d in everything):

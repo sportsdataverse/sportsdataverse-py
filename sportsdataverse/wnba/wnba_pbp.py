@@ -9,6 +9,9 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._espn_basketball_pbp import play_context as _play_context, timeout_ids as _timeout_ids
+
+
 from sportsdataverse._espn_basketball_pbp import release_frame as _release_frame
 from sportsdataverse._espn_basketball_pbp import club_team_ids as _club_team_ids
 from sportsdataverse._espn_basketball_pbp import hoopr_coordinates as _hoopr_coordinates
@@ -337,57 +340,7 @@ def helper_wnba_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init:
             .otherwise(clock_sec)
         )
     pbp_txt["plays"] = (
-        pbp_txt["plays"]
-        .with_columns(
-            game_id=pl.lit(game_id).cast(pl.Int32),
-            id=(pl.col("id").cast(pl.Int64)),
-            sequenceNumber=pl.col("sequenceNumber").cast(pl.Int32),
-            season=pl.lit(pbp_txt["header"]["season"]["year"]).cast(pl.Int32),
-            seasonType=pl.lit(pbp_txt["header"]["season"]["type"]),
-            homeTeamId=pl.lit(init["homeTeamId"]).cast(pl.Int32),
-            homeTeamName=pl.lit(init["homeTeamName"]),
-            homeTeamMascot=pl.lit(init["homeTeamMascot"]),
-            homeTeamAbbrev=pl.lit(init["homeTeamAbbrev"]),
-            homeTeamNameAlt=pl.lit(init["homeTeamNameAlt"]),
-            awayTeamId=pl.lit(init["awayTeamId"]).cast(pl.Int32),
-            awayTeamName=pl.lit(init["awayTeamName"]),
-            awayTeamMascot=pl.lit(init["awayTeamMascot"]),
-            awayTeamAbbrev=pl.lit(init["awayTeamAbbrev"]),
-            awayTeamNameAlt=pl.lit(init["awayTeamNameAlt"]),
-            # Defensive cast: ESPN sometimes returns these as python floats
-            # / bools (no .astype()), sometimes as numpy arrays. `.first()`
-            # collapses the resulting Series-of-length-1 to a scalar so
-            # polars 1.x doesn't refuse to broadcast it across the
-            # per-play DataFrame. Same shape fix as cfb_pbp / nfl_pbp.
-            gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64),  # ESPN home line, negative = home favored
-            homeFavorite=pl.lit(init["homeFavorite"], dtype=pl.Boolean),
-            gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
-        )
-        .with_columns(
-            homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
-            .then(pl.col("gameSpread").abs())
-            .otherwise(-1 * pl.col("gameSpread").abs()),
-        )
-        .with_columns(
-            pl.col("period.number").cast(pl.Int32).alias("period.number"),
-            pl.col("period.number").cast(pl.Int32).alias("qtr"),
-            pl.when(pl.col("clock.displayValue").str.contains(r":") == False)
-            .then("0:" + pl.col("clock.displayValue"))
-            .otherwise(pl.col("clock.displayValue"))
-            .alias("clock.displayValue"),
-        )
-        .with_columns(
-            pl.col("clock.displayValue").alias("time"),
-            pl.col("clock.displayValue")
-            .str.split(":")
-            # polars 1.x deprecated `n_field_strategy=` and now requires
-            # `upper_bound=` (or `fields=`). MM:SS game clocks always
-            # split into exactly 2 fields.
-            .list.to_struct(fields=["clock.minutes", "clock.seconds"])
-            .alias("clock.mm"),
-        )
-        .with_columns(pl.col("clock.mm").struct.rename_fields(["clock.minutes", "clock.seconds"]))
-        .unnest("clock.mm")
+        _play_context(pbp_txt["plays"], game_id, pbp_txt["header"], init, cast_ids=True)
         .with_columns(
             pl.col("clock.minutes").cast(pl.Int32),
             pl.col("clock.seconds").cast(pl.Float64),
@@ -417,34 +370,7 @@ def helper_wnba_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init:
     )
 
     pbp_txt["plays"] = pbp_txt["plays"].with_row_index("game_play_number", offset=1)
-    pbp_txt["timeouts"] = {
-        init["homeTeamId"]: {"1": [], "2": []},
-        init["awayTeamId"]: {"1": [], "2": []},
-    }
-    pbp_txt["timeouts"][init["homeTeamId"]]["1"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("homeTimeoutCalled") == True).and_(pl.col("period.number") <= first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["homeTeamId"]]["2"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("homeTimeoutCalled") == True).and_(pl.col("period.number") > first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["awayTeamId"]]["1"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("awayTimeoutCalled") == True).and_(pl.col("period.number") <= first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["awayTeamId"]]["2"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("awayTimeoutCalled") == True).and_(pl.col("period.number") > first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
+    pbp_txt["timeouts"] = _timeout_ids(pbp_txt["plays"], init, first_half_periods)
     pbp_txt["plays"] = pbp_txt["plays"].with_columns(
         *_period_end_seconds("quarter", ("half", "game")),
         pl.col("qtr").cast(pl.Int32).alias("period"),

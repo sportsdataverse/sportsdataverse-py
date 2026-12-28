@@ -13,7 +13,7 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 253,
+      "value": 217,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
@@ -38,7 +38,7 @@
       "label": "Entries in the mypy file list (all packages)"
     },
     "lint_outdated_syntax": {
-      "value": 4336,
+      "value": 4321,
       "better": "lower",
       "label": "Outdated syntax a newer Python spells shorter (ruff UP)"
     },
@@ -48,17 +48,17 @@
       "label": "Loops and calls that should be comprehensions (ruff C4)"
     },
     "lint_simplifiable_code": {
-      "value": 80,
+      "value": 79,
       "better": "lower",
       "label": "Code with a simpler equivalent (ruff SIM)"
     },
     "lint_likely_bugs": {
-      "value": 86,
+      "value": 83,
       "better": "lower",
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
     "lint_return_style": {
-      "value": 94,
+      "value": 92,
       "better": "lower",
       "label": "Redundant or inconsistent returns (ruff RET)"
     },
@@ -73,7 +73,7 @@
       "label": "Slow loop patterns (ruff PERF)"
     },
     "lint_ruff_specific": {
-      "value": 615,
+      "value": 613,
       "better": "lower",
       "label": "Ruff-specific correctness and style rules (ruff RUF, without RUF100)"
     },
@@ -98,17 +98,17 @@
       "label": "Local variables assigned but never used (ruff F841)"
     },
     "lint_too_complex_functions": {
-      "value": 136,
+      "value": 95,
       "better": "lower",
       "label": "Functions over complexity 10 (ruff C901)"
     },
     "lint_too_many_branches": {
-      "value": 55,
+      "value": 46,
       "better": "lower",
       "label": "Functions with over 12 branches (ruff PLR0912)"
     },
     "lint_too_many_statements": {
-      "value": 24,
+      "value": 22,
       "better": "lower",
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },

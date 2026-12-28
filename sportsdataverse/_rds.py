@@ -312,6 +312,30 @@ def _int_column_bytes(series: pl.Series) -> bytes:
     return filled.to_numpy().astype(">i4").tobytes()
 
 
+def _wide_integer_writer(writer: _RdsWriter, series: pl.Series) -> _ColumnWriter:
+    length = series.len()
+    non_null = series.drop_nulls()
+    fits_int32 = non_null.is_empty() or (int(non_null.min()) >= -_INT32_MAX and int(non_null.max()) <= _INT32_MAX)
+    if fits_int32:
+        data = _int_column_bytes(series)
+        return lambda: writer.intsxp_raw(data, length=length)
+    # R has no 64-bit integer, and a double collides ids past 2**53 (18-digit WBB play ids: 87% of
+    # 2026 rows shared one). Out-of-range integers are written as character, exact.
+    text = series.cast(pl.Utf8)
+    return lambda: writer.strsxp_column(text)
+
+
+def _datetime_writer(writer: _RdsWriter, series: pl.Series, dtype: pl.Datetime) -> _ColumnWriter:
+    scale = {"ms": 1e3, "us": 1e6, "ns": 1e9}[dtype.time_unit]
+    values = (series.to_physical().cast(pl.Float64).fill_null(0.0) / scale).to_numpy()
+    mask = series.is_null().to_numpy()
+    attributes = [writer.class_attr(["POSIXct", "POSIXt"])]
+    if dtype.time_zone is not None:
+        tz = str(dtype.time_zone)
+        attributes.append(("tzone", lambda: writer.scalar_string(tz)))
+    return lambda: writer.realsxp(values, mask, attributes=attributes, is_object=True)
+
+
 def _column_writer(writer: _RdsWriter, series: pl.Series) -> _ColumnWriter:
     """Return a thunk that serializes one polars column as an R vector."""
     dtype = series.dtype
@@ -331,15 +355,7 @@ def _column_writer(writer: _RdsWriter, series: pl.Series) -> _ColumnWriter:
         return lambda: writer.intsxp_raw(data, length=length)
 
     if dtype in (pl.Int64, pl.UInt32, pl.UInt64):
-        non_null = series.drop_nulls()
-        fits_int32 = non_null.is_empty() or (int(non_null.min()) >= -_INT32_MAX and int(non_null.max()) <= _INT32_MAX)
-        if fits_int32:
-            data = _int_column_bytes(series)
-            return lambda: writer.intsxp_raw(data, length=length)
-        # R has no 64-bit integer, and a double collides ids past 2**53 (18-digit WBB play ids: 87% of
-        # 2026 rows shared one). Out-of-range integers are written as character, exact.
-        text = series.cast(pl.Utf8)
-        return lambda: writer.strsxp_column(text)
+        return _wide_integer_writer(writer, series)
 
     if dtype in (pl.Float32, pl.Float64):
         values = series.cast(pl.Float64).fill_null(0.0).to_numpy()
@@ -356,14 +372,7 @@ def _column_writer(writer: _RdsWriter, series: pl.Series) -> _ColumnWriter:
         return lambda: writer.realsxp(values, mask, attributes=[writer.class_attr(["Date"])], is_object=True)
 
     if isinstance(dtype, pl.Datetime):
-        scale = {"ms": 1e3, "us": 1e6, "ns": 1e9}[dtype.time_unit]
-        values = (series.to_physical().cast(pl.Float64).fill_null(0.0) / scale).to_numpy()
-        mask = series.is_null().to_numpy()
-        attributes = [writer.class_attr(["POSIXct", "POSIXt"])]
-        if dtype.time_zone is not None:
-            tz = str(dtype.time_zone)
-            attributes.append(("tzone", lambda: writer.scalar_string(tz)))
-        return lambda: writer.realsxp(values, mask, attributes=attributes, is_object=True)
+        return _datetime_writer(writer, series, dtype)
 
     if dtype == pl.Null:
         # all-null column: R reads it most naturally as logical NA

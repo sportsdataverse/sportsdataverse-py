@@ -127,10 +127,12 @@ def _aggregate_units(
 def _unit_rows(
     agg: dict[tuple[str, tuple[int, ...]], dict[str, float]],
     names: dict[int, str],
-    rapm_map: dict[int, float],
+    rapm: pl.DataFrame,
     min_toi: float,
 ) -> list[dict[str, object]]:
     """Report each qualifying combination using all of its accumulated minutes."""
+    rapm_map = dict(zip(rapm["player_id"].to_list(), rapm["xg_rapm"].to_list(), strict=True))
+
     rows = []
     for (team, combo), slot in agg.items():
         toi_minutes = slot["toi"] / 60.0
@@ -152,6 +154,20 @@ def _unit_rows(
             }
         )
     return rows
+
+
+def _shrink_units(rows: list[dict[str, object]]) -> pl.DataFrame:
+    out = pl.DataFrame(rows)
+    team_mean = out.group_by("team", maintain_order=True).agg(team_mean_rapm=pl.col("summed_rapm").mean())
+    out = out.join(team_mean, on="team", how="left")
+    shrink_w = pl.col("toi_minutes") / (pl.col("toi_minutes") + _SHRINKAGE_K_MINUTES)
+    out = out.with_columns(
+        unit_value=(shrink_w * pl.col("summed_rapm") + (1 - shrink_w) * pl.col("team_mean_rapm"))
+    ).drop("team_mean_rapm")
+    # team + unit_ids break unit_value ties so the output is reproducible
+    return out.select(list(_UNIT_SCHEMA.keys())).sort(
+        ["unit_value", "team", "unit_ids"], descending=[True, False, False]
+    )
 
 
 def nhl_unit_ratings(
@@ -245,23 +261,11 @@ def nhl_unit_ratings(
     if place is not None:
         place = _with_unlisted(place, _even_fives(_stints), "nhl_unit_ratings")
 
-    rapm_map = dict(zip(rapm["player_id"].to_list(), rapm["xg_rapm"].to_list(), strict=True))
-
     agg = _aggregate_units(stints, team_labels, place, size, want)
 
-    rows = _unit_rows(agg, names, rapm_map, min_toi)
+    rows = _unit_rows(agg, names, rapm, min_toi)
     if not rows:
         return pl.DataFrame(schema=_UNIT_SCHEMA)
 
-    out = pl.DataFrame(rows)
-    team_mean = out.group_by("team", maintain_order=True).agg(team_mean_rapm=pl.col("summed_rapm").mean())
-    out = out.join(team_mean, on="team", how="left")
-    shrink_w = pl.col("toi_minutes") / (pl.col("toi_minutes") + _SHRINKAGE_K_MINUTES)
-    out = out.with_columns(
-        unit_value=(shrink_w * pl.col("summed_rapm") + (1 - shrink_w) * pl.col("team_mean_rapm"))
-    ).drop("team_mean_rapm")
-    # team + unit_ids break unit_value ties so the output is reproducible
-    out = out.select(list(_UNIT_SCHEMA.keys())).sort(
-        ["unit_value", "team", "unit_ids"], descending=[True, False, False]
-    )
+    out = _shrink_units(rows)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

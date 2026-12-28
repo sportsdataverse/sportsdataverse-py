@@ -126,6 +126,115 @@ def _ending_year(season: Any) -> Any:
     return season % 10000
 
 
+def _prior_skater_games(box: pl.DataFrame, as_of_date: _dt.date | None) -> pl.DataFrame:
+    box = box.with_columns(
+        # Int64 like every NHL parser id (task 5.2, R986-3), so props join parse_nhl_web_* / EDGE frames
+        pl.col("game_id").cast(pl.Int64),
+        pl.col("player_id").cast(pl.Int64),
+        pl.col("game_date").str.strptime(pl.Date, "%Y-%m-%d", strict=False).alias("date"),
+    ).filter(pl.col("position") != "G")
+
+    if as_of_date is not None:
+        box = box.filter(pl.col("date") < as_of_date)
+    return box
+
+
+def _rating_snapshot(
+    seasons: int | list[int], league: str, as_of_date: _dt.date | None, team_ratings: Callable[..., pl.DataFrame] | None
+) -> pl.DataFrame:
+    # Thread as_of_date into the ratings snapshot too (not only the box filter),
+    # so the public param genuinely tightens the matchup/game-script ratings and
+    # cannot be misread as leakage-safe while ratings stay full-season. This is a
+    # single snapshot as-of the cutoff (or full-season when None), NOT
+    # per-projected-game ratings -- see the module docstring's leakage-scope note.
+    ratings: pl.DataFrame
+    if team_ratings is None:
+        ratings = nhl_team_ratings(seasons, league=league, as_of_date=as_of_date)
+    else:
+        ratings = team_ratings(seasons, as_of_date=as_of_date)
+    return ratings
+
+
+def _project_skater_games(
+    box: pl.DataFrame, ratings: pl.DataFrame, const: LeagueConstants, stats: tuple[str, ...]
+) -> list[dict[str, Any]]:
+    team_volume_slope = const.prop_team_volume_slope
+    # Pre-index ratings once so the per-player-game loop is a dict lookup, not two
+    # full-frame .filter() scans per row. One rating a team, or, with teams rated by
+    # season (the PWHL's), the one of the game's season.
+    by_season = "season" in ratings.columns and bool(ratings["team"].is_duplicated().any())
+    ratings_by_team = {
+        (_ending_year(r["season"]) if by_season else 0, r["team"]): r for r in ratings.iter_rows(named=True)
+    }
+    of_season = _ending_year(pl.col("season").cast(pl.Int64)) if by_season else pl.lit(0, dtype=pl.Int64)
+    avg_xga_of = dict(ratings.group_by(of_season.alias("season")).agg(pl.col("adj_xga").mean()).iter_rows())
+
+    rows = []
+    for stat in stats:
+        col = _STAT_COLUMN[stat]
+        kappa = const.prop_kappa[stat]
+        per_player = box.select("player_id", "team", "position", "date", "game_id", "opp_team", "season", col).sort(
+            "player_id", "date"
+        )
+        for pid, sub in per_player.group_by("player_id", maintain_order=True):
+            player_id = pid[0] if isinstance(pid, tuple) else pid
+            sub = sub.sort("date")
+            values = sub[col].to_numpy().astype(float)
+            position = _position_bucket(sub["position"][0])
+            prior = const.pos_priors[stat][position]
+            n_prior = np.arange(len(values))  # games strictly before this row
+            cumsum_prior = np.concatenate(([0.0], np.cumsum(values)[:-1])) if len(values) > 1 else np.array([0.0])
+            avg_prior_rate = np.where(n_prior > 0, cumsum_prior / np.maximum(n_prior, 1), prior)
+            shrunk = _eb_shrink(n_prior.astype(float), avg_prior_rate, prior, kappa)
+
+            teams = sub["team"].to_list()
+            opp_teams = sub["opp_team"].to_list()
+            seasons_list = sub["season"].to_list()
+            for i in range(len(values)):
+                rated = _ending_year(seasons_list[i]) if by_season else 0
+                opp_row = ratings_by_team.get((rated, opp_teams[i]))
+                team_row = ratings_by_team.get((rated, teams[i]))
+                avg_xga = avg_xga_of.get(rated, const.avg_xgf)
+                opp_adj_xga = float(opp_row["adj_xga"]) if opp_row is not None else avg_xga
+                matchup_multiplier = opp_adj_xga / avg_xga if avg_xga else 1.0
+
+                team_volume_factor = 1.0
+                if team_row is not None and opp_row is not None:
+                    home_xgf, home_xga = float(team_row["adj_xgf"]), float(team_row["adj_xga"])
+                    away_xgf, away_xga = float(opp_row["adj_xgf"]), float(opp_row["adj_xga"])
+                    exp_margin = 0.5 * (home_xgf + away_xga) - 0.5 * (away_xgf + home_xga)
+                    team_volume_factor = 1.0 - team_volume_slope * exp_margin
+
+                proj_mean = shrunk[i] * matchup_multiplier * team_volume_factor
+                rows.append(
+                    {
+                        "season": int(seasons_list[i]),
+                        "game_id": sub["game_id"][i],
+                        "player_id": player_id,
+                        "team": teams[i],
+                        "opp_team": opp_teams[i],
+                        "stat": stat,
+                        "proj_mean": float(proj_mean),
+                        "proj_sd": math.sqrt(max(proj_mean, 1e-9)),  # Poisson SD == sqrt(mean)
+                        "p_over": None,
+                        "line": None,
+                    }
+                )
+    return rows
+
+
+def _with_opponent(box: pl.DataFrame) -> pl.DataFrame:
+    # Opponent per game_id: the other team_abbrev present in the same game.
+    teams_per_game = box.select("game_id", "team_abbrev").unique()
+    opp = (
+        teams_per_game.join(teams_per_game, on="game_id", suffix="_opp")
+        .filter(pl.col("team_abbrev") != pl.col("team_abbrev_opp"))
+        .rename({"team_abbrev": "team", "team_abbrev_opp": "opp_team"})
+    )
+    box = box.join(opp, left_on=["game_id", "team_abbrev"], right_on=["game_id", "team"], how="left")
+    return box.rename({"team_abbrev": "team"})
+
+
 @overload
 def nhl_player_props(
     seasons: int | list[int],
@@ -232,99 +341,14 @@ def nhl_player_props(
         return _empty_props(return_as_pandas)
 
     const = get_constants(league)
-    box = box.with_columns(
-        # Int64 like every NHL parser id (task 5.2, R986-3), so props join parse_nhl_web_* / EDGE frames
-        pl.col("game_id").cast(pl.Int64),
-        pl.col("player_id").cast(pl.Int64),
-        pl.col("game_date").str.strptime(pl.Date, "%Y-%m-%d", strict=False).alias("date"),
-    ).filter(pl.col("position") != "G")
-
-    if as_of_date is not None:
-        box = box.filter(pl.col("date") < as_of_date)
+    box = _prior_skater_games(box, as_of_date)
     if box.is_empty():
         return _empty_props(return_as_pandas)
 
-    # Opponent per game_id: the other team_abbrev present in the same game.
-    teams_per_game = box.select("game_id", "team_abbrev").unique()
-    opp = (
-        teams_per_game.join(teams_per_game, on="game_id", suffix="_opp")
-        .filter(pl.col("team_abbrev") != pl.col("team_abbrev_opp"))
-        .rename({"team_abbrev": "team", "team_abbrev_opp": "opp_team"})
-    )
-    box = box.join(opp, left_on=["game_id", "team_abbrev"], right_on=["game_id", "team"], how="left")
-    box = box.rename({"team_abbrev": "team"})
+    box = _with_opponent(box)
 
-    # Thread as_of_date into the ratings snapshot too (not only the box filter),
-    # so the public param genuinely tightens the matchup/game-script ratings and
-    # cannot be misread as leakage-safe while ratings stay full-season. This is a
-    # single snapshot as-of the cutoff (or full-season when None), NOT
-    # per-projected-game ratings -- see the module docstring's leakage-scope note.
-    if team_ratings is None:
-        ratings = nhl_team_ratings(seasons, league=league, as_of_date=as_of_date)
-    else:
-        ratings = team_ratings(seasons, as_of_date=as_of_date)
-    team_volume_slope = const.prop_team_volume_slope
-    # Pre-index ratings once so the per-player-game loop is a dict lookup, not two
-    # full-frame .filter() scans per row. One rating a team, or, with teams rated by
-    # season (the PWHL's), the one of the game's season.
-    by_season = "season" in ratings.columns and bool(ratings["team"].is_duplicated().any())
-    ratings_by_team = {
-        (_ending_year(r["season"]) if by_season else 0, r["team"]): r for r in ratings.iter_rows(named=True)
-    }
-    of_season = _ending_year(pl.col("season").cast(pl.Int64)) if by_season else pl.lit(0, dtype=pl.Int64)
-    avg_xga_of = dict(ratings.group_by(of_season.alias("season")).agg(pl.col("adj_xga").mean()).iter_rows())
-
-    rows = []
-    for stat in stats:
-        col = _STAT_COLUMN[stat]
-        kappa = const.prop_kappa[stat]
-        per_player = box.select("player_id", "team", "position", "date", "game_id", "opp_team", "season", col).sort(
-            "player_id", "date"
-        )
-        for pid, sub in per_player.group_by("player_id", maintain_order=True):
-            player_id = pid[0] if isinstance(pid, tuple) else pid
-            sub = sub.sort("date")
-            values = sub[col].to_numpy().astype(float)
-            position = _position_bucket(sub["position"][0])
-            prior = const.pos_priors[stat][position]
-            n_prior = np.arange(len(values))  # games strictly before this row
-            cumsum_prior = np.concatenate(([0.0], np.cumsum(values)[:-1])) if len(values) > 1 else np.array([0.0])
-            avg_prior_rate = np.where(n_prior > 0, cumsum_prior / np.maximum(n_prior, 1), prior)
-            shrunk = _eb_shrink(n_prior.astype(float), avg_prior_rate, prior, kappa)
-
-            teams = sub["team"].to_list()
-            opp_teams = sub["opp_team"].to_list()
-            seasons_list = sub["season"].to_list()
-            for i in range(len(values)):
-                rated = _ending_year(seasons_list[i]) if by_season else 0
-                opp_row = ratings_by_team.get((rated, opp_teams[i]))
-                team_row = ratings_by_team.get((rated, teams[i]))
-                avg_xga = avg_xga_of.get(rated, const.avg_xgf)
-                opp_adj_xga = float(opp_row["adj_xga"]) if opp_row is not None else avg_xga
-                matchup_multiplier = opp_adj_xga / avg_xga if avg_xga else 1.0
-
-                team_volume_factor = 1.0
-                if team_row is not None and opp_row is not None:
-                    home_xgf, home_xga = float(team_row["adj_xgf"]), float(team_row["adj_xga"])
-                    away_xgf, away_xga = float(opp_row["adj_xgf"]), float(opp_row["adj_xga"])
-                    exp_margin = 0.5 * (home_xgf + away_xga) - 0.5 * (away_xgf + home_xga)
-                    team_volume_factor = 1.0 - team_volume_slope * exp_margin
-
-                proj_mean = shrunk[i] * matchup_multiplier * team_volume_factor
-                rows.append(
-                    {
-                        "season": int(seasons_list[i]),
-                        "game_id": sub["game_id"][i],
-                        "player_id": player_id,
-                        "team": teams[i],
-                        "opp_team": opp_teams[i],
-                        "stat": stat,
-                        "proj_mean": float(proj_mean),
-                        "proj_sd": math.sqrt(max(proj_mean, 1e-9)),  # Poisson SD == sqrt(mean)
-                        "p_over": None,
-                        "line": None,
-                    }
-                )
+    ratings = _rating_snapshot(seasons, league, as_of_date, team_ratings)
+    rows = _project_skater_games(box, ratings, const, stats)
 
     if not rows:
         return _empty_props(return_as_pandas)

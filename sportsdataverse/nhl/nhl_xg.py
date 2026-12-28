@@ -459,6 +459,45 @@ def _feature_matrix(sub: pl.DataFrame, feats: list[str]) -> np.ndarray:
     return arr
 
 
+def _join_predictions(pbp: pl.DataFrame, xg_results: pl.DataFrame, penalty_shot: float) -> pl.DataFrame:
+    # event_id is scoped PER-GAME (not globally unique) -- the join key must be the
+    # composite (game_id, event_id), or rows from different games sharing an event_id
+    # fan out into duplicate joined rows.
+    for key in ("game_id", "event_id"):
+        assert pbp.schema[key] == xg_results.schema[key], (
+            f"{key} dtype mismatch: pbp={pbp.schema[key]} vs xg_results={xg_results.schema[key]}"
+        )
+    out = pbp.join(xg_results, on=["game_id", "event_id"], how="left")
+    if "secondary_type" in out.columns:
+        out = out.with_columns(
+            xg=pl.when(pl.col("secondary_type") == "Penalty Shot").then(penalty_shot).otherwise(pl.col("xg")),
+        )
+    if "event_idx" in out.columns:
+        out = out.sort("event_idx")
+    return out
+
+
+def _predict_shots(prep: pl.DataFrame, models: dict) -> pl.DataFrame:
+    import xgboost as xgb
+
+    parts = []
+    for sub, feats, booster in (
+        (prep.filter(pl.col("strength_state") == "5v5"), models["feats_5v5"], models["m5v5"]),
+        (prep.filter(pl.col("strength_state") != "5v5"), models["feats_st"], models["mst"]),
+    ):
+        if sub.height == 0:
+            continue
+        dm = xgb.DMatrix(_feature_matrix(sub, feats), feature_names=list(feats))
+        preds = booster.predict(dm)
+        parts.append(sub.select("game_id", "event_id").with_columns(xg=pl.Series(preds, dtype=pl.Float64)))
+
+    return (
+        pl.concat(parts)
+        if parts
+        else pl.DataFrame(schema={"game_id": pl.Int64, "event_id": pl.Int64, "xg": pl.Float64})
+    )
+
+
 def nhl_xg(
     pbp: pl.DataFrame,
     *,
@@ -533,8 +572,6 @@ def nhl_xg(
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    import xgboost as xgb
-
     from sportsdataverse.nhl.nhl_shot_quality import _SCORES  # that module imports this one
 
     # The published play-by-play carries its own `xg`, and `nhl_shot_quality` leaves `x_on_goal` and the outcome
@@ -553,36 +590,7 @@ def nhl_xg(
         out = add_shot_geometry(out, league=league)
         return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
-    parts = []
-    for sub, feats, booster in (
-        (prep.filter(pl.col("strength_state") == "5v5"), models["feats_5v5"], models["m5v5"]),
-        (prep.filter(pl.col("strength_state") != "5v5"), models["feats_st"], models["mst"]),
-    ):
-        if sub.height == 0:
-            continue
-        dm = xgb.DMatrix(_feature_matrix(sub, feats), feature_names=list(feats))
-        preds = booster.predict(dm)
-        parts.append(sub.select("game_id", "event_id").with_columns(xg=pl.Series(preds, dtype=pl.Float64)))
-
-    xg_results = (
-        pl.concat(parts)
-        if parts
-        else pl.DataFrame(schema={"game_id": pl.Int64, "event_id": pl.Int64, "xg": pl.Float64})
-    )
-    # event_id is scoped PER-GAME (not globally unique) -- the join key must be the
-    # composite (game_id, event_id), or rows from different games sharing an event_id
-    # fan out into duplicate joined rows.
-    for key in ("game_id", "event_id"):
-        assert pbp.schema[key] == xg_results.schema[key], (
-            f"{key} dtype mismatch: pbp={pbp.schema[key]} vs xg_results={xg_results.schema[key]}"
-        )
-    out = pbp.join(xg_results, on=["game_id", "event_id"], how="left")
-    if "secondary_type" in out.columns:
-        out = out.with_columns(
-            xg=pl.when(pl.col("secondary_type") == "Penalty Shot").then(models["ps"]).otherwise(pl.col("xg")),
-        )
-    if "event_idx" in out.columns:
-        out = out.sort("event_idx")
+    out = _join_predictions(pbp, _predict_shots(prep, models), models["ps"])
     out = add_shot_geometry(out, league=league)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 

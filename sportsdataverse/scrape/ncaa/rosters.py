@@ -143,6 +143,17 @@ def _write_team_payload(
     )
 
 
+def _saved_roster(dest: Path, refresh_before: dt.date | None) -> tuple[dict[str, Any], bool]:
+    """Load the prior payload only for refreshes and report whether it can be reused."""
+    if not dest.exists():
+        return {}, False
+    if refresh_before is None:
+        return {}, True
+    payload: dict[str, Any] = json.loads(dest.read_text(encoding="utf-8"))
+    captured_on = _captured_on(payload)
+    return payload, captured_on is not None and captured_on >= refresh_before
+
+
 def capture_rosters(
     season: int,
     *,
@@ -171,10 +182,8 @@ def capture_rosters(
     out_dir = root / league / "team_rosters" / str(season)
 
     pairs = _season_teams(season, league) if team_ids is None else [(t, None) for t in team_ids]
-    if limit_teams is not None:
-        pairs = pairs[:limit_teams]
     i, n = shard
-    pairs = pairs[i::n]  # disjoint slice per worker
+    pairs = pairs[:limit_teams][i::n]  # disjoint slice per worker
 
     refresh = refresh_before is not None
     fn = fetch_fn if fetch_fn is not None else _default_fetch_fn(root, shard_i=i, shard_n=n, force=refresh)
@@ -185,13 +194,8 @@ def capture_rosters(
     failed: list[int] = []
     for team_id, team_name in pairs:
         dest = out_dir / f"{team_id}.json"
-        payload: dict[str, Any] = {}
-        stale = False
-        if refresh_before is not None and dest.exists():
-            payload = json.loads(dest.read_text(encoding="utf-8"))
-            captured_on = _captured_on(payload)
-            stale = captured_on is None or captured_on < refresh_before
-        if dest.exists() and not stale:
+        payload, current = _saved_roster(dest, refresh_before)
+        if current:
             # Captured already. Seasons captured BEFORE the rosters tree existed
             # have no html to re-parse; ncaa_datasets.rebuild_missing seeds their
             # json + parquet from this payload instead -- still no re-fetch.

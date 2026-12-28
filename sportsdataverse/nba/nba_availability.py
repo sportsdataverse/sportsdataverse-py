@@ -130,6 +130,27 @@ def _load_artifact(league: str) -> dict:
     return dict(json.loads(path.read_text(encoding="utf-8")))
 
 
+def _gleague_games(earliest: int, latest: int) -> pl.DataFrame:
+    bridge_frames = []
+    for end_year in range(earliest, latest + 1):
+        start_year = end_year - 1
+        season_str = f"{start_year}-{str(end_year)[-2:]}"
+        try:
+            gbulk = nba_stats_leaguedashplayerstats(season=season_str, league_id="20")
+        except Exception:  # pragma: no cover - defensive, matches "never raises"
+            continue
+        if gbulk.is_empty() or "player_id" not in gbulk.columns or "gp" not in gbulk.columns:
+            continue
+        bridge_frames.append(
+            gbulk.select(
+                pl.col("player_id").cast(pl.Int64).cast(pl.Utf8),
+                pl.lit(end_year).cast(pl.Int64).alias("season"),
+                pl.col("gp").cast(pl.Int64).alias("gleague_gp"),
+            )
+        )
+    return pl.concat(bridge_frames, how="diagonal_relaxed") if bridge_frames else pl.DataFrame()
+
+
 @overload
 def nba_availability(
     seasons: int | list[int],
@@ -239,24 +260,7 @@ def nba_availability(
         return out.to_pandas() if return_as_pandas else out
 
     if gleague_bridge:
-        bridge_frames = []
-        for end_year in range(earliest, latest + 1):
-            start_year = end_year - 1
-            season_str = f"{start_year}-{str(end_year)[-2:]}"
-            try:
-                gbulk = nba_stats_leaguedashplayerstats(season=season_str, league_id="20")
-            except Exception:  # pragma: no cover - defensive, matches "never raises"
-                continue
-            if gbulk.is_empty() or "player_id" not in gbulk.columns or "gp" not in gbulk.columns:
-                continue
-            bridge_frames.append(
-                gbulk.select(
-                    pl.col("player_id").cast(pl.Int64).cast(pl.Utf8),
-                    pl.lit(end_year).cast(pl.Int64).alias("season"),
-                    pl.col("gp").cast(pl.Int64).alias("gleague_gp"),
-                )
-            )
-        bridge = pl.concat(bridge_frames, how="diagonal_relaxed") if bridge_frames else pl.DataFrame()
+        bridge = _gleague_games(earliest, latest)
         if not bridge.is_empty():
             assert career.schema["player_id"] == bridge.schema["player_id"]
             career = career.join(bridge, on=["player_id", "season"], how="left")

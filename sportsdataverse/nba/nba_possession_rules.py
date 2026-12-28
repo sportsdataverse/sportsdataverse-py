@@ -299,6 +299,21 @@ def is_rebound_logged_after_its_putback(rows: list[dict], i: int) -> bool:
 _TURNOVER_COINCIDENT_SUBTYPES = frozenset(("shot clock turnover", "kicked ball violation"))
 
 
+def _is_period_end_rebound(ctx: EventContext, i: int, missed_shot: int) -> bool:
+    rows = ctx.rows
+    secs = float(rows[i].get("seconds_remaining") or 0.0)
+    if secs <= 3.0:
+        nxt = i + 1
+        while nxt < len(rows) and (rows[nxt].get("event_type") or "") == "rebound":
+            nxt += 1
+        next_is_period_end = nxt >= len(rows) or (rows[nxt].get("event_type") or "") == "period"
+        if next_is_period_end and (
+            secs == 0.0 or (missed_shot >= 0 and float(rows[missed_shot].get("seconds_remaining") or 0.0) == secs)
+        ):
+            return True
+    return False
+
+
 def is_real_rebound(ctx: EventContext, i: int) -> bool:
     """The 4 placeholder exclusions of pbpstats ``is_real_rebound``, v3-reconstructed.
 
@@ -404,18 +419,7 @@ def is_real_rebound(ctx: EventContext, i: int) -> bool:
     # 3+4. buzzer-beater placeholders (team rebounds only -- see docstring):
     #    rebound at 0.0s, or at the same clock as a <=3s missed shot, when
     #    the next non-rebound row is a period boundary.
-    if is_team_rebound:
-        secs = float(row.get("seconds_remaining") or 0.0)
-        if secs <= 3.0:
-            nxt = i + 1
-            while nxt < len(rows) and (rows[nxt].get("event_type") or "") == "rebound":
-                nxt += 1
-            next_is_period_end = nxt >= len(rows) or (rows[nxt].get("event_type") or "") == "period"
-            if next_is_period_end and (
-                secs == 0.0 or (j >= 0 and float(rows[j].get("seconds_remaining") or 0.0) == secs)
-            ):
-                return False
-    return True
+    return not (is_team_rebound and _is_period_end_rebound(ctx, i, j))
 
 
 # ---------------------------------------------------------------------------
@@ -832,6 +836,10 @@ def _is_transition_take_foul_ft(ctx: EventContext, i: int) -> bool:
     return _ft_1_of_1_co_clock_foul_in(ctx, i, _FOUL_TRANSITION_TAKE)
 
 
+def _retains_possession_after_ft(ctx: EventContext, i: int) -> bool:
+    return _is_away_from_play_ft(ctx, i) or _is_inbound_foul_ft(ctx, i) or _is_transition_take_foul_ft(ctx, i)
+
+
 def ft_ends_possession(ctx: EventContext, i: int) -> bool:
     """Made last-FT boundary with the four exceptions.
 
@@ -853,11 +861,7 @@ def ft_ends_possession(ctx: EventContext, i: int) -> bool:
         return False
     if is_technical_ft_row(row):
         return False
-    if _is_away_from_play_ft(ctx, i):
-        return False
-    if _is_inbound_foul_ft(ctx, i):
-        return False
-    if _is_transition_take_foul_ft(ctx, i):
+    if _retains_possession_after_ft(ctx, i):
         return False
 
     nxt = i + 1

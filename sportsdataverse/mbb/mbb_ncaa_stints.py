@@ -1257,6 +1257,33 @@ def _complete_lineup(curr: LineupEvent, prevs: list[LineupEvent], min: float) ->
     )
 
 
+def _apply_substitution(
+    state: LineupBuildingState, event: SubInEvent | SubOutEvent, box_lineup: LineupEvent
+) -> LineupBuildingState:
+    """Start a new stint only if the preceding lineup was active."""
+    from sportsdataverse.mbb.mbb_ncaa_names import tidy_player
+
+    entering = isinstance(event, SubInEvent)
+    if entering and event.player_name.lower() == "team":
+        return state
+
+    name, context = tidy_player(event.player_name, state.tidy_ctx)
+    # Latch on the first substitution only. Uppercase names indicate the old format.
+    old_format = state.old_format
+    if old_format is None:
+        old_format = not any(ch.islower() for ch in event.player_name)
+
+    if not state.is_active(event.min):
+        pending = state.with_player_in(name) if entering else state.with_player_out(name)
+        return replace(pending, tidy_ctx=context, old_format=old_format)
+
+    completed = _complete_lineup(state.curr, state.prev, event.min)
+    current = _new_lineup_event(
+        completed, in_name=name if entering else None, out_name=None if entering else name, box_lineup=box_lineup
+    )
+    return replace(state, curr=current, tidy_ctx=context, prev=[completed] + state.prev, old_format=old_format)
+
+
 def build_partial_lineup_list(
     reversed_partial_events: Iterable[PlayByPlayEvent], box_lineup: LineupEvent
 ) -> list[LineupEvent]:
@@ -1316,7 +1343,7 @@ def build_partial_lineup_list(
     # Deferred import -- see the module docstring's "Deferred (call-time)
     # import" note (a real runtime circular import with mbb_ncaa_names,
     # unlike the TYPE_CHECKING-only TidyPlayerContext forward ref above).
-    from sportsdataverse.mbb.mbb_ncaa_names import build_tidy_player_context, tidy_player
+    from sportsdataverse.mbb.mbb_ncaa_names import build_tidy_player_context
 
     starters_only = replace(box_lineup, players=box_lineup.players[:5], players_in=[], players_out=[])
     tidy_ctx = build_tidy_player_context(box_lineup)
@@ -1324,48 +1351,9 @@ def build_partial_lineup_list(
     state = LineupBuildingState(curr=starters_only, tidy_ctx=tidy_ctx)
     partial_events = reorder_and_reverse(reversed_partial_events)
 
-    def _is_old_format(p: str, s: LineupBuildingState) -> bool | None:
-        """Latches on the FIRST sub name seen -- all-caps means old format."""
-        if s.old_format is None:
-            return not any(ch.islower() for ch in p)
-        return s.old_format
-
-    def _no_team_keyword(name: str) -> bool:
-        return name.lower() != "team"
-
     for event in partial_events:
-        if isinstance(event, SubInEvent) and state.is_active(event.min) and _no_team_keyword(event.player_name):
-            tidier_name, new_ctx = tidy_player(event.player_name, state.tidy_ctx)
-            new_old_format = _is_old_format(event.player_name, state)
-            completed_curr = _complete_lineup(state.curr, state.prev, event.min)
-            state = replace(
-                state,
-                curr=_new_lineup_event(completed_curr, in_name=tidier_name, box_lineup=box_lineup),
-                tidy_ctx=new_ctx,
-                prev=[completed_curr] + state.prev,
-                old_format=new_old_format,
-            )
-        elif isinstance(event, SubOutEvent) and state.is_active(event.min):
-            tidier_name, new_ctx = tidy_player(event.player_name, state.tidy_ctx)
-            new_old_format = _is_old_format(event.player_name, state)
-            completed_curr = _complete_lineup(state.curr, state.prev, event.min)
-            state = replace(
-                state,
-                curr=_new_lineup_event(completed_curr, out_name=tidier_name, box_lineup=box_lineup),
-                tidy_ctx=new_ctx,
-                prev=[completed_curr] + state.prev,
-                old_format=new_old_format,
-            )
-        elif isinstance(event, SubInEvent) and _no_team_keyword(event.player_name):
-            # !state.is_active -- keep adding sub events
-            tidier_name, new_ctx = tidy_player(event.player_name, state.tidy_ctx)
-            new_old_format = _is_old_format(event.player_name, state)
-            state = replace(state.with_player_in(tidier_name), tidy_ctx=new_ctx, old_format=new_old_format)
-        elif isinstance(event, SubOutEvent):
-            # !state.is_active -- keep adding sub events
-            tidier_name, new_ctx = tidy_player(event.player_name, state.tidy_ctx)
-            new_old_format = _is_old_format(event.player_name, state)
-            state = replace(state.with_player_out(tidier_name), tidy_ctx=new_ctx, old_format=new_old_format)
+        if isinstance(event, (SubInEvent, SubOutEvent)):
+            state = _apply_substitution(state, event, box_lineup)
         elif isinstance(event, OtherTeamEvent):
             state = state.with_team_event(event.min, event.event_string).with_latest_score(event.score)
         elif isinstance(event, OtherOpponentEvent):

@@ -378,6 +378,31 @@ _NO_GOOD = r"(?i)\bmiss(?:ed)?\b|no good|\bfailed\b|blocked (?:field goal|FG)\b|
 _GAINS = {"touchdown": (6, 7, 8), "try": (0, 1, 2), "field goal": (3,), "safety": (2,), "score": (2, 3, 6, 7, 8)}
 
 
+def _board_gain(board: tuple[int | None, int | None], last: tuple[int, int]) -> int | None:
+    """The points one team added, or None when a score is missing, fell, or moved for both teams."""
+    home, away = board
+    if home is None or away is None:
+        return None
+    moved = (home - last[0], away - last[1])
+    if min(moved) != 0:
+        return None
+    return max(moved)
+
+
+def _upcoming_scores(boards: list[tuple], rows: list[tuple]) -> list[tuple]:
+    """Follow the feed up to the first score that cannot be attributed to its play."""
+    coming, last, before = [], (0, 0), None
+    for board, (scored, drive, *_) in zip(boards, rows, strict=True):
+        if scored:
+            if _board_gain(board, last) not in _GAINS[scored]:
+                break
+            coming.append((board, drive))
+            last, before = board, scored
+        elif before == "touchdown" and _board_gain(board, last) in (1, 2):  # its try has no row of its own
+            last = board
+    return coming
+
+
 def _hold_back_early_points(df: pl.DataFrame, home: list, away: list) -> tuple[list, list]:
     """Through 2013, take a later score's points off the regulation plays before it.
 
@@ -414,27 +439,13 @@ def _hold_back_early_points(df: pl.DataFrame, home: list, away: list) -> tuple[l
     ).rows()
     boards = list(zip(home, away, strict=True))
 
-    def gain(board: tuple, last: tuple) -> int | None:
-        """The points one team added, or None when a score is missing, fell, or moved for both teams."""
-        if None in board or min(moved := (board[0] - last[0], board[1] - last[1])) != 0:
-            return None
-        return max(moved)
-
-    coming, last, before = [], (0, 0), None
-    for board, (scored, drive, *_) in zip(boards, rows, strict=True):
-        if scored:
-            if gain(board, last) not in _GAINS[scored]:
-                break
-            coming.append((board, drive))
-            last, before = board, scored
-        elif before == "touchdown" and gain(board, last) in (1, 2):  # its try has no row of its own
-            last = board
+    coming = _upcoming_scores(boards, rows)
     out, last, before = [], (0, 0), None
     for board, (scored, drive, after_score, regulation) in zip(boards, rows, strict=True):
         if scored and coming:
             last, before = coming.pop(0)[0], scored
         elif (scored_in := next((d for later, d in coming if later == board), None)) is None:
-            if before == "touchdown" and gain(board, last) in (1, 2):
+            if before == "touchdown" and _board_gain(board, last) in (1, 2):
                 last = board
         elif regulation and drive is not None and drive + after_score <= scored_in:
             board = last

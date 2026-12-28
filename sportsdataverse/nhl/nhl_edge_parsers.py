@@ -233,6 +233,30 @@ _SHOT_LOCATION_KEYS = (
 )
 
 
+def _nested_shot_locations(payload: dict) -> tuple[list[pd.DataFrame], list[Any]]:
+    # Nested shape: dict-of-sections, each containing one of _SHOT_LOCATION_KEYS.
+    parts = []
+    records: list[Any] = []
+    for section, contents in payload.items():
+        if not isinstance(contents, dict):
+            continue
+        for key in _SHOT_LOCATION_KEYS:
+            zones = contents.get(key)
+            if isinstance(zones, list) and zones:
+                try:
+                    rows = _object_rows(zones)
+                    sub = _json_normalize(rows, sep="_")
+                except _SHAPE_ERRORS as exc:
+                    _warn_schema_drift(f"parse_edge_shot_location: {section}.{key}", exc, stacklevel=4)
+                    continue
+                else:
+                    records.extend(rows)
+                    sub.insert(0, "section", section)
+                    parts.append(sub)
+                break
+    return parts, records
+
+
 def parse_edge_shot_location(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an EDGE shot-location heat map into long-form rows.
 
@@ -273,26 +297,7 @@ def parse_edge_shot_location(payload: dict, return_as_pandas: bool = False) -> p
                 df = _snake_columns(df)
                 return _to_output(df, return_as_pandas)
 
-    # Nested shape: dict-of-sections, each containing one of _SHOT_LOCATION_KEYS.
-    parts = []
-    records: list[Any] = []
-    for section, contents in payload.items():
-        if not isinstance(contents, dict):
-            continue
-        for key in _SHOT_LOCATION_KEYS:
-            zones = contents.get(key)
-            if isinstance(zones, list) and zones:
-                try:
-                    rows = _object_rows(zones)
-                    sub = _json_normalize(rows, sep="_")
-                except _SHAPE_ERRORS as exc:
-                    _warn_schema_drift(f"parse_edge_shot_location: {section}.{key}", exc)
-                    continue
-                else:
-                    records.extend(rows)
-                    sub.insert(0, "section", section)
-                    parts.append(sub)
-                break
+    parts, records = _nested_shot_locations(payload)
     if not parts:
         return _empty_frame(return_as_pandas)
     # after the concat: a column one section lacks is a gap too

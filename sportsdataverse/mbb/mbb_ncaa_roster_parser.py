@@ -155,7 +155,7 @@ def _v0_coach_finder(doc: BeautifulSoup) -> str | None:
 
 
 def _v0_player_info_finder(doc: BeautifulSoup) -> list[Tag]:
-    return doc.select("table#stat_grid tbody tr")
+    return list(doc.select("table#stat_grid tbody tr"))
 
 
 def _v0_name_finder(row: Tag) -> str | None:
@@ -232,7 +232,7 @@ def _v1_coach_finder(doc: BeautifulSoup) -> str | None:
 
 
 def _v1_player_info_finder(doc: BeautifulSoup) -> list[Tag]:
-    return doc.select("table.dataTable tbody tr")
+    return list(doc.select("table.dataTable tbody tr"))
 
 
 def _v1_name_finder(row: Tag) -> str | None:
@@ -450,6 +450,52 @@ def _new_roster_entry(
     return RosterEntry(player_code_id, number, pos, height, height_in, year_class, gp, origin, None)
 
 
+def _roster_player(row: Tag, builders: _RosterBuilders, team_id: TeamId, version_format: int) -> RosterEntry | None:
+    """Read one complete, non-initials player using the selected NCAA page format."""
+    name_raw = builders.name_finder(row)
+    if name_raw is None:
+        return None
+    name = name_raw if version_format == 0 else name_in_v0_box_format(name_raw)
+
+    if name_is_initials(name) is not None:
+        return None  # no initials allowed in the roster
+
+    ncaa_id = builders.ncaa_id_finder(row)
+    player_code_id = replace(build_player_code(name, team_id), ncaa_id=ncaa_id)
+
+    number = builders.number_finder(row)
+    pos = builders.pos_finder(row)
+    height = builders.height_finder(row)
+    year_class = builders.class_finder(row)
+    gp_raw = builders.games_played_finder(row)
+    if number is None or pos is None or height is None or year_class is None or gp_raw is None:
+        return None
+
+    origin = builders.origin_finder(row)
+    try:
+        gp = int(gp_raw)
+    except ValueError:
+        gp = 0
+
+    return _new_roster_entry(player_code_id, number, pos, height, year_class, gp, origin)
+
+
+def _rank_roster(raw_players: list[RosterEntry]) -> list[RosterEntry]:
+    """Deduplicate exact repeats in games-played order, retaining Scala's tie order."""
+    # Primary sort: gp desc, ties by code asc -- so the fold below dedups by
+    # keeping the higher-gp (or lexicographically-earlier-code) entry first.
+    raw_players.sort(key=lambda p: (-p.gp, p.player_code_id.code))
+
+    dedup: dict[tuple[str, str], RosterEntry] = {}
+    for p in raw_players:
+        key = (p.player_code_id.code, p.player_code_id.id.name)
+        if key not in dedup:  # can get duplicate names, so just ignore them
+            dedup[key] = p
+
+    ordered_values = _scala_map_values_order(list(dedup.items()))
+    return sorted(ordered_values, key=lambda p: -p.gp)  # stable: ties keep map-iteration order
+
+
 def parse_roster(
     filename: str,
     in_html: str,
@@ -520,45 +566,10 @@ def parse_roster(
 
     raw_players: list[RosterEntry] = []
     for row in builders.player_info_finder(soup):
-        name_raw = builders.name_finder(row)
-        if name_raw is None:
-            continue
-        name = name_raw if version_format == 0 else name_in_v0_box_format(name_raw)
-
-        if name_is_initials(name) is not None:
-            continue  # no initials allowed in the roster
-
-        ncaa_id = builders.ncaa_id_finder(row)
-        player_code_id = replace(build_player_code(name, team_id), ncaa_id=ncaa_id)
-
-        number = builders.number_finder(row)
-        pos = builders.pos_finder(row)
-        height = builders.height_finder(row)
-        year_class = builders.class_finder(row)
-        gp_raw = builders.games_played_finder(row)
-        if number is None or pos is None or height is None or year_class is None or gp_raw is None:
-            continue
-
-        origin = builders.origin_finder(row)
-        try:
-            gp = int(gp_raw)
-        except ValueError:
-            gp = 0
-
-        raw_players.append(_new_roster_entry(player_code_id, number, pos, height, year_class, gp, origin))
-
-    # Primary sort: gp desc, ties by code asc -- so the fold below dedups by
-    # keeping the higher-gp (or lexicographically-earlier-code) entry first.
-    raw_players.sort(key=lambda p: (-p.gp, p.player_code_id.code))
-
-    dedup: dict[tuple[str, str], RosterEntry] = {}
-    for p in raw_players:
-        key = (p.player_code_id.code, p.player_code_id.id.name)
-        if key not in dedup:  # can get duplicate names, so just ignore them
-            dedup[key] = p
-
-    ordered_values = _scala_map_values_order(list(dedup.items()))
-    players = sorted(ordered_values, key=lambda p: -p.gp)  # stable: ties keep map-iteration order
+        entry = _roster_player(row, builders, team_id, version_format)
+        if entry is not None:
+            raw_players.append(entry)
+    players = _rank_roster(raw_players)
 
     # Validate duplicates (like in box score parsing logic): two DIFFERENT
     # players (different full names) landing on the same player code is a
