@@ -1078,7 +1078,7 @@ L2-penalized logistic regression via L-BFGS (intercept unpenalized).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `X` | `ndarray` |  | Feature matrix `(n, d)`. |
-| `y` | `ndarray` |  | Binary outcomes (0/1). |
+| `y` | `ndarray` |  | Binary outcomes (0/1), shape `(n,)`. |
 | `lam` | `float` | `1.0` | L2 penalty on the non-intercept coefficients. |
 
 **Returns**

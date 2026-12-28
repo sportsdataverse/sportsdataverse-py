@@ -1,5 +1,7 @@
 """Tests for the player-value spine harness (``mbb_player_value_constants``)."""
 
+from pathlib import Path
+
 import numpy as np
 import polars as pl
 import pytest
@@ -91,6 +93,22 @@ def test_get_player_value_constants_unknown_raises():
         get_player_value_constants("nba")
     assert get_player_value_constants("mens").bundle_prefix == "mbb"
     assert get_player_value_constants("womens").bundle_prefix == "wbb"
+
+
+def test_player_season_fit_dimensions() -> None:
+    capture = Path(__file__).resolve().parents[1] / "fixtures" / "mbb_player_value" / "player_seasons_2025.parquet"
+    players = pl.read_parquet(capture)
+    X = players.select("field_goals_made", "free_throws_made").to_numpy()
+    points = players["points"].to_numpy()
+    beta = ridge_fit(X, points, lam=1.0)
+    assert beta.shape == (3,) and beta.dtype == np.float64
+    assert np.isfinite(beta).all()
+    with pytest.raises(ValueError, match="feature matrix"):
+        ridge_fit(X[:, 0], points, lam=1.0)
+    with pytest.raises(ValueError, match="Expected y with shape"):
+        ridge_fit(X, points[:-1], lam=1.0)
+    with pytest.raises(ValueError, match="Expected y with shape"):
+        logistic_fit(X[:64], (points[:64] > 0)[:, None])
 
 
 def test_ridge_recovers_line_at_low_lambda():
