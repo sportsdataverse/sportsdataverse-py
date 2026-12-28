@@ -253,7 +253,9 @@ def _check_play_ids(where: str, block: dict[str, Any], game_id: int | None) -> N
             raise _fail(f"{where}: out of scope: a play of game {int(m.group(2))}, asked for {game_id}")
 
 
-def _validate(kind: str, filled: tuple[str, ...], main: str, body: Any, game_id: int | None, where: str) -> None:
+def _validate(
+    kind: str, filled: tuple[str, ...], main: str, body: Any, game_id: int | None, where: str
+) -> dict[str, Any]:
     """Refuse everything that is not this route's envelope. Raises ``AssetFetchError`` / ``NoDataError``."""
     if not isinstance(body, dict):
         raise _fail(f"{where}: the body is not an object")
@@ -270,13 +272,14 @@ def _validate(kind: str, filled: tuple[str, ...], main: str, body: Any, game_id:
         raise _fail(f"{where}: the {main} block is empty")
     if kind == "overview":
         _check_overview(where, block)
-        return
+        return body
     head = body["HEADER"]
     teams = head.get("TEAM") if isinstance(head, dict) else None
     if not isinstance(teams, list) or len(teams) != 2 or not all(isinstance(t, dict) and t.get("id") for t in teams):
         raise _fail(f"{where}: HEADER without two teams")
     if kind == "keyfacts":
         _check_play_ids(where, block, game_id)
+    return body
 
 
 def _api(path: str, name: str, game_id: int | None) -> dict[str, Any]:
@@ -301,9 +304,9 @@ def _api(path: str, name: str, game_id: int | None) -> dict[str, Any]:
         body = json.loads(text)
     except ValueError:
         raise _fail(f"{where} answered a body that is not JSON") from None
-    _validate(kind, filled, main, body, game_id, where)
-    body[REQUEST_KEY] = {} if game_id is None else {"game_id": game_id}
-    return body
+    checked = _validate(kind, filled, main, body, game_id, where)
+    checked[REQUEST_KEY] = {} if game_id is None else {"game_id": game_id}
+    return checked
 
 
 # -------------------------------------------------------------------------- schedule pages
@@ -340,6 +343,8 @@ def _schedule(path: str, params: dict[str, Any]) -> dict[str, Any]:
     try:
         resp = _choose(url, resp, kind, picks, g, t)
         rec = _page_record(kind, resp.text, g, t)
+        if not isinstance(rec, dict):
+            raise _fail(f"{_rt._where(url)}: parsed page is not an object")
         label = next((r["label"] for r in rec.get("rounds", ()) if r["selected"]), None)
         if picks and kind == "results" and rec["results_title"] != f"Resultados {label}":
             raise _NotParsed(f"out of scope: the table is {rec['results_title']!r}, and the menu is at {label!r}")

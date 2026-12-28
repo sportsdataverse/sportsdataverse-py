@@ -133,7 +133,10 @@ def atrium_season_id(website_id: int, season: int, competition_id: Optional[str]
             f"END year {season} is ambiguous on Atrium site {website_id}: {len(rows)} seasons ({names}"
             f"{'; ...' if len(rows) > 8 else ''}). Pass competition_id (see atrium_seasons) or season_id."
         )
-    return rows[0]["season_id"]
+    season_id = rows[0]["season_id"]
+    if not isinstance(season_id, str):
+        raise AssetFetchError(f"Atrium site {website_id} returned a non-string season ID")
+    return season_id
 
 
 def _nonempty(v: Any) -> bool:

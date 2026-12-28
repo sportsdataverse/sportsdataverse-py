@@ -115,7 +115,10 @@ def _vendor(kind: str, route: str, uuid: str, ctx: dict[str, Any]) -> dict[str, 
     why = V.vendor_error(kind, body, uuid, ctx)
     if why:
         raise AssetFetchError(f"{where}: not the {kind} of game {uuid}: {why}")
-    return body[0]
+    game = body[0]
+    if not isinstance(game, dict):
+        raise AssetFetchError(f"{where}: expected a game object")
+    return game
 
 
 @_rt._no_content_is_empty

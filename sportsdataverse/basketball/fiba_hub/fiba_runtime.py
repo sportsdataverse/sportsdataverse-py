@@ -158,6 +158,14 @@ _STAFF_CONTAINERS = frozenset({"coaches", "nominations", "officials", "Officials
 _STAFF_KEYS = frozenset({"dateOfBirth", "birthDate"})
 
 
+def _scrub_mapping(obj: dict[str, Any], staff: bool = False, root_staff: bool = False) -> dict[str, Any]:
+    return {
+        k: _scrub(v, staff or k in _STAFF_CONTAINERS, False)
+        for k, v in obj.items()
+        if k not in _CONTACT_KEYS and not ((staff or root_staff) and k in _STAFF_KEYS)
+    }
+
+
 def _scrub(obj: Any, staff: bool = False, root_staff: bool = False) -> Any:
     """``obj`` without contact details and without coaches' / officials' dates of birth.
 
@@ -167,11 +175,7 @@ def _scrub(obj: Any, staff: bool = False, root_staff: bool = False) -> Any:
     birth (rosters, awards) are public and stay.
     """
     if isinstance(obj, dict):
-        return {
-            k: _scrub(v, staff or k in _STAFF_CONTAINERS, False)
-            for k, v in obj.items()
-            if k not in _CONTACT_KEYS and not ((staff or root_staff) and k in _STAFF_KEYS)
-        }
+        return _scrub_mapping(obj, staff, root_staff)
     if isinstance(obj, list):
         return [_scrub(x, staff, root_staff) for x in obj]
     return obj
@@ -576,7 +580,7 @@ def _page(url: str, params: Mapping[str, Any], **kwargs: Any) -> dict[str, Any]:
         raise AssetFetchError(f"{where}: the box score is for game {details.get('id')!r}, asked {game_id}")
     if page["game"].get("isLive") is True:
         raise AssetFetchError(f"{where}: game {game_id} is still live; its box score is not final")
-    return _scrub(page)
+    return _scrub_mapping(page)
 
 
 # ---------------------------------------------------------------------------

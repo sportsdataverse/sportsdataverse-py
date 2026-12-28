@@ -662,6 +662,8 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     check(body, ids, q, where)
     if isinstance(body, list):
         body = {"data": body}
+    if not isinstance(body, dict):
+        raise _fail(f"{where}: the body is neither an object nor a list")
     body[REQUEST_KEY] = {
         **{_REQ_NAME[k]: v for k, v in ids.items()},
         **{_QUERY_NAME[k]: v for k, v in q.items() if k in _QUERY_NAME},

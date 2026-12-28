@@ -431,7 +431,7 @@ def _check_rows(body: dict[str, Any], rows: tuple[str, ...], where: str) -> None
         raise NoDataError(f"{where}: the answer holds no rows ({' / '.join(rows)} is empty)")
 
 
-def _validate(path: str, body: Any, q: dict[str, Any], where: str) -> None:
+def _validate(path: str, body: Any, q: dict[str, Any], where: str) -> dict[str, Any]:
     """Refuse everything that is not this route's answer. Raises ``AssetFetchError`` / ``NoDataError``."""
     _req, rows, finished, scope = _ROUTES[path]
     if not isinstance(body, dict):
@@ -451,6 +451,7 @@ def _validate(path: str, body: Any, q: dict[str, Any], where: str) -> None:
         _check_search(body, q, where)
     elif path == "/matchdata/Menu/competition-data" and q.get("competitionIds") is not None:
         _check_competitions(body, q, where)
+    return body
 
 
 _ABSENT = object()
@@ -583,6 +584,6 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         body = json.loads(text)
     except ValueError:
         raise AssetFetchError(f"{where} answered a body that is not JSON") from None
-    _validate(path, body, q, where)
-    body[REQUEST_KEY] = _stamp(q)
-    return body
+    checked = _validate(path, body, q, where)
+    checked[REQUEST_KEY] = _stamp(q)
+    return checked

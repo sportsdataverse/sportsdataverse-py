@@ -73,9 +73,9 @@ def _rows(value: Any) -> List[Mapping[str, Any]]:
 
 
 def _check_envelope(where: str, body: Any) -> Mapping[str, Any]:
-    if not isinstance(body, dict) or not isinstance(body.get("meta"), dict) or "data" not in body:
+    if not isinstance(body, dict) or not isinstance(meta := body.get("meta"), dict) or "data" not in body:
         raise AssetFetchError(f"{where}: no meta/data envelope")
-    meta, data = body["meta"], body["data"]
+    data = body["data"]
     if not _same(meta.get("status"), "success") or not _same(meta.get("code"), 200):
         raise AssetFetchError(
             f"{where}: meta status {str(meta.get('status'))[:40]!r} code {str(meta.get('code'))[:10]!r}"
