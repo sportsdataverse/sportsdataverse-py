@@ -84,6 +84,16 @@ The revised `cfb-team-codes-interference-team` and
 `nhl-box-agreement-espn-stat-keys` were killed locally. Require all 14
 shards, one result per definition and no survivors on the new attempt.
 
+To investigate a missing report, run
+`python -m tools.nightly_status --run-id 52126216455 --timings` with
+Actions read access and full Git history. The command retains the failing
+exit status. For each shard it uses recorded execution times or checks the
+ordered prefix of the job log against the registry at that revision.
+The cancelled eighth job logged 120 of 135 cases in 2,644.9 seconds of
+case time. The next expected ID was `fd-distance-zero-derived`.
+The log does not establish whether that case started. All 135 results
+remain unverified. The other 13 archives account for 1,762 results.
+
 The direct comparison covers five baseball captures (532 events) and
 five football captures (1,085 events). Two football captures contain the
 same bytes under different names. The replay manifest records the alias.

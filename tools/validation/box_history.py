@@ -41,7 +41,7 @@ def _recurring(ledgers: Iterable[set[tuple[str, ...]]]) -> list[dict]:
     ][:20]
 
 
-def _check_rows(raw: bytes, sources: dict, ledger: Ledger | None = None) -> dict:
+def _check_rows(raw: bytes, sources: dict, ledger: Ledger | None = None, *, legacy: bool = False) -> dict:
     """Read in memory, never extract paths supplied by an artifact."""
     counts = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -57,7 +57,9 @@ def _check_rows(raw: bytes, sources: dict, ledger: Ledger | None = None) -> dict
                 summary = json.loads(archive.read(stem + ".json"))
                 keys = ["game_id", "team_id"] + (["player_id"] if level == "player" else [])
                 # Older archives carry the verified run digest only.
-                rows, counts[stem] = verified_detail(summary, archive.read(stem + ".parquet"), level, stem, legacy=True)
+                rows, counts[stem] = verified_detail(
+                    summary, archive.read(stem + ".parquet"), level, stem, legacy=legacy
+                )
                 if ledger is not None:
                     # Review identity is independent of changes to the reported
                     # values. Never combine players, teams or finding kinds.
@@ -92,10 +94,12 @@ def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[d
         details, proof = artifact(run, audit, files, name)
         path = directory / f"{name}.zip"
         _retain(path, details)
+        if report.get("detail_format", "sha256") != "sha256":
+            raise ValueError("unknown detail format")
         verified = dict(
             proof,
             file=path.name,
-            counts=_check_rows(details, report["sources"], ledger),
+            counts=_check_rows(details, report["sources"], ledger, legacy="detail_format" not in report),
             revision=run["head_sha"],
             run=rid,
             attempt=run["run_attempt"],

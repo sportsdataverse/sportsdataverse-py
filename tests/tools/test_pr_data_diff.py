@@ -1137,3 +1137,40 @@ def _check_replay_coverage(tmp_path, plan, ran, gaps):
     assert all(f"| `{k}` |" in text for k in gaps)
     with pytest.raises(ValueError, match="case labels"):
         dd._coverage({**missing, "replay_cases": plan["replay_cases"]}, coverage["aliases"])
+
+
+def test_equal_gap_count_does_not_hide_reader_or_capture_changes(tmp_path):
+    """Compare two subsets of the same real replay inventory, with one path renamed."""
+    plan = dd.build_plan(ROOT)
+    labels = ("afl.competitions", "espn.summary", "kbl.teams")
+    samples = [next(c for c in plan["replay_cases"] if c["parser"] == k) for k in labels]
+    actual = dd.run_cases(samples, ROOT, ROOT)
+    assert all(not r["error"] for r in actual.values())
+    left, right = tmp_path / "base", tmp_path / "head"
+    for out, removed in [(left, labels[0]), (right, labels[2])]:
+        subset = [c for c in samples if c["parser"] != removed]
+        aliases = {"espn.parse_summary": "espn.summary"} if out == left else {}
+        missing = {removed, "espn.calendar_offseason"}
+        if not aliases:
+            missing.add("espn.parse_summary")
+            missing.remove("espn.calendar_offseason")
+        mapped = {k: plan["mapped"][k] for k in {*labels, *missing, *aliases}}
+        coverage = dd._coverage(dict(mapped=mapped, replay_cases=subset, uncovered=missing), aliases)
+        index = dd._fixture_index(ROOT, subset)
+        if out == right:
+            path = samples[1]["fixture"]
+            index["renamed/" + path] = index.pop(path)
+        dd.write_profile(
+            out,
+            {c["id"]: actual[c["id"]] for c in subset},
+            dict(mapped=mapped, uncovered=sorted(missing), coverage=coverage, fixture_index=index),
+        )
+    report = dd.diff_profiles(left, right)
+    changes = report.reader_changes
+    assert any("kbl.teams" in v for v in changes["Added gaps"])
+    assert any("afl.competitions" in v for v in changes["Removed gaps"])
+    assert any("retired → removed from registry" in v for v in changes["Removed gaps"])
+    assert "espn.parse_summary" in changes["Alias changes"][0]
+    assert any(samples[1]["fixture"] in v for v in changes["Removed captures"])
+    assert any("renamed/" in v for v in changes["Added captures"])
+    assert all(t in dd.render(report, cap=None) for t in changes)

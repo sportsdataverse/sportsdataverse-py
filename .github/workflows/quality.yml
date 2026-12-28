@@ -291,6 +291,9 @@ jobs:
           tests/validation/test_box_reconcile.py::test_missing_cfb_total_still_counts_the_comparison
           tests/tools/test_pr_data_diff.py::test_a_replaced_or_missing_schedule_cannot_certify_an_unchanged_crosswalk
           tests/tools/test_pr_data_diff.py::test_explicit_plan_cannot_silently_replace_a_repeated_case
+          tests/tools/test_pr_data_diff.py::test_equal_gap_count_does_not_hide_reader_or_capture_changes
+          tests/tools/test_reader_replay.py
+          tests/football/test_participant_precedence.py
           tests/test_download_replay.py
           tests/tools/test_live_inventory.py
 

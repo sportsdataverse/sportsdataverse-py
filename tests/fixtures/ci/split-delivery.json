@@ -1,0 +1,34 @@
+{
+  "reference": {
+    "attempt": "1",
+    "exit_code": 0,
+    "lane": "reference",
+    "revision": "ede2a9c6119d9bbcea7d51e592052b3ce5f62b14",
+    "run": "52132879469",
+    "tests": {
+      "4eec33b7cd1f83b1c309e35d02ad8edc26b6664f3d92a7116f53dfe2fb8b65c8": "not_run",
+      "dab824dbed69a1d3f7d741531d6a4f5262959dc49dd430b83aa30e620bb8738d": "not_run"
+    }
+  },
+  "mlb": {
+    "attempt": "1",
+    "exit_code": 0,
+    "lane": "mlb",
+    "revision": "ede2a9c6119d9bbcea7d51e592052b3ce5f62b14",
+    "run": "52132879469",
+    "tests": {
+      "dab824dbed69a1d3f7d741531d6a4f5262959dc49dd430b83aa30e620bb8738d": "passed"
+    }
+  },
+  "other": {
+    "attempt": "1",
+    "exit_code": 0,
+    "lane": "other",
+    "revision": "ede2a9c6119d9bbcea7d51e592052b3ce5f62b14",
+    "run": "52132879469",
+    "tests": {
+      "4eec33b7cd1f83b1c309e35d02ad8edc26b6664f3d92a7116f53dfe2fb8b65c8": "passed"
+    }
+  },
+  "notebook_summary": "32 passed in 676.76s (0:11:16)"
+}
