@@ -55,15 +55,24 @@ def test_green_job_does_not_imply_clean_data(monkeypatch, attempt):
         created_at="2026-12-21T20:31:33Z",
     )
 
+    import hashlib
+
+    blob = _archive([{"severity": "error", "check": "definitional"}] * 5)
+    item = dict(
+        id=17477961812,
+        name="validation-findings-50892489224",
+        expired=False,
+        workflow_run=run,
+        digest="sha256:" + hashlib.sha256(blob).hexdigest(),
+    )
+
     def request(path):
         if path.startswith("workflows/"):
             return json.dumps({"workflow_runs": [run]})
         if path.startswith("runs/"):
-            return json.dumps(
-                {"artifacts": [dict(id=17477961812, name="validation-findings-50892489224", expired=False)]}
-            )
+            return json.dumps({"artifacts": [item]})
         assert path == "artifacts/17477961812/zip"
-        return _archive([{"severity": "error", "check": "definitional"}] * 5)
+        return blob
 
     def contract(sha):
         assert sha == revision
@@ -76,5 +85,8 @@ def test_green_job_does_not_imply_clean_data(monkeypatch, attempt):
     if attempt == 1:
         assert report["status"] == "drift" and report["gated_findings"] == 5
         assert not audit.errors
+        item["digest"] = None
+        assert wc.latest_validation(audit)["status"] == "unknown"
+        assert audit.errors
     else:
         assert report["status"] == "unknown" and audit.errors

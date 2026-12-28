@@ -471,12 +471,8 @@ def latest_validation(audit: Audit) -> dict:
         files = list(pages(f"runs/{rid}/artifacts", "artifacts", audit))
         if len(audit.errors) != before:
             return report
-        matches = [a for a in files if isinstance(a, dict) and a.get("name") == f"validation-findings-{rid}"]
-        if len(matches) != 1 or matches[0]["expired"] or type(matches[0]["id"]) is not int:
-            raise ValueError("missing or ambiguous findings archive")
-        blob = audit.read(f"artifacts/{matches[0]['id']}/zip")
-        if blob is None:
-            return report
+        blob, proof = artifact(run, audit, files, f"validation-findings-{rid}")
+        report.update(proof)
         counts = validation_findings(blob, *validation_contract(run["head_sha"]))
         total = sum(sum(row.values()) for row in counts.values())
         report.update(status="drift" if total else "clean", gated_findings=total, by_dataset=counts)

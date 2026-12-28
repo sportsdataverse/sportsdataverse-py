@@ -59,6 +59,7 @@ def test_both_schedules_run_a_separate_wbb_check():
         ]
         assert "!cancelled()" in step["if"] and "schedule" in step["if"]
         assert "tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports" in step["run"]
+        assert "set -o pipefail" in step["run"] and "1 passed" in step["run"]
         for status in ("success", "failure", "skipped"):
             observed = dict(step, conclusion=status)
             job = {"steps": [observed]}

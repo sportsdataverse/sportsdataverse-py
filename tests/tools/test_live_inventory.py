@@ -38,6 +38,12 @@ def test_inventory_ids_are_disjoint_and_attempt_scoped(
     assert result["reference_checked"]
     assert not result["both_partitions_succeeded"]
     assert result["run"] == "52132879469"
+    passed = [dict(report, exit_code=0, tests=dict.fromkeys(report["tests"], "passed")) for report in reports]
+    assert compare(*passed, reference)["both_partitions_succeeded"]
+    for index in range(2):
+        skipped = passed.copy()
+        skipped[index] = dict(passed[index], tests=dict.fromkeys(passed[index]["tests"], "skipped"))
+        assert not compare(*skipped, reference)["both_partitions_succeeded"]
     for malformed in (dict(reference, exit_code=False), dict(reference, tests=list(reference["tests"]))):
         with pytest.raises(ValueError, match="reference"):
             compare(mlb, other, malformed)

@@ -46,7 +46,10 @@ jobs:
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2
       - name: Verify WBB export surface
         if: ${{ !cancelled() && (github.event_name == 'schedule' || !inputs.torvik_only) }}
-        run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
+        run: |
+          set -o pipefail
+          uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports | tee wbb.log
+          grep -Eq '(^|[ =])1 passed(,| in )' wbb.log
 
   mlb:
     # Its own job because Baseball Savant is slow: one season's download held the whole suite for an hour on
