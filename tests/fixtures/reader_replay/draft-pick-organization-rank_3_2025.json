@@ -1,0 +1,272 @@
+{
+  "pagination": {
+    "count": 94,
+    "offset": 40,
+    "limit": 20,
+    "itemsPerPage": 20,
+    "currentPage": 3,
+    "pageCount": 5
+  },
+  "list": [
+    {
+      "organization": {
+        "key": 3248
+      },
+      "conferenceAbbreviation": "SEC",
+      "rank": 41,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 2,
+      "fourthThroughSeventhRound": 0,
+      "total": 2,
+      "draftScore": 8
+    },
+    {
+      "organization": {
+        "key": 23643
+      },
+      "conferenceAbbreviation": "Big 12",
+      "rank": 42,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 1,
+      "total": 2,
+      "draftScore": 6
+    },
+    {
+      "organization": {
+        "key": 19484
+      },
+      "conferenceAbbreviation": "ACC",
+      "rank": 43,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 1,
+      "total": 2,
+      "draftScore": 6
+    },
+    {
+      "organization": {
+        "key": 23330
+      },
+      "conferenceAbbreviation": "AAC",
+      "rank": 44,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 1,
+      "total": 2,
+      "draftScore": 6
+    },
+    {
+      "organization": {
+        "key": 5667
+      },
+      "conferenceAbbreviation": "B1G",
+      "rank": 45,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 2,
+      "total": 2,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 16357
+      },
+      "conferenceAbbreviation": "ACC",
+      "rank": 46,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 2,
+      "total": 2,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 8776
+      },
+      "conferenceAbbreviation": "B1G",
+      "rank": 47,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 2,
+      "total": 2,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 7567
+      },
+      "conferenceAbbreviation": "Big 12",
+      "rank": 48,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 2,
+      "total": 2,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 16674
+      },
+      "conferenceAbbreviation": "B1G",
+      "rank": 49,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 2,
+      "total": 2,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 17948
+      },
+      "conferenceAbbreviation": "ACC",
+      "rank": 50,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 2,
+      "total": 2,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 10166
+      },
+      "conferenceAbbreviation": "SEC",
+      "rank": 51,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 2,
+      "total": 2,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 9486
+      },
+      "conferenceAbbreviation": "ACC",
+      "rank": 52,
+      "firstRound": 1,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 7
+    },
+    {
+      "organization": {
+        "key": 16527
+      },
+      "conferenceAbbreviation": "ACC",
+      "rank": 53,
+      "firstRound": 0,
+      "secondRound": 1,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 5
+    },
+    {
+      "organization": {
+        "key": 15762
+      },
+      "conferenceAbbreviation": "SBC",
+      "rank": 54,
+      "firstRound": 0,
+      "secondRound": 1,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 5
+    },
+    {
+      "organization": {
+        "key": 23771
+      },
+      "conferenceAbbreviation": "MAC",
+      "rank": 55,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 20418
+      },
+      "conferenceAbbreviation": "ACC",
+      "rank": 56,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 20314
+      },
+      "conferenceAbbreviation": "PAC-12",
+      "rank": 57,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 7862
+      },
+      "conferenceAbbreviation": "B1G",
+      "rank": 58,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 6900
+      },
+      "conferenceAbbreviation": "Big 12",
+      "rank": 59,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 20210
+      },
+      "conferenceAbbreviation": "MAC",
+      "rank": 60,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 4
+    }
+  ]
+}

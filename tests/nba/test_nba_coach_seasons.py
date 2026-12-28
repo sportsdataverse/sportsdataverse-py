@@ -148,6 +148,18 @@ def test_espn_counts_only_for_a_named_candidate() -> None:
     assert stints.filter((pl.col("season") == 2019) & (pl.col("coach") == "John Beilein")).height == 0
 
 
+def test_coach_counts_reject_ambiguous_team_identity() -> None:
+    # The same season and ESPN ID can identify different teams in two league captures.
+    crosswalk = pl.concat([pl.read_parquet(FIX / f"{lg}_team_crosswalk.parquet") for lg in ("nba", "wnba")])
+    with pytest.raises(pl.exceptions.ComputeError, match="m:1"):
+        mod.nba_coach_stints(
+            pl.read_parquet(FIX / "nba_stats_coaches.parquet"),
+            pl.read_parquet(FIX / "nba_espn_coach_records.parquet"),
+            crosswalk,
+            _games("nba"),
+        )
+
+
 def test_mid_season_change_is_split_by_game() -> None:
     games = _games("nba")
     credit = coach_of_record(games, _stints("nba", espn=True))

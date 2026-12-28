@@ -175,6 +175,93 @@ def make_ratings_compute_results(ratings: pl.DataFrame, *, era: str = "modern") 
     return compute_results
 
 
+def _odds_schedule(schedule: pl.DataFrame, as_of_date: datetime.date | None) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Align IDs, then freeze the knowable results and order of the simulation draws."""
+    # Re-key the engine on ESPN team_id (Utf8) so it aligns with ratings.team_id -- the
+    # schedule ships numeric home_id/away_id alongside the display names.
+    # (id_text, not cast(Utf8): a float id must read "401", never "401.0".)
+    schedule = schedule.with_columns(
+        id_text(schedule, "home_id").alias("home_team"),
+        id_text(schedule, "away_id").alias("away_team"),
+    )
+    # `as_of_date` bounds the GAME SET, not just the ratings vintage. Without this a
+    # historical as-of run conditions on the whole season's realized results and
+    # "simulates" nothing -- every probability comes back 0.0/1.0 (issue #334). The
+    # boundary matches cfb_ratings (`date < as_of_date` is knowable), so a game
+    # kicking off ON as_of_date is FUTURE and must be simulated.
+    if as_of_date is not None:
+        schedule = _mask_after(schedule, as_of_date)
+    # Keep only the engine's core columns: cfb_games_from_schedule also emits
+    # home_points/away_points (SEC capped-scoring tiebreaker), but cfb_simulations
+    # concatenates generated conf-champ/bracket games that lack them -> width mismatch.
+    # The ratings sampler doesn't use that tiebreaker rung, so dropping them is safe.
+    games = cfb_games_from_schedule(schedule).select(
+        "season", "week", "game_type", "home_team", "away_team", "result", "neutral"
+    )
+    # Canonical order, for the same reason `teams` is sorted below: the sampler draws
+    # `rng.normal(..., n)` ACROSS THIS FRAME, so row order decides which game gets
+    # which number out of the seeded stream. Whatever order the schedule arrived in
+    # would otherwise leak into the results, and `seed=` would not survive a loader
+    # change or a re-sorted input. (season, week, home, away) is unique per game.
+    games = games.sort("season", "week", "home_team", "away_team")
+    if as_of_date is not None:
+        # A postseason MATCHUP is itself an outcome of the season, so an unplayed
+        # conf-champ / bowl / CFP row would leak the real bracket into the forecast.
+        # Drop them; cfb_simulations regenerates both from each sim's own standings.
+        games = games.filter((pl.col("game_type") == "REG") | pl.col("result").is_not_null())
+    return schedule, games
+
+
+def _odds_teams(schedule: pl.DataFrame, ratings: pl.DataFrame) -> pl.DataFrame:
+    """Build the eligible standings field while leaving opponents in the schedule."""
+    teams = (
+        schedule.select(team=pl.col("home_team"), conference=pl.col("home_conference"))
+        .vstack(schedule.select(team=pl.col("away_team"), conference=pl.col("away_conference")))
+        .drop_nulls("team")
+        .unique(subset=["team"], keep="first")
+        # polars `.unique()` gives NO order guarantee, and this frame's row order is
+        # what the seeded RNG draws map onto (`sims.join(teams, how="cross")` below).
+        # So `seed=` made the DRAWS reproducible while leaving the ORDERING free, and
+        # a tiebreak-sensitive team could move by ~1/n_sims between two identical
+        # calls. `team` is unique here, so sorting on it is a total, stable order and
+        # makes `seed=` mean what callers -- backtests, published season odds --
+        # already assume it means.
+        .sort("team")
+    )
+    # Restrict the SIMULATED UNIVERSE to the FBS field (issue #333). The schedule carries
+    # every opponent an FBS team played, and the sampler scores a team absent from
+    # `ratings` as league-average -- so 571 FCS/D2/D3/NAIA programs were simulated as
+    # median FBS teams and took ~21% of the championship probability. `teams` is the
+    # engine's whole standings/seeding/output universe (`sims.join(teams, how="cross")`)
+    # while records are computed from `games`, so filtering HERE and not there keeps
+    # non-FBS opponents as opponents without letting them reach the playoff field.
+    teams = teams.filter(pl.col("team").is_in(list(_fbs_team_ids(schedule, ratings))))
+    if teams.is_empty():
+        # Empty here means the id namespaces disagreed, not that no team qualified --
+        # a silent pass-through would ship a zero-row board as if it were a result.
+        raise ValueError(
+            "cfb_season_odds: the FBS filter emptied the team set -- schedule team ids do "
+            "not intersect the FBS/ratings id namespace. Check the id dtypes."
+        )
+    assert ratings.schema["team_id"] == teams.schema["team"] == pl.Utf8, (
+        f"ratings team_id {ratings.schema['team_id']} != engine team {teams.schema['team']}"
+    )
+    return teams
+
+
+def _probability_board(overall: pl.DataFrame, season_value: int) -> pl.DataFrame:
+    """Project the simulation's per-team means and probabilities into the public schema."""
+    return overall.select(
+        pl.lit(season_value).cast(pl.Int64).alias("season"),
+        pl.col("team").alias("team_id"),
+        pl.col("wins").alias("exp_wins"),
+        pl.col("won_conf").alias("conf_title_prob"),
+        pl.col("made_playoff").alias("playoff_prob"),
+        pl.col("first_round_bye").alias("first_round_bye_prob"),
+        pl.col("won_cfp").alias("cfp_champ_prob"),
+    ).sort("cfp_champ_prob", "conf_title_prob", "exp_wins", descending=True)
+
+
 @overload
 def cfb_season_odds(
     seasons: int | list[int],
@@ -268,71 +355,8 @@ def cfb_season_odds(
         empty = pl.DataFrame(schema=_ODDS_SCHEMA)
         return empty.to_pandas() if return_as_pandas else empty
 
-    # Re-key the engine on ESPN team_id (Utf8) so it aligns with ratings.team_id -- the
-    # schedule ships numeric home_id/away_id alongside the display names.
-    # (id_text, not cast(Utf8): a float id must read "401", never "401.0".)
-    schedule = schedule.with_columns(
-        id_text(schedule, "home_id").alias("home_team"),
-        id_text(schedule, "away_id").alias("away_team"),
-    )
-    # `as_of_date` bounds the GAME SET, not just the ratings vintage. Without this a
-    # historical as-of run conditions on the whole season's realized results and
-    # "simulates" nothing -- every probability comes back 0.0/1.0 (issue #334). The
-    # boundary matches cfb_ratings (`date < as_of_date` is knowable), so a game
-    # kicking off ON as_of_date is FUTURE and must be simulated.
-    if as_of_date is not None:
-        schedule = _mask_after(schedule, as_of_date)
-    # Keep only the engine's core columns: cfb_games_from_schedule also emits
-    # home_points/away_points (SEC capped-scoring tiebreaker), but cfb_simulations
-    # concatenates generated conf-champ/bracket games that lack them -> width mismatch.
-    # The ratings sampler doesn't use that tiebreaker rung, so dropping them is safe.
-    games = cfb_games_from_schedule(schedule).select(
-        "season", "week", "game_type", "home_team", "away_team", "result", "neutral"
-    )
-    # Canonical order, for the same reason `teams` is sorted below: the sampler draws
-    # `rng.normal(..., n)` ACROSS THIS FRAME, so row order decides which game gets
-    # which number out of the seeded stream. Whatever order the schedule arrived in
-    # would otherwise leak into the results, and `seed=` would not survive a loader
-    # change or a re-sorted input. (season, week, home, away) is unique per game.
-    games = games.sort("season", "week", "home_team", "away_team")
-    if as_of_date is not None:
-        # A postseason MATCHUP is itself an outcome of the season, so an unplayed
-        # conf-champ / bowl / CFP row would leak the real bracket into the forecast.
-        # Drop them; cfb_simulations regenerates both from each sim's own standings.
-        games = games.filter((pl.col("game_type") == "REG") | pl.col("result").is_not_null())
-    teams = (
-        schedule.select(team=pl.col("home_team"), conference=pl.col("home_conference"))
-        .vstack(schedule.select(team=pl.col("away_team"), conference=pl.col("away_conference")))
-        .drop_nulls("team")
-        .unique(subset=["team"], keep="first")
-        # polars `.unique()` gives NO order guarantee, and this frame's row order is
-        # what the seeded RNG draws map onto (`sims.join(teams, how="cross")` below).
-        # So `seed=` made the DRAWS reproducible while leaving the ORDERING free, and
-        # a tiebreak-sensitive team could move by ~1/n_sims between two identical
-        # calls. `team` is unique here, so sorting on it is a total, stable order and
-        # makes `seed=` mean what callers -- backtests, published season odds --
-        # already assume it means.
-        .sort("team")
-    )
-    # Restrict the SIMULATED UNIVERSE to the FBS field (issue #333). The schedule carries
-    # every opponent an FBS team played, and the sampler scores a team absent from
-    # `ratings` as league-average -- so 571 FCS/D2/D3/NAIA programs were simulated as
-    # median FBS teams and took ~21% of the championship probability. `teams` is the
-    # engine's whole standings/seeding/output universe (`sims.join(teams, how="cross")`)
-    # while records are computed from `games`, so filtering HERE and not there keeps
-    # non-FBS opponents as opponents without letting them reach the playoff field.
-    teams = teams.filter(pl.col("team").is_in(list(_fbs_team_ids(schedule, ratings))))
-    if teams.is_empty():
-        # Empty here means the id namespaces disagreed, not that no team qualified --
-        # a silent pass-through would ship a zero-row board as if it were a result.
-        raise ValueError(
-            "cfb_season_odds: the FBS filter emptied the team set -- schedule team ids do "
-            "not intersect the FBS/ratings id namespace. Check the id dtypes."
-        )
-    assert ratings.schema["team_id"] == teams.schema["team"] == pl.Utf8, (
-        f"ratings team_id {ratings.schema['team_id']} != engine team {teams.schema['team']}"
-    )
-
+    schedule, games = _odds_schedule(schedule, as_of_date)
+    teams = _odds_teams(schedule, ratings)
     sim = cfb_simulations(
         games,
         teams,
@@ -343,14 +367,5 @@ def cfb_season_odds(
     )
     overall = sim["overall"]
     assert isinstance(overall, pl.DataFrame)
-    season_value = season_list[0] if len(season_list) == 1 else None
-    out = overall.select(
-        pl.lit(season_value).cast(pl.Int64).alias("season"),
-        pl.col("team").alias("team_id"),
-        pl.col("wins").alias("exp_wins"),
-        pl.col("won_conf").alias("conf_title_prob"),
-        pl.col("made_playoff").alias("playoff_prob"),
-        pl.col("first_round_bye").alias("first_round_bye_prob"),
-        pl.col("won_cfp").alias("cfp_champ_prob"),
-    ).sort("cfp_champ_prob", "conf_title_prob", "exp_wins", descending=True)
+    out = _probability_board(overall, season_list[0])
     return out.to_pandas() if return_as_pandas else out

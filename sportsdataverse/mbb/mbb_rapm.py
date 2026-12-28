@@ -452,23 +452,28 @@ def _get_val_for_key(field: Any, value_key: ValueKey) -> float:
     return candidate if candidate else 0.0
 
 
+def _baseline_by_column(
+    players_baseline: dict[PlayerId, IndivStatSet], col_to_player: list[PlayerId]
+) -> list[IndivStatSet]:
+    """Align both prior projections by player ID, retaining columns with no history."""
+    # NOTE (landmine 1): no `if stats:` gate below -- see module docstring.
+    # `stats = players_baseline.get(player) or {}` is always a dict, and the
+    # upstream JS equivalent (`playersBaseline[player] || {}`) is *always*
+    # truthy, so the JS `if (stats) {...} else return {}` always takes the
+    # true branch -- this port always runs the computation to match.
+    return [players_baseline.get(player) or {} for player in col_to_player]
+
+
 def _weak_priors(
-    players_baseline: dict[PlayerId, IndivStatSet],
-    col_to_player: list[str],
+    column_stats: list[IndivStatSet],
     get_val: Callable[[Any], float],
     avg_efficiency: float,
     off_basis: float,
     def_basis: float,
 ) -> list[dict[str, float]]:
     """Build one weak prior for each design column, even without a baseline."""
-    # NOTE (landmine 1): no `if stats:` gate below -- see module docstring.
-    # `stats = players_baseline.get(player) or {}` is always a dict, and the
-    # upstream JS equivalent (`playersBaseline[player] || {}`) is *always*
-    # truthy, so the JS `if (stats) {...} else return {}` always takes the
-    # true branch -- this port always runs the computation to match.
     players_weak: list[dict[str, float]] = []
-    for player in col_to_player:
-        stats = players_baseline.get(player) or {}
+    for stats in column_stats:
         o_rtg_factor = avg_efficiency / (get_val(stats.get("def_adj_opp")) or avg_efficiency)
         off_usage = get_val(stats.get("off_usage"))
         alt_off_rating = off_usage * (get_val(stats.get("off_rtg")) * o_rtg_factor - avg_efficiency)
@@ -485,8 +490,7 @@ def _weak_priors(
 
 
 def _strong_priors(
-    players_baseline: dict[PlayerId, IndivStatSet],
-    col_to_player: list[str],
+    column_stats: list[IndivStatSet],
     get_val: Callable[[Any], float],
     stats_averages: PureStatSet,
     off_basis: float,
@@ -516,8 +520,7 @@ def _strong_priors(
         return with_avg_or_undef(field, stats, lambda avg, player: (player - avg) * usage, avg_weight)
 
     players_strong: list[dict[str, float | None]] = []
-    for player in col_to_player:
-        stats = players_baseline.get(player) or {}
+    for stats in column_stats:
         off_usage = get_val(stats.get("off_usage"))
         raw_efg = default_prior("off_efg", stats, off_usage)
         players_strong.append(
@@ -627,8 +630,9 @@ def build_priors(
     off_basis = 0.0 if no_weak_prior else get_prior_basis("off")
     def_basis = 0.0 if no_weak_prior else get_prior_basis("def")
 
-    players_weak = _weak_priors(players_baseline, col_to_player, get_val, avg_efficiency, off_basis, def_basis)
-    players_strong = _strong_priors(players_baseline, col_to_player, get_val, stats_averages, off_basis)
+    column_stats = _baseline_by_column(players_baseline, col_to_player)
+    players_weak = _weak_priors(column_stats, get_val, avg_efficiency, off_basis, def_basis)
+    players_strong = _strong_priors(column_stats, get_val, stats_averages, off_basis)
     return {
         "include_strong": {},
         "strong_weight": 0.0 if no_weak_prior else prior_mode,

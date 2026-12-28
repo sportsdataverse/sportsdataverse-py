@@ -913,6 +913,47 @@ class _SeasonRules(NamedTuple):
     tiebreaker_data: dict[str, FrameLike] | None
 
 
+def _season_standings(
+    games_all: pl.DataFrame,
+    teams: pl.DataFrame,
+    teams_all: pl.DataFrame,
+    rules: _SeasonRules,
+    st_kwargs: dict[str, Any],
+) -> pl.DataFrame:
+    """Freeze the standings before CFP games so playoff results cannot affect team records."""
+    sim_include, rankings = rules.sim_include, rules.rankings
+    if callable(rankings) and sim_include == "POST":
+        # seed the very standings the function saw: a second pass could break a random tie the other way
+        final = cfb_standings(games_all, teams, **st_kwargs)
+        order = rankings(final, games_all, teams_all)
+        standings = cfb_playoff_seeds(final, order, rules.playoff_seeds, season=st_kwargs["season"]).sort(
+            ["sim", "conference", "conf_rank", "team"], nulls_last=True
+        )
+    else:
+        standings = cfb_standings(
+            games_all,
+            teams,
+            playoff_seeds=rules.playoff_seeds if sim_include == "POST" else None,
+            rankings=None if callable(rankings) else rankings,
+            **st_kwargs,
+        )
+    assert isinstance(standings, pl.DataFrame)
+    return standings
+
+
+def _simulate_weeks(
+    game_type: str,
+    games: pl.DataFrame,
+    teams: pl.DataFrame,
+    compute_results: ComputeResultsFn,
+    rng: np.random.Generator,
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Consume a single phase in schedule order using the season's shared generator."""
+    for week in _unplayed_weeks(games, game_type):
+        teams, games = _apply_compute_results(compute_results, teams, games, week, rng)
+    return teams, games
+
+
 def _simulate_season(
     games: FrameLike,
     teams: FrameLike,
@@ -921,7 +962,7 @@ def _simulate_season(
     rules: _SeasonRules,
     seed: int | None,
 ) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
-    sim_include, rankings = rules.sim_include, rules.rankings
+    sim_include = rules.sim_include
     if sim_include not in _SIM_INCLUDES:
         raise ValueError(f"`sim_include` must be one of {_SIM_INCLUDES}; got {sim_include!r}")
     cr: ComputeResultsFn = compute_results if compute_results is not None else cfb_compute_results
@@ -936,8 +977,7 @@ def _simulate_season(
     }
 
     # Regular season week loop -------------------------------------------------
-    for w in _unplayed_weeks(games_all, "REG"):
-        teams_all, games_all = _apply_compute_results(cr, teams_all, games_all, w, rng)
+    teams_all, games_all = _simulate_weeks("REG", games_all, teams_all, cr, rng)
 
     # Conference championships -------------------------------------------------
     if sim_include in ("CONF", "POST"):
@@ -947,26 +987,9 @@ def _simulate_season(
         generated = _generate_conf_champ_games(interim, games_all, max_week + 1, season)
         if generated.height > 0:
             games_all = pl.concat([games_all, generated], how="diagonal")  # optional input columns -> null
-        for w in _unplayed_weeks(games_all, "CONF_CHAMP"):
-            teams_all, games_all = _apply_compute_results(cr, teams_all, games_all, w, rng)
+        teams_all, games_all = _simulate_weeks("CONF_CHAMP", games_all, teams_all, cr, rng)
 
-    # Final standings (before CFP games so playoff results don't pollute records)
-    if callable(rankings) and sim_include == "POST":
-        # seed the very standings the function saw: a second pass could break a random tie the other way
-        final = cfb_standings(games_all, t, **st_kwargs)
-        order = rankings(final, games_all, teams_all)
-        standings = cfb_playoff_seeds(final, order, rules.playoff_seeds, season=season).sort(
-            ["sim", "conference", "conf_rank", "team"], nulls_last=True
-        )
-    else:
-        standings = cfb_standings(
-            games_all,
-            t,
-            playoff_seeds=rules.playoff_seeds if sim_include == "POST" else None,
-            rankings=None if callable(rankings) else rankings,
-            **st_kwargs,
-        )
-    assert isinstance(standings, pl.DataFrame)
+    standings = _season_standings(games_all, t, teams_all, rules, st_kwargs)
 
     # CFP bracket ---------------------------------------------------------------
     champions = pl.DataFrame(schema={"sim": pl.Int64, "team": pl.Utf8})

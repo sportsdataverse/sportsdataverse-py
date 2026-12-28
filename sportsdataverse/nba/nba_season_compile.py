@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import logging
 import os
+import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
-from collections.abc import Callable
 
 if TYPE_CHECKING:
     from .nba_possessions import RawStoreDir
@@ -223,6 +224,91 @@ def _fetch_possessions(
     )
 
 
+class _UnexpectedGame(ValueError):
+    """A cache or fetched payload is empty or belongs to another game."""
+
+
+def _validate_game(frame: pl.DataFrame, gid: str) -> None:
+    if "game_id" not in frame or frame["game_id"].unique().to_list() != [gid]:
+        raise _UnexpectedGame(f"expected possessions for game {gid} only")
+
+
+def _cache_game(frame: pl.DataFrame, gid: str, destination: Path) -> None:
+    """Never truncate the last valid game if a refresh is interrupted."""
+    _validate_game(frame, gid)
+    with tempfile.NamedTemporaryFile(dir=destination.parent, suffix=".tmp", delete=False) as stream:
+        pending = Path(stream.name)
+    try:
+        frame.write_parquet(pending)
+        pending.replace(destination)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
+def _compile_games(
+    game_ids: list[str],
+    cdir: Path,
+    *,
+    resume: bool,
+    lineup_source: str,
+    delay_s: float,
+    fetch: Callable[[str], pl.DataFrame],
+) -> list[pl.DataFrame]:
+    """Resume in discovery order. Only a successful fetch incurs the throttle delay."""
+    frames: list[pl.DataFrame] = []
+    total = len(game_ids)
+
+    for i, gid in enumerate(game_ids, 1):
+        cache_path = cdir / _game_cache_key(gid, lineup_source)
+
+        # --- cache hit ---
+        if resume and cache_path.exists():
+            try:
+                cached = pl.read_parquet(cache_path)
+                _validate_game(cached, gid)
+                frames.append(cached)
+                continue
+            except Exception as exc:  # corrupt cache -> fall through to re-fetch
+                _LOG.warning("re-fetch %s: bad cache (%s)", gid, exc)
+
+        # --- live fetch (throttle only on successful fetches, not failures) ---
+        try:
+            poss = fetch(gid)
+        except Exception as exc:
+            _LOG.warning("skip game %s (%d/%d): fetch failed: %s", gid, i, total, exc)
+            continue
+        if delay_s:
+            time.sleep(delay_s)
+
+        if poss.is_empty():
+            _LOG.info("skip game %s (%d/%d): no possessions", gid, i, total)
+            continue
+
+        try:
+            _cache_game(poss, gid, cache_path)
+        except _UnexpectedGame as exc:
+            _LOG.warning("skip game %s (%d/%d): invalid possessions: %s", gid, i, total, exc)
+            continue
+        frames.append(poss)
+        _LOG.info("compiled %s (%d/%d)", gid, i, total)
+
+    return frames
+
+
+def _assemble_season(frames: list[pl.DataFrame], index: pl.DataFrame, season: int) -> pl.DataFrame:
+    """Tag compiled possessions and fail if any game lacks a date."""
+    if frames:
+        out = pl.concat(frames, how="diagonal_relaxed").join(index, on="game_id", how="left", maintain_order="left")
+        n_missing = int(out["game_date"].null_count())
+        if n_missing:
+            raise ValueError(f"game_date join failed for {n_missing} possessions — season game index incomplete")
+        out = out.with_columns(pl.lit(season).alias("season"))
+    else:
+        out = pl.DataFrame(schema={"game_id": pl.Utf8, "game_date": pl.Date, "season": pl.Int64})
+
+    return out
+
+
 def compile_nba_season(
     season: int,
     season_type: str = "Regular Season",
@@ -346,56 +432,25 @@ def compile_nba_season(
         league_id=league_id,
         raw_store_readonly=raw_store_readonly,
     )
-    # dedupe preserving order
-    game_ids = list(dict.fromkeys(index["game_id"].to_list()))
 
-    frames: list[pl.DataFrame] = []
-    total = len(game_ids)
+    def fetch(gid: str) -> pl.DataFrame:
+        # Rotate the proxy only on cache misses, once for each game fetched.
+        return _fetch_possessions(
+            gid,
+            league_id,
+            lineup_source=lineup_source,
+            proxy_url=proxy_provider() if proxy_provider is not None else None,
+            raw_store_dir=raw_store_dir,
+            raw_store_readonly=raw_store_readonly,
+        )
 
-    for i, gid in enumerate(game_ids, 1):
-        cache_path = cdir / _game_cache_key(gid, lineup_source)
-
-        # --- cache hit ---
-        if resume and cache_path.exists():
-            try:
-                frames.append(pl.read_parquet(cache_path))
-                continue
-            except Exception as exc:  # corrupt cache -> fall through to re-fetch
-                _LOG.warning("re-fetch %s: bad cache (%s)", gid, exc)
-
-        # --- live fetch (throttle only on successful fetches, not failures) ---
-        try:
-            # Called PER GAME so a pool (e.g. RoundRobin.next) rotates the exit IP
-            # across the season instead of hammering stats.nba.com from one address.
-            poss = _fetch_possessions(
-                gid,
-                league_id,
-                lineup_source=lineup_source,
-                proxy_url=proxy_provider() if proxy_provider is not None else None,
-                raw_store_dir=raw_store_dir,
-                raw_store_readonly=raw_store_readonly,
-            )
-        except Exception as exc:
-            _LOG.warning("skip game %s (%d/%d): fetch failed: %s", gid, i, total, exc)
-            continue
-        if delay_s:
-            time.sleep(delay_s)
-
-        if poss.is_empty():
-            _LOG.info("skip game %s (%d/%d): no possessions", gid, i, total)
-            continue
-
-        poss.write_parquet(cache_path)
-        frames.append(poss)
-        _LOG.info("compiled %s (%d/%d)", gid, i, total)
-
-    if frames:
-        out = pl.concat(frames, how="diagonal_relaxed").join(index, on="game_id", how="left")
-        n_missing = int(out["game_date"].null_count())
-        if n_missing:
-            raise ValueError(f"game_date join failed for {n_missing} possessions — season game index incomplete")
-        out = out.with_columns(pl.lit(season).alias("season"))
-    else:
-        out = pl.DataFrame(schema={"game_id": pl.Utf8, "game_date": pl.Date, "season": pl.Int64})
-
+    frames = _compile_games(
+        list(dict.fromkeys(index["game_id"].to_list())),
+        cdir,
+        resume=resume,
+        lineup_source=lineup_source,
+        delay_s=delay_s,
+        fetch=fetch,
+    )
+    out = _assemble_season(frames, index, season)
     return out.to_pandas() if return_as_pandas else out
