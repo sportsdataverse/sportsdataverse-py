@@ -47,8 +47,8 @@
   rule: nfl-2021-seventeen-game-season
   reason: '17 / 18 regular-season weeks'
 - file: sportsdataverse/nfl/cbs_pbp/to_espn_summary.py
-  scope: '_cbs_nfl_to_espn_summary'
-  snippet: 'season < 2019'
+  scope: '_group_drives'
+  snippet: 'game.season < 2019'
   count: 1
   id: C-T3
   rule: nfl-2019-cbs-play-ids-gsis
@@ -142,7 +142,7 @@
   rule: nfl-2006-scramble-air-yards-charting
   reason: 'nflfastR fix_scrambles applies only to seasons through 2005'
 - file: sportsdataverse/nfl/shield_pbp/to_espn_summary.py
-  scope: 'shield_to_espn_summary'
+  scope: '_drives'
   snippet: 'int(season) < 2014'
   count: 1
   id: C-T3
