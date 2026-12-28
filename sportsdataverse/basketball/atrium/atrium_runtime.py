@@ -67,11 +67,11 @@ _NO_SEASON_ECHO = frozenset({"entity_detail", "person_detail"})
 _seasons_cache: Dict[int, Tuple[float, List[Dict[str, Any]]]] = {}
 
 
-def _dict(v: Any) -> Dict[str, Any]:
+def _dict(v: Any) -> dict[str, Any]:
     return v if isinstance(v, dict) else {}
 
 
-def _fetch_seasons(website_id: int, **kwargs: Any) -> List[Dict[str, Any]]:
+def _fetch_seasons(website_id: int, **kwargs: Any) -> list[dict[str, Any]]:
     """The site's season rows (cached), from its default ``/fixtures`` page."""
     hit = _seasons_cache.get(website_id)
     if hit is not None and time.monotonic() - hit[0] < SEASONS_TTL:
@@ -140,7 +140,7 @@ def _nonempty(v: Any) -> bool:
     return isinstance(v, list) and any(isinstance(r, dict) and r for r in v)
 
 
-def _fixture_rows_missing(sub: Any, data: Dict[str, Any]) -> bool:
+def _fixture_rows_missing(sub: Any, data: dict[str, Any]) -> bool:
     periods = [x for x in data.get("periodData") or [] if isinstance(x, dict)]
     if sub == "statistics":
         base = _dict(_dict(_dict(data.get("statistics")).get("data")).get("base"))
@@ -154,7 +154,7 @@ def _fixture_rows_missing(sub: Any, data: Dict[str, Any]) -> bool:
     return False
 
 
-def _rows_missing(typ: str, p: Dict[str, Any], data: Dict[str, Any]) -> bool:
+def _rows_missing(typ: str, p: dict[str, Any], data: dict[str, Any]) -> bool:
     """True when a well-formed body has no rows of the kind the route exists to serve."""
     sub = p.get("sub")
     if typ in ("fixtures", "fixtures_ribbon"):
@@ -179,7 +179,7 @@ def _rows_missing(typ: str, p: Dict[str, Any], data: Dict[str, Any]) -> bool:
     return False
 
 
-def _check_request(where: str, website_id: int, typ: str, p: Dict[str, Any], data: Dict[str, Any]) -> None:
+def _check_request(where: str, website_id: int, typ: str, p: dict[str, Any], data: dict[str, Any]) -> None:
     def echo(field: str, got: Any, want: Any) -> None:
         if want is not None and not (type(got) is type(want) and got == want):
             raise AssetFetchError(f"{where}: asked for {field}={want!r}, the body has {got!r}")
@@ -202,7 +202,7 @@ def _check_request(where: str, website_id: int, typ: str, p: Dict[str, Any], dat
         echo("entityId", _link_ids(_dict(tabs[0]).get("link")).get("e") if tabs else None, p["entityId"])
 
 
-def _check(url: str, website_id: int, typ: str, p: Dict[str, Any], body: Any, rows: bool = True) -> None:
+def _check(url: str, website_id: int, typ: str, p: dict[str, Any], body: Any, rows: bool = True) -> None:
     """Raise unless ``body`` is a real answer to the request (see the module docstring)."""
     where = _rt._where(url)
     if not isinstance(body, dict):

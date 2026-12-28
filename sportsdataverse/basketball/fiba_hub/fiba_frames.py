@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
+from typing import Any, Iterable, Mapping, Optional, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -57,13 +57,13 @@ def _code_for(col: str) -> str:
     return "s"
 
 
-def _dtypes(parser: str) -> Dict[str, str]:
+def _dtypes(parser: str) -> dict[str, str]:
     return fiba_dtypes.DTYPES.get(parser, {})
 
 
-def _flatten(obj: Any, prefix: str = "") -> Dict[str, Any]:
+def _flatten(obj: Any, prefix: str = "") -> dict[str, Any]:
     """One flat row: nested objects join their keys with ``_``, a list becomes a JSON string."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     if not isinstance(obj, dict):
         return out
     for key, value in obj.items():
@@ -77,15 +77,15 @@ def _flatten(obj: Any, prefix: str = "") -> Dict[str, Any]:
     return out
 
 
-def _snake(row: Mapping[str, Any]) -> Dict[str, Any]:
+def _snake(row: Mapping[str, Any]) -> dict[str, Any]:
     """The row with snake_case keys (``dl_utils.underscore``); a later duplicate key never overwrites."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for key, value in row.items():
         out.setdefault(underscore(str(key)), value)
     return out
 
 
-def _rows(raw: Any) -> List[Dict[str, Any]]:
+def _rows(raw: Any) -> list[dict[str, Any]]:
     """The object rows of a body: a list is its objects, an object with one list key is that list, any other object is one row."""
     if isinstance(raw, list):
         return [r for r in raw if isinstance(r, dict)]

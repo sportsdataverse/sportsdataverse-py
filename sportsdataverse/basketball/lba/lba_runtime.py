@@ -136,13 +136,13 @@ def _route(url: str) -> str:
     return path.split("/api", 1)[1] if "/api/" in path else path
 
 
-def _values(body: Any, path: str) -> List[Any]:
+def _values(body: Any, path: str) -> list[Any]:
     """Values at a dotted path; ``name[]`` fans out over a list. A missing step yields ``_MISSING`` (fails closed)."""
-    nodes: List[Any] = [body]
+    nodes: list[Any] = [body]
     for part in path.split("."):
         many = part.endswith("[]")
         key = part[:-2] if many else part
-        out: List[Any] = []
+        out: list[Any] = []
         for node in nodes:
             value = node.get(key, _MISSING) if isinstance(node, dict) else _MISSING
             if many:
@@ -161,9 +161,9 @@ def _same(got: Any, want: Any) -> bool:
     return type(got) is type(want) and got == want
 
 
-def _to_start(params: Dict[str, Any]) -> Dict[str, int]:
+def _to_start(params: dict[str, Any]) -> dict[str, int]:
     """Map the public END-year ``s`` / ``year`` to the wire START year in place; return ``{"season": END}`` sent."""
-    sent: Dict[str, int] = {}
+    sent: dict[str, int] = {}
     for key in _SEASON_PARAMS:
         value = params.get(key)
         if value is None:
@@ -195,7 +195,7 @@ def _is_empty(value: Any) -> bool:
     return value is None
 
 
-def _check_scope(where: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]) -> None:
+def _check_scope(where: str, route: str, params: Mapping[str, Any], body: dict[str, Any]) -> None:
     for dotted, key in SCOPE.get(route, []):
         if params.get(key) is None:
             continue
@@ -216,7 +216,7 @@ def _check_scope(where: str, route: str, params: Mapping[str, Any], body: Dict[s
                 )
 
 
-def _check_empty_rounds(where: str, route: str, params: Mapping[str, Any], body: Dict[str, Any], path: str) -> None:
+def _check_empty_rounds(where: str, route: str, params: Mapping[str, Any], body: dict[str, Any], path: str) -> None:
     rounds = _values(body, "filters.days")[0]
     asked = params.get("d") is not None or params.get("ph_id") is not None
     if route == _CALENDAR and not asked and isinstance(rounds, list) and rounds:
@@ -228,7 +228,7 @@ def _check_empty_rounds(where: str, route: str, params: Mapping[str, Any], body:
     raise NoDataError(f"{where}: the site answered no rows at {path!r}")
 
 
-def _check(url: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]) -> None:
+def _check(url: str, route: str, params: Mapping[str, Any], body: dict[str, Any]) -> None:
     """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial or out-of-scope one."""
     where = _rt._where(url)
     if route == _CALENDAR:

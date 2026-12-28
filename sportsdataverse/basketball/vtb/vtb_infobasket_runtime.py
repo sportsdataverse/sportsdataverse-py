@@ -43,7 +43,7 @@ What the live host does (probed 2026-10-12):
 from __future__ import annotations
 
 import re
-from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Tuple
+from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -181,7 +181,7 @@ _TAG_ROUTES = frozenset(
 )
 
 
-def _route(url: str) -> Tuple[_Route, Dict[str, int]]:
+def _route(url: str) -> tuple[_Route, dict[str, int]]:
     """The route of ``url`` and its path id; ``ValueError`` for a path the family does not wrap."""
     path = urlsplit(url).path
     for route in _ROUTES:
@@ -196,7 +196,7 @@ def _same(got: Any, want: Any) -> bool:
     return type(got) is type(want) and got == want
 
 
-def _rows(value: Any) -> List[Mapping[str, Any]]:
+def _rows(value: Any) -> list[Mapping[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
@@ -251,7 +251,7 @@ def season_table(tag: str = DEFAULT_TAG, **kwargs: Any) -> Dict[int, int]:
             raise AssetFetchError(f"{_where(url)}: no season list")
         if not rows:
             raise NoDataError(f"{_where(url)}: tag {tag!r} has no seasons")
-        table: Dict[int, int] = {}
+        table: dict[int, int] = {}
         for r in _rows(rows):
             if not (isinstance(r.get("SeasonYear"), int) and isinstance(r.get("CompID"), int)):
                 raise AssetFetchError(f"{_where(url)}: a season row without integer SeasonYear and CompID")
@@ -306,7 +306,7 @@ def _check_online(where: str, game_id: int, body: Mapping[str, Any]) -> None:
     teams = _rows(body.get("GameTeams"))
     if len(teams) != 2 or not _all_int(teams, "TeamID"):
         raise AssetFetchError(f"{where}: game {game_id} has no two-team box score (a stub body)")
-    seen: Dict[int, Tuple[int, Mapping[str, Any]]] = {}
+    seen: dict[int, tuple[int, Mapping[str, Any]]] = {}
     for side, entry in ((i, e) for i, team in enumerate(teams) for e in _rows(team.get("Players"))):
         if who := int_or_none(entry.get("PersonID")):
             first_side, first = seen.setdefault(who, (side, entry))
@@ -491,7 +491,7 @@ def _get(url: str, params: Optional[Mapping[str, Any]] = None, **kwargs: Any) ->
         body = _all_pages(wire_url, wire, body, **kwargs)
     body = _scrub(body, whole_body_is_coach=route.template == "/Widget/CoachPage/{person_id}")
     _check(route, ids, p, comp, season, body)
-    stamp: Dict[str, Any] = {**ids, "route": route.template}
+    stamp: dict[str, Any] = {**ids, "route": route.template}
     if season is not None:
         stamp.update(season=season, season_comp_id=comp)
     if "tag" in p:

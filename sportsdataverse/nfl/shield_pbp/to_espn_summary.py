@@ -44,8 +44,8 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _id_text
-from sportsdataverse.nfl.shield_pbp.live import game_phase, is_final
 from sportsdataverse.nfl.shield_pbp.game_id import _RELOCATED
+from sportsdataverse.nfl.shield_pbp.live import game_phase, is_final
 from sportsdataverse.nfl.shield_pbp.parse import _GAMEBOOK_TO_NFLVERSE, _SCORING_POINTS, _impute_clock
 
 #: ESPN NFL ``type.id`` -> ``(type.text, type.abbreviation)``. Enumerated from every ESPN
@@ -353,7 +353,7 @@ def _scrimmage_type_id(play_type: str, row: Mapping[str, Any], text: str) -> Opt
     return None
 
 
-def _espn_type(play: Mapping[str, Any], row: Mapping[str, Any], text: str, has_overtime: bool) -> Dict[str, Any]:
+def _espn_type(play: Mapping[str, Any], row: Mapping[str, Any], text: str, has_overtime: bool) -> dict[str, Any]:
     """The ESPN ``type`` object (``id`` / ``text`` / ``abbreviation``) for one Shield play.
 
     Game on Paper dereferences ``type.id`` and ``type.abbreviation`` unguarded, so both keys
@@ -377,7 +377,7 @@ def _espn_type(play: Mapping[str, Any], row: Mapping[str, Any], text: str, has_o
     return {"id": type_id, "text": label, "abbreviation": abbreviation}
 
 
-def _point_after(row: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+def _point_after(row: Mapping[str, Any]) -> Optional[dict[str, Any]]:
     """ESPN's ``pointAfterAttempt`` for a folded PAT row (``abbreviation`` + ``value`` are what is read)."""
     if row.get("two_point_attempt"):
         good = row.get("two_point_conv_result") == "success"
@@ -400,13 +400,13 @@ def _point_after(row: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
     }
 
 
-def _team_names(shield_team: Mapping[str, Any], abbreviation: Optional[str]) -> Tuple[str, str, str, str]:
+def _team_names(shield_team: Mapping[str, Any], abbreviation: Optional[str]) -> tuple[str, str, str, str]:
     """``(abbreviation, location, mascot, name_alt)`` -- the tuple the timeout-side parser wants."""
     location, mascot = _split_name(shield_team, abbreviation)
     return (abbreviation or mascot, location, mascot, location)
 
 
-def _split_name(shield_team: Mapping[str, Any], abbreviation: Optional[str]) -> Tuple[str, str]:
+def _split_name(shield_team: Mapping[str, Any], abbreviation: Optional[str]) -> tuple[str, str]:
     """``"Jacksonville Jaguars"`` -> ``("Jacksonville", "Jaguars")``.
 
     Every NFL club's mascot is a single token ("49ers", "Commanders"), so the split is exact.
@@ -428,7 +428,7 @@ def _competitor(
     score: Mapping[str, Any],
     winner: Optional[bool],
     has_possession: bool,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """One ``header.competitions[0].competitors[]`` entry, home first."""
     full_name = str(shield_team.get("fullName") or "").strip()
     location, mascot = _split_name(shield_team, abbreviation or espn_team_id)
@@ -471,7 +471,7 @@ _STATUS_BY_PHASE = {
 }
 
 
-def _status(summary: Mapping[str, Any], phase: Optional[str], period: Optional[int]) -> Dict[str, Any]:
+def _status(summary: Mapping[str, Any], phase: Optional[str], period: Optional[int]) -> dict[str, Any]:
     """``header.competitions[0].status`` -- the only freshness signal Shield gives is ``summary.phase``."""
     type_id, name, state, completed, description = _STATUS_BY_PHASE.get(
         str(phase or ""), ("1", "STATUS_SCHEDULED", "pre", False, "Scheduled")
@@ -499,7 +499,7 @@ def _status(summary: Mapping[str, Any], phase: Optional[str], period: Optional[i
     }
 
 
-def _pickcenter(odds: Optional[Mapping[str, Any]]) -> List[Dict[str, Any]]:
+def _pickcenter(odds: Optional[Mapping[str, Any]]) -> list[dict[str, Any]]:
     """The stored closing line as a one-provider ``pickcenter`` array (the offline odds path)."""
     if not odds or odds.get("gameSpread") is None or odds.get("overUnder") is None:
         return []
@@ -581,7 +581,7 @@ def _game_context(
         from sportsdataverse.nfl.shield_pbp.build import shield_nfl_pbp
 
         parsed = shield_nfl_pbp(game_detail=dict(game_detail), enrich=False)
-    rows: Dict[Any, Dict[str, Any]] = {}
+    rows: dict[Any, dict[str, Any]] = {}
     home_abbr = away_abbr = None
     if parsed is not None and parsed.height:
         home_abbr, away_abbr = parsed.item(0, "home_team"), parsed.item(0, "away_team")
@@ -689,7 +689,8 @@ class _PlayLog:
             return
         row = context.rows.get(play.get("playId")) or {}
         text = _text(play.get("playDescription"))
-        points = _SCORING_POINTS.get(play.get("scoringPlayType"), 0) if play.get("playScored") else 0
+        scoring_type = play.get("scoringPlayType") if play.get("playScored") else None
+        points = _SCORING_POINTS.get(scoring_type, 0) if scoring_type is not None else 0
         scored_home = context.shield_team_ids.get(play.get("scoringTeamId")) == context.home_id
         self.home_points += points if scored_home else 0
         self.away_points += points if points and not scored_home else 0
@@ -791,7 +792,7 @@ def _drives(
     if not (summary_block.get("homeTeam") or {}).get("timeouts"):
         notes.append("summary.timeouts absent: live timeouts-remaining fall back to the play-derived count")
 
-    grouped: Dict[int, List[Dict[str, Any]]] = {}
+    grouped: dict[int, list[dict[str, Any]]] = {}
     for index, play in emitted:
         grouped.setdefault(index, []).append(play)
 
@@ -876,7 +877,7 @@ def shield_to_espn_summary(
     """
     game = game_detail.get("data") if ("driveChart" not in game_detail and "data" in game_detail) else game_detail
     game = game or {}
-    notes: List[str] = []
+    notes: list[str] = []
     context = _game_context(game_detail, game, idmap_row, parsed, notes)
     summary_block = game.get("summary") or {}
     phase = game_phase(game)
@@ -915,8 +916,8 @@ def _boxscore(
     player_stats: Optional[Mapping[str, Any]],
     team_stats: Optional[Mapping[str, Any]],
     drives: Sequence[Mapping[str, Any]],
-    notes: List[str],
-) -> Dict[str, List[Dict[str, Any]]]:
+    notes: list[str],
+) -> dict[str, list[dict[str, Any]]]:
     """``summary.boxscore`` from Shield's player/team statistics, or ESPN's empty shape.
 
     The ESPN team blocks are taken straight off the header's competitors, so the box and
@@ -926,7 +927,7 @@ def _boxscore(
         return {"teams": [], "players": []}
     competitors = ((header.get("competitions") or [{}])[0]).get("competitors") or []
     teams = {f"{c.get('homeAway')}Team": (c.get("team") or {}) for c in competitors}
-    drive_counts: Dict[str, int] = {}
+    drive_counts: dict[str, int] = {}
     for drive in drives:
         tid = (drive.get("team") or {}).get("id")
         if tid:
@@ -961,7 +962,7 @@ def _possession_team_id(
     home_id: str,
     away_id: str,
     drives_raw: Sequence[Mapping[str, Any]],
-    abbrs: Tuple[Optional[str], Optional[str]],
+    abbrs: tuple[Optional[str], Optional[str]],
 ) -> Any:
     """The Shield team id ESPN would put in ``start.team`` (the kicking team on a kickoff).
 
@@ -993,7 +994,7 @@ def _possession_team_id(
 _STOPPAGE_MOVES = frozenset({"Timeout", "Official Timeout", "Two-minute warning"})
 
 
-def _order_stoppages(emitted: List[Tuple[int, Dict[str, Any]]], event_id: str) -> None:
+def _order_stoppages(emitted: list[tuple[int, dict[str, Any]]], event_id: str) -> None:
     """Move a timeout row ahead of the plays that snapped at its clock, and renumber it.
 
     Shield emits a stoppage *after* the play it interrupted; ESPN emits it *before* -- an
@@ -1031,7 +1032,7 @@ def _order_stoppages(emitted: List[Tuple[int, Dict[str, Any]]], event_id: str) -
             play["id"] = f"{event_id}{numbers[i]}"
 
 
-def _fill_end_state(emitted: List[Tuple[int, Dict[str, Any]]], home_id: str, scoring_teams: Mapping[str, str]) -> None:
+def _fill_end_state(emitted: list[tuple[int, dict[str, Any]]], home_id: str, scoring_teams: Mapping[str, str]) -> None:
     """Fill every play's ``end`` from the **next** play's start, across drive boundaries.
 
     Shield states a play's pre-snap situation and nothing else, so the end state is the next
@@ -1080,7 +1081,7 @@ def _fill_end_state(emitted: List[Tuple[int, Dict[str, Any]]], home_id: str, sco
         }
 
 
-def _venue(game: Mapping[str, Any]) -> Dict[str, Any]:
+def _venue(game: Mapping[str, Any]) -> dict[str, Any]:
     """``gameInfo.venue`` -- Shield never states ``indoor``; ``_nfl_roof`` reads the roof off the venue
     uuid, and for a uuid it does not know, the home team's roof (outdoors at a neutral site)."""
     venue = game.get("venue") or {}
@@ -1095,12 +1096,12 @@ def _drive(
     event_id: str,
     index: int,
     drive: Mapping[str, Any],
-    plays: List[Dict[str, Any]],
+    plays: list[dict[str, Any]],
     shield_team_ids: Mapping[Any, str],
     home_abbr: Optional[str],
     home_id: str,
     abbrs: Mapping[str, Optional[str]],
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """One ``drives.previous[]`` entry: ESPN's drive id is ``{espn_event_id}{1-based index}``."""
     result = drive.get("endedDescription")
     espn_team_id = shield_team_ids.get(drive.get("teamId"))
@@ -1146,9 +1147,9 @@ def _header(
     home_id: str,
     away_id: str,
     abbrs: Mapping[str, Optional[str]],
-    previous: List[Dict[str, Any]],
-    current: Optional[Dict[str, Any]],
-) -> Dict[str, Any]:
+    previous: list[dict[str, Any]],
+    current: Optional[dict[str, Any]],
+) -> dict[str, Any]:
     """The renderable ``header``: season / week / competitors / status, all from the payload."""
     home_summary = summary_block.get("homeTeam") or {}
     away_summary = summary_block.get("awayTeam") or {}
@@ -1310,7 +1311,7 @@ def _shield_adapter(league: str, espn_id: int, ctx: Any) -> Any:
 _SCHEDULE_CACHE: Dict[Tuple[int, ...], pl.DataFrame] = {}
 
 
-def _nflverse_schedule(seasons: Tuple[int, ...]) -> Optional[pl.DataFrame]:
+def _nflverse_schedule(seasons: tuple[int, ...]) -> Optional[pl.DataFrame]:
     """The nflverse schedule for ``seasons``, read at most once per process, or None.
 
     ``load_nfl_schedule`` retries a failed release-asset fetch 15 times at a 30 s timeout
@@ -1328,7 +1329,7 @@ def _nflverse_schedule(seasons: Tuple[int, ...]) -> Optional[pl.DataFrame]:
     return schedule
 
 
-def _idmap_row_from_schedule(espn_id: int) -> Optional[Dict[str, Any]]:
+def _idmap_row_from_schedule(espn_id: int) -> Optional[dict[str, Any]]:
     """Partial id-map row for one ESPN event id, from the nflverse schedule (offline, cached).
 
     The schedule carries ``espn`` (the event id), ``game_id``, both clubs and the closing line,

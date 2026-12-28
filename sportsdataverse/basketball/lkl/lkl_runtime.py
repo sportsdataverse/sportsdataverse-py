@@ -34,7 +34,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -90,7 +90,7 @@ def _redact_personal(obj: Any) -> Any:
 
 
 # ----------------------------------------------------------------------------- transport
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None) -> Any:
+def _fetch(url: str, params: Optional[dict[str, Any]] = None) -> Any:
     """GET through the throttled session; every attempt waits its turn. Returns the final response.
 
     ``dl_utils.download`` retries 429 / 5xx up to :data:`ATTEMPTS` times with a ``Retry-After``-aware delay and
@@ -121,7 +121,7 @@ def _check_status(url: str, resp: Any) -> None:
     raise AssetFetchError(f"{where} answered HTTP {status}, not 200")
 
 
-def _html(url: str, params: Optional[Dict[str, Any]] = None) -> str:
+def _html(url: str, params: Optional[dict[str, Any]] = None) -> str:
     """The text of an HTML route: HTTP 200, an HTML content type and a non-empty body."""
     resp = _fetch(url, params)
     _check_status(url, resp)
@@ -157,7 +157,7 @@ def _int_arg(value: Any, what: str) -> int:
 
 
 # ---------------------------------------------------------------------------- game page
-def _game(game_id: int) -> Dict[str, Any]:
+def _game(game_id: int) -> dict[str, Any]:
     """The game page record of a FINISHED game (cached); anything else raises.
 
     Raises:
@@ -187,17 +187,17 @@ def _game(game_id: int) -> Dict[str, Any]:
     return rec
 
 
-def _team(rec: Dict[str, Any], side: str) -> Dict[str, Any]:
+def _team(rec: dict[str, Any], side: str) -> dict[str, Any]:
     info = rec.get("teams_info")
     t = info.get(side) if isinstance(info, dict) else None
     return t if isinstance(t, dict) else {}
 
 
-def _roster(rec: Dict[str, Any], side: str) -> List[Dict[str, Any]]:
+def _roster(rec: dict[str, Any], side: str) -> list[dict[str, Any]]:
     return [p for p in (rec.get("players") or {}).get(side, []) if isinstance(p, dict)]
 
 
-def _request(rec: Dict[str, Any]) -> Dict[str, Any]:
+def _request(rec: dict[str, Any]) -> dict[str, Any]:
     """What the parsers need from the game page: team ids and the slug -> player id map."""
     players = {p["slug"]: p["id"] for side in ("home", "away") for p in _roster(rec, side) if p.get("slug")}
     return {
@@ -209,12 +209,12 @@ def _request(rec: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ----------------------------------------------------------------------------- JSON routes
-def _quarters(body: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+def _quarters(body: dict[str, Any]) -> Optional[dict[str, Any]]:
     q = body.get("quarters") if "quarters" in body else body
     return q if isinstance(q, dict) and set(q) == {"regular", "overtime"} else None
 
 
-def _lines(q: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _lines(q: dict[str, Any]) -> list[dict[str, Any]]:
     reg, ot = q["regular"], q["overtime"]
     rows = [
         r for v in (reg.values() if isinstance(reg, dict) else reg or []) for r in (v if isinstance(v, list) else [v])
@@ -288,7 +288,7 @@ def _quarter_rows_error(
     return None
 
 
-def _scope_error(kind: str, body: Dict[str, Any], rec: Dict[str, Any]) -> Optional[str]:
+def _scope_error(kind: str, body: dict[str, Any], rec: dict[str, Any]) -> Optional[str]:
     """Why ``body`` is not this finished game's, or ``None``. Fails closed."""
     gid = rec["game_id"]
     slugs = {s: {p.get("slug") for p in _roster(rec, s)} for s in ("home", "away")}
@@ -318,7 +318,7 @@ def _scope_error(kind: str, body: Dict[str, Any], rec: Dict[str, Any]) -> Option
     return _quarter_rows_error(kind, body, gid, slugs, pids)
 
 
-def _api(route: str, game_id: int) -> Dict[str, Any]:
+def _api(route: str, game_id: int) -> dict[str, Any]:
     kind = _API_ROUTES[route]
     url = f"{API}/{route}/{game_id}"
     # the finished-game check is a lookup here: its 204 is an unknown answer (R4.1b-d-1); as the game-page
@@ -345,7 +345,7 @@ def _api(route: str, game_id: int) -> Dict[str, Any]:
     return body
 
 
-def _game_page(game_id: int) -> Dict[str, Any]:
+def _game_page(game_id: int) -> dict[str, Any]:
     rec = dict(_game(game_id))
     rec[REQUEST_KEY] = {"game_id": game_id}
     return rec
@@ -366,14 +366,14 @@ def _season_id(index_html: str, select_id: str, season: int, what: str) -> int:
     return ids[0]
 
 
-def _results(season: int) -> Dict[str, Any]:
+def _results(season: int) -> dict[str, Any]:
     index_url = f"{SITE}/rezultatai"
     with _rt._no_content_unknown(f"{_rt._where(index_url)} (the season index)"):  # a lookup
         index = _html(index_url)
     sid = _season_id(index, "season-lkl", season, _rt._where(index_url))
     url = f"{SITE}/loadResults"
     q = {"team": "-", "opponent": "-", "month": "-", "season": sid}
-    pages: List[str] = []
+    pages: list[str] = []
     last = 1
     while len(pages) < min(last, MAX_PAGES):
         # several pages make one list: a 204 on any leaves it partial, an unknown answer (R4.1b-d-8)
@@ -398,7 +398,7 @@ def _results(season: int) -> Dict[str, Any]:
     return _redact_personal(rec)
 
 
-def _standings(season: int) -> Dict[str, Any]:
+def _standings(season: int) -> dict[str, Any]:
     index_url = f"{SITE}/turnyrine-lentele"
     with _rt._no_content_unknown(f"{_rt._where(index_url)} (the season index)"):  # a lookup
         index = _html(index_url)
@@ -417,7 +417,7 @@ def _standings(season: int) -> Dict[str, Any]:
 
 # ------------------------------------------------------------------------------ the getter
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, Any]:
     """GET an LKL route, refuse every wrong answer, return the body or page record with the request stamped.
 
     Args:
@@ -444,7 +444,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     parts = urlsplit(url)
     if parts.netloc != urlsplit(SITE).netloc:
         raise ValueError(f"not an LKL route: {_rt._where(url)}")
-    segs: Tuple[str, ...] = tuple(s for s in parts.path.split("/") if s)
+    segs: tuple[str, ...] = tuple(s for s in parts.path.split("/") if s)
     if len(segs) == 3 and segs[:2] == ("api", "livestream") and segs[2] in _API_ROUTES:
         raise ValueError(f"an LKL game route needs a game id: {_rt._where(url)}")
     if len(segs) == 4 and segs[:2] == ("api", "livestream") and segs[2] in _API_ROUTES:

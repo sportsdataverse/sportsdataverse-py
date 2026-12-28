@@ -43,7 +43,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any, List, Mapping, Optional, Tuple
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime as _bb
@@ -70,12 +70,14 @@ _UUID_RE = re.compile(_UUID)
 _PAGER_KEYS = frozenset({"next", "next_url", "nextPage", "totalPages", "pagination", "cursor"})
 
 #: Process cache: the seasons list and the header of every FINAL game. ``clear_cache()`` empties it.
-_CACHE: Dict[Tuple[Any, ...], Any] = {}
+_SEASONS: dict[tuple[Any, ...], list[Mapping[str, Any]]] = {}
+_GAMES: dict[tuple[Any, ...], dict[str, Any]] = {}
 
 
 def clear_cache() -> None:
     """Forget the cached seasons list and game headers."""
-    _CACHE.clear()
+    _SEASONS.clear()
+    _GAMES.clear()
 
 
 def _now() -> datetime:
@@ -112,7 +114,7 @@ _ROUTES: List[Tuple[str, "re.Pattern[str]", Tuple[str, ...]]] = [
 _GAME_ROUTES = frozenset({"match", "boxscore", "playbyplay", "teamstats", "period"})
 
 
-def _route(url: str) -> Tuple[str, Dict[str, str]]:
+def _route(url: str) -> tuple[str, dict[str, str]]:
     """The route name of ``url`` and its path ids; ``ValueError`` for a path the family does not wrap."""
     path = url.split("://", 1)[-1].split("?", 1)[0]
     path = path[path.index("/") :] if "/" in path else "/"
@@ -138,7 +140,7 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _rows(value: Any) -> List[Mapping[str, Any]]:
+def _rows(value: Any) -> list[Mapping[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
@@ -190,14 +192,14 @@ def _fetch(path: str, params: Optional[Mapping[str, Any]] = None, **kwargs: Any)
     return _check_body(f"easl.joshricha.com/api/v1{path}", body)
 
 
-def _list(where: str, body: Any) -> List[Any]:
+def _list(where: str, body: Any) -> list[Any]:
     if not isinstance(body, list):
         raise AssetFetchError(f"{where}: expected a JSON list, got {type(body).__name__}")
     return body
 
 
-def _wrap(data: Any, stamp: Mapping[str, Any]) -> Dict[str, Any]:
-    out: Dict[str, Any] = dict(data) if isinstance(data, dict) else {"items": data}
+def _wrap(data: Any, stamp: Mapping[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = dict(data) if isinstance(data, dict) else {"items": data}
     out[REQUEST_KEY] = dict(stamp)
     return out
 
@@ -205,9 +207,9 @@ def _wrap(data: Any, stamp: Mapping[str, Any]) -> Dict[str, Any]:
 # --- seasons --------------------------------------------------------------------------------------------------------
 
 
-def _seasons(**kw: Any) -> List[Mapping[str, Any]]:
+def _seasons(**kw: Any) -> list[Mapping[str, Any]]:
     """The validated ``/metadata/seasons`` rows (cached for the process)."""
-    if ("seasons",) not in _CACHE:
+    if ("seasons",) not in _SEASONS:
         where = "easl.joshricha.com/api/v1/metadata/seasons"
         rows = _rows(_list(where, _fetch("/metadata/seasons", None, **kw)))
         if not rows:
@@ -216,12 +218,12 @@ def _seasons(**kw: Any) -> List[Mapping[str, Any]]:
             raise AssetFetchError(f"{where}: a season row is not organisation {ORG} or has no seasonId")
         if not any(r.get("status") == "ACTIVE" for r in rows):
             raise AssetFetchError(f"{where}: no ACTIVE season")
-        _CACHE[("seasons",)] = rows
-    return _CACHE[("seasons",)]
+        _SEASONS[("seasons",)] = rows
+    return _SEASONS[("seasons",)]
 
 
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-8)
-def _season(season: Any, **kw: Any) -> Tuple[Mapping[str, Any], int]:
+def _season(season: Any, **kw: Any) -> tuple[Mapping[str, Any], int]:
     """``(season row, END year)`` of a public ``season`` (``None`` = the ACTIVE season); ``ValueError`` if unknown."""
     rows = _seasons(**kw)
     if season is None:
@@ -252,7 +254,7 @@ def _fresh(**kw: Any) -> datetime:
 
 
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-8)
-def _no_stale(rows: List[Mapping[str, Any]], **kw: Any) -> None:
+def _no_stale(rows: list[Mapping[str, Any]], **kw: Any) -> None:
     """Refuse an ACTIVE-season fixture list in which a game is still SCHEDULED a day after its tip-off."""
     server = _fresh(**kw)
     late = [
@@ -270,10 +272,10 @@ def _no_stale(rows: List[Mapping[str, Any]], **kw: Any) -> None:
 # --- games ----------------------------------------------------------------------------------------------------------
 
 
-def _header(fid: str, **kw: Any) -> Dict[str, Any]:
+def _header(fid: str, **kw: Any) -> dict[str, Any]:
     """The checked ``/matches/{fid}`` body plus ``teams`` (ids) and ``scores`` (team id -> final points)."""
     key = ("game", fid)
-    if key not in _CACHE:
+    if key not in _GAMES:
         where = f"easl.joshricha.com/api/v1/matches/{fid}"
         body = _obj(_fetch(f"/matches/{fid}", None, **kw))
         if not _same(body.get("fixtureId"), fid):
@@ -286,15 +288,15 @@ def _header(fid: str, **kw: Any) -> Dict[str, Any]:
         scores = {c.get("teamId"): _int(c.get("score")) for c in comps}
         if len(comps) != 2 or len(scores) != 2 or any(not isinstance(t, str) or s is None for t, s in scores.items()):
             raise AssetFetchError(f"{where}: the fixture lacks two scored competitors")
-        _CACHE[key] = {"body": body, "teams": list(scores), "scores": scores}
-    return _CACHE[key]
+        _GAMES[key] = {"body": body, "teams": list(scores), "scores": scores}
+    return _GAMES[key]
 
 
-def _periods(body: Any) -> List[int]:
+def _periods(body: Any) -> list[int]:
     return sorted({int(k[7:]) for r in _rows(body) for k in r if re.fullmatch(r"period_\d+", k)})
 
 
-def _period_table(fid: str, ctx: Mapping[str, Any], **kw: Any) -> List[Mapping[str, Any]]:
+def _period_table(fid: str, ctx: Mapping[str, Any], **kw: Any) -> list[Mapping[str, Any]]:
     where = f"easl.joshricha.com/api/v1/matches/{fid}/teamstats/by/period"
     rows = _rows(_list(where, _fetch(f"/matches/{fid}/teamstats/by/period", None, **kw)))
     if len(rows) != 2 or {_obj(r.get("team")).get("teamId") for r in rows} != set(ctx["teams"]):
@@ -381,7 +383,7 @@ def _game_route(name: str, fid: str, **kw: Any) -> Any:
 # --- seasons, teams, players ----------------------------------------------------------------------------------------
 
 
-def _team_matches(where: str, sid: str, tid: Optional[str], /, **kw: Any) -> List[Mapping[str, Any]]:
+def _team_matches(where: str, sid: str, tid: Optional[str], /, **kw: Any) -> list[Mapping[str, Any]]:
     rows = _rows(_list(where, _fetch(f"/teams/{tid}/matches", {"seasonId": sid}, **kw)))
     for r in rows:
         own = _obj(r.get("stage")).get("id")
@@ -393,7 +395,7 @@ def _team_matches(where: str, sid: str, tid: Optional[str], /, **kw: Any) -> Lis
     return rows
 
 
-def _standings(where: str, sid: str, row: Mapping[str, Any], /, **kw: Any) -> List[Mapping[str, Any]]:
+def _standings(where: str, sid: str, row: Mapping[str, Any], /, **kw: Any) -> list[Mapping[str, Any]]:
     rows = _rows(_list(where, _fetch("/standings", {"seasonId": sid}, **kw)))
     lo, hi = str(row.get("startDate")), str(row.get("endDate"))
     for r in rows:
@@ -414,10 +416,10 @@ def _leaders(where: str, sid: str, tid: Optional[str], end: int, /, **kw: Any) -
     return body
 
 
-def _season_route(name: str, ids: Mapping[str, str], wire: Mapping[str, Any], **kw: Any) -> Tuple[Any, Dict[str, Any]]:
+def _season_route(name: str, ids: Mapping[str, str], wire: Mapping[str, Any], **kw: Any) -> tuple[Any, dict[str, Any]]:
     row, end = _season(wire.get("season"), **kw)
     sid = row["seasonId"]
-    stamp: Dict[str, Any] = {"season": end, "season_id": sid}
+    stamp: dict[str, Any] = {"season": end, "season_id": sid}
     where = f"easl.joshricha.com/api/v1/{name}"
     active = row.get("status") == "ACTIVE"
     tid = ids.get("team_id")
@@ -446,9 +448,9 @@ def _season_route(name: str, ids: Mapping[str, str], wire: Mapping[str, Any], **
     return _leaders(where, sid, tid, end, **kw), stamp
 
 
-def _players(where: str, wire: Mapping[str, Any], /, **kw: Any) -> Tuple[Any, Dict[str, Any]]:
-    params: Dict[str, Any] = {}
-    stamp: Dict[str, Any] = {}
+def _players(where: str, wire: Mapping[str, Any], /, **kw: Any) -> tuple[Any, dict[str, Any]]:
+    params: dict[str, Any] = {}
+    stamp: dict[str, Any] = {}
     if wire.get("season") is not None:
         row, end = _season(wire["season"], **kw)
         params["seasonId"] = stamp["season_id"] = row["seasonId"]
@@ -465,7 +467,7 @@ def _players(where: str, wire: Mapping[str, Any], /, **kw: Any) -> Tuple[Any, Di
 
 def _player_route(
     where: str, name: str, ids: Mapping[str, str], wire: Mapping[str, Any], /, **kw: Any
-) -> Tuple[Any, Dict[str, Any]]:
+) -> tuple[Any, dict[str, Any]]:
     if name == "player":
         body = _obj(_fetch(f"/players/{ids['player_id']}", None, **kw))
         if not _same(body.get("playerId"), ids["player_id"]):
@@ -484,7 +486,7 @@ def _player_route(
     return _players(where, wire, **kw)
 
 
-def _simple_route(name: str, ids: Mapping[str, str], wire: Mapping[str, Any], **kw: Any) -> Tuple[Any, Dict[str, Any]]:
+def _simple_route(name: str, ids: Mapping[str, str], wire: Mapping[str, Any], **kw: Any) -> tuple[Any, dict[str, Any]]:
     where = f"easl.joshricha.com/api/v1/{name}"
     if name == "health":
         body = _obj(_fetch("/health", None, **kw))

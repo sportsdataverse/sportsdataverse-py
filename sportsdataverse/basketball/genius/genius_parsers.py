@@ -45,7 +45,7 @@ from __future__ import annotations
 import html as htmllib
 import json
 import re
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Optional, Sequence, Tuple, Union
 from urllib.parse import urlsplit
 
 import pandas as pd
@@ -421,7 +421,7 @@ def _cast(value: Any, dtype: Any) -> Any:
     return _str(value)
 
 
-def _frame(rows: List[Dict[str, Any]], name: str, return_as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], name: str, return_as_pandas: bool) -> Frame:
     """``rows`` as the pinned frame ``name`` (missing keys are nulls, extra keys are dropped)."""
     schema = SCHEMAS[name]
     if rows:
@@ -431,7 +431,7 @@ def _frame(rows: List[Dict[str, Any]], name: str, return_as_pandas: bool) -> Fra
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _req(raw: Any) -> Dict[str, Any]:
+def _req(raw: Any) -> dict[str, Any]:
     r = raw.get(_REQUEST) if isinstance(raw, dict) else None
     return r if isinstance(r, dict) else {}
 
@@ -477,7 +477,7 @@ def parse_genius_game(raw: Any, *, return_as_pandas: bool = False, columns: Opti
             ) or _str(node.get("name"))
         return _str(raw.get(flat))
 
-    row: Dict[str, Any] = {
+    row: dict[str, Any] = {
         "match_id": _req(raw).get("match_id"),
         "period": raw.get("period"),
         "period_type": raw.get("periodType"),
@@ -805,7 +805,7 @@ def _text(fragment: str) -> str:
     return re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", fragment or ""))).strip()
 
 
-def _parse_u(page: str) -> Dict[str, Any]:
+def _parse_u(page: str) -> dict[str, Any]:
     # Shells of 2015-16 games have no such inputs: the data path, the page class and og:description name them.
     mid = re.search(r'id\s*=\s*"matchId"\s+value\s*=\s*"(\d+)"', page) or re.search(
         r'id\s*=\s*"datapath"\s+value\s*=\s*"/data/(\d+)/"', page
@@ -828,7 +828,7 @@ _COMPDATA = re.compile(
 )
 
 
-def _parse_chooser(page: str) -> Dict[str, Any]:
+def _parse_chooser(page: str) -> dict[str, Any]:
     rows, seen = [], set()
     for url, cid, label, league, year, cid2 in _COMPDATA.findall(page):
         if cid != cid2 or cid in seen:
@@ -848,7 +848,7 @@ def _parse_chooser(page: str) -> Dict[str, Any]:
     return {"selected_comp_id": int(sel.group(1)) if sel else None, "competitions": rows}
 
 
-def _team(block: str, side: str) -> Dict[str, Any]:
+def _team(block: str, side: str) -> dict[str, Any]:
     part = re.search(
         rf'<div class="{side}-team">(.*?)<div class="team-score {side}score">\s*<div class="fake-cell">([^<]*)</div>',
         block,
@@ -868,7 +868,7 @@ def _team(block: str, side: str) -> Dict[str, Any]:
     }
 
 
-def _parse_schedule(page: str) -> Dict[str, Any]:
+def _parse_schedule(page: str) -> dict[str, Any]:
     """The games of a page, refused when its HTML comments (or what looks like one) hold any part of a game."""
     matches = _schedule_blocks(page)
     if _schedule_blocks(re.sub(r"<!--.*?(?:-->|\Z)", "", page, flags=re.S)) != matches:
@@ -878,7 +878,7 @@ def _parse_schedule(page: str) -> Dict[str, Any]:
     return {"matches": matches}
 
 
-def _schedule_blocks(page: str) -> List[Dict[str, Any]]:
+def _schedule_blocks(page: str) -> list[dict[str, Any]]:
     matches = []
     for b in re.split(r'(?=<div class="match-wrap )', page)[1:]:
         head = re.match(r'<div class="match-wrap STATUS_(\w+)"\s+id\s*=\s*"extfix_(\d{1,18})"', b)
@@ -906,7 +906,7 @@ def _schedule_blocks(page: str) -> List[Dict[str, Any]]:
     return matches
 
 
-def _parse_embednf(text: str) -> Dict[str, Any]:
+def _parse_embednf(text: str) -> dict[str, Any]:
     try:
         env = json.loads(text)
     except ValueError:
@@ -916,7 +916,7 @@ def _parse_embednf(text: str) -> Dict[str, Any]:
     return _parse_schedule(env["html"])
 
 
-def _parse_widget(js: str) -> Dict[str, Any]:
+def _parse_widget(js: str) -> dict[str, Any]:
     m = re.search(r'var html = ("(?:[^"\\]|\\.)*")\s*;', js, re.S)
     if not m:
         raise _NotParsed("the widget script has no 'var html' payload")
@@ -958,7 +958,7 @@ def _check_complete_page(kind: str, text: str) -> None:
         raise _NotParsed("the page is cut off (no closing </html>)")
 
 
-def _page_record(kind: str, text: str) -> Dict[str, Any]:
+def _page_record(kind: str, text: str) -> dict[str, Any]:
     """Reduce a fetched page to its record (the maintainers' capture record shape).
 
     Args:

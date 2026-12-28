@@ -97,7 +97,7 @@ _ROUTES: Tuple[Tuple[str, "re.Pattern[str]", str], ...] = (
 )
 
 
-def _route(url: str) -> Tuple[str, Tuple[str, ...]]:
+def _route(url: str) -> tuple[str, tuple[str, ...]]:
     parts = urlsplit(url)
     for host, pattern, kind in _ROUTES:
         m = pattern.match(parts.path)
@@ -125,7 +125,7 @@ def _body_text(resp: Any) -> str:
     return getattr(resp, "text", "") or ""
 
 
-def _fetch(url: str, params: Optional[Dict[str, Any]]) -> str:
+def _fetch(url: str, params: Optional[dict[str, Any]]) -> str:
     """The body text of a 200 answer, or the error the answer calls for (see the module docstring)."""
     where = _rt._where(url)
     proxy = _bb.proxy_from_env(PROXY_ENV, _bb.GLOBAL_PROXY_ENV)
@@ -184,7 +184,7 @@ def _json(url: str, text: str) -> Any:
         raise AssetFetchError(f"{_rt._where(url)}: the body is not JSON (cut off, or a page instead of data)") from None
 
 
-def _page(kind: str, url: str, text: str) -> Dict[str, Any]:
+def _page(kind: str, url: str, text: str) -> dict[str, Any]:
     try:
         return _page_record(kind, text)
     except _NotParsed as exc:
@@ -222,7 +222,7 @@ def _check_page(kind: str, url: str, text: str, org: str, comp_id: int, *, alone
             raise _wrong(url, "org", sorted(orgs), org)
 
 
-def _finished(body: Dict[str, Any]) -> bool:
+def _finished(body: dict[str, Any]) -> bool:
     """A ``game`` / ``end`` row, or a scorer who closed the last period and not the game.
 
     ``pbp`` is newest first. Without the row, the newest play must end the last regulation period or an overtime at
@@ -256,7 +256,9 @@ def _wrong(url: str, what: str, got: Any, want: Any) -> AssetFetchError:
 def _game_data(url: str, text: str, match: str) -> dict[str, Any]:
     body = _json(url, text)
     tm = body.get("tm") if isinstance(body, dict) else None
-    if not (isinstance(tm, dict) and {"1", "2"} <= set(tm) and isinstance(body.get("pbp"), list)):
+    if not (
+        isinstance(body, dict) and isinstance(tm, dict) and {"1", "2"} <= set(tm) and isinstance(body.get("pbp"), list)
+    ):
         raise AssetFetchError(f"{_rt._where(url)}: data.json without tm.1, tm.2 and pbp[] (an error envelope or stub)")
     if not _finished(body):
         raise AssetFetchError(

@@ -43,7 +43,7 @@ import json
 import re
 import threading
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -115,9 +115,9 @@ def _fail(msg: str) -> AssetFetchError:
 # ----------------------------------------------------------------------------- transport
 def _fetch(
     url: str,
-    params: Optional[Dict[str, Any]] = None,
-    headers: Optional[Dict[str, str]] = None,
-    data: Optional[Dict[str, str]] = None,
+    params: Optional[dict[str, Any]] = None,
+    headers: Optional[dict[str, str]] = None,
+    data: Optional[dict[str, str]] = None,
 ) -> Any:
     """GET (POST when there is ``data``) through the throttled session; every attempt waits its turn. Returns the final response.
 
@@ -154,7 +154,7 @@ def _check_status(url: str, resp: Any) -> None:
     raise _fail(f"{where} answered HTTP {status}, not 200")
 
 
-def _text(url: str, data: Optional[Dict[str, str]] = None) -> Any:
+def _text(url: str, data: Optional[dict[str, str]] = None) -> Any:
     """The HTML response of ``url``: HTTP 200, an HTML content type and a non-empty body."""
     resp = _fetch(url, data=data)
     _check_status(url, resp)
@@ -226,11 +226,11 @@ def _int_arg(value: Any, what: str) -> int:
     return int(value)
 
 
-def _error_envelope(body: Dict[str, Any]) -> bool:
+def _error_envelope(body: dict[str, Any]) -> bool:
     return bool(body) and set(body) <= _ERROR_KEYS
 
 
-def _check_overview(where: str, block: Dict[str, Any]) -> None:
+def _check_overview(where: str, block: dict[str, Any]) -> None:
     comps = block.get("COMPETITIONS")
     if not isinstance(comps, list) or not comps:
         raise NoDataError(f"{where}: no competitions have games in the window")
@@ -242,7 +242,7 @@ def _check_overview(where: str, block: Dict[str, Any]) -> None:
             raise _fail(f"{where}: a game lies outside its competition")
 
 
-def _check_play_ids(where: str, block: Dict[str, Any], game_id: Optional[int]) -> None:
+def _check_play_ids(where: str, block: dict[str, Any], game_id: Optional[int]) -> None:
     lines = block.get("LINES")
     if not isinstance(lines, list) or not lines:
         raise _fail(f"{where}: PLAYBYPLAY without a LINES list")
@@ -253,7 +253,7 @@ def _check_play_ids(where: str, block: Dict[str, Any], game_id: Optional[int]) -
             raise _fail(f"{where}: out of scope: a play of game {int(m.group(2))}, asked for {game_id}")
 
 
-def _validate(kind: str, filled: Tuple[str, ...], main: str, body: Any, game_id: Optional[int], where: str) -> None:
+def _validate(kind: str, filled: tuple[str, ...], main: str, body: Any, game_id: Optional[int], where: str) -> None:
     """Refuse everything that is not this route's envelope. Raises ``AssetFetchError`` / ``NoDataError``."""
     if not isinstance(body, dict):
         raise _fail(f"{where}: the body is not an object")
@@ -279,7 +279,7 @@ def _validate(kind: str, filled: Tuple[str, ...], main: str, body: Any, game_id:
         _check_play_ids(where, block, game_id)
 
 
-def _api(path: str, name: str, game_id: Optional[int]) -> Dict[str, Any]:
+def _api(path: str, name: str, game_id: Optional[int]) -> dict[str, Any]:
     kind, filled, main = _API_ROUTES[name]
     url = API + path
     where = _rt._where(url)
@@ -307,7 +307,7 @@ def _api(path: str, name: str, game_id: Optional[int]) -> Dict[str, Any]:
 
 
 # -------------------------------------------------------------------------- schedule pages
-def _choose(url: str, resp: Any, kind: str, picks: List[Tuple[str, int]], g: int, t: int) -> Any:
+def _choose(url: str, resp: Any, kind: str, picks: list[tuple[str, int]], g: int, t: int) -> Any:
     """The page with each menu at the choice asked for."""
     for menu, value in picks:  # as the page does it: its form goes back with the other choice
         form = _choice(resp.text, menu, value)
@@ -322,7 +322,7 @@ def _choose(url: str, resp: Any, kind: str, picks: List[Tuple[str, int]], g: int
     return resp
 
 
-def _schedule(path: str, params: Dict[str, Any]) -> Dict[str, Any]:
+def _schedule(path: str, params: dict[str, Any]) -> dict[str, Any]:
     kind, segment = _PAGES[path]
     if params.get("group") is None or params.get("season") is None:
         raise ValueError("the FEB schedule pages need group (the site's menu group) and season (END year)")
@@ -354,7 +354,7 @@ def _schedule(path: str, params: Dict[str, Any]) -> Dict[str, Any]:
 
 # ------------------------------------------------------------------------------ the getter
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, Any]:
     """GET a FEB route, refuse every wrong answer, return the envelope or page record with the request stamped.
 
     Args:

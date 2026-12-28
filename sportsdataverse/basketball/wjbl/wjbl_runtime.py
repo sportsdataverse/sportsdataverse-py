@@ -28,7 +28,7 @@ What the live API does (probed 2026-10-12):
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Mapping, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -67,12 +67,14 @@ _MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 #: Dependency bodies (the league table, a FINAL game header), cached for the process. Only a successful, final answer
 #: is cached. ``clear_cache()`` empties it.
-_CACHE: Dict[Tuple[Any, ...], Any] = {}
+_LEAGUES: dict[tuple[Any, ...], list[Mapping[str, Any]]] = {}
+_HEADERS: dict[tuple[Any, ...], Mapping[str, Any]] = {}
 
 
 def clear_cache() -> None:
     """Forget the cached dependency bodies (the league table and the final game headers)."""
-    _CACHE.clear()
+    _LEAGUES.clear()
+    _HEADERS.clear()
 
 
 def season_of_title(title: Any) -> Optional[int]:
@@ -101,7 +103,7 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _rows(value: Any) -> List[Mapping[str, Any]]:
+def _rows(value: Any) -> list[Mapping[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
@@ -144,16 +146,16 @@ def _fetch(url: str, params: Optional[Mapping[str, Any]], **kwargs: Any) -> Any:
 # --- dependencies (one extra, cached request each) ------------------------------------------------------------------
 
 
-def _leagues(**kwargs: Any) -> List[Mapping[str, Any]]:
+def _leagues(**kwargs: Any) -> list[Mapping[str, Any]]:
     key = ("leagues",)
-    if key not in _CACHE:
+    if key not in _LEAGUES:
         rows = _rows(_fetch(f"{BASE}/leagues", {"target": "play_schedule"}, **kwargs))
         if not rows:
             raise AssetFetchError(
                 "api.wjbl.01core.app/api/leagues answered no editions, so the season cannot be mapped"
             )
-        _CACHE[key] = rows
-    return _CACHE[key]
+        _LEAGUES[key] = rows
+    return _LEAGUES[key]
 
 
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-1)
@@ -173,7 +175,7 @@ def league_id(season: Any, **kwargs: Any) -> int:
     if isinstance(season, bool) or not str(season).strip().isdigit():
         raise ValueError(f"season must be an END year such as 2026 (2025-26); got {season!r}")
     end = int(season)
-    by_end: Dict[int, int] = {}
+    by_end: dict[int, int] = {}
     for r in _leagues(**kwargs):
         edition, lid = season_of_title(r.get("league_title")), r.get("league_id")
         if edition is not None and isinstance(lid, int):
@@ -187,11 +189,11 @@ def league_id(season: Any, **kwargs: Any) -> int:
 def _final_header(gid: int, **kwargs: Any) -> Mapping[str, Any]:
     """The ``/play-schedule/detail`` header of a game, which must be final (cached once it is)."""
     key = ("header", gid)
-    if key not in _CACHE:
+    if key not in _HEADERS:
         head = _fetch(f"{BASE}/play-schedule/detail", {"play_schedule_id": gid}, **kwargs)
         _check_header("api.wjbl.01core.app/api/play-schedule/detail", gid, head)
-        _CACHE[key] = head
-    return _CACHE[key]
+        _HEADERS[key] = head
+    return _HEADERS[key]
 
 
 def _check_header(where: str, gid: int, head: Any) -> None:
@@ -212,7 +214,7 @@ def _check_header(where: str, gid: int, head: Any) -> None:
 # --- checks ---------------------------------------------------------------------------------------------------------
 
 
-def _teams(head: Mapping[str, Any]) -> Tuple[Any, Any]:
+def _teams(head: Mapping[str, Any]) -> tuple[Any, Any]:
     return _obj(head.get("home")).get("team_id"), _obj(head.get("away")).get("team_id")
 
 
@@ -397,7 +399,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     route = _route(url)
     wire = {k: v for k, v in (params or {}).items() if v is not None}
     dep = {k: v for k, v in kwargs.items() if k in ("session", "retry_statuses", "proxy")}
-    stamp: Dict[str, Any] = {}
+    stamp: dict[str, Any] = {}
     if "season" in wire:
         end = wire.pop("season")
         wire.setdefault("league_id", league_id(end, **dep))
@@ -420,10 +422,10 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     data = _fetch(url, wire, **kwargs)
     _check(route, wire, data, **dep)
     if route == "/play-schedule/detail":
-        _CACHE[("header", wire["play_schedule_id"])] = data
+        _HEADERS[("header", wire["play_schedule_id"])] = data
     shaped: Any = data if isinstance(data, dict) else {"items": data}
     out = dict(shaped)
     if route == "/leagues":
-        _CACHE[("leagues",)] = _rows(data)
+        _LEAGUES[("leagues",)] = _rows(data)
     out[REQUEST_KEY] = {**{k: v for k, v in wire.items() if k != "target"}, **stamp}
     return out

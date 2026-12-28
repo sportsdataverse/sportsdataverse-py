@@ -41,7 +41,7 @@ from __future__ import annotations
 import json
 import re
 import threading
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -106,7 +106,7 @@ def _fail(msg: str) -> AssetFetchError:
 
 
 # --------------------------------------------------------------------------------------- transport
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None) -> Any:
+def _fetch(url: str, params: Optional[dict[str, Any]] = None, headers: Optional[dict[str, str]] = None) -> Any:
     """GET through the throttled session; every attempt waits its turn. Returns the final response.
 
     ``dl_utils.download`` retries 429 / 502 / 503 / 504 up to :data:`ATTEMPTS` times with a ``Retry-After``-aware
@@ -169,7 +169,7 @@ def _json_body(resp: Any, where: str) -> Any:
         raise _fail(f"{where} answered a body that is not JSON") from None
 
 
-def _call(path: str, params: Optional[Dict[str, Any]] = None) -> Any:
+def _call(path: str, params: Optional[dict[str, Any]] = None) -> Any:
     """GET ``API + path`` with the key; one key renewal on a 401. Returns the parsed JSON body.
 
     Raises:
@@ -220,7 +220,7 @@ def _is_int(v: Any) -> bool:
     return isinstance(v, int) and not isinstance(v, bool)
 
 
-def _rows(body: Any, where: str) -> List[Dict[str, Any]]:
+def _rows(body: Any, where: str) -> list[dict[str, Any]]:
     """``body`` as a non-empty list of objects (``NoDataError`` when empty, ``AssetFetchError`` on any other shape)."""
     if isinstance(body, dict) and _ERROR_KEYS & set(body):
         raise _fail(f"{where}: the body is an error envelope")
@@ -238,7 +238,7 @@ def _year(stamp: Any) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
-def _each(rows: List[Dict[str, Any]], ok: Any, where: str, what: str) -> None:
+def _each(rows: list[dict[str, Any]], ok: Any, where: str, what: str) -> None:
     if not all(ok(r) for r in rows):
         raise _fail(f"{where}: a row is for another {what} than the one asked for")
 
@@ -386,7 +386,7 @@ def _table_response(body: Any, where: str, stamp: dict[str, Any], team_id: int |
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, Any]:
     """GET a CEBL route, refuse every wrong answer, return ``{"rows": <body>, "_request": <stamp>}``.
 
     Args:
@@ -421,8 +421,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         raise ValueError(f"not a CEBL route: {_rt._where(url)}")
     g = m.groupdict()
     where = _rt._where(url)
-    stamp: Dict[str, Any] = {"kind": kind}
-    send: Dict[str, Any] = {}
+    stamp: dict[str, Any] = {"kind": kind}
+    send: dict[str, Any] = {}
     _stamp_ids(g, q, stamp, send)
     _stamp_stats(kind, q, stamp, send)
     _stamp_filters(kind, g, q, stamp, send)

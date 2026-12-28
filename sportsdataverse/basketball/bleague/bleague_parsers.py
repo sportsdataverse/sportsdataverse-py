@@ -204,33 +204,33 @@ def _cast(name: str, dtype: pl.DataType, v: Any) -> Any:
     return _idstr(v) if _is_id_col(name) else _s(v)
 
 
-def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
     """
-    full: Dict[str, pl.DataType] = dict(spec)
+    full: dict[str, pl.DataType] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
     return _as_pandas(df) if as_pandas else df
 
 
-def _row(src: Dict[str, Any], table: Sequence[Tuple[str, str, pl.DataType]]) -> Dict[str, Any]:
+def _row(src: dict[str, Any], table: Sequence[tuple[str, str, pl.DataType]]) -> dict[str, Any]:
     return {out: _cast(out, dt, src.get(k)) for k, out, dt in table}
 
 
-def _req(raw: Any) -> Dict[str, Any]:
+def _req(raw: Any) -> dict[str, Any]:
     r = raw.get(_REQUEST) if isinstance(raw, dict) else None
     return r if isinstance(r, dict) else {}
 
 
-def _dicts(v: Any) -> List[Dict[str, Any]]:
+def _dicts(v: Any) -> list[dict[str, Any]]:
     return [r for r in v if isinstance(r, dict)] if isinstance(v, list) else []
 
 
 # ----------------------------------------------------------------------------------- game context
-def _game(raw: Any) -> Dict[str, Any]:
+def _game(raw: Any) -> dict[str, Any]:
     g = raw.get("Game") if isinstance(raw, dict) else None
     return g if isinstance(g, dict) else {}
 
@@ -248,7 +248,7 @@ def _key(raw: Any) -> Optional[int]:
     return _i(_game(raw).get("ScheduleKey")) if _game(raw) else _i(_req(raw).get("schedule_key"))
 
 
-def _side_ids(raw: Any) -> Dict[str, Optional[str]]:
+def _side_ids(raw: Any) -> dict[str, Optional[str]]:
     g = _game(raw)
     return {"home": _idstr(g.get("HomeTeamID")), "away": _idstr(g.get("AwayTeamID"))}
 
@@ -258,7 +258,7 @@ def _season(year: Any) -> Optional[int]:
     return y + 1 if y is not None else None
 
 
-def _base(raw: Any) -> Dict[str, Any]:
+def _base(raw: Any) -> dict[str, Any]:
     """The columns every game frame starts with."""
     g = _game(raw)
     return {"schedule_key": _key(raw), "season": _season(g.get("Year")), "feed": _feed(raw)}
@@ -496,9 +496,9 @@ _BOX_SPEC: Spec = {
 }
 
 
-def _box_rows(raw: Any, categories: Tuple[int, ...]) -> List[Dict[str, Any]]:
+def _box_rows(raw: Any, categories: tuple[int, ...]) -> list[dict[str, Any]]:
     ids = _side_ids(raw)
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for side, name in (("home", "HomeBoxscores"), ("away", "AwayBoxscores")):
         for r in _dicts(raw.get(name) if isinstance(raw, dict) else None):
             cat = _i(r.get("Category"))
@@ -702,7 +702,7 @@ _PBP_SPEC: Spec = {
 }
 
 
-def _pbp_rows(raw: Any) -> List[Dict[str, Any]]:
+def _pbp_rows(raw: Any) -> list[dict[str, Any]]:
     feed = _feed(raw)
     out = []
     for r in _dicts(raw.get("PlayByPlays") if isinstance(raw, dict) else None):
@@ -1050,7 +1050,7 @@ def _dom(html: str) -> _Node:
     return b.root
 
 
-def _options(select: Optional[_Node]) -> List[Dict[str, Any]]:
+def _options(select: Optional[_Node]) -> list[dict[str, Any]]:
     if select is None:
         return []
     return [
@@ -1084,7 +1084,7 @@ def _check(what: str, got: Any, want: Any) -> None:
 _EMBED = re.compile(r"_contexts_s3id\.data\s*=\s*")
 
 
-def _embed_context(html: str) -> Dict[str, Any]:
+def _embed_context(html: str) -> dict[str, Any]:
     """The object a ``game_detail`` page assigns to ``_contexts_s3id.data`` (a CMS topic row wrapping the context).
 
     Raises:
@@ -1239,7 +1239,7 @@ def _schedule_game(
     }
 
 
-def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: int) -> Dict[str, Any]:
+def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: int) -> dict[str, Any]:
     """One game day of one competition and division, as the capture record banks it. Fails closed on any scope drift.
 
     Raises:
@@ -1322,7 +1322,7 @@ def _num(s: Any) -> Optional[float]:
     return float(s) if re.fullmatch(r"-?(?:\d*\.\d+|\d+)", s) else None
 
 
-def _standings_header(trs: List[_Node]) -> Tuple[List[str], bool]:
+def _standings_header(trs: list[_Node]) -> tuple[list[str], bool]:
     """The checked header of a standings table, and whether it had the two extra columns of a season under way."""
     head = [c.text() for c in trs[0].children if isinstance(c, _Node) and c.tag in ("td", "th")] if trs else []
     under_way = head[13:15] == _STANDINGS_PROGRESS
@@ -1337,7 +1337,7 @@ def _standings_header(trs: List[_Node]) -> Tuple[List[str], bool]:
     return head, under_way
 
 
-def _drop_progress(cells: List[_Node]) -> None:
+def _drop_progress(cells: list[_Node]) -> None:
     """Take the two extra cells of a season under way out of a row; a short row is left for the width check."""
     if len(cells) <= 14:
         return
@@ -1346,7 +1346,7 @@ def _drop_progress(cells: List[_Node]) -> None:
     del cells[13:15]
 
 
-def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
+def _standings_record(html: str, year: int, tab: int) -> dict[str, Any]:
     """Standings of one season and division, as the capture record banks it. Fails closed on any scope drift.
 
     Raises:
@@ -1355,7 +1355,7 @@ def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
     root = _dom(html)
     _check("active tab", _active_tabs(root), {str(tab)})
     _check("selected year", _selected(root, f"year-b{tab}"), str(year))
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     section: Optional[str] = None
     for n in root.iter():
         if n.tag == "h3" and "box-container" in n.classes():
@@ -1415,7 +1415,7 @@ def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
 
 
 # ---- the page records as frames
-def _rec(raw: Any) -> Dict[str, Any]:
+def _rec(raw: Any) -> dict[str, Any]:
     return raw if isinstance(raw, dict) else {}
 
 
@@ -1440,7 +1440,7 @@ _SCHEDULE_SPEC: Spec = {
 }
 
 
-def _page_base(rec: Dict[str, Any]) -> Dict[str, Any]:
+def _page_base(rec: dict[str, Any]) -> dict[str, Any]:
     y = _i(rec.get("year"))
     return {"season": y + 1 if y is not None else None, "tab": _i(rec.get("tab")), "event": _i(rec.get("event"))}
 

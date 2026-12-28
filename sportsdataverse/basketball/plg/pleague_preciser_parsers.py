@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Optional, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -90,15 +90,15 @@ def has_secret(obj: Any) -> bool:
 
 
 # --------------------------------------------------------------------------------------- helpers
-def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
-    full: Dict[str, pl.DataType] = dict(spec)
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+    full: dict[str, pl.DataType] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
     return _as_pandas(df) if as_pandas else df
 
 
-def _data(raw: Any) -> Tuple[Dict[str, Any], Optional[str]]:
+def _data(raw: Any) -> tuple[dict[str, Any], Optional[str]]:
     """``(the vendor's one game object, the game uuid asked for)``; ``({}, None)`` for anything else."""
     if not isinstance(raw, dict):
         return {}, None
@@ -115,7 +115,7 @@ def _period_label(v: Any) -> Optional[str]:
     return v.strip().upper() or None if isinstance(v, str) else None
 
 
-def _sides(d: Dict[str, Any]) -> Dict[str, Optional[str]]:
+def _sides(d: dict[str, Any]) -> dict[str, Optional[str]]:
     return {
         "home": SITE._s(SITE._obj(d.get("home_team")).get("id")),
         "away": SITE._s(SITE._obj(d.get("away_team")).get("id")),
@@ -299,7 +299,7 @@ def parse_pleague_preciser_summary_teams(
         for side in ("home", "away"):
             team = SITE._obj(d.get(f"{side}_team"))
             top = SITE._obj(SITE._obj(d.get("top_performers")).get(f"{side}_player"))
-            row: Dict[str, Any] = {
+            row: dict[str, Any] = {
                 "game_uuid": uuid or SITE._s(d.get("game_id")),
                 "side": side,
                 "team_uuid": SITE._s(team.get("id")),
@@ -339,7 +339,7 @@ _SCORE_LOG_SPEC: Spec = {
 }
 
 
-def _score_rows(d: Dict[str, Any], uuid: Optional[str], items: Any) -> List[Dict[str, Any]]:
+def _score_rows(d: dict[str, Any], uuid: Optional[str], items: Any) -> list[dict[str, Any]]:
     rows = []
     for n, r in enumerate(SITE._dicts(items), 1):
         label = _period_label(r.get("quarter"))

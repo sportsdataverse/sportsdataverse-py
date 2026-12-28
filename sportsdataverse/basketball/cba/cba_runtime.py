@@ -43,10 +43,10 @@ Operator ids (``createdBy`` / ``lastModifiedBy``) and any bare mobile-number str
 from __future__ import annotations
 
 import os
-from contextlib import nullcontext
 import re
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from contextlib import nullcontext
+from typing import Any, Dict, Optional
 from urllib.parse import urlsplit
 
 import requests
@@ -160,7 +160,7 @@ def _dropped_at_connect(exc: BaseException) -> bool:
     if isinstance(exc, requests.ConnectTimeout):
         return True
     seen: set = set()
-    todo: List[Optional[BaseException]] = [exc]
+    todo: list[Optional[BaseException]] = [exc]
     while todo:
         err = todo.pop()
         if err is None or id(err) in seen:
@@ -187,7 +187,7 @@ def _decode_response(resp: Any, where: str) -> Any:
         ) from None
 
 
-def _fetch(route: str, query: Dict[str, Any]) -> Any:
+def _fetch(route: str, query: dict[str, Any]) -> Any:
     """One request through the throttled session (every attempt waits its turn); returns the decrypted JSON."""
     url = f"{API}/api/{route}"
     where = _rt._where(url)
@@ -234,7 +234,7 @@ def _fetch(route: str, query: Dict[str, Any]) -> Any:
 
 # ------------------------------------------------------------------------------ game scope
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-8)
-def _info(sid: int) -> Dict[str, Any]:
+def _info(sid: int) -> dict[str, Any]:
     """The game report header of a FINISHED game (cached); anything else raises."""
     if sid in _INFO:
         return _INFO[sid]
@@ -258,7 +258,7 @@ def _ids(rows: Any, key: str) -> set:
     return {r.get(key) for r in rows if isinstance(r, dict) and r.get(key) is not None}
 
 
-def _box(sid: int) -> Dict[str, Any]:
+def _box(sid: int) -> dict[str, Any]:
     if sid not in _BOX:  # the box-score scope check of other routes: a lookup, so its 204 is unknown
         with _rt._no_content_unknown(f"{_rt._where(API + '/api/player-match-datas/data-count')} (the box-score check)"):
             _BOX[sid] = _checked("player-match-datas/data-count", sid, {"scheduleId": str(sid)})
@@ -331,7 +331,7 @@ def _schedule_table_error(short: str, body: Any, host: int, guest: int) -> str |
     return None
 
 
-def _scope_error(route: str, body: Any, sid: int, info: Dict[str, Any]) -> Optional[str]:
+def _scope_error(route: str, body: Any, sid: int, info: dict[str, Any]) -> Optional[str]:
     """Why ``body`` is not game ``sid``'s answer, or ``None``. Fails closed."""
     host, guest = info["hostTeamId"], info["guestTeamId"]
     short = route.split("/")[-1] if route not in _PATH_ID else route
@@ -357,7 +357,7 @@ def _scope_error(route: str, body: Any, sid: int, info: Dict[str, Any]) -> Optio
     return _schedule_table_error(short, body, host, guest)
 
 
-def _checked(route: str, sid: int, query: Dict[str, Any], path_id: Optional[str] = None) -> Any:
+def _checked(route: str, sid: int, query: dict[str, Any], path_id: Optional[str] = None) -> Any:
     """Fetch a game route (after the finished-game check) and refuse a body that is not this game's."""
     info = _info(sid)
     full = f"{route}/{path_id}" if path_id is not None else route
@@ -388,7 +388,7 @@ def _period_records(page: Any, where: str, q: int, sid: int, quarter: int | None
     return recs
 
 
-def _pbp(sid: int, quarter: Optional[int]) -> Dict[str, Any]:
+def _pbp(sid: int, quarter: Optional[int]) -> dict[str, Any]:
     info = _info(sid)
     route = "schedule-eventses/filterPage"
     where = _rt._where(f"{API}/api/{route}")
@@ -399,7 +399,7 @@ def _pbp(sid: int, quarter: Optional[int]) -> Dict[str, Any]:
         quarters = list(range(1, count + 1))
     else:
         quarters = [quarter]
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for q in quarters:
         # one page per period of a whole game: a 204 on one leaves it partial; one asked-for period is the route's {}
         with _rt._no_content_unknown(f"{where} (period {q} of a whole game)") if quarter is None else nullcontext():
@@ -417,7 +417,7 @@ def _pbp(sid: int, quarter: Optional[int]) -> Dict[str, Any]:
 
 
 # ------------------------------------------------------------------------------ the getter
-def _split(url: str) -> Tuple[str, Optional[str]]:
+def _split(url: str) -> tuple[str, Optional[str]]:
     parts = urlsplit(url)
     if parts.netloc != urlsplit(API).netloc or not parts.path.startswith("/api/"):
         raise ValueError(f"not a CBA route: {_rt._where(url)}")
@@ -428,7 +428,7 @@ def _split(url: str) -> Tuple[str, Optional[str]]:
     return path, None
 
 
-def _route_query(url: str, query: Dict[str, Any]) -> Dict[str, Any]:
+def _route_query(url: str, query: dict[str, Any]) -> dict[str, Any]:
     """The query as sent: a season route takes the START year. The docs' example URLs are built with it too."""
     if _split(url)[0] in _SEASON_ROUTES and query.get("season") is not None:
         return {**query, "season": wire_season(query["season"])}
@@ -488,7 +488,7 @@ def _check_player_list(rows: list[dict[str, Any]], q: dict[str, Any], where: str
         raise AssetFetchError(f"{where}: out of scope: a row is another team than {q['teamId']}")
 
 
-def _scope_list(route: str, body: Any, q: Dict[str, Any]) -> None:
+def _scope_list(route: str, body: Any, q: dict[str, Any]) -> None:
     """Season / team / day echo checks for the non-game routes."""
     where = f"{urlsplit(API).netloc}/api/{route}"
     rows: Any = body.get("records") if isinstance(body, dict) else body

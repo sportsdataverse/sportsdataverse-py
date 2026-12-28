@@ -49,10 +49,11 @@ import re
 import warnings
 from datetime import date
 from html.parser import HTMLParser
-from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Union
 
 import pandas as pd
 import polars as pl
+
 from sportsdataverse._codegen_runtime import _as_pandas
 
 __all__ = [
@@ -208,7 +209,7 @@ def _num_text(s: Optional[str]) -> Optional[float]:
     return float(s) if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", s) else None
 
 
-def _path_ids(href: Optional[str], kind: str) -> Optional[Tuple[int, int, int]]:
+def _path_ids(href: Optional[str], kind: str) -> Optional[tuple[int, int, int]]:
     """``'/team/22/25/1/0/slug/'`` -> (22, 25, 1); ``'/player/4807/25/1/x/'`` -> (4807, 25, 1); else None."""
     m = re.search(rf"/{kind}/(\d+)/(\d+)/(\d+)(?:/|$)", href or "")
     return (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
@@ -232,13 +233,13 @@ _WHEN = re.compile(
 )
 
 
-def _when(text: str) -> Dict[str, Optional[str]]:
+def _when(text: str) -> dict[str, Optional[str]]:
     """``'Monday, 06.10.2025 17:00 CET (19:00 Dubai local time)'`` -> date / time fields.
 
     ``'TBA'`` and ``'Match cancelled'`` -> all null but ``when``.
     """
     text = re.sub(r"\s+", " ", text or "").strip()
-    out: Dict[str, Optional[str]] = {
+    out: dict[str, Optional[str]] = {
         "when": text,
         "date": None,
         "date_to": None,
@@ -264,11 +265,11 @@ def _when(text: str) -> Dict[str, Optional[str]]:
     return out
 
 
-def _cells(tr: _Node) -> List[_Node]:
+def _cells(tr: _Node) -> list[_Node]:
     return tr.kids("td", "th")
 
 
-def _season_select(root: _Node) -> Tuple[Optional[str], List[Dict[str, Any]]]:
+def _season_select(root: _Node) -> tuple[Optional[str], list[dict[str, Any]]]:
     """The ``select#season`` options: (selected value, ``[{sez, lea, label}]``)."""
     sel = root.find("select", id="season")
     _need(sel is not None, "no season select")
@@ -323,17 +324,17 @@ _KIND = {"i": INT, "f": F, "t": S}
 _STAT_SPEC: Dict[str, pl.DataType] = {key: _KIND[kind] for _, key, kind in _BOX}
 
 
-def _box_header(table: _Node, what: str) -> List[Tuple[str, str, str]]:
+def _box_header(table: _Node, what: str) -> list[tuple[str, str, str]]:
     """The stat columns after the two lead cells, as ``_BOX`` entries; layout drift is refused."""
     thead = table.find("thead")
     _need(thead is not None, f"{what}: no thead")
     assert thead is not None
     rows = thead.kids("tr")
     _need(len(rows) == 2, f"{what}: {len(rows)} header rows")
-    groups: List[str] = []
+    groups: list[str] = []
     for c in _cells(rows[0]):
         groups += [c.text()] * int(c.attrs.get("colspan") or 1)
-    labels: List[str] = []
+    labels: list[str] = []
     for c in _cells(rows[1]):
         labels += [c.text()] * int(c.attrs.get("colspan") or 1)
     _need(len(groups) == len(labels), f"{what}: header widths {len(groups)} != {len(labels)}")
@@ -352,7 +353,7 @@ def _stat(cell: _Node, kind: str, what: str) -> Any:
     return v
 
 
-def _box_players(table: _Node, side: str, team_id: int, want: Dict[str, int]) -> List[Dict[str, Any]]:
+def _box_players(table: _Node, side: str, team_id: int, want: dict[str, int]) -> list[dict[str, Any]]:
     what = f"{side} box"
     cols = _box_header(table, what)
     # The site leaves the AdvStats trio out of the row of a player it has none for, under the full header (seen on
@@ -379,7 +380,7 @@ def _box_players(table: _Node, side: str, team_id: int, want: Dict[str, int]) ->
             f"{what}: player link {a.attrs.get('href')!r} outside sez/lea",
         )
         assert ids is not None
-        row: Dict[str, Any] = {
+        row: dict[str, Any] = {
             "side": side,
             "team_id": team_id,
             "jersey": _int_text(cells[0].text()),
@@ -415,7 +416,7 @@ def _check_short_rows(players: list[dict[str, Any]], teams: list[dict[str, Any]]
                 _need(total == want, f"{team['side']} box: a row is short and {key} adds up to {total}, not {want}")
 
 
-def _box_teams(table: _Node, want: Dict[str, int]) -> List[Dict[str, Any]]:
+def _box_teams(table: _Node, want: dict[str, int]) -> list[dict[str, Any]]:
     cols = _box_header(table, "team compare")
     out = []
     body = table.find("tbody")
@@ -426,7 +427,7 @@ def _box_teams(table: _Node, want: Dict[str, int]) -> List[Dict[str, Any]]:
         ids = _path_ids(a.attrs.get("href") if a else None, "team")
         _need(ids is not None and ids[1:] == (want["sez"], want["lea"]), "team compare: team link outside sez/lea")
         assert ids is not None and a is not None
-        row: Dict[str, Any] = {"side": side, "team_id": ids[0], "team_name": a.text()}
+        row: dict[str, Any] = {"side": side, "team_id": ids[0], "team_name": a.text()}
         for (_, key, kind), cell in zip(cols, cells[1:]):
             if key == "minutes" and (m := re.fullmatch(r"(\d{1,3}):(\d)", cell.text())):
                 row[key] = f"{m.group(1)}:0{m.group(2)}"  # double overtime: '250:1' is 250 minutes 1 second
@@ -451,7 +452,7 @@ def _team_img(cell: _Node) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
-def _split_event(text: Optional[str]) -> Tuple[Optional[str], Optional[str]]:
+def _split_event(text: Optional[str]) -> tuple[Optional[str], Optional[str]]:
     """``'missed 3 points (jump shot)'`` -> (``'missed 3 points'``, ``'jump shot'``); ``'(offensive)'`` -> (None, ...)."""
     m = re.fullmatch(r"(.*?)\s*\(([^()]*)\)", text or "")
     if not m:
@@ -459,7 +460,7 @@ def _split_event(text: Optional[str]) -> Tuple[Optional[str], Optional[str]]:
     return (m.group(1) or None), m.group(2)
 
 
-def _side_event(cell: _Node, side: str, what: str) -> Dict[str, Any]:
+def _side_event(cell: _Node, side: str, what: str) -> dict[str, Any]:
     a = cell.find("a")
     pid = name = jersey = None
     if a is not None:
@@ -467,7 +468,7 @@ def _side_event(cell: _Node, side: str, what: str) -> Dict[str, Any]:
         _need(ids is not None, f"{what}: player link {a.attrs.get('href')!r}")
         assert ids is not None
         pid, name = ids[0], a.text()
-        before: List[str] = []
+        before: list[str] = []
         for c in cell.children:  # text between the badge and the link is the jersey number
             if c is a:
                 break
@@ -491,11 +492,11 @@ def _side_event(cell: _Node, side: str, what: str) -> Dict[str, Any]:
     }
 
 
-def _pbp(root: _Node, home_id: int, away_id: int) -> List[Dict[str, Any]]:
+def _pbp(root: _Node, home_id: int, away_id: int) -> list[dict[str, Any]]:
     tabs = root.find("div", id="tabs_for_quaters")
     if tabs is None:
         return []  # box-only seasons (before 2017-18) have no Play-by-play tab
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for pane in tabs.findall("div", cls="tab-pane"):
         m = re.fullmatch(r"q(\d+)", pane.attrs.get("id") or "")
         _need(m, f"pbp: tab {pane.attrs.get('id')!r}")
@@ -508,13 +509,13 @@ def _pbp(root: _Node, home_id: int, away_id: int) -> List[Dict[str, Any]]:
         head_tr = thead.find("tr") if thead is not None else None
         head = [c.text() for c in _cells(head_tr)] if head_tr is not None else []
         _need(len(head) == 3 and head[1] == "Minute | Score", f"pbp q{period}: header {head}")
-        rows: List[Dict[str, Any]] = []
+        rows: list[dict[str, Any]] = []
         tbody = table.find("tbody")
         for tr in tbody.kids("tr") if tbody is not None else []:
             cells = _cells(tr)
             _need(len(cells) == 3, f"pbp q{period}: row width {len(cells)}")
             mid = [s for s in cells[1].text(br="\n").split("\n") if s]
-            ev: Dict[str, Any] = {"period": period, "clock": None, "home_score": None, "away_score": None}
+            ev: dict[str, Any] = {"period": period, "clock": None, "home_score": None, "away_score": None}
             clock = next((s for s in mid if re.fullmatch(r"\d{2}:\d{2}", s)), None)
             ev["clock"] = clock
             score = cells[1].find("span", cls="td-rezultat")
@@ -583,11 +584,11 @@ def _hidden(root: _Node, ident: str) -> Optional[str]:
     return n.attrs.get("value") if n is not None else None
 
 
-def _officials(root: _Node) -> Dict[str, Any]:
-    out: Dict[str, Any] = {"commissioner": None, "referees": []}
+def _officials(root: _Node) -> dict[str, Any]:
+    out: dict[str, Any] = {"commissioner": None, "referees": []}
     for span in root.findall("span", cls="smallCaps"):
         label = span.text().rstrip(":").strip()
-        val: List[str] = []
+        val: list[str] = []
         parent = span.parent
         assert parent is not None
         for sib in parent.children[parent.children.index(span) + 1 :]:
@@ -620,7 +621,7 @@ def _match_header(root: _Node, want: dict[str, int]) -> dict[str, Any]:
     dv = info.find("div", cls="dateAndVenue_container")
     lines = [s for s in dv.text(br="\n").split("\n") if s] if dv else []
     _need(lines, "no date line")
-    game: Dict[str, Any] = {
+    game: dict[str, Any] = {
         "game_no": echo["id"],
         "sez": echo["sez"],
         "lea": echo["lea"],
@@ -649,7 +650,7 @@ def _read_final_score(root: _Node, game: dict[str, Any], want: dict[str, int]) -
     clubs = root.find("div", id="match_clubs_and_results_info_table")
     _need(clubs is not None, "no clubs table")
     assert clubs is not None
-    teams: List[Tuple[int, str, Optional[str]]] = []
+    teams: list[tuple[int, str, Optional[str]]] = []
     for td in clubs.findall("td", cls="hidden-xs"):
         club = td.find("span", cls="club")
         a = club.find("a") if club else None
@@ -682,7 +683,7 @@ def _read_periods(root: _Node, game: dict[str, Any]) -> list[dict[str, Any]]:
     _need(len(qrows) == 2, "quarter table shape")
     labels, scores = [c.text() for c in _cells(qrows[0])], [c.text() for c in _cells(qrows[1])]
     _need(len(labels) == len(scores) and labels[:4] == ["Q1", "Q2", "Q3", "Q4"], f"quarter labels {labels}")
-    periods: List[Dict[str, Any]] = []
+    periods: list[dict[str, Any]] = []
     for lab, s in zip(labels, scores):
         m = re.fullmatch(r"(\d+):\s*(\d+)", s)
         _need(m and re.fullmatch(r"Q[1-4]|OT\d", lab), f"period {lab} {s!r}")
@@ -695,7 +696,7 @@ def _read_periods(root: _Node, game: dict[str, Any]) -> list[dict[str, Any]]:
     return periods
 
 
-def _match_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
+def _match_record(html: str, want: dict[str, int]) -> dict[str, Any]:
     root = _dom(html)
     game = _match_header(root, want)
     _read_final_score(root, game, want)
@@ -755,7 +756,7 @@ def _match_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
 _CAL_HEAD = (["Game", "Result", "Date and Time", "Info"], ["Game", "Result", "Date and Time", "Info", "Group"])
 
 
-def _pair(a: _Node, what: str) -> List[Optional[str]]:
+def _pair(a: _Node, what: str) -> list[Optional[str]]:
     """``'<a>Home <span>:</span> Away</a>'`` -> [home, away]; an unset playoff pairing (``' : '``) -> [None, None]."""
     spans = [c for c in a.children if isinstance(c, _Node) and c.tag == "span"]
     _need(len(spans) == 1 and spans[0].text() == ":", f"calendar: {what} {a.text()!r}")
@@ -767,11 +768,11 @@ def _pair(a: _Node, what: str) -> List[Optional[str]]:
     return [side(a.children[:i]), side(a.children[i + 1 :])]
 
 
-def _season_label(chosen: Optional[str], seasons: List[Dict[str, Any]]) -> str:
+def _season_label(chosen: Optional[str], seasons: list[dict[str, Any]]) -> str:
     return next(o["label"] for o in seasons if f"{o['sez']}/{o['lea']}/" == chosen)
 
 
-def _scoped_season(root: _Node, want: Dict[str, int], has_games: bool) -> Tuple[str, List[Dict[str, Any]]]:
+def _scoped_season(root: _Node, want: dict[str, int], has_games: bool) -> tuple[str, list[dict[str, Any]]]:
     chosen, seasons = _season_select(root)
     if chosen is None and not has_games:  # an unknown sez: no selected option and no games
         raise _NotParsed(f"the site has no season sez={want['sez']} lea={want['lea']}", empty=True)
@@ -780,9 +781,9 @@ def _scoped_season(root: _Node, want: Dict[str, int], has_games: bool) -> Tuple[
     return chosen, seasons
 
 
-def _calendar_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
+def _calendar_record(html: str, want: dict[str, int]) -> dict[str, Any]:
     root = _dom(html)
-    games: List[Dict[str, Any]] = []
+    games: list[dict[str, Any]] = []
     for panel in root.findall("div", cls="panel"):
         title = panel.find("h4", cls="panel-title")
         table = panel.find("table", cls="league_calendar_table")
@@ -813,7 +814,7 @@ def _calendar_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
             res = cells[1].text()
             rm = re.fullmatch(r"(\d+) : (\d+)(?: \(\*\))?", res)  # (*): a forfeit "waiting for official registration"
             _need(rm or res == "", f"calendar: result {res!r}")
-            g: Dict[str, Any] = {
+            g: dict[str, Any] = {
                 "round": rnd,
                 "game_no": gno,
                 "sez": sez,
@@ -844,12 +845,12 @@ def _calendar_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
 _STAND_HEAD = ["#", "Club", "GP", "W", "L", "Overall", "Diff", "Points"]
 
 
-def _standings_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
+def _standings_record(html: str, want: dict[str, int]) -> dict[str, Any]:
     root = _dom(html)
     main = root.find("section", id="main_content")
     _need(main is not None, "no #main_content")
     assert main is not None
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     title: Optional[str] = None
     stage: Optional[str] = None
     for n in main.iter():
@@ -874,7 +875,7 @@ def _standings_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
                 pm = re.fullmatch(r"(\d+):(\d+)", cells[5].text())
                 _need(pm, f"standings: overall {cells[5].text()!r}")
                 assert ids is not None and a is not None and pm is not None
-                r: Dict[str, Any] = {
+                r: dict[str, Any] = {
                     "table": stage,
                     "group": title,
                     "rank": _int_text(cells[0].text()),
@@ -934,8 +935,8 @@ def _read_player_seasons(root: _Node, want: dict[str, int]) -> list[dict[str, An
     sel = root.find("select", id="season")
     _need(sel is not None, "no season select")
     assert sel is not None
-    seasons: List[Dict[str, Any]] = []
-    chosen: Optional[Tuple[int, int, int]] = None
+    seasons: list[dict[str, Any]] = []
+    chosen: Optional[tuple[int, int, int]] = None
     for o in sel.findall("option"):
         m = re.fullmatch(r"(\d+)/(\d+)/(\d+)/[\w-]+/", o.attrs.get("value") or "")
         _need(m, f"player season option {o.attrs.get('value')!r}")
@@ -970,7 +971,7 @@ def _read_game_log(root: _Node, want: dict[str, int]) -> list[dict[str, Any]]:
         assert a is not None
         gno, sez, lea = (int(x) for x in m.groups())
         _need((sez, lea) == (want["sez"], want["lea"]), "game log: game outside sez/lea")
-        g: Dict[str, Any] = {"round_no": _int_text(cells[0].text()), "game_no": gno, "game": a.text()}
+        g: dict[str, Any] = {"round_no": _int_text(cells[0].text()), "game_no": gno, "game": a.text()}
         for (_, key, kind), cell in zip(cols, cells[2:]):
             g[key] = _stat(cell, kind, "game log")
         games.append(g)
@@ -978,7 +979,7 @@ def _read_game_log(root: _Node, want: dict[str, int]) -> list[dict[str, Any]]:
     return games
 
 
-def _player_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
+def _player_record(html: str, want: dict[str, int]) -> dict[str, Any]:
     root = _dom(html)
     h1 = root.find("h1", cls="main_title")
     _need(h1 is not None and h1.text(), "no player name")
@@ -987,7 +988,7 @@ def _player_record(html: str, want: Dict[str, int]) -> Dict[str, Any]:
     info = root.find("table", id="player_basic_info_table")
     _need(info is not None, "no player info table")
     assert info is not None
-    p: Dict[str, Any] = {
+    p: dict[str, Any] = {
         "player_id": want["player_id"],
         "sez": want["sez"],
         "lea": want["lea"],
@@ -1085,7 +1086,7 @@ def _shot_tally_error(
     return None
 
 
-def _shot_scope_error(body: List[Dict[str, Any]], match: Dict[str, Any]) -> Optional[str]:
+def _shot_scope_error(body: list[dict[str, Any]], match: dict[str, Any]) -> Optional[str]:
     """Tally the chart per shooter and compare it with that shooter's box row (the chart echoes no game id).
 
     Rows must equal field-goal attempts and made shots within one per shooter; the summed absolute differences and
@@ -1100,7 +1101,7 @@ def _shot_scope_error(body: List[Dict[str, Any]], match: Dict[str, Any]) -> Opti
             p["fg2_att"] + p["fg3_att"] if played else 0,
             p["fg2_made"] + p["fg3_made"] if played else 0,
         )
-    tally: Dict[Tuple[str, int], List[int]] = {}
+    tally: dict[tuple[str, int], list[int]] = {}
     unrecorded = 0
     for r in body:
         side = {"1": "home", "2": "away"}.get(r.get("ekipa"))  # type: ignore[arg-type]
@@ -1162,12 +1163,12 @@ def helper_scope_error(kind: str, body: Any, match: Dict[str, Any]) -> Optional[
 Spec = Dict[str, pl.DataType]
 
 
-def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
     """
-    full: Dict[str, pl.DataType] = dict(spec)
+    full: dict[str, pl.DataType] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
@@ -1191,7 +1192,7 @@ def _joined(v: Any) -> Optional[str]:
     return "; ".join(str(x) for x in v) if isinstance(v, list) and v else None
 
 
-def _record(raw: Any, key: Optional[str] = None) -> Optional[Dict[str, Any]]:
+def _record(raw: Any, key: Optional[str] = None) -> Optional[dict[str, Any]]:
     """``raw`` (or ``raw[key]``) when it is a non-empty dict, else ``None``."""
     if not isinstance(raw, dict):
         return None
@@ -1199,12 +1200,12 @@ def _record(raw: Any, key: Optional[str] = None) -> Optional[Dict[str, Any]]:
     return got if isinstance(got, dict) and got else None
 
 
-def _lists(raw: Any, key: str) -> List[Dict[str, Any]]:
+def _lists(raw: Any, key: str) -> list[dict[str, Any]]:
     got = raw.get(key) if isinstance(raw, dict) else None
     return [r for r in got if isinstance(r, dict)] if isinstance(got, list) else []
 
 
-def _ctx_row(sez: Any, lea: Any, **keys: Any) -> Dict[str, Any]:
+def _ctx_row(sez: Any, lea: Any, **keys: Any) -> dict[str, Any]:
     """Season / league context columns for a record whose ``sez`` / ``lea`` are known."""
     sez_n = sez if isinstance(sez, int) and not isinstance(sez, bool) else None
     lea_n = lea if isinstance(lea, int) and not isinstance(lea, bool) else None
@@ -1220,7 +1221,7 @@ _CTX_SPEC: Spec = {"game_no": INT, "season": INT, "league_id": INT, "league": S}
 _SEASON_SPEC: Spec = {"season": INT, "league_id": INT, "league": S}
 
 
-def _match_ctx(raw: Any) -> Dict[str, Any]:
+def _match_ctx(raw: Any) -> dict[str, Any]:
     g = _record(raw, "game") or {}
     return _ctx_row(g.get("sez"), g.get("lea"), game_no=g.get("game_no"))
 
@@ -1494,7 +1495,7 @@ def parse_aba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
 
 
 # ------------------------------------------------------------------------------ JSON helpers
-def _helper_ctx(raw: Any) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+def _helper_ctx(raw: Any) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     req = raw.get(_REQUEST) if isinstance(raw, dict) else None
     req = req if isinstance(req, dict) else {}
     lea = req.get("league_id")
@@ -1579,7 +1580,7 @@ def parse_aba_shots(raw: Any, *, return_as_pandas: bool = False, columns: Option
 _FLOW_SPEC: Spec = {**_CTX_SPEC, "minute": INT, "home_score": INT, "away_score": INT}
 
 
-def _score_rows(raw: Any) -> List[Dict[str, Any]]:
+def _score_rows(raw: Any) -> list[dict[str, Any]]:
     ctx, items = _helper_ctx(raw)
     out = []
     for r in items:

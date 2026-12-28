@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import json
 from decimal import Decimal, InvalidOperation
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Optional, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -121,7 +121,7 @@ def _cast(value: Any, code: str) -> Any:
     return round(float(num) / 100, 6) if code == "p" and text else float(num)
 
 
-def _flat(row: Dict[str, Any]) -> Dict[str, Any]:
+def _flat(row: dict[str, Any]) -> dict[str, Any]:
     return {underscore(k): v for k, v in row.items() if k not in JUNK and k != REQUEST_KEY}
 
 
@@ -142,13 +142,13 @@ def _side_rows(short: str, raw: dict[str, Any], keys: tuple[str, ...], extra: di
     return out
 
 
-def _rows(short: str, raw: Any) -> List[Dict[str, Any]]:
+def _rows(short: str, raw: Any) -> list[dict[str, Any]]:
     """The flat row dicts of ``raw`` under the route's row rule (``[]`` for an unrecognized body)."""
     rule, keys = ROUTES[short]
     req = raw.get(REQUEST_KEY) if isinstance(raw, dict) else None
     sid = req.get("schedule_id") if isinstance(req, dict) else None
     extra = {"schedule_id": sid} if isinstance(raw, dict) and "schedule_id" in DTYPES.get(short, {}) else {}
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     if rule == "list":
         out = [_flat(r) for r in raw if isinstance(r, dict)] if isinstance(raw, list) else []
     elif rule == "records":

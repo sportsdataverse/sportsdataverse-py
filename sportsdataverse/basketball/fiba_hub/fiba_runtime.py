@@ -365,7 +365,7 @@ def _resolve(obj: Any, roots: Mapping[str, Any], depth: int = 0) -> Any:
     return _resolve_reference(obj, roots, depth)
 
 
-def _extract_page(text: str, game_id: int, where: str) -> Dict[str, Any]:
+def _extract_page(text: str, game_id: int, where: str) -> dict[str, Any]:
     """The game objects of a ``text/x-component`` payload, flight tokens resolved.
 
     Raises:
@@ -398,7 +398,7 @@ def _slugify(name: str) -> str:
 
 
 @functools.lru_cache(maxsize=256)
-def _competition_family(comp: int) -> Optional[Tuple[int, str]]:
+def _competition_family(comp: int) -> Optional[tuple[int, str]]:
     """``(family id, marketing name)`` of a competition from getGdapCompetitionById, or ``None`` when GDAP gives none."""
     body = _gdap(f"{GDAP_URL}/getGdapCompetitionById", {"gdapCompetitionId": comp})
     name = _dig(body, ("competitionMarketingName", "marketingName"))
@@ -418,7 +418,7 @@ def _competition_slug(comp: int) -> str:
 _codes: Dict[int, Dict[int, Optional[Tuple[str, str]]]] = {}
 
 
-def _team_codes(comp: int, game_id: int) -> Tuple[str, str]:
+def _team_codes(comp: int, game_id: int) -> tuple[str, str]:
     """``(teamA code, teamB code)`` of a game from its competition's schedule (cached per competition).
 
     A game the schedule does not list is looked up in GDAP: an unknown id is ``NoDataError``, a
@@ -516,7 +516,7 @@ def _event_slug(comp: int) -> Optional[str]:
     return found.group(1) if found else None
 
 
-def _fetch_game_page(real: str, game_id: int, headers: Mapping[str, str]) -> Dict[str, Any]:
+def _fetch_game_page(real: str, game_id: int, headers: Mapping[str, str]) -> dict[str, Any]:
     """One game-page URL -> its extracted objects; the not-found shell raises :class:`_NotFoundShell`."""
     where = _rt._where(real)
     resp = _fetch_page(real, headers)
@@ -533,7 +533,7 @@ def _fetch_game_page(real: str, game_id: int, headers: Mapping[str, str]) -> Dic
         raise
 
 
-def _page(url: str, params: Mapping[str, Any], **kwargs: Any) -> Dict[str, Any]:
+def _page(url: str, params: Mapping[str, Any], **kwargs: Any) -> dict[str, Any]:
     """The checked game-page objects of ``/en/games/<game_id>`` for competition ``params['comp']``.
 
     The archive (history) URL is tried first; when it answers the not-found shell the competition's

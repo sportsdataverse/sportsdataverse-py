@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -79,7 +79,7 @@ def _redact(obj: Any, path: str = "") -> Any:
 
 
 # ----------------------------------------------------------------------------- transport
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None) -> Any:
+def _fetch(url: str, params: Optional[dict[str, Any]] = None) -> Any:
     """GET through the throttled session; every attempt waits its turn. Returns the final response."""
     with _rt._transport_errors(url):  # redacted, chained AssetFetchError
         return download(
@@ -111,7 +111,7 @@ def _is_miss(resp: Any) -> bool:
     return getattr(resp, "status_code", None) == 403 and "AccessDenied" in (getattr(resp, "text", "") or "")
 
 
-def _text(url: str, params: Optional[Dict[str, Any]] = None, *, kind: str) -> str:
+def _text(url: str, params: Optional[dict[str, Any]] = None, *, kind: str) -> str:
     resp = _fetch(url, params)
     _status(url, resp)
     ctype = ((getattr(resp, "headers", None) or {}).get("content-type", "") or "").lower()
@@ -169,7 +169,7 @@ def _scope_error(body: Any, feed: str, key: int, season: Optional[int]) -> Optio
     return _feed_rows_error(body, key, teams)
 
 
-def _embed_body(html: str, key: int) -> Tuple[Dict[str, Any], str]:
+def _embed_body(html: str, key: int) -> tuple[dict[str, Any], str]:
     rec = _embed_context(html)
     admin = rec.get("admin_name")
     feed = next((f for f, n in FEED_NAMES.items() if n == admin), None)
@@ -180,7 +180,7 @@ def _embed_body(html: str, key: int) -> Tuple[Dict[str, Any], str]:
     return {k: rec[k] for k in FEED_KEYS[feed] if k in rec}, feed
 
 
-def _context(key: int, season: Optional[int]) -> Dict[str, Any]:
+def _context(key: int, season: Optional[int]) -> dict[str, Any]:
     """The final context of game ``key``: v2 feed, else v1 feed, else the game page's embed."""
     where = f"B.LEAGUE game {key}"
     for feed in ("v2", "v1"):
@@ -218,14 +218,14 @@ def _context(key: int, season: Optional[int]) -> Dict[str, Any]:
     return _stamp(body, key, feed)
 
 
-def _stamp(body: Dict[str, Any], key: int, feed: str) -> Dict[str, Any]:
+def _stamp(body: dict[str, Any], key: int, feed: str) -> dict[str, Any]:
     out = _redact(body)
     out[REQUEST_KEY] = {"schedule_key": key, "feed": feed}
     return out
 
 
 # ---------------------------------------------------------------------------------- pages
-def _schedule(q: Dict[str, Any]) -> Dict[str, Any]:
+def _schedule(q: dict[str, Any]) -> dict[str, Any]:
     season = _int_arg(q.get("season"), "season")
     tab = _int_arg(q.get("tab"), "tab")
     mon = _int_arg(q.get("month"), "month")
@@ -247,7 +247,7 @@ def _schedule(q: Dict[str, Any]) -> Dict[str, Any]:
         raise AssetFetchError(f"{SITE}/schedule/: not the page asked for: {exc}") from None
 
 
-def _standings(q: Dict[str, Any]) -> Dict[str, Any]:
+def _standings(q: dict[str, Any]) -> dict[str, Any]:
     season = _int_arg(q.get("season"), "season")
     tab = _int_arg(q.get("tab"), "tab")
     if tab not in (1, 2, 3):
@@ -262,7 +262,7 @@ def _standings(q: Dict[str, Any]) -> Dict[str, Any]:
 
 # ------------------------------------------------------------------------------ the getter
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, Any]:
     """GET a B.LEAGUE route, refuse every wrong answer, return the context or page record.
 
     Args:
