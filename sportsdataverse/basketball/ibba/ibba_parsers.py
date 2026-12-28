@@ -48,7 +48,7 @@ from __future__ import annotations
 import html
 import re
 from datetime import date, datetime
-from typing import Any, Callable, Dict, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -79,7 +79,7 @@ Frame = Union[pl.DataFrame, pd.DataFrame]
 Spec = Dict[str, pl.DataType]
 
 INT, F, S, B, D = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date
-_KIND: Dict[str, pl.DataType] = {"i": INT, "n": INT, "f": F, "s": S, "b": B, "d": D}
+_KIND: dict[str, pl.DataType] = {"i": INT, "n": INT, "f": F, "s": S, "b": B, "d": D}
 
 #: Wire name -> output name for the names the host spells badly or inconsistently across routes.
 _RENAME = {
@@ -120,7 +120,7 @@ _STAT_INT, _STAT_FLOAT = _STAT.replace(":K", ":i"), _STAT.replace(":K", ":f")
 #: route -> (body key, token spec). A token is ``wire[>out]:kind`` (kinds: i id/count, n id with 0 = none,
 #: f float, s text, b boolean, d dd/mm/yyyy date); ``out`` defaults to the :data:`_RENAME` entry or the
 #: snake_case wire name.
-_ROUTES: Dict[str, Tuple[str, str]] = {
+_ROUTES: dict[str, tuple[str, str]] = {
     "configuration": (
         "settings",
         "Current_Year>season:i Current_Year_Full>season_label:s red_line:i ActiveComp>active_board_id:i "
@@ -200,7 +200,7 @@ _ROUTES: Dict[str, Tuple[str, str]] = {
 }
 _ROUTES["games_by_team"] = ("games", _ROUTES["games"][1])
 #: Columns a parser derives (after the wire columns).
-_DERIVED: Dict[str, Spec] = {
+_DERIVED: dict[str, Spec] = {
     "box_score": {"row_type": S},
     "games": {"segev_game_id": INT, "is_external": B},
     "games_by_team": {"segev_game_id": INT, "is_external": B},
@@ -218,7 +218,7 @@ def _tokens(spec: str) -> list[tuple[str, str, pl.DataType, str]]:
 
 _COLS = {short: (key, _tokens(spec)) for short, (key, spec) in _ROUTES.items()}
 #: Each parser's column dtypes, for the generator and the tests.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     short: {**{name: dtype for _w, name, dtype, _k in toks}, **_DERIVED.get(short, {})}
     for short, (_key, toks) in _COLS.items()
 }
@@ -262,7 +262,7 @@ def _date(v: Any) -> date | None:
         return None
 
 
-_CONVERT: Dict[str, Callable[[Any], Any]] = {
+_CONVERT: dict[str, Callable[[Any], Any]] = {
     "i": _int,
     "n": lambda v: _int(v) or None,  # 0 = "no player" on the _TEAM and TOTAL rows
     "f": _float,
@@ -319,7 +319,7 @@ def _parse(short: str, raw: Any, as_pandas: bool, columns: Sequence[str] | None)
 
 
 def parse_ibba_configuration(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One row: the season's settings (current season label, round counters, standings cut line).
 
@@ -347,7 +347,7 @@ def parse_ibba_configuration(
     return _parse("configuration", raw, return_as_pandas, columns)
 
 
-def parse_ibba_boards(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_boards(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row per competition (board) of the season: league, cup, playoff rounds, play-in, Supercup.
 
     Args:
@@ -374,7 +374,7 @@ def parse_ibba_boards(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return _parse("boards", raw, return_as_pandas, columns)
 
 
-def parse_ibba_boards_ex(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_boards_ex(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row per external competition a club played in (European cups, national team, pre-season).
 
     Args:
@@ -401,7 +401,7 @@ def parse_ibba_boards_ex(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _parse("boards_ex", raw, return_as_pandas, columns)
 
 
-def parse_ibba_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row per team of a board with its standings line and club profile fields.
 
     Args:
@@ -428,7 +428,7 @@ def parse_ibba_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _parse("teams", raw, return_as_pandas, columns)
 
 
-def parse_ibba_team(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_team(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row: a team-season's standings line and club profile.
 
     Args:
@@ -455,7 +455,7 @@ def parse_ibba_team(raw: Any, *, return_as_pandas: bool = False, columns: Option
     return _parse("team", raw, return_as_pandas, columns)
 
 
-def parse_ibba_players(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row per player on a team-season roster.
 
     Args:
@@ -482,7 +482,7 @@ def parse_ibba_players(raw: Any, *, return_as_pandas: bool = False, columns: Opt
     return _parse("players", raw, return_as_pandas, columns)
 
 
-def parse_ibba_player(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_player(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row: a player-season (jersey, team, name, photo).
 
     Args:
@@ -509,7 +509,7 @@ def parse_ibba_player(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return _parse("player", raw, return_as_pandas, columns)
 
 
-def parse_ibba_coaches(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_coaches(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row per coach on a team-season staff (birth dates are dropped).
 
     Args:
@@ -536,7 +536,7 @@ def parse_ibba_coaches(raw: Any, *, return_as_pandas: bool = False, columns: Opt
     return _parse("coaches", raw, return_as_pandas, columns)
 
 
-def parse_ibba_box_score(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_box_score(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row per box-score line of a finished game: players, per-team '_TEAM' rows and TOTAL rows.
 
     Args:
@@ -563,9 +563,7 @@ def parse_ibba_box_score(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _parse("box_score", raw, return_as_pandas, columns)
 
 
-def parse_ibba_player_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_ibba_player_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row: a player-season's totals, or per-game averages with is_averages=True.
 
     Args:
@@ -592,9 +590,7 @@ def parse_ibba_player_stats(
     return _parse("player_stats", raw, return_as_pandas, columns)
 
 
-def parse_ibba_stats_types(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_ibba_stats_types(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row per stat category ibba_leaders accepts.
 
     Args:
@@ -621,7 +617,7 @@ def parse_ibba_stats_types(
     return _parse("stats_types", raw, return_as_pandas, columns)
 
 
-def parse_ibba_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The top five players in a stat category (all teams, or one team).
 
     Args:
@@ -648,9 +644,7 @@ def parse_ibba_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Opt
     return _parse("leaders", raw, return_as_pandas, columns)
 
 
-def parse_ibba_team_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_ibba_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row: a team-season's totals, or per-game averages with is_averages=True.
 
     Args:
@@ -677,7 +671,7 @@ def parse_ibba_team_stats(
     return _parse("team_stats", raw, return_as_pandas, columns)
 
 
-def parse_ibba_games(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_games(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row per game (schedule and results) matching the board, round, team and game filters.
 
     Args:
@@ -704,7 +698,7 @@ def parse_ibba_games(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _parse("games", raw, return_as_pandas, columns)
 
 
-def parse_ibba_games_ex(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_games_ex(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row per game a club played in an external competition.
 
     Args:
@@ -732,7 +726,7 @@ def parse_ibba_games_ex(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
 
 def parse_ibba_games_by_team(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One row per game of a club in a season, domestic and external.
 

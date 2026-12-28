@@ -62,17 +62,21 @@ _STAFF = re.compile(r"(?i)(referee|commissioner|coach|official|staff|umpire)")
 _ERROR_KEYS = frozenset({"message", "error", "errors", "status", "exception", "trace", "code"})
 
 
+def _redact_mapping(obj: dict[str, Any], path: str = "") -> dict[str, Any]:
+    return {
+        k: (
+            "<redacted>"
+            if _CONTACT.search(k) or (_BIRTH.search(k) and _STAFF.search(path + "." + k))
+            else _redact(v, f"{path}.{k}")
+        )
+        for k, v in obj.items()
+    }
+
+
 def _redact(obj: Any, path: str = "") -> Any:
     """``obj`` with contact keys (any depth) and dates of birth under an official / staff key replaced."""
     if isinstance(obj, dict):
-        return {
-            k: (
-                "<redacted>"
-                if _CONTACT.search(k) or (_BIRTH.search(k) and _STAFF.search(path + "." + k))
-                else _redact(v, f"{path}.{k}")
-            )
-            for k, v in obj.items()
-        }
+        return _redact_mapping(obj, path)
     if isinstance(obj, list):
         return [_redact(v, path) for v in obj]
     return obj
@@ -219,12 +223,18 @@ def _context(key: int, season: Optional[int]) -> dict[str, Any]:
 
 
 def _stamp(body: dict[str, Any], key: int, feed: str) -> dict[str, Any]:
-    out = _redact(body)
+    out = _redact_mapping(body)
     out[REQUEST_KEY] = {"schedule_key": key, "feed": feed}
     return out
 
 
 # ---------------------------------------------------------------------------------- pages
+def _page_record(record: object, route: str) -> dict[str, Any]:
+    if not isinstance(record, dict):
+        raise AssetFetchError(f"{SITE}/{route}/: parsed page is not an object")
+    return record
+
+
 def _schedule(q: dict[str, Any]) -> dict[str, Any]:
     season = _int_arg(q.get("season"), "season")
     tab = _int_arg(q.get("tab"), "tab")
@@ -240,7 +250,7 @@ def _schedule(q: dict[str, Any]) -> dict[str, Any]:
         kind="html",
     )
     try:
-        return _schedule_record(html, tab, year, event, mon, day)
+        return _page_record(_schedule_record(html, tab, year, event, mon, day), "schedule")
     except _NotParsed as exc:
         if exc.empty:
             raise NoDataError(f"{SITE}/schedule/: {exc}") from None
@@ -255,7 +265,7 @@ def _standings(q: dict[str, Any]) -> dict[str, Any]:
     year = season - 1
     html = _text(f"{SITE}/standings/", {"year": year, "tab": tab}, kind="html")
     try:
-        return _standings_record(html, year, tab)
+        return _page_record(_standings_record(html, year, tab), "standings")
     except _NotParsed as exc:
         raise AssetFetchError(f"{SITE}/standings/: not the page asked for: {exc}") from None
 

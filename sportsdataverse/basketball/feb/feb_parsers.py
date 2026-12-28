@@ -49,7 +49,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime
-from typing import Any, Dict, Optional, Sequence, Union
+from typing import Any, Dict, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -618,7 +618,7 @@ def _info_row(raw: dict[str, Any]) -> dict[str, Any] | None:
     return row
 
 
-def parse_feb_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_feb_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Game header of one FEB game: competition, tip-off, venue, officials, status, teams and score.
 
     Every game route carries the same ``HEADER`` block, so any of them feeds this parser.
@@ -651,9 +651,7 @@ def parse_feb_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Op
 _PERIOD_SPEC: Spec = {"game_id": INT, "period": INT, "home_points": INT, "away_points": INT}
 
 
-def parse_feb_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_feb_period_scores(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Points each team scored in each period of one FEB game (``HEADER.QUARTERS``).
 
     Args:
@@ -732,7 +730,7 @@ def _stat_cells(d: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def parse_feb_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_feb_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Per-player box score of one FEB game (``BOXSCORE.TEAM[].PLAYER[]``).
 
     Args:
@@ -804,7 +802,7 @@ _TEAM_SPEC: Spec = {
 }
 
 
-def parse_feb_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_feb_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team totals of both teams in one FEB game (``TEAMSTATS.TEAM[]``, or ``BOXSCORE.TEAM[].TOTAL``).
 
     Args:
@@ -881,7 +879,7 @@ def _position(v: Any) -> tuple[float | None, float | None]:
     return (float(m.group(1)), float(m.group(2))) if m else (None, None)
 
 
-def parse_feb_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_feb_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of one FEB game (``KeyFacts`` ``PLAYBYPLAY.LINES``), oldest play first.
 
     Args:
@@ -962,7 +960,7 @@ _SHOT_SPEC: Spec = {
 _SHOT_SIDE = {"0": "home", "1": "away"}
 
 
-def parse_feb_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_feb_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every field-goal attempt of one FEB game with court position (``SHOTCHART.SHOTS``).
 
     Args:
@@ -1044,7 +1042,7 @@ _LEADER_CAT = {
 }
 
 
-def parse_feb_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_feb_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Each team's top players of one FEB game by points, rebounds, assists and fouls (``RANKING``).
 
     Args:
@@ -1123,7 +1121,7 @@ _OVERVIEW_SPEC: Spec = {
 }
 
 
-def parse_feb_overview(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_feb_overview(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Today's (or the latest) games of every live FEB competition (``/overview``).
 
     Args:
@@ -1241,7 +1239,7 @@ def _game_cells(g: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def parse_feb_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_feb_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Full schedule of one group (phase) of a FEB competition season, from ``calendario.aspx``.
 
     Args:
@@ -1299,7 +1297,7 @@ _RESULTS_SPEC: Spec = {
 }
 
 
-def parse_feb_results(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_feb_results(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One round's results and the next round's fixtures of a FEB competition season (``resultados.aspx``).
 
     Args:
@@ -1364,7 +1362,7 @@ _STANDINGS_SPEC: Spec = {
 }
 
 
-def parse_feb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_feb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """League table of one FEB competition season phase (``resultados.aspx``).
 
     Args:
@@ -1421,7 +1419,7 @@ def parse_feb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
 
 #: Each parser's column dtypes, for the generator and the tests.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     "game_info": _INFO_SPEC,
     "period_scores": _PERIOD_SPEC,
     "player_box": _PLAYER_SPEC,

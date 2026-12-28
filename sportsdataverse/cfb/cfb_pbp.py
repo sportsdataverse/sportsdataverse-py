@@ -2834,6 +2834,20 @@ def _spot_key(abbr: pl.Expr) -> pl.Expr:
     return abbr.str.to_uppercase().str.replace_all(r"[ .]", "")
 
 
+def _with_catch_spot(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Read the catch location and resolve abbreviations against this game's end spots."""
+    play_df = play_df.with_columns(
+        _catch_abbr=_spot_key(pl.col("text").str.extract(_CATCH_SPOT_RE, 1)),
+        _catch_yardline=pl.col("text").str.extract(_CATCH_SPOT_RE, 2).cast(pl.Int64),
+    )
+    # Learn this game's text abbreviations from its end spots, then side the
+    # catch spot with that map first; ESPN's abbreviation is only the fallback.
+    sides = _spot_side_map(play_df)
+    if sides.height:
+        return play_df.join(sides, on="_catch_abbr", how="left")
+    return play_df.with_columns(_catch_team=pl.lit(None, dtype=play_df.schema["pos_team"]))
+
+
 def _spot_side_map(play_df: pl.DataFrame) -> pl.DataFrame:
     """Learn which team each text abbreviation refers to, from this game's end spots.
 
@@ -6541,6 +6555,49 @@ def _penalty_typed_pass() -> pl.Expr:
     return (_penalty_typed_snap() & thrown).fill_null(False)
 
 
+def _repair_retyped_snap_spots(typed: pl.DataFrame, ruling: pl.Expr, flagged_type: pl.Expr) -> pl.DataFrame:
+    """Recover the snap boundaries after a vendor ruling changed the play type."""
+    retyped = pl.col("type.text") != pl.col("_was")
+    stood = pl.col("_declined") & retyped
+    # a dead-ball foul after a catch leaves it standing too ("1ST DOWN, PENALTY SJSU False Start", 401864544158)
+    caught = flagged_type & ruling.str.contains("(?i)pass complete") & ~ruling.str.contains(_SNAP_WIPED_RE)
+    enforced = _penalty_typed_run() | _penalty_typed_pass() | caught.fill_null(False)
+    # a foul before the next snap starts where this play ended too, but a kickoff or a try does not
+    next_is_snap = (
+        _in_same_half(_next_real_play)
+        & _next_real_play("start.down").is_between(1, 4)
+        & _next_real_play("start.yardsToEndzone").is_between(1, 99)
+        & ~_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE)
+        & ((_next_real_play("start.team.id") == pl.col("start.team.id")) | (pl.col("start.down") == 4))
+    )
+
+    def _last_end(key: str) -> pl.Expr:
+        real = ~pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
+        return pl.when(real).then(pl.col(f"end.{key}")).shift(1).forward_fill()
+
+    no_down = (
+        retyped
+        & pl.col("_was").str.contains(r"^Kickoff")
+        & (pl.col("start.down") == -1)
+        & (pl.col("start.team.id") == _last_end("team.id"))
+    )
+    return typed.with_columns(
+        *(
+            pl.when(no_down).then(_last_end(key)).otherwise(pl.col(f"start.{key}")).alias(f"start.{key}")
+            for key in ("down", "distance", "yardLine", "yardsToEndzone")
+        ),
+        *(
+            pl.when((stood & _in_same_half(_next_real_play)) | (enforced & next_is_snap))
+            .then(_next_real_play(f"start.{key}"))
+            .when(stood)
+            .then(pl.col(f"start.{key}"))
+            .otherwise(pl.col(f"end.{key}"))
+            .alias(f"end.{key}")
+            for key in ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
+        ),
+    ).drop("_declined", "_was")
+
+
 def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     """Type a kick, or a snap that stood, by its text where ESPN typed the fumble or the flag that followed it.
 
@@ -6621,45 +6678,7 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
         .otherwise(ty)
         .alias("type.text"),
     )
-    retyped = pl.col("type.text") != pl.col("_was")
-    stood = pl.col("_declined") & retyped
-    # a dead-ball foul after a catch leaves it standing too ("1ST DOWN, PENALTY SJSU False Start", 401864544158)
-    caught = flagged_type & ruling.str.contains("(?i)pass complete") & ~ruling.str.contains(_SNAP_WIPED_RE)
-    enforced = _penalty_typed_run() | _penalty_typed_pass() | caught.fill_null(False)
-    # a foul before the next snap starts where this play ended too, but a kickoff or a try does not
-    next_is_snap = (
-        _in_same_half(_next_real_play)
-        & _next_real_play("start.down").is_between(1, 4)
-        & _next_real_play("start.yardsToEndzone").is_between(1, 99)
-        & ~_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE)
-        & ((_next_real_play("start.team.id") == pl.col("start.team.id")) | (pl.col("start.down") == 4))
-    )
-
-    def _last_end(key: str) -> pl.Expr:
-        real = ~pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
-        return pl.when(real).then(pl.col(f"end.{key}")).shift(1).forward_fill()
-
-    no_down = (
-        retyped
-        & pl.col("_was").str.contains(r"^Kickoff")
-        & (pl.col("start.down") == -1)
-        & (pl.col("start.team.id") == _last_end("team.id"))
-    )
-    return typed.with_columns(
-        *(
-            pl.when(no_down).then(_last_end(key)).otherwise(pl.col(f"start.{key}")).alias(f"start.{key}")
-            for key in ("down", "distance", "yardLine", "yardsToEndzone")
-        ),
-        *(
-            pl.when((stood & _in_same_half(_next_real_play)) | (enforced & next_is_snap))
-            .then(_next_real_play(f"start.{key}"))
-            .when(stood)
-            .then(pl.col(f"start.{key}"))
-            .otherwise(pl.col(f"end.{key}"))
-            .alias(f"end.{key}")
-            for key in ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
-        ),
-    ).drop("_declined", "_was")
+    return _repair_retyped_snap_spots(typed, ruling, flagged_type)
 
 
 def _distinct_two_point_try(own_row: pl.Expr, text: pl.Expr, columns: list[str]) -> pl.Expr:
@@ -7208,6 +7227,64 @@ def _sack_names() -> pl.Expr:
     )
 
 
+def _clean_pass_targets(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Drop jersey and yardline false positives before applying vendor-specific name fallbacks."""
+    return (
+        play_df.with_columns(
+            # Not receivers: a bare yardline ("thrown to UM20" names no target and
+            # the capture returned "UM20"), and a lone initial ("to K. thrown UNC25"
+            # is ESPN's own truncation). Null beats a phantom box-score row.
+            # The yardline may be mixed case ("Tulsa25") and the team may stand
+            # alone with no number ("FAU"); in this template a real name always
+            # carries an initial and a period, so a bare token is never one.
+            # Trailing punctuation left by a trim ("T.J. Simpson," after cutting
+            # "broken up by ..."). That debris predates 2025 by fifteen years: the
+            # chain's `\\,.+` trim carries a doubled backslash, so it matches a
+            # literal "\," and has never fired -- "Anthony Miller, broken up by
+            # Omar Bolden." survived intact from 2010 on. Left in place, since a
+            # real first-comma cut would break "Garcia Rodriguez,Guillermo".
+            # ...and an UNCLOSED parenthetical -- "Corey (WR Brown, clock:55" (2010)
+            # -- which the " \((.+)\)" trim above needs a closing paren to catch.
+            # No receiver name contains "(".
+            receiver_player=pl.col("receiver_player")
+            .str.replace(r"\s*\(.*$", "")
+            .str.replace(r"\b(Jr|Sr)\.$", "${1}\x00")  # protect a suffix period ...
+            .str.replace(r"[,.\s]+$", "")  # ... strip "Troy Evans." / "T.J. Simpson," ...
+            .str.replace("\x00", "."),  # ... and restore it. Rust regex has no lookbehind.
+        )
+        .with_columns(
+            receiver_player=pl.when(
+                pl.col("receiver_player").str.contains(r"^[A-Za-z]{2,8}\d{1,2},?$")
+                | pl.col("receiver_player").str.contains(r"^[A-Z]{2,6}$")
+                | pl.col("receiver_player").str.contains(r"^[A-Z]\.?$")
+                # a bare jersey ("pass complete to #87 for 8 yards", 2005) is not a name
+                | pl.col("receiver_player").str.contains(r"^#\d{1,3}$"),
+            )
+            .then(None)
+            .otherwise(pl.col("receiver_player")),
+        )
+        .with_columns(
+            pass_player=pl.when(pl.col("pass") == True)
+            .then(
+                # the readers above leave "" or "TEAM" where they find nobody
+                pl.when(pl.col("pass_player").str.strip_chars().is_in(["", "TEAM"]) == False)
+                .then(pl.col("pass_player"))
+                .otherwise(pl.coalesce(pl.col("text").str.extract(_VENDOR_PASSER_RE), "pass_player"))
+            )
+            .otherwise(pl.col("pass_player")),
+            receiver_player=pl.when(pl.col("pass") == True)
+            .then(
+                pl.coalesce(
+                    pl.col("text").str.extract(_VENDOR_SHORT_RECEIVER_RE),
+                    pl.col("text").str.extract(_VENDOR_END_ZONE_CATCH_RE),
+                    "receiver_player",
+                )
+            )
+            .otherwise(pl.col("receiver_player")),
+        )
+    )
+
+
 def _credit_pass_and_rush(play_df: pl.DataFrame) -> pl.DataFrame:
     return (
         play_df.with_columns(
@@ -7265,58 +7342,7 @@ def _credit_pass_and_rush(play_df: pl.DataFrame) -> pl.DataFrame:
             # --- Sack Names -----
             sack_players=_sack_names(),
         )
-        .with_columns(
-            # Not receivers: a bare yardline ("thrown to UM20" names no target and
-            # the capture returned "UM20"), and a lone initial ("to K. thrown UNC25"
-            # is ESPN's own truncation). Null beats a phantom box-score row.
-            # The yardline may be mixed case ("Tulsa25") and the team may stand
-            # alone with no number ("FAU"); in this template a real name always
-            # carries an initial and a period, so a bare token is never one.
-            # Trailing punctuation left by a trim ("T.J. Simpson," after cutting
-            # "broken up by ..."). That debris predates 2025 by fifteen years: the
-            # chain's `\\,.+` trim carries a doubled backslash, so it matches a
-            # literal "\," and has never fired -- "Anthony Miller, broken up by
-            # Omar Bolden." survived intact from 2010 on. Left in place, since a
-            # real first-comma cut would break "Garcia Rodriguez,Guillermo".
-            # ...and an UNCLOSED parenthetical -- "Corey (WR Brown, clock:55" (2010)
-            # -- which the " \((.+)\)" trim above needs a closing paren to catch.
-            # No receiver name contains "(".
-            receiver_player=pl.col("receiver_player")
-            .str.replace(r"\s*\(.*$", "")
-            .str.replace(r"\b(Jr|Sr)\.$", "${1}\x00")  # protect a suffix period ...
-            .str.replace(r"[,.\s]+$", "")  # ... strip "Troy Evans." / "T.J. Simpson," ...
-            .str.replace("\x00", "."),  # ... and restore it. Rust regex has no lookbehind.
-        )
-        .with_columns(
-            receiver_player=pl.when(
-                pl.col("receiver_player").str.contains(r"^[A-Za-z]{2,8}\d{1,2},?$")
-                | pl.col("receiver_player").str.contains(r"^[A-Z]{2,6}$")
-                | pl.col("receiver_player").str.contains(r"^[A-Z]\.?$")
-                # a bare jersey ("pass complete to #87 for 8 yards", 2005) is not a name
-                | pl.col("receiver_player").str.contains(r"^#\d{1,3}$"),
-            )
-            .then(None)
-            .otherwise(pl.col("receiver_player")),
-        )
-        .with_columns(
-            pass_player=pl.when(pl.col("pass") == True)
-            .then(
-                # the readers above leave "" or "TEAM" where they find nobody
-                pl.when(pl.col("pass_player").str.strip_chars().is_in(["", "TEAM"]) == False)
-                .then(pl.col("pass_player"))
-                .otherwise(pl.coalesce(pl.col("text").str.extract(_VENDOR_PASSER_RE), "pass_player"))
-            )
-            .otherwise(pl.col("pass_player")),
-            receiver_player=pl.when(pl.col("pass") == True)
-            .then(
-                pl.coalesce(
-                    pl.col("text").str.extract(_VENDOR_SHORT_RECEIVER_RE),
-                    pl.col("text").str.extract(_VENDOR_END_ZONE_CATCH_RE),
-                    "receiver_player",
-                )
-            )
-            .otherwise(pl.col("receiver_player")),
-        )
+        .pipe(_clean_pass_targets)
     )
 
 
@@ -7931,6 +7957,63 @@ def _sacks_and_interceptions() -> dict[str, pl.Expr]:
         | _fumble_recovery_pick(),  # also the pick fumbled back into the passer's own TD (401013365)
         "int_td": pl.col("type.text").is_in(["Interception Return Touchdown"]),
     }
+
+
+def _pass_completion() -> pl.Expr:
+    # each type arm needs ``pass``: a run ``_type_espn_scored_rows`` retyped "Passing Touchdown"
+    # stays a rush, with no completion, attempt or target (NM-0293)
+    return (
+        pl.when(
+            pl.col("type.text").is_in(["Pass Reception", "Pass Completion", "Passing Touchdown"])
+            & (pl.col("pass") == True),
+        )
+        .then(True)
+        # A completion on a penalty play COUNTS when the play stood
+        # (penalty_no_play False). ESPN's box includes these; measured
+        # against the team box this is a +0.1 to +0.4pp monotone gain
+        # in every season, never negative. Nullified plays stay
+        # excluded -- counting those is catastrophic in every season.
+        .when(
+            (pl.col("type.text") == "Penalty")
+            .and_(pl.col("text").str.contains(r"(?i)pass complete"))
+            .and_(pl.col("penalty_no_play") == False)
+            .and_(pl.col("pass") == True),
+        )
+        .then(True)
+        .when(
+            (
+                pl.col("type.text").is_in(
+                    [
+                        "Fumble Recovery (Opponent)",
+                        "Fumble Recovery (Opponent) Touchdown",
+                        "Fumble Recovery (Own)",
+                        "Fumble Recovery (Own) Touchdown",
+                    ],
+                )
+            )
+            .and_(pl.col("pass") == True)
+            .and_(pl.col("text").str.contains("(?i)sacked") == False)
+            .and_(~_fumble_recovery_pick()),
+        )
+        .then(True)
+        .when(
+            (pl.col("type.text") == "Fumble")
+            .and_(pl.col("text").str.contains("(?i)pass complete"))
+            .and_(pl.col("pass") == True)
+        )
+        .then(True)
+        # A catch downed in the passer's own end zone, typed "Safety" by ESPN or by ``_safeties_and_tries``,
+        # was an attempt and a target but no completion ("D.Hall for a loss of 4 yards for a SAFETY", 400935245).
+        .when(
+            (pl.col("type.text") == "Safety")
+            .and_(pl.col("pass") == True)
+            .and_(pl.col("penalty_no_play").fill_null(False) == False)
+            .and_(_ruling_text().str.contains(_COMPLETE_RE))
+            .and_(_catch_wiped_out() == False),
+        )
+        .then(True)
+        .otherwise(False)
+    )
 
 
 def _pass_attempts_and_targets() -> dict[str, pl.Expr]:
@@ -8812,6 +8895,72 @@ def _apply_try_boards(
         board = np.where(is_end, board, 1 - board)
         arrays[0][kept_before_try] = board[kept_before_try]
         arrays[1][flipped_before_try] = board[flipped_before_try]
+
+
+def _folded_kick_row(play_df: pl.DataFrame, is_td_row: pl.Expr, xp_old_re: str, xp_ncaa_re: str) -> pl.Expr:
+    """Find touchdown rows that carry the kick instead of a separate try record."""
+    # 2007-13: the pass and rush touchdowns ESPN typed as their own kick (retyped in
+    # __helper_cfb_pbp_features) have no separate try row; their kick is read here too,
+    # including the old wording "... for a TOUCHDOWN. Jordan Kay extra point GOOD.". So
+    # is a field goal returned for a touchdown that ESPN typed as the field goal (retyped
+    # in __add_new_play_types): "... field goal BLOCKED, returned by Patrick Peterson for
+    # 52 yards, to the Miss 0 for a TOUCHDOWN. Josh Jasper extra point GOOD.".
+    folded_kick_row = (
+        pl.col("orig_play_type").is_in(
+            ["Extra Point Good", "Extra Point Missed", "Field Goal Good", "Field Goal Missed"]
+        )
+        & pl.col("type.text").str.contains("(?i)touchdown")
+        if "orig_play_type" in play_df.columns
+        else pl.lit(False)
+    )
+    # 2007-13, mostly 2010: the touchdown keeps its own type and its text ends with the kick ("Dion Lewis rush
+    # for 3 yards for a TOUCHDOWN. Dan Hutchins extra point GOOD."). Most have no try row; where there is one, it
+    # has the kick (272870068 files Jaekle's blocked kick both ways). It is a try row before the next touchdown, or
+    # one before this touchdown that the previous touchdown does not account for (282780167).
+    # A touchdown row typed as its own kick (283562653) is the touchdown, not a try row.
+    is_td = is_td_row.fill_null(False)
+    is_try_row = pl.col("type.text").str.contains(r"(?i)extra point|two-point|2pt|\bPAT\b").fill_null(False) & ~is_td
+    td_no = is_td.cum_sum()
+    tries = is_try_row.sum().over(td_no)
+    spare_before = tries.shift(1).fill_null(0) > (td_no > 1).cast(pl.Int64)
+    return folded_kick_row | (
+        (pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM)
+        & (pl.col("text").str.contains(xp_old_re) | pl.col("text").str.contains(xp_ncaa_re)).fill_null(False)
+        & (tries == 0)
+        & ~spare_before
+    )
+
+
+def _standalone_kick(is_td_row: pl.Expr) -> tuple[pl.Expr, pl.Expr, pl.Expr]:
+    """Return the standalone attempt mask, outcome and kicker from older feeds."""
+    # Through 2013 the try is its own row: "Extra point by Dave Rayner (MSU) is good."
+    # (2004-06), "Felipe Macias extra point GOOD." (2007-13). The row is the attempt; its
+    # result is in the text, else in the type. 46.6k such rows had no flags.
+    standalone = (
+        (pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM)
+        & (
+            pl.col("type.text").is_in(["Extra Point Good", "Extra Point Missed", "Blocked PAT"])
+            # a kicked try the defense returned, retyped above; 2014+ counts it on the TD row
+            | (
+                (pl.col("type.text") == "Defensive 2pt Conversion")
+                & pl.col("text").str.contains(r"(?i)extra point|\bpat\b").fill_null(False)
+            )
+        )
+        & ~is_td_row.fill_null(False)
+        # 2012-13 types two-point tries the same way ("Johnny Manziel pass attempt failed .")
+        & ~pl.col("text").str.contains(r"(?i)(?:pass|rush) attempt").fill_null(False)
+    ).fill_null(False)
+    sa_missed = pl.col("text").str.contains(r"(?i)missed|blocked|no good|failed").fill_null(False)
+    sa_good = (pl.col("text").str.contains(r"(?i)\bgood\b").fill_null(False) & ~sa_missed) | (
+        (pl.col("type.text") == "Extra Point Good") & ~sa_missed
+    )
+    sa_name = r"([A-Z][\w'\.\-]*(?:\s[A-Z][\w'\.\-]+)*)"
+    sa_kicker = pl.coalesce(
+        pl.col("text").str.extract(r"(?i:extra point by)\s+" + sa_name, 1),
+        pl.col("text").str.extract(r"^" + sa_name + r"\s+(?i:extra point)", 1),
+    ).str.strip_chars()
+    sa_kicker = pl.when(sa_kicker.str.to_lowercase() != "team").then(sa_kicker)  # "Team extra point GOOD."
+    return standalone, sa_good, sa_kicker
 
 
 class CFBPlayProcess:
@@ -9850,58 +9999,7 @@ class CFBPlayProcess:
             .with_columns(
                 **_sacks_and_interceptions(),
                 # --- Pass Completions, Attempts and Targets -------
-                # each type arm needs ``pass``: a run ``_type_espn_scored_rows`` retyped "Passing Touchdown"
-                # stays a rush, with no completion, attempt or target (NM-0293)
-                completion=pl.when(
-                    pl.col("type.text").is_in(["Pass Reception", "Pass Completion", "Passing Touchdown"])
-                    & (pl.col("pass") == True),
-                )
-                .then(True)
-                # A completion on a penalty play COUNTS when the play stood
-                # (penalty_no_play False). ESPN's box includes these; measured
-                # against the team box this is a +0.1 to +0.4pp monotone gain
-                # in every season, never negative. Nullified plays stay
-                # excluded -- counting those is catastrophic in every season.
-                .when(
-                    (pl.col("type.text") == "Penalty")
-                    .and_(pl.col("text").str.contains(r"(?i)pass complete"))
-                    .and_(pl.col("penalty_no_play") == False)
-                    .and_(pl.col("pass") == True),
-                )
-                .then(True)
-                .when(
-                    (
-                        pl.col("type.text").is_in(
-                            [
-                                "Fumble Recovery (Opponent)",
-                                "Fumble Recovery (Opponent) Touchdown",
-                                "Fumble Recovery (Own)",
-                                "Fumble Recovery (Own) Touchdown",
-                            ],
-                        )
-                    )
-                    .and_(pl.col("pass") == True)
-                    .and_(pl.col("text").str.contains("(?i)sacked") == False)
-                    .and_(~_fumble_recovery_pick()),
-                )
-                .then(True)
-                .when(
-                    (pl.col("type.text") == "Fumble")
-                    .and_(pl.col("text").str.contains("(?i)pass complete"))
-                    .and_(pl.col("pass") == True)
-                )
-                .then(True)
-                # A catch downed in the passer's own end zone, typed "Safety" by ESPN or by ``_safeties_and_tries``,
-                # was an attempt and a target but no completion ("D.Hall for a loss of 4 yards for a SAFETY", 400935245).
-                .when(
-                    (pl.col("type.text") == "Safety")
-                    .and_(pl.col("pass") == True)
-                    .and_(pl.col("penalty_no_play").fill_null(False) == False)
-                    .and_(_ruling_text().str.contains(_COMPLETE_RE))
-                    .and_(_catch_wiped_out() == False),
-                )
-                .then(True)
-                .otherwise(False),
+                completion=_pass_completion(),
                 **_pass_attempts_and_targets(),
                 **_touchdown_flags(),
                 # --- Pass depth/direction + rush direction (Game on Paper matrix fields) ---
@@ -10255,17 +10353,7 @@ class CFBPlayProcess:
         pos_abbr = pl.when(pl.col("pos_team") == pl.col("homeTeamId")).then(home_u).otherwise(away_u)
         def_abbr = pl.when(pl.col("def_pos_team") == pl.col("homeTeamId")).then(home_u).otherwise(away_u)
 
-        play_df = play_df.with_columns(
-            _catch_abbr=_spot_key(pl.col("text").str.extract(_CATCH_SPOT_RE, 1)),
-            _catch_yardline=pl.col("text").str.extract(_CATCH_SPOT_RE, 2).cast(pl.Int64),
-        )
-        # Learn this game's text abbreviations from its end spots, then side the
-        # catch spot with that map first; ESPN's abbreviation is only the fallback.
-        sides = _spot_side_map(play_df)
-        if sides.height:
-            play_df = play_df.join(sides, on="_catch_abbr", how="left")
-        else:
-            play_df = play_df.with_columns(_catch_team=pl.lit(None, dtype=play_df.schema["pos_team"]))
+        play_df = _with_catch_spot(play_df)
         play_df = play_df.with_columns(
             air_yardsToEndzone=pl.when(pl.col("_catch_yardline").is_null())
             .then(pl.lit(None, dtype=pl.Int64))
@@ -10342,38 +10430,7 @@ class CFBPlayProcess:
         xp_old_re = r"(?i)[.,]\s+([A-Z][\w'\.\-]*(?:\s[A-Z][\w'\.\-]+)*)\s+extra point\s+(good|missed|blocked|no good)"
 
         is_td_row = (pl.col("td_play") == True) | pl.col("type.text").str.contains("(?i)touchdown")  # noqa: E712
-        # 2007-13: the pass and rush touchdowns ESPN typed as their own kick (retyped in
-        # __helper_cfb_pbp_features) have no separate try row; their kick is read here too,
-        # including the old wording "... for a TOUCHDOWN. Jordan Kay extra point GOOD.". So
-        # is a field goal returned for a touchdown that ESPN typed as the field goal (retyped
-        # in __add_new_play_types): "... field goal BLOCKED, returned by Patrick Peterson for
-        # 52 yards, to the Miss 0 for a TOUCHDOWN. Josh Jasper extra point GOOD.".
-        folded_kick_row = (
-            pl.col("orig_play_type").is_in(
-                ["Extra Point Good", "Extra Point Missed", "Field Goal Good", "Field Goal Missed"]
-            )
-            & pl.col("type.text").str.contains("(?i)touchdown")
-            if "orig_play_type" in play_df.columns
-            else pl.lit(False)
-        )
-        # 2007-13, mostly 2010: the touchdown keeps its own type and its text ends with the kick ("Dion Lewis rush
-        # for 3 yards for a TOUCHDOWN. Dan Hutchins extra point GOOD."). Most have no try row; where there is one, it
-        # has the kick (272870068 files Jaekle's blocked kick both ways). It is a try row before the next touchdown, or
-        # one before this touchdown that the previous touchdown does not account for (282780167).
-        # A touchdown row typed as its own kick (283562653) is the touchdown, not a try row.
-        is_td = is_td_row.fill_null(False)
-        is_try_row = (
-            pl.col("type.text").str.contains(r"(?i)extra point|two-point|2pt|\bPAT\b").fill_null(False) & ~is_td
-        )
-        td_no = is_td.cum_sum()
-        tries = is_try_row.sum().over(td_no)
-        spare_before = tries.shift(1).fill_null(0) > (td_no > 1).cast(pl.Int64)
-        folded_kick_row = folded_kick_row | (
-            (pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM)
-            & (pl.col("text").str.contains(xp_old_re) | pl.col("text").str.contains(xp_ncaa_re)).fill_null(False)
-            & (tries == 0)
-            & ~spare_before
-        )
+        folded_kick_row = _folded_kick_row(play_df, is_td_row, xp_old_re, xp_ncaa_re)
         gated = (
             ((pl.col("season") >= CFB_ESPN_TRY_ON_TD_ROW_FROM) | folded_kick_row)
             & is_td_row
@@ -10419,33 +10476,7 @@ class CFBPlayProcess:
             made_name, miss_kw_name, _guard(miss_bare_name), ncaa_name, old_name, vendor_name
         ).str.strip_chars()
 
-        # Through 2013 the try is its own row: "Extra point by Dave Rayner (MSU) is good."
-        # (2004-06), "Felipe Macias extra point GOOD." (2007-13). The row is the attempt; its
-        # result is in the text, else in the type. 46.6k such rows had no flags.
-        standalone = (
-            (pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM)
-            & (
-                pl.col("type.text").is_in(["Extra Point Good", "Extra Point Missed", "Blocked PAT"])
-                # a kicked try the defense returned, retyped above; 2014+ counts it on the TD row
-                | (
-                    (pl.col("type.text") == "Defensive 2pt Conversion")
-                    & pl.col("text").str.contains(r"(?i)extra point|\bpat\b").fill_null(False)
-                )
-            )
-            & ~is_td_row.fill_null(False)
-            # 2012-13 types two-point tries the same way ("Johnny Manziel pass attempt failed .")
-            & ~pl.col("text").str.contains(r"(?i)(?:pass|rush) attempt").fill_null(False)
-        ).fill_null(False)
-        sa_missed = pl.col("text").str.contains(r"(?i)missed|blocked|no good|failed").fill_null(False)
-        sa_good = (pl.col("text").str.contains(r"(?i)\bgood\b").fill_null(False) & ~sa_missed) | (
-            (pl.col("type.text") == "Extra Point Good") & ~sa_missed
-        )
-        sa_name = r"([A-Z][\w'\.\-]*(?:\s[A-Z][\w'\.\-]+)*)"
-        sa_kicker = pl.coalesce(
-            pl.col("text").str.extract(r"(?i:extra point by)\s+" + sa_name, 1),
-            pl.col("text").str.extract(r"^" + sa_name + r"\s+(?i:extra point)", 1),
-        ).str.strip_chars()
-        sa_kicker = pl.when(sa_kicker.str.to_lowercase() != "team").then(sa_kicker)  # "Team extra point GOOD."
+        standalone, sa_good, sa_kicker = _standalone_kick(is_td_row)
 
         return play_df.with_columns(
             pl.when(standalone).then(True).when(gated).then(made | missed).otherwise(False).alias("xp_attempt"),
@@ -11094,60 +11125,8 @@ class CFBPlayProcess:
         self._widened_float32 = tuple(dict.fromkeys((*getattr(self, "_widened_float32", ()), *widened)))
         return _stable_play_metadata(play_df).with_columns(pl.col(pl.Float32).cast(pl.Float64))
 
-    def create_box_score(self, play_df: pl.DataFrame) -> dict:
-        """Build a per-team and per-player advanced box score from a processed
-        plays frame.
-
-        Triggers :meth:`run_processing_pipeline` first if it hasn't already run,
-        so the input ``play_df`` is expected to be the post-pipeline plays frame.
-
-        Args:
-            play_df (pl.DataFrame): The plays frame produced by
-                :meth:`run_processing_pipeline` (with EPA, WPA and play-type
-                flags already populated).
-                A row subset is supported. Keep the columns used by the
-                aggregates and their original types. Missing required inputs
-                raise a Polars column error. Unused columns may be omitted.
-
-        Returns:
-            dict: Box-score sections, each a list of records — ``"pass"`` /
-            ``"rush"`` / ``"receiver"`` (per-player advanced + EPA lines; the
-            pass and receiver lines carry ``AirYds`` / ``aDOT`` / ``CompAirYds``
-            / ``YAC`` / ``AirYdsPct``, null when ESPN's text has no catch spot),
-            ``"team"`` (per-team; ``first_downs`` and its ``passing_`` / ``rushing_`` / ``penalty_`` parts count
-            touchdowns unless goal-to-go, over every play; ``first_downs_created`` and the usage sections'
-            ``first_downs`` count the same plays on scrimmage plays only), ``"situational"`` (per-team), ``"defensive"`` and
-            ``"defensive_players"`` (team- and player-level havoc),
-            ``"specialists"`` (kicking / punting / return players),
-            ``"turnover"``, ``"drives"``, and the ESPN-sourced ``"espn_team"`` /
-            ``"espn_players"`` totals.
-
-        Example:
-            Quick start::
-
-                from sportsdataverse.cfb import CFBPlayProcess
-                game = CFBPlayProcess(gameId=401628334)
-                game.espn_cfb_pbp()
-                processed = game.run_processing_pipeline()
-                box = game.create_box_score(game.plays_json)
-                print(list(box.keys()))
-
-            See Also:
-                * `cfbfastR <https://cfbfastR.sportsdataverse.org>`_ -- R sister package
-        """
-        # have to run the pipeline before pulling this in
-        if self.ran_pipeline == False:
-            self.run_processing_pipeline()
-        # The box aggregates and rounds (``pl.col(pl.Float32).round(2)``) at the precision the
-        # scorers emit, but plays_frame publishes those columns Float64 (__documented_dtypes).
-        # Narrowing them back here lets a caller re-run the box on plays_frame (Game on Paper's
-        # ?span= boxes) and get advBoxScore's values; they are widened float32, so this is exact.
-        play_df = play_df.with_columns(
-            pl.col(c).cast(pl.Float32) for c in getattr(self, "_widened_float32", ()) if c in play_df.columns
-        )
-        # one spelling per player id, or "Noah Kim" and "N. Kim" are two passers with two xQBRs (#623)
-        play_df = _one_name_per_player(play_df)
-
+    def _box_score_sections(self, play_df: pl.DataFrame) -> tuple[dict, pl.DataFrame]:
+        """Build the core box and retain its normalized play columns for the usage splits."""
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
         # a rush on a scrimmage play, one ESPN typed "Penalty" for the foul after it included (its yardage is the
         # credited yds_rushed): the rushers' lines and the team's rushes, as in ESPN's box
@@ -11207,6 +11186,63 @@ class CFBPlayProcess:
             "espn_team": list(espn_team_box.values()),
             "espn_players": espn_players,
         }
+        return box, play_df
+
+    def create_box_score(self, play_df: pl.DataFrame) -> dict:
+        """Build a per-team and per-player advanced box score from a processed
+        plays frame.
+
+        Triggers :meth:`run_processing_pipeline` first if it hasn't already run,
+        so the input ``play_df`` is expected to be the post-pipeline plays frame.
+
+        Args:
+            play_df (pl.DataFrame): The plays frame produced by
+                :meth:`run_processing_pipeline` (with EPA, WPA and play-type
+                flags already populated).
+                A row subset is supported. Keep the columns used by the
+                aggregates and their original types. Missing required inputs
+                raise a Polars column error. Unused columns may be omitted.
+
+        Returns:
+            dict: Box-score sections, each a list of records — ``"pass"`` /
+            ``"rush"`` / ``"receiver"`` (per-player advanced + EPA lines; the
+            pass and receiver lines carry ``AirYds`` / ``aDOT`` / ``CompAirYds``
+            / ``YAC`` / ``AirYdsPct``, null when ESPN's text has no catch spot),
+            ``"team"`` (per-team; ``first_downs`` and its ``passing_`` / ``rushing_`` / ``penalty_`` parts count
+            touchdowns unless goal-to-go, over every play; ``first_downs_created`` and the usage sections'
+            ``first_downs`` count the same plays on scrimmage plays only), ``"situational"`` (per-team), ``"defensive"`` and
+            ``"defensive_players"`` (team- and player-level havoc),
+            ``"specialists"`` (kicking / punting / return players),
+            ``"turnover"``, ``"drives"``, and the ESPN-sourced ``"espn_team"`` /
+            ``"espn_players"`` totals.
+
+        Example:
+            Quick start::
+
+                from sportsdataverse.cfb import CFBPlayProcess
+                game = CFBPlayProcess(gameId=401628334)
+                game.espn_cfb_pbp()
+                processed = game.run_processing_pipeline()
+                box = game.create_box_score(game.plays_json)
+                print(list(box.keys()))
+
+            See Also:
+                * `cfbfastR <https://cfbfastR.sportsdataverse.org>`_ -- R sister package
+        """
+        # have to run the pipeline before pulling this in
+        if self.ran_pipeline == False:
+            self.run_processing_pipeline()
+        # The box aggregates and rounds (``pl.col(pl.Float32).round(2)``) at the precision the
+        # scorers emit, but plays_frame publishes those columns Float64 (__documented_dtypes).
+        # Narrowing them back here lets a caller re-run the box on plays_frame (Game on Paper's
+        # ?span= boxes) and get advBoxScore's values; they are widened float32, so this is exact.
+        play_df = play_df.with_columns(
+            pl.col(c).cast(pl.Float32) for c in getattr(self, "_widened_float32", ()) if c in play_df.columns
+        )
+        # one spelling per player id, or "Noah Kim" and "N. Kim" are two passers with two xQBRs (#623)
+        play_df = _one_name_per_player(play_df)
+
+        box, play_df = self._box_score_sections(play_df)
         # usage / situational splits (player, position group, tackles, team,
         # drive scripting) -- shared across the football processors; the box
         # must never cost the game, so a failure leaves the six sections empty

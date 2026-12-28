@@ -38,7 +38,7 @@ import html as _html
 import json
 import re
 from datetime import date
-from typing import Any, Callable, Dict, Optional, Sequence, TypedDict, Union
+from typing import Any, Callable, Dict, Sequence, TypedDict, Union
 
 import pandas as pd
 import polars as pl
@@ -557,7 +557,7 @@ _INFO_SPEC: Spec = {
 }
 
 
-def parse_lkl_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row per game from the game page (``/rungtynes/{gameId}``): status, tip-off, venue, officials, both teams.
 
     Args:
@@ -619,9 +619,7 @@ _PLAYERS_SPEC: Spec = {
 }
 
 
-def parse_lkl_game_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_lkl_game_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The game roster from the game page: one row per player on either team sheet, with the lkl.lt player id.
 
     Args:
@@ -722,7 +720,7 @@ _CELL_INTS = (
 _SHOOTING = (("fg", "fg"), ("fg2", "fg2"), ("fg3", "fg3"), ("ft", "ft"))
 
 
-def parse_lkl_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Per-player box score of one LKL game (``/api/livestream/boxscore/{gameId}``).
 
     Args:
@@ -842,7 +840,7 @@ def _stats_rows(raw: Any) -> list[tuple[str | None, str, dict[str, Any]]]:
     return sorted(out, key=lambda t: (t[0] != "home", t[0] != "away"))
 
 
-def parse_lkl_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team game totals of one LKL game: one row per team (``gameStatistics`` of the box score or summary).
 
     Args:
@@ -885,9 +883,7 @@ _PERIOD_SPEC: Spec = {
 }
 
 
-def parse_lkl_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_lkl_period_scores(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Points each team scored in each period of one LKL game (``gameStatistics.*.quarter_scores``).
 
     Args:
@@ -987,7 +983,7 @@ def _comparison_rows(
     return out
 
 
-def parse_lkl_summary(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_summary(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The summary tab's team comparison of one LKL game (``/api/livestream/summary/{gameId}``).
 
     Args:
@@ -1019,7 +1015,7 @@ def parse_lkl_summary(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return _frame(rows, _COMPARISON_SPEC, columns, return_as_pandas)
 
 
-def parse_lkl_game_stats(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_game_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The statistics tab's team comparison of one LKL game (``/api/livestream/game-stats/{gameId}``).
 
     Args:
@@ -1064,7 +1060,7 @@ _LEAD_SPEC: Spec = {
 }
 
 
-def parse_lkl_lead_chart(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_lead_chart(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The lead chart of one LKL game: the score margin at each chart point of each period (``leads``).
 
     Args:
@@ -1112,7 +1108,7 @@ def parse_lkl_lead_chart(raw: Any, *, return_as_pandas: bool = False, columns: O
 _SCORE_SPEC: Spec = {"game_id": INT, "home_score": INT, "away_score": INT, "clock": S}
 
 
-def parse_lkl_game_score(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_game_score(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The score line of one LKL game (``/api/livestream/game-score/{gameId}``).
 
     Args:
@@ -1159,7 +1155,7 @@ _LEADER_SPEC: Spec = {
 }
 
 
-def parse_lkl_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Each team's top players of one LKL game in six categories (``/api/livestream/leaders/{gameId}``).
 
     Args:
@@ -1267,7 +1263,7 @@ def _chronological(quarters: Any) -> list[tuple[int, str, dict[str, Any]]]:
     return out
 
 
-def parse_lkl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of one LKL game, oldest first (``/api/livestream/play-by-play/{gameId}``).
 
     Args:
@@ -1345,7 +1341,7 @@ _SHOT_SPEC: Spec = {
 }
 
 
-def parse_lkl_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every field-goal attempt of one LKL game with its court position (``/api/livestream/shot-chart/{gameId}``).
 
     Args:
@@ -1429,7 +1425,7 @@ _RESULTS_SPEC: Spec = {
 }
 
 
-def parse_lkl_results(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_results(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every played game of one LKL season (``/loadResults``, all pages merged).
 
     Args:
@@ -1492,7 +1488,7 @@ _STANDINGS_SPEC: Spec = {
 }
 
 
-def parse_lkl_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lkl_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The four standings tables of one LKL season (``/loadStandings/{seasonId}``) in one long frame.
 
     Args:
@@ -1547,7 +1543,7 @@ def parse_lkl_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
 
 #: Each parser's column dtypes, for the generator and the tests.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     "game_info": _INFO_SPEC,
     "game_players": _PLAYERS_SPEC,
     "player_box": _PLAYER_SPEC,

@@ -41,7 +41,8 @@ downstream of the fix, not a second change.
 
 **Transition (``fix_transition``, default True).** bigballR's foul branches of
 ``isTransition`` test ``"Draws Foul"`` (never emitted) and each row's own team;
-the fix reads ``"Draw Foul"`` and the possession's first row. Pass
+the fix reads ``"Draw Foul"`` and the possession's first row. A draw by the offense or a foul by
+the defense within ten seconds of a terminal event marks the entire possession. Pass
 ``fix_transition=False`` for faithful R output (the parity tests do).
 
 **Assists (``fix_assists``, default True).** bigballR gives an assist to the row before it, up to 0.7%
@@ -51,12 +52,27 @@ basket. Pass ``fix_assists=False`` for faithful R output (the parity tests do).
 **Free-throw trips (``fix_ft_trips``, default True).** bigballR ends a possession at every made free
 throw that has no free throw or defensive rebound on the very next row, so a substitution or a timeout
 between two throws, or a page listing "2of2" before "1of2", splits a possession the shooting team keeps.
-The fix ends it at the trip's last throw only. Pass ``fix_ft_trips=False`` for faithful R output (the
+The fix ends it only at the highest numbered throw, or the last listed when unnumbered. Pass ``fix_ft_trips=False`` for faithful R output (the
 parity tests do).
 
 **Own goals (``fix_own_goals``, default True).** bigballR reads an own goal scored after a turnover
 (``2pt wrongbasket fromturnover;``) as a turnover. The fix reads it as the ``Wrong Basket`` it is. Pass
 ``fix_own_goals=False`` for faithful R output (the parity tests do).
+
+**Event lineups (``event_lineups``).** The event walk balances each team to five after a substitution,
+moves a player's substitution past that player's own actions at the same clock and restores an
+off-floor actor at the latest prior dead ball. It skips ``UNKNOWN.TEAM`` placeholders. bigballR
+freezes the opening lineup for the whole possession (``all_functions.R:1037-1049``, issue #48),
+which left the scorer out of the lineup for 1.4% of 2026 men's points.
+
+**Score order (``fix_score_order``).** Some pages, mostly neutral-site games since 2018-19,
+print the home score first throughout or on made shots alone. Inferring the order from made
+shots avoids bigballR's unconditional away-first reading.
+
+**Order repairs (``order_repairs``).** The carried sort score and ``oreb_after_missed_last_ft``
+rule add ``game_play_number``, ``order_repair``, ``home_running_score``, ``away_running_score``,
+``score_source``, ``home_score_rebuilt``, ``away_score_rebuilt`` and ``score_rebuilt_flag``.
+A ``score_source`` of ``"rebuilt"`` indicates agreement with the line score.
 """
 
 from __future__ import annotations
@@ -573,26 +589,33 @@ def _lineup_columns(rows: list[dict[str, Any]], status: str) -> dict[str, list[A
     return data
 
 
+class _PeriodPage(NamedTuple):
+    game_date: str
+    final: tuple[int, int] | None
+    home_team: str
+    away_team: str
+    n_ot: int
+    is_v2: bool
+    plays: list[tuple[list[str | None], int]]
+
+
 def _assemble(
     rows: list[dict[str, Any]],
     game_id: str,
-    game_date: str,
-    home_team: str,
-    away_team: str,
+    page: _PeriodPage,
     status: str,
     sub_deviate: int,
     *,
     order_repairs: bool = False,
     mens: bool = False,
-    final: tuple[int, int] | None = None,
 ) -> pl.DataFrame:
     """Build the contract frame (bigballR's 35 columns plus the qualifiers) from the row dicts."""
     n = len(rows)
     data: dict[str, list[Any]] = {
         "game_id": [game_id] * n,
-        "game_date": [game_date] * n,
-        "home": [home_team] * n,
-        "away": [away_team] * n,
+        "game_date": [page.game_date] * n,
+        "home": [page.home_team] * n,
+        "away": [page.away_team] * n,
         "period": [r["period"] for r in rows],
         "clock": [r["clock"] for r in rows],
         "game_time": [r["game_time"] for r in rows],
@@ -614,17 +637,9 @@ def _assemble(
     data.update(_lineup_columns(rows, status))
     data["sub_deviate"] = [sub_deviate] * n
     out = add_ncaa_pbp_columns(_add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA)), mens=mens)
-    return out.with_columns(*_order_series(rows, home_team, away_team, final)) if order_repairs else out
-
-
-class _PeriodPage(NamedTuple):
-    game_date: str
-    final: tuple[int, int] | None
-    home_team: str
-    away_team: str
-    n_ot: int
-    is_v2: bool
-    plays: list[tuple[list[str | None], int]]
+    if order_repairs:
+        out = out.with_columns(*_order_series(rows, page.home_team, page.away_team, page.final))
+    return out
 
 
 def _period_page(html: str, game_id: str, n_reg: int, reg_len: int) -> _PeriodPage | None:
@@ -988,119 +1003,59 @@ def parse_ncaa_bb_game_pbp(
     fix_score_order: bool = True,
     mens: bool = False,
 ) -> pl.DataFrame:
-    """Parse one stats.ncaa.org play-by-play page (bigballR ``scrape_game``).
+    """Parse one stats.ncaa.org play-by-play page without network access.
 
-    Pure parser — HTML in, frame out, no network. Ports the full
-    ``scrape_game`` algorithm (``bigballR/R/all_functions.R:51-1090``): table
-    walk, V1/V2 format detection, clock math, event/player extraction,
-    Event_Priority ordering, assist merge, sequential possession counting,
-    invalid-substitution bailout, per-period starter inference, lineup
-    walk-forward, garbage-time flag, and the deviation count.
+    For bigballR ``scrape_game`` parity, set ``event_lineups`` and every ``fix_*``
+    option to False and leave ``order_repairs`` off. See the module notes for the
+    possession, substitution and scoring differences.
 
     Args:
-        html: Raw HTML of the ``/contests/{game_id}/play_by_play`` page.
-        game_id: NCAA contest id (kept as Utf8 in the output — opaque id).
-        period_model: ``(n_regulation_periods, regulation_period_seconds,
-            overtime_period_seconds)``. MBB ``(2, 1200, 300)`` (the bigballR
-            hardcoded model); for WBB pass ``wbb_period_model(season)``.
-        fix_technicals: When True (default, and the CORRECT behavior), free
-            throws awarded by a technical or flagrant foul are inert in the
-            possession chain: they neither end nor transfer possession, and
-            they cannot pose as an and-1. When False, reproduce bigballR's
-            faithful behavior (``all_functions.R:380-436`` has no technical /
-            flagrant rules at all, so a made technical FT sets
-            ``poss_switch`` and flips ``poss_team``, inventing a possession
-            change that never happened). Parity tests pass False. Same
-            spirit as ``mbb_ncaa_lineups.fix_tip_in``.
-        event_lineups: When True (default, and the CORRECT behavior), each row carries the five
-            on the floor at that row: every substitution applies at its own dead ball, a
-            player's own sub moves past his own acts within one clock reading, each team is
-            balanced to five after it, a player who acts while off the floor goes on at the
-            latest dead ball before the act, and a placeholder sub (``UNKNOWN.TEAM``) is skipped
-            (:func:`~sportsdataverse.mbb.mbb_ncaa_event_lineups._event_walk`). When False, reproduce bigballR: its queue-paired walk, every
-            row frozen on its possession's first lineup (``all_functions.R:1037-1049``, bigballR
-            issue #48), and a game with a placeholder sub shipped with no lineups at all. That
-            freeze dropped 1.4% of points from their scorer's lineup (2026 MBB). Parity tests
-            pass False.
-        fix_transition: When True (default, and the CORRECT behavior), a possession whose first
-            event, the offense's ``Draw Foul`` or the defense's ``Commits Foul``, comes within 10
-            seconds of the previous event, after a possession that ended on a terminal event, is a
-            transition possession on every row, as bigballR's ``isTransition`` rule intends. When
-            False, reproduce bigballR (``all_functions.R:455-459``): the rule tests
-            ``"Draws Foul"``, a type the parse never emits (it maps ``foulon`` to ``"Draw Foul"``,
-            :3202), so a foul-drawn opening is never transition, and it compares each row's own
-            team to the offense, so a ``Commits Foul`` opening is transition on the defense's rows
-            only, whichever team fouled. Parity tests pass False.
-        fix_assists: When True (default, and the CORRECT behavior), an assist listed on its own row goes
-            to its own team's basket (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_order._merge_assists`).
-            When False, reproduce bigballR (``all_functions.R:353-362``), which gives it to the row
-            before it even when that is the other team's play. Parity tests pass False.
-        fix_ft_trips: When True (default, and the CORRECT behavior), a made free throw ends the
-            possession only when it is the last of its trip: the highest number where the page numbers
-            them ("freethrow 1of2"), else the last one listed. When False, reproduce bigballR
-            (``all_functions.R:380-436``), which ends it unless the very next row is a free throw or a
-            defensive rebound, so a substitution between the throws splits a possession the shooting
-            team keeps with an offensive rebound. Parity tests pass False.
-        fix_own_goals: When True (default, and the CORRECT behavior), a V2 ``wrongbasket`` row is a
-            ``Wrong Basket (2pt Opp. Team)`` whatever its qualifiers. When False, reproduce bigballR
-            (``all_functions.R:3179-3238``), which tests ``turnover`` first and so reads
-            ``2pt wrongbasket fromturnover;`` as a turnover. Parity tests pass False.
-        fix_score_order: When True (default, and the CORRECT behavior), ``home_score``/``away_score`` belong to
-            the ``home``/``away`` teams on every page. Some pages, nearly all of them neutral-site games since
-            2018-19, write the Score cell home-first, on every row or on the made shots alone; the made shots
-            show which number is whose. When False, reproduce bigballR, which always reads the cell away-first
-            and so gives each team the other's score on those pages. Parity tests pass False.
-        order_repairs: When True, apply the event-order policy's stats.ncaa.org rules (``mbb_ncaa_pbp_order``:
-            carried sort score, repair ``oreb_after_missed_last_ft``) and append ``game_play_number`` (1..n),
-            ``order_repair`` (the repair that moved the row), the P6 running score ``home_running_score``/
-            ``away_running_score``/``score_source`` and the never-dipping ``home_score_rebuilt``/
-            ``away_score_rebuilt``/``score_rebuilt_flag``, NOT reconciled to the line score (``score_source``
-            "rebuilt" says they reach it; see ``_order_series``). Default False: bigballR's order, 108 columns.
-        mens: A men's game, for the men's shot clock in ``is_foul_to_give`` (35 through 2014-15); False: 30.
-
-    Page format: the layout bigballR reads, i.e. 2019-era and current
-    stats.ncaa.org markup, where the line score is the page's second table and
-    each period follows as its own table. The 2018-format page (line score
-    first, headed ``1st Half`` ... ``Total``) is NOT read.
+        html: HTML of the ``/contests/{game_id}/play_by_play`` page.
+        game_id: Opaque NCAA contest ID, kept as Utf8.
+        period_model: Regulation period count, seconds per period and seconds per overtime.
+            Defaults to MBB halves ``(2, 1200, 300)``. Use ``wbb_period_model(season)`` for WBB.
+        fix_technicals: Keep technical and flagrant free throws from switching possession.
+        event_lineups: Apply substitutions at each dead ball. False freezes each possession's
+            opening lineup and drops lineups for games with placeholder substitutions.
+        order_repairs: Repair event order and add play numbers, repair labels, running scores,
+            rebuilt scores and source flags. Rebuilt scores never decrease and are not forced
+            to match the final score.
+        fix_transition: Apply a foul-opening transition to every row of the possession.
+        fix_assists: Attach a separate assist to its team's basket.
+        fix_ft_trips: Use the final throw of a trip, accounting for out-of-order attempts
+            and intervening substitutions.
+        fix_own_goals: Read V2 ``wrongbasket`` as two points for the opponent even after a turnover.
+        fix_score_order: Infer home-first or away-first score cells from made shots.
+        mens: Use the men's shot clock for ``is_foul_to_give`` (35 seconds through 2014-15).
+            Otherwise use 30 seconds.
 
     Returns:
-        A 108-column polars frame (bigballR's 35, the 9 LiveStats qualifier columns, the 52 shared
-        descriptors of ``mbb_ncaa_descriptors``, then its 12 possession-context and game-state columns,
-        with the ``in_penalty`` qualifier filled from the team-foul count; 116 with ``order_repairs``),
-        one row per event in bigballR's arranged order (the
-        repaired order with ``order_repairs``); a zero-row frame with the documented schema when
-        the page has no usable play-by-play.
+        One row per event in bigballR order or repaired order. The 108 columns include
+        35 bigballR fields, 9 LiveStats qualifiers, 52 descriptors and 12 context fields.
+        The team-foul count populates ``in_penalty``. Repairs add 8 columns.
+        Pages without usable events return the same schema empty.
 
     Warns:
-        UnsupportedPageFormatWarning: The page has tables but no line score
-            where this layout puts it (including the 2018 format, named when detected),
-            the zero-row frame is returned instead of a silent empty parse.
+        UnsupportedPageFormatWarning: The second table is not the expected line score
+            (including the 2018 layout with the line score first). Returns an empty frame.
 
     Example:
-        Quick start::
+        Parse men's halves and women's quarters::
 
             from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
-            df = parse_ncaa_bb_game_pbp(html, "6470186", mens=True)
-            print(df.shape)
-
-        WBB quarters::
-
             from sportsdataverse.scrape.ncaa.parse import wbb_period_model
-            df = parse_ncaa_bb_game_pbp(html, "5722355", period_model=wbb_period_model("2025"))
+
+            men = parse_ncaa_bb_game_pbp(html, "6470186", mens=True)
+            women = parse_ncaa_bb_game_pbp(wbb_html, "5722355", period_model=wbb_period_model("2025"))
 
     See Also:
-        * `hoopR`_ -- men's college basketball companion (R)
-        * `wehoop`_ -- women's college basketball companion (R)
-
-    .. _hoopR: https://hoopR.sportsdataverse.org
-    .. _wehoop: https://wehoop.sportsdataverse.org
+        * `hoopR <https://hoopR.sportsdataverse.org>`_ and `wehoop <https://wehoop.sportsdataverse.org>`_.
     """
     n_reg, reg_len, _ = period_model
     page = _period_page(html, game_id, n_reg, reg_len)
     if page is None:
         return _empty_pbp(order_repairs)
     home_team, away_team = page.home_team, page.away_team
-    game_date, final = page.game_date, page.final
     rows = _event_rows(page, period_model, fix_own_goals=fix_own_goals)
     if fix_score_order:
         _orient_scores(rows, home_team, away_team, _SHOT_VALUES)
@@ -1119,18 +1074,7 @@ def parse_ncaa_bb_game_pbp(
         return _empty_pbp(order_repairs)
 
     status, n_mistakes = _assign_game_lineups(rows, page, period_model, event_lineups=event_lineups)
-    return _assemble(
-        rows,
-        game_id,
-        game_date,
-        home_team,
-        away_team,
-        status,
-        n_mistakes,
-        mens=mens,
-        order_repairs=order_repairs,
-        final=final,
-    )
+    return _assemble(rows, game_id, page, status, n_mistakes, mens=mens, order_repairs=order_repairs)
 
 
 #: A period model is either the ``(n_regulation_periods, regulation_seconds,

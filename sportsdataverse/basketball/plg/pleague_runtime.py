@@ -159,6 +159,12 @@ def _ok(url: str, resp: Any) -> str:
     return text
 
 
+def _checked_record(record: object, where: str) -> dict[str, Any]:
+    if not isinstance(record, dict):
+        raise AssetFetchError(f"{where}: parsed record is not an object")
+    return record
+
+
 def _page(url: str, kind: str, **want: Any) -> dict[str, Any]:
     """Fetch one HTML page and return its scoped record."""
     resp = _fetch(url)
@@ -167,7 +173,7 @@ def _page(url: str, kind: str, **want: Any) -> dict[str, Any]:
     if "html" not in str((getattr(resp, "headers", None) or {}).get("content-type", "")).lower():
         raise AssetFetchError(f"{where} answered a body that is not HTML")
     try:
-        return P.record_for(kind, text, **want)
+        return _checked_record(P.record_for(kind, text, **want), where)
     except P._NotParsed as exc:
         if exc.empty:
             raise NoDataError(f"{where}: {exc}") from None
@@ -242,7 +248,7 @@ def _pbp(gid: int) -> dict[str, Any]:
     if not isinstance(body, dict) or body.get("error") not in ("", None):
         raise AssetFetchError(f"{where}: error field {body.get('error') if isinstance(body, dict) else body!r}")
     try:
-        rec = P.pbp_record(body)
+        rec = _checked_record(P.pbp_record(body), where)
     except P._NotParsed as exc:
         raise AssetFetchError(f"{where}: not a play-by-play I can read: {exc}") from None
     why = P.pbp_error(rec, game)
@@ -257,7 +263,7 @@ def _pbp(gid: int) -> dict[str, Any]:
 # ------------------------------------------------------------------------------ the getter
 def _stage(q: dict[str, Any]) -> str:
     stage = q.pop("stage", "regular-season")
-    if stage not in P.STAGES:
+    if stage not in P.STAGES or not isinstance(stage, str):
         raise ValueError(f"stage must be one of {sorted(P.STAGES)}; got {stage!r}")
     return stage
 

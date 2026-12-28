@@ -59,7 +59,7 @@ malformed payload, and snake_cased columns.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -105,10 +105,10 @@ def _as_rows(raw: dict[str, Any] | list[Any] | None) -> list[Any]:
 
 @_data_only
 def parse_euroleague(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse an ``api-live.euroleague.net`` (v2 / v3) body into a tidy frame.
 
     Covers every api-live ``euroleague`` route: the single-list envelopes
@@ -172,10 +172,10 @@ def _live_frame(short: str, rows: list[Any]) -> pl.DataFrame:
 
 @_data_only
 def parse_euroleague_points(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``live.euroleague.net/api`` ``Points`` body: the shot chart, one row per shot.
 
     ``Points`` is the shot-chart source: one row per field-goal attempt (``id_action``
@@ -238,10 +238,10 @@ def parse_euroleague_points(
 
 @_data_only
 def parse_euroleague_header(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``live.euroleague.net/api`` ``Header`` body into one row.
 
     The header is a flat object: teams, codes, coaches, the score and the
@@ -323,10 +323,10 @@ def _pbp_clock_seconds(rows: list[dict[str, Any]]) -> list[int | None]:
 
 
 def parse_euroleague_pbp(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``live.euroleague.net/api`` ``PlayByPlay`` body into one row per play.
 
     The body carries one array per period (``FirstQuarter``, ``SecondQuarter``,
@@ -422,10 +422,10 @@ def _quarter_scores(block: Any, side: int, team: Any, prefix: str) -> dict[str, 
 
 
 def parse_euroleague_boxscore(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``live.euroleague.net/api`` ``Boxscore`` body into one row per player.
 
     ``Stats`` holds one object per side (``Team``, ``Coach``, ``PlayersStats``,

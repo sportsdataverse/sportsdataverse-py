@@ -77,7 +77,7 @@ INT, F, S, B, D, DT = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date, pl.Dat
 
 
 #: Turkish play-by-play action -> English gloss (the 77 values seen in four 2025-26 / 2026-27 games; refs tbf-returns.md).
-ACTIONS: Dict[str, str] = {
+ACTIONS: dict[str, str] = {
     "2 Sayı Aniden Durarak Sıçrayarak Atış Başarılı": "2PT pull-up jump shot made",
     "2 Sayı Aniden Durarak Sıçrayarak Atış Başarısız": "2PT pull-up jump shot missed",
     "2 Sayı Atış Başarılı": "2PT shot made",
@@ -255,7 +255,7 @@ def _list(v: Any) -> list[dict[str, Any]]:
     return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
 
 
-_CAST: Dict[Any, Callable[[Any], Any]] = {INT: _i, F: _f, S: _s, B: _b, D: _date, DT: _dt}
+_CAST: dict[Any, Callable[[Any], Any]] = {INT: _i, F: _f, S: _s, B: _b, D: _date, DT: _dt}
 
 
 def _get(row: dict[str, Any], path: str) -> Any:
@@ -275,7 +275,7 @@ def _get(row: dict[str, Any], path: str) -> Any:
 Col = Tuple[str, str, Any, Optional[Callable[[Any], Any]]]
 
 
-def c(col: str, path: str, dtype: Any = S, fn: Optional[Callable[[Any], Any]] = None) -> Col:
+def c(col: str, path: str, dtype: Any = S, fn: Callable[[Any], Any] | None = None) -> Col:
     """One column spec of a row table.
 
     Args:
@@ -381,7 +381,7 @@ _CAREER_STATS = [
     c("blocks_received", "yenilenBlok", INT),
 ]
 
-TABLES: Dict[str, List[Col]] = {
+TABLES: dict[str, list[Col]] = {
     "seasons": [
         c("season_id", "seasonId", INT),
         c("season_label", "code"),
@@ -693,7 +693,7 @@ LEADER_CATEGORIES = (
     "turnovers",
     "efficiency",
 )
-SPECS: Dict[str, Spec] = {k: {col: dt for col, _p, dt, _f in v} for k, v in TABLES.items()}
+SPECS: dict[str, Spec] = {k: {col: dt for col, _p, dt, _f in v} for k, v in TABLES.items()}
 
 
 def _frame(short: str, rows: list[dict[str, Any]], columns: Sequence[str] | None, as_pandas: bool) -> Frame:
@@ -836,7 +836,7 @@ def _rows_team_games(raw: Any) -> list[dict[str, Any]]:
     return [_with(ctx, r) for r in _list(_dict(_data(raw)).get("maclar"))]
 
 
-ROWS: Dict[str, Callable[[Any], List[Dict[str, Any]]]] = {
+ROWS: dict[str, Callable[[Any], list[dict[str, Any]]]] = {
     "seasons": _rows_list,
     "leagues": _rows_list,
     "league_seasons": _rows_list,
@@ -866,7 +866,7 @@ if set(ROWS) != set(TABLES):  # an explicit check (an ``assert`` vanishes under 
     raise RuntimeError(f"tbf_parsers: ROWS and TABLES disagree on {sorted(set(ROWS) ^ set(TABLES))}")
 
 
-def parse(short: str, raw: Any, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse(short: str, raw: Any, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The ``short`` frame of an enveloped body; a typed zero-row frame for anything unrecognized.
 
     Args:
@@ -889,7 +889,7 @@ def parse(short: str, raw: Any, return_as_pandas: bool = False, columns: Optiona
 
 
 # ------------------------------------------------------------------------------------------ public parsers
-def parse_tbf_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """TBF seasons: the 20 most recent seasons, domestic and international (a server cap).
 
     Args:
@@ -911,7 +911,7 @@ def parse_tbf_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return parse("seasons", raw, return_as_pandas, columns)
 
 
-def parse_tbf_leagues(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_leagues(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The featured leagues (league-season activities) of one TBF season.
 
     Args:
@@ -934,7 +934,7 @@ def parse_tbf_leagues(raw: Any, *, return_as_pandas: bool = False, columns: Opti
 
 
 def parse_tbf_league_seasons(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Every season of one TBF league (``bsl`` back to 1966-67), with its activity and season ids.
 
@@ -957,7 +957,7 @@ def parse_tbf_league_seasons(
     return parse("league_seasons", raw, return_as_pandas, columns)
 
 
-def parse_tbf_weeks(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_weeks(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The weeks (rounds) of one league-season, playoff rounds included.
 
     Args:
@@ -979,7 +979,7 @@ def parse_tbf_weeks(raw: Any, *, return_as_pandas: bool = False, columns: Option
     return parse("weeks", raw, return_as_pandas, columns)
 
 
-def parse_tbf_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """League table of one league-season after a week (default the latest).
 
     Args:
@@ -1001,7 +1001,7 @@ def parse_tbf_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
     return parse("standings", raw, return_as_pandas, columns)
 
 
-def parse_tbf_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Schedule and results of one league-season: every game of one week, or of every week.
 
     Args:
@@ -1023,9 +1023,7 @@ def parse_tbf_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Opt
     return parse("schedule", raw, return_as_pandas, columns)
 
 
-def parse_tbf_daily_matches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_tbf_daily_matches(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every TBF game played on one date, across competitions or for one league-season.
 
     Args:
@@ -1047,9 +1045,7 @@ def parse_tbf_daily_matches(
     return parse("daily_matches", raw, return_as_pandas, columns)
 
 
-def parse_tbf_game_header(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_tbf_game_header(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Game header of a finished game: teams, coaches, score, officials, venue and the Genius id.
 
     Args:
@@ -1071,9 +1067,7 @@ def parse_tbf_game_header(
     return parse("game_header", raw, return_as_pandas, columns)
 
 
-def parse_tbf_game_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_tbf_game_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The game roster from the header: every listed player of both sides.
 
     Args:
@@ -1095,7 +1089,7 @@ def parse_tbf_game_players(
     return parse("game_players", raw, return_as_pandas, columns)
 
 
-def parse_tbf_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Player box score of a finished game (starters and bench, both sides) from the full statistics route.
 
     Args:
@@ -1117,7 +1111,7 @@ def parse_tbf_player_box(raw: Any, *, return_as_pandas: bool = False, columns: O
     return parse("player_box", raw, return_as_pandas, columns)
 
 
-def parse_tbf_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team totals of a finished game, with the team-credited rebounds, turnovers and fouls.
 
     Args:
@@ -1139,7 +1133,7 @@ def parse_tbf_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Opt
     return parse("team_box", raw, return_as_pandas, columns)
 
 
-def parse_tbf_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of a finished game (2025-26 onward), in game order, with the running score.
 
     Args:
@@ -1161,7 +1155,7 @@ def parse_tbf_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
     return parse("pbp", raw, return_as_pandas, columns)
 
 
-def parse_tbf_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every field-goal attempt of a finished game (2025-26 onward) with its court position.
 
     Args:
@@ -1183,9 +1177,7 @@ def parse_tbf_shots(raw: Any, *, return_as_pandas: bool = False, columns: Option
     return parse("shots", raw, return_as_pandas, columns)
 
 
-def parse_tbf_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_tbf_period_scores(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Points each side scored in each period of a finished game.
 
     Args:
@@ -1207,7 +1199,7 @@ def parse_tbf_period_scores(
     return parse("period_scores", raw, return_as_pandas, columns)
 
 
-def parse_tbf_highlights(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_highlights(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team comparison of a finished game: one row per highlighted statistic.
 
     Args:
@@ -1229,9 +1221,7 @@ def parse_tbf_highlights(raw: Any, *, return_as_pandas: bool = False, columns: O
     return parse("highlights", raw, return_as_pandas, columns)
 
 
-def parse_tbf_game_leaders(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_tbf_game_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Game leaders of a finished game per statistic category (top five each).
 
     Args:
@@ -1253,7 +1243,7 @@ def parse_tbf_game_leaders(
     return parse("game_leaders", raw, return_as_pandas, columns)
 
 
-def parse_tbf_players(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every player registered in one league-season.
 
     Args:
@@ -1275,9 +1265,7 @@ def parse_tbf_players(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return parse("players", raw, return_as_pandas, columns)
 
 
-def parse_tbf_player_career(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_tbf_player_career(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One player's career: a row per season and competition.
 
     Args:
@@ -1299,7 +1287,7 @@ def parse_tbf_player_career(
     return parse("player_career", raw, return_as_pandas, columns)
 
 
-def parse_tbf_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Season leaders of one statistic: the server's top 20 by season total and by per-game average.
 
     Args:
@@ -1322,7 +1310,7 @@ def parse_tbf_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return parse("leaders", raw, return_as_pandas, columns)
 
 
-def parse_tbf_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every team registered in one league-season.
 
     Args:
@@ -1345,7 +1333,7 @@ def parse_tbf_teams(raw: Any, *, return_as_pandas: bool = False, columns: Option
 
 
 def parse_tbf_team_player_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Season player statistics of one team-season: totals and per-game averages.
 
@@ -1368,7 +1356,7 @@ def parse_tbf_team_player_stats(
     return parse("team_player_stats", raw, return_as_pandas, columns)
 
 
-def parse_tbf_team_games(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_team_games(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Games and results of one team-season.
 
     Args:
@@ -1390,9 +1378,7 @@ def parse_tbf_team_games(raw: Any, *, return_as_pandas: bool = False, columns: O
     return parse("team_games", raw, return_as_pandas, columns)
 
 
-def parse_tbf_team_roster(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_tbf_team_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Roster of one team-season.
 
     Args:
@@ -1414,7 +1400,7 @@ def parse_tbf_team_roster(
     return parse("team_roster", raw, return_as_pandas, columns)
 
 
-def parse_tbf_team_staff(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tbf_team_staff(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Coaching and club staff of one team-season.
 
     Args:

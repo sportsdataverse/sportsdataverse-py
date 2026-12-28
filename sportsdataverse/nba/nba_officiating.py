@@ -295,6 +295,45 @@ def _frame(rows: list[dict[str, Any]], schema: pl.Schema) -> pl.DataFrame:
         return pl.DataFrame(rows, schema=text, strict=False).cast(schema, strict=False)
 
 
+def _l2m_calls(rows: list[dict[str, Any]], gid: str | None) -> pl.DataFrame:
+    """Keep the raw call fields alongside normalized times, categories and decisions."""
+    calls = _frame(
+        [
+            {
+                "game_id": gid,
+                "period_name": r.get("PeriodName"),
+                "pc_time": r.get("PCTime"),
+                "call_type": r.get("CallType"),
+                "committing": r.get("CP") or None,
+                "disadvantaged": r.get("DP") or None,
+                "decision_raw": r.get("CallRatingName"),
+                "comment": r.get("Comment"),
+                "difficulty": r.get("Difficulty"),
+                "video_event_id": None if r.get("VideolLink") is None else str(r["VideolLink"]),
+                "pos_id": r.get("posID"),
+                "pos_start": r.get("posStart"),
+                "pos_end": r.get("posEnd"),
+                "pos_team_id": r.get("posTeamId"),
+            }
+            for r in rows
+        ],
+        L2M_CALLS_SCHEMA,
+    )
+    t = pl.col("pc_time").str.replace(r"^(\d+):(\d+):(\d+)$", "${1}:${2}.${3}")
+    ct = pl.col("call_type").str.replace_all(r"\s+", " ").str.strip_chars()
+    return calls.with_columns(
+        period=pl.col("period_name").str.extract(r"(\d+)", 1).cast(pl.Int64, strict=False),
+        seconds_remaining=t.str.extract(r"^(\d+):", 1).cast(pl.Float64) * 60
+        + t.str.extract(r":(\d+(?:\.\d+)?)\.?$", 1).cast(pl.Float64),
+        call=ct.str.extract(r"^([^:]+):", 1).str.strip_chars().str.to_uppercase(),
+        type=ct.str.extract(r":\s*(.+)$", 1).str.to_uppercase(),
+        decision=pl.col("decision_raw")
+        .str.strip_chars()
+        .str.replace(r"\*$", "")
+        .replace_strict(_DECISIONS, default=None, return_dtype=pl.Utf8),
+    ).select(L2M_CALLS_SCHEMA.names())
+
+
 def parse_nba_l2m(payload: dict | None, *, return_as_pandas: bool = False) -> dict[str, Any]:
     """Parse an NBA Last Two Minute report payload into tidy DataFrames.
 
@@ -352,41 +391,7 @@ def parse_nba_l2m(payload: dict | None, *, return_as_pandas: bool = False) -> di
     game_rows = [game] if isinstance(game, dict) else _records(game)
     g = game_rows[0] if game_rows else {}
     gid = _l2m_gid(g.get("GameId"))
-    calls = _frame(
-        [
-            {
-                "game_id": gid,
-                "period_name": r.get("PeriodName"),
-                "pc_time": r.get("PCTime"),
-                "call_type": r.get("CallType"),
-                "committing": r.get("CP") or None,
-                "disadvantaged": r.get("DP") or None,
-                "decision_raw": r.get("CallRatingName"),
-                "comment": r.get("Comment"),
-                "difficulty": r.get("Difficulty"),
-                "video_event_id": None if r.get("VideolLink") is None else str(r["VideolLink"]),
-                "pos_id": r.get("posID"),
-                "pos_start": r.get("posStart"),
-                "pos_end": r.get("posEnd"),
-                "pos_team_id": r.get("posTeamId"),
-            }
-            for r in _records(payload.get("l2m"))
-        ],
-        L2M_CALLS_SCHEMA,
-    )
-    t = pl.col("pc_time").str.replace(r"^(\d+):(\d+):(\d+)$", "${1}:${2}.${3}")
-    ct = pl.col("call_type").str.replace_all(r"\s+", " ").str.strip_chars()
-    calls = calls.with_columns(
-        period=pl.col("period_name").str.extract(r"(\d+)", 1).cast(pl.Int64, strict=False),
-        seconds_remaining=t.str.extract(r"^(\d+):", 1).cast(pl.Float64) * 60
-        + t.str.extract(r":(\d+(?:\.\d+)?)\.?$", 1).cast(pl.Float64),
-        call=ct.str.extract(r"^([^:]+):", 1).str.strip_chars().str.to_uppercase(),
-        type=ct.str.extract(r":\s*(.+)$", 1).str.to_uppercase(),
-        decision=pl.col("decision_raw")
-        .str.strip_chars()
-        .str.replace(r"\*$", "")
-        .replace_strict(_DECISIONS, default=None, return_dtype=pl.Utf8),
-    ).select(L2M_CALLS_SCHEMA.names())
+    calls = _l2m_calls(_records(payload.get("l2m")), gid)
     game = _frame(
         [
             {
@@ -789,6 +794,53 @@ def parse_nba_referee_assignments(
     return {k: _as_pandas(v) for k, v in out.items()} if return_as_pandas else out
 
 
+def _assignment_day(date: str | _dt.date) -> str:
+    """Validate the calendar date before requesting the feed."""
+    # datetime.datetime (and pandas.Timestamp, a subclass) is-a datetime.date, so check
+    # the more specific type first -- otherwise isoformat() keeps the time-of-day and
+    # the URL becomes `date=2026-06-13T19:30:00` instead of `date=2026-06-13`.
+    if isinstance(date, _dt.datetime):
+        day = date.date().isoformat()
+    elif isinstance(date, _dt.date):
+        day = date.isoformat()
+    else:
+        day = str(date)
+    # fullmatch pins the shape (3.11+ fromisoformat also accepts "20260613");
+    # fromisoformat rejects impossible dates such as "2026-02-31".
+    try:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            raise ValueError(day)
+        _dt.date.fromisoformat(day)
+    except ValueError:
+        raise ValueError(f"date must be a valid 'YYYY-MM-DD' date, got {date!r}") from None
+    return day
+
+
+def _valid_assignment_block(block: object) -> bool:
+    """Distinguish a no-game league from an error envelope or an unrecognized feed."""
+    if block == _NO_RECORD_BLOCK:
+        return True
+    if not isinstance(block, dict):
+        return False
+    for key in ("Table", "Table1"):
+        table = block.get(key)
+        if not isinstance(table, dict) or not isinstance(table.get("rows"), list):
+            return False
+        if not all(isinstance(row, dict) for row in table["rows"]):
+            return False
+    # Numeric game IDs may need padding, but normalized IDs must be ten digits.
+    if not all(re.fullmatch(r"\d{10}", _l2m_gid(row.get("game_id")) or "") for row in block["Table"]["rows"]):
+        return False
+    # Keep non-empty non-scalar names as hoopR/wehoop do. Blank names indicate schema drift.
+    for row in block["Table1"]["rows"]:
+        name = row.get("replaycenter_official")
+        if isinstance(name, str):
+            name = name.strip()
+        if name in (None, "", [], {}):
+            return False
+    return True
+
+
 def nba_referee_assignments(
     date: str | _dt.date,
     *,
@@ -860,57 +912,13 @@ def nba_referee_assignments(
     """
     if league not in ("nba", "gl", "wnba"):
         raise ValueError(f"league must be 'nba', 'gl' or 'wnba', got {league!r}")
-    # datetime.datetime (and pandas.Timestamp, a subclass) is-a datetime.date, so check
-    # the more specific type first -- otherwise isoformat() keeps the time-of-day and
-    # the URL becomes `date=2026-06-13T19:30:00` instead of `date=2026-06-13`.
-    if isinstance(date, _dt.datetime):
-        day = date.date().isoformat()
-    elif isinstance(date, _dt.date):
-        day = date.isoformat()
-    else:
-        day = str(date)
-    # fullmatch pins the shape (3.11+ fromisoformat also accepts "20260613");
-    # fromisoformat rejects impossible dates such as "2026-02-31".
-    try:
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
-            raise ValueError(day)
-        _dt.date.fromisoformat(day)
-    except ValueError:
-        raise ValueError(f"date must be a valid 'YYYY-MM-DD' date, got {date!r}") from None
+    day = _assignment_day(date)
     resp = _official_get(_ASSIGN_URL, params={"date": day}, proxy=proxy)
     payload = _official_json(resp, f"{_ASSIGN_URL}?date={day}")
 
-    # The feed carries nba, gl and wnba blocks, each with Table and Table1 holding a
-    # ``rows`` list, on every date (zero rows on a day without games), or exactly
-    # ``_NO_RECORD_BLOCK`` where it holds nothing. Anything else is an error envelope
-    # or a changed schema -- never an empty day. Checked before the raw return too,
-    # so a raw capture never stores an error envelope.
-    def _valid(lg: str) -> bool:
-        b = payload.get(lg)
-        return b == _NO_RECORD_BLOCK or (
-            isinstance(b, dict)
-            and all(
-                isinstance(b.get(t), dict)
-                and isinstance(b[t].get("rows"), list)
-                and all(isinstance(r, dict) for r in b[t]["rows"])
-                for t in ("Table", "Table1")
-            )
-            # A real game id, 10 digits once a numeric id is zero-padded (the
-            # documented game_id contract): "not-an-id" or an 11-digit value is not.
-            and all(re.fullmatch(r"\d{10}", _l2m_gid(r.get("game_id")) or "") for r in b["Table"]["rows"])
-            # A replay-center row names its official (every real row does): an empty
-            # record, a missing, null or blank name, or a renamed field would otherwise
-            # parse to a row of nulls. A non-scalar name keeps its row, as in hoopR/wehoop.
-            and all(
-                r.get("replaycenter_official").strip()
-                if isinstance(r.get("replaycenter_official"), str)
-                else r.get("replaycenter_official") not in (None, [], {})
-                for r in b["Table1"]["rows"]
-            )
-        )
-
-    # raw=True hands back all three leagues, so all three must be well-formed.
-    bad = [lg for lg in (("nba", "gl", "wnba") if raw else (league,)) if not _valid(lg)]
+    # Raw callers receive every league, so validate all three before returning any payload.
+    leagues = ("nba", "gl", "wnba") if raw else (league,)
+    bad = [lg for lg in leagues if not _valid_assignment_block(payload.get(lg))]
     if bad:
         raise AssetFetchError(
             f"official.nba.com referee assignments for {day}: malformed or missing {bad} Table/Table1 rows"
