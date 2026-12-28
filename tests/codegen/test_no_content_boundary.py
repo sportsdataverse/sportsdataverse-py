@@ -404,21 +404,21 @@ def routed(monkeypatch):
     return install
 
 
-def test_kzs_rows_are_never_discarded_for_a_dependency_that_answered_no_content(monkeypatch, routed):
+def test_kzs_rows_are_never_discarded_for_a_dependency_that_answered_no_content(routed):
     """The reviewer's probe: the data request answered rows, its standings scope check answered 204."""
     from sportsdataverse.basketball.kzs import kzs_runtime as R
 
-    monkeypatch.setattr(R, "_CACHE", {})
+    R.clear_cache()
     calls = routed({"/matches/standings": (204, "")}, (200, '{"status": "OK", "data": [{"id": 1, "name": "x"}]}'))
     with pytest.raises(AssetFetchError, match="the lookup answered HTTP 204"):
         R._get(R.BASE + "/teams/", {"competitionId": 5})
     assert any("/teams/" in c for c in calls) and any("/matches/standings" in c for c in calls)
 
 
-def test_easl_seasons_list_answering_no_content_is_an_unknown_answer(monkeypatch, routed):
+def test_easl_seasons_list_answering_no_content_is_an_unknown_answer(routed):
     from sportsdataverse.basketball.easl import easl_runtime as R
 
-    monkeypatch.setattr(R, "_CACHE", {})
+    R.clear_cache()
     calls = routed({"/metadata/seasons": (204, "")}, (200, "[]"))
     with pytest.raises(AssetFetchError, match="the lookup answered HTTP 204"):
         R._get(R.BASE + "/matches", {"season": 2026})
@@ -533,6 +533,9 @@ def test_a_dependency_answering_no_content_is_an_unknown_answer(monkeypatch, nam
     """R4.1b-d-8: inside a data getter, only the route's own data request may answer {}; a lookup's 204 is unknown."""
     mod, target, call = _LOOKUPS[name]
     R = _mod(mod)
+    # These leagues partition their cached lookups by result type.
+    if mod in {"basketball.kzs.kzs_runtime", "basketball.easl.easl_runtime", "basketball.wjbl.wjbl_runtime"}:
+        R.clear_cache()
     for cache in ("_CACHE", "_SEASONS", "_PREFIX", "_INFO", "_GAMES"):
         if isinstance(getattr(R, cache, None), (dict, list)):
             monkeypatch.setattr(R, cache, type(getattr(R, cache))())
