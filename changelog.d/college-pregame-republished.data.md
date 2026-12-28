@@ -1,0 +1,1 @@
+- **mbb, wbb**: the published ESPN play-by-play files (men's 2006 to 2027, women's 2009 to 2027) carry the prior-blended pregame number in `pregame_home_prob`, and `home_win_prob` scored from it. Files downloaded before December 28, 2026 hold the older weekly number; download them again. Only the win probability columns changed.
