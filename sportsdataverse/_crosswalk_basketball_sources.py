@@ -1282,6 +1282,39 @@ def stats_rosters(
     )
 
 
+def _sked_value(value: Any) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, list):
+        return ";".join("" if v is None else str(v) for v in value) or None
+    return str(value)
+
+
+def _sked_rows(payload: Any) -> list[dict[str, str | None]]:
+    """Keep full-width records in source order, including unknown teams and dates."""
+    if isinstance(payload, str):
+        try:
+            payload = json.loads(payload)
+        except (ValueError, RecursionError):
+            return []
+    if not isinstance(payload, list):
+        return []
+    return [
+        {name: _sked_value(v) for name, v in zip(SUPER_SKED_FIELDS, game, strict=True)}
+        for game in payload
+        if isinstance(game, list) and len(game) == len(SUPER_SKED_FIELDS)
+    ]
+
+
+def _sked_date(value: str | None) -> date | None:
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, "%m/%d/%y").date()
+    except ValueError:
+        return None
+
+
 def parse_super_sked(payload: Any, year: int | None = None) -> pl.DataFrame:
     """Parse Torvik's positional ``{year}_super_sked.json`` into a tidy frame.
 
@@ -1310,39 +1343,12 @@ def parse_super_sked(payload: Any, year: int | None = None) -> pl.DataFrame:
     schema = {name: pl.Utf8 for name in SUPER_SKED_FIELDS}
     schema["game_date"] = pl.Date
     schema["year"] = pl.Int32
-    if isinstance(payload, str):
-        try:
-            payload = json.loads(payload)
-        except (ValueError, RecursionError):
-            return pl.DataFrame(schema=schema)
-    if not isinstance(payload, list) or not payload:
-        return pl.DataFrame(schema=schema)
-
-    def flat(value: Any) -> str | None:
-        if value is None:
-            return None
-        if isinstance(value, list):
-            return ";".join("" if v is None else str(v) for v in value) or None
-        return str(value)
-
-    rows: list[dict[str, str | None]] = []
-    for game in payload:
-        if not isinstance(game, list) or len(game) != len(SUPER_SKED_FIELDS):
-            continue
-        rows.append({name: flat(v) for name, v in zip(SUPER_SKED_FIELDS, game, strict=False)})
+    rows = _sked_rows(payload)
     if not rows:
         return pl.DataFrame(schema=schema)
 
-    def parse_date(value: str | None) -> date | None:
-        if not value:
-            return None
-        try:
-            return datetime.strptime(value, "%m/%d/%y").date()
-        except ValueError:
-            return None
-
     df = pl.DataFrame(rows, schema={name: pl.Utf8 for name in SUPER_SKED_FIELDS})
-    dates = [parse_date(v) for v in df["date"].to_list()]
+    dates = [_sked_date(v) for v in df["date"].to_list()]
     # year=None: the season end-year of each game (July onward is next season)
     years = [year if year is not None else (None if d is None else d.year + (d.month >= 7)) for d in dates]
     return df.with_columns(

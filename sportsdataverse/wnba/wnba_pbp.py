@@ -24,6 +24,46 @@ from sportsdataverse.dl_utils import download, flatten_json_iterative
 from sportsdataverse.wnba.wnba_play_by_play import helper_wnba_play_by_play
 
 
+def _summary_fields(summary: dict[str, _Any], *, raw: bool) -> dict[str, _Any]:
+    """Preserve the ESPN projection and the game dictionary's timeouts-first order."""
+    incoming_keys_expected = [
+        "boxscore",
+        "format",
+        "gameInfo",
+        "leaders",
+        "seasonseries",
+        "broadcasts",
+        "predictor",
+        "pickcenter",
+        "againstTheSpread",
+        "odds",
+        "winprobability",
+        "header",
+        "plays",
+        "article",
+        "videos",
+        "standings",
+        "teamInfo",
+        "espnWP",
+        "season",
+        "timeouts",
+    ]
+    dict_keys_expected = ["boxscore", "format", "gameInfo", "predictor", "article", "header", "season", "standings"]
+    fields: dict[str, _Any] = {} if raw else {"timeouts": {}}
+    for key in incoming_keys_expected:
+        fields[key] = summary.get(key, {} if key in dict_keys_expected else [])
+    return fields
+
+
+def _wnba_frame(
+    game: dict[str, _Any], *, order_repairs: bool, v3_placement: bool, return_as_pandas: bool
+) -> pl.DataFrame | pd.DataFrame:
+    plays = helper_wnba_play_by_play(game, order_repairs=order_repairs, v3_placement=v3_placement)
+    plays = _release_frame(plays, game, "load_wnba_pbp")
+    # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
+    return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
+
+
 def espn_wnba_pbp(
     game_id: int,
     raw: bool = False,
@@ -35,23 +75,18 @@ def espn_wnba_pbp(
 ) -> pl.DataFrame | pd.DataFrame | dict[str, _Any]:
     """espn_wnba_pbp() - Pull one game's play-by-play from ESPN's `wnba/summary` endpoint.
 
-    By default the plays come back as the frame the ``espn_wnba_pbp`` release publishes (what
-    :func:`~sportsdataverse.wnba.load_wnba_pbp` reads): snake_case columns, Int32 team / athlete /
-    game ids, the Int64 play ``id`` and its ``play_id`` copy, sub-second Float64 clocks,
-    ``game_date`` / ``game_date_time``, the wehoop shot coordinates, ``athlete_name_{1,2,3}``, and
-    ``home_score`` / ``away_score`` rebuilt from the scoring plays when that reproduces the final
-    (``score_source`` says which).
+    The default frame matches :func:`~sportsdataverse.wnba.load_wnba_pbp`. It includes snake_case
+    columns, Int32 team, athlete and game IDs, Int64 ``id`` and ``play_id``, Float64 subsecond clocks,
+    ``game_date``, ``game_date_time``, wehoop shot coordinates and ``athlete_name_{1,2,3}``.
+    ``score_source`` records whether the scoring plays reconstructed the final score.
 
     Args:
-        game_id (int): Unique game_id, can be obtained from wnba_schedule().
-        raw (bool): If True, returns the raw json from the API endpoint (wins over
-            ``return_parsed``).
-        return_parsed (bool): If True (default), returns the release play-by-play frame. If
-            False, returns the game dictionary (the shape before 0.2.0, which
-            ``helper_wnba_play_by_play`` / ``helper_wnba_team_box`` / ``helper_wnba_player_box``
-            and ``game_page_frames`` read).
-        return_as_pandas (bool): If True, returns the frame as pandas instead of polars. Ignored
-            with ``raw=True`` or ``return_parsed=False``, which return a dict.
+        game_id (int): ESPN game ID from ``wnba_schedule()``.
+        raw (bool): Return the unparsed summary fields with defaults for missing keys.
+            Takes precedence over ``return_parsed``.
+        return_parsed (bool): False returns the pre-0.2.0 game dictionary used by
+            ``helper_wnba_play_by_play``, ``helper_wnba_team_box``, ``helper_wnba_player_box`` and ``game_page_frames``.
+        return_as_pandas (bool): Return a pandas frame. Ignored for dictionary outputs.
         order_repairs (bool): If True, apply the in-tick order repairs R1 / R2
             (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`; see
             ``helper_wnba_play_by_play``). Default False returns ESPN's array order, as the release does.
@@ -98,19 +133,12 @@ def espn_wnba_pbp(
             print(plays.shape)
             print(plays.select(["period_number", "clock_display_value", "type_text", "text"]).head(5))
 
-        As pandas::
-
             plays_pd = espn_wnba_pbp(game_id=401620238, return_as_pandas=True)
 
-        The game dictionary (box score, header, pickcenter, ...)::
+        Read the game dictionary or unparsed summary fields::
 
             game = espn_wnba_pbp(game_id=401620238, return_parsed=False)
-            list(game.keys())  # ['gameId', 'plays', 'winprobability', ...]
-
-        Fetch the unparsed payload for custom downstream parsing::
-
             raw = espn_wnba_pbp(game_id=401620238, raw=True)
-            sorted(raw.keys())[:5]  # raw ESPN summary keys, no flattening
 
         See Also:
             * `wehoop`_ — R sister package; mirrors this surface
@@ -121,75 +149,15 @@ def espn_wnba_pbp(
         .. _nba_api: https://github.com/swar/nba_api
         .. _hoopR: https://hoopR.sportsdataverse.org
     """
-    # play by play
-    # play by play
-    pbp_txt: dict[str, _Any] = {"timeouts": {}}
-    # summary endpoint for pickcenter array
     summary_url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/summary?event={game_id}"
     summary = _download_json(download, summary_url, **kwargs)
-
-    incoming_keys_expected = [
-        "boxscore",
-        "format",
-        "gameInfo",
-        "leaders",
-        "seasonseries",
-        "broadcasts",
-        "predictor",
-        "pickcenter",
-        "againstTheSpread",
-        "odds",
-        "winprobability",
-        "header",
-        "plays",
-        "article",
-        "videos",
-        "standings",
-        "teamInfo",
-        "espnWP",
-        "season",
-        "timeouts",
-    ]
-    dict_keys_expected = ["boxscore", "format", "gameInfo", "predictor", "article", "header", "season", "standings"]
-    # array_keys_expected = [
-    #     "plays",
-    #     "seasonseries",
-    #     "videos",
-    #     "broadcasts",
-    #     "pickcenter",
-    #     "againstTheSpread",
-    #     "odds",
-    #     "winprobability",
-    #     "teamInfo",
-    #     "espnWP",
-    #     "leaders",
-    # ]
+    fields = _summary_fields(summary, raw=raw)
     if raw:
-        # reorder keys in raw format, appending empty keys which are defined later to the end
-        pbp_json = {}
-        for k in incoming_keys_expected:
-            if k in summary.keys():
-                pbp_json[k] = summary[k]
-            else:
-                pbp_json[k] = {} if k in dict_keys_expected else []
-        return pbp_json
-
-    for k in incoming_keys_expected:
-        if k in summary.keys():
-            pbp_txt[k] = summary[k]
-        else:
-            pbp_txt[k] = {} if k in dict_keys_expected else []
-
-    for k in ["news", "shop"]:
-        pbp_txt.pop(f"{k}", None)
-
-    game = helper_wnba_pbp(game_id, pbp_txt)
+        return fields
+    game = helper_wnba_pbp(game_id, fields)
     if not return_parsed:
         return game
-    plays = helper_wnba_play_by_play(game, order_repairs=order_repairs, v3_placement=v3_placement)
-    plays = _release_frame(plays, game, "load_wnba_pbp")
-    # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
-    return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
+    return _wnba_frame(game, order_repairs=order_repairs, v3_placement=v3_placement, return_as_pandas=return_as_pandas)
 
 
 def wnba_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> dict[str, _Any]:

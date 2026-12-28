@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import inspect
 from collections.abc import Callable, Iterator
+from itertools import product as _product
 from typing import Any
 
 LEAGUE_NBA = "00"
@@ -342,14 +343,7 @@ def discover(module: Any, prefix: str) -> tuple[list[str], list[str]]:
     return game, season
 
 
-def season_variants(fn: Callable[..., Any], season: int, league_id: str) -> Iterator[tuple[str | None, dict[str, Any]]]:
-    """Yield ``(variant_slug, kwargs)`` for every capture of one season endpoint.
-
-    The slug is built only from the parameters this endpoint actually sweeps, so
-    an endpoint gaining an unrelated parameter later cannot rename existing
-    captures, and two endpoints never collide on a filename.
-    """
-    params = _params(fn)
+def _season_kwargs(params: set[str], season: int, league_id: str) -> dict[str, Any]:
     base: dict[str, Any] = {}
     season_param = next((p for p in _SEASON_PARAMS if p in params), None)
     if season_param:
@@ -374,10 +368,10 @@ def season_variants(fn: Callable[..., Any], season: int, league_id: str) -> Iter
         name = _match(params, pin)
         if name:
             base[name] = value
+    return base
 
-    # Expand the cartesian product of whichever sweeps this endpoint supports.
-    # Each axis is narrowed to the values its OWN parameter accepts, so the
-    # sweep stops issuing calls the API cannot answer.
+
+def _season_axes(fn: Callable[..., Any], params: set[str]) -> list[tuple[str, tuple[str, ...]]]:
     axes: list[tuple[str, tuple[str, ...]]] = []
     for prefix, values in _SWEEPS:
         name = _match(params, prefix)
@@ -387,20 +381,32 @@ def season_variants(fn: Callable[..., Any], season: int, league_id: str) -> Iter
                 values,
             )
             axes.append((name, measure_types_for(fn.__name__, name, values)))
+    return axes
+
+
+def season_variants(fn: Callable[..., Any], season: int, league_id: str) -> Iterator[tuple[str | None, dict[str, Any]]]:
+    """Yield ``(variant_slug, kwargs)`` for every capture of one season endpoint.
+
+    The slug is built only from the parameters this endpoint actually sweeps, so
+    an endpoint gaining an unrelated parameter later cannot rename existing
+    captures, and two endpoints never collide on a filename.
+    """
+    params = _params(fn)
+    base = _season_kwargs(params, season, league_id)
+
+    # Expand the cartesian product of whichever sweeps this endpoint supports.
+    # Each axis is narrowed to the values its OWN parameter accepts, so the
+    # sweep stops issuing calls the API cannot answer.
+    axes = _season_axes(fn, params)
 
     if not axes:
         yield None, base
         return
 
-    def walk(i: int, acc: dict[str, Any], parts: list[str]) -> Iterator[tuple[str, dict[str, Any]]]:
-        if i == len(axes):
-            yield "_".join(parts), {**base, **acc}
-            return
-        name, values = axes[i]
-        for value in values:
-            yield from walk(i + 1, {**acc, name: value}, [*parts, slug(value)])
-
-    yield from walk(0, {}, [])
+    names = [name for name, _ in axes]
+    for values in _product(*(options for _, options in axes)):
+        overrides = dict(zip(names, values, strict=True))
+        yield "_".join(map(slug, values)), {**base, **overrides}
 
 
 def plan_counts(module: Any, prefix: str, league_id: str, season: int = 2025) -> dict[str, int]:
