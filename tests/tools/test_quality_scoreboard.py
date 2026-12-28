@@ -410,3 +410,25 @@ def test_reconciliation_preserves_both_limits_and_both_inventories(tmp_path, mon
     assert any("Duplicate" in issue for issue in qs.reconcile(combined, combined, combined))
     historical = {"metrics": combined["metrics"], "details": {}}
     assert "base: no protected mypy target inventory" in qs.reconcile(historical, combined, combined)
+
+
+def test_reconcile_rejects_corrupted_inventories_on_either_side():
+    import copy
+
+    snapshot = json.loads((Path(qs.__file__).parents[1] / "baseline/scoreboard-devel.json").read_bytes())
+    assert not qs.reconcile(snapshot, snapshot, snapshot)
+    for side in range(3):
+        boards = [copy.deepcopy(snapshot) for _ in range(3)]
+        paths = boards[side]["details"]["mypy_targets"]
+        paths.append(paths[0])
+        assert any("Duplicate" in message for message in qs.reconcile(*boards))
+        paths[-1] = None
+        assert any("invalid protected" in message for message in qs.reconcile(*boards))
+        boards[side]["details"] = None
+        assert any("no protected" in message for message in qs.reconcile(*boards))
+    current = copy.deepcopy(snapshot)
+    current["details"]["handwritten_files_outside_mypy"] = [paths[0]]
+    assert any("already protected" in message for message in qs.reconcile(snapshot, snapshot, current))
+    current["details"]["handwritten_files_outside_mypy"] = []
+    current["metrics"]["handwritten_files"]["value"] = current["metrics"]["mypy_handwritten_files"]["value"] + 1
+    assert any("checked library paths" in message for message in qs.reconcile(snapshot, snapshot, current))

@@ -15,7 +15,7 @@ from pathlib import PurePosixPath
 from tools.codegen import generate
 
 
-def changed_leagues(paths: list[str], leagues: list[str]) -> set[str] | None:
+def changed_leagues(paths: list[str], leagues: list[str], *, before_full: bool = False) -> set[str] | None:
     """A shared generator, top-level export or unknown path needs a full render."""
     scopes = set()
     homes = {tuple(generate._league_module(league).split(".")): league for league in leagues}
@@ -26,8 +26,10 @@ def changed_leagues(paths: list[str], leagues: list[str]) -> set[str] | None:
         elif len(parts) >= 4 and parts[:2] == ("docs", "docs"):
             scope = parts[2]
         else:
-            return None
+            scope = None
         if scope not in leagues or ".." in parts:
+            if before_full:
+                continue
             return None
         scopes.add(scope)
         # WBB re-exports these ratings functions and their docstrings verbatim.
@@ -47,10 +49,13 @@ def render_scopes(scopes: set[str], leagues: list[str]) -> dict[str, str]:
     return {key: value.rstrip() + "\n" for key, value in pages.items()}
 
 
-def check(paths: list[str]) -> list[str]:
+def check(paths: list[str], *, before_full: bool = False) -> list[str]:
     leagues = generate._doc_leagues()
-    scopes = changed_leagues(paths, leagues)
+    scopes = changed_leagues(paths, leagues, before_full=before_full)
     if scopes is None:
+        if before_full:
+            print("Shared or unknown inputs will be verified by the full codegen hook.")
+            return []
         return generate._docs_stale()
     pages = render_scopes(scopes, leagues)
     stale = [rel for rel, text in pages.items() if generate._differs(generate.DOCS / rel, text)]
@@ -94,13 +99,7 @@ def main(paths: list[str]) -> int:
 
     # The pre-push stage runs the mandatory full drift hook after this
     # preview. Running the entire corpus twice on shared changes buys nothing.
-    if args.before_full:
-        leagues = generate._doc_leagues()
-        paths = [path for path in paths if changed_leagues([path], leagues)]
-        if not paths:
-            print("Shared or unknown inputs will be verified by the full codegen hook.")
-            return 0
-    stale = check(paths)
+    stale = check(paths, before_full=True) if args.before_full else check(paths)
     if stale:
         print("Regenerate with python tools/codegen/generate.py --docs", file=sys.stderr)
         print(*stale, sep="\n", file=sys.stderr)

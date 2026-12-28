@@ -31,10 +31,21 @@ def swatch(value: Any) -> Text:
     return Text.assemble(("  ", f"on {colour}"), (f" {value}", "dim"))
 
 
-def _link(item: Mapping[str, Any], rel: str) -> Optional[str]:
-    for link in item.get("links") or []:
-        if rel in (link.get("rel") or []):
-            return link.get("href")
+def _link(item: Mapping[str, Any], rel: str | None = None) -> Optional[str]:
+    links = item.get("links" if rel else "logos")
+    if not isinstance(links, (list, tuple)):
+        return None
+    for link in links:
+        if not isinstance(link, Mapping):
+            continue
+        relations = link.get("rel")
+        if isinstance(relations, str):
+            relations = [relations]
+        if rel and (not isinstance(relations, (list, tuple)) or rel not in relations):
+            continue
+        href = link.get("href")
+        if isinstance(href, str) and re.match(r"^https?://[^/\s]+(?:/\S*)?\Z", href, re.IGNORECASE):
+            return href
     return None
 
 
@@ -52,7 +63,7 @@ def team_card(team: Mapping[str, Any], league: str) -> Panel:
     """One ESPN team as a card bordered in the team's own color."""
     colours = Text.assemble(swatch(team.get("color")), "  ", swatch(team.get("alternateColor")))
     clubhouse = _link(team, "clubhouse")
-    logo = next((lg.get("href") for lg in team.get("logos") or [] if lg.get("href")), None)
+    logo = _link(team)
     body = _facts(
         [
             ("id", Text(str(team.get("id")), style="bold cyan")),

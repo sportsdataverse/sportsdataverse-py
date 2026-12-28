@@ -423,6 +423,24 @@ def projected_scoreboard(root: Path, original: str, configured: list[str], files
     return json.dumps(board, indent=2) + "\n"
 
 
+def _check_handwritten_counts(snapshot: dict, checked: set[str]) -> list[str]:
+    measured = snapshot["metrics"]
+    if "handwritten_files" not in measured or "mypy_handwritten_files" not in measured:
+        return []
+    # Historical baselines store a stale informational total, not a measured inventory.
+    if "handwritten_files_outside_mypy" not in snapshot["details"]:
+        return []
+    outside = snapshot["details"]["handwritten_files_outside_mypy"]
+    if not isinstance(outside, list) or any(not isinstance(p, str) or not p.strip() for p in outside):
+        return ["combined: missing or invalid handwritten_files_outside_mypy"]
+    if len(set(outside)) != len(outside) or checked.intersection(outside):
+        return ["combined: duplicate or already protected paths in handwritten_files_outside_mypy"]
+    expected = measured["handwritten_files"]["value"] - len(outside)
+    if expected < 0 or expected > len(checked) or measured["mypy_handwritten_files"]["value"] != expected:
+        return [f"mypy_handwritten_files must match the {expected} checked library paths"]
+    return []
+
+
 def reconcile(base: dict, incoming: dict, combined: dict) -> list[str]:
     """Show the strict union of both ratchets without writing a replacement baseline."""
     failures = []
@@ -444,26 +462,28 @@ def reconcile(base: dict, incoming: dict, combined: dict) -> list[str]:
         if actual is None or choose(limit, actual) != actual:
             failures.append(f"{name}: combined {actual} misses {limit}")
 
-    missing = [
-        f"{label}: no protected mypy target inventory"
-        for label, snapshot in (("base", base), ("incoming", incoming), ("combined", combined))
-        if not isinstance(snapshot.get("details", {}).get("mypy_targets"), list)
-    ]
-    if missing:
-        return failures + missing
-    required = set(base["details"]["mypy_targets"]) | set(incoming["details"]["mypy_targets"])
-    inventory = combined["details"]["mypy_targets"]
-    present = set(inventory)
-    if len(present) != len(inventory):
-        failures.append("Duplicate mypy targets in combined inventory")
-    measured = combined["metrics"]
-    if "mypy_checked_files" in measured and measured["mypy_checked_files"]["value"] != len(present):
-        failures.append(f"mypy_checked_files must match the {len(present)} distinct protected paths")
-    outside = combined["details"].get("handwritten_files_outside_mypy")
-    if outside is not None and "handwritten_files" in measured and "mypy_handwritten_files" in measured:
-        expected = measured["handwritten_files"]["value"] - len(outside)
-        if measured["mypy_handwritten_files"]["value"] != expected:
-            failures.append(f"mypy_handwritten_files must match the {expected} checked library paths")
+    inventories = []
+    for label, snapshot in (("base", base), ("incoming", incoming), ("combined", combined)):
+        details = snapshot.get("details")
+        inventory = details.get("mypy_targets") if isinstance(details, dict) else None
+        if not isinstance(inventory, list):
+            failures.append(f"{label}: no protected mypy target inventory")
+            continue
+        if any(not isinstance(path, str) or not path.strip() for path in inventory):
+            failures.append(f"{label}: invalid protected mypy path")
+            continue
+        paths = set(inventory)
+        inventories.append(paths)
+        if len(paths) != len(inventory):
+            failures.append(f"Duplicate mypy targets in {label} inventory")
+        count = snapshot["metrics"].get("mypy_checked_files")
+        if count and count["value"] != len(paths):
+            failures.append(f"{label}: mypy_checked_files must match the {len(paths)} distinct protected paths")
+    if len(inventories) != 3:
+        return failures
+    left, right, present = inventories
+    required = left | right
+    failures.extend(_check_handwritten_counts(combined, present))
     print(f"Protected mypy paths: {len(required)} required, {len(present)} measured")
     failures.extend(f"Missing protected path: {path}" for path in sorted(required - present))
     return failures
