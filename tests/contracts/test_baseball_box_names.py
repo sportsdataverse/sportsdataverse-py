@@ -98,10 +98,11 @@ def test_older_labels_start_a_new_series(feeds, tmp_path, monkeypatch):
     monkeypatch.setattr(b.src, "NCAA_BATTING", {"ab": "ab"})
     name = "NCAA baseball"
     monkeypatch.setattr(b, "SOURCES", {name: b.SOURCES[name]})
-    monkeypatch.setattr(b, "_load", lambda *_: (2026, feeds, 2026))
+    monkeypatch.setattr(b, "_load", lambda *_: (2026, feeds, 2026, []))
     current = tmp_path / "report.json"
     b.main(["--out", str(current)])
     report = json.loads(current.read_text())
+    assert report["sources"][name]["inputs"] == []
     assert report["sources"][name]["school_labels"] == sorted(b._baseball_school_names())
     previous = tmp_path / "prior.json"
     report["date"] = "2026-12-02"

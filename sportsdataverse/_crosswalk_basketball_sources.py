@@ -12,17 +12,18 @@ These adapters own that rename so the assemblers can stay a literal port.
 
 from __future__ import annotations
 
-import json
 import logging
 import re
 import threading
 from collections.abc import Callable, Sequence
-from datetime import date, datetime
+from datetime import date
 from typing import Any
 
 import polars as pl
 
 from sportsdataverse._common_crosswalk_basketball import str_id, to_eastern
+from sportsdataverse._crosswalk_basketball_torvik import SUPER_SKED_FIELDS as SUPER_SKED_FIELDS
+from sportsdataverse._crosswalk_basketball_torvik import _sked_date, _sked_rows
 from sportsdataverse._fox_layout import fox_get
 from sportsdataverse.errors import NoDataError, SportsDataverseError
 
@@ -85,20 +86,6 @@ class CrosswalkSourceError(SportsDataverseError):
                 print(f"refusing to build a crosswalk: {exc}")
     """
 
-
-# The 55 positional fields of barttorvik's {year}_super_sked.json, per Torvik's
-# documentation (https://adamcwisports.blogspot.com/p/data.html). Transcribed
-# verbatim from hoopR::torvik_game_schedule / wehoop::bart_wbb_game_schedule.
-SUPER_SKED_FIELDS = [
-    "muid", "date", "conmatch", "matchup", "prediction", "ttq", "conf", "venue",
-    "team1", "t1oe", "t1de", "t1py", "t1wp", "t1propt",
-    "team2", "t2oe", "t2de", "t2py", "t2wp", "t2propt",
-    "tpro", "t1qual", "t2qual", "gp", "result", "tempo", "possessions", "t1pts",
-    "t2pts", "winner", "loser", "t1adjt", "t2adjt", "t1adjo", "t1adjd", "t2adjo",
-    "t2adjd", "gamevalue", "mismatch", "blowout", "t1elite", "t2elite", "ord_date",
-    "t1ppp", "t2ppp", "gameppp", "t1rk", "t2rk", "t1gs", "t2gs", "gamestats",
-    "overtimes", "t1fun", "t2fun", "results",
-]  # fmt: skip
 
 _TORVIK_HOST = {
     "mbb": "https://barttorvik.com",
@@ -1280,39 +1267,6 @@ def stats_rosters(
         _pick(raw, "position").cast(pl.Utf8).alias(f"{prefix}_position"),
         _pick(raw, "birth_date").cast(pl.Utf8).alias(f"{prefix}_birth_date"),
     )
-
-
-def _sked_value(value: Any) -> str | None:
-    if value is None:
-        return None
-    if isinstance(value, list):
-        return ";".join("" if v is None else str(v) for v in value) or None
-    return str(value)
-
-
-def _sked_rows(payload: Any) -> list[dict[str, str | None]]:
-    """Keep full-width records in source order, including unknown teams and dates."""
-    if isinstance(payload, str):
-        try:
-            payload = json.loads(payload)
-        except (ValueError, RecursionError):
-            return []
-    if not isinstance(payload, list):
-        return []
-    return [
-        {name: _sked_value(v) for name, v in zip(SUPER_SKED_FIELDS, game, strict=True)}
-        for game in payload
-        if isinstance(game, list) and len(game) == len(SUPER_SKED_FIELDS)
-    ]
-
-
-def _sked_date(value: str | None) -> date | None:
-    if not value:
-        return None
-    try:
-        return datetime.strptime(value, "%m/%d/%y").date()
-    except ValueError:
-        return None
 
 
 def parse_super_sked(payload: Any, year: int | None = None) -> pl.DataFrame:
