@@ -406,7 +406,8 @@ def build_card(lg: str) -> dict[str, Any]:
         "pregame_prior": {
             "rated": "the weekly as-of ratings prior (mbb_win_prob._pregame_probs: games rated on games strictly "
             "before the Monday of their week), passed to home_prior as rated_home_prob; the published play-by-play "
-            "used it until 2026-12-28 and has used the prior-blended projection since (_season_projections)",
+            "used it until 2026-12-28; since then only women's seasons through 2008 do, and the rest use the "
+            "prior-blended projection (_season_projections)",
             "hfa": "home_prior without it (what the game page serves for a game with no line): home court, 0.5 at a neutral site",
             "holdout_seasons": PRIOR_HOLDOUT,
             "gate": metrics["prior_gate"],

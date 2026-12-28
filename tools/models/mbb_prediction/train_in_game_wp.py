@@ -18,8 +18,8 @@ season, the holdout scored through the serving path (``nba_game_page.score_win_p
 metrics are the NBA script's, imported rather than re-implemented. College specifics:
 
 1. Prior. The weekly as-of ratings prior (``mbb_win_prob._pregame_probs``: games rated on games strictly
-   before the Monday of their week), which the published play-by-play used until 2026-12-28; it has used
-   the prior-blended projection since.
+   before the Monday of their week), which the published play-by-play used until 2026-12-28; since then
+   only women's seasons through 2008 do, and the rest use the prior-blended projection.
    Without a line the game page serves ``home_prior``'s HFA-only prior (0.5 at a neutral site). The
    scored seasons carried none when this was fit (MBB 2024-2026 and every WBB season had no
    ``game_spread_available``), but MBB 2026 was republished on 2026-12-12 with real lines for 4,759 of
