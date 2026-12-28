@@ -868,18 +868,26 @@ def _negative_examples(fixtures: Path) -> dict[str, dict[str, str]]:
     """Document recorded refusals separately. These must never become replay cases."""
     observations = {}
     for label, name, status in (
-        ("cbs_napi.league", "auth_401", "refused"),
-        ("cbs_napi.game_scoring_plays", "warnings_404", "no data"),
+        ("cbs_napi.league", "cbs_napi/auth_401", "refused"),
+        ("cbs_napi.game_scoring_plays", "cbs_napi/warnings_404", "no data"),
+        ("cbs_napi.game_boxscore", "cbs_napi/boxscore_auth_401", "refused"),
+        ("cbs_napi.game_lineup", "cbs_napi/auth_401", "refused"),
+        ("cbs_napi.game_outcomes", "cbs_napi/auth_401", "refused"),
+        ("nhl_api_web.smartlinks", "reader_replay/smartlinks_empty", "empty"),
     ):
-        path = fixtures / "tests/fixtures/cbs_napi" / (name + ".json")
+        path = fixtures / "tests/fixtures" / (name + ".json")
         if not path.is_file():
             continue
         payload = json.loads(path.read_bytes())
-        if name == "auth_401":
-            valid = payload.get("code") == 401
+        if status == "empty":
+            valid = payload == []
+        elif status == "refused":
+            valid = isinstance(payload, dict) and payload.get("code") == 401
         else:
-            valid = any(w.get("code") == 404 for w in payload.get("warnings", []))
-        observations[label] = {name: status if valid else "unverified"}
+            valid = isinstance(payload, dict) and any(
+                isinstance(w, dict) and w.get("code") == 404 for w in payload.get("warnings", [])
+            )
+        observations[label] = {path.stem: status if valid else "unverified"}
     return observations
 
 

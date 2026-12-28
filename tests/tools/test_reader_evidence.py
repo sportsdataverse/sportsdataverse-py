@@ -18,6 +18,9 @@ def test_empty_stages_cannot_supply_positive_evidence(tmp_path):
     assert list(evidence["nwsl_api.standings"].values()) == ["nonempty", "nonempty"]
     assert evidence["cbs_napi.league"] == {"auth_401": "refused"}
     assert evidence["cbs_napi.game_scoring_plays"] == {"warnings_404": "no data"}
+    assert evidence["nhl_api_web.smartlinks"] == {"smartlinks_empty": "empty"}
+    assert evidence["cbs_napi.game_boxscore"] == {"boxscore_auth_401": "refused"}
+    assert all("refused" in evidence[f"cbs_napi.game_{key}"].values() for key in ("lineup", "outcomes"))
     assert len(manifest["cases"]) == 4
     # One failed backend must remain visible alongside the successful one.
     key = next(iter(evidence["nwsl_api.standings"]))

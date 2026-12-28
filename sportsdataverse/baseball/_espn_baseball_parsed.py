@@ -445,9 +445,7 @@ def helper_espn_baseball_team_box(payload: Mapping[str, Any] | str | bytes | Non
         return _empty(TEAM_BOX_SCHEMA)
     meta = _game_meta(game)
     competitors = {_to_int(c.get("id")): c for c in _arr(_competition(game).get("competitors")) if isinstance(c, dict)}
-    rows: list[dict[str, Any]] = []
-    for tb in (t for t in teams if isinstance(t, Mapping)):
-        rows.append(_team_box_row(tb, meta))
+    rows = [_team_box_row(tb, meta) for tb in teams if isinstance(tb, Mapping)]
     for row in rows:
         comp = _obj(competitors.get(row["team_id"]))
         row["home_away"] = comp.get("homeAway")
